@@ -7,7 +7,7 @@ describe('dismissMissionFailureNotice', () => {
   beforeEach(() => {
     gsm = createTestGame();
     // Seed notices directly into state
-    gsm.getState().missions.pendingFailureNotices = [
+    gsm.state.missions.pendingFailureNotices = [
       {
         id: 'mission_1',
         title: 'Cargo Run: Tau Ceti',
@@ -20,7 +20,7 @@ describe('dismissMissionFailureNotice', () => {
   it('removes the notice with the given id', () => {
     gsm.dismissMissionFailureNotice('mission_1');
 
-    const notices = gsm.getState().missions.pendingFailureNotices;
+    const notices = gsm.state.missions.pendingFailureNotices;
     expect(notices).toHaveLength(1);
     expect(notices[0].id).toBe('mission_2');
   });
@@ -40,7 +40,7 @@ describe('dismissMissionFailureNotice', () => {
   it('does nothing when id not found', () => {
     gsm.dismissMissionFailureNotice('nonexistent');
 
-    expect(gsm.getState().missions.pendingFailureNotices).toHaveLength(2);
+    expect(gsm.state.missions.pendingFailureNotices).toHaveLength(2);
   });
 });
 
@@ -64,7 +64,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     gsm.acceptMission(mission);
     gsm.updateTime(4);
 
-    const notices = gsm.getState().missions.pendingFailureNotices;
+    const notices = gsm.state.missions.pendingFailureNotices;
     expect(notices).toHaveLength(1);
     expect(notices[0].id).toBe('expired_mission');
     expect(notices[0].title).toBe('Cargo Run: Unmarked Crates to Tau Ceti');
@@ -83,7 +83,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     gsm.acceptMission(mission);
     gsm.updateTime(3);
 
-    const notices = gsm.getState().missions.pendingFailureNotices;
+    const notices = gsm.state.missions.pendingFailureNotices;
     expect(notices).toHaveLength(1);
     expect(notices[0].destination).toBeNull();
   });

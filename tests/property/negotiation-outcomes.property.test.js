@@ -71,7 +71,7 @@ describe('Negotiation Outcomes Property Tests', () => {
         fc.integer({ min: -100, max: 100 }),
         (encounter, choice, cargo, karma) => {
           // Set up the game state with specific cargo and karma
-          const currentState = game.getState();
+          const currentState = game.state;
           currentState.ship.cargo = [...cargo];
           currentState.player.karma = karma;
 
@@ -210,7 +210,7 @@ describe('Negotiation Outcomes Property Tests', () => {
         fc.constantFrom(-100, -50, 0, 50, 100),
         (encounter, karma) => {
           // Set up the game state with specific karma
-          const currentState = game.getState();
+          const currentState = game.state;
           currentState.player.karma = karma;
           currentState.ship.cargo = []; // Empty cargo to isolate karma effect
 

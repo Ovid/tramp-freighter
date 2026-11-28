@@ -23,7 +23,7 @@ describe('Encounter Probability Modifiers Properties', () => {
         fc.integer({ min: 0, max: 20000 }), // Cargo value range
         (systemId, cargoValue) => {
           // Set up game state with specific cargo value
-          const gameState = game.getState();
+          const gameState = game.state;
 
           // Create cargo that totals to the specified value
           gameState.ship.cargo = [];
@@ -94,7 +94,7 @@ describe('Encounter Probability Modifiers Properties', () => {
         fc.integer({ min: 0, max: 100 }), // Engine condition percentage
         (systemId, engineCondition) => {
           // Set up game state with specific engine condition
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.engine = engineCondition;
           gameState.ship.cargo = []; // No cargo to isolate engine modifier
 
@@ -139,7 +139,7 @@ describe('Encounter Probability Modifiers Properties', () => {
         fc.boolean(), // Has advanced sensors or not
         (systemId, hasAdvancedSensors) => {
           // Set up game state with or without advanced sensors
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.cargo = []; // No cargo to isolate sensors modifier
           gameState.ship.engine = 100; // Perfect engine to isolate sensors modifier
 
@@ -187,7 +187,7 @@ describe('Encounter Probability Modifiers Properties', () => {
         fc.integer({ min: -100, max: 100 }), // Authority reputation
         (systemId, outlawRep, authorityRep) => {
           // Set up game state with specific faction reputations
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.player.factions.outlaws = outlawRep;
           gameState.player.factions.authorities = authorityRep;
           gameState.ship.cargo = []; // No cargo to isolate faction modifiers
@@ -240,7 +240,7 @@ describe('Encounter Probability Modifiers Properties', () => {
         fc.integer({ min: -100, max: 100 }), // Authority reputation
         (systemId, cargoValue, engineCondition, outlawRep, authorityRep) => {
           // Set up game state with extreme values that might push probability outside [0,1]
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.player.factions.outlaws = outlawRep;
           gameState.player.factions.authorities = authorityRep;
           gameState.ship.engine = engineCondition;

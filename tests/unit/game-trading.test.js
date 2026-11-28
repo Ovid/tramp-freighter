@@ -36,7 +36,7 @@ describe('sellGood emits new cargo array reference', () => {
   });
 
   it('CARGO_CHANGED event carries a new array reference after sell', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.player.credits = 1000;
     state.player.debt = 0;
     state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 15 }];

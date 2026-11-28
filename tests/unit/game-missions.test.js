@@ -26,7 +26,7 @@ describe('checkMissionDeadlines persistence', () => {
 
   it('calls markDirty when missions expire', () => {
     const gsm = makeGSM();
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active.push({
       id: 'test-mission-1',
       title: 'Expired Test Mission',

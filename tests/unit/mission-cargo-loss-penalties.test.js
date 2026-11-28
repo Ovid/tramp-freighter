@@ -14,7 +14,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   });
 
   it('does nothing when no active missions have missionCargo', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'intel_1',
@@ -37,7 +37,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   // Issue #50: losing regular cargo must not fail a mission whose cargo
   // is safely in the hidden compartment
   it('keeps missions whose cargo is in the hidden compartment', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'cargo_run_1',
@@ -63,7 +63,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   });
 
   it('keeps missions whose cargo is still in the hold', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'cargo_run_1',
@@ -98,7 +98,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   });
 
   it('fails missions whose cargo is missing from the hold', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'cargo_run_2',
@@ -119,7 +119,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   });
 
   it('applies faction reputation penalties from mission.penalties.failure.faction', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'cargo_run_3',
@@ -150,7 +150,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   });
 
   it('does not crash when mission has no penalties object', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'cargo_run_4',
@@ -177,7 +177,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
   });
 
   it('handles mix of cargo and non-cargo missions correctly', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.active = [
       {
         id: 'cargo_run_5',

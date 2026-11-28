@@ -31,7 +31,7 @@ describe('Save/Load Error Recovery', () => {
 
     it('does nothing when state is null', () => {
       const setItemSpy = vi.spyOn(localStorage, 'setItem');
-      gsm.saveLoadManager.capabilities.getFullState = () => null;
+      gsm.saveLoadManager.capabilities.getState = () => null;
 
       gsm.saveLoadManager._forceSave();
 

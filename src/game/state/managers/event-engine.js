@@ -63,7 +63,7 @@ export class EventEngineManager extends BaseManager {
     // Backwards compat: if a number is passed, convert to a function
     const rollFn = typeof rngFn === 'function' ? rngFn : () => rngFn;
 
-    const state = this.capabilities.getGameState();
+    const state = this.capabilities.getState();
     const { narrativeEvents } = state.world;
 
     const eligible = this.events.filter((event) => {
@@ -121,6 +121,18 @@ export class EventEngineManager extends BaseManager {
     const ownState = this.capabilities.getOwnState();
     if (!ownState.fired.includes(eventId)) {
       ownState.fired.push(eventId);
+    }
+  }
+
+  /**
+   * Records that the player has docked at `systemId`. Saves without a
+   * docked list are left alone.
+   * @param {number} systemId
+   */
+  markDocked(systemId) {
+    const docked = this.capabilities.getOwnState()?.dockedSystems;
+    if (docked && !docked.includes(systemId)) {
+      docked.push(systemId);
     }
   }
 

@@ -32,7 +32,7 @@ function startGame() {
   act(() => {
     game.initNewGame();
   });
-  game.getState().ship.fuel = 100;
+  game.state.ship.fuel = 100;
   return game;
 }
 
@@ -161,7 +161,7 @@ describe('Event trigger pipeline safety net', () => {
       });
       const emitSpy = vi.spyOn(game, 'emit');
       for (let i = 0; i < 8; i++) {
-        game.getState().ship.fuel = 100;
+        game.state.ship.fuel = 100;
         await jump(game, i % 2 === 0 ? NEIGHBOUR : SOL);
       }
       const out = {
@@ -227,7 +227,7 @@ describe('Event trigger pipeline safety net', () => {
     const emitSpy = vi.spyOn(game, 'emit');
 
     act(() => {
-      game.updateTime(game.getState().player.daysElapsed + 1);
+      game.updateTime(game.state.player.daysElapsed + 1);
     });
 
     const narratives = emissionsOf(
@@ -356,14 +356,14 @@ describe('Event trigger pipeline safety net — generated encounters and popups'
     expect(narratives).toHaveLength(1);
     expect(narratives[0].content).toEqual({
       speaker: 'Dock hand',
-      text: [`Day ${Math.floor(game.getState().player.daysElapsed)}`],
+      text: [`Day ${Math.floor(game.state.player.daysElapsed)}`],
     });
   });
 
   it('paying off the debt shows the debt-free narrative once', () => {
     const game = startGame();
     const emitSpy = vi.spyOn(game, 'emit');
-    const state = game.getState();
+    const state = game.state;
 
     act(() => {
       state.player.debt = 100;

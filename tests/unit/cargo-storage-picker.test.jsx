@@ -17,7 +17,7 @@ describe('CargoStoragePicker', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = createTestGame();
-    game.getNPCState(NPC_ID).storedCargo = [];
+    game.npcManager.getNPCState(NPC_ID).storedCargo = [];
     onConfirm = vi.fn();
     onCancel = vi.fn();
   });
@@ -82,7 +82,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('+ and − change the quantity and + stops at the limit', () => {
-    game.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.getNPCState(NPC_ID).storedCargo = [
       {
         good: 'ore',
         qty: NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT - 2,
@@ -114,7 +114,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('shows the selected total, already stored and the favor warning', () => {
-    game.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.getNPCState(NPC_ID).storedCargo = [
       { good: 'ore', qty: 3, buyPrice: 1 },
     ];
     game.updateCargo([{ good: 'grain', qty: 5, buyPrice: 10 }]);
@@ -165,7 +165,7 @@ describe('CargoStoragePicker', () => {
 
   it('shows "No cargo you can store" when storage is already over the cap', () => {
     // Older saves can hold more than the cap
-    game.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.getNPCState(NPC_ID).storedCargo = [
       {
         good: 'ore',
         qty: NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT + 5,
@@ -178,7 +178,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('shows "No room in your hold" when retrieving into a full hold', () => {
-    game.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.getNPCState(NPC_ID).storedCargo = [
       { good: 'ore', qty: 3, buyPrice: 1 },
     ];
     game.updateCargo([
@@ -189,7 +189,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('retrieve mode lists stored cargo and reads "(hold space)"', () => {
-    game.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.getNPCState(NPC_ID).storedCargo = [
       { good: 'ore', qty: 3, buyPrice: 1 },
     ];
     game.updateCargo([]);

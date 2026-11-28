@@ -171,7 +171,7 @@ describe('DialoguePanel Quest Progress', () => {
         'test'
       );
       // Set engine below the required 80% so non-rep requirement is unmet
-      game.getState().ship.engine = ENDGAME_CONFIG.STAGE_1_ENGINE - 10;
+      game.state.ship.engine = ENDGAME_CONFIG.STAGE_1_ENGINE - 10;
 
       render(
         <GameProvider game={game}>

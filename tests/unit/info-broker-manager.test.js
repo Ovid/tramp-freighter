@@ -50,7 +50,7 @@ describe('InfoBrokerManager', () => {
 
   describe('purchaseIntelligence', () => {
     beforeEach(() => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 10000;
     });
 
@@ -90,7 +90,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('purchase with insufficient credits returns { success: false }', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 0;
 
       const result = gsm.purchaseIntelligence(1);
@@ -99,7 +99,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('failed purchase does NOT emit events', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 0;
 
       const creditsCallback = vi.fn();
@@ -142,7 +142,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('increments rumorsPurchased counter in stats', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const before = state.stats.rumorsPurchased || 0;
 
       gsm.generateRumor();
@@ -151,7 +151,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('returns Tanaka hint when player has 5+ systems visited and tanaka_met not set', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.visitedSystems = [0, 1, 4, 5, 7];
       state.world.narrativeEvents = state.world.narrativeEvents || {};
       state.world.narrativeEvents.flags =
@@ -170,7 +170,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('does not return Tanaka hint when tanaka_met flag is set', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.visitedSystems = [0, 1, 4, 5, 7];
       state.world.narrativeEvents = state.world.narrativeEvents || {};
       state.world.narrativeEvents.flags =
@@ -189,7 +189,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('does not return Tanaka hint when fewer than 5 systems visited', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.visitedSystems = [0, 1];
       state.world.narrativeEvents = state.world.narrativeEvents || {};
       state.world.narrativeEvents.flags =
@@ -254,7 +254,7 @@ describe('InfoBrokerManager', () => {
     });
 
     it('with advanced_sensors upgrade, items may include event property', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades.push('advanced_sensors');
 
       // Add an active event on a connected system (real event shape from createEvent)

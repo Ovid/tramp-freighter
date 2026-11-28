@@ -18,24 +18,24 @@ export class StateManager extends BaseManager {
   // ========================================================================
 
   /**
-   * Get complete game state
-   * @returns {Object} Current game state
+   * Returns the whole game state as a read-only view (GameCoordinator.getState).
+   * @returns {Object|null}
    */
   getState() {
-    return this.capabilities.getFullState();
+    return this.capabilities.getState();
   }
 
   /**
-   * Get player state
-   * @returns {Object} Player state object
+   * Returns the player record as a read-only view.
+   * @returns {Object}
    */
   getPlayer() {
     return this.capabilities.getPlayer();
   }
 
   /**
-   * Get ship state
-   * @returns {Object} Ship state object
+   * Returns the ship record as a read-only view.
+   * @returns {Object}
    */
   getShip() {
     return this.capabilities.getShip();
@@ -100,7 +100,7 @@ export class StateManager extends BaseManager {
    * @param {number} delta - Amount to add
    */
   updateStats(key, delta) {
-    const stats = this.capabilities.getStats();
+    const stats = this.capabilities.getOwnState().stats;
     if (stats) {
       stats[key] = (stats[key] || 0) + delta;
     }
@@ -134,8 +134,8 @@ export class StateManager extends BaseManager {
   }
 
   /**
-   * Update ship cargo and emit event
-   * @param {Array} newCargo - New cargo array
+   * Stores a copy of each stack in `newCargo` as the hold and announces it.
+   * @param {Array} newCargo - New cargo array; its stacks may be read-only views
    */
   updateCargo(newCargo) {
     const requiredFields = ['good', 'qty', 'buyPrice'];
@@ -149,8 +149,9 @@ export class StateManager extends BaseManager {
         );
       }
     });
-    this.capabilities.setShipCargo(newCargo);
-    this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, newCargo);
+    const hold = newCargo.map((stack) => ({ ...stack }));
+    this.capabilities.setShipCargo(hold);
+    this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, hold);
   }
 
   // ========================================================================

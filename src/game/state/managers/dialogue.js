@@ -23,12 +23,14 @@ import { EVENT_NAMES } from '../../constants.js';
  * game; a name the coordinator lacks fails when the game is built.
  */
 export const DIALOGUE_API = [
+  'addNPCFlags',
   'advanceQuest',
   'canContributeSupply',
   'canGetTip',
   'canRequestFavor',
   'canStartQuestStage',
   'checkQuestObjectives',
+  'claimNPCRepGain',
   'claimStageRewards',
   'clearDialogueState',
   'contributeSupply',
@@ -50,6 +52,7 @@ export const DIALOGUE_API = [
   'hasClaimedStageRewards',
   'modifyColeRep',
   'modifyRepRaw',
+  'recordNPCInteraction',
   'repayLoan',
   'requestLoan',
   'retrieveCargo',

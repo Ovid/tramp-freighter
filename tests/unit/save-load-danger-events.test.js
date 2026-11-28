@@ -33,7 +33,7 @@ describe('Save/Load Danger Events', () => {
   it('should emit karmaChanged with saved karma value after load', () => {
     // Set up game state with specific karma
     manager.initNewGame();
-    manager.getState().player.karma = 42;
+    manager.state.player.karma = 42;
 
     // Save the game
     manager.saveGame();
@@ -56,7 +56,7 @@ describe('Save/Load Danger Events', () => {
   it('should emit factionRepChanged with saved faction values after load', () => {
     // Set up game state with specific faction reputations
     manager.initNewGame();
-    manager.getState().player.factions = {
+    manager.state.player.factions = {
       authorities: 10,
       traders: -5,
       outlaws: 20,

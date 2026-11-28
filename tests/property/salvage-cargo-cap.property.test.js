@@ -13,7 +13,7 @@ describe('Salvage Cargo Cap Property Tests (#55/56)', () => {
         (existingQty, salvageQty) => {
           const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
           gsm.initNewGame();
-          const state = gsm.getState();
+          const state = gsm.state;
 
           state.ship.cargo =
             existingQty > 0

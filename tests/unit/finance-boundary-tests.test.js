@@ -62,7 +62,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('buy with exactly 0 credits available should fail', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 0;
 
       const result = gsm.buyGood('water', 1, 10);
@@ -72,7 +72,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('buy with cost exactly equal to credits should succeed', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // Set up enough cargo space by clearing starting cargo
       state.ship.cargo = [];
       state.player.credits = 50;
@@ -84,7 +84,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('buy with cargo at exact capacity should fail (no space)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 10000;
       // Fill cargo to exact capacity
       state.ship.cargo = [
@@ -98,7 +98,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('sell entire cargo stack (qty matches exactly) should remove the stack', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 100;
       state.player.debt = 0; // No debt so no withholding complicates things
       state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 10 }];
@@ -113,7 +113,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('sell with 0 quantity should fail validation', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 10 }];
 
       const result = gsm.sellGood(0, 0, 20);
@@ -129,7 +129,7 @@ describe('Finance Boundary Tests', () => {
 
   describe('Refuel Boundaries', () => {
     it('refuel with fuel at exactly max capacity should fail when amount exceeds epsilon', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
       state.player.credits = 1000;
       state.player.currentSystem = 0;
@@ -144,7 +144,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('refuel at max capacity within epsilon succeeds but fuel is clamped', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
       state.player.credits = 1000;
       state.player.currentSystem = 0;
@@ -158,7 +158,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('refuel with fuel at 99.5% and amount 1% should succeed (within epsilon)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.fuel = 99.5;
       state.player.credits = 1000;
       state.player.currentSystem = 0;
@@ -171,7 +171,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('refuel with 0 credits should fail', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.fuel = 50;
       state.player.credits = 0;
       state.player.currentSystem = 0;
@@ -186,7 +186,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('refuel amount of 0 should fail', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.fuel = 50;
       state.player.credits = 1000;
       state.player.currentSystem = 0;
@@ -206,7 +206,7 @@ describe('Finance Boundary Tests', () => {
 
   describe('Repair Boundaries', () => {
     it('repair system already at 100% should fail', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
       state.player.credits = 10000;
 
@@ -235,7 +235,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('repair system at 0% should succeed with sufficient credits', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hull = 0;
       const fullRepairAmount = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
       const expectedCost = fullRepairAmount * REPAIR_CONFIG.COST_PER_PERCENT;
@@ -249,7 +249,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('repair amount that would exceed 100% should be rejected', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.engine = 80;
       state.player.credits = 10000;
 
@@ -261,7 +261,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('repair amount that exactly reaches 100% should succeed', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.engine = 80;
       state.player.credits = 10000;
 
@@ -273,7 +273,7 @@ describe('Finance Boundary Tests', () => {
     });
 
     it('repair with 0 amount should fail', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hull = 50;
       state.player.credits = 10000;
 
@@ -297,49 +297,49 @@ describe('Finance Boundary Tests', () => {
 
     describe('Heat tier boundaries', () => {
       it('heat at exactly 20 returns "low" tier', () => {
-        gsm.getState().player.finance.heat = 20;
+        gsm.state.player.finance.heat = 20;
 
         expect(debtManager.getHeatTier()).toBe('low');
       });
 
       it('heat at exactly 21 returns "medium" tier', () => {
-        gsm.getState().player.finance.heat = 21;
+        gsm.state.player.finance.heat = 21;
 
         expect(debtManager.getHeatTier()).toBe('medium');
       });
 
       it('heat at exactly 45 returns "medium" tier', () => {
-        gsm.getState().player.finance.heat = 45;
+        gsm.state.player.finance.heat = 45;
 
         expect(debtManager.getHeatTier()).toBe('medium');
       });
 
       it('heat at exactly 46 returns "high" tier', () => {
-        gsm.getState().player.finance.heat = 46;
+        gsm.state.player.finance.heat = 46;
 
         expect(debtManager.getHeatTier()).toBe('high');
       });
 
       it('heat at exactly 70 returns "high" tier', () => {
-        gsm.getState().player.finance.heat = 70;
+        gsm.state.player.finance.heat = 70;
 
         expect(debtManager.getHeatTier()).toBe('high');
       });
 
       it('heat at exactly 71 returns "critical" tier', () => {
-        gsm.getState().player.finance.heat = 71;
+        gsm.state.player.finance.heat = 71;
 
         expect(debtManager.getHeatTier()).toBe('critical');
       });
 
       it('heat at 0 returns "low" tier', () => {
-        gsm.getState().player.finance.heat = 0;
+        gsm.state.player.finance.heat = 0;
 
         expect(debtManager.getHeatTier()).toBe('low');
       });
 
       it('heat at 100 returns "critical" tier', () => {
-        gsm.getState().player.finance.heat = 100;
+        gsm.state.player.finance.heat = 100;
 
         expect(debtManager.getHeatTier()).toBe('critical');
       });
@@ -353,7 +353,7 @@ describe('Finance Boundary Tests', () => {
 
     describe('Payment that exactly equals debt', () => {
       it('should clear debt to exactly 0', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 1000;
 
@@ -364,7 +364,7 @@ describe('Finance Boundary Tests', () => {
       });
 
       it('should reset heat to 0 when debt reaches 0', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 1000;
         state.player.finance.heat = 40;
@@ -376,7 +376,7 @@ describe('Finance Boundary Tests', () => {
       });
 
       it('should reset lien rate to 0 when debt reaches 0', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 1000;
         state.player.finance.heat = 40;
@@ -389,7 +389,7 @@ describe('Finance Boundary Tests', () => {
 
     describe('Payment with credits exactly matching amount', () => {
       it('credits should reach 0 after payment', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 500;
         state.player.debt = 10000;
 
@@ -401,7 +401,7 @@ describe('Finance Boundary Tests', () => {
       });
 
       it('should fail when credits are 1 less than payment amount', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 499;
         state.player.debt = 10000;
 
@@ -417,7 +417,7 @@ describe('Finance Boundary Tests', () => {
 
     describe('Payment edge cases', () => {
       it('payment of 0 on existing debt should fail (below MIN_DRAW minimum not applicable, but credits check)', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 10000;
 
@@ -429,7 +429,7 @@ describe('Finance Boundary Tests', () => {
       });
 
       it('payment on 0 debt should fail', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 0;
 
@@ -440,7 +440,7 @@ describe('Finance Boundary Tests', () => {
       });
 
       it('payment larger than debt is capped at debt amount', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 300;
 
@@ -456,7 +456,7 @@ describe('Finance Boundary Tests', () => {
 
     describe('Borrowing edge cases', () => {
       it('borrow below MIN_DRAW should fail', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 0;
 
@@ -467,7 +467,7 @@ describe('Finance Boundary Tests', () => {
       });
 
       it('borrow at exactly MIN_DRAW should succeed', () => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 0;
 

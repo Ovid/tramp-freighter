@@ -34,7 +34,7 @@ describe('Dialogue engine picker choices', () => {
     originalTree = ALL_DIALOGUE_TREES[NPC_ID];
     ALL_DIALOGUE_TREES[NPC_ID] = PICKER_TREE;
     game = createTestGame();
-    npcState = game.getNPCState(NPC_ID);
+    npcState = game.npcManager.getNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;
     npcState.storedCargo = [];
@@ -127,7 +127,7 @@ describe('Dialogue engine picker choices', () => {
 
   it('DialogueManager: a failed picker choice changes nothing and emits nothing', async () => {
     await game.startDialogue(NPC_ID, 'storage');
-    const before = structuredClone(game.getDialogueState());
+    const before = JSON.parse(JSON.stringify(game.getDialogueState()));
     const emitted = vi.fn();
     game.subscribe(EVENT_NAMES.DIALOGUE_CHANGED, emitted);
 

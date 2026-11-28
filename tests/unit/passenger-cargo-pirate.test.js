@@ -56,7 +56,7 @@ describe('Passenger Cargo Space', () => {
     });
 
     it('should include passenger space in getCargoUsed', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(createPassengerMission());
 
       expect(manager.getTradeCargoUsed()).toBe(20);
@@ -64,7 +64,7 @@ describe('Passenger Cargo Space', () => {
     });
 
     it('should sum multiple passengers', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(createPassengerMission());
       state.missions.active.push(
         createPassengerMission({
@@ -84,7 +84,7 @@ describe('Passenger Cargo Space', () => {
     });
 
     it('should not count non-passenger missions', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push({
         id: 'delivery-1',
         type: 'delivery',
@@ -95,7 +95,7 @@ describe('Passenger Cargo Space', () => {
     });
 
     it('should affect getCargoRemaining', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(createPassengerMission());
 
       // 50 capacity - 20 grain - 2 passenger = 28
@@ -105,7 +105,7 @@ describe('Passenger Cargo Space', () => {
 
   describe('tradeUtils with passengers', () => {
     it('should reduce max buy quantity by passenger space', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(createPassengerMission());
 
       const maxQty = calculateMaxBuyQuantity(10, state);
@@ -116,7 +116,7 @@ describe('Passenger Cargo Space', () => {
     });
 
     it('should reject buy when passenger space leaves no room', () => {
-      const state = manager.getState();
+      const state = manager.state;
       // Fill cargo to near capacity
       state.ship.cargo = [{ good: 'grain', qty: 47, buyPrice: 10 }];
       state.missions.active.push(createPassengerMission()); // 2 more units
@@ -128,7 +128,7 @@ describe('Passenger Cargo Space', () => {
     });
 
     it('should allow buy when passenger space leaves enough room', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(createPassengerMission());
 
       const result = validateBuy('ore', 5, 10, state);
@@ -150,12 +150,12 @@ describe('Pirate Credit Demand Fallback', () => {
     });
 
     it('should return false when cargo is empty', () => {
-      manager.getState().ship.cargo = [];
+      manager.state.ship.cargo = [];
       expect(manager.negotiationManager.hasTradeCargoForPirates()).toBe(false);
     });
 
     it('should return false when all cargo has qty 0', () => {
-      manager.getState().ship.cargo = [{ good: 'grain', qty: 0, buyPrice: 10 }];
+      manager.state.ship.cargo = [{ good: 'grain', qty: 0, buyPrice: 10 }];
       expect(manager.negotiationManager.hasTradeCargoForPirates()).toBe(false);
     });
   });
@@ -172,11 +172,11 @@ describe('Pirate Credit Demand Fallback', () => {
 
   describe('resolveAcceptDemand without cargo', () => {
     beforeEach(() => {
-      manager.getState().ship.cargo = [];
+      manager.state.ship.cargo = [];
     });
 
     it('should demand credits when player can afford', () => {
-      manager.getState().player.credits = 10000;
+      manager.state.player.credits = 10000;
       const result = manager.negotiationManager.resolveAcceptDemand();
 
       expect(result.success).toBe(true);
@@ -190,14 +190,14 @@ describe('Pirate Credit Demand Fallback', () => {
     });
 
     it('should route to cannot-pay when player is broke', () => {
-      manager.getState().player.credits = 0;
+      manager.state.player.credits = 0;
       const result = manager.negotiationManager.resolveAcceptDemand();
 
       expect(result.success).toBe(false);
     });
 
     it('should generate credit demand in configured range', () => {
-      manager.getState().player.credits = 10000;
+      manager.state.player.credits = 10000;
 
       // With deterministic SeededRandom, credit demand should be within range
       const result = manager.negotiationManager.resolveAcceptDemand();
@@ -212,12 +212,12 @@ describe('Pirate Credit Demand Fallback', () => {
 
   describe('resolveCannotPayPirates', () => {
     beforeEach(() => {
-      manager.getState().ship.cargo = [];
-      manager.getState().player.credits = 0;
+      manager.state.ship.cargo = [];
+      manager.state.player.credits = 0;
     });
 
     it('should kidnap highest-value passenger when roll succeeds', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(
         createPassengerMission({
           id: 'wealthy-1',
@@ -238,7 +238,7 @@ describe('Pirate Credit Demand Fallback', () => {
     });
 
     it('should prefer highest-value passenger', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active.push(
         createPassengerMission({
           id: 'refugee-1',
@@ -299,13 +299,13 @@ describe('Pirate Credit Demand Fallback', () => {
 
   describe('resolveCounterProposal without cargo', () => {
     it('should return reduced credits on success when no trade cargo', () => {
-      manager.getState().ship.cargo = [];
+      manager.state.ship.cargo = [];
       const encounter = { demandPercent: 20 };
 
       // rng=0.1 < 0.6 base chance → success
       const result = manager.negotiationManager.resolveCounterProposal(
         encounter,
-        manager.getState(),
+        manager.state,
         0.1
       );
 
@@ -331,7 +331,7 @@ describe('applyEncounterOutcome - kidnap', () => {
   });
 
   it('should abandon mission and apply penalties on kidnap', () => {
-    const state = manager.getState();
+    const state = manager.state;
     state.missions.active.push(
       createPassengerMission({
         id: 'kidnap-target',

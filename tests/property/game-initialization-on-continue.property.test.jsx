@@ -39,7 +39,7 @@ describe('Property: Game initialization on continue', () => {
         game.initNewGame();
 
         // Modify game state to create a unique save
-        const state = game.getState();
+        const state = game.state;
         state.player.credits = 5000; // Set specific credits value
         state.player.daysElapsed = 10; // Set specific days elapsed
 
@@ -99,7 +99,7 @@ describe('Property: Game initialization on continue', () => {
           game1.initNewGame();
 
           // Modify game state with random values
-          const state1 = game1.getState();
+          const state1 = game1.state;
           state1.player.credits = credits;
           state1.player.daysElapsed = daysElapsed;
           state1.ship.fuel = fuel;
@@ -147,7 +147,7 @@ describe('Property: Game initialization on continue', () => {
           expect(onStartGame.mock.calls.length).toBe(1);
 
           // Verify the loaded state matches the saved state
-          const loadedState = game2.getState();
+          const loadedState = game2.state;
 
           expect(loadedState.player.credits).toBe(credits);
           expect(loadedState.player.daysElapsed).toBe(daysElapsed);
@@ -190,7 +190,7 @@ describe('Property: Game initialization on continue', () => {
           game1.initNewGame();
 
           // Modify game state with random cargo and ship condition
-          const state1 = game1.getState();
+          const state1 = game1.state;
           state1.ship.cargo = cargo;
           state1.ship.hull = shipCondition.hull;
           state1.ship.engine = shipCondition.engine;
@@ -233,7 +233,7 @@ describe('Property: Game initialization on continue', () => {
           fireEvent.click(continueButton);
 
           // Verify the loaded state matches the saved state
-          const loadedState = game2.getState();
+          const loadedState = game2.state;
 
           expect(loadedState).toBeTruthy();
 

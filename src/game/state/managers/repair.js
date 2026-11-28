@@ -460,16 +460,7 @@ export class RepairManager extends BaseManager {
       condition.lifeSupport
     );
 
-    // Get NPC state and set lastFreeRepairDay to current day
-    const npcState = this.capabilities.getNPCState(npcId);
-    npcState.lastFreeRepairDay = this.capabilities.getDaysElapsed();
-
-    // Update interaction tracking
-    npcState.lastInteraction = this.capabilities.getDaysElapsed();
-    npcState.interactions += 1;
-
-    // Persist immediately - free repair modifies ship condition and NPC state
-    this.capabilities.markDirty();
+    this.capabilities.recordFreeRepair(npcId);
 
     return {
       success: true,

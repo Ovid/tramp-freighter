@@ -60,7 +60,7 @@ describe('Danger Edge Cases', () => {
 
   describe('Combat edge cases', () => {
     it('dump cargo with empty cargo array returns an outcome without crashing', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
 
       const result = gsm.resolveCombatChoice(mockPirateEncounter, 'dump_cargo');
@@ -75,7 +75,7 @@ describe('Danger Edge Cases', () => {
     });
 
     it('combat choices with extreme negative karma (-100) do not error', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.karma = -100;
       state.ship.cargo = [
         {
@@ -110,7 +110,7 @@ describe('Danger Edge Cases', () => {
 
   describe('Negotiation edge cases', () => {
     it('counter-proposal with no cargo AND low credits falls through to credit payment path', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 5;
 
@@ -131,7 +131,7 @@ describe('Danger Edge Cases', () => {
     });
 
     it('accept demand with 0 cargo AND 0 credits routes to resolveCannotPayPirates and damages ship', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = { active: [], completed: [] };
@@ -158,7 +158,7 @@ describe('Danger Edge Cases', () => {
     });
 
     it('cannot pay pirates with non-passenger missions only falls through to ship damage', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = {
@@ -181,7 +181,7 @@ describe('Danger Edge Cases', () => {
     });
 
     it('medicine claim with no cargo at all (empty array) fails gracefully', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
 
       const result = gsm.negotiationManager.resolveMedicineClaim(
@@ -201,7 +201,7 @@ describe('Danger Edge Cases', () => {
 
   describe('Inspection edge cases', () => {
     it('cooperate with both restricted goods AND hidden cargo discovered stacks both fines', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // System 0 (Sol) is safe zone; 'electronics' is restricted in safe zones
       state.ship.cargo = [{ good: 'electronics', qty: 2, buyPrice: 100 }];
       state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
@@ -232,7 +232,7 @@ describe('Danger Edge Cases', () => {
 
     it('flee returns fuel and hull costs regardless of cargo state', () => {
       // Test with empty cargo
-      const state1 = gsm.getState();
+      const state1 = gsm.state;
       state1.ship.cargo = [];
       state1.ship.hiddenCargo = [];
       const outcome1 = gsm.resolveInspection('flee', state1);
@@ -242,7 +242,7 @@ describe('Danger Edge Cases', () => {
       expect(outcome1).not.toHaveProperty('triggerPatrolCombat');
 
       // Test with loaded cargo
-      const state2 = gsm.getState();
+      const state2 = gsm.state;
       state2.ship.cargo = [
         { good: 'electronics', qty: 10, buyPrice: 100 },
         { good: 'medicine', qty: 5, buyPrice: 50 },
@@ -256,7 +256,7 @@ describe('Danger Edge Cases', () => {
     });
 
     it('unknown choice throws Error with descriptive message', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       expect(() => gsm.resolveInspection('bluff', state)).toThrow(
         'Unknown inspection choice: bluff'
@@ -333,7 +333,7 @@ describe('Danger Edge Cases', () => {
 
   describe('Reputation boundary', () => {
     it('inspection cooperate when authority rep is already at max (100) does not overflow', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // Set authority faction rep to max
       state.player.factions.authorities = FACTION_CONFIG.MAX;
       state.ship.cargo = [];

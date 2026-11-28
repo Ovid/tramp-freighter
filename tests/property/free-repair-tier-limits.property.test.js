@@ -49,7 +49,7 @@ describe('Free Repair Tier Limits Property Tests', () => {
           game.state.player.daysElapsed = currentDay;
 
           // Initialize NPC state with specific reputation
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.rep = reputation;
           npcState.lastFreeRepairDay = lastFreeRepairDay;
 

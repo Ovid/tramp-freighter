@@ -36,8 +36,8 @@ describe('Property: Pay All quote matches the panel formula it replaced', () => 
           game.initNewGame();
           game.setDebt(debt);
           game.updateCredits(credits);
-          game.getState().player.finance.lastBorrowDay = early
-            ? game.getState().player.daysElapsed
+          game.state.player.finance.lastBorrowDay = early
+            ? game.state.player.daysElapsed
             : null;
 
           const rate = early ? COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE : 0;
@@ -60,7 +60,7 @@ describe('Property: Pay All quote matches the panel formula it replaced', () => 
               amount: quote.amount,
               fee: quote.fee,
             });
-            expect(game.getState().player.credits).toBe(
+            expect(game.state.player.credits).toBe(
               credits - quote.amount - quote.fee
             );
           }

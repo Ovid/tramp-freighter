@@ -41,7 +41,7 @@ describe('Load failure safety net', () => {
   function validSaveJson() {
     const temp = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     temp.initNewGame();
-    const state = temp.getState();
+    const state = temp.state;
     state.player.credits = 4321;
     state.player.daysElapsed = 17;
     return JSON.stringify(state);
@@ -82,8 +82,8 @@ describe('Load failure safety net', () => {
     const result = game.loadGame();
 
     expect(result).not.toBeNull();
-    expect(game.getState().player.credits).toBe(4321);
-    expect(game.getState().player.daysElapsed).toBe(17);
+    expect(game.state.player.credits).toBe(4321);
+    expect(game.state.player.daysElapsed).toBe(17);
   });
 
   it('hasSavedGame is true for a valid save and false with no save', () => {

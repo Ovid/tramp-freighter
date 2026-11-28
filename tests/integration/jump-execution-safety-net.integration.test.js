@@ -41,7 +41,7 @@ describe('Jump execution safety net', () => {
   const target = () => navigationSystem.getConnectedSystems(SOL)[0];
 
   const validationFor = (targetId) => {
-    const s = game.getState();
+    const s = game.state;
     return navigationSystem.validateJump(
       s.player.currentSystem,
       targetId,
@@ -60,12 +60,12 @@ describe('Jump execution safety net', () => {
 
   it('a jump charges the validated fuel and time, moves the player, and wears the ship', async () => {
     const dest = target();
-    const before = structuredClone(game.getState());
+    const before = structuredClone(game.state);
     const validation = validationFor(dest);
 
     const result = await game.executeJump(dest);
 
-    const after = game.getState();
+    const after = game.state;
     expect(result).toEqual({ success: true, error: null });
     expect(after.ship.fuel).toBeCloseTo(before.ship.fuel - validation.fuelCost);
     expect(after.player.daysElapsed).toBe(
@@ -89,14 +89,14 @@ describe('Jump execution safety net', () => {
   });
 
   it('a jump to an unconnected system fails and changes nothing', async () => {
-    const before = structuredClone(game.getState());
+    const before = structuredClone(game.state);
 
     const result = await game.executeJump(UNCONNECTED);
 
     expect(result.success).toBe(false);
     expect(typeof result.error).toBe('string');
     expect(result.error.length).toBeGreaterThan(0);
-    const after = game.getState();
+    const after = game.state;
     expect(after.ship.fuel).toBe(before.ship.fuel);
     expect(after.player.currentSystem).toBe(SOL);
     expect(after.player.daysElapsed).toBe(before.player.daysElapsed);
@@ -108,8 +108,8 @@ describe('Jump execution safety net', () => {
     const result = await game.executeJump(target());
 
     expect(result.success).toBe(false);
-    expect(game.getState().player.currentSystem).toBe(SOL);
-    expect(game.getState().ship.fuel).toBe(0);
+    expect(game.state.player.currentSystem).toBe(SOL);
+    expect(game.state.ship.fuel).toBe(0);
   });
 
   it('plays the animation from origin to destination after state is committed', async () => {
@@ -117,7 +117,7 @@ describe('Jump execution safety net', () => {
     const seen = [];
     const animationSystem = {
       playJumpAnimation: vi.fn(async (from, to) => {
-        seen.push({ from, to, at: game.getState().player.currentSystem });
+        seen.push({ from, to, at: game.state.player.currentSystem });
       }),
     };
 
@@ -137,17 +137,17 @@ describe('Jump execution safety net', () => {
 
     game.setAnimationSystem(animationSystem);
     await expect(game.executeJump(dest)).rejects.toThrow('animation failure');
-    expect(game.getState().player.currentSystem).toBe(dest);
+    expect(game.state.player.currentSystem).toBe(dest);
 
     game.setAnimationSystem(null);
     const back = await game.executeJump(SOL);
     expect(back.success).toBe(true);
-    expect(game.getState().player.currentSystem).toBe(SOL);
+    expect(game.state.player.currentSystem).toBe(SOL);
   });
 
   it("the route panel's fuel and time figures match what the jump charges", async () => {
     const dest = target();
-    const s = game.getState();
+    const s = game.state;
     const from = STAR_DATA.find((x) => x.id === SOL);
     const to = STAR_DATA.find((x) => x.id === dest);
     const distance = navigationSystem.calculateDistanceBetween(from, to);
@@ -167,7 +167,7 @@ describe('Jump execution safety net', () => {
 
     await game.executeJump(dest);
 
-    expect(game.getState().ship.fuel).toBeCloseTo(fuelBefore - panelFuel);
-    expect(game.getState().player.daysElapsed).toBe(dayBefore + panelDays);
+    expect(game.state.ship.fuel).toBeCloseTo(fuelBefore - panelFuel);
+    expect(game.state.player.daysElapsed).toBe(dayBefore + panelDays);
   });
 });

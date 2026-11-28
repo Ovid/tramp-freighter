@@ -34,7 +34,7 @@ describe('applyEncounterOutcome', () => {
         costs: { cargoPercent: 50 },
       });
 
-      const cargo = gsm.getState().ship.cargo;
+      const cargo = gsm.state.ship.cargo;
       // 10 - floor(10 * 0.5) = 5
       expect(cargo.find((c) => c.good === 'food').qty).toBe(5);
       // 7 - floor(7 * 0.5) = 4
@@ -48,7 +48,7 @@ describe('applyEncounterOutcome', () => {
         costs: { cargoPercent: 30 },
       });
 
-      const stack = gsm.getState().ship.cargo[0];
+      const stack = gsm.state.ship.cargo[0];
       expect(stack).toHaveProperty('good');
       expect(stack).toHaveProperty('qty');
       expect(stack).toHaveProperty('buyPrice');
@@ -66,7 +66,7 @@ describe('applyEncounterOutcome', () => {
         costs: { cargoPercent: 100 },
       });
 
-      const cargo = gsm.getState().ship.cargo;
+      const cargo = gsm.state.ship.cargo;
       expect(cargo).toHaveLength(0);
     });
   });
@@ -82,7 +82,7 @@ describe('applyEncounterOutcome', () => {
         costs: { cargoLoss: true },
       });
 
-      expect(gsm.getState().ship.cargo).toEqual([]);
+      expect(gsm.state.ship.cargo).toEqual([]);
     });
   });
 
@@ -96,7 +96,7 @@ describe('applyEncounterOutcome', () => {
         },
       });
 
-      const cargo = gsm.getState().ship.cargo;
+      const cargo = gsm.state.ship.cargo;
       expect(cargo).toHaveLength(1);
       expect(cargo[0].qty).toBe(8);
     });
@@ -110,7 +110,7 @@ describe('applyEncounterOutcome', () => {
         },
       });
 
-      const cargo = gsm.getState().ship.cargo;
+      const cargo = gsm.state.ship.cargo;
       expect(cargo).toHaveLength(2);
       expect(cargo[1].good).toBe('minerals');
       expect(cargo[1].qty).toBe(2);
@@ -128,7 +128,7 @@ describe('applyEncounterOutcome', () => {
         },
       });
 
-      const cargo = gsm.getState().ship.cargo;
+      const cargo = gsm.state.ship.cargo;
       expect(cargo).toHaveLength(1);
       expect(cargo[0].buySystemName).toBe('Salvaged');
     });
@@ -136,51 +136,51 @@ describe('applyEncounterOutcome', () => {
 
   describe('ship condition costs', () => {
     it('applies hull damage clamped to zero', () => {
-      const before = gsm.getState().ship.hull;
+      const before = gsm.state.ship.hull;
 
       gsm.applyEncounterOutcome({
         costs: { hull: 15 },
       });
 
-      expect(gsm.getState().ship.hull).toBe(Math.max(0, before - 15));
+      expect(gsm.state.ship.hull).toBe(Math.max(0, before - 15));
     });
 
     it('applies engine damage clamped to zero', () => {
-      const before = gsm.getState().ship.engine;
+      const before = gsm.state.ship.engine;
 
       gsm.applyEncounterOutcome({
         costs: { engine: 20 },
       });
 
-      expect(gsm.getState().ship.engine).toBe(Math.max(0, before - 20));
+      expect(gsm.state.ship.engine).toBe(Math.max(0, before - 20));
     });
 
     it('applies life support damage clamped to zero', () => {
-      const before = gsm.getState().ship.lifeSupport;
+      const before = gsm.state.ship.lifeSupport;
 
       gsm.applyEncounterOutcome({
         costs: { lifeSupport: 10 },
       });
 
-      expect(gsm.getState().ship.lifeSupport).toBe(Math.max(0, before - 10));
+      expect(gsm.state.ship.lifeSupport).toBe(Math.max(0, before - 10));
     });
   });
 
   describe('fuel costs', () => {
     it('reduces fuel clamped to zero', () => {
-      const before = gsm.getState().ship.fuel;
+      const before = gsm.state.ship.fuel;
 
       gsm.applyEncounterOutcome({
         costs: { fuel: 25 },
       });
 
-      expect(gsm.getState().ship.fuel).toBe(Math.max(0, before - 25));
+      expect(gsm.state.ship.fuel).toBe(Math.max(0, before - 25));
     });
   });
 
   describe('credit costs and rewards', () => {
     it('subtracts non-fine credit costs clamped to zero without debt', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 30;
       state.player.debt = 5000;
 
@@ -188,12 +188,12 @@ describe('applyEncounterOutcome', () => {
         costs: { credits: 200 },
       });
 
-      expect(gsm.getState().player.credits).toBe(0);
-      expect(gsm.getState().player.debt).toBe(5000);
+      expect(gsm.state.player.credits).toBe(0);
+      expect(gsm.state.player.debt).toBe(5000);
     });
 
     it('rolls unpaid fine remainder into debt when credits insufficient', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 10;
       state.player.debt = 5000;
 
@@ -201,12 +201,12 @@ describe('applyEncounterOutcome', () => {
         costs: { credits: 1000, isFine: true },
       });
 
-      expect(gsm.getState().player.credits).toBe(0);
-      expect(gsm.getState().player.debt).toBe(5990);
+      expect(gsm.state.player.credits).toBe(0);
+      expect(gsm.state.player.debt).toBe(5990);
     });
 
     it('does not increase debt when credits fully cover the fine', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 2000;
       state.player.debt = 5000;
 
@@ -214,30 +214,30 @@ describe('applyEncounterOutcome', () => {
         costs: { credits: 500, isFine: true },
       });
 
-      expect(gsm.getState().player.credits).toBe(1500);
-      expect(gsm.getState().player.debt).toBe(5000);
+      expect(gsm.state.player.credits).toBe(1500);
+      expect(gsm.state.player.debt).toBe(5000);
     });
 
     it('adds credit rewards', () => {
-      const before = gsm.getState().player.credits;
+      const before = gsm.state.player.credits;
 
       gsm.applyEncounterOutcome({
         rewards: { credits: 150 },
       });
 
-      expect(gsm.getState().player.credits).toBe(before + 150);
+      expect(gsm.state.player.credits).toBe(before + 150);
     });
   });
 
   describe('time costs', () => {
     it('advances days elapsed', () => {
-      const before = gsm.getState().player.daysElapsed;
+      const before = gsm.state.player.daysElapsed;
 
       gsm.applyEncounterOutcome({
         costs: { days: 3 },
       });
 
-      expect(gsm.getState().player.daysElapsed).toBe(before + 3);
+      expect(gsm.state.player.daysElapsed).toBe(before + 3);
     });
   });
 
@@ -247,7 +247,7 @@ describe('applyEncounterOutcome', () => {
       gsm.applyEncounterOutcome({
         rewards: { fuelMinimum: 30 },
       });
-      expect(gsm.getState().ship.fuel).toBe(30);
+      expect(gsm.state.ship.fuel).toBe(30);
     });
 
     it('does not reduce fuel when current fuel is above minimum', () => {
@@ -255,7 +255,7 @@ describe('applyEncounterOutcome', () => {
       gsm.applyEncounterOutcome({
         rewards: { fuelMinimum: 30 },
       });
-      expect(gsm.getState().ship.fuel).toBe(50);
+      expect(gsm.state.ship.fuel).toBe(50);
     });
 
     it('handles fuelMinimum at exactly current fuel', () => {
@@ -263,24 +263,24 @@ describe('applyEncounterOutcome', () => {
       gsm.applyEncounterOutcome({
         rewards: { fuelMinimum: 30 },
       });
-      expect(gsm.getState().ship.fuel).toBe(30);
+      expect(gsm.state.ship.fuel).toBe(30);
     });
   });
 
   describe('hidden cargo confiscation', () => {
     it('clears hidden cargo when hiddenCargoConfiscated is true', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
 
       gsm.applyEncounterOutcome({
         costs: { hiddenCargoConfiscated: true },
       });
 
-      expect(gsm.getState().ship.hiddenCargo).toEqual([]);
+      expect(gsm.state.ship.hiddenCargo).toEqual([]);
     });
 
     it('emits hiddenCargoChanged event when hidden cargo is confiscated', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
 
       const listener = vi.fn();
@@ -294,14 +294,14 @@ describe('applyEncounterOutcome', () => {
     });
 
     it('does not clear hidden cargo when flag is absent', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hiddenCargo = [{ good: 'water', qty: 3, buyPrice: 10 }];
 
       gsm.applyEncounterOutcome({
         costs: { credits: 100 },
       });
 
-      expect(gsm.getState().ship.hiddenCargo).toEqual([
+      expect(gsm.state.ship.hiddenCargo).toEqual([
         { good: 'water', qty: 3, buyPrice: 10 },
       ]);
     });
@@ -309,13 +309,13 @@ describe('applyEncounterOutcome', () => {
 
   describe('karma and faction reputation', () => {
     it('modifies karma', () => {
-      const before = gsm.getState().player.karma || 0;
+      const before = gsm.state.player.karma || 0;
 
       gsm.applyEncounterOutcome({
         rewards: { karma: -5 },
       });
 
-      expect(gsm.getState().player.karma).toBe(before - 5);
+      expect(gsm.state.player.karma).toBe(before - 5);
     });
 
     it('modifies faction reputation', () => {
@@ -325,7 +325,7 @@ describe('applyEncounterOutcome', () => {
         },
       });
 
-      const factions = gsm.getState().player.factions;
+      const factions = gsm.state.player.factions;
       expect(factions.authorities).toBe(10);
       expect(factions.outlaws).toBe(-5);
     });

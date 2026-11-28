@@ -295,3 +295,28 @@ Lucky (most other premises held but were checked only after proposing).
 - When arguing that copies drift, say how drift would show up: a loud
   TypeError, or silent `?.()` and `undefined`. That decides how much it costs.
 - Count before giving a number. "Roughly N" is a claim too.
+
+## 2026-11-28 — F-5 read-only state view (fix-architecture, ovid/architecture)
+
+**Verdict:** Wrong reason (conclusion survives with a correction) + Lucky.
+
+**What went wrong:**
+- Claimed values read through the view reach writers only as primitives or
+  fresh copies, after checking only the `cargoPercent` path in `outcome.js`.
+  `mergeSalvage` copies the hold array (`[...state.ship.cargo]`) but not the
+  stacks, so unmerged stacks are proxies and get stored back into live state.
+  Harmless today (no writer edits a stack in place), a trap for the first one
+  that does.
+- Three load-bearing premises were never stated: no frozen objects in state
+  (Proxy invariants), `game.state` is a plain writable field, and no UI code
+  mutates values it got from `useGameEvent`. All held; none was checked.
+
+**Guidance for future sessions:**
+- When wrapping state in a proxy or view, grep every consumer for shallow
+  copies (`[...x]`, `Object.values`, `.slice()`) handed to a writer; a
+  shallow copy of a view is still a container of views.
+- Before proposing a runtime guard on shared state, list the language-level
+  preconditions it needs (Proxy invariants, structuredClone, identity) and
+  check each one, not only the ones that came up in discussion.
+- An experiment that passes the suite proves only the exercised paths. Pair it
+  with a static read of the receivers before calling a premise verified.

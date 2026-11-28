@@ -45,7 +45,7 @@ describe('Story Flag Idempotence Properties', () => {
         // Test each node with flags
         for (const [nodeId, node] of nodesWithFlags) {
           // Clear flags before test
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.flags = [];
 
           // Visit the same node multiple times
@@ -59,7 +59,7 @@ describe('Story Flag Idempotence Properties', () => {
           }
 
           // Check that each flag appears exactly once
-          const currentFlags = game.getNPCState(npcId).flags;
+          const currentFlags = game.npcManager.getNPCState(npcId).flags;
 
           for (const expectedFlag of node.flags) {
             const flagCount = currentFlags.filter(
@@ -101,7 +101,7 @@ describe('Story Flag Idempotence Properties', () => {
         // Test each node with flags
         for (const [nodeId, node] of nodesWithFlags) {
           // Pre-populate NPC state with the same flags that the node will try to add
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.flags = [...node.flags]; // Pre-add all the flags
 
           const initialFlagCount = npcState.flags.length;
@@ -115,12 +115,13 @@ describe('Story Flag Idempotence Properties', () => {
           }
 
           // Check that no duplicate flags were added
-          const finalFlagCount = game.getNPCState(npcId).flags.length;
+          const finalFlagCount =
+            game.npcManager.getNPCState(npcId).flags.length;
 
           expect(finalFlagCount).toBe(initialFlagCount);
 
           // Verify each flag still appears exactly once
-          const currentFlags = game.getNPCState(npcId).flags;
+          const currentFlags = game.npcManager.getNPCState(npcId).flags;
           for (const expectedFlag of node.flags) {
             const flagCount = currentFlags.filter(
               (flag) => flag === expectedFlag
@@ -159,7 +160,7 @@ describe('Story Flag Idempotence Properties', () => {
         }
 
         // Test with existing flags
-        const npcState = game.getNPCState(npcId);
+        const npcState = game.npcManager.getNPCState(npcId);
         const existingFlags = [
           'pre_existing_1',
           'pre_existing_2',
@@ -178,7 +179,7 @@ describe('Story Flag Idempotence Properties', () => {
         }
 
         // Check that existing flags are still at the beginning in the same order
-        const currentFlags = game.getNPCState(npcId).flags;
+        const currentFlags = game.npcManager.getNPCState(npcId).flags;
 
         for (let i = 0; i < existingFlags.length; i++) {
           expect(currentFlags[i]).toBe(existingFlags[i]);
@@ -198,7 +199,7 @@ describe('Story Flag Idempotence Properties', () => {
     fc.assert(
       fc.property(fc.integer({ min: 30, max: 100 }), (reputation) => {
         // Set up NPC state with high reputation to access backstory nodes
-        const npcState = game.getNPCState(npcId);
+        const npcState = game.npcManager.getNPCState(npcId);
         npcState.rep = reputation;
 
         // Start with some existing flags, including one that will be "re-added"
@@ -213,7 +214,7 @@ describe('Story Flag Idempotence Properties', () => {
           showDialogue(npcId, 'backstory', game);
 
           // Check that the existing flag wasn't duplicated
-          const currentFlags = game.getNPCState(npcId).flags;
+          const currentFlags = game.npcManager.getNPCState(npcId).flags;
           const backstoryFlagCount = currentFlags.filter(
             (flag) => flag === 'chen_backstory_1'
           ).length;
@@ -227,7 +228,7 @@ describe('Story Flag Idempotence Properties', () => {
           // Visit backstory_2 node which should add a new flag
           showDialogue(npcId, 'backstory_2', game);
 
-          const finalFlags = game.getNPCState(npcId).flags;
+          const finalFlags = game.npcManager.getNPCState(npcId).flags;
 
           // Should now have the new flag
           expect(finalFlags).toContain('chen_backstory_2');

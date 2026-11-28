@@ -27,7 +27,7 @@ function createMockGameCoordinator(stateOverrides = {}) {
   return {
     _state: state,
     getOwnState: () => state.world.narrativeEvents,
-    getGameState: () => state,
+    getState: () => state,
     getDaysElapsed: () => state.player.daysElapsed,
     isTestEnvironment: true,
   };

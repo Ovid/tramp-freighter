@@ -68,7 +68,8 @@ describe('Tip Pool Membership Property Tests', () => {
               testGameCoordinator.updateTime(currentDay);
 
               // Set up NPC state for successful tip
-              const npcState = testGameCoordinator.getNPCState(npcId);
+              const npcState =
+                testGameCoordinator.npcManager.getNPCState(npcId);
               npcState.rep = 50; // High enough reputation (Warm tier)
               npcState.lastTipDay = null; // No previous tip
 
@@ -118,7 +119,8 @@ describe('Tip Pool Membership Property Tests', () => {
               testGameCoordinator.updateTime(currentDay);
 
               // Set up NPC state with high reputation (other conditions met)
-              const npcState = testGameCoordinator.getNPCState(npcId);
+              const npcState =
+                testGameCoordinator.npcManager.getNPCState(npcId);
               npcState.rep = 50; // High enough reputation
               npcState.lastTipDay = null; // No cooldown
 
@@ -168,7 +170,8 @@ describe('Tip Pool Membership Property Tests', () => {
               testGameCoordinator.updateTime(currentDay);
 
               // Set up NPC state with high reputation (other conditions met)
-              const npcState = testGameCoordinator.getNPCState(npcId);
+              const npcState =
+                testGameCoordinator.npcManager.getNPCState(npcId);
               npcState.rep = 50; // High enough reputation
               npcState.lastTipDay = null; // No cooldown
 
@@ -213,7 +216,7 @@ describe('Tip Pool Membership Property Tests', () => {
             testGameCoordinator.updateTime(currentDay);
 
             // Set up NPC state for successful tips
-            const npcState = testGameCoordinator.getNPCState(npcId);
+            const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
             npcState.rep = 50; // High enough reputation
             npcState.lastTipDay = null; // No previous tip
 

@@ -368,7 +368,7 @@ describe('SystemPanel Danger Warning Integration', () => {
       game.updateFuel(100);
 
       // Add some cargo to trigger risk factor display
-      const state = game.getState();
+      const state = game.state;
       state.ship.cargo.push({
         type: 'electronics',
         quantity: 10,
@@ -441,7 +441,7 @@ describe('SystemPanel Danger Warning Integration', () => {
       game.updateFuel(100);
 
       // Temporarily corrupt faction data
-      const state = game.getState();
+      const state = game.state;
       const originalFactions = state.player.factions;
       state.player.factions = null;
 

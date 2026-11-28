@@ -70,7 +70,7 @@ function expectedOdds({ quirks, upgrades, karma }) {
 function makeGame({ quirks, upgrades, karma }) {
   const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
   game.initNewGame();
-  const state = game.getState();
+  const state = game.state;
   state.ship.engine = 100;
   state.ship.quirks = [...quirks];
   state.ship.upgrades = [...upgrades];

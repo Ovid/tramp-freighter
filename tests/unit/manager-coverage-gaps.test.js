@@ -66,10 +66,10 @@ describe('SaveLoadManager coverage gaps', () => {
       const emitSpy = vi.spyOn(gsm, 'emit');
       // Set lastSaveTime far in the past so debounce is exceeded
       gsm.saveLoadManager.lastSaveTime = 0;
-      // Make getFullState return something that fails to serialize
+      // Make getState return something that fails to serialize
       const circular = {};
       circular.self = circular;
-      gsm.saveLoadManager.capabilities.getFullState = () => circular;
+      gsm.saveLoadManager.capabilities.getState = () => circular;
       gsm.saveLoadManager.saveGame();
 
       const saveFailedCalls = emitSpy.mock.calls.filter(
@@ -133,8 +133,8 @@ describe('SaveLoadManager coverage gaps', () => {
   });
 
   describe('_forceSave', () => {
-    it('returns early when getFullState returns falsy', () => {
-      gsm.saveLoadManager.capabilities.getFullState = () => null;
+    it('returns early when getState returns falsy', () => {
+      gsm.saveLoadManager.capabilities.getState = () => null;
       // Should not throw - just returns early
       gsm.saveLoadManager._forceSave();
     });
@@ -144,7 +144,7 @@ describe('SaveLoadManager coverage gaps', () => {
       // Create circular reference that fails JSON.stringify
       const circular = { meta: {} };
       circular.self = circular;
-      gsm.saveLoadManager.capabilities.getFullState = () => circular;
+      gsm.saveLoadManager.capabilities.getState = () => circular;
       gsm.saveLoadManager._forceSave();
       const saveFailedCalls = emitSpy.mock.calls.filter(
         (call) => call[0] === 'saveFailed'

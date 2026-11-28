@@ -148,8 +148,9 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
-   * Returns the hold's cargo with `rewardCargo` added, up to capacity, as new
-   * stack objects. Pushes a message for each reward that did not fully fit.
+   * Returns a new hold: the hold's cargo with `rewardCargo` added, up to
+   * capacity. Stacks it does not change are the hold's own. Pushes a message
+   * for each reward that did not fully fit.
    *
    * @param {Object} state - Live game state
    * @param {Object[]} rewardCargo - [{ good, qty, buyPrice, buySystemName? }]

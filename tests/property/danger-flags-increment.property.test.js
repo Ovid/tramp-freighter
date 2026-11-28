@@ -44,11 +44,11 @@ describe('Danger Flags Increment Properties', () => {
         ),
         (choice) => {
           game.initNewGame();
-          const before = game.getState().world.dangerFlags.piratesFought;
+          const before = game.state.world.dangerFlags.piratesFought;
 
           game.resolveCombatChoice(encounter, choice);
 
-          const after = game.getState().world.dangerFlags.piratesFought;
+          const after = game.state.world.dangerFlags.piratesFought;
           return after === before + 1;
         }
       ),
@@ -62,11 +62,11 @@ describe('Danger Flags Increment Properties', () => {
         fc.constantFrom('counter_proposal', 'accept_demand'),
         (choice) => {
           game.initNewGame();
-          const before = game.getState().world.dangerFlags.piratesNegotiated;
+          const before = game.state.world.dangerFlags.piratesNegotiated;
 
           game.resolveNegotiation(encounter, choice);
 
-          const after = game.getState().world.dangerFlags.piratesNegotiated;
+          const after = game.state.world.dangerFlags.piratesNegotiated;
           return after === before + 1;
         }
       ),
@@ -75,43 +75,43 @@ describe('Danger Flags Increment Properties', () => {
   });
 
   it('should increment civiliansSaved on distress respond', () => {
-    const before = game.getState().world.dangerFlags.civiliansSaved;
+    const before = game.state.world.dangerFlags.civiliansSaved;
 
     game.resolveDistressCall({}, 'respond');
 
-    const after = game.getState().world.dangerFlags.civiliansSaved;
+    const after = game.state.world.dangerFlags.civiliansSaved;
     expect(after).toBe(before + 1);
   });
 
   it('should increment civiliansLooted on distress loot', () => {
-    const before = game.getState().world.dangerFlags.civiliansLooted;
+    const before = game.state.world.dangerFlags.civiliansLooted;
 
     game.resolveDistressCall({}, 'loot');
 
-    const after = game.getState().world.dangerFlags.civiliansLooted;
+    const after = game.state.world.dangerFlags.civiliansLooted;
     expect(after).toBe(before + 1);
   });
 
   it('should increment inspectionsBribed on bribe attempt', () => {
-    const before = game.getState().world.dangerFlags.inspectionsBribed;
+    const before = game.state.world.dangerFlags.inspectionsBribed;
 
-    game.resolveInspection('bribe', game.getState());
+    game.resolveInspection('bribe', game.state);
 
-    const after = game.getState().world.dangerFlags.inspectionsBribed;
+    const after = game.state.world.dangerFlags.inspectionsBribed;
     expect(after).toBe(before + 1);
   });
 
   it('should increment inspectionsFled on flee inspection', () => {
-    const before = game.getState().world.dangerFlags.inspectionsFled;
+    const before = game.state.world.dangerFlags.inspectionsFled;
 
-    game.resolveInspection('flee', game.getState());
+    game.resolveInspection('flee', game.state);
 
-    const after = game.getState().world.dangerFlags.inspectionsFled;
+    const after = game.state.world.dangerFlags.inspectionsFled;
     expect(after).toBe(before + 1);
   });
 
   it('should increment inspectionsPassed on clean cooperate', () => {
-    const state = game.getState();
+    const state = game.state;
     state.ship.cargo = [];
     state.ship.hiddenCargo = [];
 
@@ -119,7 +119,7 @@ describe('Danger Flags Increment Properties', () => {
 
     game.resolveInspection('cooperate', state);
 
-    const after = game.getState().world.dangerFlags.inspectionsPassed;
+    const after = game.state.world.dangerFlags.inspectionsPassed;
     expect(after).toBe(before + 1);
   });
 });

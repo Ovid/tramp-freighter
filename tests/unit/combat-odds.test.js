@@ -24,7 +24,7 @@ describe('Combat odds', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     game.initNewGame();
-    const state = game.getState();
+    const state = game.state;
     state.ship.engine = 100;
     state.ship.quirks = [];
     state.ship.upgrades = [];
@@ -37,7 +37,7 @@ describe('Combat odds', () => {
   });
 
   it('a worn engine lowers the evasive chance the resolver rolls against', () => {
-    game.getState().ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
+    game.state.ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
     const healthyChance = COMBAT_CONFIG.EVASIVE.BASE_CHANCE;
     const wornChance = healthyChance + COMBAT_CONFIG.ENGINE_PENALTY_VALUE;
     const rollBetween = (healthyChance + wornChance) / 2;
@@ -52,7 +52,7 @@ describe('Combat odds', () => {
   });
 
   it('reports the worn-engine penalty in the combat odds', () => {
-    game.getState().ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
+    game.state.ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
 
     const odds = game.getCombatOdds({ strengthModifier: 0 });
 
@@ -83,7 +83,7 @@ describe('Combat odds', () => {
   });
 
   it('includes the sensitive_sensors bonus in the distress call chance', () => {
-    game.getState().ship.quirks = ['sensitive_sensors'];
+    game.state.ship.quirks = ['sensitive_sensors'];
 
     const odds = game.getCombatOdds({ strengthModifier: 0 });
 
@@ -94,7 +94,7 @@ describe('Combat odds', () => {
   });
 
   it('every shown combat chance is the threshold the resolver rolls against', () => {
-    const state = game.getState();
+    const state = game.state;
     state.ship.engine = 30;
     state.ship.quirks = ['hot_thruster', 'sensitive_sensors'];
     state.ship.upgrades = ['efficient_drive'];
@@ -124,7 +124,7 @@ describe('Combat odds', () => {
   });
 
   it('negotiation odds match the negotiation resolver', () => {
-    game.getState().player.karma = 200;
+    game.state.player.karma = 200;
 
     const odds = game.getNegotiationOdds();
 
@@ -143,7 +143,7 @@ describe('Combat odds', () => {
   });
 
   it('negotiation odds list no karma modifier too small to see', () => {
-    game.getState().player.karma = 1;
+    game.state.player.karma = 1;
 
     const odds = game.getNegotiationOdds();
 

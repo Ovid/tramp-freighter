@@ -28,7 +28,7 @@ const units = (stacks) => stacks.reduce((t, s) => t + s.qty, 0);
 
 function setup(stored, holdUnits) {
   const game = createTestGame();
-  const npcState = game.getNPCState(NPC_ID);
+  const npcState = game.npcManager.getNPCState(NPC_ID);
   npcState.lastFavorDay = null;
   npcState.storedCargo = stored.map((s) => ({ ...s }));
   game.updateCargo(
@@ -75,7 +75,7 @@ describe('Cargo Retrieval Property Tests', () => {
           expect(units(npcState.storedCargo)).toBe(
             units(stored) - units(selections)
           );
-          expect(units(game.getState().ship.cargo)).toBe(
+          expect(units(game.state.ship.cargo)).toBe(
             holdUnits + units(selections)
           );
           expect(game.getCargoRemaining()).toBeGreaterThanOrEqual(0);
@@ -94,7 +94,7 @@ describe('Cargo Retrieval Property Tests', () => {
         (stored, holdUnits) => {
           const { game, npcState } = setup(stored, holdUnits);
           fc.pre(units(stored) > game.getCargoRemaining());
-          const holdBefore = structuredClone(game.getState().ship.cargo);
+          const holdBefore = structuredClone(game.state.ship.cargo);
           const selections = stored.map((s, stackIndex) => ({
             stackIndex,
             qty: s.qty,
@@ -104,7 +104,7 @@ describe('Cargo Retrieval Property Tests', () => {
 
           expect(result.success).toBe(false);
           expect(npcState.storedCargo).toEqual(stored);
-          expect(game.getState().ship.cargo).toEqual(holdBefore);
+          expect(game.state.ship.cargo).toEqual(holdBefore);
         }
       ),
       { numRuns: 100 }

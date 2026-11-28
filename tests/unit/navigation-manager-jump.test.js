@@ -37,15 +37,15 @@ describe('Jump execution through the coordinator', () => {
     const result = await game.executeJump(dest);
 
     expect(result).toEqual({ success: true, error: null });
-    expect(game.getState().player.currentSystem).toBe(dest);
+    expect(game.state.player.currentSystem).toBe(dest);
   });
 
   it('updateLocation rejects an unknown system without changing location or exploration', () => {
-    const before = structuredClone(game.getState());
+    const before = structuredClone(game.state);
 
     expect(() => game.updateLocation(99999)).toThrow('Invalid system ID');
 
-    const after = game.getState();
+    const after = game.state;
     expect(after.player.currentSystem).toBe(before.player.currentSystem);
     expect(after.world.visitedSystems).toEqual(before.world.visitedSystems);
     expect(after.world.priceKnowledge[99999]).toBeUndefined();
@@ -53,16 +53,16 @@ describe('Jump execution through the coordinator', () => {
 
   it('game.previewJump reports the fuel and days the jump then charges', async () => {
     const dest = game.navigationSystem.getConnectedSystems(SOL)[0];
-    const fuel0 = game.getState().ship.fuel;
-    const day0 = game.getState().player.daysElapsed;
+    const fuel0 = game.state.ship.fuel;
+    const day0 = game.state.player.daysElapsed;
 
     const preview = game.previewJump(dest);
     await game.executeJump(dest);
 
     expect(preview.valid).toBe(true);
     expect(preview.distance).toBeGreaterThan(0);
-    expect(game.getState().ship.fuel).toBeCloseTo(fuel0 - preview.fuelCost);
-    expect(game.getState().player.daysElapsed).toBe(day0 + preview.jumpTime);
+    expect(game.state.ship.fuel).toBeCloseTo(fuel0 - preview.fuelCost);
+    expect(game.state.player.daysElapsed).toBe(day0 + preview.jumpTime);
   });
 
   it('game.getRouteIndicator gives hops and summed jump days for a route', () => {

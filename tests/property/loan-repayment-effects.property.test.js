@@ -68,7 +68,7 @@ describe('Loan Repayment Effects Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up outstanding loan
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           npcState.loanDay = Math.max(0, currentDay - 10); // Loan was granted 10 days ago
 
@@ -113,7 +113,7 @@ describe('Loan Repayment Effects Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up outstanding loan
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           const loanDay = Math.max(0, currentDay - 10); // Loan was granted 10 days ago
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           npcState.loanDay = loanDay;
@@ -131,7 +131,8 @@ describe('Loan Repayment Effects Property Tests', () => {
           expect(result.success).toBe(true);
 
           // NPC state should have loan information cleared
-          const updatedNpcState = testGameCoordinator.getNPCState(npcId);
+          const updatedNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
           expect(updatedNpcState.loanAmount).toBe(null);
           expect(updatedNpcState.loanDay).toBe(null);
         }
@@ -155,7 +156,7 @@ describe('Loan Repayment Effects Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up outstanding loan
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           const loanDay = Math.max(0, currentDay - 10); // Loan was granted 10 days ago
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           npcState.loanDay = loanDay;
@@ -168,7 +169,8 @@ describe('Loan Repayment Effects Property Tests', () => {
 
           // Verify both effects applied together
           const finalState = testGameCoordinator.getState();
-          const updatedNpcState = testGameCoordinator.getNPCState(npcId);
+          const updatedNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
 
           // Both effects should be applied:
           // 1. Player credits decreased by 500
@@ -205,7 +207,7 @@ describe('Loan Repayment Effects Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up outstanding loan
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           const loanDay = Math.max(0, currentDay - 10); // Loan was granted 10 days ago
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           npcState.loanDay = loanDay;
@@ -224,7 +226,8 @@ describe('Loan Repayment Effects Property Tests', () => {
 
           // No state should be modified
           const finalState = testGameCoordinator.getState();
-          const finalNpcState = testGameCoordinator.getNPCState(npcId);
+          const finalNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
 
           expect(finalState.player.credits).toBe(initialPlayerCredits);
           expect(finalNpcState.loanAmount).toBe(
@@ -252,7 +255,7 @@ describe('Loan Repayment Effects Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and ensure no outstanding loan
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.loanAmount = null;
           npcState.loanDay = null;
 
@@ -270,7 +273,8 @@ describe('Loan Repayment Effects Property Tests', () => {
 
           // No state should be modified
           const finalState = testGameCoordinator.getState();
-          const finalNpcState = testGameCoordinator.getNPCState(npcId);
+          const finalNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
 
           expect(finalState.player.credits).toBe(initialPlayerCredits);
           expect(finalNpcState.loanAmount).toBe(null);

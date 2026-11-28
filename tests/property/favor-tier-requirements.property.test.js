@@ -59,7 +59,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         const testGameCoordinator = resetGameState();
 
         // Get NPC state and set reputation
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
         npcState.rep = reputation;
 
         // Test loan request
@@ -96,7 +96,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         const testGameCoordinator = resetGameState();
 
         // Get NPC state and set reputation
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
         npcState.rep = reputation;
 
         // Test storage request
@@ -133,7 +133,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         const testGameCoordinator = resetGameState();
 
         // Get NPC state
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
         // Test with reputation below required tier
         const requiredRep =
@@ -169,7 +169,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         const testGameCoordinator = resetGameState();
 
         // Get NPC state
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
         // Test boundary cases for loan (Trusted tier)
         const loanBoundaryTests = [
@@ -217,7 +217,7 @@ describe('Favor Tier Requirements Property Tests', () => {
           const testGameCoordinator = resetGameState();
 
           // Get NPC state and set reputation
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = reputation;
 
           // Test with invalid favor type - should throw or return unavailable

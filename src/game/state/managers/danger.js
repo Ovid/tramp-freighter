@@ -326,7 +326,7 @@ export class DangerManager extends BaseManager {
    */
   incrementDangerFlag(flagName) {
     this.validateState();
-    const dangerFlags = this.capabilities.getDangerFlags();
+    const dangerFlags = this.capabilities.getOwnState().dangerFlags;
     if (dangerFlags && typeof dangerFlags[flagName] === 'number') {
       dangerFlags[flagName]++;
     }
@@ -353,7 +353,7 @@ export class DangerManager extends BaseManager {
       );
     }
 
-    return this.capabilities.getPlayerFactions()[faction];
+    return this.capabilities.getOwnState().factions[faction];
   }
 
   /**
@@ -377,11 +377,11 @@ export class DangerManager extends BaseManager {
       Math.min(FACTION_CONFIG.MAX, value)
     );
 
-    this.capabilities.getPlayerFactions()[faction] = newRep;
+    this.capabilities.getOwnState().factions[faction] = newRep;
 
     this.log(`${faction} reputation set to ${newRep}`);
     this.capabilities.emit(EVENT_NAMES.FACTION_REP_CHANGED, {
-      ...this.capabilities.getPlayerFactions(),
+      ...this.capabilities.getOwnState().factions,
     });
     this.capabilities.markDirty();
   }
@@ -403,20 +403,20 @@ export class DangerManager extends BaseManager {
       );
     }
 
-    const currentRep = this.capabilities.getPlayerFactions()[faction];
+    const currentRep = this.capabilities.getOwnState().factions[faction];
     const newRep = Math.max(
       FACTION_CONFIG.MIN,
       Math.min(FACTION_CONFIG.MAX, currentRep + amount)
     );
 
-    this.capabilities.getPlayerFactions()[faction] = newRep;
+    this.capabilities.getOwnState().factions[faction] = newRep;
 
     this.log(
       `${faction} reputation changed by ${amount} (${reason}): ${currentRep} -> ${newRep}`
     );
 
     this.capabilities.emit(EVENT_NAMES.FACTION_REP_CHANGED, {
-      ...this.capabilities.getPlayerFactions(),
+      ...this.capabilities.getOwnState().factions,
     });
     this.capabilities.markDirty();
   }

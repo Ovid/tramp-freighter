@@ -46,10 +46,25 @@ describe('BaseManager', () => {
       );
     });
 
-    it('stores capabilities reference', () => {
+    it('stores a copy of the capabilities', () => {
       const caps = makeCapabilities();
       const manager = new BaseManager(caps);
-      expect(manager.capabilities).toBe(caps);
+      expect(manager.capabilities).toEqual(caps);
+    });
+
+    it('hands out writable state only through getOwnState', () => {
+      const own = { fuel: 50 };
+      const other = { credits: 100 };
+      const manager = new BaseManager({
+        getOwnState: () => own,
+        getOther: () => other,
+      });
+
+      manager.capabilities.getOwnState().fuel = 40;
+      expect(own.fuel).toBe(40);
+      expect(() => {
+        manager.capabilities.getOther().credits = 0;
+      }).toThrow(TypeError);
     });
 
     it('sets isTestEnvironment from capabilities', () => {

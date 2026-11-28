@@ -17,7 +17,7 @@ describe('Fuel Cost Display (#33/61/88)', () => {
 
   describe('validateJump uses quirk-aware fuel calculation', () => {
     it('should apply fuel_sipper quirk (-15%) to validated fuel cost', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.quirks = ['fuel_sipper'];
 
       const currentSystem = state.player.currentSystem;
@@ -53,7 +53,7 @@ describe('Fuel Cost Display (#33/61/88)', () => {
     });
 
     it('should apply hot_thruster quirk (+5%) to validated fuel cost', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.quirks = ['hot_thruster'];
 
       const currentSystem = state.player.currentSystem;

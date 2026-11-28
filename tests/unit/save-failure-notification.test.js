@@ -31,7 +31,7 @@ describe('SaveLoadManager emits SAVE_FAILED on save failure', () => {
       world: {},
     };
     const mockCaps = {
-      getFullState: () => mockState,
+      getState: () => mockState,
       restoreState: vi.fn(),
       emit: emitSpy,
       isTestEnvironment: true,

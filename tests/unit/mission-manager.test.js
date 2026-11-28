@@ -41,7 +41,7 @@ describe('MissionManager', () => {
       const result = gsm.acceptMission(testMission);
 
       expect(result.success).toBe(true);
-      const state = gsm.getState();
+      const state = gsm.state;
       expect(state.missions.active).toHaveLength(1);
       expect(state.missions.active[0].id).toBe('test_delivery_001');
       expect(state.missions.active[0].acceptedDay).toBe(0);
@@ -88,7 +88,7 @@ describe('MissionManager', () => {
     });
 
     it('should remove accepted mission from the board', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.missions.board = [
         testMission,
         {

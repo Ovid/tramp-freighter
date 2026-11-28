@@ -25,7 +25,7 @@ function makeCapabilities(mockState, overrides = {}) {
       if (mockState.stats)
         mockState.stats[key] = (mockState.stats[key] || 0) + delta;
     },
-    getDockedSystems: () => mockState.world.narrativeEvents?.dockedSystems,
+    markDocked: vi.fn(),
     getPriceKnowledge: () => mockState.world.priceKnowledge || {},
     updatePriceKnowledge: vi.fn(),
     checkAchievements: vi.fn(),

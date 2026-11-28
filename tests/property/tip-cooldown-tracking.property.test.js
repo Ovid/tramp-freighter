@@ -113,7 +113,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         testGameCoordinator.updateTime(currentDay);
 
         // Set up NPC state for successful tip
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
         npcState.rep = 50; // High enough reputation (Warm tier)
         npcState.lastTipDay = null; // No previous tip
 
@@ -129,7 +129,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         expect(typeof tip).toBe('string');
 
         // Verify lastTipDay was set to current game day
-        const updatedNpcState = testGameCoordinator.getNPCState(npcId);
+        const updatedNpcState =
+          testGameCoordinator.npcManager.getNPCState(npcId);
         expect(updatedNpcState.lastTipDay).toBe(currentDay);
       }),
       { numRuns: 100 }
@@ -166,7 +167,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
           testGameCoordinator.updateTime(initialDay);
 
           // Set up NPC state for successful tip
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = 50; // High enough reputation
           npcState.lastTipDay = null; // No previous tip
 
@@ -188,7 +189,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
           expect(secondTip).toBeNull();
 
           // Verify lastTipDay was not updated
-          const updatedNpcState = testGameCoordinator.getNPCState(npcId);
+          const updatedNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
           expect(updatedNpcState.lastTipDay).toBe(initialDay);
         }
       ),
@@ -229,7 +231,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
           testGameCoordinator.updateTime(initialDay);
 
           // Set up NPC state for successful tip
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = 50; // High enough reputation
           npcState.lastTipDay = null; // No previous tip
 
@@ -252,7 +254,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
           expect(typeof secondTip).toBe('string');
 
           // Verify lastTipDay was updated to new day
-          const updatedNpcState = testGameCoordinator.getNPCState(npcId);
+          const updatedNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
           expect(updatedNpcState.lastTipDay).toBe(newDay);
         }
       ),
@@ -290,8 +293,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         testGameCoordinator.updateTime(currentDay);
 
         // Set up both NPCs for successful tips
-        const npcState1 = testGameCoordinator.getNPCState(npcId1);
-        const npcState2 = testGameCoordinator.getNPCState(npcId2);
+        const npcState1 = testGameCoordinator.npcManager.getNPCState(npcId1);
+        const npcState2 = testGameCoordinator.npcManager.getNPCState(npcId2);
         npcState1.rep = 50;
         npcState2.rep = 50;
         npcState1.lastTipDay = null;
@@ -302,12 +305,14 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         expect(tip1).toBeTruthy();
 
         // Verify first NPC's lastTipDay was updated
-        expect(testGameCoordinator.getNPCState(npcId1).lastTipDay).toBe(
-          currentDay
-        );
+        expect(
+          testGameCoordinator.npcManager.getNPCState(npcId1).lastTipDay
+        ).toBe(currentDay);
 
         // Verify second NPC's lastTipDay was not affected
-        expect(testGameCoordinator.getNPCState(npcId2).lastTipDay).toBeNull();
+        expect(
+          testGameCoordinator.npcManager.getNPCState(npcId2).lastTipDay
+        ).toBeNull();
 
         // Verify second NPC can still provide tip
         const availability2 = testGameCoordinator.canGetTip(npcId2);
@@ -317,12 +322,12 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         expect(tip2).toBeTruthy();
 
         // Verify both NPCs now have lastTipDay set to current day
-        expect(testGameCoordinator.getNPCState(npcId1).lastTipDay).toBe(
-          currentDay
-        );
-        expect(testGameCoordinator.getNPCState(npcId2).lastTipDay).toBe(
-          currentDay
-        );
+        expect(
+          testGameCoordinator.npcManager.getNPCState(npcId1).lastTipDay
+        ).toBe(currentDay);
+        expect(
+          testGameCoordinator.npcManager.getNPCState(npcId2).lastTipDay
+        ).toBe(currentDay);
 
         // Verify both NPCs are now on cooldown
         expect(testGameCoordinator.canGetTip(npcId1).available).toBe(false);
@@ -361,7 +366,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC with low reputation (below Warm tier)
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = lowReputation;
           npcState.lastTipDay = null;
 
@@ -374,7 +379,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
           expect(tip).toBeNull();
 
           // Verify lastTipDay was not modified
-          const updatedNpcState = testGameCoordinator.getNPCState(npcId);
+          const updatedNpcState =
+            testGameCoordinator.npcManager.getNPCState(npcId);
           expect(updatedNpcState.lastTipDay).toBeNull();
         }
       ),

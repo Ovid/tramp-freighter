@@ -175,10 +175,10 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * Add an upgrade to the ship (dev admin only)
+   * Add an upgrade to the ship without charging credits
    *
-   * Used by dev admin panel for testing. Does not charge credits.
-   * Does not add duplicate upgrades.
+   * Used by quest rewards and the dev admin panel. Accepts shop and
+   * quest-only upgrades. Does not add duplicate upgrades.
    *
    * @param {string} upgradeId - Upgrade identifier
    * @returns {Object} { success: boolean, reason: string }
@@ -186,8 +186,7 @@ export class ShipManager extends BaseManager {
   addUpgrade(upgradeId) {
     this.validateState();
 
-    const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-    if (!upgrade) {
+    if (!this.getUpgradeDefinition(upgradeId)) {
       return { success: false, reason: 'Unknown upgrade' };
     }
 
@@ -575,15 +574,18 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * The one writer of the hidden hold. Callers pass a new array; the one in
-   * state is never edited, so an announced hold stays as it was announced.
+   * The one writer of the hidden hold. It stores a copy of each stack, and
+   * the hold in state is never edited, so an announced hold stays as it was
+   * announced.
    *
-   * @param {Array} newHiddenCargo - Replacement hidden hold
+   * @param {Array} newHiddenCargo - Replacement hidden hold; its stacks may
+   *   be read-only views
    */
   updateHiddenCargo(newHiddenCargo) {
     this.validateState();
-    this.capabilities.getOwnState().hiddenCargo = newHiddenCargo;
-    this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, newHiddenCargo);
+    const hold = newHiddenCargo.map((stack) => ({ ...stack }));
+    this.capabilities.getOwnState().hiddenCargo = hold;
+    this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, hold);
   }
 
   // Works on copies of both holds and their stacks, so neither the holds in

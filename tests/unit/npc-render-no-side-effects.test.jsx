@@ -14,7 +14,7 @@ describe('NPC tier display', () => {
   beforeEach(() => {
     cleanup();
     game = createTestGame();
-    game.getState().npcs = {};
+    game.state.npcs = {};
   });
 
   it.each([
@@ -33,7 +33,7 @@ describe('NPC tier display', () => {
   ])('rendering %s leaves NPC state untouched', (_name, element) => {
     const markDirty = vi.spyOn(game, 'markDirty');
     render(<GameProvider game={game}>{element}</GameProvider>);
-    expect(game.getState().npcs).toEqual({});
+    expect(game.state.npcs).toEqual({});
     expect(markDirty).not.toHaveBeenCalled();
   });
 
@@ -47,7 +47,7 @@ describe('NPC tier display', () => {
       expect(game.getServiceDiscount('chen_barnards', service).discount).toBe(
         0
       );
-      expect(game.getState().npcs).toEqual({});
+      expect(game.state.npcs).toEqual({});
       expect(markDirty).not.toHaveBeenCalled();
     }
   );
@@ -55,7 +55,7 @@ describe('NPC tier display', () => {
   it('canGetFreeRepair leaves NPC state untouched', () => {
     const markDirty = vi.spyOn(game, 'markDirty');
     expect(game.canGetFreeRepair('chen_barnards').available).toBe(false);
-    expect(game.getState().npcs).toEqual({});
+    expect(game.state.npcs).toEqual({});
     expect(markDirty).not.toHaveBeenCalled();
   });
 
@@ -65,7 +65,7 @@ describe('NPC tier display', () => {
     npcData.initialRep = 75;
     try {
       expect(game.canGetFreeRepair('chen_barnards').available).toBe(true);
-      expect(game.getState().npcs).toEqual({});
+      expect(game.state.npcs).toEqual({});
     } finally {
       npcData.initialRep = originalRep;
     }
@@ -96,8 +96,8 @@ describe('NPC tier display', () => {
 
   it('getNPCRep returns stored rep, or initial rep without creating state', () => {
     expect(game.getNPCRep('cole_sol')).toBe(-20);
-    expect(game.getState().npcs).toEqual({});
-    game.getNPCState('cole_sol').rep = 42;
+    expect(game.state.npcs).toEqual({});
+    game.npcManager.getNPCState('cole_sol').rep = 42;
     expect(game.getNPCRep('cole_sol')).toBe(42);
   });
 });

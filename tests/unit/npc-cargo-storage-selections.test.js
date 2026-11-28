@@ -20,7 +20,7 @@ describe('NPC cargo storage with selections', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     game = createTestGame();
-    npcState = game.getNPCState(NPC_ID);
+    npcState = game.npcManager.getNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;
     npcState.storedCargo = [];
@@ -66,7 +66,7 @@ describe('NPC cargo storage with selections', () => {
   });
 
   describe('storeCargo', () => {
-    const hold = () => game.getState().ship.cargo;
+    const hold = () => game.state.ship.cargo;
 
     beforeEach(() => {
       game.updateCargo([
@@ -118,7 +118,7 @@ describe('NPC cargo storage with selections', () => {
     it('sets the favor cooldown and marks dirty', () => {
       const spy = vi.spyOn(game, 'markDirty');
       game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 1 }]);
-      expect(npcState.lastFavorDay).toBe(game.getState().player.daysElapsed);
+      expect(npcState.lastFavorDay).toBe(game.state.player.daysElapsed);
       expect(spy).toHaveBeenCalled();
     });
 
@@ -226,7 +226,7 @@ describe('NPC cargo storage with selections', () => {
   });
 
   describe('retrieveCargo', () => {
-    const hold = () => game.getState().ship.cargo;
+    const hold = () => game.state.ship.cargo;
 
     beforeEach(() => {
       game.updateCargo([]);
@@ -305,9 +305,9 @@ describe('NPC cargo storage with selections', () => {
     });
 
     it('counts passenger space against the hold', () => {
-      const capacity = game.getState().ship.cargoCapacity;
+      const capacity = game.state.ship.cargoCapacity;
       game.updateCargo([{ good: 'medicine', qty: capacity - 3, buyPrice: 5 }]);
-      game.getState().missions.active.push({
+      game.state.missions.active.push({
         id: 'p1',
         type: 'passenger',
         requirements: { cargoSpace: 2 },

@@ -59,6 +59,19 @@ describe('NavigationSystem coverage', () => {
     });
   });
 
+  describe('applyJumpDegradation', () => {
+    it('returns the worn condition and leaves the ship it was given unchanged', () => {
+      const ship = { hull: 80, engine: 80, lifeSupport: 80 };
+
+      const worn = NavigationSystem.applyJumpDegradation(ship, 2);
+
+      expect(ship).toEqual({ hull: 80, engine: 80, lifeSupport: 80 });
+      expect(worn.hull).toBeLessThan(80);
+      expect(worn.engine).toBeLessThan(80);
+      expect(worn.lifeSupport).toBeLessThan(80);
+    });
+  });
+
   describe('getConnectedSystems', () => {
     it('returns connected systems using fallback path', () => {
       const connected = nav.getConnectedSystems(0);

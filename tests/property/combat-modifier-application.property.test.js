@@ -77,7 +77,7 @@ describe('Combat Modifier Application Property Tests', () => {
         fc.integer({ min: -100, max: 100 }),
         (encounter, choice, shipModifiers, karma) => {
           // Set up the game state with specific modifiers and karma
-          const currentState = game.getState();
+          const currentState = game.state;
           currentState.ship.quirks = [...shipModifiers.quirks];
           currentState.ship.upgrades = [...shipModifiers.upgrades];
           currentState.player.karma = karma;
@@ -200,7 +200,7 @@ describe('Combat Modifier Application Property Tests', () => {
         fc.constantFrom(-100, -50, 0, 50, 100),
         (encounter, choice, karma) => {
           // Set up the game state with specific karma
-          const currentState = game.getState();
+          const currentState = game.state;
           currentState.player.karma = karma;
           currentState.ship.quirks = []; // No quirks to isolate karma effect
           currentState.ship.upgrades = []; // No upgrades to isolate karma effect

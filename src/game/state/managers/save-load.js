@@ -78,7 +78,7 @@ export class SaveLoadManager extends BaseManager {
    * @returns {boolean} True if the write succeeded
    */
   _forceSave() {
-    const fullState = this.capabilities.getFullState();
+    const fullState = this.capabilities.getState();
     if (!fullState) {
       return false;
     }
