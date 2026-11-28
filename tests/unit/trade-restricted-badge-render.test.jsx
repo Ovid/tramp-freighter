@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
@@ -113,5 +113,32 @@ describe('TradePanel restricted badge rendering', () => {
     );
 
     expect(restrictedGoodNames).not.toContain('Parts');
+  });
+
+  it('explains restrictions once, on the first restricted good, until dismissed', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.removeItem('restrictedExplained');
+
+    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    gsm.initNewGame();
+    gsm.state.player.currentSystem = SOL_SYSTEM_ID; // two restricted goods
+
+    const wrapper = createWrapper(gsm);
+    const { container } = render(<TradePanel onClose={() => {}} />, {
+      wrapper,
+    });
+
+    const restrictedItems = screen
+      .getAllByText('RESTRICTED')
+      .map((b) => b.closest('.good-item'));
+    expect(restrictedItems.length).toBeGreaterThan(1);
+
+    const hints = container.querySelectorAll('.restricted-hint');
+    expect(hints).toHaveLength(1);
+    expect(restrictedItems[0].contains(hints[0])).toBe(true);
+
+    fireEvent.click(screen.getByText('Got it'));
+    expect(container.querySelectorAll('.restricted-hint')).toHaveLength(0);
+    localStorage.removeItem('restrictedExplained');
   });
 });
