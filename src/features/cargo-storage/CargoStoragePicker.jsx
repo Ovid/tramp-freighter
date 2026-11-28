@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent.js';
+import { useGame } from '@context/GameContext.jsx';
+import { useGameEvent } from '@hooks/useGameEvent.js';
 import {
   formatCargoDisplayName,
   pluralizeUnit,
-} from '../../game/utils/string-utils.js';
+} from '@game/utils/string-utils.js';
 import {
   totalUnits,
   remainingLimit,
@@ -13,7 +13,7 @@ import {
   setRowQty,
   buildSelections,
 } from './cargoStorageUtils.js';
-import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '../../game/constants.js';
+import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '@game/constants.js';
 
 /**
  * Lets the player choose which cargo to store with, or retrieve from, an NPC.

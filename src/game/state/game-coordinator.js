@@ -4,10 +4,10 @@ import {
   DEFAULT_PREFERENCES,
   ENDGAME_CONFIG,
   INTELLIGENCE_CONFIG,
-} from '../constants.js';
-import { devLog, devWarn } from '../utils/dev-logger.js';
-import { now } from '../utils/clock.js';
-import { generateEpilogue, generateStats } from '../data/epilogue-data.js';
+} from '@game/constants.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { now } from '@game/utils/clock.js';
+import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { TradingManager } from './managers/trading.js';
 import { ShipManager } from './managers/ship.js';
 import { NPCManager } from './managers/npc.js';
@@ -41,9 +41,9 @@ import {
   applyMigrations,
   addStateDefaults,
 } from './state-validators.js';
-import { NARRATIVE_EVENTS } from '../data/narrative-events.js';
-import { DANGER_EVENTS } from '../data/danger-events.js';
-import { ALL_QUESTS } from '../data/quest-definitions.js';
+import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
+import { DANGER_EVENTS } from '@game/data/danger-events.js';
+import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 
 /**
  * GameCoordinator - Full game state coordination with event-driven reactivity

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { useStarData } from '@hooks/useStarData';
 import {
   validateUpgradePurchase,
   formatUpgradeEffects,
@@ -9,7 +9,7 @@ import {
   getInstalledUpgrades,
   calculateCreditsAfterPurchase,
 } from './upgradesUtils';
-import { SHIP_CONFIG, EVENT_NAMES } from '../../game/constants';
+import { SHIP_CONFIG, EVENT_NAMES } from '@game/constants';
 
 /**
  * UpgradesPanel component for purchasing ship upgrades.

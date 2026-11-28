@@ -1,4 +1,4 @@
-import { NARRATIVE_EVENT_CONFIG } from '../constants.js';
+import { NARRATIVE_EVENT_CONFIG } from '@game/constants.js';
 
 const {
   DANGER_PRIORITY_PIRATE,

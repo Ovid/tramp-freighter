@@ -1,6 +1,6 @@
 import { BaseManager } from './base-manager.js';
-import { FAILURE_CONFIG } from '../../constants.js';
-import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
+import { FAILURE_CONFIG } from '@game/constants.js';
+import { SeededRandom, buildEncounterSeed } from '@game/utils/seeded-random.js';
 
 /**
  * MechanicalFailureManager - Handles ship system failure checks and repairs

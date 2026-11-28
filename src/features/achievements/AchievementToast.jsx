@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
+import { useGame } from '@context/GameContext.jsx';
 import {
   ACHIEVEMENTS_CONFIG,
   EVENT_NAMES,
   NOTIFICATION_CONFIG,
-} from '../../game/constants';
+} from '@game/constants';
 
 /**
  * Toast notification that appears when an achievement is unlocked.

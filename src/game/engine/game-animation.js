@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { ANIMATION_CONFIG } from '../constants.js';
+import { ANIMATION_CONFIG } from '@game/constants.js';
 import { createStarTexture } from './stars.js';
 
 /**

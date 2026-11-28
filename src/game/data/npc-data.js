@@ -19,7 +19,7 @@ import {
   NPC_INITIAL_REPUTATION,
   REPUTATION_BOUNDS,
   ENDGAME_CONFIG,
-} from '../constants.js';
+} from '@game/constants.js';
 
 /**
  * Validates NPC definition structure to prevent runtime errors during game initialization.

@@ -10,7 +10,7 @@ import {
   ENDGAME_CONFIG,
   TANAKA_SUPPLY_CONFIG,
   COLE_DEBT_CONFIG,
-} from '../../constants.js';
+} from '@game/constants.js';
 import {
   hasGoodKarma,
   hasBadKarma,

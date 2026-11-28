@@ -1,5 +1,5 @@
-import { devLog, devWarn } from '../../utils/dev-logger.js';
-import { readOnlyView } from '../read-only-view.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 
 /**
  * Returns a copy of `capabilities` in which every getter except getOwnState

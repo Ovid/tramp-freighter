@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useGame } from '../context/GameContext.jsx';
-import { EVENT_STATE_MAP } from '../game/constants.js';
+import { useGame } from '@context/GameContext.jsx';
+import { EVENT_STATE_MAP } from '@game/constants.js';
 
 /**
  * Custom hook for subscribing to GameCoordinator events.

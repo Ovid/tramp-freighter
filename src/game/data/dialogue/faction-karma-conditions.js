@@ -13,7 +13,7 @@
  * @module dialogue/faction-karma-conditions
  */
 
-import { FACTION_CONFIG, KARMA_CONFIG } from '../../constants.js';
+import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
 
 /**
  * Check if player has minimum faction reputation

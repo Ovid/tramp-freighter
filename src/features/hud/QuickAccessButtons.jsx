@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useAnimationLock } from '../../hooks/useAnimationLock';
-import { useStarData } from '../../hooks/useStarData';
-import { UI_CONFIG, EVENT_NAMES } from '../../game/constants';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useAnimationLock } from '@hooks/useAnimationLock';
+import { useStarData } from '@hooks/useStarData';
+import { UI_CONFIG, EVENT_NAMES } from '@game/constants';
 
 /**
  * QuickAccessButtons component displays quick access buttons for common actions.

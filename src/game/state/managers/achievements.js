@@ -1,6 +1,6 @@
 import { BaseManager } from './base-manager.js';
-import { ACHIEVEMENTS } from '../../data/achievements-data.js';
-import { EVENT_NAMES, REPUTATION_BOUNDS } from '../../constants.js';
+import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
+import { EVENT_NAMES, REPUTATION_BOUNDS } from '@game/constants.js';
 
 export class AchievementsManager extends BaseManager {
   resolveStatPath(statPath) {

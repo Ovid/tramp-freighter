@@ -1,6 +1,6 @@
-import { useGame } from '../context/GameContext';
+import { useGame } from '@context/GameContext';
 import { useGameEvent } from './useGameEvent';
-import { EVENT_NAMES } from '../game/constants.js';
+import { EVENT_NAMES } from '@game/constants.js';
 
 /**
  * Custom hook for jump validation

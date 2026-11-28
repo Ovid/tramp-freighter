@@ -1,4 +1,4 @@
-import { REPUTATION_BOUNDS } from '../constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants.js';
 
 const EPILOGUE_CONFIG = {
   sections: [

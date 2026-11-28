@@ -6,7 +6,7 @@
  * and reusability.
  */
 
-import { SHIP_CONFIG } from '../../game/constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
 
 /**
  * Validates an upgrade purchase.

@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
+import { useGame } from '@context/GameContext';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { useStarData } from '@hooks/useStarData';
 import {
   validateIntelligencePurchase,
   validateRumorPurchase,
@@ -18,9 +18,9 @@ import {
   INTELLIGENCE_CONFIG,
   COMMODITY_TYPES,
   EVENT_NAMES,
-} from '../../game/constants';
-import { capitalizeFirst } from '../../game/utils/string-utils';
-import { getNPCsAtSystem } from '../../game/game-npcs';
+} from '@game/constants';
+import { capitalizeFirst } from '@game/utils/string-utils';
+import { getNPCsAtSystem } from '@game/game-npcs';
 
 /**
  * InfoBrokerPanel component for purchasing market intelligence.

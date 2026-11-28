@@ -3,8 +3,8 @@ import {
   CONDITION_TYPES,
   ENDGAME_CONFIG,
   getFuelPricePerPercent,
-} from '../constants.js';
-import { getReachableSystems } from '../utils/wormhole-graph.js';
+} from '@game/constants.js';
+import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 
 const {
   NARRATIVE_PRIORITY_CRITICAL,

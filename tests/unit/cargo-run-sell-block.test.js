@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { TradingManager } from '@game/state/managers/trading.js';
 
 describe('Trading – mission cargo sell block', () => {
   let manager;
@@ -42,9 +43,6 @@ describe('Trading – mission cargo sell block', () => {
       starData: [{ id: 0, name: 'Sol' }],
     };
 
-    const {
-      TradingManager,
-    } = require('../../src/game/state/managers/trading.js');
     manager = new TradingManager(capabilities);
   });
 

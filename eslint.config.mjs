@@ -33,7 +33,13 @@ const DATE_NOW = {
   message:
     'Game rules must not read the wall clock. Seeds and timestamps use now() from src/game/utils/clock.js.',
 };
-const SRC_SYNTAX = [];
+const SRC_SYNTAX = [
+  {
+    // esquery ends a regex at the first /, so match the leading .. only.
+    selector: 'ImportExpression[source.value=/^\\.\\./]',
+    message: 'Use a path alias (@game, @components, ...).',
+  },
+];
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 
 export default [
@@ -92,6 +98,18 @@ export default [
       'prefer-const': 'error',
       'no-restricted-properties': ['error', MATH_RANDOM],
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../*'],
+              message: 'Use a path alias (@game, @components, ...).',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': srcSyntax(),
     },
   },
 

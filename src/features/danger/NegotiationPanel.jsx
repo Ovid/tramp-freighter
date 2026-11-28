@@ -1,15 +1,15 @@
 import { useState, useMemo } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useGame } from '@context/GameContext.jsx';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@features/portraits/Portrait.jsx';
 import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   EVENT_NAMES,
   BASE_PRICES,
   REPUTATION_BOUNDS,
-} from '../../game/constants.js';
+} from '@game/constants.js';
 import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
 
 /**

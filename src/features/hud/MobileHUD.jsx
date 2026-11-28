@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { EVENT_NAMES, SHIP_CONFIG } from '../../game/constants.js';
-import { getConditionClass } from '../../game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { getConditionClass } from '@game/utils/string-utils.js';
 import { ResourceBar } from './ResourceBar';
 import { DateDisplay } from './DateDisplay';
 import { ShipStatus } from './ShipStatus';

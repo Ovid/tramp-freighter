@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useGame } from '../../context/GameContext';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useGame } from '@context/GameContext';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@features/portraits/Portrait.jsx';
 import { CREDITS_SECTIONS, buildCastList } from './credits-data.js';
-import { CREDITS_CONFIG } from '../../game/constants.js';
+import { CREDITS_CONFIG } from '@game/constants.js';
 import './endgame.css';
 
 export function EndCredits({ onCreditsComplete }) {

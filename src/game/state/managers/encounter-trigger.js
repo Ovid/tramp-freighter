@@ -1,10 +1,10 @@
 import { BaseManager } from './base-manager.js';
-import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '../../constants.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
+import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 import {
   determineThreatLevel,
   determineInspectionSeverity,
-} from '../../utils/calculators.js';
+} from '@game/utils/calculators.js';
 
 /**
  * Decides when danger encounters and narrative events fire, and emits them

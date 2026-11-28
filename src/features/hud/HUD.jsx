@@ -5,7 +5,7 @@ import { LocationDisplay } from './LocationDisplay';
 import { QuickAccessButtons } from './QuickAccessButtons';
 import { ActiveMissions } from './ActiveMissions.jsx';
 import { MobileHUD } from './MobileHUD';
-import { useMobile } from '../../context/MobileContext';
+import { useMobile } from '@context/MobileContext';
 
 /**
  * HUD component composes all HUD sub-components.

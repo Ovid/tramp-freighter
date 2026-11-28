@@ -7,7 +7,7 @@
  * @module dialogue/validation
  */
 
-import { REPUTATION_BOUNDS } from '../../constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants.js';
 
 /**
  * Validates that all required constants are properly defined

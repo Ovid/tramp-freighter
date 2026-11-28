@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
+import { useGameEvent } from '@hooks/useGameEvent';
 import {
   FACTION_CONFIG,
   EVENT_NAMES,
   REPUTATION_BOUNDS,
-} from '../../game/constants.js';
+} from '@game/constants.js';
 import { getKarmaClass } from './dangerDisplayUtils';
 
 /**

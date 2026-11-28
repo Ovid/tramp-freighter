@@ -3,9 +3,9 @@ import {
   SHIP_CONFIG,
   NEW_GAME_DEFAULTS,
   EVENT_NAMES,
-} from '../../constants.js';
-import { pickRandomFrom, seededFallback } from '../../utils/seeded-random.js';
-import { sanitizeShipName } from '../../utils/string-utils.js';
+} from '@game/constants.js';
+import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
+import { sanitizeShipName } from '@game/utils/string-utils.js';
 
 // Same rule as NPC storage selections: a negative qty would move cargo the
 // other way past the capacity check, a fractional one leaves fractional stacks

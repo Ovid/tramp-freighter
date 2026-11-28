@@ -1,7 +1,7 @@
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent.js';
-import { EVENT_NAMES } from '../../game/constants.js';
-import { ACHIEVEMENT_CATEGORIES } from '../../game/data/achievements-data.js';
+import { useGame } from '@context/GameContext.jsx';
+import { useGameEvent } from '@hooks/useGameEvent.js';
+import { EVENT_NAMES } from '@game/constants.js';
+import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
 
 const CATEGORY_DISPLAY_NAMES = {
   exploration: 'Exploration',

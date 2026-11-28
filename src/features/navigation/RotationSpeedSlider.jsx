@@ -1,4 +1,4 @@
-import { VISUAL_CONFIG } from '../../game/constants';
+import { VISUAL_CONFIG } from '@game/constants';
 
 export function RotationSpeedSlider({ value, onChange, className }) {
   return (

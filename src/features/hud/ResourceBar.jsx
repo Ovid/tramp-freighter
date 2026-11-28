@@ -1,5 +1,5 @@
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { EVENT_NAMES } from '../../game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { EVENT_NAMES } from '@game/constants.js';
 
 /**
  * ResourceBar component displays player credits and debt.

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useClickOutside } from '../../hooks/useClickOutside';
+import { useGame } from '@context/GameContext';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useClickOutside } from '@hooks/useClickOutside';
 import {
   SHIP_CONFIG,
   COMMODITY_TYPES,
@@ -11,10 +11,10 @@ import {
   EVENT_NAMES,
   ENDGAME_CONFIG,
   FAILURE_CONFIG,
-} from '../../game/constants.js';
-import { ALL_NPCS } from '../../game/data/npc-data.js';
-import { STAR_DATA } from '../../game/data/star-data.js';
-import { CustomSelect } from '../../components/CustomSelect';
+} from '@game/constants.js';
+import { ALL_NPCS } from '@game/data/npc-data.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { CustomSelect } from '@components/CustomSelect';
 import { DevPanelPreview } from './DevPanelPreview';
 
 /**

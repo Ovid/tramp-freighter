@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
-import { useGame } from '../context/GameContext.jsx';
+import { useGame } from '@context/GameContext.jsx';
 import { useGameEvent } from './useGameEvent.js';
-import { EVENT_NAMES } from '../game/constants.js';
+import { EVENT_NAMES } from '@game/constants.js';
 
 /**
  * Custom hook for dialogue system interactions.

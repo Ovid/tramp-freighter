@@ -9,7 +9,7 @@ import {
   ALPHA_CENTAURI_SYSTEM_ID,
   calculateDistanceFromSol,
   EVENT_NAMES,
-} from '../../constants.js';
+} from '@game/constants.js';
 
 /**
  * DangerManager - Handles danger zone classification and shared encounter state

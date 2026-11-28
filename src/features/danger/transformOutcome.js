@@ -1,4 +1,4 @@
-import { FAILURE_CONFIG } from '../../game/constants.js';
+import { FAILURE_CONFIG } from '@game/constants.js';
 
 /**
  * Transform a raw DangerManager outcome into the shape OutcomePanel expects.

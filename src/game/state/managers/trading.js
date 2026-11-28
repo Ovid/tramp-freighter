@@ -1,6 +1,6 @@
 import { BaseManager } from './base-manager.js';
-import { TradingSystem } from '../../game-trading.js';
-import { InformationBroker } from '../../game-information-broker.js';
+import { TradingSystem } from '@game/game-trading.js';
+import { InformationBroker } from '@game/game-information-broker.js';
 import {
   COMMODITY_TYPES,
   ECONOMY_CONFIG,
@@ -9,7 +9,7 @@ import {
   ALPHA_CENTAURI_SYSTEM_ID,
   EVENT_NAMES,
   INTELLIGENCE_CONFIG,
-} from '../../constants.js';
+} from '@game/constants.js';
 
 /**
  * Trading Manager - Handles all trading operations and market conditions

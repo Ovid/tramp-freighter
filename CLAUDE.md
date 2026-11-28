@@ -35,7 +35,7 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 - **Wall clock.** Game code reads it only through `now()` in `src/game/utils/clock.js` (lint). IDs use the game day, never the time.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`.
 
-Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, `@game`, `@assets`.
+Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, `@game`, `@assets`, `@css` (root `css/`). Lint bans `../` imports in `src`.
 
 ## Coding Standards
 

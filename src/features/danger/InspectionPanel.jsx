@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGame } from '../../context/GameContext.jsx';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGame } from '@context/GameContext.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@features/portraits/Portrait.jsx';
 import { calculateInspectionAnalysis } from './inspectionUtils.js';
-import { formatCargoDisplayName } from '../../game/utils/string-utils.js';
+import { formatCargoDisplayName } from '@game/utils/string-utils.js';
 import {
   INSPECTION_CONFIG,
   EVENT_NAMES,
   REPUTATION_BOUNDS,
-} from '../../game/constants.js';
+} from '@game/constants.js';
 import { getReputationTier } from './dangerDisplayUtils';
 
 /**

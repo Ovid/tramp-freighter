@@ -404,6 +404,7 @@ Defined in `shared-config.js` and used by both Vite and Vitest:
 | `@context` | `src/context/` |
 | `@game` | `src/game/` |
 | `@assets` | `src/assets/` |
+| `@css` | `css/` (root) |
 
 ## Coding Standards
 

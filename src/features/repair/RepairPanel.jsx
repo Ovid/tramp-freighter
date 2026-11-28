@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { useStarData } from '@hooks/useStarData';
 import {
   getSystemCondition,
   getSystemName,
@@ -15,8 +15,8 @@ import {
   REPAIR_CONFIG,
   EVENT_NAMES,
   NPC_BENEFITS_CONFIG,
-} from '../../game/constants';
-import { getNPCsAtSystem } from '../../game/game-npcs';
+} from '@game/constants';
+import { getNPCsAtSystem } from '@game/game-npcs';
 
 /**
  * RepairPanel component for repairing ship systems.

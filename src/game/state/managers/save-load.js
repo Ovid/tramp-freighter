@@ -1,11 +1,11 @@
 import { BaseManager } from './base-manager.js';
-import { UI_CONFIG, EVENT_NAMES } from '../../constants.js';
+import { UI_CONFIG, EVENT_NAMES } from '@game/constants.js';
 import {
   saveGame as saveGameToStorage,
   loadGame as loadGameFromStorage,
   hasSavedGame as checkSavedGame,
   clearSave as clearSaveFromStorage,
-} from '../save-load.js';
+} from '@game/state/save-load.js';
 
 /**
  * SaveLoadManager - Handles game state persistence and loading

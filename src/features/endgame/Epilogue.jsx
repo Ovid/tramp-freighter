@@ -1,9 +1,9 @@
 import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
-import { useGameAction } from '../../hooks/useGameAction.js';
-import { Button } from '../../components/Button.jsx';
+import { useGameAction } from '@hooks/useGameAction.js';
+import { Button } from '@components/Button.jsx';
 import { EndCredits } from './EndCredits.jsx';
-import { gameDayToDate } from '../../game/utils/date-utils.js';
-import { CREDITS_CONFIG } from '../../game/constants.js';
+import { gameDayToDate } from '@game/utils/date-utils.js';
+import { CREDITS_CONFIG } from '@game/constants.js';
 import './endgame.css';
 
 export function Epilogue({ onCreditsComplete }) {

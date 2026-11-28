@@ -9,12 +9,12 @@ import {
   COLE_DEBT_CONFIG,
   DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
-} from '../../constants.js';
-import { TradingSystem } from '../../game-trading.js';
-import { validateAllDialogueTrees } from '../../data/dialogue-trees.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
-import { now } from '../../utils/clock.js';
-import { createDefaultMissionState } from '../state-validators.js';
+} from '@game/constants.js';
+import { TradingSystem } from '@game/game-trading.js';
+import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
+import { now } from '@game/utils/clock.js';
+import { createDefaultMissionState } from '@game/state/state-validators.js';
 
 /**
  * InitializationManager - Handles game initialization and setup

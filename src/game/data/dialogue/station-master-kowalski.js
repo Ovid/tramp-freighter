@@ -12,7 +12,7 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
   COLE_DEBT_CONFIG,
-} from '../../constants.js';
+} from '@game/constants.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({

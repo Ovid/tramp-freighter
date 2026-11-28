@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { EVENT_NAMES, TRADE_CONFIG } from '../../game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
 import {
   calculateRefuelCost,
   calculateDiscountedRefuelCost,
   calculateMaxRefuel,
 } from './refuelUtils';
-import { getNPCsAtSystem } from '../../game/game-npcs';
+import { getNPCsAtSystem } from '@game/game-npcs';
 
 /**
  * RefuelPanel - React component for refueling the ship

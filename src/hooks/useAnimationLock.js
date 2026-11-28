@@ -1,4 +1,4 @@
-import { useGame } from '../context/GameContext';
+import { useGame } from '@context/GameContext';
 
 /**
  * useAnimationLock hook provides access to animation lock state

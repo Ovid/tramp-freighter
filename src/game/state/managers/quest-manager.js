@@ -5,8 +5,8 @@ import {
   EVENT_NAMES,
   TANAKA_SUPPLY_CONFIG,
   calculateDistanceFromSol,
-} from '../../constants.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
+} from '@game/constants.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
 export class QuestManager extends BaseManager {
   constructor(capabilities) {

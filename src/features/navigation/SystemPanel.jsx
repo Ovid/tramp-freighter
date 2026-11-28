@@ -1,17 +1,17 @@
 import { useState, useEffect, useId, useRef } from 'react';
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
-import { useStarmap } from '../../context/StarmapContext';
-import { useNotificationContext } from '../../context/NotificationContext';
-import { useDangerZone } from '../../hooks/useDangerZone';
-import { useJumpValidation } from '../../hooks/useJumpValidation';
-import { restoreFocus } from '../../hooks/useFocusTrap';
-import { DangerWarningDialog } from '../danger/DangerWarningDialog';
-import { Modal } from '../../components/Modal';
-import { getCompanions, starKind } from '../../game/utils/star-systems';
-import { calculateDistanceFromSol, EVENT_NAMES } from '../../game/constants';
+import { useGame } from '@context/GameContext';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { useStarData } from '@hooks/useStarData';
+import { useStarmap } from '@context/StarmapContext';
+import { useNotificationContext } from '@context/NotificationContext';
+import { useDangerZone } from '@hooks/useDangerZone';
+import { useJumpValidation } from '@hooks/useJumpValidation';
+import { restoreFocus } from '@hooks/useFocusTrap';
+import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
+import { Modal } from '@components/Modal';
+import { getCompanions, starKind } from '@game/utils/star-systems';
+import { calculateDistanceFromSol, EVENT_NAMES } from '@game/constants';
 
 /** Lists every star in a multi-star system; renders nothing for a lone star. */
 function SystemStars({ star, starData }) {

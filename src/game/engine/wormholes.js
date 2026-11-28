@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { VISUAL_CONFIG, NAVIGATION_CONFIG } from '../constants.js';
-import { devLog } from '../utils/dev-logger.js';
+import { VISUAL_CONFIG, NAVIGATION_CONFIG } from '@game/constants.js';
+import { devLog } from '@game/utils/dev-logger.js';
 
 // Store wormhole connection objects for dynamic color updates
 const wormholeConnections = [];

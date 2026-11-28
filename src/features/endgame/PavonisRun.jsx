@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { Button } from '../../components/Button.jsx';
+import { useGame } from '@context/GameContext.jsx';
+import { Button } from '@components/Button.jsx';
 import './endgame.css';
 
 const JUMP_SEQUENCE = [

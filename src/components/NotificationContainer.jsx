@@ -1,4 +1,4 @@
-import { useNotificationContext } from '../context/NotificationContext';
+import { useNotificationContext } from '@context/NotificationContext';
 
 const NOTIFICATION_PREFIXES = {
   info: '\u2139 ',

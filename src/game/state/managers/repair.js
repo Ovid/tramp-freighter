@@ -5,7 +5,7 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
   UI_CONFIG,
-} from '../../constants.js';
+} from '@game/constants.js';
 
 const REPAIR_SYSTEMS = ['hull', 'engine', 'lifeSupport'];
 

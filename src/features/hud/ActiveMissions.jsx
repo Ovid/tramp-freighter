@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useGame } from '../../context/GameContext';
-import { ConfirmModal } from '../../components/Modal';
-import { EVENT_NAMES } from '../../game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGame } from '@context/GameContext';
+import { ConfirmModal } from '@components/Modal';
+import { EVENT_NAMES } from '@game/constants.js';
 
 function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {

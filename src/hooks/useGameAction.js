@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useGame } from '../context/GameContext.jsx';
+import { useGame } from '@context/GameContext.jsx';
 import { useTradeActions } from './useTradeActions.js';
 import { useNavigationActions } from './useNavigationActions.js';
 import { useShipActions } from './useShipActions.js';

@@ -1,4 +1,4 @@
-import { KARMA_CONFIG, REPUTATION_BOUNDS } from '../../game/constants';
+import { KARMA_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
 
 /**
  * Get CSS class for karma value display.

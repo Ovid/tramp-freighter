@@ -8,7 +8,7 @@
  */
 import React, { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useFocusTrap } from '@hooks/useFocusTrap';
 
 /**
  * Modal component that renders content in a portal.

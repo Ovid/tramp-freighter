@@ -13,9 +13,9 @@ import {
   zoomIn,
   zoomOut,
   toggleBoundary,
-} from '../../game/engine/scene';
-import { updateConnectionColors } from '../../game/engine/wormholes';
-import { JumpAnimationSystem } from '../../game/engine/game-animation';
+} from '@game/engine/scene';
+import { updateConnectionColors } from '@game/engine/wormholes';
+import { JumpAnimationSystem } from '@game/engine/game-animation';
 import {
   selectStar,
   deselectStar,
@@ -25,8 +25,8 @@ import {
   getSelectedStar,
   updateSelectionRingAnimations,
   _resetState as resetInteractionState,
-} from '../../game/engine/interaction';
-import { updateLabels } from '../../game/engine/stars';
+} from '@game/engine/interaction';
+import { updateLabels } from '@game/engine/stars';
 import {
   isDrag,
   minPickRadiusFor,
@@ -34,12 +34,12 @@ import {
   pxToSpriteScale,
   rotationAngle,
   resolveAutoRotationSpeed,
-} from '../../game/engine/starmap-math';
-import { VISUAL_CONFIG, EVENT_NAMES } from '../../game/constants';
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useStarData } from '../../hooks/useStarData';
-import { useReducedMotion } from '../../hooks/useMediaQuery';
+} from '@game/engine/starmap-math';
+import { VISUAL_CONFIG, EVENT_NAMES } from '@game/constants';
+import { useGame } from '@context/GameContext';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
+import { useReducedMotion } from '@hooks/useMediaQuery';
 import { CameraControls } from './CameraControls';
 
 // Reusable Three.js objects for keyboard rotation (avoid per-keypress allocation)

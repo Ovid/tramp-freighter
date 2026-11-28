@@ -6,9 +6,9 @@ import {
   DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
-} from '../constants.js';
-import { TradingSystem } from '../game-trading.js';
-import { devLog, devWarn } from '../utils/dev-logger.js';
+} from '@game/constants.js';
+import { TradingSystem } from '@game/game-trading.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
 
 /**
  * State Validators Module

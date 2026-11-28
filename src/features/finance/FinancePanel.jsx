@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { COLE_DEBT_CONFIG, EVENT_NAMES } from '../../game/constants';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
+import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants';
 
 const HEAT_TIER_LABELS = {
   low: 'Low',

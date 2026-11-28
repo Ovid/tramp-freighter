@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { STARMAP_CONFIG, VISUAL_CONFIG } from '../constants.js';
+import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/constants.js';
 
 /**
  * OrbitControls still fires `click` after a drag. Comparing the click

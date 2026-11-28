@@ -1,6 +1,6 @@
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { EVENT_NAMES } from '../../game/constants.js';
+import { useGame } from '@context/GameContext';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { EVENT_NAMES } from '@game/constants.js';
 
 /**
  * ShipStatusPanel - React component for displaying ship status

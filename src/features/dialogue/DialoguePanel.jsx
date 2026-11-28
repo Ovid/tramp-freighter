@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useDialogue } from '../../hooks/useDialogue';
-import { useNotificationContext } from '../../context/NotificationContext.jsx';
-import { Modal } from '../../components/Modal.jsx';
-import { CargoStoragePicker } from '../cargo-storage/CargoStoragePicker.jsx';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useDialogue } from '@hooks/useDialogue';
+import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { Modal } from '@components/Modal.jsx';
+import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@features/portraits/Portrait.jsx';
 
 // selectChoice returns no message when the call throws
 const PICKER_FALLBACK_ERROR = 'Something went wrong. Please try again.';

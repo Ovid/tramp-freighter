@@ -1,13 +1,13 @@
 import { useRef } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGame } from '../../context/GameContext';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useClickOutside } from '../../hooks/useClickOutside';
-import { EVENT_NAMES } from '../../game/constants.js';
-import { STAR_DATA } from '../../game/data/star-data';
-import { calculateDistanceFromSol } from '../../game/constants';
-import { getNPCsAtSystem } from '../../game/game-npcs';
-import { Modal } from '../../components/Modal';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGame } from '@context/GameContext';
+import { useGameAction } from '@hooks/useGameAction';
+import { useClickOutside } from '@hooks/useClickOutside';
+import { EVENT_NAMES } from '@game/constants.js';
+import { STAR_DATA } from '@game/data/star-data';
+import { calculateDistanceFromSol } from '@game/constants';
+import { getNPCsAtSystem } from '@game/game-npcs';
+import { Modal } from '@components/Modal';
 
 /**
  * Station menu component.

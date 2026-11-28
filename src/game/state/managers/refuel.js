@@ -1,5 +1,5 @@
 import { BaseManager } from './base-manager.js';
-import { NAVIGATION_CONFIG, getFuelPricePerPercent } from '../../constants.js';
+import { NAVIGATION_CONFIG, getFuelPricePerPercent } from '@game/constants.js';
 
 /**
  * RefuelManager - Manages ship refueling operations

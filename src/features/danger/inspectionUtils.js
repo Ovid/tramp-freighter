@@ -2,7 +2,7 @@ import {
   INSPECTION_CONFIG,
   RESTRICTED_GOODS_CONFIG,
   MISSION_CARGO_TYPES,
-} from '../../game/constants.js';
+} from '@game/constants.js';
 
 /**
  * Check if a good is restricted in a specific zone.

@@ -1,4 +1,4 @@
-import { GAME_START_DATE } from '../constants.js';
+import { GAME_START_DATE } from '@game/constants.js';
 
 /**
  * Converts a game day offset into a calendar date string.

@@ -3,9 +3,9 @@ import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-} from '../../constants.js';
-import { calculateKarmaModifier } from '../../utils/danger-utils.js';
-import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
+} from '@game/constants.js';
+import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
+import { SeededRandom, buildEncounterSeed } from '@game/utils/seeded-random.js';
 
 /**
  * NegotiationManager - Handles pirate negotiation resolution

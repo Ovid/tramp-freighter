@@ -1,6 +1,6 @@
 import { BaseManager } from './base-manager.js';
-import { evaluateCondition } from '../../event-conditions.js';
-import { seededFallback } from '../../utils/seeded-random.js';
+import { evaluateCondition } from '@game/event-conditions.js';
+import { seededFallback } from '@game/utils/seeded-random.js';
 
 /**
  * EventEngineManager — generic event trigger/eligibility/priority engine.

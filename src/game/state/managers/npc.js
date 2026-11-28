@@ -4,10 +4,10 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
   EVENT_NAMES,
-} from '../../constants.js';
-import { ALL_NPCS } from '../../data/npc-data.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
-import { pluralizeUnit } from '../../utils/string-utils.js';
+} from '@game/constants.js';
+import { ALL_NPCS } from '@game/data/npc-data.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
+import { pluralizeUnit } from '@game/utils/string-utils.js';
 
 function totalUnits(stacks) {
   return stacks.reduce((total, stack) => total + stack.qty, 0);

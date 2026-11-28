@@ -1,7 +1,7 @@
 import { BaseManager } from './base-manager.js';
-import { NavigationSystem } from '../../game-navigation.js';
-import { calculateSystemPrices } from '../../utils/calculators.js';
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '../../constants.js';
+import { NavigationSystem } from '@game/game-navigation.js';
+import { calculateSystemPrices } from '@game/utils/calculators.js';
+import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
 
 /**
  * NavigationManager - Manages player location, docking, and system exploration

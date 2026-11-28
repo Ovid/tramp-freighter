@@ -1,4 +1,4 @@
-import { REPAIR_CONFIG } from '../../game/constants.js';
+import { REPAIR_CONFIG } from '@game/constants.js';
 
 /**
  * Get display name for a system type

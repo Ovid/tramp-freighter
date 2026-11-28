@@ -8,8 +8,8 @@
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
 import { useState, useEffect } from 'react';
-import { useGame } from '../../context/GameContext';
-import { ConfirmModal } from '../../components/Modal';
+import { useGame } from '@context/GameContext';
+import { ConfirmModal } from '@components/Modal';
 
 /**
  * TitleScreen component that displays the game title and menu options.

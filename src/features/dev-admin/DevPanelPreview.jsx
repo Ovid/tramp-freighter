@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { PirateEncounterPanel } from '../danger/PirateEncounterPanel';
-import { CombatPanel } from '../danger/CombatPanel';
-import { NegotiationPanel } from '../danger/NegotiationPanel';
-import { InspectionPanel } from '../danger/InspectionPanel';
-import { MechanicalFailurePanel } from '../danger/MechanicalFailurePanel';
-import { DistressCallPanel } from '../danger/DistressCallPanel';
-import { DangerWarningDialog } from '../danger/DangerWarningDialog';
-import { OutcomePanel } from '../danger/OutcomePanel';
+import { PirateEncounterPanel } from '@features/danger/PirateEncounterPanel';
+import { CombatPanel } from '@features/danger/CombatPanel';
+import { NegotiationPanel } from '@features/danger/NegotiationPanel';
+import { InspectionPanel } from '@features/danger/InspectionPanel';
+import { MechanicalFailurePanel } from '@features/danger/MechanicalFailurePanel';
+import { DistressCallPanel } from '@features/danger/DistressCallPanel';
+import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
+import { OutcomePanel } from '@features/danger/OutcomePanel';
 import { PREVIEW_PANELS } from './panelPreviewData';
-import '../../../css/panel/dev-panel-preview.css';
+import '@css/panel/dev-panel-preview.css';
 
 const PANEL_COMPONENTS = {
   PirateEncounterPanel,

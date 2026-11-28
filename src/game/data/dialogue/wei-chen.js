@@ -11,7 +11,7 @@ import {
   REPUTATION_BOUNDS,
   ENDGAME_CONFIG,
   TANAKA_SUPPLY_CONFIG,
-} from '../../constants.js';
+} from '@game/constants.js';
 import {
   hasFactionRep,
   hasGoodKarma,

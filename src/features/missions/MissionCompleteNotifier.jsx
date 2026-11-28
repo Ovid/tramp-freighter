@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { Modal } from '../../components/Modal';
-import { EVENT_NAMES, PASSENGER_CONFIG } from '../../game/constants.js';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { Modal } from '@components/Modal';
+import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
 
 const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
 

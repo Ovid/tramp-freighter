@@ -7,7 +7,7 @@
  * @module dialogue/father-okonkwo
  */
 
-import { REPUTATION_BOUNDS } from '../../constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants.js';
 
 /**
  * Father Okonkwo Dialogue Tree - Chaplain at Ross 154

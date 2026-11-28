@@ -1,6 +1,6 @@
 import { BaseManager } from './base-manager.js';
-import { SHIP_CONFIG, EVENT_NAMES } from '../../constants.js';
-import { devWarn } from '../../utils/dev-logger.js';
+import { SHIP_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { devWarn } from '@game/utils/dev-logger.js';
 
 /**
  * StateManager - Core state access and mutation operations

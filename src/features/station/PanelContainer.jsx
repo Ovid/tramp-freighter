@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { TradePanel } from '../trade/TradePanel';
-import { RefuelPanel } from '../refuel/RefuelPanel';
-import { RepairPanel } from '../repair/RepairPanel';
-import { UpgradesPanel } from '../upgrades/UpgradesPanel';
-import { InfoBrokerPanel } from '../info-broker/InfoBrokerPanel';
-import { CargoManifestPanel } from '../cargo/CargoManifestPanel';
-import { ShipStatusPanel } from '../ship-status/ShipStatusPanel';
-import { DialoguePanel } from '../dialogue/DialoguePanel';
-import { MissionBoardPanel } from '../missions/MissionBoardPanel.jsx';
-import { FinancePanel } from '../finance/FinancePanel';
+import { TradePanel } from '@features/trade/TradePanel';
+import { RefuelPanel } from '@features/refuel/RefuelPanel';
+import { RepairPanel } from '@features/repair/RepairPanel';
+import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
+import { InfoBrokerPanel } from '@features/info-broker/InfoBrokerPanel';
+import { CargoManifestPanel } from '@features/cargo/CargoManifestPanel';
+import { ShipStatusPanel } from '@features/ship-status/ShipStatusPanel';
+import { DialoguePanel } from '@features/dialogue/DialoguePanel';
+import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
+import { FinancePanel } from '@features/finance/FinancePanel';
 
 /**
  * Panel container component.
