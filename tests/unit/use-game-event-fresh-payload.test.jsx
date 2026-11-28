@@ -16,8 +16,8 @@ describe('useGameEvent sees each in-place slice change', () => {
 
   beforeEach(() => {
     game = createTestGame();
-    game.getState().player.credits = 100000;
-    game.getState().ship.quirks = [];
+    game.state.player.credits = 100000;
+    game.state.ship.quirks = [];
   });
 
   const watch = (eventName) =>

@@ -9,12 +9,12 @@ describe('Mission Route Saturation', () => {
   });
 
   it('should initialize completionHistory as empty array', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     expect(state.missions.completionHistory).toEqual([]);
   });
 
   it('should record completion history entry when mission is completed', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.player.currentSystem = 1;
 
     state.missions.active.push({
@@ -51,7 +51,7 @@ describe('Mission Route Saturation', () => {
   });
 
   it('should prune stale history entries during board refresh', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.missions.completionHistory = [
       { from: 0, to: 1, day: 1 },
       { from: 0, to: 1, day: 50 },
@@ -67,7 +67,7 @@ describe('Mission Route Saturation', () => {
   });
 
   it('should cap completionHistory at SATURATION_MAX_HISTORY', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.player.daysElapsed = 100;
     // All 55 entries on the current day so none are pruned by the window filter
     state.missions.completionHistory = Array.from({ length: 55 }, () => ({

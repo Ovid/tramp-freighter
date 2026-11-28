@@ -50,7 +50,7 @@ describe('Hidden Cargo Separation Property Tests', () => {
         ),
         (regularCargo, hiddenCargo) => {
           // Set up ship state with both regular and hidden cargo
-          const state = game.getState();
+          const state = game.state;
           state.ship.cargo = [...regularCargo];
           state.ship.hiddenCargo = [...hiddenCargo];
 
@@ -144,7 +144,7 @@ describe('Hidden Cargo Separation Property Tests', () => {
         ),
         (regularCargo, hiddenCargo) => {
           // Set up ship state with both regular and hidden cargo
-          const state = game.getState();
+          const state = game.state;
           state.ship.cargo = [...regularCargo];
           state.ship.hiddenCargo = [...hiddenCargo];
 

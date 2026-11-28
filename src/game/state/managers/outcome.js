@@ -157,7 +157,9 @@ export class OutcomeManager extends BaseManager {
    * @returns {Object[]}
    */
   mergeSalvage(state, rewardCargo, salvageMessages) {
-    const cargo = [...state.ship.cargo];
+    // Copy each stack: state is a read-only view, and its stacks would be
+    // stored back into the hold as views.
+    const cargo = state.ship.cargo.map((stack) => ({ ...stack }));
     // Passengers take hold space too; getCargoRemaining counts them
     let availableSpace = this.capabilities.getCargoRemaining();
 

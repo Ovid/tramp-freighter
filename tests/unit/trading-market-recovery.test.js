@@ -38,7 +38,7 @@ describe('TradingManager market recovery and price knowledge', () => {
 
   describe('applyMarketRecovery', () => {
     it('should decay surplus values by recovery factor for 1 day', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const systemId = state.player.currentSystem;
       state.world.marketConditions[systemId] = { grain: 50 };
 
@@ -52,7 +52,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should decay deficit (negative) values by recovery factor for 1 day', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const systemId = state.player.currentSystem;
       state.world.marketConditions[systemId] = { ore: -40 };
 
@@ -66,7 +66,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should prune entries below threshold after decay', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const systemId = state.player.currentSystem;
       // A value small enough that after 1 day of decay it falls below threshold
       // threshold = 1.0, so value * 0.9 < 1.0 means value < 1.0/0.9 ≈ 1.11
@@ -80,7 +80,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should remove empty system entries after all goods pruned', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.marketConditions[999] = { grain: 0.5, ore: 0.8 };
 
       gsm.applyMarketRecovery(1);
@@ -90,7 +90,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should apply compound decay for multi-day recovery', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const systemId = state.player.currentSystem;
       state.world.marketConditions[systemId] = { tritium: 100 };
 
@@ -106,7 +106,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should be a no-op when marketConditions is empty object', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.marketConditions = {};
 
       gsm.applyMarketRecovery(1);
@@ -115,7 +115,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should throw when marketConditions is missing', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.marketConditions = undefined;
 
       expect(() => gsm.applyMarketRecovery(1)).toThrow(
@@ -130,7 +130,7 @@ describe('TradingManager market recovery and price knowledge', () => {
 
   describe('incrementPriceKnowledgeStaleness', () => {
     it('should increment lastVisit for all systems by default 1 day', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // Set up price knowledge for two systems
       state.world.priceKnowledge = {
         0: { lastVisit: 0, prices: {}, source: 'visited' },
@@ -144,7 +144,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should increment by custom number of days', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = {
         0: { lastVisit: 2, prices: {}, source: 'visited' },
         13: { lastVisit: 0, prices: {}, source: 'visited' },
@@ -157,7 +157,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should emit PRICE_KNOWLEDGE_CHANGED event', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = {
         0: { lastVisit: 0, prices: {}, source: 'visited' },
       };
@@ -174,7 +174,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should throw when priceKnowledge is missing', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = undefined;
 
       expect(() => gsm.incrementPriceKnowledgeStaleness()).toThrow(
@@ -189,7 +189,7 @@ describe('TradingManager market recovery and price knowledge', () => {
 
   describe('recalculatePricesForKnownSystems', () => {
     it('should update prices for known systems using TradingSystem.calculatePrice', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // Record initial prices at Sol
       gsm.recordVisitedPrices();
 
@@ -213,7 +213,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should preserve lastVisit and source metadata', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = {
         0: {
           lastVisit: 10,
@@ -243,7 +243,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should return early (no-op) when priceKnowledge is null/undefined', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = null;
 
       // Should not throw
@@ -251,7 +251,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should throw when activeEvents is missing', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = {
         0: { lastVisit: 0, prices: {}, source: 'visited' },
       };
@@ -263,7 +263,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should throw when marketConditions is missing', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.priceKnowledge = {
         0: { lastVisit: 0, prices: {}, source: 'visited' },
       };
@@ -275,7 +275,7 @@ describe('TradingManager market recovery and price knowledge', () => {
     });
 
     it('should skip systems not found in starData (unknown system IDs)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const unknownSystemId = 9999;
       state.world.priceKnowledge = {
         [unknownSystemId]: {

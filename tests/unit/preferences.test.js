@@ -18,7 +18,7 @@ describe('Preferences', () => {
   });
 
   it('initializes with default preferences on new game', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     expect(state.preferences).toEqual(DEFAULT_PREFERENCES);
     expect(state.preferences.jumpWarningsEnabled).toBe(true);
   });
@@ -66,13 +66,13 @@ describe('Preferences', () => {
   it('useGameEvent extractStateForEvent returns preferences from state', () => {
     // Regression: PREFERENCES_CHANGED was missing from the eventStateMap,
     // so useGameEvent returned null on mount and the preference was ignored
-    const state = gsm.getState();
+    const state = gsm.state;
     gsm.setPreference('jumpWarningsEnabled', false);
     expect(state.preferences.jumpWarningsEnabled).toBe(false);
   });
 
   it('old saves without preferences get defaults via addStateDefaults', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     delete state.preferences;
 
     const gsm2 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);

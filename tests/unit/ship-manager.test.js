@@ -52,7 +52,7 @@ describe('ShipManager', () => {
 
       gsm.shipManager.updateShipName('Nebula Runner');
 
-      const state = gsm.getState();
+      const state = gsm.state;
       expect(state.ship.name).toBe('Nebula Runner');
       expect(events).toHaveLength(1);
       expect(events[0]).toBe('Nebula Runner');
@@ -144,7 +144,7 @@ describe('ShipManager', () => {
     });
 
     it('addQuirk adds quirk and emits event', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // Clear existing quirks so we can add a known one
       state.ship.quirks = [];
 
@@ -160,7 +160,7 @@ describe('ShipManager', () => {
     });
 
     it('addQuirk rejects duplicate', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.quirks = ['fuel_sipper'];
 
       const result = gsm.shipManager.addQuirk('fuel_sipper');
@@ -183,7 +183,7 @@ describe('ShipManager', () => {
     });
 
     it('removeQuirk removes and emits event', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.quirks = ['leaky_seals', 'hot_thruster'];
 
       const events = [];
@@ -199,7 +199,7 @@ describe('ShipManager', () => {
     });
 
     it('removeQuirk rejects if not installed', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.quirks = [];
 
       const result = gsm.shipManager.removeQuirk('fuel_sipper');
@@ -220,7 +220,7 @@ describe('ShipManager', () => {
     it('updateShipCondition clamps values to [0, 100]', () => {
       gsm.shipManager.updateShipCondition(150, -20, 200);
 
-      const state = gsm.getState();
+      const state = gsm.state;
       expect(state.ship.hull).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
       expect(state.ship.engine).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MIN);
       expect(state.ship.lifeSupport).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
@@ -291,7 +291,7 @@ describe('ShipManager', () => {
 
   describe('Upgrades', () => {
     it('validateUpgradePurchase - valid purchase', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 10000;
       state.ship.upgrades = [];
 
@@ -307,7 +307,7 @@ describe('ShipManager', () => {
     });
 
     it('validateUpgradePurchase - already installed', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = ['extended_tank'];
 
       const result = gsm.shipManager.validateUpgradePurchase('extended_tank');
@@ -316,7 +316,7 @@ describe('ShipManager', () => {
     });
 
     it('validateUpgradePurchase - insufficient credits', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 1;
       state.ship.upgrades = [];
 
@@ -354,7 +354,7 @@ describe('ShipManager', () => {
     });
 
     it('purchaseUpgrade deducts credits and installs', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 10000;
       state.ship.upgrades = [];
 
@@ -368,7 +368,7 @@ describe('ShipManager', () => {
     });
 
     it('purchaseUpgrade emits UPGRADES_CHANGED', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.credits = 10000;
       state.ship.upgrades = [];
 
@@ -475,7 +475,7 @@ describe('ShipManager', () => {
     });
 
     it('calculateShipCapabilities with no upgrades returns base values', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = [];
 
       const capabilities = gsm.shipManager.calculateShipCapabilities();
@@ -489,7 +489,7 @@ describe('ShipManager', () => {
     });
 
     it('calculateShipCapabilities treats the Range Extender as a known upgrade', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = ['range_extender'];
       const warnSpy = vi.spyOn(gsm.shipManager, 'warn');
 
@@ -500,7 +500,7 @@ describe('ShipManager', () => {
     });
 
     it('calculateShipCapabilities with expanded_hold increases cargo', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = ['expanded_hold'];
 
       const capabilities = gsm.shipManager.calculateShipCapabilities();
@@ -517,7 +517,7 @@ describe('ShipManager', () => {
     });
 
     it('getFuelCapacity returns 100 base, 150 with extended_tank', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = [];
 
       expect(gsm.shipManager.getFuelCapacity()).toBe(100);
@@ -531,7 +531,7 @@ describe('ShipManager', () => {
 
   describe('Hidden Cargo', () => {
     it('moveToHiddenCargo succeeds with smuggler_panels installed', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = ['smuggler_panels'];
       state.ship.hiddenCargoCapacity = 10;
       // Ensure cargo has grain
@@ -562,7 +562,7 @@ describe('ShipManager', () => {
     });
 
     it('moveToHiddenCargo fails without hidden cargo capacity', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = [];
       state.ship.hiddenCargo = [];
       state.ship.cargo = [
@@ -582,7 +582,7 @@ describe('ShipManager', () => {
     });
 
     it('moveToHiddenCargo fails for an invalid stack index', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = ['smuggler_panels'];
       state.ship.hiddenCargo = [];
       state.ship.cargo = [];
@@ -666,7 +666,7 @@ describe('ShipManager', () => {
     });
 
     it('moveToRegularCargo succeeds', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = [];
       state.ship.cargoCapacity = 50;
       state.ship.cargo = [];
@@ -694,7 +694,7 @@ describe('ShipManager', () => {
     });
 
     it('moveToRegularCargo fails if not enough space', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = [];
       state.ship.cargoCapacity = 5;
       // Fill regular cargo to capacity
@@ -727,7 +727,7 @@ describe('ShipManager', () => {
     it.each([0, -2, 1.5, NaN])(
       'moveToHiddenCargo rejects quantity %s without moving cargo',
       (qty) => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.ship.upgrades = ['smuggler_panels'];
         state.ship.cargo = [{ good: 'ore', qty: 5, buyPrice: 15 }];
         state.ship.hiddenCargo = [{ good: 'grain', qty: 2, buyPrice: 10 }];
@@ -749,7 +749,7 @@ describe('ShipManager', () => {
     it.each([0, -2, 1.5, NaN])(
       'moveToRegularCargo rejects quantity %s without moving cargo',
       (qty) => {
-        const state = gsm.getState();
+        const state = gsm.state;
         state.ship.cargo = [{ good: 'grain', qty: 2, buyPrice: 10 }];
         state.ship.hiddenCargo = [{ good: 'ore', qty: 5, buyPrice: 15 }];
 
@@ -768,7 +768,7 @@ describe('ShipManager', () => {
     );
 
     it('moveToRegularCargo counts passenger space against the hold', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.upgrades = [];
       state.ship.cargoCapacity = 5;
       state.ship.cargo = [];
@@ -880,7 +880,7 @@ describe('ShipManager', () => {
 
   describe('removeCargoForMission', () => {
     it('removes from end of cargo array first', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -911,7 +911,7 @@ describe('ShipManager', () => {
     });
 
     it('returns failure if not enough quantity', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',

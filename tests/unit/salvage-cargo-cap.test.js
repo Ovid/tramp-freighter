@@ -12,7 +12,7 @@ describe('Salvage Cargo Cap (#55/56)', () => {
   });
 
   it('should cap salvage cargo to available space with partial-fit message', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     // Fill cargo to 48/50
     state.ship.cargo = [
       { good: 'grain', qty: 48, buyPrice: 10, buySystemName: 'Sol' },
@@ -71,7 +71,7 @@ describe('Salvage Cargo Cap (#55/56)', () => {
   });
 
   it('should show partial salvage message when only 1 of multiple fits', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.ship.cargo = [
       { good: 'grain', qty: 49, buyPrice: 10, buySystemName: 'Sol' },
     ];
@@ -95,7 +95,7 @@ describe('Salvage Cargo Cap (#55/56)', () => {
   });
 
   it('should salvage nothing when hold is full with full-hold message', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.ship.cargo = [
       { good: 'grain', qty: 50, buyPrice: 10, buySystemName: 'Sol' },
     ];
@@ -126,7 +126,7 @@ describe('Salvage Cargo Cap (#55/56)', () => {
   });
 
   it('should salvage full amount when space is sufficient (no extra message)', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.ship.cargo = [
       { good: 'grain', qty: 20, buyPrice: 10, buySystemName: 'Sol' },
     ];

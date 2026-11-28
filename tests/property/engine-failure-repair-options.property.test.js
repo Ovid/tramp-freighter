@@ -67,7 +67,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
         fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
         (initialEngine, initialCredits, daysElapsed) => {
           // Set up game state
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.engine = initialEngine;
           gameState.player.credits = initialCredits;
           gameState.player.daysElapsed = daysElapsed;
@@ -118,7 +118,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
         fc.integer({ min: 1000, max: 10000 }), // initial credits (ensure enough for cost)
         (initialEngine, initialCredits) => {
           // Set up game state
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.engine = initialEngine;
           gameState.player.credits = initialCredits;
 
@@ -155,7 +155,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
         fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
         (initialEngine, initialCredits, daysElapsed) => {
           // Set up game state
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.engine = initialEngine;
           gameState.player.credits = initialCredits;
           gameState.player.daysElapsed = daysElapsed;
@@ -204,7 +204,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
         fc.integer({ min: 1, max: 10 }), // cargo count
         (initialHull, cargoCount) => {
           // Set up game state with cargo
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.hull = initialHull;
           gameState.ship.cargo = Array(cargoCount).fill({
             type: 'electronics',
@@ -239,7 +239,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
         fc.integer({ min: 0, max: 100 }), // initial life support condition
         (initialLifeSupport) => {
           // Set up game state
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.lifeSupport = initialLifeSupport;
 
           // Create life support failure
@@ -275,7 +275,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
               !['hull_breach', 'engine_failure', 'life_support'].includes(s)
           ),
         (unknownFailureType) => {
-          const gameState = game.getState();
+          const gameState = game.state;
 
           expect(() => {
             game.mechanicalFailureManager.resolveMechanicalFailure(
@@ -300,7 +300,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
               !['emergency_restart', 'call_for_help', 'jury_rig'].includes(s)
           ),
         (unknownChoice) => {
-          const gameState = game.getState();
+          const gameState = game.state;
 
           expect(() => {
             game.mechanicalFailureManager.resolveMechanicalFailure(

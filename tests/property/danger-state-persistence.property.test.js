@@ -50,7 +50,7 @@ describe('Danger System State Persistence', () => {
         game.saveLoadManager.setLastSaveTime(0);
 
         // Set karma to test value
-        game.getState().player.karma = karmaValue;
+        game.state.player.karma = karmaValue;
 
         // Save and load
         const saveResult = game.saveGame();
@@ -60,7 +60,7 @@ describe('Danger System State Persistence', () => {
         expect(loadResult).not.toBeNull();
 
         // Verify karma is preserved
-        const loadedKarma = game.getState().player.karma;
+        const loadedKarma = game.state.player.karma;
         expect(loadedKarma).toBe(karmaValue);
       }),
       { numRuns: 100 }
@@ -81,7 +81,7 @@ describe('Danger System State Persistence', () => {
           game.saveLoadManager.setLastSaveTime(0);
 
           // Set faction reputations to test values
-          game.getState().player.factions = { ...factionReps };
+          game.state.player.factions = { ...factionReps };
 
           // Save and load
           const saveResult = game.saveGame();
@@ -91,7 +91,7 @@ describe('Danger System State Persistence', () => {
           expect(loadResult).not.toBeNull();
 
           // Verify all faction reputations are preserved
-          const loadedFactions = game.getState().player.factions;
+          const loadedFactions = game.state.player.factions;
           expect(loadedFactions.authorities).toBe(factionReps.authorities);
           expect(loadedFactions.traders).toBe(factionReps.traders);
           expect(loadedFactions.outlaws).toBe(factionReps.outlaws);
@@ -127,7 +127,7 @@ describe('Danger System State Persistence', () => {
           game.saveLoadManager.setLastSaveTime(0);
 
           // Set hidden cargo to test values
-          game.getState().ship.hiddenCargo = [...hiddenCargoItems];
+          game.state.ship.hiddenCargo = [...hiddenCargoItems];
 
           // Save and load
           const saveResult = game.saveGame();
@@ -137,7 +137,7 @@ describe('Danger System State Persistence', () => {
           expect(loadResult).not.toBeNull();
 
           // Verify hidden cargo is preserved
-          const loadedHiddenCargo = game.getState().ship.hiddenCargo;
+          const loadedHiddenCargo = game.state.ship.hiddenCargo;
           expect(loadedHiddenCargo).toEqual(hiddenCargoItems);
         }
       ),
@@ -162,12 +162,12 @@ describe('Danger System State Persistence', () => {
           game.saveLoadManager.setLastSaveTime(0);
 
           // Initialize world.dangerFlags if it doesn't exist
-          if (!game.getState().world.dangerFlags) {
-            game.getState().world.dangerFlags = {};
+          if (!game.state.world.dangerFlags) {
+            game.state.world.dangerFlags = {};
           }
 
           // Set danger flags to test values
-          game.getState().world.dangerFlags = { ...dangerFlags };
+          game.state.world.dangerFlags = { ...dangerFlags };
 
           // Save and load
           const saveResult = game.saveGame();
@@ -177,7 +177,7 @@ describe('Danger System State Persistence', () => {
           expect(loadResult).not.toBeNull();
 
           // Verify danger flags are preserved
-          const loadedDangerFlags = game.getState().world.dangerFlags;
+          const loadedDangerFlags = game.state.world.dangerFlags;
           expect(loadedDangerFlags).toEqual(dangerFlags);
         }
       ),
@@ -228,17 +228,17 @@ describe('Danger System State Persistence', () => {
           game.saveLoadManager.setLastSaveTime(0);
 
           // Set all danger system state to test values
-          game.getState().player.karma = dangerState.karma;
-          game.getState().player.factions = {
+          game.state.player.karma = dangerState.karma;
+          game.state.player.factions = {
             ...dangerState.factions,
           };
-          game.getState().ship.hiddenCargo = [...dangerState.hiddenCargo];
+          game.state.ship.hiddenCargo = [...dangerState.hiddenCargo];
 
           // Initialize world.dangerFlags if it doesn't exist
-          if (!game.getState().world.dangerFlags) {
-            game.getState().world.dangerFlags = {};
+          if (!game.state.world.dangerFlags) {
+            game.state.world.dangerFlags = {};
           }
-          game.getState().world.dangerFlags = {
+          game.state.world.dangerFlags = {
             ...dangerState.dangerFlags,
           };
 
@@ -250,7 +250,7 @@ describe('Danger System State Persistence', () => {
           expect(loadResult).not.toBeNull();
 
           // Verify all danger system state is preserved
-          const loadedState = game.getState();
+          const loadedState = game.state;
           expect(loadedState.player.karma).toBe(dangerState.karma);
           expect(loadedState.player.factions).toEqual(dangerState.factions);
           expect(loadedState.ship.hiddenCargo).toEqual(dangerState.hiddenCargo);

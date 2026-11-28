@@ -56,7 +56,7 @@ function createTestGameState(baseState, overrides = {}, game) {
 
   // Sync internal state so capabilities read consistent values
   if (game) {
-    const internalState = game.getState();
+    const internalState = game.state;
     if (overrides.player?.currentSystem !== undefined) {
       internalState.player.currentSystem = overrides.player.currentSystem;
     }
@@ -101,7 +101,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
       fc.property(
         fc.integer({ min: 1, max: 5 }), // Number of restricted goods
         (restrictedGoodsCount) => {
-          const gameState = game.getState();
+          const gameState = game.state;
 
           // Use goods that are actually restricted at system 0 (Sol, safe zone)
           // Safe zone restricts: electronics; core system restricts: parts
@@ -166,7 +166,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }), // System ID
         fc.integer({ min: 1, max: 3 }), // Number of hidden cargo items
         (systemId, hiddenCargoCount) => {
-          const gameState = game.getState();
+          const gameState = game.state;
           const zone = game.getDangerZone(systemId);
 
           // Create hidden cargo
@@ -250,7 +250,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
       fc.property(
         fc.integer({ min: 0, max: 500 }), // Vary daysElapsed to get different seeded RNG values
         (daysElapsed) => {
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.player.daysElapsed = daysElapsed;
           const testGameState = createTestGameState(gameState);
 
@@ -302,7 +302,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
       fc.property(
         fc.constant(0), // placeholder for property-based test structure
         () => {
-          const gameState = game.getState();
+          const gameState = game.state;
           const testGameState = createTestGameState(gameState);
 
           const outcome = game.resolveInspection('flee', testGameState);
@@ -333,7 +333,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
       fc.property(
         fc.integer({ min: 0, max: STAR_DATA.length - 1 }), // System ID
         (systemId) => {
-          const gameState = game.getState();
+          const gameState = game.state;
           const zone = game.getDangerZone(systemId);
 
           // Create hidden cargo
@@ -422,7 +422,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
         fc.boolean(), // Has restricted goods
         fc.boolean(), // Has hidden cargo
         (hasRestrictedGoods, hasHiddenCargo) => {
-          const gameState = game.getState();
+          const gameState = game.state;
 
           // Use actually restricted goods for system 0 (Sol, safe zone)
           const cargo = hasRestrictedGoods

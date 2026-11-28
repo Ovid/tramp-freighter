@@ -135,7 +135,7 @@ describe('State ownership safety net', () => {
     it('accepting a cargo run loads its cargo and completing it removes that cargo from both holds', () => {
       game.getShip().upgrades = ['smuggler_panels'];
       game.updateCargo([stack('ore', 2)]);
-      const here = game.getState().player.currentSystem;
+      const here = game.state.player.currentSystem;
       const mission = {
         id: 'cargo_run_test',
         type: 'delivery',
@@ -209,7 +209,7 @@ describe('State ownership safety net', () => {
         dialogue: _dialogue,
         meta: _meta,
         ...rest
-      } = structuredClone(g.getState());
+      } = structuredClone(g.state);
       return rest;
     };
 

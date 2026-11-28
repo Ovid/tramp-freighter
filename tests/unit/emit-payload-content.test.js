@@ -17,13 +17,13 @@ describe('emitted slice payloads match state', () => {
 
   beforeEach(() => {
     game = createTestGame();
-    game.getState().player.credits = 100000;
+    game.state.player.credits = 100000;
   });
 
   it('addUpgrade emits the installed upgrades', () => {
     capture(EVENT_NAMES.UPGRADES_CHANGED);
     game.addUpgrade('extended_tank');
-    expect(last).toEqual(game.getState().ship.upgrades);
+    expect(last).toEqual(game.state.ship.upgrades);
     expect(last).toContain('extended_tank');
   });
 
@@ -38,12 +38,12 @@ describe('emitted slice payloads match state', () => {
   it('purchaseUpgrade emits the installed upgrades', () => {
     capture(EVENT_NAMES.UPGRADES_CHANGED);
     game.purchaseUpgrade('extended_tank');
-    expect(last).toEqual(game.getState().ship.upgrades);
+    expect(last).toEqual(game.state.ship.upgrades);
     expect(last).toContain('extended_tank');
   });
 
   it('addQuirk and removeQuirk emit the current quirks', () => {
-    game.getState().ship.quirks = [];
+    game.state.ship.quirks = [];
     capture(EVENT_NAMES.QUIRKS_CHANGED);
     game.addQuirk('sticky_seal');
     expect(last).toEqual(['sticky_seal']);
@@ -54,7 +54,7 @@ describe('emitted slice payloads match state', () => {
   it('updatePriceKnowledge emits the price knowledge', () => {
     capture(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
     game.updatePriceKnowledge(4, { grain: 10 }, 3);
-    expect(last).toEqual(game.getState().world.priceKnowledge);
+    expect(last).toEqual(game.state.world.priceKnowledge);
     expect(last[4]).toMatchObject({ lastVisit: 3, prices: { grain: 10 } });
   });
 
@@ -62,21 +62,21 @@ describe('emitted slice payloads match state', () => {
     game.updatePriceKnowledge(4, { grain: 10 }, 3);
     capture(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
     game.incrementPriceKnowledgeStaleness(2);
-    expect(last).toEqual(game.getState().world.priceKnowledge);
+    expect(last).toEqual(game.state.world.priceKnowledge);
     expect(last[4].lastVisit).toBe(5);
   });
 
   it('recalculatePricesForKnownSystems emits the recalculated knowledge', () => {
     capture(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
     game.recalculatePricesForKnownSystems();
-    expect(last).toEqual(game.getState().world.priceKnowledge);
+    expect(last).toEqual(game.state.world.priceKnowledge);
   });
 
   it('purchaseIntelligence emits the price knowledge including the bought system', () => {
     capture(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
     const result = game.purchaseIntelligence(1);
     expect(result.success).toBe(true);
-    expect(last).toEqual(game.getState().world.priceKnowledge);
+    expect(last).toEqual(game.state.world.priceKnowledge);
     expect(last[1]).toBeDefined();
   });
 });

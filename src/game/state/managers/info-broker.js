@@ -36,7 +36,7 @@ export class InfoBrokerManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   purchaseIntelligence(systemId, discount = 0) {
-    const state = this.capabilities.getGameState();
+    const state = this.capabilities.getState();
 
     const { cost, priceEntry, ...result } =
       InformationBroker.purchaseIntelligence(
@@ -66,7 +66,7 @@ export class InfoBrokerManager extends BaseManager {
    * @returns {string} Rumor text
    */
   generateRumor() {
-    const state = this.capabilities.getGameState();
+    const state = this.capabilities.getState();
     const purchaseCount = state.stats.rumorsPurchased || 0;
     const rumor = InformationBroker.generateRumor(
       state,

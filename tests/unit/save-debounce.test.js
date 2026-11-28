@@ -27,7 +27,7 @@ describe('SaveLoadManager debounced save', () => {
       world: {},
     };
     const mockCaps = {
-      getFullState: () => mockState,
+      getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
       isTestEnvironment: true,
@@ -57,7 +57,7 @@ describe('SaveLoadManager debounced save', () => {
       world: {},
     };
     const mockCaps = {
-      getFullState: () => mockState,
+      getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
       isTestEnvironment: true,
@@ -90,7 +90,7 @@ describe('SaveLoadManager debounced save', () => {
       world: {},
     };
     const mockCaps = {
-      getFullState: () => mockState,
+      getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
       isTestEnvironment: true,
@@ -115,7 +115,7 @@ describe('SaveLoadManager debounced save', () => {
       world: {},
     };
     const mockCaps = {
-      getFullState: () => mockState,
+      getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
       isTestEnvironment: true,

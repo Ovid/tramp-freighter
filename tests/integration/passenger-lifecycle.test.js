@@ -42,7 +42,7 @@ describe('Passenger Mission Lifecycle', () => {
     manager.updateLocation(mission.requirements.destination);
 
     // Complete the mission
-    const state = manager.getState();
+    const state = manager.state;
     const creditsBefore = state.player.credits;
     const completeResult = manager.completeMission(mission.id);
     expect(completeResult.success).toBe(true);
@@ -65,7 +65,7 @@ describe('Passenger Mission Lifecycle', () => {
     );
 
     // Fill cargo to capacity so no space remains for the passenger
-    const state = manager.getState();
+    const state = manager.state;
     state.ship.cargo = [
       {
         good: 'grain',
@@ -93,7 +93,7 @@ describe('Passenger Mission Lifecycle', () => {
     );
 
     manager.acceptMission(mission);
-    const state = manager.getState();
+    const state = manager.state;
 
     // Multiple negative events — scientist has speed:0.5, comfort:0.3, safety:0.2
     manager.updatePassengerSatisfaction(mission.id, 'delay');

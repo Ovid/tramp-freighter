@@ -22,7 +22,7 @@ describe('Tanaka quest mission slot', () => {
   });
 
   it('isTanakaQuestActive should return true when quest is at stage 1+', () => {
-    const state = game.getState();
+    const state = game.state;
     state.quests.tanaka = {
       stage: 1,
       data: { _rewardsClaimedStage: 0 },
@@ -33,7 +33,7 @@ describe('Tanaka quest mission slot', () => {
   });
 
   it('isTanakaQuestActive should return false when stage 5 rewards claimed', () => {
-    const state = game.getState();
+    const state = game.state;
     state.quests.tanaka = {
       stage: 5,
       data: { _rewardsClaimedStage: 5 },
@@ -46,7 +46,7 @@ describe('Tanaka quest mission slot', () => {
   it('should count Tanaka quest as occupying a mission slot', () => {
     expect(game.getEffectiveMissionCount()).toBe(0);
 
-    const state = game.getState();
+    const state = game.state;
     state.quests.tanaka = {
       stage: 1,
       data: { _rewardsClaimedStage: 0 },
@@ -57,7 +57,7 @@ describe('Tanaka quest mission slot', () => {
   });
 
   it('should reject mission acceptance when Tanaka + regular missions fill all slots', () => {
-    const state = game.getState();
+    const state = game.state;
     state.quests.tanaka = {
       stage: 1,
       data: { _rewardsClaimedStage: 0 },

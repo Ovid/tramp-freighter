@@ -101,7 +101,7 @@ describe('Dialogue Tips Integration', () => {
 
       // Set current day and recent tip day (within 7 days)
       const currentDay = 100;
-      game.getState().player.daysElapsed = currentDay;
+      game.state.player.daysElapsed = currentDay;
       npcState.lastTipDay = currentDay - 3; // 3 days ago (< 7 days)
 
       render(
@@ -275,7 +275,7 @@ describe('Dialogue Tips Integration', () => {
 
       // Set current day
       const currentDay = 50;
-      game.getState().player.daysElapsed = currentDay;
+      game.state.player.daysElapsed = currentDay;
 
       render(
         <GameProvider game={game}>

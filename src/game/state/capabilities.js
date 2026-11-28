@@ -336,8 +336,8 @@
 /**
  * @typedef {Object} InfoBrokerCapabilities
  *
- * @property {function(): Object} getGameState
- *   Returns: the live state root, for InformationBroker's read-only helpers
+ * @property {function(): Object} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): Object} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
  * @property {function(): Array} getActiveEvents
@@ -540,8 +540,8 @@
  * @property {function(): Object} getOwnState
  *   Returns: state.world.narrativeEvents (flags, fired, cooldowns)
  *
- * @property {function(): Object} getGameState
- *   Returns: full state (for evaluateCondition)
+ * @property {function(): Object} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
  * @property {function(string, *): void} emit
  */
@@ -550,7 +550,7 @@
  * @typedef {Object} EncounterTriggerCapabilities
  *
  * @property {function(): Object} getState
- *   Returns: full state (read-only; trigger rules never write it)
+ *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(string, Object, function): Object|null} checkEvents
  *   Delegates to EventEngineManager
  * @property {function(string): Object|undefined} getEventById
@@ -577,6 +577,7 @@
  * uses the same entry points as every other caller.
  *
  * @property {function(): Object} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(number): void} updateFuel
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} updateCredits
@@ -616,8 +617,8 @@
  * @property {function(): Array|undefined} getActiveMissions
  * @property {function(): Object|undefined} getStats
  *   Returns: state.stats, which updateStats writes through
- * @property {function(): Object} getFullState
- *   Returns: full state for coordinator delegation
+ * @property {function(): Object} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): number} getFuelCapacity
  *   Delegates to ShipManager
  *
@@ -627,8 +628,8 @@
 /**
  * @typedef {Object} SaveLoadManagerCapabilities
  *
- * @property {function(): Object} getFullState
- *   Returns: full state for serialization
+ * @property {function(): Object} getState
+ *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(Object): Object} restoreState
  *   Delegates to coordinator
  *

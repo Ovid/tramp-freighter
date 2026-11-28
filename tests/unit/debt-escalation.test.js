@@ -41,7 +41,7 @@ describe('Debt Escalation (#77)', () => {
   });
 
   it('should use tier-appropriate interest rate when applying interest', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     const finance = gsm.debtManager.getFinance();
     const initialDebt = state.player.debt;
 

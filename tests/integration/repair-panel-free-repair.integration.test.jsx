@@ -35,7 +35,7 @@ describe('RepairPanel Free Repair Integration', () => {
     mockOnClose = vi.fn();
 
     // Set up test scenario: player at Sol with damaged hull
-    const state = game.getState();
+    const state = game.state;
     state.player.currentSystem = 0; // Sol
     state.ship.hull = 70; // 30% hull damage
 
@@ -119,7 +119,7 @@ describe('RepairPanel Free Repair Integration', () => {
     expect(screen.getByText(/Free repair completed:/)).toBeInTheDocument();
 
     // Hull should be repaired by 10% (from 70% to 80%)
-    const state = game.getState();
+    const state = game.state;
     expect(state.ship.hull).toBe(80);
 
     // Marcus Cole's lastFreeRepairDay should be set
@@ -129,7 +129,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
   it('should disable free repair button when no hull damage exists', () => {
     // Set hull to maximum condition
-    const state = game.getState();
+    const state = game.state;
     state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
 
     renderRepairPanel();
@@ -160,7 +160,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
   it('should not show free repair option when already used today', () => {
     // Set Marcus Cole as having used free repair today
-    const state = game.getState();
+    const state = game.state;
     const marcusState = game.getNPCState('cole_sol');
     marcusState.lastFreeRepairDay = state.player.daysElapsed;
 

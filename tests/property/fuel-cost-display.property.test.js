@@ -28,7 +28,7 @@ describe('Fuel Cost Display Property Tests (#33/61/88)', () => {
             navigationSystem
           );
           gsm.initNewGame();
-          const state = gsm.getState();
+          const state = gsm.state;
 
           state.ship.quirks = quirkId ? [quirkId] : [];
 

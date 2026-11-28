@@ -10,7 +10,7 @@ describe('Mission Completion Paths — fetch and intel types', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     gsm = createTestGame();
-    state = gsm.getState();
+    state = gsm.state;
   });
 
   afterEach(() => {

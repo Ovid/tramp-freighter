@@ -34,7 +34,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
 
   describe('passengerSatisfaction as cost', () => {
     it('should decrease satisfaction for all active passenger missions', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active = [
         makePassengerMission('p1', 50),
         makePassengerMission('p2', 70),
@@ -50,7 +50,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
     });
 
     it('should not go below 0', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active = [makePassengerMission('p1', 3)];
 
       manager.applyEncounterOutcome({
@@ -62,7 +62,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
     });
 
     it('should not affect non-passenger missions', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active = [
         { id: 'cargo_1', type: 'delivery', requirements: {} },
         makePassengerMission('p1', 50),
@@ -80,7 +80,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
 
   describe('passengerSatisfaction as reward', () => {
     it('should increase satisfaction for all active passenger missions', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active = [
         makePassengerMission('p1', 50),
         makePassengerMission('p2', 30),
@@ -96,7 +96,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
     });
 
     it('should not go above 100', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active = [makePassengerMission('p1', 95)];
 
       manager.applyEncounterOutcome({
@@ -110,7 +110,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
 
   describe('combined effects', () => {
     it('should handle credits cost with satisfaction reward', () => {
-      const state = manager.getState();
+      const state = manager.state;
       const creditsBefore = state.player.credits;
       state.missions.active = [makePassengerMission('p1', 50)];
 
@@ -126,7 +126,7 @@ describe('Passenger Satisfaction Effect Resolution', () => {
 
   describe('event emission', () => {
     it('should emit missionsChanged when satisfaction changes', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.missions.active = [makePassengerMission('p1', 50)];
 
       let emitted = null;

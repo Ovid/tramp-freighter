@@ -17,7 +17,7 @@ describe('Negotiation Escalation (#68/73)', () => {
     // rng=0.99 is well above the 0.6 base chance, so negotiation fails
     const result = gsm.negotiationManager.resolveCounterProposal(
       encounter,
-      gsm.getState(),
+      gsm.state,
       0.99
     );
     expect(result.success).toBe(false);
@@ -25,13 +25,13 @@ describe('Negotiation Escalation (#68/73)', () => {
   });
 
   it('should NOT return escalate when counter-proposal succeeds', () => {
-    const state = gsm.getState();
+    const state = gsm.state;
     state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 10 }];
     const encounter = { demandPercent: 20, threatLevel: 0.5 };
     // rng=0.01 is well below the 0.6 base chance, so negotiation succeeds
     const result = gsm.negotiationManager.resolveCounterProposal(
       encounter,
-      gsm.getState(),
+      gsm.state,
       0.01
     );
     expect(result.success).toBe(true);
@@ -47,7 +47,7 @@ describe('Negotiation Escalation (#68/73)', () => {
 
   it('should reduce combat success chance when strengthModifier is set', () => {
     // Clear quirks/upgrades to isolate the strengthModifier effect
-    const state = gsm.getState();
+    const state = gsm.state;
     state.ship.quirks = [];
     state.ship.upgrades = [];
     state.player.karma = 0;
@@ -67,12 +67,12 @@ describe('Negotiation Escalation (#68/73)', () => {
 
     const baseResult = gsm.combatManager.resolveEvasiveManeuvers(
       baseEncounter,
-      gsm.getState(),
+      gsm.state,
       rngNearBoundary
     );
     const escalatedResult = gsm.combatManager.resolveEvasiveManeuvers(
       escalatedEncounter,
-      gsm.getState(),
+      gsm.state,
       rngNearBoundary
     );
 

@@ -237,7 +237,7 @@ describe('Danger Warning System Properties', () => {
             );
 
             // Set faction reputation
-            const state = game.getState();
+            const state = game.state;
             state.player.factions = factionRep;
 
             // Add cargo if specified
@@ -304,7 +304,7 @@ describe('Danger Warning System Properties', () => {
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
 
-            const state = game.getState();
+            const state = game.state;
             state.ship.cargo = [
               {
                 type: 'electronics',
@@ -512,7 +512,7 @@ describe('Danger Warning System Properties', () => {
               shipCondition.lifeSupport
             );
 
-            const state = game.getState();
+            const state = game.state;
             state.player.factions = factionRep;
 
             // Property: Should never crash regardless of input
@@ -547,7 +547,7 @@ describe('Danger Warning System Properties', () => {
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
 
-            const state = game.getState();
+            const state = game.state;
             state.player.factions = fc.sample(
               fc.oneof(
                 fc.constant(null),

@@ -25,7 +25,7 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
     const result = manager.acceptMission(mission);
 
     expect(result.success).toBe(true);
-    const state = manager.getState();
+    const state = manager.state;
     const cargoEntry = state.ship.cargo.find(
       (c) => c.good === 'registered_freight' && c.missionId === 'cargo_run_123'
     );
@@ -36,7 +36,7 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
   });
 
   it('should fail if not enough cargo space for mission cargo', () => {
-    const state = manager.getState();
+    const state = manager.state;
     // Fill cargo to leave only 5 remaining
     state.ship.cargo = [
       { good: 'ore', qty: state.ship.cargoCapacity - 5, buyPrice: 15 },
@@ -62,7 +62,7 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
   });
 
   it('should not place cargo for non-cargo-run missions', () => {
-    const state = manager.getState();
+    const state = manager.state;
     const cargoBefore = state.ship.cargo.length;
 
     const mission = {

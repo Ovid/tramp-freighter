@@ -143,7 +143,7 @@ describe('Intelligence Cleanup', () => {
     });
 
     it('should automatically clean up old data when time advances', () => {
-      const state = game.getState();
+      const state = game.state;
 
       // Add some price knowledge with different ages
       state.world.priceKnowledge = {
@@ -169,7 +169,7 @@ describe('Intelligence Cleanup', () => {
     });
 
     it('should not clean up data when time does not advance', () => {
-      const state = game.getState();
+      const state = game.state;
 
       state.world.priceKnowledge = {
         1: {
@@ -189,7 +189,7 @@ describe('Intelligence Cleanup', () => {
     });
 
     it('should clean up multiple old systems at once', () => {
-      const state = game.getState();
+      const state = game.state;
 
       // Add price knowledge for all systems
       state.world.priceKnowledge = {
@@ -207,7 +207,7 @@ describe('Intelligence Cleanup', () => {
     });
 
     it('should preserve recently visited systems during cleanup', () => {
-      const state = game.getState();
+      const state = game.state;
 
       // Add price knowledge with different ages
       state.world.priceKnowledge = {

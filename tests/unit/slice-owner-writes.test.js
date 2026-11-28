@@ -22,7 +22,7 @@ describe('slice owner writes', () => {
 
   describe('InformationBroker.purchaseIntelligence', () => {
     it('leaves the state alone and returns the cost and price entry', () => {
-      const state = game.getState();
+      const state = game.state;
       state.player.credits = 10000;
       const before = JSON.parse(JSON.stringify(state));
 
@@ -43,7 +43,7 @@ describe('slice owner writes', () => {
 
   describe('intelligence purchase price write', () => {
     it('records the purchased prices through the price-knowledge owner', () => {
-      game.getState().player.credits = 10000;
+      game.state.player.credits = 10000;
       const updatePriceKnowledge = vi.spyOn(
         game.tradingManager,
         'updatePriceKnowledge'
@@ -78,7 +78,7 @@ describe('slice owner writes', () => {
 
   describe('StateManager.updateStats', () => {
     it('adds the delta, starting a missing counter at zero', () => {
-      const stats = game.getState().stats;
+      const stats = game.state.stats;
       stats.cargoHauled = 4;
       delete stats.rumorsPurchased;
 
@@ -90,18 +90,18 @@ describe('slice owner writes', () => {
     });
 
     it('does nothing when the save has no stats', () => {
-      delete game.getState().stats;
+      delete game.state.stats;
 
       expect(() =>
         game.stateManager.updateStats('cargoHauled', 1)
       ).not.toThrow();
-      expect(game.getState().stats).toBeUndefined();
+      expect(game.state.stats).toBeUndefined();
     });
   });
 
   describe('fuel clamp on upgrade removal', () => {
     it('sets fuel through the fuel owner', () => {
-      const ship = game.getState().ship;
+      const ship = game.state.ship;
       ship.upgrades.push('extended_tank');
       ship.fuelCapacity = game.shipManager.getFuelCapacity();
       ship.fuel = ship.fuelCapacity;

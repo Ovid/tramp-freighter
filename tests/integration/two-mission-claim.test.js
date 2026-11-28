@@ -24,7 +24,7 @@ describe('Claiming two delivery missions to the same destination', () => {
 
   beforeEach(() => {
     game = createTestGame();
-    const state = game.getState();
+    const state = game.state;
     state.player.credits = 1000;
     destination = game.starData.find(
       (s) => s.id !== state.player.currentSystem
@@ -36,7 +36,7 @@ describe('Claiming two delivery missions to the same destination', () => {
 
   const claimBothAndCheck = () => {
     game.updateLocation(destination);
-    const state = game.getState();
+    const state = game.state;
     const before = state.player.credits;
 
     const a = game.completeMission('pouch_a');
@@ -66,7 +66,7 @@ describe('Claiming two delivery missions to the same destination', () => {
 
   it('still does after the pouches round-trip through the hidden compartment', () => {
     game.addUpgrade('smuggler_panels');
-    const { ship } = game.getState();
+    const { ship } = game.state;
 
     // Hide both stacks, then bring them back out: the path that used to
     // merge them into one stack with no missionId.

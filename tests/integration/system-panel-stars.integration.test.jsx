@@ -42,7 +42,7 @@ describe('Integration: SystemPanel shows the stars of a system', () => {
   });
 
   it('lists the stars of the current system too', () => {
-    game.getState().player.currentSystem = 1;
+    game.state.player.currentSystem = 1;
     renderPanel(1);
     // Only the current-system branch lists wormhole connections
     expect(document.querySelector('.connected-systems')).toBeTruthy();

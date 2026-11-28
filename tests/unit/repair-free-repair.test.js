@@ -81,7 +81,7 @@ describe('RepairManager free repair', () => {
 
     it('returns available=false when lastFreeRepairDay equals current day', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      const currentDay = gsm.getState().player.daysElapsed;
+      const currentDay = gsm.state.player.daysElapsed;
       getNpcState(TEST_NPC_ID).lastFreeRepairDay = currentDay;
 
       const result = gsm.repairManager.canGetFreeRepair(TEST_NPC_ID);
@@ -101,7 +101,7 @@ describe('RepairManager free repair', () => {
 
     it('returns available=true when lastFreeRepairDay is a different day', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      const currentDay = gsm.getState().player.daysElapsed;
+      const currentDay = gsm.state.player.daysElapsed;
       getNpcState(TEST_NPC_ID).lastFreeRepairDay = currentDay - 1;
 
       const result = gsm.repairManager.canGetFreeRepair(TEST_NPC_ID);
@@ -113,7 +113,7 @@ describe('RepairManager free repair', () => {
   describe('applyFreeRepair', () => {
     it('repairs hull up to maxHullPercent for Trusted NPC', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hull = 70;
       const trustedLimit = NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.trusted;
 
@@ -124,12 +124,12 @@ describe('RepairManager free repair', () => {
 
       expect(result.success).toBe(true);
       expect(result.repairedPercent).toBe(trustedLimit);
-      expect(gsm.getState().ship.hull).toBe(70 + trustedLimit);
+      expect(gsm.state.ship.hull).toBe(70 + trustedLimit);
     });
 
     it('repairs hull up to maxHullPercent for Family NPC', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.FAMILY_MIN);
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hull = 50;
       const familyLimit = NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family;
 
@@ -140,7 +140,7 @@ describe('RepairManager free repair', () => {
 
       expect(result.success).toBe(true);
       expect(result.repairedPercent).toBe(familyLimit);
-      expect(gsm.getState().ship.hull).toBe(50 + familyLimit);
+      expect(gsm.state.ship.hull).toBe(50 + familyLimit);
     });
 
     it('returns failure when NPC rep too low', () => {
@@ -155,7 +155,7 @@ describe('RepairManager free repair', () => {
 
     it('caps repair at actual hull damage when damage < maxHullPercent', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.FAMILY_MIN);
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.hull = 95;
       const smallDamage = 3;
 
@@ -166,7 +166,7 @@ describe('RepairManager free repair', () => {
 
       expect(result.success).toBe(true);
       expect(result.repairedPercent).toBe(smallDamage);
-      expect(gsm.getState().ship.hull).toBe(95 + smallDamage);
+      expect(gsm.state.ship.hull).toBe(95 + smallDamage);
     });
 
     it('returns failure for negative hullDamagePercent', () => {
@@ -198,8 +198,8 @@ describe('RepairManager free repair', () => {
 
     it('sets lastFreeRepairDay to current day after successful repair', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      gsm.getState().ship.hull = 80;
-      const currentDay = gsm.getState().player.daysElapsed;
+      gsm.state.ship.hull = 80;
+      const currentDay = gsm.state.player.daysElapsed;
 
       gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 10);
 
@@ -208,7 +208,7 @@ describe('RepairManager free repair', () => {
 
     it('increments NPC interactions count', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      gsm.getState().ship.hull = 80;
+      gsm.state.ship.hull = 80;
       const interactionsBefore = getNpcState(TEST_NPC_ID).interactions;
 
       gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 10);
@@ -220,7 +220,7 @@ describe('RepairManager free repair', () => {
 
     it('calls markDirty after successful repair', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      gsm.getState().ship.hull = 80;
+      gsm.state.ship.hull = 80;
       const markDirtySpy = vi.spyOn(gsm, 'markDirty');
 
       gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 10);
@@ -230,19 +230,19 @@ describe('RepairManager free repair', () => {
 
     it('clamps hull to CONDITION_BOUNDS.MAX when repair would exceed it', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.FAMILY_MIN);
-      gsm.getState().ship.hull = 90;
+      gsm.state.ship.hull = 90;
       const familyLimit = NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family;
 
       gsm.repairManager.applyFreeRepair(TEST_NPC_ID, familyLimit);
 
-      expect(gsm.getState().ship.hull).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
+      expect(gsm.state.ship.hull).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
     });
   });
 
   describe('GSM facade delegation', () => {
     it('getFreeRepair via GSM facade calls markDirty on success', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      gsm.getState().ship.hull = 70;
+      gsm.state.ship.hull = 70;
 
       const markDirtySpy = vi.spyOn(gsm, 'markDirty');
       gsm.getFreeRepair(TEST_NPC_ID, 30);
@@ -252,7 +252,7 @@ describe('RepairManager free repair', () => {
 
     it('getFreeRepair via GSM facade uses updateShipCondition', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
-      gsm.getState().ship.hull = 70;
+      gsm.state.ship.hull = 70;
 
       const updateSpy = vi.spyOn(gsm.shipManager, 'updateShipCondition');
       gsm.getFreeRepair(TEST_NPC_ID, 30);

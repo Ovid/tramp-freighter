@@ -64,7 +64,7 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
         fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
         (hullCondition, daysElapsed) => {
           // Set up game state with specific hull condition
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.hull = hullCondition;
           gameState.player.daysElapsed = daysElapsed;
 
@@ -110,7 +110,7 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
         fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
         (engineCondition, daysElapsed) => {
           // Set up game state with specific engine condition
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.engine = engineCondition;
           gameState.ship.hull = 100; // Set hull high to avoid hull breach interference
           gameState.player.daysElapsed = daysElapsed;
@@ -159,7 +159,7 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
         fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
         (lifeSupportCondition, daysElapsed) => {
           // Set up game state with specific life support condition
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.lifeSupport = lifeSupportCondition;
           gameState.ship.hull = 100; // Set hull high to avoid hull breach interference
           gameState.ship.engine = 100; // Set engine high to avoid engine failure interference
@@ -207,7 +207,7 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
         fc.integer({ min: 0, max: 500 }), // daysElapsed to vary seeded RNG
         (daysElapsed) => {
           // Set up game state with all systems below thresholds
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.hull =
             FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD - 1;
           gameState.ship.engine =
@@ -259,7 +259,7 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
         }), // life support above threshold
         (hullCondition, engineCondition, lifeSupportCondition) => {
           // Set up game state with all systems above thresholds
-          const gameState = game.getState();
+          const gameState = game.state;
           gameState.ship.hull = hullCondition;
           gameState.ship.engine = engineCondition;
           gameState.ship.lifeSupport = lifeSupportCondition;

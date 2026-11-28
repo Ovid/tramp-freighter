@@ -131,7 +131,7 @@ describe('DangerWarningDialog', () => {
 
     it('should show risk factors when cargo is present', () => {
       // Add cargo to trigger risk factors
-      const state = game.getState();
+      const state = game.state;
       state.ship.cargo.push({
         type: 'electronics',
         quantity: 10,
@@ -188,7 +188,7 @@ describe('DangerWarningDialog', () => {
 
     it('should show advanced sensors benefit when installed', () => {
       // Add advanced sensors upgrade
-      const state = game.getState();
+      const state = game.state;
       state.ship.upgrades.push('advanced_sensors');
 
       renderDangerWarningDialog();
@@ -268,7 +268,7 @@ describe('DangerWarningDialog', () => {
     });
 
     it('hides decorative icons from screen readers', () => {
-      game.getState().ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 10 }];
+      game.state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 10 }];
       renderDangerWarningDialog();
 
       const icons = document.querySelectorAll('.factor-icon, .rec-icon');
@@ -330,7 +330,7 @@ describe('DangerWarningDialog', () => {
   describe('Data Handling', () => {
     it('should handle null faction data gracefully', () => {
       // Corrupt faction data
-      const state = game.getState();
+      const state = game.state;
       state.player.factions = null;
 
       // Should not crash
@@ -352,7 +352,7 @@ describe('DangerWarningDialog', () => {
 
     it('should handle empty cargo array', () => {
       // Ensure cargo is empty
-      const state = game.getState();
+      const state = game.state;
       state.ship.cargo = [];
 
       renderDangerWarningDialog();
@@ -365,7 +365,7 @@ describe('DangerWarningDialog', () => {
 
     it('should handle missing upgrades array', () => {
       // Remove upgrades
-      const state = game.getState();
+      const state = game.state;
       state.ship.upgrades = [];
 
       renderDangerWarningDialog();

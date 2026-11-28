@@ -31,7 +31,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       rewards: { credits: 5 },
     });
 
-    expect(game.getState().player.credits).toBe(75);
+    expect(game.state.player.credits).toBe(75);
     expect(result).toEqual({ salvageMessages: [] });
   });
 
@@ -46,20 +46,42 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
         buyDate: 0,
       },
     ]);
-    const stackBefore = game.getState().ship.cargo[0];
+    const stackBefore = game.state.ship.cargo[0];
 
     game.applyEncounterOutcome({
       rewards: { cargo: [{ good: 'food', qty: 3, buyPrice: 50 }] },
     });
 
     expect(stackBefore.qty).toBe(5);
-    expect(game.getState().ship.cargo[0].qty).toBe(8);
+    expect(game.state.ship.cargo[0].qty).toBe(8);
+  });
+
+  it('salvage stores plain stacks, not read-only views, for the stacks it leaves alone', () => {
+    game.updateCargo([
+      {
+        good: 'grain',
+        qty: 5,
+        buyPrice: 10,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+      },
+    ]);
+
+    game.applyEncounterOutcome({
+      rewards: { cargo: [{ good: 'food', qty: 3, buyPrice: 50 }] },
+    });
+
+    expect(() => {
+      game.state.ship.cargo[0].qty = 4;
+    }).not.toThrow();
+    expect(game.state.ship.cargo[0].qty).toBe(4);
   });
 
   it('salvage leaves room for passengers aboard', () => {
-    const capacity = game.getState().ship.cargoCapacity;
+    const capacity = game.state.ship.cargoCapacity;
     game.updateCargo([]);
-    game.getState().missions.active.push({
+    game.state.missions.active.push({
       id: 'vip_ride',
       type: 'passenger',
       requirements: { cargoSpace: 5 },
@@ -76,8 +98,8 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
   });
 
   it('salvage is added after the time cost, so cargo of a delivery that expires that tick stays gone', () => {
-    const day = game.getState().player.daysElapsed;
-    game.getState().missions.active.push({
+    const day = game.state.player.daysElapsed;
+    game.state.missions.active.push({
       id: 'expiring_run',
       title: 'Expiring run',
       missionCargo: { good: 'medicine', qty: 4 },
@@ -100,8 +122,8 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       rewards: { cargo: [{ good: 'ore', qty: 2, buyPrice: 10 }] },
     });
 
-    const cargo = game.getState().ship.cargo;
+    const cargo = game.state.ship.cargo;
     expect(cargo.map((c) => c.good)).toEqual(['ore']);
-    expect(game.getState().missions.failed).toContain('expiring_run');
+    expect(game.state.missions.failed).toContain('expiring_run');
   });
 });

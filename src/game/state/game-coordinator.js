@@ -34,6 +34,7 @@ import { OutcomeManager } from './managers/outcome.js';
 import { DebtManager } from './managers/debt.js';
 import { AchievementsManager } from './managers/achievements.js';
 import { InformationBroker } from '../game-information-broker.js';
+import { readOnlyView } from './read-only-view.js';
 import {
   isVersionCompatible,
   validateStateStructure,
@@ -80,6 +81,10 @@ export class GameCoordinator {
     // Initialize with null state (will be set by initNewGame or loadGame)
     this.state = null;
 
+    // Managers that read the whole state get this view, never the root, so a
+    // write must go through the slice's owner, which emits and marks dirty.
+    const readState = () => readOnlyView(this.state);
+
     // Initialize managers
     this.eventSystemManager = new EventSystemManager();
     this.stateManager = new StateManager({
@@ -104,7 +109,7 @@ export class GameCoordinator {
       getShip: () => this.state.ship,
       getActiveMissions: () => this.state.missions?.active,
       getStats: () => this.state.stats,
-      getFullState: () => this.state,
+      getState: readState,
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       emit: (...args) => this.emit(...args),
       isTestEnvironment: this.isTestEnvironment,
@@ -115,7 +120,7 @@ export class GameCoordinator {
       isTestEnvironment: this.isTestEnvironment,
     });
     this.saveLoadManager = new SaveLoadManager({
-      getFullState: () => this.state,
+      getState: readState,
       restoreState: (rawState) => this.restoreState(rawState),
       emit: (...args) => this.emit(...args),
       isTestEnvironment: this.isTestEnvironment,
@@ -295,7 +300,7 @@ export class GameCoordinator {
       isTestEnvironment: this.isTestEnvironment,
     });
     this.infoBrokerManager = new InfoBrokerManager({
-      getGameState: () => this.state,
+      getState: readState,
       getPriceKnowledge: () => this.state.world.priceKnowledge,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
@@ -431,7 +436,7 @@ export class GameCoordinator {
     });
     this.eventEngineManager = new EventEngineManager({
       getOwnState: () => this.state.world.narrativeEvents,
-      getGameState: () => this.state,
+      getState: readState,
       getDaysElapsed: () => this.state.player.daysElapsed,
       isTestEnvironment: this.isTestEnvironment,
     });
@@ -479,7 +484,7 @@ export class GameCoordinator {
     });
     // Built after QuestManager so quest docking logic runs before dock events.
     this.encounterTriggerManager = new EncounterTriggerManager({
-      getState: () => this.state,
+      getState: readState,
       checkEvents: (eventType, context, rng) =>
         this.eventEngineManager.checkEvents(eventType, context, rng),
       getEventById: (id) => this.eventEngineManager.getEventById(id),
@@ -498,7 +503,7 @@ export class GameCoordinator {
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
     this.outcomeManager = new OutcomeManager({
-      getState: () => this.state,
+      getState: readState,
       updateFuel: (...args) => this.updateFuel(...args),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
       updateCredits: (...args) => this.updateCredits(...args),
@@ -807,6 +812,11 @@ export class GameCoordinator {
   // STATE QUERIES
   // ========================================================================
 
+  /**
+   * Returns the whole game state as a read-only view; any write through it
+   * throws. Change state through the facade method that owns the slice.
+   * @returns {Object|null} null before a game is started or loaded
+   */
   getState() {
     return this.stateManager.getState();
   }

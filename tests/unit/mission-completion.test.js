@@ -27,7 +27,7 @@ describe('Mission Completion', () => {
         penalties: { failure: {} },
       };
       manager.acceptMission(mission);
-      creditsBefore = manager.getState().player.credits;
+      creditsBefore = manager.state.player.credits;
       result = manager.completeMission('test_delivery');
     });
 
@@ -37,16 +37,16 @@ describe('Mission Completion', () => {
     });
 
     it('should remove mission from active list on completion', () => {
-      expect(manager.getState().missions.active).toHaveLength(0);
+      expect(manager.state.missions.active).toHaveLength(0);
     });
 
     it('should add mission ID to completed list', () => {
-      expect(manager.getState().missions.completed).toContain('test_delivery');
+      expect(manager.state.missions.completed).toContain('test_delivery');
     });
 
     it('should award credits on completion minus withholding', () => {
       // 5% lien at low heat: ceil(500 * 0.05) = 25 withheld
-      expect(manager.getState().player.credits).toBe(creditsBefore + 475);
+      expect(manager.state.player.credits).toBe(creditsBefore + 475);
     });
   });
 
@@ -230,19 +230,19 @@ describe('Mission Completion', () => {
         penalties: { failure: {} },
       };
       manager.acceptMission(mission);
-      const debtBefore = manager.getState().player.debt;
-      const creditsBefore = manager.getState().player.credits;
+      const debtBefore = manager.state.player.debt;
+      const creditsBefore = manager.state.player.credits;
       const result = manager.completeMission('test_withholding');
 
       // 5% lien at low heat: ceil(500 * 0.05) = 25
       expect(result.withheld).toBe(25);
-      expect(manager.getState().player.credits).toBe(creditsBefore + 475);
+      expect(manager.state.player.credits).toBe(creditsBefore + 475);
       // Cole's cut is a pure penalty — debt unchanged
-      expect(manager.getState().player.debt).toBe(debtBefore);
+      expect(manager.state.player.debt).toBe(debtBefore);
     });
 
     it('should not withhold when debt is zero', () => {
-      manager.getState().player.debt = 0;
+      manager.state.player.debt = 0;
       const mission = {
         id: 'test_no_withholding',
         type: 'delivery',
@@ -257,11 +257,11 @@ describe('Mission Completion', () => {
         penalties: { failure: {} },
       };
       manager.acceptMission(mission);
-      const creditsBefore = manager.getState().player.credits;
+      const creditsBefore = manager.state.player.credits;
       const result = manager.completeMission('test_no_withholding');
 
       expect(result.withheld).toBe(0);
-      expect(manager.getState().player.credits).toBe(creditsBefore + 500);
+      expect(manager.state.player.credits).toBe(creditsBefore + 500);
     });
 
     it('should apply withholding to passenger payment', () => {
@@ -275,12 +275,12 @@ describe('Mission Completion', () => {
         penalties: { failure: {} },
       };
       manager.acceptMission(mission);
-      const debtBefore = manager.getState().player.debt;
+      const debtBefore = manager.state.player.debt;
       const result = manager.completeMission('test_passenger_wh');
 
       expect(result.withheld).toBeGreaterThan(0);
       // Cole's cut is a pure penalty — debt unchanged
-      expect(manager.getState().player.debt).toBe(debtBefore);
+      expect(manager.state.player.debt).toBe(debtBefore);
     });
   });
 });

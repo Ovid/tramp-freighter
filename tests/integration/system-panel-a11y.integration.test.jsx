@@ -44,14 +44,14 @@ describe('Integration: SystemPanel accessibility', () => {
 
   it('close button calls onClose without arguments, so the star is deselected', () => {
     const onClose = vi.fn();
-    render(panel(game.getState().player.currentSystem, { onClose }));
+    render(panel(game.state.player.currentSystem, { onClose }));
     fireEvent.click(screen.getByRole('button', { name: /close/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onClose.mock.calls[0]).toEqual([]);
   });
 
   it('is a region named by an h2 of the system name', () => {
-    const id = game.getState().player.currentSystem;
+    const id = game.state.player.currentSystem;
     render(panel(id));
     const name = STAR_DATA.find((s) => s.id === id).name;
     const region = screen.getByRole('region', { name });
@@ -59,7 +59,7 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it('keeps focus in the panel when a connected system is picked', () => {
-    const currentId = game.getState().player.currentSystem;
+    const currentId = game.state.player.currentSystem;
     const { rerender } = render(panel(currentId));
     const firstConnection = document.querySelector('.connection-item');
     firstConnection.focus();
@@ -72,7 +72,7 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it('announces the jump error and links it to the disabled jump button', () => {
-    const currentId = game.getState().player.currentSystem;
+    const currentId = game.state.player.currentSystem;
     const connected = game.navigationSystem.getConnectedSystems(currentId);
     const unconnected = STAR_DATA.find(
       (s) => s.id !== currentId && !connected.includes(s.id)
@@ -84,8 +84,8 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it('connection list shows the same fuel and time as the jump view, worn engine included', () => {
-    game.getState().ship.engine = 50;
-    const currentId = game.getState().player.currentSystem;
+    game.state.ship.engine = 50;
+    const currentId = game.state.player.currentSystem;
     render(panel(currentId));
     const button = document.querySelector('.connection-item');
     const name = button.querySelector('.connection-name').textContent;
@@ -96,7 +96,7 @@ describe('Integration: SystemPanel accessibility', () => {
       100,
       50,
       game.applyQuirkModifiers.bind(game),
-      game.getState().ship.quirks,
+      game.state.ship.quirks,
       game.calculateShipCapabilities().fuelConsumption
     );
     const details = button.querySelector('.connection-details').textContent;
@@ -105,7 +105,7 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it('names each connection button by system only, with details as its description', () => {
-    const currentId = game.getState().player.currentSystem;
+    const currentId = game.state.player.currentSystem;
     render(panel(currentId));
     const button = document.querySelector('.connection-item');
     const name = button.querySelector('.connection-name').textContent;
@@ -120,7 +120,7 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it.each([
-    ['current system', () => game.getState().player.currentSystem],
+    ['current system', () => game.state.player.currentSystem],
     ['another system', () => 4],
   ])(
     'the %s view labels station and network rows separately',
@@ -162,7 +162,7 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it('connections are a list under a Wormhole Connections heading', () => {
-    render(panel(game.getState().player.currentSystem));
+    render(panel(game.state.player.currentSystem));
     const heading = screen.getByRole('heading', {
       name: 'Wormhole Connections',
     });
@@ -198,11 +198,11 @@ describe('Integration: SystemPanel accessibility', () => {
 
   it('tells the player when a jump fails after the panel has closed', async () => {
     game.setPreference('jumpWarningsEnabled', false);
-    const currentId = game.getState().player.currentSystem;
+    const currentId = game.state.player.currentSystem;
     const targetId = game.navigationSystem.getConnectedSystems(currentId)[0];
     render(panel(targetId));
     // State changes behind the panel's back, so the game refuses the jump
-    game.getState().ship.fuel = 0;
+    game.state.ship.fuel = 0;
     showError.mockClear();
     fireEvent.click(screen.getByRole('button', { name: /jump to system/i }));
     await waitFor(() =>
@@ -213,8 +213,8 @@ describe('Integration: SystemPanel accessibility', () => {
   });
 
   it('shows the critical damage modal once, not on every target picked', () => {
-    game.getState().ship.hull = 5;
-    const currentId = game.getState().player.currentSystem;
+    game.state.ship.hull = 5;
+    const currentId = game.state.player.currentSystem;
     const [first, second] =
       game.navigationSystem.getConnectedSystems(currentId);
     const { rerender } = render(panel(first));

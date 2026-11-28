@@ -37,7 +37,7 @@ describe('Passenger Satisfaction & Payment', () => {
 
   describe('acceptMission cargo space check', () => {
     it('should reject passenger mission when insufficient cargo space', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.ship.cargo = [{ good: 'grain', qty: 49, buyPrice: 10 }];
 
       const mission = makePassengerMission({
@@ -59,13 +59,11 @@ describe('Passenger Satisfaction & Payment', () => {
   describe('updatePassengerSatisfaction', () => {
     it('should reduce satisfaction on delay weighted by speed', () => {
       manager.acceptMission(makePassengerMission());
-      const before =
-        manager.getState().missions.active[0].passenger.satisfaction;
+      const before = manager.state.missions.active[0].passenger.satisfaction;
 
       manager.updatePassengerSatisfaction('test_passenger_001', 'delay');
 
-      const after =
-        manager.getState().missions.active[0].passenger.satisfaction;
+      const after = manager.state.missions.active[0].passenger.satisfaction;
       const expectedDrop = Math.round(
         PASSENGER_CONFIG.SATISFACTION_IMPACTS.DELAY * 0.5
       );
@@ -74,13 +72,11 @@ describe('Passenger Satisfaction & Payment', () => {
 
     it('should reduce satisfaction on combat weighted by safety', () => {
       manager.acceptMission(makePassengerMission());
-      const before =
-        manager.getState().missions.active[0].passenger.satisfaction;
+      const before = manager.state.missions.active[0].passenger.satisfaction;
 
       manager.updatePassengerSatisfaction('test_passenger_001', 'combat');
 
-      const after =
-        manager.getState().missions.active[0].passenger.satisfaction;
+      const after = manager.state.missions.active[0].passenger.satisfaction;
       const expectedDrop = Math.round(
         PASSENGER_CONFIG.SATISFACTION_IMPACTS.COMBAT * 0.2
       );
@@ -88,7 +84,7 @@ describe('Passenger Satisfaction & Payment', () => {
     });
 
     it('should reduce satisfaction when life support is low', () => {
-      const state = manager.getState();
+      const state = manager.state;
       state.ship.lifeSupport = 30;
 
       manager.acceptMission(makePassengerMission());
@@ -108,7 +104,7 @@ describe('Passenger Satisfaction & Payment', () => {
 
     it('should clamp satisfaction to 0-100', () => {
       manager.acceptMission(makePassengerMission());
-      const passenger = manager.getState().missions.active[0].passenger;
+      const passenger = manager.state.missions.active[0].passenger;
       passenger.satisfaction = 2;
 
       manager.updatePassengerSatisfaction('test_passenger_001', 'combat');
@@ -133,7 +129,7 @@ describe('Passenger Satisfaction & Payment', () => {
     it('should apply very satisfied multiplier when satisfaction >= 80', () => {
       const mission = makePassengerMission();
       manager.acceptMission(mission);
-      const state = manager.getState();
+      const state = manager.state;
       state.player.currentSystem = 4;
       state.missions.active[0].passenger.satisfaction = 85;
 
@@ -148,7 +144,7 @@ describe('Passenger Satisfaction & Payment', () => {
     it('should apply satisfied multiplier when satisfaction >= 60', () => {
       const mission = makePassengerMission();
       manager.acceptMission(mission);
-      const state = manager.getState();
+      const state = manager.state;
       state.player.currentSystem = 4;
       state.missions.active[0].passenger.satisfaction = 65;
 
@@ -163,7 +159,7 @@ describe('Passenger Satisfaction & Payment', () => {
     it('should apply dissatisfied multiplier when satisfaction < 40', () => {
       const mission = makePassengerMission();
       manager.acceptMission(mission);
-      const state = manager.getState();
+      const state = manager.state;
       state.player.currentSystem = 4;
       state.missions.active[0].passenger.satisfaction = 25;
 
@@ -178,7 +174,7 @@ describe('Passenger Satisfaction & Payment', () => {
     it('should not apply on-time bonus when past deadline', () => {
       const mission = makePassengerMission();
       manager.acceptMission(mission);
-      const state = manager.getState();
+      const state = manager.state;
       state.player.currentSystem = 4;
       state.player.daysElapsed = 20;
       state.missions.active[0].passenger.satisfaction = 85;

@@ -81,7 +81,7 @@ describe('Dialogue repGain on action choices', () => {
   it('pays dialogue rep on every successful loan cycle', () => {
     choose('request_loan');
     choose('repay_loan');
-    game.getState().player.daysElapsed +=
+    game.state.player.daysElapsed +=
       NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS + 1;
 
     const before = game.getNPCState(npcId).rep;

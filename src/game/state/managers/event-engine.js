@@ -63,7 +63,7 @@ export class EventEngineManager extends BaseManager {
     // Backwards compat: if a number is passed, convert to a function
     const rollFn = typeof rngFn === 'function' ? rngFn : () => rngFn;
 
-    const state = this.capabilities.getGameState();
+    const state = this.capabilities.getState();
     const { narrativeEvents } = state.world;
 
     const eligible = this.events.filter((event) => {

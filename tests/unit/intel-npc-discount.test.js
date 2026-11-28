@@ -45,7 +45,7 @@ describe('Intelligence NPC discount', () => {
   // the discount has to be checked against the real balance.
   it('debits the discounted cost from the player balance', () => {
     const game = createTestGame();
-    game.getState().player.credits = 10000;
+    game.state.player.credits = 10000;
     const discount = 0.15;
     const expectedDebit = Math.ceil(
       game.getIntelligenceCost(1) * (1 - discount)
@@ -54,7 +54,7 @@ describe('Intelligence NPC discount', () => {
     const result = game.purchaseIntelligence(1, discount);
 
     expect(result.success).toBe(true);
-    expect(10000 - game.getState().player.credits).toBe(expectedDebit);
+    expect(10000 - game.state.player.credits).toBe(expectedDebit);
   });
 
   it('charges full price when no discount', () => {

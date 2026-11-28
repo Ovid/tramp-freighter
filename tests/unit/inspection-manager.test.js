@@ -57,7 +57,7 @@ describe('InspectionManager', () => {
 
   describe('resolveInspection', () => {
     it('throws Error for unknown choice', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       expect(() => gsm.resolveInspection('beg', state)).toThrow(
         'Unknown inspection choice: beg'
@@ -65,7 +65,7 @@ describe('InspectionManager', () => {
     });
 
     it('increments inspectionsPassed for cooperate', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const before = state.world.dangerFlags.inspectionsPassed;
 
       gsm.resolveInspection('cooperate', state);
@@ -74,7 +74,7 @@ describe('InspectionManager', () => {
     });
 
     it('increments inspectionsBribed for bribe', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const before = state.world.dangerFlags.inspectionsBribed;
 
       gsm.resolveInspection('bribe', state);
@@ -83,7 +83,7 @@ describe('InspectionManager', () => {
     });
 
     it('increments inspectionsFled for flee', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const before = state.world.dangerFlags.inspectionsFled;
 
       gsm.resolveInspection('flee', state);
@@ -94,7 +94,7 @@ describe('InspectionManager', () => {
 
   describe('cooperate', () => {
     it('returns success: true always', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
 
@@ -104,7 +104,7 @@ describe('InspectionManager', () => {
     });
 
     it('returns success: true even with restricted goods', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // System 0 (Sol) is safe zone; 'electronics' is restricted in safe zones
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
@@ -115,7 +115,7 @@ describe('InspectionManager', () => {
     });
 
     it('charges no fine when no restricted goods and no hidden cargo', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // 'water' is not restricted in any zone
       state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 50 }];
       state.ship.hiddenCargo = [];
@@ -128,7 +128,7 @@ describe('InspectionManager', () => {
     });
 
     it('charges RESTRICTED_FINE when restricted goods present', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // System 0 (Sol) is safe zone + core system
       // 'electronics' is restricted in safe zones, 'parts' in core systems
       state.ship.cargo = [{ good: 'electronics', qty: 2, buyPrice: 100 }];
@@ -142,7 +142,7 @@ describe('InspectionManager', () => {
     });
 
     it('sets restrictedGoodsConfiscated flag when restricted goods present', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
@@ -152,7 +152,7 @@ describe('InspectionManager', () => {
     });
 
     it('gains authority rep of 5 when cargo is clean', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
       state.ship.hiddenCargo = [];
 
@@ -164,7 +164,7 @@ describe('InspectionManager', () => {
     });
 
     it('applies authority rep penalty when restricted goods found', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
@@ -177,7 +177,7 @@ describe('InspectionManager', () => {
     });
 
     it('discovers hidden cargo when RNG falls below discovery chance', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
@@ -200,7 +200,7 @@ describe('InspectionManager', () => {
     });
 
     it('does not discover hidden cargo when RNG is above discovery chance', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
@@ -215,7 +215,7 @@ describe('InspectionManager', () => {
     });
 
     it('treats empty hiddenCargo array as no hidden cargo', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
 
@@ -225,7 +225,7 @@ describe('InspectionManager', () => {
     });
 
     it('accumulates fines for both restricted goods and hidden cargo discovery', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
@@ -243,7 +243,7 @@ describe('InspectionManager', () => {
     });
 
     it('uses core multiplier for system 0 (Sol)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.currentSystem = 0;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
@@ -263,7 +263,7 @@ describe('InspectionManager', () => {
     });
 
     it('uses core multiplier for system 1 (Alpha Centauri)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.player.currentSystem = 1;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
@@ -279,7 +279,7 @@ describe('InspectionManager', () => {
 
   describe('bribe', () => {
     it('returns success: true when RNG < 0.6 (base chance)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
@@ -292,7 +292,7 @@ describe('InspectionManager', () => {
     });
 
     it('returns success: false when RNG >= 0.6', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
@@ -305,7 +305,7 @@ describe('InspectionManager', () => {
     });
 
     it('costs 500 credits on success', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
@@ -318,7 +318,7 @@ describe('InspectionManager', () => {
     });
 
     it('adds additional 1500 fine on failure (total 2000)', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
@@ -334,7 +334,7 @@ describe('InspectionManager', () => {
     });
 
     it('marks failed bribe costs as isFine so unpaid portion rolls into debt', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
@@ -347,7 +347,7 @@ describe('InspectionManager', () => {
     });
 
     it('does not mark successful bribe costs as isFine', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       state.player.daysElapsed = findDayForRng(
         state.player.currentSystem,
@@ -360,7 +360,7 @@ describe('InspectionManager', () => {
     });
 
     it('always penalizes authority rep by -10', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       // Test with a successful bribe
       state.player.daysElapsed = findDayForRng(
@@ -386,7 +386,7 @@ describe('InspectionManager', () => {
 
   describe('flee', () => {
     it('returns success: false', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       const outcome = gsm.resolveInspection('flee', state);
 
@@ -394,7 +394,7 @@ describe('InspectionManager', () => {
     });
 
     it('applies fuel and hull costs for emergency burn', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       const outcome = gsm.resolveInspection('flee', state);
 
@@ -404,7 +404,7 @@ describe('InspectionManager', () => {
     });
 
     it('applies authority rep penalty of -15', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
 
       const outcome = gsm.resolveInspection('flee', state);
 

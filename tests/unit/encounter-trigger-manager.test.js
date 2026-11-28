@@ -24,7 +24,7 @@ function newGame() {
     new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
   );
   game.initNewGame();
-  game.getState().ship.fuel = 100;
+  game.state.ship.fuel = 100;
   return game;
 }
 
@@ -150,7 +150,7 @@ describe('EncounterTriggerManager', () => {
 
     game.devTeleport(NEIGHBOUR);
 
-    expect(game.getState().player.currentSystem).toBe(NEIGHBOUR);
+    expect(game.state.player.currentSystem).toBe(NEIGHBOUR);
     expect(emissionsOf(emitSpy, EVENT_NAMES.ENCOUNTER_TRIGGERED)).toHaveLength(
       0
     );
@@ -208,14 +208,14 @@ describe('EncounterTriggerManager', () => {
       game.mechanicalFailureManager,
       'checkMechanicalFailure'
     ).mockImplementation(() => {
-      seen.push(game.getState().ship.hull);
+      seen.push(game.state.ship.hull);
       return null;
     });
-    const hullBefore = game.getState().ship.hull;
+    const hullBefore = game.state.ship.hull;
 
     await jump(game, NEIGHBOUR);
 
-    expect(seen).toEqual([game.getState().ship.hull]);
+    expect(seen).toEqual([game.state.ship.hull]);
     expect(seen[0]).toBeLessThan(hullBefore);
   });
 
@@ -227,7 +227,7 @@ describe('EncounterTriggerManager', () => {
 
     await jump(game, NEIGHBOUR);
 
-    expect(game.getState().player.currentSystem).toBe(NEIGHBOUR);
+    expect(game.state.player.currentSystem).toBe(NEIGHBOUR);
     expect(console.error).toHaveBeenCalled();
   });
 

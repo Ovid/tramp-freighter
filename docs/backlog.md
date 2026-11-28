@@ -347,3 +347,17 @@ Possible fix: an `NPCManager` method such as `claimRepGain(npcId, key)` that
 returns whether the key was new, called through the dialogue API.
 
 Found during the F-5 dialogue-API fix (2026-11-27 architecture report).
+
+## resolveEncounter passes a state argument both resolvers ignore
+
+`GameCoordinator.resolveEncounter` (`src/game/state/game-coordinator.js`,
+the `inspection` and `mechanical_failure` cases) passes `this.getState()` to
+`resolveInspection(choice, _gameState)` and
+`resolveMechanicalFailure(failureType, choice, _gameState)`. Neither reads
+it; both delegate to their managers without it. The vestigial parameter
+suggests the resolvers read state they don't.
+
+Possible fix: drop the parameter from both facade methods and their callers,
+including the tests that pass a state.
+
+Found during the F-5 read-only state view fix (2026-11-27 architecture report).

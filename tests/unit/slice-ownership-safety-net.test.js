@@ -21,7 +21,7 @@ describe('slice ownership safety net', () => {
 
   describe('intelligence purchase', () => {
     it('debits exactly the quoted cost and reports the new balance', () => {
-      game.getState().player.credits = 10000;
+      game.state.player.credits = 10000;
       const cost = game.getIntelligenceCost(1);
       const emitted = [];
       game.subscribe(EVENT_NAMES.CREDITS_CHANGED, (c) => emitted.push(c));
@@ -29,12 +29,12 @@ describe('slice ownership safety net', () => {
       const result = game.purchaseIntelligence(1);
 
       expect(result.success).toBe(true);
-      expect(game.getState().player.credits).toBe(10000 - cost);
+      expect(game.state.player.credits).toBe(10000 - cost);
       expect(emitted).toEqual([10000 - cost]);
     });
 
     it('records the purchased prices as current broker intelligence', () => {
-      game.getState().player.credits = 10000;
+      game.state.player.credits = 10000;
       const knowledge = [];
       game.subscribe(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED, (k) =>
         knowledge.push(k)
@@ -42,7 +42,7 @@ describe('slice ownership safety net', () => {
 
       game.purchaseIntelligence(1);
 
-      const entry = game.getState().world.priceKnowledge[1];
+      const entry = game.state.world.priceKnowledge[1];
       expect(entry.lastVisit).toBe(0);
       expect(entry.source).toBe(
         INTELLIGENCE_CONFIG.SOURCES.INTELLIGENCE_BROKER
@@ -53,16 +53,16 @@ describe('slice ownership safety net', () => {
     });
 
     it('leaves credits and price knowledge untouched when the player cannot pay', () => {
-      game.getState().player.credits = 0;
+      game.state.player.credits = 0;
       const before = JSON.parse(
-        JSON.stringify(game.getState().world.priceKnowledge)
+        JSON.stringify(game.state.world.priceKnowledge)
       );
 
       const result = game.purchaseIntelligence(1);
 
       expect(result.success).toBe(false);
-      expect(game.getState().player.credits).toBe(0);
-      expect(game.getState().world.priceKnowledge).toEqual(before);
+      expect(game.state.player.credits).toBe(0);
+      expect(game.state.world.priceKnowledge).toEqual(before);
     });
   });
 
@@ -84,7 +84,7 @@ describe('slice ownership safety net', () => {
       vi.spyOn(game.questManager, 'checkObjectivesComplete').mockReturnValue(
         true
       );
-      const state = game.getState();
+      const state = game.state;
       state.player.credits = 100;
       state.stats.creditsEarned = 7;
 
@@ -98,7 +98,7 @@ describe('slice ownership safety net', () => {
 
   describe('fuel clamp on upgrade removal', () => {
     it('clamps fuel to the reduced capacity and reports it', () => {
-      const ship = game.getState().ship;
+      const ship = game.state.ship;
       ship.upgrades.push('extended_tank');
       ship.fuelCapacity = game.shipManager.getFuelCapacity();
       ship.fuel = ship.fuelCapacity;
@@ -121,7 +121,7 @@ describe('slice ownership safety net', () => {
     });
 
     it('leaves fuel alone when it already fits the reduced capacity', () => {
-      const ship = game.getState().ship;
+      const ship = game.state.ship;
       ship.upgrades.push('extended_tank');
       ship.fuelCapacity = game.shipManager.getFuelCapacity();
       ship.fuel = 40;

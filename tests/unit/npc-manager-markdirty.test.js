@@ -64,7 +64,7 @@ describe('NPCManager markDirty contract', () => {
     const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.lastFavorDay = null;
-    gsm.getState().player.credits = 100;
+    gsm.state.player.credits = 100;
 
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcManager.requestLoan(TEST_NPC_ID);
@@ -79,7 +79,7 @@ describe('NPCManager markDirty contract', () => {
     const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.lastFavorDay = null;
-    gsm.getState().player.credits = 100;
+    gsm.state.player.credits = 100;
 
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
@@ -95,7 +95,7 @@ describe('NPCManager markDirty contract', () => {
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 1;
-    gsm.getState().player.credits = 1000;
+    gsm.state.player.credits = 1000;
 
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcManager.repayLoan(TEST_NPC_ID);
@@ -109,7 +109,7 @@ describe('NPCManager markDirty contract', () => {
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 0;
-    gsm.getState().player.daysElapsed = 50; // > 30 day deadline
+    gsm.state.player.daysElapsed = 50; // > 30 day deadline
 
     const spy = vi.spyOn(gsm, 'markDirty');
     gsm.npcManager.checkLoanDefaults();
@@ -123,7 +123,7 @@ describe('NPCManager markDirty contract', () => {
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 0;
-    gsm.getState().player.daysElapsed = 50; // > 30 day deadline
+    gsm.state.player.daysElapsed = 50; // > 30 day deadline
 
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
@@ -145,7 +145,7 @@ describe('NPCManager markDirty contract', () => {
     const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.lastFavorDay = null;
-    gsm.getState().ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    gsm.state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcManager.storeCargo(TEST_NPC_ID, [
@@ -159,7 +159,7 @@ describe('NPCManager markDirty contract', () => {
   it('retrieveCargo calls markDirty when cargo is retrieved', () => {
     const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
     npcState.storedCargo = [{ good: 'grain', qty: 3, buyPrice: 10 }];
-    gsm.getState().ship.cargo = [];
+    gsm.state.ship.cargo = [];
 
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcManager.retrieveCargo(TEST_NPC_ID, [

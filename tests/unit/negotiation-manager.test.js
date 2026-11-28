@@ -33,7 +33,7 @@ describe('NegotiationManager', () => {
     });
 
     it('always increments piratesNegotiated flag', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       const before = state.world.dangerFlags.piratesNegotiated;
 
       // accept_demand with cargo is the simplest path to exercise
@@ -54,7 +54,7 @@ describe('NegotiationManager', () => {
     });
 
     it('routes to counter_proposal resolver', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -96,7 +96,7 @@ describe('NegotiationManager', () => {
 
   describe('counter_proposal', () => {
     it('returns success with cargoPercent when has cargo and RNG succeeds', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -123,7 +123,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns success with reduced credits when no cargo and RNG succeeds', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
 
       const result = gsm.negotiationManager.resolveCounterProposal(
@@ -142,7 +142,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns failure with empty costs on RNG failure', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -168,7 +168,7 @@ describe('NegotiationManager', () => {
 
   describe('medicine_claim', () => {
     it('returns failure with empty costs when no medicine in cargo', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -191,7 +191,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns failure with empty costs when cargo is empty', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
 
       const result = gsm.negotiationManager.resolveMedicineClaim(
@@ -205,7 +205,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns success with no costs when has medicine and RNG triggers sympathy', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'medicine',
@@ -230,7 +230,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns failure with cargoPercent when has medicine but no sympathy', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'medicine',
@@ -255,7 +255,7 @@ describe('NegotiationManager', () => {
     });
 
     it('defaults cargoPercent to 20 when encounter has no demandPercent', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'medicine',
@@ -282,7 +282,7 @@ describe('NegotiationManager', () => {
 
   describe('intel_offer', () => {
     it('returns failure with empty costs when no hasPriorIntel flag', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       // Ensure no intel flag
       state.world.flags = {};
 
@@ -297,7 +297,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns failure with empty costs when flags is undefined', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.flags = undefined;
 
       const result = gsm.negotiationManager.resolveIntelOffer(
@@ -311,7 +311,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns success with factionRep outlaws gain when has intel and RNG succeeds', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.flags = { hasPriorIntel: true };
 
       // Force success: rng=0 is below BASE_SUCCESS_RATE of 0.8
@@ -330,7 +330,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns failure with factionRep authority penalty when has intel but RNG fails', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.world.flags = { hasPriorIntel: true };
 
       // Force failure: rng=0.99 is above BASE_SUCCESS_RATE of 0.8
@@ -350,7 +350,7 @@ describe('NegotiationManager', () => {
 
   describe('accept_demand', () => {
     it('returns success with cargoPercent when ship has cargo', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -372,7 +372,7 @@ describe('NegotiationManager', () => {
     });
 
     it('demands credits between MIN and MAX when no cargo but has credits', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 10000;
 
@@ -388,7 +388,7 @@ describe('NegotiationManager', () => {
     });
 
     it('routes to resolveCannotPayPirates when no cargo and insufficient credits', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
 
@@ -400,7 +400,7 @@ describe('NegotiationManager', () => {
     });
 
     it('returns failure outcome when cannot pay', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
 
@@ -412,7 +412,7 @@ describe('NegotiationManager', () => {
 
   describe('resolveCannotPayPirates', () => {
     it('may kidnap a high-weight passenger when passenger missions exist', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = {
@@ -447,7 +447,7 @@ describe('NegotiationManager', () => {
     });
 
     it('sorts passengers by kidnap weight and targets highest value', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = {
@@ -480,7 +480,7 @@ describe('NegotiationManager', () => {
     });
 
     it('damages a random ship system when no passengers are available', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = { active: [], completed: [] };
@@ -505,7 +505,7 @@ describe('NegotiationManager', () => {
     });
 
     it('damage percent is between 15 and 25', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = { active: [], completed: [] };
@@ -522,7 +522,7 @@ describe('NegotiationManager', () => {
     });
 
     it('skips non-passenger missions when checking for kidnap targets', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = {
@@ -545,7 +545,7 @@ describe('NegotiationManager', () => {
     });
 
     it('handles missing missions state gracefully', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       state.missions = undefined;
@@ -561,7 +561,7 @@ describe('NegotiationManager', () => {
     });
 
     it('damages ship when passenger exists but RNG exceeds kidnap weight', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
       state.player.credits = 0;
       // Refugee has lowest kidnap weight (0.15)
@@ -598,7 +598,7 @@ describe('NegotiationManager', () => {
 
   describe('hasTradeCargoForPirates', () => {
     it('returns true when cargo has items with qty > 0', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',
@@ -614,14 +614,14 @@ describe('NegotiationManager', () => {
     });
 
     it('returns false when cargo is empty', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [];
 
       expect(gsm.negotiationManager.hasTradeCargoForPirates()).toBe(false);
     });
 
     it('returns false when all cargo has qty of 0', () => {
-      const state = gsm.getState();
+      const state = gsm.state;
       state.ship.cargo = [
         {
           good: 'grain',

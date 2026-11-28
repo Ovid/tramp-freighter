@@ -28,7 +28,7 @@ describe('PostCreditsStation', () => {
   });
 
   it('shows the initial-rep tier for an NPC with no stored state', () => {
-    delete game.getState().npcs.yumi_delta_pavonis;
+    delete game.state.npcs.yumi_delta_pavonis;
     render(
       <GameProvider game={game}>
         <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />

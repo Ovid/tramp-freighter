@@ -31,7 +31,7 @@ describe('Encounter trigger integration', () => {
       new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
     );
     game.initNewGame();
-    game.getState().ship.fuel = 100;
+    game.state.ship.fuel = 100;
 
     // Spy on emit to track what events are dispatched
     emitSpy = vi.spyOn(game, 'emit');
