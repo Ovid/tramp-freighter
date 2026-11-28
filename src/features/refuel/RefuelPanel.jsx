@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
 import { getNPCsAtSystem } from '@game/game-npcs';
@@ -24,12 +24,6 @@ import {
  * @param {Function} props.onClose - Callback to close the panel
  */
 export function RefuelPanel({ onClose }) {
-  // Local state for slider amount (UI-only state)
-  const [amount, setAmount] = useState(0);
-
-  // Track if this is the first render
-  const isFirstRender = useRef(true);
-
   // Subscribe to game state changes
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
@@ -72,6 +66,14 @@ export function RefuelPanel({ onClose }) {
       ? fuelPrice * (1 - bestDiscount.discount)
       : fuelPrice;
 
+  const maxRefuel = calculateMaxRefuel(fuel, credits, effectiveFuelPrice);
+
+  // Slider amount (UI-only state), starting at the quick-buy amount or the
+  // most the player can take, whichever is less
+  const [amount, setAmount] = useState(() =>
+    Math.max(0, Math.min(TRADE_CONFIG.QUICK_BUY_QUANTITY, maxRefuel))
+  );
+
   // Calculate values using effective price consistently
   const totalCost = calculateRefuelCost(amount, fuelPrice);
   const discountedTotalCost = calculateDiscountedRefuelCost(
@@ -81,7 +83,6 @@ export function RefuelPanel({ onClose }) {
   );
   const finalTotalCost =
     bestDiscount.discount > 0 ? discountedTotalCost : totalCost;
-  const maxRefuel = calculateMaxRefuel(fuel, credits, effectiveFuelPrice);
 
   // Validate refuel with effective price
   const finalValidation = validateRefuel(
@@ -90,18 +91,6 @@ export function RefuelPanel({ onClose }) {
     credits,
     effectiveFuelPrice
   );
-
-  // Initialize amount when panel opens (only on first render)
-  useEffect(() => {
-    if (isFirstRender.current) {
-      const defaultAmount = Math.min(
-        TRADE_CONFIG.QUICK_BUY_QUANTITY,
-        maxRefuel
-      );
-      setAmount(defaultAmount > 0 ? defaultAmount : 0);
-      isFirstRender.current = false;
-    }
-  }, [maxRefuel]);
 
   /**
    * Handle slider value changes
