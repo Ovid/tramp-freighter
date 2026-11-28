@@ -35,6 +35,22 @@ describe('Passenger Satisfaction & Payment', () => {
     manager = createTestGame();
   });
 
+  describe('accepting a mission the UI read from the board', () => {
+    it('keeps the passenger changeable after acceptance', () => {
+      manager.state.missions.board = [makePassengerMission()];
+      manager.state.missions.boardLastRefresh = Math.floor(
+        manager.state.player.daysElapsed
+      );
+      const fromBoard = manager.getState().missions.board[0];
+
+      expect(manager.acceptMission(fromBoard).success).toBe(true);
+      expect(() =>
+        manager.updatePassengerSatisfaction('test_passenger_001', 'delay')
+      ).not.toThrow();
+      expect(() => manager.modifyAllPassengerSatisfaction(5)).not.toThrow();
+    });
+  });
+
   describe('acceptMission cargo space check', () => {
     it('should reject passenger mission when insufficient cargo space', () => {
       const state = manager.state;

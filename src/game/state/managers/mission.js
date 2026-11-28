@@ -55,8 +55,11 @@ export class MissionManager extends BaseManager {
       }
     }
 
+    // The UI hands in a read-only view of a board entry. Storing its nested
+    // views in the live state would make later passenger writes throw, so
+    // keep a plain copy. Missions are JSON-safe; structuredClone rejects Proxies.
     const activeMission = {
-      ...mission,
+      ...JSON.parse(JSON.stringify(mission)),
       acceptedDay: this.capabilities.getDaysElapsed(),
       deadlineDay:
         this.capabilities.getDaysElapsed() + mission.requirements.deadline,
