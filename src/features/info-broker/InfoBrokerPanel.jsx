@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import {
@@ -56,14 +56,9 @@ export function InfoBrokerPanel({ onClose }) {
   const [rumor, setRumor] = useState('');
   const [validationMessage, setValidationMessage] = useState('');
   const [validationClass, setValidationClass] = useState('');
-  // Get available intelligence options using Bridge Pattern
-  const [intelligenceOptions, setIntelligenceOptions] = useState([]);
-
-  // Update intelligence options when location or price knowledge changes
-  useEffect(() => {
-    const options = game.listAvailableIntelligence();
-    setIntelligenceOptions(options);
-  }, [game, currentSystemId, priceKnowledge]);
+  // One-shot read each render: location, price-knowledge and purchase
+  // updates all re-render the panel, so the list is never stale
+  const intelligenceOptions = game.listAvailableIntelligence();
 
   // Get NPCs at current location for intel discounts
   const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
@@ -149,11 +144,6 @@ export function InfoBrokerPanel({ onClose }) {
       starData.find((s) => s.id === systemId)?.name || 'Unknown System';
     setValidationMessage(`Intelligence purchased for ${systemName}`);
     setValidationClass('info');
-
-    // Refresh intelligence options to reflect the purchase
-    // This ensures the UI immediately shows the updated state
-    const updatedOptions = game.listAvailableIntelligence();
-    setIntelligenceOptions(updatedOptions);
   };
 
   const handleTabSwitch = (tabName, focusTab = false) => {
