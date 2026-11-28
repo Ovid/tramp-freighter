@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
 import { useGameAction } from '@hooks/useGameAction';
@@ -7,6 +7,8 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Modal } from '@components/Modal';
 
 const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
+// Differs from every missions value, so the first render reads the set
+const NOT_SEEN = Symbol('not seen');
 
 function getSatisfactionLabel(satisfaction) {
   if (satisfaction >= THRESHOLDS.VERY_SATISFIED) return 'Very Satisfied';
@@ -23,19 +25,23 @@ export function MissionCompleteNotifier() {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const [completable, setCompletable] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const prevIdsRef = useRef(null);
-
-  useEffect(() => {
+  // Re-read the completable set once per MISSIONS_CHANGED (a new missions
+  // reference). Done during render rather than in an effect, so the modal
+  // never shows a stale mission for a frame.
+  const [seenMissions, setSeenMissions] = useState(NOT_SEEN);
+  const [seenIds, setSeenIds] = useState(null);
+  if (missions !== seenMissions) {
     const found = getCompletableMissions();
-    const newIds = found.map((m) => m.id).join(',');
+    const ids = found.map((m) => m.id).join(',');
+    setSeenMissions(missions);
     setCompletable(found);
-    // Only reset index when the set of completable missions actually changes,
-    // not on every MISSIONS_CHANGED event (which fires from our own completeMission call)
-    if (newIds !== prevIdsRef.current) {
-      prevIdsRef.current = newIds;
+    // Only restart at the first mission when the set itself changed; our own
+    // completeMission call also fires MISSIONS_CHANGED
+    if (ids !== seenIds) {
+      setSeenIds(ids);
       setCurrentIndex(0);
     }
-  }, [missions, getCompletableMissions]);
+  }
 
   const current = completable[currentIndex];
   if (!current) return null;
