@@ -34,11 +34,25 @@ const DATE_NOW = {
   message:
     'Game rules must not read the wall clock. Seeds and timestamps use now() from src/game/utils/clock.js.',
 };
+const PARENT_DYNAMIC_IMPORT = {
+  // esquery ends a regex at the first /, so match the leading .. only.
+  selector: 'ImportExpression[source.value=/^\\.\\./]',
+  message: 'Use a path alias (@game, @components, ...).',
+};
 const SRC_SYNTAX = [
+  PARENT_DYNAMIC_IMPORT,
   {
-    // esquery ends a regex at the first /, so match the leading .. only.
-    selector: 'ImportExpression[source.value=/^\\.\\./]',
-    message: 'Use a path alias (@game, @components, ...).',
+    // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
+    selector:
+      "VariableDeclarator[init.type='Literal'][init.raw=/^(?!(0|1|2|100)$)[0-9]/]",
+    message: 'Numeric values belong in src/game/constants.js.',
+  },
+  {
+    // `const X = -5` is a UnaryExpression, so the selector above misses it.
+    // -1 stays allowed, matching no-magic-numbers.
+    selector:
+      "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
+    message: 'Numeric values belong in src/game/constants.js.',
   },
 ];
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
@@ -112,6 +126,7 @@ export default [
         },
       ],
       'no-restricted-syntax': srcSyntax(),
+      'no-magic-numbers': ['error', { ignore: [0, 1, -1, 2, 100] }],
       'simple-import-sort/imports': [
         'error',
         {
@@ -178,6 +193,13 @@ export default [
   {
     files: ['src/game/engine/scene.js'],
     rules: { 'no-restricted-properties': ['error', DATE_NOW] },
+  },
+  {
+    files: ['src/game/constants.js', 'src/game/data/**'],
+    rules: {
+      'no-magic-numbers': 'off',
+      'no-restricted-syntax': ['error', PARENT_DYNAMIC_IMPORT],
+    },
   },
   {
     files: ['src/game/utils/dev-logger.js'],

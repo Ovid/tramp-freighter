@@ -99,6 +99,7 @@ class EasingFunctions {
    * @returns {number} Eased value between 0 and 1
    */
   static easeInOutCubic(t) {
+    // eslint-disable-next-line no-magic-numbers -- textbook curve, not tuning values
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 }
