@@ -52,6 +52,33 @@ describe('The whole-state root is read-only to its readers', () => {
     });
   });
 
+  it('getters that return records found in state hand out read-only views', () => {
+    const game = createTestGame();
+    const here = game.state.player.currentSystem;
+    game.state.world.activeEvents = [
+      { id: 'test_event', type: 'mining_strike', systemId: here, endDay: 99 },
+    ];
+    game.state.missions.active = [
+      {
+        id: 'test_delivery',
+        type: 'delivery',
+        requirements: { destination: here, deadline: 10 },
+      },
+    ];
+    const results = {
+      getActiveEventForSystem: game.getActiveEventForSystem(here),
+      getCompletableMissions: game.getCompletableMissions()[0],
+      getDialogueState: game.getDialogueState(),
+    };
+
+    Object.entries(results).forEach(([getter, value]) => {
+      expect(value, getter).toBeTypeOf('object');
+      expect(() => {
+        value.planted = true;
+      }, getter).toThrow(TypeError);
+    });
+  });
+
   it('no manager capability but getOwnState hands out a writable state object', () => {
     const game = createTestGame();
     const raw = new Map();

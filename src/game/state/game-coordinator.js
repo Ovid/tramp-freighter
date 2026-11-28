@@ -997,7 +997,7 @@ export class GameCoordinator {
   }
 
   getActiveEventForSystem(systemId) {
-    return this.eventsManager.getActiveEventForSystem(systemId);
+    return readOnlyView(this.eventsManager.getActiveEventForSystem(systemId));
   }
 
   getEventType(eventTypeKey) {
@@ -1296,7 +1296,7 @@ export class GameCoordinator {
   }
 
   getDialogueState() {
-    return this.dialogueManager.getDialogueState();
+    return readOnlyView(this.dialogueManager.getDialogueState());
   }
 
   clearDialogueState() {
@@ -1727,7 +1727,7 @@ export class GameCoordinator {
   }
 
   getCompletableMissions() {
-    return this.missionManager.getCompletableMissions();
+    return readOnlyView(this.missionManager.getCompletableMissions());
   }
 
   getActiveMissions() {
