@@ -144,9 +144,9 @@ export function DevAdminPanel({ onClose }) {
       // Initialize NPC rep inputs from existing state only (avoid getNPCState
       // which creates entries and sets lastInteraction as a side effect)
       const npcInputs = {};
-      const state = game.getState();
+      const npcStates = game.getNPCStates();
       ALL_NPCS.forEach((npc) => {
-        const existingState = state.npcs[npc.id];
+        const existingState = npcStates[npc.id];
         npcInputs[npc.id] = String(
           existingState ? existingState.rep : npc.initialRep
         );

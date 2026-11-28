@@ -438,7 +438,7 @@ describe('ShipStatusPanel Property Tests', () => {
         });
 
         // Verify initial state - no upgrades
-        let upgradesSection = Array.from(
+        const upgradesSection = Array.from(
           container.querySelectorAll('.ship-status-section')
         ).find((section) => section.textContent.includes('Upgrades'));
         expect(upgradesSection.textContent).toContain('No upgrades installed');

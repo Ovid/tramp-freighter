@@ -44,7 +44,7 @@ export class AchievementsManager extends BaseManager {
   }
 
   checkAchievements() {
-    let achievements = this.capabilities.getOwnState();
+    const achievements = this.capabilities.getOwnState();
     if (!achievements) {
       return;
     }

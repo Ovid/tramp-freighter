@@ -29,8 +29,8 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 
 **Read `DEVELOPMENT.md` for architecture**: view-mode diagram, Bridge Pattern example, manager table, save system, mobile. The rules below are the ones that break things when ignored.
 
-- **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useGameEvent(eventName)` or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). **Never call `game.getState()` during render.** Never copy game state into React `useState`.
-- **Managers.** `GameCoordinator` is a thin facade over the domain managers in `src/game/state/managers/`. Most extend `BaseManager`; all receive a capabilities object (`src/game/state/capabilities.js`). After a mutation, call `this.capabilities.markDirty()` — never `saveGame()`. `SaveLoadManager` debounces the write to `localStorage`.
+- **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useGameEvent(eventName)` or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). UI code can't call `game.getState()` (lint). Never copy game state into React `useState`.
+- **Managers.** `GameCoordinator` is a thin facade over the domain managers in `src/game/state/managers/`. Most extend `BaseManager`; all receive a capabilities object (`src/game/state/capabilities.js`). After a mutation, call `this.capabilities.markDirty()` (lint bans `saveGame()` in managers). `SaveLoadManager` debounces the write to `localStorage`.
 - **Randomness.** **Never use `Math.random()` in gameplay paths.** Use `SeededRandom` (`src/game/utils/seeded-random.js`); encounter paths seed with `buildEncounterSeed(gameDay, systemId, encounterType)`.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`.
 
@@ -51,7 +51,7 @@ Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, 
 - **Test types:** Unit (`tests/unit/`), property-based with fast-check (`tests/property/`), integration (`tests/integration/`)
 - **TDD required:** RED (one failing test) → GREEN (minimal passing code) → REFACTOR. Never batch multiple failing tests.
 - **Clean output:** Tests must produce no stderr warnings. Mock `console` methods when testing error conditions.
-- **Property tests:** Minimum 100 iterations, tag with feature and property references.
+- **Property tests:** tag with feature and property references. Lint fails `numRuns` below 100.
 - **All tasks must leave the full test suite passing.**
 
 ### React Patterns
@@ -68,7 +68,6 @@ New and modified components need basic accessibility: `aria-label` on icon-only 
 
 ### Style
 - ES Modules, 2-space indentation
-- `const`/`let` only, never `var`
 - Comments explain WHY, not WHAT. Never mention task numbers in comments.
 - Import order: external libraries → internal modules → components → utilities → data/constants → styles
 

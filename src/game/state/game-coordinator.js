@@ -1018,6 +1018,15 @@ export class GameCoordinator {
     return readOnlyView(this.npcManager.getNPCState(npcId));
   }
 
+  /**
+   * Every NPC record that exists so far, keyed by NPC id. Unlike
+   * getNPCState, this never creates a record or stamps lastInteraction.
+   * @returns {Object<string, Object>} Read-only view
+   */
+  getNPCStates() {
+    return readOnlyView(this.state.npcs);
+  }
+
   getNPCRep(npcId) {
     return this.npcManager.getNPCRep(npcId);
   }

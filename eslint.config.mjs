@@ -4,6 +4,27 @@ import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
+// Each selector list is shared, because a narrower block's rule options
+// replace a wider block's options instead of merging with them.
+const GET_STATE_IN_UI = {
+  selector:
+    "CallExpression[callee.property.name='getState'][arguments.length=0]",
+  message:
+    'UI reads game state through useGameEvent or a one-shot getter, never getState().',
+};
+const SAVE_GAME_IN_MANAGER = {
+  selector: "CallExpression[callee.property.name='saveGame']",
+  message:
+    'Managers call this.capabilities.markDirty(); SaveLoadManager debounces the write.',
+};
+const SMALL_NUM_RUNS = {
+  selector:
+    "Property[key.name='numRuns'][value.type='Literal'][value.value<100]",
+  message: 'Property tests run at least 100 iterations.',
+};
+const SRC_SYNTAX = [];
+const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
+
 export default [
   // 1. Global Ignores
   {
@@ -56,6 +77,8 @@ export default [
       // React Hooks rules
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      'no-var': 'error',
+      'prefer-const': 'error',
     },
   },
 
@@ -86,6 +109,17 @@ export default [
         },
       ],
     },
+  },
+
+  {
+    files: ['src/features/**', 'src/components/**', 'src/hooks/**'],
+    ignores: ['src/hooks/useGameEvent.js'],
+    rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
+  },
+  {
+    files: ['src/game/state/managers/**'],
+    ignores: ['src/game/state/managers/save-load.js'],
+    rules: { 'no-restricted-syntax': srcSyntax(SAVE_GAME_IN_MANAGER) },
   },
 
   // 4. Test files configuration
@@ -137,6 +171,9 @@ export default [
       'react/jsx-uses-vars': 'warn',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'no-restricted-syntax': ['error', SMALL_NUM_RUNS],
     },
   },
 
