@@ -145,6 +145,89 @@ describe('slice owner writes', () => {
     });
   });
 
+  describe('hold writes from read-only stacks', () => {
+    const stack = {
+      good: 'grain',
+      qty: 5,
+      buyPrice: 10,
+      buySystem: 0,
+      buySystemName: 'Sol',
+      buyDate: 0,
+    };
+
+    it('updateCargo stores plain stacks when given the stacks of a view', () => {
+      game.updateCargo([stack]);
+
+      game.updateCargo([...game.getShip().cargo]);
+
+      expect(() => {
+        game.state.ship.cargo[0].qty = 4;
+      }).not.toThrow();
+    });
+
+    it('updateHiddenCargo stores plain stacks when given the stacks of a view', () => {
+      game.updateHiddenCargo([stack]);
+
+      game.updateHiddenCargo([...game.getHiddenCargo()]);
+
+      expect(() => {
+        game.state.ship.hiddenCargo[0].qty = 4;
+      }).not.toThrow();
+    });
+  });
+
+  describe('quest reward ship writes', () => {
+    it('restores the engine through the ship condition owner', () => {
+      const { hull, lifeSupport } = game.state.ship;
+      const updateShipCondition = vi.spyOn(
+        game.shipManager,
+        'updateShipCondition'
+      );
+
+      game.questManager.capabilities.setShipEngine(100);
+
+      expect(updateShipCondition).toHaveBeenCalledWith(hull, 100, lifeSupport);
+    });
+
+    it('installs an upgrade through the upgrade owner, so its effects apply', () => {
+      const addUpgrade = vi.spyOn(game.shipManager, 'addUpgrade');
+
+      game.questManager.capabilities.addShipUpgrade('advanced_sensors');
+
+      expect(addUpgrade).toHaveBeenCalledWith('advanced_sensors');
+      expect(game.state.ship.upgrades).toContain('advanced_sensors');
+    });
+  });
+
+  describe('arrival price snapshot write', () => {
+    it('stores the snapshot through the price owner', () => {
+      const prices = { grain: 12 };
+
+      game.tradingManager.setCurrentSystemPrices(prices);
+
+      expect(game.state.world.currentSystemPrices).toBe(prices);
+    });
+  });
+
+  describe('old intelligence cleanup', () => {
+    it('runs through the price owner', () => {
+      const cleanup = vi.spyOn(game.tradingManager, 'cleanupOldIntelligence');
+
+      game.eventsManager.capabilities.cleanupOldIntelligence();
+
+      expect(cleanup).toHaveBeenCalled();
+    });
+  });
+
+  describe('docked systems write', () => {
+    it('records a docked system once, through the narrative-event owner', () => {
+      game.eventEngineManager.markDocked(5);
+      game.eventEngineManager.markDocked(5);
+
+      expect(game.state.world.narrativeEvents.dockedSystems).toEqual([5]);
+    });
+  });
+
   describe('StateManager.updateStats', () => {
     it('adds the delta, starting a missing counter at zero', () => {
       const stats = game.state.stats;

@@ -211,10 +211,7 @@ export class NavigationManager extends BaseManager {
 
     // Track docked systems for first_dock condition (after emit so
     // the event engine sees the system as not-yet-docked during check)
-    const dockedSystems = this.capabilities.getDockedSystems();
-    if (dockedSystems && !dockedSystems.includes(currentSystemId)) {
-      dockedSystems.push(currentSystemId);
-    }
+    this.capabilities.markDocked(currentSystemId);
 
     return { success: true };
   }

@@ -8,10 +8,12 @@
  * reads, writes, and infrastructure a manager needs.
  *
  * STATE OWNERSHIP MODEL:
- * The coordinator owns the single `this.state` object. Managers receive getter
- * functions that return VIEWS (references) into their owned slice — not copies.
- * Managers mutate through these references. Cross-domain mutations go through
- * injected callbacks.
+ * The coordinator owns the single `this.state` object. A manager's getOwnState
+ * returns live references into the slice it owns, and the manager mutates
+ * through them. Every other getter capability returns a read-only view
+ * (BaseManager, read-only-view.js), so a write to another manager's slice goes
+ * through that manager's setter capability (updateCredits, updateFuel,
+ * updateStats, ...).
  *
  * Exception: cargo holds are announced to subscribers, who keep the array they
  * were given. So ship.cargo and ship.hiddenCargo, and their stacks, are never
@@ -24,7 +26,7 @@
  * |--------------------|----------------------------------------------------------------------|
  * | ShipManager        | ship.hull, ship.engine, ship.lifeSupport, ship.quirks, ship.upgrades |
  * |                    | ship.cargoCapacity, ship.hiddenCargo, ship.name                      |
- * | StateManager       | ship.fuel, ship.cargo, player.credits, stats.* (mutation primitives) |
+ * | StateManager       | ship.fuel, ship.cargo, player.credits, player.debt, stats.*          |
  * | NPCManager         | npcs.*                                                               |
  * | TradingManager     | world.priceKnowledge, world.marketConditions,                        |
  * |                    | world.currentSystemPrices                                            |
@@ -32,7 +34,7 @@
  * | NavigationManager  | player.currentSystem, world.visitedSystems                           |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
- * | DebtManager        | player.debt, player.finance                                          |
+ * | DebtManager        | player.finance (debt changes go through StateManager.updateDebt)     |
  * | AchievementsManager| achievements.*                                                       |
  * | EventsManager      | world.activeEvents, player.daysElapsed                               |
  * | EventEngineManager | world.narrativeEvents.* (flags, fired, cooldowns)                    |
@@ -42,18 +44,15 @@
  * SHARED TOP-LEVEL KEYS:
  * - state.player is fragmented: credits (StateManager), karma/factions
  *   (DangerManager), currentSystem (NavigationManager), daysElapsed
- *   (EventsManager), debt/finance (DebtManager)
+ *   (EventsManager), debt (StateManager), finance (DebtManager)
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
  *   (EventEngineManager), visitedSystems (NavigationManager), dangerFlags
  *   (DangerManager)
  * - state.ship is split: fuel/cargo (StateManager), everything else (ShipManager)
  *
- * Getters hand out live references, so this split is a convention, not an
- * isolation boundary: a manager can still mutate what a getter returns, and
- * some getters (ShipManager's getOwnState is all of state.ship) cover more
- * than the manager owns. Writes to another manager's slice go through that
- * manager's setter capability (updateCredits, updateFuel, updateStats, ...).
+ * ShipManager's getOwnState is the whole ship with fuel and cargo read-only
+ * (readOnlyKeys), since those are StateManager's.
  */
 
 // ========================================================================
@@ -223,7 +222,7 @@
  * @typedef {Object} ShipCapabilities
  *
  * @property {function(): Object} getOwnState
- *   Returns: state.ship (mutable reference)
+ *   Returns: state.ship, with fuel and cargo read-only (readOnlyKeys)
  *   ShipManager owns: hull, engine, lifeSupport, quirks, upgrades,
  *   cargoCapacity, hiddenCargo, hiddenCargoCapacity, name
  *   StateManager owns: fuel, cargo (do NOT mutate directly)
@@ -267,10 +266,8 @@
  *   Returns: state.player.karma (read only — use setKarma to write)
  * @property {function(number): void} setKarma
  *   Sets state.player.karma to exact value
- * @property {function(): Object} getPlayerFactions
- *   Returns: state.player.factions (mutable reference)
- * @property {function(): Object} getDangerFlags
- *   Returns: state.world.dangerFlags (mutable reference)
+ * @property {function(): Object} getOwnState
+ *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
  *
  * @property {function(): number} getCurrentSystem
  * @property {function(): Array} getShipCargo
@@ -365,6 +362,8 @@
  *   Returns: { priceKnowledge: state.world.priceKnowledge,
  *              marketConditions: state.world.marketConditions,
  *              currentSystemPrices: state.world.currentSystemPrices }
+ * @property {function(Object): void} setCurrentSystemPrices
+ *   Sets state.world.currentSystemPrices
  *
  * @property {function(): number} getCredits
  * @property {function(): number} getCurrentSystem
@@ -452,7 +451,7 @@
  * @property {function(): void} checkMissionDeadlines
  *   Delegates to MissionManager
  * @property {function(): void} cleanupOldIntelligence
- *   Delegates to InformationBroker
+ *   Delegates to TradingManager
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
@@ -496,14 +495,14 @@
  * @property {function(number): void} setCurrentSystem
  *   Sets state.player.currentSystem
  * @property {function(Object): void} setCurrentSystemPrices
- *   Sets state.world.currentSystemPrices
+ *   Delegates to TradingManager
  * @property {function(): number} getDaysElapsed
  * @property {function(): Array} getActiveEvents
  * @property {function(): Object} getMarketConditions
  * @property {function(string, number): void} updateStats
  *   Delegates to StateManager
- * @property {function(): Object|undefined} getDockedSystems
- *   Returns: state.world.narrativeEvents.dockedSystems
+ * @property {function(number): void} markDocked
+ *   Delegates to EventEngineManager
  * @property {function(): Object} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
  * @property {function(number, Object, number, string): void} updatePriceKnowledge
@@ -616,8 +615,8 @@
  * @property {function(): Object} getShip
  *   Returns: readOnlyView of state.ship
  * @property {function(): Array|undefined} getActiveMissions
- * @property {function(): Object|undefined} getStats
- *   Returns: state.stats, which updateStats writes through
+ * @property {function(): Object} getOwnState
+ *   Returns: { stats: state.stats }, which updateStats writes through
  * @property {function(): Object} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): number} getFuelCapacity

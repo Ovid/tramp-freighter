@@ -1,5 +1,6 @@
 import { BaseManager } from './base-manager.js';
 import { TradingSystem } from '../../game-trading.js';
+import { InformationBroker } from '../../game-information-broker.js';
 import {
   COMMODITY_TYPES,
   ECONOMY_CONFIG,
@@ -135,6 +136,27 @@ export class TradingManager extends BaseManager {
       playerReceives,
       withheld,
     };
+  }
+
+  /**
+   * Returns the number of stale bought-intelligence entries it removed from
+   * price knowledge.
+   *
+   * @returns {number}
+   */
+  cleanupOldIntelligence() {
+    return InformationBroker.cleanupOldIntelligence(
+      this.capabilities.getOwnState().priceKnowledge
+    );
+  }
+
+  /**
+   * Stores the price snapshot taken on arrival at the current system.
+   *
+   * @param {Object} prices - Price per commodity
+   */
+  setCurrentSystemPrices(prices) {
+    this.capabilities.setCurrentSystemPrices(prices);
   }
 
   /**

@@ -100,7 +100,7 @@ export class StateManager extends BaseManager {
    * @param {number} delta - Amount to add
    */
   updateStats(key, delta) {
-    const stats = this.capabilities.getStats();
+    const stats = this.capabilities.getOwnState().stats;
     if (stats) {
       stats[key] = (stats[key] || 0) + delta;
     }
@@ -134,8 +134,8 @@ export class StateManager extends BaseManager {
   }
 
   /**
-   * Update ship cargo and emit event
-   * @param {Array} newCargo - New cargo array
+   * Stores a copy of each stack in `newCargo` as the hold and announces it.
+   * @param {Array} newCargo - New cargo array; its stacks may be read-only views
    */
   updateCargo(newCargo) {
     const requiredFields = ['good', 'qty', 'buyPrice'];
@@ -149,8 +149,9 @@ export class StateManager extends BaseManager {
         );
       }
     });
-    this.capabilities.setShipCargo(newCargo);
-    this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, newCargo);
+    const hold = newCargo.map((stack) => ({ ...stack }));
+    this.capabilities.setShipCargo(hold);
+    this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, hold);
   }
 
   // ========================================================================

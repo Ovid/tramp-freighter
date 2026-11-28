@@ -575,15 +575,18 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * The one writer of the hidden hold. Callers pass a new array; the one in
-   * state is never edited, so an announced hold stays as it was announced.
+   * The one writer of the hidden hold. It stores a copy of each stack, and
+   * the hold in state is never edited, so an announced hold stays as it was
+   * announced.
    *
-   * @param {Array} newHiddenCargo - Replacement hidden hold
+   * @param {Array} newHiddenCargo - Replacement hidden hold; its stacks may
+   *   be read-only views
    */
   updateHiddenCargo(newHiddenCargo) {
     this.validateState();
-    this.capabilities.getOwnState().hiddenCargo = newHiddenCargo;
-    this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, newHiddenCargo);
+    const hold = newHiddenCargo.map((stack) => ({ ...stack }));
+    this.capabilities.getOwnState().hiddenCargo = hold;
+    this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, hold);
   }
 
   // Works on copies of both holds and their stacks, so neither the holds in

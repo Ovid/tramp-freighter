@@ -110,10 +110,10 @@ describe('BaseManager log/warn gap coverage', () => {
   describe('capability storage through subclass', () => {
     class SubManager extends BaseManager {}
 
-    it('stores capabilities object', () => {
+    it('stores a copy of the capabilities', () => {
       const caps = makeCapabilities();
       const manager = new SubManager(caps);
-      expect(manager.capabilities).toBe(caps);
+      expect(manager.capabilities).toEqual(caps);
     });
 
     it('stores isTestEnvironment flag', () => {

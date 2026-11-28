@@ -148,8 +148,9 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
-   * Returns the hold's cargo with `rewardCargo` added, up to capacity, as new
-   * stack objects. Pushes a message for each reward that did not fully fit.
+   * Returns a new hold: the hold's cargo with `rewardCargo` added, up to
+   * capacity. Stacks it does not change are the hold's own. Pushes a message
+   * for each reward that did not fully fit.
    *
    * @param {Object} state - Live game state
    * @param {Object[]} rewardCargo - [{ good, qty, buyPrice, buySystemName? }]
@@ -157,9 +158,7 @@ export class OutcomeManager extends BaseManager {
    * @returns {Object[]}
    */
   mergeSalvage(state, rewardCargo, salvageMessages) {
-    // Copy each stack: state is a read-only view, and its stacks would be
-    // stored back into the hold as views.
-    const cargo = state.ship.cargo.map((stack) => ({ ...stack }));
+    const cargo = [...state.ship.cargo];
     // Passengers take hold space too; getCargoRemaining counts them
     let availableSpace = this.capabilities.getCargoRemaining();
 

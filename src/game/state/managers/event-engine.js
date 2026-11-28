@@ -125,6 +125,18 @@ export class EventEngineManager extends BaseManager {
   }
 
   /**
+   * Records that the player has docked at `systemId`. Saves without a
+   * docked list are left alone.
+   * @param {number} systemId
+   */
+  markDocked(systemId) {
+    const docked = this.capabilities.getOwnState()?.dockedSystems;
+    if (docked && !docked.includes(systemId)) {
+      docked.push(systemId);
+    }
+  }
+
+  /**
    * Set cooldown for an event.
    * @param {string} eventId
    * @param {number} cooldownDays

@@ -47,6 +47,13 @@ describe('readOnlyView', () => {
     expect(view.preferences.sound.volume).toBe(3);
   });
 
+  it('returns a view as is instead of wrapping it again', () => {
+    const view = readOnlyView({ ship: { fuel: 50 } });
+
+    expect(readOnlyView(view)).toBe(view);
+    expect(readOnlyView(view).ship).toBe(view.ship);
+  });
+
   it('passes null through, as before a game exists', () => {
     expect(readOnlyView(null)).toBeNull();
   });

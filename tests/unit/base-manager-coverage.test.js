@@ -32,8 +32,8 @@ describe('BaseManager coverage', () => {
       );
     });
 
-    it('stores capabilities object', () => {
-      expect(manager.capabilities).toBe(capabilities);
+    it('stores a copy of the capabilities', () => {
+      expect(manager.capabilities).toEqual(capabilities);
     });
 
     it('stores isTestEnvironment flag', () => {

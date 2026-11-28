@@ -52,6 +52,63 @@ describe('The whole-state root is read-only to its readers', () => {
     });
   });
 
+  it('no manager capability but getOwnState hands out a writable state object', () => {
+    const game = createTestGame();
+    const raw = new Map();
+    (function collect(obj, path) {
+      if (!obj || typeof obj !== 'object' || raw.has(obj)) return;
+      raw.set(obj, path);
+      Object.entries(obj).forEach(([key, value]) =>
+        collect(value, `${path}.${key}`)
+      );
+    })(game.state, 'state');
+    const sampleArgs = [[], ['whisper_sirius'], [0], ['tanaka'], ['food']];
+    const leaks = [];
+
+    Object.values(game)
+      .filter((member) => member?.capabilities)
+      .forEach((manager) => {
+        Object.entries(manager.capabilities)
+          .filter(
+            ([name, fn]) =>
+              /^get/.test(name) &&
+              name !== 'getOwnState' &&
+              typeof fn === 'function'
+          )
+          .forEach(([name, fn]) => {
+            sampleArgs.forEach((args) => {
+              let value;
+              try {
+                value = fn(...args);
+              } catch {
+                return;
+              }
+              if (raw.has(value)) {
+                leaks.push(
+                  `${manager.constructor.name}.${name} -> ${raw.get(value)}`
+                );
+              }
+            });
+          });
+      });
+
+    expect([...new Set(leaks)]).toEqual([]);
+  });
+
+  it("ShipManager writes its own ship fields but not StateManager's fuel and cargo", () => {
+    const game = createTestGame();
+    const ship = game.shipManager.capabilities.getOwnState();
+
+    ship.hull = 42;
+    expect(game.state.ship.hull).toBe(42);
+    expect(() => {
+      ship.fuel = 0;
+    }).toThrow(TypeError);
+    expect(() => {
+      ship.cargo.push({ good: 'grain', qty: 1, buyPrice: 1 });
+    }).toThrow(TypeError);
+  });
+
   it('every manager that reads the whole state is given the read-only view', () => {
     const game = createTestGame();
     const readers = Object.values(game).filter(

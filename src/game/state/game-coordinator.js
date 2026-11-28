@@ -33,8 +33,7 @@ import { EncounterTriggerManager } from './managers/encounter-trigger.js';
 import { OutcomeManager } from './managers/outcome.js';
 import { DebtManager } from './managers/debt.js';
 import { AchievementsManager } from './managers/achievements.js';
-import { InformationBroker } from '../game-information-broker.js';
-import { readOnlyView } from './read-only-view.js';
+import { readOnlyKeys, readOnlyView } from './read-only-view.js';
 import {
   isVersionCompatible,
   validateStateStructure,
@@ -108,7 +107,7 @@ export class GameCoordinator {
       getPlayer: () => readState().player,
       getShip: () => readState().ship,
       getActiveMissions: () => this.state.missions?.active,
-      getStats: () => this.state.stats,
+      getOwnState: () => ({ stats: this.state.stats }),
       getState: readState,
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       emit: (...args) => this.emit(...args),
@@ -131,6 +130,9 @@ export class GameCoordinator {
         marketConditions: this.state.world.marketConditions,
         currentSystemPrices: this.state.world.currentSystemPrices,
       }),
+      setCurrentSystemPrices: (prices) => {
+        this.state.world.currentSystemPrices = prices;
+      },
       getCredits: () => this.state.player.credits,
       getCurrentSystem: () => this.state.player.currentSystem,
       getShipCargo: () => this.state.ship.cargo,
@@ -150,7 +152,8 @@ export class GameCoordinator {
       isTestEnvironment: this.isTestEnvironment,
     });
     this.shipManager = new ShipManager({
-      getOwnState: () => this.state.ship,
+      // fuel and cargo are StateManager's: ShipManager writes them through it
+      getOwnState: () => readOnlyKeys(this.state.ship, ['fuel', 'cargo']),
       updateFuel: (value) => this.stateManager.updateFuel(value),
       getCredits: () => this.state.player.credits,
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
@@ -184,14 +187,13 @@ export class GameCoordinator {
       setCurrentSystem: (systemId) => {
         this.state.player.currentSystem = systemId;
       },
-      setCurrentSystemPrices: (prices) => {
-        this.state.world.currentSystemPrices = prices;
-      },
+      setCurrentSystemPrices: (prices) =>
+        this.tradingManager.setCurrentSystemPrices(prices),
       getDaysElapsed: () => this.state.player.daysElapsed,
       getActiveEvents: () => this.state.world.activeEvents,
       getMarketConditions: () => this.state.world.marketConditions,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
-      getDockedSystems: () => this.state.world.narrativeEvents?.dockedSystems,
+      markDocked: (systemId) => this.eventEngineManager.markDocked(systemId),
       getPriceKnowledge: () => this.state.world.priceKnowledge,
       updatePriceKnowledge: (systemId, prices, lastVisit, source) =>
         this.tradingManager.updatePriceKnowledge(
@@ -291,9 +293,7 @@ export class GameCoordinator {
       },
       checkMissionDeadlines: () => this.missionManager.checkMissionDeadlines(),
       cleanupOldIntelligence: () =>
-        InformationBroker.cleanupOldIntelligence(
-          this.state.world.priceKnowledge
-        ),
+        this.tradingManager.cleanupOldIntelligence(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
@@ -325,8 +325,10 @@ export class GameCoordinator {
       setKarma: (value) => {
         this.state.player.karma = value;
       },
-      getPlayerFactions: () => this.state.player.factions,
-      getDangerFlags: () => this.state.world.dangerFlags,
+      getOwnState: () => ({
+        factions: this.state.player.factions,
+        dangerFlags: this.state.world.dangerFlags,
+      }),
       getCurrentSystem: () => this.state.player.currentSystem,
       getShipCargo: () => this.state.ship.cargo,
       getShipUpgrades: () => this.state.ship.upgrades,
@@ -460,21 +462,10 @@ export class GameCoordinator {
       removeCargoForMission: (goodType, qty) =>
         this.shipManager.removeCargoForMission(goodType, qty),
       setShipEngine: (value) => {
-        this.state.ship.engine = value;
-        this.emit(EVENT_NAMES.SHIP_CONDITION_CHANGED, {
-          hull: this.state.ship.hull,
-          engine: this.state.ship.engine,
-          lifeSupport: this.state.ship.lifeSupport,
-        });
+        const { hull, lifeSupport } = this.state.ship;
+        this.shipManager.updateShipCondition(hull, value, lifeSupport);
       },
-      addShipUpgrade: (upgrade) => {
-        if (!this.state.ship.upgrades.includes(upgrade)) {
-          this.state.ship.upgrades.push(upgrade);
-          this.emit(EVENT_NAMES.UPGRADES_CHANGED, [
-            ...this.state.ship.upgrades,
-          ]);
-        }
-      },
+      addShipUpgrade: (upgrade) => this.shipManager.addUpgrade(upgrade),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDirty: this.markDirty.bind(this),
       emit: this.emit.bind(this),
