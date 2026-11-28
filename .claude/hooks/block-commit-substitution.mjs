@@ -8,8 +8,10 @@ process.stdin.on('data', (chunk) => {
 process.stdin.on('end', () => {
   try {
     const command = JSON.parse(input).tool_input?.command ?? '';
-    const isCommit = /\bgit\b[^\n;&|]*\bcommit\b/.test(command);
-    if (isCommit && /\$\(|<</.test(command)) {
+    // Only the git commit segment counts, up to the next separator or line
+    // end, so a heredoc in an earlier command doesn't block a plain commit.
+    const commits = command.match(/\bgit\b[^\n;&|]*\bcommit\b[^\n;&|]*/g) ?? [];
+    if (commits.some((segment) => /\$\(|<</.test(segment))) {
       process.stderr.write(
         'Blocked: commit messages must be plain -m strings, with no $( or << (CLAUDE.md, Git Commits).\n'
       );

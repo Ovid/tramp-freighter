@@ -19,6 +19,19 @@ describe('commit-message hook', () => {
   it('allows $( outside a commit', () => {
     expect(run(bash('echo $(date)'))).toBe(0);
   });
+  it('allows a heredoc in a separate command before a plain commit', () => {
+    expect(
+      run(bash('python3 - <<\'EOF\'\nprint(1)\nEOF\ngit commit -m "plain"'))
+    ).toBe(0);
+  });
+  it('blocks a substituted message even after another command', () => {
+    expect(run(bash('npm test && git commit -m "$(cat msg.txt)"'))).toBe(2);
+  });
+  it('blocks the multi-line $(cat <<EOF) form', () => {
+    expect(run(bash('git commit -m "$(cat <<\'EOF\'\nsubject\nEOF\n)"'))).toBe(
+      2
+    );
+  });
   it('blocks when its input is unreadable', () => {
     expect(run('not json')).toBe(2);
   });
