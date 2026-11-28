@@ -1001,12 +1001,31 @@ export const VISUAL_CONFIG = {
   keyboardPolarMargin: 0.1, // Radians kept from each pole so the camera never flips
   // Initial camera position (slightly closer view for better label visibility)
   initialCameraDistance: 700, // Distance from origin (0,0,0) - equivalent to ~2 zoom clicks from default
+  cameraFov: 60, // degrees
+  cameraNear: 1,
+  cameraFar: 10000, // beyond the starfield shell, so nothing clips
+  zoomStepRatio: 0.1, // each zoom click moves this share of the current distance
+  zoomMinStep: 10, // but never less than this, so close-in zoom still moves
   // Sector boundary
   sectorBoundaryRadius: 300,
+  sectorBoundarySegments: 32,
   // Background starfield
   starfieldCount: 1200,
   starfieldMinRadius: 700,
   starfieldMaxRadius: 1400,
+  starfieldPointSize: 4,
+  starfieldMinBrightness: 0.6,
+  starfieldBrightnessRange: 0.4,
+  // Share of background stars per spectral class; the weights sum to 1
+  starfieldSpectralWeights: {
+    O: 0.02,
+    B: 0.08,
+    A: 0.15,
+    F: 0.2,
+    G: 0.25,
+    K: 0.2,
+    M: 0.1,
+  },
 };
 
 /**
@@ -1025,6 +1044,38 @@ export const LABEL_CONFIG = {
   farDistance: 950,
   hideDistance: 60, // labels nearer the camera than this hide (they obscure lanes)
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
+  anchorCenterX: 0.5, // sprite.center.x: centered over its star
+  lineHeight: 1.4, // canvas text height as a multiple of font size
+  paddingX: 20, // canvas px around the text, so the glow isn't clipped
+  paddingY: 10,
+  glowBlur: 10,
+};
+
+/**
+ * Canvas textures drawn once at scene setup, in canvas px.
+ */
+export const STAR_TEXTURE_CONFIG = {
+  size: 64,
+  // Radial glow from the center out. Brightness lives in RGB, not alpha,
+  // to avoid Safari's premultiplied-alpha artifacts under AdditiveBlending.
+  glowStops: [
+    [0, 'rgba(255, 255, 255, 1.0)'],
+    [0.2, 'rgba(204, 204, 204, 1.0)'],
+    [0.4, 'rgba(102, 102, 102, 1.0)'],
+    [0.7, 'rgba(26, 26, 26, 1.0)'],
+    [1, 'rgba(0, 0, 0, 1.0)'],
+  ],
+};
+
+export const RETICLE_TEXTURE_CONFIG = {
+  size: 256,
+  radius: 80,
+  lineWidth: 3,
+  innerRingRatio: 0.7,
+  bracketSize: 20,
+  bracketGap: 10, // between the outer ring and the corner brackets
+  crosshairLength: 15,
+  crosshairGap: 5,
 };
 
 /**

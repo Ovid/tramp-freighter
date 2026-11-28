@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-import { SPECTRAL_COLORS, VISUAL_CONFIG } from '@game/constants.js';
+import {
+  SPECTRAL_COLORS,
+  VECTOR3_COMPONENTS,
+  VISUAL_CONFIG,
+} from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { devLog } from '@game/utils/dev-logger.js';
@@ -33,15 +37,16 @@ export function initScene() {
     );
 
     const camera = new THREE.PerspectiveCamera(
-      60,
+      VISUAL_CONFIG.cameraFov,
       window.innerWidth / window.innerHeight,
-      1,
-      10000
+      VISUAL_CONFIG.cameraNear,
+      VISUAL_CONFIG.cameraFar
     );
 
     // Position camera at configured initial distance for better label visibility
     // Using equal x, y, z values creates a diagonal view from corner
-    const initialPos = VISUAL_CONFIG.initialCameraDistance / Math.sqrt(3);
+    const initialPos =
+      VISUAL_CONFIG.initialCameraDistance / Math.sqrt(VECTOR3_COMPONENTS);
     camera.position.set(initialPos, initialPos, initialPos);
     camera.lookAt(0, 0, 0);
 
@@ -164,8 +169,8 @@ function setupSectorBoundary(scene) {
   // Create sphere geometry
   const sphereGeometry = new THREE.SphereGeometry(
     VISUAL_CONFIG.sectorBoundaryRadius,
-    32,
-    32
+    VISUAL_CONFIG.sectorBoundarySegments,
+    VISUAL_CONFIG.sectorBoundarySegments
   );
 
   // Use EdgesGeometry for clean wireframe lines
@@ -211,16 +216,19 @@ function setupSectorBoundary(scene) {
 function createStarfield(scene) {
   const starfieldGeometry = new THREE.BufferGeometry();
   const starCount = VISUAL_CONFIG.starfieldCount;
-  const positions = new Float32Array(starCount * 3);
-  const colors = new Float32Array(starCount * 3);
+  const positions = new Float32Array(starCount * VECTOR3_COMPONENTS);
+  const colors = new Float32Array(starCount * VECTOR3_COMPONENTS);
 
   // Create stars at random positions in a spherical shell
   const minRadius = VISUAL_CONFIG.starfieldMinRadius;
   const maxRadius = VISUAL_CONFIG.starfieldMaxRadius;
 
-  // Spectral types for random selection
-  const spectralTypes = ['O', 'B', 'A', 'F', 'G', 'K', 'M'];
-  const spectralWeights = [0.02, 0.08, 0.15, 0.2, 0.25, 0.2, 0.1];
+  const spectralWeights = Object.entries(
+    VISUAL_CONFIG.starfieldSpectralWeights
+  );
+  // Reused per star; this runs once at setup, but there are many stars
+  const point = new THREE.Vector3();
+  const color = new THREE.Color();
 
   // Generate starfield positions and colors
   for (let i = 0; i < starCount; i++) {
@@ -234,49 +242,49 @@ function createStarfield(scene) {
     const y = radius * Math.sin(phi) * Math.sin(theta);
     const z = radius * Math.cos(phi);
 
-    positions[i * 3] = x;
-    positions[i * 3 + 1] = y;
-    positions[i * 3 + 2] = z;
+    point.set(x, y, z).toArray(positions, i * VECTOR3_COMPONENTS);
 
     // Select spectral type based on weighted distribution
     const roll = Math.random();
     let cumulativeWeight = 0;
     let spectralType = 'G';
 
-    for (let j = 0; j < spectralTypes.length; j++) {
-      cumulativeWeight += spectralWeights[j];
+    for (const [type, weight] of spectralWeights) {
+      cumulativeWeight += weight;
       if (roll < cumulativeWeight) {
-        spectralType = spectralTypes[j];
+        spectralType = type;
         break;
       }
     }
 
     // Get color from SPECTRAL_COLORS
     const baseColor = SPECTRAL_COLORS[spectralType];
-    const brightness = 0.6 + Math.random() * 0.4;
+    const brightness =
+      VISUAL_CONFIG.starfieldMinBrightness +
+      Math.random() * VISUAL_CONFIG.starfieldBrightnessRange;
 
-    // Extract RGB from hex color and apply brightness
-    const r = (((baseColor >> 16) & 255) / 255) * brightness;
-    const g = (((baseColor >> 8) & 255) / 255) * brightness;
-    const b = ((baseColor & 255) / 255) * brightness;
-
-    colors[i * 3] = r;
-    colors[i * 3 + 1] = g;
-    colors[i * 3 + 2] = b;
+    // Linear color space keeps the raw hex channels, with no sRGB conversion
+    color
+      .setHex(baseColor, THREE.LinearSRGBColorSpace)
+      .multiplyScalar(brightness)
+      .toArray(colors, i * VECTOR3_COMPONENTS);
   }
 
   starfieldGeometry.setAttribute(
     'position',
-    new THREE.BufferAttribute(positions, 3)
+    new THREE.BufferAttribute(positions, VECTOR3_COMPONENTS)
   );
-  starfieldGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  starfieldGeometry.setAttribute(
+    'color',
+    new THREE.BufferAttribute(colors, VECTOR3_COMPONENTS)
+  );
 
   // Create glow texture for background starfield points
   const starTexture = createStarTexture();
 
   // Create material for starfield
   const starfieldMaterial = new THREE.PointsMaterial({
-    size: 4,
+    size: VISUAL_CONFIG.starfieldPointSize,
     map: starTexture,
     sizeAttenuation: false,
     vertexColors: true,
@@ -316,8 +324,10 @@ export function zoomIn(camera, controls) {
     // Calculate current distance
     const currentDistance = camera.position.distanceTo(controls.target);
 
-    // Calculate zoom amount (10% of current distance, minimum 10 units)
-    const zoomAmount = Math.max(currentDistance * 0.1, 10);
+    const zoomAmount = Math.max(
+      currentDistance * VISUAL_CONFIG.zoomStepRatio,
+      VISUAL_CONFIG.zoomMinStep
+    );
 
     // Calculate new position using temp vector to avoid allocation
     _tempZoomPosition
@@ -346,8 +356,10 @@ export function zoomOut(camera, controls) {
     // Calculate current distance
     const currentDistance = camera.position.distanceTo(controls.target);
 
-    // Calculate zoom amount (10% of current distance, minimum 10 units)
-    const zoomAmount = Math.max(currentDistance * 0.1, 10);
+    const zoomAmount = Math.max(
+      currentDistance * VISUAL_CONFIG.zoomStepRatio,
+      VISUAL_CONFIG.zoomMinStep
+    );
 
     // Calculate new position using temp vector to avoid allocation
     _tempZoomPosition
