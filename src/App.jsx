@@ -70,10 +70,6 @@ export default function App({ devMode = false }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const encounterEvent = useGameEvent(EVENT_NAMES.ENCOUNTER_TRIGGERED);
   const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
-  const pavonisRunEvent = useGameEvent(EVENT_NAMES.PAVONIS_RUN_TRIGGERED);
-  const epiloguePreviewEvent = useGameEvent(
-    EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED
-  );
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const saveFailedEvent = useGameEvent(EVENT_NAMES.SAVE_FAILED);
 
@@ -100,7 +96,8 @@ export default function App({ devMode = false }) {
   const [showInstructions, setShowInstructions] = useState(false);
   const [viewingSystemId, setViewingSystemId] = useState(null);
   const [activeNarrativeEvent, setActiveNarrativeEvent] = useState(null);
-  const lastHandledNarrative = useRef(null);
+  const [lastHandledNarrative, setLastHandledNarrative] = useState(null);
+  const [narrativeCount, setNarrativeCount] = useState(0);
   const [postCredits, setPostCredits] = useState(() => {
     try {
       return !!game.getNarrativeFlags()?.post_credits;
@@ -338,17 +335,18 @@ export default function App({ devMode = false }) {
     encounterJumpComplete();
   };
 
-  // Listen for narrative events (overlay — does not change viewMode)
-  useEffect(() => {
-    if (
-      narrativeEvent &&
-      !activeNarrativeEvent &&
-      narrativeEvent !== lastHandledNarrative.current
-    ) {
-      lastHandledNarrative.current = narrativeEvent;
-      setActiveNarrativeEvent(narrativeEvent);
-    }
-  }, [narrativeEvent, activeNarrativeEvent]);
+  // Narrative events are an overlay, not a view mode. One that arrives while
+  // another is open waits until that one closes. Adjusting state during
+  // render (not in an effect) avoids an extra render with the stale overlay.
+  if (
+    narrativeEvent &&
+    !activeNarrativeEvent &&
+    narrativeEvent !== lastHandledNarrative
+  ) {
+    setLastHandledNarrative(narrativeEvent);
+    setActiveNarrativeEvent(narrativeEvent);
+    setNarrativeCount(narrativeCount + 1);
+  }
 
   const handleNarrativeClose = () => {
     setActiveNarrativeEvent(null);
@@ -378,20 +376,29 @@ export default function App({ devMode = false }) {
   };
 
   useEffect(() => {
-    if (pavonisRunEvent) {
-      handleStartPavonisRun();
-    }
-  }, [pavonisRunEvent, handleStartPavonisRun]);
+    game.subscribe(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, handleStartPavonisRun);
+    return () =>
+      game.unsubscribe(
+        EVENT_NAMES.PAVONIS_RUN_TRIGGERED,
+        handleStartPavonisRun
+      );
+  }, [game, handleStartPavonisRun]);
 
   useEffect(() => {
-    if (epiloguePreviewEvent) {
+    const showEpiloguePreview = () => {
       setShowDevAdmin(false);
       // Same path as the real ending, so the jump to Delta Pavonis can't
       // trigger a random encounter over the Epilogue
       game.markVictory();
       setViewMode(VIEW_MODES.EPILOGUE);
-    }
-  }, [epiloguePreviewEvent, game]);
+    };
+    game.subscribe(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, showEpiloguePreview);
+    return () =>
+      game.unsubscribe(
+        EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED,
+        showEpiloguePreview
+      );
+  }, [game]);
 
   return (
     <ErrorBoundary>
@@ -569,6 +576,8 @@ export default function App({ devMode = false }) {
                   {/* Narrative event overlay (renders on top of any view mode) */}
                   {activeNarrativeEvent && (
                     <NarrativeEventPanel
+                      // Remount per event: the panel copies its event into state
+                      key={narrativeCount}
                       event={activeNarrativeEvent}
                       onClose={handleNarrativeClose}
                     />

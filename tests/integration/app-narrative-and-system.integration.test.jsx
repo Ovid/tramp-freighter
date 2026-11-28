@@ -220,6 +220,57 @@ describe('Narrative Events and System Panel Integration', () => {
       });
     });
 
+    it('should hold a narrative that arrives while another is open until that one closes', async () => {
+      game.markEventFired = vi.fn();
+      game.setEventCooldown = vi.fn();
+      game.setNarrativeFlag = vi.fn();
+      game.markDirty = vi.fn();
+      const laterEvent = {
+        id: 'later_narrative_event',
+        content: {
+          speaker: 'Dock Hand',
+          text: ['Your berth fee is due.'],
+          choices: [{ text: 'Pay up.' }],
+        },
+      };
+
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+
+      await navigateToOrbit();
+
+      act(() => {
+        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+      });
+      await waitFor(() => {
+        expect(
+          screen.getByText('Welcome to the frontier, captain.')
+        ).toBeInTheDocument();
+      });
+
+      act(() => {
+        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, laterEvent);
+      });
+      expect(
+        screen.getByText('Welcome to the frontier, captain.')
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('Your berth fee is due.')
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('Understood, Commander.'));
+
+      await waitFor(() => {
+        expect(screen.getByText('Your berth fee is due.')).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText('Welcome to the frontier, captain.')
+      ).not.toBeInTheDocument();
+    });
+
     it('should not change viewMode when narrative event is shown (overlay behavior)', async () => {
       render(
         <GameProvider game={game}>
