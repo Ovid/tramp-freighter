@@ -11,6 +11,8 @@ import { BaseManager } from './base-manager.js';
  *
  * Feature: danger-system, Property 11: Distress Call Outcomes
  * Validates: Requirements 7.1-7.10, 8.6, 8.7
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').DistressCapabilities>}
  */
 export class DistressManager extends BaseManager {
   /**

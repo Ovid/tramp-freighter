@@ -9,6 +9,8 @@ import { BaseManager } from './base-manager.js';
  * - Fuel pricing calculations based on system distance from Sol
  * - Refuel transaction validation
  * - Refuel execution with safety checks
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').RefuelCapabilities>}
  */
 export class RefuelManager extends BaseManager {
   /**

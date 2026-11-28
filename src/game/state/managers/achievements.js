@@ -3,6 +3,7 @@ import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
 
 import { BaseManager } from './base-manager.js';
 
+/** @extends {BaseManager<import('@game/state/capabilities.js').AchievementsCapabilities>} */
 export class AchievementsManager extends BaseManager {
   resolveStatPath(statPath) {
     if (statPath.startsWith('computed.')) {

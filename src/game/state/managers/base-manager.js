@@ -24,12 +24,18 @@ function readOnlyGetters(capabilities) {
  *
  * Provides capability storage and logging utilities.
  * All managers receive a capability object at construction.
+ *
+ * Subclasses name their capability typedef in an extends tag, so
+ * this.capabilities is typed without a class field (a field declared in a
+ * subclass would run after super() and reset it to undefined).
+ *
+ * @template [C=Object]
  */
 export class BaseManager {
   /**
    * Initialize base manager with capability object
    *
-   * @param {Object} capabilities - Injected capability object with read queries, write callbacks, and infrastructure.
+   * @param {C} capabilities - Injected capability object with read queries, write callbacks, and infrastructure.
    *   Its getters other than getOwnState return read-only views.
    */
   constructor(capabilities) {
@@ -37,7 +43,8 @@ export class BaseManager {
       throw new Error('BaseManager requires a capabilities object');
     }
 
-    this.capabilities = readOnlyGetters(capabilities);
+    /** @type {C} */
+    this.capabilities = /** @type {C} */ (readOnlyGetters(capabilities));
   }
 
   /**

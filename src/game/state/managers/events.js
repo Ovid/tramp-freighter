@@ -29,6 +29,8 @@ import { BaseManager } from './base-manager.js';
  * - markDirty()
  * - emit(eventName, data)
  * - starData
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').EventsCapabilities>}
  */
 export class EventsManager extends BaseManager {
   constructor(capabilities) {

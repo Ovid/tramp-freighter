@@ -10,6 +10,8 @@ import { BaseManager } from './base-manager.js';
  * - Handle intelligence purchases
  * - Generate market rumors
  * - List available intelligence for connected systems
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').InfoBrokerCapabilities>}
  */
 export class InfoBrokerManager extends BaseManager {
   constructor(capabilities) {

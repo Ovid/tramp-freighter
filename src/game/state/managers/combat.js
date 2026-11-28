@@ -17,6 +17,7 @@ import { BaseManager } from './base-manager.js';
  * @typedef {{finalChance: number, modifiers: Array<{name: string, value: number, type: string}>}} Odds
  */
 
+/** @extends {BaseManager<import('@game/state/capabilities.js').CombatCapabilities>} */
 export class CombatManager extends BaseManager {
   /**
    * Resolve a combat choice and return the outcome

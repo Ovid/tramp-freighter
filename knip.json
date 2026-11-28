@@ -10,6 +10,5 @@
     "@assets/*": ["./src/assets/*"],
     "@css/*": ["./css/*"]
   },
-  "ignore": ["src/game/state/capabilities.js"],
   "ignoreDependencies": ["http-server"]
 }

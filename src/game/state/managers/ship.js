@@ -23,6 +23,8 @@ const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
  * - Ship capabilities calculation
  * - Cargo management (regular and hidden)
  * - Ship name management
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').ShipCapabilities>}
  */
 export class ShipManager extends BaseManager {
   /**

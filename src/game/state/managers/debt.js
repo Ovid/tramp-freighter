@@ -8,6 +8,7 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+/** @extends {BaseManager<import('@game/state/capabilities.js').DebtCapabilities>} */
 export class DebtManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);

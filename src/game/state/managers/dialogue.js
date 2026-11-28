@@ -63,6 +63,7 @@ export const DIALOGUE_API = [
   'updateQuestData',
 ];
 
+/** @extends {BaseManager<import('@game/state/capabilities.js').DialogueCapabilities>} */
 export class DialogueManager extends BaseManager {
   /**
    * Set current dialogue state

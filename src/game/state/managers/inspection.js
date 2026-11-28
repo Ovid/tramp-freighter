@@ -11,6 +11,8 @@ import { BaseManager } from './base-manager.js';
  *
  * Feature: danger-system, Property 7: Inspection Outcomes
  * Validates: Requirements 5.3-5.11, 8.4, 8.5, 8.7, 11.8
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').InspectionCapabilities>}
  */
 export class InspectionManager extends BaseManager {
   /**

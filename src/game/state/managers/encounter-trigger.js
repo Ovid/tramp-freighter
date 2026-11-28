@@ -15,6 +15,8 @@ import { BaseManager } from './base-manager.js';
  * Jumps are not: NavigationManager calls beginJump/endJump around its state
  * updates and completeJump once location and wear are applied, so a jump's
  * checks see the destination and the worn ship.
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').EncounterTriggerCapabilities>}
  */
 export class EncounterTriggerManager extends BaseManager {
   constructor(capabilities) {

@@ -20,6 +20,8 @@ import { BaseManager } from './base-manager.js';
  * - Price knowledge management
  * - Market conditions tracking
  * - Price calculations and snapshots
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').TradingCapabilities>}
  */
 export class TradingManager extends BaseManager {
   constructor(capabilities) {

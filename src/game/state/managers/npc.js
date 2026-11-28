@@ -24,6 +24,8 @@ function totalUnits(stacks) {
  * - Loan system with defaults and penalties
  * - Cargo storage with NPCs
  * - Free repair services
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').NPCCapabilities>}
  */
 export class NPCManager extends BaseManager {
   /**

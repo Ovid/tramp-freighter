@@ -12,6 +12,8 @@ import { BaseManager } from './base-manager.js';
  * Feature: danger-system, Property 9: Mechanical Failure Thresholds
  * Feature: danger-system, Property 10: Engine Failure Repair Options
  * Validates: Requirements 6.1-6.11
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').MechanicalFailureCapabilities>}
  */
 export class MechanicalFailureManager extends BaseManager {
   /**

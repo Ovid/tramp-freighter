@@ -10,6 +10,8 @@ import { BaseManager } from './base-manager.js';
  * and rewards are applied after the time cost, whose tick can remove expired
  * mission cargo in place. The writes are not atomic: one that throws leaves
  * the earlier ones applied, and several writers already mark the save dirty.
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').OutcomeCapabilities>}
  */
 export class OutcomeManager extends BaseManager {
   /**

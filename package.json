@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0",
     "clean": "eslint . --fix --max-warnings 0 && prettier --write . --log-level warn",
-    "all": "npm run clean && npm test && npm run knip",
+    "all": "npm run clean && npm run typecheck && npm test && npm run knip",
     "knip": "knip",
     "typecheck": "tsc -p jsconfig.json"
   },

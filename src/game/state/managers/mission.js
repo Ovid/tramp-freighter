@@ -10,6 +10,7 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+/** @extends {BaseManager<import('@game/state/capabilities.js').MissionCapabilities>} */
 export class MissionManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);
@@ -489,13 +490,15 @@ export class MissionManager extends BaseManager {
   }
 
   removeMissionCargo(missionId) {
-    for (const [hold, update] of [
+    /** @type {Array<[Array, function(Array): void]>} */
+    const holds = [
       [this.capabilities.getShipCargo(), this.capabilities.updateCargo],
       [
         this.capabilities.getShipHiddenCargo(),
         this.capabilities.updateHiddenCargo,
       ],
-    ]) {
+    ];
+    for (const [hold, update] of holds) {
       const kept = hold.filter((c) => c.missionId !== missionId);
       if (kept.length !== hold.length) update(kept);
     }

@@ -9,6 +9,8 @@ import { BaseManager } from './base-manager.js';
  * Handles registration, eligibility checking, and priority sorting for
  * all event types (narrative, danger, future types). Does NOT handle
  * resolution logic or UI rendering — those are dispatched by category.
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').EventEngineCapabilities>}
  */
 export class EventEngineManager extends BaseManager {
   constructor(capabilities) {

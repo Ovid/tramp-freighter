@@ -26,6 +26,8 @@ import { BaseManager } from './base-manager.js';
  *
  * Feature: danger-system
  * Validates: Requirements 1.1, 1.2, 1.10, 1.11, 1.12, 8.3, 9.1, 9.2, 9.3
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').DangerCapabilities>}
  */
 export class DangerManager extends BaseManager {
   /**

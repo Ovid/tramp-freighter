@@ -17,6 +17,8 @@ const REPAIR_SYSTEMS = ['hull', 'engine', 'lifeSupport'];
  * - Repair cost calculations
  * - Repair transaction validation and execution
  * - NPC free repair benefits system
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').RepairCapabilities>}
  */
 export class RepairManager extends BaseManager {
   /**

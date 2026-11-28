@@ -26,6 +26,9 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
  * - Emit initial state events for UI synchronization
  */
 export class InitializationManager {
+  /**
+   * @param {import('@game/state/capabilities.js').InitializationCapabilities} capabilities
+   */
   constructor(capabilities) {
     this.capabilities = capabilities;
     this.starData = capabilities.starData;

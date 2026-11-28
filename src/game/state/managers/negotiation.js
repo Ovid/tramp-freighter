@@ -16,6 +16,8 @@ import { BaseManager } from './base-manager.js';
  *
  * Feature: danger-system, Property 6: Negotiation Outcomes
  * Validates: Requirements 4.1-4.11, 8.7, 9.4, 9.10
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').NegotiationCapabilities>}
  */
 export class NegotiationManager extends BaseManager {
   /**

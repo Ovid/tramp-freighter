@@ -8,6 +8,8 @@ import { BaseManager } from './base-manager.js';
  *
  * Handles basic state queries and updates for player, ship, and cargo.
  * Provides the fundamental state operations that other managers build upon.
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').StateManagerCapabilities>}
  */
 export class StateManager extends BaseManager {
   constructor(capabilities) {

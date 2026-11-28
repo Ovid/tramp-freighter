@@ -12,6 +12,8 @@ import { BaseManager } from './base-manager.js';
  * - Docking and undocking operations
  * - System visitation tracking
  * - Price snapshot management on arrival
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').NavigationCapabilities>}
  */
 export class NavigationManager extends BaseManager {
   constructor(capabilities) {

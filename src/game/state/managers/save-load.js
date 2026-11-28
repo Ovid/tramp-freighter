@@ -16,6 +16,8 @@ import { BaseManager } from './base-manager.js';
  * - Load game state from localStorage with validation
  * - Handle save/load errors gracefully
  * - Support version migration
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').SaveLoadManagerCapabilities>}
  */
 export class SaveLoadManager extends BaseManager {
   constructor(capabilities) {
