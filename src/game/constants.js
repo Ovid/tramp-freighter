@@ -78,6 +78,7 @@ export const INTELLIGENCE_CONFIG = {
     RUMOR: 25, // Market rumor/hint
   },
   RECENT_THRESHOLD: 30, // Days before price knowledge is considered stale
+  MARKET_HINT_CHANCE: 0.5, // Chance a rumor hints at a reachable market event
   MAX_AGE: 100, // Days before purchased intelligence is automatically deleted
   STALENESS_THRESHOLDS: {
     RECENT: 10, // Days old before staleness indicator appears
@@ -464,6 +465,13 @@ export const ECONOMY_CONFIG = {
 
   EVENT_PREMIUM: 1.5, // Multiplier above galaxy max normal price for event pricing
 
+  // [min, max] days each economic event lasts
+  EVENT_DURATION_DAYS: {
+    mining_strike: [10, 18],
+    medical_emergency: [8, 14],
+    festival: [7, 12],
+  },
+
   // Technology biases: negative = cheaper at low-tech, positive = cheaper at high-tech
   // Creates intuitive trade routes (buy grain/ore at frontier, electronics/medicine at core)
   TECH_BIASES: {
@@ -699,6 +707,9 @@ export const MISSION_CONFIG = {
   PASSENGER_PREMIUM: 1.25,
   PASSENGER_MARGIN_FLOOR: 5,
   FEASIBILITY_WARNING_THRESHOLD: 0.7,
+  PASSENGER_BOARD_CHANCE: 0.3, // Share of board slots that are passenger missions
+  // Mission IDs end in a seeded number below this, so same-day missions differ
+  ID_SUFFIX_RANGE: 10000,
   PRIORITY_MISSION: {
     TRADER_REP_THRESHOLD: 30,
     CIVILIAN_REP_THRESHOLD: 30,
@@ -728,6 +739,7 @@ export const ENDGAME_CONFIG = {
   STAGE_3_ENGINE: 80,
   STAGE_3_REWARD_CREDITS: 2000,
   STAGE_3_REWARD_REP: 20,
+  PERSONAL_REQUEST_STAGE: 4,
   STAGE_4_REP: 70,
   STAGE_4_REWARD_REP: 20,
   STAGE_4_DELIVERY_SYSTEM: 13,
@@ -878,6 +890,18 @@ export const PASSENGER_CONFIG = {
  * localStorage key for save data
  */
 export const SAVE_KEY = 'trampFreighterSave';
+
+/**
+ * SeededRandom parameters: djb2 string hashing, then an LCG with the
+ * Numerical Recipes constants. Changing any of these changes every seeded
+ * outcome, including those in existing saves.
+ */
+export const SEEDED_RANDOM_CONFIG = {
+  HASH_SHIFT: 5,
+  LCG_MULTIPLIER: 9301,
+  LCG_INCREMENT: 49297,
+  LCG_MODULUS: 233280,
+};
 
 /** Plain-English kind of star by spectral-class prefix (SystemPanel). */
 export const STAR_KINDS = Object.freeze({

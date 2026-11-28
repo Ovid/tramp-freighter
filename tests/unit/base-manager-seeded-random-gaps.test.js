@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ── BaseManager: mock DEV_MODE so we can toggle it per test ──
 const constants = vi.hoisted(() => ({ DEV_MODE: false }));
-vi.mock('../../src/game/constants.js', () => constants);
+// Keep the real constants (SeededRandom needs them) on the same mutable object.
+vi.mock('../../src/game/constants.js', async (importOriginal) =>
+  Object.assign(constants, await importOriginal(), { DEV_MODE: false })
+);
 
 const { BaseManager } =
   await import('../../src/game/state/managers/base-manager.js');

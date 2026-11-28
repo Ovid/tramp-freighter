@@ -1,4 +1,8 @@
-import { ALPHA_CENTAURI_SYSTEM_ID, SOL_SYSTEM_ID } from './constants.js';
+import {
+  ALPHA_CENTAURI_SYSTEM_ID,
+  ECONOMY_CONFIG,
+  SOL_SYSTEM_ID,
+} from './constants.js';
 import { SeededRandom } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
@@ -16,7 +20,7 @@ export class EconomicEventsSystem {
     mining_strike: {
       name: 'Mining Strike',
       description: 'Workers strike — ore and tritium in short supply',
-      duration: [10, 18], // Min/max days
+      duration: ECONOMY_CONFIG.EVENT_DURATION_DAYS.mining_strike,
       modifiers: {
         ore: 1.5,
         tritium: 1.3,
@@ -27,7 +31,7 @@ export class EconomicEventsSystem {
     medical_emergency: {
       name: 'Medical Emergency',
       description: 'Outbreak requires urgent medicine',
-      duration: [8, 14],
+      duration: ECONOMY_CONFIG.EVENT_DURATION_DAYS.medical_emergency,
       modifiers: {
         medicine: 2.0,
       },
@@ -37,7 +41,7 @@ export class EconomicEventsSystem {
     festival: {
       name: 'Cultural Festival',
       description: 'Celebration drives demand for electronics and grain',
-      duration: [7, 12],
+      duration: ECONOMY_CONFIG.EVENT_DURATION_DAYS.festival,
       modifiers: {
         electronics: 1.75,
         grain: 1.2,

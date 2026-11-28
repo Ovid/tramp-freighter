@@ -3,6 +3,7 @@ import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
+  SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
@@ -221,7 +222,7 @@ export class NPCManager extends BaseManager {
       amount > 0 &&
       this.capabilities.getShipQuirks().includes('smooth_talker')
     ) {
-      modifiedAmount *= 1.05;
+      modifiedAmount *= SHIP_CONFIG.QUIRKS.smooth_talker.effects.npcRepGain;
     }
 
     this.modifyRepRaw(npcId, modifiedAmount, reason);
@@ -244,9 +245,15 @@ export class NPCManager extends BaseManager {
     const npcState = this.getNPCState(npcId);
 
     const oldRep = npcState.rep;
-    const newRep = Math.max(-100, Math.min(100, Math.round(oldRep + amount)));
+    const newRep = Math.max(
+      REPUTATION_BOUNDS.MIN,
+      Math.min(REPUTATION_BOUNDS.MAX, Math.round(oldRep + amount))
+    );
 
-    if (oldRep + amount < -100 || oldRep + amount > 100) {
+    if (
+      oldRep + amount < REPUTATION_BOUNDS.MIN ||
+      oldRep + amount > REPUTATION_BOUNDS.MAX
+    ) {
       this.warn(
         `Reputation clamped for ${npcId}: ${oldRep + amount} -> ${newRep}`
       );
@@ -528,9 +535,9 @@ export class NPCManager extends BaseManager {
 
     // Increase NPC reputation by 5 (direct increase, no trust modifier for loan acceptance)
     npcState.rep = Math.max(
-      -100,
+      REPUTATION_BOUNDS.MIN,
       Math.min(
-        100,
+        REPUTATION_BOUNDS.MAX,
         npcState.rep + NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS
       )
     );

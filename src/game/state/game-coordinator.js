@@ -1143,7 +1143,7 @@ export class GameCoordinator {
       progress = `${questState.data.jumpsCompleted || 0}/${ENDGAME_CONFIG.STAGE_1_JUMPS} jumps`;
     } else if (questState.stage === 2) {
       progress = `${questState.data.exoticMaterials || 0}/${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples`;
-    } else if (questState.stage === 4) {
+    } else if (questState.stage === ENDGAME_CONFIG.PERSONAL_REQUEST_STAGE) {
       if (questState.data.messageDelivered) {
         const tanakaSystem = this.starData?.find(
           (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM

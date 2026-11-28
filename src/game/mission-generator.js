@@ -130,7 +130,8 @@ export function generateCargoRun(
 
   // Determine legal vs illegal based on origin zone
   const illegalChance =
-    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE[dangerZone] || 0.15;
+    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE[dangerZone] ||
+    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE.safe;
   const isIllegal = rng() < illegalChance;
 
   const cargoPool = isIllegal
@@ -190,7 +191,7 @@ export function generateCargoRun(
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
   return {
-    id: `cargo_run_${currentDay}_${Math.floor(rng() * 10000)}`,
+    id: `cargo_run_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'delivery',
     title: `Cargo Run: ${cargoLabel} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: isIllegal
@@ -285,7 +286,7 @@ export function generatePassengerMission(
   );
 
   return {
-    id: `passenger_${currentDay}_${Math.floor(rng() * 10000)}`,
+    id: `passenger_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'passenger',
     title: `Passenger: ${name} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: `Transport ${name} to ${destStar ? destStar.name : `System ${toSystem}`}.`,
@@ -338,7 +339,7 @@ export function generateMissionBoard(
 
   const board = [];
   for (let i = 0; i < boardSize; i++) {
-    const isPassenger = rng() < 0.3;
+    const isPassenger = rng() < MISSION_CONFIG.PASSENGER_BOARD_CHANCE;
     const mission = isPassenger
       ? generatePassengerMission(
           systemId,

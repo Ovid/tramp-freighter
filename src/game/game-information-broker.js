@@ -187,7 +187,10 @@ export class InformationBroker {
     const hintEvents = activeEvents.filter((e) =>
       isWormholeConnected(e.systemId)
     );
-    if (hintEvents.length > 0 && rng.next() < 0.5) {
+    if (
+      hintEvents.length > 0 &&
+      rng.next() < INTELLIGENCE_CONFIG.MARKET_HINT_CHANCE
+    ) {
       const marketDisruption = rng.pickRandom(hintEvents);
       const system = starData.find((s) => s.id === marketDisruption.systemId);
 

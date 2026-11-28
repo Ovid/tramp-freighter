@@ -80,7 +80,10 @@ export class NavigationSystem {
    * @returns {number} Fuel cost as percentage
    */
   calculateFuelCost(distance) {
-    return 10 + distance * 2;
+    return (
+      NAVIGATION_CONFIG.WORMHOLE_FUEL_BASE_COST +
+      distance * NAVIGATION_CONFIG.WORMHOLE_FUEL_DISTANCE_MULTIPLIER
+    );
   }
 
   /**

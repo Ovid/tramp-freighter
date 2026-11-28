@@ -9,9 +9,10 @@ export class AchievementsManager extends BaseManager {
       return this._resolveComputed(statPath);
     }
 
-    if (statPath.startsWith('stats.')) {
+    const statsPrefix = 'stats.';
+    if (statPath.startsWith(statsPrefix)) {
       const stats = this.capabilities.getStats();
-      const key = statPath.slice(6); // Remove 'stats.' prefix
+      const key = statPath.slice(statsPrefix.length);
       return typeof stats?.[key] === 'number' ? stats[key] : 0;
     }
 
