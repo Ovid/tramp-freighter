@@ -26,6 +26,32 @@ describe('The whole-state root is read-only to its readers', () => {
     }).toThrow(TypeError);
   });
 
+  it('the other getters that return state objects hand out read-only views', () => {
+    const game = createTestGame();
+    const here = game.state.player.currentSystem;
+    const questId = Object.keys(game.state.quests)[0];
+    const results = {
+      getPriceKnowledge: game.getPriceKnowledge(),
+      getCurrentSystemPrices: game.getCurrentSystemPrices(),
+      getKnownPrices: game.getKnownPrices(here),
+      getActiveEvents: game.getActiveEvents(),
+      getHiddenCargo: game.getHiddenCargo(),
+      getActiveMissions: game.getActiveMissions(),
+      getNarrativeFlags: game.getNarrativeFlags(),
+      getVisitedSystems: game.getVisitedSystems(),
+      getDangerFlags: game.getDangerFlags(),
+      getQuestState: game.getQuestState(questId),
+    };
+
+    Object.entries(results).forEach(([getter, value]) => {
+      expect(value, getter).toBeTypeOf('object');
+      expect(value, getter).not.toBeNull();
+      expect(() => {
+        value.planted = true;
+      }, getter).toThrow(TypeError);
+    });
+  });
+
   it('every manager that reads the whole state is given the read-only view', () => {
     const game = createTestGame();
     const readers = Object.values(game).filter(

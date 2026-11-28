@@ -862,15 +862,15 @@ export class GameCoordinator {
   }
 
   getPriceKnowledge() {
-    return this.tradingManager.getPriceKnowledge();
+    return readOnlyView(this.tradingManager.getPriceKnowledge());
   }
 
   getCurrentSystemPrices() {
-    return this.tradingManager.getCurrentSystemPrices();
+    return readOnlyView(this.tradingManager.getCurrentSystemPrices());
   }
 
   getKnownPrices(systemId) {
-    return this.tradingManager.getKnownPrices(systemId);
+    return readOnlyView(this.tradingManager.getKnownPrices(systemId));
   }
 
   hasVisitedSystem(systemId) {
@@ -998,7 +998,7 @@ export class GameCoordinator {
   // ========================================================================
 
   getActiveEvents() {
-    return this.eventsManager.getActiveEvents();
+    return readOnlyView(this.eventsManager.getActiveEvents());
   }
 
   updateActiveEvents(newEvents) {
@@ -1097,7 +1097,7 @@ export class GameCoordinator {
   }
 
   getQuestState(questId) {
-    return this.questManager.getQuestState(questId);
+    return readOnlyView(this.questManager.getQuestState(questId));
   }
 
   getQuestDefinition(questId) {
@@ -1483,7 +1483,7 @@ export class GameCoordinator {
   }
 
   getHiddenCargo() {
-    return this.shipManager.getHiddenCargo();
+    return readOnlyView(this.shipManager.getHiddenCargo());
   }
 
   clearHiddenCargo() {
@@ -1740,7 +1740,7 @@ export class GameCoordinator {
   }
 
   getActiveMissions() {
-    return this.missionManager.getActiveMissions();
+    return readOnlyView(this.missionManager.getActiveMissions());
   }
 
   failMissionsDueToCargoLoss() {
@@ -1808,7 +1808,7 @@ export class GameCoordinator {
   }
 
   getNarrativeFlags() {
-    return this.eventEngineManager.getFlags();
+    return readOnlyView(this.eventEngineManager.getFlags());
   }
 
   getDaysElapsed() {
@@ -1816,7 +1816,7 @@ export class GameCoordinator {
   }
 
   getVisitedSystems() {
-    return this.state?.world?.visitedSystems ?? [];
+    return readOnlyView(this.state?.world?.visitedSystems ?? []);
   }
 
   getFactionReps() {
@@ -1828,7 +1828,7 @@ export class GameCoordinator {
   }
 
   getDangerFlags() {
-    return this.state?.world?.dangerFlags ?? {};
+    return readOnlyView(this.state?.world?.dangerFlags ?? {});
   }
 
   getEpilogueData() {
