@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
@@ -23,38 +23,38 @@ export function AchievementToast() {
   const queueRef = useRef([]);
   const showingRef = useRef(false);
 
-  const showNext = useCallback(() => {
-    if (queueRef.current.length === 0) {
-      showingRef.current = false;
-      return;
+  useEffect(() => {
+    function showNext() {
+      if (queueRef.current.length === 0) {
+        showingRef.current = false;
+        return;
+      }
+
+      showingRef.current = true;
+      const next = queueRef.current.shift();
+
+      setFadeOut(false);
+      setToast(next);
+
+      const fadeTimer = setTimeout(() => {
+        setFadeOut(true);
+      }, ACHIEVEMENTS_CONFIG.TOAST_DURATION);
+
+      const removeTimer = setTimeout(() => {
+        setToast(null);
+        setFadeOut(false);
+        // Defer showNext to a separate task so React flushes the null render
+        // before mounting the next toast. Without this, React 18 batches
+        // setToast(null) + setToast(next) into one render, the DOM element
+        // never unmounts, and CSS entrance animations don't replay.
+        const deferredTimer = setTimeout(showNext, 0);
+        queueRef.current._timers = [deferredTimer];
+      }, ACHIEVEMENTS_CONFIG.TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION);
+
+      // Store timer ids for cleanup
+      queueRef.current._timers = [fadeTimer, removeTimer];
     }
 
-    showingRef.current = true;
-    const next = queueRef.current.shift();
-
-    setFadeOut(false);
-    setToast(next);
-
-    const fadeTimer = setTimeout(() => {
-      setFadeOut(true);
-    }, ACHIEVEMENTS_CONFIG.TOAST_DURATION);
-
-    const removeTimer = setTimeout(() => {
-      setToast(null);
-      setFadeOut(false);
-      // Defer showNext to a separate task so React flushes the null render
-      // before mounting the next toast. Without this, React 18 batches
-      // setToast(null) + setToast(next) into one render, the DOM element
-      // never unmounts, and CSS entrance animations don't replay.
-      const deferredTimer = setTimeout(showNext, 0);
-      queueRef.current._timers = [deferredTimer];
-    }, ACHIEVEMENTS_CONFIG.TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION);
-
-    // Store timer ids for cleanup
-    queueRef.current._timers = [fadeTimer, removeTimer];
-  }, []);
-
-  useEffect(() => {
     const handler = (data) => {
       queueRef.current.push(data);
       if (!showingRef.current) {
@@ -71,7 +71,7 @@ export function AchievementToast() {
         timers.forEach(clearTimeout);
       }
     };
-  }, [game, showNext]);
+  }, [game]);
 
   if (!toast) return null;
 
