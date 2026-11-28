@@ -539,7 +539,7 @@ export class GameCoordinator {
   // SHIP CONFIGURATION
   // ========================================================================
 
-  assignShipQuirks(rng = Math.random) {
+  assignShipQuirks(rng) {
     return this.shipManager.assignShipQuirks(rng);
   }
 

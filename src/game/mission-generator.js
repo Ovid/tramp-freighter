@@ -7,7 +7,7 @@ import {
   calculateBaseJumpTime,
 } from './constants.js';
 import { calculateSystemPrices } from './utils/calculators.js';
-import { pickRandomFrom } from './utils/seeded-random.js';
+import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
   getReachableSystems as getCachedReachableSystems,
@@ -108,7 +108,7 @@ export function generateCargoRun(
   starData,
   wormholeData,
   dangerZone = 'safe',
-  rng = Math.random,
+  rng = seededFallback('cargo-run'),
   destinationDangerZoneFn = null,
   completionHistory = [],
   currentDay = 0
@@ -228,7 +228,7 @@ export function generatePassengerMission(
   fromSystem,
   starData,
   wormholeData,
-  rng = Math.random,
+  rng = seededFallback('passenger-mission'),
   completionHistory = [],
   currentDay = 0
 ) {
@@ -319,7 +319,7 @@ export function generateMissionBoard(
   starData,
   wormholeData,
   dangerZone = 'safe',
-  rng = Math.random,
+  rng = seededFallback('mission-board'),
   destinationDangerZoneFn = null,
   completionHistory = [],
   currentDay = 0,

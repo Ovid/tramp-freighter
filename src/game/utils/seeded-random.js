@@ -99,3 +99,16 @@ export function pickRandomFrom(array, rngFn) {
   const index = Math.min(Math.floor(rngFn() * array.length), array.length - 1);
   return array[index];
 }
+
+/**
+ * An rng function for callers that pass none. Production callers always pass
+ * their own seeded rng; this keeps the default deterministic instead of
+ * falling back to Math.random.
+ *
+ * @param {string} label - Seed, named for the call site
+ * @returns {function(): number}
+ */
+export function seededFallback(label) {
+  const rng = new SeededRandom(label);
+  return () => rng.next();
+}

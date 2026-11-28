@@ -4,7 +4,7 @@ import {
   NEW_GAME_DEFAULTS,
   EVENT_NAMES,
 } from '../../constants.js';
-import { pickRandomFrom } from '../../utils/seeded-random.js';
+import { pickRandomFrom, seededFallback } from '../../utils/seeded-random.js';
 import { sanitizeShipName } from '../../utils/string-utils.js';
 
 // Same rule as NPC storage selections: a negative qty would move cargo the
@@ -33,10 +33,10 @@ export class ShipManager extends BaseManager {
    * Feature: ship-personality, Property 1: Quirk Assignment
    * Validates: Requirements 1.1, 1.2, 1.3
    *
-   * @param {Function} rng - Random number generator function (default Math.random)
+   * @param {Function} rng - Random number generator function (default: a fixed seed)
    * @returns {string[]} Array of quirk IDs
    */
-  assignShipQuirks(rng = Math.random) {
+  assignShipQuirks(rng = seededFallback('ship-quirks')) {
     const quirkIds = Object.keys(SHIP_CONFIG.QUIRKS);
     const { QUIRK_ASSIGNMENT } = SHIP_CONFIG;
     const count =

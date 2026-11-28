@@ -22,6 +22,11 @@ const SMALL_NUM_RUNS = {
     "Property[key.name='numRuns'][value.type='Literal'][value.value<100]",
   message: 'Property tests run at least 100 iterations.',
 };
+const MATH_RANDOM = {
+  object: 'Math',
+  property: 'random',
+  message: 'Use SeededRandom (src/game/utils/seeded-random.js).',
+};
 const SRC_SYNTAX = [];
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 
@@ -79,6 +84,7 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
       'no-var': 'error',
       'prefer-const': 'error',
+      'no-restricted-properties': ['error', MATH_RANDOM],
     },
   },
 
@@ -120,6 +126,10 @@ export default [
     files: ['src/game/state/managers/**'],
     ignores: ['src/game/state/managers/save-load.js'],
     rules: { 'no-restricted-syntax': srcSyntax(SAVE_GAME_IN_MANAGER) },
+  },
+  {
+    files: ['src/game/engine/scene.js'],
+    rules: { 'no-restricted-properties': 'off' },
   },
 
   // 4. Test files configuration

@@ -1,5 +1,6 @@
 import { BaseManager } from './base-manager.js';
 import { evaluateCondition } from '../../event-conditions.js';
+import { seededFallback } from '../../utils/seeded-random.js';
 
 /**
  * EventEngineManager — generic event trigger/eligibility/priority engine.
@@ -56,10 +57,10 @@ export class EventEngineManager extends BaseManager {
    * @param {string} eventType - 'dock' | 'jump' | 'time' | 'condition'
    * @param {Object} context - { system, chances, ... }
    * @param {Function|number} rngFn - RNG source: a function returning 0-1 (called per event),
-   *   or a single number for backwards compat (applied to all events). Defaults to Math.random.
+   *   or a single number for backwards compat (applied to all events). Defaults to a fixed seed.
    * @returns {Object|null} Winning event or null
    */
-  checkEvents(eventType, context = {}, rngFn = Math.random) {
+  checkEvents(eventType, context = {}, rngFn = seededFallback('event-engine')) {
     // Backwards compat: if a number is passed, convert to a function
     const rollFn = typeof rngFn === 'function' ? rngFn : () => rngFn;
 
