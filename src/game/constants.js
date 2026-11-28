@@ -9,6 +9,8 @@
  * The file is organized by domain with section headers for navigation.
  */
 
+import { now } from './utils/clock.js';
+
 /**
  * System IDs for key locations
  */
@@ -626,7 +628,7 @@ export async function initDevMode() {
   try {
     // Add cache-busting query parameter to ensure fresh check
     // This prevents browser from caching the .dev file existence check
-    const url = `.dev?t=${Date.now()}`;
+    const url = `.dev?t=${now()}`;
     const response = await fetch(url, {
       cache: 'no-store',
     });

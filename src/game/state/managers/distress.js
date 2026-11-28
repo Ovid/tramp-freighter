@@ -29,7 +29,7 @@ export class DistressManager extends BaseManager {
 
     if (seededRng < DISTRESS_CONFIG.CHANCE) {
       return {
-        id: `distress_${Date.now()}`,
+        id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
         type: 'civilian_distress',
         description:
           'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',

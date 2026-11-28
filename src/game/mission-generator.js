@@ -190,7 +190,7 @@ export function generateCargoRun(
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
   return {
-    id: `cargo_run_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    id: `cargo_run_${currentDay}_${Math.floor(rng() * 10000)}`,
     type: 'delivery',
     title: `Cargo Run: ${cargoLabel} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: isIllegal
@@ -285,7 +285,7 @@ export function generatePassengerMission(
   );
 
   return {
-    id: `passenger_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    id: `passenger_${currentDay}_${Math.floor(rng() * 10000)}`,
     type: 'passenger',
     title: `Passenger: ${name} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: `Transport ${name} to ${destStar ? destStar.name : `System ${toSystem}`}.`,

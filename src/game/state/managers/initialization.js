@@ -13,6 +13,7 @@ import {
 import { TradingSystem } from '../../game-trading.js';
 import { validateAllDialogueTrees } from '../../data/dialogue-trees.js';
 import { SeededRandom } from '../../utils/seeded-random.js';
+import { now } from '../../utils/clock.js';
 import { createDefaultMissionState } from '../state-validators.js';
 
 /**
@@ -42,7 +43,7 @@ export class InitializationManager {
    *
    * @returns {Object} Complete initial game state
    */
-  createInitialState(gameSeed = Date.now().toString()) {
+  createInitialState(gameSeed = now().toString()) {
     // Validate dialogue trees and constants during game initialization
     validateAllDialogueTrees();
 
@@ -113,7 +114,7 @@ export class InitializationManager {
    *
    * @returns {Object} Ship state object
    */
-  initializeShipState(gameSeed = Date.now().toString()) {
+  initializeShipState(gameSeed = now().toString()) {
     // Assign quirks using a seeded RNG so the same seed always produces the same ship
     const rng = new SeededRandom(`quirks-${gameSeed}`);
     const shipQuirks = this.capabilities.assignShipQuirks(() => rng.next());
@@ -249,7 +250,7 @@ export class InitializationManager {
   initializeMetaState() {
     return {
       version: SAVE_FORMAT_VERSION,
-      timestamp: Date.now(),
+      timestamp: now(),
     };
   }
 }

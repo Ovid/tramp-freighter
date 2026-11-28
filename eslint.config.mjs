@@ -27,6 +27,12 @@ const MATH_RANDOM = {
   property: 'random',
   message: 'Use SeededRandom (src/game/utils/seeded-random.js).',
 };
+const DATE_NOW = {
+  object: 'Date',
+  property: 'now',
+  message:
+    'Game rules must not read the wall clock. Seeds and timestamps use now() from src/game/utils/clock.js.',
+};
 const SRC_SYNTAX = [];
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 
@@ -128,8 +134,16 @@ export default [
     rules: { 'no-restricted-syntax': srcSyntax(SAVE_GAME_IN_MANAGER) },
   },
   {
+    files: ['src/game/**'],
+    rules: { 'no-restricted-properties': ['error', MATH_RANDOM, DATE_NOW] },
+  },
+  {
     files: ['src/game/engine/scene.js'],
-    rules: { 'no-restricted-properties': 'off' },
+    rules: { 'no-restricted-properties': ['error', DATE_NOW] },
+  },
+  {
+    files: ['src/game/utils/clock.js'],
+    rules: { 'no-restricted-properties': ['error', MATH_RANDOM] },
   },
 
   // 4. Test files configuration

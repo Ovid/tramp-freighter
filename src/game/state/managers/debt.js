@@ -443,7 +443,7 @@ export class DebtManager extends BaseManager {
     const deadline = template.requirements.deadline;
 
     return {
-      id: `${template.id}_${Date.now()}_${Math.floor(rng.next() * 10000)}`,
+      id: `${template.id}_${daysElapsed}_${Math.floor(rng.next() * 10000)}`,
       type: template.type,
       source: template.source,
       title: template.title,

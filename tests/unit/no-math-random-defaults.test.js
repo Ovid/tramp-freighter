@@ -25,8 +25,6 @@ describe('rng defaults never use Math.random', () => {
       () => generateMissionBoard(SOL, STAR_DATA, WORMHOLE_DATA),
     ],
   ])('%s gives the same output twice and never calls Math.random', (_, run) => {
-    // Mission IDs still embed the wall clock; pin it so only rng is compared.
-    vi.spyOn(Date, 'now').mockReturnValue(0);
     const mathRandom = vi.spyOn(Math, 'random');
     expect(run()).toEqual(run());
     expect(mathRandom).not.toHaveBeenCalled();

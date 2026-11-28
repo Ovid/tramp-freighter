@@ -6,6 +6,7 @@ import {
   INTELLIGENCE_CONFIG,
 } from '../constants.js';
 import { devLog, devWarn } from '../utils/dev-logger.js';
+import { now } from '../utils/clock.js';
 import { generateEpilogue, generateStats } from '../data/epilogue-data.js';
 import { TradingManager } from './managers/trading.js';
 import { ShipManager } from './managers/ship.js';
@@ -585,7 +586,7 @@ export class GameCoordinator {
    *
    * @returns {Object} Complete initial game state
    */
-  initNewGame(gameSeed = Date.now().toString()) {
+  initNewGame(gameSeed = now().toString()) {
     const completeState =
       this.initializationManager.createInitialState(gameSeed);
 

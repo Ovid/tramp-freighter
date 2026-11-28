@@ -1,5 +1,6 @@
 import { SAVE_KEY } from '../constants.js';
 import { devLog } from '../utils/dev-logger.js';
+import { now } from '../utils/clock.js';
 
 /**
  * Write game state to localStorage now, stamping meta.timestamp.
@@ -17,18 +18,18 @@ export function saveGame(state) {
   }
 
   try {
-    const now = Date.now();
+    const timestamp = now();
     const stateToSave = {
       ...state,
       meta: {
         ...state.meta,
-        timestamp: now,
+        timestamp,
       },
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(stateToSave));
 
     devLog('Game saved successfully');
-    return { success: true, newLastSaveTime: now };
+    return { success: true, newLastSaveTime: timestamp };
   } catch (error) {
     return { success: false, newLastSaveTime: null, error };
   }
