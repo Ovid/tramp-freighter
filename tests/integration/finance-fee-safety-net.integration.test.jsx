@@ -32,7 +32,6 @@ describe('Finance fee safety net', () => {
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.isTestEnvironment = true;
     game.initNewGame();
   });
 

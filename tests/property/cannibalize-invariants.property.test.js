@@ -24,7 +24,6 @@ describe('Property: Cannibalization invariants', () => {
       getDaysElapsed: () => mockState.player?.daysElapsed ?? 0,
       updateShipCondition: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
     const mgr = new RepairManager(capabilities);
     return { mgr, capabilities };

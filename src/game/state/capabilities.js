@@ -381,7 +381,6 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
@@ -418,7 +417,6 @@
  * @property {function(string, *): void} emit
  * @property {Array} starData
  * @property {Array} wormholeData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
@@ -455,7 +453,6 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
@@ -478,7 +475,6 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 // ========================================================================
@@ -529,7 +525,6 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
@@ -565,7 +560,6 @@
  * @property {function(string, *): void} emit
  * @property {function(string, function): void} subscribe
  * @property {Array} starData
- * @property {boolean} isTestEnvironment
  */
 
 /**
@@ -591,7 +585,6 @@
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction
  * @property {function(): void} markDirty
- * @property {boolean} isTestEnvironment
  */
 
 // ========================================================================
@@ -642,5 +635,4 @@
  * @property {function(function): Array} assignShipQuirks
  *   Delegates to ShipManager
  * @property {Array} starData
- * @property {boolean} isTestEnvironment
  */

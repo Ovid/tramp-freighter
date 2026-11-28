@@ -32,7 +32,6 @@ describe('RepairPanel charges the price it displays', () => {
     });
     const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.isTestEnvironment = true;
     game.initNewGame();
     game.updateCredits(PLENTY_OF_CREDITS);
   });

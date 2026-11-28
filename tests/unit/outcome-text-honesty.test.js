@@ -36,7 +36,6 @@ describe('Outcome text honesty', () => {
       const manager = new InspectionManager({
         emit: vi.fn(),
         markDirty: vi.fn(),
-        isTestEnvironment: true,
       });
 
       // Force bribe success (rng well below BRIBE.BASE_CHANCE)
@@ -59,7 +58,6 @@ describe('Outcome text honesty', () => {
         countRestrictedGoods: () => 0,
         emit: vi.fn(),
         markDirty: vi.fn(),
-        isTestEnvironment: true,
       });
 
       const result = manager.resolveInspectionCooperate(0.99);

@@ -29,7 +29,6 @@ describe('Jump execution safety net', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.isTestEnvironment = true;
     game.initNewGame();
   });
 

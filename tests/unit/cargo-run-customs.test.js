@@ -6,9 +6,7 @@ describe('Customs – illegal mission cargo detection', () => {
   let manager;
 
   beforeEach(() => {
-    manager = new DangerManager({
-      isTestEnvironment: true,
-    });
+    manager = new DangerManager({});
   });
 
   afterEach(() => {

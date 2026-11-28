@@ -22,7 +22,6 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
         Object.assign(state, { hull: h, engine: e, lifeSupport: l });
       }),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
     manager = new RepairManager(capabilities);
   });

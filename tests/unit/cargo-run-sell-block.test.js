@@ -40,7 +40,6 @@ describe('Trading – mission cargo sell block', () => {
       markDirty: vi.fn(),
       emit: vi.fn(),
       starData: [{ id: 0, name: 'Sol' }],
-      isTestEnvironment: true,
     };
 
     const {

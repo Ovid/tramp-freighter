@@ -18,7 +18,6 @@ import {
 
 function makeCapabilities(overrides = {}) {
   return {
-    isTestEnvironment: true,
     ...overrides,
   };
 }
@@ -114,18 +113,6 @@ describe('BaseManager log/warn gap coverage', () => {
       const caps = makeCapabilities();
       const manager = new SubManager(caps);
       expect(manager.capabilities).toEqual(caps);
-    });
-
-    it('stores isTestEnvironment flag', () => {
-      const manager = new SubManager(
-        makeCapabilities({ isTestEnvironment: true })
-      );
-      expect(manager.isTestEnvironment).toBe(true);
-    });
-
-    it('defaults isTestEnvironment to false', () => {
-      const manager = new SubManager({});
-      expect(manager.isTestEnvironment).toBe(false);
     });
   });
 });

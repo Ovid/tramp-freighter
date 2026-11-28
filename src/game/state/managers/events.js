@@ -28,7 +28,6 @@ import { EVENT_NAMES } from '../../constants.js';
  * - markDirty()
  * - emit(eventName, data)
  * - starData
- * - isTestEnvironment
  */
 export class EventsManager extends BaseManager {
   constructor(capabilities) {

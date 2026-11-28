@@ -34,7 +34,6 @@ function makeCapabilities(mockState, overrides = {}) {
       emittedEvents.push({ eventType, data });
     }),
     starData: STAR_DATA,
-    isTestEnvironment: true,
     ...overrides,
   };
 }

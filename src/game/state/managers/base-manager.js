@@ -38,7 +38,6 @@ export class BaseManager {
     }
 
     this.capabilities = readOnlyGetters(capabilities);
-    this.isTestEnvironment = capabilities.isTestEnvironment ?? false;
   }
 
   /**

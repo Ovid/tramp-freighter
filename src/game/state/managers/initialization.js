@@ -28,7 +28,6 @@ export class InitializationManager {
   constructor(capabilities) {
     this.capabilities = capabilities;
     this.starData = capabilities.starData;
-    this.isTestEnvironment = capabilities.isTestEnvironment;
   }
 
   /**

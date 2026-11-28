@@ -29,7 +29,6 @@ describe('Cole first payment hint', () => {
       emit: vi.fn(),
       setNarrativeFlag: vi.fn(),
       starData: [],
-      isTestEnvironment: true,
       initFinance: vi.fn(),
     };
     manager = new DebtManager(capabilities);

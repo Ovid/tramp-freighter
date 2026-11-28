@@ -69,10 +69,6 @@ export class GameCoordinator {
     this.wormholeData = wormholeData;
     this.navigationSystem = navigationSystem;
 
-    // Check once during initialization to suppress console noise during test runs
-    this.isTestEnvironment =
-      typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-
     // Animation system reference (set by StarMapCanvas after scene initialization)
     // Used by useAnimationLock hook to check animation state
     this.animationSystem = null;
@@ -111,18 +107,15 @@ export class GameCoordinator {
       getState: readState,
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.initializationManager = new InitializationManager({
       assignShipQuirks: (rng) => this.shipManager.assignShipQuirks(rng),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.saveLoadManager = new SaveLoadManager({
       getState: readState,
       restoreState: (rawState) => this.restoreState(rawState),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.tradingManager = new TradingManager({
       getOwnState: () => ({
@@ -149,7 +142,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.shipManager = new ShipManager({
       // fuel and cargo are StateManager's: ShipManager writes them through it
@@ -161,7 +153,6 @@ export class GameCoordinator {
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.npcManager = new NPCManager({
       getOwnState: () => this.state.npcs,
@@ -177,7 +168,6 @@ export class GameCoordinator {
       checkAchievements: () => this.achievementsManager.checkAchievements(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.navigationManager = new NavigationManager({
       getOwnState: () => ({
@@ -217,7 +207,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.refuelManager = new RefuelManager({
       getShipFuel: () => this.state.ship.fuel,
@@ -229,7 +218,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.repairManager = new RepairManager({
       getShipCondition: () => ({
@@ -250,7 +238,6 @@ export class GameCoordinator {
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
       advanceTime: (newDays) => this.eventsManager.updateTime(newDays),
       markDirty: () => this.markDirty(),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.dialogueManager = new DialogueManager({
       getOwnState: () => this.state.dialogue,
@@ -265,7 +252,6 @@ export class GameCoordinator {
           return [name, (...args) => this[name](...args)];
         })
       ),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.eventsManager = new EventsManager({
       getOwnState: () => ({
@@ -297,7 +283,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.infoBrokerManager = new InfoBrokerManager({
       getState: readState,
@@ -318,7 +303,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       navigationSystem: this.navigationSystem,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.dangerManager = new DangerManager({
       getKarma: () => this.state.player.karma,
@@ -338,7 +322,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.combatManager = new CombatManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -351,7 +334,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.negotiationManager = new NegotiationManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -365,7 +347,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.inspectionManager = new InspectionManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -379,7 +360,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -388,7 +368,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.mechanicalFailureManager = new MechanicalFailureManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -400,7 +379,6 @@ export class GameCoordinator {
       }),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.missionManager = new MissionManager({
       getOwnState: () => this.state.missions,
@@ -434,13 +412,11 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       wormholeData: this.wormholeData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.eventEngineManager = new EventEngineManager({
       getOwnState: () => this.state.world.narrativeEvents,
       getState: readState,
       getDaysElapsed: () => this.state.player.daysElapsed,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.questManager = new QuestManager({
       getOwnState: () => this.state.quests,
@@ -471,7 +447,6 @@ export class GameCoordinator {
       emit: this.emit.bind(this),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     // Built after QuestManager so quest docking logic runs before dock events.
     this.encounterTriggerManager = new EncounterTriggerManager({
@@ -489,7 +464,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
@@ -512,7 +486,6 @@ export class GameCoordinator {
       modifyAllPassengerSatisfaction: (...args) =>
         this.modifyAllPassengerSatisfaction(...args),
       markDirty: (...args) => this.markDirty(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.debtManager = new DebtManager({
       getOwnState: () => ({
@@ -534,7 +507,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.achievementsManager = new AchievementsManager({
       getOwnState: () => this.state.achievements,
@@ -546,7 +518,6 @@ export class GameCoordinator {
       getVisitedSystems: () => this.state.world?.visitedSystems,
       markDirty: this.markDirty.bind(this),
       emit: this.emit.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
   }
 

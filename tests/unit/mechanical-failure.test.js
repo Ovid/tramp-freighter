@@ -26,7 +26,6 @@ describe('MechanicalFailureManager', () => {
       }),
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
 
     manager = new MechanicalFailureManager(capabilities);

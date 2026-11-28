@@ -13,32 +13,6 @@ export default [
   // 2. Base Javascript Recommended Rules
   js.configs.recommended,
 
-  // 3. Your Custom Configuration for source files (vanilla JS)
-  {
-    files: ['js/**/*.js'],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: 'module',
-      globals: {
-        ...globals.browser,
-        ...globals.es2021,
-        // Allow process for test environment detection
-        process: 'readonly',
-      },
-    },
-    rules: {
-      'no-unused-vars': [
-        'warn',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_',
-        },
-      ],
-      'no-console': 'off',
-    },
-  },
-
   // 3b. Configuration for React source files
   {
     files: ['src/**/*.js', 'src/**/*.jsx'],
@@ -77,7 +51,6 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-console': 'off',
       // React rules
       'react/jsx-uses-react': 'warn',
       'react/jsx-uses-vars': 'warn',
@@ -114,7 +87,6 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-console': 'off',
     },
   },
 
@@ -163,7 +135,6 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-console': 'off',
       'react/jsx-uses-react': 'warn',
       'react/jsx-uses-vars': 'warn',
       'react-hooks/rules-of-hooks': 'error',

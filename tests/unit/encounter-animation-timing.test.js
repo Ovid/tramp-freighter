@@ -61,7 +61,6 @@ describe('executeJump near-end event', () => {
     const nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
     stubNavValidation(nav, NavigationSystem);
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, nav);
-    game.isTestEnvironment = true;
     game.initNewGame();
     const emit = game.emit.bind(game);
     vi.spyOn(game, 'emit').mockImplementation((event, ...rest) => {
