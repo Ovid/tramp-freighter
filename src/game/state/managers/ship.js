@@ -175,10 +175,10 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * Add an upgrade to the ship (dev admin only)
+   * Add an upgrade to the ship without charging credits
    *
-   * Used by dev admin panel for testing. Does not charge credits.
-   * Does not add duplicate upgrades.
+   * Used by quest rewards and the dev admin panel. Accepts shop and
+   * quest-only upgrades. Does not add duplicate upgrades.
    *
    * @param {string} upgradeId - Upgrade identifier
    * @returns {Object} { success: boolean, reason: string }
@@ -186,8 +186,7 @@ export class ShipManager extends BaseManager {
   addUpgrade(upgradeId) {
     this.validateState();
 
-    const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-    if (!upgrade) {
+    if (!this.getUpgradeDefinition(upgradeId)) {
       return { success: false, reason: 'Unknown upgrade' };
     }
 

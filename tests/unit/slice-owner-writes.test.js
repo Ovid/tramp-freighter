@@ -197,6 +197,12 @@ describe('slice owner writes', () => {
       expect(addUpgrade).toHaveBeenCalledWith('advanced_sensors');
       expect(game.state.ship.upgrades).toContain('advanced_sensors');
     });
+
+    it('installs a quest-only upgrade the shop never offers', () => {
+      game.questManager.capabilities.addShipUpgrade('range_extender');
+
+      expect(game.state.ship.upgrades).toContain('range_extender');
+    });
   });
 
   describe('arrival price snapshot write', () => {
