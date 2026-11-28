@@ -23,7 +23,7 @@ export function minPickRadiusFor(pointerType) {
     : STARMAP_CONFIG.MIN_PICK_RADIUS_PX;
 }
 
-const DEG_TO_RAD = Math.PI / 180;
+const DEG_TO_RAD = THREE.MathUtils.DEG2RAD;
 
 /** Rotation for one frame. Frame time is capped so rotation stays smooth. */
 export function rotationAngle(speedDegPerSec, dtSec) {

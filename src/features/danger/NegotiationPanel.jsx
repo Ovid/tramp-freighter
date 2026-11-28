@@ -425,7 +425,7 @@ function calculateCargoValue(cargo) {
  * @returns {number} Estimated price per unit
  */
 function getEstimatedPrice(good) {
-  return BASE_PRICES[good] || 20;
+  return BASE_PRICES[good] || NEGOTIATION_CONFIG.UNKNOWN_GOOD_PRICE;
 }
 
 /**

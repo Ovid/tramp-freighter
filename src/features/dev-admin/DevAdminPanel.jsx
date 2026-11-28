@@ -7,6 +7,8 @@ import {
   EVENT_NAMES,
   FACTION_CONFIG,
   FAILURE_CONFIG,
+  KARMA_CONFIG,
+  REPUTATION_BOUNDS,
   REPUTATION_TIER_PRESETS,
   REPUTATION_TIERS,
   SHIP_CONFIG,
@@ -213,7 +215,11 @@ export function DevAdminPanel({ onClose }) {
   // Handlers for karma
   const handleSetKarma = () => {
     const amount = parseInt(karmaInput);
-    if (!isNaN(amount) && amount >= -100 && amount <= 100) {
+    if (
+      !isNaN(amount) &&
+      amount >= KARMA_CONFIG.MIN &&
+      amount <= KARMA_CONFIG.MAX
+    ) {
       game.setKarma(amount);
     }
   };
@@ -226,7 +232,11 @@ export function DevAdminPanel({ onClose }) {
   // Handlers for faction reputation
   const handleSetFactionRep = (faction) => {
     const amount = parseInt(factionInputs[faction]);
-    if (!isNaN(amount) && amount >= -100 && amount <= 100) {
+    if (
+      !isNaN(amount) &&
+      amount >= FACTION_CONFIG.MIN &&
+      amount <= FACTION_CONFIG.MAX
+    ) {
       game.setFactionRep(faction, amount);
     }
   };
@@ -239,7 +249,11 @@ export function DevAdminPanel({ onClose }) {
   // Handlers for NPC reputation
   const handleSetNpcRep = (npcId) => {
     const amount = parseInt(npcRepInputs[npcId]);
-    if (!isNaN(amount) && amount >= -100 && amount <= 100) {
+    if (
+      !isNaN(amount) &&
+      amount >= REPUTATION_BOUNDS.MIN &&
+      amount <= REPUTATION_BOUNDS.MAX
+    ) {
       game.setNpcRep(npcId, amount);
     }
   };
@@ -504,9 +518,13 @@ export function DevAdminPanel({ onClose }) {
           <button onClick={handleSetKarma}>Set</button>
         </div>
         <div className="dev-admin-quick-buttons">
-          <button onClick={() => handleQuickKarma(-100)}>-100</button>
+          <button onClick={() => handleQuickKarma(KARMA_CONFIG.MIN)}>
+            -100
+          </button>
           <button onClick={() => handleQuickKarma(0)}>0</button>
-          <button onClick={() => handleQuickKarma(100)}>+100</button>
+          <button onClick={() => handleQuickKarma(KARMA_CONFIG.MAX)}>
+            +100
+          </button>
         </div>
       </div>
 
@@ -532,13 +550,21 @@ export function DevAdminPanel({ onClose }) {
               <button onClick={() => handleSetFactionRep(faction)}>Set</button>
             </div>
             <div className="dev-admin-quick-buttons">
-              <button onClick={() => handleQuickFactionRep(faction, -100)}>
+              <button
+                onClick={() =>
+                  handleQuickFactionRep(faction, FACTION_CONFIG.MIN)
+                }
+              >
                 -100
               </button>
               <button onClick={() => handleQuickFactionRep(faction, 0)}>
                 0
               </button>
-              <button onClick={() => handleQuickFactionRep(faction, 100)}>
+              <button
+                onClick={() =>
+                  handleQuickFactionRep(faction, FACTION_CONFIG.MAX)
+                }
+              >
                 +100
               </button>
             </div>

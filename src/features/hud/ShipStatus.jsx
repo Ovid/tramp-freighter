@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
@@ -35,7 +35,7 @@ export function ShipStatus() {
     lifeSupport: condition?.lifeSupport ?? 100,
   };
   const safeCargo = cargo ?? [];
-  const safeCargoCapacity = cargoCapacity ?? 50;
+  const safeCargoCapacity = cargoCapacity ?? SHIP_CONFIG.CARGO_CAPACITY;
 
   // Bridge Pattern: Trust the events to provide correct data
   // Component will re-render when events fire, consistent with other HUD components

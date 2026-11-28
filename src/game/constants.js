@@ -14,6 +14,9 @@ import { now } from './utils/clock.js';
 /**
  * System IDs for key locations
  */
+export const MS_PER_SECOND = 1000;
+export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
+
 export const SOL_SYSTEM_ID = 0;
 export const ALPHA_CENTAURI_SYSTEM_ID = 1;
 
@@ -79,6 +82,8 @@ export const INTELLIGENCE_CONFIG = {
   },
   RECENT_THRESHOLD: 30, // Days before price knowledge is considered stale
   MARKET_HINT_CHANCE: 0.5, // Chance a rumor hints at a reachable market event
+  // Sort order for intel options; lower is shown first
+  PRIORITY: { NEVER_VISITED: 0, STALE: 1, RECENT: 2, CURRENT: 3 },
   MAX_AGE: 100, // Days before purchased intelligence is automatically deleted
   STALENESS_THRESHOLDS: {
     RECENT: 10, // Days old before staleness indicator appears
@@ -969,6 +974,7 @@ export const VISUAL_CONFIG = {
   autoRotationMaxSpeed: 12, // degrees per second (old 0.2°/frame at 60Hz)
   autoRotationStep: 0.5,
   keyboardRotationStep: 5, // Degrees per key press for camera orbit
+  keyboardPolarMargin: 0.1, // Radians kept from each pole so the camera never flips
   // Initial camera position (slightly closer view for better label visibility)
   initialCameraDistance: 700, // Distance from origin (0,0,0) - equivalent to ~2 zoom clicks from default
   // Sector boundary
@@ -1029,6 +1035,7 @@ export const NOTIFICATION_CONFIG = {
   FADE_DURATION: 300, // milliseconds - must match CSS animation
   DEFAULT_ERROR_DURATION: 3000, // milliseconds
   DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
+  RUMOR_ALERT_DURATION: 3000, // milliseconds
 };
 
 /**
@@ -1293,6 +1300,8 @@ export const UI_CONFIG = {
  * - Dangerous: Frontier systems with high pirate activity
  */
 export const DANGER_CONFIG = {
+  // Minimum encounter probability for each warning-dialog risk label
+  RISK_LEVEL_THRESHOLDS: { HIGH: 0.3, MODERATE: 0.15, LOW: 0.05 },
   ZONES: {
     safe: {
       pirateChance: 0.05, // 5% base pirate encounter rate in safe systems
@@ -1479,6 +1488,7 @@ export const COMBAT_CONFIG = {
  * All success rates and outcome values are centralized for game balance tuning.
  */
 export const NEGOTIATION_CONFIG = {
+  UNKNOWN_GOOD_PRICE: 20, // Per-unit estimate for goods with no base price
   // Base success rates for negotiation options
   BASE_SUCCESS_RATES: {
     COUNTER_PROPOSAL_RATE: 0.6, // 60% base success chance for counter-proposal
@@ -1528,6 +1538,13 @@ export const NEGOTIATION_CONFIG = {
  * All fine amounts, success rates, and penalties are centralized for balance tuning.
  */
 export const INSPECTION_CONFIG = {
+  // Minimum security level for each name shown in the inspection panel
+  SECURITY_LEVEL_THRESHOLDS: {
+    MAXIMUM: 2.0,
+    HIGH: 1.5,
+    STANDARD: 1.0,
+    MINIMAL: 0.5,
+  },
   // Fine amounts for various violations
   FINE_AMOUNTS: {
     RESTRICTED_GOODS_FINE: 1000, // Fine for carrying restricted goods

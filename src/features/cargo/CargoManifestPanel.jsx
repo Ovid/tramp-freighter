@@ -169,7 +169,11 @@ export function CargoManifestPanel({ onClose }) {
                       <div className="cargo-manifest-detail">
                         <span className="detail-label">Satisfaction:</span>
                         <span className="detail-value">
-                          {Math.round(mission.passenger?.satisfaction ?? 50)}%
+                          {Math.round(
+                            mission.passenger?.satisfaction ??
+                              PASSENGER_CONFIG.INITIAL_SATISFACTION
+                          )}
+                          %
                         </span>
                       </div>
                     </div>

@@ -422,10 +422,12 @@ function getInspectionSeverityColor(severity) {
  * @returns {string} Human-readable security level
  */
 function getSecurityLevelName(securityLevel) {
-  if (securityLevel >= 2.0) return 'Maximum';
-  if (securityLevel >= 1.5) return 'High';
-  if (securityLevel >= 1.0) return 'Standard';
-  if (securityLevel >= 0.5) return 'Minimal';
+  const { MAXIMUM, HIGH, STANDARD, MINIMAL } =
+    INSPECTION_CONFIG.SECURITY_LEVEL_THRESHOLDS;
+  if (securityLevel >= MAXIMUM) return 'Maximum';
+  if (securityLevel >= HIGH) return 'High';
+  if (securityLevel >= STANDARD) return 'Standard';
+  if (securityLevel >= MINIMAL) return 'Minimal';
   return 'Low';
 }
 

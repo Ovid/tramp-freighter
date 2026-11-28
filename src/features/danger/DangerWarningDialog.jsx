@@ -358,8 +358,9 @@ function getZoneDisplayInfo(dangerZone) {
  * @returns {string} Risk level class name for CSS styling
  */
 function getRiskLevel(probability) {
-  if (probability >= 0.3) return 'high'; // 30%+ = high risk
-  if (probability >= 0.15) return 'moderate'; // 15-29% = moderate risk
-  if (probability >= 0.05) return 'low'; // 5-14% = low risk
-  return 'minimal'; // <5% = minimal risk
+  const { HIGH, MODERATE, LOW } = DANGER_CONFIG.RISK_LEVEL_THRESHOLDS;
+  if (probability >= HIGH) return 'high';
+  if (probability >= MODERATE) return 'moderate';
+  if (probability >= LOW) return 'low';
+  return 'minimal';
 }

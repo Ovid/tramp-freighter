@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { EVENT_NAMES, MISSION_CARGO_TYPES } from '@game/constants.js';
+import {
+  EVENT_NAMES,
+  MISSION_CARGO_TYPES,
+  NOTIFICATION_CONFIG,
+} from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 function hasIllegalCargo(cargo) {
@@ -20,7 +24,10 @@ export function RumorAlert() {
       prevLocationRef.current = location;
       if (hasIllegalCargo(cargo)) {
         setVisible(true);
-        const timer = setTimeout(() => setVisible(false), 3000);
+        const timer = setTimeout(
+          () => setVisible(false),
+          NOTIFICATION_CONFIG.RUMOR_ALERT_DURATION
+        );
         return () => clearTimeout(timer);
       }
     }

@@ -9,7 +9,7 @@ import {
 import * as THREE from 'three';
 
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES, VISUAL_CONFIG } from '@game/constants';
+import { EVENT_NAMES, MS_PER_SECOND, VISUAL_CONFIG } from '@game/constants.js';
 import { JumpAnimationSystem } from '@game/engine/game-animation';
 import {
   _resetState as resetInteractionState,
@@ -268,14 +268,14 @@ export const StarMapCanvas = forwardRef(function StarMapCanvas(props, ref) {
       // Temp vector for auto-rotation (reused to avoid allocation)
       const _tempOffset = new THREE.Vector3();
 
-      let lastFrameTime = Date.now() / 1000;
+      let lastFrameTime = Date.now() / MS_PER_SECOND;
 
       // Animation loop - runs outside React render cycle
       function animate() {
         animationFrameId = requestAnimationFrame(animate);
 
         // Get current time for animations
-        const currentTime = Date.now() / 1000;
+        const currentTime = Date.now() / MS_PER_SECOND;
         const dt = currentTime - lastFrameTime;
         lastFrameTime = currentTime;
         const speed = resolveAutoRotationSpeed(
@@ -440,7 +440,7 @@ export const StarMapCanvas = forwardRef(function StarMapCanvas(props, ref) {
     if (!sceneRef.current) return;
     const { camera, controls } = sceneRef.current;
 
-    const step = VISUAL_CONFIG.keyboardRotationStep * (Math.PI / 180);
+    const step = VISUAL_CONFIG.keyboardRotationStep * THREE.MathUtils.DEG2RAD;
 
     switch (event.key) {
       case 'ArrowLeft':
@@ -459,9 +459,15 @@ export const StarMapCanvas = forwardRef(function StarMapCanvas(props, ref) {
         } else if (event.key === 'ArrowRight') {
           spherical.theta += step;
         } else if (event.key === 'ArrowUp') {
-          spherical.phi = Math.max(0.1, spherical.phi - step);
+          spherical.phi = Math.max(
+            VISUAL_CONFIG.keyboardPolarMargin,
+            spherical.phi - step
+          );
         } else if (event.key === 'ArrowDown') {
-          spherical.phi = Math.min(Math.PI - 0.1, spherical.phi + step);
+          spherical.phi = Math.min(
+            Math.PI - VISUAL_CONFIG.keyboardPolarMargin,
+            spherical.phi + step
+          );
         }
 
         offset.setFromSpherical(spherical);
