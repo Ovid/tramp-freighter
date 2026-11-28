@@ -28,7 +28,7 @@ describe('Smooth Talker Quirk Properties', () => {
 
           // Set up NPC state with known initial reputation
           const initialRep = 0;
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.rep = initialRep;
           npcState.lastInteraction = 0;
 
@@ -68,7 +68,7 @@ describe('Smooth Talker Quirk Properties', () => {
         (npcId, reputationChange) => {
           // Set up NPC state with known initial reputation
           const initialRep = 0;
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.rep = initialRep;
           npcState.lastInteraction = 0;
 

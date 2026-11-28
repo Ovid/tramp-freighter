@@ -24,7 +24,7 @@ describe('Interaction Count Properties', () => {
         (npcId, numModifications) => {
           // Set up NPC state with known initial interaction count
           const initialCount = 0;
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = 0;
           npcState.interactions = initialCount;
@@ -57,7 +57,7 @@ describe('Interaction Count Properties', () => {
         (npcId, reputationChanges) => {
           // Set up NPC state with known initial interaction count
           const initialCount = 0;
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = 0;
           npcState.interactions = initialCount;
@@ -90,12 +90,12 @@ describe('Interaction Count Properties', () => {
         fc.integer({ min: 1, max: 5 }), // Modifications for NPC 2
         (npc1Mods, npc2Mods) => {
           // Set up both NPCs with initial interaction counts
-          const npc1State = game.getNPCState(npc1Id);
+          const npc1State = game.npcManager.getNPCState(npc1Id);
           npc1State.rep = 0;
           npc1State.lastInteraction = 0;
           npc1State.interactions = 0;
 
-          const npc2State = game.getNPCState(npc2Id);
+          const npc2State = game.npcManager.getNPCState(npc2Id);
           npc2State.rep = 0;
           npc2State.lastInteraction = 0;
           npc2State.interactions = 0;
@@ -136,7 +136,7 @@ describe('Interaction Count Properties', () => {
         }), // Reputation changes
         (npcId, initialCount, reputationChanges) => {
           // Set up NPC state with initial interaction count
-          const npcState = game.getNPCState(npcId);
+          const npcState = game.npcManager.getNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = 0;
           npcState.interactions = initialCount;

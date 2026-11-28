@@ -51,7 +51,7 @@ describe('RepairPanel charges the price it displays', () => {
 
   const giveDiscount = () => {
     game.updateLocation(REPAIR_NPC.system);
-    game.getNPCState(REPAIR_NPC.id).rep = FRIENDLY_REP;
+    game.npcManager.getNPCState(REPAIR_NPC.id).rep = FRIENDLY_REP;
     expect(game.getServiceDiscount(REPAIR_NPC.id, 'repair').discount).toBe(0.1);
   };
 

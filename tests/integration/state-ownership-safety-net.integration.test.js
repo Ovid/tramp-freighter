@@ -86,7 +86,7 @@ describe('State ownership safety net', () => {
     });
 
     it('moving cargo into the hidden hold and back keeps both holds and their announcements in step', () => {
-      game.getShip().upgrades = ['smuggler_panels'];
+      game.state.ship.upgrades = ['smuggler_panels'];
       game.updateCargo([stack('grain', 10)]);
 
       expect(game.moveToHiddenCargo(0, 4).success).toBe(true);
@@ -133,7 +133,7 @@ describe('State ownership safety net', () => {
     });
 
     it('accepting a cargo run loads its cargo and completing it removes that cargo from both holds', () => {
-      game.getShip().upgrades = ['smuggler_panels'];
+      game.state.ship.upgrades = ['smuggler_panels'];
       game.updateCargo([stack('ore', 2)]);
       const here = game.state.player.currentSystem;
       const mission = {

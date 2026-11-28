@@ -105,8 +105,8 @@ export class GameCoordinator {
         this.state.ship.cargo = value;
       },
       getShipCargoCapacity: () => this.state.ship.cargoCapacity,
-      getPlayer: () => this.state.player,
-      getShip: () => this.state.ship,
+      getPlayer: () => readState().player,
+      getShip: () => readState().ship,
       getActiveMissions: () => this.state.missions?.active,
       getStats: () => this.state.stats,
       getState: readState,
@@ -201,7 +201,7 @@ export class GameCoordinator {
           source
         ),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
-      getShip: () => this.state.ship,
+      getShip: () => readState().ship,
       calculateShipCapabilities: () => this.calculateShipCapabilities(),
       applyQuirkModifiers: (...args) => this.applyQuirkModifiers(...args),
       // Read at call time: some callers attach navigationSystem after construction
@@ -1045,8 +1045,15 @@ export class GameCoordinator {
     return this.npcManager.getRepTier(rep);
   }
 
+  /**
+   * Returns the NPC's record as a read-only view, creating and saving a
+   * default record first if the NPC has none. Not for use during render.
+   *
+   * @param {string} npcId - NPC identifier
+   * @returns {Object}
+   */
   getNPCState(npcId) {
-    return this.npcManager.getNPCState(npcId);
+    return readOnlyView(this.npcManager.getNPCState(npcId));
   }
 
   getNPCRep(npcId) {

@@ -510,7 +510,7 @@
  *   Delegates to TradingManager
  *
  * @property {function(): Object} getShip
- *   Returns: state.ship (read-only; jump wear goes through updateShipCondition)
+ *   Returns: readOnlyView of state.ship (read-only-view.js)
  * @property {function(): Object} calculateShipCapabilities
  * @property {function(number, string, string[]): number} applyQuirkModifiers
  * @property {function(...*): Object} validateJump
@@ -612,7 +612,9 @@
  * @property {function(Array): void} setShipCargo
  * @property {function(): number} getShipCargoCapacity
  * @property {function(): Object} getPlayer
+ *   Returns: readOnlyView of state.player
  * @property {function(): Object} getShip
+ *   Returns: readOnlyView of state.ship
  * @property {function(): Array|undefined} getActiveMissions
  * @property {function(): Object|undefined} getStats
  *   Returns: state.stats, which updateStats writes through

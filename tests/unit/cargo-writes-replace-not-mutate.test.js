@@ -12,7 +12,7 @@ describe('Cargo writes replace the hold instead of editing it', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = createTestGame();
-    game.getShip().upgrades = ['smuggler_panels'];
+    game.state.ship.upgrades = ['smuggler_panels'];
     announced = [];
     hiddenAnnounced = 0;
     const keep = (hold) =>

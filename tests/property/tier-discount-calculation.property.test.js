@@ -72,7 +72,7 @@ describe('Tier Discount Calculation Property Tests', () => {
 
           // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
           // Set reputation
           npcState.rep = reputation;
@@ -130,7 +130,7 @@ describe('Tier Discount Calculation Property Tests', () => {
 
           // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
           // Set reputation to high value to ensure tier would give discount
           npcState.rep = reputation;
@@ -160,7 +160,7 @@ describe('Tier Discount Calculation Property Tests', () => {
 
         // Get NPC data
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
         // Only test NPCs that have a discountService
         if (npcData.discountService) {
@@ -209,7 +209,7 @@ describe('Tier Discount Calculation Property Tests', () => {
 
           // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
           // Set reputation
           npcState.rep = reputation;

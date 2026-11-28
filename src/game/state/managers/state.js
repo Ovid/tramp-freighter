@@ -26,16 +26,16 @@ export class StateManager extends BaseManager {
   }
 
   /**
-   * Get player state
-   * @returns {Object} Player state object
+   * Returns the player record as a read-only view.
+   * @returns {Object}
    */
   getPlayer() {
     return this.capabilities.getPlayer();
   }
 
   /**
-   * Get ship state
-   * @returns {Object} Ship state object
+   * Returns the ship record as a read-only view.
+   * @returns {Object}
    */
   getShip() {
     return this.capabilities.getShip();

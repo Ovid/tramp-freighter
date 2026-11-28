@@ -40,7 +40,7 @@ describe('PostCreditsStation', () => {
   });
 
   it('shows the tier of an NPC with stored reputation', () => {
-    game.getNPCState('yumi_delta_pavonis').rep = 95;
+    game.npcManager.getNPCState('yumi_delta_pavonis').rep = 95;
     render(
       <GameProvider game={game}>
         <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />

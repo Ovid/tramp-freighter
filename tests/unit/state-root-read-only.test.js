@@ -12,6 +12,20 @@ describe('The whole-state root is read-only to its readers', () => {
     expect(game.getPlayer().credits).toBe(credits);
   });
 
+  it('getPlayer, getShip and getNPCState hand out records that refuse writes', () => {
+    const game = createTestGame();
+
+    expect(() => {
+      game.getPlayer().credits = 0;
+    }).toThrow(TypeError);
+    expect(() => {
+      game.getShip().fuel = 0;
+    }).toThrow(TypeError);
+    expect(() => {
+      game.getNPCState('whisper_sirius').rep = 0;
+    }).toThrow(TypeError);
+  });
+
   it('every manager that reads the whole state is given the read-only view', () => {
     const game = createTestGame();
     const readers = Object.values(game).filter(

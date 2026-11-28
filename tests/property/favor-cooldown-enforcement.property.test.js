@@ -73,7 +73,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
           // Get NPC state and set reputation to meet tier requirements
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
 
           // Set reputation high enough for both loan and storage
           npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
@@ -142,7 +142,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
           // Get NPC state and set reputation to meet tier requirements
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
 
           // Set lastFavorDay to be within cooldown period
@@ -178,7 +178,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         const testGameCoordinator = resetGameState();
 
         // Get NPC state and set reputation to meet tier requirements
-        const npcState = testGameCoordinator.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
         npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
 
         // Ensure lastFavorDay is null (never used favor before)
@@ -210,7 +210,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
           // Get NPC state and set reputation to meet tier requirements
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
 
           // Set lastFavorDay to exactly 30 days ago
@@ -245,7 +245,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
           // Get NPC state and set reputation to meet tier requirements
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
 
           // Set lastFavorDay to exactly 29 days ago (still on cooldown)
@@ -281,7 +281,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
           testGameCoordinator.state.player.daysElapsed = currentDay;
 
           // Get NPC state and set reputation to meet tier requirements
-          const npcState = testGameCoordinator.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
           npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN + 10; // Above Trusted tier
 
           // Set lastFavorDay
