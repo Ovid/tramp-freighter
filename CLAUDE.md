@@ -51,7 +51,6 @@ Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/ga
 ### Testing
 - **Test types:** Unit (`tests/unit/`), property-based with fast-check (`tests/property/`), integration (`tests/integration/`)
 - **TDD required:** RED (one failing test) → GREEN (minimal passing code) → REFACTOR. Never batch multiple failing tests.
-- **Clean output:** Tests must produce no stderr warnings. Mock `console` methods when testing error conditions.
 - **Property tests:** tag with feature and property references. Lint fails `numRuns` below 100.
 - **All tasks must leave the full test suite passing.**
 

@@ -40,6 +40,27 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// Unexpected warnings and errors fail the test, so test output stays clean.
+// A test that expects one mocks it (vi.spyOn(console, 'error')
+// .mockImplementation(...)), which replaces this wrapper for that test.
+const unexpectedConsole = [];
+for (const method of ['warn', 'error']) {
+  const original = console[method];
+  console[method] = (...args) => {
+    unexpectedConsole.push(`console.${method}: ${args.map(String).join(' ')}`);
+    original(...args);
+  };
+}
+beforeEach(() => {
+  unexpectedConsole.length = 0;
+});
+afterEach(() => {
+  if (unexpectedConsole.length > 0) {
+    const lines = unexpectedConsole.splice(0);
+    throw new Error(`Unmocked console output:\n${lines.join('\n')}`);
+  }
+});
+
 // Mock window.matchMedia for components using useMobileLayout
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = () => ({
