@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { StarmapProvider } from '../../src/context/StarmapContext';
+import { noopStarmap } from '../react-test-utils';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
@@ -110,10 +112,12 @@ async function renderCanvas() {
 
   render(
     <GameProvider game={game}>
-      <StarMapCanvas
-        onSystemSelected={onSystemSelected}
-        onSystemDeselected={onSystemDeselected}
-      />
+      <StarmapProvider value={noopStarmap}>
+        <StarMapCanvas
+          onSystemSelected={onSystemSelected}
+          onSystemDeselected={onSystemDeselected}
+        />
+      </StarmapProvider>
     </GameProvider>
   );
 

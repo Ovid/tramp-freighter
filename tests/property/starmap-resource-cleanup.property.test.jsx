@@ -3,6 +3,8 @@ import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { StarmapProvider } from '../../src/context/StarmapContext';
+import { noopStarmap } from '../react-test-utils';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
@@ -157,7 +159,9 @@ describe('Property: Resource cleanup', () => {
         // Render StarMapCanvas
         const { unmount } = render(
           <GameProvider game={game}>
-            <StarMapCanvas />
+            <StarmapProvider value={noopStarmap}>
+              <StarMapCanvas />
+            </StarmapProvider>
           </GameProvider>
         );
 
@@ -197,7 +201,9 @@ describe('Property: Resource cleanup', () => {
         // Render StarMapCanvas
         const { unmount } = render(
           <GameProvider game={game}>
-            <StarMapCanvas />
+            <StarmapProvider value={noopStarmap}>
+              <StarMapCanvas />
+            </StarmapProvider>
           </GameProvider>
         );
 
@@ -238,7 +244,9 @@ describe('Property: Resource cleanup', () => {
         // Render StarMapCanvas
         const { unmount, container } = render(
           <GameProvider game={game}>
-            <StarMapCanvas />
+            <StarmapProvider value={noopStarmap}>
+              <StarMapCanvas />
+            </StarmapProvider>
           </GameProvider>
         );
 

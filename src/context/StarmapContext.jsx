@@ -16,18 +16,11 @@ const StarmapContext = createContext(null);
  * Hook to access starmap interaction methods.
  *
  * @returns {Object} Starmap interaction methods
- * @throws {Error} If used outside of StarmapProvider in non-test environment
+ * @throws {Error} If used outside of StarmapProvider
  */
 export function useStarmap() {
   const context = useContext(StarmapContext);
   if (!context) {
-    // In test environment, provide mock methods to avoid provider requirement
-    if (typeof process !== 'undefined' && process.env.NODE_ENV === 'test') {
-      return {
-        selectStarById: () => {},
-        deselectStar: () => {},
-      };
-    }
     throw new Error('useStarmap must be used within a StarmapProvider');
   }
   return context;

@@ -3,6 +3,8 @@ import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
+import { StarmapProvider } from '../../src/context/StarmapContext';
+import { noopStarmap } from '../react-test-utils';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
@@ -134,7 +136,9 @@ describe('Property: Scene initialization', () => {
         // Render StarMapCanvas
         render(
           <GameProvider game={game}>
-            <StarMapCanvas />
+            <StarmapProvider value={noopStarmap}>
+              <StarMapCanvas />
+            </StarmapProvider>
           </GameProvider>
         );
 
@@ -174,7 +178,9 @@ describe('Property: Scene initialization', () => {
           // Render StarMapCanvas
           const { rerender } = render(
             <GameProvider game={game}>
-              <StarMapCanvas />
+              <StarmapProvider value={noopStarmap}>
+                <StarMapCanvas />
+              </StarmapProvider>
             </GameProvider>
           );
 
@@ -187,7 +193,9 @@ describe('Property: Scene initialization', () => {
           for (let i = 0; i < rerenderCount; i++) {
             rerender(
               <GameProvider game={game}>
-                <StarMapCanvas />
+                <StarmapProvider value={noopStarmap}>
+                  <StarMapCanvas />
+                </StarmapProvider>
               </GameProvider>
             );
             await new Promise((resolve) => setTimeout(resolve, 5));

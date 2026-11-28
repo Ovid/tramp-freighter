@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, renderHook, screen } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
+import { StarmapProvider } from '../../src/context/StarmapContext';
+import { noopStarmap } from '../react-test-utils';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel';
 import { formatRouteIndicator } from '../../src/features/missions/missionRouteUtils';
@@ -45,7 +47,9 @@ describe('UI game reads safety net', () => {
   });
 
   const wrapper = ({ children }) => (
-    <GameProvider game={game}>{children}</GameProvider>
+    <GameProvider game={game}>
+      <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
+    </GameProvider>
   );
 
   it("the connections list shows each neighbour's distance, fuel and days, nearest first", () => {
