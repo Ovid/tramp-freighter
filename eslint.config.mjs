@@ -91,6 +91,7 @@ export default [
       'no-var': 'error',
       'prefer-const': 'error',
       'no-restricted-properties': ['error', MATH_RANDOM],
+      'no-console': ['error', { allow: ['warn', 'error'] }],
     },
   },
 
@@ -140,6 +141,10 @@ export default [
   {
     files: ['src/game/engine/scene.js'],
     rules: { 'no-restricted-properties': ['error', DATE_NOW] },
+  },
+  {
+    files: ['src/game/utils/dev-logger.js'],
+    rules: { 'no-console': 'off' },
   },
   {
     files: ['src/game/utils/clock.js'],

@@ -1,4 +1,4 @@
-import { DEV_MODE } from '../../constants.js';
+import { devLog, devWarn } from '../../utils/dev-logger.js';
 import { readOnlyView } from '../read-only-view.js';
 
 /**
@@ -55,9 +55,7 @@ export class BaseManager {
    * @param {...*} args - Arguments to log
    */
   log(...args) {
-    if (DEV_MODE) {
-      console.log(`[${this.constructor.name}]`, ...args);
-    }
+    devLog(`[${this.constructor.name}]`, ...args);
   }
 
   /**
@@ -65,9 +63,7 @@ export class BaseManager {
    * @param {...*} args - Arguments to log
    */
   warn(...args) {
-    if (DEV_MODE) {
-      console.warn(`[${this.constructor.name}]`, ...args);
-    }
+    devWarn(`[${this.constructor.name}]`, ...args);
   }
 
   /**
