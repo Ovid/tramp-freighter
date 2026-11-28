@@ -66,7 +66,7 @@ Each step is one commit or a few. `npm run all` passes after every commit. Each 
 10. **Accessibility:** jsx-a11y recommended plus `control-has-associated-label`. Measure first, then fix.
 11. **Type checking:** add `jsconfig.json` (with the paths from `shared-config.js`) and the `typescript` devDependency. Annotate the 27 managers with their capability typedefs and fix the errors. Remove `capabilities.js` from knip's `ignore`.
 12. **Outside ESLint:**
-    - jscpd as a devDependency, in `npm run all`. Measure the duplication percentage at this step, after steps 6–11, and use it as the threshold. If the alias rewrite makes import blocks match, ignore import blocks or raise `--min-tokens`, and record that here.
+    - jscpd as a devDependency, in `npm run all`. Measure the duplication percentage at this step, after steps 6–11, and use it as the threshold. If the alias rewrite makes import blocks match, ignore import blocks or raise `--min-tokens`, and record that here. Measured at this step: 72 clones, 2.47% of lines (874 of 35,324). No clones were import blocks, so `--min-tokens` stays 40. The threshold is 2.48, because jscpd fails when the exact figure (2.474%) exceeds it.
     - A `tests/setup.js` guard that fails a test on an unmocked `console.warn` or `console.error`.
     - A Claude Code PreToolUse hook in `.claude/settings.json` that blocks `git commit` with `$(` or `<<`. It sets `"onFailure": "block"`, and the script exits 2 on its own errors.
 13. **Final CLAUDE.md pass.**
