@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import {
@@ -21,6 +21,87 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { CustomSelect } from '@components/CustomSelect';
 
 import { DevPanelPreview } from './DevPanelPreview';
+
+/**
+ * Input state that starts at `initial` and is overwritten whenever `value`
+ * changes, so it follows the game while the developer can still type.
+ * Adjusting state during render, not in an effect, skips a stale render.
+ *
+ * @param {*} value - Game value to follow
+ * @param {function(*): (*|undefined)} toInput - Input for a value; a falsy
+ *   or undefined result leaves the input as it is
+ * @param {*} initial - Input before the value first changes
+ */
+function useMirroredInput(value, toInput, initial) {
+  const [input, setInput] = useState(initial);
+  const [mirrored, setMirrored] = useState(value);
+  if (value !== mirrored) {
+    setMirrored(value);
+    const next = toInput(value);
+    if (next) setInput(next);
+  }
+  return [input, setInput];
+}
+
+/** Rep inputs for the NPCs the player has met, keyed by NPC id. */
+function metNpcRepInputs(npcStates) {
+  const inputs = {};
+  ALL_NPCS.forEach((npc) => {
+    if (npcStates[npc.id]) inputs[npc.id] = String(npcStates[npc.id].rep);
+  });
+  return inputs;
+}
+
+/**
+ * Input values when the panel opens. getPlayer/getShip guard against an
+ * uninitialized game; getKarma/getFactionReps always return safe defaults.
+ */
+function readInitialInputs(game) {
+  const player = game.getPlayer();
+  const ship = game.getShip();
+  if (!player || !ship) {
+    return {
+      credits: '0',
+      debt: '0',
+      fuel: '100',
+      hull: '100',
+      engine: '100',
+      lifeSupport: '100',
+      karma: '0',
+      factions: {
+        authorities: '0',
+        traders: '0',
+        outlaws: '0',
+        civilians: '0',
+      },
+      npcReps: {},
+    };
+  }
+  const factionReps = game.getFactionReps();
+  // Existing records only: getNPCState would create entries and stamp
+  // lastInteraction as a side effect
+  const npcStates = game.getNPCStates();
+  const npcReps = {};
+  ALL_NPCS.forEach((npc) => {
+    npcReps[npc.id] = String(npcStates[npc.id]?.rep ?? npc.initialRep);
+  });
+  return {
+    credits: String(player.credits),
+    debt: String(player.debt),
+    fuel: String(Math.round(ship.fuel)),
+    hull: String(Math.round(ship.hull)),
+    engine: String(Math.round(ship.engine)),
+    lifeSupport: String(Math.round(ship.lifeSupport)),
+    karma: String(game.getKarma()),
+    factions: {
+      authorities: String(factionReps.authorities || 0),
+      traders: String(factionReps.traders || 0),
+      outlaws: String(factionReps.outlaws || 0),
+      civilians: String(factionReps.civilians || 0),
+    },
+    npcReps,
+  };
+}
 
 /**
  * DevAdminPanel - Development admin panel for danger system testing
@@ -51,22 +132,46 @@ export function DevAdminPanel({ onClose }) {
   // NPC reputation: selected NPC and input fields keyed by npcId
   const [selectedNpcId, setSelectedNpcId] = useState('');
   const [selectedTeleportSystem, setSelectedTeleportSystem] = useState('');
-  const [npcRepInputs, setNpcRepInputs] = useState({});
+  const [initial] = useState(() => readInitialInputs(game));
+  const [npcRepInputs, setNpcRepInputs] = useMirroredInput(
+    npcs,
+    (npcStates) => npcStates && metNpcRepInputs(npcStates),
+    initial.npcReps
+  );
 
   // Local state for input fields
-  const [creditsInput, setCreditsInput] = useState('0');
-  const [debtInput, setDebtInput] = useState('0');
-  const [fuelInput, setFuelInput] = useState('100');
-  const [hullInput, setHullInput] = useState('100');
-  const [engineInput, setEngineInput] = useState('100');
-  const [lifeSupportInput, setLifeSupportInput] = useState('100');
-  const [karmaInput, setKarmaInput] = useState('0');
-  const [factionInputs, setFactionInputs] = useState({
-    authorities: '0',
-    traders: '0',
-    outlaws: '0',
-    civilians: '0',
-  });
+  const [creditsInput, setCreditsInput] = useMirroredInput(
+    credits,
+    (v) => (v !== undefined ? String(v) : undefined),
+    initial.credits
+  );
+  const [debtInput, setDebtInput] = useMirroredInput(
+    debt,
+    (v) => (v !== undefined ? String(v) : undefined),
+    initial.debt
+  );
+  const [fuelInput, setFuelInput] = useMirroredInput(
+    fuel,
+    (v) => (v !== undefined ? String(Math.round(v)) : undefined),
+    initial.fuel
+  );
+  const [hullInput, setHullInput] = useMirroredInput(
+    shipCondition,
+    (c) => c && String(Math.round(c.hull)),
+    initial.hull
+  );
+  const [engineInput, setEngineInput] = useMirroredInput(
+    shipCondition,
+    (c) => c && String(Math.round(c.engine)),
+    initial.engine
+  );
+  const [lifeSupportInput, setLifeSupportInput] = useMirroredInput(
+    shipCondition,
+    (c) => c && String(Math.round(c.lifeSupport)),
+    initial.lifeSupport
+  );
+  const [karmaInput, setKarmaInput] = useState(initial.karma);
+  const [factionInputs, setFactionInputs] = useState(initial.factions);
   const [selectedQuirk, setSelectedQuirk] = useState('');
   const [selectedUpgrade, setSelectedUpgrade] = useState('');
   const [selectedCommodity, setSelectedCommodity] = useState('grain');
@@ -89,76 +194,6 @@ export function DevAdminPanel({ onClose }) {
   const availableUpgrades = Object.keys(SHIP_CONFIG.UPGRADES).filter(
     (u) => !currentUpgrades.includes(u)
   );
-
-  // Update input fields when game state changes
-  useEffect(() => {
-    if (credits !== undefined) setCreditsInput(String(credits));
-  }, [credits]);
-
-  useEffect(() => {
-    if (debt !== undefined) setDebtInput(String(debt));
-  }, [debt]);
-
-  useEffect(() => {
-    if (fuel !== undefined) setFuelInput(String(Math.round(fuel)));
-  }, [fuel]);
-
-  useEffect(() => {
-    if (shipCondition) {
-      setHullInput(String(Math.round(shipCondition.hull)));
-      setEngineInput(String(Math.round(shipCondition.engine)));
-      setLifeSupportInput(String(Math.round(shipCondition.lifeSupport)));
-    }
-  }, [shipCondition]);
-
-  useEffect(() => {
-    if (npcs) {
-      const npcInputs = {};
-      ALL_NPCS.forEach((npc) => {
-        const npcState = npcs[npc.id];
-        if (npcState) {
-          npcInputs[npc.id] = String(npcState.rep);
-        }
-      });
-      setNpcRepInputs(npcInputs);
-    }
-  }, [npcs]);
-
-  // Initialize values from game state on mount.
-  // Dev-only panel: getPlayer/getShip guard ensures state is initialized;
-  // getKarma/getFactionReps always return safe defaults (0 / {}).
-  useEffect(() => {
-    const player = game.getPlayer();
-    const ship = game.getShip();
-    if (player && ship) {
-      setCreditsInput(String(player.credits));
-      setDebtInput(String(player.debt));
-      setFuelInput(String(Math.round(ship.fuel)));
-      setHullInput(String(Math.round(ship.hull)));
-      setEngineInput(String(Math.round(ship.engine)));
-      setLifeSupportInput(String(Math.round(ship.lifeSupport)));
-      setKarmaInput(String(game.getKarma()));
-      const factionReps = game.getFactionReps();
-      setFactionInputs({
-        authorities: String(factionReps.authorities || 0),
-        traders: String(factionReps.traders || 0),
-        outlaws: String(factionReps.outlaws || 0),
-        civilians: String(factionReps.civilians || 0),
-      });
-
-      // Initialize NPC rep inputs from existing state only (avoid getNPCState
-      // which creates entries and sets lastInteraction as a side effect)
-      const npcInputs = {};
-      const npcStates = game.getNPCStates();
-      ALL_NPCS.forEach((npc) => {
-        const existingState = npcStates[npc.id];
-        npcInputs[npc.id] = String(
-          existingState ? existingState.rep : npc.initialRep
-        );
-      });
-      setNpcRepInputs(npcInputs);
-    }
-  }, [game]);
 
   // Handlers for player resources
   const handleSetCredits = () => {
