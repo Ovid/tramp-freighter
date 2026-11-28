@@ -840,20 +840,76 @@ git commit -m "build(lint): sort imports with simple-import-sort" -m "Co-Authore
 
 ### Task 9: Magic numbers (design step 8)
 
-Measured today: 122 `no-magic-numbers` hits and 7 numeric `const` declarators. The heaviest files are `scene.js` (36), `stars.js` (19 plus 6 declarators), `star-visuals.js` (8 plus 1) and `game-animation.js` (7). Run Step 2 for the full list.
+Measured today: 122 `no-magic-numbers` hits and 7 numeric `const` declarators. The heaviest files are `scene.js` (36), `stars.js` (19 plus 6 declarators), `star-visuals.js` (8 plus 1) and `game-animation.js` (7). The values move first and the config lands last, so every commit along the way passes `npm run all`.
 
 **Files:**
-- Modify: `eslint.config.mjs`
 - Modify: `src/game/constants.js`
 - Modify: the files the rule reports
+- Modify: `eslint.config.mjs` (last step)
 
-**Step 1: Add the rules.** Add the declarator selector to `SRC_SYNTAX`:
+**Step 1: List the violations without changing the config.** Save this as `$SCRATCH/magic.mjs` (outside the repo), with `$REPO` replaced by the absolute repo path:
+
+```js
+import { ESLint } from '$REPO/node_modules/eslint/lib/api.js';
+const DECLARATORS = [
+  "VariableDeclarator[init.type='Literal'][init.raw=/^(?!(0|1|2|100)$)[0-9]/]",
+  "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
+];
+const eslint = new ESLint({
+  overrideConfig: [
+    {
+      files: ['src/**/*.{js,jsx}'],
+      ignores: ['src/game/constants.js', 'src/game/data/**'],
+      rules: {
+        'no-magic-numbers': ['error', { ignore: [0, 1, -1, 2, 100] }],
+        'no-restricted-syntax': ['error', ...DECLARATORS],
+      },
+    },
+  ],
+});
+for (const result of await eslint.lintFiles(['src']))
+  for (const m of result.messages)
+    if (['no-magic-numbers', 'no-restricted-syntax'].includes(m.ruleId))
+      console.log(result.filePath.replace(process.cwd() + '/', ''), m.line, m.message);
+```
+
+Run: `node "$SCRATCH/magic.mjs"`
+Expected: about 129 lines. `no-restricted-syntax` may also report the existing `SRC_SYNTAX` selectors; ignore those.
+
+**Step 2: Move the values, one file or a few files per commit.** For each reported value:
+- Add it to `src/game/constants.js` inside the config object for its domain. Use an existing object if one fits; otherwise add a new `export const <DOMAIN>_CONFIG = { … }` with a short WHY comment where the value isn't obvious.
+- Import it from `@game/constants.js`.
+- Never satisfy the rule by putting the number in a local object literal. `no-magic-numbers` doesn't see object properties, and the decision is that values live in `constants.js`.
+
+The `10000` ID suffix from Task 5 belongs in one constant, such as `ID_SUFFIX_RANGE`, shared by mission-generator and debt.
+
+After each batch:
+
+Run: `npm run all`
+Expected: PASS.
+
+Then commit:
+
+```bash
+git commit -am "refactor(constants): move <file> numeric values into constants.js" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+```
+
+Repeat until `node "$SCRATCH/magic.mjs"` reports no `no-magic-numbers` lines and no declarator lines.
+
+**Step 3: Add the rules.** Add both declarator selectors to `SRC_SYNTAX`:
 
 ```js
   {
     // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
     selector:
       "VariableDeclarator[init.type='Literal'][init.raw=/^(?!(0|1|2|100)$)[0-9]/]",
+    message: 'Numeric values belong in src/game/constants.js.',
+  },
+  {
+    // `const X = -5` is a UnaryExpression, so the selector above misses it.
+    // -1 stays allowed, matching no-magic-numbers.
+    selector:
+      "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
     message: 'Numeric values belong in src/game/constants.js.',
   },
 ```
@@ -875,41 +931,26 @@ Then add this block after the other src blocks:
 
 That block may turn `no-restricted-syntax` fully off, because no other selector applies to constants or data files.
 
-**Step 2: List the violations.**
-
-Run: `npx eslint src -f json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));for(const f of r)for(const m of f.messages)console.log(f.filePath.replace(process.cwd()+"/",""),m.line,m.ruleId)'`
-Expected: about 129 lines.
-
-**Step 3: Move the values, one file per commit or a few at a time.** For each reported value:
-- Add it to `src/game/constants.js` inside the config object for its domain. Use an existing object if one fits; otherwise add a new `export const <DOMAIN>_CONFIG = { … }` with a short WHY comment where the value isn't obvious.
-- Import it from `@game/constants.js`.
-- Never satisfy the rule by putting the number in a local object literal. `no-magic-numbers` doesn't see object properties, and the decision is that values live in `constants.js`.
-
-The `10000` ID suffix from Task 5 belongs in one constant, such as `ID_SUFFIX_RANGE`, shared by mission-generator and debt.
-
-After each file:
+**Step 4: Check that the rules fire.** Add each line below to any src file, run `npx eslint src`, then undo the edit:
+- `const A = 5;`. Expected: `no-restricted-syntax`.
+- `const B = -5;`. Expected: `no-restricted-syntax`.
+- `const C = -1;`. Expected: no error.
 
 Run: `npm run all`
 Expected: PASS.
 
-Commit each batch:
-
-```bash
-git commit -am "refactor(constants): move <file> numeric values into constants.js" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-```
-
-**Step 4: Turn the rule on.** When `npx eslint src` reports zero, commit the config with the CLAUDE.md edit. Replace the Constants section body with:
+**Step 5: Update CLAUDE.md.** Replace the Constants section body with:
 
 ```markdown
 Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/game/constants.js`. The rule can't see object properties, so don't park a number in a local object literal.
 ```
 
+**Step 6: Commit.**
+
 ```bash
 git add -A
 git commit -m "build(lint): enforce no-magic-numbers outside constants and data" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
-
-The config can't land before the values move, because `npm run lint` would fail. Keep the rule change uncommitted (`git stash` it, or add it last) while Step 3 runs.
 
 ---
 
@@ -919,7 +960,7 @@ This task changes runtime behaviour, so each component gets a test before its ef
 
 **Files:**
 - Modify: `eslint.config.mjs`
-- Modify (measured: 22 sites):
+- Modify (measured: 22 sites in `src`, below, plus 3 in 3 test files: 2 `globals`, 1 `set-state-in-effect`; Step 2 lists them):
 
 | File | Lines | Rule |
 |---|---|---|
@@ -1058,7 +1099,7 @@ Create `src/globals.d.ts`:
 declare const __APP_VERSION__: string;
 ```
 
-In `package.json`, add `"typecheck": "tsc -p jsconfig.json"` and change `all` to `"npm run clean && npm run typecheck && npm test && npm run knip"`.
+In `package.json`, add only the script `"typecheck": "tsc -p jsconfig.json"`. Leave `all` unchanged until Step 6, so the annotation and fix commits pass `npm run all` while type errors remain.
 
 **Step 3: Measure.**
 
@@ -1093,9 +1134,9 @@ export class ShipManager extends BaseManager {
 
 Managers that don't extend `BaseManager` get the type on the constructor instead: `@param {import('@game/state/capabilities.js').XCapabilities} capabilities`. Do a few managers per commit, and run `npm run typecheck` after each to watch the count.
 
-**Step 5: Fix the errors**, a file or a group of files per commit. Prefer fixing the code or the typedef over casts. A typedef that disagrees with the coordinator's wiring is a real bug: fix whichever side is wrong. Use `// @ts-expect-error <reason>` only where the code is right and the checker can't follow it. Never use `@ts-ignore`. Commit each batch only when `npm run all` passes, which means typecheck has to be clean. Until then, keep the `all` change from Step 2 out of the commits: commit the annotations and fixes, and add `typecheck` to `all` in the final commit.
+**Step 5: Fix the errors**, a file or a group of files per commit. Prefer fixing the code or the typedef over casts. A typedef that disagrees with the coordinator's wiring is a real bug: fix whichever side is wrong. Use `// @ts-expect-error <reason>` only where the code is right and the checker can't follow it. Never use `@ts-ignore`. After each batch, run `npm run all` (which doesn't run typecheck yet) and commit. Continue until `npm run typecheck` reports no errors.
 
-**Step 6: Remove the knip ignore.** Delete `"ignore": ["src/game/state/capabilities.js"]` from `knip.json`. The JSDoc `import()` types count as uses; this was checked during pushback.
+**Step 6: Gate on it and remove the knip ignore.** Change `all` to `"npm run clean && npm run typecheck && npm test && npm run knip"`. Then delete `"ignore": ["src/game/state/capabilities.js"]` from `knip.json`. The JSDoc `import()` types count as uses; this was checked during pushback.
 
 Run: `npm run all`
 Expected: PASS, with typecheck clean and knip clean.

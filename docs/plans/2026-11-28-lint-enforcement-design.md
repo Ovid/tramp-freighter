@@ -22,7 +22,7 @@ A CLAUDE.md rule is **deleted** only when a tool covers it fully. A rule a tool 
 | `../` imports in `src` | 417 (2 dynamic, 35 into the root `css/` folder) |
 | `no-magic-numbers` (ignore 0,1,-1,2,100; excl. constants/data) | 122 |
 | `const X = <number>` outside `constants.js` | 7 |
-| react-hooks v7 recommended | 22 (15 set-state-in-effect) |
+| react-hooks v7 recommended | 22 in `src` (15 set-state-in-effect), 3 in tests |
 | jsx-a11y | not yet measured |
 | `tsc --checkJs` (non-strict) | 147, before manager annotations |
 | jscpd (min 40 tokens, no max-lines, excl. data) | 92 clones, 2.32% |
@@ -30,9 +30,9 @@ A CLAUDE.md rule is **deleted** only when a tool covers it fully. A rule a tool 
 
 Known tool limits (verified against tool source):
 
-- `no-magic-numbers` ignores bare literal initializers (`const X = 5`) and object properties. The extra `no-restricted-syntax` rule closes the declarator gap.
+- `no-magic-numbers` ignores bare literal initializers (`const X = 5`) and object properties. The extra `no-restricted-syntax` rule closes the declarator gap; it needs a second selector for negative literals (`const X = -5` is a `UnaryExpression`), with `-1` still allowed.
 - react-hooks `purity` flags impure calls only during render. It does not replace the `Math.random` ban.
-- `no-restricted-imports` ignores dynamic `import()`.
+- `no-restricted-imports` ignores dynamic `import()`, so a `no-restricted-syntax` selector on `ImportExpression` bans `import('../…')`.
 - jsx-a11y recommended turns `control-has-associated-label` **off**, so it has to be enabled explicitly.
 - jscpd skips any file over 1000 lines by default, so `--max-lines` must be raised.
 - A Claude Code hook that exits with any code other than 0 or 2 does not block the tool call. Failing closed needs `"onFailure": "block"` (Claude Code v2.1.295 or later).
@@ -53,16 +53,16 @@ Known tool limits (verified against tool source):
 Each step is one commit or a few. `npm run all` passes after every commit. Each step's CLAUDE.md edit goes in with it.
 
 1. **Config cleanup**, in two commits:
-    - **1a.** Delete the dead `js/**` block and the repeated `no-console: off` lines, and remove the `process` global from both blocks so `no-undef` catches `NODE_ENV`. Remove the `isTestEnvironment` flag at every layer: the coordinator, `BaseManager`, `InitializationManager`, the capability objects, the `capabilities.js` typedefs and the tests that pass or assert it. Nothing reads the flag.
-    - **1b.** Remove the `useStarmap` test fallback in `StarmapContext.jsx`. The 24 tests that depend on it get a `StarmapProvider` or a `vi.mock`, and the test of the fallback itself is deleted.
+    - **1a.** Delete the dead `js/**` block and the repeated `no-console: off` lines. Remove the `isTestEnvironment` flag at every layer: the coordinator, `BaseManager`, `InitializationManager`, the capability objects, the `capabilities.js` typedefs and the tests that pass or assert it. Nothing reads the flag.
+    - **1b.** Remove the `useStarmap` test fallback in `StarmapContext.jsx`. The 24 tests that depend on it get a `StarmapProvider` or a `vi.mock`, and the test of the fallback itself is deleted. Then remove the `process` global so `no-undef` catches `NODE_ENV`. It can't go in 1a, because `StarmapContext.jsx` reads `process.env` until this step.
 2. **Small rules:** `no-var`, `prefer-const`, `saveGame` ban in managers, `numRuns` < 100 selector in tests, `getState` ban in `src/features`, `src/components` and `src/hooks` (`useGameEvent` exempt).
 3. **Randomness:** ban `Math.random` (`scene.js` exempt). Move the 6 sites to `SeededRandom`, each fix TDD (same seed gives the same output).
 4. **Clock:** add `clock.js`. Fix the 7 IDs, TDD (advancing the wall clock does not change the ID).
 5. **Logging:** `no-console` with `allow: ['warn', 'error']`, exempting `dev-logger.js`. Move the remaining `console.log` sites to `devLog`.
-6. **Aliases:** add the `@css` alias, then run a one-off codemod (kept outside the repo) on the 417 imports. Fix the 2 dynamic imports by hand, then turn on the `../*` ban.
+6. **Aliases:** add the `@css` alias, then run a one-off codemod (kept outside the repo) on the 417 imports. The codemod also rewrites the 2 dynamic imports. Then turn on the `../*` ban, plus the `ImportExpression` selector for new dynamic ones.
 7. **Import order:** `simple-import-sort` with autofix.
 8. **Magic numbers:** `no-magic-numbers` plus the declarator rule. Move the values into `constants.js`.
-9. **React hooks:** the full recommended preset. Write a test for each component before refactoring its effects.
+9. **React hooks:** the full recommended preset, in `src` and tests. Write a test for each component before refactoring its effects.
 10. **Accessibility:** jsx-a11y recommended plus `control-has-associated-label`. Measure first, then fix.
 11. **Type checking:** add `jsconfig.json` (with the paths from `shared-config.js`) and the `typescript` devDependency. Annotate the 27 managers with their capability typedefs and fix the errors. Remove `capabilities.js` from knip's `ignore`.
 12. **Outside ESLint:**
