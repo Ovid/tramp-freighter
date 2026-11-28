@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -138,7 +139,10 @@ describe('MobileProvider wiring in App', () => {
     // Create a test component that consumes the mobile context
     let mobileValue = null;
     const MobileProbe = () => {
-      mobileValue = useMobile();
+      const value = useMobile();
+      useEffect(() => {
+        mobileValue = value;
+      });
       return null;
     };
 

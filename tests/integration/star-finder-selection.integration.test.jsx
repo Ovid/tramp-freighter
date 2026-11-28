@@ -27,22 +27,26 @@ describe('Star finder selection wiring', () => {
     // Simulates the fixed App.jsx pattern: state holds starmap methods.
     // When onStarmapMethodsReady fires, setState triggers a re-render
     // so the provider and consumers pick up the real functions.
+    // Like StarMapCanvas: hands its methods up from an effect after mounting
+    function FakeStarMapCanvas({ onStarmapMethodsReady }) {
+      useEffect(() => {
+        onStarmapMethodsReady({
+          selectStarById: realSelectStar,
+          deselectStar: () => {},
+        });
+      }, [onStarmapMethodsReady]);
+      return null;
+    }
+
     function TestApp() {
       const [methods, setMethods] = useState({
         selectStarById: () => {},
         deselectStar: () => {},
       });
 
-      // Simulate onStarmapMethodsReady by updating state
-      useEffect(() => {
-        setMethods({
-          selectStarById: realSelectStar,
-          deselectStar: () => {},
-        });
-      }, []);
-
       return (
         <StarmapProvider value={methods}>
+          <FakeStarMapCanvas onStarmapMethodsReady={setMethods} />
           <StarFinderConsumer />
         </StarmapProvider>
       );
