@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 
-import { ANIMATION_CONFIG } from '@game/constants.js';
+import { ANIMATION_CONFIG, MS_PER_SECOND } from '@game/constants.js';
 
 import { createStarTexture } from './stars.js';
 
@@ -318,7 +318,7 @@ export class JumpAnimationSystem {
    */
   calculateSideViewPosition(originPos, destPos, distance) {
     // Position camera to look at midpoint for balanced framing of both stars
-    this._tempVec1.addVectors(originPos, destPos).multiplyScalar(0.5);
+    this._tempVec1.addVectors(originPos, destPos).divideScalar(2);
 
     // Need normalized direction to calculate perpendicular vector via cross product
     this._tempVec2.subVectors(destPos, originPos).normalize();
@@ -419,7 +419,7 @@ export class JumpAnimationSystem {
       const startTime = performance.now();
 
       const animateCameraFrame = () => {
-        const elapsed = (performance.now() - startTime) / 1000; // Convert to seconds
+        const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
         const progress = Math.min(elapsed / duration, 1.0);
 
         // Apply easing function for smooth acceleration/deceleration
@@ -495,7 +495,7 @@ export class JumpAnimationSystem {
       const startTime = performance.now();
 
       const animateShipFrame = () => {
-        const elapsed = (performance.now() - startTime) / 1000; // Convert to seconds
+        const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
         const progress = Math.min(elapsed / duration, 1.0);
 
         // Fire near-end callback once when travel reaches encounter reveal threshold

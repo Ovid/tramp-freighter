@@ -909,6 +909,30 @@ export const SEEDED_RANDOM_CONFIG = {
 };
 
 /** Plain-English kind of star by spectral-class prefix (SystemPanel). */
+/**
+ * Starmap color and radius per spectral class (first letter of the type).
+ * Radius is relative to Sol. White dwarfs and brown dwarfs are drawn far
+ * larger than life (~0.01 and ~0.1) so they stay visible.
+ */
+const BROWN_DWARF_VISUALS = { color: '#9e2626', radius: 0.3 };
+export const STAR_VISUALS_BY_CLASS = Object.freeze({
+  O: { color: '#9bb0ff', radius: 3.0 }, // Extremely hot blue
+  B: { color: '#aabfff', radius: 2.2 }, // Hot blue-white
+  A: { color: '#cad7ff', radius: 1.8 }, // White (Sirius A)
+  F: { color: '#f8f7ff', radius: 1.4 }, // Yellow-white (Procyon A)
+  G: { color: '#fff4e8', radius: 1.0 }, // Yellow (Sol, Alpha Centauri A)
+  K: { color: '#ffd2a1', radius: 0.8 }, // Orange (Alpha Centauri B)
+  M: { color: '#ff4500', radius: 0.5 }, // Red dwarf (Proxima Centauri)
+  D: { color: '#e0f0ff', radius: 0.35 }, // White dwarfs (DA, DB, DC, ...)
+  L: BROWN_DWARF_VISUALS,
+  T: BROWN_DWARF_VISUALS,
+  Y: BROWN_DWARF_VISUALS,
+});
+export const STAR_VISUALS_FALLBACK = Object.freeze({
+  color: '#ffffff',
+  radius: 1.0,
+});
+
 export const STAR_KINDS = Object.freeze({
   O: 'main-sequence star',
   B: 'main-sequence star',
