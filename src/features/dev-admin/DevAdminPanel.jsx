@@ -432,7 +432,8 @@ export function DevAdminPanel({ onClose }) {
   };
 
   const handleTriggerDistressCall = () => {
-    const distressCall = game.checkDistressCall(0); // Force trigger
+    // Today's seeded roll may miss; the else branch builds a call anyway
+    const distressCall = game.checkDistressCall();
     if (distressCall) {
       game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
         type: 'distress_call',

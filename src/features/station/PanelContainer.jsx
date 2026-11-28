@@ -20,9 +20,10 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
  * React Migration Spec: Requirements 9.4
  * NPC Foundation Spec: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
  *
- * @param {string} activePanel - Name of the currently active panel
- * @param {string} npcId - NPC ID for dialogue panel (optional)
- * @param {Function} onClose - Callback to close just this panel
+ * @param {Object} props
+ * @param {string} props.activePanel - Name of the currently active panel
+ * @param {string} [props.npcId] - NPC ID for dialogue panel (optional)
+ * @param {Callback} props.onClose - Callback to close just this panel
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(null);

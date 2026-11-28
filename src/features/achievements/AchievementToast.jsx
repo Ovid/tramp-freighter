@@ -24,6 +24,9 @@ export function AchievementToast() {
   const showingRef = useRef(false);
 
   useEffect(() => {
+    // Pending timer ids, cleared on unmount
+    let timers = [];
+
     function showNext() {
       if (queueRef.current.length === 0) {
         showingRef.current = false;
@@ -48,11 +51,10 @@ export function AchievementToast() {
         // setToast(null) + setToast(next) into one render, the DOM element
         // never unmounts, and CSS entrance animations don't replay.
         const deferredTimer = setTimeout(showNext, 0);
-        queueRef.current._timers = [deferredTimer];
+        timers = [deferredTimer];
       }, ACHIEVEMENTS_CONFIG.TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION);
 
-      // Store timer ids for cleanup
-      queueRef.current._timers = [fadeTimer, removeTimer];
+      timers = [fadeTimer, removeTimer];
     }
 
     const handler = (data) => {
@@ -63,13 +65,9 @@ export function AchievementToast() {
     };
 
     game.subscribe(EVENT_NAMES.ACHIEVEMENT_UNLOCKED, handler);
-    const queue = queueRef.current;
     return () => {
       game.unsubscribe(EVENT_NAMES.ACHIEVEMENT_UNLOCKED, handler);
-      const timers = queue._timers;
-      if (timers) {
-        timers.forEach(clearTimeout);
-      }
+      timers.forEach(clearTimeout);
     };
   }, [game]);
 

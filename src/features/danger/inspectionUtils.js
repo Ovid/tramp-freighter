@@ -46,7 +46,7 @@ export function isGoodRestrictedInZone(
  *
  * @param {Object} inspection - The inspection encounter
  * @param {Array} cargo - Current regular cargo
- * @param {Array} hiddenCargo - Current hidden cargo
+ * @param {Array} _hiddenCargo - Unused: the discovery chance depends only on security level
  * @param {number} currentSystem - Current system ID
  * @param {number} credits - Current credits
  * @param {string} dangerZone - Danger zone from DangerManager.getDangerZone()

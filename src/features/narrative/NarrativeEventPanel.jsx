@@ -18,7 +18,7 @@ import '@css/panel/narrative-event.css';
  *
  * @param {Object} props
  * @param {Object} props.event - Narrative event object from EventEngine
- * @param {Function} props.onClose - Called when event is dismissed
+ * @param {Callback} props.onClose - Called when event is dismissed
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();

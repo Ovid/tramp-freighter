@@ -9,6 +9,16 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
  * Implements standard ARIA listbox keyboard pattern:
  * ArrowDown/ArrowUp to navigate, Enter/Space to select, Escape/Tab to close.
  */
+/**
+ * @param {{
+ *   options: Array<{value: string, label: string}>,
+ *   value: string,
+ *   onChange: Callback,
+ *   placeholder?: string,
+ *   className?: string,
+ *   'aria-label'?: string,
+ * }} props - onChange receives the chosen option value
+ */
 export function CustomSelect({
   options,
   value,

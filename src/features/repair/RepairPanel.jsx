@@ -29,7 +29,7 @@ import {
  * React Migration Spec: Requirements 8.3
  *
  * @param {Object} props - Component props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Repair panel component
  */
 export function RepairPanel({ onClose }) {
@@ -207,7 +207,7 @@ export function RepairPanel({ onClose }) {
             const isFull = amountStr === 'full';
             const amount = isFull
               ? SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition
-              : amountStr;
+              : Number(amountStr);
             const finalCost = getRepairCost(
               systemType,
               amount,

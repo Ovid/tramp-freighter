@@ -16,7 +16,7 @@ import { useFocusTrap } from '@hooks/useFocusTrap';
  * ShipNamingDialog component that allows the player to name their ship.
  *
  * @param {Object} props - Component props
- * @param {Function} props.onSubmit - Callback when ship name is submitted (sanitizedName: string)
+ * @param {Callback} props.onSubmit - Callback when ship name is submitted (sanitizedName: string)
  * @returns {JSX.Element} Ship naming dialog component
  */
 export function ShipNamingDialog({ onSubmit }) {

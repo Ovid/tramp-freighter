@@ -13,11 +13,11 @@ import React from 'react';
  *
  * @param {Object} props - Component props
  * @param {React.ReactNode} props.children - Button content
- * @param {Function} props.onClick - Click handler
- * @param {boolean} props.disabled - Whether button is disabled
- * @param {string} props.variant - Button variant (primary, secondary, danger)
- * @param {string} props.className - Additional CSS classes
- * @param {string} props.type - Button type (button, submit, reset)
+ * @param {Callback} [props.onClick] - Click handler
+ * @param {boolean} [props.disabled] - Whether button is disabled
+ * @param {string} [props.variant] - Button variant (primary, secondary, danger)
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {'button' | 'submit' | 'reset'} [props.type] - Button type
  * @returns {JSX.Element} Button component
  */
 export function Button({

@@ -39,10 +39,11 @@ function SystemStars({ star, starData }) {
  * When viewing current system: Shows system info with connected systems
  * When viewing different system: Shows jump information with jump button
  *
- * @param {number} viewingSystemId - ID of the system being viewed
- * @param {Function} onClose - Callback to close the panel
- * @param {Function} onJumpStart - Callback when jump starts (before animation)
- * @param {Function} onJumpComplete - Callback after successful jump
+ * @param {Object} props
+ * @param {number} props.viewingSystemId - ID of the system being viewed
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {Callback} props.onJumpStart - Callback when jump starts (before animation)
+ * @param {Callback} props.onJumpComplete - Callback after successful jump
  */
 export function SystemPanel({
   viewingSystemId,

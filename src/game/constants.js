@@ -1058,6 +1058,7 @@ export const STAR_TEXTURE_CONFIG = {
   size: 64,
   // Radial glow from the center out. Brightness lives in RGB, not alpha,
   // to avoid Safari's premultiplied-alpha artifacts under AdditiveBlending.
+  /** @type {Array<[number, string]>} */
   glowStops: [
     [0, 'rgba(255, 255, 255, 1.0)'],
     [0.2, 'rgba(204, 204, 204, 1.0)'],

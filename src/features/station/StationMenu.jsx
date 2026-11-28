@@ -22,8 +22,9 @@ import { Modal } from '@components/Modal';
  * React Migration Spec: Requirements 9.3
  * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
  *
- * @param {Function} onOpenPanel - Callback to open a specific panel
- * @param {Function} onUndock - Callback to undock from station
+ * @param {Object} props
+ * @param {Callback} props.onOpenPanel - Callback to open a specific panel
+ * @param {Callback} props.onUndock - Callback to undock from station
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
   const ref = useRef(null);

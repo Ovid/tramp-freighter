@@ -1,3 +1,6 @@
+// Open modals, so nested ones restore body scroll only when the last closes
+let openModalCount = 0;
+
 /**
  * Modal dialog component using React Portals.
  *
@@ -19,10 +22,10 @@ import { useFocusTrap } from '@hooks/useFocusTrap';
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Function} props.onClose - Close handler
+ * @param {Callback} props.onClose - Close handler
  * @param {React.ReactNode} props.children - Modal content
- * @param {string} props.title - Modal title
- * @param {boolean} props.showCloseButton - Whether to show close button
+ * @param {string} [props.title] - Modal title
+ * @param {boolean} [props.showCloseButton] - Whether to show close button
  * @returns {JSX.Element|null} Modal component or null if not open
  */
 export function Modal({
@@ -55,14 +58,13 @@ export function Modal({
   useEffect(() => {
     if (!isOpen) return;
 
-    if (!Modal._overflowCount) Modal._overflowCount = 0;
-    Modal._overflowCount++;
+    openModalCount++;
     document.body.style.overflow = 'hidden';
 
     return () => {
-      Modal._overflowCount--;
-      if (Modal._overflowCount <= 0) {
-        Modal._overflowCount = 0;
+      openModalCount--;
+      if (openModalCount <= 0) {
+        openModalCount = 0;
         document.body.style.overflow = '';
       }
     };
@@ -119,8 +121,8 @@ export function Modal({
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Function} props.onConfirm - Confirm handler
- * @param {Function} props.onCancel - Cancel handler
+ * @param {Callback} props.onConfirm - Confirm handler
+ * @param {Callback} props.onCancel - Cancel handler
  * @param {string} props.title - Modal title
  * @param {string} props.message - Confirmation message
  * @param {string} props.confirmText - Confirm button text

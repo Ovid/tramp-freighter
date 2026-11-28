@@ -22,7 +22,7 @@ import {
  * React Migration Spec: Requirements 8.4
  *
  * @param {Object} props - Component props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Upgrades panel component
  */
 export function UpgradesPanel({ onClose }) {

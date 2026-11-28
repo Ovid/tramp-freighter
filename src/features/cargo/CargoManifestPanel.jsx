@@ -22,7 +22,7 @@ import { formatCargoAge } from './cargoUtils';
  * Validates: Requirements 8.6
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function CargoManifestPanel({ onClose }) {
   const starData = useStarData();

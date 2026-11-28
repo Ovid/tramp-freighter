@@ -16,7 +16,8 @@
     "lint:fix": "eslint . --fix --max-warnings 0",
     "clean": "eslint . --fix --max-warnings 0 && prettier --write . --log-level warn",
     "all": "npm run clean && npm test && npm run knip",
-    "knip": "knip"
+    "knip": "knip",
+    "typecheck": "tsc -p jsconfig.json"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -36,6 +37,7 @@
     "jsdom": "^23.0.0",
     "knip": "^5.84.1",
     "prettier": "^3.7.4",
+    "typescript": "~5.9",
     "vite": "^5.0.0",
     "vitest": "^1.0.0"
   },

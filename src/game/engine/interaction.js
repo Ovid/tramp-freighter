@@ -19,8 +19,8 @@ let currentSystemMaterial = null;
 /**
  * Select a star and show targeting reticle
  * @param {Object} star - The star to select
- * @param {THREE.Scene} scene - The scene
- * @param {THREE.PerspectiveCamera} _camera - Unused: the reticle is a sprite, so it always faces the camera
+ * @param {import('three').Scene} scene - The scene
+ * @param {import('three').PerspectiveCamera} _camera - Unused: the reticle is a sprite, so it always faces the camera
  */
 export function selectStar(star, scene, _camera) {
   if (selectedStar) {
@@ -89,8 +89,8 @@ export function getSelectedStar() {
 
 /**
  * Update the current system indicator to show player's location
- * @param {THREE.Scene} scene - The scene
- * @param {THREE.PerspectiveCamera} camera - The camera
+ * @param {import('three').Scene} scene - The scene
+ * @param {import('three').PerspectiveCamera} camera - The camera
  * @param {Array} stars - Array of star objects
  * @param {number} currentSystemId - The current system ID
  * @returns {Object|null} The current system indicator

@@ -15,8 +15,8 @@ import { useGameEvent } from '@hooks/useGameEvent';
  *
  * @param {Object} props
  * @param {Object} props.failure - The mechanical failure object
- * @param {Function} props.onChoice - Callback when player makes a repair choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a repair choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
   // Subscribe to relevant game events for repair context

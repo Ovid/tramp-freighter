@@ -34,7 +34,7 @@ import {
  * React Migration Spec: Requirements 8.5
  *
  * @param {Object} props - Component props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Information broker panel component
  */
 export function InfoBrokerPanel({ onClose }) {

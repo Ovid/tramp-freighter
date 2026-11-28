@@ -27,8 +27,8 @@ import { calculateInspectionAnalysis } from './inspectionUtils.js';
  *
  * @param {Object} props
  * @param {Object} props.inspection - The inspection encounter object
- * @param {Function} props.onChoice - Callback when player makes an inspection choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes an inspection choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   // Subscribe to relevant game events for inspection context

@@ -23,8 +23,9 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
  *
  * @param {Object} props
  * @param {Object} props.encounter - The pirate encounter object
- * @param {Function} props.onChoice - Callback when player makes a choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {boolean} [props.escalated] - Whether a failed negotiation escalated it
  */
 export function PirateEncounterPanel({
   encounter,

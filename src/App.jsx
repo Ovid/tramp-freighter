@@ -61,7 +61,8 @@ const VIEW_MODES = {
  *
  * React Migration Spec: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 25.1, 25.2, 25.3, 25.4, 25.5, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 48.1, 48.7
  *
- * @param {boolean} devMode - Whether dev mode is enabled (from .dev file check)
+ * @param {Object} props
+ * @param {boolean} [props.devMode] - Whether dev mode is enabled (from .dev file check)
  */
 export default function App({ devMode = false }) {
   const game = useGame();
@@ -133,7 +134,9 @@ export default function App({ devMode = false }) {
     const id = requestAnimationFrame(() => {
       switch (viewMode) {
         case VIEW_MODES.TITLE: {
-          const btn = document.querySelector('.menu-btn');
+          const btn = /** @type {HTMLElement | null} */ (
+            document.querySelector('.menu-btn')
+          );
           if (btn) btn.focus();
           break;
         }
@@ -142,7 +145,9 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.STATION: {
-          const heading = document.querySelector('#station-interface h2');
+          const heading = /** @type {HTMLElement | null} */ (
+            document.querySelector('#station-interface h2')
+          );
           if (heading) {
             heading.setAttribute('tabindex', '-1');
             heading.focus();
@@ -159,7 +164,9 @@ export default function App({ devMode = false }) {
         }
         case VIEW_MODES.PAVONIS_RUN:
         case VIEW_MODES.EPILOGUE: {
-          const container = document.querySelector('#pavonis-run, #epilogue');
+          const container = /** @type {HTMLElement | null} */ (
+            document.querySelector('#pavonis-run, #epilogue')
+          );
           if (container) {
             container.setAttribute('tabindex', '-1');
             container.focus();

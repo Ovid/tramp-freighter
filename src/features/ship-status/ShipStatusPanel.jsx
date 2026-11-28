@@ -12,7 +12,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
  * Validates: Requirements 8.7
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function ShipStatusPanel({ onClose }) {
   // Access GameCoordinator

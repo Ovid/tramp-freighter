@@ -21,7 +21,7 @@ import {
  * React Migration Spec - Requirements 8.2, 27.1, 27.2, 27.3, 27.4, 27.5
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function RefuelPanel({ onClose }) {
   // Subscribe to game state changes
@@ -94,7 +94,7 @@ export function RefuelPanel({ onClose }) {
 
   /**
    * Handle slider value changes
-   * @param {Event} e - Change event from range input
+   * @param {import('react').ChangeEvent<HTMLInputElement>} e - Change event from range input
    */
   const handleAmountChange = (e) => {
     setAmount(Number(e.target.value));

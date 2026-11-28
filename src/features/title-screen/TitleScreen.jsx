@@ -17,7 +17,7 @@ import { ConfirmModal } from '@components/Modal';
  * TitleScreen component that displays the game title and menu options.
  *
  * @param {Object} props - Component props
- * @param {Function} props.onStartGame - Callback when starting a game (isNewGame: boolean)
+ * @param {Callback} props.onStartGame - Callback when starting a game (isNewGame: boolean)
  * @returns {JSX.Element} Title screen component
  */
 export function TitleScreen({ onStartGame }) {

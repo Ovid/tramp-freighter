@@ -26,8 +26,8 @@ import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
  *
  * @param {Object} props
  * @param {Object} props.distressCall - The distress call encounter object
- * @param {Function} props.onChoice - Callback when player makes a moral choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a moral choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function DistressCallPanel({
   distressCall,

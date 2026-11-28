@@ -85,6 +85,9 @@ const _ndc = new THREE.Vector3();
  * can't block a distant one beside it.
  *
  * x, y are CSS px relative to the canvas; width/height are the canvas CSS size.
+ *
+ * @param {{x: number, y: number, width: number, height: number, camera: Object,
+ *   stars: Array<Object>, minRadiusPx?: number}} args
  */
 export function pickStar({
   x,

@@ -38,7 +38,7 @@ import {
  * Validates: Requirements 8.1, 26.1, 26.2, 26.3, 26.5
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function TradePanel({ onClose }) {
   const starData = useStarData();

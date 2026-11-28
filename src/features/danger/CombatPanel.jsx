@@ -20,8 +20,9 @@ import { useGameEvent } from '@hooks/useGameEvent';
  *
  * @param {Object} props
  * @param {Object} props.combat - The combat encounter object
- * @param {Function} props.onChoice - Callback when player makes a choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {Object} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({
   combat,

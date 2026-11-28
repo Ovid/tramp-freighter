@@ -26,8 +26,8 @@ import {
  * @param {'store'|'retrieve'} props.mode
  * @param {string} props.npcId
  * @param {string} props.npcName - Display name from npc-data
- * @param {Function} props.onConfirm - Called with [{ stackIndex, qty }]
- * @param {Function} props.onCancel
+ * @param {Callback} props.onConfirm - Called with [{ stackIndex, qty }]
+ * @param {Callback} props.onCancel
  */
 export function CargoStoragePicker({
   mode,
