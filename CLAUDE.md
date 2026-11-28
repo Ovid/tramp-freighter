@@ -17,7 +17,7 @@ IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about
 Scripts are in `package.json`; `DEVELOPMENT.md` explains each. The non-obvious ones:
 
 ```bash
-npm run all                                    # lint:fix + format + test + knip — run before committing
+npm run all                                    # lint:fix + format + typecheck + test + knip + dup — run before committing
 npm test -- tests/unit/game-trading.test.js    # single file
 npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
@@ -67,7 +67,6 @@ Lint (`jsx-a11y` recommended plus `control-has-associated-label`) enforces the b
 - Commit messages are plain `-m` strings; use several `-m` flags for a multi-line message. A PreToolUse hook (`.claude/hooks/block-commit-substitution.mjs`) blocks `$(` and heredocs in `git commit`.
 
 ### Style
-- ES Modules, 2-space indentation
 - Comments explain WHY, not WHAT. Never mention task numbers in comments.
 
 # Behavior
