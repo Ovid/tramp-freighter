@@ -23,7 +23,7 @@ A CLAUDE.md rule is **deleted** only when a tool covers it fully. A rule a tool 
 | `no-magic-numbers` (ignore 0,1,-1,2,100; excl. constants/data) | 122 |
 | `const X = <number>` outside `constants.js` | 7 |
 | react-hooks v7 recommended | 22 in `src` (15 set-state-in-effect), 3 in tests |
-| jsx-a11y | not yet measured |
+| jsx-a11y | 34 in 10 files, measured after the react-hooks step: control-has-associated-label 12, label-has-associated-control 9, click-events-have-key-events 4, no-noninteractive-element-interactions 4, no-static-element-interactions 2, no-noninteractive-tabindex 1, no-redundant-roles 1, no-autofocus 1 (`DevAdminPanel.jsx` has 17) |
 | `tsc --checkJs` (non-strict) | 147, before manager annotations |
 | jscpd (min 40 tokens, no max-lines, excl. data) | 92 clones, 2.32% |
 | test stderr | 0 bytes |

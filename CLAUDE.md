@@ -62,7 +62,7 @@ Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/ga
 - Never create objects in hot loops (animation frames, frequent events)
 
 ### Accessibility (a11y)
-New and modified components need basic accessibility: `aria-label` on icon-only buttons, semantic HTML elements, and keyboard-navigable interactive controls. Apply low-effort accessibility suggestions from code review.
+Lint (`jsx-a11y` recommended plus `control-has-associated-label`) enforces the basics. Apply low-effort accessibility suggestions from code review.
 
 ### Git Commits
 - Commit messages must be plain text strings passed directly to `git commit -m "plain text here"`. **NEVER** use shell interpolation (`$(...)`), heredocs (`<<EOF`, `<<'EOF'`), command substitution, or `$(cat ...)` wrappers in commit messages. This means **NO** `git commit -m "$(cat <<'EOF' ... EOF)"` — just a simple quoted string. Multi-line messages should use multiple `-m` flags: `git commit -m "subject" -m "body"`.

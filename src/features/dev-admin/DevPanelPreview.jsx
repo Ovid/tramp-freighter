@@ -133,6 +133,9 @@ export function DevPanelPreview({ onClose }) {
   };
 
   return createPortal(
+    // The overlay is the dialog, so other panels' click-outside checks see
+    // aria-modal on its backdrop. Escape (above) matches the backdrop click.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <div
       className="dev-panel-preview-overlay"
       onClick={handleBackdropClick}

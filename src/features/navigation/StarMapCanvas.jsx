@@ -490,9 +490,12 @@ export const StarMapCanvas = forwardRef(function StarMapCanvas(props, ref) {
 
   return (
     <>
+      {/* A keyboard-driven 3D widget: role="application" hands it the keys */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         ref={containerRef}
         className="starmap-container"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="application"
         aria-label="3D Star Map — use arrow keys to rotate, plus and minus to zoom"

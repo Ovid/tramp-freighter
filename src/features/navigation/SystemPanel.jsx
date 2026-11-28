@@ -201,6 +201,8 @@ export function SystemPanel({
           </button>
         </Modal>
       )}
+      {/* Escape from any control inside closes the panel, like other panels */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <section
         className="system-panel"
         data-panel

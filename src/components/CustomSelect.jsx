@@ -114,14 +114,12 @@ export function CustomSelect({
   };
 
   return (
-    <div
-      className={`custom-select ${className}`}
-      ref={containerRef}
-      onKeyDown={handleKeyDown}
-    >
+    <div className={`custom-select ${className}`} ref={containerRef}>
       <button
         className="custom-select-trigger"
         onClick={() => setIsOpen(!isOpen)}
+        // Focus stays here while the list is open (aria-activedescendant)
+        onKeyDown={handleKeyDown}
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -143,6 +141,8 @@ export function CustomSelect({
           aria-label={ariaLabel}
         >
           {options.map((opt, idx) => (
+            // Keyboard selection runs through the trigger's onKeyDown
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <li
               key={opt.value}
               id={`cs-opt-${instanceId}-${idx}`}

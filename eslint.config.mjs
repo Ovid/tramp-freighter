@@ -3,6 +3,7 @@ import globals from 'globals';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 // Each selector list is shared, because a narrower block's rule options
@@ -73,6 +74,7 @@ export default [
       react: reactPlugin,
       'react-hooks': reactHooksPlugin,
       'simple-import-sort': simpleImportSort,
+      'jsx-a11y': jsxA11y,
     },
     languageOptions: {
       ecmaVersion: 2022,
@@ -143,6 +145,48 @@ export default [
         },
       ],
       'simple-import-sort/exports': 'error',
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // The recommended set leaves this off; icon-only buttons need a label.
+      // Options from the rule's docs: form fields are left to
+      // label-has-associated-control, which understands <label>.
+      'jsx-a11y/control-has-associated-label': [
+        'error',
+        {
+          labelAttributes: ['label'],
+          ignoreElements: [
+            'audio',
+            'canvas',
+            'embed',
+            'input',
+            'textarea',
+            'tr',
+            'video',
+          ],
+          ignoreRoles: [
+            'grid',
+            'listbox',
+            'menu',
+            'menubar',
+            'radiogroup',
+            'row',
+            'tablist',
+            'toolbar',
+            'tree',
+            'treegrid',
+          ],
+          depth: 3,
+        },
+      ],
+      // RotationSpeedSlider renders a labelled <input>
+      'jsx-a11y/label-has-associated-control': [
+        'error',
+        { controlComponents: ['RotationSpeedSlider'] },
+      ],
+      // Safari drops list semantics under list-style: none unless role="list"
+      'jsx-a11y/no-redundant-roles': [
+        'error',
+        { nav: ['navigation'], ul: ['list'], ol: ['list'] },
+      ],
     },
   },
 

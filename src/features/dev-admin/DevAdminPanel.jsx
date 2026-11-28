@@ -465,8 +465,9 @@ export function DevAdminPanel({ onClose }) {
       <div className="dev-admin-section">
         <h3>Player Resources</h3>
         <div className="dev-admin-control">
-          <label>Credits:</label>
+          <label htmlFor="dev-admin-credits">Credits:</label>
           <input
+            id="dev-admin-credits"
             type="number"
             value={creditsInput}
             onChange={(e) => setCreditsInput(e.target.value)}
@@ -475,8 +476,9 @@ export function DevAdminPanel({ onClose }) {
           <button onClick={handleSetCredits}>Set</button>
         </div>
         <div className="dev-admin-control">
-          <label>Debt:</label>
+          <label htmlFor="dev-admin-debt">Debt:</label>
           <input
+            id="dev-admin-debt"
             type="number"
             value={debtInput}
             onChange={(e) => setDebtInput(e.target.value)}
@@ -490,8 +492,9 @@ export function DevAdminPanel({ onClose }) {
       <div className="dev-admin-section">
         <h3>Ship Condition</h3>
         <div className="dev-admin-control">
-          <label>Hull (%):</label>
+          <label htmlFor="dev-admin-hull">Hull (%):</label>
           <input
+            id="dev-admin-hull"
             type="number"
             value={hullInput}
             onChange={(e) => setHullInput(e.target.value)}
@@ -501,8 +504,9 @@ export function DevAdminPanel({ onClose }) {
           <button onClick={handleSetHull}>Set</button>
         </div>
         <div className="dev-admin-control">
-          <label>Engine (%):</label>
+          <label htmlFor="dev-admin-engine">Engine (%):</label>
           <input
+            id="dev-admin-engine"
             type="number"
             value={engineInput}
             onChange={(e) => setEngineInput(e.target.value)}
@@ -512,8 +516,9 @@ export function DevAdminPanel({ onClose }) {
           <button onClick={handleSetEngine}>Set</button>
         </div>
         <div className="dev-admin-control">
-          <label>Life Support (%):</label>
+          <label htmlFor="dev-admin-life-support">Life Support (%):</label>
           <input
+            id="dev-admin-life-support"
             type="number"
             value={lifeSupportInput}
             onChange={(e) => setLifeSupportInput(e.target.value)}
@@ -523,8 +528,9 @@ export function DevAdminPanel({ onClose }) {
           <button onClick={handleSetLifeSupport}>Set</button>
         </div>
         <div className="dev-admin-control">
-          <label>Fuel (%):</label>
+          <label htmlFor="dev-admin-fuel">Fuel (%):</label>
           <input
+            id="dev-admin-fuel"
             type="number"
             value={fuelInput}
             onChange={(e) => setFuelInput(e.target.value)}
@@ -542,8 +548,9 @@ export function DevAdminPanel({ onClose }) {
       <div className="dev-admin-section">
         <h3>Karma</h3>
         <div className="dev-admin-control">
-          <label>Karma:</label>
+          <label htmlFor="dev-admin-karma">Karma:</label>
           <input
+            id="dev-admin-karma"
             type="number"
             value={karmaInput}
             onChange={(e) => setKarmaInput(e.target.value)}

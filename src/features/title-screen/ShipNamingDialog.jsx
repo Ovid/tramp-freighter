@@ -63,6 +63,8 @@ export function ShipNamingDialog({ onSubmit }) {
               onKeyDown={handleKeyDown}
               placeholder="Enter ship name..."
               maxLength={SHIP_CONFIG.MAX_NAME_LENGTH}
+              // A dialog moves focus to its first field (WAI-ARIA dialog pattern)
+              // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
               aria-label="Ship name"
             />
