@@ -64,7 +64,7 @@ Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/ga
 Lint (`jsx-a11y` recommended plus `control-has-associated-label`) enforces the basics. Apply low-effort accessibility suggestions from code review.
 
 ### Git Commits
-- Commit messages must be plain text strings passed directly to `git commit -m "plain text here"`. **NEVER** use shell interpolation (`$(...)`), heredocs (`<<EOF`, `<<'EOF'`), command substitution, or `$(cat ...)` wrappers in commit messages. This means **NO** `git commit -m "$(cat <<'EOF' ... EOF)"` — just a simple quoted string. Multi-line messages should use multiple `-m` flags: `git commit -m "subject" -m "body"`.
+- Commit messages are plain `-m` strings; use several `-m` flags for a multi-line message. A PreToolUse hook (`.claude/hooks/block-commit-substitution.mjs`) blocks `$(` and heredocs in `git commit`.
 
 ### Style
 - ES Modules, 2-space indentation
