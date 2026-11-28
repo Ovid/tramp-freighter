@@ -380,12 +380,3 @@ without warning. A duplication gate needs `--max-lines` raised and
 `updateStats` copies.
 
 Found during the lint-enforcement rethink (2026-11-28).
-
-## Production code hides its own logging from tests
-
-`isTestEnvironment` appears in 5 files under `src/` and stops logging when
-tests run. Because of this, the suite produces no stderr at all. A test guard
-that fails on console output would never see those paths, and the branches
-are the same test-only logic as F-18.
-
-Found during the lint-enforcement rethink (2026-11-28).
