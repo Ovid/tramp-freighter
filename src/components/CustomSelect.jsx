@@ -17,14 +17,24 @@ export function CustomSelect({
   className = '',
   'aria-label': ariaLabel,
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [isOpen, setIsOpenState] = useState(false);
+  // null until the user moves focus; until then focus sits on the selection
+  const [movedIndex, setMovedIndex] = useState(null);
   const containerRef = useRef(null);
   const listRef = useRef(null);
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
   const displayText = selectedOption ? selectedOption.label : placeholder;
+  const selectedIndex = options.indexOf(selectedOption);
+  const focusedIndex = !isOpen
+    ? -1
+    : (movedIndex ?? (selectedIndex >= 0 ? selectedIndex : 0));
+
+  const setIsOpen = useCallback((open) => {
+    setIsOpenState(open);
+    setMovedIndex(null);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -35,17 +45,7 @@ export function CustomSelect({
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
-
-  // When dropdown opens, focus the selected option (or first option)
-  useEffect(() => {
-    if (isOpen) {
-      const selectedIdx = options.findIndex((opt) => opt.value === value);
-      setFocusedIndex(selectedIdx >= 0 ? selectedIdx : 0);
-    } else {
-      setFocusedIndex(-1);
-    }
-  }, [isOpen, value, options]);
+  }, [isOpen, setIsOpen]);
 
   // Scroll focused option into view
   useEffect(() => {
@@ -59,7 +59,7 @@ export function CustomSelect({
       onChange(optionValue);
       setIsOpen(false);
     },
-    [onChange]
+    [onChange, setIsOpen]
   );
 
   const handleKeyDown = (e) => {
@@ -84,13 +84,13 @@ export function CustomSelect({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        setFocusedIndex((prev) =>
-          prev < options.length - 1 ? prev + 1 : prev
+        setMovedIndex(
+          focusedIndex < options.length - 1 ? focusedIndex + 1 : focusedIndex
         );
         break;
       case 'ArrowUp':
         e.preventDefault();
-        setFocusedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+        setMovedIndex(focusedIndex > 0 ? focusedIndex - 1 : focusedIndex);
         break;
       case 'Enter':
       case ' ':
@@ -104,11 +104,11 @@ export function CustomSelect({
         break;
       case 'Home':
         e.preventDefault();
-        setFocusedIndex(0);
+        setMovedIndex(0);
         break;
       case 'End':
         e.preventDefault();
-        setFocusedIndex(options.length - 1);
+        setMovedIndex(options.length - 1);
         break;
     }
   };
