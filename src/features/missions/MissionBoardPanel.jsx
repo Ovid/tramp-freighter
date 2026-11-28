@@ -37,7 +37,7 @@ export function MissionBoardPanel({ onClose }) {
       }
     }
     return indicators;
-  }, [missions?.board, game]);
+  }, [missions, game]);
 
   // Compute why each board mission can't be accepted (if any).
   // No useMemo — the computation is trivially cheap and avoiding it
