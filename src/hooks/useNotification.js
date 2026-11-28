@@ -43,32 +43,35 @@ export function useNotification() {
    * Displays notifications one at a time with fade-in/fade-out animations.
    * Ensures messages don't overlap by processing the queue recursively.
    */
-  const processQueue = useCallback(() => {
-    if (queueRef.current.length === 0) {
-      isShowingRef.current = false;
-      return;
-    }
+  const processQueue = useCallback(
+    function showNextQueued() {
+      if (queueRef.current.length === 0) {
+        isShowingRef.current = false;
+        return;
+      }
 
-    isShowingRef.current = true;
-    const notification = queueRef.current.shift();
+      isShowingRef.current = true;
+      const notification = queueRef.current.shift();
 
-    // Add notification to visible list
-    setNotifications((prev) => [...prev, notification]);
+      // Add notification to visible list
+      setNotifications((prev) => [...prev, notification]);
 
-    // Schedule auto-dismiss with tracked timer
-    const startTime = Date.now();
-    const timeoutId = setTimeout(() => {
-      timerRef.current = null;
-      fadeOutAndRemove(notification.id, () => processQueue());
-    }, notification.duration);
+      // Schedule auto-dismiss with tracked timer
+      const startTime = Date.now();
+      const timeoutId = setTimeout(() => {
+        timerRef.current = null;
+        fadeOutAndRemove(notification.id, showNextQueued);
+      }, notification.duration);
 
-    timerRef.current = {
-      timeoutId,
-      startTime,
-      remaining: notification.duration,
-      notificationId: notification.id,
-    };
-  }, [fadeOutAndRemove]);
+      timerRef.current = {
+        timeoutId,
+        startTime,
+        remaining: notification.duration,
+        notificationId: notification.id,
+      };
+    },
+    [fadeOutAndRemove]
+  );
 
   /**
    * Show a notification
