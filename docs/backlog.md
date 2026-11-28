@@ -361,3 +361,31 @@ Possible fix: drop the parameter from both facade methods and their callers,
 including the tests that pass a state.
 
 Found during the F-5 read-only state view fix (2026-11-27 architecture report).
+
+## Dynamic imports use parent-relative paths that a lint rule won't catch
+
+`src/game/state/managers/dialogue.js` (around lines 133 and 166) uses
+`import('../...')`. ESLint's `no-restricted-imports` ignores dynamic
+`import()`, so an alias-enforcement rule would not flag these. Convert them by
+hand if the alias codemod goes ahead.
+
+Found during the lint-enforcement rethink (2026-11-28).
+
+## jscpd skips the largest source files at its default settings
+
+jscpd's default `maxLines` is 1000. `constants.js`, `game-coordinator.js`,
+`star-data.js` and `state-validators.js` are all longer, so they are skipped
+without warning. A duplication gate needs `--max-lines` raised and
+`--min-tokens` at about 40. At 50 tokens it missed the historical
+`updateStats` copies.
+
+Found during the lint-enforcement rethink (2026-11-28).
+
+## Production code hides its own logging from tests
+
+`isTestEnvironment` appears in 5 files under `src/` and stops logging when
+tests run. Because of this, the suite produces no stderr at all. A test guard
+that fails on console output would never see those paths, and the branches
+are the same test-only logic as F-18.
+
+Found during the lint-enforcement rethink (2026-11-28).

@@ -320,3 +320,33 @@ Lucky (most other premises held but were checked only after proposing).
   check each one, not only the ones that came up in discussion.
 - An experiment that passes the suite proves only the exercised paths. Pair it
   with a static read of the receivers before calling a premise verified.
+
+## 2026-11-28 — Lint rules to replace CLAUDE.md prose (brainstorming, ovid/linting)
+
+**Verdict:** Premise false (two items) + Wrong reason + Lucky.
+
+**What went wrong:**
+- Claimed eslint-plugin-jsx-a11y would enforce "aria-label on icon-only
+  buttons". Its recommended config turns `control-has-associated-label` off,
+  so nothing in the preset checks a button's accessible name.
+- Offered jscpd as the duplication check without testing it on the duplicate
+  the report names. At `--min-tokens 50` it misses the `updateStats` copies,
+  and at default settings it skips any file over 1000 lines, including
+  `game-coordinator.js`.
+- Took "the rule exists" as "the rule enforces the CLAUDE.md sentence". That
+  holds only in part for `no-magic-numbers` (misses `const X = 5`), react-hooks
+  `purity` (render only) and `no-restricted-imports` (misses `import()`).
+- About 8 tool-behavior premises came from memory and were only checked
+  afterwards.
+
+**Guidance for future sessions:**
+- Before proposing a lint rule as a replacement for a prose rule, run it on
+  a minimal stdin sample of the exact pattern the prose bans, plus one known
+  escape route (`--no-config-lookup --rule ...`).
+- Before proposing a detector (duplication, dead code), point it at a known
+  positive from the report and confirm it finds it at the proposed settings.
+  Check the tool's size and skip limits too.
+- Check whether a plugin's *recommended* preset enables the rule you mean.
+  Naming the plugin isn't enough.
+- Delete CLAUDE.md prose only when the rule covers it fully. Otherwise
+  shorten it to a one-line pointer to the lint rule.
