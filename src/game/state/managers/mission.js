@@ -1,13 +1,14 @@
-import { BaseManager } from './base-manager.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
 import {
   COLE_DEBT_CONFIG,
+  EVENT_NAMES,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
-  EVENT_NAMES,
 } from '@game/constants.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { partitionExpiredMissions } from '@game/utils/calculators.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
+
+import { BaseManager } from './base-manager.js';
 
 export class MissionManager extends BaseManager {
   constructor(capabilities) {

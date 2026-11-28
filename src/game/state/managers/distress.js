@@ -1,6 +1,7 @@
-import { BaseManager } from './base-manager.js';
 import { DISTRESS_CONFIG } from '@game/constants.js';
-import { SeededRandom, buildEncounterSeed } from '@game/utils/seeded-random.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * DistressManager - Handles civilian distress call encounters

@@ -1,11 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { COMBAT_CONFIG, SHIP_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { COMBAT_CONFIG, EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import {
-  getConditionClass,
   formatCargoDisplayName as formatModifierName,
+  getConditionClass,
 } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * CombatPanel - React component for combat resolution

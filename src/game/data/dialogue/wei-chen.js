@@ -8,17 +8,18 @@
  */
 
 import {
-  REPUTATION_BOUNDS,
   ENDGAME_CONFIG,
+  REPUTATION_BOUNDS,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+
 import {
+  getFactionAttitudeModifier,
+  getKarmaFirstImpression,
+  hasBadKarma,
   hasFactionRep,
   hasGoodKarma,
-  hasBadKarma,
   isWantedByAuthorities,
-  getKarmaFirstImpression,
-  getFactionAttitudeModifier,
 } from './faction-karma-conditions.js';
 
 /**

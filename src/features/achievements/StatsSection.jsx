@@ -1,11 +1,11 @@
 import { useGame } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent';
 import {
   ACHIEVEMENTS_CONFIG,
-  FACTION_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
 } from '@game/constants';
 import { gameDayToDate } from '@game/utils/date-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * Get karma label from numeric value.

@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import { EVENT_NAMES, MISSION_CARGO_TYPES } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
-import { MISSION_CARGO_TYPES, EVENT_NAMES } from '@game/constants.js';
 
 function hasIllegalCargo(cargo) {
   return (cargo || []).some(

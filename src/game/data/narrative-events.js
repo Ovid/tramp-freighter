@@ -1,8 +1,8 @@
 import {
-  NARRATIVE_EVENT_CONFIG,
   CONDITION_TYPES,
   ENDGAME_CONFIG,
   getFuelPricePerPercent,
+  NARRATIVE_EVENT_CONFIG,
 } from '@game/constants.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 

@@ -1,4 +1,5 @@
-import { VISUAL_CONFIG, STARMAP_CONFIG } from '@game/constants.js';
+import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/constants.js';
+
 import { createSelectionRing } from './stars.js';
 
 const TWO_PI = 2 * Math.PI;

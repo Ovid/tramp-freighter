@@ -1,4 +1,5 @@
 import { InformationBroker } from '@game/game-information-broker.js';
+
 import { BaseManager } from './base-manager.js';
 
 /**

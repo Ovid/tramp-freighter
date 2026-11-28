@@ -6,10 +6,11 @@
  *
  * React Migration Spec: Requirements 48.1, 48.2, 48.3, 48.4, 48.5, 48.6, 48.7
  */
-import { useState, useRef } from 'react';
-import { useFocusTrap } from '@hooks/useFocusTrap';
+import { useRef, useState } from 'react';
+
 import { SHIP_CONFIG } from '@game/constants';
 import { sanitizeShipName } from '@game/utils/string-utils';
+import { useFocusTrap } from '@hooks/useFocusTrap';
 
 /**
  * ShipNamingDialog component that allows the player to name their ship.

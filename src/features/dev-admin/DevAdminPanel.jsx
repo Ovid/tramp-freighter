@@ -1,20 +1,23 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
 import { useGame } from '@context/GameContext';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { useClickOutside } from '@hooks/useClickOutside';
 import {
-  SHIP_CONFIG,
   COMMODITY_TYPES,
-  FACTION_CONFIG,
-  REPUTATION_TIERS,
-  REPUTATION_TIER_PRESETS,
-  EVENT_NAMES,
   ENDGAME_CONFIG,
+  EVENT_NAMES,
+  FACTION_CONFIG,
   FAILURE_CONFIG,
+  REPUTATION_TIER_PRESETS,
+  REPUTATION_TIERS,
+  SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { STAR_DATA } from '@game/data/star-data.js';
+import { useClickOutside } from '@hooks/useClickOutside';
+import { useGameEvent } from '@hooks/useGameEvent';
+
 import { CustomSelect } from '@components/CustomSelect';
+
 import { DevPanelPreview } from './DevPanelPreview';
 
 /**

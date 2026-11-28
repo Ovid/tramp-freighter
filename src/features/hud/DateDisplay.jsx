@@ -1,6 +1,6 @@
-import { useGameEvent } from '@hooks/useGameEvent';
 import { EVENT_NAMES } from '@game/constants.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * DateDisplay component displays the current game time.

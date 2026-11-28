@@ -1,11 +1,12 @@
-import { BaseManager } from './base-manager.js';
 import {
-  REPAIR_CONFIG,
-  SHIP_CONFIG,
-  REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
+  REPAIR_CONFIG,
+  REPUTATION_BOUNDS,
+  SHIP_CONFIG,
   UI_CONFIG,
 } from '@game/constants.js';
+
+import { BaseManager } from './base-manager.js';
 
 const REPAIR_SYSTEMS = ['hull', 'engine', 'lifeSupport'];
 

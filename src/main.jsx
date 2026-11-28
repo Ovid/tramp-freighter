@@ -2,19 +2,17 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 
-// 2. Internal modules (game logic, state management)
-import { GameCoordinator } from './game/state/game-coordinator';
-import { NavigationSystem } from './game/game-navigation';
-
 // 3. Components
 import App from './App';
 import { GameProvider } from './context/GameContext';
 import { NotificationProvider } from './context/NotificationContext';
-
+import { initDevMode } from './game/constants';
 // 4. Data/constants
 import { STAR_DATA } from './game/data/star-data';
 import { WORMHOLE_DATA } from './game/data/wormhole-data';
-import { initDevMode } from './game/constants';
+import { NavigationSystem } from './game/game-navigation';
+// 2. Internal modules (game logic, state management)
+import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
 
 // 5. Styles (CSS imports)

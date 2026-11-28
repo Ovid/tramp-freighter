@@ -1,10 +1,10 @@
 import {
   COMMODITY_TYPES,
-  INTELLIGENCE_CONFIG,
   ENDGAME_CONFIG,
+  INTELLIGENCE_CONFIG,
 } from './constants.js';
-import { TradingSystem } from './game-trading.js';
 import { EconomicEventsSystem } from './game-events.js';
+import { TradingSystem } from './game-trading.js';
 import { SeededRandom } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 

@@ -1,12 +1,14 @@
 import { useRef } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
+
 import { useGame } from '@context/GameContext';
-import { useGameAction } from '@hooks/useGameAction';
-import { useClickOutside } from '@hooks/useClickOutside';
+import { calculateDistanceFromSol } from '@game/constants';
 import { EVENT_NAMES } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data';
-import { calculateDistanceFromSol } from '@game/constants';
 import { getNPCsAtSystem } from '@game/game-npcs';
+import { useClickOutside } from '@hooks/useClickOutside';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+
 import { Modal } from '@components/Modal';
 
 /**

@@ -1,10 +1,13 @@
-import { useState, useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { ALL_NPCS } from '@game/data/npc-data.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
+
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
-import { ALL_NPCS } from '@game/data/npc-data.js';
+
 import '@css/panel/narrative-event.css';
 
 /**

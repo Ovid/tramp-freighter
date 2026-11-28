@@ -1,7 +1,9 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
-import { escalateEncounter } from '@game/utils/calculators.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { EVENT_NAMES } from '@game/constants.js';
+import { escalateEncounter } from '@game/utils/calculators.js';
+
+import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
 
 /**
  * View mode constants used by the encounter orchestration.

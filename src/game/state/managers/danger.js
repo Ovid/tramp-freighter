@@ -1,15 +1,16 @@
-import { BaseManager } from './base-manager.js';
 import {
-  DANGER_CONFIG,
-  KARMA_CONFIG,
-  FACTION_CONFIG,
-  RESTRICTED_GOODS_CONFIG,
-  MISSION_CARGO_TYPES,
-  SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
   calculateDistanceFromSol,
+  DANGER_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
+  KARMA_CONFIG,
+  MISSION_CARGO_TYPES,
+  RESTRICTED_GOODS_CONFIG,
+  SOL_SYSTEM_ID,
 } from '@game/constants.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * DangerManager - Handles danger zone classification and shared encounter state

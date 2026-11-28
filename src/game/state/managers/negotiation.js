@@ -1,11 +1,12 @@
-import { BaseManager } from './base-manager.js';
 import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
-import { SeededRandom, buildEncounterSeed } from '@game/utils/seeded-random.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * NegotiationManager - Handles pirate negotiation resolution

@@ -1,13 +1,15 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { PIRATE_CREDIT_DEMAND_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import {
-  getConditionClass,
   formatCargoDisplayName as formatModifierName,
+  getConditionClass,
 } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 /**
  * PirateEncounterPanel - React component for pirate encounter resolution

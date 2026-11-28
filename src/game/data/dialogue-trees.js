@@ -28,45 +28,44 @@
 
 // Re-export validation functions from dedicated validation module
 export {
-  validateRequiredConstants,
-  validateDialogueTree,
-  validateDialogueNode,
   validateDialogueChoice,
+  validateDialogueNode,
+  validateDialogueTree,
+  validateRequiredConstants,
 } from './dialogue/validation.js';
 
 // Import validation functions for use in validateAllDialogueTrees
-import {
-  validateRequiredConstants,
-  validateDialogueTree,
-} from './dialogue/validation.js';
-
-// Import and re-export individual dialogue trees
-import { WEI_CHEN_DIALOGUE } from './dialogue/wei-chen.js';
-import { MARCUS_COLE_DIALOGUE } from './dialogue/marcus-cole.js';
-import { FATHER_OKONKWO_DIALOGUE } from './dialogue/father-okonkwo.js';
-import { WHISPER_DIALOGUE } from './dialogue/whisper.js';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from './dialogue/captain-vasquez.js';
 import { DR_SARAH_KIM_DIALOGUE } from './dialogue/dr-sarah-kim.js';
-import { RUSTY_RODRIGUEZ_DIALOGUE } from './dialogue/rusty-rodriguez.js';
-import { ZARA_OSMAN_DIALOGUE } from './dialogue/zara-osman.js';
-import { STATION_MASTER_KOWALSKI_DIALOGUE } from './dialogue/station-master-kowalski.js';
+import { FATHER_OKONKWO_DIALOGUE } from './dialogue/father-okonkwo.js';
 import { LUCKY_LIU_DIALOGUE } from './dialogue/lucky-liu.js';
+import { MARCUS_COLE_DIALOGUE } from './dialogue/marcus-cole.js';
+import { RUSTY_RODRIGUEZ_DIALOGUE } from './dialogue/rusty-rodriguez.js';
+import { STATION_MASTER_KOWALSKI_DIALOGUE } from './dialogue/station-master-kowalski.js';
 import { YUKI_TANAKA_DIALOGUE } from './dialogue/tanaka-dialogue.js';
+import {
+  validateDialogueTree,
+  validateRequiredConstants,
+} from './dialogue/validation.js';
+// Import and re-export individual dialogue trees
+import { WEI_CHEN_DIALOGUE } from './dialogue/wei-chen.js';
+import { WHISPER_DIALOGUE } from './dialogue/whisper.js';
 import { YUMI_TANAKA_POSTCREDITS_DIALOGUE } from './dialogue/yumi-tanaka.js';
+import { ZARA_OSMAN_DIALOGUE } from './dialogue/zara-osman.js';
 
 // Re-export individual dialogue trees
 export {
-  WEI_CHEN_DIALOGUE,
-  MARCUS_COLE_DIALOGUE,
-  FATHER_OKONKWO_DIALOGUE,
-  WHISPER_DIALOGUE,
   CAPTAIN_VASQUEZ_DIALOGUE,
   DR_SARAH_KIM_DIALOGUE,
-  RUSTY_RODRIGUEZ_DIALOGUE,
-  ZARA_OSMAN_DIALOGUE,
-  STATION_MASTER_KOWALSKI_DIALOGUE,
+  FATHER_OKONKWO_DIALOGUE,
   LUCKY_LIU_DIALOGUE,
+  MARCUS_COLE_DIALOGUE,
+  RUSTY_RODRIGUEZ_DIALOGUE,
+  STATION_MASTER_KOWALSKI_DIALOGUE,
+  WEI_CHEN_DIALOGUE,
+  WHISPER_DIALOGUE,
   YUKI_TANAKA_DIALOGUE,
+  ZARA_OSMAN_DIALOGUE,
 };
 
 /**

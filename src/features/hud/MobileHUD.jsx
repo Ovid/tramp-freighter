@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useEffect, useState } from 'react';
+
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import { getConditionClass } from '@game/utils/string-utils.js';
-import { ResourceBar } from './ResourceBar';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { ActiveMissions } from './ActiveMissions.jsx';
 import { DateDisplay } from './DateDisplay';
-import { ShipStatus } from './ShipStatus';
 import { LocationDisplay } from './LocationDisplay';
 import { QuickAccessButtons } from './QuickAccessButtons';
-import { ActiveMissions } from './ActiveMissions.jsx';
+import { ResourceBar } from './ResourceBar';
+import { ShipStatus } from './ShipStatus';
 
 function getWorstResources(fuel, fuelCapacity, condition) {
   const safeFuelCap = fuelCapacity > 0 ? fuelCapacity : 100;

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { FAILURE_CONFIG, SHIP_CONFIG, EVENT_NAMES } from '@game/constants.js';
+
+import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { getConditionClass } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * MechanicalFailurePanel - React component for mechanical failure resolution

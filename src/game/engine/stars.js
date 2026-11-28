@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+
 import {
-  VISUAL_CONFIG,
   LABEL_CONFIG,
   STARMAP_CONFIG,
+  VISUAL_CONFIG,
 } from '@game/constants.js';
 import { devLog } from '@game/utils/dev-logger.js';
-import { getStarVisuals } from '@game/utils/star-visuals.js';
 import { isCompanion } from '@game/utils/star-systems.js';
+import { getStarVisuals } from '@game/utils/star-visuals.js';
+
 import { declutterLabels } from './starmap-math.js';
 
 // Shared texture and material caches to reduce GPU memory usage

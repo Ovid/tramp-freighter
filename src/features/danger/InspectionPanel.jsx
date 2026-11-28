@@ -1,16 +1,19 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
+
 import { useGame } from '@context/GameContext.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { calculateInspectionAnalysis } from './inspectionUtils.js';
-import { formatCargoDisplayName } from '@game/utils/string-utils.js';
 import {
-  INSPECTION_CONFIG,
   EVENT_NAMES,
+  INSPECTION_CONFIG,
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
+import { formatCargoDisplayName } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getReputationTier } from './dangerDisplayUtils';
+import { calculateInspectionAnalysis } from './inspectionUtils.js';
 
 /**
  * InspectionPanel - React component for customs inspection resolution

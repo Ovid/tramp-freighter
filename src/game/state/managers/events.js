@@ -1,7 +1,8 @@
+import { EVENT_NAMES } from '@game/constants.js';
 import { EconomicEventsSystem } from '@game/game-events.js';
 import { calculateUpdatedEvents } from '@game/utils/calculators.js';
+
 import { BaseManager } from './base-manager.js';
-import { EVENT_NAMES } from '@game/constants.js';
 
 /**
  * Events Manager - Handles economic events and time advancement

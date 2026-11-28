@@ -1,4 +1,4 @@
-import { REPUTATION_BOUNDS, ENDGAME_CONFIG } from '@game/constants.js';
+import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 function getRequirementHint(context, nextStage) {

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
+
+import { DANGER_CONFIG, EVENT_NAMES } from '@game/constants.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
 import { useFocusTrap } from '@hooks/useFocusTrap';
-import { EVENT_NAMES, DANGER_CONFIG } from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
 import '@css/panel/danger-warning.css';
 
 const POOR_ENGINE_THRESHOLD =

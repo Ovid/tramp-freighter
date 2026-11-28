@@ -70,7 +70,6 @@ New and modified components need basic accessibility: `aria-label` on icon-only 
 ### Style
 - ES Modules, 2-space indentation
 - Comments explain WHY, not WHAT. Never mention task numbers in comments.
-- Import order: external libraries → internal modules → components → utilities → data/constants → styles
 
 # Behavior
 

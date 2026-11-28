@@ -1,11 +1,12 @@
-import { ResourceBar } from './ResourceBar';
-import { DateDisplay } from './DateDisplay';
-import { ShipStatus } from './ShipStatus';
-import { LocationDisplay } from './LocationDisplay';
-import { QuickAccessButtons } from './QuickAccessButtons';
-import { ActiveMissions } from './ActiveMissions.jsx';
-import { MobileHUD } from './MobileHUD';
 import { useMobile } from '@context/MobileContext';
+
+import { ActiveMissions } from './ActiveMissions.jsx';
+import { DateDisplay } from './DateDisplay';
+import { LocationDisplay } from './LocationDisplay';
+import { MobileHUD } from './MobileHUD';
+import { QuickAccessButtons } from './QuickAccessButtons';
+import { ResourceBar } from './ResourceBar';
+import { ShipStatus } from './ShipStatus';
 
 /**
  * HUD component composes all HUD sub-components.

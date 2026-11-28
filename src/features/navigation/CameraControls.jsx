@@ -1,19 +1,22 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { InstructionsModal } from '@features/instructions/InstructionsModal';
-import { AchievementsModal } from '@features/achievements/AchievementsModal';
-import { CustomSelect } from '@components/CustomSelect';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import { useGame } from '@context/GameContext';
-import { useStarmap } from '@context/StarmapContext';
 import { useMobile } from '@context/MobileContext';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { useStarData } from '@hooks/useStarData';
-import { useClickOutside } from '@hooks/useClickOutside';
-import { useReducedMotion } from '@hooks/useMediaQuery';
-import { MobileCameraToolbar } from './MobileCameraToolbar';
-import { RotationSpeedSlider } from './RotationSpeedSlider';
+import { useStarmap } from '@context/StarmapContext';
+import { EVENT_NAMES } from '@game/constants';
 import { resolveAutoRotationSpeed } from '@game/engine/starmap-math';
 import { isCompanion } from '@game/utils/star-systems';
-import { EVENT_NAMES } from '@game/constants';
+import { useClickOutside } from '@hooks/useClickOutside';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useReducedMotion } from '@hooks/useMediaQuery';
+import { useStarData } from '@hooks/useStarData';
+
+import { CustomSelect } from '@components/CustomSelect';
+import { AchievementsModal } from '@features/achievements/AchievementsModal';
+import { InstructionsModal } from '@features/instructions/InstructionsModal';
+
+import { MobileCameraToolbar } from './MobileCameraToolbar';
+import { RotationSpeedSlider } from './RotationSpeedSlider';
 
 export function CameraControls({
   cameraState,

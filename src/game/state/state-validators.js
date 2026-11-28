@@ -1,11 +1,11 @@
 import {
-  SAVE_FORMAT_VERSION,
-  SHIP_CONFIG,
-  NEW_GAME_DEFAULTS,
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
+  NEW_GAME_DEFAULTS,
+  SAVE_FORMAT_VERSION,
+  SHIP_CONFIG,
 } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { devLog, devWarn } from '@game/utils/dev-logger.js';

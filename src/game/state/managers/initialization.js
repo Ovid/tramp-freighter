@@ -1,20 +1,20 @@
 import {
+  COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
+  DEFAULT_PREFERENCES,
+  FACTION_CONFIG,
+  INTELLIGENCE_CONFIG,
+  KARMA_CONFIG,
+  NEW_GAME_DEFAULTS,
+  SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
   SOL_SYSTEM_ID,
-  SAVE_FORMAT_VERSION,
-  NEW_GAME_DEFAULTS,
-  KARMA_CONFIG,
-  FACTION_CONFIG,
-  COLE_DEBT_CONFIG,
-  DEFAULT_PREFERENCES,
-  INTELLIGENCE_CONFIG,
 } from '@game/constants.js';
-import { TradingSystem } from '@game/game-trading.js';
 import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
-import { now } from '@game/utils/clock.js';
+import { TradingSystem } from '@game/game-trading.js';
 import { createDefaultMissionState } from '@game/state/state-validators.js';
+import { now } from '@game/utils/clock.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
 /**
  * InitializationManager - Handles game initialization and setup

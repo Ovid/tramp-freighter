@@ -1,6 +1,7 @@
 import { Modal } from '@components/Modal';
-import { StatsSection } from './StatsSection';
+
 import { AchievementsList } from './AchievementsList';
+import { StatsSection } from './StatsSection';
 
 export function AchievementsModal({ isOpen, onClose }) {
   return (

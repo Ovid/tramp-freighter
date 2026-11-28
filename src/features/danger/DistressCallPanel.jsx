@@ -1,14 +1,17 @@
-import { useState, useMemo } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
-import { Portrait } from '@features/portraits/Portrait.jsx';
+import { useMemo, useState } from 'react';
+
 import {
   DISTRESS_CONFIG,
+  EVENT_NAMES,
   KARMA_CONFIG,
   REPUTATION_BOUNDS,
   SHIP_CONFIG,
-  EVENT_NAMES,
 } from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
 
 /**

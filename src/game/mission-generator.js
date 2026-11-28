@@ -1,18 +1,18 @@
 import {
-  MISSION_CONFIG,
-  MISSION_CARGO_TYPES,
-  PASSENGER_CONFIG,
-  COMMODITY_TYPES,
-  NAVIGATION_CONFIG,
   calculateBaseJumpTime,
+  COMMODITY_TYPES,
+  MISSION_CARGO_TYPES,
+  MISSION_CONFIG,
+  NAVIGATION_CONFIG,
+  PASSENGER_CONFIG,
 } from './constants.js';
+import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import { calculateSystemPrices } from './utils/calculators.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
   getReachableSystems as getCachedReachableSystems,
 } from './utils/wormhole-graph.js';
-import { WORMHOLE_DATA } from './data/wormhole-data.js';
 
 function pickWeightedDestination(reachable, rng) {
   const weights = reachable.map((r) => 1 / (r.hopCount * r.hopCount));

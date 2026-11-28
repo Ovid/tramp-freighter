@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_STATE_MAP } from '@game/constants.js';
 

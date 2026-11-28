@@ -1,7 +1,7 @@
 import {
   INSPECTION_CONFIG,
-  RESTRICTED_GOODS_CONFIG,
   MISSION_CARGO_TYPES,
+  RESTRICTED_GOODS_CONFIG,
 } from '@game/constants.js';
 
 /**

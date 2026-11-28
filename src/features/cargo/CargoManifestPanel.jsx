@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { useStarData } from '@hooks/useStarData';
+
+import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import {
   capitalizeFirst,
   formatCargoDisplayName,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
-import { PASSENGER_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
+
 import { formatCargoAge } from './cargoUtils';
 
 /**

@@ -1,29 +1,32 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useGameEvent } from '@hooks/useGameEvent';
-import { useTradeActions } from '@hooks/useTradeActions';
-import { useShipActions } from '@hooks/useShipActions';
-import { useStarData } from '@hooks/useStarData';
-import { useDangerZone } from '@hooks/useDangerZone';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
 import {
   COMMODITY_TYPES,
-  TRADE_CONFIG,
-  SHIP_CONFIG,
-  UI_CONFIG,
   EVENT_NAMES,
   RESTRICTED_GOODS_CONFIG,
+  SHIP_CONFIG,
+  TRADE_CONFIG,
+  UI_CONFIG,
 } from '@game/constants.js';
 import {
   capitalizeFirst,
   formatCargoDisplayName,
 } from '@game/utils/string-utils.js';
+import { useDangerZone } from '@hooks/useDangerZone';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useShipActions } from '@hooks/useShipActions';
+import { useStarData } from '@hooks/useStarData';
+import { useTradeActions } from '@hooks/useTradeActions';
+
+import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
+
 import {
-  validateBuy,
   calculateMaxBuyQuantity,
   calculateProfit,
   formatCargoAge,
   formatProfitText,
+  validateBuy,
 } from './tradeUtils';
-import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
 
 /**
  * TradePanel - React component for trading goods at stations

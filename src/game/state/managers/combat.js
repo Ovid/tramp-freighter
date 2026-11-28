@@ -1,7 +1,8 @@
-import { BaseManager } from './base-manager.js';
 import { COMBAT_CONFIG, KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
-import { SeededRandom, buildEncounterSeed } from '@game/utils/seeded-random.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * CombatManager - Handles pirate combat resolution

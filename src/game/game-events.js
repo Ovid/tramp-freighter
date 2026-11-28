@@ -1,6 +1,6 @@
+import { ALPHA_CENTAURI_SYSTEM_ID, SOL_SYSTEM_ID } from './constants.js';
 import { SeededRandom } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
-import { SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID } from './constants.js';
 
 /**
  * EconomicEventsSystem - Manages random economic events that affect commodity prices

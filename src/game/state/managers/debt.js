@@ -1,7 +1,8 @@
-import { BaseManager } from './base-manager.js';
 import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
-import { SeededRandom, buildEncounterSeed } from '@game/utils/seeded-random.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
+import { BaseManager } from './base-manager.js';
 
 export class DebtManager extends BaseManager {
   constructor(capabilities) {

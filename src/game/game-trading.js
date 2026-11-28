@@ -1,7 +1,7 @@
 import {
   BASE_PRICES,
-  ECONOMY_CONFIG,
   calculateDistanceFromSol,
+  ECONOMY_CONFIG,
 } from './constants.js';
 
 /**

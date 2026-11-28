@@ -1,6 +1,6 @@
 import { SAVE_KEY } from '@game/constants.js';
-import { devLog } from '@game/utils/dev-logger.js';
 import { now } from '@game/utils/clock.js';
+import { devLog } from '@game/utils/dev-logger.js';
 
 /**
  * Write game state to localStorage now, stamping meta.timestamp.

@@ -1,11 +1,12 @@
-import { BaseManager } from './base-manager.js';
 import {
-  SHIP_CONFIG,
-  NEW_GAME_DEFAULTS,
   EVENT_NAMES,
+  NEW_GAME_DEFAULTS,
+  SHIP_CONFIG,
 } from '@game/constants.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { sanitizeShipName } from '@game/utils/string-utils.js';
+
+import { BaseManager } from './base-manager.js';
 
 // Same rule as NPC storage selections: a negative qty would move cargo the
 // other way past the capacity check, a fractional one leaves fractional stacks

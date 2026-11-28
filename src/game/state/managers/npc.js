@@ -1,13 +1,14 @@
-import { BaseManager } from './base-manager.js';
 import {
-  REPUTATION_TIERS,
-  REPUTATION_BOUNDS,
-  NPC_BENEFITS_CONFIG,
   EVENT_NAMES,
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+  REPUTATION_TIERS,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { pluralizeUnit } from '@game/utils/string-utils.js';
+
+import { BaseManager } from './base-manager.js';
 
 function totalUnits(stacks) {
   return stacks.reduce((total, stack) => total + stack.qty, 0);

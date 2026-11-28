@@ -13,8 +13,9 @@
  * - Coordinate with dialogue engine for conversation flow
  */
 
-import { BaseManager } from './base-manager.js';
 import { EVENT_NAMES } from '@game/constants.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * Every game call the dialogue engine (game-dialogue.js) makes, including

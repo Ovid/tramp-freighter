@@ -1,49 +1,50 @@
 import {
-  FACTION_CONFIG,
-  EVENT_NAMES,
   DEFAULT_PREFERENCES,
   ENDGAME_CONFIG,
+  EVENT_NAMES,
+  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
 } from '@game/constants.js';
-import { devLog, devWarn } from '@game/utils/dev-logger.js';
-import { now } from '@game/utils/clock.js';
+import { DANGER_EVENTS } from '@game/data/danger-events.js';
 import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
-import { TradingManager } from './managers/trading.js';
-import { ShipManager } from './managers/ship.js';
-import { NPCManager } from './managers/npc.js';
-import { NavigationManager } from './managers/navigation.js';
-import { RefuelManager } from './managers/refuel.js';
-import { RepairManager } from './managers/repair.js';
-import { DialogueManager, DIALOGUE_API } from './managers/dialogue.js';
+import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
+import { ALL_QUESTS } from '@game/data/quest-definitions.js';
+import { now } from '@game/utils/clock.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
+
+import { AchievementsManager } from './managers/achievements.js';
+import { CombatManager } from './managers/combat.js';
+import { DangerManager } from './managers/danger.js';
+import { DebtManager } from './managers/debt.js';
+import { DIALOGUE_API, DialogueManager } from './managers/dialogue.js';
+import { DistressManager } from './managers/distress.js';
+import { EncounterTriggerManager } from './managers/encounter-trigger.js';
+import { EventEngineManager } from './managers/event-engine.js';
+import { EventSystemManager } from './managers/event-system.js';
 import { EventsManager } from './managers/events.js';
 import { InfoBrokerManager } from './managers/info-broker.js';
-import { EventSystemManager } from './managers/event-system.js';
-import { StateManager } from './managers/state.js';
 import { InitializationManager } from './managers/initialization.js';
-import { SaveLoadManager } from './managers/save-load.js';
-import { DangerManager } from './managers/danger.js';
-import { CombatManager } from './managers/combat.js';
-import { NegotiationManager } from './managers/negotiation.js';
 import { InspectionManager } from './managers/inspection.js';
-import { DistressManager } from './managers/distress.js';
 import { MechanicalFailureManager } from './managers/mechanical-failure.js';
 import { MissionManager } from './managers/mission.js';
-import { EventEngineManager } from './managers/event-engine.js';
-import { QuestManager } from './managers/quest-manager.js';
-import { EncounterTriggerManager } from './managers/encounter-trigger.js';
+import { NavigationManager } from './managers/navigation.js';
+import { NegotiationManager } from './managers/negotiation.js';
+import { NPCManager } from './managers/npc.js';
 import { OutcomeManager } from './managers/outcome.js';
-import { DebtManager } from './managers/debt.js';
-import { AchievementsManager } from './managers/achievements.js';
+import { QuestManager } from './managers/quest-manager.js';
+import { RefuelManager } from './managers/refuel.js';
+import { RepairManager } from './managers/repair.js';
+import { SaveLoadManager } from './managers/save-load.js';
+import { ShipManager } from './managers/ship.js';
+import { StateManager } from './managers/state.js';
+import { TradingManager } from './managers/trading.js';
 import { readOnlyKeys, readOnlyView } from './read-only-view.js';
 import {
+  addStateDefaults,
+  applyMigrations,
   isVersionCompatible,
   validateStateStructure,
-  applyMigrations,
-  addStateDefaults,
 } from './state-validators.js';
-import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
-import { DANGER_EVENTS } from '@game/data/danger-events.js';
-import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 
 /**
  * GameCoordinator - Full game state coordination with event-driven reactivity

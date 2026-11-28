@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { VISUAL_CONFIG, SPECTRAL_COLORS } from '@game/constants.js';
-import { devLog } from '@game/utils/dev-logger.js';
-import { createStarSystems, createStarTexture } from './stars.js';
-import { createWormholeLines } from './wormholes.js';
+
+import { SPECTRAL_COLORS, VISUAL_CONFIG } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { devLog } from '@game/utils/dev-logger.js';
+
+import { createStarSystems, createStarTexture } from './stars.js';
+import { createWormholeLines } from './wormholes.js';
 
 /**
  * Initialize Three.js scene, camera, renderer, and controls

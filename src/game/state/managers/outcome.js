@@ -1,5 +1,6 @@
-import { BaseManager } from './base-manager.js';
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * Applies the costs and rewards of a resolved encounter or narrative choice.

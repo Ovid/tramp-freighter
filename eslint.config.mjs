@@ -3,6 +3,7 @@ import globals from 'globals';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 // Each selector list is shared, because a narrower block's rule options
 // replace a wider block's options instead of merging with them.
@@ -57,6 +58,7 @@ export default [
     plugins: {
       react: reactPlugin,
       'react-hooks': reactHooksPlugin,
+      'simple-import-sort': simpleImportSort,
     },
     languageOptions: {
       ecmaVersion: 2022,
@@ -110,6 +112,23 @@ export default [
         },
       ],
       'no-restricted-syntax': srcSyntax(),
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [
+            // Packages, excluding our aliases
+            [
+              '^(?!@(game|hooks|context|components|features|assets|css)(/|$))@?\\w',
+            ],
+            ['^@/', '^@(game|hooks|context|assets)(/|$)'],
+            ['^@(components|features)(/|$)'],
+            ['^\\.'],
+            // Side-effect CSS last; side-effect imports keep their written order
+            ['^\\u0000.*\\.css$', '\\.css$'],
+          ],
+        },
+      ],
+      'simple-import-sort/exports': 'error',
     },
   },
 

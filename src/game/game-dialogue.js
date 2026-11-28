@@ -27,8 +27,8 @@
  * @module DialogueEngine
  */
 
-import { ALL_NPCS } from './data/npc-data.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
+import { ALL_NPCS } from './data/npc-data.js';
 
 // Dialogue state is now managed by GameCoordinator
 
