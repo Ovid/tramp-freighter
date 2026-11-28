@@ -237,7 +237,7 @@ export class GameCoordinator {
       }),
       getCredits: () => this.state.player.credits,
       getDaysElapsed: () => this.state.player.daysElapsed,
-      getNPCState: (npcId) => this.npcManager.getNPCState(npcId),
+      recordFreeRepair: (npcId) => this.npcManager.recordFreeRepair(npcId),
       getNPCRep: (npcId) => this.npcManager.getNPCRep(npcId),
       getStoredNPCState: (npcId) => this.npcManager.getStoredNPCState(npcId),
       validateAndGetNPCData: (npcId) =>
@@ -1055,6 +1055,18 @@ export class GameCoordinator {
 
   resetNPCInteractions(npcId) {
     return this.npcManager.resetInteractions(npcId);
+  }
+
+  addNPCFlags(npcId, flags) {
+    return this.npcManager.addFlags(npcId, flags);
+  }
+
+  claimNPCRepGain(npcId, key) {
+    return this.npcManager.claimRepGain(npcId, key);
+  }
+
+  recordNPCInteraction(npcId) {
+    return this.npcManager.recordInteraction(npcId);
   }
 
   modifyRep(npcId, amount, reason) {

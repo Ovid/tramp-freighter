@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   YUMI_TANAKA_POSTCREDITS,
   ALL_NPCS,
@@ -80,9 +80,9 @@ describe('Yumi Tanaka dialogue tree', () => {
     const r1Response = YUMI_TANAKA_POSTCREDITS_DIALOGUE.r1_find;
     expect(r1Response).toBeDefined();
     const goodbyeChoice = r1Response.choices[0];
-    const mockCtx = { npcState: { interactions: 0 } };
+    const mockCtx = { recordInteraction: vi.fn() };
     goodbyeChoice.action(mockCtx);
-    expect(mockCtx.npcState.interactions).toBe(1);
+    expect(mockCtx.recordInteraction).toHaveBeenCalledTimes(1);
   });
 
   it('goodbye choice in greeting increments interactions', () => {
@@ -91,8 +91,8 @@ describe('Yumi Tanaka dialogue tree', () => {
       (c) => !c.condition && c.text.includes('Goodbye')
     );
     expect(goodbye).toBeDefined();
-    const mockCtx = { npcState: { interactions: 0 } };
+    const mockCtx = { recordInteraction: vi.fn() };
     goodbye.action(mockCtx);
-    expect(mockCtx.npcState.interactions).toBe(1);
+    expect(mockCtx.recordInteraction).toHaveBeenCalledTimes(1);
   });
 });

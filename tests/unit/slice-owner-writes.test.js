@@ -76,6 +76,70 @@ describe('slice owner writes', () => {
     });
   });
 
+  describe('recordNPCInteraction', () => {
+    it('counts one interaction dated today, saves, and reports the NPC change', () => {
+      const npcId = 'yumi_delta_pavonis';
+      game.state.player.daysElapsed = 7;
+      const before = game.getNPCState(npcId).interactions;
+      const markDirty = vi.spyOn(game, 'markDirty');
+      const npcEvents = [];
+      game.subscribe(EVENT_NAMES.NPCS_CHANGED, (n) => npcEvents.push(n));
+
+      game.recordNPCInteraction(npcId);
+
+      expect(game.getNPCState(npcId).interactions).toBe(before + 1);
+      expect(game.getNPCState(npcId).lastInteraction).toBe(7);
+      expect(markDirty).toHaveBeenCalled();
+      expect(npcEvents).toHaveLength(1);
+    });
+  });
+
+  describe('free repair NPC write', () => {
+    it('dates the free repair and the interaction through the NPC owner', () => {
+      const npcId = 'whisper_sirius';
+      game.state.player.daysElapsed = 9;
+      const before = game.getNPCState(npcId).interactions;
+      const npcEvents = [];
+      game.subscribe(EVENT_NAMES.NPCS_CHANGED, (n) => npcEvents.push(n));
+
+      game.npcManager.recordFreeRepair(npcId);
+
+      const npcState = game.getNPCState(npcId);
+      expect(npcState.lastFreeRepairDay).toBe(9);
+      expect(npcState.lastInteraction).toBe(9);
+      expect(npcState.interactions).toBe(before + 1);
+      expect(npcEvents).toHaveLength(1);
+    });
+  });
+
+  describe('addNPCFlags', () => {
+    it('adds only the missing flags and reports a change only when one was added', () => {
+      const npcId = 'whisper_sirius';
+      const npcEvents = [];
+      game.subscribe(EVENT_NAMES.NPCS_CHANGED, (n) => npcEvents.push(n));
+
+      game.addNPCFlags(npcId, ['met', 'met', 'trusted']);
+      game.addNPCFlags(npcId, ['trusted']);
+
+      expect(game.getNPCState(npcId).flags).toEqual(['met', 'trusted']);
+      expect(npcEvents).toHaveLength(1);
+    });
+  });
+
+  describe('claimNPCRepGain', () => {
+    it('claims a key once: true the first time, false after', () => {
+      const npcId = 'whisper_sirius';
+      const markDirty = vi.spyOn(game, 'markDirty');
+
+      expect(game.claimNPCRepGain(npcId, 'greeting:Hello')).toBe(true);
+      expect(markDirty).toHaveBeenCalled();
+      expect(game.claimNPCRepGain(npcId, 'greeting:Hello')).toBe(false);
+      expect(game.getNPCState(npcId).repGainsClaimed).toEqual([
+        'greeting:Hello',
+      ]);
+    });
+  });
+
   describe('StateManager.updateStats', () => {
     it('adds the delta, starting a missing counter at zero', () => {
       const stats = game.state.stats;

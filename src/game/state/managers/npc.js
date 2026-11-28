@@ -119,6 +119,68 @@ export class NPCManager extends BaseManager {
    */
   resetInteractions(npcId) {
     this.getNPCState(npcId).interactions = 0;
+    this.npcsChanged();
+  }
+
+  /**
+   * Counts one interaction with the NPC, dated today.
+   *
+   * @param {string} npcId - NPC identifier
+   */
+  recordInteraction(npcId) {
+    const npcState = this.getNPCState(npcId);
+    npcState.lastInteraction = this.capabilities.getDaysElapsed();
+    npcState.interactions += 1;
+    this.npcsChanged();
+  }
+
+  /**
+   * Dates the NPC's free repair today and counts it as an interaction.
+   *
+   * @param {string} npcId - NPC identifier
+   */
+  recordFreeRepair(npcId) {
+    this.getNPCState(npcId).lastFreeRepairDay =
+      this.capabilities.getDaysElapsed();
+    this.recordInteraction(npcId);
+  }
+
+  /**
+   * Adds each of `flags` the NPC does not already have. Reports a change
+   * only when one was added.
+   *
+   * @param {string} npcId - NPC identifier
+   * @param {string[]} flags - Story flags
+   */
+  addFlags(npcId, flags) {
+    const npcState = this.getNPCState(npcId);
+    const added = [...new Set(flags)].filter(
+      (flag) => !npcState.flags.includes(flag)
+    );
+    if (added.length === 0) return;
+    npcState.flags.push(...added);
+    this.npcsChanged();
+  }
+
+  /**
+   * Returns true and records `key` if the NPC has not paid out the rep gain
+   * it names; returns false if it already has.
+   *
+   * @param {string} npcId - NPC identifier
+   * @param {string} key - Names one rep-gaining dialogue choice
+   * @returns {boolean}
+   */
+  claimRepGain(npcId, key) {
+    const npcState = this.getNPCState(npcId);
+    npcState.repGainsClaimed ||= [];
+    if (npcState.repGainsClaimed.includes(key)) return false;
+    npcState.repGainsClaimed.push(key);
+    this.npcsChanged();
+    return true;
+  }
+
+  /** Announces a change to NPC records and schedules a save. */
+  npcsChanged() {
     this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
       ...this.capabilities.getOwnState(),
     });
@@ -197,10 +259,7 @@ export class NPCManager extends BaseManager {
       `Reputation change for ${npcId}: ${amount} (${reason}) -> ${newRep}`
     );
     this.capabilities.checkAchievements();
-    this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
-      ...this.capabilities.getOwnState(),
-    });
-    this.capabilities.markDirty();
+    this.npcsChanged();
   }
 
   /**
@@ -218,10 +277,7 @@ export class NPCManager extends BaseManager {
     npcState.rep = Math.round(
       Math.max(REPUTATION_BOUNDS.MIN, Math.min(REPUTATION_BOUNDS.MAX, value))
     );
-    this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
-      ...this.capabilities.getOwnState(),
-    });
-    this.capabilities.markDirty();
+    this.npcsChanged();
   }
 
   /**
@@ -488,10 +544,7 @@ export class NPCManager extends BaseManager {
     // Set lastFavorDay to current day
     npcState.lastFavorDay = daysElapsed;
 
-    this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
-      ...this.capabilities.getOwnState(),
-    });
-    this.capabilities.markDirty();
+    this.npcsChanged();
 
     return {
       success: true,
@@ -632,10 +685,7 @@ export class NPCManager extends BaseManager {
             `Loan default penalty for ${npcId}: ${oldRep} -> ${npcState.rep} (loan default, tier reduction)`
           );
 
-          this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
-            ...this.capabilities.getOwnState(),
-          });
-          this.capabilities.markDirty();
+          this.npcsChanged();
         }
       }
     }
@@ -756,10 +806,7 @@ export class NPCManager extends BaseManager {
     npcState.lastInteraction = daysElapsed;
     npcState.interactions += 1;
 
-    this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
-      ...this.capabilities.getOwnState(),
-    });
-    this.capabilities.markDirty();
+    this.npcsChanged();
 
     return {
       success: true,
@@ -812,10 +859,7 @@ export class NPCManager extends BaseManager {
     npcState.lastInteraction = this.capabilities.getDaysElapsed();
     npcState.interactions += 1;
 
-    this.capabilities.emit(EVENT_NAMES.NPCS_CHANGED, {
-      ...this.capabilities.getOwnState(),
-    });
-    this.capabilities.markDirty();
+    this.npcsChanged();
 
     return {
       success: true,

@@ -91,6 +91,7 @@ export function buildDialogueContext(gameStateManager, npcId) {
     // Action callbacks (bound to npcId where appropriate)
     requestLoan: () => gameStateManager.requestLoan(npcId),
     repayLoan: () => gameStateManager.repayLoan(npcId),
+    recordInteraction: () => gameStateManager.recordNPCInteraction(npcId),
     advanceQuest: (questId) => gameStateManager.advanceQuest(questId),
     claimStageRewards: (questId) => gameStateManager.claimStageRewards(questId),
     startPavonisRun: () => gameStateManager.startPavonisRun(),
@@ -221,12 +222,8 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
   }
 
   // Add story flags to NPC state before displaying (if node has flags)
-  if (dialogueNode.flags && dialogueNode.flags.length > 0) {
-    for (const flag of dialogueNode.flags) {
-      if (!npcState.flags.includes(flag)) {
-        npcState.flags.push(flag);
-      }
-    }
+  if (dialogueNode.flags?.length) {
+    gameStateManager.addNPCFlags(npcId, dialogueNode.flags);
   }
 
   // Build quest progress info for NPCs with quests
@@ -331,14 +328,12 @@ export function selectChoice(
   const shouldAwardRepGain = (choice, id) => {
     if (actionFailed) return false;
     if (choice.repGain < 0 || choice.picker || choice.action) return true;
-    const npcState = gameStateManager.getNPCState(id);
-    npcState.repGainsClaimed ||= [];
     // Keyed on text, not position, so reordering choices can't misattribute
     // claims in existing saves; rewording a choice just pays it once more.
-    const key = `${currentNodeId}:${choice.text}`;
-    if (npcState.repGainsClaimed.includes(key)) return false;
-    npcState.repGainsClaimed.push(key);
-    return true;
+    return gameStateManager.claimNPCRepGain(
+      id,
+      `${currentNodeId}:${choice.text}`
+    );
   };
 
   // The engine, not the UI, runs picker operations, so no caller can collect

@@ -9,7 +9,7 @@
  */
 
 const advanceRound = (context) => {
-  context.npcState.interactions++;
+  context.recordInteraction();
   return { success: true };
 };
 

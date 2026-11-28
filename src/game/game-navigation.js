@@ -170,15 +170,14 @@ export class NavigationSystem {
    * Quirk modifiers and upgrade effects are applied multiplicatively to base degradation rates.
    * For example, leaky_seals (1.5×) and reinforced_hull (0.5×) combine to 0.75× hull degradation.
    *
-   * Mutates the ship object in place for performance.
-   *
    * @param {Object} ship - Ship state with hull, engine, lifeSupport fields
    * @param {number} jumpDays - Jump duration in days
    * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} hullUpgradeModifier - Upgrade hull degradation modifier (default 1.0)
    * @param {number} lifeSupportUpgradeModifier - Upgrade life support drain modifier (default 1.0)
-   * @returns {Object} The same ship object with updated condition values
+   * @returns {{hull: number, engine: number, lifeSupport: number}} The worn
+   *   condition; the ship passed in is not changed
    */
   static applyJumpDegradation(
     ship,
@@ -213,12 +212,12 @@ export class NavigationSystem {
     lifeSupportDegradation *= lifeSupportUpgradeModifier;
 
     // Apply degradation and clamp to valid range
-    ship.hull = Math.max(
+    const hull = Math.max(
       SHIP_CONFIG.CONDITION_BOUNDS.MIN,
       Math.min(SHIP_CONFIG.CONDITION_BOUNDS.MAX, ship.hull - hullDegradation)
     );
 
-    ship.engine = Math.max(
+    const engine = Math.max(
       SHIP_CONFIG.CONDITION_BOUNDS.MIN,
       Math.min(
         SHIP_CONFIG.CONDITION_BOUNDS.MAX,
@@ -226,7 +225,7 @@ export class NavigationSystem {
       )
     );
 
-    ship.lifeSupport = Math.max(
+    const lifeSupport = Math.max(
       SHIP_CONFIG.CONDITION_BOUNDS.MIN,
       Math.min(
         SHIP_CONFIG.CONDITION_BOUNDS.MAX,
@@ -234,7 +233,7 @@ export class NavigationSystem {
       )
     );
 
-    return ship;
+    return { hull, engine, lifeSupport };
   }
 
   // ========================================================================

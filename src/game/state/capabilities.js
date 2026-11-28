@@ -313,9 +313,8 @@
  *   Returns: { hull, engine, lifeSupport }
  * @property {function(): number} getCredits
  * @property {function(): number} getDaysElapsed
- * @property {function(string): Object} getNPCState
- *   Returns: state.npcs[npcId], creating it if missing. Write path only
- *   (applyFreeRepair); never call during render.
+ * @property {function(string): void} recordFreeRepair
+ *   Dates the NPC's free repair and interaction today (NPCManager).
  * @property {function(string): number} getNPCRep
  *   Returns stored rep, or the NPC's initialRep, without creating a record.
  *   Safe during render (canGetFreeRepair).
