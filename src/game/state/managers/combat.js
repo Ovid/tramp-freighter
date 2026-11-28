@@ -13,6 +13,10 @@ import { BaseManager } from './base-manager.js';
  * Feature: danger-system, Property 4: Combat Resolution Outcomes
  * Validates: Requirements 3.1-3.11, 8.7
  */
+/**
+ * @typedef {{finalChance: number, modifiers: Array<{name: string, value: number, type: string}>}} Odds
+ */
+
 export class CombatManager extends BaseManager {
   /**
    * Resolve a combat choice and return the outcome
@@ -65,8 +69,7 @@ export class CombatManager extends BaseManager {
    * rescue of a failed roll is a separate hidden draw and is not included.
    *
    * @param {Object} encounter - The pirate encounter (may carry strengthModifier)
-   * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds}} where
-   *   Odds is {finalChance: number, modifiers: Array<{name, value, type}>}
+   * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds}}
    */
   getCombatOdds(encounter) {
     const gameState = this._buildStateView();

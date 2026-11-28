@@ -249,7 +249,7 @@ export class DangerManager extends BaseManager {
   /**
    * Check if cargo contains illegal mission cargo
    *
-   * @param {Array} cargo - Array of cargo objects
+   * @param {Array} [cargo] - Cargo to check; defaults to the ship's cargo
    * @returns {boolean} True if illegal mission cargo is present
    */
   hasIllegalMissionCargo(cargo) {

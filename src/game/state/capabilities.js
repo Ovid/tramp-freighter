@@ -62,7 +62,7 @@
 /**
  * @typedef {Object} CombatCapabilities
  *
- * @property {function(): CombatState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: (no owned state — Combat is stateless, computes from inputs)
  *
  * @property {function(): number} getDaysElapsed
@@ -285,7 +285,7 @@
 /**
  * @typedef {Object} RefuelCapabilities
  *
- * @property {function(): RefuelState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: (no owned state — Refuel computes from ship.fuel and player)
  *
  * @property {function(): number} getShipFuel
@@ -303,7 +303,7 @@
 /**
  * @typedef {Object} RepairCapabilities
  *
- * @property {function(): RepairState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: (no owned state — Repair computes from ship condition and player)
  *
  * @property {function(): Object} getShipCondition
@@ -358,7 +358,7 @@
 /**
  * @typedef {Object} TradingCapabilities
  *
- * @property {function(): TradingState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { priceKnowledge: state.world.priceKnowledge,
  *              marketConditions: state.world.marketConditions,
  *              currentSystemPrices: state.world.currentSystemPrices }
@@ -422,7 +422,7 @@
 /**
  * @typedef {Object} EventsCapabilities
  *
- * @property {function(): EventsState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { activeEvents: state.world.activeEvents,
  *              daysElapsed: state.player.daysElapsed }
  *   (EventsManager owns both the events list and the day counter)
@@ -458,7 +458,7 @@
 /**
  * @typedef {Object} DebtCapabilities
  *
- * @property {function(): DebtState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
@@ -484,7 +484,7 @@
 /**
  * @typedef {Object} NavigationCapabilities
  *
- * @property {function(): NavigationState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
  *              visitedSystems: state.world.visitedSystems }
  *

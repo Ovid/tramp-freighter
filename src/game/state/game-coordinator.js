@@ -477,17 +477,16 @@ export class GameCoordinator {
       updateDebt: (...args) => this.updateDebt(...args),
       updateCargo: (...args) => this.updateCargo(...args),
       getCargoRemaining: () => this.getCargoRemaining(),
-      clearHiddenCargo: (...args) => this.clearHiddenCargo(...args),
-      removeRestrictedCargo: (...args) => this.removeRestrictedCargo(...args),
-      failMissionsDueToCargoLoss: (...args) =>
-        this.failMissionsDueToCargoLoss(...args),
+      clearHiddenCargo: () => this.clearHiddenCargo(),
+      removeRestrictedCargo: () => this.removeRestrictedCargo(),
+      failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
       updateTime: (...args) => this.updateTime(...args),
       abandonMission: (...args) => this.abandonMission(...args),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
         this.modifyAllPassengerSatisfaction(...args),
-      markDirty: (...args) => this.markDirty(...args),
+      markDirty: () => this.markDirty(),
     });
     this.debtManager = new DebtManager({
       getOwnState: () => ({
@@ -531,7 +530,7 @@ export class GameCoordinator {
    *
    * React Migration Spec: Requirements 43.2, 43.5
    *
-   * @param {JumpAnimationSystem} animationSystem - The animation system instance
+   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem} animationSystem - The animation system instance
    */
   setAnimationSystem(animationSystem) {
     this.animationSystem = animationSystem;

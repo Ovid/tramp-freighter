@@ -182,7 +182,7 @@ export class RepairManager extends BaseManager {
     const full = SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition;
     const cheapest = Math.min(
       ...UI_CONFIG.REPAIR_AMOUNTS.map((step) =>
-        step === 'full' ? full : step
+        step === 'full' ? full : Number(step)
       ).filter((amount) => amount >= needed && amount <= full)
     );
     return (

@@ -1,6 +1,7 @@
 const views = new WeakMap();
 const isView = new WeakSet();
 
+/** @returns {never} */
 function refuse(_target, key) {
   throw new TypeError(
     `Game state is read-only here: cannot change "${String(key)}". ` +
@@ -8,6 +9,7 @@ function refuse(_target, key) {
   );
 }
 
+/** @type {ProxyHandler<object>} */
 const handler = {
   get(target, key, receiver) {
     const value = Reflect.get(target, key, receiver);
@@ -50,7 +52,7 @@ export function readOnlyView(obj) {
  * and writing or deleting one throws. Every other key stays writable.
  *
  * @param {Object} obj - State object part of which belongs to another owner
- * @param {string[]} keys - Top-level keys the holder may read but not write
+ * @param {ReadonlyArray<string | symbol>} keys - Top-level keys the holder may read but not write
  * @returns {Object} Proxy over obj
  */
 export function readOnlyKeys(obj, keys) {

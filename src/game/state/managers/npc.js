@@ -705,7 +705,7 @@ export class NPCManager extends BaseManager {
    * @param {Array<{stackIndex: number, qty: number}>} selections
    * @param {Array} source - Stacks the selections index into
    * @param {boolean} rejectMissionCargo
-   * @returns {{ total: number } | { error: string }}
+   * @returns {{ total: number, error?: undefined } | { error: string, total?: undefined }}
    */
   _checkSelections(selections, source, rejectMissionCargo) {
     if (!Array.isArray(selections) || selections.length === 0) {

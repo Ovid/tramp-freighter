@@ -160,6 +160,7 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
 // a later step keyed on that version never run. A new save version needs a
 // new step here plus the SAVE_FORMAT_VERSION bump; compatibility is derived
 // from this table, and applyMigrations throws if the chain falls short.
+/** @type {Array<[string, function(Object, Array): Object]>} */
 const MIGRATIONS = [
   ['1.0.0', migrateFromV1ToV2],
   ['2.0.0', migrateFromV2ToV2_1],
