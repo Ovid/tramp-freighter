@@ -25,11 +25,37 @@ export class InfoBrokerManager extends BaseManager {
    * Get intelligence cost for a system
    *
    * @param {number} systemId - Target system ID
+   * @param {number} discount - Discount fraction (0-1); the result is rounded up
    * @returns {number} Cost in credits
    */
-  getIntelligenceCost(systemId) {
+  getIntelligenceCost(systemId, discount = 0) {
     const priceKnowledge = this.capabilities.getPriceKnowledge();
-    return InformationBroker.getIntelligenceCost(systemId, priceKnowledge);
+    return InformationBroker.getIntelligenceCost(
+      systemId,
+      priceKnowledge,
+      discount
+    );
+  }
+
+  /**
+   * Returns whether the player can buy intelligence for `systemId` at
+   * `discount`. Refused when that system's prices are already current.
+   *
+   * @param {number} systemId - Target system ID
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateIntelligencePurchase(systemId, discount = 0) {
+    if (this.capabilities.getPriceKnowledge()[systemId]?.lastVisit === 0) {
+      return {
+        valid: false,
+        reason: 'Prices for this system are already current',
+      };
+    }
+    return InformationBroker.validatePurchase(
+      this.getIntelligenceCost(systemId, discount),
+      this.capabilities.getCredits()
+    );
   }
 
   /**
@@ -40,6 +66,10 @@ export class InfoBrokerManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   purchaseIntelligence(systemId, discount = 0) {
+    const validation = this.validateIntelligencePurchase(systemId, discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
     const state = this.capabilities.getState();
 
     const { cost, priceEntry, ...result } =

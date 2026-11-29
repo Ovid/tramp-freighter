@@ -9,13 +9,11 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import {
-  calculateDiscountedIntelligenceCost,
   formatSource,
   formatStaleness,
   formatVisitInfo,
   getKnownSystemsSortedByStaleness,
   sortIntelligenceByPriority,
-  validateIntelligencePurchase,
 } from './infoBrokerUtils';
 
 /**
@@ -34,11 +32,15 @@ import {
 export function InfoBrokerPanel({ onClose }) {
   const game = useGame();
   const starData = useStarData();
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  // Unread, but the purchase checks below depend on credits, so a credit
+  // change has to re-render the panel
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const priceKnowledge = useGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {
     purchaseIntelligence,
+    getIntelligenceCost,
+    validateIntelligencePurchase,
     getRumorCost,
     validateRumorPurchase,
     purchaseRumor,
@@ -131,13 +133,14 @@ export function InfoBrokerPanel({ onClose }) {
 
   const renderIntelligenceItem = (option) => {
     const baseCost = option.cost;
-    const discountedCost = calculateDiscountedIntelligenceCost(
-      baseCost,
+    const finalCost = getIntelligenceCost(
+      option.systemId,
       bestDiscount.discount
     );
-    const finalCost = bestDiscount.discount > 0 ? discountedCost : baseCost;
-
-    const validation = validateIntelligencePurchase(finalCost, credits);
+    const validation = validateIntelligencePurchase(
+      option.systemId,
+      bestDiscount.discount
+    );
     const isCurrentSystem = option.lastVisit === 0;
 
     return (
@@ -158,7 +161,7 @@ export function InfoBrokerPanel({ onClose }) {
           <button
             className="info-broker-btn"
             onClick={() => handlePurchaseIntelligence(option.systemId)}
-            disabled={!validation.valid || isCurrentSystem}
+            disabled={!validation.valid}
           >
             {isCurrentSystem ? 'Current' : 'Purchase'}
           </button>

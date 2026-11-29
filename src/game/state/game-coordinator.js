@@ -981,8 +981,15 @@ export class GameCoordinator {
   // INFORMATION BROKER SYSTEM
   // ========================================================================
 
-  getIntelligenceCost(systemId) {
-    return this.infoBrokerManager.getIntelligenceCost(systemId);
+  getIntelligenceCost(systemId, discount = 0) {
+    return this.infoBrokerManager.getIntelligenceCost(systemId, discount);
+  }
+
+  validateIntelligencePurchase(systemId, discount = 0) {
+    return this.infoBrokerManager.validateIntelligencePurchase(
+      systemId,
+      discount
+    );
   }
 
   purchaseIntelligence(systemId, discount = 0) {

@@ -20,9 +20,25 @@ export class InformationBroker {
    *
    * @param {number} systemId - Target system ID
    * @param {Object} priceKnowledge - Player's price knowledge database
+   * @param {number} discount - Discount fraction (0-1); the result is rounded up
    * @returns {number} Cost in credits
    */
-  static getIntelligenceCost(systemId, priceKnowledge) {
+  static getIntelligenceCost(systemId, priceKnowledge, discount = 0) {
+    return Math.ceil(
+      InformationBroker.getBaseIntelligenceCost(systemId, priceKnowledge) *
+        (1 - discount)
+    );
+  }
+
+  /**
+   * Returns the undiscounted intelligence price, set by how stale the
+   * player's prices for `systemId` are.
+   *
+   * @param {number} systemId - Target system ID
+   * @param {Object} priceKnowledge - Player's price knowledge database
+   * @returns {number} Cost in credits
+   */
+  static getBaseIntelligenceCost(systemId, priceKnowledge) {
     const knowledge = priceKnowledge[systemId];
 
     // Never visited or orbit-only (no price data)
@@ -58,10 +74,11 @@ export class InformationBroker {
     const credits = gameState.player.credits;
 
     // Calculate cost
-    let cost = InformationBroker.getIntelligenceCost(systemId, priceKnowledge);
-    if (discount > 0) {
-      cost = Math.ceil(cost * (1 - discount));
-    }
+    const cost = InformationBroker.getIntelligenceCost(
+      systemId,
+      priceKnowledge,
+      discount
+    );
 
     // Validate purchase
     const validation = InformationBroker.validatePurchase(cost, credits);

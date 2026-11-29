@@ -260,7 +260,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         const purchaseButtons = screen.queryAllByText('Purchase');
 
         if (purchaseButtons.length > 0) {
-          // Buttons should be disabled (validation happens in component using utility functions)
+          // The game's purchase check refuses, so every button is off
           purchaseButtons.forEach((button) => {
             expect(button.disabled).toBe(true);
           });

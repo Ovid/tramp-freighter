@@ -17,6 +17,10 @@ export function useNPCActions() {
         game.getFreeRepair(npcId, hullDamagePercent),
       getServiceDiscount: (npcId, serviceType) =>
         game.getServiceDiscount(npcId, serviceType),
+      getIntelligenceCost: (systemId, discount) =>
+        game.getIntelligenceCost(systemId, discount),
+      validateIntelligencePurchase: (systemId, discount) =>
+        game.validateIntelligencePurchase(systemId, discount),
       purchaseIntelligence: (systemId, discount) =>
         game.purchaseIntelligence(systemId, discount),
       getRumorCost: (discount) => game.getRumorCost(discount),

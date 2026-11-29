@@ -31,6 +31,23 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
     vi.restoreAllMocks();
   });
 
+  // The panel holds no purchase rule of its own, so a refusal it could not
+  // predict must still turn the buttons off.
+  it('turns Purchase off whenever the game would refuse the purchase', () => {
+    vi.spyOn(game, 'validateIntelligencePurchase').mockReturnValue({
+      valid: false,
+      reason: 'refused',
+    });
+
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const purchaseButtons = screen.getAllByText('Purchase');
+    expect(purchaseButtons.length).toBeGreaterThan(0);
+    purchaseButtons.forEach((button) => expect(button).toBeDisabled());
+  });
+
   it('should show success message when intelligence is purchased', () => {
     const wrapper = createWrapper(game);
 

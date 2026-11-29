@@ -15,6 +15,8 @@ import { useGameAction } from '../../src/hooks/useGameAction.js';
 
 function createMockGame() {
   return {
+    validateIntelligencePurchase: vi.fn(),
+    getIntelligenceCost: vi.fn(),
     purchaseRumor: vi.fn(),
     validateRumorPurchase: vi.fn(),
     getRumorCost: vi.fn(),
@@ -233,10 +235,12 @@ describe('Domain Action Hooks', () => {
     const EXPECTED_METHODS = [
       'canGetFreeRepair',
       'getFreeRepair',
+      'getIntelligenceCost',
       'getRumorCost',
       'getServiceDiscount',
       'purchaseIntelligence',
       'purchaseRumor',
+      'validateIntelligencePurchase',
       'validateRumorPurchase',
     ];
 
@@ -270,6 +274,17 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
       result.current.purchaseIntelligence(5, 0.1);
       expect(mockGame.purchaseIntelligence).toHaveBeenCalledWith(5, 0.1);
+    });
+
+    it('delegates the intelligence price and check to game', () => {
+      const { result } = renderHook(() => useNPCActions(), { wrapper });
+      result.current.getIntelligenceCost(5, 0.1);
+      result.current.validateIntelligencePurchase(5, 0.1);
+      expect(mockGame.getIntelligenceCost).toHaveBeenCalledWith(5, 0.1);
+      expect(mockGame.validateIntelligencePurchase).toHaveBeenCalledWith(
+        5,
+        0.1
+      );
     });
 
     it('delegates the rumor purchase and its check to game', () => {
@@ -490,6 +505,7 @@ describe('Domain Action Hooks', () => {
         'getEpilogueStats',
         'getFreeRepair',
         'getFuelPrice',
+        'getIntelligenceCost',
         'getNarrativeFlags',
         'getQuestStage',
         'getQuestState',
@@ -515,6 +531,7 @@ describe('Domain Action Hooks', () => {
         'updateCredits',
         'updatePassengerSatisfaction',
         'updateShipName',
+        'validateIntelligencePurchase',
         'validateRefuel',
         'validateRumorPurchase',
       ];

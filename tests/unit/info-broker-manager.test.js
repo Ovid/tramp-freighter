@@ -207,6 +207,45 @@ describe('InfoBrokerManager', () => {
     });
   });
 
+  describe('validateIntelligencePurchase', () => {
+    it('prices the purchase with the discount, rounded up', () => {
+      expect(gsm.getIntelligenceCost(1, 0.15)).toBe(
+        Math.ceil(gsm.getIntelligenceCost(1) * 0.85)
+      );
+    });
+
+    it('refuses when the credits are one short of the discounted price', () => {
+      gsm.state.player.credits = gsm.getIntelligenceCost(1, 0.15) - 1;
+
+      expect(gsm.validateIntelligencePurchase(1, 0.15)).toEqual({
+        valid: false,
+        reason: 'Insufficient credits for intelligence',
+      });
+      gsm.state.player.credits += 1;
+      expect(gsm.validateIntelligencePurchase(1, 0.15).valid).toBe(true);
+    });
+
+    it('refuses a system whose prices are already current', () => {
+      gsm.state.player.credits = 10000;
+      gsm.state.world.priceKnowledge[1] = {
+        lastVisit: 0,
+        prices: {},
+        source: INTELLIGENCE_CONFIG.SOURCES.VISITED,
+      };
+      const refusal = {
+        valid: false,
+        reason: 'Prices for this system are already current',
+      };
+
+      expect(gsm.validateIntelligencePurchase(1)).toEqual(refusal);
+      expect(gsm.purchaseIntelligence(1)).toEqual({
+        success: false,
+        reason: refusal.reason,
+      });
+      expect(gsm.state.player.credits).toBe(10000);
+    });
+  });
+
   describe('purchaseRumor', () => {
     it('charges the discounted rumor price and returns the rumor', () => {
       gsm.state.player.credits = 100;

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
-  validateIntelligencePurchase,
   getIntelligencePriority,
   formatStaleness,
   formatVisitInfo,
@@ -17,26 +16,6 @@ import {
  * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Info broker utility functions are pure', () => {
-  it('validateIntelligencePurchase should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 1000 }),
-        fc.integer({ min: 0, max: 10000 }),
-        (cost, credits) => {
-          // Call function twice with same inputs
-          const result1 = validateIntelligencePurchase(cost, credits);
-          const result2 = validateIntelligencePurchase(cost, credits);
-
-          // Results should be identical
-          expect(result1).toEqual(result2);
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('getIntelligencePriority should be pure - same inputs produce same outputs', () => {
     fc.assert(
       fc.property(
@@ -217,29 +196,6 @@ describe('Property: Info broker utility functions are pure', () => {
           // Inputs should not be modified
           expect(Object.keys(priceKnowledge).length).toBeGreaterThanOrEqual(0);
           expect(starData.length).toBe(11);
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateIntelligencePurchase should return correct validation result', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 1000 }),
-        fc.integer({ min: 0, max: 10000 }),
-        (cost, credits) => {
-          const result = validateIntelligencePurchase(cost, credits);
-
-          if (credits < cost) {
-            expect(result.valid).toBe(false);
-            expect(result.reason).toBe('Insufficient credits for intelligence');
-          } else {
-            expect(result.valid).toBe(true);
-            expect(result.reason).toBe(null);
-          }
 
           return true;
         }
