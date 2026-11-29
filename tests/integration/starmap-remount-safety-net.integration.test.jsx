@@ -90,10 +90,20 @@ describe('Star map remount safety net', () => {
 
     const selectedOn = (built) =>
       built.stars.find((s) => s.selectionRing?.visible) ?? null;
-    const indicatorOn = (built) =>
-      built.scene.children.find(
-        (c) => c.material?.color?.getHex() === VISUAL_CONFIG.currentSystemColor
-      ) ?? null;
+    // Colour alone would accept a stray marker anywhere on the scene, so also
+    // require it to sit on the current star and to be the only one
+    const indicatorOn = (built) => {
+      const currentPosition = built.stars.find(
+        (s) => s.data.id === currentId
+      ).position;
+      const matches = built.scene.children.filter(
+        (c) =>
+          c.material?.color?.getHex() === VISUAL_CONFIG.currentSystemColor &&
+          c.position.equals(currentPosition)
+      );
+      expect(matches.length).toBeLessThanOrEqual(1);
+      return matches[0] ?? null;
+    };
 
     const { unmount } = mount(ref);
     await act(async () => {});
