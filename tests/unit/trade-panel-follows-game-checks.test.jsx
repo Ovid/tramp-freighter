@@ -41,6 +41,21 @@ describe('TradePanel follows the game checks', () => {
     trade.forEach((button) => expect(button).toBeDisabled());
   });
 
+  it('shows the reason when the game refuses a click the panel allowed', () => {
+    const game = smugglerAtSol();
+    vi.spyOn(game, 'buyGood').mockReturnValue({
+      success: false,
+      reason: 'Refused by the game',
+    });
+
+    render(<TradePanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Buy 1' })[0]);
+
+    expect(screen.getByText('Refused by the game')).toBeInTheDocument();
+  });
+
   it('moves only what the game says still fits in the hidden hold', () => {
     const game = smugglerAtSol();
     vi.spyOn(game, 'getHiddenCargoRemaining').mockReturnValue(3);

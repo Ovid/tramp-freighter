@@ -127,9 +127,14 @@ export function TradePanel({ onClose }) {
     setRestrictedExplained(true);
   }, []);
 
-  // Sale feedback message (e.g., Cole's withholding notice)
-  // Persists until the next sale or panel close — no auto-dismiss timer
-  const [saleFeedback, setSaleFeedback] = useState(null);
+  // The last trade's message: the game's reason for a refusal, or Cole's
+  // withholding receipt. Persists until the next trade or panel close, with
+  // no auto-dismiss timer. A refusal here means a button was on for a click
+  // the game refused, so it has to show rather than pass silently.
+  const [tradeFeedback, setTradeFeedback] = useState(null);
+
+  const reportTrade = (outcome, successMessage = null) =>
+    setTradeFeedback(outcome.success ? successMessage : outcome.reason);
 
   // Get locked prices for current system (prevents intra-system arbitrage)
   const currentSystemPrices = getCurrentSystemPrices();
@@ -137,11 +142,12 @@ export function TradePanel({ onClose }) {
   const handleSellStack = (stackIndex, quantity) => {
     const saleOutcome = sellGood(stackIndex, quantity);
 
-    if (saleOutcome.withheld > 0) {
-      setSaleFeedback(
-        `Revenue: ₡${saleOutcome.totalRevenue.toLocaleString()} · Cole's cut: -₡${saleOutcome.withheld.toLocaleString()} · You receive: ₡${saleOutcome.playerReceives.toLocaleString()} (does not reduce your debt)`
-      );
-    }
+    reportTrade(
+      saleOutcome,
+      saleOutcome.withheld > 0
+        ? `Revenue: ₡${saleOutcome.totalRevenue.toLocaleString()} · Cole's cut: -₡${saleOutcome.withheld.toLocaleString()} · You receive: ₡${saleOutcome.playerReceives.toLocaleString()} (does not reduce your debt)`
+        : null
+    );
   };
 
   // The restriction explanation shows once, beside the first restricted good
@@ -213,7 +219,7 @@ export function TradePanel({ onClose }) {
                     <button
                       className="buy-btn"
                       disabled={!validation.valid}
-                      onClick={() => buyGood(goodType, 1)}
+                      onClick={() => reportTrade(buyGood(goodType, 1))}
                     >
                       Buy 1
                     </button>
@@ -224,7 +230,9 @@ export function TradePanel({ onClose }) {
                           .valid
                       }
                       onClick={() =>
-                        buyGood(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
+                        reportTrade(
+                          buyGood(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
+                        )
                       }
                     >
                       Buy {TRADE_CONFIG.QUICK_BUY_QUANTITY}
@@ -232,7 +240,9 @@ export function TradePanel({ onClose }) {
                     <button
                       className="buy-btn"
                       disabled={!validateBuy(goodType, maxQuantity).valid}
-                      onClick={() => buyGood(goodType, maxQuantity)}
+                      onClick={() =>
+                        reportTrade(buyGood(goodType, maxQuantity))
+                      }
                     >
                       Buy Max
                     </button>
@@ -261,8 +271,10 @@ export function TradePanel({ onClose }) {
               remaining)
             </span>
           </div>
-          {saleFeedback && (
-            <div className="validation-message warning">{saleFeedback}</div>
+          {tradeFeedback && (
+            <div className="validation-message warning" role="status">
+              {tradeFeedback}
+            </div>
           )}
           <div id="cargo-stacks" className="cargo-list">
             {safeCargo.length === 0 ? (
@@ -344,9 +356,11 @@ export function TradePanel({ onClose }) {
                           }
                           onClick={() =>
                             // Move what fits rather than failing outright
-                            moveToHiddenCargo(
-                              index,
-                              Math.min(stack.qty, hiddenCargoRemaining)
+                            reportTrade(
+                              moveToHiddenCargo(
+                                index,
+                                Math.min(stack.qty, hiddenCargoRemaining)
+                              )
                             )
                           }
                         >
@@ -444,9 +458,11 @@ export function TradePanel({ onClose }) {
                               ).valid
                             }
                             onClick={() =>
-                              moveToRegularCargo(
-                                index,
-                                Math.min(stack.qty, cargoRemaining)
+                              reportTrade(
+                                moveToRegularCargo(
+                                  index,
+                                  Math.min(stack.qty, cargoRemaining)
+                                )
                               )
                             }
                           >

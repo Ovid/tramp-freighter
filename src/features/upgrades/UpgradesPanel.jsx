@@ -33,6 +33,7 @@ export function UpgradesPanel({ onClose }) {
 
   const [pendingUpgradeId, setPendingUpgradeId] = useState(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [purchaseError, setPurchaseError] = useState(null);
 
   // Subscribe to upgrades changes to get current upgrade state
   const installedUpgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -47,6 +48,7 @@ export function UpgradesPanel({ onClose }) {
 
   const handlePurchaseClick = (upgradeId) => {
     setPendingUpgradeId(upgradeId);
+    setPurchaseError(null);
     setShowConfirmation(true);
   };
 
@@ -58,6 +60,8 @@ export function UpgradesPanel({ onClose }) {
     if (purchaseOutcome.success) {
       setShowConfirmation(false);
       setPendingUpgradeId(null);
+    } else {
+      setPurchaseError(purchaseOutcome.reason);
     }
   };
 
@@ -197,6 +201,12 @@ export function UpgradesPanel({ onClose }) {
           <div className="upgrade-confirmation-warning">
             ⚠ Upgrades are permanent and cannot be removed
           </div>
+
+          {purchaseError && (
+            <div className="validation-message error" role="alert">
+              {purchaseError}
+            </div>
+          )}
 
           <div className="upgrade-confirmation-actions">
             <button
