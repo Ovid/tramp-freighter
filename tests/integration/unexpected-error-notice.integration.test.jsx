@@ -3,10 +3,7 @@ import { render, screen, act, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
 import App from '../../src/App';
-import {
-  EVENT_NAMES,
-  NOTIFICATION_CONFIG,
-} from '../../src/game/constants.js';
+import { EVENT_NAMES, NOTIFICATION_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Notice for an error that escaped every handler', () => {
