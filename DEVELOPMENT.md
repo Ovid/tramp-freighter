@@ -261,9 +261,9 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 **Data flow:** `createStarSystems(scene, starData)` and `createWormholeLines(scene, connections, starObjects)` receive their data as parameters at init time — they do not read from `GameCoordinator`. Dynamic updates (current-system indicator, selection ring, fuel-range coloring) are imperative function calls from `StarMapCanvas` in response to `useGameEvent` re-renders.
 
-**Click routing:** a raycaster in `StarMapCanvas` intersects star sprites/labels; on hit it calls `selectStar()` (`interaction.js`) to mutate the scene, then fires the `onSystemSelected(systemId)` callback prop so React can open the system panel. Programmatic selection (e.g. from the system panel itself) goes through `StarmapContext` (`src/context/StarmapContext.jsx`), which exposes `selectStarById` / `deselectStar` backed by the same `interaction.js` functions.
+**Click routing:** `StarMapCanvas` picks the clicked star in screen space (`pickStar`); on hit it calls `selectStar()` on its selection (`createStarSelection()` in `interaction.js`, one per mount) to mutate the scene, then fires the `onSystemSelected(systemId)` callback prop so React can open the system panel. Programmatic selection (e.g. from the system panel itself) goes through `StarmapContext` (`src/context/StarmapContext.jsx`), which exposes `selectStarById` / `deselectStar` backed by the same selection.
 
-**Cleanup:** on unmount, `StarMapCanvas` cancels the rAF loop, disposes the renderer, traverses the scene to dispose geometries and materials, removes DOM listeners, and calls `_resetState()` in `interaction.js`. Selection and current-system rings reuse shared materials/geometries to keep GPU memory bounded; that cleanup path is the only place they're disposed.
+**Cleanup:** on unmount, `StarMapCanvas` cancels the rAF loop, disposes the renderer, traverses the scene to dispose geometries and materials, and removes DOM listeners. The selection object dies with the mount, so a remount starts with no selection and a fresh current-system material. Selection and current-system rings reuse shared materials/geometries to keep GPU memory bounded; that cleanup path is the only place they're disposed.
 
 ### Save System
 

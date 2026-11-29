@@ -11,16 +11,7 @@ import * as THREE from 'three';
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES, MS_PER_SECOND, VISUAL_CONFIG } from '@game/constants.js';
 import { JumpAnimationSystem } from '@game/engine/game-animation';
-import {
-  _resetState as resetInteractionState,
-  deselectStar,
-  getCurrentSystemIndicator,
-  getCurrentSystemStar,
-  getSelectedStar,
-  selectStar,
-  updateCurrentSystemIndicator,
-  updateSelectionRingAnimations,
-} from '@game/engine/interaction';
+import { createStarSelection } from '@game/engine/interaction';
 import {
   initScene,
   onWindowResize,
@@ -126,7 +117,7 @@ export const StarMapCanvas = forwardRef(
     // Update current system indicator when system changes
     useEffect(() => {
       if (sceneRef.current && sceneRef.current.stars) {
-        updateCurrentSystemIndicator(
+        sceneRef.current.selection.updateCurrentSystemIndicator(
           sceneRef.current.scene,
           sceneRef.current.camera,
           sceneRef.current.stars,
@@ -143,6 +134,9 @@ export const StarMapCanvas = forwardRef(
       const container = containerRef.current;
 
       let animationFrameId;
+
+      // Dies with this mount, so a remount never sees the old scene's stars
+      const selection = createStarSelection();
 
       // Initialize Three.js scene once; a throw here reaches the ErrorBoundary
       const sceneComponents = initScene();
@@ -215,9 +209,6 @@ export const StarMapCanvas = forwardRef(
           });
         }
 
-        // Reset module-level interaction state to avoid disposed material on remount
-        resetInteractionState();
-
         // Clear scene reference
         sceneRef.current = null;
       };
@@ -268,11 +259,11 @@ export const StarMapCanvas = forwardRef(
             });
 
             if (clickedStar) {
-              selectStar(clickedStar, scene, camera);
+              selection.selectStar(clickedStar, scene, camera);
               props.onSystemSelected?.(clickedStar.data.id);
             } else {
               // Clicked empty space - deselect and close the system panel
-              deselectStar();
+              selection.deselectStar();
               props.onSystemDeselected?.();
             }
           };
@@ -306,6 +297,7 @@ export const StarMapCanvas = forwardRef(
           animationSystem,
           sectorBoundary: sceneComponents.sectorBoundary,
           stars,
+          selection,
         };
 
         // Set up starmap interaction methods for context
@@ -313,7 +305,7 @@ export const StarMapCanvas = forwardRef(
           if (disposed) return;
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
-            selectStar(star, scene, camera);
+            selection.selectStar(star, scene, camera);
             if (props.onSystemSelected) {
               props.onSystemSelected(systemId);
             }
@@ -322,7 +314,7 @@ export const StarMapCanvas = forwardRef(
 
         const deselectStarMethod = () => {
           if (disposed) return;
-          deselectStar();
+          selection.deselectStar();
           if (props.onSystemDeselected) {
             props.onSystemDeselected();
           }
@@ -343,7 +335,12 @@ export const StarMapCanvas = forwardRef(
         }
 
         // Initialize current system indicator
-        updateCurrentSystemIndicator(scene, camera, stars, currentSystem);
+        selection.updateCurrentSystemIndicator(
+          scene,
+          camera,
+          stars,
+          currentSystem
+        );
 
         // Temp vector for auto-rotation (reused to avoid allocation)
         const _tempOffset = new THREE.Vector3();
@@ -398,19 +395,19 @@ export const StarMapCanvas = forwardRef(
           }
 
           // Selected and current-system labels win declutter over unpinned ones
-          pinnedStars[0] = getSelectedStar();
-          pinnedStars[1] = getCurrentSystemStar();
+          pinnedStars[0] = selection.getSelectedStar();
+          pinnedStars[1] = selection.getCurrentSystemStar();
           updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars);
 
           // Update selection ring animations (static in reduced-motion mode)
-          updateSelectionRingAnimations(
+          selection.updateSelectionRingAnimations(
             currentTime,
             reducedMotionRef.current,
             unitsPerPx
           );
 
           // Ensure current system indicator is always visible
-          const currentIndicator = getCurrentSystemIndicator();
+          const currentIndicator = selection.getCurrentSystemIndicator();
           if (currentIndicator && !currentIndicator.visible) {
             currentIndicator.visible = true;
           }

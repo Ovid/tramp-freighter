@@ -5,10 +5,7 @@ import * as THREE from 'three';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
-import {
-  getCurrentSystemIndicator,
-  getSelectedStar,
-} from '../../src/game/engine/interaction';
+import { VISUAL_CONFIG } from '../../src/game/constants.js';
 import { initScene } from '../../src/game/engine/scene';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { noopStarmap } from '../react-test-utils';
@@ -91,26 +88,32 @@ describe('Star map remount safety net', () => {
         </GameProvider>
       );
 
+    const selectedOn = (built) =>
+      built.stars.find((s) => s.selectionRing?.visible) ?? null;
+    const indicatorOn = (built) =>
+      built.scene.children.find(
+        (c) => c.material?.color?.getHex() === VISUAL_CONFIG.currentSystemColor
+      ) ?? null;
+
     const { unmount } = mount(ref);
     await act(async () => {});
 
     ref.current.selectStarById(otherId);
-    expect(getSelectedStar().data.id).toBe(otherId);
-    const firstIndicator = getCurrentSystemIndicator();
-    expect(first.scene.children).toContain(firstIndicator);
+    expect(selectedOn(first).data.id).toBe(otherId);
+    const firstIndicator = indicatorOn(first);
+    expect(firstIndicator).not.toBeNull();
 
     unmount();
-    expect(getSelectedStar()).toBeNull();
 
     const second = sceneFor([currentId, otherId]);
     initScene.mockReturnValueOnce(second);
     mount(createRef());
     await act(async () => {});
 
-    expect(getSelectedStar()).toBeNull();
-    const secondIndicator = getCurrentSystemIndicator();
+    expect(selectedOn(second)).toBeNull();
+    const secondIndicator = indicatorOn(second);
     expect(secondIndicator).not.toBe(firstIndicator);
-    expect(second.scene.children).toContain(secondIndicator);
+    expect(secondIndicator).not.toBeNull();
     expect(secondIndicator.material).not.toBe(firstIndicator.material);
   });
 

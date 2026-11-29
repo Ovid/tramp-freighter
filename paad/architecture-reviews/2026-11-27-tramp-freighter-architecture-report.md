@@ -411,6 +411,10 @@ How it is built:
   - `src/game/constants.js:169-188` (`calculateDistanceFromSol`, `calculateBaseJumpTime`) and `:2002-2069` (selectors).
   - `src/game/utils/calculators.js:19-115`.
 - **Found by:** Structure & Boundaries
+- **Status:** Partially fixed
+- **Status reason:** Starmap selection state is now per map: `createStarSelection()` in `interaction.js` closes over the state, `StarMapCanvas` creates one per mount, and `_resetState` is gone. The `constants.js` and `calculators.js` parts remain.
+- **Status date:** 2026-11-29 22:29 UTC
+- **Status commit:** be592c71
 
 ### [F-18] Dead and vestigial code, some of it hidden from the dead-code tool
 - **Category:** 31 Dead code / unused dependencies (also 7, 8, 32)
