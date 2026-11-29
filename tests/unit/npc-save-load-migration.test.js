@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
@@ -222,6 +222,8 @@ describe('NPC Save/Load Migration Unit Tests', () => {
   });
 
   it('should handle corrupted NPC data during load', () => {
+    // A rejected save is logged in every build
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     // Create save data with corrupted NPC structure
     const corruptedSaveData = {
       player: {

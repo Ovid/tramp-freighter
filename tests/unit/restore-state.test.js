@@ -117,7 +117,7 @@ describe('GameCoordinator.restoreState', () => {
   // Regression (issue #57): credits once became NaN, which JSON persists as
   // null; such saves were rejected outright and the game was lost.
   it('repairs null credits (persisted NaN) instead of rejecting the save', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sourceManager = new GameCoordinator(
       TEST_STAR_DATA,
       TEST_WORMHOLE_DATA
@@ -130,6 +130,31 @@ describe('GameCoordinator.restoreState', () => {
 
     expect(result.success).toBe(true);
     expect(manager.state.player.credits).toBe(0);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('corrupted credits')
+    );
+  });
+
+  // The same NaN sale also added NaN to the lifetime creditsEarned counter
+  it('repairs null stat counters (persisted NaN) instead of rejecting the save', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const sourceManager = new GameCoordinator(
+      TEST_STAR_DATA,
+      TEST_WORMHOLE_DATA
+    );
+    sourceManager.initNewGame();
+    sourceManager.state.player.credits = NaN;
+    sourceManager.state.stats.creditsEarned = NaN;
+    const corrupted = JSON.parse(JSON.stringify(sourceManager.state));
+
+    const result = manager.restoreState(corrupted);
+
+    expect(result.success).toBe(true);
+    expect(manager.state.stats.creditsEarned).toBe(0);
+    // A real loss of player data, so production builds must leave a trace
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('stat creditsEarned')
+    );
   });
 
   it('migrates v1.0.0 state to current version', () => {

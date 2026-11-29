@@ -41,14 +41,6 @@ class PanelErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error, errorInfo) {
-    console.error(
-      `[DevPanelPreview] Panel "${this.props.panelName}" crashed:`,
-      error,
-      errorInfo
-    );
-  }
-
   componentDidUpdate(prevProps) {
     if (prevProps.panelName !== this.props.panelName) {
       this.setState({ hasError: false, error: null });

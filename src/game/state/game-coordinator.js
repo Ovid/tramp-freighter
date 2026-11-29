@@ -10,7 +10,7 @@ import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { now } from '@game/utils/clock.js';
-import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { devLog } from '@game/utils/dev-logger.js';
 
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
@@ -641,11 +641,25 @@ export class GameCoordinator {
     // NaN credits persist as null (issue #57). The true balance is
     // unrecoverable, but resetting it beats rejecting the whole save.
     if (migratedState.player && migratedState.player.credits === null) {
-      devWarn('Save had corrupted credits (NaN), resetting to 0');
+      console.warn('Save had corrupted credits (NaN), resetting to 0');
       migratedState.player.credits = 0;
     }
 
-    if (!validateStateStructure(migratedState)) {
+    // The same NaN sale added NaN to the lifetime counters, persisted as null
+    const stats = migratedState.stats;
+    if (stats && typeof stats === 'object') {
+      for (const key of Object.keys(stats)) {
+        if (stats[key] === null) {
+          console.warn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
+          stats[key] = 0;
+        }
+      }
+    }
+
+    if (
+      !validateStateStructure(migratedState) ||
+      !this.starData.some((s) => s.id === migratedState.player.currentSystem)
+    ) {
       return {
         success: false,
         reason: 'Save data failed structure validation',
@@ -1302,17 +1316,12 @@ export class GameCoordinator {
     return this.dialogueManager.clearDialogueState();
   }
 
-  // The manager is synchronous; these stay async on purpose. DialoguePanel
-  // sets wasActiveRef after awaiting the start, which keeps that write out of
-  // the first effect pass, where its auto-close check reads the first render's
-  // dialogue state. Making them sync makes that check depend on that state
-  // being the live object (see docs/backlog.md, useGameEvent's initial value).
-  async startDialogue(npcId, nodeId = 'greeting') {
-    return await this.dialogueManager.startDialogue(npcId, nodeId);
+  startDialogue(npcId, nodeId = 'greeting') {
+    return this.dialogueManager.startDialogue(npcId, nodeId);
   }
 
-  async selectDialogueChoice(npcId, choiceIndex, options) {
-    return await this.dialogueManager.selectDialogueChoice(
+  selectDialogueChoice(npcId, choiceIndex, options) {
+    return this.dialogueManager.selectDialogueChoice(
       npcId,
       choiceIndex,
       options
@@ -1563,6 +1572,10 @@ export class GameCoordinator {
 
   flushSave() {
     this.saveLoadManager.flushSave();
+  }
+
+  suspendSaves() {
+    this.saveLoadManager.suspendSaves();
   }
 
   loadGame() {

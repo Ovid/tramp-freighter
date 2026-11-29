@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 
 import { ANIMATION_CONFIG, MS_PER_SECOND } from '@game/constants.js';
+import { devWarn } from '@game/utils/dev-logger.js';
 
 import { createStarTexture } from './stars.js';
 
@@ -587,7 +588,7 @@ export class JumpAnimationSystem {
   ) {
     // Prevent overlapping animations
     if (this.isAnimating) {
-      console.warn('Animation already in progress, ignoring request');
+      devWarn('Animation already in progress, ignoring request');
       return;
     }
 
@@ -610,6 +611,8 @@ export class JumpAnimationSystem {
       this._cleanup();
     }, ANIMATION_CONFIG.ANIMATION_TIMEOUT);
 
+    // Named in the one log line below, so a failure says where it happened
+    let phase = 'setup';
     try {
       // Find star systems in data
       const originSystem = this.starData.find((s) => s.id === originSystemId);
@@ -648,51 +651,35 @@ export class JumpAnimationSystem {
       // Lock input controls to prevent interaction during animation
       this.inputLockManager.lock();
 
-      // Phase 1: Zoom in to side view
-      try {
-        const sideView = this.calculateSideViewPosition(
-          this._jumpOriginPos,
-          this._jumpDestPos,
-          distance
-        );
+      phase = 'zoom-in';
+      const sideView = this.calculateSideViewPosition(
+        this._jumpOriginPos,
+        this._jumpDestPos,
+        distance
+      );
+      const zoomDuration = AnimationTimingCalculator.calculateZoomDuration();
+      await this.animateCameraTransition(
+        sideView.position,
+        sideView.lookAt,
+        zoomDuration
+      );
+
+      phase = 'ship travel';
+      await this.animateShipTravel(
+        this._jumpOriginPos,
+        this._jumpDestPos,
+        distance,
+        onTravelNearEnd
+      );
+
+      phase = 'zoom-out';
+      if (this.originalCameraState) {
         const zoomDuration = AnimationTimingCalculator.calculateZoomDuration();
         await this.animateCameraTransition(
-          sideView.position,
-          sideView.lookAt,
+          this.originalCameraState.position,
+          this.originalCameraState.target,
           zoomDuration
         );
-      } catch (error) {
-        console.error('Error during zoom-in phase:', error);
-        throw error;
-      }
-
-      // Phase 2: Animate ship travel from origin to destination
-      try {
-        await this.animateShipTravel(
-          this._jumpOriginPos,
-          this._jumpDestPos,
-          distance,
-          onTravelNearEnd
-        );
-      } catch (error) {
-        console.error('Error during ship travel phase:', error);
-        throw error;
-      }
-
-      // Phase 3: Zoom out back to original view
-      try {
-        if (this.originalCameraState) {
-          const zoomDuration =
-            AnimationTimingCalculator.calculateZoomDuration();
-          await this.animateCameraTransition(
-            this.originalCameraState.position,
-            this.originalCameraState.target,
-            zoomDuration
-          );
-        }
-      } catch (error) {
-        console.error('Error during zoom-out phase:', error);
-        throw error;
       }
 
       // Restore camera state
@@ -701,8 +688,7 @@ export class JumpAnimationSystem {
       // Clear timeout since animation completed successfully
       clearTimeout(timeoutId);
     } catch (error) {
-      // Log error for debugging
-      console.error('Jump animation error:', error);
+      console.error(`Jump animation error during ${phase}:`, error);
 
       // Clean up animation state
       this._cleanup();

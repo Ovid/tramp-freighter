@@ -376,6 +376,17 @@ How it is built:
   - DEV-gated load failures: `src/game/state/managers/save-load.js:151, 166, 170` use `this.log`, which is DEV-gated (`base-manager.js:38-42`).
   - Double logging: `src/game/engine/scene.js:86` and `src/features/navigation/StarMapCanvas.jsx:409`.
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Each failure is now logged once, real problems print in production, and errors that escape every handler reach the player.
+  - New src/error-reporting.js, wired from main.jsx, listens for window error and unhandledrejection. It emits UNEXPECTED_ERROR, which App shows as an error toast, at most one per UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS. It does not log, since the browser prints these. A /rethink found that throws in animation frames, click handlers and unawaited promises bypass every local handler and every boundary.
+  - NotificationContainer moved to App's root, so toasts (save failures included) also show on the title screen.
+  - The log-and-rethrow try/catch blocks in scene.js and StarMapCanvas.jsx are gone. ErrorBoundary no longer logs, because React logs every caught error in every build (react-dom logCapturedError). The jump animation's three per-phase log-and-rethrow blocks became one log that names the phase. main.jsx no longer rethrows a failed start after renderErrorUI logs it, which had also printed it as an unhandled rejection.
+  - Load rejections, load throws and unreadable save data now log in every build (SaveLoadManager.error; console.error in save-load.js), as do an unknown achievement stat path (error) and an incomplete cargo stack (console.warn). The "animation already in progress" guard is dev-only now, because it is not a fault.
+  - The report's "45 console calls" figure was out of date: 29 remain, all warn or error, following the convention documented in dev-logger.js.
+  - Tests: six load-corruption tests gained console.error spies, with assertions unchanged. The error-boundary property test now asserts that the thrown error is logged, not the boundary's removed text (developer-approved).
+  - The DEV-gated save repairs in state-validators and restoreState are backlogged in docs/backlog.md.
+- **Status date:** 2026-11-29 21:21 UTC
+- **Status commit:** b59bc027
 
 ### [F-16] Duplicated view-mode strings, and documented path aliases that are barely used
 - **Category:** 22 Configuration sprawl
@@ -418,10 +429,10 @@ How it is built:
   - `package.json:33` and `knip.json:13`.
   - `src/context/StarmapContext.jsx:25-30` ("process.env.NODE_ENV === 'test'").
 - **Found by:** Security & Code Quality, Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. http-server and its knip ignore are removed. Still open: dialogue is still async to callers. GameCoordinator.startDialogue/selectDialogueChoice and useDialogue keep an async boundary that DialoguePanel's mount-time auto-close depends on. Removing it first needs useGameEvent's initial value to stop being the live state object ("useGameEvent's initial value is a live view of game state" in docs/backlog.md).
-- **Status date:** 2026-11-29 10:50 UTC
-- **Status commit:** 030669ee
+- **Status:** Fixed
+- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). Session of 2026-11-29 10:50: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. http-server and its knip ignore are removed. Session of 2026-11-29 20:45: dialogue is synchronous to callers too. GameCoordinator.startDialogue/selectDialogueChoice, useDialogue and DialoguePanel no longer use async/await, and the coordinator comment that pointed at a resolved backlog entry is gone. DialoguePanel's auto-close used to rely on the start's await to keep wasActiveRef false during the first effect pass. Now the auto-close effect sets wasActiveRef itself once the panel has rendered an active dialogue, so it closes only after a shown conversation ends. A /rethink run on a copy of the repo confirmed that going sync without this change closes the panel on open (7 tests fail). The frozen safety net changed with the developer's approval: four dialogue-panel-lifecycle tests faked failures with mockRejectedValue, which a sync hook cannot catch, so they now throw from mockImplementation, and their assertions are unchanged. Known and accepted: when a save left a dialogue active and the restart fails, onClose runs one extra time. That is harmless, since App's close handler only clears state.
+- **Status date:** 2026-11-29 20:45 UTC
+- **Status commit:** 030669ee, c70c96c4
 
 ### [F-19] Some event payloads are live mutated references, which React's Object.is check treats as unchanged
 - **Category:** 24 Inconsistent API contracts
@@ -471,6 +482,10 @@ How it is built:
   - TradePanel reads and writes its own `localStorage` key without a try/catch, outside the preferences store.
 - **Evidence:** `src/main.jsx:77-81` is the only unload hook; a grep for `pagehide`, `visibilitychange`, `storage` listeners and `BroadcastChannel` returns 0. `src/game/constants.js:843` (`SAVE_KEY`). `src/features/trade/TradePanel.jsx:113-119` ("localStorage.getItem('restrictedExplained')").
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** New src/persistence-lifecycle.js, wired from main.jsx in place of the beforeunload hook, flushes the pending save on pagehide and on visibilitychange to hidden. A storage event for SAVE_KEY, or the null key that clear() reports, calls game.suspendSaves(). SaveLoadManager then drops any pending write and refuses every later write for the rest of the page's life. It emits SAVES_SUSPENDED when it suspends and again for each change markDirty drops, so a tab that suspended before App subscribed still shows the notice at its first lost change. App shows a blocking "Game open in another tab" dialog with a Reload button, so a second tab can no longer overwrite the newer save. A page restored from the back/forward cache never received the storage events sent while it was away, so pagehide records the stored save after flushing, and a persisted pageshow suspends saves if the stored save has changed since. The trade panel's restricted-goods hint flag is now the game preference restrictedExplained (default false, checked as a boolean when a save loads), read through PREFERENCES_CHANGED and written through useTradeActions().dismissRestrictedHint, so TradePanel no longer touches localStorage. Behaviour change (developer-approved): the hint is saved per game, so a player who dismissed it under the old browser-wide key sees it once more. Not verifiable in jsdom: that mobile browsers fire pagehide or visibilitychange where they skip beforeunload (from MDN's page-lifecycle guidance), and that storage events reach only other tabs (from the HTML spec). Unit tests drive both through dispatched events. The useTradeActions and useGameAction inventory tests gained the new method, with the developer's approval.
+- **Status date:** 2026-11-29 21:40 UTC
+- **Status commit:** 96079d40 (follow-ups: b52586d4, 3357b046, 9eb1259e)
 
 ### [F-23] IDs use the wall clock, and gameplay functions default to Math.random
 - **Category:** 12 Hidden side effects (also 28)

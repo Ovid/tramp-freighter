@@ -8,6 +8,9 @@ import {
 
 import { BaseManager } from './base-manager.js';
 
+const SAVES_SUSPENDED_MESSAGE =
+  'The save was changed in another tab, so this tab has stopped saving. Reload to continue here.';
+
 /**
  * SaveLoadManager - Handles game state persistence and loading
  *
@@ -30,6 +33,30 @@ export class SaveLoadManager extends BaseManager {
     // Why the last load was rejected, kept so the title screen can tell the
     // player before anything is written over the unreadable save.
     this._loadError = null;
+    // Set once another tab writes the save; this tab must not write over it
+    this._suspended = false;
+  }
+
+  /**
+   * Stop all writes for the rest of this page's life, dropping any pending
+   * one: another tab has written the save, and it now holds the newer game.
+   */
+  suspendSaves() {
+    if (this._suspended) return;
+    this._suspended = true;
+    if (this._dirtyTimer) {
+      clearTimeout(this._dirtyTimer);
+      this._dirtyTimer = null;
+    }
+    this._isDirty = false;
+    this._announceSuspended();
+  }
+
+  /** @private */
+  _announceSuspended() {
+    this.capabilities.emit(EVENT_NAMES.SAVES_SUSPENDED, {
+      message: SAVES_SUSPENDED_MESSAGE,
+    });
   }
 
   /**
@@ -45,6 +72,12 @@ export class SaveLoadManager extends BaseManager {
    * Resets the timer on each call — saves 500ms after the last mutation.
    */
   markDirty() {
+    if (this._suspended) {
+      // The first announcement can fire while the page boots, before the UI
+      // subscribes; repeating it here shows the player the change was not saved
+      this._announceSuspended();
+      return;
+    }
     this._isDirty = true;
 
     if (this._dirtyTimer) {
@@ -81,6 +114,7 @@ export class SaveLoadManager extends BaseManager {
    * @returns {boolean} True if the write succeeded
    */
   _forceSave() {
+    if (this._suspended) return false;
     const fullState = this.capabilities.getState();
     if (!fullState) {
       return false;
@@ -142,11 +176,11 @@ export class SaveLoadManager extends BaseManager {
         return result.state;
       }
 
-      this.log(result.reason);
+      this.error('Saved game rejected:', result.reason);
       this._loadError = result.reason;
       return null;
     } catch (error) {
-      this.log('Failed to load game:', error);
+      this.error('Failed to load game:', error);
       // The player sees this text, not the raw engine error
       this._loadError = 'Save data could not be loaded';
       return null;

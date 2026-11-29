@@ -73,6 +73,8 @@ export const StarMapCanvas = forwardRef(
     const game = useGame();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
+    // Rethrows a frame's error during render so the ErrorBoundary catches it
+    const [, setFrameError] = useState(null);
 
     // Subscribe to fuel changes to update wormhole connection colors
     const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
@@ -140,24 +142,89 @@ export const StarMapCanvas = forwardRef(
       }
       const container = containerRef.current;
 
-      let scene,
-        camera,
-        renderer,
-        controls,
-        lights,
-        animationFrameId,
-        animationSystem;
+      let animationFrameId;
 
+      // Initialize Three.js scene once; a throw here reaches the ErrorBoundary
+      const sceneComponents = initScene();
+      const { scene, camera, renderer, controls, lights, stars } =
+        sceneComponents;
+
+      // Listeners the teardown removes; set during setup
+      let handleCanvasClick = null;
+      let handlePointerDown = null;
+      let handleResize = null;
+      // App keeps the star methods published below after the map is gone
+      let disposed = false;
+
+      const teardown = () => {
+        disposed = true;
+
+        // Cancel animation frame
+        if (animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+        }
+
+        // Remove resize listener
+        window.removeEventListener('resize', handleResize);
+
+        // Remove click listeners
+        if (renderer && renderer.domElement && handleCanvasClick) {
+          renderer.domElement.removeEventListener('click', handleCanvasClick);
+          renderer.domElement.removeEventListener(
+            'pointerdown',
+            handlePointerDown
+          );
+        }
+
+        // Clear animation system reference from GameCoordinator
+        game.setAnimationSystem(null);
+
+        // Dispose of Three.js resources
+        if (renderer) {
+          // Remove renderer DOM element
+          if (
+            container &&
+            renderer.domElement &&
+            container.contains(renderer.domElement)
+          ) {
+            container.removeChild(renderer.domElement);
+          }
+
+          // Dispose renderer
+          renderer.dispose();
+        }
+
+        // Dispose scene children (geometries, materials, textures)
+        if (scene) {
+          scene.traverse((object) => {
+            if (object.geometry) {
+              object.geometry.dispose();
+            }
+            if (object.material) {
+              // Dispose material textures first
+              if (Array.isArray(object.material)) {
+                object.material.forEach((material) => {
+                  if (material.map) material.map.dispose();
+                  material.dispose();
+                });
+              } else {
+                if (object.material.map) object.material.map.dispose();
+                object.material.dispose();
+              }
+            }
+          });
+        }
+
+        // Reset module-level interaction state to avoid disposed material on remount
+        resetInteractionState();
+
+        // Clear scene reference
+        sceneRef.current = null;
+      };
+
+      // A throwing effect hands React no cleanup, so a failed setup undoes
+      // whatever it had done before rethrowing to the ErrorBoundary
       try {
-        // Initialize Three.js scene once
-        const sceneComponents = initScene();
-        scene = sceneComponents.scene;
-        camera = sceneComponents.camera;
-        renderer = sceneComponents.renderer;
-        controls = sceneComponents.controls;
-        lights = sceneComponents.lights;
-        const stars = sceneComponents.stars;
-
         // The renderer fills the window (scene.js onWindowResize), so its height is
         // window.innerHeight. unitsPerPx turns CSS px into sprite scale.
         let unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
@@ -172,8 +239,6 @@ export const StarMapCanvas = forwardRef(
         container.appendChild(renderer.domElement);
 
         // Set up star selection (only if stars exist)
-        let handleCanvasClick = null;
-        let handlePointerDown = null;
         if (stars && stars.length > 0) {
           let pointerDownAt = null;
           handlePointerDown = (event) => {
@@ -220,7 +285,7 @@ export const StarMapCanvas = forwardRef(
         }
 
         // Initialize animation system
-        animationSystem = new JumpAnimationSystem(
+        const animationSystem = new JumpAnimationSystem(
           scene,
           camera,
           controls,
@@ -245,6 +310,7 @@ export const StarMapCanvas = forwardRef(
 
         // Set up starmap interaction methods for context
         const selectStarById = (systemId) => {
+          if (disposed) return;
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
             selectStar(star, scene, camera);
@@ -255,6 +321,7 @@ export const StarMapCanvas = forwardRef(
         };
 
         const deselectStarMethod = () => {
+          if (disposed) return;
           deselectStar();
           if (props.onSystemDeselected) {
             props.onSystemDeselected();
@@ -283,10 +350,23 @@ export const StarMapCanvas = forwardRef(
 
         let lastFrameTime = Date.now() / MS_PER_SECOND;
 
-        // Animation loop - runs outside React render cycle
+        // Animation loop - runs outside React render cycle. The next frame is
+        // scheduled only after this one succeeds: a throw would otherwise repeat
+        // every frame, and rAF errors never reach the ErrorBoundary on their own.
         function animate() {
+          try {
+            renderFrame();
+          } catch (error) {
+            animationFrameId = null;
+            setFrameError(() => {
+              throw error;
+            });
+            return;
+          }
           animationFrameId = requestAnimationFrame(animate);
+        }
 
+        function renderFrame() {
           // Get current time for animations
           const currentTime = Date.now() / MS_PER_SECOND;
           const dt = currentTime - lastFrameTime;
@@ -348,83 +428,19 @@ export const StarMapCanvas = forwardRef(
         animate();
 
         // Handle window resize
-        const handleResize = () => {
+        handleResize = () => {
           onWindowResize(camera, renderer);
           unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
           viewport.width = window.innerWidth;
           viewport.height = window.innerHeight;
         };
         window.addEventListener('resize', handleResize);
-
-        // Cleanup function
-        return () => {
-          // Cancel animation frame
-          if (animationFrameId) {
-            cancelAnimationFrame(animationFrameId);
-          }
-
-          // Remove resize listener
-          window.removeEventListener('resize', handleResize);
-
-          // Remove click listeners
-          if (renderer && renderer.domElement && handleCanvasClick) {
-            renderer.domElement.removeEventListener('click', handleCanvasClick);
-            renderer.domElement.removeEventListener(
-              'pointerdown',
-              handlePointerDown
-            );
-          }
-
-          // Clear animation system reference from GameCoordinator
-          game.setAnimationSystem(null);
-
-          // Dispose of Three.js resources
-          if (renderer) {
-            // Remove renderer DOM element
-            if (
-              container &&
-              renderer.domElement &&
-              container.contains(renderer.domElement)
-            ) {
-              container.removeChild(renderer.domElement);
-            }
-
-            // Dispose renderer
-            renderer.dispose();
-          }
-
-          // Dispose scene children (geometries, materials, textures)
-          if (scene) {
-            scene.traverse((object) => {
-              if (object.geometry) {
-                object.geometry.dispose();
-              }
-              if (object.material) {
-                // Dispose material textures first
-                if (Array.isArray(object.material)) {
-                  object.material.forEach((material) => {
-                    if (material.map) material.map.dispose();
-                    material.dispose();
-                  });
-                } else {
-                  if (object.material.map) object.material.map.dispose();
-                  object.material.dispose();
-                }
-              }
-            });
-          }
-
-          // Reset module-level interaction state to avoid disposed material on remount
-          resetInteractionState();
-
-          // Clear scene reference
-          sceneRef.current = null;
-        };
       } catch (error) {
-        console.error('Failed to initialize Three.js scene:', error);
-        // Error will be caught by ErrorBoundary
+        teardown();
         throw error;
       }
+
+      return teardown;
       // eslint-disable-next-line react-hooks/exhaustive-deps -- Three.js scene initializes once per mount
     }, []);
 

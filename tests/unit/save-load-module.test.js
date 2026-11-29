@@ -72,6 +72,8 @@ describe('save-load module', () => {
     });
 
     it('should return null if save data is corrupted', () => {
+      // A rejected save is logged in every build
+      vi.spyOn(console, 'error').mockImplementation(() => {});
       localStorage.setItem('trampFreighterSave', 'invalid json');
       const loadedState = loadGame();
       expect(loadedState).toBeNull();

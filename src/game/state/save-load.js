@@ -59,7 +59,7 @@ export function loadGame() {
 
     return loadedState;
   } catch (error) {
-    devLog('Failed to load game:', error);
+    console.error('Failed to read saved game:', error);
     return null;
   }
 }

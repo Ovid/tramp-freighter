@@ -10,11 +10,8 @@ import { useGameEvent } from './useGameEvent.js';
  *
  * This hook implements the Bridge Pattern for dialogue management by:
  * 1. Subscribing to dialogue state changes via useGameEvent
- * 2. Providing dialogue actions that handle async complexity internally
+ * 2. Providing dialogue actions that report failures as results, not throws
  * 3. Ensuring React components never directly call GameCoordinator methods
- *
- * The hook encapsulates the async nature of dialogue operations while maintaining
- * the Bridge Pattern's separation between imperative game logic and declarative UI.
  *
  * @returns {Object} Dialogue state and actions
  *
@@ -22,8 +19,8 @@ import { useGameEvent } from './useGameEvent.js';
  * function DialoguePanel() {
  *   const { dialogueState, startDialogue, selectChoice, clearDialogue } = useDialogue();
  *
- *   const handleStartConversation = async () => {
- *     await startDialogue('wei_chen');
+ *   const handleStartConversation = () => {
+ *     startDialogue('wei_chen');
  *   };
  *
  *   return (
@@ -42,19 +39,17 @@ export function useDialogue() {
   /**
    * Start dialogue with an NPC
    *
-   * Handles the async complexity of dialogue initialization while maintaining
-   * Bridge Pattern integrity. The dialogue state updates are handled through
-   * the event system, not through the return value.
+   * The dialogue state updates are handled through the event system, not
+   * through the return value.
    *
    * @param {string} npcId - NPC identifier
    * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
-   * @returns {Promise<boolean>} Success status (true if dialogue started)
+   * @returns {boolean} Success status (true if dialogue started)
    */
   const startDialogue = useCallback(
-    async (npcId, nodeId = 'greeting') => {
+    (npcId, nodeId = 'greeting') => {
       try {
-        // Call the GameCoordinator public API method
-        await game.startDialogue(npcId, nodeId);
+        game.startDialogue(npcId, nodeId);
         return true;
       } catch (error) {
         console.error('Failed to start dialogue:', error);
@@ -67,19 +62,18 @@ export function useDialogue() {
   /**
    * Select a dialogue choice and advance conversation
    *
-   * Handles the async complexity of dialogue progression while maintaining
-   * Bridge Pattern integrity. The dialogue state updates are handled through
-   * the event system, not through the return value.
+   * The dialogue state updates are handled through the event system, not
+   * through the return value.
    *
    * @param {string} npcId - NPC identifier
    * @param {number} choiceIndex - Index of selected choice
    * @param {Object} [options] - e.g. { selections } for picker choices
-   * @returns {Promise<{success: boolean, reason?: string, message?: string, warning?: string}>}
+   * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
    */
   const selectChoice = useCallback(
-    async (npcId, choiceIndex, options) => {
+    (npcId, choiceIndex, options) => {
       try {
-        return await game.selectDialogueChoice(npcId, choiceIndex, options);
+        return game.selectDialogueChoice(npcId, choiceIndex, options);
       } catch (error) {
         console.error('Failed to select dialogue choice:', error);
         return { success: false };

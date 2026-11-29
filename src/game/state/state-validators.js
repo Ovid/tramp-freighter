@@ -479,7 +479,88 @@ export function validateStateStructure(state) {
     }
   }
 
+  // Later subsystems are optional (addStateDefaults fills an absent one), but
+  // one that is present must have the shape its readers assume
+  if (!isAbsentOr(state.missions, isValidMissions)) return false;
+  if (!isAbsentOr(state.stats, isValidStats)) return false;
+  if (!isAbsentOr(state.quests, isValidQuests)) return false;
+  if (!isAbsentOr(state.achievements, isPlainObject)) return false;
+  if (!isAbsentOr(state.preferences, isValidPreferences)) return false;
+  if (!isAbsentOr(state.player.finance, isValidFinance)) return false;
+
   return true;
+}
+
+const isPlainObject = (value) =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isOptional = (value, check) => value === undefined || check(value);
+
+// addStateDefaults fills a section that is null as well as one that is missing
+const isAbsentOr = (value, check) =>
+  value === undefined || value === null || check(value);
+
+const isNumber = (value) => typeof value === 'number';
+
+const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
+  (key) => key !== 'boardLastRefresh'
+);
+
+function isValidMissions(missions) {
+  return (
+    isPlainObject(missions) &&
+    MISSION_LISTS.every((key) => isOptional(missions[key], Array.isArray)) &&
+    isOptional(missions.boardLastRefresh, isNumber)
+  );
+}
+
+// Counters are checked only where present: a save from before one was added
+// lacks it
+function isValidStats(stats) {
+  return (
+    isPlainObject(stats) &&
+    Object.values(stats).every((count) => isNumber(count))
+  );
+}
+
+function isValidQuests(quests) {
+  return (
+    isPlainObject(quests) &&
+    Object.values(quests).every(
+      (quest) =>
+        isPlainObject(quest) &&
+        isNumber(quest.stage) &&
+        isOptional(quest.data, isPlainObject)
+    )
+  );
+}
+
+function isValidPreferences(preferences) {
+  return (
+    isPlainObject(preferences) &&
+    isOptional(
+      preferences.jumpWarningsEnabled,
+      (value) => typeof value === 'boolean'
+    ) &&
+    isOptional(
+      preferences.restrictedExplained,
+      (value) => typeof value === 'boolean'
+    ) &&
+    isOptional(
+      preferences.autoRotationSpeed,
+      (value) => value === null || isNumber(value)
+    )
+  );
+}
+
+// Fields are checked only where present: older saves lack lastBorrowDay
+function isValidFinance(finance) {
+  if (!isPlainObject(finance)) return false;
+  return Object.entries(finance).every(([key, value]) => {
+    if (key === 'borrowedThisPeriod') return typeof value === 'boolean';
+    if (key === 'lastBorrowDay') return value === null || isNumber(value);
+    return isNumber(value);
+  });
 }
 
 /**

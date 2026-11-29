@@ -508,3 +508,48 @@ purpose", were stated before the full path was traced).
   comment, commit or doc says why.
 - When correcting someone's list, sweep for it yourself (`grep "disabled={"`)
   rather than only auditing the entries they gave.
+
+## 2026-11-29: F-18, making dialogue synchronous
+
+**What went wrong in the proposal:**
+- It claimed tests that `await startDialogue(...)` would keep passing
+  because awaiting a plain value works. That was true for direct callers, but
+  four panel tests mock the facade with `mockRejectedValue`. Once the hook is
+  sync, its try/catch no longer catches a rejected promise.
+- It said option 2 had "no advantage" without probing. Option 2 does avoid
+  one extra `onClose` when a stale saved dialogue meets a failed start.
+
+**Guidance for future sessions:**
+- When changing a function from async to sync, grep the tests for
+  `mockRejectedValue`/`mockResolvedValue` on it, not just for `await`.
+  Mocks encode the old return type.
+- Say "no difference found" only after running at least one edge case that
+  separates the options; otherwise say "unchecked".
+- A comment that justifies code by pointing at a backlog entry goes stale
+  when the entry is resolved. Check that the entry still exists.
+
+## 2026-11-29: F-15, observability and logging
+
+**What went wrong in the proposal:**
+- It said moving the ErrorBoundary log to one place leaves "one log". React
+  itself logs every boundary-caught error (in dev and in production), so the
+  boundary's own console.error is already a duplicate.
+- It scoped "log-and-rethrow" to the two sites the report cited, and missed
+  the same pattern in game-animation.js and main.jsx (log, rethrow, then an
+  unhandled rejection that prints it again).
+- It treated "the browser already prints uncaught errors" as settled, which
+  it never checked, and used it to decline a global hook without looking for
+  paths only a hook could reach (rAF callbacks, click handlers, fire-and-forget
+  promises).
+- It didn't check that tests/setup.js fails on unmocked console output, so
+  making a log always print breaks tests that exercise that path.
+
+**Guidance for future sessions:**
+- Before removing or moving a log, check what the framework logs on the same
+  path (React's logCapturedError).
+- When a flaw cites two instances of a pattern, grep for the pattern itself
+  before proposing a fix scoped to the two.
+- Before declining a global handler, list the error paths that bypass every
+  local handler; "nothing to catch" has to be shown.
+- Changing a DEV-gated log to always-on: grep the tests that drive that path
+  for console spies, since the setup guard throws on unmocked output.

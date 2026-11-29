@@ -66,6 +66,17 @@ describe('selectChoice result shape', () => {
     expect(result.success).toBe(true);
   });
 
+  it('the game starts and advances dialogue without a promise', () => {
+    const display = game.startDialogue(NPC_ID, 'greeting');
+    expect(display).not.toBeInstanceOf(Promise);
+    expect(display.npcId).toBe(NPC_ID);
+
+    const choice = display.choices.find((c) => c.next);
+    const result = game.selectDialogueChoice(NPC_ID, choice.index);
+    expect(result).not.toBeInstanceOf(Promise);
+    expect(result.success).toBe(true);
+  });
+
   it('selectDialogueChoice returns { success } and stores the display', async () => {
     await game.startDialogue(NPC_ID, 'greeting');
     const choice = game.getDialogueState().display.choices.find((c) => c.next);

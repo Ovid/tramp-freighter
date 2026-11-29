@@ -617,6 +617,7 @@ export const COLE_DEBT_CONFIG = {
 export const DEFAULT_PREFERENCES = Object.freeze({
   jumpWarningsEnabled: true,
   autoRotationSpeed: null, // degrees per second; null = not chosen yet
+  restrictedExplained: false, // the trade panel's restricted goods hint was dismissed
 });
 
 /**
@@ -1359,6 +1360,7 @@ export const UI_CONFIG = {
 
   // Save system configuration
   MARK_DIRTY_DEBOUNCE_MS: 500, // Trailing debounce for markDirty auto-save
+  UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS: 10000, // One uncaught-error toast per window, so a repeating throw can't flood the screen
 
   // Mobile breakpoint (must match --breakpoint-mobile in CSS and @media queries)
   MOBILE_BREAKPOINT_PX: 600,
@@ -2155,6 +2157,8 @@ export const EVENT_NAMES = Object.freeze({
 
   // Errors
   SAVE_FAILED: 'saveFailed',
+  SAVES_SUSPENDED: 'savesSuspended',
+  UNEXPECTED_ERROR: 'unexpectedError',
 });
 
 /**
@@ -2166,7 +2170,7 @@ export const EVENT_NAMES = Object.freeze({
  *
  * Events NOT listed here are "direct-data" events: they pass data through
  * the event payload rather than extracting from state (e.g., ENCOUNTER_TRIGGERED,
- * CONDITION_WARNING, SAVE_FAILED, animation/signal events).
+ * CONDITION_WARNING, SAVE_FAILED, SAVES_SUSPENDED, UNEXPECTED_ERROR, animation/signal events).
  */
 export const EVENT_STATE_MAP = {
   // Player resources

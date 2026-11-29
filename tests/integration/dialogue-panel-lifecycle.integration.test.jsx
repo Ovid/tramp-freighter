@@ -360,9 +360,9 @@ describe('DialoguePanel Lifecycle', () => {
 
   describe('Failure handling', () => {
     it('closes the panel and clears dialogue when a choice throws', async () => {
-      vi.spyOn(game, 'selectDialogueChoice').mockRejectedValue(
-        new Error('choice failure')
-      );
+      vi.spyOn(game, 'selectDialogueChoice').mockImplementation(() => {
+        throw new Error('choice failure');
+      });
 
       render(
         <GameProvider game={game}>
@@ -382,9 +382,9 @@ describe('DialoguePanel Lifecycle', () => {
     });
 
     it('still lets the player close the panel when the dialogue fails to start', async () => {
-      vi.spyOn(game, 'startDialogue').mockRejectedValue(
-        new Error('start failure')
-      );
+      vi.spyOn(game, 'startDialogue').mockImplementation(() => {
+        throw new Error('start failure');
+      });
 
       render(
         <GameProvider game={game}>
@@ -412,9 +412,9 @@ describe('DialoguePanel Lifecycle', () => {
         );
 
       it('when the dialogue fails to start, and the panel closes', async () => {
-        vi.spyOn(game, 'startDialogue').mockRejectedValue(
-          new Error('start failure')
-        );
+        vi.spyOn(game, 'startDialogue').mockImplementation(() => {
+          throw new Error('start failure');
+        });
 
         renderWithToasts();
 
@@ -427,9 +427,9 @@ describe('DialoguePanel Lifecycle', () => {
       });
 
       it('when a choice fails, and the panel closes', async () => {
-        vi.spyOn(game, 'selectDialogueChoice').mockRejectedValue(
-          new Error('choice failure')
-        );
+        vi.spyOn(game, 'selectDialogueChoice').mockImplementation(() => {
+          throw new Error('choice failure');
+        });
         renderWithToasts();
         await screen.findByText('Wei Chen');
 

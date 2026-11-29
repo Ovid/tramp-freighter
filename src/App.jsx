@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Modal } from './components/Modal';
 import { NotificationContainer } from './components/NotificationContainer';
 import { useGame } from './context/GameContext';
 import { MobileProvider } from './context/MobileContext';
@@ -56,6 +57,8 @@ export default function App({ devMode = false }) {
   const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const saveFailedEvent = useGameEvent(EVENT_NAMES.SAVE_FAILED);
+  const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
+  const unexpectedError = useGameEvent(EVENT_NAMES.UNEXPECTED_ERROR);
 
   const {
     currentEncounter,
@@ -104,12 +107,24 @@ export default function App({ devMode = false }) {
     registerSetViewMode(setViewMode);
   }, [registerSetViewMode]);
 
+  // The context object is rebuilt on every toast change, but its methods are
+  // stable; depending on the whole object would re-show a stale event's
+  // notice each time one appears or fades
+  const showError = notificationCtx?.showError;
+  const showInfo = notificationCtx?.showInfo;
+
   // Surface save failures to the player
   useEffect(() => {
-    if (saveFailedEvent?.message && notificationCtx) {
-      notificationCtx.showError(saveFailedEvent.message);
+    if (saveFailedEvent?.message && showError) {
+      showError(saveFailedEvent.message);
     }
-  }, [saveFailedEvent, notificationCtx]);
+  }, [saveFailedEvent, showError]);
+
+  useEffect(() => {
+    if (unexpectedError?.message && showError) {
+      showError(unexpectedError.message);
+    }
+  }, [unexpectedError, showError]);
 
   // Move focus to the appropriate element when the view mode changes.
   // This ensures keyboard users maintain context across transitions.
@@ -168,18 +183,18 @@ export default function App({ devMode = false }) {
 
   // Exotic matter scanner feedback during docking
   useEffect(() => {
-    if (!game || !notificationCtx) return;
+    if (!game || !showInfo) return;
 
     const handleCollected = (data) => {
-      notificationCtx.showInfo(
+      showInfo(
         `Scanner: Exotic matter detected. Sample collected. [${data.count}/${data.total}]`
       );
     };
     const handleAlreadySampled = () => {
-      notificationCtx.showInfo('Scanner: Already scanned this station.');
+      showInfo('Scanner: Already scanned this station.');
     };
     const handleNotFound = () => {
-      notificationCtx.showInfo(
+      showInfo(
         'Scanner: No exotic matter here. Odds improve at the next distant station.'
       );
     };
@@ -198,7 +213,7 @@ export default function App({ devMode = false }) {
         handleAlreadySampled
       );
     };
-  }, [game, notificationCtx]);
+  }, [game, showInfo]);
 
   // Determine if system panel should be shown
   // Show when a system is selected (regardless of view mode)
@@ -400,6 +415,9 @@ export default function App({ devMode = false }) {
             </a>
           )}
 
+        {/* Outside the game-only tree so errors on the title screen are shown too */}
+        <NotificationContainer />
+
         {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
           <TitleScreen onStartGame={handleStartGame} />
@@ -441,7 +459,6 @@ export default function App({ devMode = false }) {
                 </nav>
                 <RumorAlert />
                 <AchievementToast />
-                <NotificationContainer />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {/* Station menu displayed when docked */}
@@ -596,6 +613,19 @@ export default function App({ devMode = false }) {
               )}
             </MobileProvider>
           )}
+
+        {/* Another tab owns the save now; writing on would overwrite it */}
+        <Modal
+          isOpen={Boolean(savesSuspended?.message)}
+          onClose={() => {}}
+          title="Game open in another tab"
+          showCloseButton={false}
+        >
+          <p>{savesSuspended?.message}</p>
+          <button className="menu-btn" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+        </Modal>
       </div>
     </ErrorBoundary>
   );

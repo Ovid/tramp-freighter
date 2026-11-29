@@ -5,10 +5,11 @@ import {
   waitFor,
   fireEvent,
   cleanup,
+  act,
 } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES, NOTIFICATION_CONFIG } from '../../src/game/constants.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 
@@ -158,6 +159,30 @@ describe('App Notification Integration', () => {
       expect(notification.closest('.notification')).toHaveClass(
         'notification-error'
       );
+    });
+
+    // Each toast change re-renders App; one failure must still mean one notice
+    it('shows the notice once, then it goes away', () => {
+      vi.useFakeTimers();
+      try {
+        renderApp();
+
+        act(() =>
+          game.emit(EVENT_NAMES.SAVE_FAILED, {
+            message: 'Storage quota exceeded',
+          })
+        );
+        act(() =>
+          vi.advanceTimersByTime(
+            NOTIFICATION_CONFIG.DEFAULT_ERROR_DURATION +
+              NOTIFICATION_CONFIG.FADE_DURATION
+          )
+        );
+
+        expect(screen.queryByText(/Storage quota exceeded/)).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

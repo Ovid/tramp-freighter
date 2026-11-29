@@ -5,7 +5,7 @@
  * Tests migration from v1.0.0 to v2.0.0 save format
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
@@ -270,6 +270,8 @@ describe('Save/Load Migration System', () => {
    * is rejected and returns null rather than crashing.
    */
   it('should reject save with corrupted Phase 2 data', () => {
+    // A rejected save is logged in every build
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     // Create a save with corrupted Phase 2 fields
     const corruptedState = {
       player: {
@@ -329,6 +331,8 @@ describe('Save/Load Migration System', () => {
    * Verifies that corrupted cargo purchase metadata is detected and rejected.
    */
   it('should reject save with corrupted cargo metadata', () => {
+    // A rejected save is logged in every build
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     const corruptedCargoState = {
       player: {
         credits: 1000,
@@ -380,6 +384,8 @@ describe('Save/Load Migration System', () => {
    * Verifies that corrupted price knowledge structure is detected and rejected.
    */
   it('should reject save with corrupted price knowledge', () => {
+    // A rejected save is logged in every build
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     const corruptedPriceKnowledgeState = {
       player: {
         credits: 1000,
@@ -430,6 +436,8 @@ describe('Save/Load Migration System', () => {
    * Verifies that corrupted active events structure is detected and rejected.
    */
   it('should reject save with corrupted active events', () => {
+    // A rejected save is logged in every build
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     const corruptedEventsState = {
       player: {
         credits: 1000,

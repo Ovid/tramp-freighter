@@ -28,6 +28,7 @@ vi.mock('../../src/hooks/useTradeActions', () => ({
     getCargoUsed: () => 0,
     getCargoRemaining: () => 20,
     recordVisitedPrices: vi.fn(),
+    dismissRestrictedHint: vi.fn(),
     getCurrentSystemPrices: () => ({
       food: 10,
       water: 8,
