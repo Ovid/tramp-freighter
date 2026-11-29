@@ -645,7 +645,10 @@ export class GameCoordinator {
       migratedState.player.credits = 0;
     }
 
-    if (!validateStateStructure(migratedState)) {
+    if (
+      !validateStateStructure(migratedState) ||
+      !this.starData.some((s) => s.id === migratedState.player.currentSystem)
+    ) {
       return {
         success: false,
         reason: 'Save data failed structure validation',
