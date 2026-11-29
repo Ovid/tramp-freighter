@@ -387,11 +387,11 @@ describe('TradingManager coverage', () => {
     it('returns failure for zero or negative quantity', () => {
       expect(gsm.tradingManager.sellGood(0, 0)).toEqual({
         success: false,
-        reason: 'Quantity must be positive',
+        reason: 'Quantity must be a positive whole number',
       });
       expect(gsm.tradingManager.sellGood(0, -1)).toEqual({
         success: false,
-        reason: 'Quantity must be positive',
+        reason: 'Quantity must be a positive whole number',
       });
     });
 

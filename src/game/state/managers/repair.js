@@ -100,7 +100,9 @@ export class RepairManager extends BaseManager {
     // 3. Check credits (player can fix by earning money)
     // 4. Check if would exceed max (player can fix by reducing amount)
 
-    if (amount <= 0) {
+    // Fractional amounts are fine (conditions are fractional), but NaN
+    // passes every comparison below
+    if (!Number.isFinite(amount) || amount <= 0) {
       return { valid: false, reason: 'Repair amount must be positive' };
     }
 
@@ -397,7 +399,7 @@ export class RepairManager extends BaseManager {
         };
       }
 
-      if (donation.amount <= 0) {
+      if (!Number.isFinite(donation.amount) || donation.amount <= 0) {
         return { valid: false, reason: 'Donation amount must be positive' };
       }
 

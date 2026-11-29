@@ -140,7 +140,7 @@ export class TradingManager extends BaseManager {
   validateSell(stackIndex, quantity) {
     const cargo = this.capabilities.getShipCargo();
 
-    if (stackIndex < 0 || stackIndex >= cargo.length) {
+    if (!Number.isInteger(stackIndex) || !cargo[stackIndex]) {
       return { valid: false, reason: 'Invalid cargo stack' };
     }
 
@@ -151,8 +151,11 @@ export class TradingManager extends BaseManager {
       return { valid: false, reason: 'Mission cargo cannot be sold' };
     }
 
-    if (quantity <= 0) {
-      return { valid: false, reason: 'Quantity must be positive' };
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return {
+        valid: false,
+        reason: 'Quantity must be a positive whole number',
+      };
     }
 
     const salePrice = this.getCurrentSystemPrices()[stack.good];

@@ -407,22 +407,6 @@ the actions stop taking it as an argument.
 
 Found during rethink on the single-source action checks change.
 
-## Repair and sell checks accept malformed numbers
-
-`validateRepair` in `src/game/state/managers/repair.js` accepts an `amount`
-of `NaN` (every comparison is false), so a repair would write `NaN` into
-credits. `validateSell` in `src/game/state/managers/trading.js` does not check
-that `stackIndex` is a whole number, so `validateSell(0.5, 1)` throws on
-`stack.missionId`. `validateSell` also checks `quantity` only with
-`quantity <= 0`, so a fractional quantity (`sellGood(0, 0.5)` leaves 9.5
-units) or `NaN` (written into credits) passes, though `validateBuy` requires a
-whole number. `validateCannibalize` in `repair.js` likewise accepts a donation
-`amount` of `NaN`. The panels never send these values.
-
-Possible fix: reuse the positive-whole-number check the cargo transfers use.
-
-Found during rethink on the single-source action checks change.
-
 ## Two critical systems share one set of cannibalize sliders
 
 The repair panel keeps one slider value per donor system. When two systems
