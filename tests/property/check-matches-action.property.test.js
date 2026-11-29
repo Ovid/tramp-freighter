@@ -9,11 +9,19 @@
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { COMMODITY_TYPES } from '../../src/game/constants.js';
-import { createTestGame } from '../test-utils.js';
+import {
+  COMMODITY_TYPES,
+  INTELLIGENCE_CONFIG,
+} from '../../src/game/constants.js';
+import { createTestGame, TEST_STAR_DATA } from '../test-utils.js';
 
 const SYSTEMS = ['hull', 'engine', 'lifeSupport'];
-const arbCondition = fc.integer({ min: 0, max: 100 });
+
+// Half critical, so the emergency patch and cannibalize paths are common
+const arbCondition = fc.oneof(
+  fc.integer({ min: 0, max: 20 }),
+  fc.integer({ min: 21, max: 100 })
+);
 const arbShip = fc.record({
   hull: arbCondition,
   engine: arbCondition,
@@ -36,68 +44,109 @@ function expectAgreement(check, result) {
   if (!check.valid) expect(result.reason).toBe(check.reason);
 }
 
+/**
+ * Asserts that `run` gives an action result agreeing with its check for
+ * every generated input. Fails as well if the inputs never reach an allowed
+ * or never reach a refused outcome, since the comparison then proves little.
+ *
+ * @param {Array} arbitraries - fast-check arbitraries for `run`'s arguments
+ * @param {function(...*): {check: Object, result: Object}} run
+ */
+function assertAgreement(arbitraries, run) {
+  const seen = { allowed: 0, refused: 0 };
+  fc.assert(
+    fc.property(...arbitraries, (...args) => {
+      const { check, result } = run(...args);
+      expectAgreement(check, result);
+      seen[check.valid ? 'allowed' : 'refused'] += 1;
+    }),
+    { numRuns: 300 }
+  );
+  expect(seen.allowed).toBeGreaterThan(0);
+  expect(seen.refused).toBeGreaterThan(0);
+}
+
 describe('Property: check matches action', () => {
   it('validateRepair agrees with repairShipSystem', () => {
-    fc.assert(
-      fc.property(
-        arbShip,
-        fc.constantFrom(...SYSTEMS),
-        fc.integer({ min: -5, max: 105 }),
-        (ship, system, amount) => {
-          const game = gameWith(ship);
-          const check = game.validateRepair(system, amount, ship.discount);
-          const result = game.repairShipSystem(system, amount, ship.discount);
-          expectAgreement(check, result);
-        }
-      ),
-      { numRuns: 300 }
+    assertAgreement(
+      [arbShip, fc.constantFrom(...SYSTEMS), fc.integer({ min: -5, max: 105 })],
+      (ship, system, amount) => {
+        const game = gameWith(ship);
+        return {
+          check: game.validateRepair(system, amount, ship.discount),
+          result: game.repairShipSystem(system, amount, ship.discount),
+        };
+      }
     );
   });
 
   it('validateRepairAll agrees with repairAll', () => {
-    fc.assert(
-      fc.property(arbShip, (ship) => {
-        const game = gameWith(ship);
-        const check = game.validateRepairAll(ship.discount);
-        const result = game.repairAll(ship.discount);
-        expectAgreement(check, result);
-      }),
-      { numRuns: 300 }
-    );
+    assertAgreement([arbShip], (ship) => {
+      const game = gameWith(ship);
+      return {
+        check: game.validateRepairAll(ship.discount),
+        result: game.repairAll(ship.discount),
+      };
+    });
   });
 
   it('validateEmergencyPatch agrees with applyEmergencyPatch', () => {
-    fc.assert(
-      fc.property(arbShip, fc.constantFrom(...SYSTEMS), (ship, system) => {
-        const game = gameWith(ship);
-        const check = game.validateEmergencyPatch(system, ship.discount);
-        const result = game.applyEmergencyPatch(system, ship.discount);
-        expectAgreement(check, result);
-      }),
-      { numRuns: 300 }
-    );
+    assertAgreement([arbShip, fc.constantFrom(...SYSTEMS)], (ship, system) => {
+      const game = gameWith(ship);
+      return {
+        check: game.validateEmergencyPatch(system, ship.discount),
+        result: game.applyEmergencyPatch(system, ship.discount),
+      };
+    });
   });
 
-  it('validateCannibalize agrees with cannibalizeSystem', () => {
-    fc.assert(
-      fc.property(
-        arbShip,
-        fc.constantFrom(...SYSTEMS),
-        fc.array(
-          fc.record({
-            system: fc.constantFrom(...SYSTEMS),
-            amount: fc.integer({ min: -5, max: 80 }),
-          }),
-          { maxLength: 3 }
-        ),
-        (ship, target, donations) => {
-          const game = gameWith(ship);
-          const check = game.validateCannibalize(target, donations);
-          const result = game.cannibalizeSystem(target, donations);
-          expectAgreement(check, result);
-        }
+  // Mostly one donation per system, as the panel sends; sometimes any list,
+  // to reach the repeated-donor and self-donation refusals
+  const arbDonations = fc.oneof(
+    {
+      weight: 4,
+      arbitrary: fc.subarray(SYSTEMS, { minLength: 1 }).chain((systems) =>
+        fc.tuple(
+          ...systems.map((system) =>
+            fc.record({
+              system: fc.constant(system),
+              amount: fc.integer({ min: -2, max: 40 }),
+            })
+          )
+        )
       ),
-      { numRuns: 300 }
+    },
+    {
+      weight: 1,
+      arbitrary: fc.array(
+        fc.record({
+          system: fc.constantFrom(...SYSTEMS),
+          amount: fc.integer({ min: -5, max: 80 }),
+        }),
+        { maxLength: 3 }
+      ),
+    }
+  );
+
+  // Random donations rarely add up, so half the cases give every donor the
+  // most the game's plan allows
+  it('validateCannibalize agrees with cannibalizeSystem', () => {
+    assertAgreement(
+      [arbShip, fc.constantFrom(...SYSTEMS), arbDonations, fc.boolean()],
+      (ship, target, randomDonations, followPlan) => {
+        const game = gameWith(ship);
+        const plan = game.getCannibalizePlan(target);
+        const donations =
+          followPlan && plan
+            ? plan.donors
+                .filter(({ max }) => max > 0)
+                .map(({ system, max }) => ({ system, amount: max }))
+            : randomDonations;
+        return {
+          check: game.validateCannibalize(target, donations),
+          result: game.cannibalizeSystem(target, donations),
+        };
+      }
     );
   });
 
@@ -125,24 +174,71 @@ describe('Property: check matches action', () => {
     );
   });
 
+  it('validateRumorPurchase agrees with purchaseRumor', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: INTELLIGENCE_CONFIG.PRICES.RUMOR * 2 }),
+        fc.constantFrom(0, 0.1, 0.15),
+      ],
+      (credits, discount) => {
+        const game = createTestGame();
+        game.state.player.credits = credits;
+        return {
+          check: game.validateRumorPurchase(discount),
+          result: game.purchaseRumor(discount),
+        };
+      }
+    );
+  });
+
+  it('validateIntelligencePurchase agrees with purchaseIntelligence', () => {
+    assertAgreement(
+      [
+        fc.constantFrom(...TEST_STAR_DATA.map((s) => s.id), 99999),
+        fc.integer({ min: 0, max: 300 }),
+        fc.constantFrom(0, 0.1, 0.15),
+        fc.boolean(),
+      ],
+      (systemId, credits, discount, current) => {
+        const game = createTestGame();
+        game.state.player.credits = credits;
+        if (current) {
+          game.state.world.priceKnowledge[systemId] = {
+            lastVisit: 0,
+            prices: {},
+            source: INTELLIGENCE_CONFIG.SOURCES.VISITED,
+          };
+        }
+        return {
+          check: game.validateIntelligencePurchase(systemId, discount),
+          result: game.purchaseIntelligence(systemId, discount),
+        };
+      }
+    );
+  });
+
+  // Weighted toward real stacks and small quantities so most cases reach
+  // the later checks; the rest cover bad indices, bad quantities, mission
+  // cargo and a good with no market price
+  const arbGood = fc.oneof(
+    { weight: 9, arbitrary: fc.constantFrom(...COMMODITY_TYPES) },
+    { weight: 1, arbitrary: fc.constant('unpriced') }
+  );
   const arbHold = fc.record({
     credits: fc.integer({ min: 0, max: 3000 }),
     cargo: fc.array(
       fc.record({
-        good: fc.constantFrom(...COMMODITY_TYPES),
+        good: arbGood,
         qty: fc.integer({ min: 1, max: 30 }),
-        mission: fc.boolean(),
+        mission: fc.constantFrom(false, false, false, true),
       }),
-      { maxLength: 3 }
+      { minLength: 1, maxLength: 3 }
     ),
     hidden: fc.array(
-      fc.record({
-        good: fc.constantFrom(...COMMODITY_TYPES),
-        qty: fc.integer({ min: 1, max: 8 }),
-      }),
-      { maxLength: 2 }
+      fc.record({ good: arbGood, qty: fc.integer({ min: 1, max: 4 }) }),
+      { minLength: 1, maxLength: 2 }
     ),
-    smugglerPanels: fc.boolean(),
+    smugglerPanels: fc.constantFrom(true, true, true, false),
   });
 
   function gameWithHold({ credits, cargo, hidden, smugglerPanels }) {
@@ -160,76 +256,64 @@ describe('Property: check matches action', () => {
     return game;
   }
 
-  const arbQty = fc.integer({ min: -2, max: 60 });
-  const arbIndex = fc.integer({ min: -1, max: 3 });
+  const arbQty = fc.oneof(
+    { weight: 4, arbitrary: fc.integer({ min: 1, max: 12 }) },
+    { weight: 1, arbitrary: fc.integer({ min: -2, max: 60 }) }
+  );
+  const arbIndex = fc.oneof(
+    { weight: 4, arbitrary: fc.integer({ min: 0, max: 1 }) },
+    { weight: 1, arbitrary: fc.constantFrom(-1, 5) }
+  );
 
   it('validateBuy agrees with buyGood', () => {
-    fc.assert(
-      fc.property(
-        arbHold,
-        fc.constantFrom(...COMMODITY_TYPES),
-        arbQty,
-        (hold, good, qty) => {
-          const game = gameWithHold(hold);
-          expectAgreement(game.validateBuy(good, qty), game.buyGood(good, qty));
-        }
-      ),
-      { numRuns: 300 }
-    );
+    assertAgreement([arbHold, arbGood, arbQty], (hold, good, qty) => {
+      const game = gameWithHold(hold);
+      return {
+        check: game.validateBuy(good, qty),
+        result: game.buyGood(good, qty),
+      };
+    });
   });
 
   it('getMaxBuyQuantity is the largest quantity validateBuy accepts', () => {
     fc.assert(
-      fc.property(
-        arbHold,
-        fc.constantFrom(...COMMODITY_TYPES),
-        (hold, good) => {
-          const game = gameWithHold(hold);
-          const max = game.getMaxBuyQuantity(good);
-          if (max > 0) expect(game.validateBuy(good, max).valid).toBe(true);
-          expect(game.validateBuy(good, max + 1).valid).toBe(false);
-        }
-      ),
+      fc.property(arbHold, arbGood, (hold, good) => {
+        const game = gameWithHold(hold);
+        const max = game.getMaxBuyQuantity(good);
+        if (max > 0) expect(game.validateBuy(good, max).valid).toBe(true);
+        expect(game.validateBuy(good, max + 1).valid).toBe(false);
+      }),
       { numRuns: 300 }
     );
   });
 
   it('validateSell agrees with sellGood', () => {
-    fc.assert(
-      fc.property(arbHold, arbIndex, arbQty, (hold, index, qty) => {
-        const game = gameWithHold(hold);
-        expectAgreement(
-          game.validateSell(index, qty),
-          game.sellGood(index, qty)
-        );
-      }),
-      { numRuns: 300 }
-    );
+    assertAgreement([arbHold, arbIndex, arbQty], (hold, index, qty) => {
+      const game = gameWithHold(hold);
+      return {
+        check: game.validateSell(index, qty),
+        result: game.sellGood(index, qty),
+      };
+    });
   });
 
   it('validateMoveToHidden agrees with moveToHiddenCargo', () => {
-    fc.assert(
-      fc.property(arbHold, arbIndex, arbQty, (hold, index, qty) => {
-        const game = gameWithHold(hold);
-        expectAgreement(
-          game.validateMoveToHidden(index, qty),
-          game.moveToHiddenCargo(index, qty)
-        );
-      }),
-      { numRuns: 300 }
-    );
+    assertAgreement([arbHold, arbIndex, arbQty], (hold, index, qty) => {
+      const game = gameWithHold(hold);
+      return {
+        check: game.validateMoveToHidden(index, qty),
+        result: game.moveToHiddenCargo(index, qty),
+      };
+    });
   });
 
   it('validateMoveToRegular agrees with moveToRegularCargo', () => {
-    fc.assert(
-      fc.property(arbHold, arbIndex, arbQty, (hold, index, qty) => {
-        const game = gameWithHold(hold);
-        expectAgreement(
-          game.validateMoveToRegular(index, qty),
-          game.moveToRegularCargo(index, qty)
-        );
-      }),
-      { numRuns: 300 }
-    );
+    assertAgreement([arbHold, arbIndex, arbQty], (hold, index, qty) => {
+      const game = gameWithHold(hold);
+      return {
+        check: game.validateMoveToRegular(index, qty),
+        result: game.moveToRegularCargo(index, qty),
+      };
+    });
   });
 });
