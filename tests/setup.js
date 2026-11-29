@@ -55,16 +55,21 @@ for (const method of ['warn', 'error']) {
   };
   console[method] = wrappers[method];
 }
-beforeEach(() => {
-  unexpectedConsole.length = 0;
-});
-afterEach(() => {
-  Object.assign(console, wrappers);
+// Output from module load or beforeAll lands before the first test.
+const failOnUnexpectedConsole = () => {
   if (unexpectedConsole.length > 0) {
     const lines = unexpectedConsole.splice(0);
     throw new Error(`Unmocked console output:\n${lines.join('\n')}`);
   }
+};
+beforeEach(failOnUnexpectedConsole);
+afterEach(() => {
+  Object.assign(console, wrappers);
+  failOnUnexpectedConsole();
 });
+// Vitest 1 runs same-level hooks in parallel, so this catches an afterAll
+// inside a describe but not one at the top of a test file.
+afterAll(failOnUnexpectedConsole);
 
 // Mock window.matchMedia for components using useMobileLayout
 if (typeof window !== 'undefined' && !window.matchMedia) {
