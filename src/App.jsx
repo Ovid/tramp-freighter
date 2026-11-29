@@ -45,7 +45,7 @@ import { getPageTitle, VIEW_MODES } from './view-modes.js';
  * React Migration Spec: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 25.1, 25.2, 25.3, 25.4, 25.5, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 48.1, 48.7
  *
  * @param {Object} props
- * @param {boolean} [props.devMode] - Whether dev mode is enabled (from .dev file check)
+ * @param {boolean} [props.devMode] - Whether dev mode is enabled (a dev build with a .dev file; see initDevMode)
  */
 export default function App({ devMode = false }) {
   const game = useGame();

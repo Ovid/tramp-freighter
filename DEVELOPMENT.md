@@ -246,7 +246,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 **Wiping a save during development:**
 1. DevTools → Application → Local Storage → `http://localhost:5173` → delete the `trampFreighterSave` key. Or:
 2. From the browser console: `localStorage.removeItem('trampFreighterSave')`.
-3. The Dev Admin panel (gear icon, when a `.dev` file is present at the repo root — `touch .dev` to enable; it's in `.gitignore`) has a clear-save button.
+3. The Dev Admin panel (gear icon) has a clear-save button. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it.
 
 **Testing:** `tests/setup.js` provides a `localStorage` mock so tests do not pollute the host environment. Integration tests that exercise save/load should reset the mock between cases.
 
