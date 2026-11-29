@@ -1459,6 +1459,14 @@ export class GameCoordinator {
     return this.repairManager.applyEmergencyPatch(systemType, discount);
   }
 
+  getCannibalizePlan(targetType) {
+    return this.repairManager.getCannibalizePlan(targetType);
+  }
+
+  validateCannibalize(targetType, donations) {
+    return this.repairManager.validateCannibalize(targetType, donations);
+  }
+
   cannibalizeSystem(targetType, donations) {
     return this.repairManager.cannibalizeSystem(targetType, donations);
   }

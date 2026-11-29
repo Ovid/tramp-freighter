@@ -76,4 +76,51 @@ describe('Property: check matches action', () => {
       { numRuns: 300 }
     );
   });
+
+  it('validateCannibalize agrees with cannibalizeSystem', () => {
+    fc.assert(
+      fc.property(
+        arbShip,
+        fc.constantFrom(...SYSTEMS),
+        fc.array(
+          fc.record({
+            system: fc.constantFrom(...SYSTEMS),
+            amount: fc.integer({ min: -5, max: 80 }),
+          }),
+          { maxLength: 3 }
+        ),
+        (ship, target, donations) => {
+          const game = gameWith(ship);
+          const check = game.validateCannibalize(target, donations);
+          const result = game.cannibalizeSystem(target, donations);
+          expectAgreement(check, result);
+        }
+      ),
+      { numRuns: 300 }
+    );
+  });
+
+  it('a cannibalize plan is accepted at its limits and refused below them', () => {
+    fc.assert(
+      fc.property(arbShip, fc.constantFrom(...SYSTEMS), (ship, target) => {
+        const game = gameWith(ship);
+        const plan = game.getCannibalizePlan(target);
+        fc.pre(plan !== null);
+        const all = plan.donors
+          .filter(({ max }) => max > 0)
+          .map(({ system, max }) => ({ system, amount: max }));
+        expect(game.validateCannibalize(target, all).valid).toBe(true);
+
+        const short = plan.donors.map(({ system }) => ({ system, amount: 0 }));
+        short[0].amount = plan.required - 1;
+        expect(
+          game.validateCannibalize(
+            target,
+            short.filter((d) => d.amount > 0)
+          ).valid
+        ).toBe(false);
+      }),
+      { numRuns: 300 }
+    );
+  });
 });

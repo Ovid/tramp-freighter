@@ -9,6 +9,34 @@ import {
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Returns the whole points donors must give to lift a system at
+ * `targetCondition` to the emergency patch target, rounded up.
+ *
+ * @param {number} targetCondition - Condition of the system being patched
+ * @returns {number}
+ */
+function requiredDonation(targetCondition) {
+  return Math.ceil(
+    (REPAIR_CONFIG.EMERGENCY_PATCH_TARGET - targetCondition) *
+      REPAIR_CONFIG.CANNIBALIZE_WASTE_MULTIPLIER
+  );
+}
+
+/**
+ * Returns the most whole points a donor at `donorCondition` can give without
+ * falling below the donor floor.
+ *
+ * @param {number} donorCondition - Condition of the donor system
+ * @returns {number}
+ */
+function maxDonation(donorCondition) {
+  return Math.max(
+    0,
+    Math.floor(donorCondition - REPAIR_CONFIG.CANNIBALIZE_DONOR_MIN)
+  );
+}
+
+/**
  * RepairManager - Manages ship repair operations
  *
  * Handles all repair-related operations including:
@@ -271,10 +299,10 @@ export class RepairManager extends BaseManager {
       return { success: false, reason: validation.reason };
     }
 
-    const condition = this.capabilities.getShipCondition();
-
-    const newConditions = { ...condition };
-    newConditions[systemType] = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET;
+    const newConditions = {
+      ...this.capabilities.getShipCondition(),
+      [systemType]: REPAIR_CONFIG.EMERGENCY_PATCH_TARGET,
+    };
 
     this.capabilities.updateShipCondition(
       newConditions.hull,
@@ -292,6 +320,118 @@ export class RepairManager extends BaseManager {
   }
 
   /**
+   * Returns how much donors must give to patch `targetType`, and the most each
+   * healthy donor can give, both in whole percentage points.
+   *
+   * Returns null when `targetType` is not critical, or when its donors
+   * together cannot cover the requirement.
+   *
+   * @param {string} targetType - One of: 'hull', 'engine', 'lifeSupport'
+   * @returns {{required: number, donors: Array<{system: string, max: number}>}|null}
+   */
+  getCannibalizePlan(targetType) {
+    const condition = this.capabilities.getShipCondition();
+    if (
+      !REPAIR_CONFIG.SYSTEMS.includes(targetType) ||
+      condition[targetType] > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+    ) {
+      return null;
+    }
+
+    const required = requiredDonation(condition[targetType]);
+    const donors = REPAIR_CONFIG.SYSTEMS.filter(
+      (system) =>
+        system !== targetType &&
+        condition[system] > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+    ).map((system) => ({ system, max: maxDonation(condition[system]) }));
+    const available = donors.reduce((sum, donor) => sum + donor.max, 0);
+
+    return available < required ? null : { required, donors };
+  }
+
+  /**
+   * Returns whether cannibalizeSystem would accept these donations, and why
+   * not.
+   *
+   * @param {string} targetType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {Array<{system: string, amount: number}>} donations - At most one per system
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateCannibalize(targetType, donations) {
+    const systemDisplayNames = {
+      hull: 'Hull',
+      engine: 'Engine',
+      lifeSupport: 'Life Support',
+    };
+
+    if (!REPAIR_CONFIG.SYSTEMS.includes(targetType)) {
+      return { valid: false, reason: 'Invalid system type' };
+    }
+
+    const condition = this.capabilities.getShipCondition();
+    const currentTargetCondition = condition[targetType];
+
+    if (currentTargetCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
+      return {
+        valid: false,
+        reason: `${targetType} is not critically damaged`,
+      };
+    }
+
+    const donorSystems = new Set(donations.map((d) => d.system));
+    // Each donation is checked against the donor's condition alone, so a
+    // repeated donor could take it below the floor
+    if (donorSystems.size < donations.length) {
+      return { valid: false, reason: 'Each system can donate only once' };
+    }
+
+    for (const donation of donations) {
+      if (!REPAIR_CONFIG.SYSTEMS.includes(donation.system)) {
+        return { valid: false, reason: 'Invalid donor system type' };
+      }
+
+      if (donation.system === targetType) {
+        return {
+          valid: false,
+          reason: `${systemDisplayNames[donation.system]} cannot donate to itself`,
+        };
+      }
+
+      if (donation.amount <= 0) {
+        return { valid: false, reason: 'Donation amount must be positive' };
+      }
+
+      const donorCondition = condition[donation.system];
+
+      if (donorCondition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
+        return {
+          valid: false,
+          reason: `${systemDisplayNames[donation.system]} is critically damaged and cannot donate`,
+        };
+      }
+
+      if (donation.amount > maxDonation(donorCondition)) {
+        return {
+          valid: false,
+          reason: `${systemDisplayNames[donation.system]} would fall below minimum safe condition`,
+        };
+      }
+    }
+
+    const totalDonated = donations.reduce((sum, d) => sum + d.amount, 0);
+    const required = requiredDonation(currentTargetCondition);
+
+    if (totalDonated < required) {
+      return {
+        valid: false,
+        reason: `Total donated (${totalDonated}) is insufficient — need at least ${required}`,
+      };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Cannibalize healthy systems to patch a critically damaged one
    *
    * Sacrifices condition from donor systems to bring a critical system to
@@ -303,78 +443,15 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string | null }
    */
   cannibalizeSystem(targetType, donations) {
-    const validSystems = ['hull', 'engine', 'lifeSupport'];
-    const systemDisplayNames = {
-      hull: 'Hull',
-      engine: 'Engine',
-      lifeSupport: 'Life Support',
+    const validation = this.validateCannibalize(targetType, donations);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
+    const newConditions = {
+      ...this.capabilities.getShipCondition(),
+      [targetType]: REPAIR_CONFIG.EMERGENCY_PATCH_TARGET,
     };
-
-    if (!validSystems.includes(targetType)) {
-      return { success: false, reason: 'Invalid system type' };
-    }
-
-    const condition = this.capabilities.getShipCondition();
-    const currentTargetCondition = condition[targetType];
-
-    if (currentTargetCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-      return {
-        success: false,
-        reason: `${targetType} is not critically damaged`,
-      };
-    }
-
-    for (const donation of donations) {
-      if (!validSystems.includes(donation.system)) {
-        return { success: false, reason: 'Invalid donor system type' };
-      }
-
-      if (donation.system === targetType) {
-        return {
-          success: false,
-          reason: `${systemDisplayNames[donation.system]} cannot donate to itself`,
-        };
-      }
-
-      if (donation.amount <= 0) {
-        return { success: false, reason: 'Donation amount must be positive' };
-      }
-
-      const donorCondition = condition[donation.system];
-
-      if (donorCondition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-        return {
-          success: false,
-          reason: `${systemDisplayNames[donation.system]} is critically damaged and cannot donate`,
-        };
-      }
-
-      if (
-        donorCondition - donation.amount <
-        REPAIR_CONFIG.CANNIBALIZE_DONOR_MIN
-      ) {
-        return {
-          success: false,
-          reason: `${systemDisplayNames[donation.system]} would fall below minimum safe condition`,
-        };
-      }
-    }
-
-    const totalDonated = donations.reduce((sum, d) => sum + d.amount, 0);
-    const amountNeeded =
-      REPAIR_CONFIG.EMERGENCY_PATCH_TARGET - currentTargetCondition;
-    const requiredDonation =
-      amountNeeded * REPAIR_CONFIG.CANNIBALIZE_WASTE_MULTIPLIER;
-
-    if (totalDonated < requiredDonation) {
-      return {
-        success: false,
-        reason: `Total donated (${totalDonated}) is insufficient — need at least ${requiredDonation}`,
-      };
-    }
-
-    const newConditions = { ...condition };
-    newConditions[targetType] = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET;
 
     for (const donation of donations) {
       newConditions[donation.system] -= donation.amount;

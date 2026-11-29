@@ -15,6 +15,8 @@ import { useGameAction } from '../../src/hooks/useGameAction.js';
 
 function createMockGame() {
   return {
+    validateCannibalize: vi.fn(),
+    getCannibalizePlan: vi.fn(),
     validateEmergencyPatch: vi.fn(),
     validateRepairAll: vi.fn(),
     validateRepair: vi.fn(),
@@ -150,6 +152,7 @@ describe('Domain Action Hooks', () => {
     const EXPECTED_METHODS = [
       'applyEmergencyPatch',
       'cannibalizeSystem',
+      'getCannibalizePlan',
       'getFuelPrice',
       'getRepairAllCost',
       'getRepairCost',
@@ -160,6 +163,7 @@ describe('Domain Action Hooks', () => {
       'repair',
       'repairAll',
       'updateShipName',
+      'validateCannibalize',
       'validateEmergencyPatch',
       'validateRefuel',
       'validateRepair',
@@ -187,6 +191,18 @@ describe('Domain Action Hooks', () => {
       expect(mockGame.validateEmergencyPatch).toHaveBeenCalledWith(
         'engine',
         0.05
+      );
+    });
+
+    it('delegates the cannibalize plan and check to game', () => {
+      const { result } = renderHook(() => useShipActions(), { wrapper });
+      const donations = [{ system: 'engine', amount: 5 }];
+      result.current.getCannibalizePlan('hull');
+      result.current.validateCannibalize('hull', donations);
+      expect(mockGame.getCannibalizePlan).toHaveBeenCalledWith('hull');
+      expect(mockGame.validateCannibalize).toHaveBeenCalledWith(
+        'hull',
+        donations
       );
     });
 
@@ -514,6 +530,7 @@ describe('Domain Action Hooks', () => {
         'dock',
         'executeJump',
         'getActiveMissions',
+        'getCannibalizePlan',
         'getCompletableMissions',
         'getCurrentSystemPrices',
         'getDebtInfo',
@@ -548,6 +565,7 @@ describe('Domain Action Hooks', () => {
         'updateCredits',
         'updatePassengerSatisfaction',
         'updateShipName',
+        'validateCannibalize',
         'validateEmergencyPatch',
         'validateIntelligencePurchase',
         'validateRefuel',

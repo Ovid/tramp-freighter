@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { RepairPanel } from '@features/repair/RepairPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -53,5 +53,37 @@ describe('RepairPanel follows the game checks', () => {
     expect(
       screen.getByRole('button', { name: /Emergency Patch Engine/ })
     ).toBeInTheDocument();
+  });
+
+  it('builds the cannibalize controls from the game plan and its check', () => {
+    const game = renderDamagedShip();
+    vi.spyOn(game, 'getCannibalizePlan').mockImplementation((system) =>
+      system === 'engine'
+        ? { required: 7, donors: [{ system: 'hull', max: 9 }] }
+        : null
+    );
+    const check = vi
+      .spyOn(game, 'validateCannibalize')
+      .mockReturnValue({ valid: true, reason: null });
+    const cannibalize = vi
+      .spyOn(game, 'cannibalizeSystem')
+      .mockReturnValue({ success: true, reason: null });
+
+    render(<RepairPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const slider = screen.getByRole('slider', { name: 'Cannibalize Hull' });
+    expect(slider).toHaveAttribute('max', '9');
+    expect(screen.getAllByRole('slider')).toHaveLength(1);
+    fireEvent.change(slider, { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: /Cannibalize \(/ }));
+
+    expect(check).toHaveBeenCalledWith('engine', [
+      { system: 'hull', amount: 3 },
+    ]);
+    expect(cannibalize).toHaveBeenCalledWith('engine', [
+      { system: 'hull', amount: 3 },
+    ]);
   });
 });

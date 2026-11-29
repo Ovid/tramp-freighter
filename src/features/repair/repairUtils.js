@@ -1,5 +1,3 @@
-import { REPAIR_CONFIG } from '@game/constants.js';
-
 /**
  * Get display name for a system type
  *
@@ -37,40 +35,4 @@ export function getSystemCondition(condition, systemType) {
     default:
       return 0;
   }
-}
-
-/**
- * Check if a system is at or below the critical damage threshold
- *
- * @param {number} condition - Current condition percentage
- * @returns {boolean} True if critically damaged
- */
-export function isSystemCritical(condition) {
-  return condition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD;
-}
-
-/**
- * Calculate total donation required to bring a system from its current
- * condition to EMERGENCY_PATCH_TARGET, accounting for waste multiplier
- *
- * @param {number} currentCondition - Current condition of the target system
- * @returns {number} Total percentage points donors must sacrifice
- */
-export function calculateCannibalizeRequired(currentCondition) {
-  const needed = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET - currentCondition;
-  if (needed <= 0) return 0;
-  return Math.ceil(needed * REPAIR_CONFIG.CANNIBALIZE_WASTE_MULTIPLIER);
-}
-
-/**
- * Calculate maximum donation a system can give without going below donor floor
- *
- * @param {number} donorCondition - Current condition of donor system
- * @returns {number} Maximum percentage points available to donate
- */
-export function calculateMaxDonation(donorCondition) {
-  return Math.max(
-    0,
-    Math.floor(donorCondition - REPAIR_CONFIG.CANNIBALIZE_DONOR_MIN)
-  );
 }

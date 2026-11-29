@@ -26,6 +26,9 @@ export function useShipActions() {
         game.validateEmergencyPatch(systemType, discount),
       applyEmergencyPatch: (systemType, discount) =>
         game.applyEmergencyPatch(systemType, discount),
+      getCannibalizePlan: (targetType) => game.getCannibalizePlan(targetType),
+      validateCannibalize: (targetType, donations) =>
+        game.validateCannibalize(targetType, donations),
       cannibalizeSystem: (targetType, donations) =>
         game.cannibalizeSystem(targetType, donations),
       purchaseUpgrade: (upgradeId) => game.purchaseUpgrade(upgradeId),
