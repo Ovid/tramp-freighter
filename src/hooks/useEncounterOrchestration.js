@@ -150,6 +150,13 @@ export function useEncounterOrchestration(
         outcome = game.resolveEncounter(currentEncounter, choice);
       }
 
+      // The panel's gate should have kept this choice off. The game changed
+      // nothing, so the player stays on the choice screen and picks again.
+      if (outcome.refused) {
+        notificationCtx?.showError(outcome.reason);
+        return;
+      }
+
       // Failed negotiation escalates to combat — skip applying empty outcome
       if (outcome.escalate) {
         setCurrentEncounter({
