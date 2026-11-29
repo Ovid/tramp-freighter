@@ -1,21 +1,16 @@
-// 1. External libraries
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 
-// 3. Components
 import App from './App';
 import { GameProvider } from './context/GameContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { initDevMode } from './game/constants';
-// 4. Data/constants
 import { STAR_DATA } from './game/data/star-data';
 import { WORMHOLE_DATA } from './game/data/wormhole-data';
 import { NavigationSystem } from './game/game-navigation';
-// 2. Internal modules (game logic, state management)
 import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
 
-// 5. Styles (CSS imports)
 import '@css/base.css';
 import '@css/custom-select.css';
 import '@css/hud.css';
