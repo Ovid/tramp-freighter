@@ -9,12 +9,32 @@ import { SAVE_KEY } from '@game/constants.js';
  *
  * The storage event fires only in other tabs, so one arriving for the save
  * means another tab now owns it; writing on would overwrite its progress.
+ * A page restored from the back/forward cache checks the save itself.
  *
  * @param {{flushSave: () => void, suspendSaves: () => void}} game
  * @param {Window} win
  * @returns {() => void} Removes the listeners
  */
 export function registerPersistenceLifecycle(game, win) {
+  // What the save held as this page left; a page restored from the
+  // back/forward cache never received the storage events sent while away
+  let saveAtHide;
+  const readSave = () => {
+    try {
+      return win.localStorage.getItem(SAVE_KEY);
+    } catch {
+      // Unreadable storage cannot show another tab's write; the saves
+      // themselves report the failure
+      return undefined;
+    }
+  };
+  const flushAndRemember = () => {
+    game.flushSave();
+    saveAtHide = readSave();
+  };
+  const suspendIfChangedWhileCached = (event) => {
+    if (event.persisted && readSave() !== saveAtHide) game.suspendSaves();
+  };
   const flush = () => game.flushSave();
   const flushWhenHidden = () => {
     if (win.document.visibilityState === 'hidden') flush();
@@ -24,12 +44,14 @@ export function registerPersistenceLifecycle(game, win) {
     if (event.key === SAVE_KEY || event.key === null) game.suspendSaves();
   };
 
-  win.addEventListener('pagehide', flush);
+  win.addEventListener('pagehide', flushAndRemember);
+  win.addEventListener('pageshow', suspendIfChangedWhileCached);
   win.document.addEventListener('visibilitychange', flushWhenHidden);
   win.addEventListener('storage', suspendIfSaveChanged);
 
   return () => {
-    win.removeEventListener('pagehide', flush);
+    win.removeEventListener('pagehide', flushAndRemember);
+    win.removeEventListener('pageshow', suspendIfChangedWhileCached);
     win.document.removeEventListener('visibilitychange', flushWhenHidden);
     win.removeEventListener('storage', suspendIfSaveChanged);
   };

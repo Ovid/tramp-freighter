@@ -13,6 +13,7 @@ describe('registerPersistenceLifecycle', () => {
 
   afterEach(() => {
     unregister();
+    vi.restoreAllMocks();
   });
 
   it('flushes the pending save when the page is hidden for unload', () => {
@@ -44,5 +45,52 @@ describe('registerPersistenceLifecycle', () => {
     // clear() in another tab reports a null key
     window.dispatchEvent(new StorageEvent('storage', { key: null }));
     expect(game.suspendSaves).toHaveBeenCalledTimes(2);
+  });
+
+  // A page in the back/forward cache misses the storage events sent meanwhile
+  describe('returning from the back/forward cache', () => {
+    const pageshow = (persisted) =>
+      Object.assign(new Event('pageshow'), { persisted });
+
+    afterEach(() => localStorage.clear());
+
+    it('suspends saving if the save changed while the page was away', () => {
+      localStorage.setItem(SAVE_KEY, 'mine');
+      window.dispatchEvent(new Event('pagehide'));
+      localStorage.setItem(SAVE_KEY, 'other tab');
+
+      window.dispatchEvent(pageshow(true));
+
+      expect(game.suspendSaves).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps saving if the save is unchanged, or the page was not cached', () => {
+      localStorage.setItem(SAVE_KEY, 'mine');
+      window.dispatchEvent(new Event('pagehide'));
+      window.dispatchEvent(pageshow(true));
+
+      localStorage.setItem(SAVE_KEY, 'other tab');
+      window.dispatchEvent(pageshow(false));
+
+      expect(game.suspendSaves).not.toHaveBeenCalled();
+    });
+
+    it('raises no error when storage is unreadable', () => {
+      vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+        throw new Error('denied');
+      });
+
+      // A listener's throw is reported as a window error, not rethrown
+      const onError = vi.fn((event) => event.preventDefault());
+      window.addEventListener('error', onError);
+      try {
+        window.dispatchEvent(new Event('pagehide'));
+        window.dispatchEvent(pageshow(true));
+      } finally {
+        window.removeEventListener('error', onError);
+      }
+      expect(onError).not.toHaveBeenCalled();
+      expect(game.flushSave).toHaveBeenCalledTimes(1);
+    });
   });
 });
