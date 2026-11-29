@@ -72,6 +72,9 @@ describe('useGameEvent safety net', () => {
   });
 
   it('after unmount, emits neither re-render nor warn', () => {
+    const listeners = () =>
+      game.subscribers[EVENT_NAMES.CREDITS_CHANGED].length;
+    const listenersBefore = listeners();
     const renders = vi.fn();
     const { unmount } = show(EVENT_NAMES.CREDITS_CHANGED, renders);
     unmount();
@@ -80,6 +83,7 @@ describe('useGameEvent safety net', () => {
 
     act(() => game.updateCredits(999));
 
+    expect(listeners()).toBe(listenersBefore);
     expect(renders).toHaveBeenCalledTimes(count);
     expect(errorSpy).not.toHaveBeenCalled();
   });
