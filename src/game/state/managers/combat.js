@@ -27,8 +27,6 @@ export class CombatManager extends BaseManager {
    * @returns {Object} Combat outcome with success, costs, rewards, and description
    */
   resolveCombatChoice(encounter, choice) {
-    this.validateState();
-
     const stateView = this._buildStateView();
 
     const rng = this._nextRoll();

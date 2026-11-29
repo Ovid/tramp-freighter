@@ -386,7 +386,7 @@ How it is built:
 - **Status:** Fixed
 - **Status reason:** The path-alias half was fixed before this session in d0c8eb74 (every ../ import in src replaced with an alias, and lint now bans ../). This session: VIEW_MODES and the page titles moved into src/view-modes.js, keyed on VIEW_MODES. App.jsx and useEncounterOrchestration import it, the "must match" copy is gone, and src/game no longer holds a UI concept.
 - **Status date:** 2026-11-29 09:25 UTC
-- **Status commit:** PENDING
+- **Status commit:** ea519bc6
 
 ### [F-17] Module-level mutable state, and grab-bag modules
 - **Category:** 1 Global mutable state (also 11 Low cohesion, 29 Utility dumping ground)
@@ -418,6 +418,10 @@ How it is built:
   - `package.json:33` and `knip.json:13`.
   - `src/context/StarmapContext.jsx:25-30` ("process.env.NODE_ENV === 'test'").
 - **Found by:** Security & Code Quality, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. The coordinator and useDialogue stay async on purpose, and a comment says why (DialoguePanel's mount-time auto-close timing; see docs/backlog.md). http-server and its knip ignore are removed.
+- **Status date:** 2026-11-29 09:50 UTC
+- **Status commit:** PENDING
 
 ### [F-19] Some event payloads are live mutated references, which React's Object.is check treats as unchanged
 - **Category:** 24 Inconsistent API contracts

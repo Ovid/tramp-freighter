@@ -54,8 +54,6 @@ export class NegotiationManager extends BaseManager {
    * @returns {Object} Negotiation outcome with success, costs, rewards, and description
    */
   resolveNegotiation(encounter, choice) {
-    this.validateState();
-
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
@@ -264,7 +262,6 @@ export class NegotiationManager extends BaseManager {
    * @returns {boolean} True if ship has trade cargo with qty > 0
    */
   hasTradeCargoForPirates() {
-    this.validateState();
     const cargo = this.capabilities.getShipCargo();
     return cargo.some((item) => item.qty > 0);
   }

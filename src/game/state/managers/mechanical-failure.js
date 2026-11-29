@@ -22,8 +22,6 @@ export class MechanicalFailureManager extends BaseManager {
    * @returns {Object|null} Failure object with type and severity, or null if no failure
    */
   checkMechanicalFailure() {
-    this.validateState();
-
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
@@ -71,8 +69,6 @@ export class MechanicalFailureManager extends BaseManager {
    * @returns {Object} Failure resolution outcome with success, costs, and description
    */
   resolveMechanicalFailure(failureType, choice) {
-    this.validateState();
-
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),

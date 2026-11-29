@@ -97,16 +97,6 @@ describe('BaseManager log/warn gap coverage', () => {
     });
   });
 
-  // ── validateState() is a no-op in capability mode ──
-
-  describe('validateState() in capability mode', () => {
-    it('does not throw (no-op)', () => {
-      class DangerManager extends BaseManager {}
-      const manager = new DangerManager(makeCapabilities());
-      expect(() => manager.validateState()).not.toThrow();
-    });
-  });
-
   // ── Capabilities stored through subclass ──
 
   describe('capability storage through subclass', () => {

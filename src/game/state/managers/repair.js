@@ -55,8 +55,6 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   repairShipSystem(systemType, amount, discount = 0) {
-    this.validateState();
-
     // Validate system type
     const validSystems = ['hull', 'engine', 'lifeSupport'];
     if (!validSystems.includes(systemType)) {
@@ -141,8 +139,6 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string | null }
    */
   repairAll(discount = 0) {
-    this.validateState();
-
     const cost = this.getRepairAllCost(discount);
     if (cost === 0) {
       return {
@@ -205,8 +201,6 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string | null }
    */
   applyEmergencyPatch(systemType, discount = 0) {
-    this.validateState();
-
     const validSystems = ['hull', 'engine', 'lifeSupport'];
     if (!validSystems.includes(systemType)) {
       return { success: false, reason: 'Invalid system type' };
@@ -256,8 +250,6 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string | null }
    */
   cannibalizeSystem(targetType, donations) {
-    this.validateState();
-
     const validSystems = ['hull', 'engine', 'lifeSupport'];
     const systemDisplayNames = {
       hull: 'Hull',
@@ -356,8 +348,6 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { available: boolean, maxHullPercent: number, reason: string | null }
    */
   canGetFreeRepair(npcId) {
-    this.validateState();
-
     // Validate NPC ID
     this.capabilities.validateAndGetNPCData(npcId);
 
@@ -418,8 +408,6 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, repairedPercent: number, message: string }
    */
   applyFreeRepair(npcId, hullDamagePercent) {
-    this.validateState();
-
     // Validate with canGetFreeRepair
     const availability = this.canGetFreeRepair(npcId);
     if (!availability.available) {

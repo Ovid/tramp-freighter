@@ -94,8 +94,6 @@ export class RefuelManager extends BaseManager {
    * @throws {Error} If refuel would reduce fuel (critical bug detection)
    */
   refuel(amount, discount = 0) {
-    this.validateState();
-
     const currentFuel = this.capabilities.getShipFuel();
     const credits = this.capabilities.getCredits();
     const systemId = this.capabilities.getCurrentSystem();

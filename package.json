@@ -34,7 +34,6 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "fast-check": "^3.15.0",
     "globals": "^16.5.0",
-    "http-server": "^14.1.1",
     "jscpd": "^5.4.3",
     "jsdom": "^23.0.0",
     "knip": "^5.84.1",

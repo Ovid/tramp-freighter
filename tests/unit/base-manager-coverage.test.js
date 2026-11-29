@@ -35,12 +35,6 @@ describe('BaseManager coverage', () => {
     });
   });
 
-  describe('validateState', () => {
-    it('does not throw (no-op in capability mode)', () => {
-      expect(() => manager.validateState()).not.toThrow();
-    });
-  });
-
   describe('log', () => {
     it('logs with class name prefix in dev mode', () => {
       // DEV_MODE is imported from constants, may not be true in test

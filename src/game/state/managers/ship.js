@@ -117,8 +117,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   addQuirk(quirkId) {
-    this.validateState();
-
     const quirk = SHIP_CONFIG.QUIRKS[quirkId];
     if (!quirk) {
       return { success: false, reason: 'Unknown quirk' };
@@ -145,8 +143,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   removeQuirk(quirkId) {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
     const index = ship.quirks.indexOf(quirkId);
     if (index === -1) {
@@ -187,8 +183,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   addUpgrade(upgradeId) {
-    this.validateState();
-
     if (!this.getUpgradeDefinition(upgradeId)) {
       return { success: false, reason: 'Unknown upgrade' };
     }
@@ -237,8 +231,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   removeUpgrade(upgradeId) {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
     const index = ship.upgrades.indexOf(upgradeId);
     if (index === -1) {
@@ -285,8 +277,6 @@ export class ShipManager extends BaseManager {
    * @param {string} newName - New ship name (will be sanitized)
    */
   updateShipName(newName) {
-    this.validateState();
-
     const sanitized = sanitizeShipName(newName);
     const ship = this.capabilities.getOwnState();
     ship.name = sanitized;
@@ -305,8 +295,6 @@ export class ShipManager extends BaseManager {
    * @param {number} lifeSupport - Life support condition percentage
    */
   updateShipCondition(hull, engine, lifeSupport) {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
 
     // Clamp all values to valid range
@@ -343,8 +331,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { hull, engine, lifeSupport }
    */
   getShipCondition() {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
     return {
       hull: ship.hull,
@@ -407,8 +393,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { valid: boolean, reason: string }
    */
   validateUpgradePurchase(upgradeId) {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
     const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
 
@@ -436,8 +420,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   purchaseUpgrade(upgradeId) {
-    this.validateState();
-
     // Validate purchase
     const validation = this.validateUpgradePurchase(upgradeId);
     if (!validation.valid) {
@@ -496,8 +478,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} Ship capabilities with all upgrades applied
    */
   calculateShipCapabilities() {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
     const baseCapabilities = {
       fuelCapacity: SHIP_CONFIG.FUEL_CAPACITY,
@@ -550,8 +530,6 @@ export class ShipManager extends BaseManager {
    * @returns {number} Maximum fuel capacity
    */
   getFuelCapacity() {
-    this.validateState();
-
     const capabilities = this.calculateShipCapabilities();
     return capabilities.fuelCapacity;
   }
@@ -566,8 +544,6 @@ export class ShipManager extends BaseManager {
    * @returns {Array} Array of hidden cargo stacks
    */
   getHiddenCargo() {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
     return ship.hiddenCargo;
   }
@@ -585,7 +561,6 @@ export class ShipManager extends BaseManager {
    *   be read-only views
    */
   updateHiddenCargo(newHiddenCargo) {
-    this.validateState();
     const hold = newHiddenCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().hiddenCargo = hold;
     this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, hold);
@@ -614,8 +589,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   moveToHiddenCargo(cargoIndex, qty) {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
 
     // By index, not good name: stacks can share a good (e.g. two missions)
@@ -668,8 +641,6 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   moveToRegularCargo(hiddenIndex, qty) {
-    this.validateState();
-
     const ship = this.capabilities.getOwnState();
 
     if (!ship.hiddenCargo[hiddenIndex]) {
@@ -736,7 +707,6 @@ export class ShipManager extends BaseManager {
   }
 
   removeCargoForMission(goodType, quantity) {
-    this.validateState();
     const ship = this.capabilities.getOwnState();
     const relevantStacks = ship.cargo.filter((c) => c.good === goodType);
     const totalAvailable = relevantStacks.reduce((sum, c) => sum + c.qty, 0);

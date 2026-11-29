@@ -22,8 +22,6 @@ export class InspectionManager extends BaseManager {
    * @returns {Object} Inspection outcome with success, costs, rewards, and description
    */
   resolveInspection(choice) {
-    this.validateState();
-
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),

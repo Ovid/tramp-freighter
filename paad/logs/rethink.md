@@ -379,3 +379,29 @@ Lucky (most other premises held but were checked only after proposing).
   side effect in the option.
 - For "the bundler will drop X" claims, build a scratch copy and grep the
   output before recommending.
+
+## 2026-11-29 — F-18 dialogue async removal options (fix-architecture, ovid/architecture)
+
+**Verdict:** Lucky, plus a grounded defect in the recommended option. The
+premises held (no import cycle, no overrides of `validateState`, a single
+caller chain, exactly 4 tests to change, option 2 needs no test changes), but
+none was checked before I recommended. The premise that mattered most, that
+removing async doesn't change `DialoguePanel`'s mount timing, was never
+stated.
+
+**What went wrong:** The recommended option removed an async boundary. That
+moved a ref write from after a microtask to before the first effect pass. The
+panel then stayed open only because the hook's initial value is a live,
+in-place-mutated object. A scratch-copy experiment found this. Reading the
+code didn't.
+
+**Guidance for future sessions:**
+- When an option removes `async` or `await` from a UI path, list each effect
+  and ref in the consuming component, and say what runs before and after the
+  first commit, both today and after the change. Then run the change in a
+  scratch copy against the frozen tests before recommending it.
+- "Only N tests change" is a claim. Prove it by applying the change in a
+  scratch copy and running the full suite, not by grepping for mocks.
+- A sync `try/catch` around a call that used to be awaited silently turns any
+  future rejection into success. Name this whenever an option drops an
+  `await` inside a `try`.
