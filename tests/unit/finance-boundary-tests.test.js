@@ -104,7 +104,8 @@ describe('Finance Boundary Tests', () => {
       state.player.debt = 0; // No debt so no withholding complicates things
       state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
-      const result = gsm.sellGood(0, 5, 20);
+      gsm.state.world.currentSystemPrices.grain = 20;
+      const result = gsm.sellGood(0, 5);
 
       expect(result.success).toBe(true);
       // Stack should be completely removed, not left with qty 0
@@ -117,7 +118,7 @@ describe('Finance Boundary Tests', () => {
       const state = gsm.state;
       state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
-      const result = gsm.sellGood(0, 0, 20);
+      const result = gsm.sellGood(0, 0);
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/positive/i);

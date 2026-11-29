@@ -72,7 +72,7 @@ describe('Price locking prevents intra-system arbitrage', () => {
     expect(cargoStack).toBeDefined();
 
     const sellQuantity = cargoStack.qty;
-    game.sellGood(0, sellQuantity, initialGrainPrice);
+    game.sellGood(0, sellQuantity);
 
     // Verify market conditions were updated (surplus created)
     const marketConditions = state.world.marketConditions;
@@ -109,7 +109,7 @@ describe('Price locking prevents intra-system arbitrage', () => {
     );
     expect(cargoStackIndex).toBeGreaterThanOrEqual(0);
 
-    const result = game.sellGood(cargoStackIndex, buyQuantity, orePrice);
+    const result = game.sellGood(cargoStackIndex, buyQuantity);
 
     const creditsAfterSell = game.getState().player.credits;
     const debtAfterSell = game.getState().player.debt;

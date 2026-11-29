@@ -1369,8 +1369,8 @@ export class GameCoordinator {
     return this.tradingManager.buyGood(goodType, quantity);
   }
 
-  sellGood(stackIndex, quantity, salePrice) {
-    return this.tradingManager.sellGood(stackIndex, quantity, salePrice);
+  sellGood(stackIndex, quantity) {
+    return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
   // ========================================================================

@@ -70,15 +70,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       const currentDay = game.state.player.daysElapsed;
       const activeEvents = game.state.world.activeEvents || [];
       const marketConditions = game.state.world.marketConditions;
-      const grainPrice = TradingSystem.calculatePrice(
-        'grain',
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
 
-      const sellResult = game.sellGood(0, 20, grainPrice);
+      const sellResult = game.sellGood(0, 20);
 
       expect(sellResult.success).toBe(true);
       expect(game.state.ship.cargo.length).toBe(0); // Cargo empty after selling all
@@ -164,18 +157,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       await game.executeJump(1);
 
       // Sell initial grain
-      const currentSystem = STAR_DATA.find((s) => s.id === 1);
-      const currentDay = game.state.player.daysElapsed;
-      const activeEvents = game.state.world.activeEvents || [];
-      const marketConditions = game.state.world.marketConditions;
-      const grainPrice = TradingSystem.calculatePrice(
-        'grain',
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
-      game.sellGood(0, 20, grainPrice);
+      game.sellGood(0, 20);
 
       const creditsAfterSale = game.state.player.credits;
 
@@ -400,18 +382,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       localStorage.clear();
 
       // Execute trade
-      const currentSystem = STAR_DATA.find((s) => s.id === 0);
-      const currentDay = game.state.player.daysElapsed;
-      const activeEvents = game.state.world.activeEvents || [];
-      const marketConditions = game.state.world.marketConditions;
-      const grainPrice = TradingSystem.calculatePrice(
-        'grain',
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
-      game.sellGood(0, 10, grainPrice);
+      game.sellGood(0, 10);
       game.flushSave();
 
       // Verify save exists
@@ -485,18 +456,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
 
       // Step 1: Sell initial grain at Sol
-      const solSystem = STAR_DATA.find((s) => s.id === 0);
-      let currentDay = game.state.player.daysElapsed;
-      let activeEvents = game.state.world.activeEvents || [];
-      let marketConditions = game.state.world.marketConditions;
-      const solGrainPrice = TradingSystem.calculatePrice(
-        'grain',
-        solSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
-      game.sellGood(0, 20, solGrainPrice);
+      game.sellGood(0, 20);
 
       // Step 2: Buy ore at Sol
       game.buyGood('ore', 20);
@@ -505,18 +465,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       await game.executeJump(1);
 
       // Step 4: Sell ore at Alpha Centauri
-      const alphaSystem = STAR_DATA.find((s) => s.id === 1);
-      currentDay = game.state.player.daysElapsed;
-      activeEvents = game.state.world.activeEvents || [];
-      marketConditions = game.state.world.marketConditions;
-      const alphaOrePrice = TradingSystem.calculatePrice(
-        'ore',
-        alphaSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
-      game.sellGood(0, 20, alphaOrePrice);
+      game.sellGood(0, 20);
 
       // Step 5: Buy grain at Alpha Centauri
       game.buyGood('grain', 20);
@@ -525,7 +474,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       await game.executeJump(0);
 
       // Step 7: Sell grain at Sol
-      game.sellGood(0, 20, solGrainPrice);
+      game.sellGood(0, 20);
 
       const finalCredits = game.state.player.credits;
 

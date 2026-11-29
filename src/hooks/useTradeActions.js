@@ -13,8 +13,7 @@ export function useTradeActions() {
   return useMemo(
     () => ({
       buyGood: (goodType, quantity) => game.buyGood(goodType, quantity),
-      sellGood: (stackIndex, quantity, salePrice) =>
-        game.sellGood(stackIndex, quantity, salePrice),
+      sellGood: (stackIndex, quantity) => game.sellGood(stackIndex, quantity),
       getCurrentSystemPrices: () => game.getCurrentSystemPrices(),
       recordVisitedPrices: () => game.recordVisitedPrices(),
       calculateTradeWithholding: (amount) =>

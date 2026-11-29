@@ -72,14 +72,14 @@ describe('State ownership safety net', () => {
     it('selling part of a stack lowers it, selling the rest removes it, and the hold is announced each time', () => {
       game.updateCargo([stack('grain', 10), stack('ore', 4)]);
 
-      expect(game.sellGood(0, 3, 20).success).toBe(true);
+      expect(game.sellGood(0, 3).success).toBe(true);
       expect(hold()).toEqual([
         { good: 'grain', qty: 7, missionId: undefined },
         { good: 'ore', qty: 4, missionId: undefined },
       ]);
       expect(lastCargoEvent()).toEqual(hold());
 
-      expect(game.sellGood(0, 7, 20).success).toBe(true);
+      expect(game.sellGood(0, 7).success).toBe(true);
       expect(hold()).toEqual([{ good: 'ore', qty: 4, missionId: undefined }]);
       expect(lastCargoEvent()).toEqual(hold());
     });

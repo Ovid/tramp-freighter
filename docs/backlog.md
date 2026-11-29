@@ -392,16 +392,3 @@ safety net in `tests/integration/dialogue-panel-safety-net.integration.test.jsx`
 deliberately does not pin the count. A start that throws calls `onClose` once.
 
 Found while writing the F-20/F-18 safety net (2026-11-29).
-
-## sellGood trusts the caller's sale price
-
-`buyGood` in `src/game/state/managers/trading.js` now reads the locked market
-price itself, but `sellGood(stackIndex, quantity, salePrice)` still credits
-`quantity * salePrice` from its caller after only a `Number.isFinite` check.
-TradePanel passes the locked price today, so this is not a live bug, but the
-buy and sell sides now trust different things.
-
-Possible fix: drop `salePrice` and read `getCurrentSystemPrices()[stack.good]`
-inside `sellGood`, as `buyGood` does.
-
-Found by agentic-review on `ovid/architecture` (2026-11-29), paad backlog id `39c95467`.

@@ -265,7 +265,7 @@ describe('Visited price recording', () => {
 
     // Make some trades to create market conditions
     game.buyGood('grain', 10);
-    game.sellGood(0, 5, lockedPrices.grain);
+    game.sellGood(0, 5);
 
     // Verify market conditions changed
     const marketConditions = state.world.marketConditions;

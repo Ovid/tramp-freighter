@@ -366,11 +366,11 @@ describe('TradingManager coverage', () => {
     });
 
     it('returns failure for invalid stack index', () => {
-      expect(gsm.tradingManager.sellGood(-1, 5, 80)).toEqual({
+      expect(gsm.tradingManager.sellGood(-1, 5)).toEqual({
         success: false,
         reason: 'Invalid cargo stack',
       });
-      expect(gsm.tradingManager.sellGood(99, 5, 80)).toEqual({
+      expect(gsm.tradingManager.sellGood(99, 5)).toEqual({
         success: false,
         reason: 'Invalid cargo stack',
       });
@@ -378,32 +378,32 @@ describe('TradingManager coverage', () => {
 
     it('returns failure for mission cargo', () => {
       gsm.state.ship.cargo[0].missionId = 'mission_123';
-      expect(gsm.tradingManager.sellGood(0, 5, 80)).toEqual({
+      expect(gsm.tradingManager.sellGood(0, 5)).toEqual({
         success: false,
         reason: 'Mission cargo cannot be sold',
       });
     });
 
     it('returns failure for zero or negative quantity', () => {
-      expect(gsm.tradingManager.sellGood(0, 0, 80)).toEqual({
+      expect(gsm.tradingManager.sellGood(0, 0)).toEqual({
         success: false,
         reason: 'Quantity must be positive',
       });
-      expect(gsm.tradingManager.sellGood(0, -1, 80)).toEqual({
+      expect(gsm.tradingManager.sellGood(0, -1)).toEqual({
         success: false,
         reason: 'Quantity must be positive',
       });
     });
 
     it('returns failure when selling more than available', () => {
-      expect(gsm.tradingManager.sellGood(0, 20, 80)).toEqual({
+      expect(gsm.tradingManager.sellGood(0, 20)).toEqual({
         success: false,
         reason: 'Not enough quantity in stack',
       });
     });
 
     it('adds revenue to credits on success', () => {
-      const result = gsm.tradingManager.sellGood(0, 5, 80);
+      const result = gsm.tradingManager.sellGood(0, 5);
       expect(result.success).toBe(true);
       expect(result.totalRevenue).toBe(400);
       expect(result.profitMargin).toBe(30);
@@ -411,25 +411,25 @@ describe('TradingManager coverage', () => {
     });
 
     it('removes stack when fully sold', () => {
-      gsm.tradingManager.sellGood(0, 10, 80);
+      gsm.tradingManager.sellGood(0, 10);
       expect(gsm.state.ship.cargo).toHaveLength(0);
     });
 
     it('reduces quantity when partially sold', () => {
-      gsm.tradingManager.sellGood(0, 3, 80);
+      gsm.tradingManager.sellGood(0, 3);
       expect(gsm.state.ship.cargo[0].qty).toBe(7);
     });
 
     it('updates stats on sale', () => {
       gsm.state.stats = { cargoHauled: 0, creditsEarned: 0 };
-      gsm.tradingManager.sellGood(0, 5, 80);
+      gsm.tradingManager.sellGood(0, 5);
       expect(gsm.state.stats.cargoHauled).toBe(5);
       expect(gsm.state.stats.creditsEarned).toBe(400);
     });
 
     it('updates market conditions with positive quantity (surplus)', () => {
       const systemId = gsm.state.player.currentSystem;
-      gsm.tradingManager.sellGood(0, 5, 80);
+      gsm.tradingManager.sellGood(0, 5);
       expect(gsm.state.world.marketConditions[systemId].ore).toBe(5);
     });
   });

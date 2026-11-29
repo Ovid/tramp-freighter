@@ -149,8 +149,8 @@ export function TradePanel({ onClose }) {
     }
   };
 
-  const handleSellStack = (stackIndex, quantity, salePrice) => {
-    const saleOutcome = sellGood(stackIndex, quantity, salePrice);
+  const handleSellStack = (stackIndex, quantity) => {
+    const saleOutcome = sellGood(stackIndex, quantity);
 
     if (!saleOutcome.success) {
       throw new Error(`Sale failed: ${saleOutcome.reason}`);
@@ -353,17 +353,13 @@ export function TradePanel({ onClose }) {
                             <button
                               className="sell-btn"
                               disabled={stack.qty < 1}
-                              onClick={() =>
-                                handleSellStack(index, 1, currentPrice)
-                              }
+                              onClick={() => handleSellStack(index, 1)}
                             >
                               Sell 1
                             </button>
                             <button
                               className="sell-btn"
-                              onClick={() =>
-                                handleSellStack(index, stack.qty, currentPrice)
-                              }
+                              onClick={() => handleSellStack(index, stack.qty)}
                             >
                               Sell All ({stack.qty})
                             </button>

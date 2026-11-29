@@ -53,7 +53,7 @@ describe('sellGood emits new cargo array reference', () => {
     // Set up prices so we can sell
     state.world.currentSystemPrices = { ore: 20 };
 
-    gsm.sellGood(0, 5, 20);
+    gsm.sellGood(0, 5);
 
     // The emitted cargo must be a different reference so React re-renders
     expect(emittedCargo).not.toBe(cargoBefore);

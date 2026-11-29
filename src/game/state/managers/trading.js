@@ -96,9 +96,16 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Execute a sale transaction from a specific cargo stack
+   * Execute a sale from a cargo stack at the system's locked market price.
+   *
+   * The price is read here rather than taken from the caller, so the payout
+   * is always the price the trade panel shows and never a caller's number.
+   *
+   * @param {number} stackIndex - Index of the stack in the ship's cargo
+   * @param {number} quantity - Units to sell
+   * @returns {{success: boolean, reason?: string, withheld?: number}}
    */
-  sellGood(stackIndex, quantity, salePrice) {
+  sellGood(stackIndex, quantity) {
     const cargo = this.capabilities.getShipCargo();
 
     // Validate sale constraints
@@ -117,6 +124,7 @@ export class TradingManager extends BaseManager {
       return { success: false, reason: 'Quantity must be positive' };
     }
 
+    const salePrice = this.getCurrentSystemPrices()[stack.good];
     // A missing price would write NaN into credits permanently
     if (!Number.isFinite(salePrice)) {
       return { success: false, reason: 'This good has no market price' };

@@ -95,10 +95,10 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
         let sellGoodCalled = false;
         let sellGoodArgs = null;
         const originalSellGood = game.sellGood.bind(game);
-        game.sellGood = (stackIndex, quantity, salePrice) => {
+        game.sellGood = (...args) => {
           sellGoodCalled = true;
-          sellGoodArgs = { stackIndex, quantity, salePrice };
-          return originalSellGood(stackIndex, quantity, salePrice);
+          sellGoodArgs = args;
+          return originalSellGood(...args);
         };
 
         // Render TradePanel
@@ -112,10 +112,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
 
         // Verify sellGood was called
         expect(sellGoodCalled).toBe(true);
-        expect(sellGoodArgs).toBeTruthy();
-        expect(sellGoodArgs.stackIndex).toBe(0);
-        expect(sellGoodArgs.quantity).toBe(1);
-        expect(sellGoodArgs.salePrice).toBeGreaterThan(0);
+        expect(sellGoodArgs).toEqual([0, 1]);
       }),
       { numRuns: 100 }
     );
