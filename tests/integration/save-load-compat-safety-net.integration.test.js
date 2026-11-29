@@ -4,6 +4,7 @@ import { NavigationSystem } from '@game/game-navigation.js';
 import { createDefaultMissionState } from '@game/state/state-validators.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import {
   SAVE_KEY,
   SAVE_FORMAT_VERSION,
@@ -129,6 +130,9 @@ describe('save loading compatibility', () => {
 
     expect(game.getLoadError()).toBeNull();
     expect(game.getActiveQuests()).toEqual([]);
+    expect(Object.keys(loaded.quests).sort()).toEqual(
+      ALL_QUESTS.map((quest) => quest.id).sort()
+    );
     for (const quest of Object.values(loaded.quests)) {
       expect(quest.stage).toBe(0);
     }
