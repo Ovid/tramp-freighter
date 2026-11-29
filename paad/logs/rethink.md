@@ -430,3 +430,27 @@ quantity premises), Sound (A1's navigation consumers, B1's single caller).
   it is created, not just to the layer the flaw names.
 - Copy helpers for mixed values must branch on `Array.isArray` and pass
   primitives and null through.
+
+## 2026-11-29: tests for every panel that shows an engine failure reason
+
+**Verdict:** Lucky (the trade-panel and no-silent-writes premises were true
+but unchecked when the call was made), plus one grounded inconsistency.
+
+**What went wrong:**
+- A mutation sweep (swap `.reason` for `.message`, see if any test fails)
+  counted 12 "untested" sites. The count was taken as a to-do list. Ten of the
+  12 cannot be reached in play: each panel disables the button on the same
+  condition the engine refuses on.
+- One test had already been written by changing game state without its event
+  (stub active missions), which reaches an impossible state. It was kept while
+  the same reasoning was used to skip the other ten.
+
+**Guidance for future sessions:**
+- A surviving mutant means "no test notices", not "a test is missing". Before
+  writing one, ask whether a player can reach the line. If the UI guard and
+  the engine check are the same condition, the line is a defensive branch.
+- A test that sets `game.state` without the matching event reaches a state
+  real play cannot. Use it only to pin a deliberate guard, and say so.
+- Errors thrown in a React click handler are not shown to the player; error
+  boundaries only catch render errors. Check for global handlers before
+  claiming either way.
