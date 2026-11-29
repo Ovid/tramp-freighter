@@ -431,7 +431,7 @@ encounter variant appears.
 ### Pirates
 
 The threat level comes from `determineThreatLevel()` in
-`src/game/utils/calculators.js` (`weak`, `moderate`, `strong` or `dangerous`).
+`src/game/utils/danger-utils.js` (`weak`, `moderate`, `strong` or `dangerous`).
 The portraits should **escalate visibly** so the player can read the danger
 before reading the label. The gender and heritage of each tier are chosen to
 vary the cast, and can be changed.
