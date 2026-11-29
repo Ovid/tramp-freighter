@@ -1302,17 +1302,12 @@ export class GameCoordinator {
     return this.dialogueManager.clearDialogueState();
   }
 
-  // The manager is synchronous; these stay async on purpose. DialoguePanel
-  // sets wasActiveRef after awaiting the start, which keeps that write out of
-  // the first effect pass, where its auto-close check reads the first render's
-  // dialogue state. Making them sync makes that check depend on that state
-  // being the live object (see docs/backlog.md, useGameEvent's initial value).
-  async startDialogue(npcId, nodeId = 'greeting') {
-    return await this.dialogueManager.startDialogue(npcId, nodeId);
+  startDialogue(npcId, nodeId = 'greeting') {
+    return this.dialogueManager.startDialogue(npcId, nodeId);
   }
 
-  async selectDialogueChoice(npcId, choiceIndex, options) {
-    return await this.dialogueManager.selectDialogueChoice(
+  selectDialogueChoice(npcId, choiceIndex, options) {
+    return this.dialogueManager.selectDialogueChoice(
       npcId,
       choiceIndex,
       options

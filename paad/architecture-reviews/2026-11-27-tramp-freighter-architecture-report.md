@@ -418,10 +418,10 @@ How it is built:
   - `package.json:33` and `knip.json:13`.
   - `src/context/StarmapContext.jsx:25-30` ("process.env.NODE_ENV === 'test'").
 - **Found by:** Security & Code Quality, Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. http-server and its knip ignore are removed. Still open: dialogue is still async to callers. GameCoordinator.startDialogue/selectDialogueChoice and useDialogue keep an async boundary that DialoguePanel's mount-time auto-close depends on. Removing it first needs useGameEvent's initial value to stop being the live state object ("useGameEvent's initial value is a live view of game state" in docs/backlog.md).
-- **Status date:** 2026-11-29 10:50 UTC
-- **Status commit:** 030669ee
+- **Status:** Fixed
+- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). Session of 2026-11-29 10:50: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. http-server and its knip ignore are removed. Session of 2026-11-29 20:45: dialogue is synchronous to callers too. GameCoordinator.startDialogue/selectDialogueChoice, useDialogue and DialoguePanel no longer use async/await, and the coordinator comment that pointed at a resolved backlog entry is gone. DialoguePanel's auto-close used to rely on the start's await to keep wasActiveRef false during the first effect pass. Now the auto-close effect sets wasActiveRef itself once the panel has rendered an active dialogue, so it closes only after a shown conversation ends. A /rethink run on a copy of the repo confirmed that going sync without this change closes the panel on open (7 tests fail). The frozen safety net changed with the developer's approval: four dialogue-panel-lifecycle tests faked failures with mockRejectedValue, which a sync hook cannot catch, so they now throw from mockImplementation, and their assertions are unchanged. Known and accepted: when a save left a dialogue active and the restart fails, onClose runs one extra time. That is harmless, since App's close handler only clears state.
+- **Status date:** 2026-11-29 20:45 UTC
+- **Status commit:** 030669ee, (this commit)
 
 ### [F-19] Some event payloads are live mutated references, which React's Object.is check treats as unchanged
 - **Category:** 24 Inconsistent API contracts

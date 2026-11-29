@@ -53,9 +53,9 @@ export function DialoguePanel({ npcId, onClose }) {
     notificationRef.current = notificationCtx;
   });
 
-  // Set only once this panel's own start succeeds: a dialogue left active by
-  // a save, then cleared by StrictMode's simulated unmount, would otherwise
-  // read as "ended" and close the panel before it ever shows
+  // Set only once this panel has rendered an active dialogue: the start
+  // emits during the first effect pass, while that pass still sees the first
+  // render's inactive state, which must not read as "ended"
   const wasActiveRef = useRef(false);
 
   // Initialize dialogue when component mounts or npcId changes
@@ -65,24 +65,19 @@ export function DialoguePanel({ npcId, onClose }) {
     }
 
     // useDialogue reports a failed start as false rather than throwing
-    const initializeDialogue = async () => {
-      if (await startDialogue(npcId, 'greeting')) {
-        wasActiveRef.current = true;
-        return;
-      }
-      notificationRef.current?.showError(DIALOGUE_FAILED_MESSAGE);
-      clearDialogue();
-      onCloseRef.current();
-    };
-
-    initializeDialogue();
+    if (startDialogue(npcId, 'greeting')) {
+      return;
+    }
+    notificationRef.current?.showError(DIALOGUE_FAILED_MESSAGE);
+    clearDialogue();
+    onCloseRef.current();
   }, [npcId, startDialogue, clearDialogue]);
 
   // Escape, undock, dock and jump unmount the panel without handleClose;
   // stale active dialogue would be saved and flash on the next open
   useEffect(() => clearDialogue, [clearDialogue]);
 
-  const handleChoiceSelection = async (choice) => {
+  const handleChoiceSelection = (choice) => {
     if (!dialogueState.display || !npcId) return;
 
     // Picker choices only run once the player confirms selections, so
@@ -95,7 +90,7 @@ export function DialoguePanel({ npcId, onClose }) {
 
     // useDialogue reports a thrown choice as { success: false }. On success the
     // dialogueChanged event re-renders the panel, or closes it if it ended.
-    const result = await selectChoice(npcId, choice.index);
+    const result = selectChoice(npcId, choice.index);
     if (!result.success) {
       notificationCtx?.showError(DIALOGUE_FAILED_MESSAGE);
       clearDialogue();
@@ -108,8 +103,8 @@ export function DialoguePanel({ npcId, onClose }) {
   };
 
   // The node can't change while the modal is open, so choiceIndex stays valid
-  const handlePickerConfirm = async (selections) => {
-    const result = await selectChoice(npcId, picker.choiceIndex, {
+  const handlePickerConfirm = (selections) => {
+    const result = selectChoice(npcId, picker.choiceIndex, {
       selections,
     });
     if (!result.success) {
@@ -133,6 +128,10 @@ export function DialoguePanel({ npcId, onClose }) {
 
   // Auto-close panel when dialogue ends (was active, now inactive)
   useEffect(() => {
+    if (dialogueState.isActive) {
+      wasActiveRef.current = true;
+      return;
+    }
     if (
       wasActiveRef.current &&
       !dialogueState.isActive &&
