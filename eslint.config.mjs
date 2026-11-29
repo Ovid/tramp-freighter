@@ -221,7 +221,14 @@ export default [
   },
 
   {
-    files: ['src/features/**', 'src/components/**', 'src/hooks/**'],
+    files: [
+      'src/features/**',
+      'src/components/**',
+      'src/hooks/**',
+      'src/context/**',
+      'src/App.jsx',
+      'src/main.jsx',
+    ],
     ignores: ['src/hooks/useGameEvent.js'],
     rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
   },
