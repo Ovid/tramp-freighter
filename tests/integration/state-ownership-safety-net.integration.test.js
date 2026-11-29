@@ -279,6 +279,7 @@ describe('State ownership safety net', () => {
                   ? r
                   : {
                       success: r.value.success,
+                      reason: r.value.reason,
                       message: r.value.message,
                       warning: r.value.warning,
                     };
