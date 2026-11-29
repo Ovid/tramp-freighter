@@ -48,16 +48,6 @@ export class BaseManager {
   }
 
   /**
-   * Validate state before operations (no-op in capability mode)
-   *
-   * Retained for backward compatibility with managers not yet migrated
-   * to capability injection. Will be removed once all managers are migrated.
-   */
-  validateState() {
-    // In capability mode, capabilities are always valid by construction
-  }
-
-  /**
    * Log debug information (suppressed unless DEV_MODE is active)
    * @param {...*} args - Arguments to log
    */

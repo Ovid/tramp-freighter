@@ -9,6 +9,5 @@
     "@game/*": ["./src/game/*"],
     "@assets/*": ["./src/assets/*"],
     "@css/*": ["./css/*"]
-  },
-  "ignoreDependencies": ["http-server"]
+  }
 }

@@ -618,26 +618,24 @@ export const DEFAULT_PREFERENCES = Object.freeze({
 });
 
 /**
- * Development mode flag
- *
- * Checks for existence of .dev file to enable dev features.
- * The .dev file is gitignored, so it won't be deployed to production.
- * This is more reliable than hostname checks for local development.
- *
- * Note: This is initialized asynchronously - see initDevMode() below.
+ * Development mode flag. Set once at startup by initDevMode().
  */
 export let DEV_MODE = false;
 
 /**
- * Initialize dev mode by checking for .dev file
+ * Enable dev mode when a dev build can fetch a .dev file (gitignored, at the
+ * repo root).
  *
- * This must be called before creating the UIManager.
- * The .dev file should exist in the project root for local development
- * and be excluded from version control via .gitignore.
+ * Production builds never probe: what a host happens to serve at .dev must
+ * not hand players the admin panel. Call this before rendering the app.
  *
  * @returns {Promise<boolean>} True if dev mode is enabled
  */
 export async function initDevMode() {
+  if (!import.meta.env.DEV) {
+    DEV_MODE = false;
+    return false;
+  }
   try {
     // Add cache-busting query parameter to ensure fresh check
     // This prevents browser from caching the .dev file existence check

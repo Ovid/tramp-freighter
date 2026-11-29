@@ -380,3 +380,25 @@ without warning. A duplication gate needs `--max-lines` raised and
 `updateStats` copies.
 
 Found during the lint-enforcement rethink (2026-11-28).
+
+## useGameEvent's initial value is a live view of game state, not a snapshot
+
+`useGameEvent` (`src/hooks/useGameEvent.js:34-37`) seeds its React state from
+`extractStateForEvent(eventName, game.getState())`. For `DIALOGUE_CHANGED`
+that is `state.dialogue` (`src/game/constants.js:2206`). This is the live
+object, which the dialogue manager mutates in place. So a render's
+`dialogueState` can change under an effect's closure before any event fires.
+Later updates come from emitted copies (`{ ...dialogue }`), so the first
+value behaves differently from every later one. F-19 fixed the same
+live-reference problem for event payloads, but not for this initial read.
+
+Today nothing depends on it. If dialogue start became synchronous, though,
+`DialoguePanel`'s mount-time auto-close would stay correct only because of
+this aliasing. A probe showed the stale first-render closure reading
+`isActive: true`.
+
+Possible fix: have the initial read return a copy (or the same shape the
+emitters send), and check `DialoguePanel`'s `wasActiveRef` logic against
+that.
+
+Found during rethink of F-18 fix options (2026-11-29).

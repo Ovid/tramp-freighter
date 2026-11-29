@@ -74,7 +74,6 @@ export class DangerManager extends BaseManager {
    * @returns {number} Current karma value, clamped to range [-100, 100]
    */
   getKarma() {
-    this.validateState();
     return this.capabilities.getKarma();
   }
 
@@ -84,7 +83,6 @@ export class DangerManager extends BaseManager {
    * @param {number} value - Target karma value
    */
   setKarma(value) {
-    this.validateState();
     const newKarma = Math.max(
       KARMA_CONFIG.MIN,
       Math.min(KARMA_CONFIG.MAX, value)
@@ -102,7 +100,6 @@ export class DangerManager extends BaseManager {
    * @param {string} reason - Description of why karma changed
    */
   modifyKarma(amount, reason) {
-    this.validateState();
     const currentKarma = this.capabilities.getKarma();
     const newKarma = Math.max(
       KARMA_CONFIG.MIN,
@@ -309,7 +306,6 @@ export class DangerManager extends BaseManager {
    * Called after customs confiscation.
    */
   removeRestrictedCargo() {
-    this.validateState();
     const systemId = this.capabilities.getCurrentSystem();
     const zone = this.getDangerZone(systemId);
     const cargo = this.capabilities.getShipCargo();
@@ -328,7 +324,6 @@ export class DangerManager extends BaseManager {
    * @param {string} flagName - Name of the flag to increment (e.g. 'piratesFought')
    */
   incrementDangerFlag(flagName) {
-    this.validateState();
     const dangerFlags = this.capabilities.getOwnState().dangerFlags;
     if (dangerFlags && typeof dangerFlags[flagName] === 'number') {
       dangerFlags[flagName]++;
@@ -348,8 +343,6 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   getFactionRep(faction) {
-    this.validateState();
-
     if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
       throw new Error(
         `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
@@ -367,8 +360,6 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   setFactionRep(faction, value) {
-    this.validateState();
-
     if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
       throw new Error(
         `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
@@ -398,8 +389,6 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   modifyFactionRep(faction, amount, reason) {
-    this.validateState();
-
     if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
       throw new Error(
         `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`

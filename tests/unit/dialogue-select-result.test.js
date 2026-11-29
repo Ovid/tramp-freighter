@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
+import { EVENT_NAMES } from '../../src/game/constants.js';
 
 const NPC_ID = 'chen_barnards';
 
@@ -32,6 +33,37 @@ describe('selectChoice result shape', () => {
       success: true,
       display: null,
     });
+  });
+
+  it('startDialogue activates the dialogue, stores the display and emits it', async () => {
+    const listener = vi.fn();
+    game.subscribe(EVENT_NAMES.DIALOGUE_CHANGED, listener);
+
+    const display = await game.startDialogue(NPC_ID, 'greeting');
+
+    const state = game.getDialogueState();
+    expect(display.npcId).toBe(NPC_ID);
+    expect(state.isActive).toBe(true);
+    expect(state.currentNpcId).toBe(NPC_ID);
+    expect(state.currentNodeId).toBe('greeting');
+    expect(state.display).toEqual(display);
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({ isActive: true, currentNpcId: NPC_ID })
+    );
+  });
+
+  it('the dialogue manager starts and advances dialogue without a promise', () => {
+    const display = game.dialogueManager.startDialogue(NPC_ID, 'greeting');
+    expect(display).not.toBeInstanceOf(Promise);
+    expect(display.npcId).toBe(NPC_ID);
+
+    const choice = display.choices.find((c) => c.next);
+    const result = game.dialogueManager.selectDialogueChoice(
+      NPC_ID,
+      choice.index
+    );
+    expect(result).not.toBeInstanceOf(Promise);
+    expect(result.success).toBe(true);
   });
 
   it('selectDialogueChoice returns { success } and stores the display', async () => {

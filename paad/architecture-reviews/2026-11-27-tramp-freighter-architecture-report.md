@@ -330,10 +330,10 @@ How it is built:
   - `src/game/state/capabilities.js:47-48` is contradicted by `game-coordinator.js:154`.
   - `src/game/constants.js:586`: "before creating the UIManager".
 - **Found by:** Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** The markDirty wording in CLAUDE.md and DEVELOPMENT.md was already corrected before this session. The capabilities.js header was rewritten during the F-5 fix. Still open: the "before creating the UIManager" comment in constants.js.
-- **Status date:** 2026-11-28 14:05 UTC
-- **Status commit:** aec9731
+- **Status:** Fixed
+- **Status reason:** The markDirty wording in CLAUDE.md and DEVELOPMENT.md was already corrected before the 2026-11-28 session (see aec9731). The capabilities.js header was rewritten during the F-5 fix. The last item, the "before creating the UIManager" comment in constants.js, went when the initDevMode doc comment was rewritten.
+- **Status date:** 2026-11-29 09:08 UTC
+- **Status commit:** b65f4217
 
 ### [F-13] A getter with side effects is called during render
 - **Category:** 12 Hidden side effects
@@ -383,6 +383,10 @@ How it is built:
 - **Explanation:** View-mode strings are redefined outside App.jsx with a "must match" comment, and page titles are keyed on the same raw strings. The path aliases in CLAUDE.md are configured but almost unused, so import style varies.
 - **Evidence:** `src/hooks/useEncounterOrchestration.js:10-13` ("Must match the VIEW_MODES values in App.jsx"). `src/game/utils/page-title.js:3-8`. There are 4 `@game/...` alias imports against about 89 `../../game` relative imports.
 - **Found by:** Error Handling & Observability, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The path-alias half was fixed before this session in d0c8eb74 (every ../ import in src replaced with an alias, and lint now bans ../). This session: VIEW_MODES and the page titles moved into src/view-modes.js, keyed on VIEW_MODES. App.jsx and useEncounterOrchestration import it, the "must match" copy is gone, and src/game no longer holds a UI concept.
+- **Status date:** 2026-11-29 09:25 UTC
+- **Status commit:** ea519bc6
 
 ### [F-17] Module-level mutable state, and grab-bag modules
 - **Category:** 1 Global mutable state (also 11 Low cohesion, 29 Utility dumping ground)
@@ -414,6 +418,10 @@ How it is built:
   - `package.json:33` and `knip.json:13`.
   - `src/context/StarmapContext.jsx:25-30` ("process.env.NODE_ENV === 'test'").
 - **Found by:** Security & Code Quality, Coupling & Dependencies
+- **Status:** Partially fixed
+- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. http-server and its knip ignore are removed. Still open: dialogue is still async to callers. GameCoordinator.startDialogue/selectDialogueChoice and useDialogue keep an async boundary that DialoguePanel's mount-time auto-close depends on. Removing it first needs useGameEvent's initial value to stop being the live state object ("useGameEvent's initial value is a live view of game state" in docs/backlog.md).
+- **Status date:** 2026-11-29 10:50 UTC
+- **Status commit:** 030669ee
 
 ### [F-19] Some event payloads are live mutated references, which React's Object.is check treats as unchanged
 - **Category:** 24 Inconsistent API contracts
@@ -468,6 +476,11 @@ How it is built:
   - `Date.now()` IDs: `src/game/mission-generator.js:193, 288`, `src/game/state/managers/debt.js:429`, `src/game/state/managers/distress.js:32`, `src/game/state/managers/encounter-trigger.js:174, 185, 196` (moved from the deleted `src/hooks/useEventTriggers.js`).
   - `rng = Math.random` defaults: `mission-generator.js:111, 231, 322`, `managers/event-engine.js:62`, `managers/ship.js:39`, `game-coordinator.js:513`.
 - **Found by:** Error Handling & Observability
+
+- **Status:** Fixed (pre-existing)
+- **Status reason:** Fixed before this session. 8c40d479 banned Math.random outside scene.js and replaced the `rng = Math.random` defaults with a fixed seed. e4a4439e banned Date.now in game code, and IDs now use the game day (e.g. mission-generator.js:194, `cargo_run_${currentDay}_...`). Neither pattern turns up in src/game any more.
+- **Status date:** 2026-11-29 10:00 UTC
+- **Status commit:** 8c40d479, e4a4439e
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-11-27-tramp-freighter.md
 

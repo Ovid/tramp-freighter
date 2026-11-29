@@ -14,6 +14,7 @@
  */
 
 import { EVENT_NAMES } from '@game/constants.js';
+import { selectChoice, showDialogue } from '@game/game-dialogue.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -75,8 +76,6 @@ export class DialogueManager extends BaseManager {
    * @param {string} nodeId - Dialogue node identifier
    */
   setDialogueState(npcId, nodeId) {
-    this.validateState();
-
     const dialogue = this.capabilities.getOwnState();
     dialogue.currentNpcId = npcId;
     dialogue.currentNodeId = nodeId;
@@ -94,8 +93,6 @@ export class DialogueManager extends BaseManager {
    * @returns {Object} Current dialogue state
    */
   getDialogueState() {
-    this.validateState();
-
     const dialogue = this.capabilities.getOwnState();
     return { ...dialogue };
   }
@@ -107,8 +104,6 @@ export class DialogueManager extends BaseManager {
    * dialogue as inactive. Called when conversations end or are interrupted.
    */
   clearDialogueState() {
-    this.validateState();
-
     const dialogue = this.capabilities.getOwnState();
     dialogue.currentNpcId = null;
     dialogue.currentNodeId = null;
@@ -122,18 +117,13 @@ export class DialogueManager extends BaseManager {
    * Start dialogue with an NPC
    *
    * Initiates a conversation with the specified NPC at the given dialogue node.
-   * Uses dynamic import to load the dialogue engine and avoid circular dependencies.
    * Updates dialogue state and returns the dialogue display object.
    *
    * @param {string} npcId - NPC identifier
    * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
-   * @returns {Promise<Object>} Dialogue display object with text, choices, and NPC info
+   * @returns {Object} Dialogue display object with text, choices, and NPC info
    */
-  async startDialogue(npcId, nodeId = 'greeting') {
-    this.validateState();
-
-    const { showDialogue } = await import('@game/game-dialogue.js');
-
+  startDialogue(npcId, nodeId = 'greeting') {
     const dialogueDisplay = showDialogue(
       npcId,
       nodeId,
@@ -160,13 +150,9 @@ export class DialogueManager extends BaseManager {
    * @param {string} npcId - NPC identifier
    * @param {number} choiceIndex - Index of selected choice
    * @param {Object} [options] - e.g. { selections } for picker choices
-   * @returns {Promise<{success: boolean, message?: string, warning?: string}>}
+   * @returns {{success: boolean, message?: string, warning?: string}}
    */
-  async selectDialogueChoice(npcId, choiceIndex, options = {}) {
-    this.validateState();
-
-    const { selectChoice } = await import('@game/game-dialogue.js');
-
+  selectDialogueChoice(npcId, choiceIndex, options = {}) {
     const result = selectChoice(
       npcId,
       choiceIndex,

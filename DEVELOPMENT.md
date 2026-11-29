@@ -59,7 +59,7 @@ npm test -- --testNamePattern "Bridge Pattern"
 
 ### View Mode State Machine
 
-The application has no router. `App.jsx` manages a single state machine over seven view modes (see the `VIEW_MODES` constant near the top of `src/App.jsx`):
+The application has no router. `App.jsx` manages a single state machine over seven view modes (see `VIEW_MODES` in `src/view-modes.js`, which also maps each mode to its page title):
 
 ```
                 ┌─────────┐
@@ -246,7 +246,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 **Wiping a save during development:**
 1. DevTools → Application → Local Storage → `http://localhost:5173` → delete the `trampFreighterSave` key. Or:
 2. From the browser console: `localStorage.removeItem('trampFreighterSave')`.
-3. The Dev Admin panel (gear icon, when a `.dev` file is present at the repo root — `touch .dev` to enable; it's in `.gitignore`) has a clear-save button.
+3. The Dev Admin panel (gear icon) has a clear-save button. It appears only under `npm run dev` with a `.dev` file at the repo root (`touch .dev`; it's in `.gitignore`). Production builds, including `npm run preview`, never show it.
 
 **Testing:** `tests/setup.js` provides a `localStorage` mock so tests do not pollute the host environment. Integration tests that exercise save/load should reset the mock between cases.
 
@@ -292,6 +292,7 @@ project-root/
 ├── src/
 │   ├── main.jsx                  # React entry
 │   ├── App.jsx                   # View mode state machine
+│   ├── view-modes.js             # VIEW_MODES and page titles
 │   │
 │   ├── assets/                   # Images and static resources
 │   │
@@ -378,7 +379,7 @@ project-root/
 │           ├── calculators.js
 │           ├── danger-utils.js / date-utils.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
-│           └── page-title.js / reduced-motion.js / dev-logger.js
+│           └── reduced-motion.js / dev-logger.js
 │
 ├── css/                          # Stylesheets
 │   ├── base.css / hud.css / modals.css / starmap-scene.css

@@ -54,6 +54,22 @@ describe('Dev Mode Detection', () => {
     expect(result).toBe(false);
   });
 
+  it('stays disabled in a production build without fetching', async () => {
+    vi.stubEnv('DEV', false);
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: {
+        get: (name) => (name === 'content-type' ? 'text/plain' : null),
+      },
+    });
+
+    const result = await initDevMode();
+
+    vi.unstubAllEnvs();
+    expect(result).toBe(false);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
   it('should disable dev mode when fetch fails', async () => {
     // Mock fetch to throw error
     global.fetch = vi.fn().mockRejectedValue(new Error('Network error'));

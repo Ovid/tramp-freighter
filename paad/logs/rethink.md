@@ -350,3 +350,58 @@ Lucky (most other premises held but were checked only after proposing).
   Naming the plugin isn't enough.
 - Delete CLAUDE.md prose only when the rule covers it fully. Otherwise
   shorten it to a one-line pointer to the lint rule.
+
+## 2026-11-29 — Dev-mode gating fix options (fix-architecture, ovid/architecture)
+
+**Verdict:** Wrong reason + Lucky. The recommended option still holds.
+
+**What went wrong:**
+- I listed a behaviour change about `vite preview` without running it. The
+  preview server serves only the build output, so the input I named couldn't
+  trigger it. This broke the config rule: "Name the input that triggers the
+  old behaviour today."
+- I said "about 10" tests from a `grep | head` whose output was cut off. The
+  real figure is 46 renders across 11 files.
+- I left out two side effects of the option. It also silences DEV_MODE
+  logging (`dev-logger.js`), and it leaves `dev-admin.css` in the bundle
+  (`main.jsx:24`).
+- Several premises held but were not checked before I recommended:
+  tree-shaking, no other route to the dev tools, `vi.stubEnv` support, and no
+  deploy that depends on it.
+
+**Guidance for future sessions:**
+- Before calling something a behaviour change, run the triggering input
+  against the real server, for example `vite preview` on a build in the
+  scratchpad.
+- Never quote a count from output piped through `head`. Re-run it with
+  `wc -l`.
+- When an option changes a flag, grep every reader of that flag and list each
+  side effect in the option.
+- For "the bundler will drop X" claims, build a scratch copy and grep the
+  output before recommending.
+
+## 2026-11-29 — F-18 dialogue async removal options (fix-architecture, ovid/architecture)
+
+**Verdict:** Lucky, plus a grounded defect in the recommended option. The
+premises held (no import cycle, no overrides of `validateState`, a single
+caller chain, exactly 4 tests to change, option 2 needs no test changes), but
+none was checked before I recommended. The premise that mattered most, that
+removing async doesn't change `DialoguePanel`'s mount timing, was never
+stated.
+
+**What went wrong:** The recommended option removed an async boundary. That
+moved a ref write from after a microtask to before the first effect pass. The
+panel then stayed open only because the hook's initial value is a live,
+in-place-mutated object. A scratch-copy experiment found this. Reading the
+code didn't.
+
+**Guidance for future sessions:**
+- When an option removes `async` or `await` from a UI path, list each effect
+  and ref in the consuming component, and say what runs before and after the
+  first commit, both today and after the change. Then run the change in a
+  scratch copy against the frozen tests before recommending it.
+- "Only N tests change" is a claim. Prove it by applying the change in a
+  scratch copy and running the full suite, not by grepping for mocks.
+- A sync `try/catch` around a call that used to be awaited silently turns any
+  future rejection into success. Name this whenever an option drops an
+  `await` inside a `try`.

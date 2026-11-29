@@ -30,27 +30,10 @@ import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
 import { EVENT_NAMES } from './game/constants.js';
-import { getPageTitle } from './game/utils/page-title.js';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
-
-/**
- * Application state machine modes.
- * Controls which UI components are rendered and manages the game flow
- * from initial load through gameplay without complex conditional logic.
- *
- * React Migration Spec: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 47.1, 48.1
- */
-const VIEW_MODES = {
-  TITLE: 'TITLE',
-  SHIP_NAMING: 'SHIP_NAMING',
-  ORBIT: 'ORBIT',
-  STATION: 'STATION',
-  ENCOUNTER: 'ENCOUNTER',
-  PAVONIS_RUN: 'PAVONIS_RUN',
-  EPILOGUE: 'EPILOGUE',
-};
+import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
 /**
  * Root application orchestrator.
@@ -62,7 +45,7 @@ const VIEW_MODES = {
  * React Migration Spec: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 25.1, 25.2, 25.3, 25.4, 25.5, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 48.1, 48.7
  *
  * @param {Object} props
- * @param {boolean} [props.devMode] - Whether dev mode is enabled (from .dev file check)
+ * @param {boolean} [props.devMode] - Whether dev mode is enabled (a dev build with a .dev file; see initDevMode)
  */
 export default function App({ devMode = false }) {
   const game = useGame();
@@ -487,8 +470,9 @@ export default function App({ devMode = false }) {
                     </>
                   )}
 
-                  {/* Dev admin button (only visible in dev mode) */}
-                  {devMode && (
+                  {/* The build-flag check repeats initDevMode's so production
+                      builds drop the dev admin code, not just hide it */}
+                  {import.meta.env.DEV && devMode && (
                     <button
                       id="dev-admin-btn"
                       onClick={handleOpenDevAdmin}
@@ -500,7 +484,7 @@ export default function App({ devMode = false }) {
                   )}
 
                   {/* Dev admin panel (only rendered in dev mode when open) */}
-                  {devMode && showDevAdmin && (
+                  {import.meta.env.DEV && devMode && showDevAdmin && (
                     <DevAdminPanel onClose={handleCloseDevAdmin} />
                   )}
 

@@ -21,8 +21,6 @@ export class DistressManager extends BaseManager {
    * @returns {Object|null} Distress call object or null if no encounter
    */
   checkDistressCall() {
-    this.validateState();
-
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
@@ -51,8 +49,6 @@ export class DistressManager extends BaseManager {
    * @returns {Object} Distress call outcome with success, costs, rewards, and description
    */
   resolveDistressCallEncounter(distressCall, choice) {
-    this.validateState();
-
     let result;
     switch (choice) {
       case 'respond':

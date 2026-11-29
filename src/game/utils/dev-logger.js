@@ -1,7 +1,7 @@
 import { DEV_MODE } from '@game/constants.js';
 
 /**
- * Log to console only when DEV_MODE is enabled (.dev file present).
+ * Log to console only when DEV_MODE is enabled (a dev build with a .dev file).
  * Drop-in replacement for console.log in production-facing code.
  *
  * Not all code uses this wrapper — BaseManager provides its own log/warn/error
@@ -19,7 +19,7 @@ export function devLog(...args) {
 }
 
 /**
- * Warn to console only when DEV_MODE is enabled (.dev file present).
+ * Warn to console only when DEV_MODE is enabled (a dev build with a .dev file).
  * For informational warnings only — use console.warn directly for
  * genuine error conditions that should always be visible.
  *

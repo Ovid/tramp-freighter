@@ -67,13 +67,6 @@ describe('BaseManager', () => {
     });
   });
 
-  describe('validateState', () => {
-    it('does not throw (no-op in capability mode)', () => {
-      const manager = new BaseManager(makeCapabilities());
-      expect(() => manager.validateState()).not.toThrow();
-    });
-  });
-
   describe('logging methods', () => {
     it('error always logs to console.error', () => {
       constants.DEV_MODE = false;

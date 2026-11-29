@@ -110,7 +110,7 @@ function readInitialInputs(game) {
  * Includes ship condition, karma, faction reputation, quirks, upgrades,
  * cargo management, and encounter triggers.
  *
- * Only rendered when dev mode is enabled (detected via .dev file).
+ * Only rendered when dev mode is enabled (a dev build with a .dev file; see initDevMode).
  */
 export function DevAdminPanel({ onClose }) {
   const ref = useRef(null);
