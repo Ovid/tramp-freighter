@@ -64,7 +64,7 @@ Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/ga
 Lint (`jsx-a11y` recommended plus `control-has-associated-label`) enforces the basics. Apply low-effort accessibility suggestions from code review.
 
 ### Git Commits
-- Commit messages are plain `-m` strings; use several `-m` flags for a multi-line message. A PreToolUse hook (`.claude/hooks/block-commit-substitution.mjs`) blocks `$(` and heredocs in `git commit`.
+- Commit messages are plain `-m` strings; use several `-m` flags for a multi-line message. A PreToolUse hook (`.claude/hooks/block-commit-substitution.mjs`) blocks `$(`, backticks, `<(` and heredocs anywhere from `git commit` to the end of the command, even inside single quotes.
 
 ### Style
 - Comments explain WHY, not WHAT. Never mention task numbers in comments.

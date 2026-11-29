@@ -32,6 +32,17 @@ describe('commit-message hook', () => {
       2
     );
   });
+  // Separators inside a quoted message must not end the scan early.
+  it.each([
+    ['git commit -m "fix; $(cat m)"'],
+    ['git commit -m "a | b" -F - <<EOF'],
+    ['git commit -m "a && $(cat m)"'],
+    ['git commit -m "line one\n$(cat m)"'],
+    ['git commit -m "`cat m`"'],
+    ['git commit -F <(cat m)'],
+  ])('blocks %j', (command) => {
+    expect(run(bash(command))).toBe(2);
+  });
   it('blocks when its input is unreadable', () => {
     expect(run('not json')).toBe(2);
   });

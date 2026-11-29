@@ -8,12 +8,14 @@ process.stdin.on('data', (chunk) => {
 process.stdin.on('end', () => {
   try {
     const command = JSON.parse(input).tool_input?.command ?? '';
-    // Only the git commit segment counts, up to the next separator or line
-    // end, so a heredoc in an earlier command doesn't block a plain commit.
-    const commits = command.match(/\bgit\b[^\n;&|]*\bcommit\b[^\n;&|]*/g) ?? [];
-    if (commits.some((segment) => /\$\(|<</.test(segment))) {
+    // Text before the first git commit is ignored, so a heredoc in an earlier
+    // command doesn't block a plain commit. Everything after it is scanned:
+    // the hook can't tell a quoted ; & | or newline from a real separator,
+    // and stopping at one would let a later substitution through.
+    const start = command.search(/\bgit\b[^\n;&|]*\bcommit\b/);
+    if (start !== -1 && /\$\(|`|<\(|<</.test(command.slice(start))) {
       process.stderr.write(
-        'Blocked: commit messages must be plain -m strings, with no $( or << (CLAUDE.md, Git Commits).\n'
+        'Blocked: commit messages must be plain -m strings, with no $(, backticks, <( or << (CLAUDE.md, Git Commits).\n'
       );
       process.exit(2);
     }
