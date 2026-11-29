@@ -417,24 +417,6 @@ Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
 
-## Refuel slider stops at 100% fuel with the Extended Tank
-
-`RefuelPanel` sets the slider max and the "Max" preset from
-`calculateMaxRefuel` (`src/features/refuel/refuelUtils.js`), which defaults
-`maxFuel` to `SHIP_CONFIG.CONDITION_BOUNDS.MAX` (100). The game's
-`validateRefuel` (`src/game/state/managers/refuel.js`) allows up to
-`getFuelCapacity()`, which is 150 with the Extended Tank. A player with the
-tank and 100% fuel gets a max of 0 and cannot buy the extra 50%. The
-affordability half also differs: the panel uses `floor(credits / price)`,
-the game `ceil(amount * price) > credits`.
-
-Possible fix: have the panel take its max from the game (pass
-`getFuelCapacity()`, or add a game-side `getMaxRefuel`) and delete the
-panel's capacity copy.
-
-Found during rethink of pushback on
-`paad/code-reviews/ovid-architecture-2026-11-29-15-34-53-184f5ee1.md`.
-
 ## Panels that duplicate a game action check
 
 `UpgradesPanel` gates purchases on its own
