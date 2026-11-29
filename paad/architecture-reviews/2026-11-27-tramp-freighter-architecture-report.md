@@ -477,6 +477,11 @@ How it is built:
   - `rng = Math.random` defaults: `mission-generator.js:111, 231, 322`, `managers/event-engine.js:62`, `managers/ship.js:39`, `game-coordinator.js:513`.
 - **Found by:** Error Handling & Observability
 
+- **Status:** Fixed (pre-existing)
+- **Status reason:** Fixed before this session. 8c40d479 banned Math.random outside scene.js and replaced the `rng = Math.random` defaults with a fixed seed. e4a4439e banned Date.now in game code, and IDs now use the game day (e.g. mission-generator.js:194, `cargo_run_${currentDay}_...`). Neither pattern turns up in src/game any more.
+- **Status date:** 2026-11-29 10:00 UTC
+- **Status commit:** 8c40d479, e4a4439e
+
 2 security finding(s) written to paad/security/agentic-architecture-2026-11-27-tramp-freighter.md
 
 ## Coverage Checklist
