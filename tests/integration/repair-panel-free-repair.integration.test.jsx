@@ -127,6 +127,22 @@ describe('RepairPanel Free Repair Integration', () => {
     expect(marcusState.lastFreeRepairDay).toBe(state.player.daysElapsed);
   });
 
+  it('shows the engine reason when the free repair is refused', () => {
+    renderRepairPanel();
+    // The repair gets used elsewhere after the panel rendered its button
+    game.npcManager.getNPCState('cole_sol').lastFreeRepairDay =
+      game.state.player.daysElapsed;
+
+    fireEvent.click(screen.getByText('Get Free Repair'));
+
+    expect(
+      screen.getByText(
+        'Free repair failed: Free repair already used once per visit'
+      )
+    ).toBeInTheDocument();
+    expect(game.state.ship.hull).toBe(70);
+  });
+
   it('should disable free repair button when no hull damage exists', () => {
     // Set hull to maximum condition
     const state = game.state;
