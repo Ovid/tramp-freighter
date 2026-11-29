@@ -439,3 +439,43 @@ problem or an expected migration step needs deciding before switching them to
 `console.warn`.
 
 Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
+
+## Save-failure notice repeats on every notification change
+
+The SAVE_FAILED effect in `src/App.jsx` (around line 111) depends on
+`notificationCtx`, which `useNotification` rebuilds on every render. Each
+toast show, fade or remove re-runs the effect with the stale event, so one
+save failure keeps re-showing the same notice. Same cause as the
+UNEXPECTED_ERROR effect next to it.
+
+Possible fix: depend on `notificationCtx?.showError` (already a stable
+`useCallback`) instead of the whole context. Memoising the context value does
+not work, because it must include `notifications`, which changes on every
+show, fade or remove.
+
+Found during agentic-review on `ovid/architecture` (backlog id `3a8cf15e`).
+
+## Star map animation loop keeps running after a frame throws
+
+`animate()` in `src/features/navigation/StarMapCanvas.jsx` schedules the next
+frame before doing its work. A throw in the frame body repeats about 60 times a
+second, never reaches the ErrorBoundary, and with the global error reporter
+shows a toast every 10 seconds while the map stays frozen.
+
+Possible fix: try/catch the frame body, cancel the frame on the first throw,
+and surface the error once.
+
+Found during agentic-review on `ovid/architecture` (backlog id `698a00c9`).
+
+## Star map setup leaks a partial scene when it throws
+
+The StarMapCanvas mount effect (and `initScene` in `src/game/engine/scene.js`)
+appends the canvas, adds listeners, calls `game.setAnimationSystem` and starts
+the rAF loop before returning its cleanup. A throw partway through leaves all
+of it in place, including an orphaned JumpAnimationSystem and an undisposed
+WebGL renderer.
+
+Possible fix: build the cleanup as setup proceeds and run it in a catch before
+rethrowing.
+
+Found during agentic-review on `ovid/architecture` (backlog id `40a818f0`).
