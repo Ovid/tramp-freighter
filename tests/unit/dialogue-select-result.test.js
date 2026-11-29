@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
+import { EVENT_NAMES } from '../../src/game/constants.js';
 
 const NPC_ID = 'chen_barnards';
 
@@ -32,6 +33,23 @@ describe('selectChoice result shape', () => {
       success: true,
       display: null,
     });
+  });
+
+  it('startDialogue activates the dialogue, stores the display and emits it', async () => {
+    const listener = vi.fn();
+    game.subscribe(EVENT_NAMES.DIALOGUE_CHANGED, listener);
+
+    const display = await game.startDialogue(NPC_ID, 'greeting');
+
+    const state = game.getDialogueState();
+    expect(display.npcId).toBe(NPC_ID);
+    expect(state.isActive).toBe(true);
+    expect(state.currentNpcId).toBe(NPC_ID);
+    expect(state.currentNodeId).toBe('greeting');
+    expect(state.display).toEqual(display);
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({ isActive: true, currentNpcId: NPC_ID })
+    );
   });
 
   it('selectDialogueChoice returns { success } and stores the display', async () => {

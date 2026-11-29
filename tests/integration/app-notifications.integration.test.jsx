@@ -242,4 +242,31 @@ describe('App Notification Integration', () => {
       );
     });
   });
+
+  describe('Dev admin button', () => {
+    it('is absent in orbit when devMode is false', async () => {
+      render(
+        <GameProvider game={game}>
+          <NotificationProvider>
+            <App devMode={false} />
+          </NotificationProvider>
+        </GameProvider>
+      );
+      fireEvent.click(screen.getByText('New Game'));
+      const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+      fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
+      fireEvent.keyDown(shipNameInput, { key: 'Enter' });
+
+      await waitFor(() => {
+        expect(document.querySelector('#main-content')).toBeTruthy();
+      });
+      expect(document.querySelector('#dev-admin-btn')).toBeNull();
+    });
+
+    it('is present in orbit when devMode is true', async () => {
+      renderApp();
+      await navigateToOrbit();
+      expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
+    });
+  });
 });

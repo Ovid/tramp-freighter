@@ -18,6 +18,16 @@ describe('getPageTitle', () => {
     expect(getPageTitle('ENCOUNTER')).toBe('Encounter - Tramp Freighter Blues');
   });
 
+  it('returns descriptive titles for the remaining view modes', () => {
+    expect(getPageTitle('SHIP_NAMING')).toBe(
+      'Name Your Ship - Tramp Freighter Blues'
+    );
+    expect(getPageTitle('PAVONIS_RUN')).toBe(
+      'Pavonis Run - Tramp Freighter Blues'
+    );
+    expect(getPageTitle('EPILOGUE')).toBe('Epilogue - Tramp Freighter Blues');
+  });
+
   it('returns base title for unknown view mode', () => {
     expect(getPageTitle('UNKNOWN')).toBe('Tramp Freighter Blues');
   });
