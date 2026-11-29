@@ -50,44 +50,50 @@ export function initScene() {
   camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(window.devicePixelRatio);
+  // The caller gets nothing back from a throw, so the renderer is released here
+  try {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
 
-  // Ambient + directional lighting provides depth without harsh shadows
-  const ambientLight = new THREE.AmbientLight(
-    VISUAL_CONFIG.ambientLightColor,
-    VISUAL_CONFIG.ambientLightIntensity
-  );
-  scene.add(ambientLight);
+    // Ambient + directional lighting provides depth without harsh shadows
+    const ambientLight = new THREE.AmbientLight(
+      VISUAL_CONFIG.ambientLightColor,
+      VISUAL_CONFIG.ambientLightIntensity
+    );
+    scene.add(ambientLight);
 
-  const directionalLight = new THREE.DirectionalLight(
-    VISUAL_CONFIG.directionalLightColor,
-    VISUAL_CONFIG.directionalLightIntensity
-  );
-  directionalLight.position.set(1, 1, 1).normalize();
-  scene.add(directionalLight);
+    const directionalLight = new THREE.DirectionalLight(
+      VISUAL_CONFIG.directionalLightColor,
+      VISUAL_CONFIG.directionalLightIntensity
+    );
+    directionalLight.position.set(1, 1, 1).normalize();
+    scene.add(directionalLight);
 
-  const controls = setupCameraControls(camera, renderer);
+    const controls = setupCameraControls(camera, renderer);
 
-  devLog('Scene initialized successfully');
+    devLog('Scene initialized successfully');
 
-  // Add visual content to scene
-  const starfield = createStarfield(scene);
-  const sectorBoundary = setupSectorBoundary(scene);
-  const stars = createStarSystems(scene, STAR_DATA);
-  const wormholes = createWormholeLines(scene, WORMHOLE_DATA, stars);
+    // Add visual content to scene
+    const starfield = createStarfield(scene);
+    const sectorBoundary = setupSectorBoundary(scene);
+    const stars = createStarSystems(scene, STAR_DATA);
+    const wormholes = createWormholeLines(scene, WORMHOLE_DATA, stars);
 
-  return {
-    scene,
-    camera,
-    renderer,
-    controls,
-    lights: { ambientLight, directionalLight },
-    starfield,
-    sectorBoundary,
-    stars,
-    wormholes,
-  };
+    return {
+      scene,
+      camera,
+      renderer,
+      controls,
+      lights: { ambientLight, directionalLight },
+      starfield,
+      sectorBoundary,
+      stars,
+      wormholes,
+    };
+  } catch (error) {
+    renderer.dispose();
+    throw error;
+  }
 }
 
 /**

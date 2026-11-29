@@ -112,3 +112,39 @@ describe('Star map frame that throws', () => {
     expect(calls).toBe(2);
   });
 });
+
+// A throwing effect gives React no cleanup, so setup must undo itself
+describe('Star map setup that throws', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('removes the canvas, disposes the renderer and unregisters the animation system', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const components = sceneWithRender(vi.fn());
+    initScene.mockReturnValueOnce(components);
+    const game = createRealGame();
+    const setAnimationSystem = vi.spyOn(game, 'setAnimationSystem');
+
+    render(
+      <GameProvider game={game}>
+        <StarmapProvider value={noopStarmap}>
+          <Boundary>
+            <StarMapCanvas
+              onStarmapMethodsReady={() => {
+                throw new Error('setup failed');
+              }}
+            />
+          </Boundary>
+        </StarmapProvider>
+      </GameProvider>
+    );
+    await act(async () => {});
+
+    expect(screen.getByText('map failed')).toBeInTheDocument();
+    expect(components.renderer.domElement.isConnected).toBe(false);
+    expect(components.renderer.dispose).toHaveBeenCalled();
+    expect(setAnimationSystem).toHaveBeenLastCalledWith(null);
+  });
+});

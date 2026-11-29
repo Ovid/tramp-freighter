@@ -439,16 +439,3 @@ problem or an expected migration step needs deciding before switching them to
 `console.warn`.
 
 Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
-
-## Star map setup leaks a partial scene when it throws
-
-The StarMapCanvas mount effect (and `initScene` in `src/game/engine/scene.js`)
-appends the canvas, adds listeners, calls `game.setAnimationSystem` and starts
-the rAF loop before returning its cleanup. A throw partway through leaves all
-of it in place, including an orphaned JumpAnimationSystem and an undisposed
-WebGL renderer.
-
-Possible fix: build the cleanup as setup proceeds and run it in a catch before
-rethrowing.
-
-Found during agentic-review on `ovid/architecture` (backlog id `40a818f0`).

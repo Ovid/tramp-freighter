@@ -149,216 +149,12 @@ export const StarMapCanvas = forwardRef(
       const { scene, camera, renderer, controls, lights, stars } =
         sceneComponents;
 
-      // The renderer fills the window (scene.js onWindowResize), so its height is
-      // window.innerHeight. unitsPerPx turns CSS px into sprite scale.
-      let unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
-      // Reused every frame for label decluttering
-      const viewport = {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      };
-      const pinnedStars = [null, null];
-
-      // Append renderer to container
-      container.appendChild(renderer.domElement);
-
-      // Set up star selection (only if stars exist)
+      // Listeners the teardown removes; set during setup
       let handleCanvasClick = null;
       let handlePointerDown = null;
-      if (stars && stars.length > 0) {
-        let pointerDownAt = null;
-        handlePointerDown = (event) => {
-          pointerDownAt = {
-            x: event.clientX,
-            y: event.clientY,
-            pointerType: event.pointerType,
-          };
-        };
+      let handleResize = null;
 
-        // Handle star clicks
-        handleCanvasClick = (event) => {
-          if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) {
-            return;
-          }
-          // Screen space, not a raycast: labels don't block clicks and
-          // distant stars keep a usable target size
-          const rect = renderer.domElement.getBoundingClientRect();
-          const clickedStar = pickStar({
-            x: event.clientX - rect.left,
-            y: event.clientY - rect.top,
-            width: rect.width,
-            height: rect.height,
-            camera,
-            stars,
-            minRadiusPx: minPickRadiusFor(pointerDownAt?.pointerType),
-          });
-
-          if (clickedStar) {
-            selectStar(clickedStar, scene, camera);
-            props.onSystemSelected?.(clickedStar.data.id);
-          } else {
-            // Clicked empty space - deselect and close the system panel
-            deselectStar();
-            props.onSystemDeselected?.();
-          }
-        };
-
-        renderer.domElement.addEventListener('pointerdown', handlePointerDown);
-        renderer.domElement.addEventListener('click', handleCanvasClick);
-      }
-
-      // Initialize animation system
-      const animationSystem = new JumpAnimationSystem(
-        scene,
-        camera,
-        controls,
-        starData,
-        () => reducedMotionRef.current
-      );
-
-      // Register animation system with GameCoordinator for useAnimationLock hook
-      game.setAnimationSystem(animationSystem);
-
-      // Store scene components for cleanup
-      sceneRef.current = {
-        scene,
-        camera,
-        renderer,
-        controls,
-        lights,
-        animationSystem,
-        sectorBoundary: sceneComponents.sectorBoundary,
-        stars,
-      };
-
-      // Set up starmap interaction methods for context
-      const selectStarById = (systemId) => {
-        const star = stars.find((s) => s.data.id === systemId);
-        if (star) {
-          selectStar(star, scene, camera);
-          if (props.onSystemSelected) {
-            props.onSystemSelected(systemId);
-          }
-        }
-      };
-
-      const deselectStarMethod = () => {
-        deselectStar();
-        if (props.onSystemDeselected) {
-          props.onSystemDeselected();
-        }
-      };
-
-      // Update ref methods for imperative handle and context
-      starmapMethods.current = {
-        selectStarById,
-        deselectStar: deselectStarMethod,
-      };
-
-      // Notify parent that starmap methods are ready
-      if (props.onStarmapMethodsReady) {
-        props.onStarmapMethodsReady({
-          selectStarById,
-          deselectStar: deselectStarMethod,
-        });
-      }
-
-      // Initialize current system indicator
-      updateCurrentSystemIndicator(scene, camera, stars, currentSystem);
-
-      // Temp vector for auto-rotation (reused to avoid allocation)
-      const _tempOffset = new THREE.Vector3();
-
-      let lastFrameTime = Date.now() / MS_PER_SECOND;
-
-      // Animation loop - runs outside React render cycle. The next frame is
-      // scheduled only after this one succeeds: a throw would otherwise repeat
-      // every frame, and rAF errors never reach the ErrorBoundary on their own.
-      function animate() {
-        try {
-          renderFrame();
-        } catch (error) {
-          animationFrameId = null;
-          setFrameError(() => {
-            throw error;
-          });
-          return;
-        }
-        animationFrameId = requestAnimationFrame(animate);
-      }
-
-      function renderFrame() {
-        // Get current time for animations
-        const currentTime = Date.now() / MS_PER_SECOND;
-        const dt = currentTime - lastFrameTime;
-        lastFrameTime = currentTime;
-        const speed = resolveAutoRotationSpeed(
-          autoRotationPrefRef.current,
-          reducedMotionRef.current
-        );
-
-        if (speed > 0 && controls && controls.target) {
-          // Degrees per second times frame time, so speed is the same at any frame rate
-          const rotationSpeed = rotationAngle(speed, dt);
-
-          // Get current camera position relative to target
-          _tempOffset.copy(camera.position).sub(controls.target);
-
-          // Apply rotation around Y-axis (vertical axis)
-          const cosAngle = Math.cos(rotationSpeed);
-          const sinAngle = Math.sin(rotationSpeed);
-
-          const newX = _tempOffset.x * cosAngle - _tempOffset.z * sinAngle;
-          const newZ = _tempOffset.x * sinAngle + _tempOffset.z * cosAngle;
-
-          _tempOffset.x = newX;
-          _tempOffset.z = newZ;
-
-          // Update camera position
-          camera.position.copy(controls.target).add(_tempOffset);
-        }
-
-        // Selected and current-system labels win declutter over unpinned ones
-        pinnedStars[0] = getSelectedStar();
-        pinnedStars[1] = getCurrentSystemStar();
-        updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars);
-
-        // Update selection ring animations (static in reduced-motion mode)
-        updateSelectionRingAnimations(
-          currentTime,
-          reducedMotionRef.current,
-          unitsPerPx
-        );
-
-        // Ensure current system indicator is always visible
-        const currentIndicator = getCurrentSystemIndicator();
-        if (currentIndicator && !currentIndicator.visible) {
-          currentIndicator.visible = true;
-        }
-
-        // Update controls (damping)
-        if (controls) {
-          controls.update();
-        }
-
-        // Render scene
-        renderer.render(scene, camera);
-      }
-
-      // Start animation loop
-      animate();
-
-      // Handle window resize
-      const handleResize = () => {
-        onWindowResize(camera, renderer);
-        unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
-        viewport.width = window.innerWidth;
-        viewport.height = window.innerHeight;
-      };
-      window.addEventListener('resize', handleResize);
-
-      // Cleanup function
-      return () => {
+      const teardown = () => {
         // Cancel animation frame
         if (animationFrameId) {
           cancelAnimationFrame(animationFrameId);
@@ -421,6 +217,224 @@ export const StarMapCanvas = forwardRef(
         // Clear scene reference
         sceneRef.current = null;
       };
+
+      // A throwing effect hands React no cleanup, so a failed setup undoes
+      // whatever it had done before rethrowing to the ErrorBoundary
+      try {
+        // The renderer fills the window (scene.js onWindowResize), so its height is
+        // window.innerHeight. unitsPerPx turns CSS px into sprite scale.
+        let unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
+        // Reused every frame for label decluttering
+        const viewport = {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        };
+        const pinnedStars = [null, null];
+
+        // Append renderer to container
+        container.appendChild(renderer.domElement);
+
+        // Set up star selection (only if stars exist)
+        if (stars && stars.length > 0) {
+          let pointerDownAt = null;
+          handlePointerDown = (event) => {
+            pointerDownAt = {
+              x: event.clientX,
+              y: event.clientY,
+              pointerType: event.pointerType,
+            };
+          };
+
+          // Handle star clicks
+          handleCanvasClick = (event) => {
+            if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) {
+              return;
+            }
+            // Screen space, not a raycast: labels don't block clicks and
+            // distant stars keep a usable target size
+            const rect = renderer.domElement.getBoundingClientRect();
+            const clickedStar = pickStar({
+              x: event.clientX - rect.left,
+              y: event.clientY - rect.top,
+              width: rect.width,
+              height: rect.height,
+              camera,
+              stars,
+              minRadiusPx: minPickRadiusFor(pointerDownAt?.pointerType),
+            });
+
+            if (clickedStar) {
+              selectStar(clickedStar, scene, camera);
+              props.onSystemSelected?.(clickedStar.data.id);
+            } else {
+              // Clicked empty space - deselect and close the system panel
+              deselectStar();
+              props.onSystemDeselected?.();
+            }
+          };
+
+          renderer.domElement.addEventListener(
+            'pointerdown',
+            handlePointerDown
+          );
+          renderer.domElement.addEventListener('click', handleCanvasClick);
+        }
+
+        // Initialize animation system
+        const animationSystem = new JumpAnimationSystem(
+          scene,
+          camera,
+          controls,
+          starData,
+          () => reducedMotionRef.current
+        );
+
+        // Register animation system with GameCoordinator for useAnimationLock hook
+        game.setAnimationSystem(animationSystem);
+
+        // Store scene components for cleanup
+        sceneRef.current = {
+          scene,
+          camera,
+          renderer,
+          controls,
+          lights,
+          animationSystem,
+          sectorBoundary: sceneComponents.sectorBoundary,
+          stars,
+        };
+
+        // Set up starmap interaction methods for context
+        const selectStarById = (systemId) => {
+          const star = stars.find((s) => s.data.id === systemId);
+          if (star) {
+            selectStar(star, scene, camera);
+            if (props.onSystemSelected) {
+              props.onSystemSelected(systemId);
+            }
+          }
+        };
+
+        const deselectStarMethod = () => {
+          deselectStar();
+          if (props.onSystemDeselected) {
+            props.onSystemDeselected();
+          }
+        };
+
+        // Update ref methods for imperative handle and context
+        starmapMethods.current = {
+          selectStarById,
+          deselectStar: deselectStarMethod,
+        };
+
+        // Notify parent that starmap methods are ready
+        if (props.onStarmapMethodsReady) {
+          props.onStarmapMethodsReady({
+            selectStarById,
+            deselectStar: deselectStarMethod,
+          });
+        }
+
+        // Initialize current system indicator
+        updateCurrentSystemIndicator(scene, camera, stars, currentSystem);
+
+        // Temp vector for auto-rotation (reused to avoid allocation)
+        const _tempOffset = new THREE.Vector3();
+
+        let lastFrameTime = Date.now() / MS_PER_SECOND;
+
+        // Animation loop - runs outside React render cycle. The next frame is
+        // scheduled only after this one succeeds: a throw would otherwise repeat
+        // every frame, and rAF errors never reach the ErrorBoundary on their own.
+        function animate() {
+          try {
+            renderFrame();
+          } catch (error) {
+            animationFrameId = null;
+            setFrameError(() => {
+              throw error;
+            });
+            return;
+          }
+          animationFrameId = requestAnimationFrame(animate);
+        }
+
+        function renderFrame() {
+          // Get current time for animations
+          const currentTime = Date.now() / MS_PER_SECOND;
+          const dt = currentTime - lastFrameTime;
+          lastFrameTime = currentTime;
+          const speed = resolveAutoRotationSpeed(
+            autoRotationPrefRef.current,
+            reducedMotionRef.current
+          );
+
+          if (speed > 0 && controls && controls.target) {
+            // Degrees per second times frame time, so speed is the same at any frame rate
+            const rotationSpeed = rotationAngle(speed, dt);
+
+            // Get current camera position relative to target
+            _tempOffset.copy(camera.position).sub(controls.target);
+
+            // Apply rotation around Y-axis (vertical axis)
+            const cosAngle = Math.cos(rotationSpeed);
+            const sinAngle = Math.sin(rotationSpeed);
+
+            const newX = _tempOffset.x * cosAngle - _tempOffset.z * sinAngle;
+            const newZ = _tempOffset.x * sinAngle + _tempOffset.z * cosAngle;
+
+            _tempOffset.x = newX;
+            _tempOffset.z = newZ;
+
+            // Update camera position
+            camera.position.copy(controls.target).add(_tempOffset);
+          }
+
+          // Selected and current-system labels win declutter over unpinned ones
+          pinnedStars[0] = getSelectedStar();
+          pinnedStars[1] = getCurrentSystemStar();
+          updateLabels(stars, camera, unitsPerPx, viewport, pinnedStars);
+
+          // Update selection ring animations (static in reduced-motion mode)
+          updateSelectionRingAnimations(
+            currentTime,
+            reducedMotionRef.current,
+            unitsPerPx
+          );
+
+          // Ensure current system indicator is always visible
+          const currentIndicator = getCurrentSystemIndicator();
+          if (currentIndicator && !currentIndicator.visible) {
+            currentIndicator.visible = true;
+          }
+
+          // Update controls (damping)
+          if (controls) {
+            controls.update();
+          }
+
+          // Render scene
+          renderer.render(scene, camera);
+        }
+
+        // Start animation loop
+        animate();
+
+        // Handle window resize
+        handleResize = () => {
+          onWindowResize(camera, renderer);
+          unitsPerPx = pxToSpriteScale(1, camera.fov, window.innerHeight);
+          viewport.width = window.innerWidth;
+          viewport.height = window.innerHeight;
+        };
+        window.addEventListener('resize', handleResize);
+      } catch (error) {
+        teardown();
+        throw error;
+      }
+
+      return teardown;
       // eslint-disable-next-line react-hooks/exhaustive-deps -- Three.js scene initializes once per mount
     }, []);
 

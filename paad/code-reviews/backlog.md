@@ -7,15 +7,3 @@
 > are removed only when explicitly addressed — no automatic cleanup.
 
 ---
-
-## `40a818f0` — Star map setup leaves partial scene and animation system registered when it throws
-- **File (at first sighting):** `src/features/navigation/StarMapCanvas.jsx:146`
-- **Symbol:** `StarMapCanvas`
-- **Bug class:** Error Handling
-- **Description:** The mount effect performs side effects (canvas append, pointer/click listeners, game.setAnimationSystem, sceneRef, first animate call) before it returns its cleanup. A throw after any of these leaves them in place because React gets no cleanup from a throwing effect: the game keeps an orphaned JumpAnimationSystem, the WebGL renderer is never disposed, and a scheduled rAF loop keeps running.
-- **Suggested fix:** Build the cleanup incrementally (teardown list) and wrap setup in try/catch that runs it (setAnimationSystem(null), cancelAnimationFrame, renderer.dispose, listener removal) before rethrowing.
-- **Confidence:** Medium
-- **Found by:** Error Handling (`claude-opus-5-5`)
-- **First seen:** 2026-11-29 on branch `ovid/architecture` at `efcada03`
-- **Last seen:** 2026-11-29 on branch `ovid/architecture` at `efcada03`
-- **Severity:** Suggestion
