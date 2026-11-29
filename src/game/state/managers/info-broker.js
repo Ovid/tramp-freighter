@@ -74,28 +74,24 @@ export class InfoBrokerManager extends BaseManager {
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
-    const state = this.capabilities.getState();
+    const priceEntry = InformationBroker.buildIntelligencePriceEntry(
+      this.capabilities.getState(),
+      systemId,
+      this.starData
+    );
+    this.capabilities.updateCredits(
+      this.capabilities.getCredits() -
+        this.getIntelligenceCost(systemId, discount)
+    );
+    this.capabilities.updatePriceKnowledge(
+      systemId,
+      priceEntry.prices,
+      priceEntry.lastVisit,
+      priceEntry.source
+    );
+    this.capabilities.markDirty();
 
-    const { cost, priceEntry, ...result } =
-      InformationBroker.purchaseIntelligence(
-        state,
-        systemId,
-        this.starData,
-        discount
-      );
-
-    if (result.success) {
-      this.capabilities.updateCredits(state.player.credits - cost);
-      this.capabilities.updatePriceKnowledge(
-        systemId,
-        priceEntry.prices,
-        priceEntry.lastVisit,
-        priceEntry.source
-      );
-      this.capabilities.markDirty();
-    }
-
-    return result;
+    return { success: true, reason: null };
   }
 
   /**

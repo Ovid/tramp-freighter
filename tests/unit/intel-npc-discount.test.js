@@ -22,23 +22,17 @@ describe('Intelligence NPC discount', () => {
         marketConditions: {},
       },
     };
-    const starData = [
-      { id: 5, name: 'Test System', x: 1, y: 0, z: 0, type: 'G', st: 1 },
-    ];
     const discount = 0.15;
 
-    const result = InformationBroker.purchaseIntelligence(
-      gameState,
+    const cost = InformationBroker.getIntelligenceCost(
       5,
-      starData,
+      gameState.world.priceKnowledge,
       discount
     );
 
-    expect(result.success).toBe(true);
-
     const baseCost = INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED;
     const discountedCost = Math.ceil(baseCost * (1 - discount));
-    expect(result.cost).toBe(discountedCost);
+    expect(cost).toBe(discountedCost);
   });
 
   // The pure function only quotes the cost; the manager does the debit, so
@@ -66,18 +60,12 @@ describe('Intelligence NPC discount', () => {
         marketConditions: {},
       },
     };
-    const starData = [
-      { id: 5, name: 'Test System', x: 1, y: 0, z: 0, type: 'G', st: 1 },
-    ];
 
-    const result = InformationBroker.purchaseIntelligence(
-      gameState,
+    const cost = InformationBroker.getIntelligenceCost(
       5,
-      starData
+      gameState.world.priceKnowledge
     );
 
-    expect(result.success).toBe(true);
-
-    expect(result.cost).toBe(INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED);
+    expect(cost).toBe(INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED);
   });
 });

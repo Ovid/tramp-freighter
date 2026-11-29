@@ -56,41 +56,19 @@ export class InformationBroker {
   }
 
   /**
-   * Purchase market intelligence for a system
-   *
-   * Reads the state but changes nothing: the caller applies the returned
-   * cost and price entry through the slice owners. Intelligence data is
-   * sometimes unreliable - prices may be manipulated to show false profit
-   * opportunities.
+   * Builds the price entry that a purchase of intelligence on `systemId`
+   * records. Reads the state but changes nothing. The game checks and
+   * charges for the purchase; this only works out the prices. Intelligence
+   * data is sometimes unreliable - prices may be manipulated to show false
+   * profit opportunities.
    *
    * @param {Object} gameState - Current game state (read only)
-   * @param {number} systemId - Target system ID
+   * @param {number} systemId - Target system ID, which must be in `starData`
    * @param {Array} starData - Star system data
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.15 for 15% off
-   * @returns {Object} { success, reason, cost?, priceEntry? }
+   * @returns {{lastVisit: number, prices: Object, source: string}}
    */
-  static purchaseIntelligence(gameState, systemId, starData, discount = 0) {
-    const priceKnowledge = gameState.world.priceKnowledge || {};
-    const credits = gameState.player.credits;
-
-    // Calculate cost
-    const cost = InformationBroker.getIntelligenceCost(
-      systemId,
-      priceKnowledge,
-      discount
-    );
-
-    // Validate purchase
-    const validation = InformationBroker.validatePurchase(cost, credits);
-    if (!validation.valid) {
-      return { success: false, reason: validation.reason };
-    }
-
-    // Find target system
+  static buildIntelligencePriceEntry(gameState, systemId, starData) {
     const system = starData.find((s) => s.id === systemId);
-    if (!system) {
-      return { success: false, reason: 'System not found' };
-    }
 
     // Calculate current prices for the system
     const currentDay = gameState.player.daysElapsed;
@@ -127,14 +105,9 @@ export class InformationBroker {
     }
 
     return {
-      success: true,
-      reason: null,
-      cost,
-      priceEntry: {
-        lastVisit: 0, // Intelligence is "current"
-        prices: currentPrices,
-        source: INTELLIGENCE_CONFIG.SOURCES.INTELLIGENCE_BROKER,
-      },
+      lastVisit: 0, // Intelligence is "current"
+      prices: currentPrices,
+      source: INTELLIGENCE_CONFIG.SOURCES.INTELLIGENCE_BROKER,
     };
   }
 

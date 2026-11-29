@@ -36,11 +36,11 @@ describe('Intelligence Reliability', () => {
       };
 
       // Purchase intelligence
-      const purchasedData = InformationBroker.purchaseIntelligence(
+      const purchasedData = InformationBroker.buildIntelligencePriceEntry(
         testGameState,
         1,
         starData
-      ).priceEntry;
+      );
 
       // Calculate actual prices
       const system = starData[1];
@@ -102,11 +102,11 @@ describe('Intelligence Reliability', () => {
         },
       };
 
-      const purchasedData = InformationBroker.purchaseIntelligence(
+      const purchasedData = InformationBroker.buildIntelligencePriceEntry(
         testGameState,
         1,
         starData
-      ).priceEntry;
+      );
 
       const system = starData[1];
       for (const goodType of Object.keys(purchasedData.prices)) {
@@ -153,16 +153,16 @@ describe('Intelligence Reliability', () => {
       world: { priceKnowledge: {}, activeEvents: [] },
     };
 
-    const prices1 = InformationBroker.purchaseIntelligence(
+    const prices1 = InformationBroker.buildIntelligencePriceEntry(
       gameState1,
       1,
       starData
-    ).priceEntry.prices;
-    const prices2 = InformationBroker.purchaseIntelligence(
+    ).prices;
+    const prices2 = InformationBroker.buildIntelligencePriceEntry(
       gameState2,
       1,
       starData
-    ).priceEntry.prices;
+    ).prices;
 
     // Prices should be identical
     for (const goodType of Object.keys(prices1)) {
@@ -181,16 +181,16 @@ describe('Intelligence Reliability', () => {
       world: { priceKnowledge: {}, activeEvents: [] },
     };
 
-    const prices1 = InformationBroker.purchaseIntelligence(
+    const prices1 = InformationBroker.buildIntelligencePriceEntry(
       gameState1,
       1,
       starData
-    ).priceEntry.prices;
-    const prices2 = InformationBroker.purchaseIntelligence(
+    ).prices;
+    const prices2 = InformationBroker.buildIntelligencePriceEntry(
       gameState2,
       1,
       starData
-    ).priceEntry.prices;
+    ).prices;
 
     // At least some prices should be different due to different manipulation seeds
     let hasDifference = false;
@@ -216,16 +216,16 @@ describe('Intelligence Reliability', () => {
       world: { priceKnowledge: {}, activeEvents: [] },
     };
 
-    const prices1 = InformationBroker.purchaseIntelligence(
+    const prices1 = InformationBroker.buildIntelligencePriceEntry(
       gameState1,
       1,
       starData2
-    ).priceEntry.prices;
-    const prices2 = InformationBroker.purchaseIntelligence(
+    ).prices;
+    const prices2 = InformationBroker.buildIntelligencePriceEntry(
       gameState1,
       2,
       starData2
-    ).priceEntry.prices;
+    ).prices;
 
     // Systems should have different manipulation patterns
     // (though actual prices may differ anyway due to different spectral types)
@@ -242,11 +242,11 @@ describe('Intelligence Reliability', () => {
         world: { priceKnowledge: {}, activeEvents: [] },
       };
 
-      const purchasedData = InformationBroker.purchaseIntelligence(
+      const purchasedData = InformationBroker.buildIntelligencePriceEntry(
         testGameState,
         1,
         starData
-      ).priceEntry;
+      );
 
       const system = starData[1];
       let accurateCount = 0;
