@@ -370,8 +370,8 @@ export function selectChoice(
         actionResult.success === false
       ) {
         actionFailed = true;
-        // Action failed - the action should have already provided user feedback
-        // Log for debugging but continue with dialogue flow
+        // The conversation carries on, so the panel shows why it didn't work
+        warning = actionResult.reason;
         console.warn(
           `Dialogue action failed for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
           actionResult.reason || 'Unknown error'

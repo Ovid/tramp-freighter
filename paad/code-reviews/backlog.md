@@ -8,24 +8,6 @@
 
 ---
 
-## `df40e249` — Dialogue loan repay/request choices fail silently when the action returns success false
-- **File (at first sighting):** `src/game/game-dialogue.js:366`
-- **Symbol:** `selectChoice`
-- **Bug class:** Error Handling
-- **Description:**
-  ```text
-  When a dialogue choice action returns {success:false, reason}, selectChoice only console.warns, blocks repGain, and returns success:true without a warning, so the panel advances with no feedback. Reachable via repay_loan when the player has a loan but fewer than 500 credits (greeting gates only on loanAmount &gt; 0); repayLoan returns 'Insufficient credits' and the NPC thanks the player while the loan stays unpaid. requestLoan failures behave the same.
-  ```
-- **Suggested fix:**
-  ```text
-  In selectChoice set warning = actionResult.reason when an action returns success:false (DialoguePanel already shows result.warning via showError), and/or gate the repay choice on credits &gt;= the loan amount.
-  ```
-- **Confidence:** Medium
-- **Found by:** Error Handling & Edge Cases (`claude-opus-5-5`)
-- **First seen:** 2026-11-29 on branch `ovid/architecture` at `02dafb9c`
-- **Last seen:** 2026-11-29 on branch `ovid/architecture` at `02dafb9c`
-- **Severity:** Important
-
 ## `39c95467` — sellGood trusts the caller-supplied sale price while buyGood reads the locked market price
 - **File (at first sighting):** `src/game/state/managers/trading.js:101`
 - **Symbol:** `sellGood`

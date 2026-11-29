@@ -93,4 +93,19 @@ describe('selectChoice action error handling', () => {
       node.choices[0].next = originalNext;
     }
   });
+
+  it('reports a failed action reason as a warning', async () => {
+    const npcId = 'osman_luyten';
+    const npcState = gsm.npcManager.getNPCState(npcId);
+    npcState.loanAmount = 500;
+    npcState.loanDay = gsm.getState().player.daysElapsed;
+    gsm.state.player.credits = 100;
+    await gsm.startDialogue(npcId, 'repay_loan');
+
+    const result = await gsm.selectDialogueChoice(npcId, 0);
+
+    expect(result.success).toBe(true);
+    expect(result.warning).toBe('Insufficient credits');
+    expect(npcState.loanAmount).toBe(500);
+  });
 });
