@@ -10,6 +10,7 @@ import { WORMHOLE_DATA } from './game/data/wormhole-data';
 import { NavigationSystem } from './game/game-navigation';
 import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
+import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
 import '@css/custom-select.css';
@@ -66,11 +67,8 @@ function initializeGame() {
     devLog('New game initialized');
   }
 
-  // Flush pending saves when the browser tab closes
   if (typeof window !== 'undefined') {
-    window.addEventListener('beforeunload', () => {
-      game.flushSave();
-    });
+    registerPersistenceLifecycle(game, window);
   }
 
   return game;

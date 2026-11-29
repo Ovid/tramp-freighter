@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Modal } from './components/Modal';
 import { NotificationContainer } from './components/NotificationContainer';
 import { useGame } from './context/GameContext';
 import { MobileProvider } from './context/MobileContext';
@@ -56,6 +57,7 @@ export default function App({ devMode = false }) {
   const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const saveFailedEvent = useGameEvent(EVENT_NAMES.SAVE_FAILED);
+  const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
 
   const {
     currentEncounter,
@@ -596,6 +598,19 @@ export default function App({ devMode = false }) {
               )}
             </MobileProvider>
           )}
+
+        {/* Another tab owns the save now; writing on would overwrite it */}
+        <Modal
+          isOpen={Boolean(savesSuspended?.message)}
+          onClose={() => {}}
+          title="Game open in another tab"
+          showCloseButton={false}
+        >
+          <p>{savesSuspended?.message}</p>
+          <button className="menu-btn" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+        </Modal>
       </div>
     </ErrorBoundary>
   );

@@ -471,6 +471,10 @@ How it is built:
   - TradePanel reads and writes its own `localStorage` key without a try/catch, outside the preferences store.
 - **Evidence:** `src/main.jsx:77-81` is the only unload hook; a grep for `pagehide`, `visibilitychange`, `storage` listeners and `BroadcastChannel` returns 0. `src/game/constants.js:843` (`SAVE_KEY`). `src/features/trade/TradePanel.jsx:113-119` ("localStorage.getItem('restrictedExplained')").
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** New src/persistence-lifecycle.js, wired from main.jsx in place of the beforeunload hook, flushes the pending save on pagehide and on visibilitychange to hidden. A storage event for SAVE_KEY, or the null key that clear() reports, calls game.suspendSaves(). SaveLoadManager then drops any pending write, ignores markDirty and refuses every later write for the rest of the page's life. It emits SAVES_SUSPENDED once, and App shows a blocking "Game open in another tab" dialog with a Reload button, so a second tab can no longer overwrite the newer save. The trade panel's restricted-goods hint flag is now the game preference restrictedExplained (default false, checked as a boolean when a save loads), read through PREFERENCES_CHANGED and written through useTradeActions().dismissRestrictedHint, so TradePanel no longer touches localStorage. Behaviour change (developer-approved): the hint is saved per game, so a player who dismissed it under the old browser-wide key sees it once more. Not verifiable in jsdom: that mobile browsers fire pagehide or visibilitychange where they skip beforeunload (from MDN's page-lifecycle guidance), and that storage events reach only other tabs (from the HTML spec). Unit tests drive both through dispatched events. The useTradeActions and useGameAction inventory tests gained the new method, with the developer's approval.
+- **Status date:** 2026-11-29 21:40 UTC
+- **Status commit:** (pending)
 
 ### [F-23] IDs use the wall clock, and gameplay functions default to Math.random
 - **Category:** 12 Hidden side effects (also 28)

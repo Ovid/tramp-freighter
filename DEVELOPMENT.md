@@ -245,6 +245,8 @@ Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `
 
 Managers call `this.capabilities.markDirty()` after mutations. They never call `saveGame()` directly. `SaveLoadManager` debounces all dirty marks with a 500ms trailing write (`UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS`), so a burst of mutations produces a single `localStorage` write.
 
+A pending write is flushed when the page is hidden (`pagehide`, or `visibilitychange` to hidden), since mobile browsers often skip `beforeunload`; `src/persistence-lifecycle.js` wires this up from `main.jsx`. If another tab writes or removes the save (a `storage` event), this tab calls `game.suspendSaves()`: it stops writing for the rest of the page's life and App shows a dialog asking the player to reload.
+
 #### Encounter RNG
 
 Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`src/game/utils/seeded-random.js`) with deterministic seeds shaped like `gameDay_systemId_encounterType`. **Never use `Math.random()` in gameplay paths** — same game day + same system + same encounter type must produce the same outcome.

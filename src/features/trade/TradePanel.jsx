@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   COMMODITY_TYPES,
@@ -63,6 +63,7 @@ export function TradePanel({ onClose }) {
     getCargoRemaining,
     recordVisitedPrices,
     getCurrentSystemPrices,
+    dismissRestrictedHint,
   } = useTradeActions();
 
   // Get ship actions for hidden cargo transfers
@@ -115,17 +116,9 @@ export function TradePanel({ onClose }) {
   // Local state for hidden cargo section toggle
   const [hiddenCargoCollapsed, setHiddenCargoCollapsed] = useState(false);
 
-  // Track whether the player has seen the RESTRICTED explanation
-  // localStorage key is component-local UI preference, not game state —
-  // not worth centralizing since it's only used here and not saved/loaded
-  const [restrictedExplained, setRestrictedExplained] = useState(
-    () => localStorage.getItem('restrictedExplained') === 'true'
-  );
-
-  const dismissRestrictedHint = useCallback(() => {
-    localStorage.setItem('restrictedExplained', 'true');
-    setRestrictedExplained(true);
-  }, []);
+  // Whether the player has dismissed the RESTRICTED explanation
+  const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const restrictedExplained = Boolean(preferences?.restrictedExplained);
 
   // The last trade's message: the game's reason for a refusal, or Cole's
   // withholding receipt. Persists until the next trade or panel close, with

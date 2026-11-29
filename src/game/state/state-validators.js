@@ -543,6 +543,10 @@ function isValidPreferences(preferences) {
       (value) => typeof value === 'boolean'
     ) &&
     isOptional(
+      preferences.restrictedExplained,
+      (value) => typeof value === 'boolean'
+    ) &&
+    isOptional(
       preferences.autoRotationSpeed,
       (value) => value === null || isNumber(value)
     )

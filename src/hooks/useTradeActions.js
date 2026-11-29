@@ -24,6 +24,8 @@ export function useTradeActions() {
       recordVisitedPrices: () => game.recordVisitedPrices(),
       calculateTradeWithholding: (amount) =>
         game.calculateTradeWithholding(amount),
+      dismissRestrictedHint: () =>
+        game.setPreference('restrictedExplained', true),
     }),
     [game]
   );

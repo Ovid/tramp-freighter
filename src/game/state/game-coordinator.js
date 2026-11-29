@@ -1563,6 +1563,10 @@ export class GameCoordinator {
     this.saveLoadManager.flushSave();
   }
 
+  suspendSaves() {
+    this.saveLoadManager.suspendSaves();
+  }
+
   loadGame() {
     return this.saveLoadManager.loadGame();
   }

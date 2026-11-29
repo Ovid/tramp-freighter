@@ -617,6 +617,7 @@ export const COLE_DEBT_CONFIG = {
 export const DEFAULT_PREFERENCES = Object.freeze({
   jumpWarningsEnabled: true,
   autoRotationSpeed: null, // degrees per second; null = not chosen yet
+  restrictedExplained: false, // the trade panel's restricted goods hint was dismissed
 });
 
 /**
@@ -2155,6 +2156,7 @@ export const EVENT_NAMES = Object.freeze({
 
   // Errors
   SAVE_FAILED: 'saveFailed',
+  SAVES_SUSPENDED: 'savesSuspended',
 });
 
 /**
@@ -2166,7 +2168,7 @@ export const EVENT_NAMES = Object.freeze({
  *
  * Events NOT listed here are "direct-data" events: they pass data through
  * the event payload rather than extracting from state (e.g., ENCOUNTER_TRIGGERED,
- * CONDITION_WARNING, SAVE_FAILED, animation/signal events).
+ * CONDITION_WARNING, SAVE_FAILED, SAVES_SUSPENDED, animation/signal events).
  */
 export const EVENT_STATE_MAP = {
   // Player resources

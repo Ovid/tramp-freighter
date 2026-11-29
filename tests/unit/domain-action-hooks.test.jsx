@@ -39,6 +39,7 @@ function createMockGame() {
     getCurrentSystemPrices: vi.fn(),
     recordVisitedPrices: vi.fn(),
     calculateTradeWithholding: vi.fn(),
+    setPreference: vi.fn(),
     executeJump: vi.fn().mockResolvedValue({ success: true }),
     refuel: vi.fn(),
     repairShipSystem: vi.fn(),
@@ -101,6 +102,7 @@ describe('Domain Action Hooks', () => {
     const EXPECTED_METHODS = [
       'buyGood',
       'calculateTradeWithholding',
+      'dismissRestrictedHint',
       'getCargoRemaining',
       'getCargoUsed',
       'getCurrentSystemPrices',
@@ -158,6 +160,15 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useTradeActions(), { wrapper });
       result.current.calculateTradeWithholding(500);
       expect(mockGame.calculateTradeWithholding).toHaveBeenCalledWith(500);
+    });
+
+    it('delegates dismissRestrictedHint to game.setPreference', () => {
+      const { result } = renderHook(() => useTradeActions(), { wrapper });
+      result.current.dismissRestrictedHint();
+      expect(mockGame.setPreference).toHaveBeenCalledWith(
+        'restrictedExplained',
+        true
+      );
     });
   });
 
@@ -574,6 +585,7 @@ describe('Domain Action Hooks', () => {
         'checkQuestObjectives',
         'completeMission',
         'dismissMissionFailureNotice',
+        'dismissRestrictedHint',
         'dock',
         'executeJump',
         'getActiveMissions',
