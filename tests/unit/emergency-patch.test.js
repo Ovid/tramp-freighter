@@ -24,7 +24,6 @@ describe('Emergency Patch', () => {
       updateShipCondition: vi.fn(),
       advanceTime: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
 
     repairManager = new RepairManager(capabilities);

@@ -1,13 +1,13 @@
 import {
   COMMODITY_TYPES,
-  THREAT_LEVEL_CONFIG,
+  INSPECTION_SEVERITY_CONFIG,
+  NEGOTIATION_CONFIG,
   THREAT_ESCALATION,
   THREAT_ESCALATION_DEFAULT,
-  NEGOTIATION_CONFIG,
-  INSPECTION_SEVERITY_CONFIG,
-} from '../constants.js';
-import { EconomicEventsSystem } from '../game-events.js';
-import { TradingSystem } from '../game-trading.js';
+  THREAT_LEVEL_CONFIG,
+} from '@game/constants.js';
+import { EconomicEventsSystem } from '@game/game-events.js';
+import { TradingSystem } from '@game/game-trading.js';
 
 /**
  * Calculate prices for all commodities at a given system.

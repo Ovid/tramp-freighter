@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useAnimationLock } from '../../hooks/useAnimationLock';
-import { useStarData } from '../../hooks/useStarData';
-import { UI_CONFIG, EVENT_NAMES } from '../../game/constants';
+import { useEffect, useState } from 'react';
+
+import { EVENT_NAMES, UI_CONFIG } from '@game/constants';
+import { useAnimationLock } from '@hooks/useAnimationLock';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
 
 /**
  * QuickAccessButtons component displays quick access buttons for common actions.
@@ -15,8 +16,9 @@ import { UI_CONFIG, EVENT_NAMES } from '../../game/constants';
  *
  * React Migration Spec: Requirements 46.1, 46.2, 46.3, 46.4, 46.5
  *
- * @param {Function} onDock - Callback to trigger docking at a station
- * @param {Function} onSystemInfo - Callback to open system info panel
+ * @param {Object} props
+ * @param {Callback} props.onDock - Callback to trigger docking at a station
+ * @param {Callback} props.onSystemInfo - Callback to open system info panel
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const starData = useStarData();

@@ -1,4 +1,4 @@
-import { STAR_KINDS } from '../constants.js';
+import { STAR_KINDS } from '@game/constants.js';
 
 export function isCompanion(star) {
   return star.primary !== undefined;

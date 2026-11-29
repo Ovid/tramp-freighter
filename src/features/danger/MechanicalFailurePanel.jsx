@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import {
-  FAILURE_CONFIG,
-  SHIP_CONFIG,
-  EVENT_NAMES,
-} from '../../game/constants.js';
-import { getConditionClass } from '../../game/utils/string-utils.js';
+
+import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { getConditionClass } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * MechanicalFailurePanel - React component for mechanical failure resolution
@@ -18,8 +15,8 @@ import { getConditionClass } from '../../game/utils/string-utils.js';
  *
  * @param {Object} props
  * @param {Object} props.failure - The mechanical failure object
- * @param {Function} props.onChoice - Callback when player makes a repair choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a repair choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
   // Subscribe to relevant game events for repair context

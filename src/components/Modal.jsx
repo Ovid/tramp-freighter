@@ -1,3 +1,6 @@
+// Open modals, so nested ones restore body scroll only when the last closes
+let openModalCount = 0;
+
 /**
  * Modal dialog component using React Portals.
  *
@@ -6,9 +9,10 @@
  *
  * React Migration Spec: Requirements 33.2, 33.4, 33.5, 42.1, 42.2, 42.3, 42.4, 42.5
  */
-import React, { useEffect, useRef, useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useFocusTrap } from '../hooks/useFocusTrap';
+
+import { useFocusTrap } from '@hooks/useFocusTrap';
 
 /**
  * Modal component that renders content in a portal.
@@ -18,10 +22,10 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Function} props.onClose - Close handler
+ * @param {Callback} props.onClose - Close handler
  * @param {React.ReactNode} props.children - Modal content
- * @param {string} props.title - Modal title
- * @param {boolean} props.showCloseButton - Whether to show close button
+ * @param {string} [props.title] - Modal title
+ * @param {boolean} [props.showCloseButton] - Whether to show close button
  * @returns {JSX.Element|null} Modal component or null if not open
  */
 export function Modal({
@@ -54,14 +58,13 @@ export function Modal({
   useEffect(() => {
     if (!isOpen) return;
 
-    if (!Modal._overflowCount) Modal._overflowCount = 0;
-    Modal._overflowCount++;
+    openModalCount++;
     document.body.style.overflow = 'hidden';
 
     return () => {
-      Modal._overflowCount--;
-      if (Modal._overflowCount <= 0) {
-        Modal._overflowCount = 0;
+      openModalCount--;
+      if (openModalCount <= 0) {
+        openModalCount = 0;
         document.body.style.overflow = '';
       }
     };
@@ -70,11 +73,18 @@ export function Modal({
   if (!isOpen) return null;
 
   const modalContent = (
-    <div className="modal-overlay" onClick={onClose}>
+    // The backdrop is presentational: a click on it closes the modal, and
+    // Escape (above) gives keyboard users the same action
+    <div
+      className="modal-overlay"
+      role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         ref={dialogRef}
         className="modal-dialog"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
@@ -111,8 +121,8 @@ export function Modal({
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Function} props.onConfirm - Confirm handler
- * @param {Function} props.onCancel - Cancel handler
+ * @param {Callback} props.onConfirm - Confirm handler
+ * @param {Callback} props.onCancel - Cancel handler
  * @param {string} props.title - Modal title
  * @param {string} props.message - Confirmation message
  * @param {string} props.confirmText - Confirm button text

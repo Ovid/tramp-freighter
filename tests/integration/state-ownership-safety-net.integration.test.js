@@ -25,7 +25,6 @@ function seededRandom(seed) {
 function newGame() {
   vi.spyOn(Math, 'random').mockImplementation(seededRandom(42));
   const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  game.isTestEnvironment = true;
   game.initNewGame();
   return game;
 }

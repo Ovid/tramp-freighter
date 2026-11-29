@@ -1,15 +1,16 @@
-import { BaseManager } from './base-manager.js';
 import {
-  DANGER_CONFIG,
-  KARMA_CONFIG,
-  FACTION_CONFIG,
-  RESTRICTED_GOODS_CONFIG,
-  MISSION_CARGO_TYPES,
-  SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
   calculateDistanceFromSol,
+  DANGER_CONFIG,
   EVENT_NAMES,
-} from '../../constants.js';
+  FACTION_CONFIG,
+  KARMA_CONFIG,
+  MISSION_CARGO_TYPES,
+  RESTRICTED_GOODS_CONFIG,
+  SOL_SYSTEM_ID,
+} from '@game/constants.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * DangerManager - Handles danger zone classification and shared encounter state
@@ -25,6 +26,8 @@ import {
  *
  * Feature: danger-system
  * Validates: Requirements 1.1, 1.2, 1.10, 1.11, 1.12, 8.3, 9.1, 9.2, 9.3
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').DangerCapabilities>}
  */
 export class DangerManager extends BaseManager {
   /**
@@ -248,7 +251,7 @@ export class DangerManager extends BaseManager {
   /**
    * Check if cargo contains illegal mission cargo
    *
-   * @param {Array} cargo - Array of cargo objects
+   * @param {Array} [cargo] - Cargo to check; defaults to the ship's cargo
    * @returns {boolean} True if illegal mission cargo is present
    */
   hasIllegalMissionCargo(cargo) {

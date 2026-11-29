@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { EVENT_NAMES, SHIP_CONFIG } from '../../game/constants.js';
-import { getConditionClass } from '../../game/utils/string-utils.js';
-import { ResourceBar } from './ResourceBar';
+import { useState } from 'react';
+
+import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { getConditionClass } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { ActiveMissions } from './ActiveMissions.jsx';
 import { DateDisplay } from './DateDisplay';
-import { ShipStatus } from './ShipStatus';
 import { LocationDisplay } from './LocationDisplay';
 import { QuickAccessButtons } from './QuickAccessButtons';
-import { ActiveMissions } from './ActiveMissions.jsx';
+import { ResourceBar } from './ResourceBar';
+import { ShipStatus } from './ShipStatus';
 
 function getWorstResources(fuel, fuelCapacity, condition) {
   const safeFuelCap = fuelCapacity > 0 ? fuelCapacity : 100;
@@ -45,9 +47,12 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
   const condition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
 
-  useEffect(() => {
+  // Opening a panel collapses the HUD; closing it leaves the HUD collapsed
+  const [prevPanelActive, setPrevPanelActive] = useState(panelActive);
+  if (panelActive !== prevPanelActive) {
+    setPrevPanelActive(panelActive);
     if (panelActive) setExpanded(false);
-  }, [panelActive]);
+  }
 
   const worst = getWorstResources(fuel, fuelCapacity, condition);
 

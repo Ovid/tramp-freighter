@@ -1,18 +1,18 @@
 import {
-  MISSION_CONFIG,
-  MISSION_CARGO_TYPES,
-  PASSENGER_CONFIG,
-  COMMODITY_TYPES,
-  NAVIGATION_CONFIG,
   calculateBaseJumpTime,
+  COMMODITY_TYPES,
+  MISSION_CARGO_TYPES,
+  MISSION_CONFIG,
+  NAVIGATION_CONFIG,
+  PASSENGER_CONFIG,
 } from './constants.js';
+import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import { calculateSystemPrices } from './utils/calculators.js';
-import { pickRandomFrom } from './utils/seeded-random.js';
+import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
   getReachableSystems as getCachedReachableSystems,
 } from './utils/wormhole-graph.js';
-import { WORMHOLE_DATA } from './data/wormhole-data.js';
 
 function pickWeightedDestination(reachable, rng) {
   const weights = reachable.map((r) => 1 / (r.hopCount * r.hopCount));
@@ -108,7 +108,7 @@ export function generateCargoRun(
   starData,
   wormholeData,
   dangerZone = 'safe',
-  rng = Math.random,
+  rng = seededFallback('cargo-run'),
   destinationDangerZoneFn = null,
   completionHistory = [],
   currentDay = 0
@@ -130,7 +130,8 @@ export function generateCargoRun(
 
   // Determine legal vs illegal based on origin zone
   const illegalChance =
-    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE[dangerZone] || 0.15;
+    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE[dangerZone] ||
+    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE.safe;
   const isIllegal = rng() < illegalChance;
 
   const cargoPool = isIllegal
@@ -190,7 +191,7 @@ export function generateCargoRun(
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
   return {
-    id: `cargo_run_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    id: `cargo_run_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'delivery',
     title: `Cargo Run: ${cargoLabel} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: isIllegal
@@ -228,7 +229,7 @@ export function generatePassengerMission(
   fromSystem,
   starData,
   wormholeData,
-  rng = Math.random,
+  rng = seededFallback('passenger-mission'),
   completionHistory = [],
   currentDay = 0
 ) {
@@ -285,7 +286,7 @@ export function generatePassengerMission(
   );
 
   return {
-    id: `passenger_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    id: `passenger_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'passenger',
     title: `Passenger: ${name} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: `Transport ${name} to ${destStar ? destStar.name : `System ${toSystem}`}.`,
@@ -319,7 +320,7 @@ export function generateMissionBoard(
   starData,
   wormholeData,
   dangerZone = 'safe',
-  rng = Math.random,
+  rng = seededFallback('mission-board'),
   destinationDangerZoneFn = null,
   completionHistory = [],
   currentDay = 0,
@@ -338,7 +339,7 @@ export function generateMissionBoard(
 
   const board = [];
   for (let i = 0; i < boardSize; i++) {
-    const isPassenger = rng() < 0.3;
+    const isPassenger = rng() < MISSION_CONFIG.PASSENGER_BOARD_CHANCE;
     const mission = isPassenger
       ? generatePassengerMission(
           systemId,

@@ -1,8 +1,14 @@
-import { BaseManager } from './base-manager.js';
-import { COLE_DEBT_CONFIG, EVENT_NAMES } from '../../constants.js';
-import { COLE_FAVOR_MISSIONS } from '../../data/cole-missions.js';
-import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
+import {
+  COLE_DEBT_CONFIG,
+  EVENT_NAMES,
+  MISSION_CONFIG,
+} from '@game/constants.js';
+import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
+import { BaseManager } from './base-manager.js';
+
+/** @extends {BaseManager<import('@game/state/capabilities.js').DebtCapabilities>} */
 export class DebtManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);
@@ -443,7 +449,7 @@ export class DebtManager extends BaseManager {
     const deadline = template.requirements.deadline;
 
     return {
-      id: `${template.id}_${Date.now()}_${Math.floor(rng.next() * 10000)}`,
+      id: `${template.id}_${daysElapsed}_${Math.floor(rng.next() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
       type: template.type,
       source: template.source,
       title: template.title,

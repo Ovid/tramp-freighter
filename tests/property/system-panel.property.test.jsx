@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
+import { noopStarmap } from '../react-test-utils';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '../../src/game/game-navigation';
@@ -24,12 +25,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={currentSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={currentSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -55,12 +58,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={currentSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={currentSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -87,12 +92,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={currentSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={currentSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -143,12 +150,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={currentSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={currentSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -172,12 +181,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={targetSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={targetSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -215,12 +226,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={targetSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={targetSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -250,12 +263,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={unconnectedSystem.id}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={unconnectedSystem.id}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -276,12 +291,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={unconnectedSystem.id}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={unconnectedSystem.id}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -304,12 +321,14 @@ describe('Property: System Panel', () => {
 
         render(
           <GameProvider game={game}>
-            <SystemPanel
-              viewingSystemId={target.id}
-              onClose={() => {}}
-              onJumpStart={() => {}}
-              onJumpComplete={() => {}}
-            />
+            <StarmapProvider value={noopStarmap}>
+              <SystemPanel
+                viewingSystemId={target.id}
+                onClose={() => {}}
+                onJumpStart={() => {}}
+                onJumpComplete={() => {}}
+              />
+            </StarmapProvider>
           </GameProvider>
         );
 
@@ -344,12 +363,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={targetSystemId}
-            onClose={onClose}
-            onJumpStart={onJumpStart}
-            onJumpComplete={onJumpComplete}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={targetSystemId}
+              onClose={onClose}
+              onJumpStart={onJumpStart}
+              onJumpComplete={onJumpComplete}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -379,12 +400,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={targetSystemId}
-            onClose={() => {}}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={targetSystemId}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 
@@ -436,12 +459,14 @@ describe('Property: System Panel', () => {
 
       render(
         <GameProvider game={game}>
-          <SystemPanel
-            viewingSystemId={currentSystemId}
-            onClose={onClose}
-            onJumpStart={() => {}}
-            onJumpComplete={() => {}}
-          />
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={currentSystemId}
+              onClose={onClose}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
         </GameProvider>
       );
 

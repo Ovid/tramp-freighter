@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent.js';
+
+import { useGame } from '@context/GameContext.jsx';
+import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '@game/constants.js';
 import {
   formatCargoDisplayName,
   pluralizeUnit,
-} from '../../game/utils/string-utils.js';
+} from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent.js';
+
 import {
-  totalUnits,
-  remainingLimit,
-  selectedTotal,
-  rowMax,
-  setRowQty,
   buildSelections,
+  remainingLimit,
+  rowMax,
+  selectedTotal,
+  setRowQty,
+  totalUnits,
 } from './cargoStorageUtils.js';
-import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '../../game/constants.js';
 
 /**
  * Lets the player choose which cargo to store with, or retrieve from, an NPC.
@@ -24,8 +26,8 @@ import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '../../game/constants.js';
  * @param {'store'|'retrieve'} props.mode
  * @param {string} props.npcId
  * @param {string} props.npcName - Display name from npc-data
- * @param {Function} props.onConfirm - Called with [{ stackIndex, qty }]
- * @param {Function} props.onCancel
+ * @param {Callback} props.onConfirm - Called with [{ stackIndex, qty }]
+ * @param {Callback} props.onCancel
  */
 export function CargoStoragePicker({
   mode,

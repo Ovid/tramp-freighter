@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react';
-import { TradePanel } from '../trade/TradePanel';
-import { RefuelPanel } from '../refuel/RefuelPanel';
-import { RepairPanel } from '../repair/RepairPanel';
-import { UpgradesPanel } from '../upgrades/UpgradesPanel';
-import { InfoBrokerPanel } from '../info-broker/InfoBrokerPanel';
-import { CargoManifestPanel } from '../cargo/CargoManifestPanel';
-import { ShipStatusPanel } from '../ship-status/ShipStatusPanel';
-import { DialoguePanel } from '../dialogue/DialoguePanel';
-import { MissionBoardPanel } from '../missions/MissionBoardPanel.jsx';
-import { FinancePanel } from '../finance/FinancePanel';
+
+import { CargoManifestPanel } from '@features/cargo/CargoManifestPanel';
+import { DialoguePanel } from '@features/dialogue/DialoguePanel';
+import { FinancePanel } from '@features/finance/FinancePanel';
+import { InfoBrokerPanel } from '@features/info-broker/InfoBrokerPanel';
+import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
+import { RefuelPanel } from '@features/refuel/RefuelPanel';
+import { RepairPanel } from '@features/repair/RepairPanel';
+import { ShipStatusPanel } from '@features/ship-status/ShipStatusPanel';
+import { TradePanel } from '@features/trade/TradePanel';
+import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
 
 /**
  * Panel container component.
@@ -19,9 +20,10 @@ import { FinancePanel } from '../finance/FinancePanel';
  * React Migration Spec: Requirements 9.4
  * NPC Foundation Spec: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
  *
- * @param {string} activePanel - Name of the currently active panel
- * @param {string} npcId - NPC ID for dialogue panel (optional)
- * @param {Function} onClose - Callback to close just this panel
+ * @param {Object} props
+ * @param {string} props.activePanel - Name of the currently active panel
+ * @param {string} [props.npcId] - NPC ID for dialogue panel (optional)
+ * @param {Callback} props.onClose - Callback to close just this panel
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(null);

@@ -1,4 +1,4 @@
-import { KARMA_CONFIG, REPUTATION_BOUNDS } from '../../game/constants';
+import { KARMA_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
 
 /**
  * Get CSS class for karma value display.
@@ -41,15 +41,21 @@ const AUTHORITY_TIER_LABELS = [
  * @param {'outlaw'|'authority'} factionType - Faction type determines label set
  * @returns {string} Tier label
  */
+// Highest first; labels[i] belongs to TIER_MINIMUMS[i], and the last label
+// to anything below them all.
+const TIER_MINIMUMS = [
+  REPUTATION_BOUNDS.FAMILY_MIN,
+  REPUTATION_BOUNDS.TRUSTED_MIN,
+  REPUTATION_BOUNDS.FRIENDLY_MIN,
+  REPUTATION_BOUNDS.WARM_MIN,
+  REPUTATION_BOUNDS.NEUTRAL_MIN,
+  REPUTATION_BOUNDS.COLD_MIN,
+];
+
 export function getReputationTier(reputation = 0, factionType = 'outlaw') {
   const labels =
     factionType === 'authority' ? AUTHORITY_TIER_LABELS : OUTLAW_TIER_LABELS;
 
-  if (reputation >= REPUTATION_BOUNDS.FAMILY_MIN) return labels[0];
-  if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return labels[1];
-  if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return labels[2];
-  if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return labels[3];
-  if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return labels[4];
-  if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return labels[5];
-  return labels[6];
+  const tier = TIER_MINIMUMS.findIndex((min) => reputation >= min);
+  return labels[tier === -1 ? TIER_MINIMUMS.length : tier];
 }

@@ -22,7 +22,6 @@ describe('System Cannibalization', () => {
       getDaysElapsed: () => mockState.player?.daysElapsed ?? 0,
       updateShipCondition: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
 
     repairManager = new RepairManager(capabilities);

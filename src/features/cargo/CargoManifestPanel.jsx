@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useStarData } from '../../hooks/useStarData';
-import { TradingSystem } from '../../game/game-trading.js';
+
+import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
+import { TradingSystem } from '@game/game-trading.js';
 import {
   capitalizeFirst,
   formatCargoDisplayName,
   pluralizeUnit,
-} from '../../game/utils/string-utils.js';
-import { PASSENGER_CONFIG, EVENT_NAMES } from '../../game/constants.js';
+} from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
+
 import { formatCargoAge } from './cargoUtils';
 
 /**
@@ -20,7 +22,7 @@ import { formatCargoAge } from './cargoUtils';
  * Validates: Requirements 8.6
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function CargoManifestPanel({ onClose }) {
   const starData = useStarData();
@@ -167,7 +169,11 @@ export function CargoManifestPanel({ onClose }) {
                       <div className="cargo-manifest-detail">
                         <span className="detail-label">Satisfaction:</span>
                         <span className="detail-value">
-                          {Math.round(mission.passenger?.satisfaction ?? 50)}%
+                          {Math.round(
+                            mission.passenger?.satisfaction ??
+                              PASSENGER_CONFIG.INITIAL_SATISFACTION
+                          )}
+                          %
                         </span>
                       </div>
                     </div>

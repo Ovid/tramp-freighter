@@ -1,15 +1,18 @@
-import { useState, useMemo } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useMemo, useState } from 'react';
+
+import { useGame } from '@context/GameContext.jsx';
 import {
+  BASE_PRICES,
+  EVENT_NAMES,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-  EVENT_NAMES,
-  BASE_PRICES,
   REPUTATION_BOUNDS,
-} from '../../game/constants.js';
+} from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
 
 /**
@@ -24,8 +27,8 @@ import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
  *
  * @param {Object} props
  * @param {Object} props.encounter - The pirate encounter object
- * @param {Function} props.onChoice - Callback when player makes a negotiation choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a negotiation choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   // Subscribe to relevant game events for negotiation context
@@ -422,7 +425,7 @@ function calculateCargoValue(cargo) {
  * @returns {number} Estimated price per unit
  */
 function getEstimatedPrice(good) {
-  return BASE_PRICES[good] || 20;
+  return BASE_PRICES[good] || NEGOTIATION_CONFIG.UNKNOWN_GOOD_PRICE;
 }
 
 /**

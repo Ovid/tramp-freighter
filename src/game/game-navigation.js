@@ -1,14 +1,14 @@
 import {
-  NAVIGATION_CONFIG,
-  SHIP_CONFIG,
-  REPAIR_CONFIG,
   calculateBaseJumpTime,
+  NAVIGATION_CONFIG,
+  REPAIR_CONFIG,
+  SHIP_CONFIG,
 } from './constants.js';
+import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
   getShortestPath,
 } from './utils/wormhole-graph.js';
-import { WORMHOLE_DATA } from './data/wormhole-data.js';
 
 /**
  * NavigationSystem - Handles distance calculations and jump mechanics
@@ -80,7 +80,10 @@ export class NavigationSystem {
    * @returns {number} Fuel cost as percentage
    */
   calculateFuelCost(distance) {
-    return 10 + distance * 2;
+    return (
+      NAVIGATION_CONFIG.WORMHOLE_FUEL_BASE_COST +
+      distance * NAVIGATION_CONFIG.WORMHOLE_FUEL_DISTANCE_MULTIPLIER
+    );
   }
 
   /**

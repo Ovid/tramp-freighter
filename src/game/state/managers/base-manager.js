@@ -1,5 +1,5 @@
-import { DEV_MODE } from '../../constants.js';
-import { readOnlyView } from '../read-only-view.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
 
 /**
  * Returns a copy of `capabilities` in which every getter except getOwnState
@@ -24,12 +24,18 @@ function readOnlyGetters(capabilities) {
  *
  * Provides capability storage and logging utilities.
  * All managers receive a capability object at construction.
+ *
+ * Subclasses name their capability typedef in an extends tag, so
+ * this.capabilities is typed without a class field (a field declared in a
+ * subclass would run after super() and reset it to undefined).
+ *
+ * @template [C=Object]
  */
 export class BaseManager {
   /**
    * Initialize base manager with capability object
    *
-   * @param {Object} capabilities - Injected capability object with read queries, write callbacks, and infrastructure.
+   * @param {C} capabilities - Injected capability object with read queries, write callbacks, and infrastructure.
    *   Its getters other than getOwnState return read-only views.
    */
   constructor(capabilities) {
@@ -37,8 +43,8 @@ export class BaseManager {
       throw new Error('BaseManager requires a capabilities object');
     }
 
-    this.capabilities = readOnlyGetters(capabilities);
-    this.isTestEnvironment = capabilities.isTestEnvironment ?? false;
+    /** @type {C} */
+    this.capabilities = /** @type {C} */ (readOnlyGetters(capabilities));
   }
 
   /**
@@ -56,9 +62,7 @@ export class BaseManager {
    * @param {...*} args - Arguments to log
    */
   log(...args) {
-    if (DEV_MODE) {
-      console.log(`[${this.constructor.name}]`, ...args);
-    }
+    devLog(`[${this.constructor.name}]`, ...args);
   }
 
   /**
@@ -66,9 +70,7 @@ export class BaseManager {
    * @param {...*} args - Arguments to log
    */
   warn(...args) {
-    if (DEV_MODE) {
-      console.warn(`[${this.constructor.name}]`, ...args);
-    }
+    devWarn(`[${this.constructor.name}]`, ...args);
   }
 
   /**

@@ -1,6 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { MISSION_CARGO_TYPES, EVENT_NAMES } from '@game/constants.js';
+import { useEffect, useState } from 'react';
+
+import {
+  EVENT_NAMES,
+  MISSION_CARGO_TYPES,
+  NOTIFICATION_CONFIG,
+} from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 function hasIllegalCargo(cargo) {
   return (cargo || []).some(
@@ -11,20 +16,28 @@ function hasIllegalCargo(cargo) {
 export function RumorAlert() {
   const location = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const [visible, setVisible] = useState(false);
-  const prevLocationRef = useRef(location);
+  const [prevLocation, setPrevLocation] = useState(location);
+  // Each arrival with illegal cargo raises alertCount; the timer catches
+  // hiddenCount up to it. The timer depends only on alertCount, so a cargo
+  // change while the alert shows can't cancel it.
+  const [alertCount, setAlertCount] = useState(0);
+  const [hiddenCount, setHiddenCount] = useState(0);
+
+  if (location !== null && location !== prevLocation) {
+    setPrevLocation(location);
+    if (hasIllegalCargo(cargo)) setAlertCount(alertCount + 1);
+  }
 
   useEffect(() => {
-    if (location !== null && location !== prevLocationRef.current) {
-      prevLocationRef.current = location;
-      if (hasIllegalCargo(cargo)) {
-        setVisible(true);
-        const timer = setTimeout(() => setVisible(false), 3000);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [location, cargo]);
+    if (alertCount === 0) return;
+    const timer = setTimeout(
+      () => setHiddenCount(alertCount),
+      NOTIFICATION_CONFIG.RUMOR_ALERT_DURATION
+    );
+    return () => clearTimeout(timer);
+  }, [alertCount]);
 
+  const visible = alertCount > hiddenCount;
   if (!visible) return null;
 
   return (

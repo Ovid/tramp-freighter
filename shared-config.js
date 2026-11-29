@@ -54,4 +54,5 @@ export const aliases = [
     find: '@assets',
     replacement: path.resolve(process.cwd(), './src/assets'),
   },
+  { find: '@css', replacement: path.resolve(process.cwd(), './css') },
 ];

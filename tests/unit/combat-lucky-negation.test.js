@@ -34,7 +34,6 @@ describe('CombatManager lucky_ship negation paths', () => {
       incrementDangerFlag: vi.fn(),
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
     manager = new CombatManager(capabilities);
   });

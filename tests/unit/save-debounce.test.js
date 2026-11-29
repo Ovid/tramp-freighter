@@ -30,7 +30,6 @@ describe('SaveLoadManager debounced save', () => {
       getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
-      isTestEnvironment: true,
     };
     const manager = new SaveLoadManager(mockCaps);
     const saveSpy = vi.spyOn(manager, '_forceSave');
@@ -60,7 +59,6 @@ describe('SaveLoadManager debounced save', () => {
       getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
-      isTestEnvironment: true,
     };
     const manager = new SaveLoadManager(mockCaps);
     const saveSpy = vi.spyOn(manager, '_forceSave');
@@ -93,7 +91,6 @@ describe('SaveLoadManager debounced save', () => {
       getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
-      isTestEnvironment: true,
     };
     const manager = new SaveLoadManager(mockCaps);
     const saveSpy = vi.spyOn(manager, '_forceSave');
@@ -118,7 +115,6 @@ describe('SaveLoadManager debounced save', () => {
       getState: () => mockState,
       restoreState: vi.fn(),
       emit: vi.fn(),
-      isTestEnvironment: true,
     };
     const manager = new SaveLoadManager(mockCaps);
     const saveSpy = vi.spyOn(manager, '_forceSave');

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useGame } from '../../context/GameContext';
-import { EVENT_NAMES, MISSION_CONFIG } from '../../game/constants.js';
+
+import { useGame } from '@context/GameContext';
+import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
 import { capitalizeFirst, pluralizeUnit } from '@game/utils/string-utils.js';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+
 import {
   formatRouteIndicator,
   getFeasibilityWarning,
@@ -35,7 +37,7 @@ export function MissionBoardPanel({ onClose }) {
       }
     }
     return indicators;
-  }, [missions?.board, game]);
+  }, [missions, game]);
 
   // Compute why each board mission can't be accepted (if any).
   // No useMemo — the computation is trivially cheap and avoiding it

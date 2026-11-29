@@ -1,3 +1,5 @@
+import { SEEDED_RANDOM_CONFIG } from '@game/constants.js';
+
 /**
  * Seeded Random Number Generator
  *
@@ -5,6 +7,9 @@
  * fast computation and adequate distribution for game price fluctuations.
  * NOT cryptographically secure - designed for deterministic game mechanics.
  */
+
+const { HASH_SHIFT, LCG_MULTIPLIER, LCG_INCREMENT, LCG_MODULUS } =
+  SEEDED_RANDOM_CONFIG;
 
 export class SeededRandom {
   /**
@@ -24,7 +29,7 @@ export class SeededRandom {
   _stringToHash(str) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
-      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash = (hash << HASH_SHIFT) - hash + str.charCodeAt(i);
       hash = hash & hash; // Convert to 32-bit integer
     }
     return hash;
@@ -37,8 +42,8 @@ export class SeededRandom {
    * @returns {number} Random value between 0 and 1
    */
   next() {
-    this.hash = (this.hash * 9301 + 49297) % 233280;
-    return Math.abs(this.hash) / 233280;
+    this.hash = (this.hash * LCG_MULTIPLIER + LCG_INCREMENT) % LCG_MODULUS;
+    return Math.abs(this.hash) / LCG_MODULUS;
   }
 
   /**
@@ -98,4 +103,17 @@ export function buildEncounterSeed(gameDay, systemId, encounterType) {
 export function pickRandomFrom(array, rngFn) {
   const index = Math.min(Math.floor(rngFn() * array.length), array.length - 1);
   return array[index];
+}
+
+/**
+ * An rng function for callers that pass none. Production callers always pass
+ * their own seeded rng; this keeps the default deterministic instead of
+ * falling back to Math.random.
+ *
+ * @param {string} label - Seed, named for the call site
+ * @returns {function(): number}
+ */
+export function seededFallback(label) {
+  const rng = new SeededRandom(label);
+  return () => rng.next();
 }

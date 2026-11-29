@@ -13,8 +13,9 @@
  * - Coordinate with dialogue engine for conversation flow
  */
 
+import { EVENT_NAMES } from '@game/constants.js';
+
 import { BaseManager } from './base-manager.js';
-import { EVENT_NAMES } from '../../constants.js';
 
 /**
  * Every game call the dialogue engine (game-dialogue.js) makes, including
@@ -62,6 +63,7 @@ export const DIALOGUE_API = [
   'updateQuestData',
 ];
 
+/** @extends {BaseManager<import('@game/state/capabilities.js').DialogueCapabilities>} */
 export class DialogueManager extends BaseManager {
   /**
    * Set current dialogue state
@@ -130,7 +132,7 @@ export class DialogueManager extends BaseManager {
   async startDialogue(npcId, nodeId = 'greeting') {
     this.validateState();
 
-    const { showDialogue } = await import('../../game-dialogue.js');
+    const { showDialogue } = await import('@game/game-dialogue.js');
 
     const dialogueDisplay = showDialogue(
       npcId,
@@ -163,7 +165,7 @@ export class DialogueManager extends BaseManager {
   async selectDialogueChoice(npcId, choiceIndex, options = {}) {
     this.validateState();
 
-    const { selectChoice } = await import('../../game-dialogue.js');
+    const { selectChoice } = await import('@game/game-dialogue.js');
 
     const result = selectChoice(
       npcId,

@@ -7,7 +7,7 @@
  * React Migration Spec - Requirements 15.2, 15.5
  */
 
-import { SHIP_CONFIG } from '../../game/constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
 
 /**
  * Calculate the total cost of refueling

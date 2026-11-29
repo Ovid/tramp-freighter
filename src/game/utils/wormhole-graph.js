@@ -1,6 +1,6 @@
-import { WORMHOLE_DATA } from '../data/wormhole-data.js';
-import { STAR_DATA } from '../data/star-data.js';
-import { NAVIGATION_CONFIG, calculateBaseJumpTime } from '../constants.js';
+import { calculateBaseJumpTime, NAVIGATION_CONFIG } from '@game/constants.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 
 // Lazy-initialized cache — built once on first access, never recomputed
 let adjacencyMap = null;

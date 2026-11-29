@@ -1,16 +1,19 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGame } from '../../context/GameContext.jsx';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
-import { calculateInspectionAnalysis } from './inspectionUtils.js';
-import { formatCargoDisplayName } from '../../game/utils/string-utils.js';
+
+import { useGame } from '@context/GameContext.jsx';
 import {
-  INSPECTION_CONFIG,
   EVENT_NAMES,
+  INSPECTION_CONFIG,
   REPUTATION_BOUNDS,
-} from '../../game/constants.js';
+} from '@game/constants.js';
+import { formatCargoDisplayName } from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getReputationTier } from './dangerDisplayUtils';
+import { calculateInspectionAnalysis } from './inspectionUtils.js';
 
 /**
  * InspectionPanel - React component for customs inspection resolution
@@ -24,8 +27,8 @@ import { getReputationTier } from './dangerDisplayUtils';
  *
  * @param {Object} props
  * @param {Object} props.inspection - The inspection encounter object
- * @param {Function} props.onChoice - Callback when player makes an inspection choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes an inspection choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   // Subscribe to relevant game events for inspection context
@@ -419,10 +422,12 @@ function getInspectionSeverityColor(severity) {
  * @returns {string} Human-readable security level
  */
 function getSecurityLevelName(securityLevel) {
-  if (securityLevel >= 2.0) return 'Maximum';
-  if (securityLevel >= 1.5) return 'High';
-  if (securityLevel >= 1.0) return 'Standard';
-  if (securityLevel >= 0.5) return 'Minimal';
+  const { MAXIMUM, HIGH, STANDARD, MINIMAL } =
+    INSPECTION_CONFIG.SECURITY_LEVEL_THRESHOLDS;
+  if (securityLevel >= MAXIMUM) return 'Maximum';
+  if (securityLevel >= HIGH) return 'High';
+  if (securityLevel >= STANDARD) return 'Standard';
+  if (securityLevel >= MINIMAL) return 'Minimal';
   return 'Low';
 }
 

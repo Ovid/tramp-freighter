@@ -62,9 +62,6 @@
 /**
  * @typedef {Object} CombatCapabilities
  *
- * @property {function(): CombatState} getOwnState
- *   Returns: (no owned state — Combat is stateless, computes from inputs)
- *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
  * @property {function(): Array} getShipQuirks
@@ -285,9 +282,6 @@
 /**
  * @typedef {Object} RefuelCapabilities
  *
- * @property {function(): RefuelState} getOwnState
- *   Returns: (no owned state — Refuel computes from ship.fuel and player)
- *
  * @property {function(): number} getShipFuel
  * @property {function(): number} getCredits
  * @property {function(): number} getCurrentSystem
@@ -302,9 +296,6 @@
 
 /**
  * @typedef {Object} RepairCapabilities
- *
- * @property {function(): RepairState} getOwnState
- *   Returns: (no owned state — Repair computes from ship condition and player)
  *
  * @property {function(): Object} getShipCondition
  *   Returns: { hull, engine, lifeSupport }
@@ -358,7 +349,7 @@
 /**
  * @typedef {Object} TradingCapabilities
  *
- * @property {function(): TradingState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { priceKnowledge: state.world.priceKnowledge,
  *              marketConditions: state.world.marketConditions,
  *              currentSystemPrices: state.world.currentSystemPrices }
@@ -375,13 +366,12 @@
  *
  * @property {function(number): void} updateCredits
  * @property {function(Array): void} updateCargo
- * @property {function(number): void} applyTradeWithholding
+ * @property {function(number): {withheld: number, playerReceives: number}} applyTradeWithholding
  * @property {function(): void} checkAchievements
  * @property {function(string, number): void} updateStats
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
@@ -401,7 +391,7 @@
  * @property {function(string): number} getFactionRep
  *
  * @property {function(number): void} updateCredits
- * @property {function(number): void} applyTradeWithholding
+ * @property {function(number): {withheld: number, playerReceives: number}} applyTradeWithholding
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(string, number, string): void} modifyRep
  *   NPC reputation (trust-modified)
@@ -418,13 +408,13 @@
  * @property {function(string, *): void} emit
  * @property {Array} starData
  * @property {Array} wormholeData
- * @property {boolean} [isTestEnvironment]
+ * @property {function(): boolean} isTanakaQuestActive
  */
 
 /**
  * @typedef {Object} EventsCapabilities
  *
- * @property {function(): EventsState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { activeEvents: state.world.activeEvents,
  *              daysElapsed: state.player.daysElapsed }
  *   (EventsManager owns both the events list and the day counter)
@@ -455,13 +445,12 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
  * @typedef {Object} DebtCapabilities
  *
- * @property {function(): DebtState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
@@ -478,7 +467,7 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
+ * @property {function(string): void} setNarrativeFlag
  */
 
 // ========================================================================
@@ -488,7 +477,7 @@
 /**
  * @typedef {Object} NavigationCapabilities
  *
- * @property {function(): NavigationState} getOwnState
+ * @property {function(): Object} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
  *              visitedSystems: state.world.visitedSystems }
  *
@@ -529,7 +518,6 @@
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
  * @property {Array} starData
- * @property {boolean} [isTestEnvironment]
  */
 
 /**
@@ -542,6 +530,7 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
  * @property {function(string, *): void} emit
+ * @property {function(): number} getDaysElapsed
  */
 
 /**
@@ -565,7 +554,6 @@
  * @property {function(string, *): void} emit
  * @property {function(string, function): void} subscribe
  * @property {Array} starData
- * @property {boolean} isTestEnvironment
  */
 
 /**
@@ -591,7 +579,6 @@
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction
  * @property {function(): void} markDirty
- * @property {boolean} isTestEnvironment
  */
 
 // ========================================================================
@@ -642,5 +629,7 @@
  * @property {function(function): Array} assignShipQuirks
  *   Delegates to ShipManager
  * @property {Array} starData
- * @property {boolean} isTestEnvironment
  */
+
+// A module, so managers can import these typedefs with import('...').
+export {};

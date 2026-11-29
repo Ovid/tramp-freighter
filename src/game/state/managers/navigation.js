@@ -1,7 +1,8 @@
+import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { NavigationSystem } from '@game/game-navigation.js';
+import { calculateSystemPrices } from '@game/utils/calculators.js';
+
 import { BaseManager } from './base-manager.js';
-import { NavigationSystem } from '../../game-navigation.js';
-import { calculateSystemPrices } from '../../utils/calculators.js';
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '../../constants.js';
 
 /**
  * NavigationManager - Manages player location, docking, and system exploration
@@ -11,6 +12,8 @@ import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '../../constants.js';
  * - Docking and undocking operations
  * - System visitation tracking
  * - Price snapshot management on arrival
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').NavigationCapabilities>}
  */
 export class NavigationManager extends BaseManager {
   constructor(capabilities) {

@@ -1,13 +1,15 @@
-import { BaseManager } from './base-manager.js';
 import {
-  ENDGAME_CONFIG,
-  SHIP_CONFIG,
-  EVENT_NAMES,
-  TANAKA_SUPPLY_CONFIG,
   calculateDistanceFromSol,
-} from '../../constants.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
+  ENDGAME_CONFIG,
+  EVENT_NAMES,
+  SHIP_CONFIG,
+  TANAKA_SUPPLY_CONFIG,
+} from '@game/constants.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
+import { BaseManager } from './base-manager.js';
+
+/** @extends {BaseManager<import('@game/state/capabilities.js').QuestCapabilities>} */
 export class QuestManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);

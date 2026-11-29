@@ -1,13 +1,15 @@
 import { useRef } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGame } from '../../context/GameContext';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useClickOutside } from '../../hooks/useClickOutside';
-import { EVENT_NAMES } from '../../game/constants.js';
-import { STAR_DATA } from '../../game/data/star-data';
-import { calculateDistanceFromSol } from '../../game/constants';
-import { getNPCsAtSystem } from '../../game/game-npcs';
-import { Modal } from '../../components/Modal';
+
+import { useGame } from '@context/GameContext';
+import { calculateDistanceFromSol } from '@game/constants';
+import { EVENT_NAMES } from '@game/constants.js';
+import { STAR_DATA } from '@game/data/star-data';
+import { getNPCsAtSystem } from '@game/game-npcs';
+import { useClickOutside } from '@hooks/useClickOutside';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Modal } from '@components/Modal';
 
 /**
  * Station menu component.
@@ -20,8 +22,9 @@ import { Modal } from '../../components/Modal';
  * React Migration Spec: Requirements 9.3
  * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
  *
- * @param {Function} onOpenPanel - Callback to open a specific panel
- * @param {Function} onUndock - Callback to undock from station
+ * @param {Object} props
+ * @param {Callback} props.onOpenPanel - Callback to open a specific panel
+ * @param {Callback} props.onUndock - Callback to undock from station
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
   const ref = useRef(null);

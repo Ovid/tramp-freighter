@@ -1,5 +1,6 @@
+import { getFuelPricePerPercent, NAVIGATION_CONFIG } from '@game/constants.js';
+
 import { BaseManager } from './base-manager.js';
-import { NAVIGATION_CONFIG, getFuelPricePerPercent } from '../../constants.js';
 
 /**
  * RefuelManager - Manages ship refueling operations
@@ -8,6 +9,8 @@ import { NAVIGATION_CONFIG, getFuelPricePerPercent } from '../../constants.js';
  * - Fuel pricing calculations based on system distance from Sol
  * - Refuel transaction validation
  * - Refuel execution with safety checks
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').RefuelCapabilities>}
  */
 export class RefuelManager extends BaseManager {
   /**

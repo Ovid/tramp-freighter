@@ -5,7 +5,7 @@
  * consistent formatting and avoid duplication.
  */
 
-import { SHIP_CONFIG } from '../constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
 
 /**
  * Sanitize ship name input

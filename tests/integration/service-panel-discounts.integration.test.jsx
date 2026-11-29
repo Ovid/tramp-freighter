@@ -35,7 +35,6 @@ describe('Service Panel Discounts Integration', () => {
 
     // Create GameCoordinator instance with navigation system
     game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.isTestEnvironment = true;
 
     // Initialize game state
     game.initNewGame();

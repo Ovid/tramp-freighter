@@ -1,11 +1,12 @@
-import { BaseManager } from './base-manager.js';
 import {
-  SHIP_CONFIG,
-  NEW_GAME_DEFAULTS,
   EVENT_NAMES,
-} from '../../constants.js';
-import { pickRandomFrom } from '../../utils/seeded-random.js';
-import { sanitizeShipName } from '../../utils/string-utils.js';
+  NEW_GAME_DEFAULTS,
+  SHIP_CONFIG,
+} from '@game/constants.js';
+import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
+import { sanitizeShipName } from '@game/utils/string-utils.js';
+
+import { BaseManager } from './base-manager.js';
 
 // Same rule as NPC storage selections: a negative qty would move cargo the
 // other way past the capacity check, a fractional one leaves fractional stacks
@@ -22,6 +23,8 @@ const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
  * - Ship capabilities calculation
  * - Cargo management (regular and hidden)
  * - Ship name management
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').ShipCapabilities>}
  */
 export class ShipManager extends BaseManager {
   /**
@@ -33,10 +36,10 @@ export class ShipManager extends BaseManager {
    * Feature: ship-personality, Property 1: Quirk Assignment
    * Validates: Requirements 1.1, 1.2, 1.3
    *
-   * @param {Function} rng - Random number generator function (default Math.random)
+   * @param {Function} rng - Random number generator function (default: a fixed seed)
    * @returns {string[]} Array of quirk IDs
    */
-  assignShipQuirks(rng = Math.random) {
+  assignShipQuirks(rng = seededFallback('ship-quirks')) {
     const quirkIds = Object.keys(SHIP_CONFIG.QUIRKS);
     const { QUIRK_ASSIGNMENT } = SHIP_CONFIG;
     const count =

@@ -1,38 +1,39 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { TitleScreen } from './features/title-screen/TitleScreen';
-import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
-import { StarMapCanvas } from './features/navigation/StarMapCanvas';
-import { HUD } from './features/hud/HUD';
-import { StationMenu } from './features/station/StationMenu';
-import { PanelContainer } from './features/station/PanelContainer';
-import { DevAdminPanel } from './features/dev-admin/DevAdminPanel';
-import { SystemPanel } from './features/navigation/SystemPanel';
-import { PirateEncounterPanel } from './features/danger/PirateEncounterPanel';
+import { NotificationContainer } from './components/NotificationContainer';
+import { useGame } from './context/GameContext';
+import { MobileProvider } from './context/MobileContext';
+import { useNotificationContext } from './context/NotificationContext';
+import { StarmapProvider } from './context/StarmapContext';
+import { AchievementToast } from './features/achievements/AchievementToast';
 import { CombatPanel } from './features/danger/CombatPanel';
-import { NegotiationPanel } from './features/danger/NegotiationPanel';
+import { DistressCallPanel } from './features/danger/DistressCallPanel';
 import { InspectionPanel } from './features/danger/InspectionPanel';
 import { MechanicalFailurePanel } from './features/danger/MechanicalFailurePanel';
-import { DistressCallPanel } from './features/danger/DistressCallPanel';
+import { NegotiationPanel } from './features/danger/NegotiationPanel';
 import { OutcomePanel } from './features/danger/OutcomePanel';
-import { useGame } from './context/GameContext';
-import { useNotificationContext } from './context/NotificationContext';
-import { useGameEvent } from './hooks/useGameEvent';
-import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
+import { PirateEncounterPanel } from './features/danger/PirateEncounterPanel';
+import { DevAdminPanel } from './features/dev-admin/DevAdminPanel';
+import { Epilogue } from './features/endgame/Epilogue.jsx';
+import { PavonisRun } from './features/endgame/PavonisRun.jsx';
+import { PostCreditsStation } from './features/endgame/PostCreditsStation.jsx';
+import { HUD } from './features/hud/HUD';
+import { RumorAlert } from './features/hud/RumorAlert';
+import { InstructionsModal } from './features/instructions/InstructionsModal';
+import { MissionCompleteNotifier } from './features/missions/MissionCompleteNotifier';
+import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
+import { StarMapCanvas } from './features/navigation/StarMapCanvas';
+import { SystemPanel } from './features/navigation/SystemPanel';
+import { PanelContainer } from './features/station/PanelContainer';
+import { StationMenu } from './features/station/StationMenu';
+import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
+import { TitleScreen } from './features/title-screen/TitleScreen';
 import { EVENT_NAMES } from './game/constants.js';
 import { getPageTitle } from './game/utils/page-title.js';
-import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
-import { InstructionsModal } from './features/instructions/InstructionsModal';
-import { StarmapProvider } from './context/StarmapContext';
-import { MobileProvider } from './context/MobileContext';
+import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
+import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
-import { MissionCompleteNotifier } from './features/missions/MissionCompleteNotifier';
-import { RumorAlert } from './features/hud/RumorAlert';
-import { AchievementToast } from './features/achievements/AchievementToast';
-import { NotificationContainer } from './components/NotificationContainer';
-import { PavonisRun } from './features/endgame/PavonisRun.jsx';
-import { Epilogue } from './features/endgame/Epilogue.jsx';
-import { PostCreditsStation } from './features/endgame/PostCreditsStation.jsx';
 
 /**
  * Application state machine modes.
@@ -60,7 +61,8 @@ const VIEW_MODES = {
  *
  * React Migration Spec: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 25.1, 25.2, 25.3, 25.4, 25.5, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 48.1, 48.7
  *
- * @param {boolean} devMode - Whether dev mode is enabled (from .dev file check)
+ * @param {Object} props
+ * @param {boolean} [props.devMode] - Whether dev mode is enabled (from .dev file check)
  */
 export default function App({ devMode = false }) {
   const game = useGame();
@@ -69,10 +71,6 @@ export default function App({ devMode = false }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const encounterEvent = useGameEvent(EVENT_NAMES.ENCOUNTER_TRIGGERED);
   const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
-  const pavonisRunEvent = useGameEvent(EVENT_NAMES.PAVONIS_RUN_TRIGGERED);
-  const epiloguePreviewEvent = useGameEvent(
-    EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED
-  );
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const saveFailedEvent = useGameEvent(EVENT_NAMES.SAVE_FAILED);
 
@@ -99,7 +97,8 @@ export default function App({ devMode = false }) {
   const [showInstructions, setShowInstructions] = useState(false);
   const [viewingSystemId, setViewingSystemId] = useState(null);
   const [activeNarrativeEvent, setActiveNarrativeEvent] = useState(null);
-  const lastHandledNarrative = useRef(null);
+  const [lastHandledNarrative, setLastHandledNarrative] = useState(null);
+  const [narrativeCount, setNarrativeCount] = useState(0);
   const [postCredits, setPostCredits] = useState(() => {
     try {
       return !!game.getNarrativeFlags()?.post_credits;
@@ -135,7 +134,9 @@ export default function App({ devMode = false }) {
     const id = requestAnimationFrame(() => {
       switch (viewMode) {
         case VIEW_MODES.TITLE: {
-          const btn = document.querySelector('.menu-btn');
+          const btn = /** @type {HTMLElement | null} */ (
+            document.querySelector('.menu-btn')
+          );
           if (btn) btn.focus();
           break;
         }
@@ -144,7 +145,9 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.STATION: {
-          const heading = document.querySelector('#station-interface h2');
+          const heading = /** @type {HTMLElement | null} */ (
+            document.querySelector('#station-interface h2')
+          );
           if (heading) {
             heading.setAttribute('tabindex', '-1');
             heading.focus();
@@ -161,7 +164,9 @@ export default function App({ devMode = false }) {
         }
         case VIEW_MODES.PAVONIS_RUN:
         case VIEW_MODES.EPILOGUE: {
-          const container = document.querySelector('#pavonis-run, #epilogue');
+          const container = /** @type {HTMLElement | null} */ (
+            document.querySelector('#pavonis-run, #epilogue')
+          );
           if (container) {
             container.setAttribute('tabindex', '-1');
             container.focus();
@@ -337,17 +342,18 @@ export default function App({ devMode = false }) {
     encounterJumpComplete();
   };
 
-  // Listen for narrative events (overlay — does not change viewMode)
-  useEffect(() => {
-    if (
-      narrativeEvent &&
-      !activeNarrativeEvent &&
-      narrativeEvent !== lastHandledNarrative.current
-    ) {
-      lastHandledNarrative.current = narrativeEvent;
-      setActiveNarrativeEvent(narrativeEvent);
-    }
-  }, [narrativeEvent, activeNarrativeEvent]);
+  // Narrative events are an overlay, not a view mode. One that arrives while
+  // another is open waits until that one closes. Adjusting state during
+  // render (not in an effect) avoids an extra render with the stale overlay.
+  if (
+    narrativeEvent &&
+    !activeNarrativeEvent &&
+    narrativeEvent !== lastHandledNarrative
+  ) {
+    setLastHandledNarrative(narrativeEvent);
+    setActiveNarrativeEvent(narrativeEvent);
+    setNarrativeCount(narrativeCount + 1);
+  }
 
   const handleNarrativeClose = () => {
     setActiveNarrativeEvent(null);
@@ -377,20 +383,29 @@ export default function App({ devMode = false }) {
   };
 
   useEffect(() => {
-    if (pavonisRunEvent) {
-      handleStartPavonisRun();
-    }
-  }, [pavonisRunEvent, handleStartPavonisRun]);
+    game.subscribe(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, handleStartPavonisRun);
+    return () =>
+      game.unsubscribe(
+        EVENT_NAMES.PAVONIS_RUN_TRIGGERED,
+        handleStartPavonisRun
+      );
+  }, [game, handleStartPavonisRun]);
 
   useEffect(() => {
-    if (epiloguePreviewEvent) {
+    const showEpiloguePreview = () => {
       setShowDevAdmin(false);
       // Same path as the real ending, so the jump to Delta Pavonis can't
       // trigger a random encounter over the Epilogue
       game.markVictory();
       setViewMode(VIEW_MODES.EPILOGUE);
-    }
-  }, [epiloguePreviewEvent, game]);
+    };
+    game.subscribe(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, showEpiloguePreview);
+    return () =>
+      game.unsubscribe(
+        EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED,
+        showEpiloguePreview
+      );
+  }, [game]);
 
   return (
     <ErrorBoundary>
@@ -568,6 +583,8 @@ export default function App({ devMode = false }) {
                   {/* Narrative event overlay (renders on top of any view mode) */}
                   {activeNarrativeEvent && (
                     <NarrativeEventPanel
+                      // Remount per event: the panel copies its event into state
+                      key={narrativeCount}
                       event={activeNarrativeEvent}
                       onClose={handleNarrativeClose}
                     />

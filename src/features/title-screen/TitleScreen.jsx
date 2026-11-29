@@ -7,15 +7,17 @@
  *
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
-import { useState, useEffect } from 'react';
-import { useGame } from '../../context/GameContext';
-import { ConfirmModal } from '../../components/Modal';
+import { useEffect, useState } from 'react';
+
+import { useGame } from '@context/GameContext';
+
+import { ConfirmModal } from '@components/Modal';
 
 /**
  * TitleScreen component that displays the game title and menu options.
  *
  * @param {Object} props - Component props
- * @param {Function} props.onStartGame - Callback when starting a game (isNewGame: boolean)
+ * @param {Callback} props.onStartGame - Callback when starting a game (isNewGame: boolean)
  * @returns {JSX.Element} Title screen component
  */
 export function TitleScreen({ onStartGame }) {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   render,
@@ -196,7 +197,10 @@ describe('DialoguePanel cargo storage picker', () => {
     // onClose, so every toast re-renders it with a new function
     let notificationCtx;
     function NotificationReadingParent() {
-      notificationCtx = useNotificationContext();
+      const ctx = useNotificationContext();
+      useEffect(() => {
+        notificationCtx = ctx;
+      });
       return <DialoguePanel npcId={NPC_ID} onClose={() => {}} />;
     }
     render(

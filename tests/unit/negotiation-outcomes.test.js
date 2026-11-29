@@ -42,7 +42,6 @@ describe('Negotiation outcome schema', () => {
       incrementDangerFlag: vi.fn(),
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     });
   });
 

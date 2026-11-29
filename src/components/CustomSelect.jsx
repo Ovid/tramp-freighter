@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useId } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 /**
  * Custom styled select dropdown that replaces the native <select> element.
@@ -9,6 +9,16 @@ import { useState, useRef, useEffect, useCallback, useId } from 'react';
  * Implements standard ARIA listbox keyboard pattern:
  * ArrowDown/ArrowUp to navigate, Enter/Space to select, Escape/Tab to close.
  */
+/**
+ * @param {{
+ *   options: Array<{value: string, label: string}>,
+ *   value: string,
+ *   onChange: Callback,
+ *   placeholder?: string,
+ *   className?: string,
+ *   'aria-label'?: string,
+ * }} props - onChange receives the chosen option value
+ */
 export function CustomSelect({
   options,
   value,
@@ -17,14 +27,24 @@ export function CustomSelect({
   className = '',
   'aria-label': ariaLabel,
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [isOpen, setIsOpenState] = useState(false);
+  // null until the user moves focus; until then focus sits on the selection
+  const [movedIndex, setMovedIndex] = useState(null);
   const containerRef = useRef(null);
   const listRef = useRef(null);
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
   const displayText = selectedOption ? selectedOption.label : placeholder;
+  const selectedIndex = options.indexOf(selectedOption);
+  const focusedIndex = !isOpen
+    ? -1
+    : (movedIndex ?? (selectedIndex >= 0 ? selectedIndex : 0));
+
+  const setIsOpen = useCallback((open) => {
+    setIsOpenState(open);
+    setMovedIndex(null);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -35,17 +55,7 @@ export function CustomSelect({
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
-
-  // When dropdown opens, focus the selected option (or first option)
-  useEffect(() => {
-    if (isOpen) {
-      const selectedIdx = options.findIndex((opt) => opt.value === value);
-      setFocusedIndex(selectedIdx >= 0 ? selectedIdx : 0);
-    } else {
-      setFocusedIndex(-1);
-    }
-  }, [isOpen, value, options]);
+  }, [isOpen, setIsOpen]);
 
   // Scroll focused option into view
   useEffect(() => {
@@ -59,7 +69,7 @@ export function CustomSelect({
       onChange(optionValue);
       setIsOpen(false);
     },
-    [onChange]
+    [onChange, setIsOpen]
   );
 
   const handleKeyDown = (e) => {
@@ -84,13 +94,13 @@ export function CustomSelect({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        setFocusedIndex((prev) =>
-          prev < options.length - 1 ? prev + 1 : prev
+        setMovedIndex(
+          focusedIndex < options.length - 1 ? focusedIndex + 1 : focusedIndex
         );
         break;
       case 'ArrowUp':
         e.preventDefault();
-        setFocusedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+        setMovedIndex(focusedIndex > 0 ? focusedIndex - 1 : focusedIndex);
         break;
       case 'Enter':
       case ' ':
@@ -104,24 +114,22 @@ export function CustomSelect({
         break;
       case 'Home':
         e.preventDefault();
-        setFocusedIndex(0);
+        setMovedIndex(0);
         break;
       case 'End':
         e.preventDefault();
-        setFocusedIndex(options.length - 1);
+        setMovedIndex(options.length - 1);
         break;
     }
   };
 
   return (
-    <div
-      className={`custom-select ${className}`}
-      ref={containerRef}
-      onKeyDown={handleKeyDown}
-    >
+    <div className={`custom-select ${className}`} ref={containerRef}>
       <button
         className="custom-select-trigger"
         onClick={() => setIsOpen(!isOpen)}
+        // Focus stays here while the list is open (aria-activedescendant)
+        onKeyDown={handleKeyDown}
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -143,6 +151,8 @@ export function CustomSelect({
           aria-label={ariaLabel}
         >
           {options.map((opt, idx) => (
+            // Keyboard selection runs through the trigger's onKeyDown
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <li
               key={opt.value}
               id={`cs-opt-${instanceId}-${idx}`}

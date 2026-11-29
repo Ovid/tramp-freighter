@@ -1,54 +1,47 @@
-// 1. External libraries
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 
-// 2. Internal modules (game logic, state management)
-import { GameCoordinator } from './game/state/game-coordinator';
-import { NavigationSystem } from './game/game-navigation';
-
-// 3. Components
 import App from './App';
 import { GameProvider } from './context/GameContext';
 import { NotificationProvider } from './context/NotificationContext';
-
-// 4. Data/constants
+import { initDevMode } from './game/constants';
 import { STAR_DATA } from './game/data/star-data';
 import { WORMHOLE_DATA } from './game/data/wormhole-data';
-import { initDevMode } from './game/constants';
+import { NavigationSystem } from './game/game-navigation';
+import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
 
-// 5. Styles (CSS imports)
-import '../css/base.css';
-import '../css/custom-select.css';
-import '../css/hud.css';
-import '../css/modals.css';
-import '../css/starmap-scene.css';
-import '../css/system-event-info.css';
-import '../css/panel/cargo-manifest.css';
-import '../css/panel/cargo-storage.css';
-import '../css/panel/combat.css';
-import '../css/panel/danger-warning.css';
-import '../css/panel/dev-admin.css';
-import '../css/panel/dialogue.css';
-import '../css/panel/distress-call.css';
-import '../css/panel/finance.css';
-import '../css/panel/info-broker.css';
-import '../css/panel/inspection.css';
-import '../css/panel/instructions.css';
-import '../css/panel/mechanical-failure.css';
-import '../css/panel/negotiation.css';
-import '../css/panel/outcome.css';
-import '../css/panel/pirate-encounter.css';
-import '../css/panel/portrait.css';
-import '../css/panel/mission-board.css';
-import '../css/panel/refuel.css';
-import '../css/panel/repair.css';
-import '../css/panel/ship-status.css';
-import '../css/panel/system-panel.css';
-import '../css/panel/trade.css';
-import '../css/panel/upgrades.css';
-import '../css/panel/achievements.css';
-import '../css/notification.css';
+import '@css/base.css';
+import '@css/custom-select.css';
+import '@css/hud.css';
+import '@css/modals.css';
+import '@css/starmap-scene.css';
+import '@css/system-event-info.css';
+import '@css/panel/cargo-manifest.css';
+import '@css/panel/cargo-storage.css';
+import '@css/panel/combat.css';
+import '@css/panel/danger-warning.css';
+import '@css/panel/dev-admin.css';
+import '@css/panel/dialogue.css';
+import '@css/panel/distress-call.css';
+import '@css/panel/finance.css';
+import '@css/panel/info-broker.css';
+import '@css/panel/inspection.css';
+import '@css/panel/instructions.css';
+import '@css/panel/mechanical-failure.css';
+import '@css/panel/negotiation.css';
+import '@css/panel/outcome.css';
+import '@css/panel/pirate-encounter.css';
+import '@css/panel/portrait.css';
+import '@css/panel/mission-board.css';
+import '@css/panel/refuel.css';
+import '@css/panel/repair.css';
+import '@css/panel/ship-status.css';
+import '@css/panel/system-panel.css';
+import '@css/panel/trade.css';
+import '@css/panel/upgrades.css';
+import '@css/panel/achievements.css';
+import '@css/notification.css';
 
 /**
  * Initialize GameCoordinator with either saved game or new game.

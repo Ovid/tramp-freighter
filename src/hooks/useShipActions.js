@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { useGame } from '../context/GameContext.jsx';
+
+import { useGame } from '@context/GameContext.jsx';
 
 /**
  * Hook providing ship-related game actions.

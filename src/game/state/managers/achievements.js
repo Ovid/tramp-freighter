@@ -1,16 +1,19 @@
-import { BaseManager } from './base-manager.js';
-import { ACHIEVEMENTS } from '../../data/achievements-data.js';
-import { EVENT_NAMES, REPUTATION_BOUNDS } from '../../constants.js';
+import { EVENT_NAMES, REPUTATION_BOUNDS } from '@game/constants.js';
+import { ACHIEVEMENTS } from '@game/data/achievements-data.js';
 
+import { BaseManager } from './base-manager.js';
+
+/** @extends {BaseManager<import('@game/state/capabilities.js').AchievementsCapabilities>} */
 export class AchievementsManager extends BaseManager {
   resolveStatPath(statPath) {
     if (statPath.startsWith('computed.')) {
       return this._resolveComputed(statPath);
     }
 
-    if (statPath.startsWith('stats.')) {
+    const statsPrefix = 'stats.';
+    if (statPath.startsWith(statsPrefix)) {
       const stats = this.capabilities.getStats();
-      const key = statPath.slice(6); // Remove 'stats.' prefix
+      const key = statPath.slice(statsPrefix.length);
       return typeof stats?.[key] === 'number' ? stats[key] : 0;
     }
 
@@ -44,7 +47,7 @@ export class AchievementsManager extends BaseManager {
   }
 
   checkAchievements() {
-    let achievements = this.capabilities.getOwnState();
+    const achievements = this.capabilities.getOwnState();
     if (!achievements) {
       return;
     }

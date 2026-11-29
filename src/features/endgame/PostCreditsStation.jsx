@@ -1,8 +1,8 @@
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { STAR_DATA } from '../../game/data/star-data';
-import { getNPCsAtSystem } from '../../game/game-npcs';
-import { ENDGAME_CONFIG, EVENT_NAMES } from '../../game/constants';
+import { useGame } from '@context/GameContext';
+import { ENDGAME_CONFIG, EVENT_NAMES } from '@game/constants';
+import { STAR_DATA } from '@game/data/star-data';
+import { getNPCsAtSystem } from '@game/game-npcs';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const game = useGame();

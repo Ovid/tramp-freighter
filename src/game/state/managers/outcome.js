@@ -1,5 +1,6 @@
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+
 import { BaseManager } from './base-manager.js';
-import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../constants.js';
 
 /**
  * Applies the costs and rewards of a resolved encounter or narrative choice.
@@ -9,6 +10,8 @@ import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../constants.js';
  * and rewards are applied after the time cost, whose tick can remove expired
  * mission cargo in place. The writes are not atomic: one that throws leaves
  * the earlier ones applied, and several writers already mark the save dirty.
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').OutcomeCapabilities>}
  */
 export class OutcomeManager extends BaseManager {
   /**

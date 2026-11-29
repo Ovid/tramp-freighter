@@ -1,15 +1,16 @@
-import { BaseManager } from './base-manager.js';
-import { TradingSystem } from '../../game-trading.js';
-import { InformationBroker } from '../../game-information-broker.js';
 import {
+  ALPHA_CENTAURI_SYSTEM_ID,
   COMMODITY_TYPES,
   ECONOMY_CONFIG,
-  RESTRICTED_GOODS_CONFIG,
-  SOL_SYSTEM_ID,
-  ALPHA_CENTAURI_SYSTEM_ID,
   EVENT_NAMES,
   INTELLIGENCE_CONFIG,
-} from '../../constants.js';
+  RESTRICTED_GOODS_CONFIG,
+  SOL_SYSTEM_ID,
+} from '@game/constants.js';
+import { InformationBroker } from '@game/game-information-broker.js';
+import { TradingSystem } from '@game/game-trading.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * Trading Manager - Handles all trading operations and market conditions
@@ -19,6 +20,8 @@ import {
  * - Price knowledge management
  * - Market conditions tracking
  * - Price calculations and snapshots
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').TradingCapabilities>}
  */
 export class TradingManager extends BaseManager {
   constructor(capabilities) {

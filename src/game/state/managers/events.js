@@ -1,7 +1,8 @@
-import { EconomicEventsSystem } from '../../game-events.js';
-import { calculateUpdatedEvents } from '../../utils/calculators.js';
+import { EVENT_NAMES } from '@game/constants.js';
+import { EconomicEventsSystem } from '@game/game-events.js';
+import { calculateUpdatedEvents } from '@game/utils/calculators.js';
+
 import { BaseManager } from './base-manager.js';
-import { EVENT_NAMES } from '../../constants.js';
 
 /**
  * Events Manager - Handles economic events and time advancement
@@ -28,7 +29,8 @@ import { EVENT_NAMES } from '../../constants.js';
  * - markDirty()
  * - emit(eventName, data)
  * - starData
- * - isTestEnvironment
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').EventsCapabilities>}
  */
 export class EventsManager extends BaseManager {
   constructor(capabilities) {

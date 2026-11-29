@@ -179,4 +179,4 @@ function getPassengerCargoSpace(state) {
  * @returns {string} Formatted age string
  */
 // Re-export from canonical location to avoid breaking existing imports
-export { formatCargoAge } from '../cargo/cargoUtils';
+export { formatCargoAge } from '@features/cargo/cargoUtils';

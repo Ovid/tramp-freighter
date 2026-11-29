@@ -16,7 +16,6 @@ describe('Inspection flee outcome', () => {
     const manager = new InspectionManager({
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     });
     const result = manager.resolveInspectionFlee();
 
@@ -28,7 +27,6 @@ describe('Inspection flee outcome', () => {
     const manager = new InspectionManager({
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     });
     const result = manager.resolveInspectionFlee();
 
@@ -39,7 +37,6 @@ describe('Inspection flee outcome', () => {
     const manager = new InspectionManager({
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     });
     const result = manager.resolveInspectionFlee();
 

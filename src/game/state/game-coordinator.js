@@ -1,48 +1,50 @@
 import {
-  FACTION_CONFIG,
-  EVENT_NAMES,
   DEFAULT_PREFERENCES,
   ENDGAME_CONFIG,
+  EVENT_NAMES,
+  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
-} from '../constants.js';
-import { devLog, devWarn } from '../utils/dev-logger.js';
-import { generateEpilogue, generateStats } from '../data/epilogue-data.js';
-import { TradingManager } from './managers/trading.js';
-import { ShipManager } from './managers/ship.js';
-import { NPCManager } from './managers/npc.js';
-import { NavigationManager } from './managers/navigation.js';
-import { RefuelManager } from './managers/refuel.js';
-import { RepairManager } from './managers/repair.js';
-import { DialogueManager, DIALOGUE_API } from './managers/dialogue.js';
+} from '@game/constants.js';
+import { DANGER_EVENTS } from '@game/data/danger-events.js';
+import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
+import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
+import { ALL_QUESTS } from '@game/data/quest-definitions.js';
+import { now } from '@game/utils/clock.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
+
+import { AchievementsManager } from './managers/achievements.js';
+import { CombatManager } from './managers/combat.js';
+import { DangerManager } from './managers/danger.js';
+import { DebtManager } from './managers/debt.js';
+import { DIALOGUE_API, DialogueManager } from './managers/dialogue.js';
+import { DistressManager } from './managers/distress.js';
+import { EncounterTriggerManager } from './managers/encounter-trigger.js';
+import { EventEngineManager } from './managers/event-engine.js';
+import { EventSystemManager } from './managers/event-system.js';
 import { EventsManager } from './managers/events.js';
 import { InfoBrokerManager } from './managers/info-broker.js';
-import { EventSystemManager } from './managers/event-system.js';
-import { StateManager } from './managers/state.js';
 import { InitializationManager } from './managers/initialization.js';
-import { SaveLoadManager } from './managers/save-load.js';
-import { DangerManager } from './managers/danger.js';
-import { CombatManager } from './managers/combat.js';
-import { NegotiationManager } from './managers/negotiation.js';
 import { InspectionManager } from './managers/inspection.js';
-import { DistressManager } from './managers/distress.js';
 import { MechanicalFailureManager } from './managers/mechanical-failure.js';
 import { MissionManager } from './managers/mission.js';
-import { EventEngineManager } from './managers/event-engine.js';
-import { QuestManager } from './managers/quest-manager.js';
-import { EncounterTriggerManager } from './managers/encounter-trigger.js';
+import { NavigationManager } from './managers/navigation.js';
+import { NegotiationManager } from './managers/negotiation.js';
+import { NPCManager } from './managers/npc.js';
 import { OutcomeManager } from './managers/outcome.js';
-import { DebtManager } from './managers/debt.js';
-import { AchievementsManager } from './managers/achievements.js';
+import { QuestManager } from './managers/quest-manager.js';
+import { RefuelManager } from './managers/refuel.js';
+import { RepairManager } from './managers/repair.js';
+import { SaveLoadManager } from './managers/save-load.js';
+import { ShipManager } from './managers/ship.js';
+import { StateManager } from './managers/state.js';
+import { TradingManager } from './managers/trading.js';
 import { readOnlyKeys, readOnlyView } from './read-only-view.js';
 import {
+  addStateDefaults,
+  applyMigrations,
   isVersionCompatible,
   validateStateStructure,
-  applyMigrations,
-  addStateDefaults,
 } from './state-validators.js';
-import { NARRATIVE_EVENTS } from '../data/narrative-events.js';
-import { DANGER_EVENTS } from '../data/danger-events.js';
-import { ALL_QUESTS } from '../data/quest-definitions.js';
 
 /**
  * GameCoordinator - Full game state coordination with event-driven reactivity
@@ -68,10 +70,6 @@ export class GameCoordinator {
     this.starData = starData;
     this.wormholeData = wormholeData;
     this.navigationSystem = navigationSystem;
-
-    // Check once during initialization to suppress console noise during test runs
-    this.isTestEnvironment =
-      typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
 
     // Animation system reference (set by StarMapCanvas after scene initialization)
     // Used by useAnimationLock hook to check animation state
@@ -111,18 +109,15 @@ export class GameCoordinator {
       getState: readState,
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.initializationManager = new InitializationManager({
       assignShipQuirks: (rng) => this.shipManager.assignShipQuirks(rng),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.saveLoadManager = new SaveLoadManager({
       getState: readState,
       restoreState: (rawState) => this.restoreState(rawState),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.tradingManager = new TradingManager({
       getOwnState: () => ({
@@ -149,7 +144,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.shipManager = new ShipManager({
       // fuel and cargo are StateManager's: ShipManager writes them through it
@@ -161,7 +155,6 @@ export class GameCoordinator {
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.npcManager = new NPCManager({
       getOwnState: () => this.state.npcs,
@@ -177,7 +170,6 @@ export class GameCoordinator {
       checkAchievements: () => this.achievementsManager.checkAchievements(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.navigationManager = new NavigationManager({
       getOwnState: () => ({
@@ -217,7 +209,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.refuelManager = new RefuelManager({
       getShipFuel: () => this.state.ship.fuel,
@@ -229,7 +220,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.repairManager = new RepairManager({
       getShipCondition: () => ({
@@ -250,7 +240,6 @@ export class GameCoordinator {
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
       advanceTime: (newDays) => this.eventsManager.updateTime(newDays),
       markDirty: () => this.markDirty(),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.dialogueManager = new DialogueManager({
       getOwnState: () => this.state.dialogue,
@@ -265,7 +254,6 @@ export class GameCoordinator {
           return [name, (...args) => this[name](...args)];
         })
       ),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.eventsManager = new EventsManager({
       getOwnState: () => ({
@@ -297,7 +285,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.infoBrokerManager = new InfoBrokerManager({
       getState: readState,
@@ -318,7 +305,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       navigationSystem: this.navigationSystem,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.dangerManager = new DangerManager({
       getKarma: () => this.state.player.karma,
@@ -338,7 +324,6 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.combatManager = new CombatManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -351,7 +336,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.negotiationManager = new NegotiationManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -365,7 +349,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.inspectionManager = new InspectionManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -379,7 +362,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -388,7 +370,6 @@ export class GameCoordinator {
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.mechanicalFailureManager = new MechanicalFailureManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -400,7 +381,6 @@ export class GameCoordinator {
       }),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.missionManager = new MissionManager({
       getOwnState: () => this.state.missions,
@@ -434,13 +414,11 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       wormholeData: this.wormholeData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.eventEngineManager = new EventEngineManager({
       getOwnState: () => this.state.world.narrativeEvents,
       getState: readState,
       getDaysElapsed: () => this.state.player.daysElapsed,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.questManager = new QuestManager({
       getOwnState: () => this.state.quests,
@@ -471,7 +449,6 @@ export class GameCoordinator {
       emit: this.emit.bind(this),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     // Built after QuestManager so quest docking logic runs before dock events.
     this.encounterTriggerManager = new EncounterTriggerManager({
@@ -489,7 +466,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
@@ -501,18 +477,16 @@ export class GameCoordinator {
       updateDebt: (...args) => this.updateDebt(...args),
       updateCargo: (...args) => this.updateCargo(...args),
       getCargoRemaining: () => this.getCargoRemaining(),
-      clearHiddenCargo: (...args) => this.clearHiddenCargo(...args),
-      removeRestrictedCargo: (...args) => this.removeRestrictedCargo(...args),
-      failMissionsDueToCargoLoss: (...args) =>
-        this.failMissionsDueToCargoLoss(...args),
+      clearHiddenCargo: () => this.clearHiddenCargo(),
+      removeRestrictedCargo: () => this.removeRestrictedCargo(),
+      failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
       updateTime: (...args) => this.updateTime(...args),
       abandonMission: (...args) => this.abandonMission(...args),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
         this.modifyAllPassengerSatisfaction(...args),
-      markDirty: (...args) => this.markDirty(...args),
-      isTestEnvironment: this.isTestEnvironment,
+      markDirty: () => this.markDirty(),
     });
     this.debtManager = new DebtManager({
       getOwnState: () => ({
@@ -534,7 +508,6 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
       starData: this.starData,
-      isTestEnvironment: this.isTestEnvironment,
     });
     this.achievementsManager = new AchievementsManager({
       getOwnState: () => this.state.achievements,
@@ -546,7 +519,6 @@ export class GameCoordinator {
       getVisitedSystems: () => this.state.world?.visitedSystems,
       markDirty: this.markDirty.bind(this),
       emit: this.emit.bind(this),
-      isTestEnvironment: this.isTestEnvironment,
     });
   }
 
@@ -558,7 +530,7 @@ export class GameCoordinator {
    *
    * React Migration Spec: Requirements 43.2, 43.5
    *
-   * @param {JumpAnimationSystem} animationSystem - The animation system instance
+   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem} animationSystem - The animation system instance
    */
   setAnimationSystem(animationSystem) {
     this.animationSystem = animationSystem;
@@ -568,7 +540,7 @@ export class GameCoordinator {
   // SHIP CONFIGURATION
   // ========================================================================
 
-  assignShipQuirks(rng = Math.random) {
+  assignShipQuirks(rng) {
     return this.shipManager.assignShipQuirks(rng);
   }
 
@@ -614,7 +586,7 @@ export class GameCoordinator {
    *
    * @returns {Object} Complete initial game state
    */
-  initNewGame(gameSeed = Date.now().toString()) {
+  initNewGame(gameSeed = now().toString()) {
     const completeState =
       this.initializationManager.createInitialState(gameSeed);
 
@@ -1047,6 +1019,15 @@ export class GameCoordinator {
     return readOnlyView(this.npcManager.getNPCState(npcId));
   }
 
+  /**
+   * Every NPC record that exists so far, keyed by NPC id. Unlike
+   * getNPCState, this never creates a record or stamps lastInteraction.
+   * @returns {Object<string, Object>} Read-only view
+   */
+  getNPCStates() {
+    return readOnlyView(this.state.npcs);
+  }
+
   getNPCRep(npcId) {
     return this.npcManager.getNPCRep(npcId);
   }
@@ -1161,7 +1142,7 @@ export class GameCoordinator {
       progress = `${questState.data.jumpsCompleted || 0}/${ENDGAME_CONFIG.STAGE_1_JUMPS} jumps`;
     } else if (questState.stage === 2) {
       progress = `${questState.data.exoticMaterials || 0}/${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples`;
-    } else if (questState.stage === 4) {
+    } else if (questState.stage === ENDGAME_CONFIG.PERSONAL_REQUEST_STAGE) {
       if (questState.data.messageDelivered) {
         const tanakaSystem = this.starData?.find(
           (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM

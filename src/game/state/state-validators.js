@@ -1,14 +1,14 @@
 import {
-  SAVE_FORMAT_VERSION,
-  SHIP_CONFIG,
-  NEW_GAME_DEFAULTS,
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
-} from '../constants.js';
-import { TradingSystem } from '../game-trading.js';
-import { devLog, devWarn } from '../utils/dev-logger.js';
+  NEW_GAME_DEFAULTS,
+  SAVE_FORMAT_VERSION,
+  SHIP_CONFIG,
+} from '@game/constants.js';
+import { TradingSystem } from '@game/game-trading.js';
+import { devLog, devWarn } from '@game/utils/dev-logger.js';
 
 /**
  * State Validators Module
@@ -160,6 +160,7 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
 // a later step keyed on that version never run. A new save version needs a
 // new step here plus the SAVE_FORMAT_VERSION bump; compatibility is derived
 // from this table, and applyMigrations throws if the chain falls short.
+/** @type {Array<[string, function(Object, Array): Object]>} */
 const MIGRATIONS = [
   ['1.0.0', migrateFromV1ToV2],
   ['2.0.0', migrateFromV2ToV2_1],

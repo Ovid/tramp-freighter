@@ -22,7 +22,6 @@ describe('Jump execution through the coordinator', () => {
       WORMHOLE_DATA,
       new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
     );
-    game.isTestEnvironment = true;
     game.initNewGame();
   });
 

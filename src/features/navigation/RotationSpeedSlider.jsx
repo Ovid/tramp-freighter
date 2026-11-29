@@ -1,5 +1,11 @@
-import { VISUAL_CONFIG } from '../../game/constants';
+import { VISUAL_CONFIG } from '@game/constants';
 
+/**
+ * @param {Object} props
+ * @param {number} props.value - Degrees per second; 0 is off
+ * @param {Callback} props.onChange - Called with the new speed
+ * @param {string} [props.className]
+ */
 export function RotationSpeedSlider({ value, onChange, className }) {
   return (
     <input

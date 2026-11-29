@@ -21,7 +21,6 @@ describe('executeJump passes shipCondition to validateJump', () => {
       WORMHOLE_DATA,
       new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
     );
-    game.isTestEnvironment = true;
     game.initNewGame();
     target = game.navigationSystem.getConnectedSystems(0)[0];
   });

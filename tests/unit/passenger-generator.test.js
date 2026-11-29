@@ -4,6 +4,7 @@ import {
   generateMissionBoard,
 } from '../../src/game/mission-generator.js';
 import { PASSENGER_CONFIG } from '../../src/game/constants.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
 describe('Passenger Mission Generation', () => {
@@ -119,9 +120,16 @@ describe('Passenger Mission Generation', () => {
   describe('generateMissionBoard with passengers', () => {
     it('should include passenger missions on the board', () => {
       const boards = [];
+      const r = new SeededRandom('passenger-boards');
       for (let i = 0; i < 50; i++) {
         boards.push(
-          generateMissionBoard(0, TEST_STAR_DATA, TEST_WORMHOLE_DATA)
+          generateMissionBoard(
+            0,
+            TEST_STAR_DATA,
+            TEST_WORMHOLE_DATA,
+            'safe',
+            () => r.next()
+          )
         );
       }
       const hasPassenger = boards.some((board) =>

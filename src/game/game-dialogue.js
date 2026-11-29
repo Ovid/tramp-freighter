@@ -27,8 +27,8 @@
  * @module DialogueEngine
  */
 
-import { ALL_NPCS } from './data/npc-data.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
+import { ALL_NPCS } from './data/npc-data.js';
 
 // Dialogue state is now managed by GameCoordinator
 
@@ -131,7 +131,7 @@ function validateNPCId(npcId) {
  * content using getTip() and displays it in the dialogue text.
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
- * @param {string} [nodeId='greeting'] - Dialogue node identifier within the NPC's dialogue tree
+ * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
  * @param {Object} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @returns {Object} Dialogue display object with the following properties:
  *   - npcId: string - The NPC identifier

@@ -1,9 +1,13 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useGame } from '../../context/GameContext';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
-import { CREDITS_SECTIONS, buildCastList } from './credits-data.js';
-import { CREDITS_CONFIG } from '../../game/constants.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useGame } from '@context/GameContext';
+import { CREDITS_CONFIG, MS_PER_SECOND } from '@game/constants.js';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import { buildCastList, CREDITS_SECTIONS } from './credits-data.js';
+
 import './endgame.css';
 
 export function EndCredits({ onCreditsComplete }) {
@@ -69,7 +73,7 @@ export function EndCredits({ onCreditsComplete }) {
     const viewportHeight = window.innerHeight;
     const totalDistance = contentHeight + viewportHeight;
     const durationMs =
-      (totalDistance / CREDITS_CONFIG.SCROLL_SPEED_PX_PER_SEC) * 1000;
+      (totalDistance / CREDITS_CONFIG.SCROLL_SPEED_PX_PER_SEC) * MS_PER_SECOND;
 
     const animation = el.animate(
       [

@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
+
 import {
-  FACTION_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
   REPUTATION_BOUNDS,
-} from '../../game/constants.js';
+} from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
 import { getKarmaClass } from './dangerDisplayUtils';
 
 /**
@@ -19,8 +21,8 @@ import { getKarmaClass } from './dangerDisplayUtils';
  *
  * @param {Object} props
  * @param {Object} props.outcome - The encounter outcome object
- * @param {Function} props.onClose - Callback to close the panel
- * @param {Function} props.onContinue - Callback to continue after reviewing outcome
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
  */
 export function OutcomePanel({ outcome, onClose, onContinue }) {
   // Subscribe to current karma and faction reputation for display

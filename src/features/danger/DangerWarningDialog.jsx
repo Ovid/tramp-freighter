@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useDangerZone } from '../../hooks/useDangerZone';
-import { useEncounterProbabilities } from '../../hooks/useEncounterProbabilities';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { EVENT_NAMES, DANGER_CONFIG } from '../../game/constants.js';
-import '../../../css/panel/danger-warning.css';
+
+import { DANGER_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { useDangerZone } from '@hooks/useDangerZone';
+import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
+import { useFocusTrap } from '@hooks/useFocusTrap';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import '@css/panel/danger-warning.css';
 
 const POOR_ENGINE_THRESHOLD =
   DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD;
@@ -21,8 +23,8 @@ const POOR_ENGINE_THRESHOLD =
  * @param {Object} props
  * @param {number} props.destinationSystemId - The destination system ID
  * @param {string} props.destinationSystemName - The destination system name
- * @param {Function} props.onProceed - Callback when player chooses to proceed
- * @param {Function} props.onCancel - Callback when player chooses to cancel
+ * @param {Callback} props.onProceed - Callback when player chooses to proceed
+ * @param {Callback} props.onCancel - Callback when player chooses to cancel
  */
 export function DangerWarningDialog({
   destinationSystemId,
@@ -356,8 +358,9 @@ function getZoneDisplayInfo(dangerZone) {
  * @returns {string} Risk level class name for CSS styling
  */
 function getRiskLevel(probability) {
-  if (probability >= 0.3) return 'high'; // 30%+ = high risk
-  if (probability >= 0.15) return 'moderate'; // 15-29% = moderate risk
-  if (probability >= 0.05) return 'low'; // 5-14% = low risk
-  return 'minimal'; // <5% = minimal risk
+  const { HIGH, MODERATE, LOW } = DANGER_CONFIG.RISK_LEVEL_THRESHOLDS;
+  if (probability >= HIGH) return 'high';
+  if (probability >= MODERATE) return 'moderate';
+  if (probability >= LOW) return 'low';
+  return 'minimal';
 }

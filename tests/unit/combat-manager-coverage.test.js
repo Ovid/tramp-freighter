@@ -36,7 +36,6 @@ describe('CombatManager coverage', () => {
       incrementDangerFlag: vi.fn(),
       emit: vi.fn(),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
     manager = new CombatManager(capabilities);
   });

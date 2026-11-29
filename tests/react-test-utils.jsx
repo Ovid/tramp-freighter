@@ -39,3 +39,6 @@ export function createWrapper(game, { isMobile = false } = {}) {
     );
   };
 }
+
+/** Starmap methods for tests that render starmap UI without a real scene. */
+export const noopStarmap = { selectStarById: () => {}, deselectStar: () => {} };

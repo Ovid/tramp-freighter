@@ -50,7 +50,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
         mockState.player.daysElapsed = d;
       }),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
 
     const repairMgr = new RepairManager(capabilities);
@@ -110,7 +109,6 @@ describe('Integration: Critical Damage Confinement Flow', () => {
         mockState.ship.lifeSupport = ls;
       }),
       markDirty: vi.fn(),
-      isTestEnvironment: true,
     };
 
     const repairMgr = new RepairManager(capabilities);

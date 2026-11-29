@@ -87,7 +87,7 @@ describe('Intelligence Reliability', () => {
   it('should manipulate prices to be lower than actual (false buying opportunity)', () => {
     // Find a case where manipulation occurs
     let foundManipulation = false;
-    let manipulationRatios = [];
+    const manipulationRatios = [];
 
     for (let day = 0; day < 100; day++) {
       const testGameState = {

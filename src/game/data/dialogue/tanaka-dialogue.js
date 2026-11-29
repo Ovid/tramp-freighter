@@ -1,5 +1,5 @@
-import { REPUTATION_BOUNDS, ENDGAME_CONFIG } from '../../constants.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
+import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
 function getRequirementHint(context, nextStage) {
   const unmet = context.getUnmetRequirements('tanaka', nextStage);

@@ -1,6 +1,6 @@
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { EVENT_NAMES } from '../../game/constants.js';
+import { useGame } from '@context/GameContext';
+import { EVENT_NAMES } from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * ShipStatusPanel - React component for displaying ship status
@@ -12,7 +12,7 @@ import { EVENT_NAMES } from '../../game/constants.js';
  * Validates: Requirements 8.7
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function ShipStatusPanel({ onClose }) {
   // Access GameCoordinator

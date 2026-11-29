@@ -12,7 +12,7 @@ const GameContext = createContext(null);
  * Provider component that makes the game coordinator available to all child components.
  *
  * @param {Object} props
- * @param {GameCoordinator} props.game - Game coordinator instance
+ * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game - Game coordinator instance
  * @param {React.ReactNode} props.children - Child components
  */
 export function GameProvider({ game, children }) {
@@ -30,7 +30,7 @@ export function GameProvider({ game, children }) {
 /**
  * Hook to access the game coordinator from context.
  *
- * @returns {GameCoordinator} The game coordinator instance
+ * @returns {import('@game/state/game-coordinator.js').GameCoordinator} The game coordinator instance
  * @throws {Error} If used outside GameProvider
  */
 export function useGame() {

@@ -1,11 +1,12 @@
-import { ResourceBar } from './ResourceBar';
-import { DateDisplay } from './DateDisplay';
-import { ShipStatus } from './ShipStatus';
-import { LocationDisplay } from './LocationDisplay';
-import { QuickAccessButtons } from './QuickAccessButtons';
+import { useMobile } from '@context/MobileContext';
+
 import { ActiveMissions } from './ActiveMissions.jsx';
+import { DateDisplay } from './DateDisplay';
+import { LocationDisplay } from './LocationDisplay';
 import { MobileHUD } from './MobileHUD';
-import { useMobile } from '../../context/MobileContext';
+import { QuickAccessButtons } from './QuickAccessButtons';
+import { ResourceBar } from './ResourceBar';
+import { ShipStatus } from './ShipStatus';
 
 /**
  * HUD component composes all HUD sub-components.
@@ -22,9 +23,10 @@ import { useMobile } from '../../context/MobileContext';
  *
  * React Migration Spec: Requirements 7.5, 24.1, 24.2, 24.3
  *
- * @param {Function} onDock - Callback to trigger docking at a station
- * @param {Function} onSystemInfo - Callback to open system info panel
- * @param {boolean} panelActive - Whether a panel or encounter is currently active
+ * @param {Object} props
+ * @param {Callback} props.onDock - Callback to trigger docking at a station
+ * @param {Callback} props.onSystemInfo - Callback to open system info panel
+ * @param {boolean} props.panelActive - Whether a panel or encounter is currently active
  */
 export function HUD({ onDock, onSystemInfo, panelActive }) {
   const { isMobile } = useMobile();

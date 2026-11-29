@@ -1,11 +1,12 @@
-import { BaseManager } from './base-manager.js';
 import {
-  REPAIR_CONFIG,
-  SHIP_CONFIG,
-  REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
+  REPAIR_CONFIG,
+  REPUTATION_BOUNDS,
+  SHIP_CONFIG,
   UI_CONFIG,
-} from '../../constants.js';
+} from '@game/constants.js';
+
+import { BaseManager } from './base-manager.js';
 
 const REPAIR_SYSTEMS = ['hull', 'engine', 'lifeSupport'];
 
@@ -16,6 +17,8 @@ const REPAIR_SYSTEMS = ['hull', 'engine', 'lifeSupport'];
  * - Repair cost calculations
  * - Repair transaction validation and execution
  * - NPC free repair benefits system
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').RepairCapabilities>}
  */
 export class RepairManager extends BaseManager {
   /**
@@ -181,7 +184,7 @@ export class RepairManager extends BaseManager {
     const full = SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition;
     const cheapest = Math.min(
       ...UI_CONFIG.REPAIR_AMOUNTS.map((step) =>
-        step === 'full' ? full : step
+        step === 'full' ? full : Number(step)
       ).filter((amount) => amount >= needed && amount <= full)
     );
     return (

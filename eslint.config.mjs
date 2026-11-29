@@ -3,6 +3,60 @@ import globals from 'globals';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
+
+// Each selector list is shared, because a narrower block's rule options
+// replace a wider block's options instead of merging with them.
+const GET_STATE_IN_UI = {
+  selector:
+    "CallExpression[callee.property.name='getState'][arguments.length=0]",
+  message:
+    'UI reads game state through useGameEvent or a one-shot getter, never getState().',
+};
+const SAVE_GAME_IN_MANAGER = {
+  selector: "CallExpression[callee.property.name='saveGame']",
+  message:
+    'Managers call this.capabilities.markDirty(); SaveLoadManager debounces the write.',
+};
+const SMALL_NUM_RUNS = {
+  selector:
+    "Property[key.name='numRuns'][value.type='Literal'][value.value<100]",
+  message: 'Property tests run at least 100 iterations.',
+};
+const MATH_RANDOM = {
+  object: 'Math',
+  property: 'random',
+  message: 'Use SeededRandom (src/game/utils/seeded-random.js).',
+};
+const DATE_NOW = {
+  object: 'Date',
+  property: 'now',
+  message:
+    'Game rules must not read the wall clock. Seeds and timestamps use now() from src/game/utils/clock.js.',
+};
+const PARENT_DYNAMIC_IMPORT = {
+  // esquery ends a regex at the first /, so match the leading .. only.
+  selector: 'ImportExpression[source.value=/^\\.\\./]',
+  message: 'Use a path alias (@game, @components, ...).',
+};
+const SRC_SYNTAX = [
+  PARENT_DYNAMIC_IMPORT,
+  {
+    // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
+    selector:
+      "VariableDeclarator[init.type='Literal'][init.raw=/^(?!(0|1|2|100)$)[0-9]/]",
+    message: 'Numeric values belong in src/game/constants.js.',
+  },
+  {
+    // `const X = -5` is a UnaryExpression, so the selector above misses it.
+    // -1 stays allowed, matching no-magic-numbers.
+    selector:
+      "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
+    message: 'Numeric values belong in src/game/constants.js.',
+  },
+];
+const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 
 export default [
   // 1. Global Ignores
@@ -13,38 +67,14 @@ export default [
   // 2. Base Javascript Recommended Rules
   js.configs.recommended,
 
-  // 3. Your Custom Configuration for source files (vanilla JS)
-  {
-    files: ['js/**/*.js'],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: 'module',
-      globals: {
-        ...globals.browser,
-        ...globals.es2021,
-        // Allow process for test environment detection
-        process: 'readonly',
-      },
-    },
-    rules: {
-      'no-unused-vars': [
-        'warn',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_',
-        },
-      ],
-      'no-console': 'off',
-    },
-  },
-
   // 3b. Configuration for React source files
   {
     files: ['src/**/*.js', 'src/**/*.jsx'],
     plugins: {
       react: reactPlugin,
       'react-hooks': reactHooksPlugin,
+      'simple-import-sort': simpleImportSort,
+      'jsx-a11y': jsxA11y,
     },
     languageOptions: {
       ecmaVersion: 2022,
@@ -57,8 +87,6 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.es2021,
-        // Allow process for environment detection
-        process: 'readonly',
         // Version injected by Vite's define (shared-config.js)
         __APP_VERSION__: 'readonly',
       },
@@ -77,14 +105,88 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-console': 'off',
       // React rules
       'react/jsx-uses-react': 'warn',
       'react/jsx-uses-vars': 'warn',
       'react/no-unknown-property': 'off',
       // React Hooks rules
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      ...reactHooksPlugin.configs.recommended.rules,
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'no-restricted-properties': ['error', MATH_RANDOM],
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../*'],
+              message: 'Use a path alias (@game, @components, ...).',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': srcSyntax(),
+      'no-magic-numbers': ['error', { ignore: [0, 1, -1, 2, 100] }],
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [
+            // Packages, excluding our aliases
+            [
+              '^(?!@(game|hooks|context|components|features|assets|css)(/|$))@?\\w',
+            ],
+            ['^@/', '^@(game|hooks|context|assets)(/|$)'],
+            ['^@(components|features)(/|$)'],
+            ['^\\.'],
+            // Side-effect CSS last; side-effect imports keep their written order
+            ['^\\u0000.*\\.css$', '\\.css$'],
+          ],
+        },
+      ],
+      'simple-import-sort/exports': 'error',
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // The recommended set leaves this off; icon-only buttons need a label.
+      // Options from the rule's docs: form fields are left to
+      // label-has-associated-control, which understands <label>.
+      'jsx-a11y/control-has-associated-label': [
+        'error',
+        {
+          labelAttributes: ['label'],
+          ignoreElements: [
+            'audio',
+            'canvas',
+            'embed',
+            'input',
+            'textarea',
+            'tr',
+            'video',
+          ],
+          ignoreRoles: [
+            'grid',
+            'listbox',
+            'menu',
+            'menubar',
+            'radiogroup',
+            'row',
+            'tablist',
+            'toolbar',
+            'tree',
+            'treegrid',
+          ],
+          depth: 3,
+        },
+      ],
+      // RotationSpeedSlider renders a labelled <input>
+      'jsx-a11y/label-has-associated-control': [
+        'error',
+        { controlComponents: ['RotationSpeedSlider'] },
+      ],
+      // Safari drops list semantics under list-style: none unless role="list"
+      'jsx-a11y/no-redundant-roles': [
+        'error',
+        { nav: ['navigation'], ul: ['list'], ol: ['list'] },
+      ],
     },
   },
 
@@ -96,6 +198,7 @@ export default [
       'vite.config.js',
       'vitest.config.js',
       'shared-config.js',
+      '.claude/hooks/*.mjs',
     ],
     languageOptions: {
       ecmaVersion: 2022,
@@ -114,8 +217,48 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-console': 'off',
     },
+  },
+
+  {
+    files: [
+      'src/features/**',
+      'src/components/**',
+      'src/hooks/**',
+      'src/context/**',
+      'src/App.jsx',
+      'src/main.jsx',
+    ],
+    ignores: ['src/hooks/useGameEvent.js'],
+    rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
+  },
+  {
+    files: ['src/game/state/managers/**'],
+    ignores: ['src/game/state/managers/save-load.js'],
+    rules: { 'no-restricted-syntax': srcSyntax(SAVE_GAME_IN_MANAGER) },
+  },
+  {
+    files: ['src/game/**'],
+    rules: { 'no-restricted-properties': ['error', MATH_RANDOM, DATE_NOW] },
+  },
+  {
+    files: ['src/game/engine/scene.js'],
+    rules: { 'no-restricted-properties': ['error', DATE_NOW] },
+  },
+  {
+    files: ['src/game/constants.js', 'src/game/data/**'],
+    rules: {
+      'no-magic-numbers': 'off',
+      'no-restricted-syntax': ['error', PARENT_DYNAMIC_IMPORT],
+    },
+  },
+  {
+    files: ['src/game/utils/dev-logger.js'],
+    rules: { 'no-console': 'off' },
+  },
+  {
+    files: ['src/game/utils/clock.js'],
+    rules: { 'no-restricted-properties': ['error', MATH_RANDOM] },
   },
 
   // 4. Test files configuration
@@ -163,11 +306,12 @@ export default [
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      'no-console': 'off',
       'react/jsx-uses-react': 'warn',
       'react/jsx-uses-vars': 'warn',
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      ...reactHooksPlugin.configs.recommended.rules,
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'no-restricted-syntax': ['error', SMALL_NUM_RUNS],
     },
   },
 

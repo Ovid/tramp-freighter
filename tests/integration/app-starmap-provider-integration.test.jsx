@@ -17,7 +17,8 @@ describe('Integration: App StarmapProvider Integration', () => {
     game.initNewGame();
 
     // Mock Three.js to avoid WebGL context issues in tests
-    vi.mock('three', () => ({
+    vi.mock('three', async (importOriginal) => ({
+      MathUtils: (await importOriginal()).MathUtils,
       Scene: vi.fn(() => ({
         add: vi.fn(),
         remove: vi.fn(),

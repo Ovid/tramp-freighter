@@ -29,7 +29,6 @@ function buildDebtCapabilities(gsm) {
     markDirty: () => {},
     emit: (...args) => gsm.emit(...args),
     starData: STAR_DATA,
-    isTestEnvironment: true,
   };
 }
 

@@ -1,17 +1,19 @@
-import { useState, useEffect, useId, useRef } from 'react';
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
-import { useStarmap } from '../../context/StarmapContext';
-import { useNotificationContext } from '../../context/NotificationContext';
-import { useDangerZone } from '../../hooks/useDangerZone';
-import { useJumpValidation } from '../../hooks/useJumpValidation';
-import { restoreFocus } from '../../hooks/useFocusTrap';
-import { DangerWarningDialog } from '../danger/DangerWarningDialog';
-import { Modal } from '../../components/Modal';
-import { getCompanions, starKind } from '../../game/utils/star-systems';
-import { calculateDistanceFromSol, EVENT_NAMES } from '../../game/constants';
+import { useEffect, useId, useRef, useState } from 'react';
+
+import { useGame } from '@context/GameContext';
+import { useNotificationContext } from '@context/NotificationContext';
+import { useStarmap } from '@context/StarmapContext';
+import { calculateDistanceFromSol, EVENT_NAMES } from '@game/constants';
+import { getCompanions, starKind } from '@game/utils/star-systems';
+import { useDangerZone } from '@hooks/useDangerZone';
+import { restoreFocus } from '@hooks/useFocusTrap';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useJumpValidation } from '@hooks/useJumpValidation';
+import { useStarData } from '@hooks/useStarData';
+
+import { Modal } from '@components/Modal';
+import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
 
 /** Lists every star in a multi-star system; renders nothing for a lone star. */
 function SystemStars({ star, starData }) {
@@ -37,10 +39,11 @@ function SystemStars({ star, starData }) {
  * When viewing current system: Shows system info with connected systems
  * When viewing different system: Shows jump information with jump button
  *
- * @param {number} viewingSystemId - ID of the system being viewed
- * @param {Function} onClose - Callback to close the panel
- * @param {Function} onJumpStart - Callback when jump starts (before animation)
- * @param {Function} onJumpComplete - Callback after successful jump
+ * @param {Object} props
+ * @param {number} props.viewingSystemId - ID of the system being viewed
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {Callback} props.onJumpStart - Callback when jump starts (before animation)
+ * @param {Callback} props.onJumpComplete - Callback after successful jump
  */
 export function SystemPanel({
   viewingSystemId,
@@ -199,6 +202,8 @@ export function SystemPanel({
           </button>
         </Modal>
       )}
+      {/* Escape from any control inside closes the panel, like other panels */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <section
         className="system-panel"
         data-panel

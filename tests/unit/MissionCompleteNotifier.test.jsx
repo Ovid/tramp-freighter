@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 
 vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: vi.fn(),
@@ -76,5 +76,55 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     expect(getCompletableMissions.mock.calls.length).toBeGreaterThan(
       callsAfterMount
     );
+  });
+
+  describe('working through the queue', () => {
+    const m1 = { id: 'm1', title: 'Deliver Ore', grossCredits: 0 };
+    const m2 = { id: 'm2', title: 'Carry Grain', grossCredits: 0 };
+    let completeMission;
+
+    beforeEach(() => {
+      completeMission = vi.fn();
+      getCompletableMissions.mockReturnValue([m1, m2]);
+      useGameAction.mockReturnValue({
+        completeMission,
+        getCompletableMissions,
+        calculateTradeWithholding: (amount) => ({
+          withheld: 0,
+          playerReceives: amount,
+        }),
+      });
+    });
+
+    const later = () =>
+      fireEvent.click(screen.getByRole('button', { name: /later/i }));
+
+    it('shows each completable mission in turn, then nothing', () => {
+      render(<MissionCompleteNotifier />);
+      expect(screen.getByText('Deliver Ore')).toBeInTheDocument();
+      later();
+      expect(screen.getByText('Carry Grain')).toBeInTheDocument();
+      later();
+      expect(screen.queryByText('Carry Grain')).not.toBeInTheDocument();
+    });
+
+    it('stays dismissed on a re-render with no missions change', () => {
+      const { rerender } = render(<MissionCompleteNotifier />);
+      later();
+      later();
+      rerender(<MissionCompleteNotifier />);
+      expect(screen.queryByText('Deliver Ore')).not.toBeInTheDocument();
+    });
+
+    it('after claiming, shows what is still completable once missions change', () => {
+      const { rerender } = render(<MissionCompleteNotifier />);
+      fireEvent.click(screen.getByRole('button', { name: /claim reward/i }));
+      expect(completeMission).toHaveBeenCalledWith('m1');
+
+      getCompletableMissions.mockReturnValue([m2]);
+      useGameEvent.mockReturnValue({ active: [m2], completed: [m1] });
+      rerender(<MissionCompleteNotifier />);
+      expect(screen.getByText('Carry Grain')).toBeInTheDocument();
+    });
   });
 });

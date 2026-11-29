@@ -1,4 +1,4 @@
-import { EVENT_NAMES } from '../../constants.js';
+import { EVENT_NAMES } from '@game/constants.js';
 
 /**
  * EventSystemManager - Bridges imperative game state with React's declarative rendering

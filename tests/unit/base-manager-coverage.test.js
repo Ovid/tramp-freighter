@@ -9,9 +9,7 @@ describe('BaseManager coverage', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    capabilities = {
-      isTestEnvironment: true,
-    };
+    capabilities = {};
     manager = new BaseManager(capabilities);
   });
 
@@ -34,15 +32,6 @@ describe('BaseManager coverage', () => {
 
     it('stores a copy of the capabilities', () => {
       expect(manager.capabilities).toEqual(capabilities);
-    });
-
-    it('stores isTestEnvironment flag', () => {
-      expect(manager.isTestEnvironment).toBe(true);
-    });
-
-    it('defaults isTestEnvironment to false when not provided', () => {
-      const m = new BaseManager({});
-      expect(m.isTestEnvironment).toBe(false);
     });
   });
 

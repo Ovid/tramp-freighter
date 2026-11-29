@@ -14,9 +14,7 @@ describe('ShipManager.addToCargoArray is a public API', () => {
     const { ShipManager } =
       await import('../../src/game/state/managers/ship.js');
 
-    const manager = new ShipManager({
-      isTestEnvironment: true,
-    });
+    const manager = new ShipManager({});
 
     const cargo = [];
     const stack = {
@@ -50,7 +48,7 @@ describe('ShipManager.addToCargoArray is a public API', () => {
   it('addToCargoArray preserves missionId on mission cargo', async () => {
     const { ShipManager } =
       await import('../../src/game/state/managers/ship.js');
-    const manager = new ShipManager({ isTestEnvironment: true });
+    const manager = new ShipManager({});
 
     const cargo = [];
     manager.addToCargoArray(
@@ -65,7 +63,7 @@ describe('ShipManager.addToCargoArray is a public API', () => {
   it('addToCargoArray keeps different missions’ cargo in separate stacks', async () => {
     const { ShipManager } =
       await import('../../src/game/state/managers/ship.js');
-    const manager = new ShipManager({ isTestEnvironment: true });
+    const manager = new ShipManager({});
 
     const cargo = [];
     const pouch = { good: 'diplomatic_pouches', buyPrice: 0 };

@@ -1,4 +1,4 @@
-import { useGame } from '../context/GameContext';
+import { useGame } from '@context/GameContext';
 
 /**
  * useAnimationLock hook provides access to animation lock state
@@ -10,9 +10,8 @@ import { useGame } from '../context/GameContext';
  *
  * React Migration Spec: Requirements 43.2, 43.5
  *
- * @returns {Object} Animation lock state and methods
- * @returns {Function} returns.isLocked - Function that returns true if input is currently locked
- * @returns {Function} returns.isAnimating - Function that returns true if animation is currently playing
+ * @returns {{isLocked: () => boolean, isAnimating: () => boolean}} isLocked is
+ *   true while input is locked; isAnimating is true while an animation plays
  */
 export function useAnimationLock() {
   const game = useGame();

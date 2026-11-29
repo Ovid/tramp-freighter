@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
+
+import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
+
 import {
-  validateUpgradePurchase,
+  calculateCreditsAfterPurchase,
   formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
-  calculateCreditsAfterPurchase,
+  validateUpgradePurchase,
 } from './upgradesUtils';
-import { SHIP_CONFIG, EVENT_NAMES } from '../../game/constants';
 
 /**
  * UpgradesPanel component for purchasing ship upgrades.
@@ -20,7 +22,7 @@ import { SHIP_CONFIG, EVENT_NAMES } from '../../game/constants';
  * React Migration Spec: Requirements 8.4
  *
  * @param {Object} props - Component props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Upgrades panel component
  */
 export function UpgradesPanel({ onClose }) {

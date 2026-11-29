@@ -146,7 +146,7 @@ describe('Cross-NPC Data Validation', () => {
           );
         }
       }),
-      { numRuns: 50 }
+      { numRuns: 100 }
     );
   });
 });

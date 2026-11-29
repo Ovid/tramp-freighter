@@ -1,6 +1,11 @@
 import * as THREE from 'three';
-import { VISUAL_CONFIG, NAVIGATION_CONFIG } from '../constants.js';
-import { devLog } from '../utils/dev-logger.js';
+
+import {
+  NAVIGATION_CONFIG,
+  VECTOR3_COMPONENTS,
+  VISUAL_CONFIG,
+} from '@game/constants.js';
+import { devLog } from '@game/utils/dev-logger.js';
 
 // Store wormhole connection objects for dynamic color updates
 const wormholeConnections = [];
@@ -86,7 +91,7 @@ export function createWormholeLines(scene, connections, starObjects) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute(
         'position',
-        new THREE.BufferAttribute(positions, 3)
+        new THREE.BufferAttribute(positions, VECTOR3_COMPONENTS)
       );
 
       const material = new THREE.LineBasicMaterial({

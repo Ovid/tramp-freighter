@@ -10,7 +10,6 @@ const { BaseManager } =
 
 function makeCapabilities(overrides = {}) {
   return {
-    isTestEnvironment: true,
     ...overrides,
   };
 }
@@ -65,23 +64,6 @@ describe('BaseManager', () => {
       expect(() => {
         manager.capabilities.getOther().credits = 0;
       }).toThrow(TypeError);
-    });
-
-    it('sets isTestEnvironment from capabilities', () => {
-      const caps = makeCapabilities({ isTestEnvironment: true });
-      const manager = new BaseManager(caps);
-      expect(manager.isTestEnvironment).toBe(true);
-    });
-
-    it('sets isTestEnvironment to false when capabilities has it false', () => {
-      const caps = makeCapabilities({ isTestEnvironment: false });
-      const manager = new BaseManager(caps);
-      expect(manager.isTestEnvironment).toBe(false);
-    });
-
-    it('defaults isTestEnvironment to false when not provided', () => {
-      const manager = new BaseManager({});
-      expect(manager.isTestEnvironment).toBe(false);
     });
   });
 

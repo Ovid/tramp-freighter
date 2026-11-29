@@ -1,15 +1,12 @@
-import { useState, useMemo } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent';
+import { useMemo, useState } from 'react';
+
+import { useGame } from '@context/GameContext.jsx';
+import { COMBAT_CONFIG, EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import {
-  COMBAT_CONFIG,
-  SHIP_CONFIG,
-  EVENT_NAMES,
-} from '../../game/constants.js';
-import {
-  getConditionClass,
   formatCargoDisplayName as formatModifierName,
-} from '../../game/utils/string-utils.js';
+  getConditionClass,
+} from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
  * CombatPanel - React component for combat resolution
@@ -23,8 +20,9 @@ import {
  *
  * @param {Object} props
  * @param {Object} props.combat - The combat encounter object
- * @param {Function} props.onChoice - Callback when player makes a choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {Object} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({
   combat,

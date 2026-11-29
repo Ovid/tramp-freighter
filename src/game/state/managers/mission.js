@@ -1,14 +1,16 @@
-import { BaseManager } from './base-manager.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
 import {
   COLE_DEBT_CONFIG,
+  EVENT_NAMES,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
-  EVENT_NAMES,
-} from '../../constants.js';
-import { generateMissionBoard } from '../../mission-generator.js';
-import { partitionExpiredMissions } from '../../utils/calculators.js';
+} from '@game/constants.js';
+import { generateMissionBoard } from '@game/mission-generator.js';
+import { partitionExpiredMissions } from '@game/utils/calculators.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
+import { BaseManager } from './base-manager.js';
+
+/** @extends {BaseManager<import('@game/state/capabilities.js').MissionCapabilities>} */
 export class MissionManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);
@@ -488,13 +490,15 @@ export class MissionManager extends BaseManager {
   }
 
   removeMissionCargo(missionId) {
-    for (const [hold, update] of [
+    /** @type {Array<[Array, function(Array): void]>} */
+    const holds = [
       [this.capabilities.getShipCargo(), this.capabilities.updateCargo],
       [
         this.capabilities.getShipHiddenCargo(),
         this.capabilities.updateHiddenCargo,
       ],
-    ]) {
+    ];
+    for (const [hold, update] of holds) {
       const kept = hold.filter((c) => c.missionId !== missionId);
       if (kept.length !== hold.length) update(kept);
     }

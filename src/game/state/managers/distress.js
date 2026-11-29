@@ -1,6 +1,7 @@
+import { DISTRESS_CONFIG } from '@game/constants.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
 import { BaseManager } from './base-manager.js';
-import { DISTRESS_CONFIG } from '../../constants.js';
-import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
 
 /**
  * DistressManager - Handles civilian distress call encounters
@@ -10,6 +11,8 @@ import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
  *
  * Feature: danger-system, Property 11: Distress Call Outcomes
  * Validates: Requirements 7.1-7.10, 8.6, 8.7
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').DistressCapabilities>}
  */
 export class DistressManager extends BaseManager {
   /**
@@ -29,7 +32,7 @@ export class DistressManager extends BaseManager {
 
     if (seededRng < DISTRESS_CONFIG.CHANCE) {
       return {
-        id: `distress_${Date.now()}`,
+        id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
         type: 'civilian_distress',
         description:
           'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',

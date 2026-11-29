@@ -5,17 +5,18 @@
  */
 
 import {
-  REPUTATION_BOUNDS,
-  NPC_BENEFITS_CONFIG,
-  ENDGAME_CONFIG,
-  TANAKA_SUPPLY_CONFIG,
   COLE_DEBT_CONFIG,
-} from '../../constants.js';
+  ENDGAME_CONFIG,
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+  TANAKA_SUPPLY_CONFIG,
+} from '@game/constants.js';
+
 import {
-  hasGoodKarma,
-  hasBadKarma,
-  isFriendToCivilians,
   getKarmaFirstImpression,
+  hasBadKarma,
+  hasGoodKarma,
+  isFriendToCivilians,
 } from './faction-karma-conditions.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 

@@ -1,6 +1,7 @@
+import { INSPECTION_CONFIG } from '@game/constants.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
 import { BaseManager } from './base-manager.js';
-import { INSPECTION_CONFIG } from '../../constants.js';
-import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
 
 /**
  * InspectionManager - Handles customs inspection resolution
@@ -10,6 +11,8 @@ import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
  *
  * Feature: danger-system, Property 7: Inspection Outcomes
  * Validates: Requirements 5.3-5.11, 8.4, 8.5, 8.7, 11.8
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').InspectionCapabilities>}
  */
 export class InspectionManager extends BaseManager {
   /**

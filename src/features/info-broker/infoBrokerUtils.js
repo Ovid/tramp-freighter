@@ -1,4 +1,4 @@
-import { INTELLIGENCE_CONFIG } from '../../game/constants';
+import { INTELLIGENCE_CONFIG } from '@game/constants';
 
 /**
  * Validate intelligence purchase
@@ -72,10 +72,14 @@ export function calculateDiscountedIntelligenceCost(
  * @returns {number} Priority value (lower = higher priority)
  */
 export function getIntelligencePriority(option) {
-  if (option.lastVisit === null) return 0; // Never visited - highest priority
-  if (option.lastVisit === 0) return 3; // Current - lowest priority (already have data)
-  if (option.lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD) return 1; // Stale
-  return 2; // Recent
+  const { PRIORITY } = INTELLIGENCE_CONFIG;
+  if (option.lastVisit === null) return PRIORITY.NEVER_VISITED;
+  // Already have current data, so it matters least
+  if (option.lastVisit === 0) return PRIORITY.CURRENT;
+  if (option.lastVisit > INTELLIGENCE_CONFIG.RECENT_THRESHOLD) {
+    return PRIORITY.STALE;
+  }
+  return PRIORITY.RECENT;
 }
 
 /**

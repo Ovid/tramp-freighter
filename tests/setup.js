@@ -40,6 +40,37 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// Unexpected warnings and errors fail the test, so test output stays clean.
+// A test that expects one mocks it (vi.spyOn(console, 'error')
+// .mockImplementation(...)), which replaces this wrapper for that test.
+// clearAllMocks keeps mock implementations, so afterEach puts the wrappers
+// back; otherwise one test's mock would silence every later test in the file.
+const unexpectedConsole = [];
+const wrappers = {};
+for (const method of ['warn', 'error']) {
+  const original = console[method];
+  wrappers[method] = (...args) => {
+    unexpectedConsole.push(`console.${method}: ${args.map(String).join(' ')}`);
+    original(...args);
+  };
+  console[method] = wrappers[method];
+}
+// Output from module load or beforeAll lands before the first test.
+const failOnUnexpectedConsole = () => {
+  if (unexpectedConsole.length > 0) {
+    const lines = unexpectedConsole.splice(0);
+    throw new Error(`Unmocked console output:\n${lines.join('\n')}`);
+  }
+};
+beforeEach(failOnUnexpectedConsole);
+afterEach(() => {
+  Object.assign(console, wrappers);
+  failOnUnexpectedConsole();
+});
+// Vitest 1 runs same-level hooks in parallel, so this catches an afterAll
+// inside a describe but not one at the top of a test file.
+afterAll(failOnUnexpectedConsole);
+
 // Mock window.matchMedia for components using useMobileLayout
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = () => ({

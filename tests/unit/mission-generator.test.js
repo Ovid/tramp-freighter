@@ -10,6 +10,7 @@ import {
   MISSION_CONFIG,
   PASSENGER_CONFIG,
 } from '../../src/game/constants.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
 describe('Mission Generator', () => {
@@ -302,12 +303,14 @@ describe('Mission Generator', () => {
     it('should produce more illegal missions in dangerous zones', () => {
       let illegalCount = 0;
       const runs = 100;
+      const r = new SeededRandom('dangerous-illegal');
       for (let i = 0; i < runs; i++) {
         const mission = generateCargoRun(
           0,
           TEST_STAR_DATA,
           TEST_WORMHOLE_DATA,
-          'dangerous'
+          'dangerous',
+          () => r.next()
         );
         if (mission.missionCargo.isIllegal) illegalCount++;
       }
@@ -350,12 +353,14 @@ describe('Mission Generator', () => {
 
     it('should pick destinations from reachable systems up to MAX_MISSION_HOPS', () => {
       const destinations = new Set();
+      const r = new SeededRandom('cargo-destinations');
       for (let i = 0; i < 100; i++) {
         const mission = generateCargoRun(
           7,
           TEST_STAR_DATA,
           TEST_WORMHOLE_DATA,
-          'safe'
+          'safe',
+          () => r.next()
         );
         destinations.add(mission.requirements.destination);
       }
@@ -729,12 +734,14 @@ describe('Mission Generator', () => {
     it('should default to 0.15 illegal chance for unknown zone', () => {
       let illegalCount = 0;
       const runs = 100;
+      const r = new SeededRandom('unknown-zone-illegal');
       for (let i = 0; i < runs; i++) {
         const mission = generateCargoRun(
           0,
           starDataMissingDest,
           wormholeWithUnknownDest,
-          'unknown_zone'
+          'unknown_zone',
+          () => r.next()
         );
         if (mission && mission.missionCargo.isIllegal) illegalCount++;
       }
@@ -801,11 +808,13 @@ describe('Mission Generator', () => {
   describe('generatePassengerMission (multi-hop)', () => {
     it('should pick destinations from reachable systems', () => {
       const destinations = new Set();
+      const r = new SeededRandom('passenger-destinations');
       for (let i = 0; i < 100; i++) {
         const mission = generatePassengerMission(
           7,
           TEST_STAR_DATA,
-          TEST_WORMHOLE_DATA
+          TEST_WORMHOLE_DATA,
+          () => r.next()
         );
         destinations.add(mission.requirements.destination);
       }

@@ -9,9 +9,14 @@
  * The file is organized by domain with section headers for navigation.
  */
 
+import { now } from './utils/clock.js';
+
 /**
  * System IDs for key locations
  */
+export const MS_PER_SECOND = 1000;
+export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
+
 export const SOL_SYSTEM_ID = 0;
 export const ALPHA_CENTAURI_SYSTEM_ID = 1;
 
@@ -76,6 +81,9 @@ export const INTELLIGENCE_CONFIG = {
     RUMOR: 25, // Market rumor/hint
   },
   RECENT_THRESHOLD: 30, // Days before price knowledge is considered stale
+  MARKET_HINT_CHANCE: 0.5, // Chance a rumor hints at a reachable market event
+  // Sort order for intel options; lower is shown first
+  PRIORITY: { NEVER_VISITED: 0, STALE: 1, RECENT: 2, CURRENT: 3 },
   MAX_AGE: 100, // Days before purchased intelligence is automatically deleted
   STALENESS_THRESHOLDS: {
     RECENT: 10, // Days old before staleness indicator appears
@@ -462,6 +470,13 @@ export const ECONOMY_CONFIG = {
 
   EVENT_PREMIUM: 1.5, // Multiplier above galaxy max normal price for event pricing
 
+  // [min, max] days each economic event lasts
+  EVENT_DURATION_DAYS: {
+    mining_strike: [10, 18],
+    medical_emergency: [8, 14],
+    festival: [7, 12],
+  },
+
   // Technology biases: negative = cheaper at low-tech, positive = cheaper at high-tech
   // Creates intuitive trade routes (buy grain/ore at frontier, electronics/medicine at core)
   TECH_BIASES: {
@@ -626,7 +641,7 @@ export async function initDevMode() {
   try {
     // Add cache-busting query parameter to ensure fresh check
     // This prevents browser from caching the .dev file existence check
-    const url = `.dev?t=${Date.now()}`;
+    const url = `.dev?t=${now()}`;
     const response = await fetch(url, {
       cache: 'no-store',
     });
@@ -697,6 +712,9 @@ export const MISSION_CONFIG = {
   PASSENGER_PREMIUM: 1.25,
   PASSENGER_MARGIN_FLOOR: 5,
   FEASIBILITY_WARNING_THRESHOLD: 0.7,
+  PASSENGER_BOARD_CHANCE: 0.3, // Share of board slots that are passenger missions
+  // Mission IDs end in a seeded number below this, so same-day missions differ
+  ID_SUFFIX_RANGE: 10000,
   PRIORITY_MISSION: {
     TRADER_REP_THRESHOLD: 30,
     CIVILIAN_REP_THRESHOLD: 30,
@@ -726,6 +744,7 @@ export const ENDGAME_CONFIG = {
   STAGE_3_ENGINE: 80,
   STAGE_3_REWARD_CREDITS: 2000,
   STAGE_3_REWARD_REP: 20,
+  PERSONAL_REQUEST_STAGE: 4,
   STAGE_4_REP: 70,
   STAGE_4_REWARD_REP: 20,
   STAGE_4_DELIVERY_SYSTEM: 13,
@@ -877,7 +896,43 @@ export const PASSENGER_CONFIG = {
  */
 export const SAVE_KEY = 'trampFreighterSave';
 
+/**
+ * SeededRandom parameters: djb2 string hashing, then an LCG with the
+ * Numerical Recipes constants. Changing any of these changes every seeded
+ * outcome, including those in existing saves.
+ */
+export const SEEDED_RANDOM_CONFIG = {
+  HASH_SHIFT: 5,
+  LCG_MULTIPLIER: 9301,
+  LCG_INCREMENT: 49297,
+  LCG_MODULUS: 233280,
+};
+
 /** Plain-English kind of star by spectral-class prefix (SystemPanel). */
+/**
+ * Starmap color and radius per spectral class (first letter of the type).
+ * Radius is relative to Sol. White dwarfs and brown dwarfs are drawn far
+ * larger than life (~0.01 and ~0.1) so they stay visible.
+ */
+const BROWN_DWARF_VISUALS = { color: '#9e2626', radius: 0.3 };
+export const STAR_VISUALS_BY_CLASS = Object.freeze({
+  O: { color: '#9bb0ff', radius: 3.0 }, // Extremely hot blue
+  B: { color: '#aabfff', radius: 2.2 }, // Hot blue-white
+  A: { color: '#cad7ff', radius: 1.8 }, // White (Sirius A)
+  F: { color: '#f8f7ff', radius: 1.4 }, // Yellow-white (Procyon A)
+  G: { color: '#fff4e8', radius: 1.0 }, // Yellow (Sol, Alpha Centauri A)
+  K: { color: '#ffd2a1', radius: 0.8 }, // Orange (Alpha Centauri B)
+  M: { color: '#ff4500', radius: 0.5 }, // Red dwarf (Proxima Centauri)
+  D: { color: '#e0f0ff', radius: 0.35 }, // White dwarfs (DA, DB, DC, ...)
+  L: BROWN_DWARF_VISUALS,
+  T: BROWN_DWARF_VISUALS,
+  Y: BROWN_DWARF_VISUALS,
+});
+export const STAR_VISUALS_FALLBACK = Object.freeze({
+  color: '#ffffff',
+  radius: 1.0,
+});
+
 export const STAR_KINDS = Object.freeze({
   O: 'main-sequence star',
   B: 'main-sequence star',
@@ -943,14 +998,34 @@ export const VISUAL_CONFIG = {
   autoRotationMaxSpeed: 12, // degrees per second (old 0.2°/frame at 60Hz)
   autoRotationStep: 0.5,
   keyboardRotationStep: 5, // Degrees per key press for camera orbit
+  keyboardPolarMargin: 0.1, // Radians kept from each pole so the camera never flips
   // Initial camera position (slightly closer view for better label visibility)
   initialCameraDistance: 700, // Distance from origin (0,0,0) - equivalent to ~2 zoom clicks from default
+  cameraFov: 60, // degrees
+  cameraNear: 1,
+  cameraFar: 10000, // beyond the starfield shell, so nothing clips
+  zoomStepRatio: 0.1, // each zoom click moves this share of the current distance
+  zoomMinStep: 10, // but never less than this, so close-in zoom still moves
   // Sector boundary
   sectorBoundaryRadius: 300,
+  sectorBoundarySegments: 32,
   // Background starfield
   starfieldCount: 1200,
   starfieldMinRadius: 700,
   starfieldMaxRadius: 1400,
+  starfieldPointSize: 4,
+  starfieldMinBrightness: 0.6,
+  starfieldBrightnessRange: 0.4,
+  // Share of background stars per spectral class; the weights sum to 1
+  starfieldSpectralWeights: {
+    O: 0.02,
+    B: 0.08,
+    A: 0.15,
+    F: 0.2,
+    G: 0.25,
+    K: 0.2,
+    M: 0.1,
+  },
 };
 
 /**
@@ -969,6 +1044,39 @@ export const LABEL_CONFIG = {
   farDistance: 950,
   hideDistance: 60, // labels nearer the camera than this hide (they obscure lanes)
   anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
+  anchorCenterX: 0.5, // sprite.center.x: centered over its star
+  lineHeight: 1.4, // canvas text height as a multiple of font size
+  paddingX: 20, // canvas px around the text, so the glow isn't clipped
+  paddingY: 10,
+  glowBlur: 10,
+};
+
+/**
+ * Canvas textures drawn once at scene setup, in canvas px.
+ */
+export const STAR_TEXTURE_CONFIG = {
+  size: 64,
+  // Radial glow from the center out. Brightness lives in RGB, not alpha,
+  // to avoid Safari's premultiplied-alpha artifacts under AdditiveBlending.
+  /** @type {Array<[number, string]>} */
+  glowStops: [
+    [0, 'rgba(255, 255, 255, 1.0)'],
+    [0.2, 'rgba(204, 204, 204, 1.0)'],
+    [0.4, 'rgba(102, 102, 102, 1.0)'],
+    [0.7, 'rgba(26, 26, 26, 1.0)'],
+    [1, 'rgba(0, 0, 0, 1.0)'],
+  ],
+};
+
+export const RETICLE_TEXTURE_CONFIG = {
+  size: 256,
+  radius: 80,
+  lineWidth: 3,
+  innerRingRatio: 0.7,
+  bracketSize: 20,
+  bracketGap: 10, // between the outer ring and the corner brackets
+  crosshairLength: 15,
+  crosshairGap: 5,
 };
 
 /**
@@ -1003,6 +1111,7 @@ export const NOTIFICATION_CONFIG = {
   FADE_DURATION: 300, // milliseconds - must match CSS animation
   DEFAULT_ERROR_DURATION: 3000, // milliseconds
   DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
+  RUMOR_ALERT_DURATION: 3000, // milliseconds
 };
 
 /**
@@ -1267,6 +1376,8 @@ export const UI_CONFIG = {
  * - Dangerous: Frontier systems with high pirate activity
  */
 export const DANGER_CONFIG = {
+  // Minimum encounter probability for each warning-dialog risk label
+  RISK_LEVEL_THRESHOLDS: { HIGH: 0.3, MODERATE: 0.15, LOW: 0.05 },
   ZONES: {
     safe: {
       pirateChance: 0.05, // 5% base pirate encounter rate in safe systems
@@ -1453,6 +1564,7 @@ export const COMBAT_CONFIG = {
  * All success rates and outcome values are centralized for game balance tuning.
  */
 export const NEGOTIATION_CONFIG = {
+  UNKNOWN_GOOD_PRICE: 20, // Per-unit estimate for goods with no base price
   // Base success rates for negotiation options
   BASE_SUCCESS_RATES: {
     COUNTER_PROPOSAL_RATE: 0.6, // 60% base success chance for counter-proposal
@@ -1502,6 +1614,13 @@ export const NEGOTIATION_CONFIG = {
  * All fine amounts, success rates, and penalties are centralized for balance tuning.
  */
 export const INSPECTION_CONFIG = {
+  // Minimum security level for each name shown in the inspection panel
+  SECURITY_LEVEL_THRESHOLDS: {
+    MAXIMUM: 2.0,
+    HIGH: 1.5,
+    STANDARD: 1.0,
+    MINIMAL: 0.5,
+  },
   // Fine amounts for various violations
   FINE_AMOUNTS: {
     RESTRICTED_GOODS_FINE: 1000, // Fine for carrying restricted goods

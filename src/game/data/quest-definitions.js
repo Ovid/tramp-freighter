@@ -1,4 +1,4 @@
-import { ENDGAME_CONFIG } from '../constants.js';
+import { ENDGAME_CONFIG } from '@game/constants.js';
 
 export const TANAKA_QUEST = {
   id: 'tanaka',

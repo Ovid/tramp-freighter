@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { useDialogue } from '../../hooks/useDialogue';
-import { useNotificationContext } from '../../context/NotificationContext.jsx';
-import { Modal } from '../../components/Modal.jsx';
-import { CargoStoragePicker } from '../cargo-storage/CargoStoragePicker.jsx';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { useDialogue } from '@hooks/useDialogue';
+
+import { Modal } from '@components/Modal.jsx';
+import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 // selectChoice returns no message when the call throws
 const PICKER_FALLBACK_ERROR = 'Something went wrong. Please try again.';
@@ -22,7 +24,7 @@ const DIALOGUE_FAILED_MESSAGE =
  *
  * @param {Object} props
  * @param {string} props.npcId - NPC identifier to start dialogue with
- * @param {Function} props.onClose - Callback to close the dialogue panel
+ * @param {Callback} props.onClose - Callback to close the dialogue panel
  */
 export function DialoguePanel({ npcId, onClose }) {
   // Bridge Pattern: Use dialogue hook for state and actions
@@ -33,14 +35,23 @@ export function DialoguePanel({ npcId, onClose }) {
   // { mode, choiceIndex } while the storage picker is open
   const [picker, setPicker] = useState(null);
   const [pickerError, setPickerError] = useState(null);
+  // A restarted dialogue invalidates the open picker's choiceIndex
+  const [pickerNpcId, setPickerNpcId] = useState(npcId);
+  if (npcId !== pickerNpcId) {
+    setPickerNpcId(npcId);
+    setPicker(null);
+    setPickerError(null);
+  }
 
   // Parents pass inline onClose callbacks that change on every render (App
   // re-renders on each toast); depending on it would restart the dialogue
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   // Same reason: a toast re-renders App, which must not restart the dialogue
   const notificationRef = useRef(notificationCtx);
-  notificationRef.current = notificationCtx;
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+    notificationRef.current = notificationCtx;
+  });
 
   // Set only once this panel's own start succeeds: a dialogue left active by
   // a save, then cleared by StrictMode's simulated unmount, would otherwise
@@ -49,10 +60,6 @@ export function DialoguePanel({ npcId, onClose }) {
 
   // Initialize dialogue when component mounts or npcId changes
   useEffect(() => {
-    // A restarted dialogue invalidates the open picker's choiceIndex
-    setPicker(null);
-    setPickerError(null);
-
     if (!npcId) {
       return;
     }

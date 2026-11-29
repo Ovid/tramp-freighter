@@ -1,5 +1,7 @@
-import { useState, useRef, useCallback } from 'react';
-import { useClickOutside } from '../../hooks/useClickOutside';
+import { useCallback, useRef, useState } from 'react';
+
+import { useClickOutside } from '@hooks/useClickOutside';
+
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 
 export function MobileCameraToolbar({

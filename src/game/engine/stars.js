@@ -1,8 +1,16 @@
 import * as THREE from 'three';
-import { VISUAL_CONFIG, LABEL_CONFIG, STARMAP_CONFIG } from '../constants.js';
-import { devLog } from '../utils/dev-logger.js';
-import { getStarVisuals } from '../utils/star-visuals.js';
-import { isCompanion } from '../utils/star-systems.js';
+
+import {
+  LABEL_CONFIG,
+  RETICLE_TEXTURE_CONFIG,
+  STAR_TEXTURE_CONFIG,
+  STARMAP_CONFIG,
+  VISUAL_CONFIG,
+} from '@game/constants.js';
+import { devLog } from '@game/utils/dev-logger.js';
+import { isCompanion } from '@game/utils/star-systems.js';
+import { getStarVisuals } from '@game/utils/star-visuals.js';
+
 import { declutterLabels } from './starmap-math.js';
 
 // Shared texture and material caches to reduce GPU memory usage
@@ -19,27 +27,32 @@ let sharedReticleMaterial = null;
  */
 export function createStarTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 64;
+  const { size, glowStops } = STAR_TEXTURE_CONFIG;
+  const center = size / 2;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   if (!ctx) {
     throw new Error('Canvas 2D context not available');
   }
 
-  // Create radial gradient for glow effect.
-  // Brightness is encoded in RGB (not alpha) to avoid premultiplied alpha
-  // artifacts on Safari. Canvas 2D stores premultiplied data; AdditiveBlending
-  // applies SRC_ALPHA, which double-multiplies alpha on Safari but not Chrome.
-  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gradient.addColorStop(0, 'rgba(255, 255, 255, 1.0)');
-  gradient.addColorStop(0.2, 'rgba(204, 204, 204, 1.0)');
-  gradient.addColorStop(0.4, 'rgba(102, 102, 102, 1.0)');
-  gradient.addColorStop(0.7, 'rgba(26, 26, 26, 1.0)');
-  gradient.addColorStop(1, 'rgba(0, 0, 0, 1.0)');
+  // Canvas 2D stores premultiplied data; AdditiveBlending applies SRC_ALPHA,
+  // which double-multiplies alpha on Safari but not Chrome.
+  const gradient = ctx.createRadialGradient(
+    center,
+    center,
+    0,
+    center,
+    center,
+    center
+  );
+  for (const [offset, color] of glowStops) {
+    gradient.addColorStop(offset, color);
+  }
 
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillRect(0, 0, size, size);
 
   return new THREE.CanvasTexture(canvas);
 }
@@ -50,7 +63,7 @@ export function createStarTexture() {
  * @param {number} fontSize - The font size
  * @returns {THREE.Sprite} The label sprite
  */
-function createLabel(text, fontSize = 18) {
+function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
@@ -65,11 +78,11 @@ function createLabel(text, fontSize = 18) {
   // Measure text to size canvas appropriately
   const metrics = ctx.measureText(text);
   const textWidth = metrics.width;
-  const textHeight = fontSize * 1.4;
+  const textHeight = fontSize * LABEL_CONFIG.lineHeight;
 
   // Set canvas size with padding
-  canvas.width = textWidth + 20;
-  canvas.height = textHeight + 10;
+  canvas.width = textWidth + LABEL_CONFIG.paddingX;
+  canvas.height = textHeight + LABEL_CONFIG.paddingY;
 
   // Re-set font after canvas resize (canvas resize clears context)
   ctx.font = `${fontSize}px 'Courier New', monospace`;
@@ -79,7 +92,7 @@ function createLabel(text, fontSize = 18) {
   // Draw text with glow effect
   ctx.fillStyle = '#00FF88';
   ctx.shadowColor = '#00FF88';
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = LABEL_CONFIG.glowBlur;
   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
 
   // Create texture from canvas
@@ -97,7 +110,7 @@ function createLabel(text, fontSize = 18) {
 
   const sprite = new THREE.Sprite(spriteMaterial);
   // Anchor below the label so it sits above its star at any zoom
-  sprite.center.set(0.5, LABEL_CONFIG.anchorCenterY);
+  sprite.center.set(LABEL_CONFIG.anchorCenterX, LABEL_CONFIG.anchorCenterY);
 
   return sprite;
 }
@@ -195,8 +208,18 @@ export function createStarSystems(scene, starData) {
  */
 function createTargetingReticleTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
+  const {
+    size,
+    radius,
+    lineWidth,
+    innerRingRatio,
+    bracketSize,
+    bracketGap,
+    crosshairLength,
+    crosshairGap,
+  } = RETICLE_TEXTURE_CONFIG;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   // Canvas context must exist - fail loudly if not
@@ -204,16 +227,15 @@ function createTargetingReticleTexture() {
     throw new Error('Canvas 2D context not available');
   }
 
-  const centerX = 128;
-  const centerY = 128;
-  const radius = 80;
+  const centerX = size / 2;
+  const centerY = size / 2;
 
   // Clear canvas
-  ctx.clearRect(0, 0, 256, 256);
+  ctx.clearRect(0, 0, size, size);
 
   // Set line style
   ctx.strokeStyle = '#00FF88';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = lineWidth;
   ctx.lineCap = 'round';
 
   // Draw outer circle
@@ -223,12 +245,11 @@ function createTargetingReticleTexture() {
 
   // Draw inner circle
   ctx.beginPath();
-  ctx.arc(centerX, centerY, radius * 0.7, 0, Math.PI * 2);
+  ctx.arc(centerX, centerY, radius * innerRingRatio, 0, Math.PI * 2);
   ctx.stroke();
 
   // Draw corner brackets (targeting reticle style)
-  const bracketSize = 20;
-  const bracketOffset = radius + 10;
+  const bracketOffset = radius + bracketGap;
 
   // Top-left bracket
   ctx.beginPath();
@@ -259,8 +280,6 @@ function createTargetingReticleTexture() {
   ctx.stroke();
 
   // Draw crosshair lines
-  const crosshairLength = 15;
-  const crosshairGap = 5;
 
   // Horizontal line (left)
   ctx.beginPath();

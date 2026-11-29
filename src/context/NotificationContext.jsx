@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import { useNotification } from '../hooks/useNotification';
+
+import { useNotification } from '@hooks/useNotification';
 
 const NotificationContext = createContext(null);
 

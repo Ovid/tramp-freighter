@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { STARMAP_CONFIG, VISUAL_CONFIG } from '../constants.js';
+
+import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/constants.js';
 
 /**
  * OrbitControls still fires `click` after a drag. Comparing the click
@@ -22,7 +23,7 @@ export function minPickRadiusFor(pointerType) {
     : STARMAP_CONFIG.MIN_PICK_RADIUS_PX;
 }
 
-const DEG_TO_RAD = Math.PI / 180;
+const DEG_TO_RAD = THREE.MathUtils.DEG2RAD;
 
 /** Rotation for one frame. Frame time is capped so rotation stays smooth. */
 export function rotationAngle(speedDegPerSec, dtSec) {
@@ -84,6 +85,9 @@ const _ndc = new THREE.Vector3();
  * can't block a distant one beside it.
  *
  * x, y are CSS px relative to the canvas; width/height are the canvas CSS size.
+ *
+ * @param {{x: number, y: number, width: number, height: number, camera: Object,
+ *   stars: Array<Object>, minRadiusPx?: number}} args
  */
 export function pickStar({
   x,

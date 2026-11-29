@@ -105,4 +105,49 @@ describe('CustomSelect', () => {
     fireEvent.keyDown(screen.getByText('-- Select --'), { key: 'Escape' });
     expect(screen.queryByText('Sol')).toBeNull();
   });
+
+  describe('keyboard focus', () => {
+    const focusedLabel = () =>
+      document.querySelector('.custom-select-option.focused')?.textContent;
+    const trigger = () => screen.getByRole('button');
+
+    it('focuses the selected option when opened', () => {
+      render(<CustomSelect options={options} onChange={onChange} value="1" />);
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      expect(focusedLabel()).toBe('Proxima Centauri C');
+    });
+
+    it('focuses the first option when nothing is selected', () => {
+      render(<CustomSelect options={options} onChange={onChange} value="" />);
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      expect(focusedLabel()).toBe('Sol');
+    });
+
+    it('moves focus with the arrow keys and selects with Enter', () => {
+      render(<CustomSelect options={options} onChange={onChange} value="0" />);
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      expect(focusedLabel()).toBe('Alpha Centauri A');
+      fireEvent.keyDown(trigger(), { key: 'ArrowUp' });
+      fireEvent.keyDown(trigger(), { key: 'Enter' });
+      expect(onChange).toHaveBeenCalledWith('1');
+    });
+
+    it('starts again from the selected option after closing and reopening', () => {
+      render(<CustomSelect options={options} onChange={onChange} value="0" />);
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      fireEvent.keyDown(trigger(), { key: 'End' });
+      fireEvent.keyDown(trigger(), { key: 'Escape' });
+      fireEvent.keyDown(trigger(), { key: 'ArrowDown' });
+      expect(focusedLabel()).toBe('Sol');
+      expect(trigger().getAttribute('aria-activedescendant')).toMatch(/-0$/);
+    });
+
+    it('has no active descendant while closed', () => {
+      render(<CustomSelect options={options} onChange={onChange} value="0" />);
+      expect(trigger().getAttribute('aria-activedescendant')).toBeNull();
+    });
+  });
 });

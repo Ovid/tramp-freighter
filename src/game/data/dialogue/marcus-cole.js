@@ -13,7 +13,7 @@
  * @module dialogue/marcus-cole
  */
 
-import { REPUTATION_BOUNDS } from '../../constants.js';
+import { REPUTATION_BOUNDS } from '@game/constants.js';
 
 /**
  * Safely retrieves the heat tier from the context object.

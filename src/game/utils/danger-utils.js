@@ -1,4 +1,4 @@
-import { KARMA_CONFIG } from '../constants.js';
+import { KARMA_CONFIG } from '@game/constants.js';
 
 /**
  * Calculate karma modifier for success rates.

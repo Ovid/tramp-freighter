@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { COLE_DEBT_CONFIG, EVENT_NAMES } from '../../game/constants';
+
+import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 const HEAT_TIER_LABELS = {
   low: 'Low',
@@ -18,7 +19,7 @@ const HEAT_TIER_LABELS = {
  * subscribe to debt, credit, finance, and time changes.
  *
  * @param {Object} props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function FinancePanel({ onClose }) {
   const debt = useGameEvent(EVENT_NAMES.DEBT_CHANGED);

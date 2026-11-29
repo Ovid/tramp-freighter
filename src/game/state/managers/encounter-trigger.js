@@ -1,10 +1,11 @@
-import { BaseManager } from './base-manager.js';
-import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '../../constants.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
+import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import {
-  determineThreatLevel,
   determineInspectionSeverity,
-} from '../../utils/calculators.js';
+  determineThreatLevel,
+} from '@game/utils/calculators.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
+
+import { BaseManager } from './base-manager.js';
 
 /**
  * Decides when danger encounters and narrative events fire, and emits them
@@ -14,6 +15,8 @@ import {
  * Jumps are not: NavigationManager calls beginJump/endJump around its state
  * updates and completeJump once location and wear are applied, so a jump's
  * checks see the destination and the worn ship.
+ *
+ * @extends {BaseManager<import('@game/state/capabilities.js').EncounterTriggerCapabilities>}
  */
 export class EncounterTriggerManager extends BaseManager {
   constructor(capabilities) {
@@ -182,13 +185,14 @@ export class EncounterTriggerManager extends BaseManager {
   generateEncounter(event, context) {
     const state = this.capabilities.getState();
     const systemId = context.system;
+    const day = Math.floor(state.player.daysElapsed);
 
     switch (event.encounter.generator) {
       case 'pirate':
         return {
           type: 'pirate',
           encounter: {
-            id: `pirate_jump_${Date.now()}`,
+            id: `pirate_jump_${day}_${systemId}`,
             type: 'pirate',
             systemId,
             threatLevel: determineThreatLevel(state),
@@ -199,7 +203,7 @@ export class EncounterTriggerManager extends BaseManager {
         return {
           type: 'inspection',
           encounter: {
-            id: `inspection_jump_${Date.now()}`,
+            id: `inspection_jump_${day}_${systemId}`,
             type: 'inspection',
             systemId,
             severity: determineInspectionSeverity(state),
@@ -210,7 +214,7 @@ export class EncounterTriggerManager extends BaseManager {
         return {
           type: 'mechanical_failure',
           encounter: {
-            id: `failure_jump_${Date.now()}`,
+            id: `failure_jump_${day}_${systemId}`,
             type: failure.type,
             systemId,
             severity: failure.severity,

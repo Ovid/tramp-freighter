@@ -1,14 +1,17 @@
-import { useState, useMemo } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useMemo, useState } from 'react';
+
 import {
   DISTRESS_CONFIG,
+  EVENT_NAMES,
   KARMA_CONFIG,
   REPUTATION_BOUNDS,
   SHIP_CONFIG,
-  EVENT_NAMES,
-} from '../../game/constants.js';
+} from '@game/constants.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
 
 /**
@@ -23,8 +26,8 @@ import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
  *
  * @param {Object} props
  * @param {Object} props.distressCall - The distress call encounter object
- * @param {Function} props.onChoice - Callback when player makes a moral choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a moral choice
+ * @param {Callback} props.onClose - Callback to close the panel
  */
 export function DistressCallPanel({
   distressCall,

@@ -1,4 +1,4 @@
-import { GAME_START_DATE } from '../constants.js';
+import { GAME_START_DATE } from '@game/constants.js';
 
 /**
  * Converts a game day offset into a calendar date string.
@@ -9,5 +9,5 @@ import { GAME_START_DATE } from '../constants.js';
 export function gameDayToDate(daysElapsed) {
   const start = new Date(GAME_START_DATE);
   start.setUTCDate(start.getUTCDate() + Math.floor(daysElapsed));
-  return start.toISOString().slice(0, 10);
+  return start.toISOString().split('T')[0];
 }

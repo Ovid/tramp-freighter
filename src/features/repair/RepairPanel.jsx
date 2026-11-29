@@ -1,22 +1,24 @@
 import { useState } from 'react';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
+
 import {
+  EVENT_NAMES,
+  NPC_BENEFITS_CONFIG,
+  REPAIR_CONFIG,
+  SHIP_CONFIG,
+  UI_CONFIG,
+} from '@game/constants';
+import { getNPCsAtSystem } from '@game/game-npcs';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
+
+import {
+  calculateCannibalizeRequired,
+  calculateMaxDonation,
   getSystemCondition,
   getSystemName,
   isSystemCritical,
-  calculateCannibalizeRequired,
-  calculateMaxDonation,
 } from './repairUtils';
-import {
-  SHIP_CONFIG,
-  UI_CONFIG,
-  REPAIR_CONFIG,
-  EVENT_NAMES,
-  NPC_BENEFITS_CONFIG,
-} from '../../game/constants';
-import { getNPCsAtSystem } from '../../game/game-npcs';
 
 /**
  * RepairPanel component for repairing ship systems.
@@ -27,7 +29,7 @@ import { getNPCsAtSystem } from '../../game/game-npcs';
  * React Migration Spec: Requirements 8.3
  *
  * @param {Object} props - Component props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Repair panel component
  */
 export function RepairPanel({ onClose }) {
@@ -205,7 +207,7 @@ export function RepairPanel({ onClose }) {
             const isFull = amountStr === 'full';
             const amount = isFull
               ? SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition
-              : amountStr;
+              : Number(amountStr);
             const finalCost = getRepairCost(
               systemType,
               amount,

@@ -1,7 +1,8 @@
+import { COMBAT_CONFIG, KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
 import { BaseManager } from './base-manager.js';
-import { COMBAT_CONFIG, KARMA_CONFIG, SHIP_CONFIG } from '../../constants.js';
-import { calculateKarmaModifier } from '../../utils/danger-utils.js';
-import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
 
 /**
  * CombatManager - Handles pirate combat resolution
@@ -12,6 +13,11 @@ import { SeededRandom, buildEncounterSeed } from '../../utils/seeded-random.js';
  * Feature: danger-system, Property 4: Combat Resolution Outcomes
  * Validates: Requirements 3.1-3.11, 8.7
  */
+/**
+ * @typedef {{finalChance: number, modifiers: Array<{name: string, value: number, type: string}>}} Odds
+ */
+
+/** @extends {BaseManager<import('@game/state/capabilities.js').CombatCapabilities>} */
 export class CombatManager extends BaseManager {
   /**
    * Resolve a combat choice and return the outcome
@@ -64,8 +70,7 @@ export class CombatManager extends BaseManager {
    * rescue of a failed roll is a separate hidden draw and is not included.
    *
    * @param {Object} encounter - The pirate encounter (may carry strengthModifier)
-   * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds}} where
-   *   Odds is {finalChance: number, modifiers: Array<{name, value, type}>}
+   * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds}}
    */
   getCombatOdds(encounter) {
     const gameState = this._buildStateView();

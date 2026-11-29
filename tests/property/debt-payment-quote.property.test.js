@@ -32,7 +32,6 @@ describe('Property: Pay All quote matches the panel formula it replaced', () => 
         fc.boolean(),
         (debt, credits, early) => {
           const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.isTestEnvironment = true;
           game.initNewGame();
           game.setDebt(debt);
           game.updateCredits(credits);

@@ -1,16 +1,15 @@
-import { useState, useMemo } from 'react';
-import { useGame } from '../../context/GameContext.jsx';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { getPortraitUrl } from '../portraits/portrait-url.js';
-import { Portrait } from '../portraits/Portrait.jsx';
+import { useMemo, useState } from 'react';
+
+import { useGame } from '@context/GameContext.jsx';
+import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import {
-  PIRATE_CREDIT_DEMAND_CONFIG,
-  EVENT_NAMES,
-} from '../../game/constants.js';
-import {
-  getConditionClass,
   formatCargoDisplayName as formatModifierName,
-} from '../../game/utils/string-utils.js';
+  getConditionClass,
+} from '@game/utils/string-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent';
+
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 /**
  * PirateEncounterPanel - React component for pirate encounter resolution
@@ -24,8 +23,9 @@ import {
  *
  * @param {Object} props
  * @param {Object} props.encounter - The pirate encounter object
- * @param {Function} props.onChoice - Callback when player makes a choice
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {Callback} props.onClose - Callback to close the panel
+ * @param {boolean} [props.escalated] - Whether a failed negotiation escalated it
  */
 export function PirateEncounterPanel({
   encounter,

@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { NOTIFICATION_CONFIG } from '@game/constants.js';
 import { RumorAlert } from '../../src/features/hud/RumorAlert.jsx';
 
 let mockGameEventValues = {};
@@ -46,5 +47,38 @@ describe('RumorAlert', () => {
     mockGameEventValues.locationChanged = 4;
     render(<RumorAlert />);
     expect(screen.queryByText(/illicit cargo/i)).not.toBeInTheDocument();
+  });
+
+  describe('hiding', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const arrive = (rerender, systemId) => {
+      mockGameEventValues.locationChanged = systemId;
+      rerender(<RumorAlert />);
+    };
+
+    it('hides after the alert duration', () => {
+      const { rerender } = render(<RumorAlert />);
+      arrive(rerender, 4);
+      act(() =>
+        vi.advanceTimersByTime(NOTIFICATION_CONFIG.RUMOR_ALERT_DURATION)
+      );
+      expect(screen.queryByText(/illicit cargo/i)).not.toBeInTheDocument();
+    });
+
+    it('still hides when the cargo changes while it is showing', () => {
+      const { rerender } = render(<RumorAlert />);
+      arrive(rerender, 4);
+      mockGameEventValues.cargoChanged = [
+        ...mockGameEventValues.cargoChanged,
+        { good: 'parts', qty: 1, buyPrice: 10 },
+      ];
+      rerender(<RumorAlert />);
+      act(() =>
+        vi.advanceTimersByTime(NOTIFICATION_CONFIG.RUMOR_ALERT_DURATION)
+      );
+      expect(screen.queryByText(/illicit cargo/i)).not.toBeInTheDocument();
+    });
   });
 });

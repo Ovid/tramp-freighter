@@ -1,26 +1,28 @@
-import { useState, useEffect, useRef } from 'react';
-import { useGame } from '../../context/GameContext';
-import { useGameEvent } from '../../hooks/useGameEvent';
-import { useGameAction } from '../../hooks/useGameAction';
-import { useStarData } from '../../hooks/useStarData';
+import { useRef, useState } from 'react';
+
+import { useGame } from '@context/GameContext';
 import {
-  validateIntelligencePurchase,
-  validateRumorPurchase,
-  calculateDiscountedRumorCost,
-  calculateDiscountedIntelligenceCost,
-  sortIntelligenceByPriority,
-  formatVisitInfo,
-  formatStaleness,
-  formatSource,
-  getKnownSystemsSortedByStaleness,
-} from './infoBrokerUtils';
-import {
-  INTELLIGENCE_CONFIG,
   COMMODITY_TYPES,
   EVENT_NAMES,
-} from '../../game/constants';
-import { capitalizeFirst } from '../../game/utils/string-utils';
-import { getNPCsAtSystem } from '../../game/game-npcs';
+  INTELLIGENCE_CONFIG,
+} from '@game/constants';
+import { getNPCsAtSystem } from '@game/game-npcs';
+import { capitalizeFirst } from '@game/utils/string-utils';
+import { useGameAction } from '@hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
+
+import {
+  calculateDiscountedIntelligenceCost,
+  calculateDiscountedRumorCost,
+  formatSource,
+  formatStaleness,
+  formatVisitInfo,
+  getKnownSystemsSortedByStaleness,
+  sortIntelligenceByPriority,
+  validateIntelligencePurchase,
+  validateRumorPurchase,
+} from './infoBrokerUtils';
 
 /**
  * InfoBrokerPanel component for purchasing market intelligence.
@@ -32,7 +34,7 @@ import { getNPCsAtSystem } from '../../game/game-npcs';
  * React Migration Spec: Requirements 8.5
  *
  * @param {Object} props - Component props
- * @param {Function} props.onClose - Callback to close the panel
+ * @param {Callback} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Information broker panel component
  */
 export function InfoBrokerPanel({ onClose }) {
@@ -54,14 +56,9 @@ export function InfoBrokerPanel({ onClose }) {
   const [rumor, setRumor] = useState('');
   const [validationMessage, setValidationMessage] = useState('');
   const [validationClass, setValidationClass] = useState('');
-  // Get available intelligence options using Bridge Pattern
-  const [intelligenceOptions, setIntelligenceOptions] = useState([]);
-
-  // Update intelligence options when location or price knowledge changes
-  useEffect(() => {
-    const options = game.listAvailableIntelligence();
-    setIntelligenceOptions(options);
-  }, [game, currentSystemId, priceKnowledge]);
+  // One-shot read each render: location, price-knowledge and purchase
+  // updates all re-render the panel, so the list is never stale
+  const intelligenceOptions = game.listAvailableIntelligence();
 
   // Get NPCs at current location for intel discounts
   const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
@@ -147,11 +144,6 @@ export function InfoBrokerPanel({ onClose }) {
       starData.find((s) => s.id === systemId)?.name || 'Unknown System';
     setValidationMessage(`Intelligence purchased for ${systemName}`);
     setValidationClass('info');
-
-    // Refresh intelligence options to reflect the purchase
-    // This ensures the UI immediately shows the updated state
-    const updatedOptions = game.listAvailableIntelligence();
-    setIntelligenceOptions(updatedOptions);
   };
 
   const handleTabSwitch = (tabName, focusTab = false) => {

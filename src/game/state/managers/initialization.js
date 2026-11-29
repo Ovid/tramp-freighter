@@ -1,19 +1,20 @@
 import {
+  COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
+  DEFAULT_PREFERENCES,
+  FACTION_CONFIG,
+  INTELLIGENCE_CONFIG,
+  KARMA_CONFIG,
+  NEW_GAME_DEFAULTS,
+  SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
   SOL_SYSTEM_ID,
-  SAVE_FORMAT_VERSION,
-  NEW_GAME_DEFAULTS,
-  KARMA_CONFIG,
-  FACTION_CONFIG,
-  COLE_DEBT_CONFIG,
-  DEFAULT_PREFERENCES,
-  INTELLIGENCE_CONFIG,
-} from '../../constants.js';
-import { TradingSystem } from '../../game-trading.js';
-import { validateAllDialogueTrees } from '../../data/dialogue-trees.js';
-import { SeededRandom } from '../../utils/seeded-random.js';
-import { createDefaultMissionState } from '../state-validators.js';
+} from '@game/constants.js';
+import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
+import { TradingSystem } from '@game/game-trading.js';
+import { createDefaultMissionState } from '@game/state/state-validators.js';
+import { now } from '@game/utils/clock.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
 /**
  * InitializationManager - Handles game initialization and setup
@@ -25,10 +26,12 @@ import { createDefaultMissionState } from '../state-validators.js';
  * - Emit initial state events for UI synchronization
  */
 export class InitializationManager {
+  /**
+   * @param {import('@game/state/capabilities.js').InitializationCapabilities} capabilities
+   */
   constructor(capabilities) {
     this.capabilities = capabilities;
     this.starData = capabilities.starData;
-    this.isTestEnvironment = capabilities.isTestEnvironment;
   }
 
   /**
@@ -43,7 +46,7 @@ export class InitializationManager {
    *
    * @returns {Object} Complete initial game state
    */
-  createInitialState(gameSeed = Date.now().toString()) {
+  createInitialState(gameSeed = now().toString()) {
     // Validate dialogue trees and constants during game initialization
     validateAllDialogueTrees();
 
@@ -114,7 +117,7 @@ export class InitializationManager {
    *
    * @returns {Object} Ship state object
    */
-  initializeShipState(gameSeed = Date.now().toString()) {
+  initializeShipState(gameSeed = now().toString()) {
     // Assign quirks using a seeded RNG so the same seed always produces the same ship
     const rng = new SeededRandom(`quirks-${gameSeed}`);
     const shipQuirks = this.capabilities.assignShipQuirks(() => rng.next());
@@ -250,7 +253,7 @@ export class InitializationManager {
   initializeMetaState() {
     return {
       version: SAVE_FORMAT_VERSION,
-      timestamp: Date.now(),
+      timestamp: now(),
     };
   }
 }
