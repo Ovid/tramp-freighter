@@ -392,3 +392,39 @@ safety net in `tests/integration/dialogue-panel-safety-net.integration.test.jsx`
 deliberately does not pin the count. A start that throws calls `onClose` once.
 
 Found while writing the F-20/F-18 safety net (2026-11-29).
+
+## The game trusts the discount the panel passes in
+
+The info broker and repair panels work out the best NPC discount themselves
+(`getNPCsAtSystem` plus `getServiceDiscount`, in
+`src/features/info-broker/InfoBrokerPanel.jsx` and
+`src/features/repair/RepairPanel.jsx`). They pass it to the game's prices,
+checks and actions, and the game accepts any value. The discount rule is
+therefore owned by the UI, and the code is written out twice.
+
+Possible fix: the game works out the discount for the current system and
+the actions stop taking it as an argument.
+
+Found during rethink on the single-source action checks change.
+
+## Repair and sell checks accept malformed numbers
+
+`validateRepair` in `src/game/state/managers/repair.js` accepts an `amount`
+of `NaN` (every comparison is false), so a repair would write `NaN` into
+credits. `validateSell` in `src/game/state/managers/trading.js` does not check
+that `stackIndex` is a whole number, so `validateSell(0.5, 1)` throws on
+`stack.missionId`. The panels never send these values.
+
+Possible fix: reuse the positive-whole-number check the cargo transfers use.
+
+Found during rethink on the single-source action checks change.
+
+## Two critical systems share one set of cannibalize sliders
+
+The repair panel keeps one slider value per donor system. When two systems
+are critical, both patch rows show sliders for the same remaining donor, and
+moving one moves the other.
+
+Possible fix: key the allocation by target and donor.
+
+Found during rethink on the single-source action checks change.

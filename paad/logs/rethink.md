@@ -454,3 +454,29 @@ but unchecked when the call was made), plus one grounded inconsistency.
 - Errors thrown in a React click handler are not shown to the player; error
   boundaries only catch render errors. Check for global handlers before
   claiming either way.
+
+## 2026-11-29: one game-side check per action, used by action and panel
+
+**Verdict:** Wrong reason (three claims made to the user were overstated;
+the design stands), plus Lucky (re-render coverage, event coverage and test
+strength were asserted before they were checked).
+
+**What went wrong:**
+- "The action succeeds exactly when its check says yes" was claimed for all
+  ten actions. Intelligence still has a refusal after its check ("System not
+  found", in the static helper it calls).
+- The new property test was described as pinning every check to its action.
+  It covers eight of ten, and some properties succeed in only 2% of samples.
+- The docs said panels "never re-derive the rule". Show/hide gates for sell
+  buttons (mission cargo, no market price) still copy game rules.
+- A removed double-click guard was called harmless. A fast double-click now
+  buys two rumors and shows only the second.
+
+**Guidance for future sessions:**
+- After splitting an action into check plus action, read the action's tail
+  and every helper it calls for a remaining refusal, not just its head.
+- A property test that compares two outcomes needs its success rate measured.
+  Sample the generators once and report the valid share; tune if it is low.
+- Before writing "never" or "every" in docs, grep for the exceptions.
+- Before removing a guard, name what it guarded against, then check whether
+  the new code covers all of that, not just the cause in its comment.

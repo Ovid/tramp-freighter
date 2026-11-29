@@ -172,7 +172,9 @@ function TradePanel({ onClose }) {
 
 #### Action checks
 
-A rule that decides whether an action is allowed lives once, in the game. Each such action has a check beside it that returns `{ valid, reason }`: `validateBuy` for `buyGood`, `validateRepair` for `repairShipSystem`, `validateCannibalize` for `cannibalizeSystem`, and so on. The action calls its check first and turns a refusal into `{ success: false, reason }`. Panels call the same check to turn a button on or off, and never re-derive the rule from the values they display. A second copy in the panel can drift, and a button then stays on for a click the game refuses. `tests/property/check-matches-action.property.test.js` pins each check to its action.
+A rule that decides whether an action is allowed lives once, in the game. Each such action has a check beside it that returns `{ valid, reason }`: `validateBuy` for `buyGood`, `validateRepair` for `repairShipSystem`, `validateCannibalize` for `cannibalizeSystem`, and so on. The action calls its check first and turns a refusal into `{ success: false, reason }`. Panels call the same check to turn a button on or off, rather than re-deriving the rule from the values they display. A second copy in the panel can drift, and a button then stays on for a click the game refuses. `tests/property/check-matches-action.property.test.js` pins each check to its action, and fails if its inputs never reach both an allowed and a refused outcome.
+
+Two kinds of panel logic still sit beside the checks. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. Repair and info broker panels also work out the NPC discount themselves and pass it in; the game trusts that value.
 
 Because a check reads the game directly, a panel must still subscribe to every event its checks depend on (credits, cargo, missions, ship condition), even when it doesn't display that value.
 
