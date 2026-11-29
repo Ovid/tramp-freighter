@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for tier discount calculation
@@ -28,8 +26,7 @@ describe('Tier Discount Calculation Property Tests', () => {
     };
     vi.stubGlobal('localStorage', localStorageMock);
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

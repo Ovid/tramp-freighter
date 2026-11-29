@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Test: Price locking prevents intra-system arbitrage
@@ -21,8 +20,7 @@ describe('Price locking prevents intra-system arbitrage', () => {
   let game;
 
   beforeEach(() => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   it('should lock prices when arriving at a system', () => {

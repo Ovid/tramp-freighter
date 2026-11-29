@@ -5,11 +5,9 @@ import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
 import { NotificationContainer } from '../../src/components/NotificationContainer';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Pins what the player sees for each jump-validation outcome, driven by a
 // real game, so a rename of validation result fields can't change it.
@@ -21,12 +19,7 @@ describe('SystemPanel jump validation safety net', () => {
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
     game.setPreference('jumpWarningsEnabled', false);
     currentId = game.getPlayer().currentSystem;
     const connected = game.getConnectedSystems(currentId);

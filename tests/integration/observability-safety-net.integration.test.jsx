@@ -8,10 +8,8 @@ import {
 } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import App from '../../src/App';
+import { createRealGame } from '../test-utils.js';
 
 const sceneControl = vi.hoisted(() => ({ fail: false }));
 
@@ -99,8 +97,7 @@ describe('Observability safety net', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

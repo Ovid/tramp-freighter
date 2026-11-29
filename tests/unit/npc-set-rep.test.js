@@ -1,41 +1,33 @@
 import { describe, it, expect, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('NPCManager.setNpcRep', () => {
-  function createGame() {
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
-    return gsm;
-  }
-
   it('should set NPC reputation to the exact value provided', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     gsm.setNpcRep('chen_barnards', 75);
     expect(gsm.getNPCState('chen_barnards').rep).toBe(75);
   });
 
   it('should clamp values above 100 to 100', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     gsm.setNpcRep('chen_barnards', 150);
     expect(gsm.getNPCState('chen_barnards').rep).toBe(100);
   });
 
   it('should clamp values below -100 to -100', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     gsm.setNpcRep('chen_barnards', -200);
     expect(gsm.getNPCState('chen_barnards').rep).toBe(-100);
   });
 
   it('should round floating-point values', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     gsm.setNpcRep('chen_barnards', 42.7);
     expect(gsm.getNPCState('chen_barnards').rep).toBe(43);
   });
 
   it('should NOT update lastInteraction or interactions count', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     const npcState = gsm.getNPCState('chen_barnards');
     const originalLastInteraction = npcState.lastInteraction;
     const originalInteractions = npcState.interactions;
@@ -47,13 +39,13 @@ describe('NPCManager.setNpcRep', () => {
   });
 
   it('should bypass trust multiplier (set exact value regardless of NPC personality)', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     gsm.setNpcRep('chen_barnards', 60);
     expect(gsm.getNPCState('chen_barnards').rep).toBe(60);
   });
 
   it('should emit npcsChanged event', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     const handler = vi.fn();
     gsm.subscribe('npcsChanged', handler);
 
@@ -63,14 +55,14 @@ describe('NPCManager.setNpcRep', () => {
   });
 
   it('should throw for unknown NPC ID', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     expect(() => gsm.setNpcRep('nonexistent_npc', 50)).toThrow(
       'Unknown NPC ID'
     );
   });
 
   it('should mark dirty after setting rep', () => {
-    const gsm = createGame();
+    const gsm = createRealGame();
     const dirtySpy = vi.spyOn(gsm, 'markDirty');
 
     gsm.setNpcRep('chen_barnards', 50);

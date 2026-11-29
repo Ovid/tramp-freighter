@@ -7,18 +7,16 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   DANGER_CONFIG,
   calculateDistanceFromSol,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Danger Zone Classification Properties', () => {
   it('should classify every system to exactly one zone type', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     const validZones = ['safe', 'contested', 'dangerous'];
 
@@ -37,8 +35,7 @@ describe('Danger Zone Classification Properties', () => {
   });
 
   it('should return consistent zone for the same system', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -56,8 +53,7 @@ describe('Danger Zone Classification Properties', () => {
   });
 
   it('should classify explicitly listed systems correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Safe systems from config
     for (const systemId of DANGER_CONFIG.ZONES.safe.systems) {
@@ -71,8 +67,7 @@ describe('Danger Zone Classification Properties', () => {
   });
 
   it('should classify distant systems as dangerous', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     const threshold = DANGER_CONFIG.ZONES.dangerous.distanceThreshold;
 

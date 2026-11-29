@@ -5,9 +5,8 @@ import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, createRealGame } from '../test-utils.js';
 
 // Every failure result names its human-readable message `reason`, from the
 // layer that creates it to the one that shows it, so no caller has to guess.
@@ -48,8 +47,7 @@ describe('Failure results carry their message in reason', () => {
     });
 
     it('executeJump reports a refused jump as reason', async () => {
-      const navGame = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, nav);
-      navGame.initNewGame();
+      const navGame = createRealGame({ navigation: true });
       const result = await navGame.executeJump(unconnected);
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/No wormhole connection/);

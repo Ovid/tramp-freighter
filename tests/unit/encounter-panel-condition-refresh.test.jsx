@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, act } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
 import { MechanicalFailurePanel } from '../../src/features/danger/MechanicalFailurePanel.jsx';
 import { DistressCallPanel } from '../../src/features/danger/DistressCallPanel.jsx';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Encounter panels show the ship's current condition, so a condition change
@@ -96,8 +94,7 @@ describe('Encounter panel condition refresh', () => {
   it.each(PANELS)(
     '$name shows a ship condition change made while it is open',
     ({ element, shows }) => {
-      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      game.initNewGame();
+      const game = createRealGame();
       const { container } = render(
         <GameProvider game={game}>{element}</GameProvider>
       );

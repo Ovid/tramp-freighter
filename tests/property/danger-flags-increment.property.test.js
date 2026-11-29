@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Danger Flags Increment Properties', () => {
   let game;
@@ -18,8 +16,7 @@ describe('Danger Flags Increment Properties', () => {
       clear: vi.fn(),
     });
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

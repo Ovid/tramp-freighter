@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 const SOL = 0;
 const NEIGHBOUR = WORMHOLE_DATA.find(([a, b]) => a === SOL || b === SOL).find(
@@ -25,12 +23,7 @@ describe('Encounter trigger integration', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
     game.state.ship.fuel = 100;
 
     // Spy on emit to track what events are dispatched

@@ -7,17 +7,14 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Dialogue Flag Setting Timing Properties', () => {
   it('should set story flags before displaying dialogue node content', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -80,8 +77,7 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   });
 
   it('should set flags when navigating to nodes through choice selection', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Test specifically with Wei Chen who has nodes with flags (backstory nodes)
     const npcId = 'chen_barnards';
@@ -144,8 +140,7 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   });
 
   it('should not duplicate flags when the same node is visited multiple times', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Test with Wei Chen backstory nodes
     const npcId = 'chen_barnards';
@@ -182,8 +177,7 @@ describe('Dialogue Flag Setting Timing Properties', () => {
   });
 
   it('should preserve existing flags when setting new ones', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Test with Wei Chen
     const npcId = 'chen_barnards';

@@ -3,12 +3,10 @@ import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EVENT_NAMES } from '@game/constants.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 const LATE_CREDITS = 9876;
 
@@ -17,8 +15,7 @@ describe('useGameEvent initial value', () => {
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

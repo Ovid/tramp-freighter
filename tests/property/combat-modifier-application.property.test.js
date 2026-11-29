@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { KARMA_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-Based Tests for Combat Modifier Application
@@ -18,8 +16,7 @@ describe('Combat Modifier Application Property Tests', () => {
   let game;
 
   beforeEach(() => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   /**

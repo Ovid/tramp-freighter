@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
   addStateDefaults,
   applyMigrations,
@@ -8,12 +7,12 @@ import {
   MIGRATABLE_VERSIONS,
 } from '@game/state/state-validators.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import {
   EVENT_NAMES,
   EVENT_STATE_MAP,
   SAVE_FORMAT_VERSION,
 } from '@game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 // New games, defaulted saves and migrated saves must agree on the state
 // shape, so a field added to one source cannot be forgotten in the others.
@@ -29,14 +28,12 @@ describe('default state sources agree', () => {
   });
 
   function newGameMissions() {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
     return game.getState().missions;
   }
 
   it('addStateDefaults gives a save without missions the new-game shape', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
     const saved = JSON.parse(JSON.stringify(game.getState()));
     delete saved.missions;
 
@@ -52,8 +49,7 @@ describe('default state sources agree', () => {
       EVENT_NAMES.CURRENT_SYSTEM_CHANGED,
       EVENT_NAMES.INTELLIGENCE_CHANGED,
     ];
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
     const emitted = new Set();
     vi.spyOn(game, 'emit').mockImplementation((name) => emitted.add(name));
 
@@ -66,8 +62,7 @@ describe('default state sources agree', () => {
   });
 
   it('re-emitted dialogue and NPC payloads are copies, not live state', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
     const received = {};
     game.subscribe(EVENT_NAMES.DIALOGUE_CHANGED, (d) => {
       received.dialogue = d;
@@ -85,8 +80,7 @@ describe('default state sources agree', () => {
   });
 
   it('addStateDefaults fills mission fields an older save lacks and keeps the rest', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
     const saved = JSON.parse(JSON.stringify(game.getState()));
     saved.missions.completed = ['m1'];
     delete saved.missions.completionHistory;

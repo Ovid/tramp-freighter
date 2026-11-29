@@ -2,12 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipStatusPanel } from '../../src/features/ship-status/ShipStatusPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { sanitizeShipName } from '../../src/game/utils/string-utils.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property tests for ShipStatusPanel component
@@ -32,8 +30,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const wrapper = createWrapper(game);
 
@@ -79,8 +76,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const shipName = game.getShip().name;
         const wrapper = createWrapper(game);
@@ -104,8 +100,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const wrapper = createWrapper(game);
 
@@ -145,8 +140,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const ship = game.getShip();
         const wrapper = createWrapper(game);
@@ -196,8 +190,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const ship = game.getShip();
         const wrapper = createWrapper(game);
@@ -251,8 +244,7 @@ describe('ShipStatusPanel Property Tests', () => {
         async (newName) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           const wrapper = createWrapper(game);
 
@@ -291,8 +283,7 @@ describe('ShipStatusPanel Property Tests', () => {
         async (newHull, newEngine, newLifeSupport) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           const wrapper = createWrapper(game);
 
@@ -333,8 +324,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const wrapper = createWrapper(game);
 
@@ -359,8 +349,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Add an invalid quirk ID
         game.state.ship.quirks.push('invalid_quirk_id');
@@ -393,8 +382,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Add an invalid upgrade ID
         game.state.ship.upgrades.push('invalid_upgrade_id');
@@ -427,8 +415,7 @@ describe('ShipStatusPanel Property Tests', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const wrapper = createWrapper(game);
 

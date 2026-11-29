@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property 25: Refuel panel manages local state
@@ -32,8 +30,7 @@ describe('Property 25: Refuel panel manages local state', () => {
         (sliderValue) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Set up initial state
           game.state.player.credits = 10000;
@@ -78,8 +75,7 @@ describe('Property 25: Refuel panel manages local state', () => {
         (refuelAmount) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Set up initial state with enough credits
           game.state.player.credits = 10000;
@@ -133,8 +129,7 @@ describe('Property 25: Refuel panel manages local state', () => {
         (refuelAmount) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Set up initial state
           game.state.player.credits = 10000;
@@ -176,8 +171,7 @@ describe('Property 25: Refuel panel manages local state', () => {
         (sliderValue) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Set up initial state
           game.state.player.credits = 10000;
@@ -215,8 +209,7 @@ describe('Property 25: Refuel panel manages local state', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Set up state with fuel at 100% (can't refuel more)
         game.state.player.credits = 10000;
@@ -253,8 +246,7 @@ describe('Property 25: Refuel panel manages local state', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Set up state with fuel at 100% (can't refuel)
         game.state.player.credits = 10000;

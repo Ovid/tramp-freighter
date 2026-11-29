@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for favor cooldown enforcement
@@ -17,8 +15,6 @@ import {
  */
 
 describe('Favor Cooldown Enforcement Property Tests', () => {
-  let game;
-
   beforeEach(() => {
     // Mock localStorage with Vitest
     const localStorageMock = {
@@ -30,21 +26,11 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
       length: 0,
     };
     vi.stubGlobal('localStorage', localStorageMock);
-
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  // Helper function to reset GameCoordinator for each property test iteration
-  const resetGameState = () => {
-    const testGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    testGameCoordinator.initNewGame();
-    return testGameCoordinator;
-  };
 
   // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -67,7 +53,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbDaysSinceLastFavor(),
         (npcId, favorType, currentDay, daysSinceLastFavor) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -136,7 +122,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         fc.integer({ min: 1, max: 29 }), // Days since last favor (within cooldown period)
         (npcId, favorType, currentDay, daysSinceLastFavor) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -175,7 +161,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), arbFavorType(), (npcId, favorType) => {
         // Reset GameCoordinator for this test iteration
-        const testGameCoordinator = resetGameState();
+        const testGameCoordinator = createRealGame();
 
         // Get NPC state and set reputation to meet tier requirements
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -204,7 +190,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbCurrentDay(),
         (npcId, favorType, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -239,7 +225,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbCurrentDay(),
         (npcId, favorType, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -275,7 +261,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         arbDaysSinceLastFavor(),
         (npcId, currentDay, daysSinceLastFavor) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;

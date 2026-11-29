@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for tip cooldown tracking
@@ -56,8 +54,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
     };
     vi.stubGlobal('localStorage', localStorageMock);
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
 
     // Mock the validation method to use test NPCs
     originalValidateAndGetNPCData = game.npcManager.validateAndGetNPCData;
@@ -91,11 +88,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
     fc.assert(
       fc.property(arbNPCWithTips(), arbDay(), (npcId, currentDay) => {
         // Create a fresh GameCoordinator for this test iteration
-        const testGameCoordinator = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA
-        );
-        testGameCoordinator.initNewGame();
+        const testGameCoordinator = createRealGame();
 
         // Mock the validation method for this test instance
         testGameCoordinator.npcManager.validateAndGetNPCData = (npcId) => {
@@ -145,11 +138,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         fc.integer({ min: 1, max: NPC_BENEFITS_CONFIG.TIP_COOLDOWN_DAYS - 1 }),
         (npcId, initialDay, daysAdvanced) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock the validation method for this test instance
           testGameCoordinator.npcManager.validateAndGetNPCData = (npcId) => {
@@ -209,11 +198,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         }),
         (npcId, initialDay, daysAdvanced) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock the validation method for this test instance
           testGameCoordinator.npcManager.validateAndGetNPCData = (npcId) => {
@@ -267,11 +252,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
     fc.assert(
       fc.property(arbDay(), (currentDay) => {
         // Create a fresh GameCoordinator for this test iteration
-        const testGameCoordinator = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA
-        );
-        testGameCoordinator.initNewGame();
+        const testGameCoordinator = createRealGame();
 
         // Mock the validation method for this test instance
         testGameCoordinator.npcManager.validateAndGetNPCData = (npcId) => {
@@ -345,11 +326,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         arbDay(),
         (npcId, lowReputation, currentDay) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock the validation method for this test instance
           testGameCoordinator.npcManager.validateAndGetNPCData = (npcId) => {

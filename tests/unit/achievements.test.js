@@ -5,7 +5,6 @@ import {
   SOL_SYSTEM_ID,
   KARMA_CONFIG,
 } from '../../src/game/constants.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
   ACHIEVEMENTS,
   ACHIEVEMENT_CATEGORIES,
@@ -19,6 +18,7 @@ import {
   getKarmaLabel,
   getFactionLabel,
 } from '../../src/features/achievements/StatsSection';
+import { createRealGame } from '../test-utils.js';
 
 describe('Achievement Constants', () => {
   it('should define achievement tier thresholds for all categories', () => {
@@ -173,8 +173,7 @@ describe('AchievementsManager', () => {
   let manager;
 
   beforeEach(() => {
-    manager = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    manager.initNewGame();
+    manager = createRealGame();
   });
 
   it('should initialize with empty achievements state', () => {
@@ -277,8 +276,7 @@ describe('Achievement Event Integration', () => {
   let manager;
 
   beforeEach(() => {
-    manager = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    manager.initNewGame();
+    manager = createRealGame();
   });
 
   it('should check achievements after jump completion', () => {
@@ -342,8 +340,7 @@ describe('Save Compatibility', () => {
   });
 
   it('should unlock already-qualified achievements on restoreState', () => {
-    const manager = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    manager.initNewGame();
+    const manager = createRealGame();
 
     // Build a save with stats that meet thresholds but no unlocked achievements
     const saveState = JSON.parse(JSON.stringify(manager.state));

@@ -6,6 +6,7 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SAVE_KEY } from '../../src/game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Pins what the player is told when a save is rejected, so logging changes
 // in the load path cannot alter or swallow the reason.
@@ -36,8 +37,7 @@ describe('Load error safety net', () => {
   });
 
   function writeValidSave(mutate = () => {}) {
-    const writer = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    writer.initNewGame();
+    const writer = createRealGame();
     writer.updateShipName('Safety Net');
     const state = JSON.parse(JSON.stringify(writer.getState()));
     mutate(state);

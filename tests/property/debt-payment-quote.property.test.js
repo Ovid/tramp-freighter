@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 // Feature: Cole debt payments. Property: the "Pay All" quote equals the
 // formula FinancePanel used before the quote moved into DebtManager, and the
@@ -31,8 +29,7 @@ describe('Property: Pay All quote matches the panel formula it replaced', () => 
         fc.integer({ min: 0, max: 20000 }),
         fc.boolean(),
         (debt, credits, early) => {
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
           game.setDebt(debt);
           game.updateCredits(credits);
           game.state.player.finance.lastBorrowDay = early

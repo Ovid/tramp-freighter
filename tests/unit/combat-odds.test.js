@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { COMBAT_CONFIG, NEGOTIATION_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * The odds a player is shown and the odds the resolver rolls against come
@@ -22,8 +20,7 @@ describe('Combat odds', () => {
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
     const state = game.state;
     state.ship.engine = 100;
     state.ship.quirks = [];

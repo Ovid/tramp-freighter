@@ -5,22 +5,19 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
 import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Dialogue repGain is awarded once per choice', () => {
   let game;
 
   beforeEach(() => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   it('does not grant rep again when the same conversation is repeated', () => {
@@ -73,8 +70,7 @@ describe('Dialogue repGain on action choices', () => {
   };
 
   beforeEach(() => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
     game.npcManager.getNPCState(npcId).rep = REPUTATION_BOUNDS.TRUSTED_MIN;
   });
 

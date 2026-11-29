@@ -457,17 +457,14 @@ describe('validateTrade', () => {
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { KARMA_CONFIG } from '@game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Karma Clamping Properties', () => {
   it('stays within bounds after any single modification', () => {
     fc.assert(
       fc.property(fc.integer({ min: -500, max: 500 }), (amount) => {
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
         game.modifyKarma(amount, 'test');
         const karma = game.getKarma();
         return karma >= KARMA_CONFIG.MIN && karma <= KARMA_CONFIG.MAX;
@@ -484,7 +481,7 @@ Conventions to follow:
 - **Build state through `GameCoordinator`**, not ad-hoc objects. Property tests exercise the real coordinator the same way integration tests do.
 - **Return a boolean predicate** from `fc.property` for clear pass/fail. Use `expect()` for one-shot setup assertions outside `fc.assert`.
 
-Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup).
+Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup). For a started game, use `createRealGame()` (the real starmap; pass `{ navigation: true }` for anything that jumps or shows routes, `{ seed }` for repeatable runs) or `createTestGame()` (a small test starmap). Build a `GameCoordinator` by hand only when the test needs a game that has not started yet, for example to load a save into it.
 
 ## Troubleshooting
 

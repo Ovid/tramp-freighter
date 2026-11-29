@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for loan repayment effects
@@ -14,8 +12,6 @@ import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
  */
 
 describe('Loan Repayment Effects Property Tests', () => {
-  let game;
-
   beforeEach(() => {
     // Mock localStorage with Vitest
     const localStorageMock = {
@@ -27,21 +23,11 @@ describe('Loan Repayment Effects Property Tests', () => {
       length: 0,
     };
     vi.stubGlobal('localStorage', localStorageMock);
-
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  // Helper function to reset GameCoordinator for each property test iteration
-  const resetGameState = () => {
-    const testGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    testGameCoordinator.initNewGame();
-    return testGameCoordinator;
-  };
 
   // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -61,7 +47,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         arbCurrentDay(),
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -106,7 +92,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         arbCurrentDay(),
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -149,7 +135,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         arbCurrentDay(),
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -200,7 +186,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         arbCurrentDay(),
         (npcId, insufficientCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set up initial state with insufficient credits
           testGameCoordinator.updateCredits(insufficientCredits);
@@ -248,7 +234,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         arbCurrentDay(),
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);

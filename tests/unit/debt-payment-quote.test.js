@@ -1,7 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Debt payment quotes', () => {
   let game;
@@ -14,8 +12,7 @@ describe('Debt payment quotes', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

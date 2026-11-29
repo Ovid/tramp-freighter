@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for tip availability rules
@@ -14,8 +12,6 @@ import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
  */
 
 describe('Tip Availability Rules Property Tests', () => {
-  let game;
-
   beforeEach(() => {
     // Mock localStorage with Vitest
     const localStorageMock = {
@@ -27,9 +23,6 @@ describe('Tip Availability Rules Property Tests', () => {
       length: 0,
     };
     vi.stubGlobal('localStorage', localStorageMock);
-
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
   });
 
   afterEach(() => {
@@ -54,11 +47,7 @@ describe('Tip Availability Rules Property Tests', () => {
         fc.float({ min: 0, max: Math.fround(0.99999) }), // Deterministic "random" value
         (npcId, reputation, currentDay, randomValue) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock Math.random for deterministic behavior
           const originalMathRandom = Math.random;
@@ -161,11 +150,7 @@ describe('Tip Availability Rules Property Tests', () => {
         fc.float({ min: 0, max: Math.fround(0.99999) }), // Deterministic "random" value
         (npcId, lowReputation, randomValue) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock Math.random for deterministic behavior
           const originalMathRandom = Math.random;
@@ -206,11 +191,7 @@ describe('Tip Availability Rules Property Tests', () => {
         fc.float({ min: 0, max: Math.fround(0.99999) }), // Deterministic "random" value
         (npcId, highReputation, randomValue) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock Math.random for deterministic behavior
           const originalMathRandom = Math.random;
@@ -252,11 +233,7 @@ describe('Tip Availability Rules Property Tests', () => {
         fc.float({ min: 0, max: Math.fround(0.99999) }), // Deterministic "random" value
         (npcId, currentDay, daysSinceLastTip, randomValue) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Mock Math.random for deterministic behavior
           const originalMathRandom = Math.random;

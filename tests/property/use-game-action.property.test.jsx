@@ -2,10 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderHook, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { useGameAction } from '../../src/hooks/useGameAction.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * React Migration Spec, Property 13: useGameAction delegates to GameCoordinator
@@ -20,8 +18,7 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
       fc.property(fc.integer({ min: 1, max: 50 }), (refuelAmount) => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Spy on refuel method
         const refuelSpy = vi.spyOn(game, 'refuel');
@@ -52,8 +49,7 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
         (goodType, quantity) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Spy on buyGood method
           const buyGoodSpy = vi.spyOn(game, 'buyGood');
@@ -88,8 +84,7 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
         (upgradeId) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Spy on purchaseUpgrade method
           const purchaseUpgradeSpy = vi.spyOn(game, 'purchaseUpgrade');
@@ -127,8 +122,7 @@ describe('Property: Actions trigger events', () => {
       fc.property(fc.integer({ min: 1, max: 10 }), (refuelAmount) => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Ensure we have enough credits for refuel
         game.updateCredits(10000);
@@ -168,8 +162,7 @@ describe('Property: Actions trigger events', () => {
       fc.property(fc.integer({ min: 1, max: 10 }), (refuelAmount) => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Ensure we have enough credits for refuel
         game.updateCredits(10000);
@@ -218,8 +211,7 @@ describe('Property: useGameAction consistency', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         const wrapper = createWrapper(game);
 
@@ -257,8 +249,7 @@ describe('Property: useGameAction consistency', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Render hook
         const { result, rerender } = renderHook(() => useGameAction(), {

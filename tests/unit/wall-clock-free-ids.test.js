@@ -4,10 +4,9 @@ import {
   generatePassengerMission,
 } from '@game/mission-generator.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '@game/game-navigation.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 const SOL = 0;
 const HOUR_MS = 60 * 60 * 1000;
@@ -24,12 +23,7 @@ describe('IDs do not depend on the wall clock', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame('id-seed');
+    game = createRealGame({ navigation: true, seed: 'id-seed' });
   });
 
   afterEach(() => vi.useRealTimers());

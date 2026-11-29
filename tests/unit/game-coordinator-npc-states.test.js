@@ -1,19 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '@game/game-navigation.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('GameCoordinator.getNPCStates', () => {
   let game;
 
   beforeEach(() => {
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame('npc-states-seed');
+    game = createRealGame({ navigation: true, seed: 'npc-states-seed' });
   });
 
   it('returns existing NPC records without creating new ones', () => {

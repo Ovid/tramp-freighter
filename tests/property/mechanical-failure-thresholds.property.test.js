@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { FAILURE_CONFIG } from '../../src/game/constants.js';
 import {
   SeededRandom,
   buildEncounterSeed,
 } from '../../src/game/utils/seeded-random.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Compute the seeded RNG value that checkMechanicalFailure will produce.
@@ -49,8 +47,7 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
       error: vi.fn(),
     });
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

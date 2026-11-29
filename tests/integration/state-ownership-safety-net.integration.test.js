@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
 import { EVENT_NAMES } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 // Pins what cargo writes, the dialogue engine and encounter outcomes do to a
 // real game, independent of which object owns the cargo array, what the
@@ -24,8 +22,7 @@ function seededRandom(seed) {
 
 function newGame() {
   vi.spyOn(Math, 'random').mockImplementation(seededRandom(42));
-  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  game.initNewGame();
+  const game = createRealGame();
   return game;
 }
 

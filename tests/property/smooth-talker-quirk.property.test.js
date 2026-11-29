@@ -7,15 +7,12 @@
 
 import { describe, it } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Smooth Talker Quirk Properties', () => {
   it('should apply 1.05 multiplier to positive reputation gains when smooth_talker quirk is present', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -58,8 +55,7 @@ describe('Smooth Talker Quirk Properties', () => {
   });
 
   it('should not apply smooth_talker bonus to negative reputation changes', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -103,8 +99,7 @@ describe('Smooth Talker Quirk Properties', () => {
         fc.integer({ min: 10, max: 50 }), // Positive reputation gain
         (npcId, reputationGain) => {
           // Test without smooth_talker quirk
-          const game1 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game1.initNewGame();
+          const game1 = createRealGame();
           game1.state.npcs[npcId] = {
             rep: 0,
             lastInteraction: 0,
@@ -119,8 +114,7 @@ describe('Smooth Talker Quirk Properties', () => {
           const repWithoutQuirk = game1.state.npcs[npcId].rep;
 
           // Test with smooth_talker quirk
-          const game2 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game2.initNewGame();
+          const game2 = createRealGame();
           game2.state.npcs[npcId] = {
             rep: 0,
             lastInteraction: 0,

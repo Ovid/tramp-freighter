@@ -7,15 +7,12 @@
 
 import { describe, it } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Trust Modifier Properties', () => {
   it('should apply trust modifier to positive reputation gains', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -58,8 +55,7 @@ describe('Trust Modifier Properties', () => {
   });
 
   it('should not apply trust modifier to negative reputation changes', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -92,8 +88,7 @@ describe('Trust Modifier Properties', () => {
   });
 
   it('should apply different trust modifiers for different NPCs', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Use Wei Chen (trust: 0.3) and Marcus Cole (trust: 0.1) for comparison
     const weiChenId = 'chen_barnards';

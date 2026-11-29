@@ -1,14 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { RESTRICTED_GOODS_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Restricted Goods Counting Properties', () => {
   it('should count zero restricted goods when cargo contains only unrestricted items for the zone', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(fc.constantFrom('safe', 'contested', 'dangerous'), (zone) => {
@@ -34,8 +31,7 @@ describe('Restricted Goods Counting Properties', () => {
   });
 
   it('should count restricted goods correctly for each zone', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(fc.constantFrom('safe', 'contested', 'dangerous'), (zone) => {
@@ -61,8 +57,7 @@ describe('Restricted Goods Counting Properties', () => {
   });
 
   it('should count core system restricted goods when in core systems', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Core systems (Sol=0, Alpha Centauri=1) restrict 'parts'
     const cargo = [

@@ -1,11 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { TRADE_CONFIG } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Pins a purchase through the panel as the player sees it: the displayed
 // price is what is charged, and the blocking messages stay the same.
@@ -15,8 +13,7 @@ describe('TradePanel buy safety net', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     localStorage.clear();
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
     game.updateCargo([]);
   });
 

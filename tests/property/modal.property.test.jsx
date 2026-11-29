@@ -2,9 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { Modal, ConfirmModal } from '../../src/components/Modal.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * React Migration Spec, Property 42: Modals block underlying UI
@@ -223,8 +221,7 @@ describe("Property: Modals don't block state updates", () => {
       fc.property(fc.integer({ min: 600, max: 100000 }), (newCredits) => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Track state updates
         let stateUpdated = false;

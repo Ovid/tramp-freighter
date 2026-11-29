@@ -1,6 +1,9 @@
 'use strict';
 
 import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { NavigationSystem } from '@game/game-navigation.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from './test-data.js';
 
 export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
@@ -24,6 +27,29 @@ export function createTestGame() {
   const manager = new GameCoordinator(TEST_STAR_DATA, TEST_WORMHOLE_DATA);
   manager.initNewGame();
   return manager;
+}
+
+/**
+ * Returns a new game on the real starmap (STAR_DATA, WORMHOLE_DATA).
+ *
+ * Without `navigation` the game has no navigation system, so jumps, route
+ * indicators and anything else that reads one will throw.
+ *
+ * @param {Object} [options]
+ * @param {boolean} [options.navigation=false] - Attach a NavigationSystem,
+ *   reachable afterwards as game.navigationSystem
+ * @param {string} [options.seed] - Game seed; defaults to the wall clock, so
+ *   pass one when the test needs the same quirks, events or IDs every run
+ * @returns {GameCoordinator}
+ */
+export function createRealGame({ navigation = false, seed } = {}) {
+  const game = new GameCoordinator(
+    STAR_DATA,
+    WORMHOLE_DATA,
+    navigation ? new NavigationSystem(STAR_DATA, WORMHOLE_DATA) : null
+  );
+  game.initNewGame(seed);
+  return game;
 }
 
 /**

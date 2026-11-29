@@ -1,15 +1,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { RefuelPanel } from '@features/refuel/RefuelPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { TRADE_CONFIG } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 function openWith({ fuel, credits }) {
-  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  game.initNewGame();
+  const game = createRealGame();
   game.state.player.currentSystem = 0;
   game.state.ship.fuel = fuel;
   game.state.player.credits = credits;

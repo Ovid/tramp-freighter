@@ -3,6 +3,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { DEFAULT_PREFERENCES } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -13,8 +14,7 @@ describe('Preferences', () => {
   let gsm;
 
   beforeEach(() => {
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame('test-seed');
+    gsm = createRealGame({ seed: 'test-seed' });
   });
 
   it('initializes with default preferences on new game', () => {

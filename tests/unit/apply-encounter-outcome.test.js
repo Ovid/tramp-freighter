@@ -1,7 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
+import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/game/utils/dev-logger.js', () => ({
   devLog: (...args) => console.log(...args),
@@ -15,8 +13,7 @@ describe('applyEncounterOutcome', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    gsm = createRealGame();
   });
 
   afterEach(() => {
@@ -339,8 +336,7 @@ describe('updateCargo validation', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    gsm = createRealGame();
   });
 
   afterEach(() => {

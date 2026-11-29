@@ -2,10 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, cleanup, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { useGameEvent } from '../../src/hooks/useGameEvent.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress React act() warnings in property-based tests
 // These warnings are expected when testing hooks in isolation
@@ -38,8 +36,7 @@ describe('Property: useGameEvent subscription correctness', () => {
         (eventName) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Spy on subscribe method
           const subscribeSpy = vi.spyOn(game, 'subscribe');
@@ -79,8 +76,7 @@ describe('Property: useGameEvent state updates', () => {
         async (newCredits) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Render hook
           const { result } = renderHook(() => useGameEvent('creditsChanged'), {
@@ -127,8 +123,7 @@ describe('Property: Automatic unsubscription on unmount', () => {
         (eventName) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Get initial subscriber count
           const initialCount = game.subscribers[eventName]?.length || 0;
@@ -176,8 +171,7 @@ describe('Property: Selective re-rendering on events', () => {
           async (newCredits) => {
             cleanup();
 
-            const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-            game.initNewGame();
+            const game = createRealGame();
 
             // Render two hooks subscribed to different events
             const creditsHook = renderHook(
@@ -228,8 +222,7 @@ describe('Property: All subscribers notified', () => {
       fc.property(fc.integer({ min: 2, max: 5 }), (subscriberCount) => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Create a shared wrapper
         const wrapper = createWrapper(game);

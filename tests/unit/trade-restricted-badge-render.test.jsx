@@ -1,11 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SOL_SYSTEM_ID } from '../../src/game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 const SIRIUS_SYSTEM_ID = STAR_DATA.find((s) => s.name === 'Sirius').id;
 
@@ -24,8 +23,7 @@ describe('TradePanel restricted badge rendering', () => {
   it('renders RESTRICTED badge for electronics in safe zone (Sol)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    const gsm = createRealGame();
     gsm.state.player.currentSystem = SOL_SYSTEM_ID; // Sol — safe zone
 
     const wrapper = createWrapper(gsm);
@@ -41,8 +39,7 @@ describe('TradePanel restricted badge rendering', () => {
   it('does not render RESTRICTED badge for medicine in safe zone (Sol)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    const gsm = createRealGame();
     gsm.state.player.currentSystem = SOL_SYSTEM_ID; // Sol — safe zone, medicine is NOT restricted
 
     const wrapper = createWrapper(gsm);
@@ -61,8 +58,7 @@ describe('TradePanel restricted badge rendering', () => {
   it('renders RESTRICTED badge for medicine in contested zone (Sirius)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    const gsm = createRealGame();
     gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID; // Sirius — contested zone
 
     const wrapper = createWrapper(gsm);
@@ -80,8 +76,7 @@ describe('TradePanel restricted badge rendering', () => {
   it('renders RESTRICTED badge for parts in core system (Sol)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    const gsm = createRealGame();
     gsm.state.player.currentSystem = SOL_SYSTEM_ID; // Sol — core system
 
     const wrapper = createWrapper(gsm);
@@ -99,8 +94,7 @@ describe('TradePanel restricted badge rendering', () => {
   it('does not render RESTRICTED badge for parts in non-core system', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    const gsm = createRealGame();
     gsm.state.player.currentSystem = SIRIUS_SYSTEM_ID; // Sirius — not a core system
 
     const wrapper = createWrapper(gsm);
@@ -119,8 +113,7 @@ describe('TradePanel restricted badge rendering', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     localStorage.removeItem('restrictedExplained');
 
-    const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    const gsm = createRealGame();
     gsm.state.player.currentSystem = SOL_SYSTEM_ID; // two restricted goods
 
     const wrapper = createWrapper(gsm);

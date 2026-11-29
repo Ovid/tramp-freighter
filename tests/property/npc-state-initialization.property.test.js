@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for NPC state initialization
@@ -27,8 +25,7 @@ describe('NPC State Initialization Property Tests', () => {
     };
     vi.stubGlobal('localStorage', localStorageMock);
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {
@@ -91,11 +88,7 @@ describe('NPC State Initialization Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), (npcId) => {
         // Create a fresh GameCoordinator for this test iteration
-        const testGameCoordinator = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA
-        );
-        testGameCoordinator.initNewGame();
+        const testGameCoordinator = createRealGame();
 
         // Get NPC state for the first time (initializes it)
         const firstAccess = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -138,11 +131,7 @@ describe('NPC State Initialization Property Tests', () => {
         fc.tuple(arbNPCId(), arbNPCId()).filter(([id1, id2]) => id1 !== id2),
         ([npcId1, npcId2]) => {
           // Create a fresh GameCoordinator for this test iteration
-          const testGameCoordinator = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          testGameCoordinator.initNewGame();
+          const testGameCoordinator = createRealGame();
 
           // Get state for both NPCs
           const npcState1 = testGameCoordinator.npcManager.getNPCState(npcId1);

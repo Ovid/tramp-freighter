@@ -7,15 +7,12 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { FACTION_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Faction Reputation Clamping Properties', () => {
   it('should initialize all factions to 0 within valid bounds', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // All factions should be initialized to FACTION_CONFIG.INITIAL (0)
     const factions = game.state.player.factions;
@@ -30,8 +27,7 @@ describe('Faction Reputation Clamping Properties', () => {
   });
 
   it('should have all expected factions defined', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     const factions = game.state.player.factions;
     const expectedFactions = ['authorities', 'traders', 'outlaws', 'civilians'];
@@ -49,8 +45,7 @@ describe('Faction Reputation Clamping Properties', () => {
         factionArb,
         fc.integer({ min: -500, max: 500 }),
         (faction, amount) => {
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           game.modifyFactionRep(faction, amount, 'test');
           const rep = game.getFactionRep(faction);
@@ -74,8 +69,7 @@ describe('Faction Reputation Clamping Properties', () => {
           maxLength: 10,
         }),
         (modifications) => {
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           for (const [faction, amount] of modifications) {
             game.modifyFactionRep(faction, amount, 'test');

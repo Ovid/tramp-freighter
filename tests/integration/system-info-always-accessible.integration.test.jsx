@@ -1,10 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Integration tests for System Info accessibility.
@@ -18,8 +17,7 @@ import { createWrapper } from '../react-test-utils.jsx';
  */
 describe('System Info Always Accessible', () => {
   it('should allow System Info to be clicked during animations', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system with lock enabled
     const mockAnimationSystem = {
@@ -64,8 +62,7 @@ describe('System Info Always Accessible', () => {
   });
 
   it('should allow System Info to be clicked when no animation system exists', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Don't set animation system (simulating before StarMapCanvas mounts)
     const wrapper = createWrapper(game);
@@ -86,8 +83,7 @@ describe('System Info Always Accessible', () => {
   });
 
   it('should allow System Info to be clicked when animation is not running', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system with lock disabled
     const mockAnimationSystem = {
@@ -119,8 +115,7 @@ describe('System Info Always Accessible', () => {
   });
 
   it('should allow multiple System Info clicks during animation', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system with lock enabled
     const mockAnimationSystem = {
@@ -153,8 +148,7 @@ describe('System Info Always Accessible', () => {
   });
 
   it('should keep System Info enabled when transitioning from unlocked to locked', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system starting unlocked
     let isLocked = false;
@@ -202,8 +196,7 @@ describe('System Info Always Accessible', () => {
   });
 
   it('should not prevent System Info callback when Dock is disabled', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Jump to a system without a station
     const systemWithoutStation = STAR_DATA.find((s) => s.st === 0);

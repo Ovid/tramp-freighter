@@ -8,6 +8,7 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { sanitizeShipName } from '../../src/game/utils/string-utils.js';
 import { saveGame, loadGame } from '../../src/game/state/save-load.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress console warnings and logs during tests
 beforeEach(() => {
@@ -43,8 +44,7 @@ describe('Property: Ship name persists after submission', () => {
           cleanup();
           localStorage.clear();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           const wrapper = createWrapper(game);
 
@@ -95,8 +95,7 @@ describe('Property: Ship name persists after submission', () => {
           cleanup();
           localStorage.clear();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           const wrapper = createWrapper(game);
 
@@ -151,8 +150,7 @@ describe('Property: Ship name persists after submission', () => {
           cleanup();
           localStorage.clear();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           const wrapper = createWrapper(game);
 
@@ -202,8 +200,7 @@ describe('Property: Ship name persists after submission', () => {
           cleanup();
           localStorage.clear();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           const wrapper = createWrapper(game);
 
@@ -261,8 +258,7 @@ describe('Property: Ship name persists after submission', () => {
           localStorage.clear();
 
           // Create first game state manager and set ship name
-          const game1 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game1.initNewGame();
+          const game1 = createRealGame();
 
           const wrapper1 = createWrapper(game1);
 
@@ -323,8 +319,7 @@ describe('Property: Ship name persists after submission', () => {
       cleanup();
       localStorage.clear();
 
-      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      game.initNewGame();
+      const game = createRealGame();
 
       const wrapper = createWrapper(game);
 

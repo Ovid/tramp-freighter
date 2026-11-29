@@ -2,17 +2,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
 import { PostCreditsStation } from '../../src/features/endgame/PostCreditsStation.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('PostCreditsStation', () => {
   let game;
 
   beforeEach(() => {
     cleanup();
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   it('should render Return to Title button with station-btn styling', () => {

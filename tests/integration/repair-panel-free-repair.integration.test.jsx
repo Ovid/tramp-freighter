@@ -8,11 +8,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RepairPanel } from '../../src/features/repair/RepairPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 // Mock localStorage
 vi.stubGlobal('localStorage', {
@@ -28,8 +26,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
   beforeEach(() => {
     // Create fresh GameCoordinator instance
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
 
     // Mock onClose function
     mockOnClose = vi.fn();

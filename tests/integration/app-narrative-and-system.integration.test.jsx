@@ -7,12 +7,9 @@ import {
   act,
 } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { EVENT_NAMES } from '../../src/game/constants';
 import App from '../../src/App';
+import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', () => {
@@ -107,9 +104,7 @@ describe('Narrative Events and System Panel Integration', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
   });
 
   afterEach(() => {

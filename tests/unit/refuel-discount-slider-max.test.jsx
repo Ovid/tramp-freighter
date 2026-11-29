@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Tests that RefuelPanel slider max accounts for NPC discounts.
@@ -28,8 +26,7 @@ describe('RefuelPanel discount affects slider max', () => {
   });
 
   it('slider max should be higher when NPC discount is available', () => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
 
     // Sol, price = 2 cr/%, fuel at 20% (80% capacity remaining)
     game.state.player.currentSystem = 0;
@@ -66,8 +63,7 @@ describe('RefuelPanel discount affects slider max', () => {
   });
 
   it('slider max should use undiscounted price when no discount available', () => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
 
     // Sol, price = 2 cr/%, fuel at 20%, 80 credits
     game.state.player.currentSystem = 0;

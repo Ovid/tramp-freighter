@@ -11,9 +11,7 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
 import { useEncounterOrchestration } from '../../src/hooks/useEncounterOrchestration.js';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Pins what the player's game state looks like after an encounter or
@@ -23,12 +21,6 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
  *
  * Feature: danger encounters, narrative events
  */
-
-function newGame() {
-  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  game.initNewGame();
-  return game;
-}
 
 function resolveInspectionWith(game, outcome, notificationCtx) {
   vi.spyOn(game, 'resolveEncounter').mockReturnValue(outcome);
@@ -62,7 +54,7 @@ describe('Encounter outcome application safety net', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = newGame();
+    game = createRealGame();
     notificationCtx = { showInfo: vi.fn() };
   });
 

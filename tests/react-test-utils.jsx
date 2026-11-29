@@ -23,8 +23,7 @@ import { MobileProvider } from '../src/context/MobileContext.jsx';
  * @returns {Function} Wrapper component that provides GameContext and MobileContext
  *
  * @example
- * const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
- * game.initNewGame();
+ * const game = createRealGame();
  *
  * const { result } = renderHook(() => useGameEvent('creditsChanged'), {
  *   wrapper: createWrapper(game),

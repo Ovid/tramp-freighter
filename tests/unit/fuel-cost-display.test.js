@@ -1,18 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Fuel Cost Display (#33/61/88)', () => {
   let gsm;
   let navigationSystem;
 
   beforeEach(() => {
-    navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    gsm.initNewGame();
+    gsm = createRealGame({ navigation: true });
+    navigationSystem = gsm.navigationSystem;
   });
 
   describe('validateJump uses quirk-aware fuel calculation', () => {
