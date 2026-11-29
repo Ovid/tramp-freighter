@@ -386,7 +386,7 @@ How it is built:
   - Tests: six load-corruption tests gained console.error spies, with assertions unchanged. The error-boundary property test now asserts that the thrown error is logged, not the boundary's removed text (developer-approved).
   - The DEV-gated save repairs in state-validators and restoreState are backlogged in docs/backlog.md.
 - **Status date:** 2026-11-29 21:21 UTC
-- **Status commit:** (pending)
+- **Status commit:** b59bc027
 
 ### [F-16] Duplicated view-mode strings, and documented path aliases that are barely used
 - **Category:** 22 Configuration sprawl
