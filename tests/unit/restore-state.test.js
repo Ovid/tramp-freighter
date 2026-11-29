@@ -132,6 +132,24 @@ describe('GameCoordinator.restoreState', () => {
     expect(manager.state.player.credits).toBe(0);
   });
 
+  // The same NaN sale also added NaN to the lifetime creditsEarned counter
+  it('repairs null stat counters (persisted NaN) instead of rejecting the save', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const sourceManager = new GameCoordinator(
+      TEST_STAR_DATA,
+      TEST_WORMHOLE_DATA
+    );
+    sourceManager.initNewGame();
+    sourceManager.state.player.credits = NaN;
+    sourceManager.state.stats.creditsEarned = NaN;
+    const corrupted = JSON.parse(JSON.stringify(sourceManager.state));
+
+    const result = manager.restoreState(corrupted);
+
+    expect(result.success).toBe(true);
+    expect(manager.state.stats.creditsEarned).toBe(0);
+  });
+
   it('migrates v1.0.0 state to current version', () => {
     const v1State = {
       player: { credits: 500, debt: 5000, currentSystem: 0, daysElapsed: 5 },

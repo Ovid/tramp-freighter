@@ -645,6 +645,17 @@ export class GameCoordinator {
       migratedState.player.credits = 0;
     }
 
+    // The same NaN sale added NaN to the lifetime counters, persisted as null
+    const stats = migratedState.stats;
+    if (stats && typeof stats === 'object') {
+      for (const key of Object.keys(stats)) {
+        if (stats[key] === null) {
+          devWarn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
+          stats[key] = 0;
+        }
+      }
+    }
+
     if (
       !validateStateStructure(migratedState) ||
       !this.starData.some((s) => s.id === migratedState.player.currentSystem)
