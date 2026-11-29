@@ -59,7 +59,7 @@ npm test -- --testNamePattern "Bridge Pattern"
 
 ### View Mode State Machine
 
-The application has no router. `App.jsx` manages a single state machine over seven view modes (see the `VIEW_MODES` constant near the top of `src/App.jsx`):
+The application has no router. `App.jsx` manages a single state machine over seven view modes (see `VIEW_MODES` in `src/view-modes.js`, which also maps each mode to its page title):
 
 ```
                 ┌─────────┐
@@ -292,6 +292,7 @@ project-root/
 ├── src/
 │   ├── main.jsx                  # React entry
 │   ├── App.jsx                   # View mode state machine
+│   ├── view-modes.js             # VIEW_MODES and page titles
 │   │
 │   ├── assets/                   # Images and static resources
 │   │
@@ -378,7 +379,7 @@ project-root/
 │           ├── calculators.js
 │           ├── danger-utils.js / date-utils.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
-│           └── page-title.js / reduced-motion.js / dev-logger.js
+│           └── reduced-motion.js / dev-logger.js
 │
 ├── css/                          # Stylesheets
 │   ├── base.css / hud.css / modals.css / starmap-scene.css

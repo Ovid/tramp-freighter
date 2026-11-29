@@ -383,6 +383,10 @@ How it is built:
 - **Explanation:** View-mode strings are redefined outside App.jsx with a "must match" comment, and page titles are keyed on the same raw strings. The path aliases in CLAUDE.md are configured but almost unused, so import style varies.
 - **Evidence:** `src/hooks/useEncounterOrchestration.js:10-13` ("Must match the VIEW_MODES values in App.jsx"). `src/game/utils/page-title.js:3-8`. There are 4 `@game/...` alias imports against about 89 `../../game` relative imports.
 - **Found by:** Error Handling & Observability, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The path-alias half was fixed before this session in d0c8eb74 (every ../ import in src replaced with an alias, and lint now bans ../). This session: VIEW_MODES and the page titles moved into src/view-modes.js, keyed on VIEW_MODES. App.jsx and useEncounterOrchestration import it, the "must match" copy is gone, and src/game no longer holds a UI concept.
+- **Status date:** 2026-11-29 09:25 UTC
+- **Status commit:** PENDING
 
 ### [F-17] Module-level mutable state, and grab-bag modules
 - **Category:** 1 Global mutable state (also 11 Low cohesion, 29 Utility dumping ground)

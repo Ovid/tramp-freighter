@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getPageTitle } from '../../src/game/utils/page-title.js';
+import { getPageTitle } from '../../src/view-modes.js';
 
 describe('getPageTitle', () => {
   it('returns base title for TITLE view mode', () => {

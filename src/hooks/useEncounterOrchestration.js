@@ -1,18 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/constants.js';
 import { escalateEncounter } from '@game/utils/calculators.js';
 
 import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
-
-/**
- * View mode constants used by the encounter orchestration.
- * Must match the VIEW_MODES values in App.jsx.
- */
-const VIEW_MODES = {
-  ORBIT: 'ORBIT',
-  ENCOUNTER: 'ENCOUNTER',
-};
 
 /**
  * Orchestrates encounter state machine, buffering, and resolution logic.
