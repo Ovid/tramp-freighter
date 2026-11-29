@@ -2,7 +2,7 @@ import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import {
   determineInspectionSeverity,
   determineThreatLevel,
-} from '@game/utils/calculators.js';
+} from '@game/utils/danger-utils.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';

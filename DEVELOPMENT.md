@@ -116,7 +116,7 @@ Key transitions (all live in `src/App.jsx`):
 The single most important pattern in this codebase. It connects the imperative `GameCoordinator` singleton to React's declarative model. Three pieces:
 
 - **`GameContext`** (`src/context/GameContext.jsx`) — exposes `GameCoordinator` via React Context.
-- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/constants.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted.
+- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted.
 - **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
 
 **Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` or `game.npcManager.getNPCState(id)` directly.
@@ -261,9 +261,9 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 **Data flow:** `createStarSystems(scene, starData)` and `createWormholeLines(scene, connections, starObjects)` receive their data as parameters at init time — they do not read from `GameCoordinator`. Dynamic updates (current-system indicator, selection ring, fuel-range coloring) are imperative function calls from `StarMapCanvas` in response to `useGameEvent` re-renders.
 
-**Click routing:** a raycaster in `StarMapCanvas` intersects star sprites/labels; on hit it calls `selectStar()` (`interaction.js`) to mutate the scene, then fires the `onSystemSelected(systemId)` callback prop so React can open the system panel. Programmatic selection (e.g. from the system panel itself) goes through `StarmapContext` (`src/context/StarmapContext.jsx`), which exposes `selectStarById` / `deselectStar` backed by the same `interaction.js` functions.
+**Click routing:** `StarMapCanvas` picks the clicked star in screen space (`pickStar`); on hit it calls `selectStar()` on its selection (`createStarSelection()` in `interaction.js`, one per mount) to mutate the scene, then fires the `onSystemSelected(systemId)` callback prop so React can open the system panel. Programmatic selection (e.g. from the system panel itself) goes through `StarmapContext` (`src/context/StarmapContext.jsx`), which exposes `selectStarById` / `deselectStar` backed by the same selection.
 
-**Cleanup:** on unmount, `StarMapCanvas` cancels the rAF loop, disposes the renderer, traverses the scene to dispose geometries and materials, removes DOM listeners, and calls `_resetState()` in `interaction.js`. Selection and current-system rings reuse shared materials/geometries to keep GPU memory bounded; that cleanup path is the only place they're disposed.
+**Cleanup:** on unmount, `StarMapCanvas` cancels the rAF loop, disposes the renderer, traverses the scene to dispose geometries and materials, and removes DOM listeners. The selection object dies with the mount, so a remount starts with no selection and a fresh current-system material. Selection and current-system rings reuse shared materials/geometries to keep GPU memory bounded; that cleanup path is the only place they're disposed.
 
 ### Save System
 
@@ -393,6 +393,7 @@ project-root/
 │       │   ├── capabilities.js      # Per-manager capability interfaces
 │       │   ├── save-load.js
 │       │   ├── state-validators.js
+│       │   ├── event-state-map.js   # Event name → state slice, for useGameEvent
 │       │   └── managers/            # domain managers (see table above)
 │       │
 │       ├── engine/                  # Three.js
@@ -414,10 +415,10 @@ project-root/
 │       │
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
-│           ├── calculators.js
-│           ├── danger-utils.js / date-utils.js
+│           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
+│           ├── danger-utils.js / date-utils.js / mission-deadlines.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
-│           └── reduced-motion.js / dev-logger.js
+│           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
 ├── css/                          # Stylesheets
 │   ├── base.css / hud.css / modals.css / starmap-scene.css

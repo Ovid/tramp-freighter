@@ -1,4 +1,5 @@
-import { getFuelPricePerPercent, NAVIGATION_CONFIG } from '@game/constants.js';
+import { NAVIGATION_CONFIG } from '@game/constants.js';
+import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
 
 import { BaseManager } from './base-manager.js';
 

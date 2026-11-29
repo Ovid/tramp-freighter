@@ -1,6 +1,6 @@
-import { calculateDistanceFromSol } from '@game/constants';
 import { EVENT_NAMES } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data';
+import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 /**

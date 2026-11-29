@@ -5,7 +5,7 @@ import {
   MISSION_CONFIG,
   COMMODITY_TYPES,
 } from '../../src/game/constants.js';
-import { calculateSystemPrices } from '../../src/game/utils/calculators.js';
+import { TradingSystem } from '../../src/game/game-trading.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
 describe('Passenger Payment Rebalance', () => {
@@ -50,8 +50,18 @@ describe('Passenger Payment Rebalance', () => {
         (s) => s.id === mission.requirements.destination
       );
 
-      const originPrices = calculateSystemPrices(fromSystem, 0, [], {});
-      const destPrices = calculateSystemPrices(destSystem, 0, [], {});
+      const originPrices = TradingSystem.calculateSystemPrices(
+        fromSystem,
+        0,
+        [],
+        {}
+      );
+      const destPrices = TradingSystem.calculateSystemPrices(
+        destSystem,
+        0,
+        [],
+        {}
+      );
 
       const bestMargin = Math.max(
         MISSION_CONFIG.PASSENGER_MARGIN_FLOOR,
@@ -149,8 +159,18 @@ describe('Passenger Payment Rebalance', () => {
         const destSystem = TEST_STAR_DATA.find(
           (s) => s.id === mission.requirements.destination
         );
-        const originPrices = calculateSystemPrices(fromSystem, 0, [], {});
-        const destPrices = calculateSystemPrices(destSystem, 0, [], {});
+        const originPrices = TradingSystem.calculateSystemPrices(
+          fromSystem,
+          0,
+          [],
+          {}
+        );
+        const destPrices = TradingSystem.calculateSystemPrices(
+          destSystem,
+          0,
+          [],
+          {}
+        );
         const bestMargin = Math.max(
           MISSION_CONFIG.PASSENGER_MARGIN_FLOOR,
           ...COMMODITY_TYPES.map(

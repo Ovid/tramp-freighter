@@ -1,6 +1,5 @@
 import { EVENT_NAMES } from '@game/constants.js';
 import { EconomicEventsSystem } from '@game/game-events.js';
-import { calculateUpdatedEvents } from '@game/utils/calculators.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -121,7 +120,7 @@ export class EventsManager extends BaseManager {
           marketConditions: this.capabilities.getMarketConditions(),
         },
       };
-      const updatedEvents = calculateUpdatedEvents(
+      const updatedEvents = EconomicEventsSystem.updateEvents(
         stateForCalc,
         this.capabilities.starData
       );

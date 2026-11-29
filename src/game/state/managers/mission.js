@@ -5,7 +5,7 @@ import {
   PASSENGER_CONFIG,
 } from '@game/constants.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
-import { partitionExpiredMissions } from '@game/utils/calculators.js';
+import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';

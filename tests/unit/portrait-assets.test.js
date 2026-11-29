@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'fs';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
-import { determineThreatLevel } from '../../src/game/utils/calculators.js';
+import { determineThreatLevel } from '../../src/game/utils/danger-utils.js';
 import {
   PASSENGER_CONFIG,
   THREAT_LEVEL_CONFIG,

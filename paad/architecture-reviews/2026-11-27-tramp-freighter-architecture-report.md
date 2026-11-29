@@ -411,6 +411,10 @@ How it is built:
   - `src/game/constants.js:169-188` (`calculateDistanceFromSol`, `calculateBaseJumpTime`) and `:2002-2069` (selectors).
   - `src/game/utils/calculators.js:19-115`.
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Starmap selection state is per map: `createStarSelection()` in `interaction.js` closes over it, `StarMapCanvas` creates one per mount, and the test-only `_resetState` is gone (697f3e76). `constants.js` holds only data and imports nothing: the navigation formulas moved to `src/game/utils/navigation-formulas.js`, the dev-mode flag and check to `src/game/utils/dev-mode.js`, and `EVENT_STATE_MAP` to `src/game/state/event-state-map.js` (8f77e753). `calculators.js` is gone: `calculateSystemPrices` is `TradingSystem.calculateSystemPrices`, the threat, inspection and escalation helpers live in `danger-utils.js`, `partitionExpiredMissions` in `mission-deadlines.js`, and the `calculateUpdatedEvents` pass-through was dropped for `EconomicEventsSystem.updateEvents`.
+- **Status date:** 2026-11-29 22:29 UTC
+- **Status commit:** 697f3e76, 8f77e753, 24128166
 
 ### [F-18] Dead and vestigial code, some of it hidden from the dead-code tool
 - **Category:** 31 Dead code / unused dependencies (also 7, 8, 32)

@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  EVENT_NAMES,
-  EVENT_STATE_MAP,
-  SOL_SYSTEM_ID,
-} from '../../src/game/constants.js';
+import { EVENT_NAMES, SOL_SYSTEM_ID } from '../../src/game/constants.js';
+import { EVENT_STATE_MAP } from '../../src/game/state/event-state-map.js';
 
 describe('EVENT_STATE_MAP', () => {
   // Events not in EVENT_STATE_MAP pass data directly (no state extraction).

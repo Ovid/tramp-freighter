@@ -1,10 +1,10 @@
 import {
-  calculateDistanceFromSol,
   ENDGAME_CONFIG,
   EVENT_NAMES,
   SHIP_CONFIG,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';

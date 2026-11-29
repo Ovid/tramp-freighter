@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Mock DEV_MODE - start with false, override per test as needed
-const constants = vi.hoisted(() => ({ DEV_MODE: false }));
-vi.mock('../../src/game/constants.js', () => constants);
+const devMode = vi.hoisted(() => ({ DEV_MODE: false }));
+vi.mock('../../src/game/utils/dev-mode.js', () => devMode);
 
 // Import after mock setup
 const { BaseManager } =
@@ -20,7 +20,7 @@ describe('BaseManager', () => {
   let spyError;
 
   beforeEach(() => {
-    constants.DEV_MODE = false;
+    devMode.DEV_MODE = false;
     spyLog = vi.spyOn(console, 'log').mockImplementation(() => {});
     spyWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     spyError = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -69,14 +69,14 @@ describe('BaseManager', () => {
 
   describe('logging methods', () => {
     it('error always logs to console.error', () => {
-      constants.DEV_MODE = false;
+      devMode.DEV_MODE = false;
       const manager = new BaseManager(makeCapabilities());
       manager.error('something broke');
       expect(spyError).toHaveBeenCalledWith('[BaseManager]', 'something broke');
     });
 
     it('error logs with the subclass name', () => {
-      constants.DEV_MODE = false;
+      devMode.DEV_MODE = false;
 
       class TestManager extends BaseManager {}
       const manager = new TestManager(makeCapabilities());
@@ -85,28 +85,28 @@ describe('BaseManager', () => {
     });
 
     it('log does not output when DEV_MODE is false', () => {
-      constants.DEV_MODE = false;
+      devMode.DEV_MODE = false;
       const manager = new BaseManager(makeCapabilities());
       manager.log('debug info');
       expect(spyLog).not.toHaveBeenCalled();
     });
 
     it('log outputs when DEV_MODE is true', () => {
-      constants.DEV_MODE = true;
+      devMode.DEV_MODE = true;
       const manager = new BaseManager(makeCapabilities());
       manager.log('debug info');
       expect(spyLog).toHaveBeenCalledWith('[BaseManager]', 'debug info');
     });
 
     it('warn does not output when DEV_MODE is false', () => {
-      constants.DEV_MODE = false;
+      devMode.DEV_MODE = false;
       const manager = new BaseManager(makeCapabilities());
       manager.warn('caution');
       expect(spyWarn).not.toHaveBeenCalled();
     });
 
     it('warn outputs when DEV_MODE is true', () => {
-      constants.DEV_MODE = true;
+      devMode.DEV_MODE = true;
       const manager = new BaseManager(makeCapabilities());
       manager.warn('caution');
       expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'caution');

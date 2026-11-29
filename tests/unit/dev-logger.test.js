@@ -16,7 +16,7 @@ describe('Dev Logger', () => {
   describe('when DEV_MODE is false', () => {
     beforeEach(async () => {
       vi.resetModules();
-      vi.doMock('../../src/game/constants.js', () => ({
+      vi.doMock('../../src/game/utils/dev-mode.js', () => ({
         DEV_MODE: false,
       }));
       const mod = await import('../../src/game/utils/dev-logger.js');
@@ -40,7 +40,7 @@ describe('Dev Logger', () => {
   describe('when DEV_MODE is true', () => {
     beforeEach(async () => {
       vi.resetModules();
-      vi.doMock('../../src/game/constants.js', () => ({
+      vi.doMock('../../src/game/utils/dev-mode.js', () => ({
         DEV_MODE: true,
       }));
       const mod = await import('../../src/game/utils/dev-logger.js');

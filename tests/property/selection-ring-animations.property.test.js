@@ -8,8 +8,8 @@ import {
   updateSelectionRingAnimations,
   updateCurrentSystemIndicator,
   getCurrentSystemIndicator,
-  _resetState,
-} from '../../src/game/engine/interaction.js';
+  startNewSelection,
+} from '../star-selection-test-utils.js';
 import { VISUAL_CONFIG, STARMAP_CONFIG } from '../../src/game/constants.js';
 
 const UNITS_PER_PX = 0.002;
@@ -40,7 +40,7 @@ describe('Selection Ring Animations - Property Tests', () => {
 
   afterEach(() => {
     deselectStar();
-    _resetState();
+    startNewSelection();
     scene.clear();
   });
 

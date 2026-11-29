@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   determineThreatLevel,
   determineInspectionSeverity,
-} from '../../src/game/utils/calculators.js';
+} from '../../src/game/utils/danger-utils.js';
 import {
   THREAT_LEVEL_CONFIG,
   INSPECTION_SEVERITY_CONFIG,

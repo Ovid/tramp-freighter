@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_STATE_MAP } from '@game/constants.js';
+import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 
 /**
  * Custom hook for subscribing to GameCoordinator events.

@@ -1,10 +1,6 @@
-import {
-  calculateBaseJumpTime,
-  NAVIGATION_CONFIG,
-  REPAIR_CONFIG,
-  SHIP_CONFIG,
-} from './constants.js';
+import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
 import { WORMHOLE_DATA } from './data/wormhole-data.js';
+import { calculateBaseJumpTime } from './utils/navigation-formulas.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
   getShortestPath,

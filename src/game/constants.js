@@ -9,8 +9,6 @@
  * The file is organized by domain with section headers for navigation.
  */
 
-import { now } from './utils/clock.js';
-
 /**
  * System IDs for key locations
  */
@@ -163,69 +161,6 @@ export const NAVIGATION_CONFIG = {
     HIGH: 20, // Fuel remaining above this = safe
   },
 };
-
-/**
- * Calculate distance from Sol to a star system
- * Uses the standard Euclidean distance formula with coordinate scaling
- *
- * Coordinates are stored in map units. Multiply by LY_PER_UNIT to get light-years.
- * This is a fundamental game mechanic used for fuel pricing, navigation, and future features.
- *
- * @param {Object} system - Star system with x, y, z coordinates
- * @returns {number} Distance in light years
- */
-export function calculateDistanceFromSol(system) {
-  const r = Math.hypot(system.x, system.y, system.z);
-  return r * NAVIGATION_CONFIG.LY_PER_UNIT;
-}
-
-/**
- * Station fuel price per percentage point: core systems are cheapest, and
- * fuel gets dearer the further a system is from Sol.
- *
- * @param {number} systemId
- * @param {Array} starData
- * @returns {number}
- */
-export function getFuelPricePerPercent(systemId, starData) {
-  if (FUEL_PRICING_CONFIG.CORE_SYSTEMS.IDS.includes(systemId)) {
-    return FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT;
-  }
-
-  const system = starData.find((s) => s.id === systemId);
-  if (!system) {
-    return FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT;
-  }
-
-  const distanceFromSol = calculateDistanceFromSol(system);
-
-  if (distanceFromSol < FUEL_PRICING_CONFIG.INNER_SYSTEMS.DISTANCE_THRESHOLD) {
-    return FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT;
-  }
-
-  if (
-    distanceFromSol < FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.DISTANCE_THRESHOLD
-  ) {
-    return FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_PERCENT;
-  }
-
-  return FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT;
-}
-
-/**
- * Calculate base jump time from distance in light-years.
- * Single source of truth for the jump-time formula used by NavigationSystem,
- * wormhole-graph, and mission-generator.
- *
- * @param {number} distanceLY - Distance in light years
- * @returns {number} Jump time in days (integer, minimum 1)
- */
-export function calculateBaseJumpTime(distanceLY) {
-  return Math.max(
-    NAVIGATION_CONFIG.MIN_JUMP_DAYS,
-    Math.ceil(distanceLY * NAVIGATION_CONFIG.DAYS_PER_LY)
-  );
-}
 
 /**
  * Ship Configuration
@@ -619,52 +554,6 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   autoRotationSpeed: null, // degrees per second; null = not chosen yet
   restrictedExplained: false, // the trade panel's restricted goods hint was dismissed
 });
-
-/**
- * Development mode flag. Set once at startup by initDevMode().
- */
-export let DEV_MODE = false;
-
-/**
- * Enable dev mode when a dev build can fetch a .dev file (gitignored, at the
- * repo root).
- *
- * Production builds never probe: what a host happens to serve at .dev must
- * not hand players the admin panel. Call this before rendering the app.
- *
- * @returns {Promise<boolean>} True if dev mode is enabled
- */
-export async function initDevMode() {
-  if (!import.meta.env.DEV) {
-    DEV_MODE = false;
-    return false;
-  }
-  try {
-    // Add cache-busting query parameter to ensure fresh check
-    // This prevents browser from caching the .dev file existence check
-    const url = `.dev?t=${now()}`;
-    const response = await fetch(url, {
-      cache: 'no-store',
-    });
-
-    // Check if response is actually the .dev file, not an HTML fallback
-    // Vite's dev server might return index.html for 404s (SPA fallback)
-    const contentType = response.headers.get('content-type') || '';
-    const isHtmlFallback = contentType.includes('text/html');
-
-    // Dev mode is enabled only if:
-    // 1. Response is OK (200)
-    // 2. Response is NOT an HTML fallback (which would indicate 404 with SPA fallback)
-    DEV_MODE = response.ok && !isHtmlFallback;
-
-    return DEV_MODE;
-  } catch {
-    // .dev file not found or fetch failed - dev mode disabled
-    // This is expected in production and when .dev file doesn't exist
-    DEV_MODE = false;
-    return false;
-  }
-}
 
 /**
  * Save format version. Drives save migration and compatibility checks, so
@@ -2160,83 +2049,6 @@ export const EVENT_NAMES = Object.freeze({
   SAVES_SUSPENDED: 'savesSuspended',
   UNEXPECTED_ERROR: 'unexpectedError',
 });
-
-/**
- * Declarative mapping from event names to state extraction functions.
- *
- * Each entry maps an EVENT_NAME to a function (state) => value that extracts
- * the relevant slice of game state for that event. Used by useGameEvent to
- * initialize component state from the current game state.
- *
- * Events NOT listed here are "direct-data" events: they pass data through
- * the event payload rather than extracting from state (e.g., ENCOUNTER_TRIGGERED,
- * CONDITION_WARNING, SAVE_FAILED, SAVES_SUSPENDED, UNEXPECTED_ERROR, animation/signal events).
- */
-export const EVENT_STATE_MAP = {
-  // Player resources
-  [EVENT_NAMES.CREDITS_CHANGED]: (state) => state.player.credits,
-  [EVENT_NAMES.DEBT_CHANGED]: (state) => state.player.debt,
-  [EVENT_NAMES.FINANCE_CHANGED]: (state) => state.player.finance || null,
-
-  // Ship systems
-  [EVENT_NAMES.FUEL_CHANGED]: (state) => state.ship.fuel,
-  [EVENT_NAMES.SHIP_CONDITION_CHANGED]: (state) => ({
-    hull: state.ship.hull,
-    engine: state.ship.engine,
-    lifeSupport: state.ship.lifeSupport,
-  }),
-  [EVENT_NAMES.SHIP_NAME_CHANGED]: (state) => state.ship.name,
-
-  // Cargo & inventory
-  [EVENT_NAMES.CARGO_CHANGED]: (state) => state.ship.cargo,
-  [EVENT_NAMES.CARGO_CAPACITY_CHANGED]: (state) => state.ship.cargoCapacity,
-  [EVENT_NAMES.FUEL_CAPACITY_CHANGED]: (state) => state.ship.fuelCapacity,
-  [EVENT_NAMES.HIDDEN_CARGO_CHANGED]: (state) => state.ship.hiddenCargo,
-
-  // Navigation & location
-  [EVENT_NAMES.LOCATION_CHANGED]: (state) => state.player.currentSystem,
-  [EVENT_NAMES.CURRENT_SYSTEM_CHANGED]: (state) => state.player.currentSystem,
-
-  // Time & events
-  [EVENT_NAMES.TIME_CHANGED]: (state) => state.player.daysElapsed,
-  [EVENT_NAMES.ACTIVE_EVENTS_CHANGED]: (state) => state.world.activeEvents,
-
-  // Economy & trading
-  [EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED]: (state) => state.world.priceKnowledge,
-
-  // Upgrades & quirks
-  [EVENT_NAMES.UPGRADES_CHANGED]: (state) => state.ship.upgrades,
-  [EVENT_NAMES.QUIRKS_CHANGED]: (state) => state.ship.quirks,
-
-  // Dialogue & NPCs
-  [EVENT_NAMES.DIALOGUE_CHANGED]: (state) => state.dialogue,
-  [EVENT_NAMES.NPCS_CHANGED]: (state) => state.npcs || {},
-
-  // Factions & karma
-  [EVENT_NAMES.FACTION_REP_CHANGED]: (state) => state.player.factions || {},
-  [EVENT_NAMES.KARMA_CHANGED]: (state) => state.player.karma || 0,
-
-  // Missions & quests
-  [EVENT_NAMES.MISSIONS_CHANGED]: (state) =>
-    state.missions || {
-      active: [],
-      completed: [],
-      failed: [],
-      board: [],
-      boardLastRefresh: 0,
-      pendingFailureNotices: [],
-    },
-  [EVENT_NAMES.QUEST_CHANGED]: (state) => state.quests || {},
-
-  // Intelligence
-  [EVENT_NAMES.INTELLIGENCE_CHANGED]: (state) => state.world.intelligence || {},
-
-  // Achievements
-  [EVENT_NAMES.ACHIEVEMENTS_CHANGED]: (state) => state.achievements || {},
-
-  // Preferences
-  [EVENT_NAMES.PREFERENCES_CHANGED]: (state) => state.preferences || {},
-};
 
 export const CREDITS_CONFIG = Object.freeze({
   SCROLL_SPEED_PX_PER_SEC: 25,

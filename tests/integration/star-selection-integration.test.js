@@ -7,8 +7,8 @@ import {
   getSelectedStar,
   updateCurrentSystemIndicator,
   getCurrentSystemIndicator,
-  _resetState,
-} from '../../src/game/engine/interaction.js';
+  startNewSelection,
+} from '../star-selection-test-utils.js';
 
 describe('Star Selection Integration', () => {
   let scene, camera, stars;
@@ -45,7 +45,7 @@ describe('Star Selection Integration', () => {
 
   afterEach(() => {
     deselectStar();
-    _resetState();
+    startNewSelection();
     scene.clear();
   });
 
