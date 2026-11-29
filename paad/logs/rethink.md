@@ -508,3 +508,22 @@ purpose", were stated before the full path was traced).
   comment, commit or doc says why.
 - When correcting someone's list, sweep for it yourself (`grep "disabled={"`)
   rather than only auditing the entries they gave.
+
+## 2026-11-29: F-18, making dialogue synchronous
+
+**What went wrong in the proposal:**
+- It claimed tests that `await startDialogue(...)` would keep passing
+  because awaiting a plain value works. That was true for direct callers, but
+  four panel tests mock the facade with `mockRejectedValue`. Once the hook is
+  sync, its try/catch no longer catches a rejected promise.
+- It said option 2 had "no advantage" without probing. Option 2 does avoid
+  one extra `onClose` when a stale saved dialogue meets a failed start.
+
+**Guidance for future sessions:**
+- When changing a function from async to sync, grep the tests for
+  `mockRejectedValue`/`mockResolvedValue` on it, not just for `await`.
+  Mocks encode the old return type.
+- Say "no difference found" only after running at least one edge case that
+  separates the options; otherwise say "unchecked".
+- A comment that justifies code by pointing at a backlog entry goes stale
+  when the entry is resolved. Check that the entry still exists.
