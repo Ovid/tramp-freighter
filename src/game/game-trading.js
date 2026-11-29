@@ -1,8 +1,5 @@
-import {
-  BASE_PRICES,
-  calculateDistanceFromSol,
-  ECONOMY_CONFIG,
-} from './constants.js';
+import { BASE_PRICES, ECONOMY_CONFIG } from './constants.js';
+import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
 
 /**
  * TradingSystem - Handles commodity trading, price calculations, and cargo management

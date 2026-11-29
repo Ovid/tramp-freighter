@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { calculateDistanceFromSol } from '@game/constants';
 import { EVENT_NAMES } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data';
 import { getNPCsAtSystem } from '@game/game-npcs';
+import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';

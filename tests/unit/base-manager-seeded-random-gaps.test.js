@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ── BaseManager: mock DEV_MODE so we can toggle it per test ──
-const constants = vi.hoisted(() => ({ DEV_MODE: false }));
-// Keep the real constants (SeededRandom needs them) on the same mutable object.
-vi.mock('../../src/game/constants.js', async (importOriginal) =>
-  Object.assign(constants, await importOriginal(), { DEV_MODE: false })
+const devMode = vi.hoisted(() => ({ DEV_MODE: false }));
+// Keep the real dev-mode exports on the same mutable object.
+vi.mock('../../src/game/utils/dev-mode.js', async (importOriginal) =>
+  Object.assign(devMode, await importOriginal(), { DEV_MODE: false })
 );
 
 const { BaseManager } =
@@ -33,7 +33,7 @@ describe('BaseManager log/warn gap coverage', () => {
   let spyLog;
   let spyWarn;
   beforeEach(() => {
-    constants.DEV_MODE = false;
+    devMode.DEV_MODE = false;
     spyLog = vi.spyOn(console, 'log').mockImplementation(() => {});
     spyWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -47,14 +47,14 @@ describe('BaseManager log/warn gap coverage', () => {
 
   describe('log()', () => {
     it('calls console.log with class name prefix when DEV_MODE is true', () => {
-      constants.DEV_MODE = true;
+      devMode.DEV_MODE = true;
       const manager = new BaseManager(makeCapabilities());
       manager.log('hello', 123);
       expect(spyLog).toHaveBeenCalledWith('[BaseManager]', 'hello', 123);
     });
 
     it('calls console.log with subclass name when DEV_MODE is true', () => {
-      constants.DEV_MODE = true;
+      devMode.DEV_MODE = true;
       class ShipManager extends BaseManager {}
       const manager = new ShipManager(makeCapabilities());
       manager.log('fuel low');
@@ -62,7 +62,7 @@ describe('BaseManager log/warn gap coverage', () => {
     });
 
     it('does NOT call console.log when DEV_MODE is false', () => {
-      constants.DEV_MODE = false;
+      devMode.DEV_MODE = false;
       const manager = new BaseManager(makeCapabilities());
       manager.log('should be silent');
       expect(spyLog).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe('BaseManager log/warn gap coverage', () => {
 
   describe('warn()', () => {
     it('calls console.warn with class name prefix when DEV_MODE is true', () => {
-      constants.DEV_MODE = true;
+      devMode.DEV_MODE = true;
       const manager = new BaseManager(makeCapabilities());
       manager.warn('danger', { detail: 'low fuel' });
       expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'danger', {
@@ -82,7 +82,7 @@ describe('BaseManager log/warn gap coverage', () => {
     });
 
     it('calls console.warn with subclass name when DEV_MODE is true', () => {
-      constants.DEV_MODE = true;
+      devMode.DEV_MODE = true;
       class TradingManager extends BaseManager {}
       const manager = new TradingManager(makeCapabilities());
       manager.warn('price spike');
@@ -90,7 +90,7 @@ describe('BaseManager log/warn gap coverage', () => {
     });
 
     it('does NOT call console.warn when DEV_MODE is false', () => {
-      constants.DEV_MODE = false;
+      devMode.DEV_MODE = false;
       const manager = new BaseManager(makeCapabilities());
       manager.warn('should be silent');
       expect(spyWarn).not.toHaveBeenCalled();

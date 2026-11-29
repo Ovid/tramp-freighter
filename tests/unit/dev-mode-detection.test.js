@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { initDevMode } from '../../src/game/constants';
+import { initDevMode } from '../../src/game/utils/dev-mode.js';
 
 describe('Dev Mode Detection', () => {
   let originalFetch;

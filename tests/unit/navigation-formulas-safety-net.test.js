@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateBaseJumpTime,
   getFuelPricePerPercent,
-} from '../../src/game/constants.js';
+} from '../../src/game/utils/navigation-formulas.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 // Pins the fuel price bands and the jump-time formula wherever they live.

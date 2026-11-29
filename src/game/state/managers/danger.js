@@ -1,6 +1,5 @@
 import {
   ALPHA_CENTAURI_SYSTEM_ID,
-  calculateDistanceFromSol,
   DANGER_CONFIG,
   EVENT_NAMES,
   FACTION_CONFIG,
@@ -9,6 +8,7 @@ import {
   RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
+import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 
 import { BaseManager } from './base-manager.js';
 

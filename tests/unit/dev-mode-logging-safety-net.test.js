@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { initDevMode } from '../../src/game/constants.js';
+import { initDevMode } from '../../src/game/utils/dev-mode.js';
 import { devLog, devWarn } from '../../src/game/utils/dev-logger.js';
 
 function fetchReturning(ok, contentType) {

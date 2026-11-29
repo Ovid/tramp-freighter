@@ -6,10 +6,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import {
-  calculateDistanceFromSol,
-  NAVIGATION_CONFIG,
-} from '../../src/game/constants.js';
+import { NAVIGATION_CONFIG } from '../../src/game/constants.js';
+import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
 
 // Sample of known nearby stars with their real-world distances

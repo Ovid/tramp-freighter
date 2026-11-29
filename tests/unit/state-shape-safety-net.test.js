@@ -7,11 +7,8 @@ import {
 } from '@game/state/state-validators.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import {
-  EVENT_NAMES,
-  EVENT_STATE_MAP,
-  SAVE_FORMAT_VERSION,
-} from '@game/constants.js';
+import { EVENT_NAMES, SAVE_FORMAT_VERSION } from '@game/constants.js';
+import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 import { createRealGame } from '../test-utils.js';
 
 // Pins the behaviour that the default state shape, the load-time re-emit and

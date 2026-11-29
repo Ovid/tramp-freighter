@@ -412,9 +412,9 @@ How it is built:
   - `src/game/utils/calculators.js:19-115`.
 - **Found by:** Structure & Boundaries
 - **Status:** Partially fixed
-- **Status reason:** Starmap selection state is now per map: `createStarSelection()` in `interaction.js` closes over the state, `StarMapCanvas` creates one per mount, and `_resetState` is gone. The `constants.js` and `calculators.js` parts remain.
+- **Status reason:** Starmap selection state is now per map: `createStarSelection()` in `interaction.js` closes over the state, `StarMapCanvas` creates one per mount, and `_resetState` is gone (697f3e76). The navigation formulas moved to `src/game/utils/navigation-formulas.js`, the dev-mode flag and check to `src/game/utils/dev-mode.js`, and `EVENT_STATE_MAP` to `src/game/state/event-state-map.js`, so `constants.js` holds only data and imports nothing. The `calculators.js` part remains.
 - **Status date:** 2026-11-29 22:29 UTC
-- **Status commit:** be592c71
+- **Status commit:** 697f3e76 (selection state); constants split recorded with the next F-17 commit
 
 ### [F-18] Dead and vestigial code, some of it hidden from the dead-code tool
 - **Category:** 31 Dead code / unused dependencies (also 7, 8, 32)

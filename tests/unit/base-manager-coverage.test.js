@@ -37,7 +37,7 @@ describe('BaseManager coverage', () => {
 
   describe('log', () => {
     it('logs with class name prefix in dev mode', () => {
-      // DEV_MODE is imported from constants, may not be true in test
+      // DEV_MODE comes from dev-mode.js, may not be true in test
       // Just verify it doesn't throw
       expect(() => manager.log('test message')).not.toThrow();
     });

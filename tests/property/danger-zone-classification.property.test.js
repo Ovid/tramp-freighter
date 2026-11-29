@@ -8,10 +8,8 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import {
-  DANGER_CONFIG,
-  calculateDistanceFromSol,
-} from '../../src/game/constants.js';
+import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Danger Zone Classification Properties', () => {

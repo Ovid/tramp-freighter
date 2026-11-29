@@ -1,4 +1,4 @@
-import { DEV_MODE } from '@game/constants.js';
+import { DEV_MODE } from '@game/utils/dev-mode.js';
 
 /**
  * Log to console only when DEV_MODE is enabled (a dev build with a .dev file).

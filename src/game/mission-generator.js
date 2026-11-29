@@ -1,5 +1,4 @@
 import {
-  calculateBaseJumpTime,
   COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
@@ -8,6 +7,7 @@ import {
 } from './constants.js';
 import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import { calculateSystemPrices } from './utils/calculators.js';
+import { calculateBaseJumpTime } from './utils/navigation-formulas.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,

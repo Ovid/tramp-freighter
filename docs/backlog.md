@@ -310,7 +310,7 @@ Found during rethink on `paad/code-reviews/ovid-architecture-2026-11-27-18-12-55
 ## Two synced events are never emitted, so the negotiation intel offer never appears
 
 `CURRENT_SYSTEM_CHANGED` and `INTELLIGENCE_CHANGED` have entries in
-`EVENT_STATE_MAP` (`src/game/constants.js`), but nothing in `src` emits them.
+`EVENT_STATE_MAP` (`src/game/state/event-state-map.js`), but nothing in `src` emits them.
 `InspectionPanel.jsx:36` reads `CURRENT_SYSTEM_CHANGED`, so it gets the value
 at mount and never updates after that. Nothing writes `state.world.intelligence`
 either, so `NegotiationPanel.jsx:51` (`hasIntelligence`) is always false and

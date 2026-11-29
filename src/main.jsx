@@ -5,12 +5,12 @@ import App from './App';
 import { GameProvider } from './context/GameContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { registerErrorReporting } from './error-reporting';
-import { initDevMode } from './game/constants';
 import { STAR_DATA } from './game/data/star-data';
 import { WORMHOLE_DATA } from './game/data/wormhole-data';
 import { NavigationSystem } from './game/game-navigation';
 import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
+import { initDevMode } from './game/utils/dev-mode.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
