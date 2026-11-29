@@ -260,6 +260,29 @@ export class DebtManager extends BaseManager {
     return { success: true, amount: actualPayment, fee };
   }
 
+  /**
+   * Returns whether makePayment(amount) would pay all of `amount` (capped
+   * at the debt) plus its fee, and why not. Refuses where quotePayment
+   * would shrink the payment to fit, so a button can pay what its label
+   * says.
+   *
+   * @param {number} amount - Requested payment
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validatePayment(amount) {
+    const quote = this.quotePayment(amount);
+    if (quote.success === false) {
+      return { valid: false, reason: quote.reason };
+    }
+    if (quote.amount < Math.min(amount, this.getDebt())) {
+      return {
+        valid: false,
+        reason: 'Not enough credits for this payment and its fee',
+      };
+    }
+    return { valid: true, reason: null };
+  }
+
   makePayment(amount) {
     const quote = this.quotePayment(amount);
     if (!quote.success) {

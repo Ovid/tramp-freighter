@@ -198,7 +198,7 @@ Encounter choices differ in one way. An encounter result's `success` already say
 
 The refuel panel also gates Confirm on the game's `validateRefuel`, but the property test does not cover it.
 
-One known exception remains, on purpose. `FinancePanel` disables a payment tier when the player can't cover the amount plus its fee. The game's `quotePayment` would instead shrink the payment to fit and accept it, so the button would pay a different amount than its label shows. `tests/integration/finance-fee-safety-net.integration.test.jsx` pins this.
+The finance panel's payment buttons follow a variant. `makeDebtPayment` does not refuse a payment the player can't cover with its fee; it shrinks the payment to fit. A tier button must pay the amount on its label, so it uses `validateDebtPayment`, which says yes only when the payment would go through in full. The property test pins that meaning.
 
 Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. Repair and info broker panels also work out the NPC discount themselves and pass it in; the game trusts that value.
 

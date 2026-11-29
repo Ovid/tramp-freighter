@@ -33,6 +33,7 @@ export function FinancePanel({ onClose }) {
     makeDebtPayment,
     quoteDebtPayment,
     getDebtPaymentFee,
+    validateDebtPayment,
   } = useGameAction();
 
   const [message, setMessage] = useState(null);
@@ -155,7 +156,7 @@ export function FinancePanel({ onClose }) {
                   <button
                     key={amount}
                     className="station-btn"
-                    disabled={credits < payAmount + fee || debtInfo.debt === 0}
+                    disabled={!validateDebtPayment(payAmount).valid}
                     onClick={() => handlePayment(payAmount)}
                   >
                     Pay ₡{payAmount}

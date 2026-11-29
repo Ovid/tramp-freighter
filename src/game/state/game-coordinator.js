@@ -1208,6 +1208,10 @@ export class GameCoordinator {
     return this.debtManager.makePayment(amount);
   }
 
+  validateDebtPayment(amount) {
+    return this.debtManager.validatePayment(amount);
+  }
+
   quoteDebtPayment(amount) {
     return this.debtManager.quotePayment(amount);
   }

@@ -10,6 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
+  COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
   DISTRESS_CONFIG,
   FAILURE_CONFIG,
@@ -242,6 +243,43 @@ describe('Property: check matches action', () => {
         };
       }
     );
+  });
+
+  // makePayment shrinks a payment to fit rather than refusing it, so the
+  // check's yes means "pays exactly this", and its no means "would not"
+  it('validateDebtPayment is yes exactly when makeDebtPayment pays in full', () => {
+    const seen = { allowed: 0, refused: 0 };
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...COLE_DEBT_CONFIG.PAYMENT_TIERS),
+        fc.integer({ min: 0, max: 2000 }),
+        fc.integer({ min: 0, max: 1500 }),
+        fc.boolean(),
+        (amount, credits, debt, early) => {
+          const game = createTestGame();
+          game.state.player.credits = credits;
+          game.state.player.debt = debt;
+          game.state.player.finance.lastBorrowDay = early
+            ? game.state.player.daysElapsed
+            : null;
+          const full = Math.min(amount, debt);
+          const fee = game.getDebtPaymentFee(full);
+
+          const check = game.validateDebtPayment(amount);
+          const result = game.makeDebtPayment(amount);
+          const paidInFull =
+            result.success &&
+            debt - game.state.player.debt === full &&
+            credits - game.state.player.credits === full + fee;
+
+          expect(paidInFull).toBe(check.valid);
+          seen[check.valid ? 'allowed' : 'refused'] += 1;
+        }
+      ),
+      { numRuns: 300 }
+    );
+    expect(seen.allowed).toBeGreaterThan(0);
+    expect(seen.refused).toBeGreaterThan(0);
   });
 
   it('validateAcceptMission agrees with acceptMission', () => {

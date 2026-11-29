@@ -528,6 +528,7 @@ describe('Domain Action Hooks', () => {
       'getDebtPaymentFee',
       'makeDebtPayment',
       'quoteDebtPayment',
+      'validateDebtPayment',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -619,6 +620,7 @@ describe('Domain Action Hooks', () => {
         'validateAcceptMission',
         'validateBuy',
         'validateCannibalize',
+        'validateDebtPayment',
         'validateEmergencyPatch',
         'validateIntelligencePurchase',
         'validateMoveToHidden',

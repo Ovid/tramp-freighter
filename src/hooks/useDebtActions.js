@@ -17,6 +17,7 @@ export function useDebtActions() {
       makeDebtPayment: (amount) => game.makeDebtPayment(amount),
       quoteDebtPayment: (amount) => game.quoteDebtPayment(amount),
       getDebtPaymentFee: (amount) => game.getDebtPaymentFee(amount),
+      validateDebtPayment: (amount) => game.validateDebtPayment(amount),
     }),
     [game]
   );
