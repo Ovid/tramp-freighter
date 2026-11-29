@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
   COMMODITY_TYPES,
   EVENT_NAMES,
   RESTRICTED_GOODS_CONFIG,
-  SHIP_CONFIG,
   TRADE_CONFIG,
   UI_CONFIG,
 } from '@game/constants.js';
@@ -21,11 +20,9 @@ import { useTradeActions } from '@hooks/useTradeActions';
 import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
 
 import {
-  calculateMaxBuyQuantity,
   calculateProfit,
   formatCargoAge,
   formatProfitText,
-  validateBuy,
 } from './tradeUtils';
 
 /**
@@ -45,20 +42,38 @@ export function TradePanel({ onClose }) {
 
   // Subscribe to relevant game events
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  // Unread below, but the trade checks depend on credits and on passenger
+  // space, so these changes have to re-render the panel
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get trade actions from domain hook
-  const { buyGood, sellGood, recordVisitedPrices, getCurrentSystemPrices } =
-    useTradeActions();
+  const {
+    buyGood,
+    validateBuy,
+    getMaxBuyQuantity,
+    sellGood,
+    validateSell,
+    getCargoUsed,
+    getCargoRemaining,
+    recordVisitedPrices,
+    getCurrentSystemPrices,
+  } = useTradeActions();
 
   // Get ship actions for hidden cargo transfers
-  const { moveToHiddenCargo, moveToRegularCargo } = useShipActions();
+  const {
+    moveToHiddenCargo,
+    validateMoveToHidden,
+    moveToRegularCargo,
+    validateMoveToRegular,
+    getHiddenCargoCapacity,
+    getHiddenCargoRemaining,
+  } = useShipActions();
 
   // Update price knowledge when panel opens (records "Visited" data)
   useEffect(() => {
@@ -84,18 +99,9 @@ export function TradePanel({ onClose }) {
   const safeHiddenCargo = hiddenCargo ?? [];
   const safeCargo = cargo ?? [];
 
-  // Calculate cargo capacity including passenger space
-  const tradeCargoUsed = safeCargo.reduce((sum, stack) => sum + stack.qty, 0);
-
-  const passengerSpace = useMemo(() => {
-    if (!missions || !missions.active) return 0;
-    return missions.active
-      .filter((m) => m.type === 'passenger' && m.requirements?.cargoSpace)
-      .reduce((sum, m) => sum + m.requirements.cargoSpace, 0);
-  }, [missions]);
-
-  const cargoUsed = tradeCargoUsed + passengerSpace;
-  const cargoRemaining = safeCargoCapacity - cargoUsed;
+  // Passenger space counts against the hold
+  const cargoUsed = getCargoUsed();
+  const cargoRemaining = getCargoRemaining();
 
   // Check for Smuggler's Panels upgrade
   const hasSmugglersPanel = safeUpgrades.includes('smuggler_panels');
@@ -103,10 +109,8 @@ export function TradePanel({ onClose }) {
     (sum, stack) => sum + stack.qty,
     0
   );
-  const hiddenCargoCapacity = hasSmugglersPanel
-    ? SHIP_CONFIG.UPGRADES.smuggler_panels.effects.hiddenCargoCapacity
-    : 0;
-  const hiddenCargoRemaining = hiddenCargoCapacity - hiddenCargoUsed;
+  const hiddenCargoCapacity = getHiddenCargoCapacity();
+  const hiddenCargoRemaining = getHiddenCargoRemaining();
 
   // Local state for hidden cargo section toggle
   const [hiddenCargoCollapsed, setHiddenCargoCollapsed] = useState(false);
@@ -130,52 +134,13 @@ export function TradePanel({ onClose }) {
   // Get locked prices for current system (prevents intra-system arbitrage)
   const currentSystemPrices = getCurrentSystemPrices();
 
-  // Create state object for validation functions using Bridge Pattern data
-  const state = {
-    player: { credits },
-    ship: {
-      cargo: safeCargo,
-      cargoCapacity: safeCargoCapacity,
-      upgrades: safeUpgrades,
-    },
-    missions: missions || { active: [] },
-  };
-
-  const handleBuyGood = (goodType, quantity) => {
-    const purchaseOutcome = buyGood(goodType, quantity);
-
-    if (!purchaseOutcome.success) {
-      throw new Error(`Purchase failed: ${purchaseOutcome.reason}`);
-    }
-  };
-
   const handleSellStack = (stackIndex, quantity) => {
     const saleOutcome = sellGood(stackIndex, quantity);
-
-    if (!saleOutcome.success) {
-      throw new Error(`Sale failed: ${saleOutcome.reason}`);
-    }
 
     if (saleOutcome.withheld > 0) {
       setSaleFeedback(
         `Revenue: ₡${saleOutcome.totalRevenue.toLocaleString()} · Cole's cut: -₡${saleOutcome.withheld.toLocaleString()} · You receive: ₡${saleOutcome.playerReceives.toLocaleString()} (does not reduce your debt)`
       );
-    }
-  };
-
-  const handleMoveToHidden = (stackIndex, quantity) => {
-    const result = moveToHiddenCargo(stackIndex, quantity);
-
-    if (!result.success) {
-      throw new Error(`Transfer failed: ${result.reason}`);
-    }
-  };
-
-  const handleMoveToRegular = (stackIndex, quantity) => {
-    const result = moveToRegularCargo(stackIndex, quantity);
-
-    if (!result.success) {
-      throw new Error(`Transfer failed: ${result.reason}`);
     }
   };
 
@@ -203,8 +168,8 @@ export function TradePanel({ onClose }) {
             {COMMODITY_TYPES.map((goodType) => {
               const price = currentSystemPrices[goodType];
 
-              const maxQuantity = calculateMaxBuyQuantity(price, state);
-              const validation = validateBuy(goodType, 1, price, state);
+              const maxQuantity = getMaxBuyQuantity(goodType);
+              const validation = validateBuy(goodType, 1);
               const isRestricted = isGoodRestrictedInZone(
                 goodType,
                 dangerZone,
@@ -247,27 +212,27 @@ export function TradePanel({ onClose }) {
                   <div className="good-actions">
                     <button
                       className="buy-btn"
-                      disabled={credits < price || cargoRemaining < 1}
-                      onClick={() => handleBuyGood(goodType, 1)}
+                      disabled={!validation.valid}
+                      onClick={() => buyGood(goodType, 1)}
                     >
                       Buy 1
                     </button>
                     <button
                       className="buy-btn"
                       disabled={
-                        credits < price * TRADE_CONFIG.QUICK_BUY_QUANTITY ||
-                        cargoRemaining < TRADE_CONFIG.QUICK_BUY_QUANTITY
+                        !validateBuy(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
+                          .valid
                       }
                       onClick={() =>
-                        handleBuyGood(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
+                        buyGood(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
                       }
                     >
                       Buy {TRADE_CONFIG.QUICK_BUY_QUANTITY}
                     </button>
                     <button
                       className="buy-btn"
-                      disabled={maxQuantity < 1}
-                      onClick={() => handleBuyGood(goodType, maxQuantity)}
+                      disabled={!validateBuy(goodType, maxQuantity).valid}
+                      onClick={() => buyGood(goodType, maxQuantity)}
                     >
                       Buy Max
                     </button>
@@ -352,13 +317,14 @@ export function TradePanel({ onClose }) {
                           <>
                             <button
                               className="sell-btn"
-                              disabled={stack.qty < 1}
+                              disabled={!validateSell(index, 1).valid}
                               onClick={() => handleSellStack(index, 1)}
                             >
                               Sell 1
                             </button>
                             <button
                               className="sell-btn"
+                              disabled={!validateSell(index, stack.qty).valid}
                               onClick={() => handleSellStack(index, stack.qty)}
                             >
                               Sell All ({stack.qty})
@@ -370,10 +336,15 @@ export function TradePanel({ onClose }) {
                       {hasSmugglersPanel && (
                         <button
                           className="transfer-btn"
-                          disabled={hiddenCargoRemaining <= 0}
+                          disabled={
+                            !validateMoveToHidden(
+                              index,
+                              Math.min(stack.qty, hiddenCargoRemaining)
+                            ).valid
+                          }
                           onClick={() =>
                             // Move what fits rather than failing outright
-                            handleMoveToHidden(
+                            moveToHiddenCargo(
                               index,
                               Math.min(stack.qty, hiddenCargoRemaining)
                             )
@@ -466,9 +437,14 @@ export function TradePanel({ onClose }) {
                         <div className="stack-actions">
                           <button
                             className="transfer-btn"
-                            disabled={cargoRemaining <= 0}
+                            disabled={
+                              !validateMoveToRegular(
+                                index,
+                                Math.min(stack.qty, cargoRemaining)
+                              ).valid
+                            }
                             onClick={() =>
-                              handleMoveToRegular(
+                              moveToRegularCargo(
                                 index,
                                 Math.min(stack.qty, cargoRemaining)
                               )

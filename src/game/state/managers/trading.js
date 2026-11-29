@@ -29,6 +29,58 @@ export class TradingManager extends BaseManager {
   }
 
   /**
+   * Returns whether buyGood would accept `quantity` units of `goodType`, and
+   * why not.
+   *
+   * @param {string} goodType - Commodity to buy
+   * @param {number} quantity - Units to buy
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateBuy(goodType, quantity) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return {
+        valid: false,
+        reason: 'Quantity must be a positive whole number',
+      };
+    }
+
+    const price = this.getCurrentSystemPrices()[goodType];
+    // A missing price would write NaN into credits permanently
+    if (!Number.isFinite(price)) {
+      return { valid: false, reason: 'This good has no market price' };
+    }
+
+    if (quantity * price > this.capabilities.getCredits()) {
+      return { valid: false, reason: 'Insufficient credits' };
+    }
+
+    if (quantity > this.capabilities.getCargoRemaining()) {
+      return { valid: false, reason: 'Not enough cargo space' };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
+   * Returns the most units of `goodType` the player can afford and fit, or 0
+   * when the good has no market price.
+   *
+   * @param {string} goodType - Commodity to buy
+   * @returns {number}
+   */
+  getMaxBuyQuantity(goodType) {
+    const price = this.getCurrentSystemPrices()[goodType];
+    if (!Number.isFinite(price) || price <= 0) return 0;
+    return Math.max(
+      0,
+      Math.min(
+        Math.floor(this.capabilities.getCredits() / price),
+        this.capabilities.getCargoRemaining()
+      )
+    );
+  }
+
+  /**
    * Execute a purchase transaction at the system's locked market price.
    *
    * The price is read here rather than taken from the caller, so the charge
@@ -39,31 +91,14 @@ export class TradingManager extends BaseManager {
    * @returns {{success: boolean, reason?: string}}
    */
   buyGood(goodType, quantity) {
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      return {
-        success: false,
-        reason: 'Quantity must be a positive whole number',
-      };
+    const validation = this.validateBuy(goodType, quantity);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
     }
 
     const price = this.getCurrentSystemPrices()[goodType];
-    // A missing price would write NaN into credits permanently
-    if (!Number.isFinite(price)) {
-      return { success: false, reason: 'This good has no market price' };
-    }
-
     const credits = this.capabilities.getCredits();
-    const cargoSpace = this.capabilities.getCargoRemaining();
     const totalCost = quantity * price;
-
-    // Validate purchase constraints
-    if (totalCost > credits) {
-      return { success: false, reason: 'Insufficient credits' };
-    }
-
-    if (quantity > cargoSpace) {
-      return { success: false, reason: 'Not enough cargo space' };
-    }
 
     // Pass current system and day for purchase metadata
     const currentSystemId = this.capabilities.getCurrentSystem();
@@ -96,6 +131,44 @@ export class TradingManager extends BaseManager {
   }
 
   /**
+   * Returns whether sellGood would accept these arguments, and why not.
+   *
+   * @param {number} stackIndex - Index of the stack in the ship's cargo
+   * @param {number} quantity - Units to sell
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateSell(stackIndex, quantity) {
+    const cargo = this.capabilities.getShipCargo();
+
+    if (stackIndex < 0 || stackIndex >= cargo.length) {
+      return { valid: false, reason: 'Invalid cargo stack' };
+    }
+
+    const stack = cargo[stackIndex];
+
+    // Prevent players from selling cargo assigned to active missions
+    if (stack.missionId) {
+      return { valid: false, reason: 'Mission cargo cannot be sold' };
+    }
+
+    if (quantity <= 0) {
+      return { valid: false, reason: 'Quantity must be positive' };
+    }
+
+    const salePrice = this.getCurrentSystemPrices()[stack.good];
+    // A missing price would write NaN into credits permanently
+    if (!Number.isFinite(salePrice)) {
+      return { valid: false, reason: 'This good has no market price' };
+    }
+
+    if (quantity > stack.qty) {
+      return { valid: false, reason: 'Not enough quantity in stack' };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Execute a sale from a cargo stack at the system's locked market price.
    *
    * The price is read here rather than taken from the caller, so the payout
@@ -108,33 +181,14 @@ export class TradingManager extends BaseManager {
    *   playerReceives is the rest
    */
   sellGood(stackIndex, quantity) {
+    const validation = this.validateSell(stackIndex, quantity);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
     const cargo = this.capabilities.getShipCargo();
-
-    // Validate sale constraints
-    if (stackIndex < 0 || stackIndex >= cargo.length) {
-      return { success: false, reason: 'Invalid cargo stack' };
-    }
-
     const stack = cargo[stackIndex];
-
-    // Prevent players from selling cargo assigned to active missions
-    if (stack.missionId) {
-      return { success: false, reason: 'Mission cargo cannot be sold' };
-    }
-
-    if (quantity <= 0) {
-      return { success: false, reason: 'Quantity must be positive' };
-    }
-
     const salePrice = this.getCurrentSystemPrices()[stack.good];
-    // A missing price would write NaN into credits permanently
-    if (!Number.isFinite(salePrice)) {
-      return { success: false, reason: 'This good has no market price' };
-    }
-
-    if (quantity > stack.qty) {
-      return { success: false, reason: 'Not enough quantity in stack' };
-    }
 
     const totalRevenue = quantity * salePrice;
     const profitMargin = salePrice - stack.buyPrice;

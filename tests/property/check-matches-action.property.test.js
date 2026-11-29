@@ -9,6 +9,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
+import { COMMODITY_TYPES } from '../../src/game/constants.js';
 import { createTestGame } from '../test-utils.js';
 
 const SYSTEMS = ['hull', 'engine', 'lifeSupport'];
@@ -28,11 +29,11 @@ function gameWith({ hull, engine, lifeSupport, credits }) {
   return game;
 }
 
+// Actions differ in what reason they give on success, so only a refusal's
+// reason is compared
 function expectAgreement(check, result) {
-  expect(result).toMatchObject({
-    success: check.valid,
-    reason: check.valid ? null : check.reason,
-  });
+  expect(result.success).toBe(check.valid);
+  if (!check.valid) expect(result.reason).toBe(check.reason);
 }
 
 describe('Property: check matches action', () => {
@@ -119,6 +120,114 @@ describe('Property: check matches action', () => {
             short.filter((d) => d.amount > 0)
           ).valid
         ).toBe(false);
+      }),
+      { numRuns: 300 }
+    );
+  });
+
+  const arbHold = fc.record({
+    credits: fc.integer({ min: 0, max: 3000 }),
+    cargo: fc.array(
+      fc.record({
+        good: fc.constantFrom(...COMMODITY_TYPES),
+        qty: fc.integer({ min: 1, max: 30 }),
+        mission: fc.boolean(),
+      }),
+      { maxLength: 3 }
+    ),
+    hidden: fc.array(
+      fc.record({
+        good: fc.constantFrom(...COMMODITY_TYPES),
+        qty: fc.integer({ min: 1, max: 8 }),
+      }),
+      { maxLength: 2 }
+    ),
+    smugglerPanels: fc.boolean(),
+  });
+
+  function gameWithHold({ credits, cargo, hidden, smugglerPanels }) {
+    const game = createTestGame();
+    game.state.player.credits = credits;
+    const stack = ({ good, qty, mission }) => ({
+      good,
+      qty,
+      buyPrice: 10,
+      ...(mission ? { missionId: 'm1' } : {}),
+    });
+    game.state.ship.cargo = cargo.map(stack);
+    game.state.ship.hiddenCargo = hidden.map(stack);
+    if (smugglerPanels) game.state.ship.upgrades.push('smuggler_panels');
+    return game;
+  }
+
+  const arbQty = fc.integer({ min: -2, max: 60 });
+  const arbIndex = fc.integer({ min: -1, max: 3 });
+
+  it('validateBuy agrees with buyGood', () => {
+    fc.assert(
+      fc.property(
+        arbHold,
+        fc.constantFrom(...COMMODITY_TYPES),
+        arbQty,
+        (hold, good, qty) => {
+          const game = gameWithHold(hold);
+          expectAgreement(game.validateBuy(good, qty), game.buyGood(good, qty));
+        }
+      ),
+      { numRuns: 300 }
+    );
+  });
+
+  it('getMaxBuyQuantity is the largest quantity validateBuy accepts', () => {
+    fc.assert(
+      fc.property(
+        arbHold,
+        fc.constantFrom(...COMMODITY_TYPES),
+        (hold, good) => {
+          const game = gameWithHold(hold);
+          const max = game.getMaxBuyQuantity(good);
+          if (max > 0) expect(game.validateBuy(good, max).valid).toBe(true);
+          expect(game.validateBuy(good, max + 1).valid).toBe(false);
+        }
+      ),
+      { numRuns: 300 }
+    );
+  });
+
+  it('validateSell agrees with sellGood', () => {
+    fc.assert(
+      fc.property(arbHold, arbIndex, arbQty, (hold, index, qty) => {
+        const game = gameWithHold(hold);
+        expectAgreement(
+          game.validateSell(index, qty),
+          game.sellGood(index, qty)
+        );
+      }),
+      { numRuns: 300 }
+    );
+  });
+
+  it('validateMoveToHidden agrees with moveToHiddenCargo', () => {
+    fc.assert(
+      fc.property(arbHold, arbIndex, arbQty, (hold, index, qty) => {
+        const game = gameWithHold(hold);
+        expectAgreement(
+          game.validateMoveToHidden(index, qty),
+          game.moveToHiddenCargo(index, qty)
+        );
+      }),
+      { numRuns: 300 }
+    );
+  });
+
+  it('validateMoveToRegular agrees with moveToRegularCargo', () => {
+    fc.assert(
+      fc.property(arbHold, arbIndex, arbQty, (hold, index, qty) => {
+        const game = gameWithHold(hold);
+        expectAgreement(
+          game.validateMoveToRegular(index, qty),
+          game.moveToRegularCargo(index, qty)
+        );
       }),
       { numRuns: 300 }
     );

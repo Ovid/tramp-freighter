@@ -34,7 +34,13 @@ export function useShipActions() {
       purchaseUpgrade: (upgradeId) => game.purchaseUpgrade(upgradeId),
       updateShipName: (newName) => game.updateShipName(newName),
       moveToHiddenCargo: (index, qty) => game.moveToHiddenCargo(index, qty),
+      validateMoveToHidden: (index, qty) =>
+        game.validateMoveToHidden(index, qty),
       moveToRegularCargo: (index, qty) => game.moveToRegularCargo(index, qty),
+      validateMoveToRegular: (index, qty) =>
+        game.validateMoveToRegular(index, qty),
+      getHiddenCargoCapacity: () => game.getHiddenCargoCapacity(),
+      getHiddenCargoRemaining: () => game.getHiddenCargoRemaining(),
       validateRefuel: (currentFuel, amount, credits, fuelPrice) =>
         game.validateRefuel(currentFuel, amount, credits, fuelPrice),
       getFuelPrice: (systemId) => game.getFuelPrice(systemId),

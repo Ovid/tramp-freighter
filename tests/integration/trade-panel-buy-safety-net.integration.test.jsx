@@ -6,7 +6,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // Pins a purchase through the panel as the player sees it: the displayed
-// price is what is charged, and the blocking messages stay the same.
+// price is what is charged, and a blocked purchase shows the game's reason.
 describe('TradePanel buy safety net', () => {
   let game;
 
@@ -66,9 +66,7 @@ describe('TradePanel buy safety net', () => {
     act(() => game.updateCredits(price - 1));
 
     const { row, name } = firstGood();
-    expect(row.getByRole('alert')).toHaveTextContent(
-      'Insufficient credits for purchase'
-    );
+    expect(row.getByRole('alert')).toHaveTextContent('Insufficient credits');
     const buy = row.getByRole('button', { name: 'Buy 1' });
     expect(buy).toBeDisabled();
     fireEvent.click(buy);
@@ -85,9 +83,7 @@ describe('TradePanel buy safety net', () => {
     act(() => game.updateCargo([{ good: filler, qty: capacity, buyPrice: 1 }]));
 
     const { row, name } = firstGood();
-    expect(row.getByRole('alert')).toHaveTextContent(
-      'Insufficient cargo capacity'
-    );
+    expect(row.getByRole('alert')).toHaveTextContent('Not enough cargo space');
     const buy = row.getByRole('button', { name: 'Buy 1' });
     expect(buy).toBeDisabled();
     fireEvent.click(buy);

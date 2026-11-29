@@ -13,7 +13,13 @@ export function useTradeActions() {
   return useMemo(
     () => ({
       buyGood: (goodType, quantity) => game.buyGood(goodType, quantity),
+      validateBuy: (goodType, quantity) => game.validateBuy(goodType, quantity),
+      getMaxBuyQuantity: (goodType) => game.getMaxBuyQuantity(goodType),
       sellGood: (stackIndex, quantity) => game.sellGood(stackIndex, quantity),
+      validateSell: (stackIndex, quantity) =>
+        game.validateSell(stackIndex, quantity),
+      getCargoUsed: () => game.getCargoUsed(),
+      getCargoRemaining: () => game.getCargoRemaining(),
       getCurrentSystemPrices: () => game.getCurrentSystemPrices(),
       recordVisitedPrices: () => game.recordVisitedPrices(),
       calculateTradeWithholding: (amount) =>

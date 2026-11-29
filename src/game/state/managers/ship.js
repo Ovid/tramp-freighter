@@ -582,6 +582,60 @@ export class ShipManager extends BaseManager {
   }
 
   /**
+   * Returns the hidden cargo units still free: the capacity the ship's
+   * upgrades give, less what is already hidden.
+   *
+   * @returns {number}
+   */
+  getHiddenCargoRemaining() {
+    const used = this.capabilities
+      .getOwnState()
+      .hiddenCargo.reduce((total, stack) => total + stack.qty, 0);
+    return this.getHiddenCargoCapacity() - used;
+  }
+
+  /**
+   * Returns the hidden cargo units the ship's upgrades give.
+   *
+   * @returns {number}
+   */
+  getHiddenCargoCapacity() {
+    return this.calculateShipCapabilities().hiddenCargoCapacity;
+  }
+
+  /**
+   * Returns whether moveToHiddenCargo would accept these arguments, and why
+   * not.
+   *
+   * @param {number} cargoIndex - Index of the stack in regular cargo
+   * @param {number} qty - Quantity to move
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateMoveToHidden(cargoIndex, qty) {
+    const ship = this.capabilities.getOwnState();
+
+    // By index, not good name: stacks can share a good (e.g. two missions)
+    if (!ship.cargo[cargoIndex]) {
+      return { valid: false, reason: 'Invalid cargo stack' };
+    }
+
+    if (!isPositiveWholeNumber(qty)) {
+      return { valid: false, reason: INVALID_QTY_REASON };
+    }
+
+    const cargoStack = ship.cargo[cargoIndex];
+    if (qty > cargoStack.qty) {
+      return { valid: false, reason: 'Not enough quantity in cargo' };
+    }
+
+    if (qty > this.getHiddenCargoRemaining()) {
+      return { valid: false, reason: 'Not enough hidden cargo space' };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Move cargo from regular cargo to hidden cargo
    *
    * @param {number} cargoIndex - Index of the stack in regular cargo
@@ -589,34 +643,12 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   moveToHiddenCargo(cargoIndex, qty) {
+    const validation = this.validateMoveToHidden(cargoIndex, qty);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
     const ship = this.capabilities.getOwnState();
-
-    // By index, not good name: stacks can share a good (e.g. two missions)
-    if (!ship.cargo[cargoIndex]) {
-      return { success: false, reason: 'Invalid cargo stack' };
-    }
-
-    if (!isPositiveWholeNumber(qty)) {
-      return { success: false, reason: INVALID_QTY_REASON };
-    }
-
-    const cargoStack = ship.cargo[cargoIndex];
-    if (qty > cargoStack.qty) {
-      return { success: false, reason: 'Not enough quantity in cargo' };
-    }
-
-    // Check hidden cargo capacity
-    const capabilities = this.calculateShipCapabilities();
-    const hiddenCargoUsed = ship.hiddenCargo.reduce(
-      (total, stack) => total + stack.qty,
-      0
-    );
-    const hiddenCargoRemaining =
-      capabilities.hiddenCargoCapacity - hiddenCargoUsed;
-
-    if (qty > hiddenCargoRemaining) {
-      return { success: false, reason: 'Not enough hidden cargo space' };
-    }
 
     const { from, to } = this._transfer(
       ship.cargo,
@@ -634,6 +666,38 @@ export class ShipManager extends BaseManager {
   }
 
   /**
+   * Returns whether moveToRegularCargo would accept these arguments, and why
+   * not.
+   *
+   * @param {number} hiddenIndex - Index of the stack in hidden cargo
+   * @param {number} qty - Quantity to move
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateMoveToRegular(hiddenIndex, qty) {
+    const ship = this.capabilities.getOwnState();
+
+    if (!ship.hiddenCargo[hiddenIndex]) {
+      return { valid: false, reason: 'Invalid cargo stack' };
+    }
+
+    if (!isPositiveWholeNumber(qty)) {
+      return { valid: false, reason: INVALID_QTY_REASON };
+    }
+
+    const hiddenStack = ship.hiddenCargo[hiddenIndex];
+    if (qty > hiddenStack.qty) {
+      return { valid: false, reason: 'Not enough quantity in hidden cargo' };
+    }
+
+    // Passengers take hold space too
+    if (qty > this.capabilities.getCargoRemaining()) {
+      return { valid: false, reason: 'Not enough regular cargo space' };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Move cargo from hidden cargo to regular cargo
    *
    * @param {number} hiddenIndex - Index of the stack in hidden cargo
@@ -641,25 +705,12 @@ export class ShipManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   moveToRegularCargo(hiddenIndex, qty) {
+    const validation = this.validateMoveToRegular(hiddenIndex, qty);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
     const ship = this.capabilities.getOwnState();
-
-    if (!ship.hiddenCargo[hiddenIndex]) {
-      return { success: false, reason: 'Invalid cargo stack' };
-    }
-
-    if (!isPositiveWholeNumber(qty)) {
-      return { success: false, reason: INVALID_QTY_REASON };
-    }
-
-    const hiddenStack = ship.hiddenCargo[hiddenIndex];
-    if (qty > hiddenStack.qty) {
-      return { success: false, reason: 'Not enough quantity in hidden cargo' };
-    }
-
-    // Passengers take hold space too
-    if (qty > this.capabilities.getCargoRemaining()) {
-      return { success: false, reason: 'Not enough regular cargo space' };
-    }
 
     const { from, to } = this._transfer(
       ship.hiddenCargo,

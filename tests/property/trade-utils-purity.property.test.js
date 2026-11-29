@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
-  validateBuy,
-  validateSell,
-  calculateMaxBuyQuantity,
   calculateProfit,
   formatCargoAge,
 } from '../../src/features/trade/tradeUtils.js';
@@ -16,103 +13,6 @@ import {
  * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property 36: Trade utility functions are pure', () => {
-  it('validateBuy should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.string(),
-        fc.integer({ min: 1, max: 100 }),
-        fc.integer({ min: 1, max: 1000 }),
-        fc.integer({ min: 0, max: 10000 }),
-        fc.integer({ min: 0, max: 100 }),
-        fc.integer({ min: 10, max: 100 }),
-        (goodType, quantity, price, credits, cargoUsed, cargoCapacity) => {
-          const state = {
-            player: { credits },
-            ship: {
-              cargo: Array(cargoUsed).fill({ qty: 1 }),
-              cargoCapacity,
-            },
-          };
-
-          // Call function twice with same inputs
-          const result1 = validateBuy(goodType, quantity, price, state);
-          const result2 = validateBuy(goodType, quantity, price, state);
-
-          // Results should be identical
-          expect(result1).toEqual(result2);
-
-          // State should not be modified
-          expect(state.player.credits).toBe(credits);
-          expect(state.ship.cargo.length).toBe(cargoUsed);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateSell should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: 10 }),
-        fc.integer({ min: 1, max: 100 }),
-        fc.integer({ min: 1, max: 100 }),
-        (stackIndex, quantity, stackQty) => {
-          const state = {
-            ship: {
-              cargo: Array(stackIndex + 1)
-                .fill(null)
-                .map(() => ({ qty: stackQty, good: 'electronics' })),
-            },
-          };
-
-          // Call function twice with same inputs
-          const result1 = validateSell(stackIndex, quantity, state);
-          const result2 = validateSell(stackIndex, quantity, state);
-
-          // Results should be identical
-          expect(result1).toEqual(result2);
-
-          // State should not be modified
-          expect(state.ship.cargo.length).toBe(stackIndex + 1);
-          expect(state.ship.cargo[stackIndex].qty).toBe(stackQty);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('calculateMaxBuyQuantity should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 1000 }),
-        fc.integer({ min: 0, max: 10000 }),
-        fc.integer({ min: 0, max: 100 }),
-        fc.integer({ min: 10, max: 100 }),
-        (price, credits, cargoUsed, cargoCapacity) => {
-          const state = {
-            player: { credits },
-            ship: {
-              cargo: Array(cargoUsed).fill({ qty: 1 }),
-              cargoCapacity,
-            },
-          };
-
-          // Call function twice with same inputs
-          const result1 = calculateMaxBuyQuantity(price, state);
-          const result2 = calculateMaxBuyQuantity(price, state);
-
-          // Results should be identical
-          expect(result1).toBe(result2);
-
-          // State should not be modified
-          expect(state.player.credits).toBe(credits);
-          expect(state.ship.cargo.length).toBe(cargoUsed);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('calculateProfit should be pure - same inputs produce same outputs', () => {
     fc.assert(
       fc.property(
@@ -153,38 +53,6 @@ describe('Property 36: Trade utility functions are pure', () => {
 
           // Results should be identical
           expect(result1).toBe(result2);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateBuy should not modify input state object', () => {
-    fc.assert(
-      fc.property(
-        fc.string(),
-        fc.integer({ min: 1, max: 100 }),
-        fc.integer({ min: 1, max: 1000 }),
-        fc.integer({ min: 0, max: 10000 }),
-        fc.integer({ min: 0, max: 100 }),
-        fc.integer({ min: 10, max: 100 }),
-        (goodType, quantity, price, credits, cargoUsed, cargoCapacity) => {
-          const state = {
-            player: { credits },
-            ship: {
-              cargo: Array(cargoUsed).fill({ qty: 1 }),
-              cargoCapacity,
-            },
-          };
-
-          // Create deep copy of state
-          const stateCopy = JSON.parse(JSON.stringify(state));
-
-          // Call function
-          validateBuy(goodType, quantity, price, state);
-
-          // State should be unchanged
-          expect(state).toEqual(stateCopy);
         }
       ),
       { numRuns: 100 }

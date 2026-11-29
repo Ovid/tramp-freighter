@@ -1385,8 +1385,20 @@ export class GameCoordinator {
   // TRADING OPERATIONS
   // ========================================================================
 
+  validateBuy(goodType, quantity) {
+    return this.tradingManager.validateBuy(goodType, quantity);
+  }
+
+  getMaxBuyQuantity(goodType) {
+    return this.tradingManager.getMaxBuyQuantity(goodType);
+  }
+
   buyGood(goodType, quantity) {
     return this.tradingManager.buyGood(goodType, quantity);
+  }
+
+  validateSell(stackIndex, quantity) {
+    return this.tradingManager.validateSell(stackIndex, quantity);
   }
 
   sellGood(stackIndex, quantity) {
@@ -1491,8 +1503,24 @@ export class GameCoordinator {
   // HIDDEN CARGO SYSTEM
   // ========================================================================
 
+  getHiddenCargoCapacity() {
+    return this.shipManager.getHiddenCargoCapacity();
+  }
+
+  getHiddenCargoRemaining() {
+    return this.shipManager.getHiddenCargoRemaining();
+  }
+
+  validateMoveToHidden(index, qty) {
+    return this.shipManager.validateMoveToHidden(index, qty);
+  }
+
   moveToHiddenCargo(index, qty) {
     return this.shipManager.moveToHiddenCargo(index, qty);
+  }
+
+  validateMoveToRegular(index, qty) {
+    return this.shipManager.validateMoveToRegular(index, qty);
   }
 
   moveToRegularCargo(index, qty) {
