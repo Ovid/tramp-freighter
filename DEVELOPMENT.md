@@ -166,7 +166,7 @@ function TradePanel({ onClose }) {
 
 1. `useGameEvent(EVENT_NAMES.CREDITS_CHANGED)` subscribes to the event.
 2. When credits change, `EventSystemManager` fires the event.
-3. The hook bumps local state, triggering a re-render.
+3. The hook keeps each event's latest value in a `useSyncExternalStore` store. The event's payload replaces the stored value and triggers a re-render. Before the first event, the value is a top-level copy of state. On subscribe, the hook re-reads state with a shallow comparison, so a change made only below the top level between render and subscribe is not caught until the next event.
 4. Unmount cleans up the subscription automatically.
 5. The non-reactive lookup (`getKnownPrices`) does not subscribe — but it re-runs on every render, and renders are driven by the reactive subscriptions above. If you need a value to drive a re-render, subscribe to its event.
 

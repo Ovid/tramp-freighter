@@ -27,7 +27,7 @@ import { useTradeActions } from './useTradeActions.js';
  *   const { buyGood, sellGood } = useGameAction();
  *
  *   const handleBuy = () => {
- *     buyGood('electronics', 10, 150);
+ *     buyGood('electronics', 10);
  *   };
  *
  *   return <button onClick={handleBuy}>Buy Electronics</button>;

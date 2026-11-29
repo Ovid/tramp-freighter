@@ -12,7 +12,7 @@ import { EVENT_STATE_MAP } from '@game/constants.js';
  * The hook:
  * 1. Starts from a top-level copy of the event's state value
  * 2. Subscribes on mount, then re-reads in case the value changed in between
- * 3. Updates local state when the event fires
+ * 3. Replaces its value with each event's payload, which re-renders
  * 4. Automatically unsubscribes on unmount
  *
  * React Migration Spec: Requirements 5.2, 5.3, 5.4, 34.1, 34.2, 34.3, 34.4, 34.5
