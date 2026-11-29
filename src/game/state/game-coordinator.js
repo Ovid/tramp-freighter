@@ -10,7 +10,7 @@ import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { now } from '@game/utils/clock.js';
-import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { devLog } from '@game/utils/dev-logger.js';
 
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
@@ -641,7 +641,7 @@ export class GameCoordinator {
     // NaN credits persist as null (issue #57). The true balance is
     // unrecoverable, but resetting it beats rejecting the whole save.
     if (migratedState.player && migratedState.player.credits === null) {
-      devWarn('Save had corrupted credits (NaN), resetting to 0');
+      console.warn('Save had corrupted credits (NaN), resetting to 0');
       migratedState.player.credits = 0;
     }
 
@@ -650,7 +650,7 @@ export class GameCoordinator {
     if (stats && typeof stats === 'object') {
       for (const key of Object.keys(stats)) {
         if (stats[key] === null) {
-          devWarn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
+          console.warn(`Save had corrupted stat ${key} (NaN), resetting to 0`);
           stats[key] = 0;
         }
       }

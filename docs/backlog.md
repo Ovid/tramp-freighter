@@ -432,8 +432,9 @@ Found during fix-architecture (S:SEC-2) on the 2026-11-27 architecture report.
 
 When a save loads, `src/game/state/state-validators.js` (cargo and ship config
 checks, around lines 48-103) drops or skips bad entries with `devWarn`, and
-`GameCoordinator.restoreState` resets NaN credits to 0 with `devWarn`.
-`ShipManager` skips an unknown installed upgrade the same way. In production a
+`ShipManager` skips an unknown installed upgrade the same way. (The NaN credits
+and stat counter repairs in `GameCoordinator.restoreState` now use
+`console.warn`, since they mark known issue #57 damage.) In production a
 player's save can lose data with no trace. Whether each repair is a real
 problem or an expected migration step needs deciding before switching them to
 `console.warn`.
