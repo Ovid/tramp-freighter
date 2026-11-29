@@ -1181,12 +1181,6 @@ export class GameCoordinator {
     };
   }
 
-  getEffectiveMissionCount() {
-    const regularCount = this.state.missions.active.length;
-    const tanakaSlot = this.isTanakaQuestActive() ? 1 : 0;
-    return regularCount + tanakaSlot;
-  }
-
   startPavonisRun() {
     // React's useGameEvent ignores a repeated identical value, so a constant
     // payload would stop "Let's fly." from reopening the run after "NOT YET".
@@ -1747,6 +1741,10 @@ export class GameCoordinator {
   // ========================================================================
   // MISSION SYSTEM
   // ========================================================================
+
+  validateAcceptMission(mission) {
+    return this.missionManager.validateAcceptMission(mission);
+  }
 
   acceptMission(mission) {
     return this.missionManager.acceptMission(mission);

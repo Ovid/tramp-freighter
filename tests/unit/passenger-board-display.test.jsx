@@ -15,8 +15,6 @@ const mockGetRouteIndicator = vi.fn(() => ({ hops: 2, totalDays: 6 }));
 vi.mock('../../src/context/GameContext', () => ({
   useGame: vi.fn(() => ({
     getRouteIndicator: mockGetRouteIndicator,
-    getCargoRemaining: vi.fn(() => 100),
-    getEffectiveMissionCount: vi.fn(() => 0),
   })),
 }));
 
@@ -59,6 +57,7 @@ describe('MissionBoardPanel passenger rendering', () => {
     cleanup();
     useGameAction.mockReturnValue({
       acceptMission: vi.fn(() => ({ success: true })),
+      validateAcceptMission: vi.fn(() => ({ valid: true, reason: null })),
       refreshMissionBoard: vi.fn(),
     });
   });

@@ -174,7 +174,7 @@ function TradePanel({ onClose }) {
 
 A rule that decides whether an action is allowed belongs in the game, once. An action that follows this has a check beside it that returns `{ valid, reason }`. The action calls its check first and turns a refusal into `{ success: false, reason }`. Panels call the same check to turn a button on or off, rather than re-deriving the rule from the values they display. A second copy in the panel can drift, and a button then stays on for a click the game refuses. When that happens the panel shows the game's reason.
 
-Ten actions follow this today, and `tests/property/check-matches-action.property.test.js` pins each check to its action. It fails if the inputs never reach both an allowed and a refused outcome:
+Twelve actions follow this today, and `tests/property/check-matches-action.property.test.js` pins each check to its action. It fails if the inputs never reach both an allowed and a refused outcome:
 
 | Check | Action |
 |-------|--------|
@@ -188,13 +188,14 @@ Ten actions follow this today, and `tests/property/check-matches-action.property
 | `validateCannibalize` | `cannibalizeSystem` |
 | `validateIntelligencePurchase` | `purchaseIntelligence` |
 | `validateRumorPurchase` | `purchaseRumor` |
+| `validateUpgradePurchase` | `purchaseUpgrade` |
+| `validateAcceptMission` | `acceptMission` |
 
 The refuel panel also gates Confirm on the game's `validateRefuel`, but the property test does not cover it.
 
-Other panels do not follow the rule yet. These are known exceptions, listed in `docs/backlog.md`:
+Two known exceptions remain:
 
-- **Duplicated in the panel.** The game has the rule, and the panel keeps its own copy. `UpgradesPanel` gates Purchase on `upgradesUtils.validateUpgradePurchase` instead of the game's `validateUpgradePurchase`. `MissionBoardPanel` re-derives the four `acceptMission` refusals, and the game has no `validateAcceptMission` for it to call.
-- **Enforced only in the panel.** The game has no check, and the panel's gate is the only guard: the inspection bribe (`InspectionPanel`), calling for help after an engine failure (`MechanicalFailurePanel`), and responding to a distress call (`DistressCallPanel`). A gate bug there lets the player take the action for less than its cost.
+- **Enforced only in the panel.** The game has no check, and the panel's gate is the only guard: the inspection bribe (`InspectionPanel`), calling for help after an engine failure (`MechanicalFailurePanel`), and responding to a distress call (`DistressCallPanel`). A gate bug there lets the player take the action for less than its cost. The fix is in `docs/backlog.md`.
 - **Deliberately different.** `FinancePanel` disables a payment tier when the player can't cover the amount plus its fee. The game's `quotePayment` would instead shrink the payment to fit and accept it, so the button would pay a different amount than its label shows. `tests/integration/finance-fee-safety-net.integration.test.jsx` pins this.
 
 Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. Repair and info broker panels also work out the NPC discount themselves and pass it in; the game trusts that value.

@@ -61,6 +61,20 @@ describe('MissionManager', () => {
       expect(result.reason).toContain('maximum');
     });
 
+    it('validateAcceptMission refuses, without accepting, at the mission limit', () => {
+      for (let i = 0; i < MISSION_CONFIG.MAX_ACTIVE; i++) {
+        gsm.acceptMission({ ...testMission, id: `mission_${i}` });
+      }
+
+      const check = gsm.validateAcceptMission({
+        ...testMission,
+        id: 'mission_overflow',
+      });
+      expect(check.valid).toBe(false);
+      expect(check.reason).toContain('maximum');
+      expect(gsm.state.missions.active).toHaveLength(MISSION_CONFIG.MAX_ACTIVE);
+    });
+
     it('should reject duplicate mission', () => {
       gsm.acceptMission(testMission);
       const result = gsm.acceptMission(testMission);
@@ -121,7 +135,9 @@ describe('MissionManager', () => {
 
       const result = gsm.missionManager.acceptMission(mission);
       expect(result.success).toBe(false);
-      expect(result.reason).toBe('Not enough cargo space for mission cargo.');
+      expect(result.reason).toBe(
+        `Not enough cargo space for mission cargo: need 5, ${gsm.getCargoRemaining()} available.`
+      );
     });
 
     it('accepts cargo run mission when sufficient cargo space and places cargo in hold', () => {

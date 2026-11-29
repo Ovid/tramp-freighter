@@ -387,6 +387,7 @@ describe('Domain Action Hooks', () => {
       'getCompletableMissions',
       'refreshMissionBoard',
       'updatePassengerSatisfaction',
+      'validateAcceptMission',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -615,6 +616,7 @@ describe('Domain Action Hooks', () => {
         'updateCredits',
         'updatePassengerSatisfaction',
         'updateShipName',
+        'validateAcceptMission',
         'validateBuy',
         'validateCannibalize',
         'validateEmergencyPatch',

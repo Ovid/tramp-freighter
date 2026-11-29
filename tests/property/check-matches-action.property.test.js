@@ -12,6 +12,7 @@ import fc from 'fast-check';
 import {
   COMMODITY_TYPES,
   INTELLIGENCE_CONFIG,
+  MISSION_CONFIG,
   SHIP_CONFIG,
 } from '../../src/game/constants.js';
 import { createTestGame, TEST_STAR_DATA } from '../test-utils.js';
@@ -172,6 +173,45 @@ describe('Property: check matches action', () => {
         ).toBe(false);
       }),
       { numRuns: 300 }
+    );
+  });
+
+  it('validateAcceptMission agrees with acceptMission', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: MISSION_CONFIG.MAX_ACTIVE }),
+        fc.boolean(),
+        fc.boolean(),
+        fc.constantFrom('delivery', 'cargo_run', 'passenger'),
+        fc.integer({ min: 1, max: 60 }),
+      ],
+      (activeCount, tanakaActive, duplicate, type, space) => {
+        const game = createTestGame();
+        const mission = {
+          id: 'board_mission',
+          type: type === 'passenger' ? 'passenger' : 'delivery',
+          requirements: { deadline: 10, destination: 4, cargoSpace: space },
+          ...(type === 'cargo_run' && {
+            missionCargo: { good: 'ore', quantity: space },
+          }),
+        };
+        game.state.missions.active = Array.from(
+          { length: activeCount },
+          (_, i) => ({ id: duplicate && i === 0 ? mission.id : `m_${i}` })
+        );
+        if (tanakaActive) {
+          game.state.quests.tanaka = {
+            stage: 1,
+            data: { _rewardsClaimedStage: 0 },
+            startedDay: 0,
+            completedDay: null,
+          };
+        }
+        return {
+          check: game.validateAcceptMission(mission),
+          result: game.acceptMission(mission),
+        };
+      }
     );
   });
 

@@ -417,22 +417,6 @@ Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
 
-## Panels that duplicate a game action check
-
-`UpgradesPanel` gates purchases on its own
-`upgradesUtils.validateUpgradePurchase`, although the game has
-`validateUpgradePurchase` (`src/game/state/managers/ship.js`).
-`MissionBoardPanel` re-derives all four `acceptMission` refusals
-(`src/game/state/managers/mission.js`). Today the conditions match and only
-the wording differs, but a rule changed in the game won't reach the panel.
-
-Possible fix: point UpgradesPanel at the game's check and delete the utils
-copy. Add a game-side `validateAcceptMission` that `acceptMission` calls, and
-have the board use it. Extend `check-matches-action` to both. Part of F-6.
-
-Found during pushback on
-`paad/code-reviews/ovid-architecture-2026-11-29-15-34-53-184f5ee1.md`.
-
 ## Encounter choices enforced only in the panel
 
 Three encounter choices are gated only in the UI. The game resolves them
