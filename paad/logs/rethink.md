@@ -350,3 +350,32 @@ Lucky (most other premises held but were checked only after proposing).
   Naming the plugin isn't enough.
 - Delete CLAUDE.md prose only when the rule covers it fully. Otherwise
   shorten it to a one-line pointer to the lint rule.
+
+## 2026-11-29 — Dev-mode gating fix options (fix-architecture, ovid/architecture)
+
+**Verdict:** Wrong reason + Lucky. The recommended option still holds.
+
+**What went wrong:**
+- I listed a behaviour change about `vite preview` without running it. The
+  preview server serves only the build output, so the input I named couldn't
+  trigger it. This broke the config rule: "Name the input that triggers the
+  old behaviour today."
+- I said "about 10" tests from a `grep | head` whose output was cut off. The
+  real figure is 46 renders across 11 files.
+- I left out two side effects of the option. It also silences DEV_MODE
+  logging (`dev-logger.js`), and it leaves `dev-admin.css` in the bundle
+  (`main.jsx:24`).
+- Several premises held but were not checked before I recommended:
+  tree-shaking, no other route to the dev tools, `vi.stubEnv` support, and no
+  deploy that depends on it.
+
+**Guidance for future sessions:**
+- Before calling something a behaviour change, run the triggering input
+  against the real server, for example `vite preview` on a build in the
+  scratchpad.
+- Never quote a count from output piped through `head`. Re-run it with
+  `wc -l`.
+- When an option changes a flag, grep every reader of that flag and list each
+  side effect in the option.
+- For "the bundler will drop X" claims, build a scratch copy and grep the
+  output before recommending.

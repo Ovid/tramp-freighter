@@ -333,7 +333,7 @@ How it is built:
 - **Status:** Fixed
 - **Status reason:** The markDirty wording in CLAUDE.md and DEVELOPMENT.md was already corrected before the 2026-11-28 session (see aec9731). The capabilities.js header was rewritten during the F-5 fix. The last item, the "before creating the UIManager" comment in constants.js, went when the initDevMode doc comment was rewritten.
 - **Status date:** 2026-11-29 09:08 UTC
-- **Status commit:** 5450f3cd
+- **Status commit:** b65f4217
 
 ### [F-13] A getter with side effects is called during render
 - **Category:** 12 Hidden side effects
