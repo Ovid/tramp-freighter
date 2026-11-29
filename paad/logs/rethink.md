@@ -480,3 +480,31 @@ strength were asserted before they were checked).
 - Before writing "never" or "every" in docs, grep for the exceptions.
 - Before removing a guard, name what it guarded against, then check whether
   the new code covers all of that, not just the cause in its comment.
+
+## 2026-11-29: which panels still keep their own action rules
+
+**Verdict:** Wrong reason (RefuelPanel was called "not a duplicate"; its
+slider max is a second copy that has drifted), plus Lucky (the bribe and
+call-for-help "no game check" claims, and Finance being "stricter on
+purpose", were stated before the full path was traced).
+
+**What went wrong:**
+- RefuelPanel was cleared because its button calls the game's check. The
+  slider max comes from a panel helper that hard-codes 100% capacity, so the
+  Extended Tank's extra 50% can't be bought.
+- "No game check" was concluded from reading one resolver function, not the
+  path through the coordinator to where credits are deducted.
+- Intent ("on purpose") was asserted for Finance with no comment, commit or
+  doc saying so; only a test pins the behavior.
+- The sweep for panel-only rules started from the review's list, and missed
+  DistressCallPanel.
+
+**Guidance for future sessions:**
+- A panel "uses the game's check" only if every limit it shows comes from
+  the game: button gates, slider maxes, presets and quantity pickers.
+- Trace "the game doesn't check X" from the UI event to the state write,
+  not just the function whose name matches.
+- Don't state intent for code; say "pinned by test" or "unstated" unless a
+  comment, commit or doc says why.
+- When correcting someone's list, sweep for it yourself (`grep "disabled={"`)
+  rather than only auditing the entries they gave.

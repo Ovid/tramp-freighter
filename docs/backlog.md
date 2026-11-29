@@ -413,7 +413,11 @@ Found during rethink on the single-source action checks change.
 of `NaN` (every comparison is false), so a repair would write `NaN` into
 credits. `validateSell` in `src/game/state/managers/trading.js` does not check
 that `stackIndex` is a whole number, so `validateSell(0.5, 1)` throws on
-`stack.missionId`. The panels never send these values.
+`stack.missionId`. `validateSell` also checks `quantity` only with
+`quantity <= 0`, so a fractional quantity (`sellGood(0, 0.5)` leaves 9.5
+units) or `NaN` (written into credits) passes, though `validateBuy` requires a
+whole number. `validateCannibalize` in `repair.js` likewise accepts a donation
+`amount` of `NaN`. The panels never send these values.
 
 Possible fix: reuse the positive-whole-number check the cargo transfers use.
 
@@ -428,3 +432,58 @@ moving one moves the other.
 Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
+
+## Refuel slider stops at 100% fuel with the Extended Tank
+
+`RefuelPanel` sets the slider max and the "Max" preset from
+`calculateMaxRefuel` (`src/features/refuel/refuelUtils.js`), which defaults
+`maxFuel` to `SHIP_CONFIG.CONDITION_BOUNDS.MAX` (100). The game's
+`validateRefuel` (`src/game/state/managers/refuel.js`) allows up to
+`getFuelCapacity()`, which is 150 with the Extended Tank. A player with the
+tank and 100% fuel gets a max of 0 and cannot buy the extra 50%. The
+affordability half also differs: the panel uses `floor(credits / price)`,
+the game `ceil(amount * price) > credits`.
+
+Possible fix: have the panel take its max from the game (pass
+`getFuelCapacity()`, or add a game-side `getMaxRefuel`) and delete the
+panel's capacity copy.
+
+Found during rethink of pushback on
+`paad/code-reviews/ovid-architecture-2026-11-29-15-34-53-184f5ee1.md`.
+
+## Panels that duplicate a game action check
+
+`UpgradesPanel` gates purchases on its own
+`upgradesUtils.validateUpgradePurchase`, although the game has
+`validateUpgradePurchase` (`src/game/state/managers/ship.js`).
+`MissionBoardPanel` re-derives all four `acceptMission` refusals
+(`src/game/state/managers/mission.js`). Today the conditions match and only
+the wording differs, but a rule changed in the game won't reach the panel.
+
+Possible fix: point UpgradesPanel at the game's check and delete the utils
+copy. Add a game-side `validateAcceptMission` that `acceptMission` calls, and
+have the board use it. Extend `check-matches-action` to both. Part of F-6.
+
+Found during pushback on
+`paad/code-reviews/ovid-architecture-2026-11-29-15-34-53-184f5ee1.md`.
+
+## Encounter choices enforced only in the panel
+
+Three encounter choices are gated only in the UI. The game resolves them
+with no check, and `outcome.js` takes what the player has, down to 0:
+
+- the inspection bribe (`InspectionPanel`, `resolveInspectionBribe`), where a
+  failed bribe turns the unpaid part into debt;
+- engine-failure call for help (`MechanicalFailurePanel`,
+  `resolveCallForHelp`);
+- responding to a distress call (`DistressCallPanel`,
+  `resolveDistressRespond`), which needs fuel and life support.
+
+A gate bug lets the player take the action for less than its cost.
+
+Possible fix: add game-side checks that the resolvers call and the panels
+use to gate their buttons. That changes what the game accepts, so decide
+what a refusal does mid-encounter. Part of F-6.
+
+Found during pushback on
+`paad/code-reviews/ovid-architecture-2026-11-29-15-34-53-184f5ee1.md`.
