@@ -109,7 +109,6 @@ describe('calculateInspectionAnalysis', () => {
       cargo,
       [],
       5, // non-core system
-      1000,
       'contested'
     );
 
@@ -127,7 +126,6 @@ describe('calculateInspectionAnalysis', () => {
       cargo,
       [],
       5,
-      1000,
       'contested'
     );
 
@@ -147,7 +145,6 @@ describe('calculateInspectionAnalysis', () => {
       cargo,
       [],
       0,
-      1000,
       'safe'
     );
 

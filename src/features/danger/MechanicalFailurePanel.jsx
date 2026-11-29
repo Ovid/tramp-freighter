@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -23,6 +24,10 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
   const { hull, engine, lifeSupport } =
     useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const game = useGame();
+  const checkChoice = (choice) =>
+    game.validateMechanicalFailureChoice(failure.type, choice);
+  const callForHelpCheck = checkChoice('call_for_help');
 
   // Local state for selected repair option
   const [selectedOption, setSelectedOption] = useState(null);
@@ -206,11 +211,8 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
 
                 {/* Call for Help Option */}
                 <button
-                  className={`repair-option ${selectedOption === 'call_for_help' ? 'selected' : ''} ${credits < FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST ? 'disabled' : ''}`}
-                  disabled={
-                    credits <
-                    FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST
-                  }
+                  className={`repair-option ${selectedOption === 'call_for_help' ? 'selected' : ''} ${callForHelpCheck.valid ? '' : 'disabled'}`}
+                  disabled={!callForHelpCheck.valid}
                   onClick={() => handleOptionSelect('call_for_help')}
                 >
                   <div className="option-header">
@@ -240,11 +242,11 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                         days
                       </span>
                     </div>
-                    {credits <
-                      FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                        .CREDITS_COST && (
+                    {!callForHelpCheck.valid && (
                       <div className="insufficient-funds">
-                        <span className="error-text">Insufficient Credits</span>
+                        <span className="error-text">
+                          {callForHelpCheck.reason}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -382,11 +384,7 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
               <button
                 className="failure-btn primary"
                 onClick={handleConfirm}
-                disabled={
-                  selectedOption === 'call_for_help' &&
-                  credits <
-                    FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST
-                }
+                disabled={!checkChoice(selectedOption).valid}
               >
                 {getActionButtonText(selectedOption)}
               </button>

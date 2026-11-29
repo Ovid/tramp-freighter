@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import {
   DISTRESS_CONFIG,
   EVENT_NAMES,
@@ -42,14 +43,11 @@ export function DistressCallPanel({
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
+  // Fuel and life support above drive the re-render this check needs
+  const respondCheck = useGame().validateDistressChoice('respond');
+
   // Local state for selected moral choice
   const [selectedChoice, setSelectedChoice] = useState(null);
-
-  // Calculate resource availability and moral standing
-  const playerStatus = useMemo(
-    () => calculatePlayerStatus(fuel, lifeSupport, credits, karma, factions),
-    [fuel, lifeSupport, credits, karma, factions]
-  );
 
   const handleChoiceSelect = (choice) => {
     setSelectedChoice(choice);
@@ -222,8 +220,8 @@ export function DistressCallPanel({
           <div className="choices-list">
             {/* Respond Option */}
             <button
-              className={`moral-choice ${selectedChoice === 'respond' ? 'selected' : ''} ${playerStatus.canRespond ? 'available' : 'unavailable'}`}
-              disabled={!playerStatus.canRespond}
+              className={`moral-choice ${selectedChoice === 'respond' ? 'selected' : ''} ${respondCheck.valid ? 'available' : 'unavailable'}`}
+              disabled={!respondCheck.valid}
               onClick={() => handleChoiceSelect('respond')}
             >
               <div className="choice-header">
@@ -278,10 +276,10 @@ export function DistressCallPanel({
                   </div>
                 </div>
               </div>
-              {!playerStatus.canRespond && (
+              {!respondCheck.valid && (
                 <div className="choice-restriction">
                   <span className="restriction-text">
-                    Insufficient resources to safely conduct rescue operation
+                    {respondCheck.reason}
                   </span>
                 </div>
               )}
@@ -403,36 +401,6 @@ export function DistressCallPanel({
       </div>
     </div>
   );
-}
-
-/**
- * Calculate player's ability to respond to distress calls based on resources
- *
- * @param {number} fuel - Current fuel level
- * @param {number} lifeSupport - Current life support condition
- * @param {number} credits - Current credits
- * @param {number} karma - Current karma value
- * @param {Object} factions - Current faction reputation
- * @returns {Object} Player status analysis
- */
-function calculatePlayerStatus(fuel, lifeSupport, credits, karma, factions) {
-  const safeFuel = fuel ?? 100;
-  const safeLifeSupport = lifeSupport ?? 100;
-
-  // Check if player has sufficient resources to respond
-  const canRespond =
-    safeFuel >= DISTRESS_CONFIG.RESPOND.FUEL_COST &&
-    safeLifeSupport >= DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST;
-
-  return {
-    canRespond,
-    fuel: safeFuel,
-    lifeSupport: safeLifeSupport,
-    credits: credits ?? 0,
-    karma: karma ?? 0,
-    civilianRep: factions?.civilians ?? 0,
-    outlawRep: factions?.outlaws ?? 0,
-  };
 }
 
 /**

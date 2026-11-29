@@ -48,7 +48,6 @@ export function isGoodRestrictedInZone(
  * @param {Array} cargo - Current regular cargo
  * @param {Array} _hiddenCargo - Unused: the discovery chance depends only on security level
  * @param {number} currentSystem - Current system ID
- * @param {number} credits - Current credits
  * @param {string} dangerZone - Danger zone from DangerManager.getDangerZone()
  * @returns {Object} Analysis of the inspection situation
  */
@@ -57,7 +56,6 @@ export function calculateInspectionAnalysis(
   cargo = [],
   _hiddenCargo = [],
   currentSystem = 0,
-  credits = 0,
   dangerZone = 'contested'
 ) {
   // Find restricted items in regular cargo, passing the full cargo item
@@ -87,6 +85,5 @@ export function calculateInspectionAnalysis(
     hiddenCargoDiscoveryChance,
     securityLevel: securityMultiplier,
     dangerZone,
-    canAffordBribe: credits >= INSPECTION_CONFIG.BRIBE.COST,
   };
 }
