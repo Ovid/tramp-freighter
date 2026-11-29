@@ -11,7 +11,7 @@ import { useGameEvent } from './useGameEvent';
  * what the jump will charge.
  *
  * @param {number} targetSystemId - Target system ID
- * @returns {Object} Validation result: { valid, error, fuelCost, distance, jumpTime }
+ * @returns {Object} Validation result: { valid, reason, code, fuelCost, distance, jumpTime }
  */
 export function useJumpValidation(targetSystemId) {
   const game = useGame();

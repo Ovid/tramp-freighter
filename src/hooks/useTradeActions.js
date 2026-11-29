@@ -12,8 +12,7 @@ export function useTradeActions() {
 
   return useMemo(
     () => ({
-      buyGood: (goodType, quantity, price) =>
-        game.buyGood(goodType, quantity, price),
+      buyGood: (goodType, quantity) => game.buyGood(goodType, quantity),
       sellGood: (stackIndex, quantity, salePrice) =>
         game.sellGood(stackIndex, quantity, salePrice),
       getCurrentSystemPrices: () => game.getCurrentSystemPrices(),

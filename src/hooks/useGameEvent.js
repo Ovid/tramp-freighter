@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_STATE_MAP } from '@game/constants.js';
@@ -10,9 +10,9 @@ import { EVENT_STATE_MAP } from '@game/constants.js';
  * component model to the imperative GameCoordinator event system.
  *
  * The hook:
- * 1. Subscribes to the specified event on mount
- * 2. Updates local state when the event fires
- * 3. Triggers re-render of the component
+ * 1. Starts from a top-level copy of the event's state value
+ * 2. Subscribes on mount, then re-reads in case the value changed in between
+ * 3. Updates local state when the event fires
  * 4. Automatically unsubscribes on unmount
  *
  * React Migration Spec: Requirements 5.2, 5.3, 5.4, 34.1, 34.2, 34.3, 34.4, 34.5
@@ -29,28 +29,85 @@ import { EVENT_STATE_MAP } from '@game/constants.js';
  */
 export function useGameEvent(eventName) {
   const game = useGame();
+  const store = useMemo(
+    () => createEventStore(game, eventName),
+    [game, eventName]
+  );
+  return useSyncExternalStore(store.subscribe, store.getSnapshot);
+}
 
-  // Initialize with current state value
-  const [state, setState] = useState(() => {
-    const currentState = game.getState();
-    return extractStateForEvent(eventName, currentState);
-  });
+/**
+ * One event's value as an external store for useSyncExternalStore.
+ *
+ * The value starts as a copy of state. Events replace it with their payload.
+ * Subscribing re-reads state, because an event emitted between render and
+ * subscription is gone. That re-read uses a shallow comparison so an
+ * unchanged value causes no re-render, which means a change made only below
+ * the top level is not caught there.
+ *
+ * @param {Object} game - GameCoordinator
+ * @param {string} eventName - Event name
+ * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): any}}
+ */
+function createEventStore(game, eventName) {
+  let value = readCurrent(game, eventName);
 
-  // Memoized callback to prevent unnecessary re-subscriptions
-  const callback = useCallback((data) => {
-    setState(data);
-  }, []);
+  return {
+    getSnapshot: () => value,
+    subscribe(onStoreChange) {
+      const listener = (data) => {
+        value = data;
+        onStoreChange();
+      };
+      game.subscribe(eventName, listener);
 
-  useEffect(() => {
-    game.subscribe(eventName, callback);
+      const current = readCurrent(game, eventName);
+      if (!shallowEqual(value, current)) {
+        value = current;
+        onStoreChange();
+      }
 
-    // Cleanup: unsubscribe on unmount
-    return () => {
-      game.unsubscribe(eventName, callback);
-    };
-  }, [game, eventName, callback]);
+      return () => game.unsubscribe(eventName, listener);
+    },
+  };
+}
 
-  return state;
+/**
+ * Read an event's current value as a top-level copy, so the first value
+ * behaves like every emitted payload and never changes under a render.
+ *
+ * @param {Object} game - GameCoordinator
+ * @param {string} eventName - Event name
+ * @returns {any} Copied value, or the value itself for primitives and null
+ */
+function readCurrent(game, eventName) {
+  const value = extractStateForEvent(eventName, game.getState());
+  if (Array.isArray(value)) return [...value];
+  if (value !== null && typeof value === 'object') return { ...value };
+  return value;
+}
+
+/**
+ * @param {any} a
+ * @param {any} b
+ * @returns {boolean} True if a and b are identical or hold identical top-level entries
+ */
+function shallowEqual(a, b) {
+  if (Object.is(a, b)) return true;
+  if (
+    a === null ||
+    b === null ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(a) !== Array.isArray(b)
+  ) {
+    return false;
+  }
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.is(a[key], b[key]))
+  );
 }
 
 /**

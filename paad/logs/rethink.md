@@ -405,3 +405,28 @@ code didn't.
 - A sync `try/catch` around a call that used to be awaited silently turns any
   future rejection into success. Name this whenever an option drops an
   `await` inside a `try`.
+
+## 2026-11-29: F-20 fix options (result shapes, buyGood price, useGameEvent gap)
+
+**Verdict:** Wrong reason (C1, A1's dialogue half), Lucky (B1's price and
+quantity premises), Sound (A1's navigation consumers, B1's single caller).
+
+**What went wrong:**
+- C1 was sold as "closes the subscribe gap" with a shallow re-check. The gap
+  is reachable only under dev StrictMode, and state changes nested values in
+  place (missions, quests, NPC entries, price knowledge), so a shallow compare
+  of two copies taken from state misses nested-only changes.
+- A C1 copy written as `{...value}` would turn primitives into `{}` and arrays
+  into non-arrays.
+- A1 renamed dialogue's failure field at the manager boundary only; the
+  dialogue engine and the NPC picker operations below it still use `message`.
+
+**Guidance for future sessions:**
+- Before recommending "fix the gap", name the concrete path that reaches it.
+  If none exists in production, call the change hardening, not a bug fix.
+- A shallow comparison is only valid when every writer replaces the top-level
+  object. Check the writers (not the emitters) before relying on one.
+- When renaming a result field for convention, follow the value down to where
+  it is created, not just to the layer the flaw names.
+- Copy helpers for mixed values must branch on `Array.isArray` and pass
+  primitives and null through.

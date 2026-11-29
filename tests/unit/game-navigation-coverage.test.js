@@ -27,7 +27,7 @@ describe('NavigationSystem coverage', () => {
     it('returns invalid for unconnected systems', () => {
       const result = nav.validateJump(0, 2, 100);
       expect(result.valid).toBe(false);
-      expect(result.reason).toBe('no_connection');
+      expect(result.code).toBe('no_connection');
     });
 
     it('returns invalid for unknown system IDs', () => {
@@ -38,21 +38,21 @@ describe('NavigationSystem coverage', () => {
       );
       const result = navMissing.validateJump(0, 999, 100);
       expect(result.valid).toBe(false);
-      expect(result.reason).toBe('invalid_system');
-      expect(result.error).toBe('Invalid system ID');
+      expect(result.code).toBe('invalid_system');
+      expect(result.reason).toBe('Invalid system ID');
     });
 
     it('returns invalid for insufficient fuel', () => {
       const result = nav.validateJump(0, 1, 0);
       expect(result.valid).toBe(false);
-      expect(result.reason).toBe('insufficient_fuel');
+      expect(result.code).toBe('insufficient_fuel');
       expect(result.fuelCost).toBeGreaterThan(0);
     });
 
     it('returns valid for sufficient fuel and connected systems', () => {
       const result = nav.validateJump(0, 1, 100);
       expect(result.valid).toBe(true);
-      expect(result.error).toBeNull();
+      expect(result.reason).toBeNull();
       expect(result.fuelCost).toBeGreaterThan(0);
       expect(result.distance).toBeGreaterThan(0);
       expect(result.jumpTime).toBeGreaterThan(0);

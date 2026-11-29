@@ -179,7 +179,7 @@ describe('NPC cargo storage with selections', () => {
       const holdBefore = structuredClone(hold());
       const result = game.storeCargo(NPC_ID, selections);
       expect(result.success).toBe(false);
-      expect(typeof result.message).toBe('string');
+      expect(typeof result.reason).toBe('string');
       expect(hold()).toEqual(holdBefore);
       expect(npcState.storedCargo).toEqual([]);
       expect(npcState.lastFavorDay).toBeNull();
@@ -192,7 +192,7 @@ describe('NPC cargo storage with selections', () => {
       const result = game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 1 }]);
       expect(result).toMatchObject({
         success: false,
-        message: 'Mission cargo cannot be stored',
+        reason: 'Mission cargo cannot be stored',
       });
       expect(npcState.storedCargo).toEqual([]);
     });
@@ -203,7 +203,7 @@ describe('NPC cargo storage with selections', () => {
         game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 3 }])
       ).toMatchObject({
         success: false,
-        message: 'Only 2 units of storage left',
+        reason: 'Only 2 units of storage left',
       });
       expect(game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 2 }]).success).toBe(
         true
@@ -216,7 +216,7 @@ describe('NPC cargo storage with selections', () => {
         game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 1 }])
       ).toMatchObject({
         success: false,
-        message: 'Storage full',
+        reason: 'Storage full',
       });
     });
 
@@ -299,7 +299,7 @@ describe('NPC cargo storage with selections', () => {
       const result = game.retrieveCargo(NPC_ID, [{ stackIndex: 0, qty: 2 }]);
       expect(result).toMatchObject({
         success: false,
-        message: 'Not enough cargo space',
+        reason: 'Not enough cargo space',
       });
       expect(npcState.storedCargo[0].qty).toBe(4);
     });

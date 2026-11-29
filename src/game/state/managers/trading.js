@@ -29,9 +29,29 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Execute a purchase transaction
+   * Execute a purchase transaction at the system's locked market price.
+   *
+   * The price is read here rather than taken from the caller, so the charge
+   * is always the price the trade panel shows and never a caller's number.
+   *
+   * @param {string} goodType - Commodity to buy
+   * @param {number} quantity - Units to buy, a positive whole number
+   * @returns {{success: boolean, reason?: string}}
    */
-  buyGood(goodType, quantity, price) {
+  buyGood(goodType, quantity) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return {
+        success: false,
+        reason: 'Quantity must be a positive whole number',
+      };
+    }
+
+    const price = this.getCurrentSystemPrices()[goodType];
+    // A missing price would write NaN into credits permanently
+    if (!Number.isFinite(price)) {
+      return { success: false, reason: 'This good has no market price' };
+    }
+
     const credits = this.capabilities.getCredits();
     const cargoSpace = this.capabilities.getCargoRemaining();
     const totalCost = quantity * price;

@@ -127,7 +127,7 @@ export function RepairPanel({ onClose }) {
       setValidationMessage(`Free repair completed: ${repairOutcome.message}`);
       setValidationClass('success');
     } else {
-      setValidationMessage(`Free repair failed: ${repairOutcome.message}`);
+      setValidationMessage(`Free repair failed: ${repairOutcome.reason}`);
       setValidationClass('error');
     }
   };

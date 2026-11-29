@@ -96,7 +96,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       );
       const buyQuantity = 10;
 
-      const buyResult = game.buyGood('ore', buyQuantity, orePrice);
+      const buyResult = game.buyGood('ore', buyQuantity);
 
       expect(buyResult.success).toBe(true);
       expect(game.state.ship.cargo.length).toBe(1);
@@ -196,7 +196,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       const jumpResult = await game.executeJump(50);
 
       expect(jumpResult.success).toBe(false);
-      expect(jumpResult.error).toContain('No wormhole connection');
+      expect(jumpResult.reason).toContain('No wormhole connection');
 
       // Verify state unchanged
       expect(game.state.player.currentSystem).toBe(0);
@@ -214,7 +214,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       const jumpResult = await game.executeJump(1);
 
       expect(jumpResult.success).toBe(false);
-      expect(jumpResult.error).toContain('Insufficient fuel');
+      expect(jumpResult.reason).toContain('Insufficient fuel');
 
       // Verify state unchanged
       expect(game.state.player.currentSystem).toBe(0);
@@ -228,19 +228,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.updateCredits(10);
 
       // Attempt to buy expensive goods
-      const currentSystem = STAR_DATA.find((s) => s.id === 0);
-      const currentDay = game.state.player.daysElapsed;
-      const activeEvents = game.state.world.activeEvents || [];
-      const marketConditions = game.state.world.marketConditions;
-      const tritiumPrice = TradingSystem.calculatePrice(
-        'tritium',
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
 
-      const buyResult = game.buyGood('tritium', 10, tritiumPrice);
+      const buyResult = game.buyGood('tritium', 10);
 
       expect(buyResult.success).toBe(false);
       expect(buyResult.reason).toContain('Insufficient credits');
@@ -254,23 +243,12 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.initNewGame();
 
       // Fill cargo to near capacity
-      const currentSystem = STAR_DATA.find((s) => s.id === 0);
-      const currentDay = game.state.player.daysElapsed;
-      const activeEvents = game.state.world.activeEvents || [];
-      const marketConditions = game.state.world.marketConditions;
-      const grainPrice = TradingSystem.calculatePrice(
-        'grain',
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
 
       // Buy 30 more grain (20 initial + 30 = 50, at capacity)
-      game.buyGood('grain', 30, grainPrice);
+      game.buyGood('grain', 30);
 
       // Attempt to buy more
-      const buyResult = game.buyGood('grain', 1, grainPrice);
+      const buyResult = game.buyGood('grain', 1);
 
       expect(buyResult.success).toBe(false);
       expect(buyResult.reason).toContain('Not enough cargo space');
@@ -396,7 +374,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       // If jump failed, the test should fail with a clear message
       if (!jumpResult.success) {
-        throw new Error(`Jump failed: ${jumpResult.error}`);
+        throw new Error(`Jump failed: ${jumpResult.reason}`);
       }
 
       // Verify the jump actually worked in memory
@@ -521,14 +499,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.sellGood(0, 20, solGrainPrice);
 
       // Step 2: Buy ore at Sol
-      const solOrePrice = TradingSystem.calculatePrice(
-        'ore',
-        solSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
-      game.buyGood('ore', 20, solOrePrice);
+      game.buyGood('ore', 20);
 
       // Step 3: Jump to Alpha Centauri
       await game.executeJump(1);
@@ -548,14 +519,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       game.sellGood(0, 20, alphaOrePrice);
 
       // Step 5: Buy grain at Alpha Centauri
-      const alphaGrainPrice = TradingSystem.calculatePrice(
-        'grain',
-        alphaSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
-      game.buyGood('grain', 20, alphaGrainPrice);
+      game.buyGood('grain', 20);
 
       // Step 6: Jump back to Sol
       await game.executeJump(0);

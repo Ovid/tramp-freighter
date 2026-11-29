@@ -405,7 +405,7 @@ export class RepairManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {number} hullDamagePercent - Current hull damage percentage (0-100)
-   * @returns {Object} { success: boolean, repairedPercent: number, message: string }
+   * @returns {Object} { success: boolean, repairedPercent: number, message?: string, reason?: string }
    */
   applyFreeRepair(npcId, hullDamagePercent) {
     // Validate with canGetFreeRepair
@@ -414,7 +414,7 @@ export class RepairManager extends BaseManager {
       return {
         success: false,
         repairedPercent: 0,
-        message: availability.reason,
+        reason: availability.reason,
       };
     }
 
@@ -427,7 +427,7 @@ export class RepairManager extends BaseManager {
       return {
         success: false,
         repairedPercent: 0,
-        message: 'Invalid hull damage percentage',
+        reason: 'Invalid hull damage percentage',
       };
     }
 

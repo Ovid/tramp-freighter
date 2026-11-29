@@ -43,10 +43,10 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
         let buyGoodCalled = false;
         let buyGoodArgs = null;
         const originalBuyGood = game.buyGood.bind(game);
-        game.buyGood = (goodType, quantity, price) => {
+        game.buyGood = (goodType, quantity, ...rest) => {
           buyGoodCalled = true;
-          buyGoodArgs = { goodType, quantity, price };
-          return originalBuyGood(goodType, quantity, price);
+          buyGoodArgs = { goodType, quantity, rest };
+          return originalBuyGood(goodType, quantity);
         };
 
         // Render TradePanel
@@ -62,7 +62,8 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
         expect(buyGoodCalled).toBe(true);
         expect(buyGoodArgs).toBeTruthy();
         expect(buyGoodArgs.quantity).toBe(1);
-        expect(buyGoodArgs.price).toBeGreaterThan(0);
+        // The manager reads the price itself, so the panel must not pass one
+        expect(buyGoodArgs.rest).toEqual([]);
       }),
       { numRuns: 100 }
     );

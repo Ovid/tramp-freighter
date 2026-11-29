@@ -63,7 +63,7 @@ describe('Dialogue engine picker choices', () => {
     const result = selectChoice(NPC_ID, STORE, game);
     expect(result).toEqual({
       success: false,
-      message: 'Nothing selected',
+      reason: 'Nothing selected',
       display: null,
     });
     expect(npcState.rep).toBe(repBefore);
@@ -135,7 +135,7 @@ describe('Dialogue engine picker choices', () => {
       selections: [],
     });
 
-    expect(result).toEqual({ success: false, message: 'Nothing selected' });
+    expect(result).toEqual({ success: false, reason: 'Nothing selected' });
     expect(game.getDialogueState()).toEqual(before);
     expect(emitted).not.toHaveBeenCalled();
   });

@@ -22,8 +22,8 @@ describe('Critical Damage Jump Validation', () => {
       lifeSupport: 100,
     });
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('Hull');
-    expect(result.error).toContain('20%');
+    expect(result.reason).toContain('Hull');
+    expect(result.reason).toContain('20%');
   });
 
   it('should block jump when engine is below critical threshold', () => {
@@ -33,7 +33,7 @@ describe('Critical Damage Jump Validation', () => {
       lifeSupport: 100,
     });
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('Engine');
+    expect(result.reason).toContain('Engine');
   });
 
   it('should block jump when life support is at 0%', () => {
@@ -43,7 +43,7 @@ describe('Critical Damage Jump Validation', () => {
       lifeSupport: 0,
     });
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('Life Support');
+    expect(result.reason).toContain('Life Support');
   });
 
   it('should list all critical systems in error message', () => {
@@ -53,9 +53,9 @@ describe('Critical Damage Jump Validation', () => {
       lifeSupport: 5,
     });
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('Hull');
-    expect(result.error).toContain('Engine');
-    expect(result.error).toContain('Life Support');
+    expect(result.reason).toContain('Hull');
+    expect(result.reason).toContain('Engine');
+    expect(result.reason).toContain('Life Support');
   });
 
   it('should allow jump when all systems are above critical threshold', () => {

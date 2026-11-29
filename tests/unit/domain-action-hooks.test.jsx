@@ -95,8 +95,8 @@ describe('Domain Action Hooks', () => {
 
     it('delegates buyGood to game.buyGood', () => {
       const { result } = renderHook(() => useTradeActions(), { wrapper });
-      result.current.buyGood('electronics', 5, 100);
-      expect(mockGame.buyGood).toHaveBeenCalledWith('electronics', 5, 100);
+      result.current.buyGood('electronics', 5);
+      expect(mockGame.buyGood).toHaveBeenCalledWith('electronics', 5);
     });
 
     it('delegates sellGood to game.sellGood', () => {

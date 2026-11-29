@@ -65,7 +65,7 @@ describe('Jump execution safety net', () => {
     const result = await game.executeJump(dest);
 
     const after = game.state;
-    expect(result).toEqual({ success: true, error: null });
+    expect(result).toEqual({ success: true });
     expect(after.ship.fuel).toBeCloseTo(before.ship.fuel - validation.fuelCost);
     expect(after.player.daysElapsed).toBe(
       before.player.daysElapsed + validation.jumpTime
@@ -93,8 +93,8 @@ describe('Jump execution safety net', () => {
     const result = await game.executeJump(UNCONNECTED);
 
     expect(result.success).toBe(false);
-    expect(typeof result.error).toBe('string');
-    expect(result.error.length).toBeGreaterThan(0);
+    expect(typeof result.reason).toBe('string');
+    expect(result.reason.length).toBeGreaterThan(0);
     const after = game.state;
     expect(after.ship.fuel).toBe(before.ship.fuel);
     expect(after.player.currentSystem).toBe(SOL);

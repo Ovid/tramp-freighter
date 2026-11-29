@@ -221,8 +221,8 @@ describe('Loan Repayment Effects Property Tests', () => {
 
           // Should fail
           expect(result.success).toBe(false);
-          expect(result.message).toBeTruthy();
-          expect(typeof result.message).toBe('string');
+          expect(result.reason).toBeTruthy();
+          expect(typeof result.reason).toBe('string');
 
           // No state should be modified
           const finalState = testGameCoordinator.getState();
@@ -268,8 +268,8 @@ describe('Loan Repayment Effects Property Tests', () => {
 
           // Should fail
           expect(result.success).toBe(false);
-          expect(result.message).toBeTruthy();
-          expect(typeof result.message).toBe('string');
+          expect(result.reason).toBeTruthy();
+          expect(typeof result.reason).toBe('string');
 
           // No state should be modified
           const finalState = testGameCoordinator.getState();

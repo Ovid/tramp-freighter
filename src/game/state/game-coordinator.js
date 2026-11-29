@@ -881,7 +881,7 @@ export class GameCoordinator {
    * attached. State is committed before the animation starts.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, error: string|null}>}
+   * @returns {Promise<{success: boolean, reason?: string}>}
    */
   async executeJump(targetSystemId) {
     const fromSystemId = this.state.player.currentSystem;
@@ -1365,8 +1365,8 @@ export class GameCoordinator {
   // TRADING OPERATIONS
   // ========================================================================
 
-  buyGood(goodType, quantity, price) {
-    return this.tradingManager.buyGood(goodType, quantity, price);
+  buyGood(goodType, quantity) {
+    return this.tradingManager.buyGood(goodType, quantity);
   }
 
   sellGood(stackIndex, quantity, salePrice) {

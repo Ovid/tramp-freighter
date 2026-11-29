@@ -264,7 +264,7 @@ describe('Visited price recording', () => {
     const lockedPrices = game.getCurrentSystemPrices();
 
     // Make some trades to create market conditions
-    game.buyGood('grain', 10, lockedPrices.grain);
+    game.buyGood('grain', 10);
     game.sellGood(0, 5, lockedPrices.grain);
 
     // Verify market conditions changed

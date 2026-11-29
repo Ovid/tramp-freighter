@@ -49,8 +49,7 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
       fc.property(
         fc.constantFrom('grain', 'electronics', 'medicine', 'machinery'),
         fc.integer({ min: 1, max: 100 }),
-        fc.integer({ min: 10, max: 500 }),
-        (goodType, quantity, price) => {
+        (goodType, quantity) => {
           cleanup();
 
           const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
@@ -65,10 +64,10 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
           });
 
           // Call buyGood action
-          result.current.buyGood(goodType, quantity, price);
+          result.current.buyGood(goodType, quantity);
 
           // Verify GameCoordinator method was called
-          expect(buyGoodSpy).toHaveBeenCalledWith(goodType, quantity, price);
+          expect(buyGoodSpy).toHaveBeenCalledWith(goodType, quantity);
 
           buyGoodSpy.mockRestore();
           return true;

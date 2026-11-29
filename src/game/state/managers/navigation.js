@@ -26,7 +26,7 @@ export class NavigationManager extends BaseManager {
    * the jump will charge.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {{valid: boolean, reason: string|null, error: string|null,
+   * @returns {{valid: boolean, reason: string|null, code: string|null,
    *   fuelCost: number, distance: number, jumpTime: number}}
    */
   previewJump(targetSystemId) {
@@ -52,7 +52,7 @@ export class NavigationManager extends BaseManager {
    * them until the animation nears its end.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {{success: boolean, error: string|null}}
+   * @returns {{success: boolean, reason?: string}}
    */
   executeJump(targetSystemId) {
     const ship = this.capabilities.getShip();
@@ -63,7 +63,7 @@ export class NavigationManager extends BaseManager {
     const validation = this.previewJump(targetSystemId);
 
     if (!validation.valid) {
-      return { success: false, error: validation.error };
+      return { success: false, reason: validation.reason };
     }
 
     this.capabilities.beginJump();
@@ -92,7 +92,7 @@ export class NavigationManager extends BaseManager {
     }
     this.capabilities.completeJump(targetSystemId);
 
-    return { success: true, error: null };
+    return { success: true };
   }
 
   /**

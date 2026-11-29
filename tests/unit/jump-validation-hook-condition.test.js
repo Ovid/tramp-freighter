@@ -35,7 +35,7 @@ describe('executeJump passes shipCondition to validateJump', () => {
 
     const result = await game.executeJump(target);
     expect(result.success).toBe(false);
-    expect(result.error).toContain('Hull');
+    expect(result.reason).toContain('Hull');
   });
 
   it('should allow jump when all systems are healthy', async () => {

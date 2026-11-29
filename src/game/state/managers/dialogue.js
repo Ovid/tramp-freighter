@@ -150,7 +150,7 @@ export class DialogueManager extends BaseManager {
    * @param {string} npcId - NPC identifier
    * @param {number} choiceIndex - Index of selected choice
    * @param {Object} [options] - e.g. { selections } for picker choices
-   * @returns {{success: boolean, message?: string, warning?: string}}
+   * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
    */
   selectDialogueChoice(npcId, choiceIndex, options = {}) {
     const result = selectChoice(
@@ -161,7 +161,7 @@ export class DialogueManager extends BaseManager {
     );
 
     if (!result.success) {
-      return { success: false, message: result.message };
+      return { success: false, reason: result.reason };
     }
 
     const dialogue = this.capabilities.getOwnState();

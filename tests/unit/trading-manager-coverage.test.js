@@ -296,7 +296,8 @@ describe('TradingManager coverage', () => {
   describe('buyGood', () => {
     it('returns failure when insufficient credits', () => {
       gsm.state.player.credits = 10;
-      const result = gsm.tradingManager.buyGood('ore', 5, 100);
+      gsm.state.world.currentSystemPrices.ore = 100;
+      const result = gsm.tradingManager.buyGood('ore', 5);
       expect(result).toEqual({
         success: false,
         reason: 'Insufficient credits',
@@ -307,7 +308,8 @@ describe('TradingManager coverage', () => {
       gsm.state.player.credits = 100000;
       // Set cargo capacity to something small via capability mock
       gsm.tradingManager.capabilities.getCargoRemaining = () => 2;
-      const result = gsm.tradingManager.buyGood('ore', 5, 10);
+      gsm.state.world.currentSystemPrices.ore = 10;
+      const result = gsm.tradingManager.buyGood('ore', 5);
       expect(result).toEqual({
         success: false,
         reason: 'Not enough cargo space',
@@ -318,7 +320,8 @@ describe('TradingManager coverage', () => {
       gsm.state.player.credits = 1000;
       gsm.state.ship.cargo = [];
       gsm.tradingManager.capabilities.getCargoRemaining = () => 100;
-      const result = gsm.tradingManager.buyGood('ore', 5, 100);
+      gsm.state.world.currentSystemPrices.ore = 100;
+      const result = gsm.tradingManager.buyGood('ore', 5);
       expect(result).toEqual({ success: true });
       expect(gsm.state.player.credits).toBe(500);
     });
@@ -327,7 +330,8 @@ describe('TradingManager coverage', () => {
       gsm.state.player.credits = 1000;
       gsm.state.ship.cargo = [];
       gsm.tradingManager.capabilities.getCargoRemaining = () => 100;
-      gsm.tradingManager.buyGood('ore', 5, 100);
+      gsm.state.world.currentSystemPrices.ore = 100;
+      gsm.tradingManager.buyGood('ore', 5);
       expect(gsm.state.ship.cargo).toEqual([
         expect.objectContaining({
           good: 'ore',
@@ -344,7 +348,9 @@ describe('TradingManager coverage', () => {
       gsm.tradingManager.capabilities.getCargoRemaining = () => 100;
       const systemId = gsm.state.player.currentSystem;
 
-      gsm.tradingManager.buyGood('ore', 5, 100);
+      gsm.state.world.currentSystemPrices.ore = 100;
+
+      gsm.tradingManager.buyGood('ore', 5);
 
       expect(gsm.state.world.marketConditions[systemId].ore).toBe(-5);
     });

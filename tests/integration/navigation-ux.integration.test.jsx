@@ -112,7 +112,7 @@ describe('Navigation UX Integration (React)', () => {
     const result = await game.executeJump(targetSystemId);
 
     expect(result.success).toBe(true);
-    expect(result.error).toBeNull();
+    expect(result.reason).toBeUndefined();
 
     // Step 8: Verify state changes
     const newLocation = game.getPlayer().currentSystem;
@@ -166,7 +166,7 @@ describe('Navigation UX Integration (React)', () => {
       );
 
       expect(validation.valid).toBe(false);
-      expect(validation.error).toContain('Insufficient fuel');
+      expect(validation.reason).toContain('Insufficient fuel');
 
       // Attempt jump should fail
       const result = await game.executeJump(unreachableSystem);
@@ -394,7 +394,7 @@ describe('Navigation UX Integration (React)', () => {
       );
 
       expect(validation.valid).toBe(false);
-      expect(validation.error).toContain('No wormhole connection');
+      expect(validation.reason).toContain('No wormhole connection');
     }
   });
 

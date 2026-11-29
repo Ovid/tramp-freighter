@@ -141,8 +141,8 @@ export function TradePanel({ onClose }) {
     missions: missions || { active: [] },
   };
 
-  const handleBuyGood = (goodType, quantity, price) => {
-    const purchaseOutcome = buyGood(goodType, quantity, price);
+  const handleBuyGood = (goodType, quantity) => {
+    const purchaseOutcome = buyGood(goodType, quantity);
 
     if (!purchaseOutcome.success) {
       throw new Error(`Purchase failed: ${purchaseOutcome.reason}`);
@@ -248,7 +248,7 @@ export function TradePanel({ onClose }) {
                     <button
                       className="buy-btn"
                       disabled={credits < price || cargoRemaining < 1}
-                      onClick={() => handleBuyGood(goodType, 1, price)}
+                      onClick={() => handleBuyGood(goodType, 1)}
                     >
                       Buy 1
                     </button>
@@ -259,11 +259,7 @@ export function TradePanel({ onClose }) {
                         cargoRemaining < TRADE_CONFIG.QUICK_BUY_QUANTITY
                       }
                       onClick={() =>
-                        handleBuyGood(
-                          goodType,
-                          TRADE_CONFIG.QUICK_BUY_QUANTITY,
-                          price
-                        )
+                        handleBuyGood(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
                       }
                     >
                       Buy {TRADE_CONFIG.QUICK_BUY_QUANTITY}
@@ -271,9 +267,7 @@ export function TradePanel({ onClose }) {
                     <button
                       className="buy-btn"
                       disabled={maxQuantity < 1}
-                      onClick={() =>
-                        handleBuyGood(goodType, maxQuantity, price)
-                      }
+                      onClick={() => handleBuyGood(goodType, maxQuantity)}
                     >
                       Buy Max
                     </button>

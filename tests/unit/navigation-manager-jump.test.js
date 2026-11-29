@@ -35,7 +35,7 @@ describe('Jump execution through the coordinator', () => {
 
     const result = await game.executeJump(dest);
 
-    expect(result).toEqual({ success: true, error: null });
+    expect(result).toEqual({ success: true });
     expect(game.state.player.currentSystem).toBe(dest);
   });
 

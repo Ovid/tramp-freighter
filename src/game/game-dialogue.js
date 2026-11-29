@@ -268,7 +268,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
  *
  * A picker choice ('store' or 'retrieve') runs the matching NPC storage
  * operation with options.selections. If there are no selections or the
- * operation fails, it returns { success: false, message, display: null }
+ * operation fails, it returns { success: false, reason, display: null }
  * without granting repGain or advancing; on success the manager's message is
  * included in the result.
  *
@@ -277,7 +277,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
  * @param {Object} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @param {Object} [options]
  * @param {Array<{stackIndex: number, qty: number}>} [options.selections] - Cargo picked for a picker choice
- * @returns {Object} { success: boolean, message?: string, display: Object|null }
+ * @returns {Object} { success: boolean, message?: string, reason?: string, display: Object|null }
  * @throws {Error} If NPC ID is invalid or choice index is out of bounds
  */
 export function selectChoice(
@@ -348,7 +348,7 @@ export function selectChoice(
     }
     const outcome = gameStateManager[operation](npcId, options.selections);
     if (!outcome.success) {
-      return { success: false, message: outcome.message, display: null };
+      return { success: false, reason: outcome.reason, display: null };
     }
     message = outcome.message;
   }
@@ -374,7 +374,7 @@ export function selectChoice(
         // Log for debugging but continue with dialogue flow
         console.warn(
           `Dialogue action failed for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
-          actionResult.message || 'Unknown error'
+          actionResult.reason || 'Unknown error'
         );
       }
     } catch (error) {

@@ -74,7 +74,7 @@ export function useDialogue() {
    * @param {string} npcId - NPC identifier
    * @param {number} choiceIndex - Index of selected choice
    * @param {Object} [options] - e.g. { selections } for picker choices
-   * @returns {Promise<{success: boolean, message?: string}>}
+   * @returns {Promise<{success: boolean, reason?: string, message?: string}>}
    */
   const selectChoice = useCallback(
     async (npcId, choiceIndex, options) => {

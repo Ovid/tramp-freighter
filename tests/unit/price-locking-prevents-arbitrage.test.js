@@ -46,7 +46,7 @@ describe('Price locking prevents intra-system arbitrage', () => {
 
     // Buy a small quantity of grain (should create deficit in market conditions)
     const buyQuantity = 10;
-    game.buyGood('grain', buyQuantity, initialGrainPrice);
+    game.buyGood('grain', buyQuantity);
 
     // Verify market conditions were updated (deficit created)
     const state = game.getState();
@@ -96,7 +96,7 @@ describe('Price locking prevents intra-system arbitrage', () => {
 
     // Buy 10 units of ore (affordable with starting credits)
     const buyQuantity = 10;
-    game.buyGood('ore', buyQuantity, orePrice);
+    game.buyGood('ore', buyQuantity);
 
     const creditsAfterBuy = game.getState().player.credits;
     const expectedCostAfterBuy = initialCredits - buyQuantity * orePrice;
@@ -130,12 +130,8 @@ describe('Price locking prevents intra-system arbitrage', () => {
     const state = game.getState();
     const initialSystemId = state.player.currentSystem;
 
-    // Get initial locked prices
-    const initialPrices = game.getCurrentSystemPrices();
-    const initialGrainPrice = initialPrices.grain;
-
     // Create market conditions by buying grain
-    game.buyGood('grain', 10, initialGrainPrice);
+    game.buyGood('grain', 10);
 
     // Find a connected system to jump to
     const connectedSystems = WORMHOLE_DATA.filter(
@@ -210,8 +206,8 @@ describe('Price locking prevents intra-system arbitrage', () => {
     const initialOrePrice = initialPrices.ore;
 
     // Perform multiple buy/sell transactions
-    game.buyGood('grain', 10, initialGrainPrice);
-    game.buyGood('ore', 20, initialOrePrice);
+    game.buyGood('grain', 10);
+    game.buyGood('ore', 20);
 
     const state = game.getState();
     const grainStack = state.ship.cargo.find((stack) => stack.good === 'grain');

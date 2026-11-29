@@ -68,8 +68,7 @@ describe('save loading compatibility', () => {
     const nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
     const dest = nav.getConnectedSystems(SOL_SYSTEM_ID)[0];
     expect((await game.executeJump(dest)).success).toBe(true);
-    const price = game.state.world.currentSystemPrices.grain;
-    expect(game.buyGood('grain', BUY_QTY, price).success).toBe(true);
+    expect(game.buyGood('grain', BUY_QTY).success).toBe(true);
     const board = game.refreshMissionBoard();
     const mission = board.find((m) => m.type !== 'passenger') || board[0];
     expect(game.acceptMission(mission).success).toBe(true);

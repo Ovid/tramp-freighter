@@ -13,13 +13,13 @@ describe('Jump validation errors suggest a fix', () => {
   ).id;
 
   it('insufficient fuel says to refuel', () => {
-    expect(nav.validateJump(sol, connected, 0).error).toMatch(
+    expect(nav.validateJump(sol, connected, 0).reason).toMatch(
       /Insufficient fuel.*refuel at a station/i
     );
   });
 
   it('no connection says to route through a connected system', () => {
-    expect(nav.validateJump(sol, unconnected, 100).error).toMatch(
+    expect(nav.validateJump(sol, unconnected, 100).reason).toMatch(
       /No wormhole connection.*connected system/i
     );
   });

@@ -150,7 +150,7 @@ describe('RepairManager free repair', () => {
 
       expect(result.success).toBe(false);
       expect(result.repairedPercent).toBe(0);
-      expect(result.message).toContain('Requires Trusted');
+      expect(result.reason).toContain('Requires Trusted');
     });
 
     it('caps repair at actual hull damage when damage < maxHullPercent', () => {
@@ -175,7 +175,7 @@ describe('RepairManager free repair', () => {
       const result = gsm.repairManager.applyFreeRepair(TEST_NPC_ID, -5);
 
       expect(result.success).toBe(false);
-      expect(result.message).toBe('Invalid hull damage percentage');
+      expect(result.reason).toBe('Invalid hull damage percentage');
     });
 
     it('returns failure for hullDamagePercent > 100', () => {
@@ -184,7 +184,7 @@ describe('RepairManager free repair', () => {
       const result = gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 101);
 
       expect(result.success).toBe(false);
-      expect(result.message).toBe('Invalid hull damage percentage');
+      expect(result.reason).toBe('Invalid hull damage percentage');
     });
 
     it('returns failure for non-number hullDamagePercent', () => {
@@ -193,7 +193,7 @@ describe('RepairManager free repair', () => {
       const result = gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 'ten');
 
       expect(result.success).toBe(false);
-      expect(result.message).toBe('Invalid hull damage percentage');
+      expect(result.reason).toBe('Invalid hull damage percentage');
     });
 
     it('sets lastFreeRepairDay to current day after successful repair', () => {

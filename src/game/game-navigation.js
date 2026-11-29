@@ -299,7 +299,7 @@ export class NavigationSystem {
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @param {Object|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)
-   * @returns {Object} { valid: boolean, error: string|null, fuelCost: number, distance: number, jumpTime: number }
+   * @returns {Object} { valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }
    */
   validateJump(
     currentSystemId,
@@ -315,8 +315,8 @@ export class NavigationSystem {
     if (!this.areSystemsConnected(currentSystemId, targetSystemId)) {
       return {
         valid: false,
-        reason: 'no_connection',
-        error:
+        code: 'no_connection',
+        reason:
           'No wormhole connection to this system. Jump to a connected system first.',
         fuelCost: 0,
         distance: 0,
@@ -331,8 +331,8 @@ export class NavigationSystem {
     if (!currentStar || !targetStar) {
       return {
         valid: false,
-        reason: 'invalid_system',
-        error: 'Invalid system ID',
+        code: 'invalid_system',
+        reason: 'Invalid system ID',
         fuelCost: 0,
         distance: 0,
         jumpTime: 0,
@@ -357,8 +357,8 @@ export class NavigationSystem {
     if (currentFuel < fuelCost) {
       return {
         valid: false,
-        reason: 'insufficient_fuel',
-        error: 'Insufficient fuel for this jump. Refuel at a station.',
+        code: 'insufficient_fuel',
+        reason: 'Insufficient fuel for this jump. Refuel at a station.',
         fuelCost,
         distance,
         jumpTime,
@@ -385,8 +385,8 @@ export class NavigationSystem {
       if (criticalSystems.length > 0) {
         return {
           valid: false,
-          reason: 'critical_damage',
-          error: `${criticalSystems.join(', ')} critically damaged. Repairs required before departure.`,
+          code: 'critical_damage',
+          reason: `${criticalSystems.join(', ')} critically damaged. Repairs required before departure.`,
           fuelCost,
           distance,
           jumpTime,
@@ -396,8 +396,8 @@ export class NavigationSystem {
 
     return {
       valid: true,
+      code: null,
       reason: null,
-      error: null,
       fuelCost,
       distance,
       jumpTime,

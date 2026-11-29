@@ -78,7 +78,7 @@ export function SystemPanel({
   // State for critical damage modal
   const [showCriticalDamageModal, setShowCriticalDamageModal] = useState(false);
   const isCriticalDamageError =
-    validation && !validation.valid && validation.reason === 'critical_damage';
+    validation && !validation.valid && validation.code === 'critical_damage';
 
   // Auto-show critical damage modal on the first target selected. After that
   // the inline error is enough; reopening it on every pick interrupts route
@@ -151,7 +151,7 @@ export function SystemPanel({
     try {
       const result = await executeJump(viewingSystemId);
       if (result && !result.success) {
-        notifications?.showError(`Jump failed: ${result.error}`);
+        notifications?.showError(`Jump failed: ${result.reason}`);
       }
     } catch (error) {
       console.error('Jump failed:', error);
@@ -192,7 +192,7 @@ export function SystemPanel({
           title="Ship Damaged"
           showCloseButton={false}
         >
-          <p>{validation.error}</p>
+          <p>{validation.reason}</p>
           <p>Dock at a station for repairs before attempting a jump.</p>
           <button
             className="modal-btn"
@@ -299,7 +299,7 @@ function JumpSection({ validation, onJump }) {
       <div className="system-divider"></div>
 
       {/* Validation returns zero placeholders when unconnected; showing them reads as a free jump */}
-      {validation.reason !== 'no_connection' && (
+      {validation.code !== 'no_connection' && (
         <div className="jump-information">
           <div className="jump-info-row">
             <span className="label">Jump Distance:</span>
@@ -324,7 +324,7 @@ function JumpSection({ validation, onJump }) {
 
       {!validation.valid && (
         <div id={errorId} className="validation-message error" role="alert">
-          {validation.error}
+          {validation.reason}
         </div>
       )}
 
