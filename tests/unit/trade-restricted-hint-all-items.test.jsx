@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { SOL_SYSTEM_ID } from '../../src/game/constants.js';
@@ -11,14 +11,9 @@ import { createRealGame } from '../test-utils.js';
  * goods are restricted in the same zone.
  */
 describe('TradePanel restricted hint on all items', () => {
-  beforeEach(() => {
-    localStorage.removeItem('restrictedExplained');
-  });
-
   afterEach(() => {
     vi.restoreAllMocks();
     cleanup();
-    localStorage.removeItem('restrictedExplained');
   });
 
   it('shows restricted hint only on first restricted item when not yet dismissed', () => {

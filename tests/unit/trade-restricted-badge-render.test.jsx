@@ -111,7 +111,6 @@ describe('TradePanel restricted badge rendering', () => {
 
   it('explains restrictions once, on the first restricted good, until dismissed', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    localStorage.removeItem('restrictedExplained');
 
     const gsm = createRealGame();
     gsm.state.player.currentSystem = SOL_SYSTEM_ID; // two restricted goods
@@ -132,6 +131,5 @@ describe('TradePanel restricted badge rendering', () => {
 
     fireEvent.click(screen.getByText('Got it'));
     expect(container.querySelectorAll('.restricted-hint')).toHaveLength(0);
-    localStorage.removeItem('restrictedExplained');
   });
 });
