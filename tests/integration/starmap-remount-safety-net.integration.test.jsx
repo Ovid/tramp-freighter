@@ -113,4 +113,78 @@ describe('Star map remount safety net', () => {
     expect(second.scene.children).toContain(secondIndicator);
     expect(secondIndicator.material).not.toBe(firstIndicator.material);
   });
+
+  // Observes only what lands on the scene and its stars, so it holds whatever
+  // owns the selection state
+  it('selection shows on the scene and a remounted map selects on its own scene only', async () => {
+    const SELECTION_COLOR = 0xffff00;
+    const CURRENT_SYSTEM_COLOR = 0x00ff88;
+    const game = createRealGame();
+    const currentId = game.getPlayer().currentSystem;
+    const otherId = STAR_DATA.find((s) => s.id !== currentId).id;
+    const mount = (starmapRef) =>
+      render(
+        <GameProvider game={game}>
+          <StarmapProvider value={noopStarmap}>
+            <StarMapCanvas ref={starmapRef} />
+          </StarmapProvider>
+        </GameProvider>
+      );
+    const starById = (built, id) => built.stars.find((s) => s.data.id === id);
+    const indicatorsOn = (built) =>
+      built.scene.children.filter(
+        (child) =>
+          child.material?.color?.getHex() === CURRENT_SYSTEM_COLOR &&
+          child.position.equals(starById(built, currentId).position)
+      );
+
+    const first = sceneFor([currentId, otherId]);
+    initScene.mockReturnValueOnce(first);
+    const firstRef = createRef();
+    const { unmount } = mount(firstRef);
+    await act(async () => {});
+
+    expect(indicatorsOn(first)).toHaveLength(1);
+
+    const other = starById(first, otherId);
+    const otherMaterial = other.sprite.material;
+    firstRef.current.selectStarById(otherId);
+    expect(other.sprite.material).not.toBe(otherMaterial);
+    expect(other.sprite.material.color.getHex()).toBe(SELECTION_COLOR);
+    expect(first.scene.children).toContain(other.selectionRing);
+    expect(other.selectionRing.visible).toBe(true);
+    expect(other.selectionRing.position.equals(other.position)).toBe(true);
+
+    const current = starById(first, currentId);
+    firstRef.current.selectStarById(currentId);
+    expect(other.sprite.material).toBe(otherMaterial);
+    expect(other.selectionRing.visible).toBe(false);
+    expect(current.selectionRing.visible).toBe(true);
+
+    firstRef.current.deselectStar();
+    expect(current.selectionRing.visible).toBe(false);
+
+    firstRef.current.selectStarById(otherId);
+    unmount();
+
+    const second = sceneFor([currentId, otherId]);
+    initScene.mockReturnValueOnce(second);
+    const secondRef = createRef();
+    mount(secondRef);
+    await act(async () => {});
+
+    expect(indicatorsOn(second)).toHaveLength(1);
+    for (const star of second.stars) {
+      expect(star.selectionRing).toBeUndefined();
+    }
+
+    const secondOther = starById(second, otherId);
+    const secondOtherMaterial = secondOther.sprite.material;
+    secondRef.current.selectStarById(otherId);
+    expect(second.scene.children).toContain(secondOther.selectionRing);
+    expect(secondOther.selectionRing.visible).toBe(true);
+
+    secondRef.current.selectStarById(currentId);
+    expect(secondOther.sprite.material).toBe(secondOtherMaterial);
+  });
 });
