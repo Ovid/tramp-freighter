@@ -170,6 +170,12 @@ function TradePanel({ onClose }) {
 4. Unmount cleans up the subscription automatically.
 5. The non-reactive lookup (`getKnownPrices`) does not subscribe — but it re-runs on every render, and renders are driven by the reactive subscriptions above. If you need a value to drive a re-render, subscribe to its event.
 
+#### Action checks
+
+A rule that decides whether an action is allowed lives once, in the game. Each such action has a check beside it that returns `{ valid, reason }`: `validateBuy` for `buyGood`, `validateRepair` for `repairShipSystem`, `validateCannibalize` for `cannibalizeSystem`, and so on. The action calls its check first and turns a refusal into `{ success: false, reason }`. Panels call the same check to turn a button on or off, and never re-derive the rule from the values they display. A second copy in the panel can drift, and a button then stays on for a click the game refuses. `tests/property/check-matches-action.property.test.js` pins each check to its action.
+
+Because a check reads the game directly, a panel must still subscribe to every event its checks depend on (credits, cargo, missions, ship condition), even when it doesn't display that value.
+
 ### GameCoordinator + Manager Delegation
 
 `GameCoordinator` (`src/game/state/game-coordinator.js`) is a facade. Almost all of its body is delegation methods — the real logic lives in domain managers under `src/game/state/managers/`. This is intentional; the facade is the project's public API surface.
@@ -432,17 +438,19 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 ### Unit test example
 
 ```javascript
-// tests/unit/trade-utils.test.js
+// tests/unit/trade-checks.test.js
 import { describe, it, expect } from 'vitest';
-import { validateTrade } from '@features/trade/tradeUtils';
+import { createTestGame } from '../test-utils.js';
 
-describe('validateTrade', () => {
-  it('rejects buys with insufficient credits', () => {
-    const state = { player: { credits: 100 }, ship: { cargo: [] } };
-    const result = validateTrade('buy', 'electronics', 10, state);
+describe('validateBuy', () => {
+  it('refuses a purchase the player cannot afford', () => {
+    const game = createTestGame();
+    game.state.player.credits = 0;
 
-    expect(result.valid).toBe(false);
-    expect(result.reason).toContain('Insufficient credits');
+    expect(game.validateBuy('ore', 1)).toEqual({
+      valid: false,
+      reason: 'Insufficient credits',
+    });
   });
 });
 ```
