@@ -103,7 +103,9 @@ export class TradingManager extends BaseManager {
    *
    * @param {number} stackIndex - Index of the stack in the ship's cargo
    * @param {number} quantity - Units to sell
-   * @returns {{success: boolean, reason?: string, withheld?: number}}
+   * @returns {{success: boolean, reason?: string, profitMargin?: number, totalRevenue?: number, playerReceives?: number, withheld?: number}}
+   *   On success, withheld is the part of totalRevenue taken for debt and
+   *   playerReceives is the rest
    */
   sellGood(stackIndex, quantity) {
     const cargo = this.capabilities.getShipCargo();
