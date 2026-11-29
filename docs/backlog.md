@@ -416,24 +416,3 @@ moving one moves the other.
 Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
-
-## Encounter choices enforced only in the panel
-
-Three encounter choices are gated only in the UI. The game resolves them
-with no check, and `outcome.js` takes what the player has, down to 0:
-
-- the inspection bribe (`InspectionPanel`, `resolveInspectionBribe`), where a
-  failed bribe turns the unpaid part into debt;
-- engine-failure call for help (`MechanicalFailurePanel`,
-  `resolveCallForHelp`);
-- responding to a distress call (`DistressCallPanel`,
-  `resolveDistressRespond`), which needs fuel and life support.
-
-A gate bug lets the player take the action for less than its cost.
-
-Possible fix: add game-side checks that the resolvers call and the panels
-use to gate their buttons. That changes what the game accepts, so decide
-what a refusal does mid-encounter. Part of F-6.
-
-Found during pushback on
-`paad/code-reviews/ovid-architecture-2026-11-29-15-34-53-184f5ee1.md`.
