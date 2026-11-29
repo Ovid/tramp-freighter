@@ -32,8 +32,15 @@ vi.mock('../../src/hooks/useGameAction', () => ({
     repairAll: vi.fn(() => ({ success: true, reason: null })),
     getRepairCost: vi.fn(() => 0),
     getRepairAllCost: vi.fn(() => 0),
-    // The mocked player has no credits, so no standard repair is affordable
-    canAffordStandardRepair: vi.fn(() => false),
+    // The mocked player has no credits, so only the critical hull is
+    // patchable and no standard repair is allowed
+    validateRepair: vi.fn(() => ({ valid: false, reason: 'refused' })),
+    validateRepairAll: vi.fn(() => ({ valid: false, reason: 'refused' })),
+    validateEmergencyPatch: vi.fn((system) =>
+      system === 'hull'
+        ? { valid: true, reason: null }
+        : { valid: false, reason: 'refused' }
+    ),
     canGetFreeRepair: vi.fn(() => ({ available: false })),
     getFreeRepair: vi.fn(),
     applyEmergencyPatch: vi.fn(() => ({ success: true, reason: null })),

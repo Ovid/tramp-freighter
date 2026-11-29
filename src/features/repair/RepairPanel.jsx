@@ -35,7 +35,9 @@ import {
 export function RepairPanel({ onClose }) {
   const starData = useStarData();
   const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  // Unread, but the repair checks below depend on credits, so a credit
+  // change has to re-render the panel
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // Subscribed only to re-render free repair tiers when rep changes
   useGameEvent(EVENT_NAMES.NPCS_CHANGED);
@@ -44,7 +46,9 @@ export function RepairPanel({ onClose }) {
     repairAll,
     getRepairCost,
     getRepairAllCost,
-    canAffordStandardRepair,
+    validateRepair,
+    validateRepairAll,
+    validateEmergencyPatch,
     canGetFreeRepair,
     getFreeRepair,
     applyEmergencyPatch,
@@ -218,13 +222,11 @@ export function RepairPanel({ onClose }) {
               ? `Full (₡${finalCost})`
               : `+${amount}% (₡${finalCost})`;
 
-            const wouldExceedMax =
-              currentCondition + amount > SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-            const atMax = currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-            const notEnoughCredits = credits < finalCost;
-
-            const disabled =
-              atMax || notEnoughCredits || wouldExceedMax || amount <= 0;
+            const disabled = !validateRepair(
+              systemType,
+              amount,
+              bestDiscount.discount
+            ).valid;
 
             return (
               <button
@@ -244,12 +246,10 @@ export function RepairPanel({ onClose }) {
 
   const finalTotalCost = getRepairAllCost(bestDiscount.discount);
 
-  const allAtMax =
-    condition.hull >= SHIP_CONFIG.CONDITION_BOUNDS.MAX &&
-    condition.engine >= SHIP_CONFIG.CONDITION_BOUNDS.MAX &&
-    condition.lifeSupport >= SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  const repairAllDisabled =
-    allAtMax || credits < finalTotalCost || finalTotalCost === 0;
+  const repairAllDisabled = !validateRepairAll(bestDiscount.discount).valid;
+  const patchableSystems = REPAIR_CONFIG.SYSTEMS.filter(
+    (sys) => validateEmergencyPatch(sys, bestDiscount.discount).valid
+  );
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 
@@ -323,39 +323,28 @@ export function RepairPanel({ onClose }) {
         </div>
 
         {/* Emergency Patch Section */}
-        {['hull', 'engine', 'lifeSupport'].some(
-          (sys) =>
-            isSystemCritical(getSystemCondition(condition, sys)) &&
-            !canAffordStandardRepair(sys, bestDiscount.discount)
-        ) && (
+        {patchableSystems.length > 0 && (
           <div className="repair-section emergency-section">
             <h3>Emergency Patch</h3>
             <p className="emergency-warning">
               Jury-rig repairs to minimum flight condition. Takes{' '}
               {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days per system.
             </p>
-            {['hull', 'engine', 'lifeSupport'].map((sys) => {
-              const cond = getSystemCondition(condition, sys);
-              if (!isSystemCritical(cond)) return null;
-              if (canAffordStandardRepair(sys, bestDiscount.discount))
-                return null;
-
-              return (
-                <button
-                  key={sys}
-                  className="repair-btn emergency-btn"
-                  onClick={() => handleEmergencyPatch(sys)}
-                >
-                  Emergency Patch {getSystemName(sys)} (+
-                  {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days)
-                </button>
-              );
-            })}
+            {patchableSystems.map((sys) => (
+              <button
+                key={sys}
+                className="repair-btn emergency-btn"
+                onClick={() => handleEmergencyPatch(sys)}
+              >
+                Emergency Patch {getSystemName(sys)} (+
+                {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days)
+              </button>
+            ))}
           </div>
         )}
 
         {/* Cannibalize Section */}
-        {['hull', 'engine', 'lifeSupport'].some((sys) =>
+        {REPAIR_CONFIG.SYSTEMS.some((sys) =>
           isSystemCritical(getSystemCondition(condition, sys))
         ) && (
           <div className="repair-section cannibalize-section">
@@ -363,12 +352,12 @@ export function RepairPanel({ onClose }) {
             <p className="cannibalize-warning">
               Sacrifice parts from other systems. 50% waste penalty (1.5x cost).
             </p>
-            {['hull', 'engine', 'lifeSupport'].map((targetSys) => {
+            {REPAIR_CONFIG.SYSTEMS.map((targetSys) => {
               const targetCond = getSystemCondition(condition, targetSys);
               if (!isSystemCritical(targetCond)) return null;
 
               const required = calculateCannibalizeRequired(targetCond);
-              const donorSystems = ['hull', 'engine', 'lifeSupport'].filter(
+              const donorSystems = REPAIR_CONFIG.SYSTEMS.filter(
                 (s) =>
                   s !== targetSys &&
                   !isSystemCritical(getSystemCondition(condition, s))

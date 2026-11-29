@@ -1439,8 +1439,20 @@ export class GameCoordinator {
     return this.repairManager.canAffordStandardRepair(systemType, discount);
   }
 
+  validateRepair(systemType, amount, discount = 0) {
+    return this.repairManager.validateRepair(systemType, amount, discount);
+  }
+
   repairShipSystem(systemType, amount, discount = 0) {
     return this.repairManager.repairShipSystem(systemType, amount, discount);
+  }
+
+  validateRepairAll(discount = 0) {
+    return this.repairManager.validateRepairAll(discount);
+  }
+
+  validateEmergencyPatch(systemType, discount = 0) {
+    return this.repairManager.validateEmergencyPatch(systemType, discount);
   }
 
   applyEmergencyPatch(systemType, discount = 0) {

@@ -505,6 +505,8 @@ export const TRADE_CONFIG = {
  * Configuration for ship repair costs.
  */
 export const REPAIR_CONFIG = {
+  SYSTEMS: ['hull', 'engine', 'lifeSupport'],
+
   // Repair costs are linear: ₡5 per 1% restored for any ship system
   // Example: Repairing hull from 78% to 100% costs ₡110 (22% × ₡5)
   COST_PER_PERCENT: 5,

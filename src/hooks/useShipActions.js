@@ -19,8 +19,11 @@ export function useShipActions() {
       getRepairCost: (systemType, amount, currentCondition, discount) =>
         game.getRepairCost(systemType, amount, currentCondition, discount),
       getRepairAllCost: (discount) => game.getRepairAllCost(discount),
-      canAffordStandardRepair: (systemType, discount) =>
-        game.canAffordStandardRepair(systemType, discount),
+      validateRepair: (systemType, amount, discount) =>
+        game.validateRepair(systemType, amount, discount),
+      validateRepairAll: (discount) => game.validateRepairAll(discount),
+      validateEmergencyPatch: (systemType, discount) =>
+        game.validateEmergencyPatch(systemType, discount),
       applyEmergencyPatch: (systemType, discount) =>
         game.applyEmergencyPatch(systemType, discount),
       cannibalizeSystem: (targetType, donations) =>

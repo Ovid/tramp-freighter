@@ -15,6 +15,9 @@ import { useGameAction } from '../../src/hooks/useGameAction.js';
 
 function createMockGame() {
   return {
+    validateEmergencyPatch: vi.fn(),
+    validateRepairAll: vi.fn(),
+    validateRepair: vi.fn(),
     validateIntelligencePurchase: vi.fn(),
     getIntelligenceCost: vi.fn(),
     purchaseRumor: vi.fn(),
@@ -146,7 +149,6 @@ describe('Domain Action Hooks', () => {
   describe('useShipActions', () => {
     const EXPECTED_METHODS = [
       'applyEmergencyPatch',
-      'canAffordStandardRepair',
       'cannibalizeSystem',
       'getFuelPrice',
       'getRepairAllCost',
@@ -158,7 +160,10 @@ describe('Domain Action Hooks', () => {
       'repair',
       'repairAll',
       'updateShipName',
+      'validateEmergencyPatch',
       'validateRefuel',
+      'validateRepair',
+      'validateRepairAll',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -170,6 +175,19 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
       result.current.refuel(20, 0.1);
       expect(mockGame.refuel).toHaveBeenCalledWith(20, 0.1);
+    });
+
+    it('delegates the repair checks to game', () => {
+      const { result } = renderHook(() => useShipActions(), { wrapper });
+      result.current.validateRepair('hull', 30, 0.05);
+      result.current.validateRepairAll(0.05);
+      result.current.validateEmergencyPatch('engine', 0.05);
+      expect(mockGame.validateRepair).toHaveBeenCalledWith('hull', 30, 0.05);
+      expect(mockGame.validateRepairAll).toHaveBeenCalledWith(0.05);
+      expect(mockGame.validateEmergencyPatch).toHaveBeenCalledWith(
+        'engine',
+        0.05
+      );
     });
 
     it('delegates repair to game.repairShipSystem', () => {
@@ -487,7 +505,6 @@ describe('Domain Action Hooks', () => {
         'borrowFromCole',
         'buyGood',
         'calculateTradeWithholding',
-        'canAffordStandardRepair',
         'canGetFreeRepair',
         'canStartQuestStage',
         'cannibalizeSystem',
@@ -531,8 +548,11 @@ describe('Domain Action Hooks', () => {
         'updateCredits',
         'updatePassengerSatisfaction',
         'updateShipName',
+        'validateEmergencyPatch',
         'validateIntelligencePurchase',
         'validateRefuel',
+        'validateRepair',
+        'validateRepairAll',
         'validateRumorPurchase',
       ];
 
