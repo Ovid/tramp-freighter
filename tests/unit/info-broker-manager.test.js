@@ -225,6 +225,15 @@ describe('InfoBrokerManager', () => {
       expect(gsm.validateIntelligencePurchase(1, 0.15).valid).toBe(true);
     });
 
+    it('refuses a system that is not on the star map', () => {
+      gsm.state.player.credits = 10000;
+
+      expect(gsm.validateIntelligencePurchase(99999)).toEqual({
+        valid: false,
+        reason: 'System not found',
+      });
+    });
+
     it('refuses a system whose prices are already current', () => {
       gsm.state.player.credits = 10000;
       gsm.state.world.priceKnowledge[1] = {

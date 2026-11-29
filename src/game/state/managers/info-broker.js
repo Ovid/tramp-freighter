@@ -39,13 +39,17 @@ export class InfoBrokerManager extends BaseManager {
 
   /**
    * Returns whether the player can buy intelligence for `systemId` at
-   * `discount`. Refused when that system's prices are already current.
+   * `discount`. Refused for a system not on the star map, or whose prices
+   * are already current.
    *
    * @param {number} systemId - Target system ID
    * @param {number} discount - Discount fraction (0-1)
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateIntelligencePurchase(systemId, discount = 0) {
+    if (!this.starData.some((system) => system.id === systemId)) {
+      return { valid: false, reason: 'System not found' };
+    }
     if (this.capabilities.getPriceKnowledge()[systemId]?.lastVisit === 0) {
       return {
         valid: false,
