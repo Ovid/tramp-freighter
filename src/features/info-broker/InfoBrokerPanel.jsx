@@ -80,7 +80,17 @@ export function InfoBrokerPanel({ onClose }) {
 
   const sortedIntelligence = sortIntelligenceByPriority(intelligenceOptions);
 
+  const buyingRumorRef = useRef(false);
+
   const handleBuyRumor = () => {
+    // A second click before the next frame would buy a second rumor and
+    // replace the first before the player has read it
+    if (buyingRumorRef.current) return;
+    buyingRumorRef.current = true;
+    requestAnimationFrame(() => {
+      buyingRumorRef.current = false;
+    });
+
     const rumorOutcome = purchaseRumor(bestDiscount.discount);
     if (!rumorOutcome.success) {
       setValidationMessage(rumorOutcome.reason);

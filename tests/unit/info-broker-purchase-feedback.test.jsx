@@ -48,6 +48,21 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
     purchaseButtons.forEach((button) => expect(button).toBeDisabled());
   });
 
+  // A second click before the next frame would buy a second rumor and
+  // replace the first before the player has read it
+  it('buys one rumor for a double-click', () => {
+    const purchaseRumor = vi.spyOn(game, 'purchaseRumor');
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const buy = screen.getByText(/Buy Rumor/);
+    fireEvent.click(buy);
+    fireEvent.click(buy);
+
+    expect(purchaseRumor).toHaveBeenCalledTimes(1);
+  });
+
   it('should show success message when intelligence is purchased', () => {
     const wrapper = createWrapper(game);
 
