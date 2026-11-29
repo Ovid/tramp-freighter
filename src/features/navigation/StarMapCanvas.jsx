@@ -153,8 +153,12 @@ export const StarMapCanvas = forwardRef(
       let handleCanvasClick = null;
       let handlePointerDown = null;
       let handleResize = null;
+      // App keeps the star methods published below after the map is gone
+      let disposed = false;
 
       const teardown = () => {
+        disposed = true;
+
         // Cancel animation frame
         if (animationFrameId) {
           cancelAnimationFrame(animationFrameId);
@@ -306,6 +310,7 @@ export const StarMapCanvas = forwardRef(
 
         // Set up starmap interaction methods for context
         const selectStarById = (systemId) => {
+          if (disposed) return;
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
             selectStar(star, scene, camera);
@@ -316,6 +321,7 @@ export const StarMapCanvas = forwardRef(
         };
 
         const deselectStarMethod = () => {
+          if (disposed) return;
           deselectStar();
           if (props.onSystemDeselected) {
             props.onSystemDeselected();

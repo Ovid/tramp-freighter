@@ -111,6 +111,48 @@ describe('Star map frame that throws', () => {
     for (const cb of frames.splice(0)) cb();
     expect(calls).toBe(2);
   });
+
+  // The boundary never resets, so the HUD keeps calling whatever the map
+  // last published; those must not act on the disposed scene
+  it('leaves the published star methods inert once the map is gone', async () => {
+    let calls = 0;
+    const components = sceneWithRender(() => {
+      calls += 1;
+      if (calls > 1) throw new Error('render failed');
+    });
+    const star = {
+      data: { id: 9999 },
+      position: new THREE.Vector3(),
+      sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
+    };
+    components.stars = [star];
+    initScene.mockReturnValueOnce(components);
+    let methods;
+    const onSystemSelected = vi.fn();
+
+    render(
+      <GameProvider game={createRealGame()}>
+        <StarmapProvider value={noopStarmap}>
+          <Boundary>
+            <StarMapCanvas
+              onSystemSelected={onSystemSelected}
+              onStarmapMethodsReady={(m) => {
+                methods = m;
+              }}
+            />
+          </Boundary>
+        </StarmapProvider>
+      </GameProvider>
+    );
+    await act(async () => {});
+    act(() => frames.splice(0)[0]());
+    expect(screen.getByText('map failed')).toBeInTheDocument();
+
+    methods.selectStarById(9999);
+
+    expect(onSystemSelected).not.toHaveBeenCalled();
+    expect(star.selectionRing).toBeUndefined();
+  });
 });
 
 // A throwing effect gives React no cleanup, so setup must undo itself
