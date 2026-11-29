@@ -41,7 +41,7 @@ describe('Cargo writes replace the hold instead of editing it', () => {
     game.updateCargo([stack('grain', 10), stack('ore', 5), stack('ore', 5)]);
 
     // Each step must succeed, or the writer it exercises is never reached
-    expect(game.sellGood(0, 2, 20).success).toBe(true);
+    expect(game.sellGood(0, 2).success).toBe(true);
     expect(game.moveToHiddenCargo(0, 3).success).toBe(true);
     expect(game.moveToHiddenCargo(0, 1).success).toBe(true);
     expect(game.moveToRegularCargo(0, 2).success).toBe(true);

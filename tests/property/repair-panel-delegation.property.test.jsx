@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { RepairPanel } from '../../src/features/repair/RepairPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property: Repair panel delegates to GameCoordinator
@@ -32,8 +30,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
         (systemType) => {
           cleanup();
 
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Give player credits and damage the system
           game.state.player.credits = 10000;
@@ -87,8 +84,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Damage all systems
         game.state.ship.hull = 50;
@@ -128,8 +124,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Damage systems and set low credits
         game.state.ship.hull = 50;
@@ -162,8 +157,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Damage systems
         game.state.ship.hull = 50;
@@ -197,8 +191,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Set low credits and damage systems
         game.state.player.credits = 10;
@@ -232,8 +225,7 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Damage all systems and give credits
         game.state.ship.hull = 50;

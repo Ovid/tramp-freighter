@@ -12,13 +12,7 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
-import {
-  calculateCannibalizeRequired,
-  calculateMaxDonation,
-  getSystemCondition,
-  getSystemName,
-  isSystemCritical,
-} from './repairUtils';
+import { getSystemCondition, getSystemName } from './repairUtils';
 
 /**
  * RepairPanel component for repairing ship systems.
@@ -35,7 +29,9 @@ import {
 export function RepairPanel({ onClose }) {
   const starData = useStarData();
   const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  // Unread, but the repair checks below depend on credits, so a credit
+  // change has to re-render the panel
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // Subscribed only to re-render free repair tiers when rep changes
   useGameEvent(EVENT_NAMES.NPCS_CHANGED);
@@ -44,10 +40,14 @@ export function RepairPanel({ onClose }) {
     repairAll,
     getRepairCost,
     getRepairAllCost,
-    canAffordStandardRepair,
+    validateRepair,
+    validateRepairAll,
+    validateEmergencyPatch,
     canGetFreeRepair,
     getFreeRepair,
     applyEmergencyPatch,
+    getCannibalizePlan,
+    validateCannibalize,
     cannibalizeSystem,
     getNarrativeFlags,
     getServiceDiscount,
@@ -127,7 +127,7 @@ export function RepairPanel({ onClose }) {
       setValidationMessage(`Free repair completed: ${repairOutcome.message}`);
       setValidationClass('success');
     } else {
-      setValidationMessage(`Free repair failed: ${repairOutcome.message}`);
+      setValidationMessage(`Free repair failed: ${repairOutcome.reason}`);
       setValidationClass('error');
     }
   };
@@ -145,11 +145,7 @@ export function RepairPanel({ onClose }) {
     }
   };
 
-  const handleCannibalize = (targetType) => {
-    const donations = Object.entries(cannibalizeAllocation)
-      .filter(([, amount]) => amount > 0)
-      .map(([system, amount]) => ({ system, amount }));
-
+  const handleCannibalize = (targetType, donations) => {
     const result = cannibalizeSystem(targetType, donations);
     if (result.success) {
       setValidationMessage(
@@ -218,13 +214,11 @@ export function RepairPanel({ onClose }) {
               ? `Full (₡${finalCost})`
               : `+${amount}% (₡${finalCost})`;
 
-            const wouldExceedMax =
-              currentCondition + amount > SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-            const atMax = currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-            const notEnoughCredits = credits < finalCost;
-
-            const disabled =
-              atMax || notEnoughCredits || wouldExceedMax || amount <= 0;
+            const disabled = !validateRepair(
+              systemType,
+              amount,
+              bestDiscount.discount
+            ).valid;
 
             return (
               <button
@@ -244,12 +238,14 @@ export function RepairPanel({ onClose }) {
 
   const finalTotalCost = getRepairAllCost(bestDiscount.discount);
 
-  const allAtMax =
-    condition.hull >= SHIP_CONFIG.CONDITION_BOUNDS.MAX &&
-    condition.engine >= SHIP_CONFIG.CONDITION_BOUNDS.MAX &&
-    condition.lifeSupport >= SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  const repairAllDisabled =
-    allAtMax || credits < finalTotalCost || finalTotalCost === 0;
+  const repairAllDisabled = !validateRepairAll(bestDiscount.discount).valid;
+  const patchableSystems = REPAIR_CONFIG.SYSTEMS.filter(
+    (sys) => validateEmergencyPatch(sys, bestDiscount.discount).valid
+  );
+  const cannibalizePlans = REPAIR_CONFIG.SYSTEMS.flatMap((target) => {
+    const plan = getCannibalizePlan(target);
+    return plan ? [{ target, ...plan }] : [];
+  });
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 
@@ -323,79 +319,55 @@ export function RepairPanel({ onClose }) {
         </div>
 
         {/* Emergency Patch Section */}
-        {['hull', 'engine', 'lifeSupport'].some(
-          (sys) =>
-            isSystemCritical(getSystemCondition(condition, sys)) &&
-            !canAffordStandardRepair(sys, bestDiscount.discount)
-        ) && (
+        {patchableSystems.length > 0 && (
           <div className="repair-section emergency-section">
             <h3>Emergency Patch</h3>
             <p className="emergency-warning">
               Jury-rig repairs to minimum flight condition. Takes{' '}
               {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days per system.
             </p>
-            {['hull', 'engine', 'lifeSupport'].map((sys) => {
-              const cond = getSystemCondition(condition, sys);
-              if (!isSystemCritical(cond)) return null;
-              if (canAffordStandardRepair(sys, bestDiscount.discount))
-                return null;
-
-              return (
-                <button
-                  key={sys}
-                  className="repair-btn emergency-btn"
-                  onClick={() => handleEmergencyPatch(sys)}
-                >
-                  Emergency Patch {getSystemName(sys)} (+
-                  {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days)
-                </button>
-              );
-            })}
+            {patchableSystems.map((sys) => (
+              <button
+                key={sys}
+                className="repair-btn emergency-btn"
+                onClick={() => handleEmergencyPatch(sys)}
+              >
+                Emergency Patch {getSystemName(sys)} (+
+                {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days)
+              </button>
+            ))}
           </div>
         )}
 
         {/* Cannibalize Section */}
-        {['hull', 'engine', 'lifeSupport'].some((sys) =>
-          isSystemCritical(getSystemCondition(condition, sys))
-        ) && (
+        {cannibalizePlans.length > 0 && (
           <div className="repair-section cannibalize-section">
             <h3>Cannibalize Systems</h3>
             <p className="cannibalize-warning">
               Sacrifice parts from other systems. 50% waste penalty (1.5x cost).
             </p>
-            {['hull', 'engine', 'lifeSupport'].map((targetSys) => {
-              const targetCond = getSystemCondition(condition, targetSys);
-              if (!isSystemCritical(targetCond)) return null;
-
-              const required = calculateCannibalizeRequired(targetCond);
-              const donorSystems = ['hull', 'engine', 'lifeSupport'].filter(
-                (s) =>
-                  s !== targetSys &&
-                  !isSystemCritical(getSystemCondition(condition, s))
-              );
-              const totalAvailable = donorSystems.reduce(
-                (sum, s) =>
-                  sum + calculateMaxDonation(getSystemCondition(condition, s)),
-                0
-              );
-
-              if (totalAvailable < required) return null;
-
-              const totalAllocated = donorSystems.reduce(
-                (sum, s) => sum + (cannibalizeAllocation[s] || 0),
+            {cannibalizePlans.map(({ target, required, donors }) => {
+              const targetCond = getSystemCondition(condition, target);
+              const donations = donors
+                .map(({ system }) => ({
+                  system,
+                  amount: cannibalizeAllocation[system] || 0,
+                }))
+                .filter(({ amount }) => amount > 0);
+              const totalAllocated = donations.reduce(
+                (sum, { amount }) => sum + amount,
                 0
               );
 
               return (
-                <div key={targetSys} className="cannibalize-target">
+                <div key={target} className="cannibalize-target">
                   <h4>
-                    Repair {getSystemName(targetSys)} ({Math.round(targetCond)}%
-                    → 21%)
+                    Repair {getSystemName(target)} ({Math.round(targetCond)}% →{' '}
+                    {REPAIR_CONFIG.EMERGENCY_PATCH_TARGET}%)
                   </h4>
                   <p>Need {required}% from donors:</p>
-                  {donorSystems.map((donorSys) => {
+                  {donors.map(({ system: donorSys, max: maxDonation }) => {
                     const donorCond = getSystemCondition(condition, donorSys);
-                    const maxDonation = calculateMaxDonation(donorCond);
                     const currentAlloc = cannibalizeAllocation[donorSys] || 0;
 
                     return (
@@ -425,8 +397,8 @@ export function RepairPanel({ onClose }) {
                   })}
                   <button
                     className="repair-btn cannibalize-btn"
-                    onClick={() => handleCannibalize(targetSys)}
-                    disabled={totalAllocated < required}
+                    onClick={() => handleCannibalize(target, donations)}
+                    disabled={!validateCannibalize(target, donations).valid}
                   >
                     Cannibalize ({totalAllocated}/{required}%)
                   </button>

@@ -33,6 +33,14 @@ vi.mock('../../src/hooks/useGameEvent.js', () => ({
   }),
 }));
 
+// The panel asks the game whether each choice is allowed
+let choiceCheck;
+vi.mock('../../src/context/GameContext.jsx', () => ({
+  useGame: () => ({
+    validateMechanicalFailureChoice: (_type, choice) => choiceCheck(choice),
+  }),
+}));
+
 const makeFailure = (type, severity) => ({ type, severity });
 
 describe('MechanicalFailurePanel', () => {
@@ -41,6 +49,7 @@ describe('MechanicalFailurePanel', () => {
 
   beforeEach(() => {
     hookValues = { ...defaultHookValues };
+    choiceCheck = () => ({ valid: true, reason: null });
     onChoice = vi.fn();
     onClose = vi.fn();
   });
@@ -126,10 +135,12 @@ describe('MechanicalFailurePanel', () => {
     ).toBeTruthy();
   });
 
-  // 6. Call for Help is disabled when credits insufficient
-  it('Call for Help is disabled when credits insufficient', () => {
-    hookValues.creditsChanged =
-      FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST - 1;
+  // 6. Call for Help is disabled when the game refuses it
+  it('Call for Help is disabled, with the reason, when the game refuses it', () => {
+    choiceCheck = (choice) =>
+      choice === 'call_for_help'
+        ? { valid: false, reason: 'Not enough credits to call for help' }
+        : { valid: true, reason: null };
 
     render(
       <MechanicalFailurePanel
@@ -139,7 +150,9 @@ describe('MechanicalFailurePanel', () => {
       />
     );
 
-    expect(screen.getByText('Insufficient Credits')).toBeTruthy();
+    expect(
+      screen.getByText('Not enough credits to call for help')
+    ).toBeTruthy();
 
     // Clicking the disabled option should not select it
     fireEvent.click(screen.getByText('Call for Help'));

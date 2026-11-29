@@ -3,18 +3,13 @@ import { render, screen } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
+import { createRealGame } from '../test-utils.js';
 
 describe('Integration: SystemPanel shows the stars of a system', () => {
   let game;
 
   beforeEach(() => {
-    const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
   });
 
   function renderPanel(viewingSystemId) {

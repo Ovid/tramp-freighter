@@ -1,17 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, within } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
 import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
   KARMA_CONFIG,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Pins the odds both encounter panels display in the conditions where the
@@ -68,8 +66,7 @@ function expectedOdds({ quirks, upgrades, karma }) {
 }
 
 function makeGame({ quirks, upgrades, karma }) {
-  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  game.initNewGame();
+  const game = createRealGame();
   const state = game.state;
   state.ship.engine = 100;
   state.ship.quirks = [...quirks];

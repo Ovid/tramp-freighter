@@ -3,6 +3,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SAVE_KEY } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Pins the load-path behaviour that must survive any rework of how load
@@ -39,8 +40,7 @@ describe('Load failure safety net', () => {
   });
 
   function validSaveJson() {
-    const temp = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    temp.initNewGame();
+    const temp = createRealGame();
     const state = temp.state;
     state.player.credits = 4321;
     state.player.daysElapsed = 17;

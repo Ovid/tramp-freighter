@@ -32,7 +32,7 @@ describe('credits are taken only after every check that can throw', () => {
     state.ship.cargo = [];
     state.player.currentSystem = 99999;
 
-    expect(() => gsm.tradingManager.buyGood('ore', 5, 100)).toThrow();
+    expect(() => gsm.tradingManager.buyGood('ore', 5)).toThrow();
     expect(state.player.credits).toBe(1000);
   });
 });

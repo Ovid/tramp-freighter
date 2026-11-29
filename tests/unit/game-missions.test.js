@@ -1,18 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
+import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/game/utils/dev-logger.js', () => ({
   devLog: (...args) => console.log(...args),
   devWarn: (...args) => console.warn(...args),
 }));
-
-function makeGSM() {
-  const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  gsm.initNewGame();
-  return gsm;
-}
 
 describe('checkMissionDeadlines persistence', () => {
   beforeEach(() => {
@@ -25,7 +17,7 @@ describe('checkMissionDeadlines persistence', () => {
   });
 
   it('calls markDirty when missions expire', () => {
-    const gsm = makeGSM();
+    const gsm = createRealGame();
     const state = gsm.state;
     state.missions.active.push({
       id: 'test-mission-1',
@@ -55,8 +47,8 @@ describe('Mission board determinism', () => {
   });
 
   it('refreshMissionBoard produces the same board for the same day and system', () => {
-    const gsm1 = makeGSM();
-    const gsm2 = makeGSM();
+    const gsm1 = createRealGame();
+    const gsm2 = createRealGame();
 
     const board1 = gsm1.refreshMissionBoard();
     const board2 = gsm2.refreshMissionBoard();

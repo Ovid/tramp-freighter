@@ -1,3 +1,4 @@
+import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 
 import { BaseManager } from './base-manager.js';
@@ -24,11 +25,41 @@ export class InfoBrokerManager extends BaseManager {
    * Get intelligence cost for a system
    *
    * @param {number} systemId - Target system ID
+   * @param {number} discount - Discount fraction (0-1); the result is rounded up
    * @returns {number} Cost in credits
    */
-  getIntelligenceCost(systemId) {
+  getIntelligenceCost(systemId, discount = 0) {
     const priceKnowledge = this.capabilities.getPriceKnowledge();
-    return InformationBroker.getIntelligenceCost(systemId, priceKnowledge);
+    return InformationBroker.getIntelligenceCost(
+      systemId,
+      priceKnowledge,
+      discount
+    );
+  }
+
+  /**
+   * Returns whether the player can buy intelligence for `systemId` at
+   * `discount`. Refused for a system not on the star map, or whose prices
+   * are already current.
+   *
+   * @param {number} systemId - Target system ID
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateIntelligencePurchase(systemId, discount = 0) {
+    if (!this.starData.some((system) => system.id === systemId)) {
+      return { valid: false, reason: 'System not found' };
+    }
+    if (this.capabilities.getPriceKnowledge()[systemId]?.lastVisit === 0) {
+      return {
+        valid: false,
+        reason: 'Prices for this system are already current',
+      };
+    }
+    return InformationBroker.validatePurchase(
+      this.getIntelligenceCost(systemId, discount),
+      this.capabilities.getCredits()
+    );
   }
 
   /**
@@ -39,28 +70,68 @@ export class InfoBrokerManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string }
    */
   purchaseIntelligence(systemId, discount = 0) {
-    const state = this.capabilities.getState();
-
-    const { cost, priceEntry, ...result } =
-      InformationBroker.purchaseIntelligence(
-        state,
-        systemId,
-        this.starData,
-        discount
-      );
-
-    if (result.success) {
-      this.capabilities.updateCredits(state.player.credits - cost);
-      this.capabilities.updatePriceKnowledge(
-        systemId,
-        priceEntry.prices,
-        priceEntry.lastVisit,
-        priceEntry.source
-      );
-      this.capabilities.markDirty();
+    const validation = this.validateIntelligencePurchase(systemId, discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
     }
+    const priceEntry = InformationBroker.buildIntelligencePriceEntry(
+      this.capabilities.getState(),
+      systemId,
+      this.starData
+    );
+    this.capabilities.updateCredits(
+      this.capabilities.getCredits() -
+        this.getIntelligenceCost(systemId, discount)
+    );
+    this.capabilities.updatePriceKnowledge(
+      systemId,
+      priceEntry.prices,
+      priceEntry.lastVisit,
+      priceEntry.source
+    );
+    this.capabilities.markDirty();
 
-    return result;
+    return { success: true, reason: null };
+  }
+
+  /**
+   * Returns the rumor price after `discount`, rounded up.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {number} Cost in credits
+   */
+  getRumorCost(discount = 0) {
+    return Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * (1 - discount));
+  }
+
+  /**
+   * Returns whether the player can pay for a rumor at `discount`.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateRumorPurchase(discount = 0) {
+    if (this.capabilities.getCredits() < this.getRumorCost(discount)) {
+      return { valid: false, reason: 'Insufficient credits for rumor' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
+   * Charges for a rumor and returns it as `rumor`.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{success: boolean, reason: string|null, rumor?: string}}
+   */
+  purchaseRumor(discount = 0) {
+    const validation = this.validateRumorPurchase(discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+    this.capabilities.updateCredits(
+      this.capabilities.getCredits() - this.getRumorCost(discount)
+    );
+    return { success: true, reason: null, rumor: this.generateRumor() };
   }
 
   /**

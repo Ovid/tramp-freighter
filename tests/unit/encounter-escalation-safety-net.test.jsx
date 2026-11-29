@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useEncounterOrchestration } from '../../src/hooks/useEncounterOrchestration.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { NEGOTIATION_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Pins the threat escalation applied when a pirate negotiation escalates to
@@ -35,8 +33,7 @@ describe('Encounter escalation safety net', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
     vi.spyOn(game, 'resolveNegotiation').mockReturnValue({
       escalate: true,
       description: 'The pirates are angered by your counter-proposal!',

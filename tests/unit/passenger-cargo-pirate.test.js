@@ -5,10 +5,6 @@ import {
   PASSENGER_CONFIG,
 } from '../../src/game/constants.js';
 import { SeededRandom } from '../../src/game/utils/seeded-random.js';
-import {
-  validateBuy,
-  calculateMaxBuyQuantity,
-} from '../../src/features/trade/tradeUtils.js';
 import { generatePassengerMission } from '../../src/game/mission-generator.js';
 import { pluralizeUnit } from '../../src/game/utils/string-utils.js';
 import {
@@ -21,7 +17,7 @@ import {
  * Tests for passenger cargo space consumption and pirate credit demand fallback.
  *
  * Two features:
- * 1. Passengers consume cargo space (tracked in getCargoUsed, tradeUtils, CargoManifest)
+ * 1. Passengers consume cargo space (tracked in getCargoUsed and CargoManifest)
  * 2. Pirates demand credits when no trade cargo (with kidnap/damage fallback)
  */
 
@@ -103,36 +99,35 @@ describe('Passenger Cargo Space', () => {
     });
   });
 
-  describe('tradeUtils with passengers', () => {
+  describe('trade checks with passengers', () => {
     it('should reduce max buy quantity by passenger space', () => {
       const state = manager.state;
+      state.player.credits = 100000;
       state.missions.active.push(createPassengerMission());
 
-      const maxQty = calculateMaxBuyQuantity(10, state);
       // 50 capacity - 20 grain - 2 passenger = 28 available
-      // 500 credits / 10 per unit = 50 affordable
-      // Min(50, 28) = 28
-      expect(maxQty).toBe(28);
+      expect(manager.getMaxBuyQuantity('ore')).toBe(28);
     });
 
     it('should reject buy when passenger space leaves no room', () => {
       const state = manager.state;
-      // Fill cargo to near capacity
+      state.player.credits = 100000;
       state.ship.cargo = [{ good: 'grain', qty: 47, buyPrice: 10 }];
       state.missions.active.push(createPassengerMission()); // 2 more units
 
       // 50 - 47 - 2 = 1 unit remaining
-      const result = validateBuy('ore', 2, 15, state);
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('Insufficient cargo capacity');
+      expect(manager.validateBuy('ore', 2)).toEqual({
+        valid: false,
+        reason: 'Not enough cargo space',
+      });
     });
 
     it('should allow buy when passenger space leaves enough room', () => {
       const state = manager.state;
+      state.player.credits = 100000;
       state.missions.active.push(createPassengerMission());
 
-      const result = validateBuy('ore', 5, 10, state);
-      expect(result.valid).toBe(true);
+      expect(manager.validateBuy('ore', 5).valid).toBe(true);
     });
   });
 });

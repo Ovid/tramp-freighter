@@ -7,6 +7,7 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { clearSave } from '../../src/game/state/save-load.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress console warnings during tests
 beforeEach(() => {
@@ -35,8 +36,7 @@ describe('Property: Game initialization on continue', () => {
         // Clear any existing save first
         clearSave(true);
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Modify game state to create a unique save
         const state = game.state;
@@ -95,8 +95,7 @@ describe('Property: Game initialization on continue', () => {
           clearSave(true);
 
           // Create first game state manager and save a game
-          const game1 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game1.initNewGame();
+          const game1 = createRealGame();
 
           // Modify game state with random values
           const state1 = game1.state;
@@ -186,8 +185,7 @@ describe('Property: Game initialization on continue', () => {
           clearSave(true);
 
           // Create first game state manager and save a game
-          const game1 = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game1.initNewGame();
+          const game1 = createRealGame();
 
           // Modify game state with random cargo and ship condition
           const state1 = game1.state;

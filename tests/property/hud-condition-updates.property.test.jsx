@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, cleanup } from '@testing-library/react';
 import fc from 'fast-check';
 import { ShipStatus } from '../../src/features/hud/ShipStatus';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress React act() warnings in property-based tests
 beforeEach(() => {
@@ -35,8 +33,7 @@ describe('Property 22: HUD condition updates', () => {
           cleanup();
 
           // Create game state manager
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           // Render ShipStatus
           const { container } = render(

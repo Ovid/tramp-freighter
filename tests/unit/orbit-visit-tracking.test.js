@@ -4,16 +4,13 @@ import {
   COLE_DEBT_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   formatVisitInfo,
   formatSource,
   getKnownSystemsSortedByStaleness,
 } from '../../src/features/info-broker/infoBrokerUtils.js';
 import { InformationBroker } from '@game/game-information-broker.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Orbit visit tracking constants', () => {
   it('should define ORBIT source identifier', () => {
@@ -40,9 +37,8 @@ describe('NavigationManager orbit tracking', () => {
   let nav;
 
   beforeEach(() => {
-    nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, nav);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
+    nav = game.navigationSystem;
   });
 
   it('should create orbit priceKnowledge entry on jump to unvisited system', () => {

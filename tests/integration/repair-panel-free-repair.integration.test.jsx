@@ -8,11 +8,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RepairPanel } from '../../src/features/repair/RepairPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 // Mock localStorage
 vi.stubGlobal('localStorage', {
@@ -28,8 +26,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
   beforeEach(() => {
     // Create fresh GameCoordinator instance
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
 
     // Mock onClose function
     mockOnClose = vi.fn();
@@ -125,6 +122,22 @@ describe('RepairPanel Free Repair Integration', () => {
     // Marcus Cole's lastFreeRepairDay should be set
     const marcusState = game.npcManager.getNPCState('cole_sol');
     expect(marcusState.lastFreeRepairDay).toBe(state.player.daysElapsed);
+  });
+
+  it('shows the engine reason when the free repair is refused', () => {
+    renderRepairPanel();
+    // The repair gets used elsewhere after the panel rendered its button
+    game.npcManager.getNPCState('cole_sol').lastFreeRepairDay =
+      game.state.player.daysElapsed;
+
+    fireEvent.click(screen.getByText('Get Free Repair'));
+
+    expect(
+      screen.getByText(
+        'Free repair failed: Free repair already used once per visit'
+      )
+    ).toBeInTheDocument();
+    expect(game.state.ship.hull).toBe(70);
   });
 
   it('should disable free repair button when no hull damage exists', () => {

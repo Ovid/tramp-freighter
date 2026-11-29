@@ -1,11 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import {
-  COMMODITY_TYPES,
-  EVENT_NAMES,
-  INTELLIGENCE_CONFIG,
-} from '@game/constants';
+import { COMMODITY_TYPES, EVENT_NAMES } from '@game/constants';
 import { getNPCsAtSystem } from '@game/game-npcs';
 import { capitalizeFirst } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
@@ -13,15 +9,11 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import {
-  calculateDiscountedIntelligenceCost,
-  calculateDiscountedRumorCost,
   formatSource,
   formatStaleness,
   formatVisitInfo,
   getKnownSystemsSortedByStaleness,
   sortIntelligenceByPriority,
-  validateIntelligencePurchase,
-  validateRumorPurchase,
 } from './infoBrokerUtils';
 
 /**
@@ -40,13 +32,18 @@ import {
 export function InfoBrokerPanel({ onClose }) {
   const game = useGame();
   const starData = useStarData();
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  // Unread, but the purchase checks below depend on credits, so a credit
+  // change has to re-render the panel
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const priceKnowledge = useGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {
     purchaseIntelligence,
-    updateCredits,
-    generateRumor,
+    getIntelligenceCost,
+    validateIntelligencePurchase,
+    getRumorCost,
+    validateRumorPurchase,
+    purchaseRumor,
     getNarrativeFlags,
   } = useGameAction();
 
@@ -83,46 +80,25 @@ export function InfoBrokerPanel({ onClose }) {
 
   const sortedIntelligence = sortIntelligenceByPriority(intelligenceOptions);
 
-  const purchasingRef = useRef(false);
+  const buyingRumorRef = useRef(false);
 
   const handleBuyRumor = () => {
-    if (purchasingRef.current) return;
+    // A second click before the next frame would buy a second rumor and
+    // replace the first before the player has read it
+    if (buyingRumorRef.current) return;
+    buyingRumorRef.current = true;
+    requestAnimationFrame(() => {
+      buyingRumorRef.current = false;
+    });
 
-    const rumorCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-    const discountedRumorCost = calculateDiscountedRumorCost(
-      bestDiscount.discount
-    );
-    const finalRumorCost =
-      bestDiscount.discount > 0 ? discountedRumorCost : rumorCost;
-
-    const validation = validateRumorPurchase(credits);
-
-    // Override validation for discounted cost if applicable
-    let finalValidation = validation;
-    if (bestDiscount.discount > 0 && !validation.valid) {
-      finalValidation = validateIntelligencePurchase(finalRumorCost, credits);
-    }
-
-    if (!finalValidation.valid) {
-      setValidationMessage(finalValidation.reason);
+    const rumorOutcome = purchaseRumor(bestDiscount.discount);
+    if (!rumorOutcome.success) {
+      setValidationMessage(rumorOutcome.reason);
       setValidationClass('error');
       return;
     }
-
-    // Guard against stale closure from rapid double-click
-    purchasingRef.current = true;
-    requestAnimationFrame(() => {
-      purchasingRef.current = false;
-    });
-
-    // Deduct credits
-    updateCredits(credits - finalRumorCost);
-
-    // Generate and display rumor
-    const generatedRumor = generateRumor();
-    setRumor(generatedRumor);
-
-    // Show success message — persists until next user action
+    setRumor(rumorOutcome.rumor);
+    // Persists until the next user action
     setValidationMessage('Rumor purchased successfully');
     setValidationClass('info');
   };
@@ -167,13 +143,14 @@ export function InfoBrokerPanel({ onClose }) {
 
   const renderIntelligenceItem = (option) => {
     const baseCost = option.cost;
-    const discountedCost = calculateDiscountedIntelligenceCost(
-      baseCost,
+    const finalCost = getIntelligenceCost(
+      option.systemId,
       bestDiscount.discount
     );
-    const finalCost = bestDiscount.discount > 0 ? discountedCost : baseCost;
-
-    const validation = validateIntelligencePurchase(finalCost, credits);
+    const validation = validateIntelligencePurchase(
+      option.systemId,
+      bestDiscount.discount
+    );
     const isCurrentSystem = option.lastVisit === 0;
 
     return (
@@ -194,7 +171,7 @@ export function InfoBrokerPanel({ onClose }) {
           <button
             className="info-broker-btn"
             onClick={() => handlePurchaseIntelligence(option.systemId)}
-            disabled={!validation.valid || isCurrentSystem}
+            disabled={!validation.valid}
           >
             {isCurrentSystem ? 'Current' : 'Purchase'}
           </button>
@@ -251,13 +228,8 @@ export function InfoBrokerPanel({ onClose }) {
     ));
   };
 
-  const rumorCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-  const discountedRumorCost = calculateDiscountedRumorCost(
-    bestDiscount.discount
-  );
-  const finalRumorCost =
-    bestDiscount.discount > 0 ? discountedRumorCost : rumorCost;
-  const rumorValidation = validateIntelligencePurchase(finalRumorCost, credits);
+  const finalRumorCost = getRumorCost(bestDiscount.discount);
+  const rumorValidation = validateRumorPurchase(bestDiscount.discount);
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 

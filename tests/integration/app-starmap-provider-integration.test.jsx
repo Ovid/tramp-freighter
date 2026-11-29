@@ -3,18 +3,17 @@ import { render, screen } from '@testing-library/react';
 import App from '../../src/App';
 import { GameProvider } from '../../src/context/GameContext';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
+import { createRealGame } from '../test-utils.js';
 
 describe('Integration: App StarmapProvider Integration', () => {
   let game;
   let navigationSystem;
 
   beforeEach(() => {
-    navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
+    navigationSystem = game.navigationSystem;
 
     // Mock Three.js to avoid WebGL context issues in tests
     vi.mock('three', async (importOriginal) => ({

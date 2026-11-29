@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SOL_SYSTEM_ID } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Test: Visited price recording when Trade panel opens
@@ -24,9 +24,8 @@ describe('Visited price recording', () => {
   let navigationSystem;
 
   beforeEach(() => {
-    navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
+    navigationSystem = game.navigationSystem;
   });
 
   it('should record visited prices when recordVisitedPrices is called', () => {
@@ -264,8 +263,8 @@ describe('Visited price recording', () => {
     const lockedPrices = game.getCurrentSystemPrices();
 
     // Make some trades to create market conditions
-    game.buyGood('grain', 10, lockedPrices.grain);
-    game.sellGood(0, 5, lockedPrices.grain);
+    game.buyGood('grain', 10);
+    game.sellGood(0, 5);
 
     // Verify market conditions changed
     const marketConditions = state.world.marketConditions;

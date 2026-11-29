@@ -4,11 +4,8 @@ import { GameProvider } from '../../src/context/GameContext';
 import { RepairPanel } from '../../src/features/repair/RepairPanel';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { ALL_NPCS } from '../../src/game/data/npc-data';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Integration tests for service panel discounts
@@ -20,7 +17,6 @@ import { ALL_NPCS } from '../../src/game/data/npc-data';
  */
 describe('Service Panel Discounts Integration', () => {
   let game;
-  let navigationSystem;
 
   beforeEach(() => {
     // Mock localStorage
@@ -31,13 +27,7 @@ describe('Service Panel Discounts Integration', () => {
       clear: vi.fn(),
     });
 
-    navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-
-    // Create GameCoordinator instance with navigation system
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-
-    // Initialize game state
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
 
     // Navigate to Alpha Centauri (system 1)
     game.updateLocation(1);

@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { SAVE_KEY } from '../../src/game/constants';
+import { createRealGame } from '../test-utils.js';
 
 // Pins what a jump does to a real game, independent of where the jump code
 // lives: what it charges, where it leaves the player, what it persists, and
@@ -27,9 +25,8 @@ describe('Jump execution safety net', () => {
       clear: vi.fn(() => (storage = {})),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
+    navigationSystem = game.navigationSystem;
   });
 
   afterEach(() => {
@@ -65,7 +62,7 @@ describe('Jump execution safety net', () => {
     const result = await game.executeJump(dest);
 
     const after = game.state;
-    expect(result).toEqual({ success: true, error: null });
+    expect(result).toEqual({ success: true });
     expect(after.ship.fuel).toBeCloseTo(before.ship.fuel - validation.fuelCost);
     expect(after.player.daysElapsed).toBe(
       before.player.daysElapsed + validation.jumpTime
@@ -93,8 +90,8 @@ describe('Jump execution safety net', () => {
     const result = await game.executeJump(UNCONNECTED);
 
     expect(result.success).toBe(false);
-    expect(typeof result.error).toBe('string');
-    expect(result.error.length).toBeGreaterThan(0);
+    expect(typeof result.reason).toBe('string');
+    expect(result.reason.length).toBeGreaterThan(0);
     const after = game.state;
     expect(after.ship.fuel).toBe(before.ship.fuel);
     expect(after.player.currentSystem).toBe(SOL);

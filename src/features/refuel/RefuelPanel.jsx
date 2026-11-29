@@ -26,6 +26,7 @@ import {
 export function RefuelPanel({ onClose }) {
   // Subscribe to game state changes
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
@@ -66,7 +67,12 @@ export function RefuelPanel({ onClose }) {
       ? fuelPrice * (1 - bestDiscount.discount)
       : fuelPrice;
 
-  const maxRefuel = calculateMaxRefuel(fuel, credits, effectiveFuelPrice);
+  const maxRefuel = calculateMaxRefuel(
+    fuel,
+    credits,
+    effectiveFuelPrice,
+    fuelCapacity
+  );
 
   // Slider amount (UI-only state), starting at the quick-buy amount or the
   // most the player can take, whichever is less

@@ -7,18 +7,16 @@
 
 import { describe, it } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   RESTRICTED_GOODS_CONFIG,
   COMMODITY_TYPES,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Restricted Goods Premium Pricing Properties', () => {
   it('should apply premium multiplier when selling restricted goods in legal zones', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -75,8 +73,7 @@ describe('Restricted Goods Premium Pricing Properties', () => {
   });
 
   it('should block normal trade for restricted goods in restricted zones', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -108,8 +105,7 @@ describe('Restricted Goods Premium Pricing Properties', () => {
   });
 
   it('should allow black market contact bypass for restricted zone sales', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -159,8 +155,7 @@ describe('Restricted Goods Premium Pricing Properties', () => {
   });
 
   it('should correctly identify restricted goods by zone and system', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(

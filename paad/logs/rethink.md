@@ -405,3 +405,106 @@ code didn't.
 - A sync `try/catch` around a call that used to be awaited silently turns any
   future rejection into success. Name this whenever an option drops an
   `await` inside a `try`.
+
+## 2026-11-29: F-20 fix options (result shapes, buyGood price, useGameEvent gap)
+
+**Verdict:** Wrong reason (C1, A1's dialogue half), Lucky (B1's price and
+quantity premises), Sound (A1's navigation consumers, B1's single caller).
+
+**What went wrong:**
+- C1 was sold as "closes the subscribe gap" with a shallow re-check. The gap
+  is reachable only under dev StrictMode, and state changes nested values in
+  place (missions, quests, NPC entries, price knowledge), so a shallow compare
+  of two copies taken from state misses nested-only changes.
+- A C1 copy written as `{...value}` would turn primitives into `{}` and arrays
+  into non-arrays.
+- A1 renamed dialogue's failure field at the manager boundary only; the
+  dialogue engine and the NPC picker operations below it still use `message`.
+
+**Guidance for future sessions:**
+- Before recommending "fix the gap", name the concrete path that reaches it.
+  If none exists in production, call the change hardening, not a bug fix.
+- A shallow comparison is only valid when every writer replaces the top-level
+  object. Check the writers (not the emitters) before relying on one.
+- When renaming a result field for convention, follow the value down to where
+  it is created, not just to the layer the flaw names.
+- Copy helpers for mixed values must branch on `Array.isArray` and pass
+  primitives and null through.
+
+## 2026-11-29: tests for every panel that shows an engine failure reason
+
+**Verdict:** Lucky (the trade-panel and no-silent-writes premises were true
+but unchecked when the call was made), plus one grounded inconsistency.
+
+**What went wrong:**
+- A mutation sweep (swap `.reason` for `.message`, see if any test fails)
+  counted 12 "untested" sites. The count was taken as a to-do list. Ten of the
+  12 cannot be reached in play: each panel disables the button on the same
+  condition the engine refuses on.
+- One test had already been written by changing game state without its event
+  (stub active missions), which reaches an impossible state. It was kept while
+  the same reasoning was used to skip the other ten.
+
+**Guidance for future sessions:**
+- A surviving mutant means "no test notices", not "a test is missing". Before
+  writing one, ask whether a player can reach the line. If the UI guard and
+  the engine check are the same condition, the line is a defensive branch.
+- A test that sets `game.state` without the matching event reaches a state
+  real play cannot. Use it only to pin a deliberate guard, and say so.
+- Errors thrown in a React click handler are not shown to the player; error
+  boundaries only catch render errors. Check for global handlers before
+  claiming either way.
+
+## 2026-11-29: one game-side check per action, used by action and panel
+
+**Verdict:** Wrong reason (three claims made to the user were overstated;
+the design stands), plus Lucky (re-render coverage, event coverage and test
+strength were asserted before they were checked).
+
+**What went wrong:**
+- "The action succeeds exactly when its check says yes" was claimed for all
+  ten actions. Intelligence still has a refusal after its check ("System not
+  found", in the static helper it calls).
+- The new property test was described as pinning every check to its action.
+  It covers eight of ten, and some properties succeed in only 2% of samples.
+- The docs said panels "never re-derive the rule". Show/hide gates for sell
+  buttons (mission cargo, no market price) still copy game rules.
+- A removed double-click guard was called harmless. A fast double-click now
+  buys two rumors and shows only the second.
+
+**Guidance for future sessions:**
+- After splitting an action into check plus action, read the action's tail
+  and every helper it calls for a remaining refusal, not just its head.
+- A property test that compares two outcomes needs its success rate measured.
+  Sample the generators once and report the valid share; tune if it is low.
+- Before writing "never" or "every" in docs, grep for the exceptions.
+- Before removing a guard, name what it guarded against, then check whether
+  the new code covers all of that, not just the cause in its comment.
+
+## 2026-11-29: which panels still keep their own action rules
+
+**Verdict:** Wrong reason (RefuelPanel was called "not a duplicate"; its
+slider max is a second copy that has drifted), plus Lucky (the bribe and
+call-for-help "no game check" claims, and Finance being "stricter on
+purpose", were stated before the full path was traced).
+
+**What went wrong:**
+- RefuelPanel was cleared because its button calls the game's check. The
+  slider max comes from a panel helper that hard-codes 100% capacity, so the
+  Extended Tank's extra 50% can't be bought.
+- "No game check" was concluded from reading one resolver function, not the
+  path through the coordinator to where credits are deducted.
+- Intent ("on purpose") was asserted for Finance with no comment, commit or
+  doc saying so; only a test pins the behavior.
+- The sweep for panel-only rules started from the review's list, and missed
+  DistressCallPanel.
+
+**Guidance for future sessions:**
+- A panel "uses the game's check" only if every limit it shows comes from
+  the game: button gates, slider maxes, presets and quantity pickers.
+- Trace "the game doesn't check X" from the UI event to the state write,
+  not just the function whose name matches.
+- Don't state intent for code; say "pinned by test" or "unstated" unless a
+  comment, commit or doc says why.
+- When correcting someone's list, sweep for it yourself (`grep "disabled={"`)
+  rather than only auditing the entries they gave.

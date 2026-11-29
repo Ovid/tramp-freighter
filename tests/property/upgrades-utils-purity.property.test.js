@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
-  validateUpgradePurchase,
   formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
@@ -17,130 +16,6 @@ import { SHIP_CONFIG } from '../../src/game/constants.js';
  * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Upgrade utility functions are pure', () => {
-  it('validateUpgradePurchase should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
-        fc.integer({ min: 0, max: 100000 }),
-        fc.array(fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)), {
-          maxLength: 5,
-        }),
-        (upgradeId, credits, installedUpgrades) => {
-          const state = {
-            player: { credits },
-            ship: { upgrades: installedUpgrades },
-          };
-
-          // Call function twice with same inputs
-          const result1 = validateUpgradePurchase(upgradeId, state);
-          const result2 = validateUpgradePurchase(upgradeId, state);
-
-          // Results should be identical
-          expect(result1).toEqual(result2);
-
-          // State should not be modified
-          expect(state.player.credits).toBe(credits);
-          expect(state.ship.upgrades).toEqual(installedUpgrades);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateUpgradePurchase should not modify input state object', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
-        fc.integer({ min: 0, max: 100000 }),
-        fc.array(fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)), {
-          maxLength: 5,
-        }),
-        (upgradeId, credits, installedUpgrades) => {
-          const state = {
-            player: { credits },
-            ship: { upgrades: [...installedUpgrades] },
-          };
-
-          // Create deep copy of state
-          const stateCopy = JSON.parse(JSON.stringify(state));
-
-          // Call function
-          validateUpgradePurchase(upgradeId, state);
-
-          // State should be unchanged
-          expect(state).toEqual(stateCopy);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateUpgradePurchase should reject already installed upgrades', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
-        fc.integer({ min: 0, max: 100000 }),
-        (upgradeId, credits) => {
-          const state = {
-            player: { credits },
-            ship: { upgrades: [upgradeId] }, // Already installed
-          };
-
-          const result = validateUpgradePurchase(upgradeId, state);
-
-          expect(result.valid).toBe(false);
-          expect(result.reason).toBe('Upgrade already installed');
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateUpgradePurchase should reject insufficient credits', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
-        (upgradeId) => {
-          const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-          const insufficientCredits = upgrade.cost - 1;
-
-          const state = {
-            player: { credits: insufficientCredits },
-            ship: { upgrades: [] },
-          };
-
-          const result = validateUpgradePurchase(upgradeId, state);
-
-          expect(result.valid).toBe(false);
-          expect(result.reason).toBe('Insufficient credits');
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateUpgradePurchase should accept valid purchases', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
-        (upgradeId) => {
-          const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-          const sufficientCredits = upgrade.cost;
-
-          const state = {
-            player: { credits: sufficientCredits },
-            ship: { upgrades: [] },
-          };
-
-          const result = validateUpgradePurchase(upgradeId, state);
-
-          expect(result.valid).toBe(true);
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('formatUpgradeEffects should be pure - same inputs produce same outputs', () => {
     fc.assert(
       fc.property(

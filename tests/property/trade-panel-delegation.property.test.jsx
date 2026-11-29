@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property 24: Trade panel delegates to GameCoordinator
@@ -30,8 +28,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player credits and dock at a station
         game.state.player.credits = 10000;
@@ -43,10 +40,10 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
         let buyGoodCalled = false;
         let buyGoodArgs = null;
         const originalBuyGood = game.buyGood.bind(game);
-        game.buyGood = (goodType, quantity, price) => {
+        game.buyGood = (goodType, quantity, ...rest) => {
           buyGoodCalled = true;
-          buyGoodArgs = { goodType, quantity, price };
-          return originalBuyGood(goodType, quantity, price);
+          buyGoodArgs = { goodType, quantity, rest };
+          return originalBuyGood(goodType, quantity);
         };
 
         // Render TradePanel
@@ -62,7 +59,8 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
         expect(buyGoodCalled).toBe(true);
         expect(buyGoodArgs).toBeTruthy();
         expect(buyGoodArgs.quantity).toBe(1);
-        expect(buyGoodArgs.price).toBeGreaterThan(0);
+        // The manager reads the price itself, so the panel must not pass one
+        expect(buyGoodArgs.rest).toEqual([]);
       }),
       { numRuns: 100 }
     );
@@ -73,8 +71,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player cargo to sell
         game.state.player.currentSystem = 0; // Sol
@@ -94,10 +91,10 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
         let sellGoodCalled = false;
         let sellGoodArgs = null;
         const originalSellGood = game.sellGood.bind(game);
-        game.sellGood = (stackIndex, quantity, salePrice) => {
+        game.sellGood = (...args) => {
           sellGoodCalled = true;
-          sellGoodArgs = { stackIndex, quantity, salePrice };
-          return originalSellGood(stackIndex, quantity, salePrice);
+          sellGoodArgs = args;
+          return originalSellGood(...args);
         };
 
         // Render TradePanel
@@ -111,10 +108,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
 
         // Verify sellGood was called
         expect(sellGoodCalled).toBe(true);
-        expect(sellGoodArgs).toBeTruthy();
-        expect(sellGoodArgs.stackIndex).toBe(0);
-        expect(sellGoodArgs.quantity).toBe(1);
-        expect(sellGoodArgs.salePrice).toBeGreaterThan(0);
+        expect(sellGoodArgs).toEqual([0, 1]);
       }),
       { numRuns: 100 }
     );
@@ -125,8 +119,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
 
@@ -154,8 +147,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
         game.state.player.credits = 10000;
@@ -190,8 +182,7 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
         game.state.player.credits = 10; // Very low credits

@@ -1,12 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   COLE_DEBT_CONFIG,
   NEW_GAME_DEFAULTS,
 } from '../../src/game/constants.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
+import { createRealGame } from '../test-utils.js';
 
 function buildDebtCapabilities(gsm) {
   return {
@@ -42,8 +41,7 @@ describe('Cole Debt System', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    gsm = createRealGame();
   });
 
   afterEach(() => {
@@ -79,8 +77,7 @@ describe('Cole Debt System', () => {
     let debtManager;
 
     beforeEach(() => {
-      gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      gsm.initNewGame();
+      gsm = createRealGame();
       debtManager = new DebtManager(buildDebtCapabilities(gsm));
     });
 
@@ -144,7 +141,7 @@ describe('Cole Debt System', () => {
       it('calculates max draw based on net worth', () => {
         gsm.state.player.credits = 5000;
         gsm.state.player.debt = 10000;
-        gsm.state.ship.cargo = [{ good: 'water', qty: 10, buyPrice: 50 }];
+        gsm.state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 50 }];
 
         const maxDraw = debtManager.getMaxDraw();
         // netWorth = 5000 + (10*50) - 10000 = -4500, negative
@@ -829,9 +826,10 @@ describe('Cole Debt System', () => {
       gsm.state.player.debt = 10000;
       gsm.state.player.finance.heat = 10; // low tier => 5% lien
 
-      gsm.state.ship.cargo = [{ good: 'water', qty: 10, buyPrice: 50 }];
+      gsm.state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 50 }];
 
-      const result = gsm.sellGood(0, 10, 100);
+      gsm.state.world.currentSystemPrices.grain = 100;
+      const result = gsm.sellGood(0, 10);
 
       expect(result.success).toBe(true);
       // Revenue = 10 * 100 = 1000
@@ -848,9 +846,10 @@ describe('Cole Debt System', () => {
       gsm.state.player.debt = 10000;
       gsm.state.player.finance.heat = 10; // low tier => 5% lien
 
-      gsm.state.ship.cargo = [{ good: 'water', qty: 10, buyPrice: 50 }];
+      gsm.state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 50 }];
 
-      const result = gsm.sellGood(0, 10, 100);
+      gsm.state.world.currentSystemPrices.grain = 100;
+      const result = gsm.sellGood(0, 10);
 
       expect(result.success).toBe(true);
       // Revenue = 10 * 100 = 1000
@@ -866,9 +865,10 @@ describe('Cole Debt System', () => {
       gsm.state.player.debt = 0;
       gsm.state.player.finance.heat = 10;
 
-      gsm.state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 50 }];
+      gsm.state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 50 }];
 
-      const result = gsm.sellGood(0, 5, 100);
+      gsm.state.world.currentSystemPrices.grain = 100;
+      const result = gsm.sellGood(0, 5);
 
       expect(result.success).toBe(true);
       // Revenue = 5 * 100 = 500, no withholding
@@ -925,8 +925,7 @@ describe('Cole Debt System', () => {
     let debtManager;
 
     beforeEach(() => {
-      gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      gsm.initNewGame();
+      gsm = createRealGame();
       debtManager = new DebtManager(buildDebtCapabilities(gsm));
     });
 

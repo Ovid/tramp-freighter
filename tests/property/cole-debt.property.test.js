@@ -1,9 +1,8 @@
 import { describe, it, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
+import { createRealGame } from '../test-utils.js';
 
 function buildDebtCapabilities(gsm) {
   return {
@@ -44,8 +43,7 @@ describe('Cole Debt System Properties', () => {
   it('heat is always clamped to 0-100', () => {
     fc.assert(
       fc.property(fc.integer({ min: -200, max: 200 }), (delta) => {
-        const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        gsm.initNewGame();
+        const gsm = createRealGame();
         const dm = new DebtManager(buildDebtCapabilities(gsm));
 
         dm.updateHeat(delta);
@@ -64,8 +62,7 @@ describe('Cole Debt System Properties', () => {
         fc.integer({ min: 1, max: 100000 }),
         fc.integer({ min: 0, max: 100 }),
         (revenue, debt, heat) => {
-          const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          gsm.initNewGame();
+          const gsm = createRealGame();
           gsm.state.player.debt = debt;
           gsm.state.player.finance.heat = Math.min(heat, 100);
           const dm = new DebtManager(buildDebtCapabilities(gsm));
@@ -86,8 +83,7 @@ describe('Cole Debt System Properties', () => {
         fc.integer({ min: 1, max: 50000 }),
         fc.integer({ min: 1, max: 100000 }),
         (payment, initialDebt) => {
-          const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          gsm.initNewGame();
+          const gsm = createRealGame();
           gsm.state.player.debt = initialDebt;
           gsm.state.player.credits = payment;
           const dm = new DebtManager(buildDebtCapabilities(gsm));
@@ -104,8 +100,7 @@ describe('Cole Debt System Properties', () => {
   it('borrowing always increases debt', () => {
     fc.assert(
       fc.property(fc.integer({ min: 100, max: 200 }), (amount) => {
-        const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        gsm.initNewGame();
+        const gsm = createRealGame();
         const initialDebt = gsm.state.player.debt;
         const dm = new DebtManager(buildDebtCapabilities(gsm));
 

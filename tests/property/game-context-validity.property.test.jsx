@@ -3,8 +3,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { GameProvider, useGame } from '../../src/context/GameContext.jsx';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress expected React error messages when testing error cases
 beforeEach(() => {
@@ -36,8 +35,7 @@ describe('Property: GameContext provides valid instance', () => {
         cleanup();
 
         // Create a new GameCoordinator instance
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Render component wrapped in GameProvider
         render(

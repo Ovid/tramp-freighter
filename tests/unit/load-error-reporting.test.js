@@ -3,6 +3,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SAVE_KEY } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * A rejected save must leave a reason the title screen can show, so the
@@ -36,8 +37,7 @@ describe('Load error reporting', () => {
   });
 
   function validState() {
-    const temp = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    temp.initNewGame();
+    const temp = createRealGame();
     return JSON.parse(JSON.stringify(temp.getState()));
   }
 

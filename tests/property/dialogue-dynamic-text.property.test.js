@@ -7,17 +7,14 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { showDialogue } from '../../src/game/game-dialogue.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Dynamic Dialogue Text Generation Properties', () => {
   it('should generate different text for different reputation tiers when text is a function', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Skip post-credits NPCs whose text varies by interactions, not reputation
     const npcsWithRepDialogue = ALL_NPCS.filter(
@@ -95,8 +92,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   });
 
   it('should generate consistent text for the same reputation value', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -149,8 +145,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   });
 
   it('should return valid string text for all reputation values when text is a function', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -201,8 +196,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   });
 
   it('should use static text directly when text is a string', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -257,8 +251,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
   });
 
   it('should handle reputation boundary conditions correctly in function-based text', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Test specifically with NPCs that have reputation-dependent greeting text
     const npcIds = ['chen_barnards', 'cole_sol', 'okonkwo_ross154'];

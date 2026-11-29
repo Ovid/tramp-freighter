@@ -1,19 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { EVENT_NAMES } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/game/utils/dev-logger.js', () => ({
   devLog: (...args) => console.log(...args),
   devWarn: (...args) => console.warn(...args),
 }));
-
-function makeGSM() {
-  const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  gsm.initNewGame();
-  return gsm;
-}
 
 describe('NPCManager.modifyRep event emission', () => {
   beforeEach(() => {
@@ -26,7 +18,7 @@ describe('NPCManager.modifyRep event emission', () => {
   });
 
   it('modifyRep emits NPCS_CHANGED event', () => {
-    const gsm = makeGSM();
+    const gsm = createRealGame();
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
 
@@ -37,7 +29,7 @@ describe('NPCManager.modifyRep event emission', () => {
   });
 
   it('modifyRep emits a new object reference each call', () => {
-    const gsm = makeGSM();
+    const gsm = createRealGame();
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
 

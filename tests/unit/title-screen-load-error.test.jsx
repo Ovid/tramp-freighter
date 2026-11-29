@@ -6,6 +6,7 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SAVE_KEY } from '../../src/game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * When the boot-time load rejected the save, the title screen says so
@@ -56,8 +57,7 @@ describe('TitleScreen with an unreadable save', () => {
   });
 
   it('Continue stays on the title screen when the save went bad after boot', () => {
-    const writer = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    writer.initNewGame();
+    const writer = createRealGame();
     writer.saveGame();
     const game = bootGame();
     const onStartGame = vi.fn();

@@ -21,7 +21,12 @@ vi.mock('../../src/hooks/useGameEvent', () => ({
 vi.mock('../../src/hooks/useTradeActions', () => ({
   useTradeActions: () => ({
     buyGood: vi.fn(),
+    validateBuy: () => ({ valid: true, reason: null }),
+    getMaxBuyQuantity: () => 1,
     sellGood: vi.fn(),
+    validateSell: () => ({ valid: true, reason: null }),
+    getCargoUsed: () => 0,
+    getCargoRemaining: () => 20,
     recordVisitedPrices: vi.fn(),
     getCurrentSystemPrices: () => ({
       food: 10,
@@ -37,7 +42,11 @@ vi.mock('../../src/hooks/useTradeActions', () => ({
 vi.mock('../../src/hooks/useShipActions', () => ({
   useShipActions: () => ({
     moveToHiddenCargo: vi.fn(),
+    validateMoveToHidden: () => ({ valid: true, reason: null }),
     moveToRegularCargo: vi.fn(),
+    validateMoveToRegular: () => ({ valid: true, reason: null }),
+    getHiddenCargoCapacity: () => 10,
+    getHiddenCargoRemaining: () => 10,
   }),
 }));
 

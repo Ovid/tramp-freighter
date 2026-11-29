@@ -8,7 +8,7 @@ import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.j
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-// selectChoice returns no message when the call throws
+// selectChoice returns no reason when the call throws
 const PICKER_FALLBACK_ERROR = 'Something went wrong. Please try again.';
 const DIALOGUE_FAILED_MESSAGE =
   'Something went wrong with this conversation, so it has been closed.';
@@ -113,7 +113,7 @@ export function DialoguePanel({ npcId, onClose }) {
       selections,
     });
     if (!result.success) {
-      setPickerError(result.message || PICKER_FALLBACK_ERROR);
+      setPickerError(result.reason || PICKER_FALLBACK_ERROR);
       return;
     }
     notificationCtx?.showSuccess(result.message);

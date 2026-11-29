@@ -7,9 +7,7 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   INSPECTION_CONFIG,
   COMMODITY_TYPES,
@@ -19,6 +17,7 @@ import {
   SeededRandom,
   buildEncounterSeed,
 } from '../../src/game/utils/seeded-random.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Create test game state with specified overrides.
@@ -94,8 +93,7 @@ function computeInspectionRng(daysElapsed, currentSystem) {
 
 describe('Inspection Resolution Outcomes Properties', () => {
   it('should handle cooperate choice correctly with restricted goods', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -158,8 +156,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should handle hidden cargo discovery correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -243,8 +240,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should handle bribery choice correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -295,8 +291,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should handle flee choice correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -326,8 +321,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should apply security level scaling for hidden cargo discovery', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -414,8 +408,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should apply reputation penalties correctly for violations', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(

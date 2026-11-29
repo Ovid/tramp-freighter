@@ -42,13 +42,42 @@ export class DistressManager extends BaseManager {
   }
 
   /**
+   * Returns whether the player can take `choice`, and why not. Only
+   * responding has a cost: the fuel and life support the trip uses.
+   *
+   * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateDistressChoice(choice) {
+    if (choice !== 'respond') {
+      return { valid: true, reason: null };
+    }
+    if (this.capabilities.getFuel() < DISTRESS_CONFIG.RESPOND.FUEL_COST) {
+      return { valid: false, reason: 'Not enough fuel to respond' };
+    }
+    if (
+      this.capabilities.getLifeSupport() <
+      DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
+    ) {
+      return { valid: false, reason: 'Not enough life support to respond' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Resolve a distress call encounter choice and return the outcome
    *
    * @param {Object} distressCall - The distress call encounter object
    * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
-   * @returns {Object} Distress call outcome with success, costs, rewards, and description
+   * @returns {Object} Distress call outcome with success, costs, rewards, and
+   *   description; or { refused: true, reason } when the check refuses
+   *   `choice`, with nothing changed
    */
   resolveDistressCallEncounter(distressCall, choice) {
+    const validation = this.validateDistressChoice(choice);
+    if (!validation.valid) {
+      return { refused: true, reason: validation.reason };
+    }
     let result;
     switch (choice) {
       case 'respond':

@@ -1,18 +1,15 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, within, fireEvent } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 const HIDDEN_CAPACITY =
   SHIP_CONFIG.UPGRADES.smuggler_panels.effects.hiddenCargoCapacity;
 
 function renderWithCargo(cargo) {
-  const gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  gsm.initNewGame();
+  const gsm = createRealGame();
   gsm.state.ship.upgrades = ['smuggler_panels'];
   gsm.state.ship.hiddenCargo = [];
   gsm.state.ship.cargo = cargo;

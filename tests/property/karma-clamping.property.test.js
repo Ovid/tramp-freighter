@@ -7,15 +7,12 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { KARMA_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Karma Clamping Properties', () => {
   it('should initialize karma to 0 within valid bounds', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Karma should be initialized to KARMA_CONFIG.INITIAL (0)
     const karma = game.state.player.karma;
@@ -28,8 +25,7 @@ describe('Karma Clamping Properties', () => {
   it('should clamp karma within bounds after any modification', () => {
     fc.assert(
       fc.property(fc.integer({ min: -500, max: 500 }), (amount) => {
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.modifyKarma(amount, 'test');
         const karma = game.getKarma();
@@ -49,8 +45,7 @@ describe('Karma Clamping Properties', () => {
           maxLength: 10,
         }),
         (amounts) => {
-          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-          game.initNewGame();
+          const game = createRealGame();
 
           for (const amount of amounts) {
             game.modifyKarma(amount, 'test');

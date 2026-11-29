@@ -39,6 +39,9 @@ vi.mock('../../src/context/GameContext.jsx', async () => {
   return {
     useGame: () => ({
       getDangerZone: () => 'safe',
+      validateInspectionChoice: () => ({ valid: true, reason: null }),
+      validateMechanicalFailureChoice: () => ({ valid: true, reason: null }),
+      validateDistressChoice: () => ({ valid: true, reason: null }),
       ...odds,
     }),
   };

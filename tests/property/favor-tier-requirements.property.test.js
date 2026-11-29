@@ -1,10 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for favor tier requirements
@@ -14,8 +12,6 @@ import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
  */
 
 describe('Favor Tier Requirements Property Tests', () => {
-  let game;
-
   beforeEach(() => {
     // Mock localStorage with Vitest
     const localStorageMock = {
@@ -27,21 +23,11 @@ describe('Favor Tier Requirements Property Tests', () => {
       length: 0,
     };
     vi.stubGlobal('localStorage', localStorageMock);
-
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  // Helper function to reset GameCoordinator for each property test iteration
-  const resetGameState = () => {
-    const testGameCoordinator = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    testGameCoordinator.initNewGame();
-    return testGameCoordinator;
-  };
 
   // Generator for valid NPC IDs from the game data
   const arbNPCId = () => fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -56,7 +42,7 @@ describe('Favor Tier Requirements Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), arbReputation(), (npcId, reputation) => {
         // Reset GameCoordinator for this test iteration
-        const testGameCoordinator = resetGameState();
+        const testGameCoordinator = createRealGame();
 
         // Get NPC state and set reputation
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -93,7 +79,7 @@ describe('Favor Tier Requirements Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), arbReputation(), (npcId, reputation) => {
         // Reset GameCoordinator for this test iteration
-        const testGameCoordinator = resetGameState();
+        const testGameCoordinator = createRealGame();
 
         // Get NPC state and set reputation
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -130,7 +116,7 @@ describe('Favor Tier Requirements Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), arbFavorType(), (npcId, favorType) => {
         // Reset GameCoordinator for this test iteration
-        const testGameCoordinator = resetGameState();
+        const testGameCoordinator = createRealGame();
 
         // Get NPC state
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -166,7 +152,7 @@ describe('Favor Tier Requirements Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), (npcId) => {
         // Reset GameCoordinator for this test iteration
-        const testGameCoordinator = resetGameState();
+        const testGameCoordinator = createRealGame();
 
         // Get NPC state
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -214,7 +200,7 @@ describe('Favor Tier Requirements Property Tests', () => {
           .filter((s) => s !== 'loan' && s !== 'storage'),
         (npcId, reputation, invalidFavorType) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Get NPC state and set reputation
           const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -245,7 +231,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         arbFavorType(),
         (unknownNpcId, favorType) => {
           // Reset GameCoordinator for this test iteration
-          const testGameCoordinator = resetGameState();
+          const testGameCoordinator = createRealGame();
 
           // Test with unknown NPC ID - should throw (fail fast for data integrity)
           expect(() => {

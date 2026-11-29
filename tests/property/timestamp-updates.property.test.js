@@ -7,15 +7,12 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Timestamp Update Properties', () => {
   it('should update lastInteraction timestamp to current game day when reputation changes', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -45,8 +42,7 @@ describe('Timestamp Update Properties', () => {
   });
 
   it('should update timestamp for both positive and negative reputation changes', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -76,8 +72,7 @@ describe('Timestamp Update Properties', () => {
   });
 
   it('should update timestamp for multiple interactions on the same day', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -112,8 +107,7 @@ describe('Timestamp Update Properties', () => {
   });
 
   it('should update timestamp when game day advances between interactions', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -151,8 +145,7 @@ describe('Timestamp Update Properties', () => {
   });
 
   it('should maintain separate timestamps for different NPCs', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Use first two NPCs for testing
     const npc1Id = ALL_NPCS[0].id;

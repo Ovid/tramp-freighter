@@ -166,9 +166,43 @@ function TradePanel({ onClose }) {
 
 1. `useGameEvent(EVENT_NAMES.CREDITS_CHANGED)` subscribes to the event.
 2. When credits change, `EventSystemManager` fires the event.
-3. The hook bumps local state, triggering a re-render.
+3. The hook keeps each event's latest value in a `useSyncExternalStore` store. The event's payload replaces the stored value and triggers a re-render. Before the first event, the value is a top-level copy of state. On subscribe, the hook re-reads state with a shallow comparison, so a change made only below the top level between render and subscribe is not caught until the next event.
 4. Unmount cleans up the subscription automatically.
 5. The non-reactive lookup (`getKnownPrices`) does not subscribe — but it re-runs on every render, and renders are driven by the reactive subscriptions above. If you need a value to drive a re-render, subscribe to its event.
+
+#### Action checks
+
+A rule that decides whether an action is allowed belongs in the game, once. An action that follows this has a check beside it that returns `{ valid, reason }`. The action calls its check first and turns a refusal into `{ success: false, reason }`. Panels call the same check to turn a button on or off, rather than re-deriving the rule from the values they display. A second copy in the panel can drift, and a button then stays on for a click the game refuses. When that happens the panel shows the game's reason.
+
+Fifteen actions follow this today, and `tests/property/check-matches-action.property.test.js` pins each check to its action. It fails if the inputs never reach both an allowed and a refused outcome:
+
+| Check | Action |
+|-------|--------|
+| `validateBuy` | `buyGood` |
+| `validateSell` | `sellGood` |
+| `validateMoveToHidden` | `moveToHiddenCargo` |
+| `validateMoveToRegular` | `moveToRegularCargo` |
+| `validateRepair` | `repairShipSystem` |
+| `validateRepairAll` | `repairAll` |
+| `validateEmergencyPatch` | `applyEmergencyPatch` |
+| `validateCannibalize` | `cannibalizeSystem` |
+| `validateIntelligencePurchase` | `purchaseIntelligence` |
+| `validateRumorPurchase` | `purchaseRumor` |
+| `validateUpgradePurchase` | `purchaseUpgrade` |
+| `validateAcceptMission` | `acceptMission` |
+| `validateInspectionChoice` | `resolveInspection` |
+| `validateMechanicalFailureChoice` | `resolveMechanicalFailure` |
+| `validateDistressChoice` | `resolveDistressCall` |
+
+Encounter choices differ in one way. An encounter result's `success` already says how the encounter went (a bribe can fail), so a refused choice returns `{ refused: true, reason }` and changes nothing. The encounter flow then shows the reason and keeps the player on the same choice screen.
+
+The refuel panel also gates Confirm on the game's `validateRefuel`, but the property test does not cover it.
+
+The finance panel's payment buttons follow a variant. `makeDebtPayment` does not refuse a payment the player can't cover with its fee; it shrinks the payment to fit. A tier button must pay the amount on its label, so it uses `validateDebtPayment`, which says yes only when the payment would go through in full. The property test pins that meaning.
+
+Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. Repair and info broker panels also work out the NPC discount themselves and pass it in; the game trusts that value.
+
+Because a check reads the game directly, a panel must still subscribe to every event its checks depend on (credits, cargo, missions, ship condition), even when it doesn't display that value.
 
 ### GameCoordinator + Manager Delegation
 
@@ -432,17 +466,19 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 ### Unit test example
 
 ```javascript
-// tests/unit/trade-utils.test.js
+// tests/unit/trade-checks.test.js
 import { describe, it, expect } from 'vitest';
-import { validateTrade } from '@features/trade/tradeUtils';
+import { createTestGame } from '../test-utils.js';
 
-describe('validateTrade', () => {
-  it('rejects buys with insufficient credits', () => {
-    const state = { player: { credits: 100 }, ship: { cargo: [] } };
-    const result = validateTrade('buy', 'electronics', 10, state);
+describe('validateBuy', () => {
+  it('refuses a purchase the player cannot afford', () => {
+    const game = createTestGame();
+    game.state.player.credits = 0;
 
-    expect(result.valid).toBe(false);
-    expect(result.reason).toContain('Insufficient credits');
+    expect(game.validateBuy('ore', 1)).toEqual({
+      valid: false,
+      reason: 'Insufficient credits',
+    });
   });
 });
 ```
@@ -457,17 +493,14 @@ describe('validateTrade', () => {
  */
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { KARMA_CONFIG } from '@game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Karma Clamping Properties', () => {
   it('stays within bounds after any single modification', () => {
     fc.assert(
       fc.property(fc.integer({ min: -500, max: 500 }), (amount) => {
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
         game.modifyKarma(amount, 'test');
         const karma = game.getKarma();
         return karma >= KARMA_CONFIG.MIN && karma <= KARMA_CONFIG.MAX;
@@ -484,7 +517,7 @@ Conventions to follow:
 - **Build state through `GameCoordinator`**, not ad-hoc objects. Property tests exercise the real coordinator the same way integration tests do.
 - **Return a boolean predicate** from `fc.property` for clear pass/fail. Use `expect()` for one-shot setup assertions outside `fc.assert`.
 
-Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup).
+Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup). For a started game, use `createRealGame()` (the real starmap; pass `{ navigation: true }` for anything that jumps or shows routes, `{ seed }` for repeatable runs) or `createTestGame()` (a small test starmap). Build a `GameCoordinator` by hand only when the test needs a game that has not started yet, for example to load a save into it.
 
 ## Troubleshooting
 

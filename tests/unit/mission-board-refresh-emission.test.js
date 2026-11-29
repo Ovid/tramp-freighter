@@ -1,7 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Verifies that refreshMissionBoard emits a new object reference
@@ -14,8 +12,7 @@ describe('Mission board refresh event emission', () => {
   let gsm;
 
   beforeEach(() => {
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    gsm = createRealGame();
   });
 
   it('should emit a new object reference when refreshing the board', () => {

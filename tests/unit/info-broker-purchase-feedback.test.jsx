@@ -1,11 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Test suite for Information Broker purchase feedback improvements
@@ -21,9 +18,7 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
 
   beforeEach(() => {
     // Create real game state manager for testing
-    const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
 
     // Set up test state
     game.state.player.credits = 1000;
@@ -34,6 +29,38 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  // The panel holds no purchase rule of its own, so a refusal it could not
+  // predict must still turn the buttons off.
+  it('turns Purchase off whenever the game would refuse the purchase', () => {
+    vi.spyOn(game, 'validateIntelligencePurchase').mockReturnValue({
+      valid: false,
+      reason: 'refused',
+    });
+
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const purchaseButtons = screen.getAllByText('Purchase');
+    expect(purchaseButtons.length).toBeGreaterThan(0);
+    purchaseButtons.forEach((button) => expect(button).toBeDisabled());
+  });
+
+  // A second click before the next frame would buy a second rumor and
+  // replace the first before the player has read it
+  it('buys one rumor for a double-click', () => {
+    const purchaseRumor = vi.spyOn(game, 'purchaseRumor');
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const buy = screen.getByText(/Buy Rumor/);
+    fireEvent.click(buy);
+    fireEvent.click(buy);
+
+    expect(purchaseRumor).toHaveBeenCalledTimes(1);
   });
 
   it('should show success message when intelligence is purchased', () => {

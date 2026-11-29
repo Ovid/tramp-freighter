@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { EVENT_NAMES } from '../../src/game/constants.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Debt-Cleared Narrative Event', () => {
   let gsm;
@@ -12,8 +10,7 @@ describe('Debt-Cleared Narrative Event', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    gsm = createRealGame();
   });
 
   afterEach(() => {

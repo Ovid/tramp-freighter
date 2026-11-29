@@ -1,68 +1,6 @@
 import { INTELLIGENCE_CONFIG } from '@game/constants';
 
 /**
- * Validate intelligence purchase
- *
- * @param {number} cost - Intelligence cost
- * @param {number} credits - Player credits
- * @returns {Object} { valid: boolean, reason: string }
- */
-export function validateIntelligencePurchase(cost, credits) {
-  if (credits < cost) {
-    return {
-      valid: false,
-      reason: 'Insufficient credits for intelligence',
-    };
-  }
-
-  return { valid: true, reason: null };
-}
-
-/**
- * Validate rumor purchase
- *
- * @param {number} credits - Player credits
- * @returns {Object} { valid: boolean, reason: string }
- */
-export function validateRumorPurchase(credits) {
-  const rumorCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-
-  if (credits < rumorCost) {
-    return {
-      valid: false,
-      reason: 'Insufficient credits for rumor',
-    };
-  }
-
-  return { valid: true, reason: null };
-}
-
-/**
- * Calculate discounted rumor cost
- *
- * @param {number} discountPercentage - Discount as decimal (e.g., 0.15 for 15%)
- * @returns {number} Discounted rumor cost
- */
-export function calculateDiscountedRumorCost(discountPercentage) {
-  const baseCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-  return Math.ceil(baseCost * (1 - discountPercentage));
-}
-
-/**
- * Calculate discounted intelligence cost
- *
- * @param {number} baseCost - Base intelligence cost
- * @param {number} discountPercentage - Discount as decimal (e.g., 0.15 for 15%)
- * @returns {number} Discounted intelligence cost
- */
-export function calculateDiscountedIntelligenceCost(
-  baseCost,
-  discountPercentage
-) {
-  return Math.ceil(baseCost * (1 - discountPercentage));
-}
-
-/**
  * Get intelligence priority for sorting
  *
  * Prioritizes systems where intelligence is most valuable:

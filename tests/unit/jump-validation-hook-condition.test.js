@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('executeJump passes shipCondition to validateJump', () => {
   let game;
@@ -16,12 +13,7 @@ describe('executeJump passes shipCondition to validateJump', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
     target = game.navigationSystem.getConnectedSystems(0)[0];
   });
 
@@ -35,7 +27,7 @@ describe('executeJump passes shipCondition to validateJump', () => {
 
     const result = await game.executeJump(target);
     expect(result.success).toBe(false);
-    expect(result.error).toContain('Hull');
+    expect(result.reason).toContain('Hull');
   });
 
   it('should allow jump when all systems are healthy', async () => {

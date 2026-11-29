@@ -381,24 +381,38 @@ without warning. A duplication gate needs `--max-lines` raised and
 
 Found during the lint-enforcement rethink (2026-11-28).
 
-## useGameEvent's initial value is a live view of game state, not a snapshot
+## DialoguePanel calls onClose twice when a choice throws
 
-`useGameEvent` (`src/hooks/useGameEvent.js:34-37`) seeds its React state from
-`extractStateForEvent(eventName, game.getState())`. For `DIALOGUE_CHANGED`
-that is `state.dialogue` (`src/game/constants.js:2206`). This is the live
-object, which the dialogue manager mutates in place. So a render's
-`dialogueState` can change under an effect's closure before any event fires.
-Later updates come from emitted copies (`{ ...dialogue }`), so the first
-value behaves differently from every later one. F-19 fixed the same
-live-reference problem for event payloads, but not for this initial read.
+When `selectChoice` throws, `DialoguePanel`'s `handleChoiceSelection` calls
+`onClose`. It then calls `clearDialogue()`, which makes `isActive` false while
+`wasActiveRef` is still true, so the auto-close effect calls `onClose` again.
+The existing tests only assert `toHaveBeenCalled`, so nobody noticed. The
+safety net in `tests/integration/dialogue-panel-safety-net.integration.test.jsx`
+("a choice that throws synchronously closes the panel with a message")
+deliberately does not pin the count. A start that throws calls `onClose` once.
 
-Today nothing depends on it. If dialogue start became synchronous, though,
-`DialoguePanel`'s mount-time auto-close would stay correct only because of
-this aliasing. A probe showed the stale first-render closure reading
-`isActive: true`.
+Found while writing the F-20/F-18 safety net (2026-11-29).
 
-Possible fix: have the initial read return a copy (or the same shape the
-emitters send), and check `DialoguePanel`'s `wasActiveRef` logic against
-that.
+## The game trusts the discount the panel passes in
 
-Found during rethink of F-18 fix options (2026-11-29).
+The info broker and repair panels work out the best NPC discount themselves
+(`getNPCsAtSystem` plus `getServiceDiscount`, in
+`src/features/info-broker/InfoBrokerPanel.jsx` and
+`src/features/repair/RepairPanel.jsx`). They pass it to the game's prices,
+checks and actions, and the game accepts any value. The discount rule is
+therefore owned by the UI, and the code is written out twice.
+
+Possible fix: the game works out the discount for the current system and
+the actions stop taking it as an argument.
+
+Found during rethink on the single-source action checks change.
+
+## Two critical systems share one set of cannibalize sliders
+
+The repair panel keeps one slider value per donor system. When two systems
+are critical, both patch rows show sliders for the same remaining donor, and
+moving one moves the other.
+
+Possible fix: key the allocation by target and donor.
+
+Found during rethink on the single-source action checks change.

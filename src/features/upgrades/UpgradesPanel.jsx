@@ -10,7 +10,6 @@ import {
   formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
-  validateUpgradePurchase,
 } from './upgradesUtils';
 
 /**
@@ -29,10 +28,11 @@ export function UpgradesPanel({ onClose }) {
   const starData = useStarData();
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const { purchaseUpgrade } = useGameAction();
+  const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
 
   const [pendingUpgradeId, setPendingUpgradeId] = useState(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [purchaseError, setPurchaseError] = useState(null);
 
   // Subscribe to upgrades changes to get current upgrade state
   const installedUpgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -47,6 +47,7 @@ export function UpgradesPanel({ onClose }) {
 
   const handlePurchaseClick = (upgradeId) => {
     setPendingUpgradeId(upgradeId);
+    setPurchaseError(null);
     setShowConfirmation(true);
   };
 
@@ -58,6 +59,8 @@ export function UpgradesPanel({ onClose }) {
     if (purchaseOutcome.success) {
       setShowConfirmation(false);
       setPendingUpgradeId(null);
+    } else {
+      setPurchaseError(purchaseOutcome.reason);
     }
   };
 
@@ -72,10 +75,7 @@ export function UpgradesPanel({ onClose }) {
 
     const effectsText = formatUpgradeEffects(upgrade.effects);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
-    const validation = validateUpgradePurchase(upgradeId, {
-      player: { credits },
-      ship: { upgrades: installedUpgrades || [] },
-    });
+    const validation = validateUpgradePurchase(upgradeId);
 
     return (
       <div key={upgradeId} className="upgrade-card">
@@ -197,6 +197,12 @@ export function UpgradesPanel({ onClose }) {
           <div className="upgrade-confirmation-warning">
             ⚠ Upgrades are permanent and cannot be removed
           </div>
+
+          {purchaseError && (
+            <div className="validation-message error" role="alert">
+              {purchaseError}
+            </div>
+          )}
 
           <div className="upgrade-confirmation-actions">
             <button

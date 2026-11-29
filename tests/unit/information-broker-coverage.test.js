@@ -70,35 +70,7 @@ describe('InformationBroker coverage', () => {
     });
   });
 
-  describe('purchaseIntelligence', () => {
-    it('returns failure for insufficient credits', () => {
-      const gameState = {
-        player: { credits: 10, daysElapsed: 1 },
-        world: { priceKnowledge: {}, activeEvents: [] },
-      };
-      const result = InformationBroker.purchaseIntelligence(
-        gameState,
-        1,
-        starData
-      );
-      expect(result.success).toBe(false);
-      expect(result.reason).toBe('Insufficient credits for intelligence');
-    });
-
-    it('returns failure for unknown system', () => {
-      const gameState = {
-        player: { credits: 10000, daysElapsed: 1 },
-        world: { priceKnowledge: {}, activeEvents: [] },
-      };
-      const result = InformationBroker.purchaseIntelligence(
-        gameState,
-        999,
-        starData
-      );
-      expect(result.success).toBe(false);
-      expect(result.reason).toBe('System not found');
-    });
-
+  describe('buildIntelligencePriceEntry', () => {
     it('sets source to intelligence_broker', () => {
       const gameState = {
         player: { credits: 10000, daysElapsed: 1 },
@@ -108,7 +80,7 @@ describe('InformationBroker coverage', () => {
           marketConditions: {},
         },
       };
-      const { priceEntry } = InformationBroker.purchaseIntelligence(
+      const priceEntry = InformationBroker.buildIntelligencePriceEntry(
         gameState,
         1,
         starData
@@ -125,31 +97,12 @@ describe('InformationBroker coverage', () => {
           marketConditions: {},
         },
       };
-      const { priceEntry } = InformationBroker.purchaseIntelligence(
+      const priceEntry = InformationBroker.buildIntelligencePriceEntry(
         gameState,
         1,
         starData
       );
       expect(priceEntry.lastVisit).toBe(0);
-    });
-
-    it('uses stale visit price for old knowledge', () => {
-      const gameState = {
-        player: { credits: 10000, daysElapsed: 1 },
-        world: {
-          priceKnowledge: {
-            1: { lastVisit: INTELLIGENCE_CONFIG.RECENT_THRESHOLD + 10 },
-          },
-          activeEvents: [],
-          marketConditions: {},
-        },
-      };
-      const { cost: spent } = InformationBroker.purchaseIntelligence(
-        gameState,
-        1,
-        starData
-      );
-      expect(spent).toBe(INTELLIGENCE_CONFIG.PRICES.STALE_VISIT);
     });
   });
 

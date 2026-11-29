@@ -28,17 +28,15 @@ describe('selectChoice action error handling', () => {
     const originalAction = node.choices[0].action;
     node.choices[0].action = () => ({
       success: false,
-      message: 'test failure',
+      reason: 'test failure',
     });
 
     selectChoice(npcId, 0, gsm);
 
-    // Verify console.warn was called with action failure message
-    const warnCalls = console.warn.mock.calls;
-    const hasFailureWarn = warnCalls.some(
+    const failureWarn = console.warn.mock.calls.find(
       (call) => typeof call[0] === 'string' && call[0].includes('action failed')
     );
-    expect(hasFailureWarn).toBe(true);
+    expect(failureWarn?.[1]).toBe('test failure');
 
     // Restore
     node.choices[0].action = originalAction;
@@ -94,5 +92,20 @@ describe('selectChoice action error handling', () => {
       node.choices[0].action = originalAction;
       node.choices[0].next = originalNext;
     }
+  });
+
+  it('reports a failed action reason as a warning', async () => {
+    const npcId = 'osman_luyten';
+    const npcState = gsm.npcManager.getNPCState(npcId);
+    npcState.loanAmount = 500;
+    npcState.loanDay = gsm.getState().player.daysElapsed;
+    gsm.state.player.credits = 100;
+    await gsm.startDialogue(npcId, 'repay_loan');
+
+    const result = await gsm.selectDialogueChoice(npcId, 0);
+
+    expect(result.success).toBe(true);
+    expect(result.warning).toBe('Insufficient credits');
+    expect(npcState.loanAmount).toBe(500);
   });
 });

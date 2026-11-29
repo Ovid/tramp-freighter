@@ -7,15 +7,13 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Encounter Probability Modifiers Properties', () => {
   it('should apply cargo value modifiers correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -85,8 +83,7 @@ describe('Encounter Probability Modifiers Properties', () => {
   });
 
   it('should apply engine condition modifier correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -130,8 +127,7 @@ describe('Encounter Probability Modifiers Properties', () => {
   });
 
   it('should apply advanced sensors modifier correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -177,8 +173,7 @@ describe('Encounter Probability Modifiers Properties', () => {
   });
 
   it('should apply faction reputation modifiers correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -228,8 +223,7 @@ describe('Encounter Probability Modifiers Properties', () => {
   });
 
   it('should clamp final probability to [0, 1] range', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(

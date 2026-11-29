@@ -13,6 +13,7 @@ export function useMissionActions() {
   return useMemo(
     () => ({
       acceptMission: (mission) => game.acceptMission(mission),
+      validateAcceptMission: (mission) => game.validateAcceptMission(mission),
       completeMission: (missionId) => game.completeMission(missionId),
       abandonMission: (missionId) => game.abandonMission(missionId),
       refreshMissionBoard: () => game.refreshMissionBoard(),

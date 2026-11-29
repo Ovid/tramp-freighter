@@ -8,9 +8,8 @@ import {
 } from '@testing-library/react';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Unit tests for QuickAccessButtons React component
@@ -26,8 +25,7 @@ describe('QuickAccessButtons Component', () => {
 
   beforeEach(() => {
     cleanup();
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   it('should render Dock button before System Info button', () => {

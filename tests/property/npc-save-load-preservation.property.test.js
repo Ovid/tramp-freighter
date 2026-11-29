@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-based tests for NPC save/load preservation
@@ -24,8 +25,7 @@ describe('NPC Save/Load Preservation Property Tests', () => {
       removeItem: () => {},
     };
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

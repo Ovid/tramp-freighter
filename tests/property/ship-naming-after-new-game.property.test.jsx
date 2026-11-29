@@ -2,11 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { clearSave } from '../../src/game/state/save-load.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress console warnings during tests
 beforeEach(() => {
@@ -35,8 +33,7 @@ describe('Property: Ship naming after new game', () => {
         // Clear any existing save first
         clearSave(true);
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Save the game to create a saved game
         game.saveGame();
@@ -98,8 +95,7 @@ describe('Property: Ship naming after new game', () => {
         // Clear any existing save to ensure no save exists
         clearSave(true);
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Verify no save exists
         expect(game.hasSavedGame()).toBe(false);
@@ -143,8 +139,7 @@ describe('Property: Ship naming after new game', () => {
         // Clear any existing save first
         clearSave(true);
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Save the game to create a saved game
         game.saveGame();

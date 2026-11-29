@@ -289,6 +289,7 @@ export class GameCoordinator {
     this.infoBrokerManager = new InfoBrokerManager({
       getState: readState,
       getPriceKnowledge: () => this.state.world.priceKnowledge,
+      getCredits: () => this.state.player.credits,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       updatePriceKnowledge: (systemId, prices, lastVisit, source) =>
@@ -355,6 +356,7 @@ export class GameCoordinator {
       getCurrentSystem: () => this.state.player.currentSystem,
       getShipCargo: () => this.state.ship.cargo,
       getShipHiddenCargo: () => this.state.ship.hiddenCargo,
+      getCredits: () => this.state.player.credits,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       countRestrictedGoods: (cargo, zone, systemId) =>
         this.dangerManager.countRestrictedGoods(cargo, zone, systemId),
@@ -366,6 +368,8 @@ export class GameCoordinator {
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
       getCurrentSystem: () => this.state.player.currentSystem,
+      getFuel: () => this.state.ship.fuel,
+      getLifeSupport: () => this.state.ship.lifeSupport,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
@@ -379,6 +383,7 @@ export class GameCoordinator {
         engine: this.state.ship.engine,
         lifeSupport: this.state.ship.lifeSupport,
       }),
+      getCredits: () => this.state.player.credits,
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });
@@ -881,7 +886,7 @@ export class GameCoordinator {
    * attached. State is committed before the animation starts.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, error: string|null}>}
+   * @returns {Promise<{success: boolean, reason?: string}>}
    */
   async executeJump(targetSystemId) {
     const fromSystemId = this.state.player.currentSystem;
@@ -980,16 +985,31 @@ export class GameCoordinator {
   // INFORMATION BROKER SYSTEM
   // ========================================================================
 
-  getIntelligenceCost(systemId) {
-    return this.infoBrokerManager.getIntelligenceCost(systemId);
+  getIntelligenceCost(systemId, discount = 0) {
+    return this.infoBrokerManager.getIntelligenceCost(systemId, discount);
+  }
+
+  validateIntelligencePurchase(systemId, discount = 0) {
+    return this.infoBrokerManager.validateIntelligencePurchase(
+      systemId,
+      discount
+    );
   }
 
   purchaseIntelligence(systemId, discount = 0) {
     return this.infoBrokerManager.purchaseIntelligence(systemId, discount);
   }
 
-  generateRumor() {
-    return this.infoBrokerManager.generateRumor();
+  getRumorCost(discount = 0) {
+    return this.infoBrokerManager.getRumorCost(discount);
+  }
+
+  validateRumorPurchase(discount = 0) {
+    return this.infoBrokerManager.validateRumorPurchase(discount);
+  }
+
+  purchaseRumor(discount = 0) {
+    return this.infoBrokerManager.purchaseRumor(discount);
   }
 
   listAvailableIntelligence() {
@@ -1165,12 +1185,6 @@ export class GameCoordinator {
     };
   }
 
-  getEffectiveMissionCount() {
-    const regularCount = this.state.missions.active.length;
-    const tanakaSlot = this.isTanakaQuestActive() ? 1 : 0;
-    return regularCount + tanakaSlot;
-  }
-
   startPavonisRun() {
     // React's useGameEvent ignores a repeated identical value, so a constant
     // payload would stop "Let's fly." from reopening the run after "NOT YET".
@@ -1192,6 +1206,10 @@ export class GameCoordinator {
 
   makeDebtPayment(amount) {
     return this.debtManager.makePayment(amount);
+  }
+
+  validateDebtPayment(amount) {
+    return this.debtManager.validatePayment(amount);
   }
 
   quoteDebtPayment(amount) {
@@ -1365,12 +1383,24 @@ export class GameCoordinator {
   // TRADING OPERATIONS
   // ========================================================================
 
-  buyGood(goodType, quantity, price) {
-    return this.tradingManager.buyGood(goodType, quantity, price);
+  validateBuy(goodType, quantity) {
+    return this.tradingManager.validateBuy(goodType, quantity);
   }
 
-  sellGood(stackIndex, quantity, salePrice) {
-    return this.tradingManager.sellGood(stackIndex, quantity, salePrice);
+  getMaxBuyQuantity(goodType) {
+    return this.tradingManager.getMaxBuyQuantity(goodType);
+  }
+
+  buyGood(goodType, quantity) {
+    return this.tradingManager.buyGood(goodType, quantity);
+  }
+
+  validateSell(stackIndex, quantity) {
+    return this.tradingManager.validateSell(stackIndex, quantity);
+  }
+
+  sellGood(stackIndex, quantity) {
+    return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
   // ========================================================================
@@ -1415,16 +1445,32 @@ export class GameCoordinator {
     return this.repairManager.repairAll(discount);
   }
 
-  canAffordStandardRepair(systemType, discount = 0) {
-    return this.repairManager.canAffordStandardRepair(systemType, discount);
+  validateRepair(systemType, amount, discount = 0) {
+    return this.repairManager.validateRepair(systemType, amount, discount);
   }
 
   repairShipSystem(systemType, amount, discount = 0) {
     return this.repairManager.repairShipSystem(systemType, amount, discount);
   }
 
+  validateRepairAll(discount = 0) {
+    return this.repairManager.validateRepairAll(discount);
+  }
+
+  validateEmergencyPatch(systemType, discount = 0) {
+    return this.repairManager.validateEmergencyPatch(systemType, discount);
+  }
+
   applyEmergencyPatch(systemType, discount = 0) {
     return this.repairManager.applyEmergencyPatch(systemType, discount);
+  }
+
+  getCannibalizePlan(targetType) {
+    return this.repairManager.getCannibalizePlan(targetType);
+  }
+
+  validateCannibalize(targetType, donations) {
+    return this.repairManager.validateCannibalize(targetType, donations);
   }
 
   cannibalizeSystem(targetType, donations) {
@@ -1451,8 +1497,24 @@ export class GameCoordinator {
   // HIDDEN CARGO SYSTEM
   // ========================================================================
 
+  getHiddenCargoCapacity() {
+    return this.shipManager.getHiddenCargoCapacity();
+  }
+
+  getHiddenCargoRemaining() {
+    return this.shipManager.getHiddenCargoRemaining();
+  }
+
+  validateMoveToHidden(index, qty) {
+    return this.shipManager.validateMoveToHidden(index, qty);
+  }
+
   moveToHiddenCargo(index, qty) {
     return this.shipManager.moveToHiddenCargo(index, qty);
+  }
+
+  validateMoveToRegular(index, qty) {
+    return this.shipManager.validateMoveToRegular(index, qty);
   }
 
   moveToRegularCargo(index, qty) {
@@ -1602,6 +1664,21 @@ export class GameCoordinator {
     return this.negotiationManager.resolveNegotiation(encounter, choice);
   }
 
+  validateInspectionChoice(choice) {
+    return this.inspectionManager.validateInspectionChoice(choice);
+  }
+
+  validateDistressChoice(choice) {
+    return this.distressManager.validateDistressChoice(choice);
+  }
+
+  validateMechanicalFailureChoice(failureType, choice) {
+    return this.mechanicalFailureManager.validateMechanicalFailureChoice(
+      failureType,
+      choice
+    );
+  }
+
   resolveInspection(choice, _gameState) {
     return this.inspectionManager.resolveInspection(choice);
   }
@@ -1687,6 +1764,10 @@ export class GameCoordinator {
   // ========================================================================
   // MISSION SYSTEM
   // ========================================================================
+
+  validateAcceptMission(mission) {
+    return this.missionManager.validateAcceptMission(mission);
+  }
 
   acceptMission(mission) {
     return this.missionManager.acceptMission(mission);

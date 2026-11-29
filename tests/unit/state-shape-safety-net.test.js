@@ -12,6 +12,7 @@ import {
   EVENT_STATE_MAP,
   SAVE_FORMAT_VERSION,
 } from '@game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 // Pins the behaviour that the default state shape, the load-time re-emit and
 // the save-version chain must keep while their hand-maintained copies are
@@ -74,8 +75,7 @@ describe('state shape safety net', () => {
 
   describe('default missions shape', () => {
     it('addStateDefaults gives a save without missions empty mission lists', () => {
-      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      game.initNewGame();
+      const game = createRealGame();
       const saved = JSON.parse(JSON.stringify(game.getState()));
       delete saved.missions;
 
@@ -98,8 +98,7 @@ describe('state shape safety net', () => {
     });
 
     it('a new game starts with empty mission lists', () => {
-      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      game.initNewGame();
+      const game = createRealGame();
 
       expect(game.getState().missions).toMatchObject({
         ...EMPTY_MISSIONS,
@@ -123,15 +122,13 @@ describe('state shape safety net', () => {
     });
 
     it('a load emits every synced event with the loaded state value', () => {
-      const source = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      source.initNewGame();
+      const source = createRealGame();
       const saved = JSON.parse(JSON.stringify(source.getState()));
       saved.player.credits = 1234;
       saved.player.daysElapsed = 42;
       saved.ship.fuel = 37;
 
-      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-      game.initNewGame();
+      const game = createRealGame();
       const received = recordEmits(game);
 
       const result = game.restoreState(saved);

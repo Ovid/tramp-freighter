@@ -8,11 +8,9 @@ import {
 } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress React act() warnings for property tests
 beforeEach(() => {
@@ -37,13 +35,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
+        const game = createRealGame({ navigation: true });
 
         // Give player credits
         game.state.player.credits = 10000;
@@ -85,90 +77,28 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
     );
   });
 
-  it('should call game.generateRumor when buying rumor', () => {
+  it('should buy the rumor through game.purchaseRumor', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
-
-        // Give player credits
+        const game = createRealGame({ navigation: true });
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol
+        const purchaseRumor = vi.spyOn(game, 'purchaseRumor');
 
-        const wrapper = createWrapper(game);
+        render(<InfoBrokerPanel onClose={() => {}} />, {
+          wrapper: createWrapper(game),
+        });
+        fireEvent.click(screen.getByText(/Buy Rumor/));
 
-        // Track generateRumor calls
-        let generateRumorCalled = false;
-        const originalGenerateRumor = game.generateRumor.bind(game);
-        game.generateRumor = () => {
-          generateRumorCalled = true;
-          return originalGenerateRumor();
-        };
-
-        // Render InfoBrokerPanel
-        render(<InfoBrokerPanel onClose={() => {}} />, { wrapper });
-
-        // Find and click "Buy Rumor" button
-        const buyRumorButton = screen.getByText(/Buy Rumor/);
-        fireEvent.click(buyRumorButton);
-
-        // Verify generateRumor was called
-        expect(generateRumorCalled).toBe(true);
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should call game.updateCredits when buying rumor', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
+        expect(purchaseRumor).toHaveBeenCalledTimes(1);
+        expect(game.state.player.credits).toBe(
+          10000 - game.getRumorCost(purchaseRumor.mock.calls[0][0])
         );
-        game.initNewGame();
-
-        // Give player credits
-        const initialCredits = 10000;
-        game.state.player.credits = initialCredits;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        // Track updateCredits calls
-        let updateCreditsCalled = false;
-        let updateCreditsArgs = null;
-        const originalUpdateCredits = game.updateCredits.bind(game);
-        game.updateCredits = (newCredits) => {
-          updateCreditsCalled = true;
-          updateCreditsArgs = { newCredits };
-          return originalUpdateCredits(newCredits);
-        };
-
-        // Render InfoBrokerPanel
-        render(<InfoBrokerPanel onClose={() => {}} />, { wrapper });
-
-        // Find and click "Buy Rumor" button
-        const buyRumorButton = screen.getByText(/Buy Rumor/);
-        fireEvent.click(buyRumorButton);
-
-        // Verify updateCredits was called
-        expect(updateCreditsCalled).toBe(true);
-        expect(updateCreditsArgs).toBeTruthy();
-        expect(updateCreditsArgs.newCredits).toBeLessThan(initialCredits);
+        expect(
+          screen.getByText(purchaseRumor.mock.results[0].value.rumor)
+        ).toBeInTheDocument();
 
         return true;
       }),
@@ -181,13 +111,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
+        const game = createRealGame({ navigation: true });
 
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol
@@ -224,16 +148,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         async (newSystemId) => {
           cleanup();
 
-          const navigationSystem = new NavigationSystem(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          const game = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA,
-            navigationSystem
-          );
-          game.initNewGame();
+          const game = createRealGame({ navigation: true });
 
           game.state.player.credits = 10000;
           game.state.player.currentSystem = 0; // Sol
@@ -272,13 +187,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
+        const game = createRealGame({ navigation: true });
 
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol
@@ -335,13 +244,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
+        const game = createRealGame({ navigation: true });
 
         game.state.player.credits = 1; // Very low credits
         game.state.player.currentSystem = 0; // Sol
@@ -357,7 +260,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         const purchaseButtons = screen.queryAllByText('Purchase');
 
         if (purchaseButtons.length > 0) {
-          // Buttons should be disabled (validation happens in component using utility functions)
+          // The game's purchase check refuses, so every button is off
           purchaseButtons.forEach((button) => {
             expect(button.disabled).toBe(true);
           });
@@ -374,13 +277,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
+        const game = createRealGame({ navigation: true });
 
         game.state.player.credits = 10; // Low credits (less than rumor cost of 25)
         game.state.player.currentSystem = 0; // Sol
@@ -409,13 +306,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-        const game = new GameCoordinator(
-          STAR_DATA,
-          WORMHOLE_DATA,
-          navigationSystem
-        );
-        game.initNewGame();
+        const game = createRealGame({ navigation: true });
 
         game.state.player.credits = 10000;
         game.state.player.currentSystem = 0; // Sol

@@ -5,6 +5,7 @@ import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
 const mockGetDebtInfo = vi.fn();
 const mockBorrowFromCole = vi.fn();
 const mockMakeDebtPayment = vi.fn();
+const mockValidateDebtPayment = vi.fn();
 
 vi.mock('../../src/hooks/useGameEvent.js', () => ({
   useGameEvent: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock('../../src/hooks/useGameAction.js', () => ({
         ? { success: true, amount, fee: 0 }
         : { success: false, reason: 'Invalid payment amount' },
     getDebtPaymentFee: () => 0,
+    validateDebtPayment: mockValidateDebtPayment,
   })),
 }));
 
@@ -63,6 +65,7 @@ describe('FinancePanel', () => {
     vi.clearAllMocks();
     setDefaultHookValues();
     mockGetDebtInfo.mockReturnValue(makeDebtInfo());
+    mockValidateDebtPayment.mockReturnValue({ valid: true, reason: null });
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -151,8 +154,11 @@ describe('FinancePanel', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('renders payment buttons and disables when credits insufficient', () => {
-    setDefaultHookValues({ credits: 50 });
+  it('renders payment buttons and disables them when the game refuses', () => {
+    mockValidateDebtPayment.mockReturnValue({
+      valid: false,
+      reason: 'Not enough credits for this payment and its fee',
+    });
 
     render(<FinancePanel onClose={vi.fn()} />);
 

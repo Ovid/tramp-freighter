@@ -8,10 +8,9 @@ import {
 } from '@testing-library/react';
 import { StationMenu } from '../../src/features/station/StationMenu.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Unit tests for Station Menu NPC Integration
@@ -28,8 +27,7 @@ describe('Station Menu NPC Integration', () => {
 
   beforeEach(() => {
     cleanup();
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   describe('PEOPLE section visibility', () => {

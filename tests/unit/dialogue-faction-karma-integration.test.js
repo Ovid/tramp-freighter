@@ -6,10 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { showDialogue } from '../../src/game/game-dialogue.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   hasFactionRep,
   hasGoodKarma,
@@ -17,6 +14,7 @@ import {
   isWantedByAuthorities,
   getKarmaFirstImpression,
 } from '../../src/game/data/dialogue/faction-karma-conditions.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Dialogue Faction and Karma Integration', () => {
   let game;
@@ -30,8 +28,7 @@ describe('Dialogue Faction and Karma Integration', () => {
       clear: vi.fn(),
     });
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

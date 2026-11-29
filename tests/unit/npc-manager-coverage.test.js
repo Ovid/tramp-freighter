@@ -329,7 +329,7 @@ describe('NPCManager coverage', () => {
       gsm.npcManager.getNPCState('chen_barnards');
       const result = gsm.npcManager.repayLoan('chen_barnards');
       expect(result.success).toBe(false);
-      expect(result.message).toBe('No outstanding loan');
+      expect(result.reason).toBe('No outstanding loan');
     });
 
     it('fails with insufficient credits', () => {
@@ -338,7 +338,7 @@ describe('NPCManager coverage', () => {
       gsm.state.player.credits = 100;
       const result = gsm.npcManager.repayLoan('chen_barnards');
       expect(result.success).toBe(false);
-      expect(result.message).toBe('Insufficient credits');
+      expect(result.reason).toBe('Insufficient credits');
     });
 
     it('repays loan successfully', () => {
@@ -416,7 +416,7 @@ describe('NPCManager coverage', () => {
       gsm.state.ship.cargo = [];
       const result = gsm.npcManager.storeCargo('chen_barnards', []);
       expect(result.success).toBe(false);
-      expect(result.message).toBe('Nothing selected');
+      expect(result.reason).toBe('Nothing selected');
     });
 
     it('stores the selected cargo', () => {

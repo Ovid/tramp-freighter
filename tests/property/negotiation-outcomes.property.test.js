@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   NEGOTIATION_CONFIG,
   KARMA_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property-Based Tests for Negotiation Outcomes
@@ -22,8 +20,7 @@ describe('Negotiation Outcomes Property Tests', () => {
   let game;
 
   beforeEach(() => {
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   /**

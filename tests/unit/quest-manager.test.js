@@ -51,7 +51,7 @@ describe('Stats tracking', () => {
       },
     ];
     manager.state.world.currentSystemPrices = { grain: 100 };
-    const result = manager.sellGood(0, 5, 100);
+    const result = manager.sellGood(0, 5);
     if (result.success) {
       expect(manager.state.stats.cargoHauled).toBe(5);
       expect(manager.state.stats.creditsEarned).toBe(500);

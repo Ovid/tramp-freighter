@@ -20,22 +20,19 @@ describe('slice owner writes', () => {
     vi.restoreAllMocks();
   });
 
-  describe('InformationBroker.purchaseIntelligence', () => {
-    it('leaves the state alone and returns the cost and price entry', () => {
+  describe('InformationBroker.buildIntelligencePriceEntry', () => {
+    it('leaves the state alone and returns the price entry', () => {
       const state = game.state;
-      state.player.credits = 10000;
       const before = JSON.parse(JSON.stringify(state));
 
-      const result = InformationBroker.purchaseIntelligence(
+      const priceEntry = InformationBroker.buildIntelligencePriceEntry(
         state,
         1,
         STAR_DATA
       );
 
       expect(state).toEqual(before);
-      expect(result.success).toBe(true);
-      expect(result.cost).toBe(game.getIntelligenceCost(1));
-      expect(result.priceEntry.source).toBe(
+      expect(priceEntry.source).toBe(
         INTELLIGENCE_CONFIG.SOURCES.INTELLIGENCE_BROKER
       );
     });

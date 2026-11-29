@@ -328,7 +328,7 @@ describe('Panel Animation Hide Integration (React)', () => {
     const result = await game.executeJump(50);
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain('No wormhole connection');
+    expect(result.reason).toContain('No wormhole connection');
 
     // Station menu should still be visible (jump failed)
     expect(screen.getByText('Trade')).toBeInTheDocument();

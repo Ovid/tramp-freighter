@@ -7,15 +7,13 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Zone-Specific Encounter Rates Properties', () => {
   it('should have higher base pirate rates in dangerous zones than safe zones', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -56,9 +54,6 @@ describe('Zone-Specific Encounter Rates Properties', () => {
   });
 
   it('should have dangerous zones with higher pirate rates than safe zones', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
-
     const safeRate = DANGER_CONFIG.ZONES.safe.pirateChance;
     const contestedRate = DANGER_CONFIG.ZONES.contested.pirateChance;
     const dangerousRate = DANGER_CONFIG.ZONES.dangerous.pirateChance;
@@ -69,8 +64,7 @@ describe('Zone-Specific Encounter Rates Properties', () => {
   });
 
   it('should have correct inspection rates for each zone type', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(

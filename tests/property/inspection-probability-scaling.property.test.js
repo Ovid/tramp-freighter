@@ -7,14 +7,13 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import {
   DANGER_CONFIG,
   COMMODITY_TYPES,
   RESTRICTED_GOODS_CONFIG,
 } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Create test game state with specified overrides
@@ -48,8 +47,7 @@ function createTestGameState(baseState, overrides = {}) {
 
 describe('Inspection Probability Scaling Properties', () => {
   it('should apply zone-specific base rates for inspection probability', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -89,8 +87,7 @@ describe('Inspection Probability Scaling Properties', () => {
   });
 
   it('should apply restricted goods modifier correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -156,8 +153,7 @@ describe('Inspection Probability Scaling Properties', () => {
   });
 
   it('should apply core systems multiplier correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Test core systems (Sol = 0, Alpha Centauri = 1)
     const coreSystems = [0, 1];
@@ -183,8 +179,7 @@ describe('Inspection Probability Scaling Properties', () => {
   });
 
   it('should apply faction reputation modifier correctly', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -234,8 +229,7 @@ describe('Inspection Probability Scaling Properties', () => {
   });
 
   it('should clamp final probability to [0, 1] range', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(

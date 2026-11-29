@@ -6,6 +6,7 @@ import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { SAVE_KEY } from '../../src/game/constants';
 import App from '../../src/App';
+import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', () => {
@@ -92,8 +93,7 @@ describe('App Load Game Integration', () => {
 
   beforeEach(() => {
     // Create a game and initialize it to produce a valid state for saving
-    const tempGame = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    tempGame.initNewGame();
+    const tempGame = createRealGame();
     savedState = JSON.stringify(tempGame.getState());
 
     vi.stubGlobal('localStorage', {

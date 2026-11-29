@@ -19,12 +19,13 @@ describe('Trading – mission cargo sell block', () => {
           },
         ],
       },
-      world: { marketConditions: {} },
+      world: { marketConditions: {}, currentSystemPrices: { ore: 20 } },
     };
 
     const capabilities = {
       getOwnState: () => ({
         marketConditions: state.world.marketConditions,
+        currentSystemPrices: state.world.currentSystemPrices,
       }),
       getCredits: () => state.player.credits,
       getCurrentSystem: () => state.player.currentSystem,
@@ -51,7 +52,7 @@ describe('Trading – mission cargo sell block', () => {
   });
 
   it('should block selling cargo with a missionId', () => {
-    const result = manager.sellGood(1, 5, 100); // stack index 1 = mission cargo
+    const result = manager.sellGood(1, 5); // stack index 1 = mission cargo
 
     expect(result.success).toBe(false);
     expect(result.reason).toMatch(/mission/i);
@@ -62,7 +63,8 @@ describe('Trading – mission cargo sell block', () => {
   it.each([undefined, NaN, Infinity])(
     'should reject a sale at a non-finite price (%s)',
     (price) => {
-      const result = manager.sellGood(0, 5, price);
+      state.world.currentSystemPrices.ore = price;
+      const result = manager.sellGood(0, 5);
 
       expect(result.success).toBe(false);
       expect(state.ship.cargo[0].qty).toBe(10);
@@ -70,7 +72,7 @@ describe('Trading – mission cargo sell block', () => {
   );
 
   it('should allow selling regular cargo', () => {
-    const result = manager.sellGood(0, 5, 20); // stack index 0 = regular ore
+    const result = manager.sellGood(0, 5); // stack index 0 = regular ore
 
     expect(result.success).toBe(true);
   });

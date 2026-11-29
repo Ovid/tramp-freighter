@@ -7,20 +7,17 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import {
   showDialogue,
   buildDialogueContext,
 } from '../../src/game/game-dialogue.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Dialogue Choice Filtering Properties', () => {
   it('should show only choices whose condition functions return true for the given reputation', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
@@ -77,8 +74,7 @@ describe('Dialogue Choice Filtering Properties', () => {
   });
 
   it('should hide choices when condition functions throw exceptions', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Mock console.error to capture expected error messages
     const consoleErrorSpy = vi
@@ -143,8 +139,7 @@ describe('Dialogue Choice Filtering Properties', () => {
   });
 
   it('should include all choices without condition functions in available choices', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Generator for valid NPC IDs
     const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));

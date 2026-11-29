@@ -9,10 +9,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('DialoguePanel Quest Progress', () => {
   let game;
@@ -32,8 +30,7 @@ describe('DialoguePanel Quest Progress', () => {
       warn: vi.fn(),
     });
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
     mockOnClose = vi.fn();
   });
 

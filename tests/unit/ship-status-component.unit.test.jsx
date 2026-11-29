@@ -2,9 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
 import { ShipStatus } from '../../src/features/hud/ShipStatus.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Unit tests for ShipStatus React component
@@ -20,8 +19,7 @@ describe('ShipStatus Component', () => {
 
   beforeEach(() => {
     cleanup();
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   it('should display ship name', () => {

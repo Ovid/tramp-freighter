@@ -8,7 +8,33 @@ import {
 
 import { BaseManager } from './base-manager.js';
 
-const REPAIR_SYSTEMS = ['hull', 'engine', 'lifeSupport'];
+/**
+ * Returns the whole points donors must give to lift a system at
+ * `targetCondition` to the emergency patch target, rounded up.
+ *
+ * @param {number} targetCondition - Condition of the system being patched
+ * @returns {number}
+ */
+function requiredDonation(targetCondition) {
+  return Math.ceil(
+    (REPAIR_CONFIG.EMERGENCY_PATCH_TARGET - targetCondition) *
+      REPAIR_CONFIG.CANNIBALIZE_WASTE_MULTIPLIER
+  );
+}
+
+/**
+ * Returns the most whole points a donor at `donorCondition` can give without
+ * falling below the donor floor.
+ *
+ * @param {number} donorCondition - Condition of the donor system
+ * @returns {number}
+ */
+function maxDonation(donorCondition) {
+  return Math.max(
+    0,
+    Math.floor(donorCondition - REPAIR_CONFIG.CANNIBALIZE_DONOR_MIN)
+  );
+}
 
 /**
  * RepairManager - Manages ship repair operations
@@ -47,22 +73,19 @@ export class RepairManager extends BaseManager {
   }
 
   /**
-   * Execute repair transaction for a ship system
+   * Returns whether repairShipSystem would accept these arguments, and why not.
    *
    * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
    * @param {number} amount - Percentage points to restore
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{valid: boolean, reason: string|null}}
    */
-  repairShipSystem(systemType, amount, discount = 0) {
-    // Validate system type
-    const validSystems = ['hull', 'engine', 'lifeSupport'];
-    if (!validSystems.includes(systemType)) {
-      return { success: false, reason: 'Invalid system type' };
+  validateRepair(systemType, amount, discount = 0) {
+    if (!REPAIR_CONFIG.SYSTEMS.includes(systemType)) {
+      return { valid: false, reason: 'Invalid system type' };
     }
 
-    const condition = this.capabilities.getShipCondition();
-    const currentCondition = condition[systemType];
+    const currentCondition = this.capabilities.getShipCondition()[systemType];
     const credits = this.capabilities.getCredits();
     const cost = this.getRepairCost(
       systemType,
@@ -77,24 +100,53 @@ export class RepairManager extends BaseManager {
     // 3. Check credits (player can fix by earning money)
     // 4. Check if would exceed max (player can fix by reducing amount)
 
-    if (amount <= 0) {
-      return { success: false, reason: 'Repair amount must be positive' };
+    // Fractional amounts are fine (conditions are fractional), but NaN
+    // passes every comparison below
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return { valid: false, reason: 'Repair amount must be positive' };
     }
 
     if (currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
-      return { success: false, reason: 'System already at maximum condition' };
+      return { valid: false, reason: 'System already at maximum condition' };
     }
 
     if (cost > credits) {
-      return { success: false, reason: 'Insufficient credits for repair' };
+      return { valid: false, reason: 'Insufficient credits for repair' };
     }
 
     if (currentCondition + amount > SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
       return {
-        success: false,
+        valid: false,
         reason: 'Repair would exceed maximum condition',
       };
     }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
+   * Execute repair transaction for a ship system
+   *
+   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {number} amount - Percentage points to restore
+   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
+   * @returns {Object} { success: boolean, reason: string }
+   */
+  repairShipSystem(systemType, amount, discount = 0) {
+    const validation = this.validateRepair(systemType, amount, discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
+    const condition = this.capabilities.getShipCondition();
+    const currentCondition = condition[systemType];
+    const credits = this.capabilities.getCredits();
+    const cost = this.getRepairCost(
+      systemType,
+      amount,
+      currentCondition,
+      discount
+    );
 
     this.capabilities.updateCredits(credits - cost);
 
@@ -122,7 +174,7 @@ export class RepairManager extends BaseManager {
    */
   getRepairAllCost(discount = 0) {
     const condition = this.capabilities.getShipCondition();
-    const totalAmount = REPAIR_SYSTEMS.reduce(
+    const totalAmount = REPAIR_CONFIG.SYSTEMS.reduce(
       (sum, sys) =>
         sum + Math.max(0, SHIP_CONFIG.CONDITION_BOUNDS.MAX - condition[sys]),
       0
@@ -133,25 +185,39 @@ export class RepairManager extends BaseManager {
   }
 
   /**
+   * Returns whether repairAll would succeed at `discount`, and why not.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateRepairAll(discount = 0) {
+    const cost = this.getRepairAllCost(discount);
+    if (cost === 0) {
+      return {
+        valid: false,
+        reason: 'All systems already at maximum condition',
+      };
+    }
+    if (this.capabilities.getCredits() < cost) {
+      return { valid: false, reason: 'Insufficient credits for full repair' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Restore every system to maximum in a single charge
    *
    * @param {number} discount - Discount fraction (0-1)
    * @returns {Object} { success: boolean, reason: string | null }
    */
   repairAll(discount = 0) {
+    const validation = this.validateRepairAll(discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
     const cost = this.getRepairAllCost(discount);
-    if (cost === 0) {
-      return {
-        success: false,
-        reason: 'All systems already at maximum condition',
-      };
-    }
-
     const credits = this.capabilities.getCredits();
-    if (credits < cost) {
-      return { success: false, reason: 'Insufficient credits for full repair' };
-    }
-
     const max = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
     this.capabilities.updateCredits(credits - cost);
     this.capabilities.updateShipCondition(max, max, max);
@@ -190,6 +256,35 @@ export class RepairManager extends BaseManager {
   }
 
   /**
+   * Returns whether applyEmergencyPatch would accept `systemType`, and why not.
+   *
+   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {number} discount - Repair discount the panel's buttons apply
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateEmergencyPatch(systemType, discount = 0) {
+    if (!REPAIR_CONFIG.SYSTEMS.includes(systemType)) {
+      return { valid: false, reason: 'Invalid system type' };
+    }
+
+    if (
+      this.capabilities.getShipCondition()[systemType] >
+      REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+    ) {
+      return {
+        valid: false,
+        reason: `${systemType} is not critically damaged`,
+      };
+    }
+
+    if (this.canAffordStandardRepair(systemType, discount)) {
+      return { valid: false, reason: 'You can afford standard repair' };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Apply emergency patch to a critically damaged system
    *
    * Available only when the system is at or below the critical threshold and
@@ -201,27 +296,15 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string | null }
    */
   applyEmergencyPatch(systemType, discount = 0) {
-    const validSystems = ['hull', 'engine', 'lifeSupport'];
-    if (!validSystems.includes(systemType)) {
-      return { success: false, reason: 'Invalid system type' };
+    const validation = this.validateEmergencyPatch(systemType, discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
     }
 
-    const condition = this.capabilities.getShipCondition();
-    const currentCondition = condition[systemType];
-
-    if (currentCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-      return {
-        success: false,
-        reason: `${systemType} is not critically damaged`,
-      };
-    }
-
-    if (this.canAffordStandardRepair(systemType, discount)) {
-      return { success: false, reason: 'You can afford standard repair' };
-    }
-
-    const newConditions = { ...condition };
-    newConditions[systemType] = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET;
+    const newConditions = {
+      ...this.capabilities.getShipCondition(),
+      [systemType]: REPAIR_CONFIG.EMERGENCY_PATCH_TARGET,
+    };
 
     this.capabilities.updateShipCondition(
       newConditions.hull,
@@ -239,6 +322,118 @@ export class RepairManager extends BaseManager {
   }
 
   /**
+   * Returns how much donors must give to patch `targetType`, and the most each
+   * healthy donor can give, both in whole percentage points.
+   *
+   * Returns null when `targetType` is not critical, or when its donors
+   * together cannot cover the requirement.
+   *
+   * @param {string} targetType - One of: 'hull', 'engine', 'lifeSupport'
+   * @returns {{required: number, donors: Array<{system: string, max: number}>}|null}
+   */
+  getCannibalizePlan(targetType) {
+    const condition = this.capabilities.getShipCondition();
+    if (
+      !REPAIR_CONFIG.SYSTEMS.includes(targetType) ||
+      condition[targetType] > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+    ) {
+      return null;
+    }
+
+    const required = requiredDonation(condition[targetType]);
+    const donors = REPAIR_CONFIG.SYSTEMS.filter(
+      (system) =>
+        system !== targetType &&
+        condition[system] > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
+    ).map((system) => ({ system, max: maxDonation(condition[system]) }));
+    const available = donors.reduce((sum, donor) => sum + donor.max, 0);
+
+    return available < required ? null : { required, donors };
+  }
+
+  /**
+   * Returns whether cannibalizeSystem would accept these donations, and why
+   * not.
+   *
+   * @param {string} targetType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {Array<{system: string, amount: number}>} donations - At most one per system
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateCannibalize(targetType, donations) {
+    const systemDisplayNames = {
+      hull: 'Hull',
+      engine: 'Engine',
+      lifeSupport: 'Life Support',
+    };
+
+    if (!REPAIR_CONFIG.SYSTEMS.includes(targetType)) {
+      return { valid: false, reason: 'Invalid system type' };
+    }
+
+    const condition = this.capabilities.getShipCondition();
+    const currentTargetCondition = condition[targetType];
+
+    if (currentTargetCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
+      return {
+        valid: false,
+        reason: `${targetType} is not critically damaged`,
+      };
+    }
+
+    const donorSystems = new Set(donations.map((d) => d.system));
+    // Each donation is checked against the donor's condition alone, so a
+    // repeated donor could take it below the floor
+    if (donorSystems.size < donations.length) {
+      return { valid: false, reason: 'Each system can donate only once' };
+    }
+
+    for (const donation of donations) {
+      if (!REPAIR_CONFIG.SYSTEMS.includes(donation.system)) {
+        return { valid: false, reason: 'Invalid donor system type' };
+      }
+
+      if (donation.system === targetType) {
+        return {
+          valid: false,
+          reason: `${systemDisplayNames[donation.system]} cannot donate to itself`,
+        };
+      }
+
+      if (!Number.isFinite(donation.amount) || donation.amount <= 0) {
+        return { valid: false, reason: 'Donation amount must be positive' };
+      }
+
+      const donorCondition = condition[donation.system];
+
+      if (donorCondition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
+        return {
+          valid: false,
+          reason: `${systemDisplayNames[donation.system]} is critically damaged and cannot donate`,
+        };
+      }
+
+      if (donation.amount > maxDonation(donorCondition)) {
+        return {
+          valid: false,
+          reason: `${systemDisplayNames[donation.system]} would fall below minimum safe condition`,
+        };
+      }
+    }
+
+    const totalDonated = donations.reduce((sum, d) => sum + d.amount, 0);
+    const required = requiredDonation(currentTargetCondition);
+
+    if (totalDonated < required) {
+      return {
+        valid: false,
+        reason: `Total donated (${totalDonated}) is insufficient — need at least ${required}`,
+      };
+    }
+
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Cannibalize healthy systems to patch a critically damaged one
    *
    * Sacrifices condition from donor systems to bring a critical system to
@@ -250,78 +445,15 @@ export class RepairManager extends BaseManager {
    * @returns {Object} { success: boolean, reason: string | null }
    */
   cannibalizeSystem(targetType, donations) {
-    const validSystems = ['hull', 'engine', 'lifeSupport'];
-    const systemDisplayNames = {
-      hull: 'Hull',
-      engine: 'Engine',
-      lifeSupport: 'Life Support',
+    const validation = this.validateCannibalize(targetType, donations);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+
+    const newConditions = {
+      ...this.capabilities.getShipCondition(),
+      [targetType]: REPAIR_CONFIG.EMERGENCY_PATCH_TARGET,
     };
-
-    if (!validSystems.includes(targetType)) {
-      return { success: false, reason: 'Invalid system type' };
-    }
-
-    const condition = this.capabilities.getShipCondition();
-    const currentTargetCondition = condition[targetType];
-
-    if (currentTargetCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-      return {
-        success: false,
-        reason: `${targetType} is not critically damaged`,
-      };
-    }
-
-    for (const donation of donations) {
-      if (!validSystems.includes(donation.system)) {
-        return { success: false, reason: 'Invalid donor system type' };
-      }
-
-      if (donation.system === targetType) {
-        return {
-          success: false,
-          reason: `${systemDisplayNames[donation.system]} cannot donate to itself`,
-        };
-      }
-
-      if (donation.amount <= 0) {
-        return { success: false, reason: 'Donation amount must be positive' };
-      }
-
-      const donorCondition = condition[donation.system];
-
-      if (donorCondition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-        return {
-          success: false,
-          reason: `${systemDisplayNames[donation.system]} is critically damaged and cannot donate`,
-        };
-      }
-
-      if (
-        donorCondition - donation.amount <
-        REPAIR_CONFIG.CANNIBALIZE_DONOR_MIN
-      ) {
-        return {
-          success: false,
-          reason: `${systemDisplayNames[donation.system]} would fall below minimum safe condition`,
-        };
-      }
-    }
-
-    const totalDonated = donations.reduce((sum, d) => sum + d.amount, 0);
-    const amountNeeded =
-      REPAIR_CONFIG.EMERGENCY_PATCH_TARGET - currentTargetCondition;
-    const requiredDonation =
-      amountNeeded * REPAIR_CONFIG.CANNIBALIZE_WASTE_MULTIPLIER;
-
-    if (totalDonated < requiredDonation) {
-      return {
-        success: false,
-        reason: `Total donated (${totalDonated}) is insufficient — need at least ${requiredDonation}`,
-      };
-    }
-
-    const newConditions = { ...condition };
-    newConditions[targetType] = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET;
 
     for (const donation of donations) {
       newConditions[donation.system] -= donation.amount;
@@ -405,7 +537,7 @@ export class RepairManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {number} hullDamagePercent - Current hull damage percentage (0-100)
-   * @returns {Object} { success: boolean, repairedPercent: number, message: string }
+   * @returns {Object} { success: boolean, repairedPercent: number, message?: string, reason?: string }
    */
   applyFreeRepair(npcId, hullDamagePercent) {
     // Validate with canGetFreeRepair
@@ -414,7 +546,7 @@ export class RepairManager extends BaseManager {
       return {
         success: false,
         repairedPercent: 0,
-        message: availability.reason,
+        reason: availability.reason,
       };
     }
 
@@ -427,7 +559,7 @@ export class RepairManager extends BaseManager {
       return {
         success: false,
         repairedPercent: 0,
-        message: 'Invalid hull damage percentage',
+        reason: 'Invalid hull damage percentage',
       };
     }
 

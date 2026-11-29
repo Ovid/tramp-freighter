@@ -510,7 +510,7 @@ export class NPCManager extends BaseManager {
    * records loan details, increases NPC reputation by 5, and sets favor cooldown.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} { success: boolean, message: string }
+   * @returns {Object} { success: boolean, message?: string, reason?: string }
    */
   requestLoan(npcId) {
     // Validate with canRequestFavor
@@ -518,7 +518,7 @@ export class NPCManager extends BaseManager {
     if (!availability.available) {
       return {
         success: false,
-        message: availability.reason,
+        reason: availability.reason,
       };
     }
 
@@ -569,7 +569,7 @@ export class NPCManager extends BaseManager {
    * then deducts 500 credits from player and clears the loan record.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} { success: boolean, message: string }
+   * @returns {Object} { success: boolean, message?: string, reason?: string }
    */
   repayLoan(npcId) {
     // Validate NPC ID
@@ -582,7 +582,7 @@ export class NPCManager extends BaseManager {
     if (npcState.loanAmount === null) {
       return {
         success: false,
-        message: 'No outstanding loan',
+        reason: 'No outstanding loan',
       };
     }
 
@@ -592,7 +592,7 @@ export class NPCManager extends BaseManager {
     ) {
       return {
         success: false,
-        message: 'Insufficient credits',
+        reason: 'Insufficient credits',
       };
     }
 
@@ -707,11 +707,11 @@ export class NPCManager extends BaseManager {
    * @param {Array<{stackIndex: number, qty: number}>} selections
    * @param {Array} source - Stacks the selections index into
    * @param {boolean} rejectMissionCargo
-   * @returns {{ total: number, error?: undefined } | { error: string, total?: undefined }}
+   * @returns {{ total: number, reason?: undefined } | { reason: string, total?: undefined }}
    */
   _checkSelections(selections, source, rejectMissionCargo) {
     if (!Array.isArray(selections) || selections.length === 0) {
-      return { error: 'Nothing selected' };
+      return { reason: 'Nothing selected' };
     }
     // Integer check first: 0 and '0' differ in a Set but name the same slot
     const seen = new Set();
@@ -719,24 +719,24 @@ export class NPCManager extends BaseManager {
     for (const selection of selections) {
       const { stackIndex, qty } = selection ?? {};
       if (!Number.isInteger(stackIndex) || stackIndex < 0) {
-        return { error: 'Invalid cargo stack' };
+        return { reason: 'Invalid cargo stack' };
       }
       if (seen.has(stackIndex)) {
-        return { error: 'Cargo stack selected twice' };
+        return { reason: 'Cargo stack selected twice' };
       }
       seen.add(stackIndex);
       if (!Number.isInteger(qty) || qty <= 0) {
-        return { error: 'Quantity must be a positive whole number' };
+        return { reason: 'Quantity must be a positive whole number' };
       }
       const stack = source[stackIndex];
       if (!stack) {
-        return { error: 'Invalid cargo stack' };
+        return { reason: 'Invalid cargo stack' };
       }
       if (rejectMissionCargo && stack.missionId) {
-        return { error: 'Mission cargo cannot be stored' };
+        return { reason: 'Mission cargo cannot be stored' };
       }
       if (qty > stack.qty) {
-        return { error: 'Not enough quantity in stack' };
+        return { reason: 'Not enough quantity in stack' };
       }
       total += qty;
     }
@@ -770,7 +770,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into ship cargo
-   * @returns {Object} { success: boolean, stored: number, message: string }
+   * @returns {Object} { success: boolean, stored: number, message?: string, reason?: string }
    */
   storeCargo(npcId, selections) {
     if (!npcId || typeof npcId !== 'string') {
@@ -781,7 +781,7 @@ export class NPCManager extends BaseManager {
 
     const availability = this.canRequestFavor(npcId, 'storage');
     if (!availability.available) {
-      return { success: false, stored: 0, message: availability.reason };
+      return { success: false, stored: 0, reason: availability.reason };
     }
 
     const npcState = this.getNPCState(npcId);
@@ -789,8 +789,8 @@ export class NPCManager extends BaseManager {
     const shipCargo = this.capabilities.getShipCargo();
 
     const check = this._checkSelections(selections, shipCargo, true);
-    if (check.error) {
-      return { success: false, stored: 0, message: check.error };
+    if (check.reason) {
+      return { success: false, stored: 0, reason: check.reason };
     }
 
     const room =
@@ -799,7 +799,7 @@ export class NPCManager extends BaseManager {
       return {
         success: false,
         stored: 0,
-        message: `Only ${pluralizeUnit(room)} of storage left`,
+        reason: `Only ${pluralizeUnit(room)} of storage left`,
       };
     }
 
@@ -833,7 +833,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into storedCargo
-   * @returns {Object} { success: boolean, retrieved: number, message: string }
+   * @returns {Object} { success: boolean, retrieved: number, message?: string, reason?: string }
    */
   retrieveCargo(npcId, selections) {
     if (!npcId || typeof npcId !== 'string') {
@@ -846,15 +846,15 @@ export class NPCManager extends BaseManager {
     const storedCargo = npcState.storedCargo ?? [];
 
     const check = this._checkSelections(selections, storedCargo, false);
-    if (check.error) {
-      return { success: false, retrieved: 0, message: check.error };
+    if (check.reason) {
+      return { success: false, retrieved: 0, reason: check.reason };
     }
 
     if (check.total > this.capabilities.getCargoRemaining()) {
       return {
         success: false,
         retrieved: 0,
-        message: 'Not enough cargo space',
+        reason: 'Not enough cargo space',
       };
     }
 

@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { EVENT_NAMES } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * The encounter trigger rules live in the game layer, so they run with no
@@ -18,12 +16,7 @@ const NEIGHBOUR = WORMHOLE_DATA.find(([a, b]) => a === SOL || b === SOL).find(
 );
 
 function newGame() {
-  const game = new GameCoordinator(
-    STAR_DATA,
-    WORMHOLE_DATA,
-    new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-  );
-  game.initNewGame();
+  const game = createRealGame({ navigation: true });
   game.state.ship.fuel = 100;
   return game;
 }

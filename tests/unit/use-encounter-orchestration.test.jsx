@@ -580,6 +580,32 @@ describe('useEncounterOrchestration', () => {
   });
 
   describe('non-pirate encounter resolution', () => {
+    it('keeps the player on the choice screen when the game refuses a choice', () => {
+      mockGame.resolveEncounter.mockReturnValue({
+        refused: true,
+        reason: 'Not enough credits for the bribe',
+      });
+
+      const { result } = renderOrchestrationHook();
+      const encounter = makeInspectionEncounter();
+      act(() => {
+        result.current.handleEncounterTriggered(encounter);
+      });
+      setViewMode.mockClear();
+
+      act(() => {
+        result.current.handleEncounterChoice('bribe');
+      });
+
+      expect(mockNotification.showError).toHaveBeenCalledWith(
+        'Not enough credits for the bribe'
+      );
+      expect(mockGame.applyEncounterOutcome).not.toHaveBeenCalled();
+      expect(result.current.encounterOutcome).toBeNull();
+      expect(result.current.currentEncounter).toBe(encounter);
+      expect(setViewMode).not.toHaveBeenCalled();
+    });
+
     it('resolves inspection encounter via resolveEncounter', () => {
       mockGame.resolveEncounter.mockReturnValue({
         success: true,

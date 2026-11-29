@@ -4,10 +4,8 @@ import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { STARMAP_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Mock Three.js for testing
@@ -105,8 +103,7 @@ vi.mock('../../src/game/engine/starmap-math', async (importOriginal) => ({
 }));
 
 async function renderCanvas() {
-  const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-  game.initNewGame();
+  const game = createRealGame();
   const onSystemSelected = vi.fn();
   const onSystemDeselected = vi.fn();
 

@@ -58,13 +58,15 @@ describe('Finance Boundary Tests', () => {
     beforeEach(() => {
       // Dock at Sol so prices are available and state is valid for trading
       gsm.dock();
+      // buyGood charges the locked market price, so pin it for exact sums
+      gsm.state.world.currentSystemPrices.grain = 10;
     });
 
     it('buy with exactly 0 credits available should fail', () => {
       const state = gsm.state;
       state.player.credits = 0;
 
-      const result = gsm.buyGood('water', 1, 10);
+      const result = gsm.buyGood('grain', 1);
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/insufficient credits/i);
@@ -76,7 +78,7 @@ describe('Finance Boundary Tests', () => {
       state.ship.cargo = [];
       state.player.credits = 50;
 
-      const result = gsm.buyGood('water', 5, 10);
+      const result = gsm.buyGood('grain', 5);
 
       expect(result.success).toBe(true);
       expect(state.player.credits).toBe(0);
@@ -90,7 +92,7 @@ describe('Finance Boundary Tests', () => {
         { good: 'grain', qty: SHIP_CONFIG.CARGO_CAPACITY, buyPrice: 10 },
       ];
 
-      const result = gsm.buyGood('water', 1, 10);
+      const result = gsm.buyGood('grain', 1);
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/cargo space/i);
@@ -100,9 +102,10 @@ describe('Finance Boundary Tests', () => {
       const state = gsm.state;
       state.player.credits = 100;
       state.player.debt = 0; // No debt so no withholding complicates things
-      state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 10 }];
+      state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
-      const result = gsm.sellGood(0, 5, 20);
+      gsm.state.world.currentSystemPrices.grain = 20;
+      const result = gsm.sellGood(0, 5);
 
       expect(result.success).toBe(true);
       // Stack should be completely removed, not left with qty 0
@@ -113,9 +116,9 @@ describe('Finance Boundary Tests', () => {
 
     it('sell with 0 quantity should fail validation', () => {
       const state = gsm.state;
-      state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 10 }];
+      state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
 
-      const result = gsm.sellGood(0, 0, 20);
+      const result = gsm.sellGood(0, 0);
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/positive/i);

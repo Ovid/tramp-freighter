@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
+import { MISSION_CONFIG } from '../../src/game/constants.js';
 
 describe('Tanaka quest mission slot', () => {
   let game;
@@ -9,8 +8,7 @@ describe('Tanaka quest mission slot', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {
@@ -44,16 +42,25 @@ describe('Tanaka quest mission slot', () => {
   });
 
   it('should count Tanaka quest as occupying a mission slot', () => {
-    expect(game.getEffectiveMissionCount()).toBe(0);
-
     const state = game.state;
+    state.missions.active = Array.from(
+      { length: MISSION_CONFIG.MAX_ACTIVE - 1 },
+      (_, i) => ({ id: `regular_${i}` })
+    );
+    const mission = {
+      id: 'board_mission',
+      type: 'delivery',
+      requirements: { deadline: 10, destination: 5 },
+    };
+    expect(game.validateAcceptMission(mission).valid).toBe(true);
+
     state.quests.tanaka = {
       stage: 1,
       data: { _rewardsClaimedStage: 0 },
       startedDay: 0,
       completedDay: null,
     };
-    expect(game.getEffectiveMissionCount()).toBe(1);
+    expect(game.validateAcceptMission(mission).valid).toBe(false);
   });
 
   it('should reject mission acceptance when Tanaka + regular missions fill all slots', () => {

@@ -7,8 +7,6 @@
  * React Migration Spec - Requirements 15.2, 15.5
  */
 
-import { SHIP_CONFIG } from '@game/constants.js';
-
 /**
  * Calculate the total cost of refueling
  *
@@ -55,17 +53,14 @@ export function calculateMaxAffordable(credits, pricePerPercent) {
  * Calculate the maximum amount that can be refueled based on capacity
  *
  * Uses Math.ceil to round up fractional remaining capacity, allowing players
- * to refuel to exactly 100% even when current fuel has fractional values.
+ * to fill the tank exactly even when current fuel has fractional values.
  * The validation epsilon in GameCoordinator handles the slight overage.
  *
  * @param {number} currentFuel - Current fuel percentage
- * @param {number} maxFuel - Maximum fuel capacity (default: 100%)
+ * @param {number} maxFuel - The ship's fuel capacity, from the game
  * @returns {number} Maximum capacity amount (percentage points)
  */
-export function calculateMaxCapacity(
-  currentFuel,
-  maxFuel = SHIP_CONFIG.CONDITION_BOUNDS.MAX
-) {
+export function calculateMaxCapacity(currentFuel, maxFuel) {
   return Math.ceil(maxFuel - currentFuel);
 }
 
@@ -75,14 +70,14 @@ export function calculateMaxCapacity(
  * @param {number} currentFuel - Current fuel percentage
  * @param {number} credits - Player's current credits
  * @param {number} pricePerPercent - Fuel price per percentage point
- * @param {number} maxFuel - Maximum fuel capacity (default: 100%)
+ * @param {number} maxFuel - The ship's fuel capacity, from the game
  * @returns {number} Maximum refuel amount (percentage points)
  */
 export function calculateMaxRefuel(
   currentFuel,
   credits,
   pricePerPercent,
-  maxFuel = SHIP_CONFIG.CONDITION_BOUNDS.MAX
+  maxFuel
 ) {
   const maxAffordable = calculateMaxAffordable(credits, pricePerPercent);
   const maxCapacity = calculateMaxCapacity(currentFuel, maxFuel);

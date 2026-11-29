@@ -7,15 +7,12 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Interaction Count Properties', () => {
   it('should increment interaction count by exactly one for each reputation modification', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -44,8 +41,7 @@ describe('Interaction Count Properties', () => {
   });
 
   it('should increment interaction count for both positive and negative reputation changes', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(
@@ -77,8 +73,7 @@ describe('Interaction Count Properties', () => {
   });
 
   it('should maintain separate interaction counts for different NPCs', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Use first two NPCs for testing
     const npc1Id = ALL_NPCS[0].id;
@@ -123,8 +118,7 @@ describe('Interaction Count Properties', () => {
   });
 
   it('should never decrease interaction count', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     fc.assert(
       fc.property(

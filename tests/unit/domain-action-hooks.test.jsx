@@ -15,6 +15,25 @@ import { useGameAction } from '../../src/hooks/useGameAction.js';
 
 function createMockGame() {
   return {
+    getHiddenCargoRemaining: vi.fn(),
+    getHiddenCargoCapacity: vi.fn(),
+    validateMoveToRegular: vi.fn(),
+    validateMoveToHidden: vi.fn(),
+    getCargoRemaining: vi.fn(),
+    getCargoUsed: vi.fn(),
+    validateSell: vi.fn(),
+    getMaxBuyQuantity: vi.fn(),
+    validateBuy: vi.fn(),
+    validateCannibalize: vi.fn(),
+    getCannibalizePlan: vi.fn(),
+    validateEmergencyPatch: vi.fn(),
+    validateRepairAll: vi.fn(),
+    validateRepair: vi.fn(),
+    validateIntelligencePurchase: vi.fn(),
+    getIntelligenceCost: vi.fn(),
+    purchaseRumor: vi.fn(),
+    validateRumorPurchase: vi.fn(),
+    getRumorCost: vi.fn(),
     buyGood: vi.fn(),
     sellGood: vi.fn(),
     getCurrentSystemPrices: vi.fn(),
@@ -35,7 +54,6 @@ function createMockGame() {
     getFreeRepair: vi.fn(),
     getServiceDiscount: vi.fn(),
     purchaseIntelligence: vi.fn(),
-    generateRumor: vi.fn(),
     acceptMission: vi.fn(),
     completeMission: vi.fn(),
     abandonMission: vi.fn(),
@@ -83,9 +101,14 @@ describe('Domain Action Hooks', () => {
     const EXPECTED_METHODS = [
       'buyGood',
       'calculateTradeWithholding',
+      'getCargoRemaining',
+      'getCargoUsed',
       'getCurrentSystemPrices',
+      'getMaxBuyQuantity',
       'recordVisitedPrices',
       'sellGood',
+      'validateBuy',
+      'validateSell',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -95,14 +118,28 @@ describe('Domain Action Hooks', () => {
 
     it('delegates buyGood to game.buyGood', () => {
       const { result } = renderHook(() => useTradeActions(), { wrapper });
-      result.current.buyGood('electronics', 5, 100);
-      expect(mockGame.buyGood).toHaveBeenCalledWith('electronics', 5, 100);
+      result.current.buyGood('electronics', 5);
+      expect(mockGame.buyGood).toHaveBeenCalledWith('electronics', 5);
+    });
+
+    it('delegates the trade checks and cargo getters to game', () => {
+      const { result } = renderHook(() => useTradeActions(), { wrapper });
+      result.current.validateBuy('ore', 3);
+      result.current.getMaxBuyQuantity('ore');
+      result.current.validateSell(1, 2);
+      result.current.getCargoUsed();
+      result.current.getCargoRemaining();
+      expect(mockGame.validateBuy).toHaveBeenCalledWith('ore', 3);
+      expect(mockGame.getMaxBuyQuantity).toHaveBeenCalledWith('ore');
+      expect(mockGame.validateSell).toHaveBeenCalledWith(1, 2);
+      expect(mockGame.getCargoUsed).toHaveBeenCalled();
+      expect(mockGame.getCargoRemaining).toHaveBeenCalled();
     });
 
     it('delegates sellGood to game.sellGood', () => {
       const { result } = renderHook(() => useTradeActions(), { wrapper });
-      result.current.sellGood(0, 3, 150);
-      expect(mockGame.sellGood).toHaveBeenCalledWith(0, 3, 150);
+      result.current.sellGood(0, 3);
+      expect(mockGame.sellGood).toHaveBeenCalledWith(0, 3);
     });
 
     it('delegates getCurrentSystemPrices to game', () => {
@@ -142,9 +179,11 @@ describe('Domain Action Hooks', () => {
   describe('useShipActions', () => {
     const EXPECTED_METHODS = [
       'applyEmergencyPatch',
-      'canAffordStandardRepair',
       'cannibalizeSystem',
+      'getCannibalizePlan',
       'getFuelPrice',
+      'getHiddenCargoCapacity',
+      'getHiddenCargoRemaining',
       'getRepairAllCost',
       'getRepairCost',
       'moveToHiddenCargo',
@@ -154,7 +193,14 @@ describe('Domain Action Hooks', () => {
       'repair',
       'repairAll',
       'updateShipName',
+      'validateCannibalize',
+      'validateEmergencyPatch',
+      'validateMoveToHidden',
+      'validateMoveToRegular',
       'validateRefuel',
+      'validateRepair',
+      'validateRepairAll',
+      'validateUpgradePurchase',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -166,6 +212,43 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
       result.current.refuel(20, 0.1);
       expect(mockGame.refuel).toHaveBeenCalledWith(20, 0.1);
+    });
+
+    it('delegates the repair checks to game', () => {
+      const { result } = renderHook(() => useShipActions(), { wrapper });
+      result.current.validateRepair('hull', 30, 0.05);
+      result.current.validateRepairAll(0.05);
+      result.current.validateEmergencyPatch('engine', 0.05);
+      expect(mockGame.validateRepair).toHaveBeenCalledWith('hull', 30, 0.05);
+      expect(mockGame.validateRepairAll).toHaveBeenCalledWith(0.05);
+      expect(mockGame.validateEmergencyPatch).toHaveBeenCalledWith(
+        'engine',
+        0.05
+      );
+    });
+
+    it('delegates the hidden cargo checks and getters to game', () => {
+      const { result } = renderHook(() => useShipActions(), { wrapper });
+      result.current.validateMoveToHidden(0, 4);
+      result.current.validateMoveToRegular(1, 2);
+      result.current.getHiddenCargoCapacity();
+      result.current.getHiddenCargoRemaining();
+      expect(mockGame.validateMoveToHidden).toHaveBeenCalledWith(0, 4);
+      expect(mockGame.validateMoveToRegular).toHaveBeenCalledWith(1, 2);
+      expect(mockGame.getHiddenCargoCapacity).toHaveBeenCalled();
+      expect(mockGame.getHiddenCargoRemaining).toHaveBeenCalled();
+    });
+
+    it('delegates the cannibalize plan and check to game', () => {
+      const { result } = renderHook(() => useShipActions(), { wrapper });
+      const donations = [{ system: 'engine', amount: 5 }];
+      result.current.getCannibalizePlan('hull');
+      result.current.validateCannibalize('hull', donations);
+      expect(mockGame.getCannibalizePlan).toHaveBeenCalledWith('hull');
+      expect(mockGame.validateCannibalize).toHaveBeenCalledWith(
+        'hull',
+        donations
+      );
     });
 
     it('delegates repair to game.repairShipSystem', () => {
@@ -230,10 +313,14 @@ describe('Domain Action Hooks', () => {
   describe('useNPCActions', () => {
     const EXPECTED_METHODS = [
       'canGetFreeRepair',
-      'generateRumor',
       'getFreeRepair',
+      'getIntelligenceCost',
+      'getRumorCost',
       'getServiceDiscount',
       'purchaseIntelligence',
+      'purchaseRumor',
+      'validateIntelligencePurchase',
+      'validateRumorPurchase',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -268,10 +355,25 @@ describe('Domain Action Hooks', () => {
       expect(mockGame.purchaseIntelligence).toHaveBeenCalledWith(5, 0.1);
     });
 
-    it('delegates generateRumor to game', () => {
+    it('delegates the intelligence price and check to game', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
-      result.current.generateRumor();
-      expect(mockGame.generateRumor).toHaveBeenCalled();
+      result.current.getIntelligenceCost(5, 0.1);
+      result.current.validateIntelligencePurchase(5, 0.1);
+      expect(mockGame.getIntelligenceCost).toHaveBeenCalledWith(5, 0.1);
+      expect(mockGame.validateIntelligencePurchase).toHaveBeenCalledWith(
+        5,
+        0.1
+      );
+    });
+
+    it('delegates the rumor purchase and its check to game', () => {
+      const { result } = renderHook(() => useNPCActions(), { wrapper });
+      result.current.getRumorCost(0.1);
+      result.current.validateRumorPurchase(0.1);
+      result.current.purchaseRumor(0.1);
+      expect(mockGame.getRumorCost).toHaveBeenCalledWith(0.1);
+      expect(mockGame.validateRumorPurchase).toHaveBeenCalledWith(0.1);
+      expect(mockGame.purchaseRumor).toHaveBeenCalledWith(0.1);
     });
   });
 
@@ -285,6 +387,7 @@ describe('Domain Action Hooks', () => {
       'getCompletableMissions',
       'refreshMissionBoard',
       'updatePassengerSatisfaction',
+      'validateAcceptMission',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -425,6 +528,7 @@ describe('Domain Action Hooks', () => {
       'getDebtPaymentFee',
       'makeDebtPayment',
       'quoteDebtPayment',
+      'validateDebtPayment',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -464,7 +568,6 @@ describe('Domain Action Hooks', () => {
         'borrowFromCole',
         'buyGood',
         'calculateTradeWithholding',
-        'canAffordStandardRepair',
         'canGetFreeRepair',
         'canStartQuestStage',
         'cannibalizeSystem',
@@ -473,8 +576,10 @@ describe('Domain Action Hooks', () => {
         'dismissMissionFailureNotice',
         'dock',
         'executeJump',
-        'generateRumor',
         'getActiveMissions',
+        'getCannibalizePlan',
+        'getCargoRemaining',
+        'getCargoUsed',
         'getCompletableMissions',
         'getCurrentSystemPrices',
         'getDebtInfo',
@@ -483,17 +588,23 @@ describe('Domain Action Hooks', () => {
         'getEpilogueStats',
         'getFreeRepair',
         'getFuelPrice',
+        'getHiddenCargoCapacity',
+        'getHiddenCargoRemaining',
+        'getIntelligenceCost',
+        'getMaxBuyQuantity',
         'getNarrativeFlags',
         'getQuestStage',
         'getQuestState',
         'getRepairAllCost',
         'getRepairCost',
+        'getRumorCost',
         'getServiceDiscount',
         'isQuestComplete',
         'makeDebtPayment',
         'moveToHiddenCargo',
         'moveToRegularCargo',
         'purchaseIntelligence',
+        'purchaseRumor',
         'purchaseUpgrade',
         'quoteDebtPayment',
         'recordVisitedPrices',
@@ -506,7 +617,20 @@ describe('Domain Action Hooks', () => {
         'updateCredits',
         'updatePassengerSatisfaction',
         'updateShipName',
+        'validateAcceptMission',
+        'validateBuy',
+        'validateCannibalize',
+        'validateDebtPayment',
+        'validateEmergencyPatch',
+        'validateIntelligencePurchase',
+        'validateMoveToHidden',
+        'validateMoveToRegular',
         'validateRefuel',
+        'validateRepair',
+        'validateRepairAll',
+        'validateRumorPurchase',
+        'validateSell',
+        'validateUpgradePurchase',
       ];
 
       expect(keys).toEqual(ALL_EXPECTED);

@@ -2,11 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { RepairPanel } from '../../src/features/repair/RepairPanel';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { ALL_NPCS } from '../../src/game/data/npc-data';
+import { createRealGame } from '../test-utils.js';
 
 // The repair panel shows a price on every button; the player must be charged
 // exactly that price. These cases use damage levels where per-system and
@@ -30,9 +27,7 @@ describe('RepairPanel charges the price it displays', () => {
       removeItem: vi.fn(),
       clear: vi.fn(),
     });
-    const navigationSystem = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem);
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
     game.updateCredits(PLENTY_OF_CREDITS);
   });
 

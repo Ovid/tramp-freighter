@@ -2,11 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { UpgradesPanel } from '../../src/features/upgrades/UpgradesPanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property: Upgrades panel delegates to GameCoordinator
@@ -31,8 +29,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player credits
         game.state.player.credits = 50000;
@@ -60,8 +57,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Install an upgrade
         const upgradeId = Object.keys(SHIP_CONFIG.UPGRADES)[0];
@@ -91,8 +87,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player insufficient credits
         game.state.player.credits = 10;
@@ -128,8 +123,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player insufficient credits
         game.state.player.credits = 10;
@@ -159,8 +153,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player sufficient credits
         game.state.player.credits = 100000;
@@ -191,8 +184,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player sufficient credits
         game.state.player.credits = 100000;
@@ -226,8 +218,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.integer({ min: 0, max: 100000 }), (credits) => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.credits = credits;
         game.state.player.currentSystem = 0; // Sol
@@ -257,8 +248,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
@@ -299,8 +289,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
@@ -335,8 +324,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.credits = 100000;
         game.state.player.currentSystem = 0; // Sol
@@ -374,8 +362,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player sufficient credits
         game.state.player.credits = 100000;
@@ -424,8 +411,7 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Give player sufficient credits
         game.state.player.credits = 100000;

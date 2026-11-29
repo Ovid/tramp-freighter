@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * Property 23: Panels rendered as React components
@@ -30,8 +28,7 @@ describe('Property 23: Panels rendered as React components', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
 
@@ -61,8 +58,7 @@ describe('Property 23: Panels rendered as React components', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
 
@@ -98,8 +94,7 @@ describe('Property 23: Panels rendered as React components', () => {
       fc.property(fc.constant(null), () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
         game.state.ship.cargo = [
@@ -152,8 +147,7 @@ describe('Property 23: Panels rendered as React components', () => {
       fc.asyncProperty(fc.constant(null), async () => {
         cleanup();
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         game.state.player.currentSystem = 0; // Sol
         game.state.player.credits = 10000;

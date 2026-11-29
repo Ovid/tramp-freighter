@@ -16,46 +16,61 @@ export class MissionManager extends BaseManager {
     super(capabilities);
   }
 
-  acceptMission(mission) {
+  /**
+   * Returns whether acceptMission would take `mission`, and why not.
+   *
+   * @param {Object} mission - A mission from the board
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateAcceptMission(mission) {
     const missions = this.capabilities.getOwnState();
+    const cargoRemaining = this.capabilities.getCargoRemaining();
 
     const tanakaSlot = this.capabilities.isTanakaQuestActive?.() ? 1 : 0;
     const effectiveCount = missions.active.length + tanakaSlot;
     if (effectiveCount >= MISSION_CONFIG.MAX_ACTIVE) {
       return {
-        success: false,
+        valid: false,
         reason: 'You have the maximum number of active missions.',
       };
     }
 
     if (missions.active.some((m) => m.id === mission.id)) {
       return {
-        success: false,
+        valid: false,
         reason: 'You already have this mission active.',
       };
     }
 
     if (
       mission.type === 'passenger' &&
-      mission.requirements.cargoSpace > this.capabilities.getCargoRemaining()
+      mission.requirements.cargoSpace > cargoRemaining
     ) {
       return {
-        success: false,
-        reason: 'Not enough cargo space for this passenger.',
+        valid: false,
+        reason: `Not enough cargo space for this passenger: need ${mission.requirements.cargoSpace}, ${cargoRemaining} available.`,
       };
     }
 
-    // Check cargo space for cargo run missions
-    if (mission.missionCargo) {
-      if (
-        mission.missionCargo.quantity > this.capabilities.getCargoRemaining()
-      ) {
-        return {
-          success: false,
-          reason: 'Not enough cargo space for mission cargo.',
-        };
-      }
+    if (
+      mission.missionCargo &&
+      mission.missionCargo.quantity > cargoRemaining
+    ) {
+      return {
+        valid: false,
+        reason: `Not enough cargo space for mission cargo: need ${mission.missionCargo.quantity}, ${cargoRemaining} available.`,
+      };
     }
+
+    return { valid: true, reason: null };
+  }
+
+  acceptMission(mission) {
+    const validation = this.validateAcceptMission(mission);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+    const missions = this.capabilities.getOwnState();
 
     // The UI hands in a read-only view of a board entry. Storing its nested
     // views in the live state would make later passenger writes throw, so

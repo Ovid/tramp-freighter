@@ -9,10 +9,8 @@ import {
 } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 /**
  * React Migration Spec, Property 49: Animation lock disables quick access
@@ -28,8 +26,7 @@ describe('Property 49: Animation lock disables quick access', () => {
       fc.property(fc.boolean(), (isAnimationRunning) => {
         cleanup(); // Clean up between property test iterations
 
-        const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-        game.initNewGame();
+        const game = createRealGame();
 
         // Create mock animation system with specified lock state
         const mockAnimationSystem = {
@@ -73,8 +70,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should prevent dock callback when animation is running even if button is clicked', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system with lock enabled
     const mockAnimationSystem = {
@@ -119,8 +115,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should allow dock callback when animation is not running', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system with lock disabled
     const mockAnimationSystem = {
@@ -150,8 +145,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should handle missing animation system gracefully', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Don't set animation system (simulating before StarMapCanvas mounts)
     const wrapper = createWrapper(game);
@@ -182,8 +176,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should re-enable buttons when animation completes', () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system starting locked
     const mockAnimationSystem = {
@@ -225,8 +218,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should poll animation state and re-enable buttons after location change during animation', async () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system starting locked
     let isLocked = true;
@@ -280,8 +272,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should stop polling once animation completes', async () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system starting locked
     let isLocked = true;
@@ -339,8 +330,7 @@ describe('Property 49: Animation lock disables quick access', () => {
   });
 
   it('should clean up polling interval on unmount', async () => {
-    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    const game = createRealGame();
 
     // Create mock animation system starting locked
     const mockAnimationSystem = {

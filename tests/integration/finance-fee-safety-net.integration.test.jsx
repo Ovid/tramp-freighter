@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { FinancePanel } from '../../src/features/finance/FinancePanel';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { COLE_DEBT_CONFIG } from '../../src/game/constants';
+import { createRealGame } from '../test-utils.js';
 
 // Pins that the fee FinancePanel shows on each payment button is the fee the
 // payment then charges, inside and outside the early-repayment window.
@@ -31,8 +29,7 @@ describe('Finance fee safety net', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
   });
 
   afterEach(() => {

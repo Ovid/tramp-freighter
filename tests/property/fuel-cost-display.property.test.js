@@ -1,10 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '../../src/game/game-navigation.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('Fuel Cost Display Property Tests (#33/61/88)', () => {
   const quirkIds = Object.keys(SHIP_CONFIG.QUIRKS);
@@ -18,16 +16,8 @@ describe('Fuel Cost Display Property Tests (#33/61/88)', () => {
         fc.constantFrom(...fuelQuirks, null),
         fc.boolean(),
         (quirkId, hasUpgrade) => {
-          const navigationSystem = new NavigationSystem(
-            STAR_DATA,
-            WORMHOLE_DATA
-          );
-          const gsm = new GameCoordinator(
-            STAR_DATA,
-            WORMHOLE_DATA,
-            navigationSystem
-          );
-          gsm.initNewGame();
+          const gsm = createRealGame({ navigation: true });
+          const navigationSystem = gsm.navigationSystem;
           const state = gsm.state;
 
           state.ship.quirks = quirkId ? [quirkId] : [];

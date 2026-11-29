@@ -8,6 +8,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { SAVE_KEY } from '../../src/game/constants';
+import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
 vi.mock('../../src/game/engine/scene', () => {
@@ -98,8 +99,7 @@ describe('MobileProvider wiring in App', () => {
       removeEventListener: vi.fn(),
     }));
 
-    const tempGame = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    tempGame.initNewGame();
+    const tempGame = createRealGame();
     savedState = JSON.stringify(tempGame.getState());
 
     vi.stubGlobal('localStorage', {

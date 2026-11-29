@@ -61,7 +61,8 @@ describe('State readers safety net', () => {
         buyDate: 0,
       },
     ]);
-    game.sellGood(0, 4, 20);
+    game.state.world.currentSystemPrices.grain = 20;
+    game.sellGood(0, 4);
     game.updateTime(game.getState().player.daysElapsed + 5);
 
     const snapshot = game.getStatsSnapshot();

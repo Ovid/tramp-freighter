@@ -1,8 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { createTestGame, createRealGame } from '../test-utils.js';
 
 describe('removeRestrictedCargo', () => {
   let gsm;
@@ -75,8 +72,7 @@ describe('applyEncounterOutcome: restrictedGoodsConfiscated', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    gsm = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    gsm.initNewGame();
+    gsm = createRealGame();
   });
 
   it('removes restricted goods when restrictedGoodsConfiscated is true', () => {

@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { NavigationSystem } from '@game/game-navigation.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { createRealGame } from '../test-utils.js';
 
 const SOL = 0;
 
@@ -17,12 +15,7 @@ describe('Jump execution through the coordinator', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
   });
 
   afterEach(() => {
@@ -35,7 +28,7 @@ describe('Jump execution through the coordinator', () => {
 
     const result = await game.executeJump(dest);
 
-    expect(result).toEqual({ success: true, error: null });
+    expect(result).toEqual({ success: true });
     expect(game.state.player.currentSystem).toBe(dest);
   });
 

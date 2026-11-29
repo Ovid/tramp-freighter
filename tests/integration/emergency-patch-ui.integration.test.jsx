@@ -1,72 +1,43 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { RepairPanel } from '../../src/features/repair/RepairPanel.jsx';
-
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
-    getServiceDiscount: () => ({ discount: 0, npcName: null }),
-  }),
-}));
-
-vi.mock('../../src/hooks/useStarData', () => ({
-  useStarData: () => [{ id: 0, name: 'Sol', st: 1 }],
-}));
-
-vi.mock('../../src/game/game-npcs', () => ({
-  getNPCsAtSystem: () => [],
-}));
-
-const mockApplyEmergencyPatch = vi.fn(() => ({ success: true, reason: null }));
-
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: (eventName) => {
-    if (eventName === 'shipConditionChanged')
-      return { hull: 10, engine: 80, lifeSupport: 90 };
-    if (eventName === 'creditsChanged') return 0;
-    if (eventName === 'locationChanged') return 0;
-    return null;
-  },
-}));
-
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: () => ({
-    repair: vi.fn(() => ({ success: true })),
-    repairAll: vi.fn(() => ({ success: true, reason: null })),
-    getRepairCost: vi.fn(() => 0),
-    getRepairAllCost: vi.fn(() => 0),
-    // The mocked player has no credits, so no standard repair is affordable
-    canAffordStandardRepair: vi.fn(() => false),
-    canGetFreeRepair: vi.fn(() => ({ available: false })),
-    getFreeRepair: vi.fn(),
-    applyEmergencyPatch: mockApplyEmergencyPatch,
-    cannibalizeSystem: vi.fn(() => ({ success: true, reason: null })),
-    getNarrativeFlags: vi.fn(() => ({})),
-  }),
-}));
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 describe('Emergency Patch UI', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
   });
+
+  // No credits, so no standard repair is affordable
+  function renderBrokeWithCriticalHull() {
+    const game = createRealGame();
+    game.state.player.currentSystem = 0;
+    game.state.player.credits = 0;
+    Object.assign(game.state.ship, { hull: 10, engine: 80, lifeSupport: 90 });
+    render(<RepairPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    return game;
+  }
 
   it('should show emergency patch option when hull is critical and player is broke', () => {
-    render(<RepairPanel onClose={vi.fn()} />);
-    const matches = screen.getAllByText(/Emergency Patch/i);
-    expect(matches.length).toBeGreaterThan(0);
+    renderBrokeWithCriticalHull();
+    expect(
+      screen.getByRole('button', { name: /Emergency Patch Hull/ })
+    ).toBeInTheDocument();
   });
 
-  it('should call applyEmergencyPatch when emergency patch button is clicked', () => {
-    render(<RepairPanel onClose={vi.fn()} />);
-    const patchButtons = screen
-      .getAllByRole('button')
-      .filter(
-        (btn) =>
-          btn.textContent.includes('Emergency Patch') &&
-          btn.textContent.includes('Hull')
-      );
-    expect(patchButtons.length).toBeGreaterThan(0);
-    fireEvent.click(patchButtons[0]);
-    // No NPC discount is mocked, so the panel passes 0
-    expect(mockApplyEmergencyPatch).toHaveBeenCalledWith('hull', 0);
+  it('should patch the hull when emergency patch button is clicked', () => {
+    const game = renderBrokeWithCriticalHull();
+    const patch = vi.spyOn(game, 'applyEmergencyPatch');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Emergency Patch Hull/ })
+    );
+
+    expect(patch).toHaveBeenCalledWith('hull', 0);
+    expect(game.state.ship.hull).toBe(21);
   });
 });

@@ -8,10 +8,10 @@ import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel
 import { formatRouteIndicator } from '../../src/features/missions/missionRouteUtils';
 import { useDangerZone } from '../../src/hooks/useDangerZone';
 import { useEncounterProbabilities } from '../../src/hooks/useEncounterProbabilities';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
+import { createRealGame } from '../test-utils.js';
 
 // Pins what UI reads of navigation and danger data show the player, whichever
 // object the UI asks. Expected values come from an independent
@@ -33,12 +33,7 @@ describe('UI game reads safety net', () => {
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     nav = new NavigationSystem(STAR_DATA, WORMHOLE_DATA);
-    game = new GameCoordinator(
-      STAR_DATA,
-      WORMHOLE_DATA,
-      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
-    );
-    game.initNewGame();
+    game = createRealGame({ navigation: true });
   });
 
   afterEach(() => {

@@ -35,12 +35,14 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   const game = useGame();
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  // The bribe check reads credits, so re-render when they change
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useGameEvent(EVENT_NAMES.CURRENT_SYSTEM_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Get danger zone from the single source of truth
   const dangerZone = game.getDangerZone(currentSystem);
+  const bribeCheck = game.validateInspectionChoice('bribe');
 
   // Calculate inspection analysis and restricted goods
   const inspectionAnalysis = useMemo(
@@ -50,10 +52,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
         cargo,
         hiddenCargo,
         currentSystem,
-        credits,
         dangerZone
       ),
-    [inspection, cargo, hiddenCargo, currentSystem, credits, dangerZone]
+    [inspection, cargo, hiddenCargo, currentSystem, dangerZone]
   );
 
   // Determine inspection severity for display
@@ -297,8 +298,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
 
             {/* Bribe Option */}
             <button
-              className={`inspection-option ${credits < INSPECTION_CONFIG.BRIBE.COST ? 'disabled' : ''}`}
-              disabled={credits < INSPECTION_CONFIG.BRIBE.COST}
+              className={`inspection-option ${bribeCheck.valid ? '' : 'disabled'}`}
+              disabled={!bribeCheck.valid}
               onClick={() => onChoice('bribe')}
             >
               <div className="option-header">
@@ -321,9 +322,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                     ₡{INSPECTION_CONFIG.BRIBE.COST.toLocaleString()}
                   </span>
                 </div>
-                {credits < INSPECTION_CONFIG.BRIBE.COST && (
+                {!bribeCheck.valid && (
                   <div className="insufficient-funds">
-                    <span className="error-text">Insufficient Credits</span>
+                    <span className="error-text">{bribeCheck.reason}</span>
                   </div>
                 )}
               </div>

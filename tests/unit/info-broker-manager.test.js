@@ -8,7 +8,7 @@ import {
 } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
 
 /**
  * Unit tests for InfoBrokerManager
@@ -122,13 +122,13 @@ describe('InfoBrokerManager', () => {
 
   describe('generateRumor', () => {
     it('returns a non-empty string', () => {
-      const rumor = gsm.generateRumor();
+      const rumor = gsm.infoBrokerManager.generateRumor();
 
       expect(rumor.length).toBeGreaterThan(0);
     });
 
     it('returns a string', () => {
-      const rumor = gsm.generateRumor();
+      const rumor = gsm.infoBrokerManager.generateRumor();
 
       expect(typeof rumor).toBe('string');
     });
@@ -136,7 +136,7 @@ describe('InfoBrokerManager', () => {
     it('marks state dirty so counter persists across saves', () => {
       const markDirtySpy = vi.spyOn(gsm, 'markDirty');
 
-      gsm.generateRumor();
+      gsm.infoBrokerManager.generateRumor();
 
       expect(markDirtySpy).toHaveBeenCalled();
     });
@@ -145,7 +145,7 @@ describe('InfoBrokerManager', () => {
       const state = gsm.state;
       const before = state.stats.rumorsPurchased || 0;
 
-      gsm.generateRumor();
+      gsm.infoBrokerManager.generateRumor();
 
       expect(state.stats.rumorsPurchased).toBe(before + 1);
     });
@@ -161,7 +161,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.generateRumor());
+        rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')
@@ -180,7 +180,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.generateRumor());
+        rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')
@@ -198,12 +198,104 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.generateRumor());
+        rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')
       );
       expect(hasTanakaRumor).toBe(false);
+    });
+  });
+
+  describe('validateIntelligencePurchase', () => {
+    it('prices the purchase with the discount, rounded up', () => {
+      expect(gsm.getIntelligenceCost(1, 0.15)).toBe(
+        Math.ceil(gsm.getIntelligenceCost(1) * 0.85)
+      );
+    });
+
+    it('refuses when the credits are one short of the discounted price', () => {
+      gsm.state.player.credits = gsm.getIntelligenceCost(1, 0.15) - 1;
+
+      expect(gsm.validateIntelligencePurchase(1, 0.15)).toEqual({
+        valid: false,
+        reason: 'Insufficient credits for intelligence',
+      });
+      gsm.state.player.credits += 1;
+      expect(gsm.validateIntelligencePurchase(1, 0.15).valid).toBe(true);
+    });
+
+    it('refuses a system that is not on the star map', () => {
+      gsm.state.player.credits = 10000;
+
+      expect(gsm.validateIntelligencePurchase(99999)).toEqual({
+        valid: false,
+        reason: 'System not found',
+      });
+    });
+
+    it('refuses a system whose prices are already current', () => {
+      gsm.state.player.credits = 10000;
+      gsm.state.world.priceKnowledge[1] = {
+        lastVisit: 0,
+        prices: {},
+        source: INTELLIGENCE_CONFIG.SOURCES.VISITED,
+      };
+      const refusal = {
+        valid: false,
+        reason: 'Prices for this system are already current',
+      };
+
+      expect(gsm.validateIntelligencePurchase(1)).toEqual(refusal);
+      expect(gsm.purchaseIntelligence(1)).toEqual({
+        success: false,
+        reason: refusal.reason,
+      });
+      expect(gsm.state.player.credits).toBe(10000);
+    });
+  });
+
+  describe('purchaseRumor', () => {
+    it('charges the discounted rumor price and returns the rumor', () => {
+      gsm.state.player.credits = 100;
+      const before = gsm.state.stats.rumorsPurchased || 0;
+
+      const result = gsm.purchaseRumor(0.15);
+
+      expect(result.success).toBe(true);
+      expect(typeof result.rumor).toBe('string');
+      expect(gsm.state.player.credits).toBe(
+        100 - Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * 0.85)
+      );
+      expect(gsm.state.stats.rumorsPurchased).toBe(before + 1);
+    });
+
+    it('refuses without charging or counting when credits are short', () => {
+      gsm.state.player.credits = INTELLIGENCE_CONFIG.PRICES.RUMOR - 1;
+      const before = gsm.state.stats.rumorsPurchased || 0;
+
+      const result = gsm.purchaseRumor(0);
+
+      expect(result).toEqual({
+        success: false,
+        reason: 'Insufficient credits for rumor',
+      });
+      expect(gsm.state.player.credits).toBe(
+        INTELLIGENCE_CONFIG.PRICES.RUMOR - 1
+      );
+      expect(gsm.state.stats.rumorsPurchased || 0).toBe(before);
+    });
+
+    it('validateRumorPurchase gives the same answer purchaseRumor acts on', () => {
+      const cost = gsm.getRumorCost(0.15);
+      gsm.state.player.credits = cost;
+      expect(gsm.validateRumorPurchase(0.15).valid).toBe(true);
+
+      gsm.state.player.credits = cost - 1;
+      expect(gsm.validateRumorPurchase(0.15)).toEqual({
+        valid: false,
+        reason: 'Insufficient credits for rumor',
+      });
     });
   });
 

@@ -17,10 +17,8 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
 import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
+import { createRealGame } from '../test-utils.js';
 
 describe('DialoguePanel Lifecycle', () => {
   let game;
@@ -42,8 +40,7 @@ describe('DialoguePanel Lifecycle', () => {
       warn: vi.fn(),
     });
 
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    game.initNewGame();
+    game = createRealGame();
     mockOnClose = vi.fn();
   });
 
