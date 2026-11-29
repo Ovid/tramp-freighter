@@ -166,11 +166,11 @@ export class SaveLoadManager extends BaseManager {
         return result.state;
       }
 
-      this.log(result.reason);
+      this.error('Saved game rejected:', result.reason);
       this._loadError = result.reason;
       return null;
     } catch (error) {
-      this.log('Failed to load game:', error);
+      this.error('Failed to load game:', error);
       // The player sees this text, not the raw engine error
       this._loadError = 'Save data could not be loaded';
       return null;

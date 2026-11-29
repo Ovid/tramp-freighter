@@ -18,81 +18,76 @@ import { createWormholeLines } from './wormholes.js';
  * @returns {Object} Scene components: { scene, camera, renderer, controls, lights }
  */
 export function initScene() {
-  try {
-    // Check for WebGL support
-    const canvas = document.createElement('canvas');
-    const gl =
-      canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    if (!gl) {
-      throw new Error('WebGL not supported');
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(VISUAL_CONFIG.sceneBackground);
-
-    // Exponential fog creates subtle volumetric depth without obscuring nearby stars
-    scene.fog = new THREE.FogExp2(
-      VISUAL_CONFIG.sceneBackground,
-      VISUAL_CONFIG.fogDensity
-    );
-
-    const camera = new THREE.PerspectiveCamera(
-      VISUAL_CONFIG.cameraFov,
-      window.innerWidth / window.innerHeight,
-      VISUAL_CONFIG.cameraNear,
-      VISUAL_CONFIG.cameraFar
-    );
-
-    // Position camera at configured initial distance for better label visibility
-    // Using equal x, y, z values creates a diagonal view from corner
-    const initialPos =
-      VISUAL_CONFIG.initialCameraDistance / Math.sqrt(VECTOR3_COMPONENTS);
-    camera.position.set(initialPos, initialPos, initialPos);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
-
-    // Ambient + directional lighting provides depth without harsh shadows
-    const ambientLight = new THREE.AmbientLight(
-      VISUAL_CONFIG.ambientLightColor,
-      VISUAL_CONFIG.ambientLightIntensity
-    );
-    scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(
-      VISUAL_CONFIG.directionalLightColor,
-      VISUAL_CONFIG.directionalLightIntensity
-    );
-    directionalLight.position.set(1, 1, 1).normalize();
-    scene.add(directionalLight);
-
-    const controls = setupCameraControls(camera, renderer);
-
-    devLog('Scene initialized successfully');
-
-    // Add visual content to scene
-    const starfield = createStarfield(scene);
-    const sectorBoundary = setupSectorBoundary(scene);
-    const stars = createStarSystems(scene, STAR_DATA);
-    const wormholes = createWormholeLines(scene, WORMHOLE_DATA, stars);
-
-    return {
-      scene,
-      camera,
-      renderer,
-      controls,
-      lights: { ambientLight, directionalLight },
-      starfield,
-      sectorBoundary,
-      stars,
-      wormholes,
-    };
-  } catch (error) {
-    console.error('Failed to initialize Three.js scene:', error);
-    throw error;
+  // Check for WebGL support
+  const canvas = document.createElement('canvas');
+  const gl =
+    canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) {
+    throw new Error('WebGL not supported');
   }
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(VISUAL_CONFIG.sceneBackground);
+
+  // Exponential fog creates subtle volumetric depth without obscuring nearby stars
+  scene.fog = new THREE.FogExp2(
+    VISUAL_CONFIG.sceneBackground,
+    VISUAL_CONFIG.fogDensity
+  );
+
+  const camera = new THREE.PerspectiveCamera(
+    VISUAL_CONFIG.cameraFov,
+    window.innerWidth / window.innerHeight,
+    VISUAL_CONFIG.cameraNear,
+    VISUAL_CONFIG.cameraFar
+  );
+
+  // Position camera at configured initial distance for better label visibility
+  // Using equal x, y, z values creates a diagonal view from corner
+  const initialPos =
+    VISUAL_CONFIG.initialCameraDistance / Math.sqrt(VECTOR3_COMPONENTS);
+  camera.position.set(initialPos, initialPos, initialPos);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+
+  // Ambient + directional lighting provides depth without harsh shadows
+  const ambientLight = new THREE.AmbientLight(
+    VISUAL_CONFIG.ambientLightColor,
+    VISUAL_CONFIG.ambientLightIntensity
+  );
+  scene.add(ambientLight);
+
+  const directionalLight = new THREE.DirectionalLight(
+    VISUAL_CONFIG.directionalLightColor,
+    VISUAL_CONFIG.directionalLightIntensity
+  );
+  directionalLight.position.set(1, 1, 1).normalize();
+  scene.add(directionalLight);
+
+  const controls = setupCameraControls(camera, renderer);
+
+  devLog('Scene initialized successfully');
+
+  // Add visual content to scene
+  const starfield = createStarfield(scene);
+  const sectorBoundary = setupSectorBoundary(scene);
+  const stars = createStarSystems(scene, STAR_DATA);
+  const wormholes = createWormholeLines(scene, WORMHOLE_DATA, stars);
+
+  return {
+    scene,
+    camera,
+    renderer,
+    controls,
+    lights: { ambientLight, directionalLight },
+    starfield,
+    sectorBoundary,
+    stars,
+    wormholes,
+  };
 }
 
 /**

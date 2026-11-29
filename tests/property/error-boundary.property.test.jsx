@@ -121,9 +121,11 @@ describe('Property: Error boundaries catch component errors', () => {
           expect(errorLogs.length).toBeGreaterThan(0);
 
           // Verify log contains error information
-          // The ErrorBoundary logs with console.error('Error caught by ErrorBoundary:', error, errorInfo)
-          const allLogs = errorLogs.flat().join(' ');
-          expect(allLogs).toContain('Error caught by ErrorBoundary');
+          // React logs every error a boundary catches, so the boundary itself does not
+          const loggedErrors = errorLogs
+            .flat()
+            .filter((arg) => arg instanceof Error);
+          expect(loggedErrors.map((e) => e.message)).toContain(errorMessage);
 
           // Reset mock to suppress mode for remaining property iterations
           console.error.mockImplementation(() => {});

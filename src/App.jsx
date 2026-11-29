@@ -58,6 +58,7 @@ export default function App({ devMode = false }) {
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const saveFailedEvent = useGameEvent(EVENT_NAMES.SAVE_FAILED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
+  const unexpectedError = useGameEvent(EVENT_NAMES.UNEXPECTED_ERROR);
 
   const {
     currentEncounter,
@@ -112,6 +113,12 @@ export default function App({ devMode = false }) {
       notificationCtx.showError(saveFailedEvent.message);
     }
   }, [saveFailedEvent, notificationCtx]);
+
+  useEffect(() => {
+    if (unexpectedError?.message && notificationCtx) {
+      notificationCtx.showError(unexpectedError.message);
+    }
+  }, [unexpectedError, notificationCtx]);
 
   // Move focus to the appropriate element when the view mode changes.
   // This ensures keyboard users maintain context across transitions.
@@ -402,6 +409,9 @@ export default function App({ devMode = false }) {
             </a>
           )}
 
+        {/* Outside the game-only tree so errors on the title screen are shown too */}
+        <NotificationContainer />
+
         {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
           <TitleScreen onStartGame={handleStartGame} />
@@ -443,7 +453,6 @@ export default function App({ devMode = false }) {
                 </nav>
                 <RumorAlert />
                 <AchievementToast />
-                <NotificationContainer />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {/* Station menu displayed when docked */}

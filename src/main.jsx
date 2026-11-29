@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { GameProvider } from './context/GameContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { registerErrorReporting } from './error-reporting';
 import { initDevMode } from './game/constants';
 import { STAR_DATA } from './game/data/star-data';
 import { WORMHOLE_DATA } from './game/data/wormhole-data';
@@ -69,6 +70,7 @@ function initializeGame() {
 
   if (typeof window !== 'undefined') {
     registerPersistenceLifecycle(game, window);
+    registerErrorReporting(game, window);
   }
 
   return game;
@@ -147,8 +149,10 @@ async function initializeApp() {
   try {
     game = initializeGame();
   } catch (error) {
+    // renderErrorUI logs it; rethrowing would print it again as an
+    // unhandled rejection
     renderErrorUI(error);
-    throw error; // Re-throw to prevent further execution
+    return;
   }
 
   // Render application

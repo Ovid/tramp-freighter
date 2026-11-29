@@ -1,5 +1,4 @@
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
-import { devWarn } from '@game/utils/dev-logger.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -145,7 +144,8 @@ export class StateManager extends BaseManager {
     newCargo.forEach((item, i) => {
       const missing = requiredFields.filter((f) => item[f] === undefined);
       if (missing.length > 0) {
-        devWarn(
+        // Always printed: an incomplete stack is a bug in its caller
+        console.warn(
           `Cargo item ${i} missing required fields:`,
           missing.join(', '),
           item

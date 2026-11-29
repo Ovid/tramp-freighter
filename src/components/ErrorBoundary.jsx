@@ -56,7 +56,7 @@ export class ErrorBoundary extends React.Component {
    * @param {Object} errorInfo - React error info with component stack
    */
   componentDidCatch(error, errorInfo) {
-    console.error('Error caught by ErrorBoundary:', error, errorInfo);
+    // React already logs every error a boundary catches, in every build
     this.setState({ errorInfo });
   }
 

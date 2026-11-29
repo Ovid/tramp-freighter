@@ -376,6 +376,17 @@ How it is built:
   - DEV-gated load failures: `src/game/state/managers/save-load.js:151, 166, 170` use `this.log`, which is DEV-gated (`base-manager.js:38-42`).
   - Double logging: `src/game/engine/scene.js:86` and `src/features/navigation/StarMapCanvas.jsx:409`.
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Each failure is now logged once, real problems print in production, and errors that escape every handler reach the player.
+  - New src/error-reporting.js, wired from main.jsx, listens for window error and unhandledrejection. It emits UNEXPECTED_ERROR, which App shows as an error toast, at most one per UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS. It does not log, since the browser prints these. A /rethink found that throws in animation frames, click handlers and unawaited promises bypass every local handler and every boundary.
+  - NotificationContainer moved to App's root, so toasts (save failures included) also show on the title screen.
+  - The log-and-rethrow try/catch blocks in scene.js and StarMapCanvas.jsx are gone. ErrorBoundary no longer logs, because React logs every caught error in every build (react-dom logCapturedError). The jump animation's three per-phase log-and-rethrow blocks became one log that names the phase. main.jsx no longer rethrows a failed start after renderErrorUI logs it, which had also printed it as an unhandled rejection.
+  - Load rejections, load throws and unreadable save data now log in every build (SaveLoadManager.error; console.error in save-load.js), as do an unknown achievement stat path (error) and an incomplete cargo stack (console.warn). The "animation already in progress" guard is dev-only now, because it is not a fault.
+  - The report's "45 console calls" figure was out of date: 29 remain, all warn or error, following the convention documented in dev-logger.js.
+  - Tests: six load-corruption tests gained console.error spies, with assertions unchanged. The error-boundary property test now asserts that the thrown error is logged, not the boundary's removed text (developer-approved).
+  - The DEV-gated save repairs in state-validators and restoreState are backlogged in docs/backlog.md.
+- **Status date:** 2026-11-29 21:21 UTC
+- **Status commit:** (pending)
 
 ### [F-16] Duplicated view-mode strings, and documented path aliases that are barely used
 - **Category:** 22 Configuration sprawl

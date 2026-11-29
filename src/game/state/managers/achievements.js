@@ -41,7 +41,7 @@ export class AchievementsManager extends BaseManager {
         return Math.abs(this.capabilities.getKarma() ?? 0);
 
       default:
-        this.warn(`Unknown computed stat path: ${statPath}`);
+        this.error(`Unknown computed stat path: ${statPath}`);
         return 0;
     }
   }
