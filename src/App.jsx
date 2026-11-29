@@ -487,8 +487,9 @@ export default function App({ devMode = false }) {
                     </>
                   )}
 
-                  {/* Dev admin button (only visible in dev mode) */}
-                  {devMode && (
+                  {/* The build-flag check repeats initDevMode's so production
+                      builds drop the dev admin code, not just hide it */}
+                  {import.meta.env.DEV && devMode && (
                     <button
                       id="dev-admin-btn"
                       onClick={handleOpenDevAdmin}
@@ -500,7 +501,7 @@ export default function App({ devMode = false }) {
                   )}
 
                   {/* Dev admin panel (only rendered in dev mode when open) */}
-                  {devMode && showDevAdmin && (
+                  {import.meta.env.DEV && devMode && showDevAdmin && (
                     <DevAdminPanel onClose={handleCloseDevAdmin} />
                   )}
 

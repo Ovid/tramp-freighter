@@ -330,10 +330,10 @@ How it is built:
   - `src/game/state/capabilities.js:47-48` is contradicted by `game-coordinator.js:154`.
   - `src/game/constants.js:586`: "before creating the UIManager".
 - **Found by:** Coupling & Dependencies
-- **Status:** Partially fixed
-- **Status reason:** The markDirty wording in CLAUDE.md and DEVELOPMENT.md was already corrected before this session. The capabilities.js header was rewritten during the F-5 fix. Still open: the "before creating the UIManager" comment in constants.js.
-- **Status date:** 2026-11-28 14:05 UTC
-- **Status commit:** aec9731
+- **Status:** Fixed
+- **Status reason:** The markDirty wording in CLAUDE.md and DEVELOPMENT.md was already corrected before the 2026-11-28 session (see aec9731). The capabilities.js header was rewritten during the F-5 fix. The last item, the "before creating the UIManager" comment in constants.js, went when the initDevMode doc comment was rewritten.
+- **Status date:** 2026-11-29 09:08 UTC
+- **Status commit:** 5450f3cd
 
 ### [F-13] A getter with side effects is called during render
 - **Category:** 12 Hidden side effects

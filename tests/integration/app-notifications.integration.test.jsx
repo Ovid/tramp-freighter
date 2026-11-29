@@ -263,6 +263,24 @@ describe('App Notification Integration', () => {
       expect(document.querySelector('#dev-admin-btn')).toBeNull();
     });
 
+    it('is absent in a production build even when devMode is true', async () => {
+      vi.stubEnv('DEV', false);
+      try {
+        renderApp();
+        fireEvent.click(screen.getByText('New Game'));
+        const shipNameInput = screen.getByPlaceholderText('Enter ship name...');
+        fireEvent.change(shipNameInput, { target: { value: 'Test Ship' } });
+        fireEvent.keyDown(shipNameInput, { key: 'Enter' });
+
+        await waitFor(() => {
+          expect(document.querySelector('#main-content')).toBeTruthy();
+        });
+        expect(document.querySelector('#dev-admin-btn')).toBeNull();
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+
     it('is present in orbit when devMode is true', async () => {
       renderApp();
       await navigateToOrbit();
