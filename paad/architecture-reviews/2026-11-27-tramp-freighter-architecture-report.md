@@ -418,9 +418,9 @@ How it is built:
   - `package.json:33` and `knip.json:13`.
   - `src/context/StarmapContext.jsx:25-30` ("process.env.NODE_ENV === 'test'").
 - **Found by:** Security & Code Quality, Coupling & Dependencies
-- **Status:** Fixed
-- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. The coordinator and useDialogue stay async on purpose, and a comment says why (DialoguePanel's mount-time auto-close timing; see docs/backlog.md). http-server and its knip ignore are removed.
-- **Status date:** 2026-11-29 09:50 UTC
+- **Status:** Partially fixed
+- **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. http-server and its knip ignore are removed. Still open: dialogue is still async to callers. GameCoordinator.startDialogue/selectDialogueChoice and useDialogue keep an async boundary that DialoguePanel's mount-time auto-close depends on. Removing it first needs useGameEvent's initial value to stop being the live state object ("useGameEvent's initial value is a live view of game state" in docs/backlog.md).
+- **Status date:** 2026-11-29 10:50 UTC
 - **Status commit:** 030669ee
 
 ### [F-19] Some event payloads are live mutated references, which React's Object.is check treats as unchanged
