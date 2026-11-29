@@ -1,40 +1,13 @@
 /**
  * Upgrades Utility Functions
  *
- * Pure functions for upgrade validation and calculations.
+ * Pure functions for upgrade display and calculations. Whether a purchase
+ * is allowed is the game's call (validateUpgradePurchase).
  * These functions are separated from React components for testability
  * and reusability.
  */
 
 import { SHIP_CONFIG } from '@game/constants.js';
-
-/**
- * Validates an upgrade purchase.
- *
- * @param {string} upgradeId - Upgrade identifier
- * @param {Object} state - Current game state
- * @returns {Object} { valid: boolean, reason: string }
- */
-export function validateUpgradePurchase(upgradeId, state) {
-  const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-
-  if (!upgrade) {
-    return { valid: false, reason: 'Invalid upgrade ID' };
-  }
-
-  // Check if already installed
-  const installedUpgrades = state.ship.upgrades || [];
-  if (installedUpgrades.includes(upgradeId)) {
-    return { valid: false, reason: 'Upgrade already installed' };
-  }
-
-  // Check if player has enough credits
-  if (state.player.credits < upgrade.cost) {
-    return { valid: false, reason: 'Insufficient credits' };
-  }
-
-  return { valid: true };
-}
 
 /**
  * Formats upgrade effects for display.

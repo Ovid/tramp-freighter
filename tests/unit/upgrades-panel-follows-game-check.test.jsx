@@ -4,12 +4,32 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// The panel gates Purchase on its own copy of the rule, so the game can
-// still refuse a confirmed purchase; the dialog must say why
-describe('UpgradesPanel refused purchase', () => {
+// The panel holds no purchase rule of its own: Purchase follows the game's
+// check, and a confirmed purchase the game still refuses says why
+describe('UpgradesPanel follows the game check', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  it('turns Purchase off, with the reason, when the game check refuses it', () => {
+    const game = createRealGame();
+    game.state.player.credits = 100000;
+    game.state.player.currentSystem = 0;
+    vi.spyOn(game, 'validateUpgradePurchase').mockReturnValue({
+      valid: false,
+      reason: 'Refused by the game',
+    });
+
+    render(<UpgradesPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const buttons = screen.getAllByRole('button', { name: 'Purchase' });
+    buttons.forEach((button) => expect(button).toBeDisabled());
+    expect(screen.getAllByText('Refused by the game')).toHaveLength(
+      buttons.length
+    );
   });
 
   it('shows the game reason in the confirmation dialog', () => {

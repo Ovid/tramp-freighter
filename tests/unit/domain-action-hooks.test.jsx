@@ -200,6 +200,7 @@ describe('Domain Action Hooks', () => {
       'validateRefuel',
       'validateRepair',
       'validateRepairAll',
+      'validateUpgradePurchase',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -625,6 +626,7 @@ describe('Domain Action Hooks', () => {
         'validateRepairAll',
         'validateRumorPurchase',
         'validateSell',
+        'validateUpgradePurchase',
       ];
 
       expect(keys).toEqual(ALL_EXPECTED);

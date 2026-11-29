@@ -10,7 +10,6 @@ import {
   formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
-  validateUpgradePurchase,
 } from './upgradesUtils';
 
 /**
@@ -29,7 +28,7 @@ export function UpgradesPanel({ onClose }) {
   const starData = useStarData();
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const { purchaseUpgrade } = useGameAction();
+  const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
 
   const [pendingUpgradeId, setPendingUpgradeId] = useState(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -76,10 +75,7 @@ export function UpgradesPanel({ onClose }) {
 
     const effectsText = formatUpgradeEffects(upgrade.effects);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
-    const validation = validateUpgradePurchase(upgradeId, {
-      player: { credits },
-      ship: { upgrades: installedUpgrades || [] },
-    });
+    const validation = validateUpgradePurchase(upgradeId);
 
     return (
       <div key={upgradeId} className="upgrade-card">

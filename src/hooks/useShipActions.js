@@ -32,6 +32,8 @@ export function useShipActions() {
       cannibalizeSystem: (targetType, donations) =>
         game.cannibalizeSystem(targetType, donations),
       purchaseUpgrade: (upgradeId) => game.purchaseUpgrade(upgradeId),
+      validateUpgradePurchase: (upgradeId) =>
+        game.validateUpgradePurchase(upgradeId),
       updateShipName: (newName) => game.updateShipName(newName),
       moveToHiddenCargo: (index, qty) => game.moveToHiddenCargo(index, qty),
       validateMoveToHidden: (index, qty) =>

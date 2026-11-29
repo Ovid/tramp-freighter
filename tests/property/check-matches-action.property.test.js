@@ -12,6 +12,7 @@ import fc from 'fast-check';
 import {
   COMMODITY_TYPES,
   INTELLIGENCE_CONFIG,
+  SHIP_CONFIG,
 } from '../../src/game/constants.js';
 import { createTestGame, TEST_STAR_DATA } from '../test-utils.js';
 
@@ -171,6 +172,29 @@ describe('Property: check matches action', () => {
         ).toBe(false);
       }),
       { numRuns: 300 }
+    );
+  });
+
+  it('validateUpgradePurchase agrees with purchaseUpgrade', () => {
+    const ids = Object.keys(SHIP_CONFIG.UPGRADES);
+    const maxCost = Math.max(...ids.map((id) => SHIP_CONFIG.UPGRADES[id].cost));
+    assertAgreement(
+      [
+        fc.constantFrom(...ids, 'not_an_upgrade'),
+        fc.integer({ min: 0, max: maxCost * 2 }),
+        fc.boolean(),
+      ],
+      (upgradeId, credits, installed) => {
+        const game = createTestGame();
+        game.state.player.credits = credits;
+        if (installed && SHIP_CONFIG.UPGRADES[upgradeId]) {
+          game.state.ship.upgrades.push(upgradeId);
+        }
+        return {
+          check: game.validateUpgradePurchase(upgradeId),
+          result: game.purchaseUpgrade(upgradeId),
+        };
+      }
     );
   });
 
