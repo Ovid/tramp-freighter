@@ -122,13 +122,13 @@ describe('InfoBrokerManager', () => {
 
   describe('generateRumor', () => {
     it('returns a non-empty string', () => {
-      const rumor = gsm.generateRumor();
+      const rumor = gsm.infoBrokerManager.generateRumor();
 
       expect(rumor.length).toBeGreaterThan(0);
     });
 
     it('returns a string', () => {
-      const rumor = gsm.generateRumor();
+      const rumor = gsm.infoBrokerManager.generateRumor();
 
       expect(typeof rumor).toBe('string');
     });
@@ -136,7 +136,7 @@ describe('InfoBrokerManager', () => {
     it('marks state dirty so counter persists across saves', () => {
       const markDirtySpy = vi.spyOn(gsm, 'markDirty');
 
-      gsm.generateRumor();
+      gsm.infoBrokerManager.generateRumor();
 
       expect(markDirtySpy).toHaveBeenCalled();
     });
@@ -145,7 +145,7 @@ describe('InfoBrokerManager', () => {
       const state = gsm.state;
       const before = state.stats.rumorsPurchased || 0;
 
-      gsm.generateRumor();
+      gsm.infoBrokerManager.generateRumor();
 
       expect(state.stats.rumorsPurchased).toBe(before + 1);
     });
@@ -161,7 +161,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.generateRumor());
+        rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')
@@ -180,7 +180,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.generateRumor());
+        rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')
@@ -198,7 +198,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.generateRumor());
+        rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')

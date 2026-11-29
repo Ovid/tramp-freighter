@@ -996,10 +996,6 @@ export class GameCoordinator {
     return this.infoBrokerManager.purchaseIntelligence(systemId, discount);
   }
 
-  generateRumor() {
-    return this.infoBrokerManager.generateRumor();
-  }
-
   getRumorCost(discount = 0) {
     return this.infoBrokerManager.getRumorCost(discount);
   }
