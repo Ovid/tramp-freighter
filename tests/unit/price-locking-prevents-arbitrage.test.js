@@ -211,8 +211,8 @@ describe('Price locking prevents intra-system arbitrage', () => {
     const grainStack = state.ship.cargo.find((stack) => stack.good === 'grain');
     const oreStack = state.ship.cargo.find((stack) => stack.good === 'ore');
 
-    game.sellGood(state.ship.cargo.indexOf(grainStack), 5, initialGrainPrice);
-    game.sellGood(state.ship.cargo.indexOf(oreStack), 10, initialOrePrice);
+    game.sellGood(state.ship.cargo.indexOf(grainStack), 5);
+    game.sellGood(state.ship.cargo.indexOf(oreStack), 10);
 
     // Verify prices remain locked after all transactions
     const finalPrices = game.getCurrentSystemPrices();
