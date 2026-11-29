@@ -63,4 +63,17 @@ describe('Save suspension when another tab takes the save', () => {
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener.mock.calls[0][0].message).toMatch(/another tab/i);
   });
+
+  // The storage event can arrive while the page boots, before the UI listens
+  it('a change dropped after suspension announces it again', () => {
+    const game = startedTab();
+    game.suspendSaves();
+    const listener = vi.fn();
+    game.subscribe(EVENT_NAMES.SAVES_SUSPENDED, listener);
+
+    game.updateShipName('Unsaved');
+
+    expect(listener).toHaveBeenCalled();
+    expect(listener.mock.calls[0][0].message).toMatch(/another tab/i);
+  });
 });

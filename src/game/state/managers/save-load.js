@@ -49,6 +49,11 @@ export class SaveLoadManager extends BaseManager {
       this._dirtyTimer = null;
     }
     this._isDirty = false;
+    this._announceSuspended();
+  }
+
+  /** @private */
+  _announceSuspended() {
     this.capabilities.emit(EVENT_NAMES.SAVES_SUSPENDED, {
       message: SAVES_SUSPENDED_MESSAGE,
     });
@@ -67,7 +72,12 @@ export class SaveLoadManager extends BaseManager {
    * Resets the timer on each call — saves 500ms after the last mutation.
    */
   markDirty() {
-    if (this._suspended) return;
+    if (this._suspended) {
+      // The first announcement can fire while the page boots, before the UI
+      // subscribes; repeating it here shows the player the change was not saved
+      this._announceSuspended();
+      return;
+    }
     this._isDirty = true;
 
     if (this._dirtyTimer) {
