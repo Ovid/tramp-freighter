@@ -6,7 +6,7 @@ import {
   PASSENGER_CONFIG,
 } from './constants.js';
 import { WORMHOLE_DATA } from './data/wormhole-data.js';
-import { calculateSystemPrices } from './utils/calculators.js';
+import { TradingSystem } from './game-trading.js';
 import { calculateBaseJumpTime } from './utils/navigation-formulas.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import {
@@ -271,8 +271,18 @@ export function generatePassengerMission(
   // Use base prices without active events/market conditions so passenger
   // payments reflect typical route profitability, not transient market swings
   const fromStar = starData.find((s) => s.id === fromSystem);
-  const originPrices = calculateSystemPrices(fromStar, currentDay, [], {});
-  const destPrices = calculateSystemPrices(destStar, currentDay, [], {});
+  const originPrices = TradingSystem.calculateSystemPrices(
+    fromStar,
+    currentDay,
+    [],
+    {}
+  );
+  const destPrices = TradingSystem.calculateSystemPrices(
+    destStar,
+    currentDay,
+    [],
+    {}
+  );
   const bestMargin = Math.max(
     MISSION_CONFIG.PASSENGER_MARGIN_FLOOR,
     ...COMMODITY_TYPES.map((good) => destPrices[good] - originPrices[good])

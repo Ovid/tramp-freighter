@@ -1,6 +1,6 @@
 import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { calculateSystemPrices } from '@game/utils/calculators.js';
+import { TradingSystem } from '@game/game-trading.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -138,7 +138,7 @@ export class NavigationManager extends BaseManager {
     const activeEvents = this.capabilities.getActiveEvents();
     const marketConditions = this.capabilities.getMarketConditions();
 
-    const snapshotPrices = calculateSystemPrices(
+    const snapshotPrices = TradingSystem.calculateSystemPrices(
       system,
       currentDay,
       activeEvents,
@@ -190,7 +190,7 @@ export class NavigationManager extends BaseManager {
         'Invalid state: marketConditions missing from world state'
       );
     }
-    const currentPrices = calculateSystemPrices(
+    const currentPrices = TradingSystem.calculateSystemPrices(
       currentSystem,
       currentDay,
       activeEvents,

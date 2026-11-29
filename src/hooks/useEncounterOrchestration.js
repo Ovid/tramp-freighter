@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/constants.js';
-import { escalateEncounter } from '@game/utils/calculators.js';
+import { escalateEncounter } from '@game/utils/danger-utils.js';
 
 import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
 

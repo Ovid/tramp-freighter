@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { escalateEncounter } from '../../src/game/utils/calculators.js';
+import { escalateEncounter } from '../../src/game/utils/danger-utils.js';
 import { NEGOTIATION_CONFIG } from '../../src/game/constants.js';
 
 /**

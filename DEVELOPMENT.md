@@ -393,6 +393,7 @@ project-root/
 │       │   ├── capabilities.js      # Per-manager capability interfaces
 │       │   ├── save-load.js
 │       │   ├── state-validators.js
+│       │   ├── event-state-map.js   # Event name → state slice, for useGameEvent
 │       │   └── managers/            # domain managers (see table above)
 │       │
 │       ├── engine/                  # Three.js
@@ -414,10 +415,10 @@ project-root/
 │       │
 │       └── utils/
 │           ├── seeded-random.js     # Deterministic RNG for encounters
-│           ├── calculators.js
-│           ├── danger-utils.js / date-utils.js
+│           ├── navigation-formulas.js  # Distance from Sol, fuel price bands, jump time
+│           ├── danger-utils.js / date-utils.js / mission-deadlines.js
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
-│           └── reduced-motion.js / dev-logger.js
+│           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
 ├── css/                          # Stylesheets
 │   ├── base.css / hud.css / modals.css / starmap-scene.css

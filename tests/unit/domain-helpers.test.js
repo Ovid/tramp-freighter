@@ -1,44 +1,54 @@
 import { describe, it, expect } from 'vitest';
+import { EconomicEventsSystem } from '../../src/game/game-events.js';
+import { TradingSystem } from '../../src/game/game-trading.js';
 import {
-  calculateSystemPrices,
-  calculateUpdatedEvents,
-  determineThreatLevel,
   determineInspectionSeverity,
-  partitionExpiredMissions,
-} from '../../src/game/utils/calculators.js';
+  determineThreatLevel,
+} from '../../src/game/utils/danger-utils.js';
+import { partitionExpiredMissions } from '../../src/game/utils/mission-deadlines.js';
 import {
   COMMODITY_TYPES,
   THREAT_LEVEL_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
 } from '../../src/game/constants.js';
 
-describe('calculateSystemPrices', () => {
+describe('TradingSystem.calculateSystemPrices', () => {
   const mockSystem = { id: 1, x: 0, y: 0, z: 0 };
 
   it('returns a price for every commodity type', () => {
-    const prices = calculateSystemPrices(mockSystem, 10, [], {});
+    const prices = TradingSystem.calculateSystemPrices(mockSystem, 10, [], {});
     for (const type of COMMODITY_TYPES) {
       expect(prices).toHaveProperty(type);
     }
   });
 
   it('returns integer prices', () => {
-    const prices = calculateSystemPrices(mockSystem, 10, [], {});
+    const prices = TradingSystem.calculateSystemPrices(mockSystem, 10, [], {});
     for (const price of Object.values(prices)) {
       expect(Number.isInteger(price)).toBe(true);
     }
   });
 
   it('returns positive prices', () => {
-    const prices = calculateSystemPrices(mockSystem, 10, [], {});
+    const prices = TradingSystem.calculateSystemPrices(mockSystem, 10, [], {});
     for (const price of Object.values(prices)) {
       expect(price).toBeGreaterThan(0);
     }
   });
 
   it('prices vary by day (temporal modifier)', () => {
-    const pricesDay1 = calculateSystemPrices(mockSystem, 1, [], {});
-    const pricesDay15 = calculateSystemPrices(mockSystem, 15, [], {});
+    const pricesDay1 = TradingSystem.calculateSystemPrices(
+      mockSystem,
+      1,
+      [],
+      {}
+    );
+    const pricesDay15 = TradingSystem.calculateSystemPrices(
+      mockSystem,
+      15,
+      [],
+      {}
+    );
     const anyDifferent = COMMODITY_TYPES.some(
       (type) => pricesDay1[type] !== pricesDay15[type]
     );
@@ -86,14 +96,14 @@ describe('partitionExpiredMissions', () => {
   });
 });
 
-describe('calculateUpdatedEvents', () => {
+describe('EconomicEventsSystem.updateEvents', () => {
   it('returns array of active events', () => {
     const mockState = {
       player: { daysElapsed: 50 },
       world: { activeEvents: [], marketConditions: {} },
     };
     const mockStarData = [{ id: 1, x: 0, y: 0, z: 0 }];
-    const result = calculateUpdatedEvents(mockState, mockStarData);
+    const result = EconomicEventsSystem.updateEvents(mockState, mockStarData);
     expect(Array.isArray(result)).toBe(true);
   });
 });

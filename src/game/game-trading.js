@@ -1,10 +1,38 @@
-import { BASE_PRICES, ECONOMY_CONFIG } from './constants.js';
+import { BASE_PRICES, COMMODITY_TYPES, ECONOMY_CONFIG } from './constants.js';
 import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
 
 /**
  * TradingSystem - Handles commodity trading, price calculations, and cargo management
  */
 export class TradingSystem {
+  /**
+   * Calculate prices for all commodities at a given system.
+   *
+   * @param {Object} system - Star system object with id, x, y, z properties
+   * @param {number} currentDay - Current game day for temporal price modifiers
+   * @param {Array} activeEvents - Active economic events affecting prices
+   * @param {Object} marketConditions - Market condition modifiers per system
+   * @returns {Object} Map of commodity type to integer price
+   */
+  static calculateSystemPrices(
+    system,
+    currentDay,
+    activeEvents,
+    marketConditions
+  ) {
+    const prices = {};
+    for (const goodType of COMMODITY_TYPES) {
+      prices[goodType] = TradingSystem.calculatePrice(
+        goodType,
+        system,
+        currentDay,
+        activeEvents,
+        marketConditions
+      );
+    }
+    return prices;
+  }
+
   /**
    * Calculate price with deterministic modifiers (tech, temporal, local, events)
    *
