@@ -392,3 +392,32 @@ safety net in `tests/integration/dialogue-panel-safety-net.integration.test.jsx`
 deliberately does not pin the count. A start that throws calls `onClose` once.
 
 Found while writing the F-20/F-18 safety net (2026-11-29).
+
+## Loan dialogue choices fail silently
+
+`selectChoice` in `src/game/game-dialogue.js` (around line 366) only
+`console.warn`s when a choice's action returns `{ success: false, reason }`.
+It blocks the rep gain but still returns `success: true` with no `warning`.
+The repay choice in each NPC tree (`src/game/data/dialogue/*.js`) is gated
+only on `loanAmount > 0`, so with fewer than 500 credits `repayLoan` returns
+"Insufficient credits", the NPC thanks the player, and the loan stays unpaid
+with no feedback. Failed `requestLoan` calls behave the same way.
+
+Possible fix: set `warning = actionResult.reason` when an action fails
+(`DialoguePanel` already shows `result.warning`), and/or gate the repay choice
+on credits.
+
+Found by agentic-review on `ovid/architecture` (2026-11-29), paad backlog id `df40e249`.
+
+## sellGood trusts the caller's sale price
+
+`buyGood` in `src/game/state/managers/trading.js` now reads the locked market
+price itself, but `sellGood(stackIndex, quantity, salePrice)` still credits
+`quantity * salePrice` from its caller after only a `Number.isFinite` check.
+TradePanel passes the locked price today, so this is not a live bug, but the
+buy and sell sides now trust different things.
+
+Possible fix: drop `salePrice` and read `getCurrentSystemPrices()[stack.good]`
+inside `sellGood`, as `buyGood` does.
+
+Found by agentic-review on `ovid/architecture` (2026-11-29), paad backlog id `39c95467`.
