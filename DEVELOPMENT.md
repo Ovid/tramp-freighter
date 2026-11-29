@@ -42,7 +42,9 @@ npm run format:check     # Prettier check
 npm run format:write     # Prettier format
 npm run clean            # lint:fix + format:write across the repo
 npm run knip             # Find unused exports
-npm run all              # clean + test + knip
+npm run typecheck        # tsc type check over jsconfig.json
+npm run dup              # jscpd: fail if duplication in src rises above today's level
+npm run all              # clean + typecheck + test + knip + dup
 
 # Run a single test file
 npm test -- tests/unit/game-trading.test.js
@@ -117,7 +119,7 @@ The single most important pattern in this codebase. It connects the imperative `
 - **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/constants.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted.
 - **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
 
-**Critical rule:** Components must never call `GameCoordinator.getState()` directly during render, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. If you see `getState()` under `src/features/`, it must be inside a `useEffect` or in a non-component helper called from an action handler — never in a render path. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` or `game.npcManager.getNPCState(id)` directly.
+**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` or `game.npcManager.getNPCState(id)` directly.
 
 #### The three-tier read/write pattern
 
@@ -127,7 +129,7 @@ The single most important pattern in this codebase. It connects the imperative `
 | **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getKnownPrices(systemId)`, `game.getShip()`, `game.getAchievementProgress()` |
 | **Write / action** | Any state mutation | `useGameAction()` for convenience, or feature-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, etc.) for a narrower surface. |
 
-**Never** call `game.getState()` during render — use a specific getter instead.
+**Never** call `game.getState()` in UI code — use a specific getter instead.
 
 #### Example
 
@@ -416,7 +418,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 2. Edit files under `src/`.
 3. `npm run test:watch` — keep tests running in the background while editing.
 4. `npm run lint` and `npm run format:check` before committing.
-5. Run `npm run all` (clean + test + knip) before opening a PR.
+5. Run `npm run all` (clean + typecheck + test + knip + dup) before opening a PR.
 
 ## Testing
 
@@ -516,7 +518,7 @@ npm run dev
 ### Tests fail after a refactor
 
 1. Run `npm run test:watch` and read the first failing assertion.
-2. Check that Bridge Pattern hooks haven't been bypassed (no direct `getState()` in render).
+2. Check that Bridge Pattern hooks haven't been bypassed (no direct `getState()` in UI code).
 3. Confirm subscriptions are cleaned up (`useGameEvent` does this automatically; custom listeners must too).
 4. Check `tests/setup-three-mock.js` if a Three.js mock is missing.
 
