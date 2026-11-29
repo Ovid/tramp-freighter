@@ -440,18 +440,6 @@ problem or an expected migration step needs deciding before switching them to
 
 Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
 
-## Star map animation loop keeps running after a frame throws
-
-`animate()` in `src/features/navigation/StarMapCanvas.jsx` schedules the next
-frame before doing its work. A throw in the frame body repeats about 60 times a
-second, never reaches the ErrorBoundary, and with the global error reporter
-shows a toast every 10 seconds while the map stays frozen.
-
-Possible fix: try/catch the frame body, cancel the frame on the first throw,
-and surface the error once.
-
-Found during agentic-review on `ovid/architecture` (backlog id `698a00c9`).
-
 ## Star map setup leaks a partial scene when it throws
 
 The StarMapCanvas mount effect (and `initScene` in `src/game/engine/scene.js`)

@@ -1,0 +1,114 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { Component } from 'react';
+import { render, screen, cleanup, act } from '@testing-library/react';
+import * as THREE from 'three';
+import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
+import { GameProvider } from '../../src/context/GameContext';
+import { StarmapProvider } from '../../src/context/StarmapContext';
+import { initScene } from '../../src/game/engine/scene';
+import { noopStarmap } from '../react-test-utils';
+import { createRealGame } from '../test-utils.js';
+
+vi.mock('../../src/context/MobileContext', () => ({
+  useMobile: () => ({ isMobile: false }),
+}));
+
+vi.mock('../../src/game/engine/scene', () => ({
+  initScene: vi.fn(),
+  onWindowResize: vi.fn(),
+}));
+
+vi.mock('../../src/game/engine/game-animation', () => ({
+  JumpAnimationSystem: vi.fn().mockImplementation(() => ({
+    isAnimating: false,
+    inputLockManager: {
+      isInputLocked: vi.fn(() => false),
+      lock: vi.fn(),
+      unlock: vi.fn(),
+    },
+    playJumpAnimation: vi.fn(),
+  })),
+}));
+
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  render() {
+    return this.state.error ? <p>map failed</p> : this.props.children;
+  }
+}
+
+function sceneWithRender(renderFn) {
+  return {
+    scene: new THREE.Scene(),
+    camera: new THREE.PerspectiveCamera(),
+    renderer: {
+      domElement: document.createElement('canvas'),
+      setSize: vi.fn(),
+      setPixelRatio: vi.fn(),
+      render: renderFn,
+      dispose: vi.fn(),
+    },
+    controls: { update: vi.fn() },
+    lights: {
+      ambientLight: {},
+      directionalLight: {
+        position: { set: vi.fn().mockReturnThis(), normalize: vi.fn() },
+      },
+    },
+    stars: [],
+    sectorBoundary: { visible: true },
+  };
+}
+
+// rAF callbacks run outside React, so a throw there never reached the boundary
+// and repeated every frame
+describe('Star map frame that throws', () => {
+  let frames;
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal('requestAnimationFrame', (cb) => frames.push(cb));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('stops the loop and shows the error boundary', async () => {
+    let calls = 0;
+    initScene.mockReturnValueOnce(
+      sceneWithRender(() => {
+        calls += 1;
+        if (calls > 1) throw new Error('render failed');
+      })
+    );
+
+    render(
+      <GameProvider game={createRealGame()}>
+        <StarmapProvider value={noopStarmap}>
+          <Boundary>
+            <StarMapCanvas />
+          </Boundary>
+        </StarmapProvider>
+      </GameProvider>
+    );
+    await act(async () => {});
+
+    const next = frames.splice(0);
+    expect(next).toHaveLength(1);
+    act(() => next[0]());
+
+    expect(screen.getByText('map failed')).toBeInTheDocument();
+    expect(calls).toBe(2);
+    // Unmounting must not leave a frame behind either
+    for (const cb of frames.splice(0)) cb();
+    expect(calls).toBe(2);
+  });
+});

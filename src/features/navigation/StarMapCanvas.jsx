@@ -73,6 +73,8 @@ export const StarMapCanvas = forwardRef(
     const game = useGame();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
+    // Rethrows a frame's error during render so the ErrorBoundary catches it
+    const [, setFrameError] = useState(null);
 
     // Subscribe to fuel changes to update wormhole connection colors
     const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
@@ -269,10 +271,23 @@ export const StarMapCanvas = forwardRef(
 
       let lastFrameTime = Date.now() / MS_PER_SECOND;
 
-      // Animation loop - runs outside React render cycle
+      // Animation loop - runs outside React render cycle. The next frame is
+      // scheduled only after this one succeeds: a throw would otherwise repeat
+      // every frame, and rAF errors never reach the ErrorBoundary on their own.
       function animate() {
+        try {
+          renderFrame();
+        } catch (error) {
+          animationFrameId = null;
+          setFrameError(() => {
+            throw error;
+          });
+          return;
+        }
         animationFrameId = requestAnimationFrame(animate);
+      }
 
+      function renderFrame() {
         // Get current time for animations
         const currentTime = Date.now() / MS_PER_SECOND;
         const dt = currentTime - lastFrameTime;
