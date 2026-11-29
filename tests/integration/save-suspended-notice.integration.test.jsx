@@ -26,7 +26,7 @@ describe('Notice when another tab takes the save', () => {
     act(() => game.suspendSaves());
 
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent(/saved in another tab/);
+    expect(dialog).toHaveTextContent(/changed in another tab/);
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
   });
 });

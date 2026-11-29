@@ -9,7 +9,7 @@ import {
 import { BaseManager } from './base-manager.js';
 
 const SAVES_SUSPENDED_MESSAGE =
-  'This game was saved in another tab, so this tab has stopped saving. Reload to continue here.';
+  'The save was changed in another tab, so this tab has stopped saving. Reload to continue here.';
 
 /**
  * SaveLoadManager - Handles game state persistence and loading
