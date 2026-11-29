@@ -19,36 +19,6 @@ export function validateIntelligencePurchase(cost, credits) {
 }
 
 /**
- * Validate rumor purchase
- *
- * @param {number} credits - Player credits
- * @returns {Object} { valid: boolean, reason: string }
- */
-export function validateRumorPurchase(credits) {
-  const rumorCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-
-  if (credits < rumorCost) {
-    return {
-      valid: false,
-      reason: 'Insufficient credits for rumor',
-    };
-  }
-
-  return { valid: true, reason: null };
-}
-
-/**
- * Calculate discounted rumor cost
- *
- * @param {number} discountPercentage - Discount as decimal (e.g., 0.15 for 15%)
- * @returns {number} Discounted rumor cost
- */
-export function calculateDiscountedRumorCost(discountPercentage) {
-  const baseCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-  return Math.ceil(baseCost * (1 - discountPercentage));
-}
-
-/**
  * Calculate discounted intelligence cost
  *
  * @param {number} baseCost - Base intelligence cost

@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
   validateIntelligencePurchase,
-  validateRumorPurchase,
   getIntelligencePriority,
   formatStaleness,
   formatVisitInfo,
@@ -34,22 +33,6 @@ describe('Property: Info broker utility functions are pure', () => {
           return true;
         }
       ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('validateRumorPurchase should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 10000 }), (credits) => {
-        // Call function twice with same inputs
-        const result1 = validateRumorPurchase(credits);
-        const result2 = validateRumorPurchase(credits);
-
-        // Results should be identical
-        expect(result1).toEqual(result2);
-
-        return true;
-      }),
       { numRuns: 100 }
     );
   });

@@ -1,11 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import {
-  COMMODITY_TYPES,
-  EVENT_NAMES,
-  INTELLIGENCE_CONFIG,
-} from '@game/constants';
+import { COMMODITY_TYPES, EVENT_NAMES } from '@game/constants';
 import { getNPCsAtSystem } from '@game/game-npcs';
 import { capitalizeFirst } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
@@ -14,14 +10,12 @@ import { useStarData } from '@hooks/useStarData';
 
 import {
   calculateDiscountedIntelligenceCost,
-  calculateDiscountedRumorCost,
   formatSource,
   formatStaleness,
   formatVisitInfo,
   getKnownSystemsSortedByStaleness,
   sortIntelligenceByPriority,
   validateIntelligencePurchase,
-  validateRumorPurchase,
 } from './infoBrokerUtils';
 
 /**
@@ -45,8 +39,9 @@ export function InfoBrokerPanel({ onClose }) {
   const priceKnowledge = useGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {
     purchaseIntelligence,
-    updateCredits,
-    generateRumor,
+    getRumorCost,
+    validateRumorPurchase,
+    purchaseRumor,
     getNarrativeFlags,
   } = useGameAction();
 
@@ -83,46 +78,15 @@ export function InfoBrokerPanel({ onClose }) {
 
   const sortedIntelligence = sortIntelligenceByPriority(intelligenceOptions);
 
-  const purchasingRef = useRef(false);
-
   const handleBuyRumor = () => {
-    if (purchasingRef.current) return;
-
-    const rumorCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-    const discountedRumorCost = calculateDiscountedRumorCost(
-      bestDiscount.discount
-    );
-    const finalRumorCost =
-      bestDiscount.discount > 0 ? discountedRumorCost : rumorCost;
-
-    const validation = validateRumorPurchase(credits);
-
-    // Override validation for discounted cost if applicable
-    let finalValidation = validation;
-    if (bestDiscount.discount > 0 && !validation.valid) {
-      finalValidation = validateIntelligencePurchase(finalRumorCost, credits);
-    }
-
-    if (!finalValidation.valid) {
-      setValidationMessage(finalValidation.reason);
+    const rumorOutcome = purchaseRumor(bestDiscount.discount);
+    if (!rumorOutcome.success) {
+      setValidationMessage(rumorOutcome.reason);
       setValidationClass('error');
       return;
     }
-
-    // Guard against stale closure from rapid double-click
-    purchasingRef.current = true;
-    requestAnimationFrame(() => {
-      purchasingRef.current = false;
-    });
-
-    // Deduct credits
-    updateCredits(credits - finalRumorCost);
-
-    // Generate and display rumor
-    const generatedRumor = generateRumor();
-    setRumor(generatedRumor);
-
-    // Show success message — persists until next user action
+    setRumor(rumorOutcome.rumor);
+    // Persists until the next user action
     setValidationMessage('Rumor purchased successfully');
     setValidationClass('info');
   };
@@ -251,13 +215,8 @@ export function InfoBrokerPanel({ onClose }) {
     ));
   };
 
-  const rumorCost = INTELLIGENCE_CONFIG.PRICES.RUMOR;
-  const discountedRumorCost = calculateDiscountedRumorCost(
-    bestDiscount.discount
-  );
-  const finalRumorCost =
-    bestDiscount.discount > 0 ? discountedRumorCost : rumorCost;
-  const rumorValidation = validateIntelligencePurchase(finalRumorCost, credits);
+  const finalRumorCost = getRumorCost(bestDiscount.discount);
+  const rumorValidation = validateRumorPurchase(bestDiscount.discount);
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 

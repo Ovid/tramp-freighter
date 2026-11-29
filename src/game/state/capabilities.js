@@ -327,6 +327,7 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): Object} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
+ * @property {function(): number} getCredits
  * @property {function(): Array} getActiveEvents
  *   Returns: state.world.activeEvents
  * @property {function(): number} getCurrentSystem

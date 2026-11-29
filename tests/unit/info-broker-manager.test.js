@@ -8,7 +8,7 @@ import {
 } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
 
 /**
  * Unit tests for InfoBrokerManager
@@ -204,6 +204,50 @@ describe('InfoBrokerManager', () => {
         (r) => r.includes('Tanaka') || r.includes('Barnard')
       );
       expect(hasTanakaRumor).toBe(false);
+    });
+  });
+
+  describe('purchaseRumor', () => {
+    it('charges the discounted rumor price and returns the rumor', () => {
+      gsm.state.player.credits = 100;
+      const before = gsm.state.stats.rumorsPurchased || 0;
+
+      const result = gsm.purchaseRumor(0.15);
+
+      expect(result.success).toBe(true);
+      expect(typeof result.rumor).toBe('string');
+      expect(gsm.state.player.credits).toBe(
+        100 - Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * 0.85)
+      );
+      expect(gsm.state.stats.rumorsPurchased).toBe(before + 1);
+    });
+
+    it('refuses without charging or counting when credits are short', () => {
+      gsm.state.player.credits = INTELLIGENCE_CONFIG.PRICES.RUMOR - 1;
+      const before = gsm.state.stats.rumorsPurchased || 0;
+
+      const result = gsm.purchaseRumor(0);
+
+      expect(result).toEqual({
+        success: false,
+        reason: 'Insufficient credits for rumor',
+      });
+      expect(gsm.state.player.credits).toBe(
+        INTELLIGENCE_CONFIG.PRICES.RUMOR - 1
+      );
+      expect(gsm.state.stats.rumorsPurchased || 0).toBe(before);
+    });
+
+    it('validateRumorPurchase gives the same answer purchaseRumor acts on', () => {
+      const cost = gsm.getRumorCost(0.15);
+      gsm.state.player.credits = cost;
+      expect(gsm.validateRumorPurchase(0.15).valid).toBe(true);
+
+      gsm.state.player.credits = cost - 1;
+      expect(gsm.validateRumorPurchase(0.15)).toEqual({
+        valid: false,
+        reason: 'Insufficient credits for rumor',
+      });
     });
   });
 

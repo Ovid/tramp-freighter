@@ -15,6 +15,9 @@ import { useGameAction } from '../../src/hooks/useGameAction.js';
 
 function createMockGame() {
   return {
+    purchaseRumor: vi.fn(),
+    validateRumorPurchase: vi.fn(),
+    getRumorCost: vi.fn(),
     buyGood: vi.fn(),
     sellGood: vi.fn(),
     getCurrentSystemPrices: vi.fn(),
@@ -35,7 +38,6 @@ function createMockGame() {
     getFreeRepair: vi.fn(),
     getServiceDiscount: vi.fn(),
     purchaseIntelligence: vi.fn(),
-    generateRumor: vi.fn(),
     acceptMission: vi.fn(),
     completeMission: vi.fn(),
     abandonMission: vi.fn(),
@@ -230,10 +232,12 @@ describe('Domain Action Hooks', () => {
   describe('useNPCActions', () => {
     const EXPECTED_METHODS = [
       'canGetFreeRepair',
-      'generateRumor',
       'getFreeRepair',
+      'getRumorCost',
       'getServiceDiscount',
       'purchaseIntelligence',
+      'purchaseRumor',
+      'validateRumorPurchase',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -268,10 +272,14 @@ describe('Domain Action Hooks', () => {
       expect(mockGame.purchaseIntelligence).toHaveBeenCalledWith(5, 0.1);
     });
 
-    it('delegates generateRumor to game', () => {
+    it('delegates the rumor purchase and its check to game', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
-      result.current.generateRumor();
-      expect(mockGame.generateRumor).toHaveBeenCalled();
+      result.current.getRumorCost(0.1);
+      result.current.validateRumorPurchase(0.1);
+      result.current.purchaseRumor(0.1);
+      expect(mockGame.getRumorCost).toHaveBeenCalledWith(0.1);
+      expect(mockGame.validateRumorPurchase).toHaveBeenCalledWith(0.1);
+      expect(mockGame.purchaseRumor).toHaveBeenCalledWith(0.1);
     });
   });
 
@@ -473,7 +481,6 @@ describe('Domain Action Hooks', () => {
         'dismissMissionFailureNotice',
         'dock',
         'executeJump',
-        'generateRumor',
         'getActiveMissions',
         'getCompletableMissions',
         'getCurrentSystemPrices',
@@ -488,12 +495,14 @@ describe('Domain Action Hooks', () => {
         'getQuestState',
         'getRepairAllCost',
         'getRepairCost',
+        'getRumorCost',
         'getServiceDiscount',
         'isQuestComplete',
         'makeDebtPayment',
         'moveToHiddenCargo',
         'moveToRegularCargo',
         'purchaseIntelligence',
+        'purchaseRumor',
         'purchaseUpgrade',
         'quoteDebtPayment',
         'recordVisitedPrices',
@@ -507,6 +516,7 @@ describe('Domain Action Hooks', () => {
         'updatePassengerSatisfaction',
         'updateShipName',
         'validateRefuel',
+        'validateRumorPurchase',
       ];
 
       expect(keys).toEqual(ALL_EXPECTED);

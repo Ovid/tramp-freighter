@@ -19,7 +19,9 @@ export function useNPCActions() {
         game.getServiceDiscount(npcId, serviceType),
       purchaseIntelligence: (systemId, discount) =>
         game.purchaseIntelligence(systemId, discount),
-      generateRumor: () => game.generateRumor(),
+      getRumorCost: (discount) => game.getRumorCost(discount),
+      validateRumorPurchase: (discount) => game.validateRumorPurchase(discount),
+      purchaseRumor: (discount) => game.purchaseRumor(discount),
     }),
     [game]
   );

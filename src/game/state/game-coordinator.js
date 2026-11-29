@@ -289,6 +289,7 @@ export class GameCoordinator {
     this.infoBrokerManager = new InfoBrokerManager({
       getState: readState,
       getPriceKnowledge: () => this.state.world.priceKnowledge,
+      getCredits: () => this.state.player.credits,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       updatePriceKnowledge: (systemId, prices, lastVisit, source) =>
@@ -990,6 +991,18 @@ export class GameCoordinator {
 
   generateRumor() {
     return this.infoBrokerManager.generateRumor();
+  }
+
+  getRumorCost(discount = 0) {
+    return this.infoBrokerManager.getRumorCost(discount);
+  }
+
+  validateRumorPurchase(discount = 0) {
+    return this.infoBrokerManager.validateRumorPurchase(discount);
+  }
+
+  purchaseRumor(discount = 0) {
+    return this.infoBrokerManager.purchaseRumor(discount);
   }
 
   listAvailableIntelligence() {

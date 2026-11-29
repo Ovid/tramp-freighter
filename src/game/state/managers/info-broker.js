@@ -1,3 +1,4 @@
+import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 
 import { BaseManager } from './base-manager.js';
@@ -61,6 +62,46 @@ export class InfoBrokerManager extends BaseManager {
     }
 
     return result;
+  }
+
+  /**
+   * Returns the rumor price after `discount`, rounded up.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {number} Cost in credits
+   */
+  getRumorCost(discount = 0) {
+    return Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * (1 - discount));
+  }
+
+  /**
+   * Returns whether the player can pay for a rumor at `discount`.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateRumorPurchase(discount = 0) {
+    if (this.capabilities.getCredits() < this.getRumorCost(discount)) {
+      return { valid: false, reason: 'Insufficient credits for rumor' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
+   * Charges for a rumor and returns it as `rumor`.
+   *
+   * @param {number} discount - Discount fraction (0-1)
+   * @returns {{success: boolean, reason: string|null, rumor?: string}}
+   */
+  purchaseRumor(discount = 0) {
+    const validation = this.validateRumorPurchase(discount);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+    this.capabilities.updateCredits(
+      this.capabilities.getCredits() - this.getRumorCost(discount)
+    );
+    return { success: true, reason: null, rumor: this.generateRumor() };
   }
 
   /**
