@@ -99,6 +99,7 @@
  * @property {function(): number} getCurrentSystem
  * @property {function(): Array} getShipCargo
  * @property {function(): Array} getShipHiddenCargo
+ * @property {function(): number} getCredits
  * @property {function(number): Object} getDangerZone
  * @property {function(Array, Object, number): number} countRestrictedGoods
  *
@@ -113,6 +114,8 @@
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
+ * @property {function(): number} getFuel
+ * @property {function(): number} getLifeSupport
  *
  * @property {function(string): void} incrementDangerFlag
  *
@@ -127,6 +130,7 @@
  * @property {function(): number} getCurrentSystem
  * @property {function(): Object} getShipCondition
  *   Returns: { hull: number, engine: number, lifeSupport: number }
+ * @property {function(): number} getCredits
  *
  * @property {function(string, *): void} emit
  * @property {function(): void} markDirty

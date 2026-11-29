@@ -11,6 +11,9 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
   COMMODITY_TYPES,
+  DISTRESS_CONFIG,
+  FAILURE_CONFIG,
+  INSPECTION_CONFIG,
   INTELLIGENCE_CONFIG,
   MISSION_CONFIG,
   SHIP_CONFIG,
@@ -173,6 +176,71 @@ describe('Property: check matches action', () => {
         ).toBe(false);
       }),
       { numRuns: 300 }
+    );
+  });
+
+  // An encounter result's `success` is how the encounter went (a bribe can
+  // fail), so a refusal is the separate `refused` field
+  const asAction = (outcome) => ({
+    success: !outcome.refused,
+    reason: outcome.reason,
+  });
+
+  it('validateInspectionChoice agrees with resolveInspection', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: INSPECTION_CONFIG.BRIBE.COST * 2 }),
+        fc.constantFrom('cooperate', 'bribe', 'flee'),
+      ],
+      (credits, choice) => {
+        const game = createTestGame();
+        game.state.player.credits = credits;
+        return {
+          check: game.validateInspectionChoice(choice),
+          result: asAction(game.resolveInspection(choice)),
+        };
+      }
+    );
+  });
+
+  it('validateMechanicalFailureChoice agrees with resolveMechanicalFailure', () => {
+    const cost = FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST;
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: cost * 2 }),
+        fc.constantFrom('emergency_restart', 'call_for_help', 'jury_rig'),
+      ],
+      (credits, choice) => {
+        const game = createTestGame();
+        game.state.player.credits = credits;
+        return {
+          check: game.validateMechanicalFailureChoice('engine_failure', choice),
+          result: asAction(
+            game.resolveMechanicalFailure('engine_failure', choice)
+          ),
+        };
+      }
+    );
+  });
+
+  it('validateDistressChoice agrees with resolveDistressCall', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: DISTRESS_CONFIG.RESPOND.FUEL_COST * 2 }),
+        fc.integer({
+          min: 0,
+          max: DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST * 2,
+        }),
+        fc.constantFrom('respond', 'ignore', 'loot'),
+      ],
+      (fuel, lifeSupport, choice) => {
+        const game = createTestGame();
+        Object.assign(game.state.ship, { fuel, lifeSupport });
+        return {
+          check: game.validateDistressChoice(choice),
+          result: asAction(game.resolveDistressCall({}, choice)),
+        };
+      }
     );
   });
 

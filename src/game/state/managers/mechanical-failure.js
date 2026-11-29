@@ -62,13 +62,43 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
+   * Returns whether the player can take `choice` for `failureType`, and why
+   * not. Only calling for help has a cost the player must be able to pay up
+   * front.
+   *
+   * @param {string} failureType - Type of failure
+   * @param {string|null} choice - Repair choice
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateMechanicalFailureChoice(failureType, choice) {
+    if (
+      failureType === 'engine_failure' &&
+      choice === 'call_for_help' &&
+      this.capabilities.getCredits() <
+        FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST
+    ) {
+      return { valid: false, reason: 'Not enough credits to call for help' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Resolve a mechanical failure with the chosen repair option
    *
    * @param {string} failureType - Type of failure ('hull_breach', 'engine_failure', 'life_support')
    * @param {string|null} choice - Repair choice (null for immediate consequences)
-   * @returns {Object} Failure resolution outcome with success, costs, and description
+   * @returns {Object} Failure resolution outcome with success, costs, and
+   *   description; or { refused: true, reason } when the check refuses
+   *   `choice`, with nothing changed
    */
   resolveMechanicalFailure(failureType, choice) {
+    const validation = this.validateMechanicalFailureChoice(
+      failureType,
+      choice
+    );
+    if (!validation.valid) {
+      return { refused: true, reason: validation.reason };
+    }
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),

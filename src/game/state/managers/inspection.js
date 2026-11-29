@@ -16,12 +16,35 @@ import { BaseManager } from './base-manager.js';
  */
 export class InspectionManager extends BaseManager {
   /**
+   * Returns whether the player can take `choice`, and why not. Only the
+   * bribe has a cost the player must be able to pay up front.
+   *
+   * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
+   * @returns {{valid: boolean, reason: string|null}}
+   */
+  validateInspectionChoice(choice) {
+    if (
+      choice === 'bribe' &&
+      this.capabilities.getCredits() < INSPECTION_CONFIG.BRIBE.COST
+    ) {
+      return { valid: false, reason: 'Not enough credits for the bribe' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Resolve an inspection choice and return the outcome
    *
    * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
-   * @returns {Object} Inspection outcome with success, costs, rewards, and description
+   * @returns {Object} Inspection outcome with success, costs, rewards, and
+   *   description; or { refused: true, reason } when the check refuses
+   *   `choice`, with nothing changed
    */
   resolveInspection(choice) {
+    const validation = this.validateInspectionChoice(choice);
+    if (!validation.valid) {
+      return { refused: true, reason: validation.reason };
+    }
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),

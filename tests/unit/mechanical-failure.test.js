@@ -12,7 +12,7 @@ describe('MechanicalFailureManager', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     mockState = {
-      player: { daysElapsed: 10, currentSystem: 0 },
+      player: { daysElapsed: 10, currentSystem: 0, credits: 10000 },
       ship: { hull: 100, engine: 100, lifeSupport: 100 },
     };
 
@@ -24,6 +24,7 @@ describe('MechanicalFailureManager', () => {
         engine: mockState.ship.engine,
         lifeSupport: mockState.ship.lifeSupport,
       }),
+      getCredits: () => mockState.player.credits,
       emit: vi.fn(),
       markDirty: vi.fn(),
     };

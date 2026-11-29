@@ -356,6 +356,7 @@ export class GameCoordinator {
       getCurrentSystem: () => this.state.player.currentSystem,
       getShipCargo: () => this.state.ship.cargo,
       getShipHiddenCargo: () => this.state.ship.hiddenCargo,
+      getCredits: () => this.state.player.credits,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       countRestrictedGoods: (cargo, zone, systemId) =>
         this.dangerManager.countRestrictedGoods(cargo, zone, systemId),
@@ -367,6 +368,8 @@ export class GameCoordinator {
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.state.player.daysElapsed,
       getCurrentSystem: () => this.state.player.currentSystem,
+      getFuel: () => this.state.ship.fuel,
+      getLifeSupport: () => this.state.ship.lifeSupport,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
@@ -380,6 +383,7 @@ export class GameCoordinator {
         engine: this.state.ship.engine,
         lifeSupport: this.state.ship.lifeSupport,
       }),
+      getCredits: () => this.state.player.credits,
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });
@@ -1654,6 +1658,21 @@ export class GameCoordinator {
 
   resolveNegotiation(encounter, choice) {
     return this.negotiationManager.resolveNegotiation(encounter, choice);
+  }
+
+  validateInspectionChoice(choice) {
+    return this.inspectionManager.validateInspectionChoice(choice);
+  }
+
+  validateDistressChoice(choice) {
+    return this.distressManager.validateDistressChoice(choice);
+  }
+
+  validateMechanicalFailureChoice(failureType, choice) {
+    return this.mechanicalFailureManager.validateMechanicalFailureChoice(
+      failureType,
+      choice
+    );
   }
 
   resolveInspection(choice, _gameState) {
