@@ -440,21 +440,6 @@ problem or an expected migration step needs deciding before switching them to
 
 Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
 
-## Save-failure notice repeats on every notification change
-
-The SAVE_FAILED effect in `src/App.jsx` (around line 111) depends on
-`notificationCtx`, which `useNotification` rebuilds on every render. Each
-toast show, fade or remove re-runs the effect with the stale event, so one
-save failure keeps re-showing the same notice. Same cause as the
-UNEXPECTED_ERROR effect next to it.
-
-Possible fix: depend on `notificationCtx?.showError` (already a stable
-`useCallback`) instead of the whole context. Memoising the context value does
-not work, because it must include `notifications`, which changes on every
-show, fade or remove.
-
-Found during agentic-review on `ovid/architecture` (backlog id `3a8cf15e`).
-
 ## Star map animation loop keeps running after a frame throws
 
 `animate()` in `src/features/navigation/StarMapCanvas.jsx` schedules the next

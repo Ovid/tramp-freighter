@@ -107,18 +107,24 @@ export default function App({ devMode = false }) {
     registerSetViewMode(setViewMode);
   }, [registerSetViewMode]);
 
+  // The context object is rebuilt on every toast change, but its methods are
+  // stable; depending on the whole object would re-show a stale event's
+  // notice each time one appears or fades
+  const showError = notificationCtx?.showError;
+  const showInfo = notificationCtx?.showInfo;
+
   // Surface save failures to the player
   useEffect(() => {
-    if (saveFailedEvent?.message && notificationCtx) {
-      notificationCtx.showError(saveFailedEvent.message);
+    if (saveFailedEvent?.message && showError) {
+      showError(saveFailedEvent.message);
     }
-  }, [saveFailedEvent, notificationCtx]);
+  }, [saveFailedEvent, showError]);
 
   useEffect(() => {
-    if (unexpectedError?.message && notificationCtx) {
-      notificationCtx.showError(unexpectedError.message);
+    if (unexpectedError?.message && showError) {
+      showError(unexpectedError.message);
     }
-  }, [unexpectedError, notificationCtx]);
+  }, [unexpectedError, showError]);
 
   // Move focus to the appropriate element when the view mode changes.
   // This ensures keyboard users maintain context across transitions.
@@ -177,18 +183,18 @@ export default function App({ devMode = false }) {
 
   // Exotic matter scanner feedback during docking
   useEffect(() => {
-    if (!game || !notificationCtx) return;
+    if (!game || !showInfo) return;
 
     const handleCollected = (data) => {
-      notificationCtx.showInfo(
+      showInfo(
         `Scanner: Exotic matter detected. Sample collected. [${data.count}/${data.total}]`
       );
     };
     const handleAlreadySampled = () => {
-      notificationCtx.showInfo('Scanner: Already scanned this station.');
+      showInfo('Scanner: Already scanned this station.');
     };
     const handleNotFound = () => {
-      notificationCtx.showInfo(
+      showInfo(
         'Scanner: No exotic matter here. Odds improve at the next distant station.'
       );
     };
@@ -207,7 +213,7 @@ export default function App({ devMode = false }) {
         handleAlreadySampled
       );
     };
-  }, [game, notificationCtx]);
+  }, [game, showInfo]);
 
   // Determine if system panel should be shown
   // Show when a system is selected (regardless of view mode)

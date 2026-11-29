@@ -8,18 +8,6 @@
 
 ---
 
-## `3a8cf15e` — Save-failure notice re-queues on every notification context change
-- **File (at first sighting):** `src/App.jsx:111`
-- **Symbol:** `App`
-- **Bug class:** Logic
-- **Description:** The SAVE_FAILED effect depends on [saveFailedEvent, notificationCtx]. The notification context value is a new object on every NotificationProvider render (useNotification returns an unmemoised object literal), so each show/fade/remove re-renders App and re-runs the effect with the stale event, calling showError again. One save failure keeps re-queuing the same notice.
-- **Suggested fix:** Depend on [saveFailedEvent, showError], where showError = notificationCtx?.showError is already a stable useCallback. Memoising the context value does not work: it must include `notifications`, which changes on every show/fade/remove.
-- **Confidence:** Medium
-- **Found by:** Logic & Correctness (`claude-opus-5-5`)
-- **First seen:** 2026-11-29 on branch `ovid/architecture` at `efcada03`
-- **Last seen:** 2026-11-29 on branch `ovid/architecture` at `efcada03`
-- **Severity:** Important
-
 ## `698a00c9` — Star map animation loop keeps rescheduling after a frame throws
 - **File (at first sighting):** `src/features/navigation/StarMapCanvas.jsx:273`
 - **Symbol:** `animate`
