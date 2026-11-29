@@ -421,7 +421,7 @@ How it is built:
 - **Status:** Fixed
 - **Status reason:** Fixed before this session: capabilities.js typedefs became real types and left knip's ignore list (706f9401), and StarmapContext's test-only branch went (49605f81). This session: the no-op validateState() and its 44 calls are gone. DialogueManager imports game-dialogue.js statically and is synchronous; the "avoid circular dependencies" reason was false, and the split saved only a 4.3 kB chunk. The coordinator and useDialogue stay async on purpose, and a comment says why (DialoguePanel's mount-time auto-close timing; see docs/backlog.md). http-server and its knip ignore are removed.
 - **Status date:** 2026-11-29 09:50 UTC
-- **Status commit:** PENDING
+- **Status commit:** 030669ee
 
 ### [F-19] Some event payloads are live mutated references, which React's Object.is check treats as unchanged
 - **Category:** 24 Inconsistent API contracts
