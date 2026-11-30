@@ -13,13 +13,15 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * @param {Object} [applied] - What applying the outcome actually did
  * @param {number} [applied.fineAddedToDebt] - Part of a fine the player
  *   couldn't pay, which went onto the debt
+ * @param {string[]} [applied.failedJobs] - Jobs failed because their cargo
+ *   was lost
  * @returns {Object} Transformed outcome for OutcomePanel
  */
 export function transformOutcomeForDisplay(
   rawOutcome,
   encounterType,
   choice,
-  { fineAddedToDebt = 0 } = {}
+  { fineAddedToDebt = 0, failedJobs = [] } = {}
 ) {
   const resourceChanges = {};
 
@@ -84,6 +86,10 @@ export function transformOutcomeForDisplay(
 
   if (costs.hiddenCargoConfiscated) {
     additionalEffects.push('Hidden cargo discovered and confiscated');
+  }
+
+  for (const title of failedJobs) {
+    additionalEffects.push(`Job failed: ${title} (its cargo is gone)`);
   }
 
   if (additionalEffects.length > 0) {

@@ -15,21 +15,22 @@ import { BaseManager } from './base-manager.js';
  */
 export class OutcomeManager extends BaseManager {
   /**
-   * Returns { salvageMessages, fineAddedToDebt }: player-facing notes on
-   * salvage that did not fit in the hold, and the part of a fine the
-   * player couldn't pay, which went onto the debt instead.
+   * Returns what the player needs told beyond the costs and rewards:
+   * salvage that did not fit in the hold, the part of a fine they couldn't
+   * pay (it went onto the debt), and the titles of jobs that failed
+   * because their cargo was lost.
    *
    * @param {Object} outcome - { costs?, rewards? } from a resolver or a
    *   narrative choice's effects
-   * @returns {{ salvageMessages: string[], fineAddedToDebt: number }}
+   * @returns {{ salvageMessages: string[], fineAddedToDebt: number, failedJobs: string[] }}
    */
   apply(outcome) {
     const caps = this.capabilities;
     const state = caps.getState();
     const salvageMessages = [];
-    const fineAddedToDebt = outcome.costs
+    const { fineAddedToDebt, failedJobs } = outcome.costs
       ? this.applyCosts(outcome.costs, state)
-      : 0;
+      : { fineAddedToDebt: 0, failedJobs: [] };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -65,12 +66,13 @@ export class OutcomeManager extends BaseManager {
 
     caps.markDirty();
 
-    return { salvageMessages, fineAddedToDebt };
+    return { salvageMessages, fineAddedToDebt, failedJobs };
   }
 
   applyCosts(costs, state) {
     const caps = this.capabilities;
     let fineAddedToDebt = 0;
+    let failedJobs = [];
 
     if (costs.fuel) {
       caps.updateFuel(Math.max(0, state.ship.fuel - costs.fuel));
@@ -129,7 +131,7 @@ export class OutcomeManager extends BaseManager {
       costs.restrictedGoodsConfiscated ||
       costs.hiddenCargoConfiscated
     ) {
-      caps.failMissionsDueToCargoLoss();
+      failedJobs = caps.failMissionsDueToCargoLoss();
     }
 
     if (costs.days) {
@@ -151,7 +153,7 @@ export class OutcomeManager extends BaseManager {
       caps.modifyAllPassengerSatisfaction(-costs.passengerSatisfaction);
     }
 
-    return fineAddedToDebt;
+    return { fineAddedToDebt, failedJobs };
   }
 
   /**

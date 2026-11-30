@@ -111,6 +111,38 @@ describe('Encounter outcome application safety net', () => {
     });
   });
 
+  it('the outcome shown for a confiscation names the job it failed', () => {
+    game.state.missions.active = [
+      {
+        id: 'cargo_run_1',
+        type: 'delivery',
+        title: 'Cargo Run: Prohibited Tech to Ross 128',
+        missionCargo: { good: 'prohibited_tech', quantity: 5 },
+        penalties: { failure: {} },
+      },
+    ];
+    game.updateCargo([
+      {
+        good: 'prohibited_tech',
+        qty: 5,
+        buyPrice: 0,
+        missionId: 'cargo_run_1',
+      },
+    ]);
+
+    const result = resolveInspectionWith(
+      game,
+      { success: true, costs: { restrictedGoodsConfiscated: true } },
+      notificationCtx
+    );
+
+    expect(
+      result.current.encounterOutcome.consequences.additionalEffects
+    ).toContain(
+      'Job failed: Cargo Run: Prohibited Tech to Ross 128 (its cargo is gone)'
+    );
+  });
+
   it('salvage merges into a matching stack, starts a new one otherwise, and reports what did not fit', () => {
     const capacity = game.getState().ship.cargoCapacity;
     game.updateCargo([

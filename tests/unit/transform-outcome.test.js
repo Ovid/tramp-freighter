@@ -51,6 +51,25 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.debt).toBe(645);
   });
 
+  // Losing a job's cargo fails the job on the spot; without a line here it
+  // just vanished from the HUD with no word to the player.
+  it('lists jobs that failed because their cargo was taken', () => {
+    const raw = {
+      success: true,
+      costs: { restrictedGoodsConfiscated: true },
+      rewards: {},
+      description: 'Restricted goods.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
+      failedJobs: ['Cargo Run: Prohibited Tech to Ross 128'],
+    });
+
+    expect(result.consequences.additionalEffects).toContain(
+      'Job failed: Cargo Run: Prohibited Tech to Ross 128 (its cargo is gone)'
+    );
+  });
+
   it('should convert credit rewards to positive resourceChanges', () => {
     const raw = {
       success: true,

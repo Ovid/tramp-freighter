@@ -92,12 +92,13 @@ export function useEncounterOrchestration(
           currentEncounter.encounter,
           'evasive'
         );
-        handleApplyOutcome(outcome);
+        const applied = handleApplyOutcome(outcome);
         if (outcome.success) {
           const displayOutcome = transformOutcomeForDisplay(
             outcome,
             'pirate',
-            'flee'
+            'flee',
+            applied
           );
           setEncounterOutcome(displayOutcome);
         } else {

@@ -570,6 +570,9 @@ export class MissionManager extends BaseManager {
       }));
   }
 
+  /**
+   * @returns {string[]} Titles of the jobs failed because their cargo is gone
+   */
   failMissionsDueToCargoLoss() {
     const missions = this.capabilities.getOwnState();
 
@@ -588,7 +591,7 @@ export class MissionManager extends BaseManager {
       }
     }
 
-    if (toFail.length === 0) return;
+    if (toFail.length === 0) return [];
 
     missions.active = toKeep;
 
@@ -611,6 +614,7 @@ export class MissionManager extends BaseManager {
     }
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+    return toFail.map((mission) => mission.title);
   }
 
   getActiveMissions() {
