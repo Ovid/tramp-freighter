@@ -357,7 +357,11 @@ export default function App({ devMode = false }) {
     setActiveNarrativeEvent(null);
   };
 
+  // The run is launched from Tanaka's dialogue; closing it here stops that
+  // panel resurfacing over the post-credits station.
   const handleStartPavonisRun = useCallback(() => {
+    setActivePanel(null);
+    setActivePanelNpcId(null);
     setViewMode(VIEW_MODES.PAVONIS_RUN);
   }, []);
 
@@ -376,6 +380,7 @@ export default function App({ devMode = false }) {
   }, [game]);
 
   const handleReturnToTitle = () => {
+    handleClosePanel();
     setPostCredits(false);
     setViewMode(VIEW_MODES.TITLE);
   };

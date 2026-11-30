@@ -383,7 +383,6 @@
 /* Mobile responsive adjustments */
 @media (max-width: 600px) {
   #trade-panel h2 {
-    padding-right: 30px;
     word-break: break-word;
   }
 

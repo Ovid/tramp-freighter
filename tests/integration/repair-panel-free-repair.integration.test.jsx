@@ -71,14 +71,14 @@ describe('RepairPanel Free Repair Integration', () => {
     // Should show once per visit limitation
     expect(screen.getByText('Once per visit limitation')).toBeInTheDocument();
 
-    // Should show actual repair amount (10% since hull is at 70%)
+    // Whole percentages, like every other condition readout
     expect(
       screen.getByText((content, element) => {
         return (
           element &&
           element.className === 'repair-amount' &&
           element.textContent &&
-          element.textContent.includes('Will repair: 10.0% hull damage')
+          element.textContent.includes('Will repair: 10% hull damage')
         );
       })
     ).toBeInTheDocument();

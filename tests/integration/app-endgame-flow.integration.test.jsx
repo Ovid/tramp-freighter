@@ -258,6 +258,58 @@ describe('Endgame Flow Integration', () => {
     ).not.toBeInTheDocument();
   });
 
+  // UAT: Tanaka's dialogue was open when "Let's fly." started the run, and
+  // it reappeared over the post-credits colony, offering the run again.
+  it('does not carry a station panel open at launch into the post-credits station', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Trade' }));
+    await waitFor(() => {
+      expect(document.querySelector('#trade-panel')).toBeTruthy();
+    });
+
+    game.startPavonisRun();
+    await waitFor(() => {
+      expect(screen.getByTestId('pavonis-run')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Complete Run'));
+    fireEvent.click(await screen.findByText('Credits Done'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('post-credits-station')).toBeInTheDocument();
+    });
+    expect(document.querySelector('#trade-panel')).toBeNull();
+  });
+
+  it('does not carry a post-credits panel back through the title screen', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+    game.startPavonisRun();
+    fireEvent.click(await screen.findByText('Complete Run'));
+    fireEvent.click(await screen.findByText('Credits Done'));
+    fireEvent.click(await screen.findByText('Open Panel'));
+    await waitFor(() => {
+      expect(document.querySelector('#trade-panel')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByText('Return to Title'));
+    await navigateToOrbit();
+    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    await screen.findByRole('button', { name: 'Trade' });
+    expect(document.querySelector('#trade-panel')).toBeNull();
+  });
+
   it('should restart the Pavonis Run after the player cancels once', async () => {
     render(
       <GameProvider game={game}>

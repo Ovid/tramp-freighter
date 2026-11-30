@@ -436,9 +436,8 @@ export function RepairPanel({ onClose }) {
                 const currentHull = condition.hull;
                 const maxHull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
                 const hullDamagePercent = maxHull - currentHull;
-                const actualRepairPercent = Math.min(
-                  hullDamagePercent,
-                  availability.maxHullPercent
+                const actualRepairPercent = Math.round(
+                  Math.min(hullDamagePercent, availability.maxHullPercent)
                 );
 
                 // Get tier name for display
@@ -464,8 +463,7 @@ export function RepairPanel({ onClose }) {
                         </p>
                         {actualRepairPercent > 0 ? (
                           <p className="repair-amount">
-                            Will repair:{' '}
-                            <strong>{actualRepairPercent.toFixed(1)}%</strong>{' '}
+                            Will repair: <strong>{actualRepairPercent}%</strong>{' '}
                             hull damage
                           </p>
                         ) : (
