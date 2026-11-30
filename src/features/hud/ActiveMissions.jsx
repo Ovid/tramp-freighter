@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/constants.js';
+import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -62,10 +63,7 @@ export function ActiveMissions() {
         </div>
       )}
       {missions?.active?.map((mission) => {
-        const daysRemaining = Math.max(
-          0,
-          Math.ceil(mission.deadlineDay - daysElapsed)
-        );
+        const daysRemaining = daysUntilDeadline(mission, daysElapsed);
         const isUrgent = daysRemaining <= 2;
         const cargoProgress = getCargoProgress(mission, cargo);
 
@@ -93,7 +91,11 @@ export function ActiveMissions() {
               </div>
             )}
             <div className="mission-hud-deadline">
-              {daysRemaining > 0 ? `${daysRemaining}d remaining` : 'EXPIRED'}
+              {daysRemaining > 0
+                ? `${daysRemaining}d remaining`
+                : daysRemaining === 0
+                  ? 'Due today'
+                  : 'EXPIRED'}
             </div>
             <button
               className="mission-abandon-btn"

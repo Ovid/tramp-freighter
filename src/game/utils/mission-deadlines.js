@@ -19,3 +19,15 @@ export function partitionExpiredMissions(activeMissions, currentDay) {
 
   return { expired, remaining };
 }
+
+/**
+ * Whole days left before a mission's deadline. The mission is valid through
+ * its deadline day, so 0 means due today and only a negative value is late.
+ *
+ * @param {Object} mission - Active mission
+ * @param {number} currentDay - Current game day
+ * @returns {number}
+ */
+export function daysUntilDeadline(mission, currentDay) {
+  return Math.ceil(mission.deadlineDay - currentDay);
+}
