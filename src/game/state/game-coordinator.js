@@ -407,7 +407,6 @@ export class GameCoordinator {
       updateHiddenCargo: (newHidden) =>
         this.shipManager.updateHiddenCargo(newHidden),
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
-      getVisitedSystems: () => this.state.world.visitedSystems,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       getFactionRep: (faction) => this.dangerManager.getFactionRep(faction),
       updateCredits: (value) => this.stateManager.updateCredits(value),

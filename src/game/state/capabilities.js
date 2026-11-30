@@ -391,7 +391,6 @@
  * @property {function(): Array} getShipCargo
  * @property {function(): Array} getShipHiddenCargo
  * @property {function(): number} getCargoRemaining
- * @property {function(): Array} getVisitedSystems
  * @property {function(number): Object} getDangerZone
  * @property {function(string): number} getFactionRep
  *
