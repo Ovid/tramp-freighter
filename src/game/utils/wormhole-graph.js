@@ -1,7 +1,10 @@
 import { NAVIGATION_CONFIG } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import { calculateBaseJumpTime } from '@game/utils/navigation-formulas.js';
+import {
+  calculateBaseJumpTime,
+  calculateDistanceBetween,
+} from '@game/utils/navigation-formulas.js';
 
 // Lazy-initialized cache — built once on first access, never recomputed
 let adjacencyMap = null;
@@ -98,10 +101,7 @@ function calculatePathTravelDays(path) {
     const from = starByIdMap.get(path[i]);
     const to = starByIdMap.get(path[i + 1]);
     if (from && to) {
-      const distLY =
-        Math.hypot(from.x - to.x, from.y - to.y, from.z - to.z) *
-        NAVIGATION_CONFIG.LY_PER_UNIT;
-      totalDays += calculateBaseJumpTime(distLY);
+      totalDays += calculateBaseJumpTime(calculateDistanceBetween(from, to));
     } else {
       totalDays += NAVIGATION_CONFIG.MIN_JUMP_DAYS;
     }

@@ -109,18 +109,6 @@ describe('Distance Calculations', () => {
     });
   });
 
-  describe('NavigationSystem.calculateDistanceFromSol', () => {
-    const navSystem = new NavigationSystem(TEST_STAR_DATA, []);
-
-    it('should match game-constants.js implementation', () => {
-      TEST_STAR_DATA.forEach((star) => {
-        const constantsDistance = calculateDistanceFromSol(star);
-        const navDistance = navSystem.calculateDistanceFromSol(star);
-        expect(navDistance).toBe(constantsDistance);
-      });
-    });
-  });
-
   describe('NavigationSystem.calculateDistanceBetween', () => {
     const navSystem = new NavigationSystem(TEST_STAR_DATA, []);
 

@@ -11,8 +11,20 @@ import { FUEL_PRICING_CONFIG, NAVIGATION_CONFIG } from '@game/constants.js';
  * @returns {number} Distance in light years
  */
 export function calculateDistanceFromSol(system) {
-  const r = Math.hypot(system.x, system.y, system.z);
-  return r * NAVIGATION_CONFIG.LY_PER_UNIT;
+  return calculateDistanceBetween(system, { x: 0, y: 0, z: 0 });
+}
+
+/**
+ * Straight-line distance between two star systems, in light-years.
+ *
+ * @param {Object} a - Star with x, y, z map coordinates
+ * @param {Object} b - Star with x, y, z map coordinates
+ * @returns {number}
+ */
+export function calculateDistanceBetween(a, b) {
+  return (
+    Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) * NAVIGATION_CONFIG.LY_PER_UNIT
+  );
 }
 
 /**

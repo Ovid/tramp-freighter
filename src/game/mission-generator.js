@@ -7,7 +7,10 @@ import {
 } from './constants.js';
 import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import { TradingSystem } from './game-trading.js';
-import { calculateBaseJumpTime } from './utils/navigation-formulas.js';
+import {
+  calculateBaseJumpTime,
+  calculateDistanceBetween,
+} from './utils/navigation-formulas.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
@@ -79,13 +82,9 @@ export function getReachableSystems(
           const neighborStar = starById.get(neighbor);
           let hopDays = NAVIGATION_CONFIG.MIN_JUMP_DAYS;
           if (currentStar && neighborStar) {
-            const distLY =
-              Math.hypot(
-                currentStar.x - neighborStar.x,
-                currentStar.y - neighborStar.y,
-                currentStar.z - neighborStar.z
-              ) * NAVIGATION_CONFIG.LY_PER_UNIT;
-            hopDays = calculateBaseJumpTime(distLY);
+            hopDays = calculateBaseJumpTime(
+              calculateDistanceBetween(currentStar, neighborStar)
+            );
           }
           const totalDays = current.days + hopDays;
           result.push({
