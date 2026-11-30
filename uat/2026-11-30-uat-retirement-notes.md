@@ -123,3 +123,48 @@ Systems: Sol, Alpha Centauri, Ross 128, DENIS 1048-39, Wolf 424, Lalande 25372 (
 
 STATE AT HANDOFF: Barnard's Star orbit, 2167-11-12 (day 145). ₡2,939, debt ₡2,116 (check-in about day 150: pay before it). Hull 73, engine 100,
 fuel 56, life support 77, cargo 0/50. Tanaka trust 40, Stage 2 at 0/5. Browser at 570×675 (mobile), HUD expanded.
+
+## 2026-11-30:12-40 → 12-59 · HUD 2167-11-12 → 2168-01-06 (mobile check, D13 3/5, D14 part 1, overflow sweep)
+
+Session 2 (resumed from handoff). The old Chrome tab group was gone, so a new tab was opened; save and helpers were intact.
+
+- **Mobile (570px) station screens:** menu, Trade, Job Board, Tanaka and Finance checked.
+  - ❌→✅ **People list badges:** Friendly, Hostile and Family had no `.npc-tier` style, so they showed as bare text beside the pill badges
+    (css/hud.css; npc-tier-badge-css.test.js). The post-credits station uses the same classes.
+  - ❌→✅ **Finance "Pay All (₡2,116)"** spilled past its button. A fixed `min-width: 80px` let flex shrink it below its longest word;
+    `min-width: min-content` wraps the row instead (css/panel/finance.css; finance-button-min-width.test.js).
+- Cole: the handoff's "pay before day 150" was stale. The ₡4,000 payment had already counted. ❌ **MY MISTAKE**: I then missed the
+  day-182 check-in (attention 0 → 10, again **no message**; backlog entry already exists). Paid ₡100 on day 190.
+- Barnard's → **70 Ophiuchi: sample 1/5** ✅ ("Exotic matter detected… [1/5]") → **Altair: 2/5** ✅ → 70 Oph: **"Already scanned this station."** ✅
+- Jobs: pouches + 3 passengers. ⚠️ Passengers paid ~10% more than the Job Board listed (₡135 → ₡149): the on-time bonus
+  (mission.js ON_TIME_BONUS) isn't shown on the board or itemised in the completion modal → backlog.
+- ❌→✅ **Low-fuel narrative drawn over Encounter Outcome.** Distress → Respond (+₡150, karma 5) took fuel to 3%, and the rescue's
+  "+2 days" ticked the clock while the outcome panel was open. The time check fell back to `cond_low_fuel` on top of it. An outcome's
+  day cost now holds the time check back like a jump does; the warning showed on the next dock ✅
+  (game-coordinator.js; outcome-time-no-narrative.test.js).
+- ⚠️ Two fuel narratives back to back on one dock (`cond_low_fuel`, then `dock_cheap_fuel`). The second opened when the first closed.
+  ❌ **MY SCRIPT ERROR**: my scripted clicks carried on under the second one (refuelled to 100%), so it looked stale. Not a game bug.
+  Helpers now check `narr()` before acting.
+- Struve → **Sigma Draconis: miss** ("No exotic matter here. Odds improve at the next distant station.") → undock/redock:
+  **"Already scanned"**, still 2/5 ✅ **(D14 part 1)**. The "two misses → guaranteed" half is still untested.
+- Medicine is **restricted at Struve** (contested). I carried 50 in without knowing. Nothing on the Barnard's Trade screen
+  warns that the cargo is restricted at the destination.
+- ⚠️ **Price volatility beats the spreads.** Paid intel: Struve tritium 60 → 49 within 4 days; Sigma 48 → 63; Barnard's ore 19 (intel) → 16
+  on arrival. A Groombridge dockworker rumour ("medicine through the roof at Sol"): bought 50 at ₡38, 10 days later Sol was ₡25.
+  Sold at Alpha Centauri for ₡28 (−₡570). Intel and rumours go stale within a single jump → backlog (balance).
+- Pirates (Struve → BD+68): Flee 70% **failed** (hull −20), then Evasive succeeded. ❌ **MY SCRIPT**: the helper clicked through the
+  "flee failed" Combat screen. The final Outcome panel lists only the last roll (engine −5, fuel −15), not the earlier −20 hull.
+  Debatable; noted, not changed.
+- Repaired to full at BD+68 (₡604; tiers larger than the damage disabled ✅).
+- BD+68 → **Groombridge 1618: 3/5** ✅. Customs at Alpha Centauri → Cooperate (+5 authorities) ✅.
+- **Overflow sweep** (user request). New `ovf()` helper: flags visible elements whose content is wider than their box (skips scroll
+  containers; checked against a planted 40px button). Every station panel is clean at 1456px and 570px.
+  - ❌→✅ **Jump Warning icons** (📦🛡️🏴‍☠️) were fixed at 20px wide but 25px tall on phones: now 1.25em, no shrink
+    (danger-warning.css; danger-warning-icon-width.test.js).
+  - ❌→✅ **Jump Warning + every encounter panel sat flush left on phones**, with the starmap or System Info in a strip beside them (user spotted
+    this too). Their tablet `90vw` (by id) beat the shared phone full-screen rule. Dialogue already undid it; the other 8 now do the
+    same (panel-mobile-width.test.js covers every panel sized 90vw).
+  - The green box round the Jump Warning × is the `:focus-visible` ring on its auto-focused Close button: correct a11y, left alone.
+
+STATE: Alpha Centauri, docked, day 200 (2168-01-06). ₡1,725, debt ₡2,146 (attention 10, paid this period), hull 96, engine 98,
+LS 92, fuel 53, cargo 0/50. Tanaka 3/5. Next: L 143-23 → L 145-141 (4/5) → CD-40 9712 (5/5); Ross 780 as fallback.

@@ -536,3 +536,38 @@ the sub-panel's ×.
 
 Found during UAT on 2026-11-30.
 
+
+## Price swings outrun the trade spreads
+
+Prices move 20–30% within one jump. Struve tritium went 60 → 49 in 4 days,
+Sigma Draconis 48 → 63, and Barnard's ore 19 → 16 between buying intel and
+arriving. The spread between neighbouring systems is usually ₡5–12, so paid
+intel and dockworker rumours ("medicine through the roof at Sol": ₡25
+ten days later) are close to coin flips by arrival. Balance question:
+damp the daily drift, or make rumours describe events that last the trip.
+
+Found during UAT on 2026-11-30.
+
+## Passenger on-time bonus is invisible
+
+The Job Board lists a passenger fare (₡135), but delivery pays 10% more
+(₡149) from `ON_TIME_BONUS`. Neither the board nor the completion modal
+says why. A pleasant surprise, but the player can't plan around it.
+
+Found during UAT on 2026-11-30.
+
+## No warning that cargo is restricted at the destination
+
+Trade marks goods restricted *here*, and the Jump Warning shows the
+inspection odds, but nothing says the cargo in the hold is restricted at the
+destination (medicine into Struve, a contested system). The player learns the
+zone rules only from a fine.
+
+Found during UAT on 2026-11-30.
+
+## Two low-fuel narratives on one dock
+
+Docking on fumes showed `cond_low_fuel` and then `dock_cheap_fuel` straight
+after. Both say the same thing; the second one alone would do.
+
+Found during UAT on 2026-11-30.
