@@ -1,6 +1,7 @@
 import {
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
+  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
   SAVE_FORMAT_VERSION,
@@ -224,6 +225,55 @@ export function createDefaultMissionState() {
     boardLastRefresh: 0,
     completionHistory: [],
     pendingFailureNotices: [],
+  };
+}
+
+/**
+ * Default shapes for the save subtrees below. New games and loaded saves both
+ * build from these, so a key added here reaches old saves too.
+ */
+export function createDefaultDialogueState() {
+  return {
+    currentNpcId: null,
+    currentNodeId: null,
+    isActive: false,
+    display: null,
+  };
+}
+
+export function createDefaultFactions() {
+  return Object.fromEntries(
+    FACTION_CONFIG.FACTIONS.map((faction) => [faction, FACTION_CONFIG.INITIAL])
+  );
+}
+
+export function createDefaultDangerFlags() {
+  return {
+    piratesFought: 0,
+    piratesNegotiated: 0,
+    civiliansSaved: 0,
+    civiliansLooted: 0,
+    inspectionsPassed: 0,
+    inspectionsBribed: 0,
+    inspectionsFled: 0,
+  };
+}
+
+export function createDefaultStats() {
+  return {
+    creditsEarned: 0,
+    jumpsCompleted: 0,
+    cargoHauled: 0,
+    charitableActs: 0,
+  };
+}
+
+export function createDefaultNarrativeEvents() {
+  return {
+    fired: [],
+    cooldowns: {},
+    flags: {},
+    dockedSystems: [],
   };
 }
 
@@ -618,14 +668,10 @@ export function migrateFromV1ToV2(state, systemData) {
   if (state.player.karma === undefined) {
     state.player.karma = 0;
   }
-  if (!state.player.factions) {
-    state.player.factions = {
-      authorities: 0,
-      traders: 0,
-      outlaws: 0,
-      civilians: 0,
-    };
-  }
+  state.player.factions = {
+    ...createDefaultFactions(),
+    ...state.player.factions,
+  };
 
   // Validate quirk IDs and remove unknown ones
   if (Array.isArray(state.ship.quirks)) {
@@ -696,12 +742,7 @@ export function migrateFromV1ToV2(state, systemData) {
 
   // Add dialogue state management
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Step to v2.0.0 (chain continues through subsequent migrations)
@@ -738,12 +779,7 @@ export function migrateFromV2ToV2_1(state) {
 
   // Add dialogue state management
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Step to v2.1.0 (chain continues through subsequent migrations)
@@ -774,12 +810,7 @@ export function migrateFromV2_1ToV4(state) {
 
   // Add dialogue state management
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Step to v4.0.0 (chain continues through subsequent migrations)
@@ -993,51 +1024,29 @@ export function addStateDefaults(state, systemData) {
 
   // Initialize dialogue state if missing
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Initialize danger system fields if missing
   if (state.player.karma === undefined) {
     state.player.karma = 0;
   }
-  if (!state.player.factions) {
-    state.player.factions = {
-      authorities: 0,
-      traders: 0,
-      outlaws: 0,
-      civilians: 0,
-    };
-  }
-  if (!state.world.dangerFlags) {
-    state.world.dangerFlags = {
-      piratesFought: 0,
-      piratesNegotiated: 0,
-      civiliansSaved: 0,
-      civiliansLooted: 0,
-      inspectionsPassed: 0,
-      inspectionsBribed: 0,
-      inspectionsFled: 0,
-    };
-  }
+  state.player.factions = {
+    ...createDefaultFactions(),
+    ...state.player.factions,
+  };
+  // Merged per key so a counter added after the save was written still counts
+  state.world.dangerFlags = {
+    ...createDefaultDangerFlags(),
+    ...state.world.dangerFlags,
+  };
 
   // Merging fills any mission field added after the save was written, so
   // readers never need their own missing-field guards.
   state.missions = { ...createDefaultMissionState(), ...state.missions };
 
   // Initialize stats tracking if missing (pre-endgame saves)
-  if (!state.stats) {
-    state.stats = {
-      creditsEarned: 0,
-      jumpsCompleted: 0,
-      cargoHauled: 0,
-      charitableActs: 0,
-    };
-  }
+  state.stats = { ...createDefaultStats(), ...state.stats };
 
   // Initialize quest state if missing (pre-endgame saves)
   if (!state.quests) {
@@ -1050,14 +1059,10 @@ export function addStateDefaults(state, systemData) {
   }
 
   // Initialize narrative events tracking if missing (pre-narrative-events saves)
-  if (!state.world.narrativeEvents) {
-    state.world.narrativeEvents = {
-      fired: [],
-      cooldowns: {},
-      flags: {},
-      dockedSystems: [],
-    };
-  }
+  state.world.narrativeEvents = {
+    ...createDefaultNarrativeEvents(),
+    ...state.world.narrativeEvents,
+  };
 
   if (!state.preferences) {
     state.preferences = { ...DEFAULT_PREFERENCES };

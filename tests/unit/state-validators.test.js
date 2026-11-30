@@ -350,6 +350,15 @@ describe('State Validators Module', () => {
       };
     });
 
+    // incrementDangerFlag skips keys that are not numbers, so a counter added
+    // after a save was written would never count on that save.
+    it('fills danger counters missing from an older save', () => {
+      partialState.world.dangerFlags = { piratesFought: 3 };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.world.dangerFlags.piratesFought).toBe(3);
+      expect(normalized.world.dangerFlags.inspectionsFled).toBe(0);
+    });
+
     // Play applies quest-upgrade effects, so loading must keep them too.
     it('keeps a quest upgrade capacity effect when recomputing on load', () => {
       const questUpgrade = SHIP_CONFIG.QUEST_UPGRADES.range_extender;
