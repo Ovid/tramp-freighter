@@ -7,9 +7,8 @@ import {
 } from '@game/constants.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
-// Store wormhole connection objects for dynamic color updates
+// The live star map's connections, recoloured as fuel and location change
 const wormholeConnections = [];
-const wormholeLines = [];
 
 /**
  * Determine connection color state based on fuel availability
@@ -36,6 +35,10 @@ export function determineConnectionColor(currentFuel, fuelCost) {
  * @returns {Array} Array of wormhole connection data
  */
 export function createWormholeLines(scene, connections, starObjects) {
+  // Each star map mount builds a new scene; entries from an earlier one point
+  // at disposed lines and would be recoloured forever.
+  wormholeConnections.length = 0;
+
   const starMap = new Map();
   starObjects.forEach((star) => {
     starMap.set(star.data.id, star);
@@ -98,7 +101,6 @@ export function createWormholeLines(scene, connections, starObjects) {
 
       const line = new THREE.LineSegments(geometry, material);
       scene.add(line);
-      wormholeLines.push(line);
 
       // Store connection data for fuel-based coloring
       wormholeConnections.push({
@@ -169,5 +171,4 @@ export function updateConnectionColors(game) {
  */
 export function clearWormholeConnections() {
   wormholeConnections.length = 0;
-  wormholeLines.length = 0;
 }

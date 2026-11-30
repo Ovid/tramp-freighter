@@ -73,7 +73,14 @@ describe('Wormhole Rendering', () => {
       expect(scene.children.length).toBeGreaterThan(0);
     });
 
-    it('should store connection data with pre-calculated distance and fuel cost', () => {
+    it('a new star map replaces the previous one instead of adding to it', () => {
+      createWormholeLines(scene, connections, starObjects);
+      const wormholes = createWormholeLines(scene, connections, starObjects);
+
+      expect(wormholes).toHaveLength(2);
+    });
+
+    it('should store the system ids and line for each connection', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
 
       wormholes.forEach((conn) => {
