@@ -311,8 +311,12 @@ describe('NPC Data Validation (Parameterized)', () => {
         expect(npc.tierBenefits.trusted).toBeDefined();
         expect(npc.tierBenefits.family).toBeDefined();
 
-        expect(npc.tierBenefits.warm.discount).toBeDefined();
         expect(npc.tierBenefits.warm.benefit).toBeDefined();
+        // Live discounts come from NPC_BENEFITS_CONFIG.TIER_DISCOUNTS; a
+        // per-NPC copy here would silently disagree with it
+        for (const tier of Object.values(npc.tierBenefits)) {
+          expect(tier).not.toHaveProperty('discount');
+        }
       });
 
       it('should pass NPC validation', () => {

@@ -57,10 +57,10 @@ describe('NPC System Extensibility', () => {
     ],
     discountService: 'trade',
     tierBenefits: {
-      warm: { discount: 0.05, benefit: 'Trading tips' },
-      friendly: { discount: 0.1, benefit: 'Market insights' },
-      trusted: { discount: 0.15, benefit: 'Bulk discounts' },
-      family: { discount: 0.2, benefit: 'Exclusive deals' },
+      warm: { benefit: 'Trading tips' },
+      friendly: { benefit: 'Market insights' },
+      trusted: { benefit: 'Bulk discounts' },
+      family: { benefit: 'Exclusive deals' },
     },
   };
 
