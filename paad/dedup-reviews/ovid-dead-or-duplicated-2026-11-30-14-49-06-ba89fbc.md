@@ -231,6 +231,34 @@ None found.
   - **Fix now:** replace the literal `0 || 1` core-system checks in `inspection.js:112` and `inspectionUtils.js:33,71` with the system-ID constants.
   - **Fix later:** build the shared `src/game/utils` contraband module only when the contraband rules next change, or when an illegal mission good becomes tradeable. (78; Type & Constraint, Semantic Equivalence; downgraded in pushback)
 
+## Dead Code Summary
+
+This run looked for duplication, so the dead code below was found along the way; nobody did a complete dead-code sweep. knip (`npm run all`) catches unused files and exports, but it cannot see object properties that nothing reads, which is where most of this lives. Each item was checked against ba89fbc during pushback.
+
+**Unreferenced code**
+- `MISSION_CONFIG.TYPES` (`constants.js:578`), and the `fetch`/`intel` branches in `completeMission` and `getCompletableMissions`. Git history shows these mission types were never generated (I4).
+- `TradingSystem.calculateCargoUsed` (`game-trading.js:332`): only tests call it (I5).
+- `GameCoordinator.getTradeCargoUsed` (`game-coordinator.js:840`): nothing calls it (I5).
+- `NavigationSystem.calculateDistanceFromSol` (`game-navigation.js:34-37`): nothing calls it (S3).
+
+**Constants and data that nothing reads**
+- Nine tables in `constants.js`: `BASE_SUCCESS_RATES`, `COSTS_AND_DAMAGE`, `QUIRK_UPGRADE_BONUSES`, `FINE_AMOUNTS`, `SUCCESS_RATES`, `REPUTATION_CHANGES`, `FAILURE_CHANCES`, `REPAIR_OPTIONS`, `SCALING_FACTORS`. The only references are `// Uses …` comments (S6).
+- `OUTCOME_VALUES.ACCEPT_DEMAND_CARGO_PERCENT` (`constants.js:1471`) (I9).
+- `UI_CONFIG.DEFAULT_VALUES.SHIP_CONDITION`, `.FUEL` and `.SHIP_NAME` (S5).
+- `npc-data.js` `tierBenefits.*.discount` and `tierBenefits.*.benefit`. The validator only checks that `tierBenefits` exists (S8).
+
+**Referenced code that can never do anything**
+- **The refuel-discount path.** No NPC has `discountService: 'refuel'`, so `RefuelPanel.jsx:44-62` (the best-discount lookup), `calculateDiscountedRefuelCost` (`refuelUtils.js:29-36`, used only by RefuelPanel) and the `discount` parameter of `RefuelManager.refuel` always see a discount of 0. The I7 rounding mismatch is unreachable for the same reason.
+  - Removing this path changes no behaviour.
+  - But I7 plans a `getBestServiceDiscount` in the manager that covers refuel too. Decide whether refuel discounts are planned before deleting it.
+- **Discount services that are declared but never applied.** `getServiceDiscount` is called only for `refuel`, `repair` and `intel`.
+  - Five NPCs' `discountService` values are never read:
+    - Wei Chen, Dr Sarah Kim and Station Master Kowalski: `docking`.
+    - Marcus Cole: `debt`.
+    - Zara Osman: `trade`.
+  - Father Okonkwo's `medical` is never read either. All of his tier discounts are 0 anyway.
+  - Nothing in play changes. Either delete these values or implement the services, depending on whether they're planned.
+
 ## Type and Constraint Equivalence Notes
 
 | Concept | Location A | Location B | Relationship | Risk | Recommendation |
