@@ -26,6 +26,10 @@ failure notice when they next dock.
 Possible fix: queue a notice and call `markDirty()`, the same way
 `checkMissionDeadlines` does.
 
+Update 2026-11-30: the encounter Outcome panel now lists "Job failed: <title>
+(its cargo is gone)" (commit 31b7f496). The missing `markDirty()` and the
+missing station notice are still open.
+
 Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
 
 ## Cargo-loss mission failures skip some penalties
@@ -480,3 +484,55 @@ Found during UAT on 2026-11-29.
 withholding (also F3 in uat/2026-11-25-uat-retirement-notes.md).
 
 Found during UAT on 2026-11-29.
+
+## Wealthy passenger tips can repeat on one ride
+
+`passenger_wealthy_tip` (src/game/data/narrative-events.js) fires at 50% on
+every dock with a wealthy passenger aboard, with only a 5-day cooldown, and
+pays ₡500. One ₡171 fare tipped ₡500 at an intermediate stop and again at the
+destination. Four tips in about 30 days. Consider once per passenger.
+
+Found during UAT on 2026-11-30 (uat/2026-11-30-uat-retirement-notes.md).
+
+## Reloading the page escapes an open encounter
+
+Encounters are not saved, so refreshing during a pirate or customs encounter
+drops it with no cost. Seen at L 726-8 on day 73.
+
+Found during UAT on 2026-11-30.
+
+## Missed Cole check-ins are silent
+
+Missing a check-in raises Cole's attention (0 → 10) with no message. It's visible
+only on the next Finance visit. Nothing reminds the player that a check-in is due.
+
+Found during UAT on 2026-11-30.
+
+## Market Data says "N days old" for live prices
+
+`recalculatePricesForKnownSystems` (src/game/state/managers/trading.js)
+refreshes every known system's prices daily, so Info Broker → Market Data is a
+free live feed while labelled "33 days old". It also undercuts the ₡100
+System Intelligence purchase. Separately, Market Data showed Sol electronics
+at 81 while Sol's Trade panel showed 18–23 (electronics is restricted at Sol).
+Unverified cause.
+
+Found during UAT on 2026-11-30.
+
+## Tanaka hints don't say what they need
+
+`dock_barnards_pre_tanaka` says "visit more systems" without the number (10),
+and nothing on screen counts visited systems. Tanaka's "Bring supplies"
+doesn't name the goods (5 electronics or medicine), and nothing says the
+donated goods are unpaid.
+
+Found during UAT on 2026-11-30.
+
+## Station sub-panels clip a wrapped station title
+
+When a long station name wraps ("Barnard's Star Station"), Trade, the dialogue
+and other sub-panels cover its second line, and the station's × shows beside
+the sub-panel's ×.
+
+Found during UAT on 2026-11-30.
+
