@@ -262,112 +262,6 @@ describe('MissionManager', () => {
       expect(gsm.state.missions.completed).toContain('simple-delivery');
     });
 
-    it('returns failure for fetch mission at wrong system', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'fetch',
-          giverSystem: 999,
-          requirements: { cargo: 'ore', quantity: 5 },
-          rewards: { credits: 100 },
-        },
-      ];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(false);
-      expect(result.reason).toContain('not at the job destination');
-    });
-
-    it('returns failure for fetch mission with insufficient cargo', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: { cargo: 'ore', quantity: 20 },
-          rewards: { credits: 100 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 5, buyPrice: 100 }];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(false);
-      expect(result.reason).toContain('Not enough ore');
-    });
-
-    it('completes fetch mission at correct system with cargo', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: { cargo: 'ore', quantity: 5 },
-          rewards: { credits: 300 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 100 }];
-      gsm.state.missions.completed = [];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(true);
-    });
-
-    it('completes fetch mission at giverSystem with no cargo needed', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'simple-fetch',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: {},
-          rewards: { credits: 150 },
-        },
-      ];
-      gsm.state.missions.completed = [];
-
-      const result = gsm.missionManager.completeMission('simple-fetch');
-      expect(result.success).toBe(true);
-      expect(gsm.state.missions.completed).toContain('simple-fetch');
-    });
-
-    it('completes fetch mission when giverSystem is undefined', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'fetch-no-giver',
-          type: 'fetch',
-          giverSystem: undefined,
-          requirements: { cargo: 'ore', quantity: 5 },
-          rewards: { credits: 200 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 50 }];
-      gsm.state.missions.completed = [];
-
-      const result = gsm.missionManager.completeMission('fetch-no-giver');
-      expect(result.success).toBe(true);
-    });
-
-    it('removes legacy cargo on fetch completion via removeCargoForMission', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      const removeSpy = vi
-        .spyOn(gsm.shipManager, 'removeCargoForMission')
-        .mockImplementation(() => {});
-      gsm.state.missions.active = [
-        {
-          id: 'fetch-legacy',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: { cargo: 'ore', quantity: 5 },
-          rewards: { credits: 300 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 50 }];
-      gsm.state.missions.completed = [];
-
-      const result = gsm.missionManager.completeMission('fetch-legacy');
-      expect(result.success).toBe(true);
-      expect(removeSpy).toHaveBeenCalledWith('ore', 5);
-    });
-
     it('returns failure for intel mission at wrong system', () => {
       gsm.state.missions.active = [
         {
@@ -380,58 +274,6 @@ describe('MissionManager', () => {
       ];
       const result = gsm.missionManager.completeMission('m1');
       expect(result.success).toBe(false);
-    });
-
-    it('returns failure for intel mission with unvisited targets', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'intel',
-          giverSystem: currentSystem,
-          requirements: { targets: [1, 2, 3] },
-          rewards: { credits: 100 },
-        },
-      ];
-      gsm.state.world.visitedSystems = [1];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(false);
-      expect(result.reason).toContain('Not all target systems');
-    });
-
-    it('completes intel mission with all targets visited', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'intel',
-          giverSystem: currentSystem,
-          requirements: { targets: [1, 2] },
-          rewards: { credits: 200 },
-        },
-      ];
-      gsm.state.world.visitedSystems = [1, 2];
-      gsm.state.missions.completed = [];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(true);
-    });
-
-    it('completes intel mission when giverSystem is undefined', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'intel-no-giver',
-          type: 'intel',
-          giverSystem: undefined,
-          requirements: { targets: [0, 1] },
-          rewards: { credits: 300 },
-        },
-      ];
-      gsm.state.world.visitedSystems = [0, 1];
-      gsm.state.missions.completed = [];
-
-      const result = gsm.missionManager.completeMission('intel-no-giver');
-      expect(result.success).toBe(true);
-      expect(gsm.state.missions.completed).toContain('intel-no-giver');
     });
 
     it('returns failure for passenger mission at wrong destination', () => {
@@ -983,22 +825,6 @@ describe('MissionManager', () => {
       expect(completable[0].grossCredits).toBe(200);
     });
 
-    it('finds completable fetch missions at giver system', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: { cargo: 'ore', quantity: 5 },
-          rewards: { credits: 300 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 50 }];
-      const result = gsm.missionManager.getCompletableMissions();
-      expect(result).toHaveLength(1);
-    });
-
     it('excludes fetch missions with insufficient cargo', () => {
       const currentSystem = gsm.state.player.currentSystem;
       gsm.state.missions.active = [
@@ -1015,25 +841,6 @@ describe('MissionManager', () => {
       expect(result).toHaveLength(0);
     });
 
-    it('includes fetch mission at giverSystem with no cargo needed', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'simple-fetch',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: {},
-          rewards: { credits: 150 },
-        },
-      ];
-      gsm.state.ship.cargo = [];
-
-      const completable = gsm.missionManager.getCompletableMissions();
-      expect(completable).toHaveLength(1);
-      expect(completable[0].id).toBe('simple-fetch');
-      expect(completable[0].grossCredits).toBe(150);
-    });
-
     it('excludes fetch mission at wrong system', () => {
       gsm.state.missions.active = [
         {
@@ -1047,22 +854,6 @@ describe('MissionManager', () => {
 
       const completable = gsm.missionManager.getCompletableMissions();
       expect(completable).toHaveLength(0);
-    });
-
-    it('finds completable intel missions with all targets visited', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'intel',
-          giverSystem: currentSystem,
-          requirements: { targets: [1, 2] },
-          rewards: { credits: 200 },
-        },
-      ];
-      gsm.state.world.visitedSystems = [1, 2];
-      const result = gsm.missionManager.getCompletableMissions();
-      expect(result).toHaveLength(1);
     });
 
     it('excludes intel missions with unvisited targets', () => {

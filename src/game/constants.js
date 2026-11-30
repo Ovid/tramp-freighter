@@ -572,7 +572,6 @@ export const GAME_START_DATE = '2167-06-20';
  * Mission System Configuration
  */
 export const MISSION_CONFIG = {
-  TYPES: ['delivery', 'fetch', 'passenger', 'intel', 'special'],
   MAX_ACTIVE: 3,
   BOARD_SIZE: 6,
   BOARD_REFRESH_DAYS: 1,

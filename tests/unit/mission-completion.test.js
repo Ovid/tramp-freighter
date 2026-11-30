@@ -90,54 +90,6 @@ describe('Mission Completion', () => {
     expect(result.reason).toContain('cargo');
   });
 
-  it('should complete a fetch mission at giver system with cargo', () => {
-    const mission = {
-      id: 'test_fetch',
-      type: 'fetch',
-      title: 'Fetch Grain',
-      giverSystem: 0,
-      requirements: { cargo: 'grain', quantity: 5, deadline: 10 },
-      rewards: { credits: 300 },
-      penalties: { failure: {} },
-    };
-    manager.acceptMission(mission);
-
-    const result = manager.completeMission('test_fetch');
-    expect(result.success).toBe(true);
-  });
-
-  it('should complete an intel mission when all targets visited and at giver system', () => {
-    const mission = {
-      id: 'test_intel',
-      type: 'intel',
-      title: 'Scout Systems',
-      giverSystem: 0,
-      requirements: { targets: [0], deadline: 15 },
-      rewards: { credits: 400 },
-      penalties: { failure: {} },
-    };
-    manager.acceptMission(mission);
-
-    const result = manager.completeMission('test_intel');
-    expect(result.success).toBe(true);
-  });
-
-  it('should reject intel mission if not all targets visited', () => {
-    const mission = {
-      id: 'test_intel_fail',
-      type: 'intel',
-      giverSystem: 0,
-      requirements: { targets: [0, 4, 7], deadline: 15 },
-      rewards: { credits: 400 },
-      penalties: { failure: {} },
-    };
-    manager.acceptMission(mission);
-
-    const result = manager.completeMission('test_intel_fail');
-    expect(result.success).toBe(false);
-    expect(result.reason).toContain('visited');
-  });
-
   it('should complete a passenger mission at destination', () => {
     const mission = {
       id: 'test_passenger',

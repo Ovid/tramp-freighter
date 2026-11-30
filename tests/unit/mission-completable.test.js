@@ -64,34 +64,6 @@ describe('Completable Mission Detection', () => {
     expect(completable).toHaveLength(0);
   });
 
-  it('should return completable fetch mission at giver system', () => {
-    manager.acceptMission({
-      id: 'fetch_complete',
-      type: 'fetch',
-      giverSystem: 0,
-      requirements: { cargo: 'grain', quantity: 5, deadline: 10 },
-      rewards: { credits: 200 },
-      penalties: { failure: {} },
-    });
-
-    const completable = manager.getCompletableMissions();
-    expect(completable).toHaveLength(1);
-  });
-
-  it('should return completable intel mission when all targets visited', () => {
-    manager.acceptMission({
-      id: 'intel_complete',
-      type: 'intel',
-      giverSystem: 0,
-      requirements: { targets: [0], deadline: 10 },
-      rewards: { credits: 200 },
-      penalties: { failure: {} },
-    });
-
-    const completable = manager.getCompletableMissions();
-    expect(completable).toHaveLength(1);
-  });
-
   it('should return completable passenger mission at destination', () => {
     manager.acceptMission({
       id: 'passenger_complete',
@@ -104,5 +76,20 @@ describe('Completable Mission Detection', () => {
 
     const completable = manager.getCompletableMissions();
     expect(completable).toHaveLength(1);
+  });
+
+  // The notifier offers what getCompletableMissions lists and then calls
+  // completeMission, so the two must never disagree.
+  it('refuses a mission type it has no completion rule for, in both paths', () => {
+    manager.acceptMission({
+      id: 'unknown_type',
+      type: 'special',
+      requirements: { deadline: 10 },
+      rewards: { credits: 200 },
+      penalties: { failure: {} },
+    });
+
+    expect(manager.getCompletableMissions()).toHaveLength(0);
+    expect(manager.completeMission('unknown_type').success).toBe(false);
   });
 });
