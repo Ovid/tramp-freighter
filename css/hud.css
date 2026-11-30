@@ -1144,7 +1144,8 @@
   width: 100%;
   max-height: calc(100vh - var(--mobile-hud-height, 0px));
   overflow-y: auto;
-  background-color: var(--bg-overlay-darker);
+  /* Full-screen on a phone: anything see-through shows the map's labels */
+  background-color: var(--bg-panel);
   border-bottom: 1px solid var(--border-primary);
   padding: var(--section-padding);
   color: var(--color-primary);

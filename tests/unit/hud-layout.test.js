@@ -23,4 +23,12 @@ describe('desktop HUD layout', () => {
   it('keeps a gap between a row label and its value', () => {
     expect(rule('.hud-row')).toMatch(/gap:\s*\S+/);
   });
+
+  // The expanded HUD covers the phone screen; at 50% black the star labels
+  // and the camera toolbar showed through its text.
+  it('expanded mobile HUD is opaque', () => {
+    expect(rule('.mobile-hud-expanded')).toMatch(
+      /background-color:\s*var\(--bg-panel\)/
+    );
+  });
 });
