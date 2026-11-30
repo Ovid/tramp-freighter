@@ -127,7 +127,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
           <h3>Your Position</h3>
           <div className="status-grid">
             <div className="status-item">
-              <span className="status-label">Cargo Value:</span>
+              <span className="status-label">Est. market value:</span>
               <span className="status-value">
                 ₡{calculateCargoValue(cargo).toLocaleString()}
               </span>

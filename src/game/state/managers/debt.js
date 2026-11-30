@@ -4,6 +4,7 @@ import {
   MISSION_CONFIG,
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
+import { cargoValue } from '@game/utils/cargo-space.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
@@ -127,13 +128,8 @@ export class DebtManager extends BaseManager {
     const debt = this.getDebt();
 
     // Estimate cargo liquidation value
-    const cargo = this.capabilities.getShipCargo();
-    const cargoValue = (cargo || []).reduce(
-      (sum, stack) => sum + stack.qty * stack.buyPrice,
-      0
-    );
-
-    const netWorth = credits + cargoValue - debt;
+    const netWorth =
+      credits + cargoValue(this.capabilities.getShipCargo()) - debt;
     const calculated = Math.round(
       netWorth * COLE_DEBT_CONFIG.NET_WORTH_DRAW_PERCENT
     );

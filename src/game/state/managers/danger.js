@@ -8,6 +8,7 @@ import {
   RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
+import { cargoValue } from '@game/utils/cargo-space.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 
 import { BaseManager } from './base-manager.js';
@@ -153,11 +154,11 @@ export class DangerManager extends BaseManager {
 
     let probability = ZONES[zone].pirateChance;
 
-    const cargoValue = this.calculateCargoValue(gameState.ship.cargo);
+    const holdValue = this.calculateCargoValue(gameState.ship.cargo);
 
-    if (cargoValue >= HIGH_VALUE_THRESHOLD) {
+    if (holdValue >= HIGH_VALUE_THRESHOLD) {
       probability *= HIGH_VALUE_MULTIPLIER;
-    } else if (cargoValue >= LOW_VALUE_THRESHOLD) {
+    } else if (holdValue >= LOW_VALUE_THRESHOLD) {
       probability *= LOW_VALUE_MULTIPLIER;
     }
 
@@ -194,9 +195,7 @@ export class DangerManager extends BaseManager {
    * @returns {number} Total cargo value in credits
    */
   calculateCargoValue(cargo) {
-    return cargo.reduce((total, item) => {
-      return total + (item.qty || 0) * (item.buyPrice || 0);
-    }, 0);
+    return cargoValue(cargo);
   }
 
   // ========================================================================

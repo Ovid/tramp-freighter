@@ -6,6 +6,7 @@ import {
   THREAT_ESCALATION_DEFAULT,
   THREAT_LEVEL_CONFIG,
 } from '@game/constants.js';
+import { cargoValue } from '@game/utils/cargo-space.js';
 
 /**
  * Calculate karma modifier for success rates.
@@ -25,16 +26,12 @@ export function calculateKarmaModifier(karma) {
  * @returns {string} 'dangerous' | 'strong' | 'moderate' | 'weak'
  */
 export function determineThreatLevel(gameState) {
-  const cargoValue = gameState.ship.cargo.reduce(
-    (total, item) => total + item.qty * item.buyPrice,
-    0
-  );
+  const holdValue = cargoValue(gameState.ship.cargo);
   const hullCondition = gameState.ship.hull;
   const outlawRep = gameState.player.factions.outlaws;
 
-  if (cargoValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS)
-    return 'dangerous';
-  if (cargoValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
+  if (holdValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS) return 'dangerous';
+  if (holdValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
   if (hullCondition < THREAT_LEVEL_CONFIG.HULL_CRITICAL) return 'strong';
   if (hullCondition < THREAT_LEVEL_CONFIG.HULL_WARNING) return 'moderate';
   if (outlawRep > THREAT_LEVEL_CONFIG.OUTLAW_REP_STRONG) return 'strong';

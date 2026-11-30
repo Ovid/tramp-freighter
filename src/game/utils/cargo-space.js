@@ -27,3 +27,16 @@ export function passengerCargoUsed(activeMissions) {
 export function hasTradeCargo(cargo) {
   return (cargo ?? []).some((stack) => stack.qty > 0);
 }
+
+/**
+ * What the hold cost to fill: Σ qty × buyPrice. A stack with no recorded buy
+ * price counts as 0, so one bad stack never turns the total into NaN.
+ *
+ * @returns {number}
+ */
+export function cargoValue(cargo) {
+  return (cargo ?? []).reduce(
+    (total, stack) => total + (stack.qty || 0) * (stack.buyPrice || 0),
+    0
+  );
+}
