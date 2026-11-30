@@ -31,6 +31,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     expect(game.state.player.credits).toBe(75);
     expect(result).toEqual({
       salvageMessages: [],
+      creditsPaid: 30,
       fineAddedToDebt: 0,
       failedJobs: [],
     });

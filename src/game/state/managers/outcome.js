@@ -16,21 +16,22 @@ import { BaseManager } from './base-manager.js';
 export class OutcomeManager extends BaseManager {
   /**
    * Returns what the player needs told beyond the costs and rewards:
-   * salvage that did not fit in the hold, the part of a fine they couldn't
+   * salvage that did not fit in the hold, the credits a cost actually took
+   * (less than asked when they couldn't cover it), the part of a fine they couldn't
    * pay (it went onto the debt), and the titles of jobs that failed
    * because their cargo was lost.
    *
    * @param {Object} outcome - { costs?, rewards? } from a resolver or a
    *   narrative choice's effects
-   * @returns {{ salvageMessages: string[], fineAddedToDebt: number, failedJobs: string[] }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[] }}
    */
   apply(outcome) {
     const caps = this.capabilities;
     const state = caps.getState();
     const salvageMessages = [];
-    const { fineAddedToDebt, failedJobs } = outcome.costs
+    const { creditsPaid, fineAddedToDebt, failedJobs } = outcome.costs
       ? this.applyCosts(outcome.costs, state)
-      : { fineAddedToDebt: 0, failedJobs: [] };
+      : { creditsPaid: 0, fineAddedToDebt: 0, failedJobs: [] };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -66,11 +67,12 @@ export class OutcomeManager extends BaseManager {
 
     caps.markDirty();
 
-    return { salvageMessages, fineAddedToDebt, failedJobs };
+    return { salvageMessages, creditsPaid, fineAddedToDebt, failedJobs };
   }
 
   applyCosts(costs, state) {
     const caps = this.capabilities;
+    let creditsPaid = 0;
     let fineAddedToDebt = 0;
     let failedJobs = [];
 
@@ -89,17 +91,14 @@ export class OutcomeManager extends BaseManager {
 
     if (costs.credits) {
       const currentCredits = state.player.credits;
-      if (costs.isFine) {
-        // Fines take what the player has; the rest is added to the debt.
-        const paid = Math.min(currentCredits, costs.credits);
-        const unpaid = costs.credits - paid;
-        caps.updateCredits(currentCredits - paid);
-        if (unpaid > 0) {
-          caps.updateDebt(state.player.debt + unpaid);
-          fineAddedToDebt = unpaid;
-        }
-      } else {
-        caps.updateCredits(Math.max(0, currentCredits - costs.credits));
+      // A cost takes what the player has. A fine's unpaid rest goes onto
+      // the debt; any other cost's unpaid rest is waived.
+      creditsPaid = Math.min(currentCredits, costs.credits);
+      caps.updateCredits(currentCredits - creditsPaid);
+      const unpaid = costs.credits - creditsPaid;
+      if (costs.isFine && unpaid > 0) {
+        caps.updateDebt(state.player.debt + unpaid);
+        fineAddedToDebt = unpaid;
       }
     }
 
@@ -153,7 +152,7 @@ export class OutcomeManager extends BaseManager {
       caps.modifyAllPassengerSatisfaction(-costs.passengerSatisfaction);
     }
 
-    return { fineAddedToDebt, failedJobs };
+    return { creditsPaid, fineAddedToDebt, failedJobs };
   }
 
   /**

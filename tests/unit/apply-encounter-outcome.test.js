@@ -240,6 +240,16 @@ describe('applyEncounterOutcome', () => {
       expect(result.fineAddedToDebt).toBe(645);
     });
 
+    // A non-fine credit cost the player can't cover takes only what they
+    // have, so the outcome screen must report that, not the full cost.
+    it('reports the credits actually paid for an unaffordable cost', () => {
+      gsm.state.player.credits = 40;
+
+      const result = gsm.applyEncounterOutcome({ costs: { credits: 75 } });
+
+      expect(result.creditsPaid).toBe(40);
+    });
+
     it('does not increase debt when credits fully cover the fine', () => {
       const state = gsm.state;
       state.player.credits = 2000;

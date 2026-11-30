@@ -11,6 +11,8 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
  * @param {Object} [applied] - What applying the outcome actually did
+ * @param {number} [applied.creditsPaid] - Credits the cost actually took,
+ *   which is less than the cost when the player couldn't cover it
  * @param {number} [applied.fineAddedToDebt] - Part of a fine the player
  *   couldn't pay, which went onto the debt
  * @param {string[]} [applied.failedJobs] - Jobs failed because their cargo
@@ -21,7 +23,7 @@ export function transformOutcomeForDisplay(
   rawOutcome,
   encounterType,
   choice,
-  { fineAddedToDebt = 0, failedJobs = [] } = {}
+  { creditsPaid, fineAddedToDebt = 0, failedJobs = [] } = {}
 ) {
   const resourceChanges = {};
 
@@ -41,10 +43,11 @@ export function transformOutcomeForDisplay(
     resourceChanges.cargo = -costs.cargoPercent;
   }
 
-  // Credit costs (negative)
-  if (costs.credits) {
-    resourceChanges.credits =
-      (resourceChanges.credits || 0) - (costs.credits - fineAddedToDebt);
+  // Credit costs (negative). Without an applied result (the outcome was
+  // only previewed), assume the full cost was paid.
+  const paid = creditsPaid ?? (costs.credits ?? 0) - fineAddedToDebt;
+  if (paid > 0) {
+    resourceChanges.credits = -paid;
   }
   if (fineAddedToDebt > 0) {
     resourceChanges.debt = fineAddedToDebt;
