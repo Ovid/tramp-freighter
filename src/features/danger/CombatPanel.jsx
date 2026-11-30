@@ -269,9 +269,7 @@ export function CombatPanel({
                 </div>
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
-                  <span className="outcome-text">
-                    Take hull damage (-20%)
-                  </span>
+                  <span className="outcome-text">Take hull damage (-20%)</span>
                 </div>
               </div>
             </button>

@@ -13,7 +13,9 @@ const body = (selector) => {
   return match[1];
 };
 const hudColor = (bar) =>
-  body(`.${bar}`).match(/background-color:\s*([^;]+);/)[1].trim();
+  body(`.${bar}`)
+    .match(/background-color:\s*([^;]+);/)[1]
+    .trim();
 
 describe('repair panel condition bars match the HUD', () => {
   it.each(['hull-bar', 'engine-bar', 'life-support-bar'])('%s', (bar) => {
