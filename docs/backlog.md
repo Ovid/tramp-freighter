@@ -609,17 +609,6 @@ says to round at the calculation layer.
 
 Found during /agentic-dedup on 2026-11-30.
 
-## Starmap engine reads game state directly
-
-`updateConnectionColors` in `src/game/engine/wormholes.js` reads
-`gameStateManager.state.player.currentSystem` and `.state.ship.fuel` instead of
-going through coordinator getters. Lint only bans `getState()`, so this
-bypass is not caught. The parameter name dates from the GameStateManager era.
-See also the dedup report finding I1, which wants this function to use
-`previewJump`.
-
-Found during /agentic-dedup on 2026-11-30.
-
 ## Danger warning hand-builds a partial game state
 
 `DangerWarningDialog.jsx` builds `{player:{factions}, ship:{cargo, engine,
