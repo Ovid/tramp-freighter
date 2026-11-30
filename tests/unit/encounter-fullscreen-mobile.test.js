@@ -30,7 +30,7 @@ describe('Encounter panels mobile override consolidated in variables.css', () =>
 
   it('.panel-base should have mobile fullscreen override', () => {
     expect(css).toMatch(
-      /@media\s*\(max-width:\s*600px\)\s*\{[^}]*\.panel-base\s*\{/s
+      /@media\s*\(max-width:\s*600px\)\s*{[^}]*\.panel-base[^{]*\{/s
     );
   });
 

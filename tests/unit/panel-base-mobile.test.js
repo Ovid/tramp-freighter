@@ -13,7 +13,7 @@ describe('.panel-base mobile treatment', () => {
 
   it('should set solid background on mobile .panel-base', () => {
     const mobileSection = css.match(
-      /@media\s*\(max-width:\s*600px\)\s*\{[^}]*\.panel-base\s*\{([^}]*)\}/s
+      /@media\s*\(max-width:\s*600px\)\s*\{[^}]*\.panel-base[^{]*\{([^}]*)\}/s
     );
     expect(mobileSection).not.toBeNull();
     expect(mobileSection[1]).toContain('background-color');
@@ -21,7 +21,7 @@ describe('.panel-base mobile treatment', () => {
 
   it('should use --mobile-hud-height for top position on mobile .panel-base', () => {
     const mobileSection = css.match(
-      /@media\s*\(max-width:\s*600px\)\s*\{[^}]*\.panel-base\s*\{([^}]*)\}/s
+      /@media\s*\(max-width:\s*600px\)\s*\{[^}]*\.panel-base[^{]*\{([^}]*)\}/s
     );
     expect(mobileSection).not.toBeNull();
     expect(mobileSection[1]).toContain('--mobile-hud-height');

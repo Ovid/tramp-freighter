@@ -440,3 +440,43 @@ problem or an expected migration step needs deciding before switching them to
 `console.warn`.
 
 Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
+
+## Encounter panels are not full-screen on mobile
+
+`.panel-base` encounter panels (`#pirate-encounter-panel`, `#combat-panel`,
+`#negotiation-panel`, `#outcome-panel`, …) size themselves with id-level
+900px rules (`width: 90vw; max-width: 700px`), which beat the class-only
+`.panel-base` mobile rule in `css/variables.css`. On a phone they sit at
+90vw against the left edge instead of full-screen.
+`tests/unit/encounter-fullscreen-mobile.test.js` claims they "inherit mobile
+fullscreen from the .panel-base rule". They don't. They also keep a higher
+z-index on purpose (`tests/unit/danger-warning-mobile-zindex.test.js`), so
+adding their ids to the `.panel-base` mobile rule needs care. Their
+`h2 { padding: 10px }` rules also outrank the shared
+`.close-btn + h2` title padding.
+
+Found during UAT on 2026-11-29 (uat/2026-11-29-uat-retirement-notes.md).
+
+## Pirate tribute takes client mission cargo with no consequence
+
+The 20% cargo tribute removes mission cargo as well (7 → 6 prohibited tech),
+but the delivery still pays in full. Either tribute should spare client cargo,
+or a short delivery should cost something.
+
+Found during UAT on 2026-11-29.
+
+## Rumors point at stations off the wormhole network
+
+An Epsilon Eridani rumor said "grain prices are pretty good at L 674-15".
+L 674-15 has no wormhole connections, so the tip can't be acted on. At
+CD-40 9712 the dockworker announced a medicine spike "at CD-40 9712", the
+station the player is already docked at.
+
+Found during UAT on 2026-11-29.
+
+## Cole's day-30 message contradicts Finance
+
+"The lien on your trades just got heavier" fires while Finance still shows 5%
+withholding (also F3 in uat/2026-11-25-uat-retirement-notes.md).
+
+Found during UAT on 2026-11-29.

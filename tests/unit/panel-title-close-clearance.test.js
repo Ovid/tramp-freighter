@@ -1,0 +1,47 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+
+// Panels render <button class="close-btn"> just before their <h2>. Long
+// titles ("SHIP STATUS — <ship name>") ran up against the pinned ×, and on
+// mobile the × looked like part of the wrapped title. Trade and Repair had
+// each patched this with their own padding-right.
+describe('Panel titles keep clear of the close button', () => {
+  const variables = readFileSync(resolve('css/variables.css'), 'utf-8');
+
+  it('reserves room for the × on both sides of a panel title', () => {
+    const rules = [
+      ...variables.matchAll(/\.close-btn \+ h2\s*\{([^}]*)\}/g),
+    ].map((m) => m[1]);
+    expect(
+      rules.some((r) =>
+        /padding-inline:\s*calc\(\s*var\(--close-button-size\)/.test(r)
+      )
+    ).toBe(true);
+  });
+
+  // Media queries add no specificity, so the mobile rule must come after
+  // the base rule or the base 34px wins on phones too.
+  it('widens the reserve to the 44px touch target on mobile', () => {
+    const base = variables.search(
+      /\.close-btn \+ h2\s*\{[^}]*padding-inline:\s*calc/
+    );
+    const mobile = variables.search(
+      /\.close-btn \+ h2\s*\{[^}]*padding-inline:\s*44px/
+    );
+    expect(base).toBeGreaterThan(-1);
+    expect(mobile).toBeGreaterThan(base);
+    const before = variables.slice(0, mobile);
+    expect(before.lastIndexOf('@media (max-width: 600px)')).toBeGreaterThan(
+      base
+    );
+  });
+
+  it('leaves no per-panel title padding that would override the shared rule', () => {
+    for (const file of ['css/panel/trade.css', 'css/panel/repair.css']) {
+      const css = readFileSync(resolve(file), 'utf-8');
+      const h2Rules = [...css.matchAll(/#[\w-]+ h2\s*\{([^}]*)\}/g)];
+      h2Rules.forEach((m) => expect(m[1]).not.toMatch(/padding-right/));
+    }
+  });
+});

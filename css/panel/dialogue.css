@@ -306,6 +306,12 @@
    translate above would override that mid-animation and push the panel
    half off screen, so fade only */
 @media (max-width: 600px) {
+  /* Undo the 900px cap above so the variables.css full-screen override holds */
+  .dialogue-panel {
+    width: 100%;
+    max-width: none;
+  }
+
   .dialogue-panel.visible {
     animation-name: dialogueFadeInMobile;
   }

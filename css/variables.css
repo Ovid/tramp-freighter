@@ -14,7 +14,7 @@
   --color-black: #000000;
 
   /* Background Colors */
-  --bg-panel: rgba(0, 0, 0, 0.95);
+  --bg-panel: rgb(0, 0, 0);
   --bg-section-primary: rgba(255, 0, 0, 0.05);
   --bg-section-secondary: rgba(255, 170, 0, 0.05);
   --bg-section-success: rgba(0, 255, 136, 0.05);
@@ -234,9 +234,12 @@
   }
 }
 
-/* Mirrors .centered-panel mobile override — kept separate due to .panel-base visibility logic */
+/* Mirrors .centered-panel mobile override — kept separate due to .panel-base visibility logic.
+   Station panels that size themselves by id are named so the id width loses. */
 @media (max-width: 600px) {
-  .panel-base {
+  .panel-base,
+  #upgrades-panel,
+  #cargo-manifest-panel {
     position: fixed;
     top: var(--mobile-hud-height, 0px);
     left: 0;
@@ -245,7 +248,7 @@
     max-height: none;
     transform: none;
     border-radius: 0;
-    background-color: rgba(0, 0, 0, 1);
+    background-color: var(--bg-panel);
     padding-top: var(--panel-padding, 20px);
     overflow-y: auto;
     z-index: var(--z-panel-fullscreen);
@@ -253,9 +256,7 @@
 }
 
 /* Consolidated mobile full-screen override for panels that do NOT use .panel-base.
-   Panels using .panel-base already get fullscreen treatment from the rule above.
-   Uses fully opaque black (not var(--bg-panel) at 0.95) to prevent
-   starmap bleed-through on small screens. */
+   Panels using .panel-base already get fullscreen treatment from the rule above. */
 @media (max-width: 600px) {
   #refuel-panel,
   #trade-panel,
@@ -278,7 +279,7 @@
     overflow-y: auto;
     padding-top: var(--panel-padding, 20px);
     z-index: var(--z-panel-fullscreen);
-    background-color: rgba(0, 0, 0, 1);
+    background-color: var(--bg-panel);
   }
 }
 
@@ -293,6 +294,21 @@
   padding: var(--close-button-padding);
   line-height: 1;
   transition: var(--transition-fast);
+}
+
+/* Panels put the pinned × just before their title; mirrored padding keeps
+   a long title clear of it and still centered */
+.close-btn + h2 {
+  padding-inline: calc(
+    var(--close-button-size) + 2 * var(--close-button-padding)
+  );
+}
+
+/* Matches the 44px touch-target × above; it must follow the base rule */
+@media (max-width: 600px) {
+  .close-btn + h2 {
+    padding-inline: 44px;
+  }
 }
 
 .section-base {
