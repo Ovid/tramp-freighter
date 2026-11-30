@@ -314,9 +314,7 @@ export function TradePanel({ onClose }) {
 
                     <div className="stack-actions">
                       {stack.missionId ? (
-                        <span className="mission-cargo-label">
-                          Mission Cargo
-                        </span>
+                        <span className="mission-cargo-label">Job Cargo</span>
                       ) : (
                         hasMarket && (
                           <>

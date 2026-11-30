@@ -113,7 +113,7 @@ export function CargoStoragePicker({
                   </div>
                 ) : (
                   <span className="mission-cargo-label">
-                    Mission Cargo (cannot be stored)
+                    Job Cargo (cannot be stored)
                   </span>
                 )}
               </div>

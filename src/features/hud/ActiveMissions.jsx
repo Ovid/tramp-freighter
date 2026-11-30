@@ -45,7 +45,7 @@ export function ActiveMissions() {
 
   return (
     <div className="active-missions-hud">
-      <h2>Active Missions</h2>
+      <h2>Active Jobs</h2>
       {tanakaMission && (
         <div className="mission-hud-item quest-mission">
           <span className="mission-hud-quest-label">Quest</span>
@@ -103,14 +103,14 @@ export function ActiveMissions() {
         isOpen={!!missionToAbandon}
         onConfirm={handleAbandonConfirm}
         onCancel={() => setMissionToAbandon(null)}
-        title="Abandon Mission?"
+        title="Abandon Job?"
         message={
           missionToAbandon
-            ? `Abandon "${missionToAbandon.title}"? This will mark the mission as failed and apply any penalties.`
+            ? `Abandon "${missionToAbandon.title}"? This will mark the job as failed and apply any penalties.`
             : ''
         }
         confirmText="Abandon"
-        cancelText="Keep Mission"
+        cancelText="Keep Job"
       />
     </div>
   );

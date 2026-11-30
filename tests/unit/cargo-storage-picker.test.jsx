@@ -59,7 +59,7 @@ describe('CargoStoragePicker', () => {
     ]);
     renderPicker('store');
     expect(
-      screen.getByText('Mission Cargo (cannot be stored)')
+      screen.getByText('Job Cargo (cannot be stored)')
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Sealed Containers/ })

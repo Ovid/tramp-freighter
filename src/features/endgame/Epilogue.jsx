@@ -69,7 +69,7 @@ export function Epilogue({ onCreditsComplete }) {
                 <span>₡{stats.creditsEarned.toLocaleString()}</span>
               </div>
               <div className="stat-row">
-                <span>Missions completed:</span>
+                <span>Jobs completed:</span>
                 <span>{stats.missionsCompleted}</span>
               </div>
               <div className="stat-row">
