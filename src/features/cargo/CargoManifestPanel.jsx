@@ -84,7 +84,9 @@ export function CargoManifestPanel({ onClose }) {
           </div>
           <div className="cargo-manifest-detail">
             <span className="detail-label">Purchase price:</span>
-            <span className="detail-value">₡{cargoEntry.buyPrice}/unit</span>
+            <span className="detail-value">
+              ₡{cargoEntry.buyPrice ?? 0}/unit
+            </span>
           </div>
           <div className="cargo-manifest-detail">
             <span className="detail-label">Purchased:</span>

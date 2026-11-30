@@ -113,6 +113,22 @@ describe('DevAdminPanel', () => {
 
       expect(getByText('ore: 3 @ ₡10')).toBeTruthy();
     });
+
+    // The game counts a missing buy price as 0 everywhere else
+    it('shows a stack with no recorded buy price at ₡0 in both holds', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      game.addUpgrade('smuggler_panels');
+      game.updateCargo([{ good: 'grain', qty: 2 }]);
+      game.updateHiddenCargo([{ good: 'ore', qty: 3 }]);
+
+      const wrapper = createWrapper(game);
+      const { getByText } = render(<DevAdminPanel onClose={() => {}} />, {
+        wrapper,
+      });
+
+      expect(getByText('grain: 2 @ ₡0')).toBeTruthy();
+      expect(getByText('ore: 3 @ ₡0')).toBeTruthy();
+    });
   });
 
   describe('NPC Reputation section', () => {

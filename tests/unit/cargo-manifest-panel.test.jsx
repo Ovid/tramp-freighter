@@ -124,6 +124,7 @@ describe('CargoManifestPanel', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
     expect(screen.getByText('₡0')).toBeTruthy();
+    expect(screen.getByText('₡0/unit')).toBeTruthy();
     expect(screen.getAllByText('₡500').length).toBe(2);
   });
 

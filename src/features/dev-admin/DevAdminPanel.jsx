@@ -803,7 +803,7 @@ export function DevAdminPanel({ onClose }) {
           {currentCargo.length > 0 ? (
             currentCargo.map((item, idx) => (
               <div key={idx} className="dev-admin-cargo-item">
-                {item.good}: {item.qty} @ ₡{item.buyPrice}
+                {item.good}: {item.qty} @ ₡{item.buyPrice ?? 0}
               </div>
             ))
           ) : (
@@ -815,7 +815,7 @@ export function DevAdminPanel({ onClose }) {
               {hiddenCargo.length > 0 ? (
                 hiddenCargo.map((item, idx) => (
                   <div key={idx} className="dev-admin-cargo-item hidden">
-                    {item.good}: {item.qty} @ ₡{item.buyPrice}
+                    {item.good}: {item.qty} @ ₡{item.buyPrice ?? 0}
                   </div>
                 ))
               ) : (

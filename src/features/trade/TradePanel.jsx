@@ -277,7 +277,7 @@ export function TradePanel({ onClose }) {
                 const currentPrice = currentSystemPrices[stack.good];
                 const profit = calculateProfit(stack, currentPrice);
 
-                let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice} ₡/unit`;
+                let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
 
                 if (
                   stack.buySystem !== undefined &&
@@ -404,7 +404,7 @@ export function TradePanel({ onClose }) {
                     const currentPrice = currentSystemPrices[stack.good];
                     const profit = calculateProfit(stack, currentPrice);
 
-                    let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice} ₡/unit`;
+                    let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
 
                     if (
                       stack.buySystem !== undefined &&
