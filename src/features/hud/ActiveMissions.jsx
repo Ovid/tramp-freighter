@@ -30,8 +30,13 @@ export function ActiveMissions() {
   const [missionToAbandon, setMissionToAbandon] = useState(null);
   const game = useGame();
 
-  // Subscribe to quest changes so we re-render when Tanaka quest updates
+  // The Tanaka hint reads quest stage plus the ship, debt, credit and trust
+  // requirements of the next stage, so any of those changing must re-render.
   useGameEvent(EVENT_NAMES.QUEST_CHANGED);
+  useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  useGameEvent(EVENT_NAMES.DEBT_CHANGED);
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const tanakaMission = game.getTanakaMissionDisplay();
 
   if (!missions?.active?.length && !tanakaMission) return null;
