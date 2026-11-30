@@ -168,3 +168,72 @@ Session 2 (resumed from handoff). The old Chrome tab group was gone, so a new ta
 
 STATE: Alpha Centauri, docked, day 200 (2168-01-06). ₡1,725, debt ₡2,146 (attention 10, paid this period), hull 96, engine 98,
 LS 92, fuel 53, cargo 0/50. Tanaka 3/5. Next: L 143-23 → L 145-141 (4/5) → CD-40 9712 (5/5); Ross 780 as fallback.
+
+## 2026-11-30:13-00 → 13-33 · HUD 2168-01-06 → 2168-05-13 (D13 done, E–H, wrap-up)
+
+- ❌→✅ **Info Broker "Never visited"** for systems I had docked at. Market data older than 100 days is deleted, and the label then
+  claimed I'd never been there. Now "No price data" (infoBrokerUtils.js; two tests updated).
+- AC electronics ₡23 → L 143-23 ₡41: +₡1,947 ✅. L 145-141: **miss**. CD-40 9712: **4/5** ✅. Pirates ×2 → Surrender (20% grain) ✅.
+  Fuel cost is 10 + 2×LY by design, so a 2 LY hop costs 14%.
+- ✅ **Unverified item resolved:** "Sol electronics 81 vs 18" and my Sol medicine ₡25 intel vs ₡86 on arrival are both economic events.
+  Trade prices lock when you arrive; Market Data recalculates daily. An event that starts mid-stay shows in one and not the other.
+  The day-200 intel predated `medical_emergency_0_230`. Not a bug.
+- Sol medical emergency: AC medicine ₡29 → Sol ₡86: **+₡2,500**. Distress ×3 → Respond (+₡150 each); nothing drawn over the Outcome
+  panel after the fix ✅.
+- ❌→✅ **Negotiation panel with an empty hold** said "Pirate Demand: 20% of cargo … pay only 10% instead of 20%" after the pirate panel
+  had promised a credit demand cut to ₡75. Now shows "₡150-₡250" and "Reduced credit demand (₡75)"; the counter-proposal then cost
+  exactly ₡75 ✅ (NegotiationPanel.jsx; negotiation-empty-hold-text.test.jsx). The edit hot-swapped the component and the encounter
+  stayed open (no reload, no free escape).
+- **Ross 780: 5/5** ✅ **D13 PASS**. L 789-6 mining strike (tritium 98): Ross 780 → L 789-6 twice, **+₡4,655** and **+₡2,300**.
+- **G23 early: Pay All ₡2,175 on day 253 → debt 0** ✅; the debt-free narrative fired once. Total repaid: **₡11,875** on the ₡10,000 loan.
+- Dev Admin ⚙ overlaps the bottom-right of panels on mobile. It's dev-only, so not a finding.
+- **D15 ✅** "Took some searching…" → +₡3,000 (no Cole cut, debt 0), **Advanced Sensors**, trust 40 → 58 (lands one click late,
+  as known). ⚠️ After the claim the greeting repeats "You found all 5 samples… examines them carefully" (stage 2 greeting doesn't
+  check the claim) → backlog.
+- **E16 ✅** hull/engine 100 → offer → accept, +5 → 63 TRUSTED. "Give me a moment to run the diagnostics" ✅.
+  ❌→✅ The offer still ended "**Then we test.**" (9f559203 removed the flight but missed this line). Now "…then run the diagnostics."
+  A test guards both Stage 3 nodes (tanaka-stage3-no-test-promise.test.js).
+- **E17 ✅** Reopen at once → "The diagnostics came back clean." → claim +₡2,000, trust **85** (the plan predicted ~85).
+- **F18 ✅** four choices; "Tell me more about Yumi first." → accept/decline. Accept → trust 90 (Family). **F19 ✅** HUD "Deliver to Epsilon
+  Eridani". **F20 ✅** Vasquez "I have a message from Yuki Tanaka." → HUD "Return to Tanaka at Barnard's Star". (The "Message
+  delivered." toast fires on the choice click; it had gone by the time my scripted check ran.) **F21 ✅** claim → trust 100.
+- ❌→✅ **HUD said "Return to Tanaka" after the Stage 4 claim**, but she only repeated "15,000 credits". A blocked next stage now names
+  the missing requirement in Tanaka's own order: "Earn ₡15,000", "Repair engine to 90%", "Repair hull to 80%", "Pay off Cole's debt".
+  `getUnmetRequirements` returns keys in that order and her hint reads the first, so the HUD and the hint can't disagree
+  (game-coordinator.js, quest-manager.js, tanaka-dialogue.js; tanaka-mission-display.test.js).
+- **G22 ✅** every reachable hint, one at a time, each matching the HUD: credits (₡11,521), engine (86%), hull (72%),
+  debt (borrowed ₡100 to test: "still in Cole's pocket"; repaid ₡100 + ₡10 early fee, warned). The rep hint can't be reached at
+  stage 5. Vasquez offers "Tanaka says she's ready when I am." while blocked ✅ and lists every requirement.
+  ❌→✅ "How **much** credits are we talking?" → "How many" (captain-vasquez.js).
+- ⚠️ Vasquez still greets with "I'm Vasquez - used to run freight…" after you've delivered Tanaka's letter → backlog.
+- Price volatility again: Sol tritium ₡64 → ₡50 in 8 days; Epsilon Eridani intel ₡35 → ₡47 on arrival.
+- Money: L 789-6 and L 726-8 strikes (Barnard's/Sol tritium → ₡98) took me to **₡15,843**.
+- **G24 ✅** ₡15,157 after repairs, debt 0, hull/engine 100. **G25 ✅** "Tell me about the final preparations." lists all requirements →
+  "I'm ready. Let's do this." → "Together." → **Range Extender** in ship upgrades.
+  ❌→✅ **Upgrades → Installed Upgrades didn't list the Range Extender** (Ship Status did). The card renderer only read the shop list.
+  Now reads quest upgrades too, with no price and no empty Effects block (UpgradesPanel.jsx; upgrades-panel-quest-upgrades.test.jsx).
+- **G26:** credits ₡15,157 before and after the whole ending. **Nothing is deducted.** Tanaka and Vasquez both call the ₡15,000
+  "fuel and supplies", so it reads like a cost, but it's only a gate → backlog (design call).
+- HUD drops the quest after Stage 5 (deliberate: `isTanakaQuestActive` stops at VICTORY_STAGE − 1). Tanaka's greeting offers the run.
+- **H27 ✅** "I'm ready for the Pavonis Run." → "Let's fly." → POINT OF NO RETURN. **H28 ✅** NOT YET → back at the station, stage 5,
+  no victory flag; the run restarts. Pre-run save kept as `uatrun__trampFreighterSave`.
+- **H29 ✅** 6 jump texts → "Arrive at Delta Pavonis". ❌→✅ That label wraps to two lines and touched the button's top and bottom
+  borders: endgame buttons had a fixed 50px height and no padding. They now grow from a 50px minimum (endgame.css;
+  endgame-button-height.test.js).
+- ⚠️ **Delta Pavonis distance:** the dialogue (×2), jump text and credits say **19.89 LY**; the star data gives **19.966** and the HUD shows
+  **20.0 LY**; the epilogue says "Twenty light-years". Left for the user (lore vs data) → backlog.
+- **H30 ✅** Epilogue: 4 sections (arrival, Tanaka at Family, reputation, "Neither saint nor villain" for karma 12). Debt can't vary
+  (Stage 5 needs 0). **H31 ✅** stats match the save: 2168-05-13, 24 systems, ₡75,098 earned, 38 jobs, 1 Trusted+, 1,028 units, 76 jumps.
+- **H32 ✅** credits fade in; real Space pauses (button → Play) and resumes; Escape skips to the post-credits station.
+- **H33 ✅** "Delta Pavonis Colony", Yumi Tanaka (Colony Director, WARM). Her greeting escalates each visit ("Do you just… live in
+  menus?", "I'm an NPC in a post-credits scene… Go outside."). Return to Title ✅. No ×, by design.
+- **H34 ✅** reload → Continue → orbit at Delta Pavonis; System Info "Off the wormhole network / No wormhole connections";
+  Dock → post-credits colony again. Sensible: not stuck, and the game knows it's over. (Odd: Security Level "Dangerous".)
+- **Overflow sweep, vertical:** `ovfv()` now flags buttons/badges whose text is taller than the box. The horizontal `ovf()` missed the
+  Pavonis button. Encounter, outcome, narrative, dialogue and endgame screens: clean after the fixes.
+- **D14 part 2 ⚠️ DEFERRED:** "the scan after two misses always succeeds" never came up honestly (the misses were never consecutive:
+  Sigma, then a hit, L 145-141, then a hit).
+- **Wrap-up:** reloaded to the title, restored the `uatbackup3__*` keys (10/10 verified, "Second Wind" day 32, ₡2,150), deleted them and
+  `uathelpers`. The older `uatbackup__*` keys are untouched, and `uatrun__trampFreighterSave` is kept for replaying the ending.
+
+Totals: HUD days 145 → 328 this session (183 days); real time about 55 minutes. **Dev Admin: never used.**

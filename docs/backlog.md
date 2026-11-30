@@ -571,3 +571,28 @@ Docking on fumes showed `cond_low_fuel` and then `dock_cheap_fuel` straight
 after. Both say the same thing; the second one alone would do.
 
 Found during UAT on 2026-11-30.
+
+## The ₡15,000 for "fuel and supplies" is never spent
+
+Tanaka and Vasquez both describe the Stage 5 money as fuel and supplies for the
+Pavonis Run, but nothing deducts it: the player ends with the full amount. Either
+charge it at "YES, I'M READY" or reword it as proof of solvency.
+
+Found during UAT on 2026-11-30.
+
+## Delta Pavonis is 19.89 LY in the text and 20.0 in the HUD
+
+Tanaka (twice), the jump sequence and the credits say 19.89 light-years (the
+real-world figure). The star data gives 19.966, the HUD shows 20.0 LY, and the
+epilogue says "Twenty light-years". Pick one source.
+
+Found during UAT on 2026-11-30.
+
+## Repeated greetings after a quest beat
+
+After the Stage 2 claim, Tanaka's greeting repeats "You found all 5 samples…
+She examines them carefully" (it doesn't check the claim). Vasquez still
+introduces themselves ("I'm Vasquez - used to run freight…") after the player has
+delivered Tanaka's letter to them.
+
+Found during UAT on 2026-11-30.
