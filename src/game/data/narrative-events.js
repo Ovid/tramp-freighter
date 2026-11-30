@@ -569,7 +569,7 @@ export const NARRATIVE_EVENTS = [
       mood: 'tense',
       choices: [
         {
-          text: 'Better find a station soon.',
+          text: 'Time to top off the tanks.',
           next: null,
           effects: { costs: {}, rewards: {} },
         },
