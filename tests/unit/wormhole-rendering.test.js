@@ -138,7 +138,7 @@ describe('Wormhole Rendering', () => {
       expect(result).toBe('insufficient');
     });
 
-    it('should return "warning" when remaining fuel is between 10-20%', () => {
+    it('should return "warning" when remaining fuel is 10-20%', () => {
       const result = determineConnectionColor(65, 50);
       expect(result).toBe('warning');
     });
@@ -148,9 +148,9 @@ describe('Wormhole Rendering', () => {
       expect(result).toBe('sufficient');
     });
 
-    it('should return "sufficient" when remaining fuel is below 10%', () => {
-      const result = determineConnectionColor(55, 50);
-      expect(result).toBe('sufficient');
+    it('should return "warning" when remaining fuel is below 10%', () => {
+      expect(determineConnectionColor(55, 50)).toBe('warning');
+      expect(determineConnectionColor(50, 50)).toBe('warning');
     });
   });
 

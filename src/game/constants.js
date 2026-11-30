@@ -155,11 +155,8 @@ export const NAVIGATION_CONFIG = {
   WORMHOLE_FUEL_BASE_COST: 10,
   WORMHOLE_FUEL_DISTANCE_MULTIPLIER: 2,
 
-  // Fuel remaining thresholds for wormhole color-coding warnings
-  FUEL_WARNING_RANGE: {
-    LOW: 10, // Fuel remaining below this = warning
-    HIGH: 20, // Fuel remaining above this = safe
-  },
+  // A wormhole line turns yellow when the jump leaves this much fuel or less
+  FUEL_WARNING_REMAINING: 20,
 };
 
 /**

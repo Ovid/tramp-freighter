@@ -88,7 +88,7 @@ describe('Property: Wormhole Color Updates', () => {
     );
   });
 
-  it('should return "warning" when remaining fuel is exactly in 10-20% range', () => {
+  it('should return "warning" when the jump leaves 20% fuel or less', () => {
     fc.assert(
       fc.property(
         fc.float({ min: 20, max: 100 }),
@@ -96,7 +96,7 @@ describe('Property: Wormhole Color Updates', () => {
         (currentFuel, fuelCost) => {
           fc.pre(currentFuel >= fuelCost);
           const remaining = currentFuel - fuelCost;
-          fc.pre(remaining >= 10 && remaining <= 20);
+          fc.pre(remaining <= 20);
           const result = determineConnectionColor(currentFuel, fuelCost);
           expect(result).toBe('warning');
         }

@@ -625,19 +625,6 @@ changes many method signatures, hooks and tests.
 
 Found while fixing dedup finding I7 on 2026-11-30.
 
-## Wormhole line goes green when the jump leaves under 10% fuel
-
-`determineConnectionColor` in `src/game/engine/wormholes.js` returns
-`warning` (yellow) only when the fuel left after the jump is between
-`FUEL_WARNING_RANGE.LOW` (10) and `HIGH` (20). Below 10 it falls through to
-`sufficient` (green), so a jump leaving 7% shows green while one leaving 12%
-shows yellow. The constant's own comment says "below this = warning", but the
-function's doc comment says "10-20% remaining", so the intended rule needs a
-decision. The colours were inert until the 2026-11-30 jump-colour fix, which
-is why nobody saw it.
-
-Found during UAT of `ovid/dead-or-duplicated`.
-
 ## Upgrade purchase confirmation is unstyled and off-screen
 
 `css/panel/upgrades.css` styles `#upgrade-confirmation-overlay` (an id) and

@@ -23,14 +23,9 @@ export function determineConnectionColor(currentFuel, fuelCost) {
   if (currentFuel < fuelCost) {
     return 'insufficient';
   }
-  const fuelRemaining = currentFuel - fuelCost;
-  if (
-    fuelRemaining >= NAVIGATION_CONFIG.FUEL_WARNING_RANGE.LOW &&
-    fuelRemaining <= NAVIGATION_CONFIG.FUEL_WARNING_RANGE.HIGH
-  ) {
-    return 'warning';
-  }
-  return 'sufficient';
+  return currentFuel - fuelCost <= NAVIGATION_CONFIG.FUEL_WARNING_REMAINING
+    ? 'warning'
+    : 'sufficient';
 }
 
 /**
@@ -131,7 +126,7 @@ export function createWormholeLines(scene, connections, starObjects) {
  *
  * Color coding provides visual feedback for jump feasibility:
  * - Green: sufficient fuel with comfortable margin
- * - Yellow: 10-20% remaining triggers warning (player should refuel soon)
+ * - Yellow: 20% or less remaining after the jump (player should refuel soon)
  * - Red: insufficient fuel prevents jump
  *
  * Costs come from the game's own jump preview, so engine wear, quirks and
