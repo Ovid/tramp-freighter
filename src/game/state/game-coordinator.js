@@ -1372,6 +1372,14 @@ export class GameCoordinator {
     return this.npcManager.getServiceDiscount(npcId, serviceType);
   }
 
+  getBestServiceDiscount(serviceType) {
+    return this.npcManager.getBestServiceDiscount(
+      this.state.player.currentSystem,
+      serviceType,
+      this.getNarrativeFlags()
+    );
+  }
+
   // ========================================================================
   // NPC BENEFITS SYSTEM - FAVOR SYSTEM
   // ========================================================================

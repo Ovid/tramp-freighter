@@ -50,7 +50,7 @@ export function RepairPanel({ onClose }) {
     validateCannibalize,
     cannibalizeSystem,
     getNarrativeFlags,
-    getServiceDiscount,
+    getBestServiceDiscount,
   } = useGameAction();
 
   const [validationMessage, setValidationMessage] = useState('');
@@ -74,23 +74,7 @@ export function RepairPanel({ onClose }) {
     })
     .filter((option) => option.availability.available);
 
-  // Get repair service discounts from NPCs at this location
-  const repairDiscounts = npcsAtSystem
-    .map((npc) => {
-      const discountInfo = getServiceDiscount(npc.id, 'repair');
-      return {
-        npc,
-        discount: discountInfo.discount,
-        npcName: discountInfo.npcName,
-      };
-    })
-    .filter((option) => option.discount > 0);
-
-  // Calculate the best discount available
-  const bestDiscount = repairDiscounts.reduce(
-    (best, current) => (current.discount > best.discount ? current : best),
-    { discount: 0, npcName: null }
-  );
+  const bestDiscount = getBestServiceDiscount('repair');
 
   const handleRepairSystem = (systemType, amountStr) => {
     let amount = 0;

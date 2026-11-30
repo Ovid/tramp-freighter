@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -40,8 +40,10 @@ describe('RefuelPanel discount affects slider max', () => {
     // Expected slider max with discount: 50
 
     // Mock getServiceDiscount to simulate a 20% refuel discount NPC
-    const originalGetServiceDiscount = game.getServiceDiscount.bind(game);
-    vi.spyOn(game, 'getServiceDiscount').mockImplementation(
+    const originalGetServiceDiscount = game.npcManager.getServiceDiscount.bind(
+      game.npcManager
+    );
+    vi.spyOn(game.npcManager, 'getServiceDiscount').mockImplementation(
       (npcId, serviceType) => {
         if (serviceType === 'refuel') {
           return { discount: 0.2, npcName: 'Test NPC' };
@@ -81,5 +83,38 @@ describe('RefuelPanel discount affects slider max', () => {
     const sliderMax = Number(maxMatch[1]);
 
     expect(sliderMax).toBe(40);
+  });
+
+  // The panel and the game used to round a discounted cost in different
+  // orders, so the panel could show one price and charge another.
+  it('charges exactly the discounted total the panel shows', () => {
+    game = createRealGame();
+    game.state.player.currentSystem = 0;
+    game.state.ship.fuel = 20;
+    game.state.player.credits = 1000;
+    vi.spyOn(game.refuelManager, 'getFuelPrice').mockReturnValue(3);
+    const originalGetServiceDiscount = game.npcManager.getServiceDiscount.bind(
+      game.npcManager
+    );
+    vi.spyOn(game.npcManager, 'getServiceDiscount').mockImplementation(
+      (npcId, serviceType) =>
+        serviceType === 'refuel'
+          ? { discount: 0.2, npcName: 'Test NPC' }
+          : originalGetServiceDiscount(npcId, serviceType)
+    );
+
+    const wrapper = createWrapper(game);
+    render(<RefuelPanel onClose={() => {}} />, { wrapper });
+    fireEvent.change(screen.getByLabelText('Amount:'), {
+      target: { value: '10' },
+    });
+    const shown = Number(
+      document
+        .querySelector('.cost-row .cost-value')
+        .textContent.match(/\d+/)[0]
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Refuel' }));
+
+    expect(1000 - game.state.player.credits).toBe(shown);
   });
 });

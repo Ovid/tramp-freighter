@@ -1,15 +1,10 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
-import { getNPCsAtSystem } from '@game/game-npcs';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
-import {
-  calculateDiscountedRefuelCost,
-  calculateMaxRefuel,
-  calculateRefuelCost,
-} from './refuelUtils';
+import { calculateMaxRefuel } from './refuelUtils';
 
 /**
  * RefuelPanel - React component for refueling the ship
@@ -31,35 +26,11 @@ export function RefuelPanel({ onClose }) {
   const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // Get action methods
-  const {
-    refuel,
-    validateRefuel,
-    getNarrativeFlags,
-    getFuelPrice,
-    getServiceDiscount,
-  } = useGameAction();
+  const { refuel, validateRefuel, getFuelPrice, getBestServiceDiscount } =
+    useGameAction();
   const fuelPrice = getFuelPrice(currentSystem);
 
-  // Get NPCs at current location for refuel discounts
-  const npcsAtSystem = getNPCsAtSystem(currentSystem, getNarrativeFlags());
-
-  // Get refuel service discounts from NPCs at this location
-  const refuelDiscounts = npcsAtSystem
-    .map((npc) => {
-      const discountInfo = getServiceDiscount(npc.id, 'refuel');
-      return {
-        npc,
-        discount: discountInfo.discount,
-        npcName: discountInfo.npcName,
-      };
-    })
-    .filter((option) => option.discount > 0);
-
-  // Calculate the best discount available
-  const bestDiscount = refuelDiscounts.reduce(
-    (best, current) => (current.discount > best.discount ? current : best),
-    { discount: 0, npcName: null }
-  );
+  const bestDiscount = getBestServiceDiscount('refuel');
 
   // Derive effective price once, accounting for any NPC discount
   const effectiveFuelPrice =
@@ -80,23 +51,15 @@ export function RefuelPanel({ onClose }) {
     Math.max(0, Math.min(TRADE_CONFIG.QUICK_BUY_QUANTITY, maxRefuel))
   );
 
-  // Calculate values using effective price consistently
-  const totalCost = calculateRefuelCost(amount, fuelPrice);
-  const discountedTotalCost = calculateDiscountedRefuelCost(
-    amount,
-    fuelPrice,
-    bestDiscount.discount
-  );
-  const finalTotalCost =
-    bestDiscount.discount > 0 ? discountedTotalCost : totalCost;
-
-  // Validate refuel with effective price
+  // The game prices the refuel, so the panel shows exactly what it charges
   const finalValidation = validateRefuel(
     fuel,
     amount,
     credits,
     effectiveFuelPrice
   );
+  const finalTotalCost = finalValidation.cost;
+  const totalCost = validateRefuel(fuel, amount, credits, fuelPrice).cost;
 
   /**
    * Handle slider value changes

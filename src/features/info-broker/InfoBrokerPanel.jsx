@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES, EVENT_NAMES } from '@game/constants';
-import { getNPCsAtSystem } from '@game/game-npcs';
 import { capitalizeFirst } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -44,7 +43,6 @@ export function InfoBrokerPanel({ onClose }) {
     getRumorCost,
     validateRumorPurchase,
     purchaseRumor,
-    getNarrativeFlags,
   } = useGameAction();
 
   const [activeTab, setActiveTab] = useState('purchase');
@@ -57,26 +55,7 @@ export function InfoBrokerPanel({ onClose }) {
   // updates all re-render the panel, so the list is never stale
   const intelligenceOptions = game.listAvailableIntelligence();
 
-  // Get NPCs at current location for intel discounts
-  const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
-
-  // Get intel service discounts from NPCs at this location
-  const intelDiscounts = npcsAtSystem
-    .map((npc) => {
-      const discountInfo = game.getServiceDiscount(npc.id, 'intel');
-      return {
-        npc,
-        discount: discountInfo.discount,
-        npcName: discountInfo.npcName,
-      };
-    })
-    .filter((option) => option.discount > 0);
-
-  // Calculate the best discount available
-  const bestDiscount = intelDiscounts.reduce(
-    (best, current) => (current.discount > best.discount ? current : best),
-    { discount: 0, npcName: null }
-  );
+  const bestDiscount = game.getBestServiceDiscount('intel');
 
   const sortedIntelligence = sortIntelligenceByPriority(intelligenceOptions);
 

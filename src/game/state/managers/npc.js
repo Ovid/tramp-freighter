@@ -6,6 +6,7 @@ import {
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { pluralizeUnit } from '@game/utils/string-utils.js';
@@ -413,6 +414,24 @@ export class NPCManager extends BaseManager {
       discount: discountPercentage,
       npcName: discountPercentage > 0 ? npcData.name : null,
     };
+  }
+
+  /**
+   * The largest discount any NPC present at a station gives for a service.
+   * Hidden NPCs count only once their narrative flag has revealed them.
+   *
+   * @param {number} systemId - Station system
+   * @param {string} serviceType - 'refuel', 'repair' or 'intel'
+   * @param {Object} narrativeFlags - Flags that reveal hidden NPCs
+   * @returns {{discount: number, npcName: string|null}}
+   */
+  getBestServiceDiscount(systemId, serviceType, narrativeFlags) {
+    return getNPCsAtSystem(systemId, narrativeFlags)
+      .map((npc) => this.getServiceDiscount(npc.id, serviceType))
+      .reduce(
+        (best, current) => (current.discount > best.discount ? current : best),
+        { discount: 0, npcName: null }
+      );
   }
 
   /**
