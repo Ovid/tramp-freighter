@@ -114,7 +114,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
           className="station-btn"
           onClick={() => onOpenPanel('mission-board')}
         >
-          Mission Board
+          Job Board
         </button>
         <button className="station-btn" onClick={() => onOpenPanel('finance')}>
           Finance
