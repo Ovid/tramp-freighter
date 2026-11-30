@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx';
+import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants.js';
 
 // With an empty hold the pirates demand credits, and a won counter-proposal
@@ -43,6 +44,25 @@ describe('NegotiationPanel with an empty hold', () => {
     ).toBeTruthy();
     expect(container.textContent).toContain(
       `Reduced credit demand (₡${reduced})`
+    );
+  });
+});
+
+// The pirate panel's opening line said the pirates wanted cargo even with
+// an empty hold, while its own options already offered a credit demand.
+describe('PirateEncounterPanel with an empty hold', () => {
+  it('says the pirates are demanding credits, not cargo', () => {
+    const { container } = render(
+      <PirateEncounterPanel
+        encounter={{ id: 'p1', type: 'pirate', threatLevel: 'moderate' }}
+        onChoice={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(container.textContent).not.toMatch(/of your cargo as tribute/);
+    expect(container.textContent).toContain(
+      'You have no trade cargo, so the pirates are demanding credits.'
     );
   });
 });
