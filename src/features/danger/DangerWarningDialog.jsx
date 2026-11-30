@@ -58,12 +58,7 @@ export function DangerWarningDialog({
   const gameStateForDanger = {
     player: {
       currentSystem: destinationSystemId,
-      factions: factions || {
-        authorities: 0,
-        traders: 0,
-        outlaws: 0,
-        civilians: 0,
-      },
+      factions,
     },
     ship: {
       cargo: cargo || [],
