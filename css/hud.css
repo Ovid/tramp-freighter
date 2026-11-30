@@ -172,7 +172,7 @@
 
 /* Repair panel uses gradient backgrounds */
 .repair-section .hull-bar {
-  background: linear-gradient(90deg, #4a90e2, #00bfff);
+  background: linear-gradient(90deg, #4a9eff, #00bfff);
 }
 
 .engine-bar-container {
@@ -185,7 +185,7 @@
 
 /* Repair panel uses gradient backgrounds */
 .repair-section .engine-bar {
-  background: linear-gradient(90deg, var(--color-danger), #ff4444);
+  background: linear-gradient(90deg, var(--color-secondary), #ff8800);
 }
 
 .life-support-bar-container {
@@ -198,7 +198,7 @@
 
 /* Repair panel uses gradient backgrounds */
 .repair-section .life-support-bar {
-  background: linear-gradient(90deg, var(--color-primary), #00cc66);
+  background: linear-gradient(90deg, #ff4a9e, #e0338a);
 }
 
 /* HUD Panel Styling */
