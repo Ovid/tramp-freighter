@@ -640,3 +640,49 @@ trust it. Removing the parameter so the managers look it up themselves
 changes many method signatures, hooks and tests.
 
 Found while fixing dedup finding I7 on 2026-11-30.
+
+## Wormhole line goes green when the jump leaves under 10% fuel
+
+`determineConnectionColor` in `src/game/engine/wormholes.js` returns
+`warning` (yellow) only when the fuel left after the jump is between
+`FUEL_WARNING_RANGE.LOW` (10) and `HIGH` (20). Below 10 it falls through to
+`sufficient` (green), so a jump leaving 7% shows green while one leaving 12%
+shows yellow. The constant's own comment says "below this = warning", but the
+function's doc comment says "10-20% remaining", so the intended rule needs a
+decision. The colours were inert until the 2026-11-30 jump-colour fix, which
+is why nobody saw it.
+
+Found during UAT of `ovid/dead-or-duplicated`.
+
+## Upgrade purchase confirmation is unstyled and off-screen
+
+`css/panel/upgrades.css` styles `#upgrade-confirmation-overlay` (an id) and
+`.modal-*` children, but `UpgradesPanel.jsx` renders
+`className="upgrade-confirmation-overlay"` with `upgrade-confirmation-*`
+children. None of the dialog styles apply: the confirmation renders as plain
+text with browser-default buttons at the bottom of the scrolling panel,
+overlapping "Back to Station". Pressing "Purchase" looks like it does nothing
+until the player scrolls down.
+
+Found during UAT of `ovid/dead-or-duplicated`.
+
+## Mission cargo shows "Purchased N days ago" from day 0
+
+`acceptMission` in `src/game/state/managers/mission.js` puts mission cargo in
+the hold without `buyDate` or `buySystem`. The load validator then fills
+`buyDate: 0`, so the Cargo Manifest shows client-provided samples as
+"Purchased at Sol, ₡0/unit, 32 days ago". Either stamp the acceptance day and
+giver system, or have the manifest label mission cargo as client cargo.
+
+Found during UAT of `ovid/dead-or-duplicated`.
+
+## Three panels share a global `.condition-label` rule
+
+`.condition-label` is defined in `css/panel/combat.css`,
+`css/panel/negotiation.css` and `css/panel/repair.css` with different styles,
+so whichever stylesheet loads last styles all three panels. The same kind of
+collision with `css/hud.css`'s `.condition-text` made the Negotiation panel's
+"Medicine in cargo" note float out of its card (fixed by renaming it
+`.requirement-text`).
+
+Found during UAT of `ovid/dead-or-duplicated`.
