@@ -78,8 +78,13 @@ export class EncounterTriggerManager extends BaseManager {
       );
       return;
     }
-    // Only the last narrative emitted is shown, so the jump's wins.
-    this.guarded('Time event failed:', () => this.dispatch(timeEvent, null));
+    // The jump's event wins: a time narrative would be hidden by a jump
+    // narrative or drawn over an encounter. Time events are recorded only
+    // when resolved, so one held back here fires on a later check.
+    if (!jumpEvent) {
+      this.guarded('Time event failed:', () => this.dispatch(timeEvent, null));
+      return;
+    }
     this.guarded('Jump event failed:', () =>
       this.dispatch(jumpEvent, jumpContext)
     );
