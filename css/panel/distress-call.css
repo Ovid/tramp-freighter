@@ -588,6 +588,12 @@
 }
 
 @media (max-width: 600px) {
+  /* Undo the 900px cap above so the variables.css full-screen override holds */
+  #distress-call-panel {
+    width: 100%;
+    max-width: none;
+  }
+
   .distress-actions {
     flex-direction: column;
     gap: var(--grid-gap-small);

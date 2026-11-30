@@ -457,6 +457,12 @@
 }
 
 @media (max-width: 600px) {
+  /* Undo the 900px cap above so the variables.css full-screen override holds */
+  #mechanical-failure-panel {
+    width: 100%;
+    max-width: none;
+  }
+
   .failure-actions {
     flex-direction: column;
     align-items: center;

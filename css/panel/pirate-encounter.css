@@ -388,6 +388,12 @@
 }
 
 @media (max-width: 600px) {
+  /* Undo the 900px cap above so the variables.css full-screen override holds */
+  #pirate-encounter-panel {
+    width: 100%;
+    max-width: none;
+  }
+
   .encounter-actions {
     flex-direction: column;
     gap: 10px;
