@@ -4,8 +4,9 @@ import { StationMenu } from '@features/station/StationMenu.jsx';
 import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
 import { InstructionsModal } from '@features/instructions/InstructionsModal.jsx';
 import { TradePanel } from '@features/trade/TradePanel.jsx';
+import { MISSION_CONFIG } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, createTestGame } from '../test-utils.js';
 
 // "Mission" reads like a game-UI term and breaks the fourth wall; in the
 // fiction a freighter captain takes paying jobs off a dockside board
@@ -50,6 +51,39 @@ describe('Jobs, not missions, in player-facing text', () => {
 
     expect(screen.getByText('Job Cargo')).toBeTruthy();
     expect(screen.queryByText(/Mission/)).toBeNull();
+  });
+
+  it("the game's refusals talk about jobs", () => {
+    const manager = createTestGame().missionManager;
+    const missions = manager.capabilities.getOwnState();
+    const here = manager.capabilities.getCurrentSystem();
+    const job = (id, extra) => ({
+      id,
+      type: 'delivery',
+      requirements: { destination: here },
+      ...extra,
+    });
+
+    missions.active = [
+      job('lost_cargo', { missionCargo: { good: 'parts', quantity: 1 } }),
+      job('fixed', { abandonable: false }),
+    ];
+    const reasons = [
+      manager.validateAcceptMission(job('lost_cargo')).reason,
+      manager.completeMission('lost_cargo').reason,
+      manager.completeMission('missing').reason,
+      manager.abandonMission('fixed').reason,
+    ];
+    missions.active = Array.from(
+      { length: MISSION_CONFIG.MAX_ACTIVE },
+      (_, i) => job(`full_${i}`)
+    );
+    reasons.push(manager.validateAcceptMission(job('one_more')).reason);
+
+    for (const reason of reasons) {
+      expect(reason).toMatch(/\bjobs?\b/i);
+      expect(reason).not.toMatch(/mission/i);
+    }
   });
 
   it('the board panel is headed Job Board', () => {

@@ -31,14 +31,14 @@ export class MissionManager extends BaseManager {
     if (effectiveCount >= MISSION_CONFIG.MAX_ACTIVE) {
       return {
         valid: false,
-        reason: 'You have the maximum number of active missions.',
+        reason: 'You have the maximum number of active jobs.',
       };
     }
 
     if (missions.active.some((m) => m.id === mission.id)) {
       return {
         valid: false,
-        reason: 'You already have this mission active.',
+        reason: 'You already have this job active.',
       };
     }
 
@@ -58,7 +58,7 @@ export class MissionManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: `Not enough cargo space for mission cargo: need ${mission.missionCargo.quantity}, ${cargoRemaining} available.`,
+        reason: `Not enough cargo space for job cargo: need ${mission.missionCargo.quantity}, ${cargoRemaining} available.`,
       };
     }
 
@@ -113,7 +113,7 @@ export class MissionManager extends BaseManager {
     if (missionIndex === -1) {
       return {
         success: false,
-        reason: 'Mission not found in active missions.',
+        reason: 'Job not found in active jobs.',
       };
     }
 
@@ -123,7 +123,7 @@ export class MissionManager extends BaseManager {
       if (mission.requirements.destination !== currentSystem) {
         return {
           success: false,
-          reason: 'You are not at the mission destination.',
+          reason: 'You are not at the job destination.',
         };
       }
       // New-style cargo runs: check missionId-tagged cargo
@@ -131,7 +131,7 @@ export class MissionManager extends BaseManager {
         if (!this.hasMissionCargo(mission.id)) {
           return {
             success: false,
-            reason: 'Mission cargo is no longer in your hold.',
+            reason: 'Job cargo is no longer in your hold.',
           };
         }
       } else if (mission.requirements.cargo) {
@@ -155,7 +155,7 @@ export class MissionManager extends BaseManager {
       ) {
         return {
           success: false,
-          reason: 'You are not at the mission destination.',
+          reason: 'You are not at the job destination.',
         };
       }
       if (mission.requirements.cargo) {
@@ -178,7 +178,7 @@ export class MissionManager extends BaseManager {
       ) {
         return {
           success: false,
-          reason: 'You are not at the mission destination.',
+          reason: 'You are not at the job destination.',
         };
       }
       if (mission.requirements.targets) {
@@ -350,14 +350,14 @@ export class MissionManager extends BaseManager {
     if (missionIndex === -1) {
       return {
         success: false,
-        reason: 'Mission not found in active missions.',
+        reason: 'Job not found in active jobs.',
       };
     }
 
     const mission = missions.active[missionIndex];
 
     if (mission.abandonable === false) {
-      return { success: false, reason: 'This mission cannot be abandoned.' };
+      return { success: false, reason: 'This job cannot be abandoned.' };
     }
 
     missions.active.splice(missionIndex, 1);

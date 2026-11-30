@@ -733,7 +733,7 @@ export class NPCManager extends BaseManager {
         return { reason: 'Invalid cargo stack' };
       }
       if (rejectMissionCargo && stack.missionId) {
-        return { reason: 'Mission cargo cannot be stored' };
+        return { reason: 'Job cargo cannot be stored' };
       }
       if (qty > stack.qty) {
         return { reason: 'Not enough quantity in stack' };

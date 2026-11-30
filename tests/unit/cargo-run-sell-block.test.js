@@ -55,7 +55,7 @@ describe('Trading – mission cargo sell block', () => {
     const result = manager.sellGood(1, 5); // stack index 1 = mission cargo
 
     expect(result.success).toBe(false);
-    expect(result.reason).toMatch(/mission/i);
+    expect(result.reason).toMatch(/job cargo/i);
   });
 
   // Regression (issue #57): saves with mission cargo stripped of missionId

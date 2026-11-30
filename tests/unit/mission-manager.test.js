@@ -136,7 +136,7 @@ describe('MissionManager', () => {
       const result = gsm.missionManager.acceptMission(mission);
       expect(result.success).toBe(false);
       expect(result.reason).toBe(
-        `Not enough cargo space for mission cargo: need 5, ${gsm.getCargoRemaining()} available.`
+        `Not enough cargo space for job cargo: need 5, ${gsm.getCargoRemaining()} available.`
       );
     });
 
@@ -183,7 +183,7 @@ describe('MissionManager', () => {
       ];
       const result = gsm.missionManager.completeMission('m1');
       expect(result.success).toBe(false);
-      expect(result.reason).toContain('not at the mission destination');
+      expect(result.reason).toContain('not at the job destination');
     });
 
     it('returns failure for delivery mission with missing cargo (new-style)', () => {
@@ -274,7 +274,7 @@ describe('MissionManager', () => {
       ];
       const result = gsm.missionManager.completeMission('m1');
       expect(result.success).toBe(false);
-      expect(result.reason).toContain('not at the mission destination');
+      expect(result.reason).toContain('not at the job destination');
     });
 
     it('returns failure for fetch mission with insufficient cargo', () => {

@@ -148,7 +148,7 @@ export class TradingManager extends BaseManager {
 
     // Prevent players from selling cargo assigned to active missions
     if (stack.missionId) {
-      return { valid: false, reason: 'Mission cargo cannot be sold' };
+      return { valid: false, reason: 'Job cargo cannot be sold' };
     }
 
     if (!Number.isInteger(quantity) || quantity <= 0) {
