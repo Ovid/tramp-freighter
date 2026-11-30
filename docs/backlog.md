@@ -50,7 +50,7 @@ design). Confirm, then either check quantity or add a comment explaining why.
 
 Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
 
-## Mission Complete dialog ignores a failed claim
+## Job Complete dialog ignores a failed claim
 
 `handleComplete` in `src/features/missions/MissionCompleteNotifier.jsx` calls
 `completeMission` and discards the result, then advances as though the claim
