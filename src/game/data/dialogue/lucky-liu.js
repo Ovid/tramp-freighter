@@ -68,7 +68,7 @@ export const LUCKY_LIU_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (daysRemaining <= 0) {
+          if (loan.dueToday) {
             baseText += `\n\n*About that stake I fronted you - ${amount} credits, due today, and the house always collects. Time to settle up, sport.*`;
           } else if (loan.dueSoon) {
             baseText += `\n\n*Quick reminder about your stake - ${amount} credits due in ${daysRemaining} days. Don't let it ride too long, yeah?*`;

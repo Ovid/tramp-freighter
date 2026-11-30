@@ -68,7 +68,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (daysRemaining <= 0) {
+          if (loan.dueToday) {
             baseText += `\n\n*About that loan, captain... ${amount} credits, and it's due today. Your ship needs you to be reliable.*`;
           } else if (loan.dueSoon) {
             baseText += `\n\n*Don't forget - you owe me ${amount} credits, due in ${daysRemaining} days. Your ship's counting on you.*`;

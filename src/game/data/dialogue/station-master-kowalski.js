@@ -68,7 +68,7 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (daysRemaining <= 0) {
+          if (loan.dueToday) {
             baseText += `\n\n*Your loan of ${amount} credits is due today, captain. Station policy requires repayment before the day is out.*`;
           } else if (loan.dueSoon) {
             baseText += `\n\n*Reminder: Your loan of ${amount} credits is due in ${daysRemaining} days. Station policy - no extensions.*`;

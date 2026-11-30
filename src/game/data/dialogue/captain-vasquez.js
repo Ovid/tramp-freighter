@@ -107,7 +107,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (daysRemaining <= 0) {
+          if (loan.dueToday) {
             baseText += `\n\n*Captain, your loan of ₡${amount} is due today. I trust you haven't forgotten?*`;
           } else if (loan.dueSoon) {
             baseText += `\n\n*Just a friendly reminder - your loan of ₡${amount} is due in ${daysRemaining} days.*`;

@@ -72,7 +72,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (daysRemaining <= 0) {
+          if (loan.dueToday) {
             baseText += `\n\n*Per Financial Regulation 12-A, your loan of ₡${amount} is due today. Repayment is required by end of day.*`;
           } else if (loan.dueSoon) {
             baseText += `\n\n*Financial reminder: Your loan of ₡${amount} is due in ${daysRemaining} days per standard terms.*`;

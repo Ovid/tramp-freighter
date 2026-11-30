@@ -101,7 +101,7 @@ export const WHISPER_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (daysRemaining <= 0) {
+          if (loan.dueToday) {
             baseText += `\n\n*Your loan of ₡${amount} is due today. Repayment is expected.*`;
           } else if (loan.dueSoon) {
             baseText += `\n\n*Reminder: Your loan of ₡${amount} is due in ${daysRemaining} days.*`;
