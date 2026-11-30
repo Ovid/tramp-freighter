@@ -553,3 +553,24 @@ purpose", were stated before the full path was traced).
   local handler; "nothing to catch" has to be shown.
 - Changing a DEV-gated log to always-on: grep the tests that drive that path
   for console spies, since the setup guard throws on unmocked output.
+
+## 2026-11-30 — pushback on code review S7 (`?? 100` condition fallbacks)
+
+**What went wrong:**
+- Recommended "no code change" on the premise that the fallbacks never fire,
+  without tracing it first. It turned out true (only tests reach them), so the
+  call was lucky, not checked.
+- Argued that a 100% fallback "misrepresents unknown condition as healthy"
+  without checking what the game itself does with a missing value.
+  `addStateDefaults` fills a missing hull/engine/lifeSupport with
+  `SHIP_CONFIG.CONDITION_BOUNDS.MAX`, so 100 is the game's own rule.
+- Offered "add a new constant" as an option when one already existed
+  (`CONDITION_BOUNDS.MAX`).
+
+**Guidance for future sessions:**
+- Before calling a UI fallback wrong, check what value the load validator
+  repairs that field to; the UI should match the game's repair, not your taste.
+- Before proposing a new constant, grep constants.js for one that already holds
+  the value with the same meaning.
+- "This never fires in play" needs a traced data path (event-state-map, emitters,
+  validator) before it goes into a recommendation, not after.
