@@ -409,11 +409,10 @@ export function DevAdminPanel({ onClose }) {
     const condition = game.getShipCondition();
     // Determine failure type based on ship condition
     let failureType = 'engine_failure';
-    const thresholds = FAILURE_CONFIG.CONDITION_THRESHOLDS;
-    if (condition.hull < thresholds.HULL_BREACH_THRESHOLD) {
+    if (condition.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD) {
       failureType = 'hull_breach';
     } else if (
-      condition.lifeSupport < thresholds.LIFE_SUPPORT_FAILURE_THRESHOLD
+      condition.lifeSupport < FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD
     ) {
       failureType = 'life_support';
     }
