@@ -4,7 +4,8 @@ import { StationMenu } from '@features/station/StationMenu.jsx';
 import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
 import { InstructionsModal } from '@features/instructions/InstructionsModal.jsx';
 import { TradePanel } from '@features/trade/TradePanel.jsx';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MARCUS_COLE_DIALOGUE } from '@game/data/dialogue-trees.js';
+import { REPUTATION_BOUNDS, MISSION_CONFIG } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame, createTestGame } from '../test-utils.js';
 
@@ -51,6 +52,20 @@ describe('Jobs, not missions, in player-facing text', () => {
 
     expect(screen.getByText('Job Cargo')).toBeTruthy();
     expect(screen.queryByText(/Mission/)).toBeNull();
+  });
+
+  it('Cole sends the player to their active jobs', () => {
+    const { comply, comply_demand } = MARCUS_COLE_DIALOGUE;
+    const lines = [
+      comply.text,
+      comply_demand.text(REPUTATION_BOUNDS.NEUTRAL_MIN),
+      comply_demand.text(REPUTATION_BOUNDS.NEUTRAL_MIN - 1),
+    ];
+
+    for (const line of lines) {
+      expect(line).toContain('Check your active jobs');
+      expect(line).not.toMatch(/mission/i);
+    }
   });
 
   it("the game's refusals talk about jobs", () => {

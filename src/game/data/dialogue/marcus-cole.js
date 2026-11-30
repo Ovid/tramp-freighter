@@ -306,7 +306,7 @@ export const MARCUS_COLE_DIALOGUE = {
   },
 
   comply: {
-    text: 'Good. Pragmatism suits you. Check your mission log for the details. Deliver on time and in full. No questions about the contents. No detours. We understand each other.',
+    text: 'Good. Pragmatism suits you. Check your active jobs for the details. Deliver on time and in full. No questions about the contents. No detours. We understand each other.',
     choices: [
       {
         text: 'Understood.',
@@ -355,9 +355,9 @@ export const MARCUS_COLE_DIALOGUE = {
   comply_demand: {
     text: (rep) => {
       if (rep >= REPUTATION_BOUNDS.NEUTRAL_MIN) {
-        return 'We have a history, you and I. That history is the only reason you still have options. Do not waste this chance. Check your mission log. Go.';
+        return 'We have a history, you and I. That history is the only reason you still have options. Do not waste this chance. Check your active jobs. Go.';
       }
-      return 'I own your debt. I own your schedule. Until that balance reads zero, I own your priorities. Check your mission log. Now leave my office and get it done.';
+      return 'I own your debt. I own your schedule. Until that balance reads zero, I own your priorities. Check your active jobs. Now leave my office and get it done.';
     },
     choices: [
       {
