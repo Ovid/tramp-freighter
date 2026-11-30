@@ -8,7 +8,6 @@ import {
   clearWormholeConnections,
 } from '../../src/game/engine/wormholes';
 
-
 // Stands in for GameCoordinator: only what updateConnectionColors reads
 function mockGame(currentSystem, fuel, fuelCost = 20) {
   const game = {

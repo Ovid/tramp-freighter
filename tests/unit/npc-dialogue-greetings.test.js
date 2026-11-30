@@ -235,7 +235,9 @@ describe('NPC dialogue greetings', () => {
       const ctx = makeLoanDueTodayContext();
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
       expect(result).toContain('due today');
-      expect(result).toContain('Station policy requires repayment before the day is out');
+      expect(result).toContain(
+        'Station policy requires repayment before the day is out'
+      );
     });
 
     it('appends loan reminder when loan is due soon', () => {
