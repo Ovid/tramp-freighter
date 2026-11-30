@@ -248,7 +248,7 @@
 
 - [x] 15. Integrate visual feedback into starmap
   - Add pulsing ring indicator around current system
-  - Implement connection line color coding based on fuel availability (green: sufficient, yellow: 10-20% remaining, red: insufficient)
+  - Implement connection line color coding based on fuel availability (green: sufficient, yellow: 20% or less remaining, red: insufficient)
   - Add hover tooltip showing distance, jump time, and fuel cost for connected systems
   - Update connection colors when fuel changes
   - _Requirements: 3.5, 5.1, 5.2, 5.3, 5.4, 5.5_
