@@ -1,18 +1,14 @@
 import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  EVENT_NAMES,
-  INSPECTION_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { EVENT_NAMES, INSPECTION_CONFIG } from '@game/constants.js';
 import { formatCargoDisplayName } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { getReputationTier } from './dangerDisplayUtils';
+import { getReputationClass, getReputationTier } from './dangerDisplayUtils';
 import { calculateInspectionAnalysis } from './inspectionUtils.js';
 
 /**
@@ -423,19 +419,4 @@ function getSecurityLevelName(securityLevel) {
   if (securityLevel >= STANDARD) return 'Standard';
   if (securityLevel >= MINIMAL) return 'Minimal';
   return 'Low';
-}
-
-/**
- * Get CSS class for reputation display based on value
- *
- * @param {number} reputation - Current reputation value
- * @returns {string} CSS class name
- */
-function getReputationClass(reputation = 0) {
-  if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return 'trusted';
-  if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return 'friendly';
-  if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return 'warm';
-  if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return 'neutral';
-  if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
-  return 'hostile';
 }

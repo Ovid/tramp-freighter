@@ -6,7 +6,6 @@ import {
   EVENT_NAMES,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
-  REPUTATION_BOUNDS,
 } from '@game/constants.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -14,7 +13,11 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
+import {
+  getKarmaClass,
+  getReputationClass,
+  getReputationTier,
+} from './dangerDisplayUtils';
 
 /**
  * NegotiationPanel - React component for pirate negotiation resolution
@@ -432,21 +435,6 @@ function calculateCargoValue(cargo) {
  */
 function getEstimatedPrice(good) {
   return BASE_PRICES[good] || NEGOTIATION_CONFIG.UNKNOWN_GOOD_PRICE;
-}
-
-/**
- * Get CSS class for reputation display based on value
- *
- * @param {number} reputation - Current reputation value
- * @returns {string} CSS class name
- */
-function getReputationClass(reputation = 0) {
-  if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return 'trusted';
-  if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return 'friendly';
-  if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return 'warm';
-  if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return 'neutral';
-  if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
-  return 'hostile';
 }
 
 /**

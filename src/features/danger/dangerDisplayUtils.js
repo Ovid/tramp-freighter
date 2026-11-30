@@ -59,3 +59,19 @@ export function getReputationTier(reputation = 0, factionType = 'outlaw') {
   const tier = TIER_MINIMUMS.findIndex((min) => reputation >= min);
   return labels[tier === -1 ? TIER_MINIMUMS.length : tier];
 }
+
+/**
+ * CSS class for a faction reputation value. Six steps only: the panels'
+ * stylesheets have no .family rule, so 90+ shows in the trusted colour.
+ *
+ * @param {number} reputation
+ * @returns {string}
+ */
+export function getReputationClass(reputation = 0) {
+  if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return 'trusted';
+  if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return 'friendly';
+  if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return 'warm';
+  if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return 'neutral';
+  if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
+  return 'hostile';
+}
