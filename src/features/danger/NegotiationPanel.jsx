@@ -71,9 +71,19 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   // Determine negotiation context for display
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+  const { MIN_CREDIT_DEMAND, MAX_CREDIT_DEMAND, COUNTER_PROPOSAL_DISCOUNT } =
+    PIRATE_CREDIT_DEMAND_CONFIG;
+  const demandText = hasTradeCargo
+    ? `${demandPercent}% of cargo`
+    : `₡${MIN_CREDIT_DEMAND}-₡${MAX_CREDIT_DEMAND}`;
   const pirateDescription =
     encounter.description ||
-    `The pirates are demanding ${demandPercent}% of your cargo as tribute.`;
+    (hasTradeCargo
+      ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
+      : 'You have no trade cargo, so the pirates are demanding credits.');
+  const counterSuccessText = hasTradeCargo
+    ? `Pay only ${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% of cargo instead of ${demandPercent}%`
+    : `Reduced credit demand (₡${Math.round(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT)})`;
 
   return (
     <div
@@ -101,7 +111,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
             <div className="context-info">
               <div className="pirate-demand">
                 <span className="demand-label">Pirate Demand:</span>
-                <span className="demand-value">{demandPercent}% of cargo</span>
+                <span className="demand-value">{demandText}</span>
               </div>
               <div className="situation-description">{pirateDescription}</div>
               <div className="negotiation-prompt">
@@ -188,11 +198,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
               <div className="option-outcomes">
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
-                  <span className="outcome-text">
-                    Pay only{' '}
-                    {NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}%
-                    of cargo instead of {demandPercent}%
-                  </span>
+                  <span className="outcome-text">{counterSuccessText}</span>
                 </div>
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
