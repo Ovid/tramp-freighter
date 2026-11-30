@@ -366,14 +366,6 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
               <div className="option-description">
                 Attempt to escape the inspection by fleeing the area.
               </div>
-              <div className="option-analysis">
-                <div className="consequence-warning">
-                  <span className="warning-label">Warning:</span>
-                  <span className="warning-text">
-                    Triggers patrol combat encounter
-                  </span>
-                </div>
-              </div>
               <div className="option-outcomes">
                 <div className="outcome guaranteed">
                   <span className="outcome-label">Immediate Result:</span>
@@ -382,10 +374,11 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                     reputation for resisting inspection
                   </span>
                 </div>
-                <div className="outcome combat">
-                  <span className="outcome-label">Combat Encounter:</span>
+                <div className="outcome failure">
+                  <span className="outcome-label">Emergency Burn:</span>
                   <span className="outcome-text">
-                    Patrol vessels will pursue and engage in combat
+                    -{INSPECTION_CONFIG.FLEE.FUEL_COST}% fuel, -
+                    {INSPECTION_CONFIG.FLEE.HULL_COST}% hull
                   </span>
                 </div>
               </div>
