@@ -83,3 +83,9 @@ Every finding was checked against the code at 1377e6e2; none was dropped. `npm t
 - **Done in docs:** S4, S5 (`docs/backlog.md`).
 - **No change:** S7, OOSA2, OOSA3.
 
+
+## Implementation (2026-11-30)
+
+- S1: 04b9dd3d. S2: 195540ef. S3: 49940cad. S6: 4d0f0251. OOSA1: 0dc2138a.
+- S3 wider check: `NegotiationPanel.jsx`'s local `calculateCargoValue` estimates market value, not cost basis, so it is not a copy; `DangerManager.calculateCargoValue` already delegates to `cargoValue`.
+- `make all` and `npm run all` pass: 588 files / 5160 tests (S3 removed the deleted methods' tests).
