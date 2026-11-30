@@ -670,3 +670,12 @@ collision with `css/hud.css`'s `.condition-text` made the Negotiation panel's
 `.requirement-text`).
 
 Found during UAT of `ovid/dead-or-duplicated`.
+
+## Lender loan reminders say "1 days"
+
+The seven lender dialogues in `src/game/data/dialogue/` print the due-soon
+reminder as `${daysRemaining} days`, so the day before a loan is due Rusty
+says "due in 1 days". `formatCargoAge` in `src/features/trade/tradeUtils.js`
+already handles the singular.
+
+Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.

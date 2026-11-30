@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { calculateProfit } from '../../src/features/trade/tradeUtils.js';
+import {
+  calculateProfit,
+  formatProfitText,
+} from '../../src/features/trade/tradeUtils.js';
 
 describe('tradeUtils coverage', () => {
   describe('calculateProfit edge cases', () => {
@@ -9,9 +12,13 @@ describe('tradeUtils coverage', () => {
       expect(result.margin).toBe(0);
     });
 
-    it('returns neutral for stack without buyPrice', () => {
-      const result = calculateProfit({ good: 'ore' }, 100);
-      expect(result.direction).toBe('neutral');
+    it('counts a missing or zero buyPrice as 0, so the whole price is profit', () => {
+      for (const stack of [{ good: 'parts' }, { good: 'parts', buyPrice: 0 }]) {
+        const result = calculateProfit(stack, 25);
+        expect(result.direction).toBe('positive');
+        expect(result.margin).toBe(25);
+        expect(result.percentage).toBeNull();
+      }
     });
 
     it('returns neutral for zero currentPrice', () => {
@@ -44,5 +51,12 @@ describe('tradeUtils coverage', () => {
       expect(result.margin).toBe(0);
       expect(result.percentage).toBe(0);
     });
+  });
+});
+
+describe('formatProfitText', () => {
+  it('shows salvage profit without a percentage of a zero cost', () => {
+    const text = formatProfitText(25, calculateProfit({ buyPrice: 0 }, 25));
+    expect(text).toBe('Sell at: 25 ₡/unit | Profit: +25 ₡/unit');
   });
 });
