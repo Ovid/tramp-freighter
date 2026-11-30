@@ -1,4 +1,4 @@
-import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES, NEW_GAME_DEFAULTS } from '@game/constants.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -34,7 +34,8 @@ export function ShipStatus() {
     lifeSupport: condition?.lifeSupport ?? 100,
   };
   const safeCargo = cargo ?? [];
-  const safeCargoCapacity = cargoCapacity ?? SHIP_CONFIG.CARGO_CAPACITY;
+  const safeCargoCapacity =
+    cargoCapacity ?? NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
 
   // Bridge Pattern: Trust the events to provide correct data
   // Component will re-render when events fire, consistent with other HUD components

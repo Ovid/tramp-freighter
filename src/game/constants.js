@@ -182,7 +182,6 @@ export const SHIP_CONFIG = {
     'Cosmic Drifter',
   ],
   FUEL_CAPACITY: 100,
-  CARGO_CAPACITY: 50,
   DEGRADATION: {
     HULL_PER_JUMP: 2, // Percentage points lost per jump
     ENGINE_PER_JUMP: 1, // Percentage points lost per jump
@@ -1231,13 +1230,6 @@ export const NPC_BENEFITS_CONFIG = {
  */
 export const UI_CONFIG = {
   // Default fallback values for components when Bridge Pattern events haven't fired yet
-  DEFAULT_VALUES: {
-    SHIP_CONDITION: 100, // Default percentage for hull, engine, life support
-    FUEL: 100, // Default fuel percentage
-    CARGO_CAPACITY: 50, // Default cargo capacity
-    SHIP_NAME: 'Unknown Ship', // Default ship name
-  },
-
   // Repair panel configuration
   REPAIR_AMOUNTS: [10, 25, 50, 'full'], // Available repair percentage options
 
