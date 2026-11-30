@@ -29,7 +29,11 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     });
 
     expect(game.state.player.credits).toBe(75);
-    expect(result).toEqual({ salvageMessages: [] });
+    expect(result).toEqual({
+      salvageMessages: [],
+      fineAddedToDebt: 0,
+      failedJobs: [],
+    });
   });
 
   it('salvage merged into a stack replaces it instead of mutating the stack in the hold', () => {

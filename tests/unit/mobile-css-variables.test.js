@@ -3,10 +3,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 describe('CSS variable extraction for mobile', () => {
-  it('HUD width should use var(--hud-width, 300px)', () => {
+  it('HUD width should use var(--hud-width, 320px)', () => {
     const css = readFileSync(resolve('css/hud.css'), 'utf-8');
     expect(css).toMatch(
-      /#game-hud\s*\{[^}]*width:\s*var\(--hud-width,\s*300px\)/s
+      /#game-hud\s*\{[^}]*width:\s*var\(--hud-width,\s*320px\)/s
     );
   });
 
