@@ -70,7 +70,9 @@ export function UpgradesPanel({ onClose }) {
   };
 
   const renderUpgradeCard = (upgradeId, isInstalled) => {
-    const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
+    // Quest rewards are kept out of the shop list but still belong in Installed
+    const upgrade =
+      SHIP_CONFIG.UPGRADES[upgradeId] ?? SHIP_CONFIG.QUEST_UPGRADES[upgradeId];
     if (!upgrade) return null;
 
     const effectsText = formatUpgradeEffects(upgrade.effects);
@@ -89,19 +91,25 @@ export function UpgradesPanel({ onClose }) {
               </span>
             )}
           </div>
-          <span className="upgrade-cost">₡{upgrade.cost.toLocaleString()}</span>
+          {upgrade.cost != null && (
+            <span className="upgrade-cost">
+              ₡{upgrade.cost.toLocaleString()}
+            </span>
+          )}
         </div>
 
         <div className="upgrade-description">{upgrade.description}</div>
 
-        <div className="upgrade-effects">
-          <div className="upgrade-effects-label">Effects:</div>
-          <ul className="upgrade-effects-list">
-            {effectsText.map((effect, index) => (
-              <li key={index}>{effect}</li>
-            ))}
-          </ul>
-        </div>
+        {effectsText.length > 0 && (
+          <div className="upgrade-effects">
+            <div className="upgrade-effects-label">Effects:</div>
+            <ul className="upgrade-effects-list">
+              {effectsText.map((effect, index) => (
+                <li key={index}>{effect}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {hasTradeoff && (
           <div className="upgrade-tradeoff">
