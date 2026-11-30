@@ -67,7 +67,8 @@ export function formatStaleness(lastVisit) {
 /**
  * Format visit information for intelligence list
  *
- * @param {number|null} lastVisit - Days since last visit (null = never visited, 0 = current)
+ * @param {number|null} lastVisit - Days since last visit (0 = current; null =
+ *   no price data, either never docked or expired after MAX_AGE days)
  * @returns {string} Human-readable visit information
  */
 export function formatVisitInfo(lastVisit, source) {
@@ -75,7 +76,7 @@ export function formatVisitInfo(lastVisit, source) {
     return 'Visited but never docked';
   }
   if (lastVisit === null) {
-    return 'Never visited';
+    return 'No price data';
   } else if (lastVisit === 0) {
     return 'Current prices';
   } else if (lastVisit === 1) {
