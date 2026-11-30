@@ -127,10 +127,11 @@ export function createWormholeLines(scene, connections, starObjects) {
  * Color coding provides visual feedback for jump feasibility:
  * - Green: sufficient fuel with comfortable margin
  * - Yellow: 20% or less remaining after the jump (player should refuel soon)
- * - Red: insufficient fuel prevents jump
+ * - Red: the game would refuse the jump (not enough fuel, or a critically
+ *   damaged ship)
  *
- * Costs come from the game's own jump preview, so engine wear, quirks and
- * upgrades colour the line exactly as they will charge the jump.
+ * Colours come from the game's own jump preview, so engine wear, quirks,
+ * upgrades and damage colour the line exactly as the jump will be judged.
  *
  * @param {Object} game - The game coordinator
  */
@@ -154,8 +155,10 @@ export function updateConnectionColors(game) {
 
     const otherId =
       conn.systemId1 === currentSystemId ? conn.systemId2 : conn.systemId1;
-    const { fuelCost } = game.previewJump(otherId);
-    const colorState = determineConnectionColor(currentFuel, fuelCost);
+    const { fuelCost, valid } = game.previewJump(otherId);
+    const colorState = valid
+      ? determineConnectionColor(currentFuel, fuelCost)
+      : 'insufficient';
     conn.line.material.color.setHex(VISUAL_CONFIG.connectionColors[colorState]);
     conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.active;
   });

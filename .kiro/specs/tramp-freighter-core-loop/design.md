@@ -501,7 +501,7 @@ _For any_ jump to a previously unvisited system, that system's ID should be adde
 
 ### Property 13: Connection Visual Fuel Feedback
 
-_For any_ wormhole connection, the connection line color should be: green if more than 20% fuel would remain after the jump, yellow if 20% or less would remain, and red if current fuel < required fuel cost.
+_For any_ wormhole connection, the connection line color should be: green if more than 20% fuel would remain after the jump, yellow if 20% or less would remain, and red if current fuel < required fuel cost or the game would refuse the jump for any other reason (such as a critically damaged ship).
 
 **Validates: Requirements 5.2, 5.3, 5.4**
 

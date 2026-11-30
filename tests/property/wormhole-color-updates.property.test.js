@@ -15,7 +15,7 @@ function mockGame(currentSystem, fuel, fuelCost = 20) {
     currentSystem,
     getCurrentSystem: () => ({ id: game.currentSystem }),
     getShip: () => ({ fuel }),
-    previewJump: () => ({ fuelCost }),
+    previewJump: () => ({ fuelCost, valid: true }),
   };
   return game;
 }

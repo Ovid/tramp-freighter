@@ -87,7 +87,7 @@ The Tramp Freighter Core Loop establishes the fundamental gameplay mechanics for
 1. WHEN the Player's current Star System is displayed THEN the Game System SHALL render a bright pulsing ring indicator around that system
 2. WHEN a Wormhole Connection has sufficient Ship fuel for the Jump THEN the Game System SHALL render that connection line in green
 3. WHEN a Wormhole Connection would leave 20 percent fuel or less remaining THEN the Game System SHALL render that connection line in yellow
-4. WHEN a Wormhole Connection requires more fuel than the Ship has THEN the Game System SHALL render that connection line in red
+4. WHEN a Wormhole Connection requires more fuel than the Ship has, or the Jump would be refused for another reason such as critical damage, THEN the Game System SHALL render that connection line in red
 5. WHEN the Player hovers over or selects a connected Star System THEN the Game System SHALL display distance, jump time, and fuel cost information
 
 ### Requirement 6

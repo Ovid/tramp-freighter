@@ -15,7 +15,7 @@ function mockGame(currentSystem, fuel, fuelCost = 20) {
     currentSystem,
     getCurrentSystem: () => ({ id: game.currentSystem }),
     getShip: () => ({ fuel }),
-    previewJump: () => ({ fuelCost }),
+    previewJump: () => ({ fuelCost, valid: true }),
   };
   return game;
 }
@@ -187,7 +187,7 @@ describe('Wormhole Rendering', () => {
       // A degraded engine makes the 0→1 hop cost more than the base formula
       const realCosts = { 1: 60, 2: 5 };
       const game = mockGame(0, 50);
-      game.previewJump = (id) => ({ fuelCost: realCosts[id] });
+      game.previewJump = (id) => ({ fuelCost: realCosts[id], valid: true });
 
       updateConnectionColors(game);
 
@@ -199,6 +199,28 @@ describe('Wormhole Rendering', () => {
       expect(toTwo.line.material.color.getHex()).toBe(
         VISUAL_CONFIG.connectionColors.sufficient
       );
+    });
+
+    it('draws a jump the game refuses red, even with fuel to spare', () => {
+      const wormholes = createWormholeLines(scene, connections, starObjects);
+      const game = mockGame(0, 100);
+      game.previewJump = () => ({
+        fuelCost: 5,
+        valid: false,
+        code: 'critical_damage',
+      });
+
+      updateConnectionColors(game);
+
+      const active = wormholes.filter(
+        (c) => c.systemId1 === 0 || c.systemId2 === 0
+      );
+      expect(active.length).toBeGreaterThan(0);
+      active.forEach((conn) => {
+        expect(conn.line.material.color.getHex()).toBe(
+          VISUAL_CONFIG.connectionColors.insufficient
+        );
+      });
     });
 
     it('should handle missing game gracefully', () => {
