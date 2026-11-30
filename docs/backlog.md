@@ -629,3 +629,25 @@ preview silently gets `undefined`. A `game.previewEncounterChances(systemId)`
 getter (like `previewJump`) would remove the hand-built shape.
 
 Found during /agentic-dedup on 2026-11-30.
+
+## Intel-offer failure promises a threat increase that never happens
+
+`NegotiationPanel.jsx` tells the player a failed intel offer means
+"+15% threat" (`NEGOTIATION_CONFIG.INTEL_OFFER.SUSPICIOUS_STRENGTH_INCREASE`),
+but `resolveIntelOffer`'s failure outcome has no `escalate`, so nothing
+changes. Only a failed counter-proposal escalates, and `escalateEncounter`
+always applies `COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE` (10%).
+`MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (20%) is read nowhere. Decide the
+rule (escalate per choice, or fix the text) before changing either.
+
+Found while fixing dedup finding I9 on 2026-11-30.
+
+## Service managers still take the discount from the UI
+
+Dedup finding I7 moved the best-NPC-discount lookup into
+`NPCManager.getBestServiceDiscount`, but `RepairManager`, the info-broker
+methods and `RefuelManager.refuel` still accept a `discount` argument and
+trust it. Removing the parameter so the managers look it up themselves
+changes many method signatures, hooks and tests.
+
+Found while fixing dedup finding I7 on 2026-11-30.
