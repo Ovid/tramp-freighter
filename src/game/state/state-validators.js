@@ -501,29 +501,14 @@ export function validateStateStructure(state) {
       return false;
     }
 
-    // currentNpcId and currentNodeId can be null
+    // A key absent from an older save is filled by addStateDefaults
+    const { currentNpcId, currentNodeId, isActive, display } = state.dialogue;
+    const isString = (value) => typeof value === 'string';
     if (
-      state.dialogue.currentNpcId !== null &&
-      typeof state.dialogue.currentNpcId !== 'string'
-    ) {
-      return false;
-    }
-
-    if (
-      state.dialogue.currentNodeId !== null &&
-      typeof state.dialogue.currentNodeId !== 'string'
-    ) {
-      return false;
-    }
-
-    if (typeof state.dialogue.isActive !== 'boolean') {
-      return false;
-    }
-
-    // display can be null or an object
-    if (
-      state.dialogue.display !== null &&
-      typeof state.dialogue.display !== 'object'
+      !isAbsentOr(currentNpcId, isString) ||
+      !isAbsentOr(currentNodeId, isString) ||
+      !isOptional(isActive, (value) => typeof value === 'boolean') ||
+      !isAbsentOr(display, (value) => typeof value === 'object')
     ) {
       return false;
     }

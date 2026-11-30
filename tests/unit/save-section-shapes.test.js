@@ -74,4 +74,20 @@ describe('Save section shapes on load', () => {
       REFUSED
     );
   });
+
+  it('refuses dialogue keys of the wrong type', () => {
+    expect(loadWith((s) => (s.dialogue.currentNpcId = 7))).toEqual(REFUSED);
+    expect(loadWith((s) => (s.dialogue.currentNodeId = 7))).toEqual(REFUSED);
+    expect(loadWith((s) => (s.dialogue.isActive = 'yes'))).toEqual(REFUSED);
+    expect(loadWith((s) => (s.dialogue.display = 'x'))).toEqual(REFUSED);
+  });
+
+  // Stands in for a dialogue key added after the save was written
+  it('loads a save missing a dialogue key and fills its default', () => {
+    const game = createRealGame();
+    const save = JSON.parse(JSON.stringify(game.state));
+    delete save.dialogue.display;
+    expect(game.restoreState(save).success).toBe(true);
+    expect(game.state.dialogue.display).toBeNull();
+  });
 });
