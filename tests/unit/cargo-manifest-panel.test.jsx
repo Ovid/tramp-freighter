@@ -114,6 +114,19 @@ describe('CargoManifestPanel', () => {
     expect(valueElements.length).toBe(2);
   });
 
+  // Matches cargoValue, which the game uses for the same total elsewhere
+  it('counts a stack with no recorded buy price as worth 0', () => {
+    mockCargo = [
+      { good: 'grain', qty: 10, buyPrice: 50, buyDate: 5 },
+      { good: 'ore', qty: 4, buyDate: 5 },
+    ];
+
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('₡0')).toBeTruthy();
+    expect(screen.getAllByText('₡500').length).toBe(2);
+  });
+
   it('renders passenger manifest when passenger missions exist', () => {
     mockMissions = {
       active: [

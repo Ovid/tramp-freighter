@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
-import { TradingSystem } from '@game/game-trading.js';
 import {
+  cargoValue,
   passengerCargoUsed,
   passengerSpace,
   tradeCargoUsed,
@@ -52,11 +52,7 @@ export function CargoManifestPanel({ onClose }) {
 
   const cargoUsed = tradeCargo + passengerTotal;
 
-  // Calculate total value
-  const totals =
-    cargo.length > 0
-      ? TradingSystem.calculateCargoTotals(cargo)
-      : { totalCapacityUsed: 0, totalValue: 0 };
+  const totalValue = cargoValue(cargo);
 
   /**
    * Render a single cargo manifest item
@@ -66,7 +62,7 @@ export function CargoManifestPanel({ onClose }) {
    * @returns {JSX.Element} Cargo manifest item
    */
   const renderCargoItem = (cargoEntry, index) => {
-    const cargoValue = TradingSystem.calculateCargoValue(cargoEntry);
+    const stackValue = cargoValue([cargoEntry]);
     const locationName = cargoEntry.buySystemName || 'Unknown';
     const ageText = formatCargoAge(currentDay, cargoEntry.buyDate || 0);
 
@@ -96,7 +92,7 @@ export function CargoManifestPanel({ onClose }) {
           </div>
           <div className="cargo-manifest-detail cargo-manifest-value">
             <span className="detail-label">Current value:</span>
-            <span className="detail-value">₡{cargoValue.toLocaleString()}</span>
+            <span className="detail-value">₡{stackValue.toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -203,7 +199,7 @@ export function CargoManifestPanel({ onClose }) {
           <div className="cargo-manifest-total">
             <span className="total-label">Total Value:</span>
             <span id="cargo-manifest-total-value" className="total-value">
-              ₡{totals.totalValue.toLocaleString()}
+              ₡{totalValue.toLocaleString()}
             </span>
           </div>
         </div>
