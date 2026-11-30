@@ -679,3 +679,22 @@ says "due in 1 days". `formatCargoAge` in `src/features/trade/tradeUtils.js`
 already handles the singular.
 
 Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
+
+## NPC dialogue shows raw asterisks and loses paragraph breaks
+
+`DialoguePanel.jsx` renders `dialogueDisplay.text` in a plain `<p>`, but the
+lender dialogues append their loan reminder as `\n\n*About that loan...*`. The
+break collapses into the greeting and the asterisks print literally ("How can
+I help you? *About that loan, captain...*"). Either render the breaks
+(`white-space: pre-line`) and the emphasis, or drop the markup from the text.
+
+Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
+
+## Cargo Manifest "Current value" is the purchase cost
+
+`CargoManifestPanel.jsx` labels each stack's `cargoValue` (qty × buy price,
+per the ship-personality spec, Requirement 5.3) as "Current value" and sums it
+as "Total Value". Salvage bought at 0 reads ₡0 while it sells for ₡29 at
+Procyon. Either relabel it ("Paid") or value the hold at the docked market.
+
+Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
