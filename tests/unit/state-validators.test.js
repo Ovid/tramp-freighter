@@ -13,7 +13,7 @@ import {
   migrateFromV2ToV2_1,
   addStateDefaults,
 } from '../../src/game/state/state-validators.js';
-import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { NEW_GAME_DEFAULTS, SHIP_CONFIG } from '../../src/game/constants.js';
 
 const TEST_STAR_DATA = [
   { id: 0, name: 'Sol', x: 0, y: 0, z: 0 },
@@ -348,6 +348,22 @@ describe('State Validators Module', () => {
           timestamp: Date.now(),
         },
       };
+    });
+
+    // Play applies quest-upgrade effects, so loading must keep them too.
+    it('keeps a quest upgrade capacity effect when recomputing on load', () => {
+      const questUpgrade = SHIP_CONFIG.QUEST_UPGRADES.range_extender;
+      const savedEffects = questUpgrade.effects;
+      questUpgrade.effects = { cargoCapacity: 10 };
+      try {
+        partialState.ship.upgrades = ['range_extender'];
+        const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+        expect(normalized.ship.cargoCapacity).toBe(
+          NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY + 10
+        );
+      } finally {
+        questUpgrade.effects = savedEffects;
+      }
     });
 
     it('drops stored NPC cargo that has a missionId', () => {

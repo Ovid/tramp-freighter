@@ -15,6 +15,7 @@ import {
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { STAR_DATA } from '@game/data/star-data.js';
+import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -761,7 +762,7 @@ export function DevAdminPanel({ onClose }) {
         <h3>Ship Upgrades</h3>
         <div className="dev-admin-list">
           {currentUpgrades.map((upgradeId) => {
-            const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
+            const upgrade = getUpgradeDefinition(upgradeId);
             return (
               <div key={upgradeId} className="dev-admin-list-item">
                 <span title={upgrade?.description}>

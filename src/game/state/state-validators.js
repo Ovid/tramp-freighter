@@ -3,12 +3,12 @@ import {
   DEFAULT_PREFERENCES,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
-  NEW_GAME_DEFAULTS,
   SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
 /**
  * State Validators Module
@@ -861,23 +861,13 @@ export function addStateDefaults(state, systemData) {
   // (from older saves or corrected upgrade deltas) are replaced with the
   // authoritative base + upgrade-delta sum.
   {
-    let fuelCap = SHIP_CONFIG.FUEL_CAPACITY;
-    let cargoCap = NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
-    let hiddenCap = 0;
-    for (const id of state.ship.upgrades) {
-      const u = SHIP_CONFIG.UPGRADES[id];
-      if (!u) continue;
-      if (u.effects.fuelCapacity) fuelCap += u.effects.fuelCapacity;
-      if (u.effects.cargoCapacity) cargoCap += u.effects.cargoCapacity;
-      if (u.effects.hiddenCargoCapacity)
-        hiddenCap += u.effects.hiddenCargoCapacity;
-    }
-    state.ship.fuelCapacity = fuelCap;
-    state.ship.cargoCapacity = cargoCap;
-    state.ship.hiddenCargoCapacity = hiddenCap;
+    const caps = computeShipCapabilities(state.ship.upgrades);
+    state.ship.fuelCapacity = caps.fuelCapacity;
+    state.ship.cargoCapacity = caps.cargoCapacity;
+    state.ship.hiddenCargoCapacity = caps.hiddenCargoCapacity;
     // Clamp fuel to the recalculated max so we never persist fuel > capacity
-    if (state.ship.fuel > fuelCap) {
-      state.ship.fuel = fuelCap;
+    if (state.ship.fuel > caps.fuelCapacity) {
+      state.ship.fuel = caps.fuelCapacity;
     }
   }
 

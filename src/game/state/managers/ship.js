@@ -1,9 +1,9 @@
-import {
-  EVENT_NAMES,
-  NEW_GAME_DEFAULTS,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
+import {
+  computeShipCapabilities,
+  getUpgradeDefinition,
+} from '@game/utils/ship-capabilities.js';
 import { sanitizeShipName } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
@@ -166,11 +166,7 @@ export class ShipManager extends BaseManager {
    * @returns {Object|null} Upgrade definition or null if not found
    */
   getUpgradeDefinition(upgradeId) {
-    return (
-      SHIP_CONFIG.UPGRADES[upgradeId] ||
-      SHIP_CONFIG.QUEST_UPGRADES[upgradeId] ||
-      null
-    );
+    return getUpgradeDefinition(upgradeId);
   }
 
   /**
@@ -194,27 +190,7 @@ export class ShipManager extends BaseManager {
 
     ship.upgrades.push(upgradeId);
 
-    // Apply upgrade effects to ship capabilities
-    const capabilities = this.calculateShipCapabilities();
-
-    // Update ship state with new capabilities
-    if (capabilities.cargoCapacity !== ship.cargoCapacity) {
-      ship.cargoCapacity = capabilities.cargoCapacity;
-      this.capabilities.emit(
-        EVENT_NAMES.CARGO_CAPACITY_CHANGED,
-        capabilities.cargoCapacity
-      );
-    }
-    if (capabilities.hiddenCargoCapacity !== ship.hiddenCargoCapacity) {
-      ship.hiddenCargoCapacity = capabilities.hiddenCargoCapacity;
-    }
-    if (capabilities.fuelCapacity !== ship.fuelCapacity) {
-      ship.fuelCapacity = capabilities.fuelCapacity;
-      this.capabilities.emit(
-        EVENT_NAMES.FUEL_CAPACITY_CHANGED,
-        capabilities.fuelCapacity
-      );
-    }
+    this.applyCapabilities();
 
     this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
     this.capabilities.markDirty();
@@ -239,31 +215,7 @@ export class ShipManager extends BaseManager {
 
     ship.upgrades.splice(index, 1);
 
-    // Recalculate ship capabilities
-    const capabilities = this.calculateShipCapabilities();
-
-    // Update ship state with new capabilities
-    if (capabilities.cargoCapacity !== ship.cargoCapacity) {
-      ship.cargoCapacity = capabilities.cargoCapacity;
-      this.capabilities.emit(
-        EVENT_NAMES.CARGO_CAPACITY_CHANGED,
-        capabilities.cargoCapacity
-      );
-    }
-    if (capabilities.hiddenCargoCapacity !== ship.hiddenCargoCapacity) {
-      ship.hiddenCargoCapacity = capabilities.hiddenCargoCapacity;
-    }
-    if (capabilities.fuelCapacity !== ship.fuelCapacity) {
-      ship.fuelCapacity = capabilities.fuelCapacity;
-      this.capabilities.emit(
-        EVENT_NAMES.FUEL_CAPACITY_CHANGED,
-        capabilities.fuelCapacity
-      );
-      // Clamp fuel to new capacity so it never exceeds the max
-      if (ship.fuel > capabilities.fuelCapacity) {
-        this.capabilities.updateFuel(capabilities.fuelCapacity);
-      }
-    }
+    this.applyCapabilities();
 
     this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
     this.capabilities.markDirty();
@@ -437,27 +389,7 @@ export class ShipManager extends BaseManager {
     // Add upgrade to ship
     ship.upgrades.push(upgradeId);
 
-    // Apply upgrade effects to ship capabilities
-    const capabilities = this.calculateShipCapabilities();
-
-    // Update ship state with new capabilities
-    if (capabilities.cargoCapacity !== ship.cargoCapacity) {
-      ship.cargoCapacity = capabilities.cargoCapacity;
-      this.capabilities.emit(
-        EVENT_NAMES.CARGO_CAPACITY_CHANGED,
-        capabilities.cargoCapacity
-      );
-    }
-    if (capabilities.hiddenCargoCapacity !== ship.hiddenCargoCapacity) {
-      ship.hiddenCargoCapacity = capabilities.hiddenCargoCapacity;
-    }
-    if (capabilities.fuelCapacity !== ship.fuelCapacity) {
-      ship.fuelCapacity = capabilities.fuelCapacity;
-      this.capabilities.emit(
-        EVENT_NAMES.FUEL_CAPACITY_CHANGED,
-        capabilities.fuelCapacity
-      );
-    }
+    this.applyCapabilities();
 
     // Emit upgrade change event
     this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
@@ -478,47 +410,41 @@ export class ShipManager extends BaseManager {
    * @returns {Object} Ship capabilities with all upgrades applied
    */
   calculateShipCapabilities() {
+    return computeShipCapabilities(
+      this.capabilities.getOwnState().upgrades,
+      (upgradeId) => this.warn(`Unknown upgrade installed: ${upgradeId}`)
+    );
+  }
+
+  /**
+   * Write recomputed capacities to the ship after its upgrades change,
+   * announcing each capacity that moved.
+   */
+  applyCapabilities() {
     const ship = this.capabilities.getOwnState();
-    const baseCapabilities = {
-      fuelCapacity: SHIP_CONFIG.FUEL_CAPACITY,
-      cargoCapacity: NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY,
-      fuelConsumption: 1.0, // Multiplier for fuel consumption
-      hullDegradation: 1.0, // Multiplier for hull degradation
-      lifeSupportDrain: 1.0, // Multiplier for life support drain
-      hiddenCargoCapacity: 0, // Base ship has no hidden cargo
-    };
+    const capabilities = this.calculateShipCapabilities();
 
-    // Apply each installed upgrade
-    for (const upgradeId of ship.upgrades) {
-      const upgrade = this.getUpgradeDefinition(upgradeId);
-      if (!upgrade) {
-        this.warn(`Unknown upgrade installed: ${upgradeId}`);
-        continue;
-      }
-
-      // Apply upgrade effects
-      if (upgrade.effects.fuelCapacity) {
-        baseCapabilities.fuelCapacity += upgrade.effects.fuelCapacity;
-      }
-      if (upgrade.effects.cargoCapacity) {
-        baseCapabilities.cargoCapacity += upgrade.effects.cargoCapacity;
-      }
-      if (upgrade.effects.fuelConsumption) {
-        baseCapabilities.fuelConsumption *= upgrade.effects.fuelConsumption;
-      }
-      if (upgrade.effects.hullDegradation) {
-        baseCapabilities.hullDegradation *= upgrade.effects.hullDegradation;
-      }
-      if (upgrade.effects.lifeSupportDrain) {
-        baseCapabilities.lifeSupportDrain *= upgrade.effects.lifeSupportDrain;
-      }
-      if (upgrade.effects.hiddenCargoCapacity) {
-        baseCapabilities.hiddenCargoCapacity +=
-          upgrade.effects.hiddenCargoCapacity;
+    if (capabilities.cargoCapacity !== ship.cargoCapacity) {
+      ship.cargoCapacity = capabilities.cargoCapacity;
+      this.capabilities.emit(
+        EVENT_NAMES.CARGO_CAPACITY_CHANGED,
+        capabilities.cargoCapacity
+      );
+    }
+    if (capabilities.hiddenCargoCapacity !== ship.hiddenCargoCapacity) {
+      ship.hiddenCargoCapacity = capabilities.hiddenCargoCapacity;
+    }
+    if (capabilities.fuelCapacity !== ship.fuelCapacity) {
+      ship.fuelCapacity = capabilities.fuelCapacity;
+      this.capabilities.emit(
+        EVENT_NAMES.FUEL_CAPACITY_CHANGED,
+        capabilities.fuelCapacity
+      );
+      // Clamp fuel to new capacity so it never exceeds the max
+      if (ship.fuel > capabilities.fuelCapacity) {
+        this.capabilities.updateFuel(capabilities.fuelCapacity);
       }
     }
-
-    return baseCapabilities;
   }
 
   /**
