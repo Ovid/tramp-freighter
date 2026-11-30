@@ -380,7 +380,7 @@ describe('TradingManager coverage', () => {
       gsm.state.ship.cargo[0].missionId = 'mission_123';
       expect(gsm.tradingManager.sellGood(0, 5)).toEqual({
         success: false,
-        reason: 'Mission cargo cannot be sold',
+        reason: 'Job cargo cannot be sold',
       });
     });
 

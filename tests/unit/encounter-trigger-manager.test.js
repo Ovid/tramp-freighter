@@ -104,7 +104,9 @@ describe('EncounterTriggerManager', () => {
     expect(ids).toEqual(['time_at_destination']);
   });
 
-  it('when a jump fires both a time and a jump narrative, the jump narrative is emitted last', async () => {
+  // Only one narrative reaches the screen, and time events are recorded
+  // only when resolved, so the time narrative waits for a later check.
+  it('when a jump fires both a time and a jump narrative, only the jump narrative is emitted', async () => {
     const game = newGame();
     onlyEvents(game, [event('a_time', 'time'), event('a_jump', 'jump')]);
     const emitSpy = vi.spyOn(game, 'emit');
@@ -114,7 +116,7 @@ describe('EncounterTriggerManager', () => {
     const ids = emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED).map(
       (n) => n.id
     );
-    expect(ids).toEqual(['a_time', 'a_jump']);
+    expect(ids).toEqual(['a_jump']);
   });
 
   it('a jump with no time or jump event falls back to one condition event', async () => {
@@ -194,6 +196,30 @@ describe('EncounterTriggerManager', () => {
     ).toHaveLength(0);
   });
 
+  // Same overlay problem as the condition fallback: a newsfeed arriving
+  // with pirates was drawn over the pirate encounter. Time events are
+  // recorded only when resolved, so a skipped one fires on a later check.
+  it('a jump encounter holds back the time narrative', async () => {
+    const game = newGame();
+    onlyEvents(game, [
+      event('a_time', 'time'),
+      event('test_pirate', 'jump', {
+        category: 'danger',
+        encounter: { generator: 'pirate' },
+      }),
+    ]);
+    const emitSpy = vi.spyOn(game, 'emit');
+
+    await jump(game, NEIGHBOUR);
+
+    expect(emissionsOf(emitSpy, EVENT_NAMES.ENCOUNTER_TRIGGERED)).toHaveLength(
+      1
+    );
+    expect(
+      emissionsOf(emitSpy, EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED)
+    ).toHaveLength(0);
+  });
+
   it('jump checks see the ship after jump wear', async () => {
     const game = newGame();
     const seen = [];
@@ -244,7 +270,6 @@ describe('EncounterTriggerManager', () => {
     expect(emissionsOf(emitSpy, EVENT_NAMES.ENCOUNTER_TRIGGERED)).toHaveLength(
       1
     );
-    expect(console.error).toHaveBeenCalled();
   });
 
   it('starting a new game after reaching another system runs no jump checks', async () => {

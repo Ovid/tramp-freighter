@@ -69,10 +69,10 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   return (
     <div id="station-interface" className="visible" ref={ref} data-panel>
       <div className="station-header">
-        <h2>{system.name} Station</h2>
         <button className="close-btn" onClick={onUndock} aria-label="Close">
           ×
         </button>
+        <h2>{system.name} Station</h2>
       </div>
       <div className="station-info">
         <div className="info-row">
@@ -114,7 +114,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
           className="station-btn"
           onClick={() => onOpenPanel('mission-board')}
         >
-          Mission Board
+          Job Board
         </button>
         <button className="station-btn" onClick={() => onOpenPanel('finance')}>
           Finance
@@ -153,7 +153,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
       <Modal
         isOpen={currentNotice !== null}
         onClose={() => dismissMissionFailureNotice(currentNotice?.id)}
-        title="Mission Failed"
+        title="Job Failed"
         showCloseButton={true}
       >
         <p>

@@ -116,7 +116,9 @@ export function PirateEncounterPanel({
               </div>
               <div className="pirate-description">
                 {encounter.description ||
-                  `${encounter.name || 'Pirates'} are demanding ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}% of your cargo as tribute.`}
+                  (hasTradeCargo
+                    ? `${encounter.name || 'Pirates'} are demanding ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}% of your cargo as tribute.`
+                    : 'You have no trade cargo, so the pirates are demanding credits.')}
               </div>
             </div>
           </div>

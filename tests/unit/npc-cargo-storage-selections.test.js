@@ -192,7 +192,7 @@ describe('NPC cargo storage with selections', () => {
       const result = game.storeCargo(NPC_ID, [{ stackIndex: 0, qty: 1 }]);
       expect(result).toMatchObject({
         success: false,
-        reason: 'Mission cargo cannot be stored',
+        reason: 'Job cargo cannot be stored',
       });
       expect(npcState.storedCargo).toEqual([]);
     });

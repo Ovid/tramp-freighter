@@ -598,7 +598,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         repGain: 1,
       },
       {
-        text: '"How much credits are we talking?"',
+        text: '"How many credits are we talking?"',
         next: 'pavonis_prep_credits',
       },
     ],

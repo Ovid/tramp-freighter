@@ -66,7 +66,7 @@ describe('Mission Completion Paths — fetch and intel types', () => {
       const result = gsm.completeMission('fetch-1');
 
       expect(result.success).toBe(false);
-      expect(result.reason).toContain('not at the mission destination');
+      expect(result.reason).toContain('not at the job destination');
     });
 
     it('fails when insufficient cargo quantity', () => {
@@ -162,7 +162,7 @@ describe('Mission Completion Paths — fetch and intel types', () => {
       const result = gsm.completeMission('intel-1');
 
       expect(result.success).toBe(false);
-      expect(result.reason).toContain('not at the mission destination');
+      expect(result.reason).toContain('not at the job destination');
     });
 
     it('fails when not all targets have been visited', () => {

@@ -110,6 +110,11 @@ describe('ActiveMissions HUD - Abandon Mission', () => {
     vi.clearAllMocks();
   });
 
+  it('is headed Active Jobs', () => {
+    render(<ActiveMissions />);
+    expect(screen.getByRole('heading', { name: 'Active Jobs' })).toBeTruthy();
+  });
+
   it('should show an abandon button for each active mission', () => {
     render(<ActiveMissions />);
     const abandonButtons = screen.getAllByText('Abandon');
@@ -120,7 +125,9 @@ describe('ActiveMissions HUD - Abandon Mission', () => {
     render(<ActiveMissions />);
     const abandonButtons = screen.getAllByText('Abandon');
     fireEvent.click(abandonButtons[0]);
-    expect(screen.getByText(/Abandon Mission/)).toBeInTheDocument();
+    expect(screen.getByText('Abandon Job?')).toBeInTheDocument();
+    expect(screen.getByText(/mark the job as failed/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keep Job' })).toBeTruthy();
     // Modal message contains the mission title in quotes
     expect(
       screen.getByText(/Abandon "Cargo Run: parts to Sirius A"/)

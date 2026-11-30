@@ -73,9 +73,9 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
             trade smart instead of flying blind.
           </p>
           <p>
-            The <strong>Mission Board</strong> posts cargo runs and passenger
-            contracts. Missions pay on delivery and don't cost anything upfront
-            — good supplemental income alongside trading.
+            The <strong>Job Board</strong> posts cargo runs and passenger
+            contracts. Jobs pay on delivery and don't cost anything upfront —
+            good supplemental income alongside trading.
           </p>
           <p>
             Talk to <strong>People</strong> at stations. Build relationships and

@@ -10,9 +10,21 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * @param {Object} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
+ * @param {Object} [applied] - What applying the outcome actually did
+ * @param {number} [applied.creditsPaid] - Credits the cost actually took,
+ *   which is less than the cost when the player couldn't cover it
+ * @param {number} [applied.fineAddedToDebt] - Part of a fine the player
+ *   couldn't pay, which went onto the debt
+ * @param {string[]} [applied.failedJobs] - Jobs failed because their cargo
+ *   was lost
  * @returns {Object} Transformed outcome for OutcomePanel
  */
-export function transformOutcomeForDisplay(rawOutcome, encounterType, choice) {
+export function transformOutcomeForDisplay(
+  rawOutcome,
+  encounterType,
+  choice,
+  { creditsPaid, fineAddedToDebt = 0, failedJobs = [] } = {}
+) {
   const resourceChanges = {};
 
   // Convert costs to negative resource changes (days kept positive as a delay)
@@ -31,9 +43,14 @@ export function transformOutcomeForDisplay(rawOutcome, encounterType, choice) {
     resourceChanges.cargo = -costs.cargoPercent;
   }
 
-  // Credit costs (negative)
-  if (costs.credits) {
-    resourceChanges.credits = (resourceChanges.credits || 0) - costs.credits;
+  // Credit costs (negative). Without an applied result (the outcome was
+  // only previewed), assume the full cost was paid.
+  const paid = creditsPaid ?? (costs.credits ?? 0) - fineAddedToDebt;
+  if (paid > 0) {
+    resourceChanges.credits = -paid;
+  }
+  if (fineAddedToDebt > 0) {
+    resourceChanges.debt = fineAddedToDebt;
   }
 
   // Credit rewards (positive)
@@ -72,6 +89,10 @@ export function transformOutcomeForDisplay(rawOutcome, encounterType, choice) {
 
   if (costs.hiddenCargoConfiscated) {
     additionalEffects.push('Hidden cargo discovered and confiscated');
+  }
+
+  for (const title of failedJobs) {
+    additionalEffects.push(`Job failed: ${title} (its cargo is gone)`);
   }
 
   if (additionalEffects.length > 0) {

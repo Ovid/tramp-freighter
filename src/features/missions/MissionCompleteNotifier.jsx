@@ -69,7 +69,7 @@ export function MissionCompleteNotifier() {
     <Modal
       isOpen={true}
       onClose={handleDismiss}
-      title="Mission Complete!"
+      title="Job Complete!"
       showCloseButton={false}
     >
       <div className="mission-complete-body">

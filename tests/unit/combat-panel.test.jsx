@@ -235,13 +235,21 @@ describe('CombatPanel', () => {
       screen.getByText(/Escape combat, -15% fuel, -5% engine condition/)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Take hull damage \(-20%\), combat continues/)
-    ).toBeInTheDocument();
-    expect(
       screen.getByText(/Drive off enemy, -10% hull, \+5 outlaw reputation/)
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Heavy damage \(-30% hull\), lose cargo and ₡500/)
+    ).toBeInTheDocument();
+  });
+
+  // A failed choice here ends the encounter with the damage applied; the
+  // old text promised more combat and a "morale" penalty that doesn't exist.
+  it('describes failed evasion and distress calls as they resolve', () => {
+    renderWithContext();
+    expect(screen.queryByText(/combat continues/)).toBeNull();
+    expect(screen.getByText('Take hull damage (-20%)')).toBeInTheDocument();
+    expect(
+      screen.getByText('No response, take hull damage (-25%)')
     ).toBeInTheDocument();
   });
 });

@@ -47,6 +47,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('Epilogue voyage statistics', () => {
+  it('counts completed jobs', () => {
+    render(<Epilogue onCreditsComplete={vi.fn()} />);
+
+    fireEvent.click(screen.getByText('Continue'));
+
+    expect(screen.getByText('Jobs completed:')).toBeTruthy();
+    expect(screen.queryByText(/Mission/)).toBeNull();
+  });
+});
+
 describe('Epilogue credits phase', () => {
   it('renders EndCredits component when navigating to credits phase', () => {
     const onCreditsComplete = vi.fn();

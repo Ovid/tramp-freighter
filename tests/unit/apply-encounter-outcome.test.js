@@ -202,6 +202,54 @@ describe('applyEncounterOutcome', () => {
       expect(gsm.state.player.debt).toBe(5990);
     });
 
+    it('reports the jobs that failed because their cargo was taken', () => {
+      gsm.state.missions.active = [
+        {
+          id: 'cargo_run_1',
+          type: 'delivery',
+          title: 'Cargo Run: Prohibited Tech to Ross 128',
+          missionCargo: { good: 'prohibited_tech', quantity: 5 },
+          penalties: { failure: {} },
+        },
+      ];
+      gsm.updateCargo([
+        {
+          good: 'prohibited_tech',
+          qty: 5,
+          buyPrice: 0,
+          missionId: 'cargo_run_1',
+        },
+      ]);
+
+      const result = gsm.applyEncounterOutcome({
+        costs: { restrictedGoodsConfiscated: true },
+      });
+
+      expect(result.failedJobs).toEqual([
+        'Cargo Run: Prohibited Tech to Ross 128',
+      ]);
+    });
+
+    it('reports the part of a fine that went onto the debt', () => {
+      gsm.state.player.credits = 355;
+
+      const result = gsm.applyEncounterOutcome({
+        costs: { credits: 1000, isFine: true },
+      });
+
+      expect(result.fineAddedToDebt).toBe(645);
+    });
+
+    // A non-fine credit cost the player can't cover takes only what they
+    // have, so the outcome screen must report that, not the full cost.
+    it('reports the credits actually paid for an unaffordable cost', () => {
+      gsm.state.player.credits = 40;
+
+      const result = gsm.applyEncounterOutcome({ costs: { credits: 75 } });
+
+      expect(result.creditsPaid).toBe(40);
+    });
+
     it('does not increase debt when credits fully cover the fine', () => {
       const state = gsm.state;
       state.player.credits = 2000;

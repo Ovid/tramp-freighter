@@ -30,8 +30,13 @@ export function ActiveMissions() {
   const [missionToAbandon, setMissionToAbandon] = useState(null);
   const game = useGame();
 
-  // Subscribe to quest changes so we re-render when Tanaka quest updates
+  // The Tanaka hint reads quest stage plus the ship, debt, credit and trust
+  // requirements of the next stage, so any of those changing must re-render.
   useGameEvent(EVENT_NAMES.QUEST_CHANGED);
+  useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  useGameEvent(EVENT_NAMES.DEBT_CHANGED);
+  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const tanakaMission = game.getTanakaMissionDisplay();
 
   if (!missions?.active?.length && !tanakaMission) return null;
@@ -45,7 +50,7 @@ export function ActiveMissions() {
 
   return (
     <div className="active-missions-hud">
-      <h2>Active Missions</h2>
+      <h2>Active Jobs</h2>
       {tanakaMission && (
         <div className="mission-hud-item quest-mission">
           <span className="mission-hud-quest-label">Quest</span>
@@ -103,14 +108,14 @@ export function ActiveMissions() {
         isOpen={!!missionToAbandon}
         onConfirm={handleAbandonConfirm}
         onCancel={() => setMissionToAbandon(null)}
-        title="Abandon Mission?"
+        title="Abandon Job?"
         message={
           missionToAbandon
-            ? `Abandon "${missionToAbandon.title}"? This will mark the mission as failed and apply any penalties.`
+            ? `Abandon "${missionToAbandon.title}"? This will mark the job as failed and apply any penalties.`
             : ''
         }
         confirmText="Abandon"
-        cancelText="Keep Mission"
+        cancelText="Keep Job"
       />
     </div>
   );

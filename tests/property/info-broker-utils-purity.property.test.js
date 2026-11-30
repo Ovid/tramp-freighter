@@ -226,7 +226,7 @@ describe('Property: Info broker utility functions are pure', () => {
   });
 
   it('formatVisitInfo should return correct format', () => {
-    expect(formatVisitInfo(null)).toBe('Never visited');
+    expect(formatVisitInfo(null)).toBe('No price data');
     expect(formatVisitInfo(0)).toBe('Current prices');
     expect(formatVisitInfo(1)).toBe('Last visited 1 day ago');
     expect(formatVisitInfo(5)).toBe('Last visited 5 days ago');

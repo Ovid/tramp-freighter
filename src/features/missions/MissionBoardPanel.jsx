@@ -56,7 +56,7 @@ export function MissionBoardPanel({ onClose }) {
       <button className="close-btn" onClick={onClose} aria-label="Close">
         &times;
       </button>
-      <h2>Mission Board</h2>
+      <h2>Job Board</h2>
       {feedback && <div className="mission-feedback">{feedback}</div>}
       <div className="mission-list">
         {missions?.board?.map((mission) => {

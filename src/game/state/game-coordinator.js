@@ -46,6 +46,15 @@ import {
   validateStateStructure,
 } from './state-validators.js';
 
+/** HUD text for each requirement key, given the blocked stage's requirements. */
+const TANAKA_REQUIREMENT_PROGRESS = {
+  engine: (reqs) => `Repair engine to ${reqs.engineCondition}%`,
+  hull: (reqs) => `Repair hull to ${reqs.hullCondition}%`,
+  debt: () => "Pay off Cole's debt",
+  credits: (reqs) => `Earn ₡${reqs.credits.toLocaleString()}`,
+  rep: (reqs) => `Raise Tanaka's trust to ${reqs.npcRep[1]}`,
+};
+
 /**
  * GameCoordinator - Full game state coordination with event-driven reactivity
  *
@@ -485,7 +494,16 @@ export class GameCoordinator {
       clearHiddenCargo: () => this.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
-      updateTime: (...args) => this.updateTime(...args),
+      // An outcome's day cost lands while its panel is still open, so the
+      // time check is held back like a jump's; the next tick or dock runs it.
+      updateTime: (...args) => {
+        this.beginJump();
+        try {
+          this.updateTime(...args);
+        } finally {
+          this.endJump();
+        }
+      },
       abandonMission: (...args) => this.abandonMission(...args),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
@@ -1171,16 +1189,26 @@ export class GameCoordinator {
     const stageDef = questDef.stages.find((s) => s.stage === questState.stage);
     const stageName = stageDef ? stageDef.name : 'Unknown';
 
-    // Once a stage's objectives are met, the next step is always Tanaka:
-    // to claim the reward, or to hear what she needs next.
+    // Once a stage's objectives are met, the next step is Tanaka: to claim
+    // the reward, or to hear what she needs next. After the claim, a blocked
+    // next stage names what she would ask for, since visiting her won't help.
     let progress = null;
     if (this.questManager.checkObjectivesComplete('tanaka')) {
+      const nextStage = questState.stage + 1;
+      const [blocker] = this.questManager.hasClaimedStageRewards('tanaka')
+        ? this.questManager.getUnmetRequirements('tanaka', nextStage)
+        : [];
       const tanakaSystem = this.starData?.find(
         (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
       );
-      progress = tanakaSystem
-        ? `Return to Tanaka at ${tanakaSystem.name}`
-        : null;
+      if (blocker) {
+        const reqs = questDef.stages.find(
+          (s) => s.stage === nextStage
+        ).requirements;
+        progress = TANAKA_REQUIREMENT_PROGRESS[blocker](reqs);
+      } else if (tanakaSystem) {
+        progress = `Return to Tanaka at ${tanakaSystem.name}`;
+      }
     } else if (questState.stage === 1) {
       progress = `${questState.data.jumpsCompleted || 0}/${ENDGAME_CONFIG.STAGE_1_JUMPS} jumps`;
     } else if (questState.stage === 2) {

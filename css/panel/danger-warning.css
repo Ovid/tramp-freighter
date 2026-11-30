@@ -228,7 +228,8 @@
 
 .factor-icon {
   font-size: var(--font-size-xlarge);
-  width: 20px;
+  width: 1.25em;
+  flex-shrink: 0;
   text-align: center;
 }
 
@@ -276,7 +277,8 @@
 
 .rec-icon {
   font-size: var(--font-size-xlarge);
-  width: 20px;
+  width: 1.25em;
+  flex-shrink: 0;
   text-align: center;
 }
 
@@ -363,6 +365,12 @@
 }
 
 @media (max-width: 600px) {
+  /* The tablet rule's id-level 90vw would otherwise beat .panel-base */
+  #danger-warning-dialog {
+    width: 100%;
+    max-width: none;
+  }
+
   .warning-actions {
     gap: 10px;
   }

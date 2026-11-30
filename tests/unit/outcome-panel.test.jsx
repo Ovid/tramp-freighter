@@ -249,4 +249,15 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('-2% cargo')).toBeInTheDocument();
     expect(screen.getByText('+3 days')).toBeInTheDocument();
   });
+
+  it('shows the part of a fine that went onto the debt as credits', () => {
+    renderWithContext({
+      outcome: {
+        ...defaultOutcome,
+        resourceChanges: { credits: -355, debt: 645 },
+      },
+    });
+    expect(screen.getByText('Added to Debt:')).toBeInTheDocument();
+    expect(screen.getByText('+₡645')).toHaveClass('negative');
+  });
 });

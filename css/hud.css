@@ -6,8 +6,10 @@
   position: absolute;
   top: 20px;
   left: 20px;
-  width: var(--hud-width, 300px);
-  max-height: calc(100vh - 40px);
+  /* Room for "Distance from Sol:" beside a two-digit distance */
+  width: var(--hud-width, 320px);
+  /* Stop above the camera settings gear in the bottom-left corner */
+  max-height: calc(100vh - 100px);
   overflow-y: auto;
   background-color: var(--bg-overlay-darker);
   border: var(--panel-border-width) solid var(--border-primary);
@@ -39,6 +41,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin: 5px 0;
   font-size: var(--font-size-large);
 }
@@ -169,7 +172,7 @@
 
 /* Repair panel uses gradient backgrounds */
 .repair-section .hull-bar {
-  background: linear-gradient(90deg, #4a90e2, #00bfff);
+  background: linear-gradient(90deg, #4a9eff, #00bfff);
 }
 
 .engine-bar-container {
@@ -182,7 +185,7 @@
 
 /* Repair panel uses gradient backgrounds */
 .repair-section .engine-bar {
-  background: linear-gradient(90deg, var(--color-danger), #ff4444);
+  background: linear-gradient(90deg, var(--color-secondary), #ff8800);
 }
 
 .life-support-bar-container {
@@ -195,7 +198,7 @@
 
 /* Repair panel uses gradient backgrounds */
 .repair-section .life-support-bar {
-  background: linear-gradient(90deg, var(--color-primary), #00cc66);
+  background: linear-gradient(90deg, #ff4a9e, #e0338a);
 }
 
 /* HUD Panel Styling */
@@ -541,7 +544,8 @@
   justify-content: center;
   align-items: baseline;
   position: sticky;
-  top: 0;
+  /* Sticky offsets start inside the panel padding; match the negative margin */
+  top: -20px;
   z-index: 1;
   background-color: rgb(0, 0, 0);
   margin: -20px -20px 0;
@@ -674,6 +678,11 @@
   font-weight: bold;
 }
 
+.npc-tier.tier-hostile {
+  color: #ff4444;
+  background-color: rgba(255, 68, 68, 0.3);
+}
+
 .npc-tier.tier-cold {
   color: #6699ff;
   background-color: rgba(102, 153, 255, 0.3);
@@ -689,9 +698,19 @@
   background-color: rgba(255, 204, 0, 0.3);
 }
 
+.npc-tier.tier-friendly {
+  color: #88ff00;
+  background-color: rgba(136, 255, 0, 0.3);
+}
+
 .npc-tier.tier-trusted {
   color: #00ff88;
   background-color: rgba(0, 255, 136, 0.3);
+}
+
+.npc-tier.tier-family {
+  color: #ff88ff;
+  background-color: rgba(255, 136, 255, 0.3);
 }
 
 .station-actions {
@@ -1140,7 +1159,8 @@
   width: 100%;
   max-height: calc(100vh - var(--mobile-hud-height, 0px));
   overflow-y: auto;
-  background-color: var(--bg-overlay-darker);
+  /* Full-screen on a phone: anything see-through shows the map's labels */
+  background-color: var(--bg-panel);
   border-bottom: 1px solid var(--border-primary);
   padding: var(--section-padding);
   color: var(--color-primary);

@@ -95,7 +95,7 @@ describe('Info Broker display for orbit-only entries', () => {
   });
 
   it('formatVisitInfo should behave normally for non-orbit sources', () => {
-    expect(formatVisitInfo(null)).toBe('Never visited');
+    expect(formatVisitInfo(null)).toBe('No price data');
     expect(formatVisitInfo(0)).toBe('Current prices');
     expect(formatVisitInfo(5)).toBe('Last visited 5 days ago');
     expect(formatVisitInfo(1)).toBe('Last visited 1 day ago');

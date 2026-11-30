@@ -516,6 +516,12 @@
 }
 
 @media (max-width: 600px) {
+  /* Undo the 900px cap above so the variables.css full-screen override holds */
+  #outcome-panel {
+    width: 100%;
+    max-width: none;
+  }
+
   .result-header {
     flex-direction: column;
     gap: 10px;

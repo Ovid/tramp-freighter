@@ -33,6 +33,78 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.credits).toBe(-500);
   });
 
+  // A fine bigger than the player's credits takes what they have and puts
+  // the rest on the debt, so the panel must not claim the whole fine was paid.
+  it('splits an unaffordable fine into credits paid and debt added', () => {
+    const raw = {
+      success: true,
+      costs: { credits: 1000, isFine: true },
+      rewards: {},
+      description: 'There will be a fine.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
+      fineAddedToDebt: 645,
+    });
+
+    expect(result.resourceChanges.credits).toBe(-355);
+    expect(result.resourceChanges.debt).toBe(645);
+  });
+
+  // With no credits at all the whole fine goes onto the debt, so there must
+  // be no "Credits: +0" row beside the debt row.
+  it('shows no credits row when the whole fine went onto the debt', () => {
+    const raw = {
+      success: true,
+      costs: { credits: 1000, isFine: true },
+      rewards: {},
+      description: 'There will be a fine.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
+      creditsPaid: 0,
+      fineAddedToDebt: 1000,
+    });
+
+    expect(result.resourceChanges).not.toHaveProperty('credits');
+    expect(result.resourceChanges.debt).toBe(1000);
+  });
+
+  // A non-fine cost the player can't cover takes only what they have.
+  it('shows the credits actually paid, not the full cost', () => {
+    const raw = {
+      success: true,
+      costs: { credits: 75 },
+      rewards: {},
+      description: 'The pirates take what you have.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'counter', {
+      creditsPaid: 40,
+    });
+
+    expect(result.resourceChanges.credits).toBe(-40);
+  });
+
+  // Losing a job's cargo fails the job on the spot; without a line here it
+  // just vanished from the HUD with no word to the player.
+  it('lists jobs that failed because their cargo was taken', () => {
+    const raw = {
+      success: true,
+      costs: { restrictedGoodsConfiscated: true },
+      rewards: {},
+      description: 'Restricted goods.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
+      failedJobs: ['Cargo Run: Prohibited Tech to Ross 128'],
+    });
+
+    expect(result.consequences.additionalEffects).toContain(
+      'Job failed: Cargo Run: Prohibited Tech to Ross 128 (its cargo is gone)'
+    );
+  });
+
   it('should convert credit rewards to positive resourceChanges', () => {
     const raw = {
       success: true,
