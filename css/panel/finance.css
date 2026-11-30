@@ -92,7 +92,9 @@
 
 .finance-buttons .station-btn {
   flex: 1;
-  min-width: 80px;
+  /* A pixel minimum let a button shrink below "(₡2,116)", spilling the label
+     past its border; min-content wraps the row instead */
+  min-width: min-content;
   /* Long labels such as "Pay All (₡1,374)" wrap to two lines */
   height: auto;
   min-height: 40px;
