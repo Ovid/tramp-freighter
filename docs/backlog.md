@@ -685,3 +685,15 @@ as "Total Value". Salvage bought at 0 reads ₡0 while it sells for ₡29 at
 Procyon. Either relabel it ("Paid") or value the hold at the docked market.
 
 Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
+
+## Starmap keeps stale wormhole connections after a remount
+
+`createWormholeLines` (`src/game/engine/wormholes.js`) pushes into the
+module-level `wormholeConnections` and `wormholeLines` arrays, and nothing in
+`src/` clears them; `StarMapCanvas` teardown only disposes the materials. Each
+remount (StrictMode in dev, or Return to Title then New Game/Load) adds another
+set pointing at disposed lines, and `updateConnectionColors` keeps recolouring
+them. Clear the arrays in `createWormholeLines`, or keep the connections on
+`sceneRef` instead of module state.
+
+Found during /agentic-review of `ovid/dead-or-duplicated` on 2026-11-30.
