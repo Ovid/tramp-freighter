@@ -384,7 +384,7 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_2_offer: {
-    text: '"The Range Extender requires exotic matter — specific isotopes found only at stations beyond fifteen light-years from Sol. I need five samples." She hands you a scanner module. "The materials appear randomly in station markets. This scanner will identify them."',
+    text: '"The Range Extender requires exotic matter — specific isotopes found only at stations beyond fifteen light-years from Sol. I need five samples." She hands you a scanner module. "Not every distant station has them. This scanner will tell you when you dock."',
     choices: [
       {
         text: '"I\'ll keep my eyes open on my travels."',
