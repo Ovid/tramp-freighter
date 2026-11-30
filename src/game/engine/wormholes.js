@@ -144,7 +144,7 @@ export function updateConnectionColors(game) {
     return;
   }
 
-  const currentSystemId = game.getCurrentSystem();
+  const currentSystemId = game.getCurrentSystem().id;
   const currentFuel = game.getShip().fuel;
 
   wormholeConnections.forEach((conn) => {

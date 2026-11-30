@@ -303,6 +303,8 @@ export const StarMapCanvas = forwardRef(
           stars,
           selection,
         };
+        // The colour effect ran before this scene existed, so colour now
+        updateConnectionColors(game);
 
         // Set up starmap interaction methods for context
         const selectStarById = (systemId) => {

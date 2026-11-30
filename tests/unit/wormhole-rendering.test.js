@@ -8,11 +8,12 @@ import {
   clearWormholeConnections,
 } from '../../src/game/engine/wormholes';
 
-// Stands in for GameCoordinator: only what updateConnectionColors reads
+// Stands in for GameCoordinator: only what updateConnectionColors reads.
+// getCurrentSystem returns the star record, not its id, as the real one does.
 function mockGame(currentSystem, fuel, fuelCost = 20) {
   const game = {
     currentSystem,
-    getCurrentSystem: () => game.currentSystem,
+    getCurrentSystem: () => ({ id: game.currentSystem }),
     getShip: () => ({ fuel }),
     previewJump: () => ({ fuelCost }),
   };

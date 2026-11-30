@@ -96,6 +96,10 @@ vi.mock('../../src/game/engine/game-animation', () => {
   };
 });
 
+vi.mock('../../src/game/engine/wormholes', () => ({
+  updateConnectionColors: vi.fn(),
+}));
+
 // Partial mock: the real isDrag runs, but picking is controlled by the test
 vi.mock('../../src/game/engine/starmap-math', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -203,5 +207,22 @@ describe('StarMapCanvas drag versus click', () => {
         minRadiusPx: STARMAP_CONFIG.MIN_PICK_RADIUS_TOUCH_PX,
       })
     );
+  });
+});
+
+// The colour effect runs before the scene exists on mount, so without a
+// colouring pass at scene creation a freshly loaded game showed every line
+// uncoloured until fuel or ship condition next changed.
+describe('StarMapCanvas wormhole colours', () => {
+  afterEach(cleanup);
+
+  it('colours the lines once the scene is built', async () => {
+    const { updateConnectionColors } =
+      await import('../../src/game/engine/wormholes');
+    vi.mocked(updateConnectionColors).mockClear();
+
+    await renderCanvas();
+
+    expect(updateConnectionColors).toHaveBeenCalled();
   });
 });
