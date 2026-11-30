@@ -158,10 +158,9 @@ describe('Whisper dialogue coverage', () => {
   });
 
   describe('loan status in greeting (lines 92-104)', () => {
-    it('shows overdue loan message when daysRemaining <= 0', () => {
+    it('shows due-today loan message on the deadline day', () => {
       const loanDay = 10;
-      const daysElapsed =
-        loanDay + NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE + 5;
+      const daysElapsed = loanDay + NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE;
       const context = {
         karma: 0,
         factionReps: { outlaws: 0, authorities: 0, civilians: 0 },
@@ -172,8 +171,7 @@ describe('Whisper dialogue coverage', () => {
         REPUTATION_BOUNDS.WARM_MIN,
         context
       );
-      expect(text).toContain('overdue');
-      expect(text).toContain('Immediate repayment');
+      expect(text).toContain('due today');
     });
 
     it('shows reminder when loan is due within LOAN_REMINDER_DAYS', () => {

@@ -8,11 +8,8 @@
  * @module dialogue/dr-sarah-kim
  */
 
-import {
-  COLE_DEBT_CONFIG,
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -72,18 +69,15 @@ export const DR_SARAH_KIM_DIALOGUE = {
       // Add loan status if there's an outstanding loan (when context is available)
       if (context && context.npcState) {
         const npcState = context.npcState;
-        if (npcState.loanAmount && npcState.loanAmount > 0) {
-          const daysElapsed = context.daysElapsed - npcState.loanDay;
-          const daysRemaining =
-            NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - daysElapsed;
-
+        const loan = getLoanStatus(npcState, context.daysElapsed);
+        if (loan) {
+          const { amount, daysRemaining } = loan;
           if (daysRemaining <= 0) {
-            baseText +=
-              '\n\n*Per Financial Regulation 12-A, your loan of ₡500 is overdue. Immediate repayment is required.*';
-          } else if (daysRemaining <= COLE_DEBT_CONFIG.LOAN_REMINDER_DAYS) {
-            baseText += `\n\n*Financial reminder: Your loan of ₡500 is due in ${daysRemaining} days per standard terms.*`;
+            baseText += `\n\n*Per Financial Regulation 12-A, your loan of ₡${amount} is due today. Repayment is required by end of day.*`;
+          } else if (loan.dueSoon) {
+            baseText += `\n\n*Financial reminder: Your loan of ₡${amount} is due in ${daysRemaining} days per standard terms.*`;
           } else {
-            baseText += `\n\n*Outstanding financial obligation: ₡500, ${daysRemaining} days remaining per agreement.*`;
+            baseText += `\n\n*Outstanding financial obligation: ₡${amount}, ${daysRemaining} days remaining per agreement.*`;
           }
         }
       }
@@ -227,7 +221,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   request_loan: {
-    text: 'An emergency loan request... Per Financial Regulation 12-A, I can authorize a five hundred credit emergency advance for trusted traders with established operational records. Standard thirty-day repayment terms apply.',
+    text: `An emergency loan request... Per Financial Regulation 12-A, I can authorize a ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credit emergency advance for trusted traders with established operational records. Standard ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE}-day repayment terms apply.`,
     flags: ['kim_loan_discussed'],
     choices: [
       {
@@ -246,7 +240,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   repay_loan: {
-    text: 'Loan repayment processing... Per Financial Regulation 12-A, I can confirm receipt of your five hundred credit repayment. Transaction logged and your account is now current. Thank you for your prompt attention to financial obligations.',
+    text: `Loan repayment processing... Per Financial Regulation 12-A, I can confirm receipt of your ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credit repayment. Transaction logged and your account is now current. Thank you for your prompt attention to financial obligations.`,
     flags: ['kim_loan_repaid'],
     choices: [
       {

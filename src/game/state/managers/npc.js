@@ -6,6 +6,7 @@ import {
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { pluralizeUnit } from '@game/utils/string-utils.js';
 
@@ -634,70 +635,63 @@ export class NPCManager extends BaseManager {
     for (const npcId in npcs) {
       const npcState = npcs[npcId];
 
-      // Check if NPC has an outstanding loan
-      if (npcState.loanAmount !== null && npcState.loanDay !== null) {
-        const daysSinceLoan = currentDay - npcState.loanDay;
+      if (!getLoanStatus(npcState, currentDay)?.defaulted) continue;
+      // Get current reputation tier
+      const currentTier = this.getRepTier(npcState.rep);
+      const oldRep = npcState.rep;
 
-        // Check if loan is overdue (> 30 days)
-        if (daysSinceLoan > NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE) {
-          // Get current reputation tier
-          const currentTier = this.getRepTier(npcState.rep);
-          const oldRep = npcState.rep;
+      // Calculate new reputation based on tier reduction
+      let newReputation;
 
-          // Calculate new reputation based on tier reduction
-          let newReputation;
-
-          // Reduce by one tier - set to maximum value of next lower tier
-          if (currentTier.name === 'Family') {
-            // Family (90-100) -> Trusted (60-89), set to Trusted max (89)
-            newReputation = REPUTATION_BOUNDS.TRUSTED_MAX;
-          } else if (currentTier.name === 'Trusted') {
-            // Trusted (60-89) -> Friendly (30-59), set to Friendly max (59)
-            newReputation = REPUTATION_BOUNDS.FRIENDLY_MAX;
-          } else if (currentTier.name === 'Friendly') {
-            // Friendly (30-59) -> Warm (10-29), set to Warm max (29)
-            newReputation = REPUTATION_BOUNDS.WARM_MAX;
-          } else if (currentTier.name === 'Warm') {
-            // Warm (10-29) -> Neutral (-9-9), set to Neutral max (9)
-            newReputation = REPUTATION_BOUNDS.NEUTRAL_MAX;
-          } else if (currentTier.name === 'Neutral') {
-            // Neutral (-9-9) -> Cold (-49--10), set to Cold max (-10)
-            newReputation = REPUTATION_BOUNDS.COLD_MAX;
-          } else if (currentTier.name === 'Cold') {
-            // Cold (-49--10) -> Hostile (-100--50), set to Hostile max (-50)
-            newReputation = REPUTATION_BOUNDS.HOSTILE_MAX;
-          } else {
-            // Already at Hostile tier, apply penalty but don't go below minimum
-            newReputation = Math.max(
-              oldRep -
-                NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
-                  NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
-              REPUTATION_BOUNDS.MIN
-            );
-          }
-
-          // Apply reputation penalty with clamping
-          npcState.rep = Math.max(
-            REPUTATION_BOUNDS.MIN,
-            Math.min(REPUTATION_BOUNDS.MAX, newReputation)
-          );
-
-          // Clear loan record
-          npcState.loanAmount = null;
-          npcState.loanDay = null;
-
-          // Update interaction tracking
-          npcState.lastInteraction = currentDay;
-          npcState.interactions += 1;
-
-          // Log reputation change for debugging
-          this.log(
-            `Loan default penalty for ${npcId}: ${oldRep} -> ${npcState.rep} (loan default, tier reduction)`
-          );
-
-          this.npcsChanged();
-        }
+      // Reduce by one tier - set to maximum value of next lower tier
+      if (currentTier.name === 'Family') {
+        // Family (90-100) -> Trusted (60-89), set to Trusted max (89)
+        newReputation = REPUTATION_BOUNDS.TRUSTED_MAX;
+      } else if (currentTier.name === 'Trusted') {
+        // Trusted (60-89) -> Friendly (30-59), set to Friendly max (59)
+        newReputation = REPUTATION_BOUNDS.FRIENDLY_MAX;
+      } else if (currentTier.name === 'Friendly') {
+        // Friendly (30-59) -> Warm (10-29), set to Warm max (29)
+        newReputation = REPUTATION_BOUNDS.WARM_MAX;
+      } else if (currentTier.name === 'Warm') {
+        // Warm (10-29) -> Neutral (-9-9), set to Neutral max (9)
+        newReputation = REPUTATION_BOUNDS.NEUTRAL_MAX;
+      } else if (currentTier.name === 'Neutral') {
+        // Neutral (-9-9) -> Cold (-49--10), set to Cold max (-10)
+        newReputation = REPUTATION_BOUNDS.COLD_MAX;
+      } else if (currentTier.name === 'Cold') {
+        // Cold (-49--10) -> Hostile (-100--50), set to Hostile max (-50)
+        newReputation = REPUTATION_BOUNDS.HOSTILE_MAX;
+      } else {
+        // Already at Hostile tier, apply penalty but don't go below minimum
+        newReputation = Math.max(
+          oldRep -
+            NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
+              NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
+          REPUTATION_BOUNDS.MIN
+        );
       }
+
+      // Apply reputation penalty with clamping
+      npcState.rep = Math.max(
+        REPUTATION_BOUNDS.MIN,
+        Math.min(REPUTATION_BOUNDS.MAX, newReputation)
+      );
+
+      // Clear loan record
+      npcState.loanAmount = null;
+      npcState.loanDay = null;
+
+      // Update interaction tracking
+      npcState.lastInteraction = currentDay;
+      npcState.interactions += 1;
+
+      // Log reputation change for debugging
+      this.log(
+        `Loan default penalty for ${npcId}: ${oldRep} -> ${npcState.rep} (loan default, tier reduction)`
+      );
+
+      this.npcsChanged();
     }
   }
   /**

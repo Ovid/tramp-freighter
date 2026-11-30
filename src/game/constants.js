@@ -499,9 +499,6 @@ export const COLE_DEBT_CONFIG = {
   HEAT_TIER_MEDIUM_MAX: 45,
   HEAT_TIER_HIGH_MAX: 70,
 
-  // NPC loan reminder threshold
-  LOAN_REMINDER_DAYS: 5, // Days remaining to trigger urgent loan reminder
-
   // Heat changes
   HEAT_BORROW_BASE: 8,
   HEAT_BORROW_STEP: 500,
@@ -1201,6 +1198,7 @@ export const NPC_BENEFITS_CONFIG = {
   // Emergency loan configuration
   EMERGENCY_LOAN_AMOUNT: 500, // Credits for emergency loan
   LOAN_REPAYMENT_DEADLINE: 30, // Days to repay loan
+  LOAN_REMINDER_DAYS: 5, // Days remaining to trigger urgent loan reminder
   LOAN_DEFAULT_TIER_PENALTY: 1, // Tiers lost on loan default
   LOAN_DEFAULT_HOSTILE_MULTIPLIER: 20, // Extra penalty multiplier when already at Hostile tier
   LOAN_ACCEPTANCE_REP_BONUS: 5, // Rep gained for accepting loan

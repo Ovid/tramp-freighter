@@ -8,11 +8,8 @@
  * @module dialogue/rusty-rodriguez
  */
 
-import {
-  COLE_DEBT_CONFIG,
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -68,18 +65,15 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
       // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
-        if (npcState.loanAmount && npcState.loanAmount > 0) {
-          const daysElapsed = context.daysElapsed - npcState.loanDay;
-          const daysRemaining =
-            NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - daysElapsed;
-
+        const loan = getLoanStatus(npcState, context.daysElapsed);
+        if (loan) {
+          const { amount, daysRemaining } = loan;
           if (daysRemaining <= 0) {
-            baseText +=
-              '\n\n*About that loan, captain... five hundred credits, and it was due yesterday. Your ship needs you to be reliable.*';
-          } else if (daysRemaining <= COLE_DEBT_CONFIG.LOAN_REMINDER_DAYS) {
-            baseText += `\n\n*Don't forget - you owe me five hundred credits, due in ${daysRemaining} days. Your ship's counting on you.*`;
+            baseText += `\n\n*About that loan, captain... ${amount} credits, and it's due today. Your ship needs you to be reliable.*`;
+          } else if (loan.dueSoon) {
+            baseText += `\n\n*Don't forget - you owe me ${amount} credits, due in ${daysRemaining} days. Your ship's counting on you.*`;
           } else {
-            baseText += `\n\n*By the way, you still owe me five hundred credits - ${daysRemaining} days left to pay up.*`;
+            baseText += `\n\n*By the way, you still owe me ${amount} credits - ${daysRemaining} days left to pay up.*`;
           }
         }
       }
@@ -224,7 +218,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   request_loan: {
-    text: "Emergency loan, eh? Five hundred credits... *wipes hands on coveralls* Look, I know what it's like when your ship needs work and your wallet's empty. I can spot you the credits, but I expect it back in thirty days. Fair enough?",
+    text: `Emergency loan, eh? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits... *wipes hands on coveralls* Look, I know what it's like when your ship needs work and your wallet's empty. I can spot you the credits, but I expect it back in ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Fair enough?`,
     flags: ['rusty_loan_discussed'],
     choices: [
       {
@@ -243,7 +237,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   repay_loan: {
-    text: "Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, captain. Five hundred credits, right? Your ship'll be proud - she likes it when her captain's reliable.",
+    text: `Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, captain. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, right? Your ship'll be proud - she likes it when her captain's reliable.`,
     flags: ['rusty_loan_repaid'],
     choices: [
       {

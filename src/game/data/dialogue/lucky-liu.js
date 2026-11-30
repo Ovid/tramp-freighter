@@ -8,11 +8,8 @@
  * @module dialogue/lucky-liu
  */
 
-import {
-  COLE_DEBT_CONFIG,
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -68,17 +65,15 @@ export const LUCKY_LIU_DIALOGUE = {
       // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
-        if (npcState.loanAmount && npcState.loanAmount > 0) {
-          const daysElapsed = context.daysElapsed - npcState.loanDay;
-          const daysRemaining =
-            NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - daysElapsed;
-
+        const loan = getLoanStatus(npcState, context.daysElapsed);
+        if (loan) {
+          const { amount, daysRemaining } = loan;
           if (daysRemaining <= 0) {
-            baseText += `\n\n*About that stake I fronted you - ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, and the house always collects. Time to settle up, sport.*`;
-          } else if (daysRemaining <= COLE_DEBT_CONFIG.LOAN_REMINDER_DAYS) {
-            baseText += `\n\n*Quick reminder about your stake - ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits due in ${daysRemaining} days. Don't let it ride too long, yeah?*`;
+            baseText += `\n\n*About that stake I fronted you - ${amount} credits, due today, and the house always collects. Time to settle up, sport.*`;
+          } else if (loan.dueSoon) {
+            baseText += `\n\n*Quick reminder about your stake - ${amount} credits due in ${daysRemaining} days. Don't let it ride too long, yeah?*`;
           } else {
-            baseText += `\n\n*Oh, and you still owe me ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits from that stake - ${daysRemaining} days left on the clock.*`;
+            baseText += `\n\n*Oh, and you still owe me ${amount} credits from that stake - ${daysRemaining} days left on the clock.*`;
           }
         }
       }
