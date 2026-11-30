@@ -596,3 +596,36 @@ introduces themselves ("I'm Vasquez - used to run freight…") after the player 
 delivered Tanaka's letter to them.
 
 Found during UAT on 2026-11-30.
+
+## Jump fuel cost is rounded in JSX, not at the calculation layer
+
+`previewJump` / `NavigationSystem.calculateFuelCostWithCondition`
+(`src/game/game-navigation.js`) return raw float percentages, and
+`SystemPanel.jsx` rounds them in JSX (`Math.round(...fuelCost)`). The jump check
+compares raw fuel against the raw cost, so a shown "N% fuel" can be up to 0.5
+off the real threshold. `refuelUtils.calculateRefuelCost` also returns an
+unrounded credit product (safe only while fuel prices are integers). CLAUDE.md
+says to round at the calculation layer.
+
+Found during /agentic-dedup on 2026-11-30.
+
+## Starmap engine reads game state directly
+
+`updateConnectionColors` in `src/game/engine/wormholes.js` reads
+`gameStateManager.state.player.currentSystem` and `.state.ship.fuel` instead of
+going through coordinator getters. Lint only bans `getState()`, so this
+bypass is not caught. The parameter name dates from the GameStateManager era.
+See also the dedup report finding I1, which wants this function to use
+`previewJump`.
+
+Found during /agentic-dedup on 2026-11-30.
+
+## Danger warning hand-builds a partial game state
+
+`DangerWarningDialog.jsx` builds `{player:{factions}, ship:{cargo, engine,
+upgrades}}` with its own defaults and passes it to `useEncounterProbabilities`.
+If `DangerManager`'s chance calculations start reading another field, the
+preview silently gets `undefined`. A `game.previewEncounterChances(systemId)`
+getter (like `previewJump`) would remove the hand-built shape.
+
+Found during /agentic-dedup on 2026-11-30.
