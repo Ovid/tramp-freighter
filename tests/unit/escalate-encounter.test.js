@@ -16,8 +16,7 @@ describe('escalateEncounter', () => {
       type: 'pirate',
       threatLevel: 'moderate',
       strengthModifier:
-        NEGOTIATION_CONFIG.OUTCOME_VALUES
-          .COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE,
+        NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE,
     });
     expect(original).toEqual({ id: 'p', type: 'pirate', threatLevel: 'weak' });
   });

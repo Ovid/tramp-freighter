@@ -2,7 +2,6 @@ import {
   COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
-  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
   KARMA_CONFIG,
   NEW_GAME_DEFAULTS,
@@ -12,7 +11,14 @@ import {
 } from '@game/constants.js';
 import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { createDefaultMissionState } from '@game/state/state-validators.js';
+import {
+  createDefaultDangerFlags,
+  createDefaultDialogueState,
+  createDefaultFactions,
+  createDefaultMissionState,
+  createDefaultNarrativeEvents,
+  createDefaultStats,
+} from '@game/state/state-validators.js';
 import { now } from '@game/utils/clock.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
@@ -65,12 +71,7 @@ export class InitializationManager {
       npcs: npcState,
       dialogue: dialogueState,
       missions: missionState,
-      stats: {
-        creditsEarned: 0,
-        jumpsCompleted: 0,
-        cargoHauled: 0,
-        charitableActs: 0,
-      },
+      stats: createDefaultStats(),
       quests: {},
       achievements: {},
       preferences: { ...DEFAULT_PREFERENCES },
@@ -84,19 +85,13 @@ export class InitializationManager {
    * @returns {Object} Player state object
    */
   initializePlayerState() {
-    // Build factions object from config
-    const factions = {};
-    for (const faction of FACTION_CONFIG.FACTIONS) {
-      factions[faction] = FACTION_CONFIG.INITIAL;
-    }
-
     return {
       credits: NEW_GAME_DEFAULTS.STARTING_CREDITS,
       debt: NEW_GAME_DEFAULTS.STARTING_DEBT,
       currentSystem: SOL_SYSTEM_ID,
       daysElapsed: 0,
       karma: KARMA_CONFIG.INITIAL,
-      factions,
+      factions: createDefaultFactions(),
       finance: {
         heat: COLE_DEBT_CONFIG.STARTING_HEAT,
         lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
@@ -195,21 +190,8 @@ export class InitializationManager {
       activeEvents: [],
       marketConditions: {},
       currentSystemPrices: solPrices,
-      dangerFlags: {
-        piratesFought: 0,
-        piratesNegotiated: 0,
-        civiliansSaved: 0,
-        civiliansLooted: 0,
-        inspectionsPassed: 0,
-        inspectionsBribed: 0,
-        inspectionsFled: 0,
-      },
-      narrativeEvents: {
-        fired: [],
-        cooldowns: {},
-        flags: {},
-        dockedSystems: [],
-      },
+      dangerFlags: createDefaultDangerFlags(),
+      narrativeEvents: createDefaultNarrativeEvents(),
     };
   }
 
@@ -228,12 +210,7 @@ export class InitializationManager {
    * @returns {Object} Dialogue state object
    */
   initializeDialogueState() {
-    return {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    return createDefaultDialogueState();
   }
 
   /**

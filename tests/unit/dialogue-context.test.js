@@ -22,7 +22,7 @@ describe('buildDialogueContext', () => {
     canGetTip: (_id) => ({ available: true }),
     canRequestFavor: (id, type) => ({ available: type === 'loan' }),
     getFactionRep: (f) =>
-      ({ authorities: 10, outlaws: -5, civilians: 20 })[f] || 0,
+      ({ authorities: 10, traders: 7, outlaws: -5, civilians: 20 })[f] || 0,
     getQuestStage: () => 0,
     getQuestState: () => null,
     canStartQuestStage: () => false,
@@ -46,6 +46,12 @@ describe('buildDialogueContext', () => {
     expect(ctx.credits).toBe(1000);
     expect(ctx.factionReps.authorities).toBe(10);
     expect(ctx.canGetTip).toEqual({ available: true });
+  });
+
+  // hasFactionRep('traders', ...) read 0 because the list was hand-written
+  it('includes every faction in factionReps', () => {
+    const ctx = buildDialogueContext(mockGSM, 'test_npc');
+    expect(ctx.factionReps.traders).toBe(7);
   });
 
   it('builds context with npc state', () => {

@@ -81,6 +81,17 @@ describe('CargoStoragePicker', () => {
     expect(more('Grain', 10)).not.toBe(more('Grain', 12));
   });
 
+  // The game counts a missing buy price as 0 everywhere else
+  it('shows a stack with no recorded buy price as bought at 0', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    game.updateCargo([{ good: 'grain', qty: 2 }]);
+    renderPicker('store');
+    expect(
+      screen.getByText('Qty: 2 | Bought at: 0 ₡/unit')
+    ).toBeInTheDocument();
+    expect(more('Grain', 0)).toBeInTheDocument();
+  });
+
   it('+ and − change the quantity and + stops at the limit', () => {
     game.npcManager.getNPCState(NPC_ID).storedCargo = [
       {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants';
+import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -71,8 +72,7 @@ export function UpgradesPanel({ onClose }) {
 
   const renderUpgradeCard = (upgradeId, isInstalled) => {
     // Quest rewards are kept out of the shop list but still belong in Installed
-    const upgrade =
-      SHIP_CONFIG.UPGRADES[upgradeId] ?? SHIP_CONFIG.QUEST_UPGRADES[upgradeId];
+    const upgrade = getUpgradeDefinition(upgradeId);
     if (!upgrade) return null;
 
     const effectsText = formatUpgradeEffects(upgrade.effects);

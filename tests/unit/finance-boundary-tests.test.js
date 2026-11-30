@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import {
+  NEW_GAME_DEFAULTS,
   SHIP_CONFIG,
   REPAIR_CONFIG,
   COLE_DEBT_CONFIG,
@@ -89,7 +90,11 @@ describe('Finance Boundary Tests', () => {
       state.player.credits = 10000;
       // Fill cargo to exact capacity
       state.ship.cargo = [
-        { good: 'grain', qty: SHIP_CONFIG.CARGO_CAPACITY, buyPrice: 10 },
+        {
+          good: 'grain',
+          qty: NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY,
+          buyPrice: 10,
+        },
       ];
 
       const result = gsm.buyGood('grain', 1);

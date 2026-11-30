@@ -301,4 +301,31 @@ describe('ShipStatus Component', () => {
     const fuelBar = document.querySelector('.fuel-bar');
     expect(fuelBar.style.width).toBe(`${state.ship.fuel}%`);
   });
+
+  // Boarding a passenger changes missions, not cargo, so only the missions
+  // event can refresh the hold count.
+  it('counts a newly accepted passenger in the HUD cargo total', () => {
+    render(
+      <GameProvider game={game}>
+        <ShipStatus />
+      </GameProvider>
+    );
+    const before = game.getCargoUsed();
+
+    act(() => {
+      game.acceptMission({
+        id: 'hud_passenger',
+        type: 'passenger',
+        passenger: { name: 'P', type: 'scientist', satisfaction: 50 },
+        requirements: { cargoSpace: 2, destination: 1, deadline: 10 },
+        rewards: { credits: 100 },
+        penalties: { failure: {} },
+      });
+    });
+
+    expect(game.getCargoUsed()).toBe(before + 2);
+    expect(document.getElementById('hud-cargo').textContent).toBe(
+      `${before + 2}/${game.getShip().cargoCapacity}`
+    );
+  });
 });

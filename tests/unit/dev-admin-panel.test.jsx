@@ -4,6 +4,7 @@ import { DevAdminPanel } from '../../src/features/dev-admin/DevAdminPanel.jsx';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
+import { EVENT_NAMES, FAILURE_CONFIG } from '../../src/game/constants.js';
 
 describe('DevAdminPanel', () => {
   let game;
@@ -50,6 +51,29 @@ describe('DevAdminPanel', () => {
     });
   });
 
+  describe('Mech Failure trigger', () => {
+    it('picks the failure type from the thresholds the failure rule uses', () => {
+      const live = FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD;
+      // Raise the live threshold so only a panel reading it sees hull 60 as low
+      FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD = 70;
+      try {
+        game.updateShipCondition(60, 100, 100);
+        const emitted = [];
+        game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, (e) => emitted.push(e));
+
+        const wrapper = createWrapper(game);
+        const { getByRole } = render(<DevAdminPanel onClose={() => {}} />, {
+          wrapper,
+        });
+        fireEvent.click(getByRole('button', { name: /Mech Failure/ }));
+
+        expect(emitted.at(-1).encounter.type).toBe('hull_breach');
+      } finally {
+        FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD = live;
+      }
+    });
+  });
+
   describe('Add cargo', () => {
     it('keeps added cargo apart from a mission stack of the same good', () => {
       game.updateCargo([
@@ -88,6 +112,22 @@ describe('DevAdminPanel', () => {
       });
 
       expect(getByText('ore: 3 @ ₡10')).toBeTruthy();
+    });
+
+    // The game counts a missing buy price as 0 everywhere else
+    it('shows a stack with no recorded buy price at ₡0 in both holds', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      game.addUpgrade('smuggler_panels');
+      game.updateCargo([{ good: 'grain', qty: 2 }]);
+      game.updateHiddenCargo([{ good: 'ore', qty: 3 }]);
+
+      const wrapper = createWrapper(game);
+      const { getByText } = render(<DevAdminPanel onClose={() => {}} />, {
+        wrapper,
+      });
+
+      expect(getByText('grain: 2 @ ₡0')).toBeTruthy();
+      expect(getByText('ore: 3 @ ₡0')).toBeTruthy();
     });
   });
 

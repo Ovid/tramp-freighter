@@ -27,6 +27,7 @@
  * @module DialogueEngine
  */
 
+import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { ALL_NPCS } from './data/npc-data.js';
 
@@ -70,11 +71,9 @@ export function buildDialogueContext(gameStateManager, npcId) {
     canGetTip: gameStateManager.canGetTip(npcId),
     canRequestLoan: gameStateManager.canRequestFavor(npcId, 'loan'),
     canRequestStorage: gameStateManager.canRequestFavor(npcId, 'storage'),
-    factionReps: {
-      authorities: gameStateManager.getFactionRep('authorities'),
-      outlaws: gameStateManager.getFactionRep('outlaws'),
-      civilians: gameStateManager.getFactionRep('civilians'),
-    },
+    factionReps: Object.fromEntries(
+      FACTION_CONFIG.FACTIONS.map((f) => [f, gameStateManager.getFactionRep(f)])
+    ),
 
     // Quest accessors (kept as functions since they take parameters)
     getQuestStage: (questId) => gameStateManager.getQuestStage(questId),

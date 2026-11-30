@@ -1,14 +1,15 @@
 import {
   COMMODITY_TYPES,
   DEFAULT_PREFERENCES,
+  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
-  NEW_GAME_DEFAULTS,
   SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
 /**
  * State Validators Module
@@ -224,6 +225,55 @@ export function createDefaultMissionState() {
     boardLastRefresh: 0,
     completionHistory: [],
     pendingFailureNotices: [],
+  };
+}
+
+/**
+ * Default shapes for the save subtrees below. New games and loaded saves both
+ * build from these, so a key added here reaches old saves too.
+ */
+export function createDefaultDialogueState() {
+  return {
+    currentNpcId: null,
+    currentNodeId: null,
+    isActive: false,
+    display: null,
+  };
+}
+
+export function createDefaultFactions() {
+  return Object.fromEntries(
+    FACTION_CONFIG.FACTIONS.map((faction) => [faction, FACTION_CONFIG.INITIAL])
+  );
+}
+
+export function createDefaultDangerFlags() {
+  return {
+    piratesFought: 0,
+    piratesNegotiated: 0,
+    civiliansSaved: 0,
+    civiliansLooted: 0,
+    inspectionsPassed: 0,
+    inspectionsBribed: 0,
+    inspectionsFled: 0,
+  };
+}
+
+export function createDefaultStats() {
+  return {
+    creditsEarned: 0,
+    jumpsCompleted: 0,
+    cargoHauled: 0,
+    charitableActs: 0,
+  };
+}
+
+export function createDefaultNarrativeEvents() {
+  return {
+    fired: [],
+    cooldowns: {},
+    flags: {},
+    dockedSystems: [],
   };
 }
 
@@ -451,29 +501,14 @@ export function validateStateStructure(state) {
       return false;
     }
 
-    // currentNpcId and currentNodeId can be null
+    // A key absent from an older save is filled by addStateDefaults
+    const { currentNpcId, currentNodeId, isActive, display } = state.dialogue;
+    const isString = (value) => typeof value === 'string';
     if (
-      state.dialogue.currentNpcId !== null &&
-      typeof state.dialogue.currentNpcId !== 'string'
-    ) {
-      return false;
-    }
-
-    if (
-      state.dialogue.currentNodeId !== null &&
-      typeof state.dialogue.currentNodeId !== 'string'
-    ) {
-      return false;
-    }
-
-    if (typeof state.dialogue.isActive !== 'boolean') {
-      return false;
-    }
-
-    // display can be null or an object
-    if (
-      state.dialogue.display !== null &&
-      typeof state.dialogue.display !== 'object'
+      !isAbsentOr(currentNpcId, isString) ||
+      !isAbsentOr(currentNodeId, isString) ||
+      !isOptional(isActive, (value) => typeof value === 'boolean') ||
+      !isAbsentOr(display, (value) => typeof value === 'object')
     ) {
       return false;
     }
@@ -618,14 +653,10 @@ export function migrateFromV1ToV2(state, systemData) {
   if (state.player.karma === undefined) {
     state.player.karma = 0;
   }
-  if (!state.player.factions) {
-    state.player.factions = {
-      authorities: 0,
-      traders: 0,
-      outlaws: 0,
-      civilians: 0,
-    };
-  }
+  state.player.factions = {
+    ...createDefaultFactions(),
+    ...state.player.factions,
+  };
 
   // Validate quirk IDs and remove unknown ones
   if (Array.isArray(state.ship.quirks)) {
@@ -696,12 +727,7 @@ export function migrateFromV1ToV2(state, systemData) {
 
   // Add dialogue state management
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Step to v2.0.0 (chain continues through subsequent migrations)
@@ -738,12 +764,7 @@ export function migrateFromV2ToV2_1(state) {
 
   // Add dialogue state management
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Step to v2.1.0 (chain continues through subsequent migrations)
@@ -774,12 +795,7 @@ export function migrateFromV2_1ToV4(state) {
 
   // Add dialogue state management
   if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
+    state.dialogue = createDefaultDialogueState();
   }
 
   // Step to v4.0.0 (chain continues through subsequent migrations)
@@ -861,23 +877,13 @@ export function addStateDefaults(state, systemData) {
   // (from older saves or corrected upgrade deltas) are replaced with the
   // authoritative base + upgrade-delta sum.
   {
-    let fuelCap = SHIP_CONFIG.FUEL_CAPACITY;
-    let cargoCap = NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
-    let hiddenCap = 0;
-    for (const id of state.ship.upgrades) {
-      const u = SHIP_CONFIG.UPGRADES[id];
-      if (!u) continue;
-      if (u.effects.fuelCapacity) fuelCap += u.effects.fuelCapacity;
-      if (u.effects.cargoCapacity) cargoCap += u.effects.cargoCapacity;
-      if (u.effects.hiddenCargoCapacity)
-        hiddenCap += u.effects.hiddenCargoCapacity;
-    }
-    state.ship.fuelCapacity = fuelCap;
-    state.ship.cargoCapacity = cargoCap;
-    state.ship.hiddenCargoCapacity = hiddenCap;
+    const caps = computeShipCapabilities(state.ship.upgrades);
+    state.ship.fuelCapacity = caps.fuelCapacity;
+    state.ship.cargoCapacity = caps.cargoCapacity;
+    state.ship.hiddenCargoCapacity = caps.hiddenCargoCapacity;
     // Clamp fuel to the recalculated max so we never persist fuel > capacity
-    if (state.ship.fuel > fuelCap) {
-      state.ship.fuel = fuelCap;
+    if (state.ship.fuel > caps.fuelCapacity) {
+      state.ship.fuel = caps.fuelCapacity;
     }
   }
 
@@ -1001,53 +1007,28 @@ export function addStateDefaults(state, systemData) {
     }
   }
 
-  // Initialize dialogue state if missing
-  if (!state.dialogue) {
-    state.dialogue = {
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    };
-  }
+  state.dialogue = { ...createDefaultDialogueState(), ...state.dialogue };
 
   // Initialize danger system fields if missing
   if (state.player.karma === undefined) {
     state.player.karma = 0;
   }
-  if (!state.player.factions) {
-    state.player.factions = {
-      authorities: 0,
-      traders: 0,
-      outlaws: 0,
-      civilians: 0,
-    };
-  }
-  if (!state.world.dangerFlags) {
-    state.world.dangerFlags = {
-      piratesFought: 0,
-      piratesNegotiated: 0,
-      civiliansSaved: 0,
-      civiliansLooted: 0,
-      inspectionsPassed: 0,
-      inspectionsBribed: 0,
-      inspectionsFled: 0,
-    };
-  }
+  state.player.factions = {
+    ...createDefaultFactions(),
+    ...state.player.factions,
+  };
+  // Merged per key so a counter added after the save was written still counts
+  state.world.dangerFlags = {
+    ...createDefaultDangerFlags(),
+    ...state.world.dangerFlags,
+  };
 
   // Merging fills any mission field added after the save was written, so
   // readers never need their own missing-field guards.
   state.missions = { ...createDefaultMissionState(), ...state.missions };
 
   // Initialize stats tracking if missing (pre-endgame saves)
-  if (!state.stats) {
-    state.stats = {
-      creditsEarned: 0,
-      jumpsCompleted: 0,
-      cargoHauled: 0,
-      charitableActs: 0,
-    };
-  }
+  state.stats = { ...createDefaultStats(), ...state.stats };
 
   // Initialize quest state if missing (pre-endgame saves)
   if (!state.quests) {
@@ -1060,14 +1041,10 @@ export function addStateDefaults(state, systemData) {
   }
 
   // Initialize narrative events tracking if missing (pre-narrative-events saves)
-  if (!state.world.narrativeEvents) {
-    state.world.narrativeEvents = {
-      fired: [],
-      cooldowns: {},
-      flags: {},
-      dockedSystems: [],
-    };
-  }
+  state.world.narrativeEvents = {
+    ...createDefaultNarrativeEvents(),
+    ...state.world.narrativeEvents,
+  };
 
   if (!state.preferences) {
     state.preferences = { ...DEFAULT_PREFERENCES };

@@ -137,7 +137,7 @@ describe('Negotiation Outcomes Property Tests', () => {
                 expect(outcome.success).toBe(true);
                 expect(outcome.costs).toHaveProperty(
                   'cargoPercent',
-                  NEGOTIATION_CONFIG.ACCEPT_DEMAND.CARGO_PERCENT
+                  encounter.demandPercent
                 );
               } else {
                 // No trade cargo: demands credits or escalates

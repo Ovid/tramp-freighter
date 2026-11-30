@@ -9,19 +9,23 @@
  */
 
 /**
- * Calculates profit margin for a cargo stack
+ * Returns the per-unit margin of selling a cargo stack at `currentPrice`.
+ * A missing buyPrice counts as 0, as in cargoValue, and a zero buyPrice
+ * (salvage) gives a null percentage.
  *
  * @param {Object} stack - The cargo stack
  * @param {number} currentPrice - The current sell price
- * @returns {Object} Profit information with margin, percentage, and direction
+ * @returns {{margin: number, percentage: number|null,
+ *   direction: string}}
  */
 export function calculateProfit(stack, currentPrice) {
-  if (!stack || !stack.buyPrice || !currentPrice) {
+  if (!stack || !currentPrice) {
     return { margin: 0, percentage: 0, direction: 'neutral' };
   }
 
-  const margin = currentPrice - stack.buyPrice;
-  const percentage = Math.round((margin / stack.buyPrice) * 100);
+  const buyPrice = stack.buyPrice ?? 0;
+  const margin = currentPrice - buyPrice;
+  const percentage = buyPrice ? Math.round((margin / buyPrice) * 100) : null;
 
   let direction = 'neutral';
   if (margin > 0) {
@@ -46,7 +50,9 @@ export function calculateProfit(stack, currentPrice) {
 export function formatProfitText(currentPrice, profit) {
   if (!Number.isFinite(currentPrice)) return 'No market for this good';
   if (profit.direction === 'positive') {
-    return `Sell at: ${currentPrice} ₡/unit | Profit: +${profit.margin} ₡/unit (+${profit.percentage}%)`;
+    const percent =
+      profit.percentage === null ? '' : ` (+${profit.percentage}%)`;
+    return `Sell at: ${currentPrice} ₡/unit | Profit: +${profit.margin} ₡/unit${percent}`;
   }
   if (profit.direction === 'negative') {
     return `Sell at: ${currentPrice} ₡/unit | Loss: ${profit.margin} ₡/unit (${profit.percentage}%)`;

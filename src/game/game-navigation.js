@@ -1,6 +1,9 @@
 import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
 import { WORMHOLE_DATA } from './data/wormhole-data.js';
-import { calculateBaseJumpTime } from './utils/navigation-formulas.js';
+import {
+  calculateBaseJumpTime,
+  calculateDistanceBetween,
+} from './utils/navigation-formulas.js';
 import {
   getConnectedSystems as getCachedConnectedSystems,
   getShortestPath,
@@ -25,18 +28,6 @@ export class NavigationSystem {
   // ========================================================================
 
   /**
-   * Calculate distance from Sol to a star system
-   * Formula: hypot(x, y, z) * NAVIGATION_CONFIG.LY_PER_UNIT
-   *
-   * @param {Object} star - Star system object with x, y, z coordinates
-   * @returns {number} Distance in light years
-   */
-  calculateDistanceFromSol(star) {
-    const r = Math.hypot(star.x, star.y, star.z);
-    return r * NAVIGATION_CONFIG.LY_PER_UNIT;
-  }
-
-  /**
    * Calculate distance between two star systems
    * Formula: hypot(x₁-x₂, y₁-y₂, z₁-z₂) * LY_PER_UNIT
    *
@@ -45,12 +36,7 @@ export class NavigationSystem {
    * @returns {number} Distance in light years
    */
   calculateDistanceBetween(star1, star2) {
-    const r = Math.hypot(
-      star1.x - star2.x,
-      star1.y - star2.y,
-      star1.z - star2.z
-    );
-    return r * NAVIGATION_CONFIG.LY_PER_UNIT;
+    return calculateDistanceBetween(star1, star2);
   }
 
   // ========================================================================

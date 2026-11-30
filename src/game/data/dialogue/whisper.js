@@ -8,11 +8,8 @@
  * @module dialogue/whisper
  */
 
-import {
-  COLE_DEBT_CONFIG,
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import {
   getKarmaFirstImpression,
@@ -101,18 +98,15 @@ export const WHISPER_DIALOGUE = {
       // Add loan status if there's an outstanding loan (when context is available)
       if (context && context.npcState) {
         const npcState = context.npcState;
-        if (npcState.loanAmount && npcState.loanAmount > 0) {
-          const daysElapsed = context.daysElapsed - npcState.loanDay;
-          const daysRemaining =
-            NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - daysElapsed;
-
-          if (daysRemaining <= 0) {
-            baseText +=
-              '\n\n*Your loan of ₡500 is overdue. Immediate repayment is required.*';
-          } else if (daysRemaining <= COLE_DEBT_CONFIG.LOAN_REMINDER_DAYS) {
-            baseText += `\n\n*Reminder: Your loan of ₡500 is due in ${daysRemaining} days.*`;
+        const loan = getLoanStatus(npcState, context.daysElapsed);
+        if (loan) {
+          const { amount, daysRemaining } = loan;
+          if (loan.dueToday) {
+            baseText += `\n\n*Your loan of ₡${amount} is due today. Repayment is expected.*`;
+          } else if (loan.dueSoon) {
+            baseText += `\n\n*Reminder: Your loan of ₡${amount} is due in ${daysRemaining} days.*`;
           } else {
-            baseText += `\n\n*Outstanding loan: ₡500, ${daysRemaining} days remaining.*`;
+            baseText += `\n\n*Outstanding loan: ₡${amount}, ${daysRemaining} days remaining.*`;
           }
         }
       }
@@ -283,7 +277,7 @@ export const WHISPER_DIALOGUE = {
   },
 
   request_loan: {
-    text: 'An emergency loan... Five hundred credits is a significant sum. But trust, once established, must be honored. I can arrange this, with the understanding that repayment is expected within thirty days.',
+    text: `An emergency loan... ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits is a significant sum. But trust, once established, must be honored. I can arrange this, with the understanding that repayment is expected within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days.`,
     flags: ['whisper_loan_discussed'],
     choices: [
       {
@@ -302,7 +296,7 @@ export const WHISPER_DIALOGUE = {
   },
 
   repay_loan: {
-    text: 'Loan repayment... Yes, I see the record. Five hundred credits, as agreed. Your prompt attention to obligations is noted and appreciated.',
+    text: `Loan repayment... Yes, I see the record. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, as agreed. Your prompt attention to obligations is noted and appreciated.`,
     flags: ['whisper_loan_repaid'],
     choices: [
       {

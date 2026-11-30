@@ -7,9 +7,8 @@ import {
 } from '@game/constants.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
-// Store wormhole connection objects for dynamic color updates
+// The live star map's connections, recoloured as fuel and location change
 const wormholeConnections = [];
-const wormholeLines = [];
 
 /**
  * Determine connection color state based on fuel availability
@@ -23,14 +22,9 @@ export function determineConnectionColor(currentFuel, fuelCost) {
   if (currentFuel < fuelCost) {
     return 'insufficient';
   }
-  const fuelRemaining = currentFuel - fuelCost;
-  if (
-    fuelRemaining >= NAVIGATION_CONFIG.FUEL_WARNING_RANGE.LOW &&
-    fuelRemaining <= NAVIGATION_CONFIG.FUEL_WARNING_RANGE.HIGH
-  ) {
-    return 'warning';
-  }
-  return 'sufficient';
+  return currentFuel - fuelCost <= NAVIGATION_CONFIG.FUEL_WARNING_REMAINING
+    ? 'warning'
+    : 'sufficient';
 }
 
 /**
@@ -41,6 +35,10 @@ export function determineConnectionColor(currentFuel, fuelCost) {
  * @returns {Array} Array of wormhole connection data
  */
 export function createWormholeLines(scene, connections, starObjects) {
+  // Each star map mount builds a new scene; entries from an earlier one point
+  // at disposed lines and would be recoloured forever.
+  wormholeConnections.length = 0;
+
   const starMap = new Map();
   starObjects.forEach((star) => {
     starMap.set(star.data.id, star);
@@ -103,18 +101,6 @@ export function createWormholeLines(scene, connections, starObjects) {
 
       const line = new THREE.LineSegments(geometry, material);
       scene.add(line);
-      wormholeLines.push(line);
-
-      // Pre-calculate distance and fuel cost (star positions never change)
-      const distance =
-        Math.hypot(
-          star1.data.x - star2.data.x,
-          star1.data.y - star2.data.y,
-          star1.data.z - star2.data.z
-        ) * NAVIGATION_CONFIG.LY_PER_UNIT;
-      const fuelCost =
-        NAVIGATION_CONFIG.WORMHOLE_FUEL_BASE_COST +
-        distance * NAVIGATION_CONFIG.WORMHOLE_FUEL_DISTANCE_MULTIPLIER;
 
       // Store connection data for fuel-based coloring
       wormholeConnections.push({
@@ -123,8 +109,6 @@ export function createWormholeLines(scene, connections, starObjects) {
         line: line,
         star1: star1,
         star2: star2,
-        distance: distance,
-        fuelCost: fuelCost,
       });
 
       validConnections++;
@@ -144,18 +128,22 @@ export function createWormholeLines(scene, connections, starObjects) {
  *
  * Color coding provides visual feedback for jump feasibility:
  * - Green: sufficient fuel with comfortable margin
- * - Yellow: 10-20% remaining triggers warning (player should refuel soon)
- * - Red: insufficient fuel prevents jump
+ * - Yellow: 20% or less remaining after the jump (player should refuel soon)
+ * - Red: the game would refuse the jump (not enough fuel, or a critically
+ *   damaged ship)
  *
- * @param {Object} gameStateManager - The game state manager
+ * Colours come from the game's own jump preview, so engine wear, quirks,
+ * upgrades and damage colour the line exactly as the jump will be judged.
+ *
+ * @param {Object} game - The game coordinator
  */
-export function updateConnectionColors(gameStateManager) {
-  if (!gameStateManager || !gameStateManager.state) {
+export function updateConnectionColors(game) {
+  if (!game?.previewJump) {
     return;
   }
 
-  const currentSystemId = gameStateManager.state.player.currentSystem;
-  const currentFuel = gameStateManager.state.ship.fuel;
+  const currentSystemId = game.getCurrentSystem().id;
+  const currentFuel = game.getShip().fuel;
 
   wormholeConnections.forEach((conn) => {
     if (
@@ -167,7 +155,12 @@ export function updateConnectionColors(gameStateManager) {
       return;
     }
 
-    const colorState = determineConnectionColor(currentFuel, conn.fuelCost);
+    const otherId =
+      conn.systemId1 === currentSystemId ? conn.systemId2 : conn.systemId1;
+    const { fuelCost, valid } = game.previewJump(otherId);
+    const colorState = valid
+      ? determineConnectionColor(currentFuel, fuelCost)
+      : 'insufficient';
     conn.line.material.color.setHex(VISUAL_CONFIG.connectionColors[colorState]);
     conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.active;
   });
@@ -178,5 +171,4 @@ export function updateConnectionColors(gameStateManager) {
  */
 export function clearWormholeConnections() {
   wormholeConnections.length = 0;
-  wormholeLines.length = 0;
 }

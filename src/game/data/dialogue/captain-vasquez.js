@@ -5,12 +5,12 @@
  */
 
 import {
-  COLE_DEBT_CONFIG,
   ENDGAME_CONFIG,
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import {
   getKarmaFirstImpression,
@@ -104,18 +104,15 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
       if (context && context.npcState) {
         const npcState = context.npcState;
-        if (npcState.loanAmount && npcState.loanAmount > 0) {
-          const daysElapsed = context.daysElapsed - npcState.loanDay;
-          const daysRemaining =
-            NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - daysElapsed;
-
-          if (daysRemaining <= 0) {
-            baseText +=
-              '\n\n*Captain, your loan of ₡500 is overdue. I trust this is just an oversight?*';
-          } else if (daysRemaining <= COLE_DEBT_CONFIG.LOAN_REMINDER_DAYS) {
-            baseText += `\n\n*Just a friendly reminder - your loan of ₡500 is due in ${daysRemaining} days.*`;
+        const loan = getLoanStatus(npcState, context.daysElapsed);
+        if (loan) {
+          const { amount, daysRemaining } = loan;
+          if (loan.dueToday) {
+            baseText += `\n\n*Captain, your loan of ₡${amount} is due today. I trust you haven't forgotten?*`;
+          } else if (loan.dueSoon) {
+            baseText += `\n\n*Just a friendly reminder - your loan of ₡${amount} is due in ${daysRemaining} days.*`;
           } else {
-            baseText += `\n\n*By the way, you still owe me ₡500 - ${daysRemaining} days left to repay.*`;
+            baseText += `\n\n*By the way, you still owe me ₡${amount} - ${daysRemaining} days left to repay.*`;
           }
         }
       }
@@ -264,7 +261,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
   },
 
   trading_talk: {
-    text: "Ah, trading! Been at it for thirty years before I retired. This sector's got good bones - reliable routes, steady demand. The key is understanding each system's needs. Mining stations always want manufactured goods, rich systems pay premium for luxuries.",
+    text: `Ah, trading! Been at it for thirty years before I retired. This sector's got good bones - reliable routes, steady demand. The key is understanding each system's needs. Mining stations always want manufactured goods, rich systems pay premium for luxuries.`,
     choices: [
       {
         text: 'What routes do you recommend?',
@@ -412,7 +409,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
   },
 
   request_loan: {
-    text: "An emergency loan? Well, I've been where you are - sometimes the void throws you a curve and you need help. Five hundred credits, to be repaid within thirty days. I trust you're good for it, or we wouldn't be having this conversation.",
+    text: `An emergency loan? Well, I've been where you are - sometimes the void throws you a curve and you need help. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, to be repaid within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. I trust you're good for it, or we wouldn't be having this conversation.`,
     flags: ['vasquez_loan_discussed'],
     choices: [
       {
@@ -431,7 +428,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
   },
 
   repay_loan: {
-    text: "Loan repayment? Of course! *checks records* Five hundred credits, right on schedule. I appreciate traders who honor their commitments - it's what keeps this business running on trust.",
+    text: `Loan repayment? Of course! *checks records* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, right on schedule. I appreciate traders who honor their commitments - it's what keeps this business running on trust.`,
     flags: ['vasquez_loan_repaid'],
     choices: [
       {

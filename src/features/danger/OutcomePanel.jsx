@@ -1,13 +1,9 @@
 import { useMemo } from 'react';
 
-import {
-  EVENT_NAMES,
-  FACTION_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { EVENT_NAMES, FACTION_CONFIG } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
-import { getKarmaClass } from './dangerDisplayUtils';
+import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 
 /**
  * OutcomePanel - React component for displaying encounter outcomes
@@ -404,19 +400,4 @@ function formatFactionName(faction) {
     default:
       return faction.charAt(0).toUpperCase() + faction.slice(1);
   }
-}
-
-/**
- * Get CSS class for reputation value display
- *
- * @param {number} reputation - The reputation value
- * @returns {string} CSS class name
- */
-function getReputationClass(reputation = 0) {
-  if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return 'trusted';
-  if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return 'friendly';
-  if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return 'warm';
-  if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return 'neutral';
-  if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
-  return 'hostile';
 }

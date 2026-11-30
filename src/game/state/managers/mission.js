@@ -104,10 +104,49 @@ export class MissionManager extends BaseManager {
     return { success: true };
   }
 
+  /**
+   * Why an active mission cannot be completed here and now, or null if it
+   * can. Both completeMission and the completion notifier ask this, so a
+   * mission is offered exactly when completing it would succeed.
+   *
+   * @param {Object} mission - Active mission
+   * @returns {string|null}
+   */
+  completionBlocker(mission) {
+    const currentSystem = this.capabilities.getCurrentSystem();
+
+    if (mission.type === 'passenger') {
+      return mission.requirements.destination === currentSystem
+        ? null
+        : 'You are not at the passenger destination.';
+    }
+    if (mission.type !== 'delivery') {
+      return 'Unknown job type.';
+    }
+    if (mission.requirements.destination !== currentSystem) {
+      return 'You are not at the job destination.';
+    }
+    // New-style cargo runs: check missionId-tagged cargo
+    if (mission.missionCargo) {
+      return this.hasMissionCargo(mission.id)
+        ? null
+        : 'Job cargo is no longer in your hold.';
+    }
+    // Legacy: old-style cargo runs (backwards compat for existing saves)
+    if (mission.requirements.cargo) {
+      const totalCargo = this.capabilities
+        .getShipCargo()
+        .filter((c) => c.good === mission.requirements.cargo)
+        .reduce((sum, c) => sum + c.qty, 0);
+      if (totalCargo < mission.requirements.quantity) {
+        return `Not enough ${mission.requirements.cargo} in cargo.`;
+      }
+    }
+    return null;
+  }
+
   completeMission(missionId) {
     const missions = this.capabilities.getOwnState();
-    const currentSystem = this.capabilities.getCurrentSystem();
-    const cargo = this.capabilities.getShipCargo();
 
     const missionIndex = missions.active.findIndex((m) => m.id === missionId);
     if (missionIndex === -1) {
@@ -118,91 +157,8 @@ export class MissionManager extends BaseManager {
     }
 
     const mission = missions.active[missionIndex];
-
-    if (mission.type === 'delivery') {
-      if (mission.requirements.destination !== currentSystem) {
-        return {
-          success: false,
-          reason: 'You are not at the job destination.',
-        };
-      }
-      // New-style cargo runs: check missionId-tagged cargo
-      if (mission.missionCargo) {
-        if (!this.hasMissionCargo(mission.id)) {
-          return {
-            success: false,
-            reason: 'Job cargo is no longer in your hold.',
-          };
-        }
-      } else if (mission.requirements.cargo) {
-        // Legacy: old-style cargo runs (backwards compat for existing saves)
-        const totalCargo = cargo
-          .filter((c) => c.good === mission.requirements.cargo)
-          .reduce((sum, c) => sum + c.qty, 0);
-        if (totalCargo < mission.requirements.quantity) {
-          return {
-            success: false,
-            reason: `Not enough ${mission.requirements.cargo} in cargo.`,
-          };
-        }
-      }
-    }
-
-    if (mission.type === 'fetch') {
-      if (
-        mission.giverSystem !== undefined &&
-        mission.giverSystem !== currentSystem
-      ) {
-        return {
-          success: false,
-          reason: 'You are not at the job destination.',
-        };
-      }
-      if (mission.requirements.cargo) {
-        const totalCargo = cargo
-          .filter((c) => c.good === mission.requirements.cargo)
-          .reduce((sum, c) => sum + c.qty, 0);
-        if (totalCargo < mission.requirements.quantity) {
-          return {
-            success: false,
-            reason: `Not enough ${mission.requirements.cargo} in cargo.`,
-          };
-        }
-      }
-    }
-
-    if (mission.type === 'intel') {
-      if (
-        mission.giverSystem !== undefined &&
-        mission.giverSystem !== currentSystem
-      ) {
-        return {
-          success: false,
-          reason: 'You are not at the job destination.',
-        };
-      }
-      if (mission.requirements.targets) {
-        const visitedSystems = this.capabilities.getVisitedSystems();
-        const unvisited = mission.requirements.targets.filter(
-          (t) => !visitedSystems.includes(t)
-        );
-        if (unvisited.length > 0) {
-          return {
-            success: false,
-            reason: 'Not all target systems have been visited.',
-          };
-        }
-      }
-    }
-
-    if (mission.type === 'passenger') {
-      if (mission.requirements.destination !== currentSystem) {
-        return {
-          success: false,
-          reason: 'You are not at the passenger destination.',
-        };
-      }
-    }
+    const reason = this.completionBlocker(mission);
+    if (reason) return { success: false, reason };
 
     missions.active.splice(missionIndex, 1);
     missions.completed.push(missionId);
@@ -262,13 +218,10 @@ export class MissionManager extends BaseManager {
       this.capabilities.modifyKarma(mission.rewards.karma, 'mission');
     }
 
-    // Remove delivered cargo for delivery/fetch missions
+    // Remove delivered cargo for delivery missions
     if (mission.type === 'delivery' && mission.missionCargo) {
       this.removeMissionCargo(mission.id);
-    } else if (
-      (mission.type === 'delivery' || mission.type === 'fetch') &&
-      mission.requirements.cargo
-    ) {
+    } else if (mission.type === 'delivery' && mission.requirements.cargo) {
       // Legacy: remove by good type and quantity
       this.capabilities.removeCargoForMission(
         mission.requirements.cargo,
@@ -521,46 +474,9 @@ export class MissionManager extends BaseManager {
 
   getCompletableMissions() {
     const missions = this.capabilities.getOwnState();
-    const currentSystem = this.capabilities.getCurrentSystem();
-    const cargo = this.capabilities.getShipCargo();
-    const visitedSystems = this.capabilities.getVisitedSystems();
 
     return missions.active
-      .filter((mission) => {
-        if (mission.type === 'delivery') {
-          if (mission.requirements.destination !== currentSystem) return false;
-          if (mission.missionCargo) {
-            return this.hasMissionCargo(mission.id);
-          }
-          if (mission.requirements.cargo) {
-            const totalCargo = cargo
-              .filter((c) => c.good === mission.requirements.cargo)
-              .reduce((sum, c) => sum + c.qty, 0);
-            return totalCargo >= mission.requirements.quantity;
-          }
-          return true;
-        }
-        if (mission.type === 'fetch') {
-          if (mission.giverSystem !== currentSystem) return false;
-          if (mission.requirements.cargo) {
-            const totalCargo = cargo
-              .filter((c) => c.good === mission.requirements.cargo)
-              .reduce((sum, c) => sum + c.qty, 0);
-            return totalCargo >= mission.requirements.quantity;
-          }
-          return true;
-        }
-        if (mission.type === 'intel') {
-          if (mission.giverSystem !== currentSystem) return false;
-          return mission.requirements.targets.every((t) =>
-            visitedSystems.includes(t)
-          );
-        }
-        if (mission.type === 'passenger') {
-          return mission.requirements.destination === currentSystem;
-        }
-        return false;
-      })
+      .filter((mission) => this.completionBlocker(mission) === null)
       .map((mission) => ({
         ...mission,
         grossCredits:

@@ -123,13 +123,12 @@ export const WEI_CHEN = {
   ],
   discountService: 'docking',
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Dock worker tips' },
-    friendly: { discount: 0.05, benefit: '5% discount on docking services' },
+    warm: { benefit: 'Dock worker tips' },
+    friendly: { benefit: '5% discount on docking services' },
     trusted: {
-      discount: 0.05,
       benefit: 'Advance warning about dock inspections',
     },
-    family: { discount: 0.1, benefit: 'Priority docking and cargo handling' },
+    family: { benefit: 'Priority docking and cargo handling' },
   },
 };
 
@@ -176,10 +175,10 @@ export const MARCUS_COLE = {
   ],
   discountService: 'debt',
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Financial tips' },
-    friendly: { discount: 0.1, benefit: '10% reduction in debt interest' },
-    trusted: { discount: 0.1, benefit: 'Debt restructuring options' },
-    family: { discount: 0.15, benefit: 'Favorable loan terms' },
+    warm: { benefit: 'Financial tips' },
+    friendly: { benefit: '10% reduction in debt interest' },
+    trusted: { benefit: 'Debt restructuring options' },
+    family: { benefit: 'Favorable loan terms' },
   },
 };
 
@@ -227,10 +226,10 @@ export const FATHER_OKONKWO = {
   ],
   discountService: 'medical',
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Spiritual guidance' },
-    friendly: { discount: 0, benefit: 'Free medical supplies once per visit' },
-    trusted: { discount: 0, benefit: 'Sanctuary (safe harbor) benefits' },
-    family: { discount: 0, benefit: 'Emergency medical care' },
+    warm: { benefit: 'Spiritual guidance' },
+    friendly: { benefit: 'Free medical supplies once per visit' },
+    trusted: { benefit: 'Sanctuary (safe harbor) benefits' },
+    family: { benefit: 'Emergency medical care' },
   },
 };
 
@@ -278,10 +277,10 @@ export const WHISPER = {
   ],
   discountService: 'intel',
   tierBenefits: {
-    warm: { discount: 0.1, benefit: '10% discount on intel purchases' },
-    friendly: { discount: 0.1, benefit: 'Free rumors once per visit' },
-    trusted: { discount: 0.15, benefit: 'Advance warning of inspections' },
-    family: { discount: 0.2, benefit: 'Exclusive insider information' },
+    warm: { benefit: '10% discount on intel purchases' },
+    friendly: { benefit: 'Free rumors once per visit' },
+    trusted: { benefit: 'Advance warning of inspections' },
+    family: { benefit: 'Exclusive insider information' },
   },
 };
 
@@ -330,16 +329,14 @@ export const CAPTAIN_VASQUEZ = {
   ],
   discountService: null, // Mentor, not service provider
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Trading tips and route suggestions' },
+    warm: { benefit: 'Trading tips and route suggestions' },
     friendly: {
-      discount: 0,
       benefit: 'Old star charts reveal profitable routes',
     },
     trusted: {
-      discount: 0,
       benefit: 'Co-investment opportunities (50/50 splits)',
     },
-    family: { discount: 0, benefit: 'Pavonis route hints (endgame content)' },
+    family: { benefit: 'Pavonis route hints (endgame content)' },
   },
 };
 
@@ -387,10 +384,10 @@ export const DR_SARAH_KIM = {
   ],
   discountService: 'docking',
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Operational tips' },
-    friendly: { discount: 0, benefit: 'Docking fee waiver' },
-    trusted: { discount: 0, benefit: 'Advance customs notice' },
-    family: { discount: 0, benefit: 'Priority docking clearance' },
+    warm: { benefit: 'Operational tips' },
+    friendly: { benefit: 'Docking fee waiver' },
+    trusted: { benefit: 'Advance customs notice' },
+    family: { benefit: 'Priority docking clearance' },
   },
 };
 
@@ -437,13 +434,12 @@ export const RUSTY_RODRIGUEZ = {
   ],
   discountService: 'repair',
   tierBenefits: {
-    warm: { discount: 0.05, benefit: '5% discount on repairs' },
-    friendly: { discount: 0.15, benefit: '15% discount on repairs' },
+    warm: { benefit: '5% discount on repairs' },
+    friendly: { benefit: '15% discount on repairs' },
     trusted: {
-      discount: 0.15,
       benefit: 'Maintenance tips and free diagnostics',
     },
-    family: { discount: 0.2, benefit: 'Priority repair service' },
+    family: { benefit: 'Priority repair service' },
   },
 };
 
@@ -491,10 +487,10 @@ export const ZARA_OSMAN = {
   ],
   discountService: 'trade',
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Market price tips' },
-    friendly: { discount: 0, benefit: 'Advance price shift notice' },
-    trusted: { discount: 0, benefit: 'Premium trading tips (105% buy rate)' },
-    family: { discount: 0, benefit: 'Exclusive trading partnerships' },
+    warm: { benefit: 'Market price tips' },
+    friendly: { benefit: 'Advance price shift notice' },
+    trusted: { benefit: 'Premium trading tips (105% buy rate)' },
+    family: { benefit: 'Exclusive trading partnerships' },
   },
 };
 
@@ -541,10 +537,10 @@ export const STATION_MASTER_KOWALSKI = {
   ],
   discountService: 'docking',
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Station operation tips' },
-    friendly: { discount: 0, benefit: 'Station storage access' },
-    trusted: { discount: 0, benefit: 'Emergency fuel at cost' },
-    family: { discount: 0, benefit: 'Priority docking and services' },
+    warm: { benefit: 'Station operation tips' },
+    friendly: { benefit: 'Station storage access' },
+    trusted: { benefit: 'Emergency fuel at cost' },
+    family: { benefit: 'Priority docking and services' },
   },
 };
 
@@ -593,10 +589,10 @@ export const LUCKY_LIU = {
   ],
   discountService: null, // Gambler, not service provider
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Risk-taking tips' },
-    friendly: { discount: 0, benefit: '₡500 stake mechanic' },
-    trusted: { discount: 0, benefit: 'Insider information' },
-    family: { discount: 0, benefit: 'High-risk exclusive opportunities' },
+    warm: { benefit: 'Risk-taking tips' },
+    friendly: { benefit: '₡500 stake mechanic' },
+    trusted: { benefit: 'Insider information' },
+    family: { benefit: 'High-risk exclusive opportunities' },
   },
 };
 
@@ -641,12 +637,11 @@ export const YUKI_TANAKA = {
   discountService: null,
   tierBenefits: {
     warm: {
-      discount: 0,
       benefit: 'Shares technical insights about the Tanaka Drive.',
     },
-    friendly: { discount: 0, benefit: 'Discusses her research freely.' },
-    trusted: { discount: 0, benefit: 'Reveals her true mission.' },
-    family: { discount: 0, benefit: 'Partner for the Pavonis Run.' },
+    friendly: { benefit: 'Discusses her research freely.' },
+    trusted: { benefit: 'Reveals her true mission.' },
+    family: { benefit: 'Partner for the Pavonis Run.' },
   },
   questId: 'tanaka',
   hidden: true,
@@ -684,10 +679,10 @@ export const YUMI_TANAKA_POSTCREDITS = {
   ],
   discountService: null,
   tierBenefits: {
-    warm: { discount: 0, benefit: 'Post-credits banter.' },
-    friendly: { discount: 0, benefit: 'More post-credits banter.' },
-    trusted: { discount: 0, benefit: 'Even more post-credits banter.' },
-    family: { discount: 0, benefit: 'Maximum post-credits banter.' },
+    warm: { benefit: 'Post-credits banter.' },
+    friendly: { benefit: 'More post-credits banter.' },
+    trusted: { benefit: 'Even more post-credits banter.' },
+    family: { benefit: 'Maximum post-credits banter.' },
   },
   hidden: true,
   revealFlag: 'post_credits',

@@ -149,24 +149,6 @@ describe('MissionManager completeMission passenger and edge cases', () => {
     });
   });
 
-  describe('completeMission fetch with no cargo requirement', () => {
-    it('completes fetch mission with no cargo check', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: {},
-          rewards: { credits: 200 },
-        },
-      ];
-      gsm.state.missions.completed = [];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(true);
-    });
-  });
-
   describe('completeMission withholding', () => {
     it('applies trade withholding to mission rewards', () => {
       const currentSystem = gsm.state.player.currentSystem;

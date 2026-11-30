@@ -5,8 +5,13 @@ import { RUSTY_RODRIGUEZ_DIALOGUE } from '../../src/game/data/dialogue/rusty-rod
 import { STATION_MASTER_KOWALSKI_DIALOGUE } from '../../src/game/data/dialogue/station-master-kowalski.js';
 import { ZARA_OSMAN_DIALOGUE } from '../../src/game/data/dialogue/zara-osman.js';
 import { WHISPER_DIALOGUE } from '../../src/game/data/dialogue/whisper.js';
+import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
-import { REPUTATION_BOUNDS, ENDGAME_CONFIG } from '../../src/game/constants.js';
+import {
+  REPUTATION_BOUNDS,
+  ENDGAME_CONFIG,
+  NPC_BENEFITS_CONFIG,
+} from '../../src/game/constants.js';
 import { showDialogue } from '../../src/game/game-dialogue.js';
 import { createTestGame } from '../test-utils.js';
 
@@ -39,10 +44,9 @@ describe('NPC dialogue greetings', () => {
     return makeLoanContext(0, 27);
   }
 
-  // Helper to create a context where the loan is overdue (daysRemaining <= 0)
-  function makeLoanOverdueContext() {
-    // daysRemaining = 30 - (currentDay - loanDay) = 30 - 200 = -170
-    return makeLoanContext(0, 200);
+  // Helper for the deadline day; the day after, the game clears the loan
+  function makeLoanDueTodayContext() {
+    return makeLoanContext(0, NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE);
   }
 
   // Helper to create a context where the loan is active but not urgent
@@ -50,6 +54,29 @@ describe('NPC dialogue greetings', () => {
     // daysRemaining = 30 - (currentDay - loanDay) = 30 - 5 = 25
     return makeLoanContext(0, 5);
   }
+
+  // The game defaults a loan only the day after its deadline, so on the
+  // deadline day itself every lender must say it is due, not overdue.
+  describe('loan on its deadline day', () => {
+    it.each([
+      ['Kim', DR_SARAH_KIM_DIALOGUE],
+      ['Liu', LUCKY_LIU_DIALOGUE],
+      ['Rusty', RUSTY_RODRIGUEZ_DIALOGUE],
+      ['Kowalski', STATION_MASTER_KOWALSKI_DIALOGUE],
+      ['Zara', ZARA_OSMAN_DIALOGUE],
+      ['Whisper', WHISPER_DIALOGUE],
+      ['Vasquez', CAPTAIN_VASQUEZ_DIALOGUE],
+    ])('%s says the loan is due today', (_name, dialogue) => {
+      const ctx = {
+        karma: 0,
+        factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
+        ...makeLoanContext(0, NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE),
+      };
+      const result = dialogue.greeting.text(REPUTATION_BOUNDS.WARM_MIN, ctx);
+      expect(result).toContain('due today');
+      expect(result).not.toMatch(/overdue|yesterday|run out/);
+    });
+  });
 
   describe('Dr. Sarah Kim greeting', () => {
     const greeting = DR_SARAH_KIM_DIALOGUE.greeting;
@@ -60,10 +87,10 @@ describe('NPC dialogue greetings', () => {
       );
     });
 
-    it('appends overdue loan message when loan is past deadline', () => {
-      const ctx = makeLoanOverdueContext();
+    it('appends due-today loan message on the deadline day', () => {
+      const ctx = makeLoanDueTodayContext();
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
-      expect(result).toContain('overdue');
+      expect(result).toContain('due today');
       expect(result).toContain('Regulation 12-A');
     });
 
@@ -119,8 +146,8 @@ describe('NPC dialogue greetings', () => {
   describe('Lucky Liu greeting', () => {
     const greeting = LUCKY_LIU_DIALOGUE.greeting;
 
-    it('appends overdue loan message when loan is past deadline', () => {
-      const ctx = makeLoanOverdueContext();
+    it('appends due-today loan message on the deadline day', () => {
+      const ctx = makeLoanDueTodayContext();
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
       expect(result).toContain('house always collects');
     });
@@ -161,10 +188,10 @@ describe('NPC dialogue greetings', () => {
   describe('Rusty Rodriguez greeting', () => {
     const greeting = RUSTY_RODRIGUEZ_DIALOGUE.greeting;
 
-    it('appends overdue loan message when loan is past deadline', () => {
-      const ctx = makeLoanOverdueContext();
+    it('appends due-today loan message on the deadline day', () => {
+      const ctx = makeLoanDueTodayContext();
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
-      expect(result).toContain('due yesterday');
+      expect(result).toContain('due today');
     });
 
     it('appends loan reminder when loan is due soon', () => {
@@ -204,11 +231,13 @@ describe('NPC dialogue greetings', () => {
   describe('Station Master Kowalski greeting', () => {
     const greeting = STATION_MASTER_KOWALSKI_DIALOGUE.greeting;
 
-    it('appends overdue loan message when loan is past deadline', () => {
-      const ctx = makeLoanOverdueContext();
+    it('appends due-today loan message on the deadline day', () => {
+      const ctx = makeLoanDueTodayContext();
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
-      expect(result).toContain('overdue');
-      expect(result).toContain('Station policy requires immediate repayment');
+      expect(result).toContain('due today');
+      expect(result).toContain(
+        'Station policy requires repayment before the day is out'
+      );
     });
 
     it('appends loan reminder when loan is due soon', () => {
@@ -249,10 +278,10 @@ describe('NPC dialogue greetings', () => {
   describe('Zara Osman greeting', () => {
     const greeting = ZARA_OSMAN_DIALOGUE.greeting;
 
-    it('appends overdue loan message when loan is past deadline', () => {
-      const ctx = makeLoanOverdueContext();
+    it('appends due-today loan message on the deadline day', () => {
+      const ctx = makeLoanDueTodayContext();
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
-      expect(result).toContain("clock's run out");
+      expect(result).toContain('due today');
     });
 
     it('appends loan reminder when loan is due soon', () => {
@@ -347,14 +376,14 @@ describe('NPC dialogue greetings', () => {
       expect(result).toContain('clean record opens certain doors');
     });
 
-    it('appends overdue loan message when loan is past deadline', () => {
+    it('appends due-today loan message on the deadline day', () => {
       const ctx = {
         karma: 0,
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
-        ...makeLoanOverdueContext(),
+        ...makeLoanDueTodayContext(),
       };
       const result = greeting.text(REPUTATION_BOUNDS.WARM_MIN, ctx);
-      expect(result).toContain('overdue');
+      expect(result).toContain('due today');
     });
 
     it('appends loan reminder when loan is due soon', () => {
@@ -769,13 +798,15 @@ describe('NPC dialogue greetings', () => {
       expect(result.text).toContain('500');
     });
 
-    it('includes overdue loan warning for Vasquez', () => {
+    it('includes due-today loan warning for Vasquez', () => {
       const npcState = gsm.npcManager.getNPCState('vasquez_epsilon');
       npcState.rep = 30;
       npcState.loanAmount = 500;
-      npcState.loanDay = gsm.state.player.daysElapsed - 200;
+      npcState.loanDay =
+        gsm.state.player.daysElapsed -
+        NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
-      expect(result.text).toContain('overdue');
+      expect(result.text).toContain('due today');
     });
   });
 

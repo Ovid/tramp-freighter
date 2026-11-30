@@ -114,6 +114,20 @@ describe('CargoManifestPanel', () => {
     expect(valueElements.length).toBe(2);
   });
 
+  // Matches cargoValue, which the game uses for the same total elsewhere
+  it('counts a stack with no recorded buy price as worth 0', () => {
+    mockCargo = [
+      { good: 'grain', qty: 10, buyPrice: 50, buyDate: 5 },
+      { good: 'ore', qty: 4, buyDate: 5 },
+    ];
+
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('₡0')).toBeTruthy();
+    expect(screen.getByText('₡0/unit')).toBeTruthy();
+    expect(screen.getAllByText('₡500').length).toBe(2);
+  });
+
   it('renders passenger manifest when passenger missions exist', () => {
     mockMissions = {
       active: [
@@ -165,6 +179,24 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('3 units')).toBeTruthy();
     expect(screen.getByText('Barnards Star')).toBeTruthy();
     expect(screen.getByText('82%')).toBeTruthy();
+  });
+
+  // Cole's favor passenger has a cargoSpace but no passenger profile; the row
+  // must show the same space the hold total counts.
+  it('passenger row shows the cargo space the mission actually takes', () => {
+    mockMissions = {
+      active: [
+        {
+          id: 'cole_passenger',
+          type: 'passenger',
+          requirements: { cargoSpace: 5, destination: 2 },
+        },
+      ],
+    };
+
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('5 units')).toBeTruthy();
   });
 
   it('close button calls onClose', () => {

@@ -15,8 +15,8 @@ export function useNPCActions() {
       canGetFreeRepair: (npcId) => game.canGetFreeRepair(npcId),
       getFreeRepair: (npcId, hullDamagePercent) =>
         game.getFreeRepair(npcId, hullDamagePercent),
-      getServiceDiscount: (npcId, serviceType) =>
-        game.getServiceDiscount(npcId, serviceType),
+      getBestServiceDiscount: (serviceType) =>
+        game.getBestServiceDiscount(serviceType),
       getIntelligenceCost: (systemId, discount) =>
         game.getIntelligenceCost(systemId, discount),
       validateIntelligencePurchase: (systemId, discount) =>

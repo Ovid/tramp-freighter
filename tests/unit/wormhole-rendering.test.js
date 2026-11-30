@@ -1,11 +1,24 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
+import { VISUAL_CONFIG } from '../../src/game/constants.js';
 import {
   createWormholeLines,
   determineConnectionColor,
   updateConnectionColors,
   clearWormholeConnections,
 } from '../../src/game/engine/wormholes';
+
+// Stands in for GameCoordinator: only what updateConnectionColors reads.
+// getCurrentSystem returns the star record, not its id, as the real one does.
+function mockGame(currentSystem, fuel, fuelCost = 20) {
+  const game = {
+    currentSystem,
+    getCurrentSystem: () => ({ id: game.currentSystem }),
+    getShip: () => ({ fuel }),
+    previewJump: () => ({ fuelCost, valid: true }),
+  };
+  return game;
+}
 
 describe('Wormhole Rendering', () => {
   let scene;
@@ -60,17 +73,20 @@ describe('Wormhole Rendering', () => {
       expect(scene.children.length).toBeGreaterThan(0);
     });
 
-    it('should store connection data with pre-calculated distance and fuel cost', () => {
+    it('a new star map replaces the previous one instead of adding to it', () => {
+      createWormholeLines(scene, connections, starObjects);
+      const wormholes = createWormholeLines(scene, connections, starObjects);
+
+      expect(wormholes).toHaveLength(2);
+    });
+
+    it('should store the system ids and line for each connection', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
 
       wormholes.forEach((conn) => {
         expect(conn).toHaveProperty('systemId1');
         expect(conn).toHaveProperty('systemId2');
         expect(conn).toHaveProperty('line');
-        expect(conn).toHaveProperty('distance');
-        expect(conn).toHaveProperty('fuelCost');
-        expect(conn.distance).toBeGreaterThan(0);
-        expect(conn.fuelCost).toBeGreaterThan(0);
       });
     });
 
@@ -129,7 +145,7 @@ describe('Wormhole Rendering', () => {
       expect(result).toBe('insufficient');
     });
 
-    it('should return "warning" when remaining fuel is between 10-20%', () => {
+    it('should return "warning" when remaining fuel is 20% or less', () => {
       const result = determineConnectionColor(65, 50);
       expect(result).toBe('warning');
     });
@@ -139,9 +155,9 @@ describe('Wormhole Rendering', () => {
       expect(result).toBe('sufficient');
     });
 
-    it('should return "sufficient" when remaining fuel is below 10%', () => {
-      const result = determineConnectionColor(55, 50);
-      expect(result).toBe('sufficient');
+    it('should return "warning" when remaining fuel is below 10%', () => {
+      expect(determineConnectionColor(55, 50)).toBe('warning');
+      expect(determineConnectionColor(50, 50)).toBe('warning');
     });
   });
 
@@ -149,12 +165,7 @@ describe('Wormhole Rendering', () => {
     it('should update connection colors based on current fuel', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
 
-      const mockGameCoordinator = {
-        state: {
-          player: { currentSystem: 0 },
-          ship: { fuel: 50 },
-        },
-      };
+      const mockGameCoordinator = mockGame(0, 50);
 
       updateConnectionColors(mockGameCoordinator);
 
@@ -168,18 +179,54 @@ describe('Wormhole Rendering', () => {
     it('should set default color for connections not from current system', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
 
-      const mockGameCoordinator = {
-        state: {
-          player: { currentSystem: 5 }, // Different system
-          ship: { fuel: 50 },
-        },
-      };
+      const mockGameCoordinator = mockGame(5, 50);
 
       updateConnectionColors(mockGameCoordinator);
 
       // All connections should have default color
       wormholes.forEach((conn) => {
         expect(conn.line.material.opacity).toBeLessThan(1);
+      });
+    });
+
+    it('colours from the real jump cost, not the base formula', () => {
+      const wormholes = createWormholeLines(scene, connections, starObjects);
+      // A degraded engine makes the 0→1 hop cost more than the base formula
+      const realCosts = { 1: 60, 2: 5 };
+      const game = mockGame(0, 50);
+      game.previewJump = (id) => ({ fuelCost: realCosts[id], valid: true });
+
+      updateConnectionColors(game);
+
+      const toOne = wormholes.find((c) => c.systemId2 === 1);
+      const toTwo = wormholes.find((c) => c.systemId2 === 2);
+      expect(toOne.line.material.color.getHex()).toBe(
+        VISUAL_CONFIG.connectionColors.insufficient
+      );
+      expect(toTwo.line.material.color.getHex()).toBe(
+        VISUAL_CONFIG.connectionColors.sufficient
+      );
+    });
+
+    it('draws a jump the game refuses red, even with fuel to spare', () => {
+      const wormholes = createWormholeLines(scene, connections, starObjects);
+      const game = mockGame(0, 100);
+      game.previewJump = () => ({
+        fuelCost: 5,
+        valid: false,
+        code: 'critical_damage',
+      });
+
+      updateConnectionColors(game);
+
+      const active = wormholes.filter(
+        (c) => c.systemId1 === 0 || c.systemId2 === 0
+      );
+      expect(active.length).toBeGreaterThan(0);
+      active.forEach((conn) => {
+        expect(conn.line.material.color.getHex()).toBe(
+          VISUAL_CONFIG.connectionColors.insufficient
+        );
       });
     });
 

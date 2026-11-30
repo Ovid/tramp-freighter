@@ -1,7 +1,9 @@
 import {
+  ALPHA_CENTAURI_SYSTEM_ID,
   INSPECTION_CONFIG,
   MISSION_CARGO_TYPES,
   RESTRICTED_GOODS_CONFIG,
+  SOL_SYSTEM_ID,
 } from '@game/constants.js';
 
 /**
@@ -30,7 +32,7 @@ export function isGoodRestrictedInZone(
 
   // Check core system restrictions
   const coreSystemRestricted =
-    (systemId === 0 || systemId === 1) &&
+    (systemId === SOL_SYSTEM_ID || systemId === ALPHA_CENTAURI_SYSTEM_ID) &&
     RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(goodType);
 
   // Check illegal mission cargo
@@ -68,8 +70,10 @@ export function calculateInspectionAnalysis(
 
   // Calculate security level and hidden cargo discovery chance
   let securityMultiplier;
-  if (currentSystem === 0 || currentSystem === 1) {
-    // Core systems (Sol, Alpha Centauri)
+  if (
+    currentSystem === SOL_SYSTEM_ID ||
+    currentSystem === ALPHA_CENTAURI_SYSTEM_ID
+  ) {
     securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
   } else {
     // Use zone-based multiplier

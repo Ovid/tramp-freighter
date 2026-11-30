@@ -149,6 +149,15 @@ describe('Cole Debt System', () => {
         expect(maxDraw).toBe(200);
       });
 
+      // A stack with no recorded buy price is worth nothing, not NaN
+      it('values a stack with no buy price at zero', () => {
+        gsm.state.player.credits = 100000;
+        gsm.state.player.debt = 0;
+        gsm.state.ship.cargo = [{ good: 'grain', qty: 10 }];
+
+        expect(Number.isNaN(debtManager.getMaxDraw())).toBe(false);
+      });
+
       it('returns minimum 200 even with negative net worth', () => {
         gsm.state.player.credits = 0;
         gsm.state.player.debt = 50000;

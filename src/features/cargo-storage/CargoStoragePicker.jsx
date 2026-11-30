@@ -72,7 +72,8 @@ export function CargoStoragePicker({
         <div className="cargo-list">
           {stacks.map((stack, index) => {
             const name = formatCargoDisplayName(stack.good);
-            const label = `${name} bought at ${stack.buyPrice} credits`;
+            const price = stack.buyPrice ?? 0;
+            const label = `${name} bought at ${price} credits`;
             const qty = quantities[index] ?? 0;
             const max = rowMax(stack, index, quantities, limit);
             return (
@@ -80,7 +81,7 @@ export function CargoStoragePicker({
                 <div className="stack-info">
                   <div className="stack-name">{name}</div>
                   <div className="stack-details">
-                    {`Qty: ${stack.qty} | Bought at: ${stack.buyPrice} ₡/unit`}
+                    {`Qty: ${stack.qty} | Bought at: ${price} ₡/unit`}
                   </div>
                 </div>
                 {canMove(stack) ? (

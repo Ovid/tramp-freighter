@@ -15,6 +15,7 @@ import {
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { STAR_DATA } from '@game/data/star-data.js';
+import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -408,11 +409,10 @@ export function DevAdminPanel({ onClose }) {
     const condition = game.getShipCondition();
     // Determine failure type based on ship condition
     let failureType = 'engine_failure';
-    const thresholds = FAILURE_CONFIG.CONDITION_THRESHOLDS;
-    if (condition.hull < thresholds.HULL_BREACH_THRESHOLD) {
+    if (condition.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD) {
       failureType = 'hull_breach';
     } else if (
-      condition.lifeSupport < thresholds.LIFE_SUPPORT_FAILURE_THRESHOLD
+      condition.lifeSupport < FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD
     ) {
       failureType = 'life_support';
     }
@@ -761,7 +761,7 @@ export function DevAdminPanel({ onClose }) {
         <h3>Ship Upgrades</h3>
         <div className="dev-admin-list">
           {currentUpgrades.map((upgradeId) => {
-            const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
+            const upgrade = getUpgradeDefinition(upgradeId);
             return (
               <div key={upgradeId} className="dev-admin-list-item">
                 <span title={upgrade?.description}>
@@ -803,7 +803,7 @@ export function DevAdminPanel({ onClose }) {
           {currentCargo.length > 0 ? (
             currentCargo.map((item, idx) => (
               <div key={idx} className="dev-admin-cargo-item">
-                {item.good}: {item.qty} @ ₡{item.buyPrice}
+                {item.good}: {item.qty} @ ₡{item.buyPrice ?? 0}
               </div>
             ))
           ) : (
@@ -815,7 +815,7 @@ export function DevAdminPanel({ onClose }) {
               {hiddenCargo.length > 0 ? (
                 hiddenCargo.map((item, idx) => (
                   <div key={idx} className="dev-admin-cargo-item hidden">
-                    {item.good}: {item.qty} @ ₡{item.buyPrice}
+                    {item.good}: {item.qty} @ ₡{item.buyPrice ?? 0}
                   </div>
                 ))
               ) : (

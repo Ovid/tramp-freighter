@@ -155,11 +155,8 @@ export const NAVIGATION_CONFIG = {
   WORMHOLE_FUEL_BASE_COST: 10,
   WORMHOLE_FUEL_DISTANCE_MULTIPLIER: 2,
 
-  // Fuel remaining thresholds for wormhole color-coding warnings
-  FUEL_WARNING_RANGE: {
-    LOW: 10, // Fuel remaining below this = warning
-    HIGH: 20, // Fuel remaining above this = safe
-  },
+  // A wormhole line turns yellow when the jump leaves this much fuel or less
+  FUEL_WARNING_REMAINING: 20,
 };
 
 /**
@@ -182,7 +179,6 @@ export const SHIP_CONFIG = {
     'Cosmic Drifter',
   ],
   FUEL_CAPACITY: 100,
-  CARGO_CAPACITY: 50,
   DEGRADATION: {
     HULL_PER_JUMP: 2, // Percentage points lost per jump
     ENGINE_PER_JUMP: 1, // Percentage points lost per jump
@@ -499,9 +495,6 @@ export const COLE_DEBT_CONFIG = {
   HEAT_TIER_MEDIUM_MAX: 45,
   HEAT_TIER_HIGH_MAX: 70,
 
-  // NPC loan reminder threshold
-  LOAN_REMINDER_DAYS: 5, // Days remaining to trigger urgent loan reminder
-
   // Heat changes
   HEAT_BORROW_BASE: 8,
   HEAT_BORROW_STEP: 500,
@@ -575,7 +568,6 @@ export const GAME_START_DATE = '2167-06-20';
  * Mission System Configuration
  */
 export const MISSION_CONFIG = {
-  TYPES: ['delivery', 'fetch', 'passenger', 'intel', 'special'],
   MAX_ACTIVE: 3,
   BOARD_SIZE: 6,
   BOARD_REFRESH_DAYS: 1,
@@ -1201,6 +1193,7 @@ export const NPC_BENEFITS_CONFIG = {
   // Emergency loan configuration
   EMERGENCY_LOAN_AMOUNT: 500, // Credits for emergency loan
   LOAN_REPAYMENT_DEADLINE: 30, // Days to repay loan
+  LOAN_REMINDER_DAYS: 5, // Days remaining to trigger urgent loan reminder
   LOAN_DEFAULT_TIER_PENALTY: 1, // Tiers lost on loan default
   LOAN_DEFAULT_HOSTILE_MULTIPLIER: 20, // Extra penalty multiplier when already at Hostile tier
   LOAN_ACCEPTANCE_REP_BONUS: 5, // Rep gained for accepting loan
@@ -1234,13 +1227,6 @@ export const NPC_BENEFITS_CONFIG = {
  */
 export const UI_CONFIG = {
   // Default fallback values for components when Bridge Pattern events haven't fired yet
-  DEFAULT_VALUES: {
-    SHIP_CONDITION: 100, // Default percentage for hull, engine, life support
-    FUEL: 100, // Default fuel percentage
-    CARGO_CAPACITY: 50, // Default cargo capacity
-    SHIP_NAME: 'Unknown Ship', // Default ship name
-  },
-
   // Repair panel configuration
   REPAIR_AMOUNTS: [10, 25, 50, 'full'], // Available repair percentage options
 
@@ -1369,56 +1355,34 @@ export const COMBAT_CONFIG = {
     LOW_FUEL: 25, // Below this, fuel is "limited maneuvering"
     LOW_LIFE_SUPPORT: 30, // Below this, life support triggers "emergency protocols"
   },
-  // Base success rates for combat options
-  BASE_SUCCESS_RATES: {
-    EVASIVE_MANEUVERS_RATE: 0.7, // 70% base success chance for evasive maneuvers
-    RETURN_FIRE_RATE: 0.45, // 45% base success chance for return fire
-    DISTRESS_CALL_RATE: 0.3, // 30% base success chance for distress call
-  },
-
-  // Resource costs and damage values
-  COSTS_AND_DAMAGE: {
-    EVASIVE_SUCCESS_FUEL_COST: 15, // Fuel percentage consumed on successful evasion
-    EVASIVE_SUCCESS_ENGINE_COST: 5, // Engine condition lost on successful evasion
-    EVASIVE_FAILURE_HULL_DAMAGE: 20, // Hull damage on failed evasion
-    RETURN_FIRE_SUCCESS_HULL_DAMAGE: 10, // Hull damage on successful return fire (minor)
-    RETURN_FIRE_SUCCESS_OUTLAW_REP: 5, // Outlaw reputation gained for fighting pirates
-    RETURN_FIRE_FAILURE_HULL_DAMAGE: 30, // Hull damage on failed return fire (heavy)
-    RETURN_FIRE_FAILURE_CREDITS_LOSS: 500, // Credits lost on failed return fire (boarding)
-    DUMP_CARGO_LOSS_PERCENT: 50, // Percentage of cargo lost when dumping
-    DUMP_CARGO_FUEL_COST: 10, // Fuel percentage consumed when dumping cargo
-    DISTRESS_SUCCESS_AUTHORITY_REP: 5, // Authority reputation gained on successful distress call
-    DISTRESS_FAILURE_HULL_DAMAGE: 25, // Hull damage on failed distress call
-  },
-
   // Evasive maneuvers - attempt to flee using engine power
   EVASIVE: {
-    BASE_CHANCE: 0.7, // Uses BASE_SUCCESS_RATES.EVASIVE_MANEUVERS_RATE
-    SUCCESS_FUEL_COST: 15, // Uses COSTS_AND_DAMAGE.EVASIVE_SUCCESS_FUEL_COST
-    SUCCESS_ENGINE_COST: 5, // Uses COSTS_AND_DAMAGE.EVASIVE_SUCCESS_ENGINE_COST
-    FAILURE_HULL_DAMAGE: 20, // Uses COSTS_AND_DAMAGE.EVASIVE_FAILURE_HULL_DAMAGE
+    BASE_CHANCE: 0.7,
+    SUCCESS_FUEL_COST: 15,
+    SUCCESS_ENGINE_COST: 5,
+    FAILURE_HULL_DAMAGE: 20,
   },
 
   // Return fire - engage in combat
   RETURN_FIRE: {
-    BASE_CHANCE: 0.45, // Uses BASE_SUCCESS_RATES.RETURN_FIRE_RATE
-    SUCCESS_HULL_DAMAGE: 10, // Uses COSTS_AND_DAMAGE.RETURN_FIRE_SUCCESS_HULL_DAMAGE
-    SUCCESS_OUTLAW_REP: 5, // Uses COSTS_AND_DAMAGE.RETURN_FIRE_SUCCESS_OUTLAW_REP
-    FAILURE_HULL_DAMAGE: 30, // Uses COSTS_AND_DAMAGE.RETURN_FIRE_FAILURE_HULL_DAMAGE
-    FAILURE_CREDITS_LOSS: 500, // Uses COSTS_AND_DAMAGE.RETURN_FIRE_FAILURE_CREDITS_LOSS
+    BASE_CHANCE: 0.45,
+    SUCCESS_HULL_DAMAGE: 10,
+    SUCCESS_OUTLAW_REP: 5,
+    FAILURE_HULL_DAMAGE: 30,
+    FAILURE_CREDITS_LOSS: 500,
   },
 
   // Dump cargo - guaranteed escape but lose cargo
   DUMP_CARGO: {
-    CARGO_LOSS_PERCENT: 50, // Uses COSTS_AND_DAMAGE.DUMP_CARGO_LOSS_PERCENT
-    FUEL_COST: 10, // Uses COSTS_AND_DAMAGE.DUMP_CARGO_FUEL_COST
+    CARGO_LOSS_PERCENT: 50,
+    FUEL_COST: 10,
   },
 
   // Distress call - call for patrol assistance
   DISTRESS_CALL: {
-    BASE_CHANCE: 0.3, // Uses BASE_SUCCESS_RATES.DISTRESS_CALL_RATE
-    SUCCESS_REP_GAIN: 5, // Uses COSTS_AND_DAMAGE.DISTRESS_SUCCESS_AUTHORITY_REP
-    FAILURE_HULL_DAMAGE: 25, // Uses COSTS_AND_DAMAGE.DISTRESS_FAILURE_HULL_DAMAGE
+    BASE_CHANCE: 0.3,
+    SUCCESS_REP_GAIN: 5,
+    FAILURE_HULL_DAMAGE: 25,
   },
 
   // Engine condition threshold for combat penalties (different from SHIP_CONFIG.ENGINE_CONDITION_PENALTIES.THRESHOLD which is for fuel/time)
@@ -1427,24 +1391,14 @@ export const COMBAT_CONFIG = {
   // Modifiers smaller than this are applied but not listed in the odds breakdown
   MIN_DISPLAYED_MODIFIER: 0.001,
 
-  // Quirk and upgrade modifier values
-  QUIRK_UPGRADE_BONUSES: {
-    HOT_THRUSTER_EVASIVE_BONUS: 0.1, // +10% evasive success for hot_thruster quirk
-    LUCKY_SHIP_BASE_NEGATE_CHANCE: 0.05, // 5% base chance to negate bad outcome for lucky_ship quirk
-    REINFORCED_HULL_DAMAGE_REDUCTION: 0.25, // 25% less hull damage taken with reinforced_hull upgrade
-    EFFICIENT_DRIVE_FLEE_BONUS: 0.1, // +10% flee success with efficient_drive upgrade
-    SENSITIVE_SENSORS_DISTRESS_BONUS: 0.05, // +5% distress call success with sensitive_sensors quirk
-    LEAKY_SEALS_DAMAGE_INCREASE: 0.1, // 10% more hull damage taken with leaky_seals quirk
-  },
-
   // Quirk and upgrade modifiers for combat resolution
   MODIFIERS: {
-    hot_thruster: { evasiveBonus: 0.1 }, // Uses QUIRK_UPGRADE_BONUSES.HOT_THRUSTER_EVASIVE_BONUS
-    lucky_ship: { negateChanceBase: 0.05 }, // Uses QUIRK_UPGRADE_BONUSES.LUCKY_SHIP_BASE_NEGATE_CHANCE
-    reinforced_hull: { damageReduction: 0.25 }, // Uses QUIRK_UPGRADE_BONUSES.REINFORCED_HULL_DAMAGE_REDUCTION
-    efficient_drive: { fleeBonus: 0.1 }, // Uses QUIRK_UPGRADE_BONUSES.EFFICIENT_DRIVE_FLEE_BONUS
-    sensitive_sensors: { distressBonus: 0.05 }, // Uses QUIRK_UPGRADE_BONUSES.SENSITIVE_SENSORS_DISTRESS_BONUS
-    leaky_seals: { damageIncrease: 0.1 }, // Uses QUIRK_UPGRADE_BONUSES.LEAKY_SEALS_DAMAGE_INCREASE
+    hot_thruster: { evasiveBonus: 0.1 },
+    lucky_ship: { negateChanceBase: 0.05 },
+    reinforced_hull: { damageReduction: 0.25 },
+    efficient_drive: { fleeBonus: 0.1 },
+    sensitive_sensors: { distressBonus: 0.05 },
+    leaky_seals: { damageIncrease: 0.1 },
   },
 };
 
@@ -1456,31 +1410,16 @@ export const COMBAT_CONFIG = {
  */
 export const NEGOTIATION_CONFIG = {
   UNKNOWN_GOOD_PRICE: 20, // Per-unit estimate for goods with no base price
-  // Base success rates for negotiation options
-  BASE_SUCCESS_RATES: {
-    COUNTER_PROPOSAL_RATE: 0.6, // 60% base success chance for counter-proposal
-    MEDICINE_SYMPATHY_RATE: 0.4, // 40% chance pirates show sympathy for medicine claim
-  },
-
-  // Cargo and reputation costs/gains
-  OUTCOME_VALUES: {
-    COUNTER_PROPOSAL_SUCCESS_CARGO_PERCENT: 10, // Cargo percentage paid on successful counter-proposal
-    COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE: 0.1, // Enemy strength increase on failed counter-proposal (+10%)
-    INTEL_OFFER_REP_PENALTY: -10, // Reputation penalty if intel offer is discovered
-    INTEL_OFFER_OUTLAW_REP_GAIN: 3, // Outlaw reputation for cooperating with pirates
-    ACCEPT_DEMAND_CARGO_PERCENT: 20, // Cargo percentage paid when accepting initial demand
-  },
-
   // Counter-proposal - attempt to negotiate lower payment
   COUNTER_PROPOSAL: {
-    BASE_CHANCE: 0.6, // Uses BASE_SUCCESS_RATES.COUNTER_PROPOSAL_RATE
-    SUCCESS_CARGO_PERCENT: 10, // Uses OUTCOME_VALUES.COUNTER_PROPOSAL_SUCCESS_CARGO_PERCENT
-    FAILURE_STRENGTH_INCREASE: 0.1, // Uses OUTCOME_VALUES.COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE
+    BASE_CHANCE: 0.6, // 60% base success chance
+    SUCCESS_CARGO_PERCENT: 10, // Cargo percentage paid on success
+    FAILURE_STRENGTH_INCREASE: 0.1, // Enemy strength increase on a failed negotiation (+10%)
   },
 
   // Medicine claim - claim to carry medicine for sympathy
   MEDICINE_CLAIM: {
-    SYMPATHY_CHANCE: 0.4, // Uses BASE_SUCCESS_RATES.MEDICINE_SYMPATHY_RATE
+    SYMPATHY_CHANCE: 0.4, // 40% chance pirates show sympathy
     LIE_STRENGTH_INCREASE: 0.2, // Enemy strength increase when caught lying about medicine (+20%)
   },
 
@@ -1488,13 +1427,8 @@ export const NEGOTIATION_CONFIG = {
   INTEL_OFFER: {
     BASE_SUCCESS_RATE: 0.8, // High success rate for intel trading (80%)
     SUSPICIOUS_STRENGTH_INCREASE: 0.15, // Enemy strength increase when suspicious of intel (+15%)
-    SUCCESS_REP_PENALTY: -10, // Uses OUTCOME_VALUES.INTEL_OFFER_REP_PENALTY
-    OUTLAW_REP_GAIN: 3, // Uses OUTCOME_VALUES.INTEL_OFFER_OUTLAW_REP_GAIN
-  },
-
-  // Accept demand - pay the initial demand
-  ACCEPT_DEMAND: {
-    CARGO_PERCENT: 20, // Uses OUTCOME_VALUES.ACCEPT_DEMAND_CARGO_PERCENT
+    SUCCESS_REP_PENALTY: -10, // Authority rep penalty if the intel deal is discovered
+    OUTLAW_REP_GAIN: 3, // Outlaw rep for cooperating with pirates
   },
 };
 
@@ -1512,73 +1446,45 @@ export const INSPECTION_CONFIG = {
     STANDARD: 1.0,
     MINIMAL: 0.5,
   },
-  // Fine amounts for various violations
-  FINE_AMOUNTS: {
-    RESTRICTED_GOODS_FINE: 1000, // Fine for carrying restricted goods
-    HIDDEN_CARGO_DISCOVERY_FINE: 2000, // Fine for hidden cargo discovery
-    BRIBERY_ATTEMPT_COST: 500, // Credits cost to attempt bribe
-    BRIBERY_FAILURE_ADDITIONAL_FINE: 1500, // Additional fine on bribery failure
-  },
-
-  // Success rates and discovery chances
-  SUCCESS_RATES: {
-    BRIBERY_BASE_CHANCE: 0.6, // 60% base success chance for bribery
-    HIDDEN_CARGO_BASE_DISCOVERY_CHANCE: 0.1, // 10% base chance to discover hidden cargo
-  },
-
-  // Reputation changes for various actions
-  REPUTATION_CHANGES: {
-    COOPERATION_AUTHORITY_REP_GAIN: 5, // Authority reputation for cooperation
-    BRIBERY_ATTEMPT_AUTHORITY_REP_PENALTY: -10, // Authority reputation penalty for attempting bribe
-    FLEEING_AUTHORITY_REP_PENALTY: -15, // Authority reputation penalty for fleeing
-    RESTRICTED_GOODS_AUTHORITY_REP_PENALTY: -10, // Authority rep penalty for restricted goods
-    HIDDEN_CARGO_AUTHORITY_REP_PENALTY: -20, // Authority rep penalty for hidden cargo
-    SMUGGLING_OUTLAW_REP_BONUS: 5, // Outlaw rep bonus when smuggling discovered
-  },
-
   // Cooperate - comply with inspection
   COOPERATE: {
-    RESTRICTED_FINE: 1000, // Uses FINE_AMOUNTS.RESTRICTED_GOODS_FINE
-    HIDDEN_FINE: 2000, // Uses FINE_AMOUNTS.HIDDEN_CARGO_DISCOVERY_FINE
-    AUTHORITY_REP_GAIN: 5, // Uses REPUTATION_CHANGES.COOPERATION_AUTHORITY_REP_GAIN
+    RESTRICTED_FINE: 1000,
+    HIDDEN_FINE: 2000,
+    AUTHORITY_REP_GAIN: 5,
   },
 
   // Bribery - attempt to bribe inspector
   BRIBE: {
-    COST: 500, // Uses FINE_AMOUNTS.BRIBERY_ATTEMPT_COST
-    BASE_CHANCE: 0.6, // Uses SUCCESS_RATES.BRIBERY_BASE_CHANCE
-    FAILURE_ADDITIONAL_FINE: 1500, // Uses FINE_AMOUNTS.BRIBERY_FAILURE_ADDITIONAL_FINE
-    AUTHORITY_REP_PENALTY: -10, // Uses REPUTATION_CHANGES.BRIBERY_ATTEMPT_AUTHORITY_REP_PENALTY
+    COST: 500,
+    BASE_CHANCE: 0.6,
+    FAILURE_ADDITIONAL_FINE: 1500,
+    AUTHORITY_REP_PENALTY: -10,
   },
 
   // Flee - attempt to escape inspection
   FLEE: {
-    AUTHORITY_REP_PENALTY: -15, // Uses REPUTATION_CHANGES.FLEEING_AUTHORITY_REP_PENALTY
+    AUTHORITY_REP_PENALTY: -15,
     FUEL_COST: 5, // Emergency burn fuel cost
     HULL_COST: 5, // Hull stress from hard maneuver
   },
 
   // Hidden cargo discovery
-  HIDDEN_CARGO_DISCOVERY_CHANCE: 0.1, // Uses SUCCESS_RATES.HIDDEN_CARGO_BASE_DISCOVERY_CHANCE
+  HIDDEN_CARGO_DISCOVERY_CHANCE: 0.1,
 
   // Security level multipliers for hidden cargo discovery
   // Higher security = higher chance to find hidden compartments
   SECURITY_LEVEL_MULTIPLIERS: {
-    CORE_SYSTEMS_MULTIPLIER: 2.0, // Sol, Alpha Centauri (systems 0, 1)
-    SAFE_ZONE_MULTIPLIER: 1.5, // Other safe zone systems
-    CONTESTED_ZONE_MULTIPLIER: 1.0, // Contested zones (base rate)
-    DANGEROUS_ZONE_MULTIPLIER: 0.5, // Dangerous zones (less thorough inspections)
-    core: 2.0, // Uses CORE_SYSTEMS_MULTIPLIER
-    safe: 1.5, // Uses SAFE_ZONE_MULTIPLIER
-    contested: 1.0, // Uses CONTESTED_ZONE_MULTIPLIER
-    dangerous: 0.5, // Uses DANGEROUS_ZONE_MULTIPLIER
+    core: 2.0,
+    safe: 1.5,
+    contested: 1.0,
+    dangerous: 0.5,
   },
 
   // Reputation penalties for violations
   REPUTATION_PENALTIES: {
-    RESTRICTED_GOODS: -10, // Uses REPUTATION_CHANGES.RESTRICTED_GOODS_AUTHORITY_REP_PENALTY
-    HIDDEN_CARGO: -20, // Uses REPUTATION_CHANGES.HIDDEN_CARGO_AUTHORITY_REP_PENALTY
-    SMUGGLING_OUTLAW_BONUS: 5, // Uses REPUTATION_CHANGES.SMUGGLING_OUTLAW_REP_BONUS
+    RESTRICTED_GOODS: -10,
+    HIDDEN_CARGO: -20,
+    SMUGGLING_OUTLAW_BONUS: 5,
   },
 };
 
@@ -1589,68 +1495,43 @@ export const INSPECTION_CONFIG = {
  * All thresholds, chances, and costs are centralized for balance tuning.
  */
 export const FAILURE_CONFIG = {
-  // Condition thresholds for different failure types
-  CONDITION_THRESHOLDS: {
-    HULL_BREACH_THRESHOLD: 50, // Hull percentage below which breach can occur
-    ENGINE_FAILURE_THRESHOLD: 30, // Engine percentage below which failure can occur
-    LIFE_SUPPORT_FAILURE_THRESHOLD: 30, // Life support percentage below which failure can occur
-  },
-
-  // Failure probability rates
-  FAILURE_CHANCES: {
-    HULL_BREACH_CHANCE: 0.1, // 10% chance per jump when hull below threshold
-    ENGINE_FAILURE_CHANCE: 0.15, // 15% chance per jump when engine below threshold
-    LIFE_SUPPORT_FAILURE_CHANCE: 0.05, // 5% chance per jump when life support below threshold
-  },
-
-  // Repair option success rates and costs
-  REPAIR_OPTIONS: {
-    EMERGENCY_RESTART_SUCCESS_RATE: 0.5, // 50% success chance for emergency restart
-    EMERGENCY_RESTART_ENGINE_COST: 10, // Engine condition cost for emergency restart
-    CALL_FOR_HELP_CREDITS_COST: 1000, // Credits cost for calling help
-    CALL_FOR_HELP_DAYS_DELAY: 2, // Days delay when calling for help
-    JURY_RIG_SUCCESS_RATE: 0.75, // 75% success chance for jury-rig repair
-    JURY_RIG_ENGINE_COST: 5, // Engine condition cost for jury-rig repair
-  },
-
   // Damage amounts for failures
   DAMAGE_AMOUNTS: {
-    HULL_BREACH_ADDITIONAL_DAMAGE: 5, // Additional hull damage from breach
     TOTAL_CARGO_LOSS_PERCENT: 100, // Percentage representing complete cargo loss
   },
 
   // Hull breach - occurs when hull condition is low
   HULL_BREACH: {
-    CONDITION_THRESHOLD: 50, // Uses CONDITION_THRESHOLDS.HULL_BREACH_THRESHOLD
-    CHANCE: 0.1, // Uses FAILURE_CHANCES.HULL_BREACH_CHANCE
-    HULL_DAMAGE: 5, // Uses DAMAGE_AMOUNTS.HULL_BREACH_ADDITIONAL_DAMAGE
+    CONDITION_THRESHOLD: 50,
+    CHANCE: 0.1,
+    HULL_DAMAGE: 5,
   },
 
   // Engine failure - occurs when engine condition is very low
   ENGINE_FAILURE: {
-    CONDITION_THRESHOLD: 30, // Uses CONDITION_THRESHOLDS.ENGINE_FAILURE_THRESHOLD
-    CHANCE: 0.15, // Uses FAILURE_CHANCES.ENGINE_FAILURE_CHANCE
+    CONDITION_THRESHOLD: 30,
+    CHANCE: 0.15,
     // Emergency restart option
     EMERGENCY_RESTART: {
-      CHANCE: 0.5, // Uses REPAIR_OPTIONS.EMERGENCY_RESTART_SUCCESS_RATE
-      ENGINE_COST: 10, // Uses REPAIR_OPTIONS.EMERGENCY_RESTART_ENGINE_COST
+      CHANCE: 0.5,
+      ENGINE_COST: 10,
     },
     // Call for help option
     CALL_FOR_HELP: {
-      CREDITS_COST: 1000, // Uses REPAIR_OPTIONS.CALL_FOR_HELP_CREDITS_COST
-      DAYS_DELAY: 2, // Uses REPAIR_OPTIONS.CALL_FOR_HELP_DAYS_DELAY
+      CREDITS_COST: 1000,
+      DAYS_DELAY: 2,
     },
     // Jury-rig repair option
     JURY_RIG: {
-      CHANCE: 0.75, // Uses REPAIR_OPTIONS.JURY_RIG_SUCCESS_RATE
-      ENGINE_COST: 5, // Uses REPAIR_OPTIONS.JURY_RIG_ENGINE_COST
+      CHANCE: 0.75,
+      ENGINE_COST: 5,
     },
   },
 
   // Life support emergency - occurs when life support is very low
   LIFE_SUPPORT: {
-    CONDITION_THRESHOLD: 30, // Uses CONDITION_THRESHOLDS.LIFE_SUPPORT_FAILURE_THRESHOLD
-    CHANCE: 0.05, // Uses FAILURE_CHANCES.LIFE_SUPPORT_FAILURE_CHANCE
+    CONDITION_THRESHOLD: 30,
+    CHANCE: 0.05,
     EMERGENCY_COST: 5, // Life support condition lost during emergency
   },
 };
@@ -1712,23 +1593,17 @@ export const KARMA_CONFIG = {
   MAX: 100, // Maximum karma value (maximum good)
   INITIAL: 0, // Starting karma for new games (morally neutral)
 
-  // Karma scaling factors for various effects
-  SCALING_FACTORS: {
-    LUCKY_SHIP_KARMA_SCALE: 0.001, // Karma effect on lucky_ship quirk effectiveness
-    SUCCESS_RATE_SCALE: 0.0005, // Karma effect on success rates (hidden modifier)
-  },
-
   // Karma affects lucky_ship quirk effectiveness
   // Effective chance = BASE + (karma * SCALE)
   // At karma 100: 5% + (100 * 0.001) = 15%
   // At karma -100: 5% + (-100 * 0.001) = -5% (clamped to 0)
-  LUCKY_SHIP_KARMA_SCALE: 0.001, // Uses SCALING_FACTORS.LUCKY_SHIP_KARMA_SCALE
+  LUCKY_SHIP_KARMA_SCALE: 0.001,
 
   // Karma as hidden modifier on success rates
   // Applied to combat, negotiation, and other chance-based outcomes
   // At karma 100: +5% success rate
   // At karma -100: -5% success rate
-  SUCCESS_RATE_SCALE: 0.0005, // Uses SCALING_FACTORS.SUCCESS_RATE_SCALE
+  SUCCESS_RATE_SCALE: 0.0005,
 
   // Karma thresholds for dialogue conditions (faction-karma-conditions.js)
   THRESHOLDS: {

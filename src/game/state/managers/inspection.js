@@ -1,4 +1,8 @@
-import { INSPECTION_CONFIG } from '@game/constants.js';
+import {
+  ALPHA_CENTAURI_SYSTEM_ID,
+  INSPECTION_CONFIG,
+  SOL_SYSTEM_ID,
+} from '@game/constants.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
@@ -109,7 +113,10 @@ export class InspectionManager extends BaseManager {
     const hasHiddenCargo = hiddenCargo && hiddenCargo.length > 0;
     if (hasHiddenCargo) {
       let securityMultiplier;
-      if (currentSystem === 0 || currentSystem === 1) {
+      if (
+        currentSystem === SOL_SYSTEM_ID ||
+        currentSystem === ALPHA_CENTAURI_SYSTEM_ID
+      ) {
         securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
       } else {
         securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];

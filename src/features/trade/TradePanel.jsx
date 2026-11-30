@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import {
   COMMODITY_TYPES,
   EVENT_NAMES,
+  NEW_GAME_DEFAULTS,
   RESTRICTED_GOODS_CONFIG,
   TRADE_CONFIG,
-  UI_CONFIG,
 } from '@game/constants.js';
 import {
   capitalizeFirst,
@@ -95,7 +95,7 @@ export function TradePanel({ onClose }) {
   // Use Bridge Pattern events exclusively - no direct state access
   // Use centralized defaults to handle cases where events haven't fired yet
   const safeCargoCapacity =
-    cargoCapacity ?? UI_CONFIG.DEFAULT_VALUES.CARGO_CAPACITY;
+    cargoCapacity ?? NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
   const safeUpgrades = upgrades ?? [];
   const safeHiddenCargo = hiddenCargo ?? [];
   const safeCargo = cargo ?? [];
@@ -277,7 +277,7 @@ export function TradePanel({ onClose }) {
                 const currentPrice = currentSystemPrices[stack.good];
                 const profit = calculateProfit(stack, currentPrice);
 
-                let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice} ₡/unit`;
+                let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
 
                 if (
                   stack.buySystem !== undefined &&
@@ -404,7 +404,7 @@ export function TradePanel({ onClose }) {
                     const currentPrice = currentSystemPrices[stack.good];
                     const profit = calculateProfit(stack, currentPrice);
 
-                    let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice} ₡/unit`;
+                    let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
 
                     if (
                       stack.buySystem !== undefined &&

@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
-import { TradingSystem } from '@game/game-trading.js';
+import {
+  cargoValue,
+  passengerCargoUsed,
+  passengerSpace,
+  tradeCargoUsed,
+} from '@game/utils/cargo-space.js';
 import {
   capitalizeFirst,
   formatCargoDisplayName,
@@ -35,7 +40,7 @@ export function CargoManifestPanel({ onClose }) {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Calculate cargo usage
-  const tradeCargoUsed = cargo.reduce((sum, stack) => sum + stack.qty, 0);
+  const tradeCargo = tradeCargoUsed(cargo);
 
   // Get active passenger missions
   const passengerMissions = useMemo(() => {
@@ -43,18 +48,11 @@ export function CargoManifestPanel({ onClose }) {
     return missions.active.filter((m) => m.type === 'passenger');
   }, [missions]);
 
-  const passengerSpace = passengerMissions.reduce(
-    (sum, m) => sum + (m.requirements?.cargoSpace || 0),
-    0
-  );
+  const passengerTotal = passengerCargoUsed(passengerMissions);
 
-  const cargoUsed = tradeCargoUsed + passengerSpace;
+  const cargoUsed = tradeCargo + passengerTotal;
 
-  // Calculate total value
-  const totals =
-    cargo.length > 0
-      ? TradingSystem.calculateCargoTotals(cargo)
-      : { totalCapacityUsed: 0, totalValue: 0 };
+  const totalValue = cargoValue(cargo);
 
   /**
    * Render a single cargo manifest item
@@ -64,7 +62,7 @@ export function CargoManifestPanel({ onClose }) {
    * @returns {JSX.Element} Cargo manifest item
    */
   const renderCargoItem = (cargoEntry, index) => {
-    const cargoValue = TradingSystem.calculateCargoValue(cargoEntry);
+    const stackValue = cargoValue([cargoEntry]);
     const locationName = cargoEntry.buySystemName || 'Unknown';
     const ageText = formatCargoAge(currentDay, cargoEntry.buyDate || 0);
 
@@ -86,7 +84,9 @@ export function CargoManifestPanel({ onClose }) {
           </div>
           <div className="cargo-manifest-detail">
             <span className="detail-label">Purchase price:</span>
-            <span className="detail-value">₡{cargoEntry.buyPrice}/unit</span>
+            <span className="detail-value">
+              ₡{cargoEntry.buyPrice ?? 0}/unit
+            </span>
           </div>
           <div className="cargo-manifest-detail">
             <span className="detail-label">Purchased:</span>
@@ -94,7 +94,7 @@ export function CargoManifestPanel({ onClose }) {
           </div>
           <div className="cargo-manifest-detail cargo-manifest-value">
             <span className="detail-label">Current value:</span>
-            <span className="detail-value">₡{cargoValue.toLocaleString()}</span>
+            <span className="detail-value">₡{stackValue.toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -119,10 +119,10 @@ export function CargoManifestPanel({ onClose }) {
             <span> / </span>
             <span id="cargo-manifest-capacity">{cargoCapacity}</span>
             <span className="capacity-units"> units</span>
-            {passengerSpace > 0 && (
+            {passengerTotal > 0 && (
               <span className="capacity-breakdown">
                 {' '}
-                ({tradeCargoUsed} cargo + {passengerSpace} passengers)
+                ({tradeCargo} cargo + {passengerTotal} passengers)
               </span>
             )}
           </div>
@@ -134,8 +134,6 @@ export function CargoManifestPanel({ onClose }) {
             <h3>Passengers</h3>
             <div className="cargo-manifest-list">
               {passengerMissions.map((mission) => {
-                const typeConfig =
-                  PASSENGER_CONFIG.TYPES[mission.passenger?.type] || {};
                 const destName =
                   mission.destination?.name ||
                   starData.find(
@@ -159,7 +157,7 @@ export function CargoManifestPanel({ onClose }) {
                       <div className="cargo-manifest-detail">
                         <span className="detail-label">Cargo space:</span>
                         <span className="detail-value">
-                          {pluralizeUnit(typeConfig.cargoSpace || 0)}
+                          {pluralizeUnit(passengerSpace(mission))}
                         </span>
                       </div>
                       <div className="cargo-manifest-detail">
@@ -203,7 +201,7 @@ export function CargoManifestPanel({ onClose }) {
           <div className="cargo-manifest-total">
             <span className="total-label">Total Value:</span>
             <span id="cargo-manifest-total-value" className="total-value">
-              ₡{totals.totalValue.toLocaleString()}
+              ₡{totalValue.toLocaleString()}
             </span>
           </div>
         </div>

@@ -407,7 +407,6 @@ export class GameCoordinator {
       updateHiddenCargo: (newHidden) =>
         this.shipManager.updateHiddenCargo(newHidden),
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
-      getVisitedSystems: () => this.state.world.visitedSystems,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       getFactionRep: (faction) => this.dangerManager.getFactionRep(faction),
       updateCredits: (value) => this.stateManager.updateCredits(value),
@@ -835,10 +834,6 @@ export class GameCoordinator {
 
   getCargoUsed() {
     return this.stateManager.getCargoUsed();
-  }
-
-  getTradeCargoUsed() {
-    return this.stateManager.getTradeCargoUsed();
   }
 
   getCargoRemaining() {
@@ -1374,6 +1369,14 @@ export class GameCoordinator {
 
   getServiceDiscount(npcId, serviceType) {
     return this.npcManager.getServiceDiscount(npcId, serviceType);
+  }
+
+  getBestServiceDiscount(serviceType) {
+    return this.npcManager.getBestServiceDiscount(
+      this.state.player.currentSystem,
+      serviceType,
+      this.getNarrativeFlags()
+    );
   }
 
   // ========================================================================

@@ -5,7 +5,6 @@ import {
   DISTRESS_CONFIG,
   EVENT_NAMES,
   KARMA_CONFIG,
-  REPUTATION_BOUNDS,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -13,7 +12,11 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { getKarmaClass, getReputationTier } from './dangerDisplayUtils';
+import {
+  getKarmaClass,
+  getReputationClass,
+  getReputationTier,
+} from './dangerDisplayUtils';
 
 /**
  * DistressCallPanel - React component for distress call moral choice resolution
@@ -446,22 +449,6 @@ function getKarmaDescription(karma) {
   if (karma >= thresholds.BAD) return 'Morally neutral reputation';
   if (karma >= thresholds.VILLAIN) return 'Reputation for selfishness';
   return 'Feared as ruthless and cruel';
-}
-
-/**
- * Get CSS class for reputation display based on faction standing value.
- * Reflects relationship quality with different sector factions.
- *
- * @param {number} reputation - Current reputation value (-100 to +100)
- * @returns {string} CSS class name for reputation display styling
- */
-function getReputationClass(reputation) {
-  if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return 'trusted';
-  if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return 'friendly';
-  if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return 'warm';
-  if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return 'neutral';
-  if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
-  return 'hostile';
 }
 
 /**

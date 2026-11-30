@@ -322,6 +322,18 @@ describe('NPCManager coverage', () => {
         NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
       );
     });
+
+    it('counts a granted loan as one interaction', () => {
+      const npcState = gsm.npcManager.getNPCState('chen_barnards');
+      npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
+      const before = npcState.interactions;
+      gsm.npcManager.requestLoan('chen_barnards');
+      expect(npcState.interactions).toBe(before + 1);
+      expect(npcState.rep).toBe(
+        REPUTATION_BOUNDS.TRUSTED_MIN +
+          NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS
+      );
+    });
   });
 
   describe('repayLoan', () => {
@@ -400,6 +412,30 @@ describe('NPCManager coverage', () => {
       gsm.npcManager.checkLoanDefaults();
       expect(npcState.rep).toBeLessThan(-80);
       expect(npcState.rep).toBeGreaterThanOrEqual(REPUTATION_BOUNDS.MIN);
+    });
+
+    it('counts a default as one interaction', () => {
+      const npcState = gsm.npcManager.getNPCState('chen_barnards');
+      npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
+      npcState.loanAmount = 500;
+      npcState.loanDay = gsm.state.player.daysElapsed - 50;
+      const before = npcState.interactions;
+      gsm.npcManager.checkLoanDefaults();
+      expect(npcState.interactions).toBe(before + 1);
+    });
+
+    it('clears an overdue loan held by an NPC no longer in the game', () => {
+      // Saves keep NPC state by id, and the load validator keeps unknown ids
+      gsm.state.npcs.retired_npc = {
+        ...gsm.npcManager.getNPCState('chen_barnards'),
+        loanAmount: 500,
+        loanDay: gsm.state.player.daysElapsed - 50,
+      };
+      const markDirty = vi.spyOn(gsm, 'markDirty');
+      expect(() => gsm.npcManager.checkLoanDefaults()).not.toThrow();
+      expect(gsm.state.npcs.retired_npc.loanAmount).toBeNull();
+      expect(gsm.state.npcs.retired_npc.loanDay).toBeNull();
+      expect(markDirty).toHaveBeenCalled();
     });
   });
 

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
 describe('useGameAction exposes methods used by RefuelPanel and RepairPanel', () => {
-  it('exports getFuelPrice and getServiceDiscount through domain hooks', async () => {
-    // getFuelPrice is in useShipActions, getServiceDiscount is in useNPCActions.
+  it('exports getFuelPrice and getBestServiceDiscount through domain hooks', async () => {
+    // getFuelPrice is in useShipActions, getBestServiceDiscount is in useNPCActions.
     // Both are spread into useGameAction via domain hook composition.
     const fs = await import('fs');
 
@@ -10,7 +10,7 @@ describe('useGameAction exposes methods used by RefuelPanel and RepairPanel', ()
     expect(shipSource).toContain('getFuelPrice:');
 
     const npcSource = fs.readFileSync('src/hooks/useNPCActions.js', 'utf-8');
-    expect(npcSource).toContain('getServiceDiscount:');
+    expect(npcSource).toContain('getBestServiceDiscount:');
 
     // Verify useGameAction composes from domain hooks
     const actionSource = fs.readFileSync('src/hooks/useGameAction.js', 'utf-8');
@@ -26,7 +26,7 @@ describe('useGameAction exposes methods used by RefuelPanel and RepairPanel', ()
     );
 
     expect(source).not.toContain('game.getFuelPrice');
-    expect(source).not.toContain('game.getServiceDiscount');
+    expect(source).not.toContain('game.getBestServiceDiscount');
   });
 
   it('RepairPanel does not call game directly for discount', async () => {
@@ -36,6 +36,6 @@ describe('useGameAction exposes methods used by RefuelPanel and RepairPanel', ()
       'utf-8'
     );
 
-    expect(source).not.toContain('game.getServiceDiscount');
+    expect(source).not.toContain('game.getBestServiceDiscount');
   });
 });

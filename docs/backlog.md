@@ -397,20 +397,6 @@ deliberately does not pin the count. A start that throws calls `onClose` once.
 
 Found while writing the F-20/F-18 safety net (2026-11-29).
 
-## The game trusts the discount the panel passes in
-
-The info broker and repair panels work out the best NPC discount themselves
-(`getNPCsAtSystem` plus `getServiceDiscount`, in
-`src/features/info-broker/InfoBrokerPanel.jsx` and
-`src/features/repair/RepairPanel.jsx`). They pass it to the game's prices,
-checks and actions, and the game accepts any value. The discount rule is
-therefore owned by the UI, and the code is written out twice.
-
-Possible fix: the game works out the discount for the current system and
-the actions stop taking it as an argument.
-
-Found during rethink on the single-source action checks change.
-
 ## Two critical systems share one set of cannibalize sliders
 
 The repair panel keeps one slider value per donor system. When two systems
@@ -596,3 +582,106 @@ introduces themselves ("I'm Vasquez - used to run freight…") after the player 
 delivered Tanaka's letter to them.
 
 Found during UAT on 2026-11-30.
+
+## Jump fuel cost is rounded in JSX, not at the calculation layer
+
+`previewJump` / `NavigationSystem.calculateFuelCostWithCondition`
+(`src/game/game-navigation.js`) return raw float percentages, and
+`SystemPanel.jsx` rounds them in JSX (`Math.round(...fuelCost)`). The jump check
+compares raw fuel against the raw cost, so a shown "N% fuel" can be up to 0.5
+off the real threshold. CLAUDE.md says to round at the calculation layer.
+
+Found during /agentic-dedup on 2026-11-30.
+
+## Danger warning hand-builds a partial game state
+
+`DangerWarningDialog.jsx` builds `{player:{factions}, ship:{cargo, engine,
+upgrades}}` with its own defaults and passes it to `useEncounterProbabilities`.
+If `DangerManager`'s chance calculations start reading another field, the
+preview silently gets `undefined`. A `game.previewEncounterChances(systemId)`
+getter (like `previewJump`) would remove the hand-built shape.
+
+Found during /agentic-dedup on 2026-11-30.
+
+## Intel-offer failure promises a threat increase that never happens
+
+`NegotiationPanel.jsx` tells the player a failed intel offer means
+"+15% threat" (`NEGOTIATION_CONFIG.INTEL_OFFER.SUSPICIOUS_STRENGTH_INCREASE`),
+but `resolveIntelOffer`'s failure outcome has no `escalate`, so nothing
+changes. Only a failed counter-proposal escalates, and `escalateEncounter`
+always applies `COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE` (10%).
+`MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (20%) is read nowhere. Decide the
+rule (escalate per choice, or fix the text) before changing either.
+
+Found while fixing dedup finding I9 on 2026-11-30.
+
+## Service managers still take the discount from the UI
+
+Dedup finding I7 moved the best-NPC-discount lookup into
+`NPCManager.getBestServiceDiscount`, but `RepairManager`, the info-broker
+methods and `RefuelManager.refuel` still accept a `discount` argument and
+trust it. Removing the parameter so the managers look it up themselves
+changes many method signatures, hooks and tests.
+
+Found while fixing dedup finding I7 on 2026-11-30.
+
+## Upgrade purchase confirmation is unstyled and off-screen
+
+`css/panel/upgrades.css` styles `#upgrade-confirmation-overlay` (an id) and
+`.modal-*` children, but `UpgradesPanel.jsx` renders
+`className="upgrade-confirmation-overlay"` with `upgrade-confirmation-*`
+children. None of the dialog styles apply: the confirmation renders as plain
+text with browser-default buttons at the bottom of the scrolling panel,
+overlapping "Back to Station". Pressing "Purchase" looks like it does nothing
+until the player scrolls down.
+
+Found during UAT of `ovid/dead-or-duplicated`.
+
+## Mission cargo shows "Purchased N days ago" from day 0
+
+`acceptMission` in `src/game/state/managers/mission.js` puts mission cargo in
+the hold without `buyDate` or `buySystem`. The load validator then fills
+`buyDate: 0`, so the Cargo Manifest shows client-provided samples as
+"Purchased at Sol, ₡0/unit, 32 days ago". Either stamp the acceptance day and
+giver system, or have the manifest label mission cargo as client cargo.
+
+Found during UAT of `ovid/dead-or-duplicated`.
+
+## Three panels share a global `.condition-label` rule
+
+`.condition-label` is defined in `css/panel/combat.css`,
+`css/panel/negotiation.css` and `css/panel/repair.css` with different styles,
+so whichever stylesheet loads last styles all three panels. The same kind of
+collision with `css/hud.css`'s `.condition-text` made the Negotiation panel's
+"Medicine in cargo" note float out of its card (fixed by renaming it
+`.requirement-text`).
+
+Found during UAT of `ovid/dead-or-duplicated`.
+
+## Lender loan reminders say "1 days"
+
+The seven lender dialogues in `src/game/data/dialogue/` print the due-soon
+reminder as `${daysRemaining} days`, so the day before a loan is due Rusty
+says "due in 1 days". `formatCargoAge` in `src/features/trade/tradeUtils.js`
+already handles the singular.
+
+Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
+
+## NPC dialogue shows raw asterisks and loses paragraph breaks
+
+`DialoguePanel.jsx` renders `dialogueDisplay.text` in a plain `<p>`, but the
+lender dialogues append their loan reminder as `\n\n*About that loan...*`. The
+break collapses into the greeting and the asterisks print literally ("How can
+I help you? *About that loan, captain...*"). Either render the breaks
+(`white-space: pre-line`) and the emphasis, or drop the markup from the text.
+
+Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
+
+## Cargo Manifest "Current value" is the purchase cost
+
+`CargoManifestPanel.jsx` labels each stack's `cargoValue` (qty × buy price,
+per the ship-personality spec, Requirement 5.3) as "Current value" and sums it
+as "Total Value". Salvage bought at 0 reads ₡0 while it sells for ₡29 at
+Procyon. Either relabel it ("Paid") or value the hold at the docked market.
+
+Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.

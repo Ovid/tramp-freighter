@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   PASSENGER_CONFIG,
 } from '../../src/game/constants.js';
@@ -45,17 +44,15 @@ describe('Passenger Cargo Space', () => {
     manager = createTestGame();
   });
 
-  describe('getCargoUsed / getTradeCargoUsed', () => {
+  describe('getCargoUsed', () => {
     it('should return only trade cargo when no passengers', () => {
       expect(manager.getCargoUsed()).toBe(20); // starting grain
-      expect(manager.getTradeCargoUsed()).toBe(20);
     });
 
     it('should include passenger space in getCargoUsed', () => {
       const state = manager.state;
       state.missions.active.push(createPassengerMission());
 
-      expect(manager.getTradeCargoUsed()).toBe(20);
       expect(manager.getCargoUsed()).toBe(22); // 20 grain + 2 scientist
     });
 
@@ -160,7 +157,7 @@ describe('Pirate Credit Demand Fallback', () => {
       const result = manager.negotiationManager.resolveAcceptDemand();
       expect(result.success).toBe(true);
       expect(result.costs.cargoPercent).toBe(
-        NEGOTIATION_CONFIG.ACCEPT_DEMAND.CARGO_PERCENT
+        PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
       );
     });
   });

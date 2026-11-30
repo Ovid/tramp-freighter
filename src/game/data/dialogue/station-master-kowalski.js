@@ -8,11 +8,8 @@
  * @module dialogue/station-master-kowalski
  */
 
-import {
-  COLE_DEBT_CONFIG,
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -68,17 +65,15 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
       // Add loan status if there's an outstanding loan (only if context provided)
       if (context && context.npcState) {
         const npcState = context.npcState;
-        if (npcState.loanAmount && npcState.loanAmount > 0) {
-          const daysElapsed = context.daysElapsed - npcState.loanDay;
-          const daysRemaining =
-            NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE - daysElapsed;
-
-          if (daysRemaining <= 0) {
-            baseText += `\n\n*Your loan of ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits is overdue, captain. Station policy requires immediate repayment.*`;
-          } else if (daysRemaining <= COLE_DEBT_CONFIG.LOAN_REMINDER_DAYS) {
-            baseText += `\n\n*Reminder: Your loan of ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits is due in ${daysRemaining} days. Station policy - no extensions.*`;
+        const loan = getLoanStatus(npcState, context.daysElapsed);
+        if (loan) {
+          const { amount, daysRemaining } = loan;
+          if (loan.dueToday) {
+            baseText += `\n\n*Your loan of ${amount} credits is due today, captain. Station policy requires repayment before the day is out.*`;
+          } else if (loan.dueSoon) {
+            baseText += `\n\n*Reminder: Your loan of ${amount} credits is due in ${daysRemaining} days. Station policy - no extensions.*`;
           } else {
-            baseText += `\n\n*Outstanding loan: ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, ${daysRemaining} days remaining per station policy.*`;
+            baseText += `\n\n*Outstanding loan: ${amount} credits, ${daysRemaining} days remaining per station policy.*`;
           }
         }
       }

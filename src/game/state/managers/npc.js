@@ -6,10 +6,16 @@ import {
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { getNPCsAtSystem } from '@game/game-npcs.js';
+import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { pluralizeUnit } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
+
+const TIERS_LOW_TO_HIGH = Object.values(REPUTATION_TIERS).sort(
+  (a, b) => a.min - b.min
+);
 
 function totalUnits(stacks) {
   return stacks.reduce((total, stack) => total + stack.qty, 0);
@@ -415,6 +421,24 @@ export class NPCManager extends BaseManager {
   }
 
   /**
+   * The largest discount any NPC present at a station gives for a service.
+   * Hidden NPCs count only once their narrative flag has revealed them.
+   *
+   * @param {number} systemId - Station system
+   * @param {string} serviceType - 'refuel', 'repair' or 'intel'
+   * @param {Object} narrativeFlags - Flags that reveal hidden NPCs
+   * @returns {{discount: number, npcName: string|null}}
+   */
+  getBestServiceDiscount(systemId, serviceType, narrativeFlags) {
+    return getNPCsAtSystem(systemId, narrativeFlags)
+      .map((npc) => this.getServiceDiscount(npc.id, serviceType))
+      .reduce(
+        (best, current) => (current.discount > best.discount ? current : best),
+        { discount: 0, npcName: null }
+      );
+  }
+
+  /**
    * Check if NPC can grant a specific favor
    *
    * Validates that the NPC meets all requirements for granting a favor:
@@ -535,26 +559,14 @@ export class NPCManager extends BaseManager {
     npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
     npcState.loanDay = daysElapsed;
 
-    // Increase NPC reputation by 5 (direct increase, no trust modifier for loan acceptance)
-    npcState.rep = Math.max(
-      REPUTATION_BOUNDS.MIN,
-      Math.min(
-        REPUTATION_BOUNDS.MAX,
-        npcState.rep + NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS
-      )
-    );
-    npcState.lastInteraction = daysElapsed;
-    npcState.interactions += 1;
-
-    // Log reputation change for debugging
-    this.log(
-      `Reputation change for ${npcId}: +${NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS} (emergency loan accepted) -> ${npcState.rep}`
-    );
-
-    // Set lastFavorDay to current day
     npcState.lastFavorDay = daysElapsed;
 
-    this.npcsChanged();
+    // Raw: the bonus is fixed, so the trust personality modifier must not scale it
+    this.modifyRepRaw(
+      npcId,
+      NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS,
+      'emergency loan accepted'
+    );
 
     return {
       success: true,
@@ -634,70 +646,35 @@ export class NPCManager extends BaseManager {
     for (const npcId in npcs) {
       const npcState = npcs[npcId];
 
-      // Check if NPC has an outstanding loan
-      if (npcState.loanAmount !== null && npcState.loanDay !== null) {
-        const daysSinceLoan = currentDay - npcState.loanDay;
+      if (!getLoanStatus(npcState, currentDay)?.defaulted) continue;
+      // Saves keep state for NPCs since removed from the game; modifyRepRaw
+      // would throw for them and abort the day advance. The loan still ends,
+      // so it is not re-checked every day for the rest of the save.
+      if (!ALL_NPCS.some((npc) => npc.id === npcId)) {
+        npcState.loanAmount = null;
+        npcState.loanDay = null;
+        this.capabilities.markDirty();
+        continue;
+      }
 
-        // Check if loan is overdue (> 30 days)
-        if (daysSinceLoan > NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE) {
-          // Get current reputation tier
-          const currentTier = this.getRepTier(npcState.rep);
-          const oldRep = npcState.rep;
-
-          // Calculate new reputation based on tier reduction
-          let newReputation;
-
-          // Reduce by one tier - set to maximum value of next lower tier
-          if (currentTier.name === 'Family') {
-            // Family (90-100) -> Trusted (60-89), set to Trusted max (89)
-            newReputation = REPUTATION_BOUNDS.TRUSTED_MAX;
-          } else if (currentTier.name === 'Trusted') {
-            // Trusted (60-89) -> Friendly (30-59), set to Friendly max (59)
-            newReputation = REPUTATION_BOUNDS.FRIENDLY_MAX;
-          } else if (currentTier.name === 'Friendly') {
-            // Friendly (30-59) -> Warm (10-29), set to Warm max (29)
-            newReputation = REPUTATION_BOUNDS.WARM_MAX;
-          } else if (currentTier.name === 'Warm') {
-            // Warm (10-29) -> Neutral (-9-9), set to Neutral max (9)
-            newReputation = REPUTATION_BOUNDS.NEUTRAL_MAX;
-          } else if (currentTier.name === 'Neutral') {
-            // Neutral (-9-9) -> Cold (-49--10), set to Cold max (-10)
-            newReputation = REPUTATION_BOUNDS.COLD_MAX;
-          } else if (currentTier.name === 'Cold') {
-            // Cold (-49--10) -> Hostile (-100--50), set to Hostile max (-50)
-            newReputation = REPUTATION_BOUNDS.HOSTILE_MAX;
-          } else {
-            // Already at Hostile tier, apply penalty but don't go below minimum
-            newReputation = Math.max(
+      const oldRep = npcState.rep;
+      const tierIndex = TIERS_LOW_TO_HIGH.indexOf(this.getRepTier(oldRep));
+      // A default drops the NPC to the top of the next tier down; Hostile
+      // has no tier below, so it takes a flat penalty instead
+      const newRep =
+        tierIndex > 0
+          ? TIERS_LOW_TO_HIGH[tierIndex - 1].max
+          : Math.max(
               oldRep -
                 NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
                   NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
               REPUTATION_BOUNDS.MIN
             );
-          }
 
-          // Apply reputation penalty with clamping
-          npcState.rep = Math.max(
-            REPUTATION_BOUNDS.MIN,
-            Math.min(REPUTATION_BOUNDS.MAX, newReputation)
-          );
+      npcState.loanAmount = null;
+      npcState.loanDay = null;
 
-          // Clear loan record
-          npcState.loanAmount = null;
-          npcState.loanDay = null;
-
-          // Update interaction tracking
-          npcState.lastInteraction = currentDay;
-          npcState.interactions += 1;
-
-          // Log reputation change for debugging
-          this.log(
-            `Loan default penalty for ${npcId}: ${oldRep} -> ${npcState.rep} (loan default, tier reduction)`
-          );
-
-          this.npcsChanged();
-        }
-      }
+      this.modifyRepRaw(npcId, newRep - oldRep, 'loan default');
     }
   }
   /**

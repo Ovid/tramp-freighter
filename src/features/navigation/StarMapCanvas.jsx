@@ -70,6 +70,10 @@ export const StarMapCanvas = forwardRef(
     // Subscribe to fuel changes to update wormhole connection colors
     const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
     const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+    // Engine wear, quirks and upgrades all change what a jump costs
+    const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+    const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+    const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
     const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
     // The animation loop is set up once, so it reads the latest preference via a ref
     const autoRotationPrefRef = useRef(preferences?.autoRotationSpeed);
@@ -107,12 +111,12 @@ export const StarMapCanvas = forwardRef(
       []
     );
 
-    // Update wormhole connection colors when fuel or system changes
+    // Update wormhole connection colors whenever the jump cost or fuel changes
     useEffect(() => {
       if (sceneRef.current) {
         updateConnectionColors(game);
       }
-    }, [fuel, currentSystem, game]);
+    }, [fuel, currentSystem, shipCondition, quirks, upgrades, game]);
 
     // Update current system indicator when system changes
     useEffect(() => {
@@ -299,6 +303,8 @@ export const StarMapCanvas = forwardRef(
           stars,
           selection,
         };
+        // The colour effect ran before this scene existed, so colour now
+        updateConnectionColors(game);
 
         // Set up starmap interaction methods for context
         const selectStarById = (systemId) => {
