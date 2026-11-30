@@ -270,7 +270,7 @@ export function CombatPanel({
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    Take hull damage (-20%), combat continues
+                    Take hull damage (-20%)
                   </span>
                 </div>
               </div>
@@ -427,7 +427,7 @@ export function CombatPanel({
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    No response, combat continues with -10% morale
+                    No response, take hull damage (-25%)
                   </span>
                 </div>
               </div>
