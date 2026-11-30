@@ -1022,10 +1022,7 @@ export function addStateDefaults(state, systemData) {
     }
   }
 
-  // Initialize dialogue state if missing
-  if (!state.dialogue) {
-    state.dialogue = createDefaultDialogueState();
-  }
+  state.dialogue = { ...createDefaultDialogueState(), ...state.dialogue };
 
   // Initialize danger system fields if missing
   if (state.player.karma === undefined) {

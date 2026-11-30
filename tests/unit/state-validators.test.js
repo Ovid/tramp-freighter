@@ -359,6 +359,18 @@ describe('State Validators Module', () => {
       expect(normalized.world.dangerFlags.inspectionsFled).toBe(0);
     });
 
+    // Stands in for a dialogue key added after the save was written.
+    it('fills dialogue keys missing from an older save', () => {
+      partialState.dialogue = {
+        currentNpcId: 'chen',
+        currentNodeId: null,
+        isActive: false,
+      };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.dialogue.currentNpcId).toBe('chen');
+      expect(normalized.dialogue.display).toBeNull();
+    });
+
     // Play applies quest-upgrade effects, so loading must keep them too.
     it('keeps a quest upgrade capacity effect when recomputing on load', () => {
       const questUpgrade = SHIP_CONFIG.QUEST_UPGRADES.range_extender;
