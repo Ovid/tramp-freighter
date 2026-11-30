@@ -494,7 +494,7 @@ export const NARRATIVE_EVENTS = [
     content: {
       text: [
         'A message from Marcus Cole.',
-        '"Good. You\'re learning." A pause. "But clearing your slate is just the first step \u2014 the captains who really get out of this life? They made the right friends along the way."',
+        '"Good. You\'re learning." A pause. "But paying me back is just the first step \u2014 the captains who really get out of this life? They made the right friends along the way."',
       ],
       speaker: 'Marcus Cole',
       mood: 'neutral',
