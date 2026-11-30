@@ -54,7 +54,8 @@
   justify-content: center;
   align-items: baseline;
   position: sticky;
-  top: 0;
+  /* Sticky offsets start inside the panel padding; match the negative margin */
+  top: calc(-1 * var(--panel-padding));
   z-index: 1;
   background: var(--bg-panel);
   margin: calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding)) 0;
