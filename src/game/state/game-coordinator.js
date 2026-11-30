@@ -485,7 +485,16 @@ export class GameCoordinator {
       clearHiddenCargo: () => this.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
-      updateTime: (...args) => this.updateTime(...args),
+      // An outcome's day cost lands while its panel is still open, so the
+      // time check is held back like a jump's; the next tick or dock runs it.
+      updateTime: (...args) => {
+        this.beginJump();
+        try {
+          this.updateTime(...args);
+        } finally {
+          this.endJump();
+        }
+      },
       abandonMission: (...args) => this.abandonMission(...args),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
