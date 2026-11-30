@@ -179,43 +179,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
   });
 });
 
-describe('TradingSystem.calculateCargoUsed', () => {
-  it('sums quantities across all stacks', () => {
-    const cargo = [
-      { good: 'ore', qty: 5 },
-      { good: 'grain', qty: 10 },
-      { good: 'parts', qty: 3 },
-    ];
-    expect(TradingSystem.calculateCargoUsed(cargo)).toBe(18);
-  });
-
-  it('returns 0 for empty cargo', () => {
-    expect(TradingSystem.calculateCargoUsed([])).toBe(0);
-  });
-
-  it('returns 0 for non-array input', () => {
-    expect(TradingSystem.calculateCargoUsed(null)).toBe(0);
-    expect(TradingSystem.calculateCargoUsed(undefined)).toBe(0);
-  });
-
-  it('treats missing qty as 0', () => {
-    const cargo = [{ good: 'ore' }, { good: 'grain', qty: 5 }];
-    expect(TradingSystem.calculateCargoUsed(cargo)).toBe(5);
-  });
-
-  it('returns 0 for string input', () => {
-    expect(TradingSystem.calculateCargoUsed('not-an-array')).toBe(0);
-  });
-
-  it('returns 0 for number input', () => {
-    expect(TradingSystem.calculateCargoUsed(42)).toBe(0);
-  });
-
-  it('returns 0 for object input', () => {
-    expect(TradingSystem.calculateCargoUsed({ qty: 5 })).toBe(0);
-  });
-});
-
 describe('TradingSystem.calculatePrice', () => {
   const mockSystem = { id: 5, x: 3, y: 4, z: 0 };
 

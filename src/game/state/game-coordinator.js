@@ -837,10 +837,6 @@ export class GameCoordinator {
     return this.stateManager.getCargoUsed();
   }
 
-  getTradeCargoUsed() {
-    return this.stateManager.getTradeCargoUsed();
-  }
-
   getCargoRemaining() {
     return this.stateManager.getCargoRemaining();
   }

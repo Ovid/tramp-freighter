@@ -1,4 +1,5 @@
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -58,9 +59,7 @@ export class StateManager extends BaseManager {
    * @returns {number} Trade cargo units used
    */
   getTradeCargoUsed() {
-    return this.capabilities
-      .getShipCargo()
-      .reduce((total, stack) => total + stack.qty, 0);
+    return tradeCargoUsed(this.capabilities.getShipCargo());
   }
 
   /**
@@ -68,11 +67,7 @@ export class StateManager extends BaseManager {
    * @returns {number} Passenger cargo units used
    */
   getPassengerCargoUsed() {
-    const active = this.capabilities.getActiveMissions();
-    if (!active) return 0;
-    return active
-      .filter((m) => m.type === 'passenger' && m.requirements?.cargoSpace)
-      .reduce((total, m) => total + m.requirements.cargoSpace, 0);
+    return passengerCargoUsed(this.capabilities.getActiveMissions());
   }
 
   /**

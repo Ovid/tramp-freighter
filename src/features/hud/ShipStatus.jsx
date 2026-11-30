@@ -1,6 +1,5 @@
-import { useMemo } from 'react';
-
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
@@ -39,16 +38,9 @@ export function ShipStatus() {
 
   // Bridge Pattern: Trust the events to provide correct data
   // Component will re-render when events fire, consistent with other HUD components
-  const tradeCargoUsed = safeCargo.reduce((sum, stack) => sum + stack.qty, 0);
-
-  const passengerSpace = useMemo(() => {
-    if (!missions || !missions.active) return 0;
-    return missions.active
-      .filter((m) => m.type === 'passenger' && m.requirements?.cargoSpace)
-      .reduce((sum, m) => sum + m.requirements.cargoSpace, 0);
-  }, [missions]);
-
-  const cargoUsed = tradeCargoUsed + passengerSpace;
+  // Passengers take hold space too, so missions changing must re-render
+  const cargoUsed =
+    tradeCargoUsed(safeCargo) + passengerCargoUsed(missions?.active);
 
   return (
     <div className="hud-section hud-ship">

@@ -3,6 +3,11 @@ import { useMemo } from 'react';
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import {
+  passengerCargoUsed,
+  passengerSpace,
+  tradeCargoUsed,
+} from '@game/utils/cargo-space.js';
+import {
   capitalizeFirst,
   formatCargoDisplayName,
   pluralizeUnit,
@@ -35,7 +40,7 @@ export function CargoManifestPanel({ onClose }) {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Calculate cargo usage
-  const tradeCargoUsed = cargo.reduce((sum, stack) => sum + stack.qty, 0);
+  const tradeCargo = tradeCargoUsed(cargo);
 
   // Get active passenger missions
   const passengerMissions = useMemo(() => {
@@ -43,12 +48,9 @@ export function CargoManifestPanel({ onClose }) {
     return missions.active.filter((m) => m.type === 'passenger');
   }, [missions]);
 
-  const passengerSpace = passengerMissions.reduce(
-    (sum, m) => sum + (m.requirements?.cargoSpace || 0),
-    0
-  );
+  const passengerTotal = passengerCargoUsed(passengerMissions);
 
-  const cargoUsed = tradeCargoUsed + passengerSpace;
+  const cargoUsed = tradeCargo + passengerTotal;
 
   // Calculate total value
   const totals =
@@ -119,10 +121,10 @@ export function CargoManifestPanel({ onClose }) {
             <span> / </span>
             <span id="cargo-manifest-capacity">{cargoCapacity}</span>
             <span className="capacity-units"> units</span>
-            {passengerSpace > 0 && (
+            {passengerTotal > 0 && (
               <span className="capacity-breakdown">
                 {' '}
-                ({tradeCargoUsed} cargo + {passengerSpace} passengers)
+                ({tradeCargo} cargo + {passengerTotal} passengers)
               </span>
             )}
           </div>
@@ -134,8 +136,6 @@ export function CargoManifestPanel({ onClose }) {
             <h3>Passengers</h3>
             <div className="cargo-manifest-list">
               {passengerMissions.map((mission) => {
-                const typeConfig =
-                  PASSENGER_CONFIG.TYPES[mission.passenger?.type] || {};
                 const destName =
                   mission.destination?.name ||
                   starData.find(
@@ -159,7 +159,7 @@ export function CargoManifestPanel({ onClose }) {
                       <div className="cargo-manifest-detail">
                         <span className="detail-label">Cargo space:</span>
                         <span className="detail-value">
-                          {pluralizeUnit(typeConfig.cargoSpace || 0)}
+                          {pluralizeUnit(passengerSpace(mission))}
                         </span>
                       </div>
                       <div className="cargo-manifest-detail">

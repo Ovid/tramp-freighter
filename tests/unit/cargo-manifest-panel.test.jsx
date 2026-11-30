@@ -167,6 +167,24 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('82%')).toBeTruthy();
   });
 
+  // Cole's favor passenger has a cargoSpace but no passenger profile; the row
+  // must show the same space the hold total counts.
+  it('passenger row shows the cargo space the mission actually takes', () => {
+    mockMissions = {
+      active: [
+        {
+          id: 'cole_passenger',
+          type: 'passenger',
+          requirements: { cargoSpace: 5, destination: 2 },
+        },
+      ],
+    };
+
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('5 units')).toBeTruthy();
+  });
+
   it('close button calls onClose', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 

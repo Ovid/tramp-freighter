@@ -329,16 +329,6 @@ export class TradingSystem {
     return Math.ceil(maxNormal * ECONOMY_CONFIG.EVENT_PREMIUM);
   }
 
-  static calculateCargoUsed(cargo) {
-    if (!Array.isArray(cargo)) {
-      return 0;
-    }
-
-    return cargo.reduce((total, stack) => {
-      return total + (stack.qty || 0);
-    }, 0);
-  }
-
   /**
    * Calculate the value of a single cargo entry
    *

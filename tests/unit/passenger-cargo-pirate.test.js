@@ -45,17 +45,15 @@ describe('Passenger Cargo Space', () => {
     manager = createTestGame();
   });
 
-  describe('getCargoUsed / getTradeCargoUsed', () => {
+  describe('getCargoUsed', () => {
     it('should return only trade cargo when no passengers', () => {
       expect(manager.getCargoUsed()).toBe(20); // starting grain
-      expect(manager.getTradeCargoUsed()).toBe(20);
     });
 
     it('should include passenger space in getCargoUsed', () => {
       const state = manager.state;
       state.missions.active.push(createPassengerMission());
 
-      expect(manager.getTradeCargoUsed()).toBe(20);
       expect(manager.getCargoUsed()).toBe(22); // 20 grain + 2 scientist
     });
 
