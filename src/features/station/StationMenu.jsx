@@ -69,10 +69,10 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   return (
     <div id="station-interface" className="visible" ref={ref} data-panel>
       <div className="station-header">
-        <h2>{system.name} Station</h2>
         <button className="close-btn" onClick={onUndock} aria-label="Close">
           ×
         </button>
+        <h2>{system.name} Station</h2>
       </div>
       <div className="station-info">
         <div className="info-row">
