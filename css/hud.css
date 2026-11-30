@@ -6,8 +6,10 @@
   position: absolute;
   top: 20px;
   left: 20px;
-  width: var(--hud-width, 300px);
-  max-height: calc(100vh - 40px);
+  /* Room for "Distance from Sol:" beside a two-digit distance */
+  width: var(--hud-width, 320px);
+  /* Stop above the camera settings gear in the bottom-left corner */
+  max-height: calc(100vh - 100px);
   overflow-y: auto;
   background-color: var(--bg-overlay-darker);
   border: var(--panel-border-width) solid var(--border-primary);
@@ -39,6 +41,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin: 5px 0;
   font-size: var(--font-size-large);
 }
