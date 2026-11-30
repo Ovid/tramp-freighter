@@ -8,6 +8,7 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
+import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -52,7 +53,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   // Check for conditional options availability
   const hasMedicine = cargo?.some((item) => item.good === 'medicine') || false;
   const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
-  const hasTradeCargo = cargo?.some((item) => item.qty > 0) || false;
+  const hasTradeCargo = hasTradeCargoFor(cargo);
 
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
@@ -354,8 +355,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   <div className="outcome guaranteed">
                     <span className="outcome-label">Guaranteed:</span>
                     <span className="outcome-text">
-                      Pay {NEGOTIATION_CONFIG.ACCEPT_DEMAND.CARGO_PERCENT}% of
-                      cargo, safe passage
+                      Pay {demandPercent}% of cargo, safe passage
                     </span>
                   </div>
                 ) : (

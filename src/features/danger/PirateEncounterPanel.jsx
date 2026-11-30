@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import {
+  EVENT_NAMES,
+  NEGOTIATION_CONFIG,
+  PIRATE_CREDIT_DEMAND_CONFIG,
+} from '@game/constants.js';
+import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   formatCargoDisplayName as formatModifierName,
   getConditionClass,
@@ -44,7 +49,7 @@ export function PirateEncounterPanel({
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
-  const hasTradeCargo = cargo?.some((item) => item.qty > 0) || false;
+  const hasTradeCargo = hasTradeCargoFor(cargo);
 
   // Local state for selected tactical option
   const [selectedOption, setSelectedOption] = useState(null);
@@ -274,11 +279,16 @@ export function PirateEncounterPanel({
               <div className="option-consequences">
                 <div className="consequence success">
                   {hasTradeCargo
-                    ? `Success: Reduced payment (10% cargo instead of ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}%)`
+                    ? `Success: Reduced payment (${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% cargo instead of ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}%)`
                     : `Success: Reduced credit demand (₡${Math.round(PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND * PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT)})`}
                 </div>
                 <div className="consequence failure">
-                  Failure: Pirates become more aggressive (+10% strength)
+                  Failure: Pirates become more aggressive (+
+                  {Math.round(
+                    NEGOTIATION_CONFIG.COUNTER_PROPOSAL
+                      .FAILURE_STRENGTH_INCREASE * 100
+                  )}
+                  % strength)
                 </div>
               </div>
               {escalated && (

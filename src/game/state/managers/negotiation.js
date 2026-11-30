@@ -3,6 +3,7 @@ import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
+import { hasTradeCargo } from '@game/utils/cargo-space.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
@@ -87,7 +88,7 @@ export class NegotiationManager extends BaseManager {
         result = this.resolveIntelOffer(encounter, stateView, rngValue);
         break;
       case 'accept_demand':
-        result = this.resolveAcceptDemand();
+        result = this.resolveAcceptDemand(encounter);
         break;
       default:
         throw new Error(`Unknown negotiation choice: ${choice}`);
@@ -262,8 +263,7 @@ export class NegotiationManager extends BaseManager {
    * @returns {boolean} True if ship has trade cargo with qty > 0
    */
   hasTradeCargoForPirates() {
-    const cargo = this.capabilities.getShipCargo();
-    return cargo.some((item) => item.qty > 0);
+    return hasTradeCargo(this.capabilities.getShipCargo());
   }
 
   /**
@@ -273,16 +273,17 @@ export class NegotiationManager extends BaseManager {
    * If no trade cargo, demands flat credits instead. If player can't
    * afford credits, routes to kidnap/damage resolution.
    *
+   * @param {Object} [encounter] - The pirate encounter, carrying its demand
    * @returns {Object} Negotiation outcome
    */
-  resolveAcceptDemand() {
-    const { ACCEPT_DEMAND } = NEGOTIATION_CONFIG;
-
+  resolveAcceptDemand(encounter) {
     if (this.hasTradeCargoForPirates()) {
       return {
         success: true,
         costs: {
-          cargoPercent: ACCEPT_DEMAND.CARGO_PERCENT,
+          cargoPercent:
+            encounter?.demandPercent ??
+            PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT,
         },
         rewards: {},
         description:

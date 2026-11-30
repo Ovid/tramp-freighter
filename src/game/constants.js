@@ -1453,31 +1453,16 @@ export const COMBAT_CONFIG = {
  */
 export const NEGOTIATION_CONFIG = {
   UNKNOWN_GOOD_PRICE: 20, // Per-unit estimate for goods with no base price
-  // Base success rates for negotiation options
-  BASE_SUCCESS_RATES: {
-    COUNTER_PROPOSAL_RATE: 0.6, // 60% base success chance for counter-proposal
-    MEDICINE_SYMPATHY_RATE: 0.4, // 40% chance pirates show sympathy for medicine claim
-  },
-
-  // Cargo and reputation costs/gains
-  OUTCOME_VALUES: {
-    COUNTER_PROPOSAL_SUCCESS_CARGO_PERCENT: 10, // Cargo percentage paid on successful counter-proposal
-    COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE: 0.1, // Enemy strength increase on failed counter-proposal (+10%)
-    INTEL_OFFER_REP_PENALTY: -10, // Reputation penalty if intel offer is discovered
-    INTEL_OFFER_OUTLAW_REP_GAIN: 3, // Outlaw reputation for cooperating with pirates
-    ACCEPT_DEMAND_CARGO_PERCENT: 20, // Cargo percentage paid when accepting initial demand
-  },
-
   // Counter-proposal - attempt to negotiate lower payment
   COUNTER_PROPOSAL: {
-    BASE_CHANCE: 0.6, // Uses BASE_SUCCESS_RATES.COUNTER_PROPOSAL_RATE
-    SUCCESS_CARGO_PERCENT: 10, // Uses OUTCOME_VALUES.COUNTER_PROPOSAL_SUCCESS_CARGO_PERCENT
-    FAILURE_STRENGTH_INCREASE: 0.1, // Uses OUTCOME_VALUES.COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE
+    BASE_CHANCE: 0.6, // 60% base success chance
+    SUCCESS_CARGO_PERCENT: 10, // Cargo percentage paid on success
+    FAILURE_STRENGTH_INCREASE: 0.1, // Enemy strength increase on a failed negotiation (+10%)
   },
 
   // Medicine claim - claim to carry medicine for sympathy
   MEDICINE_CLAIM: {
-    SYMPATHY_CHANCE: 0.4, // Uses BASE_SUCCESS_RATES.MEDICINE_SYMPATHY_RATE
+    SYMPATHY_CHANCE: 0.4, // 40% chance pirates show sympathy
     LIE_STRENGTH_INCREASE: 0.2, // Enemy strength increase when caught lying about medicine (+20%)
   },
 
@@ -1485,13 +1470,8 @@ export const NEGOTIATION_CONFIG = {
   INTEL_OFFER: {
     BASE_SUCCESS_RATE: 0.8, // High success rate for intel trading (80%)
     SUSPICIOUS_STRENGTH_INCREASE: 0.15, // Enemy strength increase when suspicious of intel (+15%)
-    SUCCESS_REP_PENALTY: -10, // Uses OUTCOME_VALUES.INTEL_OFFER_REP_PENALTY
-    OUTLAW_REP_GAIN: 3, // Uses OUTCOME_VALUES.INTEL_OFFER_OUTLAW_REP_GAIN
-  },
-
-  // Accept demand - pay the initial demand
-  ACCEPT_DEMAND: {
-    CARGO_PERCENT: 20, // Uses OUTCOME_VALUES.ACCEPT_DEMAND_CARGO_PERCENT
+    SUCCESS_REP_PENALTY: -10, // Authority rep penalty if the intel deal is discovered
+    OUTLAW_REP_GAIN: 3, // Outlaw rep for cooperating with pirates
   },
 };
 

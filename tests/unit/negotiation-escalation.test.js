@@ -36,10 +36,9 @@ describe('Negotiation Escalation (#68/73)', () => {
   });
 
   it('should include threatLevel increase constant for escalated combat', () => {
-    expect(
-      NEGOTIATION_CONFIG.OUTCOME_VALUES
-        .COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE
-    ).toBe(0.1);
+    expect(NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE).toBe(
+      0.1
+    );
   });
 
   it('should reduce combat success chance when strengthModifier is set', () => {
@@ -54,8 +53,7 @@ describe('Negotiation Escalation (#68/73)', () => {
       demandPercent: 20,
       threatLevel: 'strong',
       strengthModifier:
-        NEGOTIATION_CONFIG.OUTCOME_VALUES
-          .COUNTER_PROPOSAL_FAILURE_STRENGTH_INCREASE,
+        NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE,
     };
 
     // Use an rng value between escalated chance and base chance

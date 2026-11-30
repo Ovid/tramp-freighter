@@ -366,9 +366,30 @@ describe('NegotiationManager', () => {
 
       expect(result.success).toBe(true);
       expect(result.costs.cargoPercent).toBe(
-        NEGOTIATION_CONFIG.ACCEPT_DEMAND.CARGO_PERCENT
+        PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
       );
       expect(result.costs.cargoPercent).toBe(20);
+    });
+
+    // The panels show the encounter's own demand, so accepting must charge it
+    it('charges the percentage this encounter demanded', () => {
+      gsm.state.ship.cargo = [
+        {
+          good: 'grain',
+          qty: 10,
+          buyPrice: 15,
+          buySystem: 0,
+          buySystemName: 'Sol',
+          buyDate: 1,
+        },
+      ];
+
+      const result = gsm.negotiationManager.resolveNegotiation(
+        { demandPercent: 30 },
+        'accept_demand'
+      );
+
+      expect(result.costs.cargoPercent).toBe(30);
     });
 
     it('demands credits between MIN and MAX when no cargo but has credits', () => {

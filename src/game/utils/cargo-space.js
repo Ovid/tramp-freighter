@@ -22,3 +22,8 @@ export function passengerCargoUsed(activeMissions) {
     0
   );
 }
+
+/** @returns {boolean} Whether any trade goods are aboard to pay tribute with */
+export function hasTradeCargo(cargo) {
+  return (cargo ?? []).some((stack) => stack.qty > 0);
+}
