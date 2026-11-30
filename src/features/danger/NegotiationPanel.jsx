@@ -244,7 +244,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   </div>
                   <div className="conditional-note">
                     <span className="condition-label">Requires:</span>
-                    <span className="condition-text">Medicine in cargo</span>
+                    <span className="requirement-text">Medicine in cargo</span>
                   </div>
                 </div>
                 <div className="option-outcomes">
@@ -290,7 +290,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   </div>
                   <div className="conditional-note">
                     <span className="condition-label">Requires:</span>
-                    <span className="condition-text">
+                    <span className="requirement-text">
                       Market intelligence data
                     </span>
                   </div>
