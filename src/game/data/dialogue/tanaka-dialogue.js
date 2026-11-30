@@ -426,7 +426,7 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_3_offer: {
-    text: '"The prototype Range Extender is ready for installation. Your ship needs to be in good condition — hull at seventy percent minimum, engine at eighty." She looks at your ship appraisingly. "I will install it myself. Then we test."',
+    text: '"The prototype Range Extender is ready for installation. Your ship needs to be in good condition — hull at seventy percent minimum, engine at eighty." She looks at your ship appraisingly. "I will install it myself, then run the diagnostics."',
     choices: [
       {
         text: '"Install it. Let\'s see what this drive can do."',
