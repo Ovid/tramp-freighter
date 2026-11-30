@@ -2,18 +2,21 @@ import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 function getRequirementHint(context, nextStage) {
-  const unmet = context.getUnmetRequirements('tanaka', nextStage);
-  if (unmet.includes('engine'))
-    return '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."';
-  if (unmet.includes('hull'))
-    return '"Your hull\'s taken a beating. Get that patched up before we talk next steps." She runs a hand along a dent in your ship\'s plating.';
-  if (unmet.includes('debt'))
-    return '"You\'re still in Cole\'s pocket. Settle that first." She crosses her arms. "I don\'t work with people who have strings attached."';
-  if (unmet.includes('credits'))
-    return `"What I have in mind isn't cheap. You'll need at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits before we proceed." She glances at your ship. "Keep trading."`;
-  if (unmet.includes('rep'))
-    return '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. Bring supplies. We\'ll get there."';
-  return null;
+  const [first] = context.getUnmetRequirements('tanaka', nextStage);
+  switch (first) {
+    case 'engine':
+      return '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."';
+    case 'hull':
+      return '"Your hull\'s taken a beating. Get that patched up before we talk next steps." She runs a hand along a dent in your ship\'s plating.';
+    case 'debt':
+      return '"You\'re still in Cole\'s pocket. Settle that first." She crosses her arms. "I don\'t work with people who have strings attached."';
+    case 'credits':
+      return `"What I have in mind isn't cheap. You'll need at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits before we proceed." She glances at your ship. "Keep trading."`;
+    case 'rep':
+      return '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. Bring supplies. We\'ll get there."';
+    default:
+      return null;
+  }
 }
 
 export const YUKI_TANAKA_DIALOGUE = {

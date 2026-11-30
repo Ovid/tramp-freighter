@@ -176,6 +176,16 @@ export class QuestManager extends BaseManager {
     return this.getUnmetRequirements(questId, stage).length === 0;
   }
 
+  /**
+   * Returns the requirement keys ('engine', 'hull', 'debt', 'credits', 'rep')
+   * that block `stage`, in the order the quest giver raises them: the first
+   * is the one to fix next. Empty when nothing blocks it or the stage is
+   * unknown.
+   *
+   * @param {string} questId
+   * @param {number} stage
+   * @returns {string[]}
+   */
   getUnmetRequirements(questId, stage) {
     const questDef = this.questDefinitions[questId];
     if (!questDef) return [];
@@ -186,12 +196,6 @@ export class QuestManager extends BaseManager {
     const reqs = stageDef.requirements;
     const unmet = [];
 
-    if (reqs.npcRep) {
-      const [npcId, threshold] = reqs.npcRep;
-      const npcs = this.capabilities.getNpcs();
-      const npcState = npcs[npcId];
-      if (!npcState || npcState.rep < threshold) unmet.push('rep');
-    }
     if (
       reqs.engineCondition != null &&
       this.capabilities.getShipEngine() < reqs.engineCondition
@@ -206,6 +210,12 @@ export class QuestManager extends BaseManager {
       unmet.push('debt');
     if (reqs.credits != null && this.capabilities.getCredits() < reqs.credits)
       unmet.push('credits');
+    if (reqs.npcRep) {
+      const [npcId, threshold] = reqs.npcRep;
+      const npcs = this.capabilities.getNpcs();
+      const npcState = npcs[npcId];
+      if (!npcState || npcState.rep < threshold) unmet.push('rep');
+    }
 
     return unmet;
   }
