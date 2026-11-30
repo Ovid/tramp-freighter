@@ -96,6 +96,21 @@ describe('Encounter outcome application safety net', () => {
     expect(player.debt).toBe(1300);
   });
 
+  it('the outcome shown for an unaffordable fine says what was paid and what went onto the debt', () => {
+    game.updateCredits(355);
+
+    const result = resolveInspectionWith(
+      game,
+      { success: true, costs: { credits: 1000, isFine: true } },
+      notificationCtx
+    );
+
+    expect(result.current.encounterOutcome.resourceChanges).toEqual({
+      credits: -355,
+      debt: 645,
+    });
+  });
+
   it('salvage merges into a matching stack, starts a new one otherwise, and reports what did not fit', () => {
     const capacity = game.getState().ship.cargoCapacity;
     game.updateCargo([

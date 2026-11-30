@@ -10,9 +10,17 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * @param {Object} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
+ * @param {Object} [applied] - What applying the outcome actually did
+ * @param {number} [applied.fineAddedToDebt] - Part of a fine the player
+ *   couldn't pay, which went onto the debt
  * @returns {Object} Transformed outcome for OutcomePanel
  */
-export function transformOutcomeForDisplay(rawOutcome, encounterType, choice) {
+export function transformOutcomeForDisplay(
+  rawOutcome,
+  encounterType,
+  choice,
+  { fineAddedToDebt = 0 } = {}
+) {
   const resourceChanges = {};
 
   // Convert costs to negative resource changes (days kept positive as a delay)
@@ -33,7 +41,11 @@ export function transformOutcomeForDisplay(rawOutcome, encounterType, choice) {
 
   // Credit costs (negative)
   if (costs.credits) {
-    resourceChanges.credits = (resourceChanges.credits || 0) - costs.credits;
+    resourceChanges.credits =
+      (resourceChanges.credits || 0) - (costs.credits - fineAddedToDebt);
+  }
+  if (fineAddedToDebt > 0) {
+    resourceChanges.debt = fineAddedToDebt;
   }
 
   // Credit rewards (positive)

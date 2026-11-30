@@ -64,6 +64,7 @@ export function useEncounterOrchestration(
     if (result.salvageMessages.length > 0 && notificationCtx) {
       result.salvageMessages.forEach((msg) => notificationCtx.showInfo(msg));
     }
+    return result;
   };
 
   // A failed resolution can't be retried safely, so drop the encounter and
@@ -175,13 +176,14 @@ export function useEncounterOrchestration(
       }
 
       // Apply the resolution outcome to game state
-      handleApplyOutcome(outcome);
+      const applied = handleApplyOutcome(outcome);
 
       // Transform for OutcomePanel display
       const displayOutcome = transformOutcomeForDisplay(
         outcome,
         currentEncounter.type,
-        choice
+        choice,
+        applied
       );
 
       // Show OutcomePanel (stay in ENCOUNTER mode)

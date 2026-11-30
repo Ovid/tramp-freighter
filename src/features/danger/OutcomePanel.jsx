@@ -142,7 +142,7 @@ export function OutcomePanel({ outcome, onClose, onContinue }) {
                             {formatResourceName(resource)}:
                           </span>
                           <span
-                            className={`change-value ${change >= 0 ? 'positive' : 'negative'}`}
+                            className={`change-value ${isGain(resource, change) ? 'positive' : 'negative'}`}
                           >
                             {formatResourceChange(resource, change)}
                           </span>
@@ -342,6 +342,8 @@ function formatResourceName(resource) {
       return 'Life Support';
     case 'credits':
       return 'Credits';
+    case 'debt':
+      return 'Added to Debt';
     case 'cargo':
       return 'Cargo';
     case 'days':
@@ -349,6 +351,11 @@ function formatResourceName(resource) {
     default:
       return resource.charAt(0).toUpperCase() + resource.slice(1);
   }
+}
+
+// More debt is a loss even though the number goes up
+function isGain(resource, change) {
+  return resource === 'debt' ? change <= 0 : change >= 0;
 }
 
 /**
@@ -359,7 +366,7 @@ function formatResourceName(resource) {
  * @returns {string} Formatted change display
  */
 function formatResourceChange(resource, change) {
-  if (resource === 'credits') {
+  if (resource === 'credits' || resource === 'debt') {
     return `${change >= 0 ? '+' : '-'}₡${Math.abs(change)}`;
   }
 

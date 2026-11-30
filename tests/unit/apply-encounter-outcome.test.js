@@ -202,6 +202,16 @@ describe('applyEncounterOutcome', () => {
       expect(gsm.state.player.debt).toBe(5990);
     });
 
+    it('reports the part of a fine that went onto the debt', () => {
+      gsm.state.player.credits = 355;
+
+      const result = gsm.applyEncounterOutcome({
+        costs: { credits: 1000, isFine: true },
+      });
+
+      expect(result.fineAddedToDebt).toBe(645);
+    });
+
     it('does not increase debt when credits fully cover the fine', () => {
       const state = gsm.state;
       state.player.credits = 2000;

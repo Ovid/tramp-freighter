@@ -33,6 +33,24 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.credits).toBe(-500);
   });
 
+  // A fine bigger than the player's credits takes what they have and puts
+  // the rest on the debt, so the panel must not claim the whole fine was paid.
+  it('splits an unaffordable fine into credits paid and debt added', () => {
+    const raw = {
+      success: true,
+      costs: { credits: 1000, isFine: true },
+      rewards: {},
+      description: 'There will be a fine.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
+      fineAddedToDebt: 645,
+    });
+
+    expect(result.resourceChanges.credits).toBe(-355);
+    expect(result.resourceChanges.debt).toBe(645);
+  });
+
   it('should convert credit rewards to positive resourceChanges', () => {
     const raw = {
       success: true,

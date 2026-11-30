@@ -15,21 +15,21 @@ import { BaseManager } from './base-manager.js';
  */
 export class OutcomeManager extends BaseManager {
   /**
-   * Returns { salvageMessages }: player-facing notes on salvage that did not
-   * fit in the hold.
+   * Returns { salvageMessages, fineAddedToDebt }: player-facing notes on
+   * salvage that did not fit in the hold, and the part of a fine the
+   * player couldn't pay, which went onto the debt instead.
    *
    * @param {Object} outcome - { costs?, rewards? } from a resolver or a
    *   narrative choice's effects
-   * @returns {{ salvageMessages: string[] }}
+   * @returns {{ salvageMessages: string[], fineAddedToDebt: number }}
    */
   apply(outcome) {
     const caps = this.capabilities;
     const state = caps.getState();
     const salvageMessages = [];
-
-    if (outcome.costs) {
-      this.applyCosts(outcome.costs, state);
-    }
+    const fineAddedToDebt = outcome.costs
+      ? this.applyCosts(outcome.costs, state)
+      : 0;
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -65,11 +65,12 @@ export class OutcomeManager extends BaseManager {
 
     caps.markDirty();
 
-    return { salvageMessages };
+    return { salvageMessages, fineAddedToDebt };
   }
 
   applyCosts(costs, state) {
     const caps = this.capabilities;
+    let fineAddedToDebt = 0;
 
     if (costs.fuel) {
       caps.updateFuel(Math.max(0, state.ship.fuel - costs.fuel));
@@ -93,6 +94,7 @@ export class OutcomeManager extends BaseManager {
         caps.updateCredits(currentCredits - paid);
         if (unpaid > 0) {
           caps.updateDebt(state.player.debt + unpaid);
+          fineAddedToDebt = unpaid;
         }
       } else {
         caps.updateCredits(Math.max(0, currentCredits - costs.credits));
@@ -148,6 +150,8 @@ export class OutcomeManager extends BaseManager {
     if (costs.passengerSatisfaction) {
       caps.modifyAllPassengerSatisfaction(-costs.passengerSatisfaction);
     }
+
+    return fineAddedToDebt;
   }
 
   /**
