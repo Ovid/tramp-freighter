@@ -648,8 +648,14 @@ export class NPCManager extends BaseManager {
 
       if (!getLoanStatus(npcState, currentDay)?.defaulted) continue;
       // Saves keep state for NPCs since removed from the game; modifyRepRaw
-      // would throw for them and abort the day advance
-      if (!ALL_NPCS.some((npc) => npc.id === npcId)) continue;
+      // would throw for them and abort the day advance. The loan still ends,
+      // so it is not re-checked every day for the rest of the save.
+      if (!ALL_NPCS.some((npc) => npc.id === npcId)) {
+        npcState.loanAmount = null;
+        npcState.loanDay = null;
+        this.capabilities.markDirty();
+        continue;
+      }
 
       const oldRep = npcState.rep;
       const tierIndex = TIERS_LOW_TO_HIGH.indexOf(this.getRepTier(oldRep));

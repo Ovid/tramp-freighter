@@ -424,14 +424,18 @@ describe('NPCManager coverage', () => {
       expect(npcState.interactions).toBe(before + 1);
     });
 
-    it('skips an overdue loan held by an NPC no longer in the game', () => {
+    it('clears an overdue loan held by an NPC no longer in the game', () => {
       // Saves keep NPC state by id, and the load validator keeps unknown ids
       gsm.state.npcs.retired_npc = {
         ...gsm.npcManager.getNPCState('chen_barnards'),
         loanAmount: 500,
         loanDay: gsm.state.player.daysElapsed - 50,
       };
+      const markDirty = vi.spyOn(gsm, 'markDirty');
       expect(() => gsm.npcManager.checkLoanDefaults()).not.toThrow();
+      expect(gsm.state.npcs.retired_npc.loanAmount).toBeNull();
+      expect(gsm.state.npcs.retired_npc.loanDay).toBeNull();
+      expect(markDirty).toHaveBeenCalled();
     });
   });
 
