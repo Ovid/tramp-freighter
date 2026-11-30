@@ -105,17 +105,6 @@ export function createWormholeLines(scene, connections, starObjects) {
       scene.add(line);
       wormholeLines.push(line);
 
-      // Pre-calculate distance and fuel cost (star positions never change)
-      const distance =
-        Math.hypot(
-          star1.data.x - star2.data.x,
-          star1.data.y - star2.data.y,
-          star1.data.z - star2.data.z
-        ) * NAVIGATION_CONFIG.LY_PER_UNIT;
-      const fuelCost =
-        NAVIGATION_CONFIG.WORMHOLE_FUEL_BASE_COST +
-        distance * NAVIGATION_CONFIG.WORMHOLE_FUEL_DISTANCE_MULTIPLIER;
-
       // Store connection data for fuel-based coloring
       wormholeConnections.push({
         systemId1: id1,
@@ -123,8 +112,6 @@ export function createWormholeLines(scene, connections, starObjects) {
         line: line,
         star1: star1,
         star2: star2,
-        distance: distance,
-        fuelCost: fuelCost,
       });
 
       validConnections++;
@@ -147,15 +134,18 @@ export function createWormholeLines(scene, connections, starObjects) {
  * - Yellow: 10-20% remaining triggers warning (player should refuel soon)
  * - Red: insufficient fuel prevents jump
  *
- * @param {Object} gameStateManager - The game state manager
+ * Costs come from the game's own jump preview, so engine wear, quirks and
+ * upgrades colour the line exactly as they will charge the jump.
+ *
+ * @param {Object} game - The game coordinator
  */
-export function updateConnectionColors(gameStateManager) {
-  if (!gameStateManager || !gameStateManager.state) {
+export function updateConnectionColors(game) {
+  if (!game?.previewJump) {
     return;
   }
 
-  const currentSystemId = gameStateManager.state.player.currentSystem;
-  const currentFuel = gameStateManager.state.ship.fuel;
+  const currentSystemId = game.getCurrentSystem();
+  const currentFuel = game.getShip().fuel;
 
   wormholeConnections.forEach((conn) => {
     if (
@@ -167,7 +157,10 @@ export function updateConnectionColors(gameStateManager) {
       return;
     }
 
-    const colorState = determineConnectionColor(currentFuel, conn.fuelCost);
+    const otherId =
+      conn.systemId1 === currentSystemId ? conn.systemId2 : conn.systemId1;
+    const { fuelCost } = game.previewJump(otherId);
+    const colorState = determineConnectionColor(currentFuel, fuelCost);
     conn.line.material.color.setHex(VISUAL_CONFIG.connectionColors[colorState]);
     conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.active;
   });

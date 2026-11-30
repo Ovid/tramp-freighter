@@ -8,6 +8,18 @@ import {
   clearWormholeConnections,
 } from '../../src/game/engine/wormholes';
 
+
+// Stands in for GameCoordinator: only what updateConnectionColors reads
+function mockGame(currentSystem, fuel, fuelCost = 20) {
+  const game = {
+    currentSystem,
+    getCurrentSystem: () => game.currentSystem,
+    getShip: () => ({ fuel }),
+    previewJump: () => ({ fuelCost }),
+  };
+  return game;
+}
+
 describe('Property: Wormhole Color Updates', () => {
   let scene;
   let starObjects;
@@ -114,12 +126,7 @@ describe('Property: Wormhole Color Updates', () => {
       fc.property(fc.float({ min: 0, max: 100 }), (fuel) => {
         const wormholes = createWormholeLines(scene, connections, starObjects);
 
-        const mockGameCoordinator = {
-          state: {
-            player: { currentSystem: 0 },
-            ship: { fuel },
-          },
-        };
+        const mockGameCoordinator = mockGame(0, fuel);
 
         updateConnectionColors(mockGameCoordinator);
 
@@ -144,12 +151,7 @@ describe('Property: Wormhole Color Updates', () => {
             starObjects
           );
 
-          const mockGameCoordinator = {
-            state: {
-              player: { currentSystem },
-              ship: { fuel },
-            },
-          };
+          const mockGameCoordinator = mockGame(currentSystem, fuel);
 
           updateConnectionColors(mockGameCoordinator);
 
@@ -193,17 +195,12 @@ describe('Property: Wormhole Color Updates', () => {
             starObjects
           );
 
-          const mockGameCoordinator = {
-            state: {
-              player: { currentSystem: system1 },
-              ship: { fuel },
-            },
-          };
+          const mockGameCoordinator = mockGame(system1, fuel);
 
           updateConnectionColors(mockGameCoordinator);
 
           // Change system
-          mockGameCoordinator.state.player.currentSystem = system2;
+          mockGameCoordinator.currentSystem = system2;
           updateConnectionColors(mockGameCoordinator);
 
           // Should not throw and all connections should still be valid
