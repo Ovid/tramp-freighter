@@ -598,6 +598,7 @@
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction
+ * @property {function(string): void} updatePassengerSatisfaction
  * @property {function(): void} markDirty
  */
 

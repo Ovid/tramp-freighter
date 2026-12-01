@@ -1,5 +1,21 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
+import { PASSENGER_CONFIG } from '@game/constants.js';
+
+function addPassenger(game, type, satisfaction = 50) {
+  game.state.missions.active.push({
+    id: `p_${type}`,
+    type: 'passenger',
+    requirements: { destination: 1, deadline: 999 },
+    passenger: {
+      type,
+      satisfaction,
+      satisfactionWeights: {
+        ...PASSENGER_CONFIG.TYPES[type].satisfactionWeights,
+      },
+    },
+  });
+}
 
 /**
  * Encounter and narrative outcomes are applied by the game layer, through
@@ -18,6 +34,20 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe('passenger delay', () => {
+    it('a day cost drops passenger satisfaction', () => {
+      addPassenger(game, 'refugee');
+      game.applyEncounterOutcome({ costs: { days: 2 } });
+      expect(game.state.missions.active[0].passenger.satisfaction).toBe(34);
+    });
+
+    it('a cost without days leaves satisfaction alone', () => {
+      addPassenger(game, 'refugee');
+      game.applyEncounterOutcome({ costs: { credits: 5 } });
+      expect(game.state.missions.active[0].passenger.satisfaction).toBe(50);
+    });
   });
 
   it('applies costs and rewards and returns salvage messages', () => {

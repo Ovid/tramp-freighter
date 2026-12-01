@@ -520,6 +520,8 @@ export class GameCoordinator {
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
         this.modifyAllPassengerSatisfaction(...args),
+      updatePassengerSatisfaction: (event) =>
+        this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
     this.debtManager = new DebtManager({

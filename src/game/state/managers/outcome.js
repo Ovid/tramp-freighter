@@ -135,6 +135,9 @@ export class OutcomeManager extends BaseManager {
 
     if (costs.days) {
       caps.updateTime(state.player.daysElapsed + costs.days);
+      // One flat drop however many days: the deadline already charges for
+      // the days themselves.
+      caps.updatePassengerSatisfaction('delay');
     }
 
     if (costs.kidnappedPassengerId) {
