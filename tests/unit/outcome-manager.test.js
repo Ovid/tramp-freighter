@@ -194,4 +194,29 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     expect(cargo.map((c) => c.good)).toEqual(['ore']);
     expect(game.state.missions.failed).toContain('expiring_run');
   });
+
+  it('fails a kidnapped passenger job even when it cannot be abandoned', () => {
+    game.state.missions.active.push({
+      id: 'cole_passenger_1',
+      type: 'passenger',
+      source: 'cole',
+      abandonable: false,
+      requirements: { destination: 1, deadline: 14 },
+      passenger: {
+        name: 'Mr. Lisle',
+        type: 'business',
+        satisfaction: 50,
+        satisfactionWeights: {},
+      },
+    });
+
+    game.applyEncounterOutcome({
+      costs: { kidnappedPassengerId: 'cole_passenger_1' },
+    });
+
+    expect(game.state.missions.active.map((m) => m.id)).not.toContain(
+      'cole_passenger_1'
+    );
+    expect(game.state.missions.failed).toContain('cole_passenger_1');
+  });
 });

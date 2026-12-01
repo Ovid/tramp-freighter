@@ -597,7 +597,7 @@
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): string[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
- * @property {function(string): Object} abandonMission
+ * @property {function(string, string): void} failMissionById
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction

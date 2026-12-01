@@ -392,6 +392,15 @@ export class MissionManager extends BaseManager {
     }
   }
 
+  failMissionById(missionId, reason) {
+    const missions = this.capabilities.getOwnState();
+    const mission = missions.active.find((m) => m.id === missionId);
+    if (!mission) return;
+    this.failMission(mission, reason);
+    this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+    this.capabilities.markDirty();
+  }
+
   checkMissionDeadlines() {
     const missions = this.capabilities.getOwnState();
     const currentDay = this.capabilities.getDaysElapsed();

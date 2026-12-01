@@ -145,7 +145,7 @@ export class OutcomeManager extends BaseManager {
     }
 
     if (costs.kidnappedPassengerId) {
-      caps.abandonMission(costs.kidnappedPassengerId);
+      caps.failMissionById(costs.kidnappedPassengerId, 'passenger_kidnapped');
 
       const { KIDNAP_FACTION_PENALTY, KIDNAP_KARMA_PENALTY } =
         PIRATE_CREDIT_DEMAND_CONFIG;

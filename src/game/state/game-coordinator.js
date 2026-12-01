@@ -519,7 +519,8 @@ export class GameCoordinator {
           this.endJump();
         }
       },
-      abandonMission: (...args) => this.abandonMission(...args),
+      failMissionById: (...args) =>
+        this.missionManager.failMissionById(...args),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
