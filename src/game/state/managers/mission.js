@@ -272,6 +272,7 @@ export class MissionManager extends BaseManager {
       );
     }
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+    this.capabilities.markDirty();
   }
 
   calculatePassengerPayment(mission) {

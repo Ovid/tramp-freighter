@@ -511,6 +511,13 @@ describe('MissionManager', () => {
       gsm.missionManager.updatePassengerSatisfaction('delay');
       expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(0);
     });
+
+    it('marks the save dirty', () => {
+      gsm.state.missions.active = [passenger('p1', 'refugee')];
+      const markDirty = vi.spyOn(gsm, 'markDirty');
+      gsm.missionManager.updatePassengerSatisfaction('delay');
+      expect(markDirty).toHaveBeenCalled();
+    });
   });
 
   describe('modifyAllPassengerSatisfaction', () => {
