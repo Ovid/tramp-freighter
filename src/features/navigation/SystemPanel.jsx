@@ -17,6 +17,7 @@ import { Modal } from '@components/Modal';
 import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { eventTimeLeft } from '@features/trade/tradeUtils.js';
 
 /** Lists every star in a multi-star system; renders nothing for a lone star. */
 function SystemStars({ star, starData }) {
@@ -386,13 +387,11 @@ function ConnectedSystems({
                 destinationEventType = game.getEventType(destinationEvent.type);
               }
             }
-            const daysRemaining = destinationEvent
-              ? destinationEvent.endDay - currentDay
-              : 0;
+            const timeLeft = eventTimeLeft(destinationEvent, currentDay);
 
             const days = `${system.jumpTime} day${system.jumpTime !== 1 ? 's' : ''}`;
             const fuelPercent = Math.round(system.fuelCost);
-            const hasEvent = destinationEventType && daysRemaining >= 0;
+            const hasEvent = destinationEventType && timeLeft;
             const ids = `${idPrefix}-${system.id}`;
 
             // Name the button by system only; the stats and any event become
@@ -441,11 +440,7 @@ function ConnectedSystems({
                       <span className="event-description">
                         {destinationEventType.description}
                       </span>
-                      <span className="event-time-remaining">
-                        {daysRemaining === 0
-                          ? 'Final day'
-                          : `${daysRemaining} day${daysRemaining !== 1 ? 's' : ''} remaining`}
-                      </span>
+                      <span className="event-time-remaining">{timeLeft}</span>
                     </span>
                   )}
                 </button>

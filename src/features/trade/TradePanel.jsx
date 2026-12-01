@@ -26,6 +26,7 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   calculateProfit,
+  eventTimeLeft,
   formatCargoAge,
   formatProfitText,
 } from './tradeUtils';
@@ -100,8 +101,8 @@ export function TradePanel({ onClose }) {
 
   const event = game.getActiveEventForSystem(currentSystemId);
   const eventType = event && game.getEventType(event.type);
-  const daysLeft = event ? event.endDay - currentDay : 0;
-  const showEvent = eventType && daysLeft >= 0;
+  const timeLeft = eventTimeLeft(event, currentDay);
+  const showEvent = eventType && timeLeft;
 
   if (!system) {
     throw new Error(
@@ -184,10 +185,8 @@ export function TradePanel({ onClose }) {
       />
       {showEvent && (
         <p className="trade-event">
-          <strong>{eventType.name}:</strong> {eventType.description}{' '}
-          {daysLeft === 0
-            ? '(final day)'
-            : `(${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining)`}
+          <strong>{eventType.name}:</strong> {eventType.description} ({timeLeft}
+          )
         </p>
       )}
 

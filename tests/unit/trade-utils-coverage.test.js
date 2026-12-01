@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   calculateProfit,
+  eventTimeLeft,
   formatProfitText,
 } from '../../src/features/trade/tradeUtils.js';
 
@@ -58,5 +59,18 @@ describe('formatProfitText', () => {
   it('shows salvage profit without a percentage of a zero cost', () => {
     const text = formatProfitText(25, calculateProfit({ buyPrice: 0 }, 25));
     expect(text).toBe('Sell at: 25 ₡/unit | Profit: +25 ₡/unit');
+  });
+});
+
+describe('eventTimeLeft', () => {
+  it('counts the days an economic event has left', () => {
+    expect(eventTimeLeft({ endDay: 12 }, 10)).toBe('2 days remaining');
+    expect(eventTimeLeft({ endDay: 11 }, 10)).toBe('1 day remaining');
+    expect(eventTimeLeft({ endDay: 10 }, 10)).toBe('Final day');
+  });
+
+  it('gives nothing for an event that has ended or is absent', () => {
+    expect(eventTimeLeft({ endDay: 9 }, 10)).toBeNull();
+    expect(eventTimeLeft(null, 10)).toBeNull();
   });
 });
