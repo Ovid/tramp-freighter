@@ -75,6 +75,13 @@ describe('FinancePanel', () => {
     consoleErrorSpy.mockRestore();
   });
 
+  it('shows Marcus Cole, the lender', () => {
+    const { container } = render(<FinancePanel onClose={vi.fn()} />);
+    expect(
+      container.querySelector('img.portrait')?.getAttribute('src')
+    ).toBe('/portraits/npc/cole_sol.webp');
+  });
+
   it('returns null when debtInfo is null (debt undefined)', () => {
     useGameEvent.mockImplementation((eventName) => {
       switch (eventName) {
