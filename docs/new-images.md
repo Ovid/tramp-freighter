@@ -799,10 +799,10 @@ These came up while writing this brief. None are fixed here.
 2. **Combat intensity is never set.** `CombatPanel.jsx` styles a "Combat
    Intensity" of `light | moderate | heavy | intense`, but only the dev
    preview data sets it. In play it always reads `moderate`.
-3. **Station names in `npcs.md` don't exist in the game.** The brief calls
-   them "Bore Station 7", "Sol Central", "Eridani Hub" and so on, but
-   `StationMenu.jsx:75` always shows "{system.name} Station". Either the
-   game should use the names or the brief shouldn't.
+3. **The station header ignores the station's name.** NPCs live at named
+   stations ("Bore Station 7", "Sol Central", "Eridani Hub" and so on, in
+   `npc-data.js`), but `StationMenu.jsx:75` always shows "{system.name}
+   Station".
 4. **The epilogue's Tanaka section can be left out.** Its variants need her
    rep at ≥ 90 or ≥ 60, and there is no default. Reaching the final stage
    needs rep 90, so this only happens if her rep falls after that. If that

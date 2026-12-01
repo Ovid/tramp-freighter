@@ -708,13 +708,14 @@ play it always reads "Moderate". Either derive it (for example from
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
-## Station names in the art brief don't exist in the game
+## Station header ignores the station's name
 
-`docs/npcs.md` names stations ("Bore Station 7", "Sol Central", "Eridani
-Hub", "Ross 154 Medical" and others), and so does some NPC text, but
-`StationMenu.jsx` always shows `{system.name} Station`, and `star-data.js`
-has only a station count (`st`). Either give the NPC home stations real
-names in the game, or drop the names from the brief.
+NPCs live at named stations ("Bore Station 7", "Sol Central", "Eridani Hub"
+and others, in `src/game/data/npc-data.js`), and some dialogue uses those
+names, but `StationMenu.jsx` always shows `{system.name} Station`. Docking at
+Barnard's Star says "Barnard's Star Station" while Wei Chen talks about Bore
+Station 7. Either show the NPC's station name in the header for their home
+system, or drop the names.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
