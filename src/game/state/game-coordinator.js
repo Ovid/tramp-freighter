@@ -1549,6 +1549,10 @@ export class GameCoordinator {
     return this.shipManager.validateMoveToHidden(index, qty);
   }
 
+  jettisonCargo(args) {
+    return this.shipManager.jettisonCargo(args);
+  }
+
   moveToHiddenCargo(index, qty) {
     return this.shipManager.moveToHiddenCargo(index, qty);
   }

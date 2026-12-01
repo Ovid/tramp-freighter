@@ -1,4 +1,5 @@
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { TradingSystem } from '@game/game-trading.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import {
   computeShipCapabilities,
@@ -651,6 +652,41 @@ export class ShipManager extends BaseManager {
     this.capabilities.markDirty();
 
     return { success: true, reason: '' };
+  }
+
+  /**
+   * Throw cargo out of the airlock. Mission cargo is refused: abandoning
+   * the mission is what removes it and applies its penalties.
+   *
+   * @param {{stackIndex: number, qty: number, hidden?: boolean}} args
+   * @returns {{success: boolean, reason: string|null}}
+   */
+  jettisonCargo({ stackIndex, qty, hidden = false }) {
+    const ship = this.capabilities.getOwnState();
+    const hold = hidden ? ship.hiddenCargo : ship.cargo;
+    const stack = Number.isInteger(stackIndex) ? hold[stackIndex] : undefined;
+
+    if (!stack) {
+      return { success: false, reason: 'Invalid cargo stack' };
+    }
+    if (stack.missionId) {
+      return { success: false, reason: 'Abandon the mission instead' };
+    }
+    if (!isPositiveWholeNumber(qty)) {
+      return { success: false, reason: INVALID_QTY_REASON };
+    }
+    if (qty > stack.qty) {
+      return { success: false, reason: 'Not enough quantity in stack' };
+    }
+
+    const remaining = TradingSystem.removeFromCargoStack(hold, stackIndex, qty);
+    if (hidden) {
+      this.updateHiddenCargo(remaining);
+    } else {
+      this.capabilities.updateCargo(remaining);
+    }
+    this.capabilities.markDirty();
+    return { success: true, reason: null };
   }
 
   /**

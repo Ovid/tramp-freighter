@@ -35,6 +35,7 @@ export function useShipActions() {
       validateUpgradePurchase: (upgradeId) =>
         game.validateUpgradePurchase(upgradeId),
       updateShipName: (newName) => game.updateShipName(newName),
+      jettisonCargo: (args) => game.jettisonCargo(args),
       moveToHiddenCargo: (index, qty) => game.moveToHiddenCargo(index, qty),
       validateMoveToHidden: (index, qty) =>
         game.validateMoveToHidden(index, qty),
