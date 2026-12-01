@@ -93,14 +93,15 @@ Drop sizes after doubling:
 | Choice | Cost | Satisfaction |
 |---|---|---|
 | Show them the cockpit. | free | +10 |
-| Give them some snacks. | ₡10 | +15 |
+| Give them some snacks. | ₡10 | +18 |
 | Ignore it. | — | −5 |
 
 Neither choice should always win. From the starting 50, both reach the 60
-band (1.15× fare), so the free cockpit is the better pick. After a drop, at
-about 45 to 49, only snacks reaches 60, so it earns back its ₡10 (a family
-fare is at least ₡100). Satisfaction at 65 or more works the same way at the
-80 band (1.3×).
+band (1.15× fare), so the free cockpit is the better pick. After any single
+drop a family sits at 42 (delay), 44 (combat) or 46 (low life support); only
+snacks reaches 60 from there, so it earns back its ₡10 (a family fare is at
+least ₡100). Satisfaction at 62 or more works the same way at the 80 band
+(1.3×).
 
 ## Cleanup
 

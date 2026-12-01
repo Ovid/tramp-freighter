@@ -751,7 +751,7 @@ export const NARRATIVE_EVENTS = [
           next: null,
           effects: {
             costs: { credits: 10 },
-            rewards: { passengerSatisfaction: 15 },
+            rewards: { passengerSatisfaction: 18 },
           },
         },
         {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants.js';
 
 describe('Narrative Event Data', () => {
   it('should export a non-empty array', () => {
@@ -265,8 +266,30 @@ describe('Narrative Event Data', () => {
       });
       expect(choice('Give them some snacks.').effects).toEqual({
         costs: { credits: 10 },
-        rewards: { passengerSatisfaction: 15 },
+        rewards: { passengerSatisfaction: 18 },
       });
+    });
+
+    // A delay is the biggest single drop a family takes, so snacks must lift
+    // even that back to the 60 band; the cockpit must not.
+    it('after a delay drop only snacks reaches the 60 band for a family', () => {
+      const { INITIAL_SATISFACTION, TYPES, SATISFACTION_IMPACTS } =
+        PASSENGER_CONFIG;
+      const { SATISFIED } = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
+      const afterDelay =
+        INITIAL_SATISFACTION -
+        Math.round(
+          SATISFACTION_IMPACTS.DELAY * TYPES.family.satisfactionWeights.speed
+        );
+      const reward = (text) =>
+        choice(text).effects.rewards.passengerSatisfaction;
+
+      expect(
+        afterDelay + reward('Give them some snacks.')
+      ).toBeGreaterThanOrEqual(SATISFIED);
+      expect(afterDelay + reward('Show them the cockpit.')).toBeLessThan(
+        SATISFIED
+      );
     });
   });
 });
