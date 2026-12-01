@@ -26,6 +26,12 @@ describe('Cole favor missions', () => {
     expect(result.success).toBe(true);
   });
 
+  // Generated passengers carry one line, and the Mission Board quotes it whole
+  it('gives Mr. Lisle one line of dialogue, as generated passengers have', () => {
+    const mission = favorFrom(createRealGame(), 'cole_passenger');
+    expect(typeof mission.passenger.dialogue).toBe('string');
+  });
+
   it('adds heat when a mandatory Cole job fails', () => {
     const game = createRealGame();
     const finance = game.debtManager.getFinance();

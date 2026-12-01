@@ -42,7 +42,7 @@ export const COLE_FAVOR_MISSIONS = [
       satisfactionWeights: {
         ...PASSENGER_CONFIG.TYPES.business.satisfactionWeights,
       },
-      dialogue: ["Mr. Cole said you'd be discreet."],
+      dialogue: "Mr. Cole said you'd be discreet.",
     },
   },
   {
