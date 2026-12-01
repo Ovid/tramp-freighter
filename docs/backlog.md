@@ -783,3 +783,23 @@ Possible fix: offset the notification container below the panel header, or
 anchor it to a corner that no panel uses.
 
 Found during UAT of the NPC services branch.
+
+## Dev Admin "Add cargo" saves the star object as `buySystem`
+
+`handleAddCargo` in `src/features/dev-admin/DevAdminPanel.jsx` sets
+`buySystem: currentSystem`, and `game.getCurrentSystem()` returns the whole
+star object, not its id. The stack then breaks three things:
+
+- Moving it into the hidden compartment crashes the Trade panel ("Invalid
+  hidden cargo stack: purchase system ID [object Object] not found in star
+  data").
+- The save validator rejects the save on the next load.
+- Zara's import bonus always applies, because an object never equals the
+  current system id.
+
+Dev-only, but it breaks UAT runs that use the admin panel to fill the hold.
+
+Possible fix: `buySystem: currentSystem.id`, and `buySystemName:
+currentSystem.name` (or keep 'Dev Admin').
+
+Found during UAT of the NPC services branch.
