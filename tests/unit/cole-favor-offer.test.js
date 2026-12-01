@@ -52,6 +52,11 @@ describe('Cole favor offer', () => {
     expect(mandatory.content.choices).toHaveLength(1);
   });
 
+  it('says what declining costs', () => {
+    const [, decline] = dock(withPendingFavor().game)[0].content.choices;
+    expect(decline.costLabel).toBe('+5 heat · Cole rep −2');
+  });
+
   it("shows the job's scene", () => {
     const { game, mission } = withPendingFavor();
     expect(dock(game)[0].content.art).toBe(`scene/${mission.templateId}`);

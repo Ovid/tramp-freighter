@@ -55,6 +55,14 @@ describe('NarrativeEventPanel', () => {
     expect(within(button).getByText('₡10')).toBeInTheDocument();
   });
 
+  it("shows a choice's cost label when it has no paid cost", () => {
+    const event = makeEvent();
+    event.content.choices[1].costLabel = '+5 heat';
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    const button = screen.getByRole('button', { name: /Walk away/ });
+    expect(within(button).getByText('+5 heat')).toBeInTheDocument();
+  });
+
   it('shows no cost tag for a choice without effects', () => {
     const { container } = render(
       <NarrativeEventPanel event={makeEvent()} onClose={onClose} />

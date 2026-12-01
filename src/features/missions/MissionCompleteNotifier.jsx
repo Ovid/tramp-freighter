@@ -94,6 +94,12 @@ export function MissionCompleteNotifier() {
             </div>
           </div>
         )}
+        {current.coleRepReward > 0 && (
+          <div className="mission-complete-rewards">
+            <h4>Rewards:</h4>
+            <div>{`Unpaid. Cole rep +${current.coleRepReward}`}</div>
+          </div>
+        )}
         {current.grossCredits > 0 &&
           (() => {
             const gross = current.grossCredits;

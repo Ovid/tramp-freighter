@@ -117,7 +117,8 @@ export function NarrativeEventPanel({ event, onClose }) {
         </div>
         <div className="event-choices">
           {content.choices.map((choice, i) => {
-            const cost = formatChoiceCosts(choice.effects?.costs);
+            const cost =
+              formatChoiceCosts(choice.effects?.costs) || choice.costLabel;
             return (
               <button
                 key={i}

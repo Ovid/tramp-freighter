@@ -1,4 +1,4 @@
-import { PASSENGER_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 
 export const COLE_FAVOR_MISSIONS = [
   {
@@ -79,6 +79,8 @@ export function buildColeFavorOffer({ mission, mandatory }) {
   if (!mandatory) {
     choices.push({
       text: 'Not this time.',
+      // Display only: declineFavor applies these, not the outcome's costs
+      costLabel: `+${COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR} heat · Cole rep −${Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR)}`,
       next: null,
       effects: { costs: {}, rewards: { coleFavor: 'decline' } },
     });
