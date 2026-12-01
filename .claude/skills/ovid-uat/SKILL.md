@@ -42,7 +42,7 @@ Work through each item in your test plan one at a time:
 When a test fails:
 
 - Document exactly what you observed (include a screenshot reference) and what you expected.
-- Use the `/ovid-vibe` skill to fix it. Ovid-vibe will write a failing test first (RED), then fix it
+- Use the `/vibe` skill to fix it. vibe will write a failing test first (RED), then fix it
   (GREEN), then refactor — this is intentional, so that the bug cannot silently return.
 - After the fix, re-run using **Minimum Regression Scope** (see below), not the full plan.
 - If the same test fails **3 times** after attempted fixes, stop the fix loop. Report the failure
