@@ -29,7 +29,17 @@ Chat: https://chatgpt.com/c/6b071393-8210-83eb-8bda-7b5bc77b83b5
 | `narrative/dockworker_m.png`        | Whispering Dockworker Through CRT Glow    |
 | `ship/tanaka_mk3.png`               | Tanaka Mark III Docking Ship              |
 | `keyart/title.png`                  | Freighter Departure from the Orbital Station |
+| `scene/pavonis_hum.png` | pavonis_hum |
+| `scene/pavonis_stretch.png` | pavonis_stretch |
+| `scene/pavonis_silence.png` | pavonis_silence |
+| `scene/pavonis_arrival.png` | pavonis_arrival |
+| `scene/delta_pavonis_colony.png` | delta_pavonis_colony |
+| `keyart/epilogue_good.png` | epilogue_good |
+| `keyart/epilogue_bad.png` | epilogue_bad |
+| `keyart/epilogue_neutral.png` | epilogue_neutral |
+| `npc/tanaka_barnards_arrived.png` | tanaka_barnards_arrived |
 
 Filenames are lookup keys: `npc/<npcId>`, `pirate/<threatLevel>`,
-`encounter/<type>`, and `narrative/<file name from docs/extra-npcs.md>`.
+`encounter/<type>`, `narrative/<file name from docs/extra-npcs.md>`, and
+`ship/`, `scene/`, `keyart/` as named in docs/new-images.md.
 Run `scripts/build-portraits.sh` after adding or replacing art.
