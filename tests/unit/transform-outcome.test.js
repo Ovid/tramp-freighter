@@ -310,3 +310,65 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.consequences.additionalEffects).toBeUndefined();
   });
 });
+
+// The key names the result scene; it has to come from the raw outcome,
+// because the button the player clicked isn't always what the game resolved
+// and some results differ only in their costs.
+describe('transformOutcomeForDisplay outcomeKey', () => {
+  const raw = (success, costs = {}) => ({
+    success,
+    costs,
+    rewards: {},
+    description: '',
+  });
+
+  it.each([
+    ['pirate', 'flee', raw(true), 'pirate_escaped'],
+    ['pirate', 'evasive', raw(true), 'pirate_escaped'],
+    ['pirate', 'evasive', raw(false, { hull: 20 }), 'pirate_hit'],
+    ['pirate', 'return_fire', raw(true, { hull: 10 }), 'pirate_drove_off'],
+    [
+      'pirate',
+      'return_fire',
+      raw(false, { cargoLoss: true }),
+      'pirate_boarded',
+    ],
+    ['pirate', 'dump_cargo', raw(true), 'pirate_dump_cargo'],
+    ['pirate', 'distress_call', raw(true), 'pirate_patrol'],
+    ['pirate', 'distress_call', raw(false, { hull: 25 }), 'pirate_hit'],
+    [
+      'pirate',
+      'accept_demand',
+      raw(true, { cargoPercent: 20 }),
+      'pirate_tribute',
+    ],
+    ['pirate', 'surrender', raw(true, { credits: 300 }), 'pirate_tribute'],
+    ['pirate', 'counter_proposal', raw(true), 'pirate_tribute'],
+    ['pirate', 'counter_proposal', raw(false), null],
+    [
+      'pirate',
+      'accept_demand',
+      raw(false, { kidnappedPassengerId: 'm1' }),
+      'pirate_passenger_taken',
+    ],
+    ['pirate', 'surrender', raw(false, { engine: 15 }), 'pirate_hit'],
+    ['pirate', 'medicine_claim', raw(true), null],
+    ['inspection', 'cooperate', raw(true, { isFine: false }), null],
+    [
+      'inspection',
+      'cooperate',
+      raw(true, { isFine: true }),
+      'inspection_fined',
+    ],
+    ['inspection', 'bribe', raw(true), 'inspection_bribe'],
+    ['inspection', 'bribe', raw(false, { isFine: true }), 'inspection_fined'],
+    ['inspection', 'flee', raw(false), 'inspection_flee'],
+    ['distress_call', 'respond', raw(true), 'distress_rescued'],
+    ['distress_call', 'ignore', raw(false), 'distress_ignored'],
+    ['distress_call', 'loot', raw(true), 'distress_looted'],
+  ])('%s %s gives %s', (type, choice, outcome, key) => {
+    expect(transformOutcomeForDisplay(outcome, type, choice).outcomeKey).toBe(
+      key
+    );
+  });
+});

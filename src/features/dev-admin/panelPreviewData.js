@@ -105,6 +105,8 @@ export const PREVIEW_PANELS = {
         success: true,
         encounterType: 'pirate',
         choiceMade: 'return_fire',
+        // The preview skips transformOutcomeForDisplay, which sets this in play
+        outcomeKey: 'pirate_drove_off',
         explanation:
           'Your weapons found their mark. The pirate vessel broke off its attack and limped away.',
         modifiers: [

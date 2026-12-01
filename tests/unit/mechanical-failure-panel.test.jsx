@@ -54,6 +54,20 @@ describe('MechanicalFailurePanel', () => {
     onClose = vi.fn();
   });
 
+  it('shows a scene of the failure', () => {
+    const { container } = render(
+      <MechanicalFailurePanel
+        failure={makeFailure('engine_failure')}
+        onChoice={onChoice}
+        onClose={onClose}
+      />
+    );
+
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/scene/failure_engine_failure.webp'
+    );
+  });
+
   // 1. Renders engine failure with correct type and severity
   it('renders engine failure with correct type and severity', () => {
     render(

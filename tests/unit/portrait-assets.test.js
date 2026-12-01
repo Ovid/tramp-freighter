@@ -9,6 +9,24 @@ import {
   THREAT_LEVEL_CONFIG,
 } from '../../src/game/constants.js';
 
+// transform-outcome.test.js pins which outcome gives each key
+const OUTCOME_KEYS = [
+  'pirate_escaped',
+  'pirate_drove_off',
+  'pirate_boarded',
+  'pirate_hit',
+  'pirate_dump_cargo',
+  'pirate_patrol',
+  'pirate_tribute',
+  'pirate_passenger_taken',
+  'inspection_fined',
+  'inspection_bribe',
+  'inspection_flee',
+  'distress_rescued',
+  'distress_ignored',
+  'distress_looted',
+];
+
 const portraitExists = (category, key) =>
   existsSync(`public/portraits/${category}/${key}.webp`);
 
@@ -83,7 +101,16 @@ describe('portrait assets', () => {
     ['scene', 'pavonis_silence'],
     ['scene', 'pavonis_arrival'],
     ['scene', 'delta_pavonis_colony'],
+    ['scene', 'failure_hull_breach'],
+    ['scene', 'failure_engine_failure'],
+    ['scene', 'failure_life_support'],
+    ['scene', 'warning_contested'],
+    ['scene', 'warning_dangerous'],
   ])('has art for %s/%s', (category, key) => {
     expect(portraitExists(category, key)).toBe(true);
+  });
+
+  it.each(OUTCOME_KEYS)('has a result scene for %s', (key) => {
+    expect(portraitExists('scene', `outcome_${key}`)).toBe(true);
   });
 });

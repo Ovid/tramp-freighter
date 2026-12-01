@@ -107,6 +107,16 @@ describe('OutcomePanel', () => {
     );
   });
 
+  it('shows the result scene in place of the face when there is one', () => {
+    const { container } = renderWithContext({
+      outcome: { ...defaultOutcome, outcomeKey: 'pirate_escaped' },
+      encounter: { type: 'pirate', encounter: { threatLevel: 'weak' } },
+    });
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/scene/outcome_pirate_escaped.webp'
+    );
+  });
+
   it.each([
     ['inspection', '/portraits/encounter/inspection.webp'],
     ['distress_call', '/portraits/encounter/distress.webp'],
