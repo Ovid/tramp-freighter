@@ -59,6 +59,26 @@ describe('PavonisRun', () => {
     expect(container.querySelector('img.portrait')).toBeNull();
   });
 
+  it('shows a scene for every beat of the jump', () => {
+    const { container } = render(
+      <PavonisRun onComplete={onComplete} onCancel={onCancel} />
+    );
+    fireEvent.click(screen.getByText("YES, I'M READY"));
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      seen.push(container.querySelector('img')?.getAttribute('src'));
+      fireEvent.click(screen.getByRole('button'));
+    }
+    expect(seen).toEqual([
+      '/portraits/scene/pavonis_hum.webp',
+      '/portraits/npc/tanaka_barnards.webp',
+      '/portraits/scene/pavonis_stretch.webp',
+      '/portraits/scene/pavonis_silence.webp',
+      '/portraits/scene/pavonis_arrival.webp',
+      '/portraits/scene/pavonis_arrival.webp',
+    ]);
+  });
+
   it('cancel button calls onCancel', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     fireEvent.click(screen.getByText('NOT YET'));

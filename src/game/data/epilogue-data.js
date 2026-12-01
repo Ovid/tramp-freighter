@@ -1,6 +1,6 @@
 import { REPUTATION_BOUNDS } from '@game/constants.js';
 
-const EPILOGUE_CONFIG = {
+export const EPILOGUE_CONFIG = {
   sections: [
     {
       id: 'arrival',
@@ -18,12 +18,14 @@ const EPILOGUE_CONFIG = {
           condition: {
             npcRep: ['tanaka_barnards', REPUTATION_BOUNDS.FAMILY_MIN],
           },
+          art: 'npc/tanaka_barnards_arrived',
           text: 'Tanaka\'s voice comes through the comm, steady as ever. "We made it." A pause — the longest you\'ve ever heard from her. "Thank you. For everything." You can hear the smile she\'d never show.',
         },
         {
           condition: {
             npcRep: ['tanaka_barnards', REPUTATION_BOUNDS.TRUSTED_MIN],
           },
+          art: 'npc/tanaka_barnards_arrived',
           text: '"Successful jump confirmed," Tanaka reports from the engineering bay. Professional as always. But when you turn, she\'s staring out the viewport with tears in her eyes. "My sister is down there. Somewhere."',
         },
       ],
@@ -50,14 +52,17 @@ const EPILOGUE_CONFIG = {
       variants: [
         {
           condition: { karmaAbove: 30 },
+          art: 'keyart/epilogue_good',
           text: 'You chose the harder path more often than not. Helped when you could have turned away. Gave when you could have taken. Delta Pavonis feels like something earned, not just reached.',
         },
         {
           condition: { karmaBelow: -30 },
+          art: 'keyart/epilogue_bad',
           text: "You survived. In the void between stars, survival is its own morality. Every choice you made kept you flying. And now you've flown further than anyone thought possible.",
         },
         {
           condition: null,
+          art: 'keyart/epilogue_neutral',
           text: "Neither saint nor villain — just a freighter captain who did what needed doing. The stars don't remember you. The people between them might. And now there's a new star overhead.",
         },
       ],
@@ -71,7 +76,11 @@ export function generateEpilogue(gameState) {
   for (const section of EPILOGUE_CONFIG.sections) {
     for (const variant of section.variants) {
       if (evaluateEpilogueCondition(variant.condition, gameState)) {
-        sections.push({ id: section.id, text: variant.text });
+        sections.push({
+          id: section.id,
+          text: variant.text,
+          art: variant.art,
+        });
         break;
       }
     }

@@ -10,17 +10,29 @@ import './endgame.css';
 
 const TANAKA_PORTRAIT = getPortraitUrl('npc', 'tanaka_barnards');
 
-// Named so the portrait follows the line, not its position in the sequence
-const TANAKA_ON_COMM =
-  'Tanaka\'s voice crackles over the comm. "Coordinates locked. Delta Pavonis. 19.89 light-years. Initiating jump in three... two... one..."';
+const scene = (key) => getPortraitUrl('scene', key);
 
+// Tanaka is on the comm, so the beat shows her face rather than the cockpit
 const JUMP_SEQUENCE = [
-  "The Range Extender hums to life. Your ship vibrates in a way you've never felt before.",
-  TANAKA_ON_COMM,
-  'The stars stretch. Reality bends. Your ship screams through space in ways it was never meant to.',
-  'And then... silence.',
-  'Delta Pavonis burns ahead of you. Orange. Warm. Home.',
-  'You made it.',
+  {
+    text: "The Range Extender hums to life. Your ship vibrates in a way you've never felt before.",
+    art: scene('pavonis_hum'),
+  },
+  {
+    text: 'Tanaka\'s voice crackles over the comm. "Coordinates locked. Delta Pavonis. 19.89 light-years. Initiating jump in three... two... one..."',
+    art: TANAKA_PORTRAIT,
+    className: 'portrait',
+  },
+  {
+    text: 'The stars stretch. Reality bends. Your ship screams through space in ways it was never meant to.',
+    art: scene('pavonis_stretch'),
+  },
+  { text: 'And then... silence.', art: scene('pavonis_silence') },
+  {
+    text: 'Delta Pavonis burns ahead of you. Orange. Warm. Home.',
+    art: scene('pavonis_arrival'),
+  },
+  { text: 'You made it.', art: scene('pavonis_arrival') },
 ];
 
 export function PavonisRun({ onComplete, onCancel }) {
@@ -41,6 +53,8 @@ export function PavonisRun({ onComplete, onCancel }) {
       onComplete();
     }
   };
+
+  const beat = JUMP_SEQUENCE[textIndex];
 
   if (phase === 'confirm') {
     return (
@@ -69,10 +83,11 @@ export function PavonisRun({ onComplete, onCancel }) {
   return (
     <div id="pavonis-run" className="visible">
       <div className="endgame-panel">
-        {JUMP_SEQUENCE[textIndex] === TANAKA_ON_COMM && (
-          <Portrait src={TANAKA_PORTRAIT} />
-        )}
-        <p className="jump-text">{JUMP_SEQUENCE[textIndex]}</p>
+        <Portrait
+          src={beat.art}
+          className={beat.className ?? 'endgame-scene'}
+        />
+        <p className="jump-text">{beat.text}</p>
         <Button onClick={handleContinue}>
           {textIndex < JUMP_SEQUENCE.length - 1
             ? 'Continue'

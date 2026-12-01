@@ -47,6 +47,18 @@ describe('PostCreditsStation', () => {
     expect(screen.getByText('Family')).toBeInTheDocument();
   });
 
+  it('shows the colony as a banner under the heading', () => {
+    const { container } = render(
+      <GameProvider game={game}>
+        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
+      </GameProvider>
+    );
+
+    expect(
+      container.querySelector('h2 + img.endgame-hero')?.getAttribute('src')
+    ).toBe('/portraits/scene/delta_pavonis_colony.webp');
+  });
+
   it("shows Yumi's portrait thumbnail on her button", () => {
     render(
       <GameProvider game={game}>

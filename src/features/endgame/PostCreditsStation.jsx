@@ -7,6 +7,8 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+import './endgame.css';
+
 export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const game = useGame();
   const systemId = ENDGAME_CONFIG.DELTA_PAVONIS_ID;
@@ -27,6 +29,10 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   return (
     <div id="station-interface" className="visible" data-panel>
       <h2>{system?.name || 'Delta Pavonis'} Colony</h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'delta_pavonis_colony')}
+        className="endgame-hero"
+      />
       <div className="station-info">
         <div className="info-row">
           <span className="label">System:</span>

@@ -27,7 +27,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 |---|---|---|---|
 | 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | **Done.** Code only; kept as a record of what the fallbacks are. |
 | 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | **Done.** The player names the ship, but never sees it. |
-| 2 | [The ending](#tier-2-the-ending) | 9 | The biggest moment in the game is a few lines of text on black. |
+| 2 | [The ending](#tier-2-the-ending) | 9 | **Done.** The biggest moment in the game was a few lines of text on black. |
 | 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | These are the moments of highest tension, and they are text only. |
 | 4 | [The station](#tier-4-the-station) | 11 | Players see these screens on every visit. |
 | 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | These are the ship's personality, and they are listed with a ⚙ and a 🔧. |
@@ -231,6 +231,11 @@ credits). But they never see it. One painting fixes that in four places.
 
 ## Tier 2: the ending
 
+**Status: done.** All nine images ship and are wired in. Each epilogue
+variant names its image in an `art` field in `epilogue-data.js`, which
+`generateEpilogue` passes through. `Epilogue.jsx` shows key art at the top
+of the panel and any other art above its section.
+
 The ending is the payoff for the whole game, and it is text on a black
 screen today. These images turn it into a scene the player remembers.
 
@@ -379,8 +384,9 @@ prompt, because the epilogue is full-screen.
   `scene/delta_pavonis_colony`
 - **Kind:** scene
 - **Tint:** green, with warm natural daylight
-- **Where:** `PostCreditsStation.jsx`, beside the "Delta Pavonis Colony"
-  heading.
+- **Where:** `PostCreditsStation.jsx`, as a full-width 16:9 banner under
+  the "Delta Pavonis Colony" heading. The square art is cropped to its
+  centre, so the greenhouses and the freighter must sit in the middle band.
 - **Look:** a small frontier colony in daylight: prefab domes, greenhouses, a
   landing pad with the player's freighter parked on it, and alien plants
   that are not quite Earth-green. This should match the light in Yumi's

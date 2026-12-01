@@ -63,6 +63,28 @@
   margin: 0 auto var(--section-gap);
 }
 
+/* Aspect ratios reserve space so lazy loading doesn't shift the text. Also
+   the colony banner, whose square art crops to its centre. */
+.endgame-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: var(--section-gap);
+  border: 1px solid var(--color-primary);
+}
+
+/* The jump is the climax, so larger than a 160px portrait; the vh cap keeps
+   text and button on a short screen, as #pavonis-run does not scroll */
+.endgame-scene {
+  display: block;
+  width: min(384px, 100%, 45vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 0 auto var(--section-gap);
+  border: 1px solid var(--color-primary);
+}
+
 /* Button styling within endgame panels */
 .endgame-panel .btn {
   width: 100%;
