@@ -275,6 +275,12 @@
   font-size: var(--font-size-large);
 }
 
+/* The ship's cast photo, centred above its billing */
+.credits-cast-ship .portrait {
+  display: block;
+  margin: 0 auto 12px;
+}
+
 .credits-ship-name {
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);

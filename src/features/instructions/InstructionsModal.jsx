@@ -1,4 +1,6 @@
 import { Modal } from '@components/Modal';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 export function InstructionsModal({ isOpen, onClose, shipName }) {
   return (
@@ -51,12 +53,15 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
 
         <section className="instructions-section">
           <h3>Your Ship</h3>
-          <p>
-            <em>{shipName || 'Your ship'}</em> is second-hand — a Tanaka Mark
-            III freighter. Every used ship has its quirks: maybe she sips fuel,
-            maybe she handles like a brick. Check <strong>Ship Status</strong>{' '}
-            to see what yours came with.
-          </p>
+          <div className="portrait-row">
+            <Portrait src={getPortraitUrl('ship', 'tanaka_mk3')} />
+            <p>
+              <em>{shipName || 'Your ship'}</em> is second-hand — a Tanaka Mark
+              III freighter. Every used ship has its quirks: maybe she sips
+              fuel, maybe she handles like a brick. Check{' '}
+              <strong>Ship Status</strong> to see what yours came with.
+            </p>
+          </div>
         </section>
 
         <section className="instructions-section">

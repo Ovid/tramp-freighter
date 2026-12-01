@@ -64,4 +64,11 @@ describe('portrait assets', () => {
       expect(portraitExists('narrative', `passenger_${type}`)).toBe(true);
     }
   );
+
+  it.each([
+    ['ship', 'tanaka_mk3'],
+    ['keyart', 'title'],
+  ])('has art for %s/%s', (category, key) => {
+    expect(portraitExists(category, key)).toBe(true);
+  });
 });

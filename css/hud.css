@@ -868,10 +868,33 @@
   z-index: 1000;
 }
 
+/* The menu sits in the art's empty upper sky so it doesn't cover the ship */
+.title-screen:has(> .title-screen-art) {
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding-top: 3vh;
+}
+
+.title-screen:has(> .title-screen-art) .menu-content {
+  padding-block: 20px;
+}
+
+/* The ship sits right of centre; on a narrow portrait screen a centred
+   crop would cut it off */
+.title-screen-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+}
+
 .menu-content {
+  position: relative;
   text-align: center;
   padding: 40px;
-  background-color: rgba(0, 0, 0, 0.9);
+  background-color: rgba(0, 0, 0, 0.75);
   border: 3px solid #00ff88;
   border-radius: 10px;
   min-width: 400px;

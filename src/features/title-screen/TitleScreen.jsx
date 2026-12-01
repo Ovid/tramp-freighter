@@ -12,6 +12,8 @@ import { useEffect, useState } from 'react';
 import { useGame } from '@context/GameContext';
 
 import { ConfirmModal } from '@components/Modal';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 /**
  * TitleScreen component that displays the game title and menu options.
@@ -65,6 +67,10 @@ export function TitleScreen({ onStartGame }) {
 
   return (
     <div className="title-screen">
+      <Portrait
+        src={getPortraitUrl('keyart', 'title')}
+        className="title-screen-art"
+      />
       <div className="menu-content">
         <h1 className="menu-title">Tramp Freighter Blues</h1>
         <div className="menu-subtitle">Sol Sector Trading Simulation</div>

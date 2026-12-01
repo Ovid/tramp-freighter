@@ -26,7 +26,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | Tier | What | New images | Why first |
 |---|---|---|---|
 | 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | **Done.** Code only; kept as a record of what the fallbacks are. |
-| 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | The player names the ship, but never sees it. |
+| 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | **Done.** The player names the ship, but never sees it. |
 | 2 | [The ending](#tier-2-the-ending) | 9 | The biggest moment in the game is a few lines of text on black. |
 | 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | These are the moments of highest tension, and they are text only. |
 | 4 | [The station](#tier-4-the-station) | 11 | Players see these screens on every visit. |
@@ -130,10 +130,9 @@ Use the scene negative prompt from `extra-npcs.md`.
 - **New categories:** `ship`, `scene`, `icon`, `badge`, `star`, `keyart`.
   Each entry gives its path.
 - **Square art** is generated at 1024 px or larger, as before.
-- **Key art is 16:9.** The build script currently forces every image to
-  384×384 (`-resize 384 384`), which would squash it. Before adding key art,
-  change the script to resize `keyart/` to a width of 1280 with the height
-  left at `0` (cwebp then keeps the aspect ratio).
+- **Key art is 16:9.** The build script resizes `keyart/` to a width of 1280
+  with the height left at `0`, so cwebp keeps the aspect ratio. Everything
+  else is forced to 384×384.
 - **Icons** can ship at 128 px instead of 384 px to save bytes. That is also
   a one-line change in the script, but it isn't required.
 
@@ -166,6 +165,9 @@ these, because every key already exists.
 ---
 
 ## Tier 1: the ship
+
+**Status: done.** Both images ship and are wired into every place listed
+below.
 
 The player names the ship before they do anything else, and the game keeps
 using that name ("*{shipName}* is second-hand — a Tanaka Mark III freighter",

@@ -27,6 +27,8 @@ Chat: https://chatgpt.com/c/6b071393-8210-83eb-8bda-7b5bc77b83b5
 | `encounter/distress.png`            | Mayday pilot on amber comms               |
 | `narrative/dock_tech_barnards.png`  | Unimpressed Dock Technician on CRT        |
 | `narrative/dockworker_m.png`        | Whispering Dockworker Through CRT Glow    |
+| `ship/tanaka_mk3.png`               | Tanaka Mark III Docking Ship              |
+| `keyart/title.png`                  | Freighter Departure from the Orbital Station |
 
 Filenames are lookup keys: `npc/<npcId>`, `pirate/<threatLevel>`,
 `encounter/<type>`, and `narrative/<file name from docs/extra-npcs.md>`.

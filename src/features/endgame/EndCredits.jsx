@@ -191,6 +191,7 @@ export function EndCredits({ onCreditsComplete }) {
               </div>
             ))}
             <div className="credits-cast-ship">
+              <Portrait src={getPortraitUrl('ship', 'tanaka_mk3')} />
               <div>And introducing</div>
               <div className="credits-ship-name">{shipName}</div>
               <div>as itself</div>
