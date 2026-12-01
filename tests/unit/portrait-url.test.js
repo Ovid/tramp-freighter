@@ -1,5 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { getPortraitUrl } from '../../src/features/portraits/portrait-url.js';
+import {
+  getPortraitUrl,
+  getPiratePortraitUrl,
+} from '../../src/features/portraits/portrait-url.js';
 
 describe('getPortraitUrl', () => {
   afterEach(() => {
@@ -10,6 +13,14 @@ describe('getPortraitUrl', () => {
     vi.stubEnv('BASE_URL', '/tramp/');
     expect(getPortraitUrl('npc', 'cole_sol')).toBe(
       '/tramp/portraits/npc/cole_sol.webp'
+    );
+  });
+});
+
+describe('getPiratePortraitUrl', () => {
+  it('shows a tierless pirate as the default tier, as escalation treats it', () => {
+    expect(getPiratePortraitUrl(undefined)).toBe(
+      '/portraits/pirate/moderate.webp'
     );
   });
 });

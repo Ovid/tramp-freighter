@@ -4,7 +4,10 @@ import { EVENT_NAMES, FACTION_CONFIG } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import {
+  getPiratePortraitUrl,
+  getPortraitUrl,
+} from '@features/portraits/portrait-url.js';
 
 import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 
@@ -416,7 +419,7 @@ function formatFactionName(faction) {
 function getEncounterPortraitUrl(encounter) {
   switch (encounter?.type) {
     case 'pirate':
-      return getPortraitUrl('pirate', encounter.encounter.threatLevel);
+      return getPiratePortraitUrl(encounter.encounter.threatLevel);
     case 'inspection':
       return getPortraitUrl('encounter', 'inspection');
     case 'distress_call':

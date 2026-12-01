@@ -40,3 +40,19 @@ describe('NegotiationPanel requirement notes', () => {
     expect(note.classList.contains('condition-text')).toBe(false);
   });
 });
+
+describe('NegotiationPanel portrait', () => {
+  it('shows a tierless pirate with the default face', () => {
+    const { container } = render(
+      <NegotiationPanel
+        encounter={{ id: 'p1', type: 'pirate', demandPercent: 20 }}
+        onChoice={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/pirate/moderate.webp'
+    );
+  });
+});

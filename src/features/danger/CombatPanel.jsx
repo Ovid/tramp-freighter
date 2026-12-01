@@ -9,7 +9,7 @@ import {
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 /**
  * CombatPanel - React component for combat resolution
@@ -112,9 +112,7 @@ export function CombatPanel({
         <div className="combat-section combat-status">
           <h3>Combat Status</h3>
           <div className="portrait-row">
-            {combat.threatLevel && (
-              <Portrait src={getPortraitUrl('pirate', combat.threatLevel)} />
-            )}
+            <Portrait src={getPiratePortraitUrl(combat.threatLevel)} />
             <div className="combat-info">
               <div className="combat-intensity">
                 <span className="intensity-label">Combat Intensity:</span>

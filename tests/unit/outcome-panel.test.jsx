@@ -98,6 +98,15 @@ describe('OutcomePanel', () => {
     );
   });
 
+  it('shows a tierless pirate with the default face', () => {
+    const { container } = renderWithContext({
+      encounter: { type: 'pirate', encounter: {} },
+    });
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/pirate/moderate.webp'
+    );
+  });
+
   it.each([
     ['inspection', '/portraits/encounter/inspection.webp'],
     ['distress_call', '/portraits/encounter/distress.webp'],
