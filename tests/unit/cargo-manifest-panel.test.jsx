@@ -7,6 +7,7 @@ let mockShipName = 'Test Ship';
 let mockCurrentDay = 10;
 let mockCargoCapacity = 100;
 let mockMissions = { active: [] };
+let mockHiddenCargo = [];
 
 vi.mock('../../src/hooks/useGameEvent.js', () => ({
   useGameEvent: vi.fn((eventName) => {
@@ -21,6 +22,8 @@ vi.mock('../../src/hooks/useGameEvent.js', () => ({
         return mockCargoCapacity;
       case 'missionsChanged':
         return mockMissions;
+      case 'hiddenCargoChanged':
+        return mockHiddenCargo;
       default:
         return null;
     }
@@ -33,6 +36,11 @@ vi.mock('../../src/hooks/useStarData.js', () => ({
     { id: 1, name: 'Alpha Centauri' },
     { id: 2, name: 'Barnards Star' },
   ]),
+}));
+
+const mockJettison = vi.fn(() => ({ success: true, reason: null }));
+vi.mock('../../src/hooks/useShipActions.js', () => ({
+  useShipActions: () => ({ jettisonCargo: mockJettison }),
 }));
 
 // Import component after mocks are defined
@@ -48,6 +56,78 @@ describe('CargoManifestPanel', () => {
     mockCurrentDay = 10;
     mockCargoCapacity = 100;
     mockMissions = { active: [] };
+    mockHiddenCargo = [];
+  });
+
+  it('offers no jettison for mission cargo', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10, missionId: 'm1' }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.queryByRole('button', { name: 'Jettison Grain' })).toBeNull();
+  });
+
+  it('shows the reason when a jettison is refused', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    mockJettison.mockReturnValueOnce({ success: false, reason: 'Nope' });
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Grain' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm jettison' }));
+
+    expect(screen.getByRole('alert').textContent).toBe('Nope');
+  });
+
+  it('jettisons from the hidden compartment', () => {
+    mockHiddenCargo = [{ good: 'medicine', qty: 2, buyPrice: 5 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('Hidden compartment')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Medicine' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm jettison' }));
+
+    expect(mockJettison).toHaveBeenCalledWith({
+      stackIndex: 0,
+      qty: 2,
+      hidden: true,
+    });
+  });
+
+  it('confirms when Enter submits the quantity', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Grain' }));
+    fireEvent.submit(screen.getByRole('form', { name: 'Jettison Grain' }));
+
+    expect(mockJettison).toHaveBeenCalled();
+  });
+
+  it('names each row’s jettison button after its good', () => {
+    mockCargo = [
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'ore', qty: 3, buyPrice: 20 },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByRole('button', { name: 'Jettison Grain' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Jettison Ore' })).toBeTruthy();
+  });
+
+  it('jettisons the chosen quantity after an inline confirm', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10, buySystem: 0 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Grain' }));
+    fireEvent.change(screen.getByLabelText('Units to jettison'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm jettison' }));
+
+    expect(mockJettison).toHaveBeenCalledWith({
+      stackIndex: 0,
+      qty: 2,
+      hidden: false,
+    });
   });
 
   it('renders ship name in header', () => {

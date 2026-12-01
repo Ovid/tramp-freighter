@@ -146,3 +146,26 @@
   padding-top: 20px;
   border-top: 1px solid rgba(0, 255, 136, 0.3);
 }
+
+.cargo-manifest-item .jettison-btn {
+  margin-top: 10px;
+}
+
+.jettison-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: #cccccc;
+}
+
+.jettison-confirm input {
+  width: 5em;
+  margin-left: 6px;
+}
+
+.jettison-confirm [role='alert'] {
+  flex-basis: 100%;
+  color: #ff6666;
+}

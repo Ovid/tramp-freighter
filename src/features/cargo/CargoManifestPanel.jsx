@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
 import {
@@ -13,12 +13,73 @@ import {
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { formatCargoAge } from './cargoUtils';
+
+// A form, so Enter in the quantity field confirms. Each row's controls are
+// named after its good, so a screen reader's button list can tell rows apart.
+function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
+  const { jettisonCargo } = useShipActions();
+  const [open, setOpen] = useState(false);
+  const [qty, setQty] = useState(maxQty);
+  const [error, setError] = useState(null);
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className="jettison-btn"
+        aria-label={`Jettison ${goodName}`}
+        onClick={() => {
+          setQty(maxQty);
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Jettison
+      </button>
+    );
+  }
+
+  const confirm = (e) => {
+    e.preventDefault();
+    const result = jettisonCargo({ stackIndex, qty, hidden });
+    if (result.success) {
+      setOpen(false);
+    } else {
+      setError(result.reason);
+    }
+  };
+
+  return (
+    <form
+      className="jettison-confirm"
+      aria-label={`Jettison ${goodName}`}
+      onSubmit={confirm}
+    >
+      <label>
+        Units to jettison
+        <input
+          type="number"
+          min={1}
+          max={maxQty}
+          value={qty}
+          onChange={(e) => setQty(Number(e.target.value))}
+        />
+      </label>
+      <button type="submit">Confirm jettison</button>
+      <button type="button" onClick={() => setOpen(false)}>
+        Cancel
+      </button>
+      {error && <div role="alert">{error}</div>}
+    </form>
+  );
+}
 
 /**
  * CargoManifestPanel - React component for displaying cargo manifest
@@ -41,6 +102,7 @@ export function CargoManifestPanel({ onClose }) {
   const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
 
   // Calculate cargo usage
   const tradeCargo = tradeCargoUsed(cargo);
@@ -62,15 +124,19 @@ export function CargoManifestPanel({ onClose }) {
    *
    * @param {Object} cargoEntry - Cargo stack with metadata
    * @param {number} index - Index in cargo array
+   * @param {boolean} [hidden] - Whether the stack is in the hidden compartment
    * @returns {JSX.Element} Cargo manifest item
    */
-  const renderCargoItem = (cargoEntry, index) => {
+  const renderCargoItem = (cargoEntry, index, hidden = false) => {
     const stackValue = cargoValue([cargoEntry]);
     const locationName = cargoEntry.buySystemName || 'Unknown';
     const ageText = formatCargoAge(currentDay, cargoEntry.buyDate || 0);
 
     return (
-      <div key={index} className="cargo-manifest-item">
+      <div
+        key={`${hidden ? 'h' : 'c'}-${index}`}
+        className="cargo-manifest-item"
+      >
         <div className="cargo-manifest-name">
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
@@ -100,6 +166,14 @@ export function CargoManifestPanel({ onClose }) {
             <span className="detail-value">₡{stackValue.toLocaleString()}</span>
           </div>
         </div>
+        {!cargoEntry.missionId && (
+          <JettisonControl
+            stackIndex={index}
+            maxQty={cargoEntry.qty}
+            hidden={hidden}
+            goodName={formatCargoDisplayName(cargoEntry.good)}
+          />
+        )}
       </div>
     );
   };
@@ -208,6 +282,17 @@ export function CargoManifestPanel({ onClose }) {
             )}
           </div>
         </div>
+
+        {hiddenCargo.length > 0 && (
+          <div className="cargo-manifest-section">
+            <h3>Hidden compartment</h3>
+            <div className="cargo-manifest-list">
+              {hiddenCargo.map((entry, index) =>
+                renderCargoItem(entry, index, true)
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Total Value */}
         <div className="cargo-manifest-section">
