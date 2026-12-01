@@ -20,6 +20,8 @@ function buildDebtCapabilities(gsm) {
     getCredits: () => gsm.state.player.credits,
     getShipCargo: () => gsm.state.ship.cargo,
     getCurrentSystem: () => gsm.state.player.currentSystem,
+    getServiceDiscount: (npcId, serviceType) =>
+      gsm.getServiceDiscount(npcId, serviceType),
     updateDebt: (amount) => {
       gsm.state.player.debt = amount;
     },

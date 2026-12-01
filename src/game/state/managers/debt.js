@@ -100,6 +100,15 @@ export class DebtManager extends BaseManager {
     finance.interestRate = this.getInterestRate();
   }
 
+  // Interest builds wherever the player is, so Cole's goodwill isn't tied
+  // to docking at Sol
+  getInterestDiscount() {
+    return this.capabilities.getServiceDiscount(
+      COLE_DEBT_CONFIG.COLE_NPC_ID,
+      'debt'
+    ).discount;
+  }
+
   applyInterest() {
     const finance = this.getFinance();
     const debt = this.getDebt();
@@ -110,7 +119,9 @@ export class DebtManager extends BaseManager {
     const daysSinceLast = daysElapsed - finance.lastInterestDay;
     if (daysSinceLast < COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS) return;
 
-    const interest = Math.ceil(debt * this.getInterestRate());
+    const interest = Math.ceil(
+      debt * this.getInterestRate() * (1 - this.getInterestDiscount())
+    );
     this.capabilities.updateDebt(debt + interest);
     finance.lastInterestDay = daysElapsed;
 
@@ -423,6 +434,7 @@ export class DebtManager extends BaseManager {
       debt,
       lienRate: this.getLienRate(),
       interestRate: this.getInterestRate(),
+      interestDiscount: this.getInterestDiscount(),
       nextInterestDay:
         finance.lastInterestDay + COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS,
       maxDraw: this.getMaxDraw(),

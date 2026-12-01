@@ -461,6 +461,8 @@
  * @property {function(): number} getCredits
  * @property {function(): Array} getShipCargo
  * @property {function(): number} getCurrentSystem
+ * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
+ *   Delegates to NPCManager
  *
  * @property {function(Object): void} initFinance
  *   Initializes state.player.finance when not yet set

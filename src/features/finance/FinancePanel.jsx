@@ -109,6 +109,8 @@ export function FinancePanel({ onClose }) {
                 <span className="value">
                   {interestPercent}% every{' '}
                   {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
+                  {debtInfo.interestDiscount > 0 &&
+                    ` (−${Math.round(debtInfo.interestDiscount * 100)}%, Cole's goodwill)`}
                 </span>
               </div>
               <div className="info-row">

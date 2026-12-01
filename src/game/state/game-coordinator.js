@@ -531,6 +531,8 @@ export class GameCoordinator {
       getShipCargo: () => this.state.ship.cargo,
       getCurrentSystem: () => this.state.player.currentSystem,
       updateDebt: (amount) => this.stateManager.updateDebt(amount),
+      getServiceDiscount: (npcId, serviceType) =>
+        this.npcManager.getServiceDiscount(npcId, serviceType),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
