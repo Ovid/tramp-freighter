@@ -89,7 +89,8 @@ Two perks happen "once per arrival": the docking fee and the medicine gift.
   `discount = getServiceDiscount('cole_sol', 'debt').discount`.
 - The discount doesn't depend on location: interest builds up wherever the
   player is. `DebtManager` gains a `getServiceDiscount` capability.
-- Cole starts Hostile, so the perk is earned through payments and dialogue.
+- Cole starts Cold (rep −20), so the perk is earned through payments and
+  dialogue.
 - `getDebtInfo()` gains `interestDiscount`. The Finance panel shows "−10%
   (Cole's goodwill)" beside the rate and does no arithmetic of its own.
 - The early-repayment fee is unchanged.
@@ -113,6 +114,9 @@ The bonus applies only at Luyten's Star, via
 - Cole's withholding applies to the boosted revenue as normal.
 - **No loop:** goods bought at Luyten's Star have `buySystem` equal to
   Luyten's Star, so buying and reselling there earns no bonus.
+  Stacks merge only when `buySystem` also matches, both on purchase and when
+  cargo moves between holds. Otherwise goods bought there could join a stack
+  imported at the same price and inherit its `buySystem`.
 
 ## 5. Father Okonkwo: medicine gift
 

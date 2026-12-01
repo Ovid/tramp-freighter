@@ -737,3 +737,16 @@ when `.dev` is present, but it slows UAT of the credits. Moving the credits
 controls left, or hiding the gear during the credits, would fix it.
 
 Found during portrait UAT on 2026-12-01.
+
+## Initial-reputation constants are named after the wrong tiers
+
+`NPC_INITIAL_REPUTATION` in `src/game/constants.js` has `FRIENDLY: 10` and
+`HOSTILE: -20`. Under `REPUTATION_BOUNDS`, 10 is Warm (Friendly starts at 30)
+and −20 is Cold (Hostile is −50 and below). Father Okonkwo's data and its
+comments say he "starts Friendly", and Marcus Cole's say he starts Hostile.
+Neither is true, and the NPC services plan nearly built on the wrong value.
+
+Possible fix: rename the keys to `WARM` and `COLD` (and their uses in
+`npc-data.js`), keeping the values.
+
+Found during pushback on `docs/plans/2026-12-01-npc-services.md` on 2026-12-01.
