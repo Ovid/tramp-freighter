@@ -58,3 +58,14 @@ h2 > .portrait-thumb {
     height: 96px;
   }
 }
+
+/* A wide crop of a square scene, under a panel's heading. The art is built
+   at 768px so the crop stays sharp in the widest panels. */
+.scene-banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  margin-block: 10px var(--section-gap);
+  border: 1px solid var(--color-primary);
+}

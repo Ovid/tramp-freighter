@@ -6,6 +6,9 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import {
   calculateCreditsAfterPurchase,
   formatUpgradeEffects,
@@ -254,6 +257,10 @@ export function UpgradesPanel({ onClose }) {
       <h2>
         Ship Upgrades - <span>{currentSystemName}</span>
       </h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_upgrades')}
+        className="scene-banner"
+      />
 
       <div className="upgrades-content">
         {/* Credits Display */}

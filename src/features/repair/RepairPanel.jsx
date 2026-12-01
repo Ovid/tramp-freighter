@@ -12,6 +12,9 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getSystemCondition, getSystemName } from './repairUtils';
 
 /**
@@ -265,6 +268,10 @@ export function RepairPanel({ onClose }) {
       <h2>
         Repairs - <span>{currentSystemName}</span>
       </h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_repair')}
+        className="scene-banner"
+      />
 
       <div className="repair-content">
         {/* Ship Condition Status Section */}

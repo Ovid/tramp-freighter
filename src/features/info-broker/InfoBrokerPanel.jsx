@@ -7,6 +7,9 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import {
   formatSource,
   formatStaleness,
@@ -226,6 +229,10 @@ export function InfoBrokerPanel({ onClose }) {
       <h2>
         Information Broker - <span>{currentSystem.name}</span>
       </h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_info_broker')}
+        className="scene-banner"
+      />
 
       {/* Tab Navigation */}
       <div

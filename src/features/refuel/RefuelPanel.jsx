@@ -4,6 +4,9 @@ import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { calculateMaxRefuel } from './refuelUtils';
 
 /**
@@ -105,6 +108,10 @@ export function RefuelPanel({ onClose }) {
         ×
       </button>
       <h2>Refuel</h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_refuel')}
+        className="scene-banner"
+      />
 
       <div className="refuel-content">
         <div className="refuel-section refuel-status">

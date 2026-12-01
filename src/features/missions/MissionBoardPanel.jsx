@@ -60,6 +60,10 @@ export function MissionBoardPanel({ onClose }) {
         &times;
       </button>
       <h2>Job Board</h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_jobs')}
+        className="scene-banner"
+      />
       {feedback && <div className="mission-feedback">{feedback}</div>}
       <div className="mission-list">
         {missions?.board?.map((mission) => {

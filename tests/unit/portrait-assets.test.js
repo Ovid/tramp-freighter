@@ -106,6 +106,17 @@ describe('portrait assets', () => {
     ['scene', 'failure_life_support'],
     ['scene', 'warning_contested'],
     ['scene', 'warning_dangerous'],
+    ['scene', 'station_safe'],
+    ['scene', 'station_contested'],
+    ['scene', 'station_dangerous'],
+    ['scene', 'service_trade'],
+    ['scene', 'service_refuel'],
+    ['scene', 'service_repair'],
+    ['scene', 'service_jobs'],
+    ['scene', 'service_info_broker'],
+    ['scene', 'service_upgrades'],
+    ['icon', 'rumor'],
+    ['icon', 'job_failed'],
   ])('has art for %s/%s', (category, key) => {
     expect(portraitExists(category, key)).toBe(true);
   });
