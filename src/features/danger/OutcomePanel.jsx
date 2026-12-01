@@ -3,6 +3,9 @@ import { useMemo } from 'react';
 import { EVENT_NAMES, FACTION_CONFIG } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 
 /**
@@ -19,8 +22,10 @@ import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
  * @param {Object} props.outcome - The encounter outcome object
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
+ * @param {Object} [props.encounter] - The resolved encounter, as
+ *   `{ type, encounter }`, so the result shows who the player just faced
  */
-export function OutcomePanel({ outcome, onClose, onContinue }) {
+export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   // Subscribe to current karma and faction reputation for display
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED) || {};
@@ -46,6 +51,8 @@ export function OutcomePanel({ outcome, onClose, onContinue }) {
     return null;
   }
 
+  const portraitSrc = getEncounterPortraitUrl(encounter);
+
   const handleContinue = () => {
     if (onContinue) {
       onContinue();
@@ -69,25 +76,28 @@ export function OutcomePanel({ outcome, onClose, onContinue }) {
         {/* Outcome Summary Section */}
         <div className="outcome-section outcome-summary">
           <h3>Result</h3>
-          <div className="outcome-result">
-            <div className="result-header">
-              <span className="encounter-type">
-                {formatEncounterType(outcomeAnalysis.encounterType)}
-              </span>
-              <span
-                className={`result-status ${outcomeAnalysis.success ? 'success' : 'failure'}`}
-              >
-                {outcomeAnalysis.success ? 'Success' : 'Failure'}
-              </span>
-            </div>
-            <div className="choice-made">
-              <span className="choice-label">Your Choice:</span>
-              <span className="choice-value">
-                {formatChoiceName(outcomeAnalysis.choiceMade)}
-              </span>
-            </div>
-            <div className="outcome-explanation">
-              {outcomeAnalysis.explanation}
+          <div className="portrait-row">
+            {portraitSrc && <Portrait src={portraitSrc} />}
+            <div className="outcome-result">
+              <div className="result-header">
+                <span className="encounter-type">
+                  {formatEncounterType(outcomeAnalysis.encounterType)}
+                </span>
+                <span
+                  className={`result-status ${outcomeAnalysis.success ? 'success' : 'failure'}`}
+                >
+                  {outcomeAnalysis.success ? 'Success' : 'Failure'}
+                </span>
+              </div>
+              <div className="choice-made">
+                <span className="choice-label">Your Choice:</span>
+                <span className="choice-value">
+                  {formatChoiceName(outcomeAnalysis.choiceMade)}
+                </span>
+              </div>
+              <div className="outcome-explanation">
+                {outcomeAnalysis.explanation}
+              </div>
             </div>
           </div>
         </div>
@@ -399,5 +409,19 @@ function formatFactionName(faction) {
       return 'Civilians';
     default:
       return faction.charAt(0).toUpperCase() + faction.slice(1);
+  }
+}
+
+// The same faces the encounter panels show; a mechanical failure has none
+function getEncounterPortraitUrl(encounter) {
+  switch (encounter?.type) {
+    case 'pirate':
+      return getPortraitUrl('pirate', encounter.encounter.threatLevel);
+    case 'inspection':
+      return getPortraitUrl('encounter', 'inspection');
+    case 'distress_call':
+      return getPortraitUrl('encounter', 'distress');
+    default:
+      return null;
   }
 }

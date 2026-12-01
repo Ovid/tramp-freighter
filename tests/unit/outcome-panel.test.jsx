@@ -89,6 +89,28 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
   });
 
+  it('shows the pirate the player just faced', () => {
+    const { container } = renderWithContext({
+      encounter: { type: 'pirate', encounter: { threatLevel: 'weak' } },
+    });
+    expect(
+      container.querySelector('img.portrait')?.getAttribute('src')
+    ).toBe('/portraits/pirate/weak.webp');
+  });
+
+  it.each([
+    ['inspection', '/portraits/encounter/inspection.webp'],
+    ['distress_call', '/portraits/encounter/distress.webp'],
+    ['mechanical_failure', undefined],
+  ])('shows the right face, if any, after a %s', (type, src) => {
+    const { container } = renderWithContext({
+      encounter: { type, encounter: {} },
+    });
+    expect(
+      container.querySelector('img.portrait')?.getAttribute('src')
+    ).toBe(src);
+  });
+
   it('should display encounter result status', () => {
     renderWithContext();
     expect(screen.getByText('Success')).toBeInTheDocument();
