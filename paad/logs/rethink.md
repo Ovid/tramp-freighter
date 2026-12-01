@@ -663,3 +663,34 @@ only in `resolveCombatChoice` leaves that hit unmarked.
   close buttons.
 - Don't describe UI timing ("back to back") without checking whether a player
   action sits between the two events.
+
+## 2026-12-01 — new-images.md: where to compute the encounter-outcome image key
+
+**Decision under review:** pushback on `docs/new-images.md` Tier 3 recommended
+computing an `outcomeKey` in `transformOutcomeForDisplay`, because the brief's
+claim that keys come from `encounterType` + `choiceMade` + `success` fails for
+can't-pay (kidnap vs ship damage) and cooperate (fined vs clean).
+
+**Verdict:** Sound on the two collisions (read in code before recommending);
+Lucky on the recommendation's coverage — the rest of the table was taken from
+the brief unchecked, and it was wrong in three more places.
+
+**Missed by the option set:**
+
+- `choiceMade` is the UI button string, not the resolver choice.
+  `useEncounterOrchestration.js` maps `flee` → `evasive` for the resolver but
+  passes `'flee'` to the transform on three of four evasive routes.
+- `surrender` resolves as `accept_demand` (`game-coordinator.js:1827`) and
+  reaches the panel as `choiceMade: 'surrender'`.
+- The dev-admin OutcomePanel preview (`panelPreviewData.js`) bypasses the
+  transform, so it needs the key in its fixture.
+
+**Guidance for future sessions:**
+
+- A display-layer field named after a game concept (`choiceMade`) may carry the
+  UI's vocabulary, not the game's. Trace the value from the click to the panel
+  before treating it as a key.
+- When a doc maps (type, choice, result) to something, check every row against
+  the resolvers, not only the rows that looked suspicious.
+- Find every renderer of a panel (including dev previews), not only every
+  caller of its data transform.
