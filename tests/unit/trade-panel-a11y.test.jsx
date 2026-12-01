@@ -78,6 +78,11 @@ vi.mock('../../src/hooks/useDangerZone', () => ({
   useDangerZone: () => null,
 }));
 
+// No economic event, so the banner is the plain trade scene
+vi.mock('../../src/context/GameContext.jsx', () => ({
+  useGame: () => ({ getActiveEventForSystem: () => null }),
+}));
+
 describe('TradePanel accessibility', () => {
   beforeEach(() => {
     vi.clearAllMocks();

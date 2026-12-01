@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { useGame } from '@context/GameContext.jsx';
 import {
   COMMODITY_TYPES,
   EVENT_NAMES,
@@ -55,6 +56,9 @@ export function TradePanel({ onClose }) {
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
+  // The banner shows the current event, so re-render when events change
+  useGameEvent(EVENT_NAMES.ACTIVE_EVENTS_CHANGED);
+  const game = useGame();
 
   // Get trade actions from domain hook
   const {
@@ -93,6 +97,11 @@ export function TradePanel({ onClose }) {
   const system = starData.find((s) => s.id === currentSystemId);
 
   const dangerZone = useDangerZone(currentSystemId);
+
+  const event = game.getActiveEventForSystem(currentSystemId);
+  const eventType = event && game.getEventType(event.type);
+  const daysLeft = event ? event.endDay - currentDay : 0;
+  const showEvent = eventType && daysLeft >= 0;
 
   if (!system) {
     throw new Error(
@@ -167,9 +176,20 @@ export function TradePanel({ onClose }) {
         Trade - <span id="trade-system-name">{system.name}</span>
       </h2>
       <Portrait
-        src={getPortraitUrl('scene', 'service_trade')}
+        src={getPortraitUrl(
+          'scene',
+          showEvent ? `event_${event.type}` : 'service_trade'
+        )}
         className="scene-banner"
       />
+      {showEvent && (
+        <p className="trade-event">
+          <strong>{eventType.name}:</strong> {eventType.description}{' '}
+          {daysLeft === 0
+            ? '(final day)'
+            : `(${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining)`}
+        </p>
+      )}
 
       <div className="trade-content">
         {/* Market Goods Section */}

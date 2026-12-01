@@ -188,4 +188,36 @@ describe('good icons in panels', () => {
       '/portraits/scene/event_festival.webp'
     );
   });
+
+  it('Trade shows the current event as its banner, with its details', () => {
+    const game = createRealGame();
+    game.state.player.currentSystem = 0;
+    vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue({
+      type: 'mining_strike',
+      systemId: 0,
+      endDay: game.state.player.daysElapsed + 3,
+    });
+
+    render(<TradePanel onClose={() => {}} />, { wrapper: createWrapper(game) });
+
+    expect(srcs(document.body)).toContain(
+      '/portraits/scene/event_mining_strike.webp'
+    );
+    expect(srcs(document.body)).not.toContain(
+      '/portraits/scene/service_trade.webp'
+    );
+    expect(screen.getByText(/Mining Strike/)).toBeInTheDocument();
+    expect(screen.getByText(/3 days remaining/)).toBeInTheDocument();
+  });
+
+  it('Trade keeps its own banner when no event is running', () => {
+    const game = createRealGame();
+    vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue(null);
+
+    render(<TradePanel onClose={() => {}} />, { wrapper: createWrapper(game) });
+
+    expect(srcs(document.body)).toContain(
+      '/portraits/scene/service_trade.webp'
+    );
+  });
 });
