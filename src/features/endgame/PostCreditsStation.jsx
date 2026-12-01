@@ -31,7 +31,7 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
       <h2>{system?.name || 'Delta Pavonis'} Colony</h2>
       <Portrait
         src={getPortraitUrl('scene', 'delta_pavonis_colony')}
-        className="endgame-hero"
+        className="endgame-hero colony-banner"
       />
       <div className="station-info">
         <div className="info-row">

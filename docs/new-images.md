@@ -385,8 +385,9 @@ prompt, because the epilogue is full-screen.
 - **Kind:** scene
 - **Tint:** green, with warm natural daylight
 - **Where:** `PostCreditsStation.jsx`, as a full-width 16:9 banner under
-  the "Delta Pavonis Colony" heading. The square art is cropped to its
-  centre, so the greenhouses and the freighter must sit in the middle band.
+  the "Delta Pavonis Colony" heading. The square art is cropped to 16:9
+  from near the top (`object-position: 50% 10%`), so the sun, the
+  freighter and the greenhouse roofs must sit in the top two-thirds.
 - **Look:** a small frontier colony in daylight: prefab domes, greenhouses, a
   landing pad with the player's freighter parked on it, and alien plants
   that are not quite Earth-green. This should match the light in Yumi's
