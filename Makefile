@@ -1,6 +1,6 @@
-.PHONY: all build test cover lint lint-css format clean open dev preview knip deploy loc help
+.PHONY: all build test cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
 
-all: lint format build test ## Lint, format, build, and test
+all: lint format typecheck build test knip dup ## Lint, format, typecheck, build, test, knip, and dup check
 
 build: ## Build production bundle to dist/
 	VITE_BASE_PATH=$(or $(BASE_PATH),/) npm run build
@@ -36,6 +36,12 @@ preview: build ## Build then preview production bundle
 
 knip: ## Find unused exports and dependencies
 	npm run knip
+
+typecheck: ## Type-check JS via tsc (jsconfig.json)
+	npm run typecheck
+
+dup: ## Fail on duplicated code above the jscpd threshold
+	npm run dup
 
 deploy: ## Build and deploy to a static site directory
 ifndef DEPLOY_DIR
