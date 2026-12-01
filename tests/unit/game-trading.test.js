@@ -84,7 +84,35 @@ describe('TradingSystem.recordCargoPurchase', () => {
     ]);
   });
 
-  it('consolidates into existing stack with matching good and price', () => {
+  it('consolidates into existing stack with matching good, price and system', () => {
+    const cargo = [
+      {
+        good: 'ore',
+        qty: 5,
+        buyPrice: 100,
+        buySystem: 3,
+        buySystemName: 'Alpha Centauri',
+        buyDate: 10,
+      },
+    ];
+    const result = TradingSystem.recordCargoPurchase(
+      cargo,
+      'ore',
+      3,
+      100,
+      3,
+      'Alpha Centauri',
+      20
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].qty).toBe(8);
+    // Preserves original metadata
+    expect(result[0].buySystem).toBe(3);
+    expect(result[0].buySystemName).toBe('Alpha Centauri');
+    expect(result[0].buyDate).toBe(10);
+  });
+
+  it('creates a separate stack when the buy system differs', () => {
     const cargo = [
       {
         good: 'ore',
@@ -104,12 +132,8 @@ describe('TradingSystem.recordCargoPurchase', () => {
       'Barnards Star',
       20
     );
-    expect(result).toHaveLength(1);
-    expect(result[0].qty).toBe(8);
-    // Preserves original metadata
-    expect(result[0].buySystem).toBe(3);
-    expect(result[0].buySystemName).toBe('Alpha Centauri');
-    expect(result[0].buyDate).toBe(10);
+    expect(result).toHaveLength(2);
+    expect(result[1]).toMatchObject({ qty: 3, buySystem: 7 });
   });
 
   it('creates separate stack when price differs', () => {

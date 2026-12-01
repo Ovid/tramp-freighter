@@ -379,9 +379,11 @@ export class TradingSystem {
    * - buySystemName: System name where purchased
    * - buyDate: Game day when purchased
    *
-   * Stack consolidation: Cargo with matching good type and price is consolidated
-   * into a single stack. Metadata (system, date) is preserved from the first
-   * purchase that created the stack.
+   * Stack consolidation: Cargo with matching good type, price and buy system is
+   * consolidated into a single stack. The system must match so goods bought
+   * here never join a stack imported from elsewhere, which would earn them a
+   * trade NPC's import bonus. The date is preserved from the first purchase
+   * that created the stack.
    *
    * Feature: ship-personality, Property 6: Cargo Purchase Metadata Completeness
    * Validates: Requirements 5.6
@@ -404,10 +406,13 @@ export class TradingSystem {
     systemName,
     day
   ) {
-    // Stack consolidation: match on good type and price only
-    // Metadata (system, date) is preserved from the first purchase that created the stack
+    // Stack consolidation: match on good type, price and buy system.
+    // The buy date is preserved from the first purchase that created the stack.
     const existingStackIndex = cargo.findIndex(
-      (stack) => stack.good === goodType && stack.buyPrice === price
+      (stack) =>
+        stack.good === goodType &&
+        stack.buyPrice === price &&
+        stack.buySystem === systemId
     );
 
     if (existingStackIndex !== -1) {

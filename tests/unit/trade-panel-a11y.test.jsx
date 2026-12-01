@@ -29,6 +29,8 @@ vi.mock('../../src/hooks/useTradeActions', () => ({
     getCargoRemaining: () => 20,
     recordVisitedPrices: vi.fn(),
     dismissRestrictedHint: vi.fn(),
+    // The cargo is empty, so no stack is priced
+    getSalePrice: () => undefined,
     getCurrentSystemPrices: () => ({
       food: 10,
       water: 8,
@@ -37,6 +39,12 @@ vi.mock('../../src/hooks/useTradeActions', () => ({
       medicine: 30,
       luxuries: 80,
     }),
+  }),
+}));
+
+vi.mock('../../src/hooks/useNPCActions', () => ({
+  useNPCActions: () => ({
+    getBestServiceDiscount: () => ({ discount: 0, npcName: null }),
   }),
 }));
 

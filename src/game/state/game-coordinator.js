@@ -148,6 +148,8 @@ export class GameCoordinator {
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       applyTradeWithholding: (totalRevenue) =>
         this.debtManager.applyWithholding(totalRevenue),
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDirty: () => this.markDirty(),
@@ -1451,6 +1453,10 @@ export class GameCoordinator {
 
   sellGood(stackIndex, quantity) {
     return this.tradingManager.sellGood(stackIndex, quantity);
+  }
+
+  getSalePrice(stackIndex) {
+    return this.tradingManager.getSalePrice(stackIndex);
   }
 
   // ========================================================================

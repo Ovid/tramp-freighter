@@ -503,7 +503,7 @@ export class ShipManager extends BaseManager {
     if (moved.qty <= 0) {
       from.splice(index, 1);
     }
-    // Stacks with matching good, buyPrice and missionId
+    // Stacks with matching good, buyPrice, missionId and buySystem
     this.addToCargoArray(to, moved, qty);
     return { from, to };
   }
@@ -700,12 +700,14 @@ export class ShipManager extends BaseManager {
    * @param {number} qty - Quantity to add
    */
   addToCargoArray(cargoArray, sourceStack, qty) {
-    // Find existing stack with matching good, buyPrice and missionId
+    // Match buySystem too, so goods bought at a trade NPC's station can't
+    // join an imported stack and earn the import bonus
     const existingIndex = cargoArray.findIndex(
       (stack) =>
         stack.good === sourceStack.good &&
         stack.buyPrice === sourceStack.buyPrice &&
-        stack.missionId === sourceStack.missionId
+        stack.missionId === sourceStack.missionId &&
+        stack.buySystem === sourceStack.buySystem
     );
 
     if (existingIndex !== -1) {

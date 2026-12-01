@@ -365,6 +365,8 @@
  * @property {function(): number} getCurrentSystem
  * @property {function(): Array} getShipCargo
  * @property {function(): number} getCargoRemaining
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
  * @property {function(number): Object} getDangerZone
  * @property {function(): Array} getActiveEvents

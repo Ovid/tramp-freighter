@@ -172,6 +172,26 @@ export class TradingManager extends BaseManager {
   }
 
   /**
+   * The per-unit price sellGood pays for a stack here. A trade NPC's
+   * goodwill raises it for goods bought at another system. Goods bought
+   * here never qualify, so buy-and-resell can't loop.
+   *
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @returns {number} Credits per unit, rounded down
+   */
+  getSalePrice(stackIndex) {
+    const stack = this.capabilities.getShipCargo()[stackIndex];
+    const marketPrice = this.getCurrentSystemPrices()[stack.good];
+    const imported =
+      stack.buySystem !== undefined &&
+      stack.buySystem !== this.capabilities.getCurrentSystem() &&
+      !stack.missionId;
+    if (!imported || !Number.isFinite(marketPrice)) return marketPrice;
+    const { discount } = this.capabilities.getBestServiceDiscount('trade');
+    return Math.floor(marketPrice * (1 + discount));
+  }
+
+  /**
    * Execute a sale from a cargo stack at the system's locked market price.
    *
    * The price is read here rather than taken from the caller, so the payout
@@ -191,7 +211,7 @@ export class TradingManager extends BaseManager {
 
     const cargo = this.capabilities.getShipCargo();
     const stack = cargo[stackIndex];
-    const salePrice = this.getCurrentSystemPrices()[stack.good];
+    const salePrice = this.getSalePrice(stackIndex);
 
     const totalRevenue = quantity * salePrice;
     const profitMargin = salePrice - stack.buyPrice;
