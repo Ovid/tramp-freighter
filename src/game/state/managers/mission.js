@@ -253,25 +253,38 @@ export class MissionManager extends BaseManager {
     const impact = PASSENGER_CONFIG.SATISFACTION_IMPACTS[impactKey];
     this.changeAllPassengerSatisfaction(
       (passenger) =>
-        -Math.round(impact * (passenger.satisfactionWeights[weightKey] ?? 0))
+        -Math.round(impact * (passenger.satisfactionWeights[weightKey] ?? 0)),
+      event
     );
   }
 
   modifyAllPassengerSatisfaction(delta) {
-    this.changeAllPassengerSatisfaction(() => delta);
+    this.changeAllPassengerSatisfaction(
+      () => delta,
+      delta > 0 ? 'happier' : 'less_happy'
+    );
   }
 
-  changeAllPassengerSatisfaction(deltaFor) {
+  changeAllPassengerSatisfaction(deltaFor, reason) {
     const missions = this.capabilities.getOwnState();
+    let changed = false;
     for (const mission of missions.active) {
       if (mission.type !== 'passenger' || !mission.passenger) continue;
       const { passenger } = mission;
-      passenger.satisfaction = Math.max(
+      const next = Math.max(
         0,
         Math.min(100, passenger.satisfaction + deltaFor(passenger))
       );
+      if (next !== passenger.satisfaction) {
+        passenger.satisfaction = next;
+        changed = true;
+      }
     }
+    if (!changed) return;
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+    this.capabilities.emit(EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED, {
+      reason,
+    });
     this.capabilities.markDirty();
   }
 

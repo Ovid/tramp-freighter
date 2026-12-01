@@ -1931,6 +1931,7 @@ export const EVENT_NAMES = Object.freeze({
 
   // Missions & quests
   MISSIONS_CHANGED: 'missionsChanged',
+  PASSENGER_SATISFACTION_CHANGED: 'passengerSatisfactionChanged',
   QUEST_CHANGED: 'questChanged',
   EXOTIC_MATTER_COLLECTED: 'exoticMatterCollected',
   EXOTIC_MATTER_ALREADY_SAMPLED: 'exoticMatterAlreadySampled',

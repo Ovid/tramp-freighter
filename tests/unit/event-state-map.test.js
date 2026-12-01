@@ -23,6 +23,7 @@ describe('EVENT_STATE_MAP', () => {
     EVENT_NAMES.UNDOCKED,
     EVENT_NAMES.JUMP_COMPLETED,
     EVENT_NAMES.ACHIEVEMENT_UNLOCKED,
+    EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
   ];
 
   it('has a mapping for every state-extracting EVENT_NAME', () => {
