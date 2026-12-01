@@ -11,9 +11,9 @@ briefs stop:
 
 All of that art exists and is wired in. It shows in `DialoguePanel`, the four
 encounter panels, `NarrativeEventPanel` and the end-credits cast list, and
-(since Tier 0 shipped) in the other panels that name a character. Every other
-screen is text only today: the title, the station, the ship, the economy and
-the endgame.
+(since Tier 0 shipped) in the other panels that name a character. Tiers 1 and
+2 added the ship, the title screen and the ending. The station, the economy
+and encounter results are still text only.
 
 ---
 
@@ -358,7 +358,7 @@ prompt, because the epilogue is full-screen.
   `npc/tanaka_barnards_arrived`
 - **Kind:** portrait (a variant of Yuki Tanaka's existing portrait)
 - **Tint:** green
-- **Where:** `Epilogue.jsx`, beside the `tanaka` section when it is shown.
+- **Where:** `Epilogue.jsx`, centred above the `tanaka` section when it is shown.
 - **Canon:** at rep ≥ 90: "We made it… Thank you. For everything." At rep ≥
   60: she stands at the viewport with tears in her eyes, "My sister is down
   there. Somewhere." `npcs.md` says she "shows emotion almost never". This is
@@ -661,12 +661,12 @@ mud. Icons also match the upgrade icons in the same panel.
 |---|---|---|---|
 | `sticky_seal` | Sticky Cargo Seal | "You've learned to kick it in just the right spot." | A heavy cargo hatch, stuck half open, with a worn, dented, boot-shaped scuff on its lower edge. |
 | `hot_thruster` | Hot Thruster | "The engineers say it's 'within tolerances.' Barely." | A single thruster nozzle glowing cherry red, with heat shimmer and a hand-painted warning stripe. |
-| `sensitive_sensors` | Sensitive Sensors | "You've learned to tell the difference. Mostly." | A sensor console covered in dozens of blinking blips, most of them clearly nothing. |
-| `cramped_quarters` | Cramped Quarters | "At least you don't have to share." | A tiny crew bunk wedged between pipes, with a fold-down shelf, one mug and a pillow. |
-| `lucky_ship` | Lucky Ship | "Knock on hull plating." | A worn good-luck charm (a dangling dice pair or a horseshoe) hanging over the cockpit console. |
+| `sensitive_sensors` | Sensitive Sensors | "You've learned to tell the difference. Mostly." | A single round radar screen crowded with dozens of blinking blips, most of them clearly nothing. |
+| `cramped_quarters` | Cramped Quarters | "At least you don't have to share." | A tiny crew bunk squeezed so tightly between two pipes that its mattress bends. |
+| `lucky_ship` | Lucky Ship | "Knock on hull plating." | A worn pair of fuzzy dice hanging from a short chain. |
 | `fuel_sipper` | Fuel Sipper | "One of the few things that actually works better than spec." | A gleaming, immaculately maintained drive core, the only clean thing in a grimy engine room. |
 | `leaky_seals` | Leaky Seals | "You can hear the whistle when you're in the cargo bay." | A hull seam in the cargo bay with a faint plume of escaping air and a strip of tape over it. |
-| `smooth_talker` | Smooth Talker's Ride | "People remember this ship. Usually fondly." | A cockpit dashboard with old stickers, a souvenir trinket, and a faded photo of a stranger tucked in a corner. |
+| `smooth_talker` | Smooth Talker's Ride | "People remember this ship. Usually fondly." | A battered cockpit dashboard panel plastered with faded, overlapping travel stickers (no readable text). |
 
 ### Upgrades
 
