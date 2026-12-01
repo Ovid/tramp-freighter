@@ -10,9 +10,10 @@ briefs stop:
   scenes.
 
 All of that art exists and is wired in. It shows in `DialoguePanel`, the four
-encounter panels, `NarrativeEventPanel` and the end-credits cast list. Every
-other screen is text only today: the title, the station, the ship, the
-economy, the endgame and the results of encounters.
+encounter panels, `NarrativeEventPanel` and the end-credits cast list, and
+(since Tier 0 shipped) in the other panels that name a character. Every other
+screen is text only today: the title, the station, the ship, the economy and
+the endgame.
 
 ---
 
@@ -24,7 +25,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 
 | Tier | What | New images | Why first |
 |---|---|---|---|
-| 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | Code only. Nine panels name a character but don't show their face. |
+| 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | **Done.** Code only; kept as a record of what the fallbacks are. |
 | 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | The player names the ship, but never sees it. |
 | 2 | [The ending](#tier-2-the-ending) | 9 | The biggest moment in the game is a few lines of text on black. |
 | 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | These are the moments of highest tension, and they are text only. |
@@ -140,22 +141,24 @@ Use the scene negative prompt from `extra-npcs.md`.
 
 ## Tier 0: art you already have
 
-These need **no new images**. Each panel below names or describes someone
-whose portrait already ships, but doesn't show it. Each change is one
-`<Portrait>` line, the same as the existing panels.
+**Status: done.** Every row below is wired in. The table stays as a record,
+because later tiers fall back to these portraits.
 
-| Where | What it would show | Existing key |
+These needed **no new images**. Each panel below names or describes someone
+whose portrait already shipped, and now shows it with one `<Portrait>` line.
+
+| Where | What it shows | Existing key |
 |---|---|---|
 | `StationMenu.jsx`, PEOPLE list buttons | A thumbnail of each NPC beside their name, like the end-credits cast list (`portrait-thumb`). Players learn faces before they click. | `npc/<npcId>` |
 | `PostCreditsStation.jsx`, PEOPLE list | The same, for Yumi | `npc/yumi_delta_pavonis` |
-| `FinancePanel.jsx:88`, "Cole Credit Line" | Marcus Cole, watching you decide how much to pay. This is the panel where the debt feels real. | `npc/cole_sol` |
-| `CombatPanel.jsx:86`, "Combat Resolution" | The pirate you're fighting. The design doc left this out of scope as "a one-line addition later". | `pirate/<threatLevel>` |
-| `MissionBoardPanel.jsx:80–86`, passenger cards | The passenger's face beside their quote. The quote is already there. | `narrative/passenger_<type>` |
-| `CargoManifestPanel.jsx:134`, Passengers | Who's riding with you | `narrative/passenger_<type>` |
-| `MissionCompleteNotifier.jsx:69`, "{name} disembarks." | The passenger saying goodbye | `narrative/passenger_<type>` |
+| `FinancePanel.jsx`, "Cole Credit Line" | Marcus Cole, watching you decide how much to pay. This is the panel where the debt feels real. | `npc/cole_sol` |
+| `CombatPanel.jsx`, "Combat Resolution" | The pirate you're fighting | `pirate/<threatLevel>` |
+| `MissionBoardPanel.jsx`, passenger cards | The passenger's face beside their quote | `narrative/passenger_<type>` |
+| `CargoManifestPanel.jsx`, Passengers | Who's riding with you | `narrative/passenger_<type>` |
+| `MissionCompleteNotifier.jsx`, "{name} disembarks." | The passenger saying goodbye | `narrative/passenger_<type>` |
 | `PavonisRun.jsx`, `confirm` phase, "Tanaka stands beside your ship" | Yuki Tanaka | `npc/tanaka_barnards` |
 | `PavonisRun.jsx`, jump beat 2 (Tanaka on the comm: "Coordinates locked…") | Yuki Tanaka | `npc/tanaka_barnards` |
-| `OutcomePanel.jsx:66`, results of a pirate, customs or distress encounter | The same face as the encounter you've just resolved, until Tier 3's result scenes exist | `pirate/<threatLevel>`, `encounter/inspection`, `encounter/distress` |
+| `OutcomePanel.jsx`, results of a pirate, customs or distress encounter | The same face as the encounter you've just resolved. Tier 3's result scenes replace it where one exists. | `pirate/<threatLevel>`, `encounter/inspection`, `encounter/distress` |
 
 The asset test (`tests/unit/portrait-assets.test.js`) needs no change for
 these, because every key already exists.
@@ -434,25 +437,49 @@ colour), paths `scene/<key>`. They show the inside of the player's ship.
 
 ### Encounter results
 
-`OutcomePanel.jsx:66` ("Encounter Outcome") has no image. Tier 0 puts the
-encounter's portrait there. These scenes go further and show **what
-happened**, keyed by the encounter type, the choice and whether it worked.
+`OutcomePanel.jsx` ("Encounter Outcome") shows the encounter's portrait
+(Tier 0). These scenes go further and show **what happened**.
 
 Path: `scene/outcome_<key>`. All are **scenes**. Results that share a key
 share an image. Any combination not listed falls back to the Tier 0
 portrait.
 
+#### Computing the key
+
+The key **cannot** be worked out from what `OutcomePanel` receives today
+(`encounterType`, `choiceMade`, `success`):
+
+- `choiceMade` is the name of the button the player clicked, not the choice
+  the game resolved. A pirate **`flee`** resolves as `evasive` (from the
+  initial, combat and negotiation panels), and **`surrender`** resolves as
+  `accept_demand` (`game-coordinator.js`).
+- Some outcomes share choice and success and differ only in `costs`. If the
+  player can't pay, `accept_demand` either seizes a passenger
+  (`costs.kidnappedPassengerId`) or damages a ship system
+  (`costs.hull | engine | lifeSupport`), and both have `success: false`. A
+  `cooperate` inspection is always `success: true`, whether or not there was a
+  fine (`costs.isFine`).
+
+`transformOutcomeForDisplay` (`src/features/danger/transformOutcome.js`) has
+the raw outcome, so it computes an **`outcomeKey`** (or `null` for the
+fallback) and returns it with the rest. `OutcomePanel` only reads it. In the
+transform, treat a pirate `flee` as `evasive` and `surrender` as
+`accept_demand`. The dev-admin preview (`panelPreviewData.js`) bypasses the
+transform, so give its outcome fixture an `outcomeKey` by hand.
+
+The **When** column below uses the resolved choice, after that mapping.
+
 | Key | Tint | When | Outcome text |
 |---|---|---|---|
 | `pirate_escaped` | red | `evasive` success, or the lucky save for it | "Successfully evaded the pirates using evasive maneuvers." |
-| `pirate_drove_off` | red | `return_fire` success | "You drove off the pirates, but not before taking some hits." |
+| `pirate_drove_off` | red | `return_fire` success, or the lucky save for it | "You drove off the pirates, but not before taking some hits." |
 | `pirate_boarded` | red | `return_fire` failure | "Pirates boarded and took everything." |
-| `pirate_hit` | red | `evasive` or `distress_call` failure | "Pirates scored hits on your hull." / "Pirates attacked while you waited." |
+| `pirate_hit` | red | `evasive` or `distress_call` failure; `accept_demand` when the player can't pay and a ship system is damaged | "Pirates scored hits on your hull." / "Pirates attacked while you waited." / "You couldn't pay. Pirates damaged your {system} before leaving." |
 | `pirate_dump_cargo` | red | `dump_cargo` | "Dumped cargo to distract pirates and escaped safely." |
-| `pirate_patrol` | cyan | `distress_call` success | "Patrol responded to distress call and drove off the pirates." |
-| `pirate_tribute` | red | `accept_demand`, or a successful `counter_proposal` | "Paid the pirates their demanded tribute and continued safely." |
-| `pirate_passenger_taken` | red | `accept_demand`, can't pay, passenger seized | "You couldn't pay. The pirates seized your passenger, {name}." |
-| `inspection_fined` | cyan | `cooperate` with restricted or hidden cargo; `bribe` failure | "Restricted goods. There will be a fine." |
+| `pirate_patrol` | cyan | `distress_call` success, or the lucky save for it | "Patrol responded to distress call and drove off the pirates." |
+| `pirate_tribute` | red | `accept_demand` success (cargo or credits), or a successful `counter_proposal` | "Paid the pirates their demanded tribute and continued safely." |
+| `pirate_passenger_taken` | red | `accept_demand` when the player can't pay and `costs.kidnappedPassengerId` is set | "You couldn't pay. The pirates seized your passenger, {name}." |
+| `inspection_fined` | cyan | `cooperate` with `costs.isFine`; `bribe` failure | "Restricted goods. There will be a fine." |
 | `inspection_bribe` | cyan | `bribe` success | "The inspector pockets your credits and waves you through." |
 | `inspection_flee` | cyan | `flee` | "You punch the throttle and break away." |
 | `distress_rescued` | amber | `respond` | "You helped the distressed vessel repair their engines." |
@@ -616,9 +643,10 @@ ship's personality: a new ship gets 2–3 at random, and each has a joke in its
 `flavor` text. A picture of each quirk makes every new game's ship feel
 different.
 
-All are **scenes** (small, a close-up of one part of the ship), tinted
-**green**, paths `scene/quirk_<id>`. Keep each to one object, like an icon,
-because the panel lists several.
+All are **icons** (a close-up of one part of the ship), tinted **green**,
+paths `icon/quirk_<id>`. The panel lists several beside their flavour text,
+at icon size, where the scene prompt's scanlines and extra colours turn to
+mud. Icons also match the upgrade icons in the same panel.
 
 | Id | Name | Flavor | Prompt |
 |---|---|---|---|
@@ -819,7 +847,8 @@ These came up while writing this brief. None are fixed here.
   the game uses has no file. Extend it as each category is wired, so a
   rename can't silently drop an image.
 - Keys come from data the panels already have: `encounter.type`,
-  `threatLevel`, `choiceMade` and `success`, `getDangerZone(systemId)`, the
+  `threatLevel`, the `outcomeKey` from `transformOutcomeForDisplay` (see
+  [Computing the key](#computing-the-key)), `getDangerZone(systemId)`, the
   quirk and upgrade ids, commodity and cargo ids, the economic event id, the
   first letter of a star's `type`, the achievement category and the karma
   bucket. None of them needs new game state.
