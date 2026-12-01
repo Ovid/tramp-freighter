@@ -432,6 +432,50 @@ describe('NegotiationManager', () => {
   });
 
   describe('resolveCannotPayPirates', () => {
+    const stubRng = (pick) => ({
+      next: () => 0.99,
+      pickRandom: (systems) => systems.find((s) => s === pick),
+    });
+
+    it('marks hull damage as combat', () => {
+      gsm.state.missions = { active: [], completed: [] };
+      const result = gsm.negotiationManager.resolveCannotPayPirates(
+        stubRng('hull')
+      );
+      expect(result.costs.hull).toBeGreaterThan(0);
+      expect(result.combat).toBe(true);
+    });
+
+    it.each(['engine', 'lifeSupport'])(
+      'does not mark %s damage as combat',
+      (system) => {
+        gsm.state.missions = { active: [], completed: [] };
+        const result = gsm.negotiationManager.resolveCannotPayPirates(
+          stubRng(system)
+        );
+        expect(result.combat).toBe(false);
+      }
+    );
+
+    it('does not mark a kidnapping as combat', () => {
+      gsm.state.missions = {
+        active: [
+          {
+            id: 'p1',
+            type: 'passenger',
+            passenger: { name: 'R', type: 'wealthy' },
+          },
+        ],
+        completed: [],
+      };
+      const result = gsm.negotiationManager.resolveCannotPayPirates({
+        next: () => 0,
+        pickRandom: (s) => s[0],
+      });
+      expect(result.costs.kidnappedPassengerId).toBe('p1');
+      expect(result.combat).toBeUndefined();
+    });
+
     it('may kidnap a high-weight passenger when passenger missions exist', () => {
       const state = gsm.state;
       state.ship.cargo = [];
