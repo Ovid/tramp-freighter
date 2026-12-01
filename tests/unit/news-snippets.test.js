@@ -71,4 +71,19 @@ describe('buildNewsBroadcast', () => {
       expect(step.art).toBe('narrative/news_anchor');
     }
   });
+
+  it('plays the "and finally" sign-off only as the last snippet', () => {
+    const isSignOff = (t) => t.startsWith('"...and finally');
+    let heard = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const steps = stepsOf(
+        buildNewsBroadcast(new SeededRandom(`news-${seed}`))
+      );
+      const at = steps.findIndex((s) => s.text.some(isSignOff));
+      if (at === -1) continue;
+      heard++;
+      expect(at).toBe(steps.length - 1);
+    }
+    expect(heard).toBeGreaterThan(0);
+  });
 });

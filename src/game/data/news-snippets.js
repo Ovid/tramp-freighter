@@ -5,6 +5,8 @@ const { NEWS_BROADCAST_LENGTH } = NARRATIVE_EVENT_CONFIG;
 const NEWS_EVENT_ID = 'time_news_broadcast';
 const LISTEN = 'Keep listening.';
 const OFF = 'Switch it off.';
+const NEWS_SIGN_OFF =
+  '"...and finally: whatever system you\'re in tonight, somebody out there is looking up at your star and wondering what it\'s like..."';
 
 /**
  * Snippets for the rotating newsfeed (time_news_broadcast).
@@ -46,7 +48,7 @@ export const NEWS_SNIPPETS = [
   '"...poets across the outer colonies are competing to write the definitive ode to the vacuum. Early entries have been described as \'empty\'..."',
   '"...a new study confirms that space smells faintly of burnt steak and hot metal. Several station diners are already advertising it as a flavor..."',
   '"...the Epsilon Eridani chess final ended in a draw after both finalists fell asleep at the board. Officials have declared them co-champions and sent them home..."',
-  '"...and finally: whatever system you\'re in tonight, somebody out there is looking up at your star and wondering what it\'s like..."',
+  NEWS_SIGN_OFF,
 ];
 
 /**
@@ -62,6 +64,10 @@ export function buildNewsBroadcast(rng) {
   const picks = Array.from(
     { length: NEWS_BROADCAST_LENGTH },
     () => pool.splice(rng.nextInt(0, pool.length - 1), 1)[0]
+  );
+  // "And finally" reads wrong anywhere but the end; a stable sort keeps the rest in order.
+  picks.sort(
+    (a, b) => Number(a === NEWS_SIGN_OFF) - Number(b === NEWS_SIGN_OFF)
   );
   const last = picks.length - 1;
 
