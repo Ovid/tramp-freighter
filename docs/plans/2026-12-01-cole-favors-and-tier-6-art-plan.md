@@ -605,7 +605,9 @@ Implement: add `REP_DECLINE_FAVOR: -2` to `COLE_DEBT_CONFIG` beside
       this.declineFavor();
       return;
     }
+    // A mandatory favor can't be refused, so ignoring it is failing it
     this.updateHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
+    this.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
     finance.pendingFavor = null;
   }
 ```
@@ -614,9 +616,12 @@ Call `this.settlePendingFavor()` in `checkCheckpoint` right after the two
 early returns, before the missed-payment check, so its heat counts toward
 this checkpoint's tier.
 
-**7f. An unanswered mandatory favor costs +15 heat.** Same shape as 7e with
-`mandatory: true`; expect `+ HEAT_FAIL_MANDATORY` and `pendingFavor` null.
-The design says "+15 heat" only; do not add the −5 rep unless the user asks.
+**7f. An unanswered mandatory favor costs what a failed job costs.** Same
+shape as 7e with `mandatory: true`; expect heat
+`+ HEAT_MISSED_CHECKPOINT + HEAT_FAIL_MANDATORY`, Cole rep
+`+ REP_MISSED_CHECKPOINT + REP_FAVOR_FAIL`, and `pendingFavor` null. Write 7f
+before adding the `modifyColeRep` line to `settlePendingFavor`, so it fails
+first.
 
 **7g. Paying off the debt clears the favor.**
 

@@ -16,7 +16,8 @@ intended, then places all the Tier 6 art.
    from the last checkpoint: an unanswered optional favor is declined
    through the same `DebtManager.declineFavor()` as the button (+5 heat,
    `HEAT_DECLINE_FAVOR`, and −2 Cole rep), and an unanswered mandatory one
-   counts as failed (+15 heat, `HEAT_FAIL_MANDATORY`). Then, at the high or
+   counts as a failed job (+15 heat, `HEAT_FAIL_MANDATORY`, and −5 Cole rep,
+   `REP_FAVOR_FAIL`). Then, at the high or
    critical heat tier, **and only if no Cole job is active** (no active
    mission with `source === 'cole'`), it stores
    `finance.pendingFavor = { mission, mandatory }`, where `mission` comes
@@ -144,7 +145,7 @@ validator accepts the new `mandatory` boolean.
 **Tests** (TDD, one failing test at a time):
 - `DebtManager`: the checkpoint stores a favor at high and critical only,
   and not while a Cole job is active; an unanswered optional favor costs
-  +5 heat and −2 Cole rep, a mandatory one +15 heat, at the next
+  +5 heat and −2 Cole rep, a mandatory one +15 heat and −5 Cole rep, at the next
   checkpoint; paying off the debt clears it.
 - `OutcomeManager`: `accept` adds the mission and the package; `decline`
   adds heat and costs Cole rep.
