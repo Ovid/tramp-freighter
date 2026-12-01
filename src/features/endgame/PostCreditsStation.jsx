@@ -4,6 +4,9 @@ import { STAR_DATA } from '@game/data/star-data';
 import { getNPCsAtSystem } from '@game/game-npcs';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const game = useGame();
   const systemId = ENDGAME_CONFIG.DELTA_PAVONIS_ID;
@@ -41,6 +44,10 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
                 className="npc-btn"
                 onClick={() => onOpenPanel('dialogue', npcDisplay.id)}
               >
+                <Portrait
+                  src={getPortraitUrl('npc', npcDisplay.id)}
+                  className="portrait-thumb"
+                />
                 <span className="npc-name">{npcDisplay.name}</span>
                 <span className="npc-role">{npcDisplay.role}</span>
                 <span
