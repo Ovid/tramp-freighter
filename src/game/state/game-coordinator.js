@@ -521,12 +521,8 @@ export class GameCoordinator {
           this.endJump();
         }
       },
-      failMissionById: (...args) =>
-        this.missionManager.failMissionById(...args),
-      resolveColeFavor: (choice) =>
-        choice === 'accept'
-          ? this.debtManager.acceptFavor()
-          : this.debtManager.declineFavor(),
+      failMissionById: (...args) => this.failMissionById(...args),
+      resolveColeFavor: (choice) => this.resolveColeFavor(choice),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
@@ -1302,6 +1298,11 @@ export class GameCoordinator {
     this.debtManager.modifyColeRep(delta);
   }
 
+  resolveColeFavor(choice) {
+    if (choice === 'accept') this.debtManager.acceptFavor();
+    else this.debtManager.declineFavor();
+  }
+
   processDebtTick() {
     this.debtManager.applyInterest();
     return this.debtManager.checkCheckpoint();
@@ -1900,6 +1901,10 @@ export class GameCoordinator {
 
   failMissionsDueToCargoLoss() {
     return this.missionManager.failMissionsDueToCargoLoss();
+  }
+
+  failMissionById(missionId, reason) {
+    return this.missionManager.failMissionById(missionId, reason);
   }
 
   updatePassengerSatisfaction(event) {
