@@ -57,6 +57,10 @@ export class CombatManager extends BaseManager {
         throw new Error(`Unknown combat choice: ${choice}`);
     }
 
+    // Resolvers stay pure; OutcomeManager drops passenger satisfaction for
+    // outcomes carrying this marker.
+    if (result.costs?.hull > 0) result.combat = true;
+
     this.capabilities.incrementDangerFlag('piratesFought');
     return result;
   }
