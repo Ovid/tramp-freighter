@@ -3,7 +3,9 @@ import {
   ENDGAME_CONFIG,
   NARRATIVE_EVENT_CONFIG,
 } from '@game/constants.js';
+import { buildNewsBroadcast } from '@game/data/news-snippets.js';
 import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 
 const {
@@ -520,21 +522,22 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_LOW,
+    // Seeded by day and system, so a reloaded save hears the same broadcast.
+    generateContent(state) {
+      const day = Math.floor(state.player.daysElapsed);
+      return buildNewsBroadcast(
+        new SeededRandom(
+          buildEncounterSeed(day, state.player.currentSystem, 'news')
+        )
+      );
+    },
+    // Shown only if generation is skipped; the data tests require content.
     content: {
-      text: [
-        'The newsfeed crackles to life.',
-        '"...trade disputes continue between the inner and outer colonies. Commodity prices remain volatile..."',
-        'Same old story.',
-      ],
+      text: ['The newsfeed crackles to life, then fades to static.'],
       speaker: null,
       art: 'narrative/news_anchor',
       mood: 'neutral',
       choices: [
-        {
-          text: 'Keep listening.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
         {
           text: 'Switch it off.',
           next: null,

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
@@ -14,7 +14,8 @@ import '@css/panel/narrative-event.css';
  * NarrativeEventPanel — displays narrative events with text and choices.
  *
  * Handles event chains: when a choice has `next`, fetches the chained
- * event and re-renders without leaving the panel.
+ * event and re-renders without leaving the panel. A choice may instead
+ * carry the chained event inline as `nextEvent`.
  *
  * @param {Object} props
  * @param {Object} props.event - Narrative event object from EventEngine
@@ -25,7 +26,15 @@ export function NarrativeEventPanel({ event, onClose }) {
   const notificationCtx = useNotificationContext();
   const [currentEvent, setCurrentEvent] = useState(event);
   const panelRef = useRef(null);
+  const textRef = useRef(null);
   useFocusTrap(panelRef);
+
+  // The buttons are reused across chained steps, so focus would stay on
+  // whatever is now first, and a repeated Enter could pick a choice the
+  // player never read. Focusing the text also has screen readers announce it.
+  useEffect(() => {
+    if (currentEvent !== event) textRef.current?.focus();
+  }, [currentEvent, event]);
 
   const handleChoice = useCallback(
     (choice) => {
@@ -61,13 +70,12 @@ export function NarrativeEventPanel({ event, onClose }) {
       // Persist narrative event state (fired, cooldowns, flags)
       game.markDirty();
 
-      // Chain to next event if specified
-      if (choice.next) {
-        const nextEvent = game.getEventById(choice.next);
-        if (nextEvent) {
-          setCurrentEvent(nextEvent);
-          return;
-        }
+      // Generated chains carry the next step inline; authored chains name it.
+      const nextEvent =
+        choice.nextEvent ?? (choice.next && game.getEventById(choice.next));
+      if (nextEvent) {
+        setCurrentEvent(nextEvent);
+        return;
       }
 
       // No chain — close the panel
@@ -100,7 +108,7 @@ export function NarrativeEventPanel({ event, onClose }) {
         )}
         <div className="portrait-row">
           {art && <Portrait src={getPortraitUrl(...art.split('/'))} />}
-          <div className="event-text">
+          <div className="event-text" ref={textRef} tabIndex={-1}>
             {content.text.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}

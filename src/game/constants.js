@@ -1766,6 +1766,9 @@ export const NARRATIVE_EVENT_CONFIG = {
 
   RUMOR_MAX_HOPS: 3,
 
+  // time_news_broadcast: snippets per broadcast before the signal drops out.
+  NEWS_BROADCAST_LENGTH: 3,
+
   // dock_cheap_fuel: the mechanic tops the tank up to this percentage at a
   // fraction of the local station price.
   CHEAP_FUEL_FILL_TO: 30,
