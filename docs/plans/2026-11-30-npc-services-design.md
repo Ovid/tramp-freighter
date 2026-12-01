@@ -70,6 +70,7 @@ Two perks happen "once per arrival": the docking fee and the medicine gift.
   success: true,
   arrival: {
     fee,          // final fee, 0 if none
+    baseFee,      // the zone's fee before any discount
     discount,     // 0..1
     npcName,      // who gave the discount, or null
     paid,         // taken from credits
@@ -80,7 +81,10 @@ Two perks happen "once per arrival": the docking fee and the medicine gift.
 ```
 
 `App.handleDock`, the only caller, shows a notification: "Docking fee ₡14
-(10% off via Wei Chen)" or "…₡9 added to your debt".
+(10% off via Dr. Sarah Kim)" or "…₡9 added to your debt". The "% off" note
+appears only when `fee < baseFee`. Rounding up can swallow a small discount
+(Warm at a contested station: `ceil(15 × 0.95)` is 15), and the notice must
+not claim a saving the player didn't get.
 
 ## 3. Cole: interest discount
 
@@ -147,8 +151,10 @@ can't reroll it. Odds live in `OKONKWO_GIFT_CONFIG`:
   seed, in three groups: gave, gave extra, no room. At least one line
   acknowledges the risk, e.g. *"They call it hoarding. I call it mercy. Carry
   it to someone who needs it, and keep it out of the inspectors' sight."*
-- `arrival.gift = { qty, line }`, and the line appears in the dock
-  notification.
+- `arrival.gift = { qty, line }`. The line gets its own notification, after
+  the fee notice, shown for `NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION`
+  (8 s). The default 3 s is too short to read one of his lines, and the line
+  also carries the contraband warning.
 
 ## 6. Jettison cargo
 
@@ -160,8 +166,11 @@ can't reroll it. Odds live in `OKONKWO_GIFT_CONFIG`:
 - Refuses bad indexes and quantities outside 1..stack size.
 - Removes the units, emits the existing cargo-changed event and calls
   `markDirty()`. There is no refund, karma or reputation effect.
-- Works in orbit or docked. It is exposed through the facade and
-  `useShipActions`.
+- Works while docked, through the Cargo Manifest, which opens only from the
+  station menu. The engine method doesn't check location. Redocking isn't an
+  arrival and costs nothing, so a player in orbit can redock to jettison.
+  Because the manifest can't be opened mid-encounter, jettison can't dodge an
+  inspection. It is exposed through the facade and `useShipActions`.
 
 UI: in the cargo manifest panel, each eligible row gets a **Jettison** button
 that opens an inline confirm with a quantity field. It uses no browser

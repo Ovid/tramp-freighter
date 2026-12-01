@@ -750,3 +750,23 @@ Possible fix: rename the keys to `WARM` and `COLD` (and their uses in
 `npc-data.js`), keeping the values.
 
 Found during pushback on `docs/plans/2026-12-01-npc-services.md` on 2026-12-01.
+
+## Restricted-goods sale price and sale gating are never used
+
+`TradingManager.calculateSellPrice` (the premium for selling a good that is
+restricted elsewhere) and `TradingManager.canSellGood` (selling restricted
+goods only with a black market contact) in
+`src/game/state/managers/trading.js` are called only by tests
+(`trading-restricted-goods.test.js`, `trading-manager-coverage.test.js`,
+`restricted-goods-premium-pricing.property.test.js`). `sellGood` pays the plain
+market price and never checks restrictions, and the trade panel only shows a
+"Restricted" badge. So in play, restricted goods sell anywhere at the normal
+price, with no premium and no gate, while the tests make the rules look
+implemented.
+
+Possible fix: decide whether the premium and the gate are wanted. If they
+are, apply them inside `getSalePrice` / `validateSell` (from the NPC services
+work) so the panel and the sale agree. If not, delete the helpers and their
+tests.
+
+Found during pushback on `docs/plans/2026-12-01-npc-services.md`.

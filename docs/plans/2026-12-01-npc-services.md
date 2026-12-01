@@ -170,7 +170,7 @@ Facade in `game-coordinator.js`:
 (`game.updateHiddenCargo` is on the facade; DevAdminPanel uses it.)
 
 **Step 6: Hook.** In `useShipActions.js` add
-`jettisonCargo: (args) => game.jettisonCargo(args),`. In `domain-action-hooks.test.jsx` add `'jettisonCargo'` to the `useShipActions` `EXPECTED_METHODS` (alphabetical) and `jettisonCargo: vi.fn()` to the mock game. Run that test file and expect PASS.
+`jettisonCargo: (args) => game.jettisonCargo(args),`. In `domain-action-hooks.test.jsx` add `'jettisonCargo'` to the `useShipActions` `EXPECTED_METHODS` (alphabetical) and `jettisonCargo: vi.fn()` to the mock game. `useGameAction` spreads every domain hook, so also add `'jettisonCargo'` to `ALL_EXPECTED` in the "useGameAction backward compatibility" block of the same file; that list is exhaustive and fails without it. Run that test file and expect PASS.
 
 **Step 7: Commit**
 
@@ -183,7 +183,9 @@ git commit -m "feat(ship): jettison trade and hidden cargo" -m "Co-Authored-By: 
 
 ### Task 2: Jettison (cargo manifest UI)
 
-The manifest lists regular cargo only. The engine can jettison hidden cargo, and orbit is when a captain wants to dump contraband, so the manifest also gets a **Hidden compartment** list, shown only when that compartment holds something. Both lists reuse the same row renderer.
+The manifest lists regular cargo only. The engine can jettison hidden cargo, and contraband is what a captain most wants to dump, so the manifest also gets a **Hidden compartment** list, shown only when that compartment holds something. Both lists reuse the same row renderer.
+
+The manifest opens only from the station menu, so jettison works only while docked. This is deliberate. Redocking isn't an arrival and costs nothing, so a player in orbit can redock to jettison. And the manifest can't be opened during an encounter, so jettison can't be used to dodge an inspection. Don't add an orbit entry point.
 
 **Files:**
 - Modify: `src/features/cargo/CargoManifestPanel.jsx`
@@ -417,7 +419,7 @@ Change the return to `return { success: true, arrival };`, and add:
   // Fees and gifts happen once per jump, not once per click of Dock
   processArrival() {
     this.capabilities.setPendingArrival(false);
-    return { fee: 0, discount: 0, npcName: null, paid: 0, addedToDebt: 0, gift: null };
+    return { fee: 0, baseFee: 0, discount: 0, npcName: null, paid: 0, addedToDebt: 0, gift: null };
   }
 ```
 
@@ -507,7 +509,7 @@ describe('docking fee', () => {
 
     const arrival = arriveAndDock(SOL);
 
-    expect(arrival).toMatchObject({ fee, discount: 0, paid: fee, addedToDebt: 0 });
+    expect(arrival).toMatchObject({ fee, baseFee: fee, discount: 0, paid: fee, addedToDebt: 0 });
     expect(game.getPlayer().credits).toBe(1000 - fee);
   });
 });
@@ -534,12 +536,12 @@ export function calculateDockingFee(zone, discount) {
     const { currentSystem } = this.capabilities.getOwnState();
     const { discount, npcName } =
       this.capabilities.getBestServiceDiscount('docking');
-    const fee = calculateDockingFee(
-      this.capabilities.getDangerZone(currentSystem),
-      discount
-    );
+    const zone = this.capabilities.getDangerZone(currentSystem);
+    const fee = calculateDockingFee(zone, discount);
     const { paid, addedToDebt } = this.capabilities.chargeStationFee(fee);
-    return { fee, discount, npcName, paid, addedToDebt, gift: null };
+    // baseFee lets the notice tell a real saving from one rounding swallowed
+    const baseFee = DOCKING_CONFIG.FEES[zone];
+    return { fee, baseFee, discount, npcName, paid, addedToDebt, gift: null };
   }
 ```
 
@@ -684,23 +686,44 @@ import { describe, expect, it } from 'vitest';
 
 import { describeArrival } from '@features/station/arrivalUtils.js';
 
-const base = { fee: 0, discount: 0, npcName: null, paid: 0, addedToDebt: 0, gift: null };
+const base = { fee: 0, baseFee: 0, discount: 0, npcName: null, paid: 0, addedToDebt: 0, gift: null };
 
 describe('describeArrival', () => {
-  it('is null when not an arrival', () => {
-    expect(describeArrival(null)).toBeNull();
+  it('says nothing when not an arrival', () => {
+    expect(describeArrival(null)).toEqual({ fee: null, gift: null });
   });
 
   it('names the fee and who discounted it', () => {
     expect(
-      describeArrival({ ...base, fee: 14, paid: 14, discount: 0.1, npcName: 'Wei Chen' })
-    ).toBe('Docking fee ₡14 (10% off via Wei Chen).');
+      describeArrival({
+        ...base,
+        fee: 14,
+        baseFee: 15,
+        paid: 14,
+        discount: 0.1,
+        npcName: 'Dr. Sarah Kim',
+      }).fee
+    ).toBe('Docking fee ₡14 (10% off via Dr. Sarah Kim).');
+  });
+
+  it('claims no discount that rounding swallowed', () => {
+    // Warm at a contested station: ceil(15 * 0.95) is still 15
+    expect(
+      describeArrival({
+        ...base,
+        fee: 15,
+        baseFee: 15,
+        paid: 15,
+        discount: 0.05,
+        npcName: 'Dr. Sarah Kim',
+      }).fee
+    ).toBe('Docking fee ₡15.');
   });
 
   it('reports a shortfall added to debt', () => {
-    expect(describeArrival({ ...base, fee: 15, paid: 6, addedToDebt: 9 })).toBe(
-      'Docking fee ₡15. ₡9 added to your debt.'
-    );
+    expect(
+      describeArrival({ ...base, fee: 15, baseFee: 15, paid: 6, addedToDebt: 9 }).fee
+    ).toBe('Docking fee ₡15. ₡9 added to your debt.');
   });
 });
 ```
@@ -709,25 +732,30 @@ Implement `src/features/station/arrivalUtils.js`:
 
 ```js
 /**
- * The one-line notice for an arrival at a station, or null when there is
- * nothing to say.
+ * The notices for an arrival at a station. The gift gets its own notice, so
+ * the money message stays short and Father Okonkwo's line has time to be
+ * read.
  *
  * @param {Object|null} arrival - dock().arrival
- * @returns {string|null}
+ * @returns {{fee: string|null, gift: string|null}}
  */
 export function describeArrival(arrival) {
-  if (!arrival) return null;
+  const notices = { fee: null, gift: null };
+  if (!arrival) return notices;
   const parts = [];
   if (arrival.fee > 0) {
-    const via = arrival.npcName
-      ? ` (${Math.round(arrival.discount * 100)}% off via ${arrival.npcName})`
-      : '';
+    // A discount that rounding swallowed saved nothing, so don't claim it
+    const via =
+      arrival.npcName && arrival.fee < arrival.baseFee
+        ? ` (${Math.round(arrival.discount * 100)}% off via ${arrival.npcName})`
+        : '';
     parts.push(`Docking fee ₡${arrival.fee}${via}.`);
   }
   if (arrival.addedToDebt > 0) {
     parts.push(`₡${arrival.addedToDebt} added to your debt.`);
   }
-  return parts.length > 0 ? parts.join(' ') : null;
+  if (parts.length > 0) notices.fee = parts.join(' ');
+  return notices;
 }
 ```
 
@@ -737,11 +765,11 @@ If lint flags `100` as a magic number, add `PERCENT_MULTIPLIER` to `constants.js
 
 ```js
       const { arrival } = game.dock();
-      const notice = describeArrival(arrival);
-      if (notice && showInfo) showInfo(notice);
+      const notices = describeArrival(arrival);
+      if (showInfo && notices.fee) showInfo(notices.fee);
 ```
 
-Import `describeArrival` from `@features/station/arrivalUtils.js`, following the alias style App.jsx already uses.
+Import `describeArrival` from the station feature's `arrivalUtils.js`, following the import style App.jsx already uses (it imports features with relative `./features/...` paths).
 
 **Step 9:** `npm test`, `npm run typecheck`, `npm run lint`, then commit:
 
@@ -1020,7 +1048,7 @@ Implement in `recordCargoPurchase` (`src/game/game-trading.js`): add `&& stack.b
 
 `ShipManager._transfer` merges through `addToCargoArray`, which matches on good, `buyPrice` and `missionId` only. Moving a stack bought here into the hidden hold and back would merge it into the imported stack. Implement it by adding `&& stack.buySystem === sourceStack.buySystem` to the `findIndex` in `addToCargoArray` (`src/game/state/managers/ship.js`), and update its comment. Existing tests whose stacks have no `buySystem` still merge, because `undefined === undefined`. Add a case to `tests/unit/add-to-cargo-array-public.test.js`: two stacks that differ only in `buySystem` stay separate. If `game.state.ship.upgrades` isn't how this repo gives the ship a hidden hold, copy the setup that `tests/unit/ship-manager.test.js` uses for the same thing.
 
-**Step 6: Panel.** In `useTradeActions.js` add `getSalePrice: (stackIndex) => game.getSalePrice(stackIndex),`, and update `domain-action-hooks.test.jsx` (expected keys and mock). In `TradePanel.jsx`:
+**Step 6: Panel.** In `useTradeActions.js` add `getSalePrice: (stackIndex) => game.getSalePrice(stackIndex),`, and update `domain-action-hooks.test.jsx`: the `useTradeActions` `EXPECTED_METHODS`, `ALL_EXPECTED` in the "useGameAction backward compatibility" block (exhaustive, so it fails without the new key), and `getSalePrice: vi.fn()` in the mock game. In `TradePanel.jsx`:
 - Cargo row: `const currentPrice = getSalePrice(index);` (was `currentSystemPrices[stack.good]`). Profit text then reflects the bonus.
 - Above `#cargo-stacks`, using `getBestServiceDiscount` from `useNPCActions` (`src/hooks/useNPCActions.js`):
 
@@ -1048,7 +1076,8 @@ git commit -m "feat(trade): Zara pays more for imported goods at Luyten's Star" 
 ### Task 7: Father Okonkwo's medicine gift
 
 **Files:**
-- Modify: `src/game/constants.js` (add `OKONKWO_GIFT_CONFIG`)
+- Modify: `src/game/constants.js` (add `OKONKWO_GIFT_CONFIG`, and `ARRIVAL_GIFT_DURATION` in `NOTIFICATION_CONFIG`)
+- Modify: `src/App.jsx` (`handleDock` shows the gift notice)
 - Modify: `src/game/state/managers/npc.js`
 - Modify: `src/game/state/managers/navigation.js` (`processArrival`)
 - Modify: `src/game/state/game-coordinator.js` (NPCManager and NavigationManager wiring)
@@ -1276,13 +1305,13 @@ Loops of 200 days are enough: missing a 25% outcome 200 times in a row has proba
 
 ```js
   it('quotes Father Okonkwo with the gift', () => {
-    expect(describeArrival({ ...base, gift: { qty: 2, line: 'Go well.' } })).toBe(
+    expect(describeArrival({ ...base, gift: { qty: 2, line: 'Go well.' } }).gift).toBe(
       'Father Okonkwo gives you 2 units of medicine: "Go well."'
     );
   });
 
   it('quotes him when there was no room', () => {
-    expect(describeArrival({ ...base, gift: { qty: 0, line: 'No space.' } })).toBe(
+    expect(describeArrival({ ...base, gift: { qty: 0, line: 'No space.' } }).gift).toBe(
       'Father Okonkwo: "No space."'
     );
   });
@@ -1293,15 +1322,24 @@ In `describeArrival`, before the `return`:
 ```js
   if (arrival.gift) {
     const { qty, line } = arrival.gift;
-    parts.push(
+    notices.gift =
       qty > 0
         ? `Father Okonkwo gives you ${pluralizeUnit(qty)} of medicine: "${line}"`
-        : `Father Okonkwo: "${line}"`
-    );
+        : `Father Okonkwo: "${line}"`;
   }
 ```
 
 Import `pluralizeUnit` from `@game/utils/string-utils.js`. It returns `'1 unit'` or `'2 units'`, which matches the expected strings above.
+
+The default info notice lasts 3 s, too short for one of his lines. Add `ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines` to `NOTIFICATION_CONFIG` in `constants.js`. In `App.jsx` `handleDock`, after the fee notice:
+
+```js
+      if (showInfo && notices.gift) {
+        showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
+      }
+```
+
+Add `NOTIFICATION_CONFIG` to App.jsx's existing constants import. The notification queue shows the two notices one after the other.
 
 **Step 8:** `npm test`, `npm run typecheck`, `npm run lint`, then commit:
 
@@ -1344,7 +1382,8 @@ git commit -m "docs(npc): tier benefit text matches the implemented services" -m
 2. Manual check with `npm run dev` (or the `run` skill):
    - Jump somewhere and dock: a fee notice appears. Undock and redock: no notice.
    - At ₡0, the notice says the fee was added to your debt.
-   - Dock at Ross 154 after a jump with Father Okonkwo at rep 30 or more (set it in the Dev Admin panel, because he starts at 10, which is Warm): a medicine notice with his line appears. Below 30, there's no gift.
+   - Dock at Ross 154 after a jump with Father Okonkwo at rep 30 or more (set it in the Dev Admin panel, because he starts at 10, which is Warm): the fee notice appears, then a separate medicine notice with his line that stays long enough to read. Below 30, there's no gift.
+   - Dock at Tau Ceti after a jump with Dr. Kim at Warm (rep 10–29): the notice reads "Docking fee ₡15." with no "% off".
    - At Luyten's Star, hold a stack imported at the same price as Luyten's Star's, then buy more of that good: it shows as a separate stack with no import bonus.
    - In the manifest, a screen reader (or the accessibility tree) names each row's button "Jettison <good>".
    - Open the cargo manifest: jettison 1 unit with the keyboard only (Tab, Enter, type a number, Enter).
