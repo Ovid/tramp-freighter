@@ -1,0 +1,42 @@
+/**
+ * Snippets for the rotating newsfeed (time_news_broadcast).
+ *
+ * The feed is flavor: it shows a lived-in universe and must give no game
+ * clues. When adding a snippet:
+ * - A named system is never tied to prices, shortages, goods, piracy,
+ *   inspections or danger; keep that news vague ("the outer colonies").
+ * - Never mention Tanaka, Delta Pavonis, wormholes, or named NPCs (a test
+ *   checks these words).
+ */
+export const NEWS_SNIPPETS = [
+  '"...trade disputes continue between the inner and outer colonies. Commodity prices remain volatile..."',
+  '"...the Sol Assembly has voted, for the fourth time this year, to postpone the vote on whether to hold a vote..."',
+  "\"...Epsilon Indi's habitat choir took first prize at the Interstellar Arts Festival, though judges admit the transmission delay made the live round 'interesting'...\"",
+  '"...Alpha Centauri\'s first public park has opened to great fanfare. It contains one tree. The tree already has a fan club..."',
+  '"...a reminder that the outer colonies\' standard calendar and Sol\'s standard calendar still disagree by three days, and both committees insist the other is wrong..."',
+  '"...in sport, the Tau Ceti Comets lost again at zero-g handball, extending their losing streak to forty-one matches. Fans describe the team as \'consistent\'..."',
+  '"...children raised on low-gravity habitats are now officially taller than their grandparents. Tailors across the outer colonies are said to be delighted..."',
+  '"...the Lalande 21185 settlement celebrates its fiftieth founding day. Residents are marking the occasion the traditional way: complaining about the air recyclers..."',
+  '"...archaeologists on Earth have uncovered what may be the oldest surviving spaceflight souvenir: a plastic keychain shaped like a rocket..."',
+  '"...a habitat cat on Wolf 359 has been elected honorary deputy mayor. Its first act in office was to knock the ceremonial gavel off the table..."',
+  '"...the weather inside Ross 128\'s habitat ring will be warm and slightly humid, as it is every day, because the weather is set by a committee..."',
+  '"...linguists report a new dialect forming among long-haul crews. It consists mostly of acronyms and sighs..."',
+  '"...the Procyon Philharmonic resumes its season now that the concert hall\'s pressure seals have been replaced. Patrons are asked to stop bringing their own helmets..."',
+  '"...a survey finds that nine out of ten spacers have never read a safety manual cover to cover. The tenth wrote the manual..."',
+  "\"...Sol's Department of Standards has published a four-hundred-page document defining the word 'nearby'...\"",
+  '"...the oldest resident of Kapteyn\'s Star turned one hundred and twelve today. She credits her long life to never once trusting an airlock..."',
+  '"...historians mark the anniversary of the first child born beyond Sol. She is now a grandmother and would like everyone to stop asking about it..."',
+  '"...the long-running drama \'Hull Breach\' begins its ninetieth season. Critics note the fictional ship has now been rebuilt more times than any real vessel in history..."',
+  '"...the 61 Cygni amateur astronomy club has announced a new comet. On closer inspection it was a smudge on the telescope. The club stands by its announcement..."',
+  '"...a reminder from the Inner Systems Postal Service: parcels addressed simply to \'the colonies\' will be returned to sender..."',
+  '"...Groombridge 34 reports record attendance at its zero-gravity dance festival, and a record number of sprained ankles on the way home..."',
+  '"...medical researchers say spacers who drink recycled coffee live just as long as those who don\'t. It only feels longer..."',
+  '"...the oldest working freighter in human space marks one hundred and twenty years in service. Her owner says the secret is \'patience, patches and denial\'..."',
+  '"...students at a station school have built a working robot from classroom scraps. It has already filed a complaint about the scraps..."',
+  '"...after years of talks, the inner and outer colonies have agreed on a single standard for the shape of electrical plugs. Both sides are calling it a victory..."',
+  '"...a Sirius habitat engineer has set a new record for the longest continuous shift: seventy-two hours. Supervisors are investigating how, and also why..."',
+  '"...poets across the outer colonies are competing to write the definitive ode to the vacuum. Early entries have been described as \'empty\'..."',
+  '"...a new study confirms that space smells faintly of burnt steak and hot metal. Several station diners are already advertising it as a flavor..."',
+  '"...the Epsilon Eridani chess final ended in a draw after both finalists fell asleep at the board. Officials have declared them co-champions and sent them home..."',
+  '"...and finally: whatever system you\'re in tonight, somebody out there is looking up at your star and wondering what it\'s like..."',
+];
