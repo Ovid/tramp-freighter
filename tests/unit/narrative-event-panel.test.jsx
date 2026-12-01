@@ -316,6 +316,38 @@ describe('NarrativeEventPanel', () => {
     expect(mockGSM.getEventById).not.toHaveBeenCalled();
   });
 
+  // Inline steps carry no cooldown, so only the emitted event sets it.
+  it('sets the cooldown once and closes from an inline step', () => {
+    mockGSM.setEventCooldown.mockClear();
+    const event = makeEvent({
+      cooldown: 5,
+      content: {
+        speaker: null,
+        text: ['First snippet.'],
+        choices: [
+          {
+            text: 'Keep listening.',
+            nextEvent: {
+              id: 'test-event-1',
+              content: {
+                text: ['Second snippet.'],
+                choices: [{ text: 'Switch it off.' }],
+              },
+            },
+          },
+        ],
+      },
+    });
+
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    fireEvent.click(screen.getByText('Keep listening.'));
+    fireEvent.click(screen.getByText('Switch it off.'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(mockGSM.setEventCooldown).toHaveBeenCalledTimes(1);
+    expect(mockGSM.setEventCooldown).toHaveBeenCalledWith('test-event-1', 5);
+  });
+
   it('calls onClose when choice has next but the event is not found', () => {
     mockGSM.getEventById.mockReturnValue(null);
 
