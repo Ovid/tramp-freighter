@@ -35,7 +35,7 @@ describe('Passenger Mission Lifecycle', () => {
     expect(initialSatisfaction).toBe(PASSENGER_CONFIG.INITIAL_SATISFACTION);
 
     // Simulate a delay event — wealthy passenger has speed weight 0.3
-    manager.updatePassengerSatisfaction(mission.id, 'delay');
+    manager.updatePassengerSatisfaction('delay');
     expect(active[0].passenger.satisfaction).toBeLessThan(initialSatisfaction);
 
     // Move player to destination
@@ -96,9 +96,9 @@ describe('Passenger Mission Lifecycle', () => {
     const state = manager.state;
 
     // Multiple negative events — scientist has speed:0.5, comfort:0.3, safety:0.2
-    manager.updatePassengerSatisfaction(mission.id, 'delay');
-    manager.updatePassengerSatisfaction(mission.id, 'delay');
-    manager.updatePassengerSatisfaction(mission.id, 'combat');
+    manager.updatePassengerSatisfaction('delay');
+    manager.updatePassengerSatisfaction('delay');
+    manager.updatePassengerSatisfaction('combat');
 
     const satisfaction = state.missions.active[0].passenger.satisfaction;
     expect(satisfaction).toBeLessThan(PASSENGER_CONFIG.INITIAL_SATISFACTION);

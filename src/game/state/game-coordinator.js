@@ -1875,8 +1875,8 @@ export class GameCoordinator {
     return this.missionManager.failMissionsDueToCargoLoss();
   }
 
-  updatePassengerSatisfaction(missionId, event) {
-    return this.missionManager.updatePassengerSatisfaction(missionId, event);
+  updatePassengerSatisfaction(event) {
+    return this.missionManager.updatePassengerSatisfaction(event);
   }
 
   modifyAllPassengerSatisfaction(delta) {

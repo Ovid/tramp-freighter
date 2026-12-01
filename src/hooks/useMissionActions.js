@@ -19,8 +19,6 @@ export function useMissionActions() {
       refreshMissionBoard: () => game.refreshMissionBoard(),
       getActiveMissions: () => game.getActiveMissions(),
       getCompletableMissions: () => game.getCompletableMissions(),
-      updatePassengerSatisfaction: (missionId, event) =>
-        game.updatePassengerSatisfaction(missionId, event),
       dismissMissionFailureNotice: (missionId) =>
         game.dismissMissionFailureNotice(missionId),
     }),

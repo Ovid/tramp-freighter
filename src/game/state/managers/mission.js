@@ -10,6 +10,12 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+const SATISFACTION_DROPS = {
+  delay: ['DELAY', 'speed'],
+  combat: ['COMBAT', 'safety'],
+  low_life_support: ['LOW_LIFE_SUPPORT', 'comfort'],
+};
+
 /** @extends {BaseManager<import('@game/state/capabilities.js').MissionCapabilities>} */
 export class MissionManager extends BaseManager {
   constructor(capabilities) {
@@ -235,39 +241,35 @@ export class MissionManager extends BaseManager {
     return { success: true, rewards: mission.rewards, withheld };
   }
 
-  updatePassengerSatisfaction(missionId, event) {
-    const missions = this.capabilities.getOwnState();
-    const mission = missions.active.find((m) => m.id === missionId);
-    if (!mission || mission.type !== 'passenger') return;
-
-    const weights = mission.passenger.satisfactionWeights;
-    const impacts = PASSENGER_CONFIG.SATISFACTION_IMPACTS;
-
-    let drop = 0;
-    if (event === 'delay') {
-      drop = Math.round(impacts.DELAY * (weights.speed || 0));
-    } else if (event === 'combat') {
-      drop = Math.round(impacts.COMBAT * (weights.safety || 0));
-    } else if (event === 'low_life_support') {
-      drop = Math.round(impacts.LOW_LIFE_SUPPORT * (weights.comfort || 0));
-    }
-
-    mission.passenger.satisfaction = Math.max(
-      0,
-      Math.min(100, mission.passenger.satisfaction - drop)
+  /**
+   * Lowers every passenger's satisfaction for something that happened on
+   * the trip: 'delay', 'combat' or 'low_life_support'. Each passenger cares
+   * by their type's weight, so some don't care at all.
+   *
+   * @param {'delay'|'combat'|'low_life_support'} event
+   */
+  updatePassengerSatisfaction(event) {
+    const [impactKey, weightKey] = SATISFACTION_DROPS[event];
+    const impact = PASSENGER_CONFIG.SATISFACTION_IMPACTS[impactKey];
+    this.changeAllPassengerSatisfaction(
+      (passenger) =>
+        -Math.round(impact * (passenger.satisfactionWeights[weightKey] ?? 0))
     );
-    this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
   }
 
   modifyAllPassengerSatisfaction(delta) {
+    this.changeAllPassengerSatisfaction(() => delta);
+  }
+
+  changeAllPassengerSatisfaction(deltaFor) {
     const missions = this.capabilities.getOwnState();
     for (const mission of missions.active) {
-      if (mission.type === 'passenger' && mission.passenger) {
-        mission.passenger.satisfaction = Math.max(
-          0,
-          Math.min(100, mission.passenger.satisfaction + delta)
-        );
-      }
+      if (mission.type !== 'passenger' || !mission.passenger) continue;
+      const { passenger } = mission;
+      passenger.satisfaction = Math.max(
+        0,
+        Math.min(100, passenger.satisfaction + deltaFor(passenger))
+      );
     }
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
   }
