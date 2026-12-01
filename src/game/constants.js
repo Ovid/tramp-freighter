@@ -1805,6 +1805,7 @@ export const CONDITION_TYPES = {
   CREDITS_ABOVE: 'credits_above',
   HULL_ABOVE: 'hull_above',
   ENGINE_ABOVE: 'engine_above',
+  COLE_FAVOR_OFFERABLE: 'cole_favor_offerable',
 };
 
 /**

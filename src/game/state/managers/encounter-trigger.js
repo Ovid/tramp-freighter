@@ -25,7 +25,10 @@ export class EncounterTriggerManager extends BaseManager {
 
     capabilities.subscribe(EVENT_NAMES.DOCKED, (data) => {
       if (data?.systemId == null) return;
-      this.trigger('dock', { system: data.systemId });
+      this.trigger('dock', {
+        system: data.systemId,
+        coleFavorOfferable: capabilities.canOfferColeFavor(),
+      });
     });
     capabilities.subscribe(EVENT_NAMES.TIME_CHANGED, () => {
       if (this.jumpInProgress) return;

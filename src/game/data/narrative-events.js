@@ -3,6 +3,7 @@ import {
   ENDGAME_CONFIG,
   NARRATIVE_EVENT_CONFIG,
 } from '@game/constants.js';
+import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
 import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -505,6 +506,39 @@ export const NARRATIVE_EVENTS = [
           text: '"I\'ll keep that in mind."',
           next: null,
           effects: { costs: {}, rewards: {} },
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'cole_favor_offer',
+    type: 'dock',
+    category: 'narrative',
+    trigger: {
+      system: null,
+      condition: { type: CONDITION_TYPES.COLE_FAVOR_OFFERABLE },
+      chance: 1.0,
+    },
+    once: false,
+    cooldown: 0,
+    // Only one dock narrative shows per dock, and a critical favor may get
+    // only two or three docks before the checkpoint settles it
+    priority: NARRATIVE_PRIORITY_CRITICAL,
+    generateContent(state) {
+      return buildColeFavorOffer(state.player.finance.pendingFavor);
+    },
+    // Shown only if generation is skipped; the data tests require content
+    content: {
+      text: ['A message from Marcus Cole is waiting for you.'],
+      speaker: 'Marcus Cole',
+      art: 'scene/cole_courier',
+      mood: 'neutral',
+      choices: [
+        {
+          text: 'Take the job.',
+          next: null,
+          effects: { costs: {}, rewards: { coleFavor: 'accept' } },
         },
       ],
     },

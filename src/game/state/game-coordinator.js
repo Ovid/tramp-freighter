@@ -493,6 +493,7 @@ export class GameCoordinator {
       checkMechanicalFailure: () =>
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),
+      canOfferColeFavor: () => this.canOfferColeFavor(),
       emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
@@ -1859,6 +1860,15 @@ export class GameCoordinator {
 
   completeMission(missionId) {
     return this.missionManager.completeMission(missionId);
+  }
+
+  // A favor is offered only when taking it would succeed
+  canOfferColeFavor() {
+    const pending = this.debtManager.getPendingFavor();
+    return (
+      pending !== null &&
+      this.missionManager.validateAcceptMission(pending.mission).valid
+    );
   }
 
   abandonMission(missionId) {

@@ -576,6 +576,8 @@
  *   Delegates to MechanicalFailureManager (seeded roll)
  * @property {function(): Object|null} checkDistressCall
  *   Delegates to DistressManager (seeded roll)
+ * @property {function(): boolean} canOfferColeFavor
+ *   Whether a pending Cole favor would be accepted now
  *
  * @property {function(string, *): void} emit
  * @property {function(string, function): void} subscribe
