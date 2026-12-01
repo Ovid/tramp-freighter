@@ -107,8 +107,11 @@ The bonus applies only at Luyten's Star, via
 - A stack is eligible only if:
   - `buySystem` is defined **and** differs from the current system
   - it has no `missionId`
-  - it is not hidden cargo
 - A stack with no `buySystem`, from older saves, gets no bonus.
+- **Hidden cargo is eligible too.** It can't be sold from the hidden
+  compartment, only moved back to the regular hold, where it would get the
+  bonus anyway. The hidden list quotes the same price as the regular hold
+  (`getStackSalePrice`), so moving a stack doesn't change its quoted price.
 - New `TradingManager.getSalePrice(stackIndex)` returns
   `Math.floor(marketPrice * (1 + discount))`. It rounds down, the mirror of
   rounding costs up.
