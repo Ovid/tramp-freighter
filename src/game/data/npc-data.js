@@ -124,7 +124,10 @@ export const WEI_CHEN = {
   discountService: 'docking',
   tierBenefits: {
     warm: { benefit: 'Dock worker tips' },
-    friendly: { benefit: '5% discount on docking services' },
+    friendly: {
+      benefit:
+        "10% off docking fees at Barnard's Star (5% Warm, up to 20% Family)",
+    },
     trusted: {
       benefit: 'Advance warning about dock inspections',
     },
@@ -176,7 +179,9 @@ export const MARCUS_COLE = {
   discountService: 'debt',
   tierBenefits: {
     warm: { benefit: 'Financial tips' },
-    friendly: { benefit: '10% reduction in debt interest' },
+    friendly: {
+      benefit: '10% off debt interest (5% Warm, up to 20% Family)',
+    },
     trusted: { benefit: 'Debt restructuring options' },
     family: { benefit: 'Favorable loan terms' },
   },
@@ -227,7 +232,10 @@ export const FATHER_OKONKWO = {
   discountService: 'medical',
   tierBenefits: {
     warm: { benefit: 'Spiritual guidance' },
-    friendly: { benefit: 'Free medical supplies once per visit' },
+    friendly: {
+      benefit:
+        'Free medicine on each arrival at Ross 154 (more at Trusted and Family)',
+    },
     trusted: { benefit: 'Sanctuary (safe harbor) benefits' },
     family: { benefit: 'Emergency medical care' },
   },
@@ -385,7 +393,9 @@ export const DR_SARAH_KIM = {
   discountService: 'docking',
   tierBenefits: {
     warm: { benefit: 'Operational tips' },
-    friendly: { benefit: 'Docking fee waiver' },
+    friendly: {
+      benefit: '10% off docking fees at Tau Ceti (5% Warm, up to 20% Family)',
+    },
     trusted: { benefit: 'Advance customs notice' },
     family: { benefit: 'Priority docking clearance' },
   },
@@ -489,7 +499,10 @@ export const ZARA_OSMAN = {
   tierBenefits: {
     warm: { benefit: 'Market price tips' },
     friendly: { benefit: 'Advance price shift notice' },
-    trusted: { benefit: 'Premium trading tips (105% buy rate)' },
+    trusted: {
+      benefit:
+        "Pays 15% more for imported goods at Luyten's Star (5% Warm, up to 20% Family)",
+    },
     family: { benefit: 'Exclusive trading partnerships' },
   },
 };
@@ -540,7 +553,9 @@ export const STATION_MASTER_KOWALSKI = {
     warm: { benefit: 'Station operation tips' },
     friendly: { benefit: 'Station storage access' },
     trusted: { benefit: 'Emergency fuel at cost' },
-    family: { benefit: 'Priority docking and services' },
+    family: {
+      benefit: '20% off docking fees at Alpha Centauri (5% from Warm)',
+    },
   },
 };
 
