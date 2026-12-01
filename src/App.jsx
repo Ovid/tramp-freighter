@@ -37,6 +37,15 @@ import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
+// No numbers: exact values are in the Cargo Manifest and on Job Complete.
+const PASSENGER_MOOD_MESSAGES = {
+  delay: 'Your passengers are unhappy about the delay.',
+  combat: 'The fighting frightened your passengers.',
+  low_life_support: 'Your passengers are uncomfortable. Life support is low.',
+  happier: 'Your passengers are happier.',
+  less_happy: 'Your passengers are less happy.',
+};
+
 /**
  * Root application orchestrator.
  *
@@ -214,6 +223,21 @@ export default function App({ devMode = false }) {
         handleAlreadySampled
       );
     };
+  }, [game, showInfo]);
+
+  useEffect(() => {
+    if (!game || !showInfo) return;
+    const handleSatisfaction = ({ reason }) =>
+      showInfo(PASSENGER_MOOD_MESSAGES[reason]);
+    game.subscribe(
+      EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
+      handleSatisfaction
+    );
+    return () =>
+      game.unsubscribe(
+        EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
+        handleSatisfaction
+      );
   }, [game, showInfo]);
 
   // Determine if system panel should be shown
