@@ -57,6 +57,12 @@
   margin-bottom: 1rem;
 }
 
+/* Centred above the text, to match the panel's centred layout */
+.endgame-panel .portrait {
+  display: block;
+  margin: 0 auto var(--section-gap);
+}
+
 /* Button styling within endgame panels */
 .endgame-panel .btn {
   width: 100%;

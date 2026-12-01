@@ -3,12 +3,20 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 
 import { Button } from '@components/Button.jsx';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import './endgame.css';
 
+const TANAKA_PORTRAIT = getPortraitUrl('npc', 'tanaka_barnards');
+
+// Named so the portrait follows the line, not its position in the sequence
+const TANAKA_ON_COMM =
+  'Tanaka\'s voice crackles over the comm. "Coordinates locked. Delta Pavonis. 19.89 light-years. Initiating jump in three... two... one..."';
+
 const JUMP_SEQUENCE = [
   "The Range Extender hums to life. Your ship vibrates in a way you've never felt before.",
-  'Tanaka\'s voice crackles over the comm. "Coordinates locked. Delta Pavonis. 19.89 light-years. Initiating jump in three... two... one..."',
+  TANAKA_ON_COMM,
   'The stars stretch. Reality bends. Your ship screams through space in ways it was never meant to.',
   'And then... silence.',
   'Delta Pavonis burns ahead of you. Orange. Warm. Home.',
@@ -39,6 +47,7 @@ export function PavonisRun({ onComplete, onCancel }) {
       <div id="pavonis-run" className="visible">
         <div className="endgame-panel">
           <h2>POINT OF NO RETURN</h2>
+          <Portrait src={TANAKA_PORTRAIT} />
           <p>Tanaka stands beside your ship, tools in hand.</p>
           <p>
             &quot;Once we do this, there&apos;s no coming back. The Range
@@ -60,6 +69,9 @@ export function PavonisRun({ onComplete, onCancel }) {
   return (
     <div id="pavonis-run" className="visible">
       <div className="endgame-panel">
+        {JUMP_SEQUENCE[textIndex] === TANAKA_ON_COMM && (
+          <Portrait src={TANAKA_PORTRAIT} />
+        )}
         <p className="jump-text">{JUMP_SEQUENCE[textIndex]}</p>
         <Button onClick={handleContinue}>
           {textIndex < JUMP_SEQUENCE.length - 1
