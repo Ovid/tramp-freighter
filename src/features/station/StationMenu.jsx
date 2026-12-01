@@ -10,6 +10,8 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Modal } from '@components/Modal';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 /**
  * Station menu component.
@@ -96,6 +98,10 @@ export function StationMenu({ onOpenPanel, onUndock }) {
                 className="npc-btn"
                 onClick={() => handleNPCClick(npcDisplay.id)}
               >
+                <Portrait
+                  src={getPortraitUrl('npc', npcDisplay.id)}
+                  className="portrait-thumb"
+                />
                 <span className="npc-name">{npcDisplay.name}</span>
                 <span className="npc-role">{npcDisplay.role}</span>
                 <span

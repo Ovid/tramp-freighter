@@ -5,6 +5,7 @@ import {
   EVENT_NAMES,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
+  THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
@@ -14,7 +15,7 @@ import {
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 /**
  * PirateEncounterPanel - React component for pirate encounter resolution
@@ -83,7 +84,7 @@ export function PirateEncounterPanel({
   };
 
   // Determine threat level display
-  const threatLevel = encounter.threatLevel || 'moderate';
+  const threatLevel = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
   const threatColor = getThreatLevelColor(threatLevel);
 
   return (
@@ -108,7 +109,7 @@ export function PirateEncounterPanel({
         <div className="encounter-section threat-assessment">
           <h3>Threat Assessment</h3>
           <div className="portrait-row">
-            <Portrait src={getPortraitUrl('pirate', threatLevel)} />
+            <Portrait src={getPiratePortraitUrl(threatLevel)} />
             <div className="threat-info">
               <div className="threat-level">
                 <span className="threat-label">Threat Level:</span>

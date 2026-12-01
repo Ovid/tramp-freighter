@@ -86,6 +86,24 @@ describe('CombatPanel', () => {
     expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
   });
 
+  it('shows the portrait of the pirate being fought', () => {
+    const { container } = renderWithContext({
+      combat: { ...defaultProps.combat, threatLevel: 'moderate' },
+    });
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/pirate/moderate.webp'
+    );
+  });
+
+  it('shows a tierless pirate with the default face', () => {
+    const { container } = renderWithContext({
+      combat: { ...defaultProps.combat, threatLevel: undefined },
+    });
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/pirate/moderate.webp'
+    );
+  });
+
   it('should display combat intensity', () => {
     renderWithContext();
     expect(screen.getByText('Moderate')).toBeInTheDocument();

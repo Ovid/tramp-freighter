@@ -75,6 +75,22 @@ describe('FinancePanel', () => {
     consoleErrorSpy.mockRestore();
   });
 
+  it('shows Marcus Cole, the lender', () => {
+    const { container } = render(<FinancePanel onClose={vi.fn()} />);
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/npc/cole_sol.webp'
+    );
+  });
+
+  // Beside the portrait, the note squeezed into a narrow column and made the
+  // panel taller than a laptop screen
+  it('puts the check-in note below the portrait, not beside it', () => {
+    const { container } = render(<FinancePanel onClose={vi.fn()} />);
+    const note = container.querySelector('.finance-note');
+    expect(note).not.toBeNull();
+    expect(note.closest('.portrait-row')).toBeNull();
+  });
+
   it('returns null when debtInfo is null (debt undefined)', () => {
     useGameEvent.mockImplementation((eventName) => {
       switch (eventName) {

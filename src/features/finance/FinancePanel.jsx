@@ -4,6 +4,9 @@ import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 const HEAT_TIER_LABELS = {
   low: 'Low',
   medium: 'Medium',
@@ -90,51 +93,58 @@ export function FinancePanel({ onClose }) {
       <div className="finance-content">
         <div className="finance-section">
           <h3>Debt Overview</h3>
-          <div className="info-row">
-            <span className="label">Outstanding:</span>
-            <span className="value">₡{debtInfo.debt.toLocaleString()}</span>
-          </div>
-          <div className="info-row">
-            <span className="label">Withholding:</span>
-            <span className="value">{lienPercent}% of trade sales</span>
-          </div>
-          <div className="info-row">
-            <span className="label">Interest:</span>
-            <span className="value">
-              {interestPercent}% every {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS}{' '}
-              days
-            </span>
-          </div>
-          <div className="info-row">
-            <span className="label">Next interest:</span>
-            <span className="value">
-              {debtInfo.debt > 0 ? `${daysUntilInterest} days` : 'N/A'}
-            </span>
+          <div className="portrait-row">
+            <Portrait src={getPortraitUrl('npc', 'cole_sol')} />
+            <div>
+              <div className="info-row">
+                <span className="label">Outstanding:</span>
+                <span className="value">₡{debtInfo.debt.toLocaleString()}</span>
+              </div>
+              <div className="info-row">
+                <span className="label">Withholding:</span>
+                <span className="value">{lienPercent}% of trade sales</span>
+              </div>
+              <div className="info-row">
+                <span className="label">Interest:</span>
+                <span className="value">
+                  {interestPercent}% every{' '}
+                  {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
+                </span>
+              </div>
+              <div className="info-row">
+                <span className="label">Next interest:</span>
+                <span className="value">
+                  {debtInfo.debt > 0 ? `${daysUntilInterest} days` : 'N/A'}
+                </span>
+              </div>
+              {debtInfo.debt > 0 && (
+                <>
+                  <div className="info-row">
+                    <span className="label">Cole&apos;s attention:</span>
+                    <span className="value">
+                      {HEAT_TIER_LABELS[debtInfo.heatTier]} ({debtInfo.heat}/
+                      {COLE_DEBT_CONFIG.HEAT_MAX})
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="label">Next check-in:</span>
+                    <span className="value">
+                      {daysUntilCheckpoint} days ·{' '}
+                      {debtInfo.paidSinceCheckpoint
+                        ? 'payment made'
+                        : 'no payment yet'}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
           {debtInfo.debt > 0 && (
-            <>
-              <div className="info-row">
-                <span className="label">Cole&apos;s attention:</span>
-                <span className="value">
-                  {HEAT_TIER_LABELS[debtInfo.heatTier]} ({debtInfo.heat}/
-                  {COLE_DEBT_CONFIG.HEAT_MAX})
-                </span>
-              </div>
-              <div className="info-row">
-                <span className="label">Next check-in:</span>
-                <span className="value">
-                  {daysUntilCheckpoint} days ·{' '}
-                  {debtInfo.paidSinceCheckpoint
-                    ? 'payment made'
-                    : 'no payment yet'}
-                </span>
-              </div>
-              <p className="finance-note">
-                Pay something before each check-in. Missing a check-in raises
-                Cole&apos;s attention, which raises withholding and interest.
-                Larger payments calm him faster.
-              </p>
-            </>
+            <p className="finance-note">
+              Pay something before each check-in. Missing a check-in raises
+              Cole&apos;s attention, which raises withholding and interest.
+              Larger payments calm him faster.
+            </p>
           )}
         </div>
 

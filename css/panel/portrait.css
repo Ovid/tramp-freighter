@@ -29,8 +29,15 @@
   border: 1px solid var(--color-primary);
 }
 
+/* The row's gap already spaces it */
+.portrait-row > .portrait-thumb {
+  margin-right: 0;
+}
+
 @media (max-width: 600px) {
-  .portrait-row {
+  /* Only full portraits stack; a thumbnail is small enough to stay beside
+     its text */
+  .portrait-row:has(> .portrait) {
     flex-direction: column;
     align-items: center;
   }

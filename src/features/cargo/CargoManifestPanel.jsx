@@ -15,6 +15,9 @@ import {
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import { formatCargoAge } from './cargoUtils';
 
 /**
@@ -143,6 +146,16 @@ export function CargoManifestPanel({ onClose }) {
                 return (
                   <div key={mission.id} className="cargo-manifest-item">
                     <div className="cargo-manifest-name">
+                      {/* Cole's associate has no passenger profile */}
+                      {mission.passenger?.type && (
+                        <Portrait
+                          src={getPortraitUrl(
+                            'narrative',
+                            `passenger_${mission.passenger.type}`
+                          )}
+                          className="portrait-thumb"
+                        />
+                      )}
                       {mission.passenger?.name || 'Unknown Passenger'}
                     </div>
                     <div className="cargo-manifest-details">

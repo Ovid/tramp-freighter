@@ -161,11 +161,8 @@ export function useEncounterOrchestration(
 
       // Failed negotiation escalates to combat — skip applying empty outcome
       if (outcome.escalate) {
-        setCurrentEncounter({
-          ...currentEncounter,
-          encounter: escalateEncounter(currentEncounter.encounter),
-        });
-
+        // The escalation itself waits for Continue, so the Outcome panel
+        // shows the pirate the player just negotiated with
         const displayOutcome = transformOutcomeForDisplay(
           outcome,
           currentEncounter.type,
@@ -205,6 +202,10 @@ export function useEncounterOrchestration(
   const handleOutcomeContinue = () => {
     if (encounterPhase === 'escalated_combat') {
       // Transition from negotiation failure to encounter panel with negotiate disabled
+      setCurrentEncounter({
+        ...currentEncounter,
+        encounter: escalateEncounter(currentEncounter.encounter),
+      });
       setEncounterOutcome(null);
       setEncounterPhase('initial');
       setCombatContext({ escalated: true });

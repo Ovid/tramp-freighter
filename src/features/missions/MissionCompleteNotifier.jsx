@@ -5,6 +5,8 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Modal } from '@components/Modal';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
 // Differs from every missions value, so the first render reads the set
@@ -75,11 +77,20 @@ export function MissionCompleteNotifier() {
       <div className="mission-complete-body">
         <p className="mission-complete-title">{current.title}</p>
         {current.type === 'passenger' && current.passenger && (
-          <div className="passenger-delivery-info">
-            <p>{current.passenger.name} disembarks.</p>
-            <div className="passenger-satisfaction">
-              Satisfaction: {current.passenger.satisfaction}% (
-              {getSatisfactionLabel(current.passenger.satisfaction)})
+          <div className="passenger-delivery-info portrait-row">
+            <Portrait
+              src={getPortraitUrl(
+                'narrative',
+                `passenger_${current.passenger.type}`
+              )}
+              className="portrait-thumb"
+            />
+            <div>
+              <p>{current.passenger.name} disembarks.</p>
+              <div className="passenger-satisfaction">
+                Satisfaction: {current.passenger.satisfaction}% (
+                {getSatisfactionLabel(current.passenger.satisfaction)})
+              </div>
             </div>
           </div>
         )}

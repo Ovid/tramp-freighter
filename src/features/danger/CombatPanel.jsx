@@ -8,6 +8,9 @@ import {
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
+
 /**
  * CombatPanel - React component for combat resolution
  *
@@ -108,19 +111,22 @@ export function CombatPanel({
         {/* Combat Status Section */}
         <div className="combat-section combat-status">
           <h3>Combat Status</h3>
-          <div className="combat-info">
-            <div className="combat-intensity">
-              <span className="intensity-label">Combat Intensity:</span>
-              <span
-                className={`intensity-value ${intensity}`}
-                style={{ color: intensityColor }}
-              >
-                {intensity.charAt(0).toUpperCase() + intensity.slice(1)}
-              </span>
-            </div>
-            <div className="combat-description">
-              {combat.description ||
-                'You are engaged in combat. Choose your tactical response carefully.'}
+          <div className="portrait-row">
+            <Portrait src={getPiratePortraitUrl(combat.threatLevel)} />
+            <div className="combat-info">
+              <div className="combat-intensity">
+                <span className="intensity-label">Combat Intensity:</span>
+                <span
+                  className={`intensity-value ${intensity}`}
+                  style={{ color: intensityColor }}
+                >
+                  {intensity.charAt(0).toUpperCase() + intensity.slice(1)}
+                </span>
+              </div>
+              <div className="combat-description">
+                {combat.description ||
+                  'You are engaged in combat. Choose your tactical response carefully.'}
+              </div>
             </div>
           </div>
         </div>

@@ -68,6 +68,14 @@ describe('MissionBoardPanel passenger rendering', () => {
     expect(screen.getByText('Scientist')).toBeInTheDocument();
   });
 
+  it("shows the passenger's portrait thumbnail", () => {
+    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    const { container } = render(<MissionBoardPanel onClose={vi.fn()} />);
+    expect(
+      container.querySelector('img.portrait-thumb')?.getAttribute('src')
+    ).toBe('/portraits/narrative/passenger_scientist.webp');
+  });
+
   it('should render passenger dialogue in quotes', () => {
     useGameEvent.mockReturnValue({ board: [passengerMission] });
     render(<MissionBoardPanel onClose={vi.fn()} />);

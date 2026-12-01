@@ -11,7 +11,7 @@ import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   getKarmaClass,
@@ -111,7 +111,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
         <div className="negotiation-section context-section">
           <h3>Situation</h3>
           <div className="portrait-row">
-            <Portrait src={getPortraitUrl('pirate', encounter.threatLevel)} />
+            <Portrait src={getPiratePortraitUrl(encounter.threatLevel)} />
             <div className="context-info">
               <div className="pirate-demand">
                 <span className="demand-label">Pirate Demand:</span>

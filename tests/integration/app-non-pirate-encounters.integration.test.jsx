@@ -189,6 +189,33 @@ describe('Non-Pirate Encounter Integration', () => {
     });
   });
 
+  it('shows the inspector again on the outcome of an inspection', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+
+    game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
+      type: 'inspection',
+      encounter: { id: 'insp_test_portrait', severity: 'routine' },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Cooperate'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
+    });
+    expect(
+      document.querySelector('#outcome-panel img.portrait')?.getAttribute('src')
+    ).toBe('/portraits/encounter/inspection.webp');
+  });
+
   describe('Mechanical failure encounter', () => {
     const hullBreachData = {
       type: 'mechanical_failure',

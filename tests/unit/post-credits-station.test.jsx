@@ -47,6 +47,22 @@ describe('PostCreditsStation', () => {
     expect(screen.getByText('Family')).toBeInTheDocument();
   });
 
+  it("shows Yumi's portrait thumbnail on her button", () => {
+    render(
+      <GameProvider game={game}>
+        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
+      </GameProvider>
+    );
+
+    const thumb = screen
+      .getByText('Yumi Tanaka')
+      .closest('button')
+      .querySelector('img.portrait-thumb');
+    expect(thumb?.getAttribute('src')).toBe(
+      '/portraits/npc/yumi_delta_pavonis.webp'
+    );
+  });
+
   it('updates the tier badge when rep changes while open', () => {
     render(
       <GameProvider game={game}>

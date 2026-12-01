@@ -580,6 +580,7 @@ export default function App({ devMode = false }) {
                     {viewMode === VIEW_MODES.ENCOUNTER && encounterOutcome && (
                       <OutcomePanel
                         outcome={encounterOutcome}
+                        encounter={currentEncounter}
                         onContinue={handleOutcomeContinue}
                         onClose={handleOutcomeContinue}
                       />

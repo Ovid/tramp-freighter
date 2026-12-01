@@ -199,6 +199,45 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('5 units')).toBeTruthy();
   });
 
+  it("shows each passenger's portrait thumbnail", () => {
+    mockMissions = {
+      active: [
+        {
+          id: 'p1',
+          type: 'passenger',
+          passenger: { name: 'Lady Rothschild', type: 'wealthy' },
+          requirements: { cargoSpace: 3, destination: 2 },
+        },
+      ],
+    };
+
+    const { container } = render(
+      <CargoManifestPanel onClose={defaultOnClose} />
+    );
+
+    expect(
+      container.querySelector('img.portrait-thumb')?.getAttribute('src')
+    ).toBe('/portraits/narrative/passenger_wealthy.webp');
+  });
+
+  it("shows no portrait for Cole's associate, who has no profile", () => {
+    mockMissions = {
+      active: [
+        {
+          id: 'cole_passenger',
+          type: 'passenger',
+          requirements: { cargoSpace: 5, destination: 2 },
+        },
+      ],
+    };
+
+    const { container } = render(
+      <CargoManifestPanel onClose={defaultOnClose} />
+    );
+
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('close button calls onClose', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 

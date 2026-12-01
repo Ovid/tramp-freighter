@@ -90,6 +90,24 @@ describe('Station Menu NPC Integration', () => {
       // Marcus Cole starts at -20 rep which is "Cold" tier
       expect(screen.getByText('Cold')).toBeInTheDocument();
     });
+
+    it("shows each NPC's portrait thumbnail on their button", () => {
+      act(() => {
+        game.updateLocation(0);
+      });
+
+      render(
+        <GameProvider game={game}>
+          <StationMenu onOpenPanel={() => {}} onUndock={() => {}} />
+        </GameProvider>
+      );
+
+      const thumb = screen
+        .getByText('Marcus Cole')
+        .closest('button')
+        .querySelector('img.portrait-thumb');
+      expect(thumb?.getAttribute('src')).toBe('/portraits/npc/cole_sol.webp');
+    });
   });
 
   describe('NPC selection and dialogue', () => {

@@ -33,6 +33,32 @@ describe('PavonisRun', () => {
     expect(screen.getByText('POINT OF NO RETURN')).toBeDefined();
   });
 
+  it('shows Tanaka beside the ship at the point of no return', () => {
+    const { container } = render(
+      <PavonisRun onComplete={onComplete} onCancel={onCancel} />
+    );
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/npc/tanaka_barnards.webp'
+    );
+  });
+
+  it('shows Tanaka only on the beat where she speaks over the comm', () => {
+    const { container } = render(
+      <PavonisRun onComplete={onComplete} onCancel={onCancel} />
+    );
+    fireEvent.click(screen.getByText("YES, I'M READY"));
+    expect(container.querySelector('img.portrait')).toBeNull();
+
+    fireEvent.click(screen.getByText('Continue'));
+    expect(screen.getByText(/Tanaka's voice crackles/)).toBeDefined();
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/npc/tanaka_barnards.webp'
+    );
+
+    fireEvent.click(screen.getByText('Continue'));
+    expect(container.querySelector('img.portrait')).toBeNull();
+  });
+
   it('cancel button calls onCancel', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     fireEvent.click(screen.getByText('NOT YET'));
