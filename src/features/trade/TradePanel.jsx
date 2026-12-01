@@ -64,7 +64,7 @@ export function TradePanel({ onClose }) {
     getCargoRemaining,
     recordVisitedPrices,
     getCurrentSystemPrices,
-    getSalePrice,
+    getStackSalePrice,
     dismissRestrictedHint,
   } = useTradeActions();
 
@@ -284,7 +284,7 @@ export function TradePanel({ onClose }) {
               <div className="cargo-empty">No cargo</div>
             ) : (
               safeCargo.map((stack, index) => {
-                const currentPrice = getSalePrice(index);
+                const currentPrice = getStackSalePrice(stack);
                 const profit = calculateProfit(stack, currentPrice);
 
                 let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
@@ -411,7 +411,7 @@ export function TradePanel({ onClose }) {
                   <div className="cargo-empty">No hidden cargo</div>
                 ) : (
                   safeHiddenCargo.map((stack, index) => {
-                    const currentPrice = currentSystemPrices[stack.good];
+                    const currentPrice = getStackSalePrice(stack);
                     const profit = calculateProfit(stack, currentPrice);
 
                     let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;

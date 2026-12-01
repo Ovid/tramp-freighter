@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 
 import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
@@ -37,6 +37,28 @@ describe("TradePanel with Zara's import bonus", () => {
 
     expect(
       screen.getByText(new RegExp(`Sell at: ${quoted} ₡/unit`))
+    ).toBeTruthy();
+  });
+
+  it('quotes the bonus price on an imported hidden stack', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'zara-panel' });
+    game.npcManager.getNPCState('osman_luyten').rep = 30; // Friendly
+    game.updateLocation(LUYTENS_STAR);
+    game.addUpgrade('smuggler_panels');
+    const stack = { good: 'tritium', qty: 2, buyPrice: 1, buySystem: SOL };
+    game.updateCargo([stack]);
+    game.updateHiddenCargo([{ ...stack, buyDate: 0 }]);
+    const quoted = game.getSalePrice(0);
+
+    render(<TradePanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(
+      within(document.getElementById('hidden-cargo-stacks')).getByText(
+        new RegExp(`Sell at: ${quoted} ₡/unit`)
+      )
     ).toBeTruthy();
   });
 

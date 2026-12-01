@@ -16,7 +16,7 @@ export function useTradeActions() {
       validateBuy: (goodType, quantity) => game.validateBuy(goodType, quantity),
       getMaxBuyQuantity: (goodType) => game.getMaxBuyQuantity(goodType),
       sellGood: (stackIndex, quantity) => game.sellGood(stackIndex, quantity),
-      getSalePrice: (stackIndex) => game.getSalePrice(stackIndex),
+      getStackSalePrice: (stack) => game.getStackSalePrice(stack),
       validateSell: (stackIndex, quantity) =>
         game.validateSell(stackIndex, quantity),
       getCargoUsed: () => game.getCargoUsed(),

@@ -180,7 +180,17 @@ export class TradingManager extends BaseManager {
    * @returns {number} Credits per unit, rounded down
    */
   getSalePrice(stackIndex) {
-    const stack = this.capabilities.getShipCargo()[stackIndex];
+    return this.getStackSalePrice(this.capabilities.getShipCargo()[stackIndex]);
+  }
+
+  /**
+   * getSalePrice for a stack held anywhere, so the hidden compartment can
+   * quote what its goods will earn once moved to the regular hold.
+   *
+   * @param {Object} stack - A cargo stack
+   * @returns {number} Credits per unit, rounded down
+   */
+  getStackSalePrice(stack) {
     const marketPrice = this.getCurrentSystemPrices()[stack.good];
     const imported =
       stack.buySystem !== undefined &&

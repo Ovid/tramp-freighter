@@ -30,7 +30,7 @@ vi.mock('../../src/hooks/useTradeActions', () => ({
     recordVisitedPrices: vi.fn(),
     dismissRestrictedHint: vi.fn(),
     // The cargo is empty, so no stack is priced
-    getSalePrice: () => undefined,
+    getStackSalePrice: () => undefined,
     getCurrentSystemPrices: () => ({
       food: 10,
       water: 8,

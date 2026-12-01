@@ -1461,6 +1461,10 @@ export class GameCoordinator {
     return this.tradingManager.getSalePrice(stackIndex);
   }
 
+  getStackSalePrice(stack) {
+    return this.tradingManager.getStackSalePrice(stack);
+  }
+
   // ========================================================================
   // REFUEL SYSTEM
   // ========================================================================
