@@ -36,7 +36,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     vi.restoreAllMocks();
   });
 
-  describe('passenger delay', () => {
+  describe('passenger satisfaction', () => {
     it('a day cost drops passenger satisfaction', () => {
       addPassenger(game, 'refugee');
       game.applyEncounterOutcome({ costs: { days: 2 } });
@@ -46,6 +46,18 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     it('a cost without days leaves satisfaction alone', () => {
       addPassenger(game, 'refugee');
       game.applyEncounterOutcome({ costs: { credits: 5 } });
+      expect(game.state.missions.active[0].passenger.satisfaction).toBe(50);
+    });
+
+    it('a combat-marked outcome frightens passengers with a safety weight', () => {
+      addPassenger(game, 'family');
+      game.applyEncounterOutcome({ costs: { hull: 10 }, combat: true });
+      expect(game.state.missions.active[0].passenger.satisfaction).toBe(44);
+    });
+
+    it('hull damage without the combat marker leaves satisfaction alone', () => {
+      addPassenger(game, 'family');
+      game.applyEncounterOutcome({ costs: { hull: 10 } });
       expect(game.state.missions.active[0].passenger.satisfaction).toBe(50);
     });
   });
