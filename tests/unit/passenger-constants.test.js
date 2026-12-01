@@ -51,9 +51,9 @@ describe('Passenger Constants', () => {
   it('should define satisfaction impacts', () => {
     expect(PASSENGER_CONFIG.SATISFACTION_IMPACTS).toBeDefined();
     const i = PASSENGER_CONFIG.SATISFACTION_IMPACTS;
-    expect(i.DELAY).toBe(10);
-    expect(i.COMBAT).toBe(15);
-    expect(i.LOW_LIFE_SUPPORT).toBe(5);
+    expect(i.DELAY).toBe(20);
+    expect(i.COMBAT).toBe(30);
+    expect(i.LOW_LIFE_SUPPORT).toBe(10);
     expect(i.LIFE_SUPPORT_THRESHOLD).toBe(50);
   });
 
