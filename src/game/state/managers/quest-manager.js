@@ -248,15 +248,21 @@ export class QuestManager extends BaseManager {
       if (daysSince < TANAKA_SUPPLY_CONFIG.COOLDOWN_DAYS) return false;
     }
 
-    const cargo = this.capabilities.getShipCargo();
-    for (const goodType of TANAKA_SUPPLY_CONFIG.GOODS) {
-      const total = cargo
-        .filter((c) => c.good === goodType)
-        .reduce((sum, c) => sum + c.qty, 0);
-      if (total >= TANAKA_SUPPLY_CONFIG.QUANTITY) return true;
-    }
+    return this.findSupplyGood() !== null;
+  }
 
-    return false;
+  // The first Tanaka supply good the hold has enough of, or null. Both the
+  // eligibility check and the donation use it, so they always agree.
+  findSupplyGood() {
+    const cargo = this.capabilities.getShipCargo();
+    return (
+      TANAKA_SUPPLY_CONFIG.GOODS.find(
+        (goodType) =>
+          cargo
+            .filter((c) => c.good === goodType)
+            .reduce((sum, c) => sum + c.qty, 0) >= TANAKA_SUPPLY_CONFIG.QUANTITY
+      ) ?? null
+    );
   }
 
   contributeSupply() {
@@ -264,22 +270,7 @@ export class QuestManager extends BaseManager {
       return { success: false, reason: 'Not eligible' };
     }
 
-    const cargo = this.capabilities.getShipCargo();
-
-    let goodToDonate = null;
-    for (const goodType of TANAKA_SUPPLY_CONFIG.GOODS) {
-      const total = cargo
-        .filter((c) => c.good === goodType)
-        .reduce((sum, c) => sum + c.qty, 0);
-      if (total >= TANAKA_SUPPLY_CONFIG.QUANTITY) {
-        goodToDonate = goodType;
-        break;
-      }
-    }
-
-    if (!goodToDonate) {
-      return { success: false, reason: 'No qualifying cargo' };
-    }
+    const goodToDonate = this.findSupplyGood();
 
     this.capabilities.removeCargoForMission(
       goodToDonate,
