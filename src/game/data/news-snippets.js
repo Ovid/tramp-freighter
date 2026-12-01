@@ -15,8 +15,10 @@ const NEWS_SIGN_OFF =
  * clues. When adding a snippet:
  * - A named system is never tied to prices, shortages, goods, piracy,
  *   inspections or danger; keep that news vague ("the outer colonies").
- * - Never mention Tanaka, Delta Pavonis, wormholes, or named NPCs (a test
- *   checks these words).
+ * - Name only systems the player can reach from Sol; news of a place they
+ *   can never visit is a tease.
+ * - Never mention Tanaka, Delta Pavonis, wormholes, or named NPCs.
+ * A test checks both rules.
  */
 export const NEWS_SNIPPETS = [
   '"...trade disputes continue between the inner and outer colonies. Commodity prices remain volatile..."',

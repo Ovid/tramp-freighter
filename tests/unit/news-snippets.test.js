@@ -5,6 +5,8 @@ import {
   buildNewsBroadcast,
 } from '../../src/game/data/news-snippets.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { getShortestPath } from '../../src/game/utils/wormhole-graph.js';
 
 /**
  * Feature: news feed. The newsfeed is flavor only, so it must not leak the
@@ -34,6 +36,19 @@ describe('NEWS_SNIPPETS', () => {
       const words = new Set(snippet.match(/[A-Za-z]+/g));
       for (const part of nameParts) {
         expect(words.has(part), `"${part}" in ${snippet}`).toBe(false);
+      }
+    }
+  });
+
+  it('names only systems the player can reach from Sol', () => {
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const star of STAR_DATA) {
+      const named = new RegExp(`\\b${escape(star.name)}\\b`);
+      for (const snippet of NEWS_SNIPPETS.filter((s) => named.test(s))) {
+        expect(
+          getShortestPath(0, star.id),
+          `${star.name} in ${snippet}`
+        ).not.toBeNull();
       }
     }
   });
