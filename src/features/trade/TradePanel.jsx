@@ -314,43 +314,17 @@ export function TradePanel({ onClose }) {
             ) : (
               safeCargo.map((stack, index) => {
                 const currentPrice = getStackSalePrice(stack);
-                const profit = calculateProfit(stack, currentPrice);
-
-                let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
-
-                if (
-                  stack.buySystem !== undefined &&
-                  stack.buyDate !== undefined
-                ) {
-                  const purchaseSystem = starData.find(
-                    (s) => s.id === stack.buySystem
-                  );
-
-                  const ageText = formatCargoAge(currentDay, stack.buyDate);
-                  const systemName = purchaseSystem
-                    ? purchaseSystem.name
-                    : 'Unknown System';
-                  detailsText += ` in ${systemName} (${ageText})`;
-                }
-
                 // Untagged mission cargo from old saves has no market price
                 const hasMarket = Number.isFinite(currentPrice);
-                const profitText = formatProfitText(currentPrice, profit);
 
                 return (
                   <div key={index} className="cargo-stack">
-                    <div className="stack-info">
-                      <div className="stack-name">
-                        <GoodIcon good={stack.good} />
-                        {formatCargoDisplayName(stack.good)}
-                      </div>
-                      <div className="stack-details">{detailsText}</div>
-                      {!stack.missionId && (
-                        <div className={`stack-profit ${profit.direction}`}>
-                          {profitText}
-                        </div>
-                      )}
-                    </div>
+                    <CargoStackInfo
+                      stack={stack}
+                      currentPrice={currentPrice}
+                      starData={starData}
+                      currentDay={currentDay}
+                    />
 
                     <div className="stack-actions">
                       {stack.missionId ? (
@@ -440,76 +414,74 @@ export function TradePanel({ onClose }) {
                 {safeHiddenCargo.length === 0 ? (
                   <div className="cargo-empty">No hidden cargo</div>
                 ) : (
-                  safeHiddenCargo.map((stack, index) => {
-                    const currentPrice = getStackSalePrice(stack);
-                    const profit = calculateProfit(stack, currentPrice);
+                  safeHiddenCargo.map((stack, index) => (
+                    <div key={index} className="cargo-stack">
+                      <CargoStackInfo
+                        stack={stack}
+                        currentPrice={getStackSalePrice(stack)}
+                        starData={starData}
+                        currentDay={currentDay}
+                      />
 
-                    let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
-
-                    if (
-                      stack.buySystem !== undefined &&
-                      stack.buyDate !== undefined
-                    ) {
-                      const purchaseSystem = starData.find(
-                        (s) => s.id === stack.buySystem
-                      );
-                      if (!purchaseSystem) {
-                        throw new Error(
-                          `Invalid hidden cargo stack: purchase system ID ${stack.buySystem} not found in star data`
-                        );
-                      }
-
-                      const ageText = formatCargoAge(currentDay, stack.buyDate);
-                      detailsText += ` in ${purchaseSystem.name} (${ageText})`;
-                    }
-
-                    const profitText = formatProfitText(currentPrice, profit);
-
-                    return (
-                      <div key={index} className="cargo-stack">
-                        <div className="stack-info">
-                          <div className="stack-name">
-                            <GoodIcon good={stack.good} />
-                            {formatCargoDisplayName(stack.good)}
-                          </div>
-                          <div className="stack-details">{detailsText}</div>
-                          {!stack.missionId && (
-                            <div className={`stack-profit ${profit.direction}`}>
-                              {profitText}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="stack-actions">
-                          <button
-                            className="transfer-btn"
-                            disabled={
-                              !validateMoveToRegular(
+                      <div className="stack-actions">
+                        <button
+                          className="transfer-btn"
+                          disabled={
+                            !validateMoveToRegular(
+                              index,
+                              Math.min(stack.qty, cargoRemaining)
+                            ).valid
+                          }
+                          onClick={() =>
+                            reportTrade(
+                              moveToRegularCargo(
                                 index,
                                 Math.min(stack.qty, cargoRemaining)
-                              ).valid
-                            }
-                            onClick={() =>
-                              reportTrade(
-                                moveToRegularCargo(
-                                  index,
-                                  Math.min(stack.qty, cargoRemaining)
-                                )
                               )
-                            }
-                          >
-                            Move to Regular
-                          </button>
-                        </div>
+                            )
+                          }
+                        >
+                          Move to Regular
+                        </button>
                       </div>
-                    );
-                  })
+                    </div>
+                  ))
                 )}
               </div>
             </div>
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A cargo stack's name, purchase details and sale outlook. The regular and
+ * hidden holds both render it, so the two lists cannot describe a stack
+ * differently.
+ */
+function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
+  let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
+  if (stack.buySystem !== undefined && stack.buyDate !== undefined) {
+    const purchaseSystem = starData.find((s) => s.id === stack.buySystem);
+    const systemName = purchaseSystem ? purchaseSystem.name : 'Unknown System';
+    detailsText += ` in ${systemName} (${formatCargoAge(currentDay, stack.buyDate)})`;
+  }
+  const profit = calculateProfit(stack, currentPrice);
+
+  return (
+    <div className="stack-info">
+      <div className="stack-name">
+        <GoodIcon good={stack.good} />
+        {formatCargoDisplayName(stack.good)}
+      </div>
+      <div className="stack-details">{detailsText}</div>
+      {!stack.missionId && (
+        <div className={`stack-profit ${profit.direction}`}>
+          {formatProfitText(currentPrice, profit)}
+        </div>
+      )}
     </div>
   );
 }
