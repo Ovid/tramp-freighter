@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { PASSENGER_CONFIG } from '@game/constants.js';
+import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 
 function addPassenger(game, type, satisfaction = 50) {
   game.state.missions.active.push({
@@ -218,5 +218,27 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       'cole_passenger_1'
     );
     expect(game.state.missions.failed).toContain('cole_passenger_1');
+  });
+
+  it('coleFavor accept starts the pending job', () => {
+    const finance = game.debtManager.getFinance();
+    const mission = game.debtManager.generateFavorMission();
+    finance.pendingFavor = { mission, mandatory: false };
+
+    game.applyEncounterOutcome({ rewards: { coleFavor: 'accept' } });
+
+    expect(game.state.missions.active.map((m) => m.id)).toContain(mission.id);
+  });
+
+  it('coleFavor decline raises heat and drops the pending job', () => {
+    const finance = game.debtManager.getFinance();
+    const mission = game.debtManager.generateFavorMission();
+    finance.pendingFavor = { mission, mandatory: false };
+    const heat = finance.heat;
+
+    game.applyEncounterOutcome({ rewards: { coleFavor: 'decline' } });
+
+    expect(finance.heat).toBe(heat + COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR);
+    expect(finance.pendingFavor).toBeNull();
   });
 });

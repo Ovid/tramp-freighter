@@ -36,6 +36,10 @@ export class OutcomeManager extends BaseManager {
     if (outcome.rewards) {
       const { rewards } = outcome;
 
+      if (rewards.coleFavor) {
+        caps.resolveColeFavor(rewards.coleFavor);
+      }
+
       if (rewards.credits) {
         caps.updateCredits(state.player.credits + rewards.credits);
       }

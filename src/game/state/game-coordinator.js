@@ -522,6 +522,10 @@ export class GameCoordinator {
       },
       failMissionById: (...args) =>
         this.missionManager.failMissionById(...args),
+      resolveColeFavor: (choice) =>
+        choice === 'accept'
+          ? this.debtManager.acceptFavor()
+          : this.debtManager.declineFavor(),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
