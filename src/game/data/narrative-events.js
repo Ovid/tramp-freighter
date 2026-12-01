@@ -744,14 +744,14 @@ export const NARRATIVE_EVENTS = [
         {
           text: 'Show them the cockpit.',
           next: null,
-          effects: { costs: {}, rewards: { passengerSatisfaction: 15 } },
+          effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
         },
         {
           text: 'Give them some snacks.',
           next: null,
           effects: {
             costs: { credits: 10 },
-            rewards: { passengerSatisfaction: 10 },
+            rewards: { passengerSatisfaction: 15 },
           },
         },
         {

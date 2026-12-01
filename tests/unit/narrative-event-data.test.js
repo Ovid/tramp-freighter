@@ -249,4 +249,24 @@ describe('Narrative Event Data', () => {
       expect(openers.size).toBeGreaterThan(1);
     });
   });
+
+  describe('passenger_family_children choices', () => {
+    const event = NARRATIVE_EVENTS.find(
+      (e) => e.id === 'passenger_family_children'
+    );
+    const choice = (text) => event.content.choices.find((c) => c.text === text);
+
+    // Free cockpit reaches the 60 band from 50; only paid snacks reach it
+    // from just below 50, after a drop.
+    it('snacks cost more and please more than the cockpit', () => {
+      expect(choice('Show them the cockpit.').effects).toEqual({
+        costs: {},
+        rewards: { passengerSatisfaction: 10 },
+      });
+      expect(choice('Give them some snacks.').effects).toEqual({
+        costs: { credits: 10 },
+        rewards: { passengerSatisfaction: 15 },
+      });
+    });
+  });
 });
