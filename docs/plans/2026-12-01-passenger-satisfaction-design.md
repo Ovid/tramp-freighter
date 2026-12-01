@@ -32,15 +32,21 @@ their type. It calls `markDirty()`, which it does not do today.
 |---|---|---|
 | delay | `OutcomeManager.applyCosts` | `costs.days > 0`: distress Respond (2 days) and Loot (1), engine "Call for help" (2), any future day cost |
 | delay | `RepairManager` emergency patch | always (3 days; it moves time forward outside the outcome path) |
-| combat | `OutcomeManager.apply` | the outcome carries a combat marker, which `CombatManager.resolveCombatChoice` sets when `costs.hull > 0` |
+| combat | `OutcomeManager.apply` | the outcome carries a combat marker, which `CombatManager.resolveCombatChoice` sets when `costs.hull > 0`, and `NegotiationManager.resolveCannotPayPirates` sets when its ship damage lands on the hull |
 | low life support | jump completion | life support below `LIFE_SUPPORT_THRESHOLD` (50) after the jump; once per jump |
 
 - **Delay is a flat drop per event**, whatever the number of days. Days are
   already felt through the deadline (fastest route + 3 days). The drop makes
   "help a stranger or keep your passenger happy" a real choice.
-- **Combat means pirate damage only.** Hull damage from customs (Flee) and a
-  mechanical hull breach does not count. Resolvers stay pure: combat marks the
-  outcome, and `OutcomeManager` applies the drop.
+- **Combat means pirate hull damage only.** That covers the combat choices
+  and the hull hit pirates deal when the player can't pay their demand. Hull
+  damage from customs (Flee) and a mechanical hull breach does not count, nor
+  does pirate damage to the engine or life support. Resolvers stay pure: the
+  resolver marks the outcome, and `OutcomeManager` applies the drop.
+- **Each hull-damage outcome drops once.** A failed flee followed by a fight
+  is two exchanges of fire and drops twice, with a toast after each; the
+  player's choice on the combat panel sits between them. No encounter path
+  produces more than two.
 - Only scientists and families have a safety weight, so combat (6 points)
   affects only them.
 
@@ -86,9 +92,15 @@ Drop sizes after doubling:
 
 | Choice | Cost | Satisfaction |
 |---|---|---|
-| Show them the cockpit. | free | +5 |
+| Show them the cockpit. | free | +10 |
 | Give them some snacks. | ₡10 | +15 |
 | Ignore it. | — | −5 |
+
+Neither choice should always win. From the starting 50, both reach the 60
+band (1.15× fare), so the free cockpit is the better pick. After a drop, at
+about 45 to 49, only snacks reaches 60, so it earns back its ₡10 (a family
+fare is at least ₡100). Satisfaction at 65 or more works the same way at the
+80 band (1.3×).
 
 ## Cleanup
 
@@ -108,6 +120,8 @@ TDD, one failing test at a time, in the existing test files:
 - Emergency patch drops once.
 - `resolveCombatChoice` marks outcomes with hull damage and only those; the
   marked outcome drops satisfaction when applied.
+- `resolveCannotPayPirates` marks its outcome when it damages the hull, and
+  not when it damages the engine or life support or kidnaps a passenger.
 - A jump drops below 50% life support, not at 50% or above.
 - `formatChoiceCosts`: credits, fuel, days, joined costs, empty for no costs
   or satisfaction-only costs.

@@ -783,3 +783,16 @@ Possible fix: offset the notification container below the panel header, or
 anchor it to a corner that no panel uses.
 
 Found during UAT of the NPC services branch.
+
+## Single-passenger narrative choices change every passenger's satisfaction
+
+`passenger_family_children` and `passenger_complaint_comfort` in
+`src/game/data/narrative-events.js` are about one passenger (the family, the
+complaining passenger), but their `passengerSatisfaction` effects go through
+`modifyAllPassengerSatisfaction`, which changes every active passenger. Giving
+the family's children snacks also pleases a business passenger aboard.
+
+Possible fix: a per-mission effect key that targets the passenger the event is
+about, if the per-trip difference matters.
+
+Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
