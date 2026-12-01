@@ -52,7 +52,11 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'role',
-    lines: ['Art Direction', 'Curtis "Ovid" Poe'],
+    lines: ['Art Director', 'Claude'],
+  },
+  {
+    type: 'role',
+    lines: ['Concept Art & Matte Paintings', 'ChatGPT'],
   },
   {
     type: 'role',
