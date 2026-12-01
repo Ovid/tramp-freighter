@@ -516,6 +516,15 @@ export class DebtManager extends BaseManager {
     };
   }
 
+  /** Heat from outside the debt itself, such as a failed mandatory favor. */
+  addHeat(delta) {
+    // With no debt there is no heat to raise; paying off resets it to 0
+    if (this.getDebt() === 0) return;
+    this.updateHeat(delta);
+    this.emitFinanceChanged();
+    this.capabilities.markDirty();
+  }
+
   modifyColeRep(delta) {
     this.capabilities.modifyRepRaw(
       COLE_DEBT_CONFIG.COLE_NPC_ID,

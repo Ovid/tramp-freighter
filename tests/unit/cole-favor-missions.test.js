@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { COLE_DEBT_CONFIG } from '@game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 const MAX_TRIES = 200;
@@ -23,5 +24,24 @@ describe('Cole favor missions', () => {
     const result = game.completeMission(mission.id);
 
     expect(result.success).toBe(true);
+  });
+
+  it('adds heat when a mandatory Cole job fails', () => {
+    const game = createRealGame();
+    const finance = game.debtManager.getFinance();
+    const heat = finance.heat;
+    game.state.missions.active.push({
+      id: 'cole_intimidation_1',
+      type: 'delivery',
+      source: 'cole',
+      mandatory: true,
+      requirements: { destination: 1, deadline: 21 },
+      deadlineDay: 0,
+    });
+    game.state.player.daysElapsed = 1;
+
+    game.checkMissionDeadlines();
+
+    expect(finance.heat).toBe(heat + COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
   });
 });

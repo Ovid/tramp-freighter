@@ -406,6 +406,7 @@
  *   NPC reputation (trust-modified)
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyColeRep
+ * @property {function(number): void} addColeHeat
  *   Direct Cole reputation delta (bypasses trust modifier)
  * @property {function(string, number): void} removeCargoForMission
  * @property {function(Array): void} updateCargo

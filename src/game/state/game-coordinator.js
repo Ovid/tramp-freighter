@@ -435,6 +435,7 @@ export class GameCoordinator {
       modifyKarma: (amount, reason) =>
         this.dangerManager.modifyKarma(amount, reason),
       modifyColeRep: (delta) => this.debtManager.modifyColeRep(delta),
+      addColeHeat: (delta) => this.debtManager.addHeat(delta),
       removeCargoForMission: (goodType, qty) =>
         this.shipManager.removeCargoForMission(goodType, qty),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),

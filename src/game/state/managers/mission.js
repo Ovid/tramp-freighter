@@ -389,6 +389,9 @@ export class MissionManager extends BaseManager {
     }
     if (mission.source === 'cole') {
       this.capabilities.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+      if (mission.mandatory) {
+        this.capabilities.addColeHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
+      }
     }
   }
 
