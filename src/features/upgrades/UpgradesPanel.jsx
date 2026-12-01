@@ -86,6 +86,10 @@ export function UpgradesPanel({ onClose }) {
       <div key={upgradeId} className="upgrade-card">
         <div className="upgrade-header">
           <div className="upgrade-name-container">
+            <Portrait
+              src={getPortraitUrl('icon', `upgrade_${upgradeId}`)}
+              className="portrait-thumb"
+            />
             <span className="upgrade-name">{upgrade.name}</span>
             {hasTradeoff && (
               <span className="upgrade-warning-symbol" aria-hidden="true">

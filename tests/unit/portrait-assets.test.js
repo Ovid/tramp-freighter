@@ -6,6 +6,7 @@ import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { determineThreatLevel } from '../../src/game/utils/danger-utils.js';
 import {
   PASSENGER_CONFIG,
+  SHIP_CONFIG,
   THREAT_LEVEL_CONFIG,
 } from '../../src/game/constants.js';
 
@@ -119,6 +120,17 @@ describe('portrait assets', () => {
     ['icon', 'job_failed'],
   ])('has art for %s/%s', (category, key) => {
     expect(portraitExists(category, key)).toBe(true);
+  });
+
+  it.each(Object.keys(SHIP_CONFIG.QUIRKS))('has an icon for quirk %s', (id) => {
+    expect(portraitExists('icon', `quirk_${id}`)).toBe(true);
+  });
+
+  it.each([
+    ...Object.keys(SHIP_CONFIG.UPGRADES),
+    ...Object.keys(SHIP_CONFIG.QUEST_UPGRADES),
+  ])('has an icon for upgrade %s', (id) => {
+    expect(portraitExists('icon', `upgrade_${id}`)).toBe(true);
   });
 
   it.each(OUTCOME_KEYS)('has a result scene for %s', (key) => {

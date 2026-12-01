@@ -157,9 +157,8 @@
   margin-bottom: 8px;
 }
 
-.quirk-icon {
-  font-size: var(--font-size-title);
-  color: #00ff88;
+.quirk-header > .portrait-thumb {
+  margin-right: 0;
 }
 
 .quirk-name {
