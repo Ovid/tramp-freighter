@@ -728,3 +728,12 @@ stage. Confirm whether it can. If it can't, the ≥ 60 variant is dead text; if
 it can, the epilogue should probably still mention her.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
+
+## Dev admin gear covers the credits Skip button
+
+During the end credits, the Dev Admin gear (bottom right) sits on top of the
+"Skip" button, so a real click on Skip opens the admin panel. Only matters
+when `.dev` is present, but it slows UAT of the credits. Moving the credits
+controls left, or hiding the gear during the credits, would fix it.
+
+Found during portrait UAT on 2026-12-01.
