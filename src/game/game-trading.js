@@ -439,56 +439,6 @@ export class TradingSystem {
   }
 
   /**
-   * Consolidates cargo into existing stack if same good and price, otherwise creates new stack
-   *
-   * @deprecated Use recordCargoPurchase for new code - this method is kept for backward compatibility
-   */
-  static addCargoStack(
-    cargo,
-    goodType,
-    quantity,
-    price,
-    systemId = null,
-    systemName = null,
-    day = null
-  ) {
-    // Stack consolidation: match on good type and price only
-    // Metadata (system, date) is preserved from the first purchase that created the stack
-    const existingStackIndex = cargo.findIndex(
-      (stack) => stack.good === goodType && stack.buyPrice === price
-    );
-
-    if (existingStackIndex !== -1) {
-      // Consolidate with existing stack - preserve original metadata
-      const updatedCargo = [...cargo];
-      updatedCargo[existingStackIndex] = {
-        ...updatedCargo[existingStackIndex],
-        qty: updatedCargo[existingStackIndex].qty + quantity,
-      };
-      return updatedCargo;
-    }
-
-    // Create new stack with metadata
-    const newStack = {
-      good: goodType,
-      qty: quantity,
-      buyPrice: price,
-    };
-
-    if (systemId !== null) {
-      newStack.buySystem = systemId;
-    }
-    if (systemName !== null) {
-      newStack.buySystemName = systemName;
-    }
-    if (day !== null) {
-      newStack.buyDate = day;
-    }
-
-    return [...cargo, newStack];
-  }
-
-  /**
    * Removes stack entirely if quantity reaches zero. Returns a new hold and a
    * new stack: holds in state have been announced, and subscribers keep them.
    */

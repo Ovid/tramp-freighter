@@ -58,6 +58,30 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     expect(game.state.ship.cargo[0].qty).toBe(8);
   });
 
+  it('salvage does not merge into a stack bought in another system', () => {
+    // ADR 0005: the buy system drives import bonuses, so it must stay true
+    game.state.player.currentSystem = 1;
+    game.updateCargo([
+      {
+        good: 'food',
+        qty: 5,
+        buyPrice: 50,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+      },
+    ]);
+
+    game.applyEncounterOutcome({
+      rewards: { cargo: [{ good: 'food', qty: 3, buyPrice: 50 }] },
+    });
+
+    expect(game.state.ship.cargo).toEqual([
+      expect.objectContaining({ qty: 5, buySystem: 0 }),
+      expect.objectContaining({ qty: 3, buySystem: 1 }),
+    ]);
+  });
+
   it('salvage stores plain stacks, not read-only views, for the stacks it leaves alone', () => {
     game.updateCargo([
       {

@@ -185,11 +185,12 @@ export class OutcomeManager extends BaseManager {
       }
 
       // Never into a mission stack: salvage there would be unsellable and
-      // removed with the mission
+      // removed with the mission. Never across buy systems (ADR 0005)
       const index = cargo.findIndex(
         (item) =>
           item.good === reward.good &&
           item.buyPrice === reward.buyPrice &&
+          item.buySystem === state.player.currentSystem &&
           !item.missionId
       );
       if (index >= 0) {
