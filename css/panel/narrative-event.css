@@ -56,9 +56,21 @@
   font-family: var(--font-family-mono);
   cursor: pointer;
   text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--grid-gap-medium);
   transition:
     background-color 0.2s,
     border-color 0.2s;
+}
+
+/* margin-left: auto keeps the tag right-aligned, also when it wraps under
+   the text on a narrow button. */
+#narrative-event-panel .event-choice-cost {
+  margin-left: auto;
+  font-size: var(--font-size-small);
+  opacity: 0.7;
 }
 
 #narrative-event-panel .event-choice-btn:hover {

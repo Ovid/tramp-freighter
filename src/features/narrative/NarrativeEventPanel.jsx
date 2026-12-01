@@ -5,6 +5,7 @@ import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
+import { formatChoiceCosts } from '@features/narrative/narrativeUtils.js';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -115,15 +116,19 @@ export function NarrativeEventPanel({ event, onClose }) {
           </div>
         </div>
         <div className="event-choices">
-          {content.choices.map((choice, i) => (
-            <button
-              key={i}
-              className="event-choice-btn"
-              onClick={() => handleChoice(choice)}
-            >
-              {choice.text}
-            </button>
-          ))}
+          {content.choices.map((choice, i) => {
+            const cost = formatChoiceCosts(choice.effects?.costs);
+            return (
+              <button
+                key={i}
+                className="event-choice-btn"
+                onClick={() => handleChoice(choice)}
+              >
+                <span>{choice.text}</span>
+                {cost && <span className="event-choice-cost">{cost}</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
