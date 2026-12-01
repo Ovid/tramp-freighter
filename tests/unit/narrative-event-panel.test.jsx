@@ -287,6 +287,35 @@ describe('NarrativeEventPanel', () => {
     expect(mockGSM.getEventById).toHaveBeenCalledWith('test-event-2');
   });
 
+  it('chains to an inline nextEvent without looking it up', () => {
+    mockGSM.getEventById.mockClear();
+    const event = makeEvent({
+      content: {
+        speaker: null,
+        text: ['First snippet.'],
+        choices: [
+          {
+            text: 'Keep listening.',
+            nextEvent: {
+              id: 'test-event-1',
+              content: {
+                text: ['Second snippet.'],
+                choices: [{ text: 'Switch it off.' }],
+              },
+            },
+          },
+        ],
+      },
+    });
+
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    fireEvent.click(screen.getByText('Keep listening.'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText('Second snippet.')).toBeInTheDocument();
+    expect(mockGSM.getEventById).not.toHaveBeenCalled();
+  });
+
   it('calls onClose when choice has next but the event is not found', () => {
     mockGSM.getEventById.mockReturnValue(null);
 

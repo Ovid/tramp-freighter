@@ -14,7 +14,8 @@ import '@css/panel/narrative-event.css';
  * NarrativeEventPanel — displays narrative events with text and choices.
  *
  * Handles event chains: when a choice has `next`, fetches the chained
- * event and re-renders without leaving the panel.
+ * event and re-renders without leaving the panel. A choice may instead
+ * carry the chained event inline as `nextEvent`.
  *
  * @param {Object} props
  * @param {Object} props.event - Narrative event object from EventEngine
@@ -61,13 +62,12 @@ export function NarrativeEventPanel({ event, onClose }) {
       // Persist narrative event state (fired, cooldowns, flags)
       game.markDirty();
 
-      // Chain to next event if specified
-      if (choice.next) {
-        const nextEvent = game.getEventById(choice.next);
-        if (nextEvent) {
-          setCurrentEvent(nextEvent);
-          return;
-        }
+      // Generated chains carry the next step inline; authored chains name it.
+      const nextEvent =
+        choice.nextEvent ?? (choice.next && game.getEventById(choice.next));
+      if (nextEvent) {
+        setCurrentEvent(nextEvent);
+        return;
       }
 
       // No chain — close the panel
