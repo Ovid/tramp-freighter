@@ -364,6 +364,34 @@ export class MissionManager extends BaseManager {
     return { success: true };
   }
 
+  /**
+   * Fails an active job: removes it and its cargo and applies every failure
+   * penalty. All three ways a job fails come here, so a penalty added once
+   * applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
+   * a batch emits once.
+   *
+   * @param {Object} mission - Active mission
+   * @param {string} reason - Logged with each reputation change
+   */
+  failMission(mission, reason) {
+    const missions = this.capabilities.getOwnState();
+    missions.active = missions.active.filter((m) => m.id !== mission.id);
+    missions.failed.push(mission.id);
+    if (mission.missionCargo) this.removeMissionCargo(mission.id);
+
+    const failure = mission.penalties?.failure ?? {};
+    for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
+      this.capabilities.modifyRep(npcId, amount, reason);
+    }
+    if (failure.karma) this.capabilities.modifyKarma(failure.karma, reason);
+    for (const [faction, amount] of Object.entries(failure.faction ?? {})) {
+      this.capabilities.modifyFactionRep(faction, amount, reason);
+    }
+    if (mission.source === 'cole') {
+      this.capabilities.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+    }
+  }
+
   checkMissionDeadlines() {
     const missions = this.capabilities.getOwnState();
     const currentDay = this.capabilities.getDaysElapsed();
@@ -377,46 +405,13 @@ export class MissionManager extends BaseManager {
     missions.active = remaining;
 
     for (const mission of expired) {
-      missions.failed.push(mission.id);
-
       // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
         title: mission.title,
         destination: mission.destination ? mission.destination.name : null,
       });
-
-      if (mission.missionCargo) {
-        this.removeMissionCargo(mission.id);
-      }
-
-      if (mission.penalties && mission.penalties.failure) {
-        if (mission.penalties.failure.rep) {
-          for (const [npcId, amount] of Object.entries(
-            mission.penalties.failure.rep
-          )) {
-            this.capabilities.modifyRep(npcId, amount, 'mission_fail');
-          }
-        }
-        if (mission.penalties.failure.karma) {
-          this.capabilities.modifyKarma(
-            mission.penalties.failure.karma,
-            'mission_fail'
-          );
-        }
-        if (mission.penalties.failure.faction) {
-          for (const [faction, amount] of Object.entries(
-            mission.penalties.failure.faction
-          )) {
-            this.capabilities.modifyFactionRep(faction, amount, 'mission_fail');
-          }
-        }
-      }
-
-      // Cole favor mission failure: direct rep penalty
-      if (mission.source === 'cole') {
-        this.capabilities.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
-      }
+      this.failMission(mission, 'mission_fail');
     }
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
