@@ -6,6 +6,9 @@ import { capitalizeFirst, pluralizeUnit } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import {
   formatRouteIndicator,
   getFeasibilityWarning,
@@ -78,11 +81,22 @@ export function MissionBoardPanel({ onClose }) {
               <div className="mission-details">
                 {mission.type === 'passenger' ? (
                   <>
-                    <div className="passenger-type">
-                      {capitalizeFirst(mission.passenger.type)}
-                    </div>
-                    <div className="passenger-dialogue">
-                      &ldquo;{mission.passenger.dialogue}&rdquo;
+                    <div className="portrait-row">
+                      <Portrait
+                        src={getPortraitUrl(
+                          'narrative',
+                          `passenger_${mission.passenger.type}`
+                        )}
+                        className="portrait-thumb"
+                      />
+                      <div>
+                        <div className="passenger-type">
+                          {capitalizeFirst(mission.passenger.type)}
+                        </div>
+                        <div className="passenger-dialogue">
+                          &ldquo;{mission.passenger.dialogue}&rdquo;
+                        </div>
+                      </div>
                     </div>
                     <div>
                       Space Required:{' '}
