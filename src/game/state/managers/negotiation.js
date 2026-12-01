@@ -387,6 +387,7 @@ export class NegotiationManager extends BaseManager {
       success: false,
       costs,
       rewards: {},
+      combat: targetSystem === 'hull',
       description: `You couldn't pay. Pirates damaged your ${targetSystem === 'lifeSupport' ? 'life support' : targetSystem} before leaving.`,
     };
   }

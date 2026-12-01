@@ -21,8 +21,8 @@ export class OutcomeManager extends BaseManager {
    * pay (it went onto the debt), and the titles of jobs that failed
    * because their cargo was lost.
    *
-   * @param {Object} outcome - { costs?, rewards? } from a resolver or a
-   *   narrative choice's effects
+   * @param {Object} outcome - { costs?, rewards?, combat? } from a resolver or
+   *   a narrative choice's effects; `combat: true` when pirates hit the hull
    * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[] }}
    */
   apply(outcome) {
@@ -63,6 +63,10 @@ export class OutcomeManager extends BaseManager {
       if (rewards.passengerSatisfaction) {
         caps.modifyAllPassengerSatisfaction(rewards.passengerSatisfaction);
       }
+    }
+
+    if (outcome.combat) {
+      caps.updatePassengerSatisfaction('combat');
     }
 
     caps.markDirty();
@@ -135,6 +139,9 @@ export class OutcomeManager extends BaseManager {
 
     if (costs.days) {
       caps.updateTime(state.player.daysElapsed + costs.days);
+      // One flat drop however many days: the deadline already charges for
+      // the days themselves.
+      caps.updatePassengerSatisfaction('delay');
     }
 
     if (costs.kidnappedPassengerId) {

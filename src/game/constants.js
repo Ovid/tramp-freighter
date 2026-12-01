@@ -719,9 +719,9 @@ export const PASSENGER_CONFIG = {
   },
 
   SATISFACTION_IMPACTS: {
-    DELAY: 10,
-    COMBAT: 15,
-    LOW_LIFE_SUPPORT: 5,
+    DELAY: 20,
+    COMBAT: 30,
+    LOW_LIFE_SUPPORT: 10,
     LIFE_SUPPORT_THRESHOLD: 50,
   },
 
@@ -1931,6 +1931,7 @@ export const EVENT_NAMES = Object.freeze({
 
   // Missions & quests
   MISSIONS_CHANGED: 'missionsChanged',
+  PASSENGER_SATISFACTION_CHANGED: 'passengerSatisfactionChanged',
   QUEST_CHANGED: 'questChanged',
   EXOTIC_MATTER_COLLECTED: 'exoticMatterCollected',
   EXOTIC_MATTER_ALREADY_SAMPLED: 'exoticMatterAlreadySampled',

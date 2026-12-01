@@ -227,6 +227,8 @@ export class GameCoordinator {
       beginJump: () => this.beginJump(),
       endJump: () => this.endJump(),
       completeJump: (systemId) => this.completeJump(systemId),
+      updatePassengerSatisfaction: (event) =>
+        this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
@@ -260,6 +262,8 @@ export class GameCoordinator {
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
       advanceTime: (newDays) => this.eventsManager.updateTime(newDays),
+      updatePassengerSatisfaction: (event) =>
+        this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
     this.dialogueManager = new DialogueManager({
@@ -520,6 +524,8 @@ export class GameCoordinator {
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
         this.modifyAllPassengerSatisfaction(...args),
+      updatePassengerSatisfaction: (event) =>
+        this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
     this.debtManager = new DebtManager({
@@ -1875,8 +1881,8 @@ export class GameCoordinator {
     return this.missionManager.failMissionsDueToCargoLoss();
   }
 
-  updatePassengerSatisfaction(missionId, event) {
-    return this.missionManager.updatePassengerSatisfaction(missionId, event);
+  updatePassengerSatisfaction(event) {
+    return this.missionManager.updatePassengerSatisfaction(event);
   }
 
   modifyAllPassengerSatisfaction(delta) {

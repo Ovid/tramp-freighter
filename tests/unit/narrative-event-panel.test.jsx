@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
 
 const mockGSM = {
@@ -45,6 +45,21 @@ describe('NarrativeEventPanel', () => {
   beforeEach(() => {
     onClose = vi.fn();
     mockGSM.applyEncounterOutcome.mockReturnValue({ salvageMessages: [] });
+  });
+
+  it('shows a choice cost inside its button', () => {
+    const event = makeEvent();
+    event.content.choices[0].effects = { costs: { credits: 10 }, rewards: {} };
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    const button = screen.getByRole('button', { name: /Accept the deal/ });
+    expect(within(button).getByText('₡10')).toBeInTheDocument();
+  });
+
+  it('shows no cost tag for a choice without effects', () => {
+    const { container } = render(
+      <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
+    );
+    expect(container.querySelector('.event-choice-cost')).toBeNull();
   });
 
   it('renders event text paragraphs', () => {
@@ -387,7 +402,9 @@ describe('NarrativeEventPanel', () => {
   // the station menu could still undock with this event on screen.
   it('moves keyboard focus to the first choice when shown', () => {
     render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
-    expect(screen.getByText('Accept the deal')).toHaveFocus();
+    expect(
+      screen.getByRole('button', { name: 'Accept the deal' })
+    ).toHaveFocus();
   });
 
   // The buttons are reused across steps, so focus would stay on whatever is
@@ -416,7 +433,9 @@ describe('NarrativeEventPanel', () => {
     render(<NarrativeEventPanel event={event} onClose={onClose} />);
     fireEvent.click(screen.getByText('Keep listening.'));
 
-    expect(screen.getByText('Switch it off.')).not.toHaveFocus();
+    expect(
+      screen.getByRole('button', { name: 'Switch it off.' })
+    ).not.toHaveFocus();
     expect(screen.getByText('Second snippet.').parentElement).toHaveFocus();
   });
 
@@ -427,8 +446,8 @@ describe('NarrativeEventPanel', () => {
         <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
       </>
     );
-    const first = screen.getByText('Accept the deal');
-    const last = screen.getByText('Walk away');
+    const first = screen.getByRole('button', { name: 'Accept the deal' });
+    const last = screen.getByRole('button', { name: 'Walk away' });
 
     last.focus();
     fireEvent.keyDown(last, { key: 'Tab' });

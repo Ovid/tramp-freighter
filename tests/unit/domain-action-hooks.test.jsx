@@ -63,7 +63,6 @@ function createMockGame() {
     refreshMissionBoard: vi.fn(),
     getActiveMissions: vi.fn(),
     getCompletableMissions: vi.fn(),
-    updatePassengerSatisfaction: vi.fn(),
     dismissMissionFailureNotice: vi.fn(),
     getQuestStage: vi.fn(),
     advanceQuest: vi.fn(),
@@ -398,7 +397,6 @@ describe('Domain Action Hooks', () => {
       'getActiveMissions',
       'getCompletableMissions',
       'refreshMissionBoard',
-      'updatePassengerSatisfaction',
       'validateAcceptMission',
     ];
 
@@ -442,15 +440,6 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useMissionActions(), { wrapper });
       result.current.getCompletableMissions();
       expect(mockGame.getCompletableMissions).toHaveBeenCalled();
-    });
-
-    it('delegates updatePassengerSatisfaction to game', () => {
-      const { result } = renderHook(() => useMissionActions(), { wrapper });
-      result.current.updatePassengerSatisfaction('m1', 'delay');
-      expect(mockGame.updatePassengerSatisfaction).toHaveBeenCalledWith(
-        'm1',
-        'delay'
-      );
     });
 
     it('delegates dismissMissionFailureNotice to game', () => {
@@ -630,7 +619,6 @@ describe('Domain Action Hooks', () => {
         'sellGood',
         'undock',
         'updateCredits',
-        'updatePassengerSatisfaction',
         'updateShipName',
         'validateAcceptMission',
         'validateBuy',

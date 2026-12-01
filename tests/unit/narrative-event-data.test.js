@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { PASSENGER_CONFIG } from '../../src/game/constants.js';
 
 describe('Narrative Event Data', () => {
   it('should export a non-empty array', () => {
@@ -66,7 +67,7 @@ describe('Narrative Event Data', () => {
       expect(dealChoice.effects.rewards.fuelMinimum).toBeGreaterThan(0);
     });
 
-    it('Deal costs half the local station price for the top-up, shown on the button', () => {
+    it('Deal costs half the local station price for the top-up', () => {
       // Ross 154 is a mid-range system: 3 credits per percent at the station.
       const ross154 = STAR_DATA.find((s) => s.name === 'Ross 154');
       const state = {
@@ -80,7 +81,7 @@ describe('Narrative Event Data', () => {
       // 11% at 3/% is 33 at the station; half is 16.5, rounded up.
       expect(deal.effects.costs.credits).toBe(17);
       expect(deal.effects.rewards.fuelMinimum).toBe(30);
-      expect(deal.text).toBe('"Deal." (₡17)');
+      expect(deal.text).toBe('"Deal."');
     });
   });
 
@@ -247,6 +248,48 @@ describe('Narrative Event Data', () => {
         )
       );
       expect(openers.size).toBeGreaterThan(1);
+    });
+  });
+
+  describe('passenger_family_children choices', () => {
+    const event = NARRATIVE_EVENTS.find(
+      (e) => e.id === 'passenger_family_children'
+    );
+    const choice = (text) => event.content.choices.find((c) => c.text === text);
+
+    // Free cockpit reaches the 60 band from 50; only paid snacks reach it
+    // from just below 50, after a drop.
+    it('snacks cost more and please more than the cockpit', () => {
+      expect(choice('Show them the cockpit.').effects).toEqual({
+        costs: {},
+        rewards: { passengerSatisfaction: 10 },
+      });
+      expect(choice('Give them some snacks.').effects).toEqual({
+        costs: { credits: 10 },
+        rewards: { passengerSatisfaction: 18 },
+      });
+    });
+
+    // A delay is the biggest single drop a family takes, so snacks must lift
+    // even that back to the 60 band; the cockpit must not.
+    it('after a delay drop only snacks reaches the 60 band for a family', () => {
+      const { INITIAL_SATISFACTION, TYPES, SATISFACTION_IMPACTS } =
+        PASSENGER_CONFIG;
+      const { SATISFIED } = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
+      const afterDelay =
+        INITIAL_SATISFACTION -
+        Math.round(
+          SATISFACTION_IMPACTS.DELAY * TYPES.family.satisfactionWeights.speed
+        );
+      const reward = (text) =>
+        choice(text).effects.rewards.passengerSatisfaction;
+
+      expect(
+        afterDelay + reward('Give them some snacks.')
+      ).toBeGreaterThanOrEqual(SATISFIED);
+      expect(afterDelay + reward('Show them the cockpit.')).toBeLessThan(
+        SATISFIED
+      );
     });
   });
 });

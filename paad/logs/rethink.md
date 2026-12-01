@@ -635,3 +635,62 @@ focus to the body.
   `!missionId`, a section wrapped in `length > 0 &&`), not only "last row".
 - Check whether tests mock the action that would change the list; a mocked
   action means no test can catch shift or unmount bugs.
+
+## 2026-12-01 — Combat drop per outcome vs per encounter (pushback 2/2, passenger satisfaction design)
+
+**Verdict:** Lucky, with one wrong detail. The recommendation (one drop per
+hull-damage outcome, documented) holds: an encounter tops out at two
+hull-damage outcomes (failed initial flee, then any combat-phase hull outcome;
+the escalated-negotiation route reaches the same two). But the pushback
+asserted the "max two" and "back to back toasts" claims without tracing every
+path. The toasts are not back to back: a player decision on the combat panel
+always sits between them.
+
+**Missed by the option set:** pirate damage that does not go through
+`resolveCombatChoice`. When the player can't pay a pirate demand,
+`resolveCannotPayPirates` (`negotiation.js:331`) either kidnaps a passenger
+(chance = type's `KIDNAP_WEIGHTS`) or damages a random system, hull one time in
+three. A spec that defines "combat means pirate damage" but places the marker
+only in `resolveCombatChoice` leaves that hit unmarked.
+
+**Guidance for future sessions:**
+
+- When a spec says "X means <category>" and places the hook in one function,
+  grep for every producer of the category (here: every `costs.hull` from a
+  pirate path), not just the function the spec names.
+- Before claiming a per-event count ("at most two", "fires twice"), trace each
+  UI phase transition in the orchestration hook, including escalation and
+  close buttons.
+- Don't describe UI timing ("back to back") without checking whether a player
+  action sits between the two events.
+
+## 2026-12-01 — new-images.md: where to compute the encounter-outcome image key
+
+**Decision under review:** pushback on `docs/new-images.md` Tier 3 recommended
+computing an `outcomeKey` in `transformOutcomeForDisplay`, because the brief's
+claim that keys come from `encounterType` + `choiceMade` + `success` fails for
+can't-pay (kidnap vs ship damage) and cooperate (fined vs clean).
+
+**Verdict:** Sound on the two collisions (read in code before recommending);
+Lucky on the recommendation's coverage — the rest of the table was taken from
+the brief unchecked, and it was wrong in three more places.
+
+**Missed by the option set:**
+
+- `choiceMade` is the UI button string, not the resolver choice.
+  `useEncounterOrchestration.js` maps `flee` → `evasive` for the resolver but
+  passes `'flee'` to the transform on three of four evasive routes.
+- `surrender` resolves as `accept_demand` (`game-coordinator.js:1827`) and
+  reaches the panel as `choiceMade: 'surrender'`.
+- The dev-admin OutcomePanel preview (`panelPreviewData.js`) bypasses the
+  transform, so it needs the key in its fixture.
+
+**Guidance for future sessions:**
+
+- A display-layer field named after a game concept (`choiceMade`) may carry the
+  UI's vocabulary, not the game's. Trace the value from the click to the panel
+  before treating it as a key.
+- When a doc maps (type, choice, result) to something, check every row against
+  the resolvers, not only the rows that looked suspicious.
+- Find every renderer of a panel (including dev previews), not only every
+  caller of its data transform.

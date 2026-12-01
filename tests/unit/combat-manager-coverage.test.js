@@ -293,6 +293,27 @@ describe('CombatManager coverage', () => {
   });
 
   describe('resolveCombatChoice', () => {
+    it('marks an outcome that damaged the hull as combat', () => {
+      vi.spyOn(manager, 'resolveReturnFire').mockReturnValue({
+        success: true,
+        costs: { hull: 10 },
+        rewards: {},
+      });
+      const result = manager.resolveCombatChoice(
+        { strengthModifier: 0 },
+        'return_fire'
+      );
+      expect(result.combat).toBe(true);
+    });
+
+    it('does not mark dumping cargo as combat', () => {
+      const result = manager.resolveCombatChoice(
+        { strengthModifier: 0 },
+        'dump_cargo'
+      );
+      expect(result.combat).toBeUndefined();
+    });
+
     it('throws for unknown choice', () => {
       expect(() =>
         manager.resolveCombatChoice({ strengthModifier: 0 }, 'bribe')

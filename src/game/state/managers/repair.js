@@ -316,6 +316,7 @@ export class RepairManager extends BaseManager {
       this.capabilities.getDaysElapsed() +
         REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY
     );
+    this.capabilities.updatePassengerSatisfaction('delay');
 
     this.capabilities.markDirty();
     return { success: true, reason: null };

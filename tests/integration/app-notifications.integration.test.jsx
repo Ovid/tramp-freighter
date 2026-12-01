@@ -265,6 +265,28 @@ describe('App Notification Integration', () => {
     });
   });
 
+  describe('Passenger satisfaction feedback', () => {
+    it.each([
+      ['delay', /Your passengers are unhappy about the delay\./],
+      ['combat', /The fighting frightened your passengers\./],
+      [
+        'low_life_support',
+        /Your passengers are uncomfortable\. Life support is low\./,
+      ],
+      ['happier', /Your passengers are happier\./],
+      ['less_happy', /Your passengers are less happy\./],
+    ])('shows a toast for %s', async (reason, message) => {
+      renderApp();
+      await navigateToOrbit();
+
+      game.emit(EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED, { reason });
+
+      await waitFor(() => {
+        expect(screen.getByText(message)).toBeInTheDocument();
+      });
+    });
+  });
+
   describe('Dev admin button', () => {
     it('is absent in orbit when devMode is false', async () => {
       render(

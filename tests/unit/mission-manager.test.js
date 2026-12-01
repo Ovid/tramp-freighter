@@ -4,6 +4,7 @@ import {
   PASSENGER_CONFIG,
   COLE_DEBT_CONFIG,
   MISSION_CONFIG,
+  EVENT_NAMES,
 } from '../../src/game/constants.js';
 
 describe('MissionManager', () => {
@@ -460,88 +461,91 @@ describe('MissionManager', () => {
   });
 
   describe('updatePassengerSatisfaction', () => {
-    it('reduces satisfaction for delay event', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'p1',
-          type: 'passenger',
-          passenger: {
-            satisfaction: 80,
-            satisfactionWeights: { speed: 1, safety: 0.5, comfort: 0.8 },
-          },
+    const passenger = (id, type, satisfaction = 50) => ({
+      id,
+      type: 'passenger',
+      passenger: {
+        type,
+        satisfaction,
+        satisfactionWeights: {
+          ...PASSENGER_CONFIG.TYPES[type].satisfactionWeights,
         },
+      },
+    });
+
+    it('drops every passenger by impact times their weight', () => {
+      gsm.state.missions.active = [
+        passenger('p1', 'refugee'),
+        passenger('p2', 'wealthy'),
+        { id: 'm1', type: 'delivery', requirements: {} },
       ];
-      gsm.missionManager.updatePassengerSatisfaction('p1', 'delay');
-      expect(gsm.state.missions.active[0].passenger.satisfaction).toBeLessThan(
-        80
+
+      gsm.missionManager.updatePassengerSatisfaction('delay');
+
+      expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(34);
+      expect(gsm.state.missions.active[1].passenger.satisfaction).toBe(44);
+      expect(gsm.state.missions.active[2]).toEqual({
+        id: 'm1',
+        type: 'delivery',
+        requirements: {},
+      });
+    });
+
+    it('drops only passengers with a safety weight on combat', () => {
+      gsm.state.missions.active = [
+        passenger('p1', 'business'),
+        passenger('p2', 'family'),
+      ];
+      gsm.missionManager.updatePassengerSatisfaction('combat');
+      expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(50);
+      expect(gsm.state.missions.active[1].passenger.satisfaction).toBe(44);
+    });
+
+    it('drops by comfort on low life support', () => {
+      gsm.state.missions.active = [passenger('p1', 'wealthy')];
+      gsm.missionManager.updatePassengerSatisfaction('low_life_support');
+      expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(43);
+    });
+
+    it('clamps at 0', () => {
+      gsm.state.missions.active = [passenger('p1', 'refugee', 5)];
+      gsm.missionManager.updatePassengerSatisfaction('delay');
+      expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(0);
+    });
+
+    it('throws a descriptive error for an unknown event', () => {
+      expect(() =>
+        gsm.missionManager.updatePassengerSatisfaction('dealy')
+      ).toThrow('Unknown passenger satisfaction event: dealy');
+    });
+
+    it('marks the save dirty', () => {
+      gsm.state.missions.active = [passenger('p1', 'refugee')];
+      const markDirty = vi.spyOn(gsm, 'markDirty');
+      gsm.missionManager.updatePassengerSatisfaction('delay');
+      expect(markDirty).toHaveBeenCalled();
+    });
+
+    it('emits passengerSatisfactionChanged with the reason', () => {
+      gsm.state.missions.active = [passenger('p1', 'refugee')];
+      const seen = [];
+      gsm.subscribe(EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED, (d) =>
+        seen.push(d)
       );
+      gsm.missionManager.updatePassengerSatisfaction('delay');
+      expect(seen).toEqual([{ reason: 'delay' }]);
     });
 
-    it('reduces satisfaction for combat event', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'p1',
-          type: 'passenger',
-          passenger: {
-            satisfaction: 80,
-            satisfactionWeights: { speed: 1, safety: 1, comfort: 0.5 },
-          },
-        },
-      ];
-      gsm.missionManager.updatePassengerSatisfaction('p1', 'combat');
-      expect(gsm.state.missions.active[0].passenger.satisfaction).toBeLessThan(
-        80
+    it('emits nothing and leaves the save clean when no passenger changed', () => {
+      gsm.state.missions.active = [passenger('p1', 'business')];
+      const seen = [];
+      gsm.subscribe(EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED, (d) =>
+        seen.push(d)
       );
-    });
-
-    it('reduces satisfaction for low_life_support event', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'p1',
-          type: 'passenger',
-          passenger: {
-            satisfaction: 80,
-            satisfactionWeights: { speed: 0, safety: 0, comfort: 1 },
-          },
-        },
-      ];
-      gsm.missionManager.updatePassengerSatisfaction('p1', 'low_life_support');
-      expect(gsm.state.missions.active[0].passenger.satisfaction).toBeLessThan(
-        80
-      );
-    });
-
-    it('does nothing for non-passenger mission', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'delivery',
-          requirements: { destination: 0 },
-        },
-      ];
-      gsm.missionManager.updatePassengerSatisfaction('m1', 'delay');
-    });
-
-    it('does nothing for unknown mission', () => {
-      gsm.state.missions.active = [];
-      gsm.missionManager.updatePassengerSatisfaction('unknown', 'delay');
-    });
-
-    it('clamps satisfaction at 0', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'p1',
-          type: 'passenger',
-          passenger: {
-            satisfaction: 1,
-            satisfactionWeights: { speed: 10, safety: 10, comfort: 10 },
-          },
-        },
-      ];
-      gsm.missionManager.updatePassengerSatisfaction('p1', 'combat');
-      expect(
-        gsm.state.missions.active[0].passenger.satisfaction
-      ).toBeGreaterThanOrEqual(0);
+      const markDirty = vi.spyOn(gsm, 'markDirty');
+      gsm.missionManager.updatePassengerSatisfaction('combat');
+      expect(seen).toEqual([]);
+      expect(markDirty).not.toHaveBeenCalled();
     });
   });
 
@@ -571,6 +575,19 @@ describe('MissionManager', () => {
       ];
       gsm.missionManager.modifyAllPassengerSatisfaction(-20);
       expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(0);
+    });
+
+    it('reports happier or less happy', () => {
+      gsm.state.missions.active = [
+        { id: 'p1', type: 'passenger', passenger: { satisfaction: 50 } },
+      ];
+      const seen = [];
+      gsm.subscribe(EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED, (d) =>
+        seen.push(d.reason)
+      );
+      gsm.missionManager.modifyAllPassengerSatisfaction(10);
+      gsm.missionManager.modifyAllPassengerSatisfaction(-5);
+      expect(seen).toEqual(['happier', 'less_happy']);
     });
   });
 

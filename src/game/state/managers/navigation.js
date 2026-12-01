@@ -2,6 +2,7 @@ import {
   DOCKING_CONFIG,
   EVENT_NAMES,
   INTELLIGENCE_CONFIG,
+  PASSENGER_CONFIG,
 } from '@game/constants.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
@@ -79,6 +80,7 @@ export class NavigationManager extends BaseManager {
       return { success: false, reason: validation.reason };
     }
 
+    let degraded;
     this.capabilities.beginJump();
     try {
       this.capabilities.updateFuel(ship.fuel - validation.fuelCost);
@@ -88,7 +90,7 @@ export class NavigationManager extends BaseManager {
       this.updateLocation(targetSystemId);
       this.capabilities.setPendingArrival(true);
 
-      const degraded = NavigationSystem.applyJumpDegradation(
+      degraded = NavigationSystem.applyJumpDegradation(
         ship,
         validation.jumpTime,
         applyQuirkModifiers,
@@ -103,6 +105,12 @@ export class NavigationManager extends BaseManager {
       );
     } finally {
       this.capabilities.endJump();
+    }
+    if (
+      degraded.lifeSupport <
+      PASSENGER_CONFIG.SATISFACTION_IMPACTS.LIFE_SUPPORT_THRESHOLD
+    ) {
+      this.capabilities.updatePassengerSatisfaction('low_life_support');
     }
     this.capabilities.completeJump(targetSystemId);
 
