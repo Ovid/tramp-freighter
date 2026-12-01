@@ -595,6 +595,13 @@ function isValidFinance(finance) {
     if (key === 'borrowedThisPeriod' || key === 'debtClearedBonusGiven')
       return typeof value === 'boolean';
     if (key === 'lastBorrowDay') return value === null || isNumber(value);
+    if (key === 'pendingFavor')
+      return (
+        value === null ||
+        (isPlainObject(value) &&
+          isPlainObject(value.mission) &&
+          typeof value.mandatory === 'boolean')
+      );
     return isNumber(value);
   });
 }
