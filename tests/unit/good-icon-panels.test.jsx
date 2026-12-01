@@ -1,20 +1,26 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/react';
 import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
 import { CargoManifestPanel } from '@features/cargo/CargoManifestPanel.jsx';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { InfoBrokerPanel } from '@features/info-broker/InfoBrokerPanel.jsx';
 import { ActiveMissions } from '@features/hud/ActiveMissions.jsx';
+import { SystemPanel } from '@features/navigation/SystemPanel.jsx';
 import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
 import { TradePanel } from '@features/trade/TradePanel.jsx';
-import { createWrapper } from '../react-test-utils.jsx';
+import { GameProvider } from '@context/GameContext.jsx';
+import { StarmapProvider } from '@context/StarmapContext.jsx';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 const srcs = (root) =>
   [...root.querySelectorAll('img')].map((img) => img.getAttribute('src'));
 
 describe('good icons in panels', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
   it('Trade shows an icon for each market good and cargo stack', () => {
     const game = createRealGame();
@@ -153,6 +159,33 @@ describe('good icons in panels', () => {
     render(<ActiveMissions />, { wrapper: createWrapper(game) });
     expect(srcs(document.body)).toContain(
       '/portraits/icon/commodity_tritium.webp'
+    );
+  });
+
+  it('System Info shows the event scene on a connection row', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.ship.upgrades.push('advanced_sensors');
+    vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue({
+      type: 'festival',
+      systemId: 1,
+      endDay: 999,
+    });
+
+    render(
+      <GameProvider game={game}>
+        <StarmapProvider value={noopStarmap}>
+          <SystemPanel
+            viewingSystemId={game.state.player.currentSystem}
+            onClose={() => {}}
+            onJumpStart={() => {}}
+            onJumpComplete={() => {}}
+          />
+        </StarmapProvider>
+      </GameProvider>
+    );
+
+    expect(srcs(document.body)).toContain(
+      '/portraits/scene/event_festival.webp'
     );
   });
 });
