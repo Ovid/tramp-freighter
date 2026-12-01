@@ -22,6 +22,11 @@
   margin-bottom: var(--section-gap);
 }
 
+/* Focused only so a chained step is read out; it is not a control. */
+#narrative-event-panel .event-text:focus {
+  outline: none;
+}
+
 #narrative-event-panel .event-text p {
   margin-bottom: var(--grid-gap-medium);
   line-height: 1.6;

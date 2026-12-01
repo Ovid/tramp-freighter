@@ -390,6 +390,36 @@ describe('NarrativeEventPanel', () => {
     expect(screen.getByText('Accept the deal')).toHaveFocus();
   });
 
+  // The buttons are reused across steps, so focus would stay on whatever is
+  // now first: on the newsfeed's last step, "Switch it off." A repeated Enter
+  // would close the panel before the player saw the new text.
+  it('moves focus to the new text when a choice chains to another step', () => {
+    const event = makeEvent({
+      content: {
+        speaker: null,
+        text: ['First snippet.'],
+        choices: [
+          {
+            text: 'Keep listening.',
+            nextEvent: {
+              id: 'test-event-1',
+              content: {
+                text: ['Second snippet.'],
+                choices: [{ text: 'Switch it off.' }],
+              },
+            },
+          },
+        ],
+      },
+    });
+
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    fireEvent.click(screen.getByText('Keep listening.'));
+
+    expect(screen.getByText('Switch it off.')).not.toHaveFocus();
+    expect(screen.getByText('Second snippet.').parentElement).toHaveFocus();
+  });
+
   it('keeps Tab inside the dialog, even when focus has escaped it', () => {
     render(
       <>
