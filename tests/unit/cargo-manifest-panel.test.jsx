@@ -113,6 +113,29 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByRole('button', { name: 'Jettison Ore' })).toBeTruthy();
   });
 
+  it('moves focus to the quantity when the jettison form opens', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Grain' }));
+
+    expect(document.activeElement).toBe(
+      screen.getByLabelText('Units to jettison')
+    );
+  });
+
+  it('returns focus to the jettison button on cancel', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Grain' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Jettison Grain' })
+    );
+  });
+
   it('jettisons the chosen quantity after an inline confirm', () => {
     mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10, buySystem: 0 }];
     render(<CargoManifestPanel onClose={defaultOnClose} />);

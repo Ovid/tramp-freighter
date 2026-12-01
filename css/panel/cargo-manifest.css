@@ -147,6 +147,11 @@
   border-top: 1px solid rgba(0, 255, 136, 0.3);
 }
 
+.cargo-manifest-item .action-btn {
+  width: auto;
+  padding: 4px 12px;
+}
+
 .cargo-manifest-item .jettison-btn {
   margin-top: 10px;
 }
@@ -163,6 +168,11 @@
 .jettison-confirm input {
   width: 5em;
   margin-left: 6px;
+  padding: 4px;
+  background: var(--bg-button);
+  color: #00ff88;
+  border: 1px solid rgba(0, 255, 136, 0.5);
+  font-family: 'Courier New', monospace;
 }
 
 .jettison-confirm [role='alert'] {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
 import {
@@ -28,12 +28,24 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
   const [open, setOpen] = useState(false);
   const [qty, setQty] = useState(maxQty);
   const [error, setError] = useState(null);
+  const inputRef = useRef(null);
+  const buttonRef = useRef(null);
+  const wasOpen = useRef(false);
+
+  // Swapping the button for the form, or back, would drop keyboard focus to
+  // the page body. wasOpen keeps the first render from taking focus.
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+    else if (wasOpen.current) buttonRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   if (!open) {
     return (
       <button
+        ref={buttonRef}
         type="button"
-        className="jettison-btn"
+        className="action-btn secondary jettison-btn"
         aria-label={`Jettison ${goodName}`}
         onClick={() => {
           setQty(maxQty);
@@ -65,6 +77,7 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
       <label>
         Units to jettison
         <input
+          ref={inputRef}
           type="number"
           min={1}
           max={maxQty}
@@ -72,8 +85,14 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
           onChange={(e) => setQty(Number(e.target.value))}
         />
       </label>
-      <button type="submit">Confirm jettison</button>
-      <button type="button" onClick={() => setOpen(false)}>
+      <button type="submit" className="action-btn">
+        Confirm jettison
+      </button>
+      <button
+        type="button"
+        className="action-btn secondary"
+        onClick={() => setOpen(false)}
+      >
         Cancel
       </button>
       {error && <div role="alert">{error}</div>}
