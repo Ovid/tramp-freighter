@@ -252,7 +252,8 @@ export class NavigationManager extends BaseManager {
     const { paid, addedToDebt } = this.capabilities.chargeStationFee(fee);
     // baseFee lets the notice tell a real saving from one rounding swallowed
     const baseFee = DOCKING_CONFIG.FEES[zone];
-    return { fee, baseFee, discount, npcName, paid, addedToDebt, gift: null };
+    const gift = this.capabilities.giveArrivalGift(currentSystem);
+    return { fee, baseFee, discount, npcName, paid, addedToDebt, gift };
   }
 
   /**

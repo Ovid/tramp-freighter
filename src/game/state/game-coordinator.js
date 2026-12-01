@@ -181,6 +181,7 @@ export class GameCoordinator {
       checkAchievements: () => this.achievementsManager.checkAchievements(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
+      starData: this.starData,
     });
     this.navigationManager = new NavigationManager({
       getOwnState: () => ({
@@ -198,6 +199,7 @@ export class GameCoordinator {
       getBestServiceDiscount: (serviceType) =>
         this.getBestServiceDiscount(serviceType),
       chargeStationFee: (fee) => this.debtManager.chargeStationFee(fee),
+      giveArrivalGift: (systemId) => this.npcManager.giveOkonkwoGift(systemId),
       setCurrentSystemPrices: (prices) =>
         this.tradingManager.setCurrentSystemPrices(prices),
       getDaysElapsed: () => this.state.player.daysElapsed,

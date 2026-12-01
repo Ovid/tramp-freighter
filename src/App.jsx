@@ -31,7 +31,7 @@ import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
-import { EVENT_NAMES } from './game/constants.js';
+import { EVENT_NAMES, NOTIFICATION_CONFIG } from './game/constants.js';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
@@ -260,6 +260,9 @@ export default function App({ devMode = false }) {
       const { arrival } = game.dock();
       const notices = describeArrival(arrival);
       if (showInfo && notices.fee) showInfo(notices.fee);
+      if (showInfo && notices.gift) {
+        showInfo(notices.gift, NOTIFICATION_CONFIG.ARRIVAL_GIFT_DURATION);
+      }
       setViewMode(VIEW_MODES.STATION);
       // On mobile, dismiss the system panel since fullscreen panels can't
       // coexist. Desktop keeps it open (there's room for both).

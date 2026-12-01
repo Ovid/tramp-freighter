@@ -994,6 +994,7 @@ export const NOTIFICATION_CONFIG = {
   DEFAULT_ERROR_DURATION: 3000, // milliseconds
   DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
   RUMOR_ALERT_DURATION: 3000, // milliseconds
+  ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
 };
 
 /**
@@ -1223,6 +1224,35 @@ export const NPC_BENEFITS_CONFIG = {
 // busiest and charge most; frontier docks take what they can get.
 export const DOCKING_CONFIG = {
   FEES: { safe: 25, contested: 15, dangerous: 5 },
+};
+
+// Free medicine on arrival at Ross 154. Below Friendly there is no entry,
+// and so no gift. Each tier lists its larger gifts and their chances; any
+// other roll gives 1 unit.
+export const OKONKWO_GIFT_CONFIG = {
+  EXTRA_ODDS: {
+    friendly: [],
+    trusted: [{ qty: 2, chance: 0.25 }],
+    family: [
+      { qty: 3, chance: 0.25 },
+      { qty: 2, chance: 0.25 },
+    ],
+  },
+  LINES: {
+    GAVE: [
+      'They call it hoarding. I call it mercy. Carry it to someone who needs it, and keep it out of the inspectors’ sight.',
+      'Take this. The sick do not ask which zone they were born in.',
+      'A little medicine for the road. Go with God, and go carefully.',
+    ],
+    GAVE_EXTRA: [
+      'More than usual today. The Lord provides, and so, it seems, do the donors.',
+      'Take what we can spare. Someone out there needs it more than our shelves do.',
+    ],
+    NO_ROOM: [
+      'I had medicine for you, but your hold is full. Next time, make a little room for mercy.',
+      'No space? Then the supplies stay here, where they will do good all the same.',
+    ],
+  },
 };
 
 /**

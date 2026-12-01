@@ -1,3 +1,5 @@
+import { pluralizeUnit } from '@game/utils/string-utils.js';
+
 /**
  * The notices for an arrival at a station. The gift gets its own notice, so
  * the money message stays short and Father Okonkwo's line has time to be
@@ -22,5 +24,12 @@ export function describeArrival(arrival) {
     parts.push(`₡${arrival.addedToDebt} added to your debt.`);
   }
   if (parts.length > 0) notices.fee = parts.join(' ');
+  if (arrival.gift) {
+    const { qty, line } = arrival.gift;
+    notices.gift =
+      qty > 0
+        ? `Father Okonkwo gives you ${pluralizeUnit(qty)} of medicine: "${line}"`
+        : `Father Okonkwo: "${line}"`;
+  }
   return notices;
 }

@@ -55,4 +55,16 @@ describe('describeArrival', () => {
       }).fee
     ).toBe('Docking fee ₡15. ₡9 added to your debt.');
   });
+
+  it('quotes Father Okonkwo with the gift', () => {
+    expect(
+      describeArrival({ ...base, gift: { qty: 2, line: 'Go well.' } }).gift
+    ).toBe('Father Okonkwo gives you 2 units of medicine: "Go well."');
+  });
+
+  it('quotes him when there was no room', () => {
+    expect(
+      describeArrival({ ...base, gift: { qty: 0, line: 'No space.' } }).gift
+    ).toBe('Father Okonkwo: "No space."');
+  });
 });
