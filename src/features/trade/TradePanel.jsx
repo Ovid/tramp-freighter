@@ -462,11 +462,17 @@ export function TradePanel({ onClose }) {
  * differently.
  */
 function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
-  let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
-  if (stack.buySystem !== undefined && stack.buyDate !== undefined) {
-    const purchaseSystem = starData.find((s) => s.id === stack.buySystem);
-    const systemName = purchaseSystem ? purchaseSystem.name : 'Unknown System';
-    detailsText += ` in ${systemName} (${formatCargoAge(currentDay, stack.buyDate)})`;
+  let detailsText = `Qty: ${stack.qty}`;
+  // Job cargo was never bought, so it has no price, place or date
+  if (!stack.missionId) {
+    detailsText += ` | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
+    if (stack.buySystem !== undefined && stack.buyDate !== undefined) {
+      const purchaseSystem = starData.find((s) => s.id === stack.buySystem);
+      const systemName = purchaseSystem
+        ? purchaseSystem.name
+        : 'Unknown System';
+      detailsText += ` in ${systemName} (${formatCargoAge(currentDay, stack.buyDate)})`;
+    }
   }
   const profit = calculateProfit(stack, currentPrice);
 

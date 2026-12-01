@@ -172,6 +172,20 @@ describe('CargoManifestPanel', () => {
     expect(screen.queryByRole('button', { name: 'Jettison Grain' })).toBeNull();
   });
 
+  // The player never bought job cargo, so a price, date or value would be fiction
+  it('shows no purchase details for mission cargo', () => {
+    mockCargo = [
+      { good: 'sealed_package', qty: 1, buyPrice: 0, missionId: 'm1' },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('Quantity:')).toBeTruthy();
+    expect(screen.queryByText('Purchased at:')).toBeNull();
+    expect(screen.queryByText('Purchase price:')).toBeNull();
+    expect(screen.queryByText('Purchased:')).toBeNull();
+    expect(screen.queryByText('Current value:')).toBeNull();
+  });
+
   it('shows the reason when a jettison is refused', () => {
     mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
     mockJettison.mockReturnValueOnce({ success: false, reason: 'Nope' });
