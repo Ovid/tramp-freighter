@@ -269,7 +269,7 @@ export const NARRATIVE_EVENTS = [
       return {
         choices: [
           {
-            text: `"Deal." (₡${price})`,
+            text: '"Deal."',
             next: null,
             effects: {
               costs: { credits: price },

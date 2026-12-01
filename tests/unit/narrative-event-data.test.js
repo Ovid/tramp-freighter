@@ -66,7 +66,7 @@ describe('Narrative Event Data', () => {
       expect(dealChoice.effects.rewards.fuelMinimum).toBeGreaterThan(0);
     });
 
-    it('Deal costs half the local station price for the top-up, shown on the button', () => {
+    it('Deal costs half the local station price for the top-up', () => {
       // Ross 154 is a mid-range system: 3 credits per percent at the station.
       const ross154 = STAR_DATA.find((s) => s.name === 'Ross 154');
       const state = {
@@ -80,7 +80,7 @@ describe('Narrative Event Data', () => {
       // 11% at 3/% is 33 at the station; half is 16.5, rounded up.
       expect(deal.effects.costs.credits).toBe(17);
       expect(deal.effects.rewards.fuelMinimum).toBe(30);
-      expect(deal.text).toBe('"Deal." (₡17)');
+      expect(deal.text).toBe('"Deal."');
     });
   });
 
