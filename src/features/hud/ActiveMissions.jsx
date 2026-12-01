@@ -99,12 +99,14 @@ export function ActiveMissions() {
                   ? 'Due today'
                   : 'EXPIRED'}
             </div>
-            <button
-              className="mission-abandon-btn"
-              onClick={() => setMissionToAbandon(mission)}
-            >
-              Abandon
-            </button>
+            {mission.abandonable !== false && (
+              <button
+                className="mission-abandon-btn"
+                onClick={() => setMissionToAbandon(mission)}
+              >
+                Abandon
+              </button>
+            )}
           </div>
         );
       })}
