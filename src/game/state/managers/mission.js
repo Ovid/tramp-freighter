@@ -508,41 +508,13 @@ export class MissionManager extends BaseManager {
   failMissionsDueToCargoLoss() {
     const missions = this.capabilities.getOwnState();
 
-    const toFail = [];
-    const toKeep = [];
-
-    for (const mission of missions.active) {
-      if (mission.missionCargo) {
-        if (!this.hasMissionCargo(mission.id)) {
-          toFail.push(mission);
-        } else {
-          toKeep.push(mission);
-        }
-      } else {
-        toKeep.push(mission);
-      }
-    }
-
+    const toFail = missions.active.filter(
+      (mission) => mission.missionCargo && !this.hasMissionCargo(mission.id)
+    );
     if (toFail.length === 0) return [];
 
-    missions.active = toKeep;
-
     for (const mission of toFail) {
-      missions.failed.push(mission.id);
-
-      if (mission.penalties && mission.penalties.failure) {
-        if (mission.penalties.failure.faction) {
-          for (const [faction, amount] of Object.entries(
-            mission.penalties.failure.faction
-          )) {
-            this.capabilities.modifyFactionRep(
-              faction,
-              amount,
-              'mission_cargo_confiscated'
-            );
-          }
-        }
-      }
+      this.failMission(mission, 'mission_cargo_confiscated');
     }
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });

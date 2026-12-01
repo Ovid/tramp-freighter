@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants.js';
 import { createTestGame } from '../test-utils.js';
 
 describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () => {
@@ -237,5 +238,23 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
       -3,
       'mission_cargo_confiscated'
     );
+  });
+
+  it('costs Cole rep when a Cole job loses its package', () => {
+    const state = gsm.state;
+    state.missions.active = [
+      {
+        id: 'cole_courier_1',
+        type: 'delivery',
+        source: 'cole',
+        missionCargo: { good: 'sealed_package', quantity: 1 },
+      },
+    ];
+    state.ship.cargo = [];
+    const coleSpy = vi.spyOn(gsm.debtManager, 'modifyColeRep');
+
+    gsm.failMissionsDueToCargoLoss();
+
+    expect(coleSpy).toHaveBeenCalledWith(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
   });
 });
