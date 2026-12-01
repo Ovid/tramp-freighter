@@ -219,4 +219,34 @@ describe('Narrative Event Data', () => {
       'narrative/passenger_scientist'
     );
   });
+
+  describe('time_news_broadcast', () => {
+    const news = NARRATIVE_EVENTS.find((e) => e.id === 'time_news_broadcast');
+    const stateOn = (day, system = 0) => ({
+      player: { daysElapsed: day, currentSystem: system },
+    });
+
+    it('generates a broadcast where Keep listening plays the next snippet', () => {
+      const content = news.generateContent(stateOn(20));
+      const listen = content.choices.find((c) => c.text === 'Keep listening.');
+      expect(listen.nextEvent.id).toBe('time_news_broadcast');
+      expect(listen.nextEvent.content.text[0]).not.toBe(content.text[1]);
+    });
+
+    it('is the same broadcast for the same day and system', () => {
+      expect(news.generateContent(stateOn(20.4))).toEqual(
+        news.generateContent(stateOn(20.9))
+      );
+    });
+
+    it('varies from day to day', () => {
+      const openers = new Set(
+        Array.from(
+          { length: 10 },
+          (_, day) => news.generateContent(stateOn(day)).text[1]
+        )
+      );
+      expect(openers.size).toBeGreaterThan(1);
+    });
+  });
 });
