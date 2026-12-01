@@ -490,6 +490,12 @@
  *   Sets state.player.currentSystem
  * @property {function(boolean): void} setPendingArrival
  *   Sets state.player.pendingArrival
+ * @property {function(number): string} getDangerZone
+ *   Delegates to DangerManager
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ * @property {function(number): {paid: number, addedToDebt: number}} chargeStationFee
+ *   Delegates to DebtManager; a shortfall goes to debt
  * @property {function(Object): void} setCurrentSystemPrices
  *   Delegates to TradingManager
  * @property {function(): number} getDaysElapsed

@@ -192,6 +192,10 @@ export class GameCoordinator {
       setPendingArrival: (value) => {
         this.state.player.pendingArrival = value;
       },
+      getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
+      chargeStationFee: (fee) => this.debtManager.chargeStationFee(fee),
       setCurrentSystemPrices: (prices) =>
         this.tradingManager.setCurrentSystemPrices(prices),
       getDaysElapsed: () => this.state.player.daysElapsed,

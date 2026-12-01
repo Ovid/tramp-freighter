@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from 'vitest';
+import * as fc from 'fast-check';
+
+import { DOCKING_CONFIG, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { calculateDockingFee } from '@game/state/managers/navigation.js';
+import { createRealGame } from '../test-utils.js';
+
+/**
+ * Feature: npc-services, Property: docking fee bounds and accounting
+ * The fee is never negative or above the zone base, and credits paid plus
+ * debt added always equal the fee.
+ */
+describe('Property: docking fee', () => {
+  const zones = Object.keys(DOCKING_CONFIG.FEES);
+  const discounts = Object.values(NPC_BENEFITS_CONFIG.TIER_DISCOUNTS);
+
+  it('stays within 0..base', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...zones),
+        fc.constantFrom(...discounts),
+        (zone, d) => {
+          const fee = calculateDockingFee(zone, d);
+          expect(fee).toBeGreaterThanOrEqual(0);
+          expect(fee).toBeLessThanOrEqual(DOCKING_CONFIG.FEES[zone]);
+          expect(Number.isInteger(fee)).toBe(true);
+        }
+      ),
+      { numRuns: 100 }
+    );
+  });
+
+  it('is fully accounted for', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'fee-property' });
+    fc.assert(
+      fc.property(
+        fc.nat(100),
+        fc.nat(50),
+        fc.nat(1000),
+        (credits, fee, debt) => {
+          game.state.player.credits = credits;
+          game.state.player.debt = debt;
+
+          const { paid, addedToDebt } = game.debtManager.chargeStationFee(fee);
+
+          expect(paid + addedToDebt).toBe(fee);
+          expect(game.getPlayer().credits).toBe(credits - paid);
+          expect(game.getPlayer().debt).toBe(debt + addedToDebt);
+        }
+      ),
+      { numRuns: 100 }
+    );
+    vi.restoreAllMocks();
+  });
+});

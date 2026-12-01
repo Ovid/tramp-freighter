@@ -1,0 +1,26 @@
+/**
+ * The notices for an arrival at a station. The gift gets its own notice, so
+ * the money message stays short and Father Okonkwo's line has time to be
+ * read.
+ *
+ * @param {Object|null} arrival - dock().arrival
+ * @returns {{fee: string|null, gift: string|null}}
+ */
+export function describeArrival(arrival) {
+  const notices = { fee: null, gift: null };
+  if (!arrival) return notices;
+  const parts = [];
+  if (arrival.fee > 0) {
+    // A discount that rounding swallowed saved nothing, so don't claim it
+    const via =
+      arrival.npcName && arrival.fee < arrival.baseFee
+        ? ` (${Math.round(arrival.discount * 100)}% off via ${arrival.npcName})`
+        : '';
+    parts.push(`Docking fee ₡${arrival.fee}${via}.`);
+  }
+  if (arrival.addedToDebt > 0) {
+    parts.push(`₡${arrival.addedToDebt} added to your debt.`);
+  }
+  if (parts.length > 0) notices.fee = parts.join(' ');
+  return notices;
+}

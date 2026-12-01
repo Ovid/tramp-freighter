@@ -1,8 +1,21 @@
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
+import {
+  DOCKING_CONFIG,
+  EVENT_NAMES,
+  INTELLIGENCE_CONFIG,
+} from '@game/constants.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @param {string} zone - 'safe', 'contested' or 'dangerous'
+ * @param {number} discount - 0..1
+ * @returns {number} Whole credits, rounded up
+ */
+export function calculateDockingFee(zone, discount) {
+  return Math.ceil(DOCKING_CONFIG.FEES[zone] * (1 - discount));
+}
 
 /**
  * NavigationManager - Manages player location, docking, and system exploration
@@ -231,15 +244,15 @@ export class NavigationManager extends BaseManager {
   // Fees and gifts happen once per jump, not once per click of Dock
   processArrival() {
     this.capabilities.setPendingArrival(false);
-    return {
-      fee: 0,
-      baseFee: 0,
-      discount: 0,
-      npcName: null,
-      paid: 0,
-      addedToDebt: 0,
-      gift: null,
-    };
+    const { currentSystem } = this.capabilities.getOwnState();
+    const { discount, npcName } =
+      this.capabilities.getBestServiceDiscount('docking');
+    const zone = this.capabilities.getDangerZone(currentSystem);
+    const fee = calculateDockingFee(zone, discount);
+    const { paid, addedToDebt } = this.capabilities.chargeStationFee(fee);
+    // baseFee lets the notice tell a real saving from one rounding swallowed
+    const baseFee = DOCKING_CONFIG.FEES[zone];
+    return { fee, baseFee, discount, npcName, paid, addedToDebt, gift: null };
   }
 
   /**

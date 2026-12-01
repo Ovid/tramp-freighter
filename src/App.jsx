@@ -26,6 +26,7 @@ import { MissionCompleteNotifier } from './features/missions/MissionCompleteNoti
 import { NarrativeEventPanel } from './features/narrative/NarrativeEventPanel';
 import { StarMapCanvas } from './features/navigation/StarMapCanvas';
 import { SystemPanel } from './features/navigation/SystemPanel';
+import { describeArrival } from './features/station/arrivalUtils';
 import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
@@ -256,7 +257,9 @@ export default function App({ devMode = false }) {
       setActivePanel(null);
     } else {
       // If in orbit mode, go to station
-      game.dock();
+      const { arrival } = game.dock();
+      const notices = describeArrival(arrival);
+      if (showInfo && notices.fee) showInfo(notices.fee);
       setViewMode(VIEW_MODES.STATION);
       // On mobile, dismiss the system panel since fullscreen panels can't
       // coexist. Desktop keeps it open (there's room for both).

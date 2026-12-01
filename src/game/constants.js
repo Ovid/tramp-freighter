@@ -1219,6 +1219,12 @@ export const NPC_BENEFITS_CONFIG = {
   },
 };
 
+// Charged once per arrival, by the system's danger zone. Safe stations are
+// busiest and charge most; frontier docks take what they can get.
+export const DOCKING_CONFIG = {
+  FEES: { safe: 25, contested: 15, dangerous: 5 },
+};
+
 /**
  * UI Configuration
  *

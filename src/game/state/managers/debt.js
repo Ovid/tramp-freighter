@@ -499,6 +499,27 @@ export class DebtManager extends BaseManager {
     );
   }
 
+  /**
+   * Charge a station fee. Credits cover what they can and the rest is added
+   * to the debt, so docking never fails. This is a charge, not a loan: no
+   * heat, no checkpoint change, and it doesn't count as borrowing.
+   *
+   * @param {number} fee - Whole credits
+   * @returns {{paid: number, addedToDebt: number}}
+   */
+  chargeStationFee(fee) {
+    const credits = this.capabilities.getCredits();
+    const paid = Math.min(credits, fee);
+    const addedToDebt = fee - paid;
+    this.capabilities.updateCredits(credits - paid);
+    if (addedToDebt > 0) {
+      this.capabilities.updateDebt(this.getDebt() + addedToDebt);
+      this.emitFinanceChanged();
+    }
+    this.capabilities.markDirty();
+    return { paid, addedToDebt };
+  }
+
   emitFinanceChanged() {
     this.capabilities.emit(EVENT_NAMES.FINANCE_CHANGED, {
       ...this.getFinance(),
