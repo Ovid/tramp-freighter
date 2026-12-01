@@ -84,7 +84,35 @@ describe('TradingSystem.recordCargoPurchase', () => {
     ]);
   });
 
-  it('consolidates into existing stack with matching good and price', () => {
+  it('consolidates into existing stack with matching good, price and system', () => {
+    const cargo = [
+      {
+        good: 'ore',
+        qty: 5,
+        buyPrice: 100,
+        buySystem: 3,
+        buySystemName: 'Alpha Centauri',
+        buyDate: 10,
+      },
+    ];
+    const result = TradingSystem.recordCargoPurchase(
+      cargo,
+      'ore',
+      3,
+      100,
+      3,
+      'Alpha Centauri',
+      20
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].qty).toBe(8);
+    // Preserves original metadata
+    expect(result[0].buySystem).toBe(3);
+    expect(result[0].buySystemName).toBe('Alpha Centauri');
+    expect(result[0].buyDate).toBe(10);
+  });
+
+  it('creates a separate stack when the buy system differs', () => {
     const cargo = [
       {
         good: 'ore',
@@ -104,12 +132,8 @@ describe('TradingSystem.recordCargoPurchase', () => {
       'Barnards Star',
       20
     );
-    expect(result).toHaveLength(1);
-    expect(result[0].qty).toBe(8);
-    // Preserves original metadata
-    expect(result[0].buySystem).toBe(3);
-    expect(result[0].buySystemName).toBe('Alpha Centauri');
-    expect(result[0].buyDate).toBe(10);
+    expect(result).toHaveLength(2);
+    expect(result[1]).toMatchObject({ qty: 3, buySystem: 7 });
   });
 
   it('creates separate stack when price differs', () => {
@@ -685,138 +709,6 @@ describe('TradingSystem.validateSale', () => {
     const result = TradingSystem.validateSale(cargo, 0, 15);
     expect(result.valid).toBe(false);
     expect(result.reason).toBe('Not enough quantity in stack');
-  });
-});
-
-describe('TradingSystem.addCargoStack (deprecated)', () => {
-  it('creates new stack with no metadata when none provided', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(cargo, 'ore', 5, 100);
-    expect(result).toHaveLength(1);
-    expect(result[0]).toEqual({
-      good: 'ore',
-      qty: 5,
-      buyPrice: 100,
-    });
-    expect(result[0]).not.toHaveProperty('buySystem');
-    expect(result[0]).not.toHaveProperty('buySystemName');
-    expect(result[0]).not.toHaveProperty('buyDate');
-  });
-
-  it('creates new stack with full metadata when provided', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(
-      cargo,
-      'ore',
-      5,
-      100,
-      3,
-      'Alpha Centauri',
-      10
-    );
-    expect(result).toHaveLength(1);
-    expect(result[0]).toEqual({
-      good: 'ore',
-      qty: 5,
-      buyPrice: 100,
-      buySystem: 3,
-      buySystemName: 'Alpha Centauri',
-      buyDate: 10,
-    });
-  });
-
-  it('creates new stack with partial metadata (only systemId)', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(cargo, 'ore', 5, 100, 3);
-    expect(result[0].buySystem).toBe(3);
-    expect(result[0]).not.toHaveProperty('buySystemName');
-    expect(result[0]).not.toHaveProperty('buyDate');
-  });
-
-  it('creates new stack with systemId and systemName but no day', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(cargo, 'ore', 5, 100, 3, 'Sol');
-    expect(result[0].buySystem).toBe(3);
-    expect(result[0].buySystemName).toBe('Sol');
-    expect(result[0]).not.toHaveProperty('buyDate');
-  });
-
-  it('omits null systemId from stack', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(
-      cargo,
-      'ore',
-      5,
-      100,
-      null,
-      'Sol',
-      10
-    );
-    expect(result[0]).not.toHaveProperty('buySystem');
-    expect(result[0].buySystemName).toBe('Sol');
-    expect(result[0].buyDate).toBe(10);
-  });
-
-  it('omits null systemName from stack', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(
-      cargo,
-      'ore',
-      5,
-      100,
-      3,
-      null,
-      10
-    );
-    expect(result[0].buySystem).toBe(3);
-    expect(result[0]).not.toHaveProperty('buySystemName');
-    expect(result[0].buyDate).toBe(10);
-  });
-
-  it('omits null day from stack', () => {
-    const cargo = [];
-    const result = TradingSystem.addCargoStack(
-      cargo,
-      'ore',
-      5,
-      100,
-      3,
-      'Sol',
-      null
-    );
-    expect(result[0].buySystem).toBe(3);
-    expect(result[0].buySystemName).toBe('Sol');
-    expect(result[0]).not.toHaveProperty('buyDate');
-  });
-
-  it('consolidates into existing stack with matching good and price', () => {
-    const cargo = [{ good: 'ore', qty: 5, buyPrice: 100, buySystem: 3 }];
-    const result = TradingSystem.addCargoStack(
-      cargo,
-      'ore',
-      3,
-      100,
-      7,
-      'Other',
-      20
-    );
-    expect(result).toHaveLength(1);
-    expect(result[0].qty).toBe(8);
-    // Preserves original metadata
-    expect(result[0].buySystem).toBe(3);
-  });
-
-  it('creates separate stack when price differs', () => {
-    const cargo = [{ good: 'ore', qty: 5, buyPrice: 100 }];
-    const result = TradingSystem.addCargoStack(cargo, 'ore', 3, 200);
-    expect(result).toHaveLength(2);
-  });
-
-  it('does not mutate the original cargo array', () => {
-    const cargo = [{ good: 'ore', qty: 5, buyPrice: 100 }];
-    TradingSystem.addCargoStack(cargo, 'ore', 3, 100);
-    expect(cargo).toHaveLength(1);
-    expect(cargo[0].qty).toBe(5);
   });
 });
 

@@ -1,8 +1,21 @@
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
+import {
+  DOCKING_CONFIG,
+  EVENT_NAMES,
+  INTELLIGENCE_CONFIG,
+} from '@game/constants.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * @param {string} zone - 'safe', 'contested' or 'dangerous'
+ * @param {number} discount - 0..1
+ * @returns {number} Whole credits, rounded up
+ */
+export function calculateDockingFee(zone, discount) {
+  return Math.ceil(DOCKING_CONFIG.FEES[zone] * (1 - discount));
+}
 
 /**
  * NavigationManager - Manages player location, docking, and system exploration
@@ -73,6 +86,7 @@ export class NavigationManager extends BaseManager {
         this.capabilities.getDaysElapsed() + validation.jumpTime
       );
       this.updateLocation(targetSystemId);
+      this.capabilities.setPendingArrival(true);
 
       const degraded = NavigationSystem.applyJumpDegradation(
         ship,
@@ -163,7 +177,11 @@ export class NavigationManager extends BaseManager {
    * - First visit: Records current prices with lastVisit = daysElapsed
    * - Subsequent visits: Updates prices and resets lastVisit to 0
    *
-   * @returns {Object} { success: boolean }
+   * The first dock after a jump is an arrival, which runs the per-arrival
+   * charges and perks; a redock is not.
+   *
+   * @returns {{success: boolean, arrival: Object|null}} arrival is null
+   *   unless this dock is the first since a jump
    * @throws {Error} If called before game initialization or system not found
    */
   dock() {
@@ -177,6 +195,10 @@ export class NavigationManager extends BaseManager {
         `Invalid game state: current system ID ${currentSystemId} not found in star data`
       );
     }
+
+    const arrival = this.capabilities.getOwnState().pendingArrival
+      ? this.processArrival()
+      : null;
 
     // Calculate current prices for all commodities using dynamic pricing
     const currentDay = this.capabilities.getDaysElapsed();
@@ -216,7 +238,22 @@ export class NavigationManager extends BaseManager {
     // the event engine sees the system as not-yet-docked during check)
     this.capabilities.markDocked(currentSystemId);
 
-    return { success: true };
+    return { success: true, arrival };
+  }
+
+  // Fees and gifts happen once per jump, not once per click of Dock
+  processArrival() {
+    this.capabilities.setPendingArrival(false);
+    const { currentSystem } = this.capabilities.getOwnState();
+    const { discount, npcName } =
+      this.capabilities.getBestServiceDiscount('docking');
+    const zone = this.capabilities.getDangerZone(currentSystem);
+    const fee = calculateDockingFee(zone, discount);
+    const { paid, addedToDebt } = this.capabilities.chargeStationFee(fee);
+    // baseFee lets the notice tell a real saving from one rounding swallowed
+    const baseFee = DOCKING_CONFIG.FEES[zone];
+    const gift = this.capabilities.giveArrivalGift(currentSystem);
+    return { fee, baseFee, discount, npcName, paid, addedToDebt, gift };
   }
 
   /**

@@ -258,6 +258,7 @@
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
  * @property {function(string, *): void} emit
+ * @property {Array} starData
  */
 
 /**
@@ -365,6 +366,8 @@
  * @property {function(): number} getCurrentSystem
  * @property {function(): Array} getShipCargo
  * @property {function(): number} getCargoRemaining
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
  * @property {function(number): Object} getDangerZone
  * @property {function(): Array} getActiveEvents
@@ -461,6 +464,8 @@
  * @property {function(): number} getCredits
  * @property {function(): Array} getShipCargo
  * @property {function(): number} getCurrentSystem
+ * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
+ *   Delegates to NPCManager
  *
  * @property {function(Object): void} initFinance
  *   Initializes state.player.finance when not yet set
@@ -483,10 +488,21 @@
  *
  * @property {function(): Object} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
- *              visitedSystems: state.world.visitedSystems }
+ *              visitedSystems: state.world.visitedSystems,
+ *              pendingArrival: state.player.pendingArrival }
  *
  * @property {function(number): void} setCurrentSystem
  *   Sets state.player.currentSystem
+ * @property {function(boolean): void} setPendingArrival
+ *   Sets state.player.pendingArrival
+ * @property {function(number): string} getDangerZone
+ *   Delegates to DangerManager
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
+ * @property {function(number): {paid: number, addedToDebt: number}} chargeStationFee
+ *   Delegates to DebtManager; a shortfall goes to debt
+ * @property {function(number): ({qty: number, line: string}|null)} giveArrivalGift
+ *   Delegates to NPCManager: Father Okonkwo's medicine at Ross 154
  * @property {function(Object): void} setCurrentSystemPrices
  *   Delegates to TradingManager
  * @property {function(): number} getDaysElapsed

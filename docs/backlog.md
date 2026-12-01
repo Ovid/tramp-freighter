@@ -737,3 +737,69 @@ when `.dev` is present, but it slows UAT of the credits. Moving the credits
 controls left, or hiding the gear during the credits, would fix it.
 
 Found during portrait UAT on 2026-12-01.
+
+## Initial-reputation constants are named after the wrong tiers
+
+`NPC_INITIAL_REPUTATION` in `src/game/constants.js` has `FRIENDLY: 10` and
+`HOSTILE: -20`. Under `REPUTATION_BOUNDS`, 10 is Warm (Friendly starts at 30)
+and −20 is Cold (Hostile is −50 and below). Father Okonkwo's data and its
+comments say he "starts Friendly", and Marcus Cole's say he starts Hostile.
+Neither is true, and the NPC services plan nearly built on the wrong value.
+
+Possible fix: rename the keys to `WARM` and `COLD` (and their uses in
+`npc-data.js`), keeping the values.
+
+Found during pushback on `docs/plans/2026-12-01-npc-services.md` on 2026-12-01.
+
+## Restricted-goods sale price and sale gating are never used
+
+`TradingManager.calculateSellPrice` (the premium for selling a good that is
+restricted elsewhere) and `TradingManager.canSellGood` (selling restricted
+goods only with a black market contact) in
+`src/game/state/managers/trading.js` are called only by tests
+(`trading-restricted-goods.test.js`, `trading-manager-coverage.test.js`,
+`restricted-goods-premium-pricing.property.test.js`). `sellGood` pays the plain
+market price and never checks restrictions, and the trade panel only shows a
+"Restricted" badge. So in play, restricted goods sell anywhere at the normal
+price, with no premium and no gate, while the tests make the rules look
+implemented.
+
+Possible fix: decide whether the premium and the gate are wanted. If they
+are, apply them inside `getSalePrice` / `validateSell` (from the NPC services
+work) so the panel and the sale agree. If not, delete the helpers and their
+tests.
+
+Found during pushback on `docs/plans/2026-12-01-npc-services.md`.
+
+## Notifications cover the station panel's title
+
+On a desktop viewport (about 1288px wide), a toast such as "Docking fee ₡23
+(10% off via Station Master Kowalski)." appears top-centre, on top of the
+station panel's heading ("Alpha Centauri Station") for its 3 s lifetime. The
+arrival notices from the NPC services work make this more common, because
+every arrival dock now shows one.
+
+Possible fix: offset the notification container below the panel header, or
+anchor it to a corner that no panel uses.
+
+Found during UAT of the NPC services branch.
+
+## Dev Admin "Add cargo" saves the star object as `buySystem`
+
+`handleAddCargo` in `src/features/dev-admin/DevAdminPanel.jsx` sets
+`buySystem: currentSystem`, and `game.getCurrentSystem()` returns the whole
+star object, not its id. The stack then breaks three things:
+
+- Moving it into the hidden compartment crashes the Trade panel ("Invalid
+  hidden cargo stack: purchase system ID [object Object] not found in star
+  data").
+- The save validator rejects the save on the next load.
+- Zara's import bonus always applies, because an object never equals the
+  current system id.
+
+Dev-only, but it breaks UAT runs that use the admin panel to fill the hold.
+
+Possible fix: `buySystem: currentSystem.id`, and `buySystemName:
+currentSystem.name` (or keep 'Dev Admin').
+
+Found during UAT of the NPC services branch.

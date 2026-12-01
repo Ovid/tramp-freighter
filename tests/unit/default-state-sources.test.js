@@ -39,6 +39,23 @@ describe('default state sources agree', () => {
     );
   });
 
+  it('addStateDefaults marks the debt-cleared bonus given only for saves that cleared a debt', () => {
+    const game = createRealGame();
+    const saved = JSON.parse(JSON.stringify(game.getState()));
+    delete saved.player.finance.debtClearedBonusGiven;
+    const load = (debt, totalRepaid) => {
+      const copy = JSON.parse(JSON.stringify(saved));
+      copy.player.debt = debt;
+      copy.player.finance.totalRepaid = totalRepaid;
+      return addStateDefaults(copy, STAR_DATA).player.finance
+        .debtClearedBonusGiven;
+    };
+
+    expect(load(0, 10000)).toBe(true);
+    expect(load(5000, 5000)).toBe(false);
+    expect(load(10000, 0)).toBe(false);
+  });
+
   it('a load re-emits every synced event except the ones nothing emits yet', () => {
     // Nothing in the game emits these two at all (see docs/backlog.md), so
     // re-emitting them on load would make a stale value look live.

@@ -85,7 +85,14 @@ describe('applyEncounterOutcome', () => {
 
   describe('cargo rewards', () => {
     it('stacks reward with existing cargo of same good and buyPrice', () => {
-      gsm.updateCargo([{ good: 'food', qty: 5, buyPrice: 50 }]);
+      gsm.updateCargo([
+        {
+          good: 'food',
+          qty: 5,
+          buyPrice: 50,
+          buySystem: gsm.state.player.currentSystem,
+        },
+      ]);
 
       gsm.applyEncounterOutcome({
         rewards: {

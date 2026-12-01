@@ -148,6 +148,8 @@ export class GameCoordinator {
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       applyTradeWithholding: (totalRevenue) =>
         this.debtManager.applyWithholding(totalRevenue),
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDirty: () => this.markDirty(),
@@ -179,15 +181,25 @@ export class GameCoordinator {
       checkAchievements: () => this.achievementsManager.checkAchievements(),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
+      starData: this.starData,
     });
     this.navigationManager = new NavigationManager({
       getOwnState: () => ({
         currentSystem: this.state.player.currentSystem,
         visitedSystems: this.state.world.visitedSystems,
+        pendingArrival: this.state.player.pendingArrival,
       }),
       setCurrentSystem: (systemId) => {
         this.state.player.currentSystem = systemId;
       },
+      setPendingArrival: (value) => {
+        this.state.player.pendingArrival = value;
+      },
+      getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
+      chargeStationFee: (fee) => this.debtManager.chargeStationFee(fee),
+      giveArrivalGift: (systemId) => this.npcManager.giveOkonkwoGift(systemId),
       setCurrentSystemPrices: (prices) =>
         this.tradingManager.setCurrentSystemPrices(prices),
       getDaysElapsed: () => this.state.player.daysElapsed,
@@ -523,6 +535,8 @@ export class GameCoordinator {
       getShipCargo: () => this.state.ship.cargo,
       getCurrentSystem: () => this.state.player.currentSystem,
       updateDebt: (amount) => this.stateManager.updateDebt(amount),
+      getServiceDiscount: (npcId, serviceType) =>
+        this.npcManager.getServiceDiscount(npcId, serviceType),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
@@ -1443,6 +1457,14 @@ export class GameCoordinator {
     return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
+  getSalePrice(stackIndex) {
+    return this.tradingManager.getSalePrice(stackIndex);
+  }
+
+  getStackSalePrice(stack) {
+    return this.tradingManager.getStackSalePrice(stack);
+  }
+
   // ========================================================================
   // REFUEL SYSTEM
   // ========================================================================
@@ -1547,6 +1569,10 @@ export class GameCoordinator {
 
   validateMoveToHidden(index, qty) {
     return this.shipManager.validateMoveToHidden(index, qty);
+  }
+
+  jettisonCargo(args) {
+    return this.shipManager.jettisonCargo(args);
   }
 
   moveToHiddenCargo(index, qty) {

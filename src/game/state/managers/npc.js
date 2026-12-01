@@ -1,14 +1,19 @@
 import {
   EVENT_NAMES,
   NPC_BENEFITS_CONFIG,
+  OKONKWO_GIFT_CONFIG,
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
   SHIP_CONFIG,
 } from '@game/constants.js';
-import { ALL_NPCS } from '@game/data/npc-data.js';
+import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
+import {
+  buildEncounterSeed,
+  pickRandomFrom,
+  SeededRandom,
+} from '@game/utils/seeded-random.js';
 import { pluralizeUnit } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
@@ -436,6 +441,67 @@ export class NPCManager extends BaseManager {
         (best, current) => (current.discount > best.discount ? current : best),
         { discount: 0, npcName: null }
       );
+  }
+
+  /**
+   * Father Okonkwo's arrival gift of medicine. It's charity, so reputation
+   * doesn't change. Seeded by day and system, so reloading can't reroll it.
+   *
+   * @param {number} systemId - Arrival system
+   * @returns {{qty: number, line: string}|null} null when he gives nothing
+   *   and has nothing to say
+   */
+  giveOkonkwoGift(systemId) {
+    if (systemId !== FATHER_OKONKWO.system) return null;
+
+    const tier = this.getRepTier(this.getNPCRep(FATHER_OKONKWO.id));
+    const extraOdds = OKONKWO_GIFT_CONFIG.EXTRA_ODDS[tier.name.toLowerCase()];
+    if (!extraOdds) return null;
+
+    const day = this.capabilities.getDaysElapsed();
+    const rng = new SeededRandom(
+      buildEncounterSeed(day, systemId, 'okonkwo_gift')
+    );
+    const roll = rng.next();
+    let size = 1;
+    let threshold = 0;
+    for (const { qty, chance } of extraOdds) {
+      threshold += chance;
+      if (roll < threshold) {
+        size = qty;
+        break;
+      }
+    }
+    // Clamped: a cargo-shrinking upgrade can leave the hold over capacity
+    const qty = Math.max(
+      0,
+      Math.min(size, this.capabilities.getCargoRemaining())
+    );
+
+    const { GAVE, GAVE_EXTRA, NO_ROOM } = OKONKWO_GIFT_CONFIG.LINES;
+    let lines = GAVE;
+    if (qty === 0) lines = NO_ROOM;
+    else if (qty > 1) lines = GAVE_EXTRA;
+    const line = pickRandomFrom(lines, () => rng.next());
+
+    if (qty > 0) {
+      const cargo = this.capabilities.getShipCargo().map((s) => ({ ...s }));
+      const system = this.capabilities.starData.find((s) => s.id === systemId);
+      this.capabilities.addToCargoArray(
+        cargo,
+        {
+          good: 'medicine',
+          buyPrice: 0,
+          buySystem: systemId,
+          buySystemName: system.name,
+          buyDate: day,
+        },
+        qty
+      );
+      this.capabilities.updateCargo(cargo);
+      this.capabilities.markDirty();
+    }
+    return { qty, line };
   }
 
   /**

@@ -33,6 +33,7 @@ function makeDebtInfo(overrides = {}) {
     debt: 2000,
     lienRate: 0.05,
     interestRate: 0.03,
+    interestDiscount: 0,
     nextInterestDay: 45,
     maxDraw: 500,
     availableDrawTiers: [100, 250, 500],
@@ -73,6 +74,17 @@ describe('FinancePanel', () => {
   afterEach(() => {
     consoleWarnSpy.mockRestore();
     consoleErrorSpy.mockRestore();
+  });
+
+  it('shows Cole’s goodwill discount beside the interest rate', () => {
+    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ interestDiscount: 0.1 }));
+    render(<FinancePanel onClose={vi.fn()} />);
+    expect(screen.getByText(/−10%, Cole's goodwill/)).toBeTruthy();
+  });
+
+  it('shows no goodwill note without a discount', () => {
+    render(<FinancePanel onClose={vi.fn()} />);
+    expect(screen.queryByText(/Cole's goodwill/)).toBeNull();
   });
 
   it('shows Marcus Cole, the lender', () => {

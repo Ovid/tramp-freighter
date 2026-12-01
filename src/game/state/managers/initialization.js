@@ -90,6 +90,7 @@ export class InitializationManager {
       debt: NEW_GAME_DEFAULTS.STARTING_DEBT,
       currentSystem: SOL_SYSTEM_ID,
       daysElapsed: 0,
+      pendingArrival: false,
       karma: KARMA_CONFIG.INITIAL,
       factions: createDefaultFactions(),
       finance: {
@@ -103,6 +104,7 @@ export class InitializationManager {
         lastCheckpointRepaid: 0,
         borrowedThisPeriod: false,
         lastBorrowDay: null,
+        debtClearedBonusGiven: false,
       },
     };
   }

@@ -103,10 +103,10 @@ describe('NavigationManager', () => {
   });
 
   describe('dock', () => {
-    it('should return { success: true }', () => {
+    it('should return success with no arrival when no jump preceded it', () => {
       const result = gsm.dock();
 
-      expect(result).toEqual({ success: true });
+      expect(result).toEqual({ success: true, arrival: null });
     });
 
     it('should update price knowledge for current system', () => {

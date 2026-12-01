@@ -13,6 +13,7 @@ import {
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useNPCActions } from '@hooks/useNPCActions';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
@@ -63,8 +64,12 @@ export function TradePanel({ onClose }) {
     getCargoRemaining,
     recordVisitedPrices,
     getCurrentSystemPrices,
+    getStackSalePrice,
     dismissRestrictedHint,
   } = useTradeActions();
+
+  const { getBestServiceDiscount } = useNPCActions();
+  const tradeBonus = getBestServiceDiscount('trade');
 
   // Get ship actions for hidden cargo transfers
   const {
@@ -269,12 +274,17 @@ export function TradePanel({ onClose }) {
               {tradeFeedback}
             </div>
           )}
+          {tradeBonus.discount > 0 && (
+            <div className="trade-bonus-note">
+              {`${tradeBonus.npcName} pays +${Math.round(tradeBonus.discount * 100)}% for imports`}
+            </div>
+          )}
           <div id="cargo-stacks" className="cargo-list">
             {safeCargo.length === 0 ? (
               <div className="cargo-empty">No cargo</div>
             ) : (
               safeCargo.map((stack, index) => {
-                const currentPrice = currentSystemPrices[stack.good];
+                const currentPrice = getStackSalePrice(stack);
                 const profit = calculateProfit(stack, currentPrice);
 
                 let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
@@ -401,7 +411,7 @@ export function TradePanel({ onClose }) {
                   <div className="cargo-empty">No hidden cargo</div>
                 ) : (
                   safeHiddenCargo.map((stack, index) => {
-                    const currentPrice = currentSystemPrices[stack.good];
+                    const currentPrice = getStackSalePrice(stack);
                     const profit = calculateProfit(stack, currentPrice);
 
                     let detailsText = `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;

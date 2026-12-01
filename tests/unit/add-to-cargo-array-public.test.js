@@ -84,4 +84,27 @@ describe('ShipManager.addToCargoArray is a public API', () => {
 
     expect(source).not.toContain('._addToCargoArray');
   });
+
+  it('addToCargoArray keeps stacks bought at different systems apart', async () => {
+    const { ShipManager } =
+      await import('../../src/game/state/managers/ship.js');
+    const manager = new ShipManager({});
+
+    const cargo = [];
+    manager.addToCargoArray(
+      cargo,
+      { good: 'ore', buyPrice: 10, buySystem: 0 },
+      2
+    );
+    manager.addToCargoArray(
+      cargo,
+      { good: 'ore', buyPrice: 10, buySystem: 34 },
+      3
+    );
+
+    expect(cargo.map((s) => [s.buySystem, s.qty])).toEqual([
+      [0, 2],
+      [34, 3],
+    ]);
+  });
 });
