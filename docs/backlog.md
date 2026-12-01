@@ -200,15 +200,6 @@ methods (see F-18 in the 2026-11-27 architecture report).
 
 Found during the F-2 architecture fix (2026-11-27 report).
 
-## Kidnap penalties apply even when abandoning the passenger mission fails
-
-In `OutcomeManager` (`src/game/state/managers/outcome.js`, ~134-143),
-`costs.kidnappedPassengerId` calls `abandonMission` and then applies the faction and karma penalties
-regardless of its `{success: false}` result (missing or non-abandonable
-mission). Decide whether the penalties should depend on the abandon succeeding.
-
-Found during rethink on the F-4 architecture fix (2026-11-27 report).
-
 ## Narrative choices have no error handling
 
 `NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
