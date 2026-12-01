@@ -36,3 +36,46 @@ describe('useFocusTrap', () => {
     expect(document.activeElement.id).toBe('main-content');
   });
 });
+
+// NarrativeEventPanel focuses its text (tabIndex -1, so not in the tab
+// order) when an event chains. Nothing tabbable precedes it in the dialog,
+// so an unhandled Shift+Tab would leave for the HUD behind the overlay.
+function TextFirstDialog() {
+  const ref = useRef(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref}>
+      <div tabIndex={-1}>Story text</div>
+      <button>First</button>
+      <button>Last</button>
+      <div tabIndex={-1}>Footnote</div>
+    </div>
+  );
+}
+
+describe('useFocusTrap with focus on an untabbable element', () => {
+  it('wraps Shift+Tab to the last control when nothing tabbable precedes it', () => {
+    const { getByText } = render(<TextFirstDialog />);
+    getByText('Story text').focus();
+    const notPrevented = fireEvent.keyDown(document, {
+      key: 'Tab',
+      shiftKey: true,
+    });
+    expect(notPrevented).toBe(false);
+    expect(document.activeElement).toBe(getByText('Last'));
+  });
+
+  it('wraps Tab to the first control when nothing tabbable follows it', () => {
+    const { getByText } = render(<TextFirstDialog />);
+    getByText('Footnote').focus();
+    const notPrevented = fireEvent.keyDown(document, { key: 'Tab' });
+    expect(notPrevented).toBe(false);
+    expect(document.activeElement).toBe(getByText('First'));
+  });
+
+  it('leaves Tab to the browser when a control follows the focus', () => {
+    const { getByText } = render(<TextFirstDialog />);
+    getByText('Story text').focus();
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(true);
+  });
+});
