@@ -85,6 +85,10 @@
   margin-bottom: 10px;
 }
 
+.cargo-manifest-name .portrait-thumb {
+  vertical-align: middle;
+}
+
 .cargo-manifest-details {
   display: flex;
   flex-direction: column;
