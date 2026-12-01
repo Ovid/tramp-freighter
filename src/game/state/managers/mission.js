@@ -249,7 +249,12 @@ export class MissionManager extends BaseManager {
    * @param {'delay'|'combat'|'low_life_support'} event
    */
   updatePassengerSatisfaction(event) {
-    const [impactKey, weightKey] = SATISFACTION_DROPS[event];
+    const drop = SATISFACTION_DROPS[event];
+    // Fail loudly: a misspelled event would otherwise be a silent no-op.
+    if (!drop) {
+      throw new Error(`Unknown passenger satisfaction event: ${event}`);
+    }
+    const [impactKey, weightKey] = drop;
     const impact = PASSENGER_CONFIG.SATISFACTION_IMPACTS[impactKey];
     this.changeAllPassengerSatisfaction(
       (passenger) =>

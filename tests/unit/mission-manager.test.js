@@ -513,6 +513,12 @@ describe('MissionManager', () => {
       expect(gsm.state.missions.active[0].passenger.satisfaction).toBe(0);
     });
 
+    it('throws a descriptive error for an unknown event', () => {
+      expect(() =>
+        gsm.missionManager.updatePassengerSatisfaction('dealy')
+      ).toThrow('Unknown passenger satisfaction event: dealy');
+    });
+
     it('marks the save dirty', () => {
       gsm.state.missions.active = [passenger('p1', 'refugee')];
       const markDirty = vi.spyOn(gsm, 'markDirty');
