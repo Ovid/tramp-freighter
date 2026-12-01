@@ -524,7 +524,6 @@ export const COLE_DEBT_CONFIG = {
   // Cole NPC reputation from debt interactions
   COLE_NPC_ID: 'cole_sol',
   REP_PER_CREDIT_DIVISOR: 500,
-  REP_BORROW_BONUS: 1,
   REP_MISSED_CHECKPOINT: -3,
   REP_WITHHOLDING_THRESHOLD: 500,
   REP_FAVOR_FAIL: -5,

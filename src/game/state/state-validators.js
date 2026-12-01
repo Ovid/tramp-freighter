@@ -592,7 +592,8 @@ function isValidPreferences(preferences) {
 function isValidFinance(finance) {
   if (!isPlainObject(finance)) return false;
   return Object.entries(finance).every(([key, value]) => {
-    if (key === 'borrowedThisPeriod') return typeof value === 'boolean';
+    if (key === 'borrowedThisPeriod' || key === 'debtClearedBonusGiven')
+      return typeof value === 'boolean';
     if (key === 'lastBorrowDay') return value === null || isNumber(value);
     return isNumber(value);
   });
@@ -1056,6 +1057,16 @@ export function addStateDefaults(state, systemData) {
     state.player.finance.lastBorrowDay === undefined
   ) {
     state.player.finance.lastBorrowDay = null;
+  }
+
+  // Pre-once-only-bonus saves: a save that already cleared its debt got the
+  // bonus then, so it must not get it again
+  if (
+    state.player.finance &&
+    typeof state.player.finance.debtClearedBonusGiven !== 'boolean'
+  ) {
+    state.player.finance.debtClearedBonusGiven =
+      state.player.debt === 0 && state.player.finance.totalRepaid > 0;
   }
 
   // Pre-docking-fee saves: never charge a fee for a jump made before it existed

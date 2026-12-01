@@ -235,19 +235,6 @@ describe('Cole Debt System', () => {
         debtManager.borrow(100);
         expect(gsm.state.player.finance.borrowedThisPeriod).toBe(true);
       });
-
-      it('improves Cole rep by +1 per borrow', () => {
-        gsm.state.player.credits = 5000;
-        gsm.state.player.debt = 0;
-
-        expect(gsm.getNPCState('cole_sol').rep).toBe(-20);
-
-        debtManager.borrow(100);
-        expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
-
-        debtManager.borrow(250);
-        expect(gsm.getNPCState('cole_sol').rep).toBe(-18);
-      });
     });
 
     describe('makePayment', () => {
@@ -341,23 +328,22 @@ describe('Cole Debt System', () => {
         expect(gsm.state.player.finance.totalRepaid).toBe(500);
       });
 
-      it('improves Cole rep by floor(amount/500), min +1 per payment', () => {
+      it('improves Cole rep by +1 per ₡500 of total repaid', () => {
         gsm.state.player.credits = 15000;
         gsm.state.player.debt = 15000;
 
-        // Cole starts at -20
         expect(gsm.getNPCState('cole_sol').rep).toBe(-20);
 
-        // Pay 500 → floor(500/500) = 1 → +1
-        debtManager.makePayment(500);
+        debtManager.makePayment(500); // total 500
         expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
 
-        // Pay 100 → floor(100/500) = 0, but min +1 → +1
-        debtManager.makePayment(100);
+        debtManager.makePayment(100); // total 600: no new ₡500 step
+        expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
+
+        debtManager.makePayment(400); // total 1000
         expect(gsm.getNPCState('cole_sol').rep).toBe(-18);
 
-        // Pay 1000 → floor(1000/500) = 2 → +2
-        debtManager.makePayment(1000);
+        debtManager.makePayment(1000); // total 2000
         expect(gsm.getNPCState('cole_sol').rep).toBe(-16);
       });
 
@@ -808,7 +794,6 @@ describe('Cole Debt System', () => {
     it('exports all Cole reputation constants', () => {
       expect(COLE_DEBT_CONFIG.COLE_NPC_ID).toBe('cole_sol');
       expect(COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR).toBe(500);
-      expect(COLE_DEBT_CONFIG.REP_BORROW_BONUS).toBe(1);
       expect(COLE_DEBT_CONFIG.REP_MISSED_CHECKPOINT).toBe(-3);
       expect(COLE_DEBT_CONFIG.REP_WITHHOLDING_THRESHOLD).toBe(500);
       expect(COLE_DEBT_CONFIG.REP_FAVOR_FAIL).toBe(-5);
@@ -916,19 +901,67 @@ describe('Cole Debt System', () => {
       expect(coleRep).toBe(15);
     });
 
-    it('borrow-and-repay cycle builds rep over time', () => {
+    it('splitting a payment earns the same rep as paying it at once', () => {
+      gsm.state.player.credits = 20000;
+      gsm.state.player.debt = 10000;
+      gsm.setNpcRep('cole_sol', 0);
+
+      for (let i = 0; i < 10; i++) {
+        debtManager.makePayment(100);
+      }
+      const splitRep = gsm.getNPCState('cole_sol').rep;
+
+      gsm.setNpcRep('cole_sol', 0);
+      gsm.state.player.finance.totalRepaid = 0;
+      debtManager.makePayment(1000);
+
+      // ₡1000 is two ₡500 steps either way
+      expect(splitRep).toBe(2);
+      expect(gsm.getNPCState('cole_sol').rep).toBe(2);
+    });
+
+    it('gives the debt-cleared bonus only the first time debt is cleared', () => {
+      gsm.state.player.credits = 10000;
+      gsm.state.player.debt = 100;
+      gsm.setNpcRep('cole_sol', 0);
+
+      debtManager.makePayment(100);
+      expect(gsm.getNPCState('cole_sol').rep).toBe(
+        COLE_DEBT_CONFIG.REP_DEBT_CLEARED_BONUS
+      );
+
+      // A fee or fine reopens the debt, then the player clears it again
+      gsm.state.player.debt = 100;
+      debtManager.makePayment(100);
+
+      expect(gsm.getNPCState('cole_sol').rep).toBe(
+        COLE_DEBT_CONFIG.REP_DEBT_CLEARED_BONUS
+      );
+    });
+
+    it('borrow-and-repay loops earn only the ₡500-step rep', () => {
       gsm.state.player.credits = 10000;
       gsm.state.player.debt = 0;
+      gsm.state.player.finance.debtClearedBonusGiven = true;
+      gsm.setNpcRep('cole_sol', 0);
 
-      gsm.setNpcRep('cole_sol', 0); // Start at NEUTRAL for this test
+      for (let i = 0; i < 5; i++) {
+        debtManager.borrow(100);
+        debtManager.makePayment(100);
+      }
 
-      // Borrow 500 → +1 rep
-      debtManager.borrow(500);
-      // Repay 500 → +1 rep (floor(500/500)) + 15 (debt cleared bonus)
-      debtManager.makePayment(500);
+      // ₡500 repaid in total → one step
+      expect(gsm.getNPCState('cole_sol').rep).toBe(1);
+    });
 
-      // +1 (borrow) + 1 (payment) + 15 (debt cleared) = +17
-      expect(gsm.getNPCState('cole_sol').rep).toBe(17);
+    it('borrowing earns no rep', () => {
+      gsm.state.player.credits = 10000;
+      gsm.state.player.debt = 0;
+      gsm.setNpcRep('cole_sol', 0);
+
+      expect(debtManager.borrow(500).success).toBe(true);
+
+      expect(gsm.getNPCState('cole_sol').rep).toBe(0);
     });
   });
 

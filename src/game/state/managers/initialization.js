@@ -104,6 +104,7 @@ export class InitializationManager {
         lastCheckpointRepaid: 0,
         borrowedThisPeriod: false,
         lastBorrowDay: null,
+        debtClearedBonusGiven: false,
       },
     };
   }

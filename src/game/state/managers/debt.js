@@ -31,6 +31,7 @@ export class DebtManager extends BaseManager {
         borrowedThisPeriod: false,
         lastCheckpointRepaid: 0,
         lastBorrowDay: null,
+        debtClearedBonusGiven: false,
       };
       this.capabilities.initFinance(financeObj);
       return financeObj;
@@ -195,9 +196,6 @@ export class DebtManager extends BaseManager {
     finance.borrowedThisPeriod = true;
     finance.lastBorrowDay = daysElapsed;
 
-    // Cole likes customers
-    this.modifyColeRep(COLE_DEBT_CONFIG.REP_BORROW_BONUS);
-
     this.emitFinanceChanged();
     this.capabilities.markDirty();
 
@@ -308,6 +306,7 @@ export class DebtManager extends BaseManager {
       this.capabilities.setNarrativeFlag('cole_first_payment_hint');
     }
 
+    const oldTotalRepaid = finance.totalRepaid;
     finance.totalRepaid += actualPayment;
 
     // Scaled by amount so splitting one payment into many clicks gains nothing
@@ -315,19 +314,25 @@ export class DebtManager extends BaseManager {
       -Math.floor(actualPayment / COLE_DEBT_CONFIG.HEAT_CREDITS_PER_POINT)
     );
 
-    // Cole respects payers: +floor(actualPayment/divisor), min +1
-    const repGain = Math.max(
-      1,
-      Math.floor(actualPayment / COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR)
-    );
-    this.modifyColeRep(repGain);
+    // Counted from the running total so splitting a payment earns no extra
+    // rep; Cole's rep lowers interest, so a per-click reward is a farm
+    const divisor = COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR;
+    const repGain =
+      Math.floor(finance.totalRepaid / divisor) -
+      Math.floor(oldTotalRepaid / divisor);
+    if (repGain > 0) {
+      this.modifyColeRep(repGain);
+    }
 
     // If debt is now 0, reset heat and notify for immediate narrative trigger
     if (this.getDebt() === 0) {
       finance.heat = 0;
       finance.lienRate = 0;
       finance.interestRate = 0;
-      this.modifyColeRep(COLE_DEBT_CONFIG.REP_DEBT_CLEARED_BONUS);
+      if (!finance.debtClearedBonusGiven) {
+        finance.debtClearedBonusGiven = true;
+        this.modifyColeRep(COLE_DEBT_CONFIG.REP_DEBT_CLEARED_BONUS);
+      }
     }
 
     this.emitFinanceChanged();
