@@ -52,6 +52,13 @@ describe('MissionCompleteNotifier passenger display', () => {
     expect(screen.getByText(/Dr\. Chen disembarks/)).toBeDefined();
   });
 
+  it("shows the passenger's portrait as they disembark", () => {
+    render(<MissionCompleteNotifier />);
+    expect(
+      document.querySelector('img.portrait')?.getAttribute('src')
+    ).toBe('/portraits/narrative/passenger_scientist.webp');
+  });
+
   it('should show satisfaction percentage and label', () => {
     render(<MissionCompleteNotifier />);
     expect(screen.getByText(/75%/)).toBeDefined();
