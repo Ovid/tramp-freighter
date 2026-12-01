@@ -22,12 +22,17 @@
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
   justify-content: center;
   background: black;
   color: var(--color-white);
   z-index: var(--z-modal);
   overflow-y: auto;
+}
+
+/* Auto margins centre the panel only while it fits; align-items: center
+   would push an over-tall panel's top (the hero art) out of scroll reach */
+#epilogue > .endgame-panel {
+  margin-block: auto;
 }
 
 .endgame-panel {
