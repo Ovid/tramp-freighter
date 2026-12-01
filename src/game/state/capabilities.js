@@ -483,10 +483,13 @@
  *
  * @property {function(): Object} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
- *              visitedSystems: state.world.visitedSystems }
+ *              visitedSystems: state.world.visitedSystems,
+ *              pendingArrival: state.player.pendingArrival }
  *
  * @property {function(number): void} setCurrentSystem
  *   Sets state.player.currentSystem
+ * @property {function(boolean): void} setPendingArrival
+ *   Sets state.player.pendingArrival
  * @property {function(Object): void} setCurrentSystemPrices
  *   Delegates to TradingManager
  * @property {function(): number} getDaysElapsed

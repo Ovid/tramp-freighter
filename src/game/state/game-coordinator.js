@@ -184,9 +184,13 @@ export class GameCoordinator {
       getOwnState: () => ({
         currentSystem: this.state.player.currentSystem,
         visitedSystems: this.state.world.visitedSystems,
+        pendingArrival: this.state.player.pendingArrival,
       }),
       setCurrentSystem: (systemId) => {
         this.state.player.currentSystem = systemId;
+      },
+      setPendingArrival: (value) => {
+        this.state.player.pendingArrival = value;
       },
       setCurrentSystemPrices: (prices) =>
         this.tradingManager.setCurrentSystemPrices(prices),

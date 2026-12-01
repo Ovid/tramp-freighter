@@ -1058,6 +1058,11 @@ export function addStateDefaults(state, systemData) {
     state.player.finance.lastBorrowDay = null;
   }
 
+  // Pre-docking-fee saves: never charge a fee for a jump made before it existed
+  if (typeof state.player.pendingArrival !== 'boolean') {
+    state.player.pendingArrival = false;
+  }
+
   return state;
 }
 /**
