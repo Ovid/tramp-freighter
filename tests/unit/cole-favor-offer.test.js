@@ -38,6 +38,12 @@ describe('Cole favor offer', () => {
     expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
   });
 
+  it('holds the offer while docked at the job destination', () => {
+    const { game, mission } = withPendingFavor();
+    game.state.player.currentSystem = mission.requirements.destination;
+    expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
+  });
+
   it('gives a mandatory favor no way to decline', () => {
     const optional = dock(withPendingFavor().game)[0];
     const mandatory = dock(withPendingFavor({ mandatory: true }).game)[0];
