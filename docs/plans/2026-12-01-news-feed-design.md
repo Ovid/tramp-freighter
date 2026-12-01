@@ -21,6 +21,8 @@ nothing.
 - Snippets may name real starmap systems for texture. Anything tied to a named
   system is never about prices, shortages, piracy, inspections or danger.
   Economic and security news stays vague ("the outer colonies").
+- Name only systems the player can reach from Sol. News of a place they can
+  never visit is a tease.
 - Never mention Tanaka, Delta Pavonis, wormhole origins, or named NPCs.
 
 ## Approach
@@ -66,8 +68,15 @@ seeded shuffle. We rejected the alternatives:
 ## Panel
 
 `NarrativeEventPanel` resolves a chained step with
-`choice.nextEvent ?? game.getEventById(choice.next)`. Nothing else in the UI
-changes.
+`choice.nextEvent ?? game.getEventById(choice.next)`.
+
+Added after the plan: when any chain (authored or generated) moves to a new
+step, the panel focuses the step's text (`tabIndex={-1}`). The choice buttons
+are reused across steps, so without this a repeated Enter could pick a choice
+the player never read, and screen readers would not announce the new text.
+Because the focused text is not tabbable, `useFocusTrap` wraps Tab and
+Shift+Tab by document position: it wraps when no control lies beyond the
+focus in that direction, not only when focus is on the first or last control.
 
 ## Testing
 
@@ -77,11 +86,16 @@ TDD, one failing test at a time:
   snippets; the last step has only the off choice.
 - The same seed gives the same broadcast; different seeds vary.
 - The "and finally" sign-off is only ever the last snippet.
-- Content guard: no snippet contains "Tanaka", "Pavonis", "wormhole", or any
-  name in `ALL_NPCS`. The "no economics tied to a named system" rule is too fuzzy to
-  test, so it stays an authoring rule.
+- Content guard: no snippet contains "Tanaka", "Pavonis" or "wormhole", or any
+  single word of a name in `ALL_NPCS` (titles such as "Captain" excepted). The
+  "no economics tied to a named system" rule is too fuzzy to test, so it stays
+  an authoring rule.
+- Every starmap system a snippet names has a wormhole path from Sol.
 - Panel: a choice with an inline `nextEvent` advances without calling
   `getEventById`.
+- Focus trap: Shift+Tab from untabbable text before the first control wraps
+  to the last; Tab from untabbable text after the last control wraps to the
+  first; Tab with a control still ahead is left to the browser.
 - Event: `generateContent` returns a chained broadcast, is stable for the
   same day and system, and varies across days.
 
