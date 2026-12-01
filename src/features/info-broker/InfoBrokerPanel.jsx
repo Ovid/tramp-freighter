@@ -7,6 +7,7 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -196,6 +197,7 @@ export function InfoBrokerPanel({ onClose }) {
           {COMMODITY_TYPES.map((commodity) => (
             <div key={commodity} className="market-data-price-item">
               <span className="market-data-commodity">
+                <GoodIcon good={commodity} />
                 {capitalizeFirst(commodity)}
               </span>
               <span className="market-data-price">

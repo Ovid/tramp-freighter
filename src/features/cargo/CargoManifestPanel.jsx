@@ -16,6 +16,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -177,6 +178,7 @@ export function CargoManifestPanel({ onClose }) {
         className="cargo-manifest-item"
       >
         <div className="cargo-manifest-name">
+          <GoodIcon good={cargoEntry.good} />
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
         <div className="cargo-manifest-details">

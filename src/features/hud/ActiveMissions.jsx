@@ -7,6 +7,7 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { ConfirmModal } from '@components/Modal';
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 
 function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {
@@ -86,6 +87,7 @@ export function ActiveMissions() {
               <div
                 className={`mission-hud-cargo ${cargoProgress.complete ? 'complete' : ''}`}
               >
+                <GoodIcon good={cargoProgress.good} />
                 {cargoProgress.held}/{cargoProgress.needed} {cargoProgress.good}
                 {cargoProgress.complete ? ' \u2713' : ''}
               </div>
