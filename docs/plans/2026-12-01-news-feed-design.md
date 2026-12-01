@@ -41,6 +41,10 @@ seeded shuffle. We rejected the alternatives:
   `NEWS_BROADCAST_LENGTH` (3, in `constants.js`) distinct snippets from a
   seeded shuffle and returns the first step's content. Each "Keep listening."
   choice carries the next step inline as `nextEvent`.
+- The "...and finally" sign-off snippet always plays last when it is picked,
+  because a broadcast that opens with "and finally" reads wrong. This was
+  decided after the plan was written: a stable sort moves it to the end and
+  keeps the other picks in shuffle order.
 - Every step has the ID `time_news_broadcast`. Only the first carries the
   cooldown, so fired and cooldown bookkeeping works unchanged.
 - `time_news_broadcast` uses the existing `generateContent(state)` hook, which
@@ -72,6 +76,7 @@ TDD, one failing test at a time:
 - `buildNewsBroadcast` returns three linked steps with three distinct
   snippets; the last step has only the off choice.
 - The same seed gives the same broadcast; different seeds vary.
+- The "and finally" sign-off is only ever the last snippet.
 - Content guard: no snippet contains "Tanaka", "Pavonis", "wormhole", or any
   name in `ALL_NPCS`. The "no economics tied to a named system" rule is too fuzzy to
   test, so it stays an authoring rule.
