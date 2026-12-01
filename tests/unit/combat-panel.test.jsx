@@ -90,9 +90,9 @@ describe('CombatPanel', () => {
     const { container } = renderWithContext({
       combat: { ...defaultProps.combat, threatLevel: 'moderate' },
     });
-    expect(
-      container.querySelector('img.portrait')?.getAttribute('src')
-    ).toBe('/portraits/pirate/moderate.webp');
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/pirate/moderate.webp'
+    );
   });
 
   it('should display combat intensity', () => {

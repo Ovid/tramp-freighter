@@ -93,9 +93,9 @@ describe('OutcomePanel', () => {
     const { container } = renderWithContext({
       encounter: { type: 'pirate', encounter: { threatLevel: 'weak' } },
     });
-    expect(
-      container.querySelector('img.portrait')?.getAttribute('src')
-    ).toBe('/portraits/pirate/weak.webp');
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/pirate/weak.webp'
+    );
   });
 
   it.each([
@@ -106,9 +106,9 @@ describe('OutcomePanel', () => {
     const { container } = renderWithContext({
       encounter: { type, encounter: {} },
     });
-    expect(
-      container.querySelector('img.portrait')?.getAttribute('src')
-    ).toBe(src);
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      src
+    );
   });
 
   it('should display encounter result status', () => {

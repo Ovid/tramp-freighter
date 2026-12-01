@@ -37,9 +37,9 @@ describe('PavonisRun', () => {
     const { container } = render(
       <PavonisRun onComplete={onComplete} onCancel={onCancel} />
     );
-    expect(
-      container.querySelector('img.portrait')?.getAttribute('src')
-    ).toBe('/portraits/npc/tanaka_barnards.webp');
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/npc/tanaka_barnards.webp'
+    );
   });
 
   it('shows Tanaka only on the beat where she speaks over the comm', () => {
@@ -51,9 +51,9 @@ describe('PavonisRun', () => {
 
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText(/Tanaka's voice crackles/)).toBeDefined();
-    expect(
-      container.querySelector('img.portrait')?.getAttribute('src')
-    ).toBe('/portraits/npc/tanaka_barnards.webp');
+    expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/npc/tanaka_barnards.webp'
+    );
 
     fireEvent.click(screen.getByText('Continue'));
     expect(container.querySelector('img.portrait')).toBeNull();

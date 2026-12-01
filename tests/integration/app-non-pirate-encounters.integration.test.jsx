@@ -212,9 +212,7 @@ describe('Non-Pirate Encounter Integration', () => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
     expect(
-      document
-        .querySelector('#outcome-panel img.portrait')
-        ?.getAttribute('src')
+      document.querySelector('#outcome-panel img.portrait')?.getAttribute('src')
     ).toBe('/portraits/encounter/inspection.webp');
   });
 

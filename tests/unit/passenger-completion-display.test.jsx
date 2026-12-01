@@ -54,9 +54,9 @@ describe('MissionCompleteNotifier passenger display', () => {
 
   it("shows the passenger's portrait as they disembark", () => {
     render(<MissionCompleteNotifier />);
-    expect(
-      document.querySelector('img.portrait')?.getAttribute('src')
-    ).toBe('/portraits/narrative/passenger_scientist.webp');
+    expect(document.querySelector('img.portrait')?.getAttribute('src')).toBe(
+      '/portraits/narrative/passenger_scientist.webp'
+    );
   });
 
   it('should show satisfaction percentage and label', () => {
