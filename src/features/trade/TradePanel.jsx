@@ -19,6 +19,8 @@ import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
 
 import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   calculateProfit,
@@ -163,6 +165,10 @@ export function TradePanel({ onClose }) {
       <h2>
         Trade - <span id="trade-system-name">{system.name}</span>
       </h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_trade')}
+        className="scene-banner"
+      />
 
       <div className="trade-content">
         {/* Market Goods Section */}

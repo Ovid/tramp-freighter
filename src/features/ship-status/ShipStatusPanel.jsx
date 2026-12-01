@@ -63,9 +63,10 @@ export function ShipStatusPanel({ onClose }) {
     return (
       <div className="quirk-item" key={quirkId}>
         <div className="quirk-header">
-          <span className="quirk-icon" aria-hidden="true">
-            ⚙
-          </span>
+          <Portrait
+            src={getPortraitUrl('icon', `quirk_${quirkId}`)}
+            className="portrait-thumb"
+          />
           <span className="quirk-name">{quirk.name}</span>
         </div>
         <div className="quirk-description">{quirk.description}</div>
@@ -93,9 +94,10 @@ export function ShipStatusPanel({ onClose }) {
     return (
       <div className="quirk-item" key={upgradeId}>
         <div className="quirk-header">
-          <span className="quirk-icon" aria-hidden="true">
-            🔧
-          </span>
+          <Portrait
+            src={getPortraitUrl('icon', `upgrade_${upgradeId}`)}
+            className="portrait-thumb"
+          />
           <span className="quirk-name">{upgrade.name}</span>
         </div>
         <div className="quirk-description">{upgrade.description}</div>

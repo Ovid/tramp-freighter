@@ -1091,6 +1091,8 @@
   font-family: var(--font-family-mono);
   z-index: var(--z-modal);
   pointer-events: none;
+  display: flex;
+  align-items: center;
 }
 
 .settings-star-finder {

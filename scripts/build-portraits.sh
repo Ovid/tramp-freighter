@@ -14,8 +14,10 @@ for png in "$src"/*/*.png; do
   dest="$out/${rel%.png}.webp"
   mkdir -p "$(dirname "$dest")"
   # Key art is 16:9 and shown full-screen; a height of 0 keeps its aspect
+  # Station and service banners crop to a wide strip of the square art
   case $rel in
     keyart/*) dims=(1280 0) ;;
+    scene/station_* | scene/service_*) dims=(768 768) ;;
     *) dims=("$size" "$size") ;;
   esac
   cwebp -quiet -q "$quality" -resize "${dims[@]}" "$png" -o "$dest"

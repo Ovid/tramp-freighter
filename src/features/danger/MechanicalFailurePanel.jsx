@@ -5,6 +5,9 @@ import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 /**
  * MechanicalFailurePanel - React component for mechanical failure resolution
  *
@@ -67,26 +70,31 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
         {/* Failure Status Section */}
         <div className="failure-section failure-status">
           <h3>System Failure</h3>
-          <div className="failure-info">
-            <div className="failure-type">
-              <span className="type-label">Failure Type:</span>
-              <span className="type-value">
-                {formatFailureType(failure.type)}
-              </span>
+          <div className="portrait-row">
+            <Portrait
+              src={getPortraitUrl('scene', `failure_${failure.type}`)}
+            />
+            <div className="failure-info">
+              <div className="failure-type">
+                <span className="type-label">Failure Type:</span>
+                <span className="type-value">
+                  {formatFailureType(failure.type)}
+                </span>
+              </div>
+              <div className="failure-severity">
+                <span className="severity-label">Severity:</span>
+                <span
+                  className={`severity-value ${severity}`}
+                  style={{ color: severityColor }}
+                >
+                  {severity.charAt(0).toUpperCase() + severity.slice(1)}
+                </span>
+              </div>
+              <div className="failure-description">
+                {getFailureDescription(failure.type)}
+              </div>
+              <div className="system-alert">{getSystemAlert(failure.type)}</div>
             </div>
-            <div className="failure-severity">
-              <span className="severity-label">Severity:</span>
-              <span
-                className={`severity-value ${severity}`}
-                style={{ color: severityColor }}
-              >
-                {severity.charAt(0).toUpperCase() + severity.slice(1)}
-              </span>
-            </div>
-            <div className="failure-description">
-              {getFailureDescription(failure.type)}
-            </div>
-            <div className="system-alert">{getSystemAlert(failure.type)}</div>
           </div>
         </div>
 

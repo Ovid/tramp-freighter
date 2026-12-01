@@ -11,9 +11,10 @@ briefs stop:
 
 All of that art exists and is wired in. It shows in `DialoguePanel`, the four
 encounter panels, `NarrativeEventPanel` and the end-credits cast list, and
-(since Tier 0 shipped) in the other panels that name a character. Tiers 1 and
-2 added the ship, the title screen and the ending. The station, the economy
-and encounter results are still text only.
+(since Tier 0 shipped) in the other panels that name a character. Tiers 1 to
+5 added the ship, the title screen, the ending, mechanical failures,
+encounter results, the jump warning, the station, and the ship's quirks and
+upgrades. The economy is still text only.
 
 ---
 
@@ -28,9 +29,9 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | **Done.** Code only; kept as a record of what the fallbacks are. |
 | 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | **Done.** The player names the ship, but never sees it. |
 | 2 | [The ending](#tier-2-the-ending) | 9 | **Done.** The biggest moment in the game was a few lines of text on black. |
-| 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | These are the moments of highest tension, and they are text only. |
-| 4 | [The station](#tier-4-the-station) | 11 | Players see these screens on every visit. |
-| 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | These are the ship's personality, and they are listed with a ⚙ and a 🔧. |
+| 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | **Done.** These are the moments of highest tension, and they were text only. |
+| 4 | [The station](#tier-4-the-station) | 11 | **Done.** Players see these screens on every visit. |
+| 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | **Done.** These are the ship's personality, and they were listed with a ⚙ and a 🔧. |
 | 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | Icons. Lots of them, each small. |
 | 7 | [Stars](#tier-7-stars) | 8 | 117 stars, but only 8 spectral classes. |
 | 8 | [Achievements](#tier-8-achievements) | 6 | These are collectibles. A badge makes them feel worth collecting. |
@@ -402,9 +403,13 @@ prompt, because the epilogue is full-screen.
 
 ## Tier 3: encounters
 
+**Status: done.** All 19 images ship and are wired in. Failure scenes are
+keyed by `failure.type` directly, so the engine scene is
+`failure_engine_failure`.
+
 ### Mechanical failures
 
-`MechanicalFailurePanel.jsx:64` has no image, and it is the only danger panel
+`MechanicalFailurePanel.jsx` had no image, and it was the only danger panel
 without one. All three are **scenes**, tinted **amber** (the warning
 colour), paths `scene/<key>`. They show the inside of the player's ship.
 
@@ -421,7 +426,7 @@ colour), paths `scene/<key>`. They show the inside of the player's ship.
 
 #### Engine failure
 
-- **File:** `images/scene/failure_engine.png`
+- **File:** `images/scene/failure_engine_failure.png`
 - **Canon:** "The main engine has suffered a critical failure… The ship is
   stranded until repairs are completed." Choices: Emergency Restart, Call
   for Help, Jury-Rig Repair.
@@ -574,9 +579,14 @@ Use the scene base prompt with the tint from the table.
 
 ## Tier 4: the station
 
+**Status: done.** All 11 images ship and are wired in. The station and
+service scenes show as a 3:1 banner (`.scene-banner`) under the panel
+heading, so the build script makes them 768 px rather than 384 px to keep
+the crop sharp. The rumour and job-failed icons show as 48 px thumbnails.
+
 ### Station exteriors
 
-`StationMenu.jsx:75` shows `<h2>{system.name} Station</h2>` and no art. The
+`StationMenu.jsx` showed `<h2>{system.name} Station</h2>` and no art. The
 game has **no station names or station data**: `star-data.js` only counts
 stations (`st`), and 83 systems have one. So exteriors are keyed by the
 system's **security zone** (`getDangerZone(systemId)`), which also controls
@@ -604,7 +614,7 @@ then.
 
 ### Station services
 
-Each service panel gets a small scene beside its heading. All are
+Each service panel gets a scene under its heading. All are
 **scenes**, paths `scene/service_<key>`. Generate them as a set: the same
 station style, in different rooms.
 
@@ -644,6 +654,10 @@ That's **6 new images**. The last three are covered by art from other tiers.
 ---
 
 ## Tier 5: ship quirks and upgrades
+
+**Status: done.** All 16 icons ship and are wired in as 48 px thumbnails
+(`portrait-thumb`). In `ShipStatusPanel.jsx` they replace the ⚙ and 🔧
+glyphs, and every `UpgradesPanel.jsx` card shows one beside the name.
 
 ### Ship quirks
 

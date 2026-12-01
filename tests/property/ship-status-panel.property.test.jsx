@@ -169,7 +169,7 @@ describe('ShipStatusPanel Property Tests', () => {
             const quirkDef = SHIP_CONFIG.QUIRKS[quirkId];
 
             expect(item.querySelector('.quirk-header')).toBeTruthy();
-            expect(item.querySelector('.quirk-icon')).toBeTruthy();
+            expect(item.querySelector('.portrait-thumb')).toBeTruthy();
             expect(item.querySelector('.quirk-name')).toBeTruthy();
             expect(item.querySelector('.quirk-description')).toBeTruthy();
             expect(item.querySelector('.quirk-flavor')).toBeTruthy();
@@ -221,7 +221,7 @@ describe('ShipStatusPanel Property Tests', () => {
             const upgradeDef = SHIP_CONFIG.UPGRADES[upgradeId];
 
             expect(item.querySelector('.quirk-header')).toBeTruthy();
-            expect(item.querySelector('.quirk-icon')).toBeTruthy();
+            expect(item.querySelector('.portrait-thumb')).toBeTruthy();
             expect(item.querySelector('.quirk-name')).toBeTruthy();
             expect(item.querySelector('.quirk-description')).toBeTruthy();
 

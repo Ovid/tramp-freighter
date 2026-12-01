@@ -7,6 +7,9 @@ import {
 } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 function hasIllegalCargo(cargo) {
   return (cargo || []).some(
     (item) => item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good)
@@ -42,6 +45,10 @@ export function RumorAlert() {
 
   return (
     <div className="rumor-alert" role="alert">
+      <Portrait
+        src={getPortraitUrl('icon', 'rumor')}
+        className="portrait-thumb"
+      />
       Word of your illicit cargo is spreading...
     </div>
   );

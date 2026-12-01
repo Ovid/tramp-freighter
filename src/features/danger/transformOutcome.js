@@ -5,7 +5,8 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  *
  * DangerManager returns: { success, costs, rewards, description }
  * OutcomePanel expects: { success, encounterType, choiceMade, explanation,
- *   modifiers, consequences, karmaChanges, reputationChanges, resourceChanges }
+ *   modifiers, consequences, karmaChanges, reputationChanges, resourceChanges,
+ *   outcomeKey }
  *
  * @param {Object} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
@@ -109,5 +110,56 @@ export function transformOutcomeForDisplay(
     karmaChanges,
     reputationChanges,
     resourceChanges,
+    outcomeKey: getOutcomeKey(rawOutcome, encounterType, choice),
   };
+}
+
+// The pirate buttons resolve as other choices (see GameCoordinator)
+const PIRATE_CHOICE_ALIASES = { flee: 'evasive', surrender: 'accept_demand' };
+
+const DISTRESS_KEYS = {
+  respond: 'distress_rescued',
+  ignore: 'distress_ignored',
+  loot: 'distress_looted',
+};
+
+/**
+ * Pick the result scene for an outcome, or null for the encounter's own
+ * portrait. Reads costs because some results share choice and success.
+ *
+ * @param {{ success: boolean, costs?: Object }} rawOutcome
+ * @param {string} encounterType
+ * @param {string} choice
+ * @returns {string|null}
+ */
+function getOutcomeKey({ success, costs = {} }, encounterType, choice) {
+  if (encounterType === 'distress_call') return DISTRESS_KEYS[choice] ?? null;
+
+  if (encounterType === 'inspection') {
+    if (choice === 'flee') return 'inspection_flee';
+    if (choice === 'bribe' && success) return 'inspection_bribe';
+    return costs.isFine ? 'inspection_fined' : null;
+  }
+
+  if (encounterType !== 'pirate') return null;
+
+  switch (PIRATE_CHOICE_ALIASES[choice] ?? choice) {
+    case 'evasive':
+      return success ? 'pirate_escaped' : 'pirate_hit';
+    case 'return_fire':
+      return success ? 'pirate_drove_off' : 'pirate_boarded';
+    case 'dump_cargo':
+      return 'pirate_dump_cargo';
+    case 'distress_call':
+      return success ? 'pirate_patrol' : 'pirate_hit';
+    case 'accept_demand':
+      if (success) return 'pirate_tribute';
+      return costs.kidnappedPassengerId
+        ? 'pirate_passenger_taken'
+        : 'pirate_hit';
+    case 'counter_proposal':
+      return success ? 'pirate_tribute' : null;
+    default:
+      return null;
+  }
 }

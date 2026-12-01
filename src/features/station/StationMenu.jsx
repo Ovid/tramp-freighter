@@ -6,6 +6,7 @@ import { STAR_DATA } from '@game/data/star-data';
 import { getNPCsAtSystem } from '@game/game-npcs';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useClickOutside } from '@hooks/useClickOutside';
+import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -33,6 +34,8 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   useClickOutside(ref, onUndock);
 
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  // No per-station data exists, so the exterior follows the security zone
+  const dangerZone = useDangerZone(currentSystemId);
   const game = useGame();
   const { getNarrativeFlags, dismissMissionFailureNotice } = useGameAction();
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
@@ -76,6 +79,10 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         </button>
         <h2>{system.name} Station</h2>
       </div>
+      <Portrait
+        src={getPortraitUrl('scene', `station_${dangerZone}`)}
+        className="scene-banner"
+      />
       <div className="station-info">
         <div className="info-row">
           <span className="label">System:</span>
@@ -162,12 +169,18 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         title="Job Failed"
         showCloseButton={true}
       >
-        <p>
-          {currentNotice?.title}
-          {currentNotice?.destination
-            ? ` — delivery to ${currentNotice.destination} was not completed in time.`
-            : ' — the deadline has passed.'}
-        </p>
+        <div className="portrait-row">
+          <Portrait
+            src={getPortraitUrl('icon', 'job_failed')}
+            className="portrait-thumb"
+          />
+          <p>
+            {currentNotice?.title}
+            {currentNotice?.destination
+              ? ` — delivery to ${currentNotice.destination} was not completed in time.`
+              : ' — the deadline has passed.'}
+          </p>
+        </div>
         <p>The contact won&apos;t be working with you again.</p>
       </Modal>
     </div>

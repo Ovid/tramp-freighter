@@ -6,6 +6,9 @@ import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import '@css/panel/danger-warning.css';
 
 const POOR_ENGINE_THRESHOLD =
@@ -101,18 +104,23 @@ export function DangerWarningDialog({
           {/* Destination Info Section */}
           <div className="warning-section destination-info">
             <h3>Destination</h3>
-            <div className="destination-details">
-              <div className="destination-name">{destinationSystemName}</div>
-              <div className="danger-classification">
-                <span className="classification-label">Security Level:</span>
-                <span
-                  className={`classification-value ${dangerZone}`}
-                  style={{ color: zoneInfo.color }}
-                >
-                  {zoneInfo.name}
-                </span>
+            <div className="portrait-row">
+              <Portrait
+                src={getPortraitUrl('scene', `warning_${dangerZone}`)}
+              />
+              <div className="destination-details">
+                <div className="destination-name">{destinationSystemName}</div>
+                <div className="danger-classification">
+                  <span className="classification-label">Security Level:</span>
+                  <span
+                    className={`classification-value ${dangerZone}`}
+                    style={{ color: zoneInfo.color }}
+                  >
+                    {zoneInfo.name}
+                  </span>
+                </div>
+                <div className="zone-description">{zoneInfo.description}</div>
               </div>
-              <div className="zone-description">{zoneInfo.description}</div>
             </div>
           </div>
 

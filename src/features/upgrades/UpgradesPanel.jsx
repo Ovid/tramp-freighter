@@ -6,6 +6,9 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 import {
   calculateCreditsAfterPurchase,
   formatUpgradeEffects,
@@ -83,6 +86,10 @@ export function UpgradesPanel({ onClose }) {
       <div key={upgradeId} className="upgrade-card">
         <div className="upgrade-header">
           <div className="upgrade-name-container">
+            <Portrait
+              src={getPortraitUrl('icon', `upgrade_${upgradeId}`)}
+              className="portrait-thumb"
+            />
             <span className="upgrade-name">{upgrade.name}</span>
             {hasTradeoff && (
               <span className="upgrade-warning-symbol" aria-hidden="true">
@@ -254,6 +261,10 @@ export function UpgradesPanel({ onClose }) {
       <h2>
         Ship Upgrades - <span>{currentSystemName}</span>
       </h2>
+      <Portrait
+        src={getPortraitUrl('scene', 'service_upgrades')}
+        className="scene-banner"
+      />
 
       <div className="upgrades-content">
         {/* Credits Display */}

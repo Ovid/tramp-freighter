@@ -54,7 +54,10 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
     return null;
   }
 
-  const portraitSrc = getEncounterPortraitUrl(encounter);
+  // A result scene shows what happened; without one, show who it was
+  const portraitSrc = outcome.outcomeKey
+    ? getPortraitUrl('scene', `outcome_${outcome.outcomeKey}`)
+    : getEncounterPortraitUrl(encounter);
 
   const handleContinue = () => {
     if (onContinue) {
