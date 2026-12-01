@@ -467,6 +467,8 @@
  * @property {function(): number} getCredits
  * @property {function(): Array} getShipCargo
  * @property {function(): number} getCurrentSystem
+ * @property {function(): Array} getActiveMissions
+ * @property {function(Object): Object} acceptMission
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *

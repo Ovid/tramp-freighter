@@ -542,6 +542,8 @@ export class GameCoordinator {
       getCredits: () => this.state.player.credits,
       getShipCargo: () => this.state.ship.cargo,
       getCurrentSystem: () => this.state.player.currentSystem,
+      getActiveMissions: () => this.state.missions?.active ?? [],
+      acceptMission: (mission) => this.missionManager.acceptMission(mission),
       updateDebt: (amount) => this.stateManager.updateDebt(amount),
       getServiceDiscount: (npcId, serviceType) =>
         this.npcManager.getServiceDiscount(npcId, serviceType),
