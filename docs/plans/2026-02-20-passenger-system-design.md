@@ -26,7 +26,10 @@ Add `PASSENGER_CONFIG` with all 5 types (refugee, business, wealthy, scientist, 
 ### Satisfaction (MissionManager)
 
 - Tracked as 0-100 value on the mission object (starts at 50)
-- Updated by MissionManager methods responding to game events (delays, combat, low life support)
+- Dropped for every passenger by `MissionManager.updatePassengerSatisfaction(event)`, by impact × the type's weight:
+  - **delay**: any outcome with a day cost (distress Respond/Loot, engine "Call for help") and the emergency patch. One flat drop per event, whatever the days; the deadline already charges for the days.
+  - **combat**: pirate hull damage only (combat choices, and the hit when the player can't pay).
+  - **low life support**: a jump that leaves life support below 50%, once per jump.
 - Weights per passenger type determine impact magnitude
 - Clamped to 0-100
 
