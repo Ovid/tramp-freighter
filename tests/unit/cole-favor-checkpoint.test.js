@@ -52,6 +52,24 @@ describe('Cole favor at checkpoints', () => {
     expect(finance.pendingFavor ?? null).toBeNull();
   });
 
+  it('expires a Cole job before the checkpoint in the same tick', () => {
+    const day = game.state.player.daysElapsed;
+    finance.nextCheckpoint = day + 1;
+    finance.heat = CRITICAL;
+    game.state.missions.active.push({
+      id: 'cole_courier_0',
+      source: 'cole',
+      type: 'delivery',
+      mandatory: true,
+      deadlineDay: day,
+      requirements: { destination: 1, deadline: 21 },
+    });
+
+    game.updateTime(day + 1);
+
+    expect(finance.pendingFavor?.mandatory).toBe(true);
+  });
+
   it('declines an unanswered favor at the next checkpoint', () => {
     finance.pendingFavor = {
       mission: { id: 'x', source: 'cole' },
