@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { NEWS_SNIPPETS } from '../../src/game/data/news-snippets.js';
+import { SeededRandom } from '../../src/game/utils/seeded-random.js';
+import {
+  NEWS_SNIPPETS,
+  buildNewsBroadcast,
+} from '../../src/game/data/news-snippets.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 /**
@@ -23,6 +27,48 @@ describe('NEWS_SNIPPETS', () => {
       for (const word of banned) {
         expect(snippet.toLowerCase()).not.toContain(word.toLowerCase());
       }
+    }
+  });
+});
+
+/** Follows "Keep listening." from the first step to the last. */
+function stepsOf(content) {
+  const steps = [content];
+  let listen = content.choices.find((c) => c.text === 'Keep listening.');
+  while (listen) {
+    steps.push(listen.nextEvent.content);
+    listen = listen.nextEvent.content.choices.find(
+      (c) => c.text === 'Keep listening.'
+    );
+  }
+  return steps;
+}
+
+describe('buildNewsBroadcast', () => {
+  it('chains three distinct snippets, ending in static with only an off switch', () => {
+    const steps = stepsOf(buildNewsBroadcast(new SeededRandom('news-test')));
+
+    expect(steps).toHaveLength(3);
+    expect(steps[0].text[0]).toBe('The newsfeed crackles to life.');
+    expect(steps[2].text.at(-1)).toBe('The signal dissolves into static.');
+
+    const snippets = steps.map((s) =>
+      s.text.find((t) => NEWS_SNIPPETS.includes(t))
+    );
+    expect(new Set(snippets).size).toBe(3);
+
+    expect(steps[0].choices.map((c) => c.text)).toEqual([
+      'Keep listening.',
+      'Switch it off.',
+    ]);
+    expect(steps[1].choices.map((c) => c.text)).toEqual([
+      'Keep listening.',
+      'Switch it off.',
+    ]);
+    expect(steps[2].choices.map((c) => c.text)).toEqual(['Switch it off.']);
+
+    for (const step of steps) {
+      expect(step.art).toBe('narrative/news_anchor');
     }
   });
 });

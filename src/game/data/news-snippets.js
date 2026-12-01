@@ -1,3 +1,11 @@
+import { NARRATIVE_EVENT_CONFIG } from '@game/constants.js';
+
+const { NEWS_BROADCAST_LENGTH } = NARRATIVE_EVENT_CONFIG;
+
+const NEWS_EVENT_ID = 'time_news_broadcast';
+const LISTEN = 'Keep listening.';
+const OFF = 'Switch it off.';
+
 /**
  * Snippets for the rotating newsfeed (time_news_broadcast).
  *
@@ -40,3 +48,41 @@ export const NEWS_SNIPPETS = [
   '"...the Epsilon Eridani chess final ended in a draw after both finalists fell asleep at the board. Officials have declared them co-champions and sent them home..."',
   '"...and finally: whatever system you\'re in tonight, somebody out there is looking up at your star and wondering what it\'s like..."',
 ];
+
+/**
+ * Builds a broadcast of distinct snippets as a chain of steps. "Keep
+ * listening." carries the next step inline as `nextEvent`, so the panel can
+ * play a chain that exists only for this broadcast.
+ *
+ * @param {import('@game/utils/seeded-random.js').SeededRandom} rng
+ * @returns {Object} Content for the first step
+ */
+export function buildNewsBroadcast(rng) {
+  const pool = [...NEWS_SNIPPETS];
+  const picks = Array.from(
+    { length: NEWS_BROADCAST_LENGTH },
+    () => pool.splice(rng.nextInt(0, pool.length - 1), 1)[0]
+  );
+  const last = picks.length - 1;
+
+  // Built last to first, so each step can hold the one after it.
+  const first = picks.reduceRight((after, snippet, i) => {
+    const text = [snippet];
+    if (i === 0) text.unshift('The newsfeed crackles to life.');
+    if (i === last) text.push('The signal dissolves into static.');
+    const choices = after
+      ? [{ text: LISTEN, nextEvent: after }, { text: OFF }]
+      : [{ text: OFF }];
+    return {
+      id: NEWS_EVENT_ID,
+      content: {
+        text,
+        speaker: null,
+        art: 'narrative/news_anchor',
+        mood: 'neutral',
+        choices,
+      },
+    };
+  }, /** @type {Object | null} */ (null));
+  return first.content;
+}
