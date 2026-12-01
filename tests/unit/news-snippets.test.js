@@ -16,16 +16,24 @@ describe('NEWS_SNIPPETS', () => {
     expect(NEWS_SNIPPETS.length).toBeGreaterThanOrEqual(30);
   });
 
-  it('never mentions the endgame, wormholes or named NPCs', () => {
-    const banned = [
-      'Tanaka',
-      'Pavonis',
-      'wormhole',
-      ...ALL_NPCS.map((n) => n.name),
-    ];
+  it('never mentions the endgame or wormholes', () => {
     for (const snippet of NEWS_SNIPPETS) {
-      for (const word of banned) {
+      for (const word of ['Tanaka', 'Pavonis', 'wormhole']) {
         expect(snippet.toLowerCase()).not.toContain(word.toLowerCase());
+      }
+    }
+  });
+
+  it('never names an NPC, even by one part of their name', () => {
+    // Titles alone ("Captain", "Father") are ordinary news words.
+    const titles = new Set(['Father', 'Captain', 'Dr', 'Station', 'Master']);
+    const nameParts = ALL_NPCS.flatMap((n) =>
+      n.name.match(/[A-Za-z]+/g)
+    ).filter((part) => !titles.has(part));
+    for (const snippet of NEWS_SNIPPETS) {
+      const words = new Set(snippet.match(/[A-Za-z]+/g));
+      for (const part of nameParts) {
+        expect(words.has(part), `"${part}" in ${snippet}`).toBe(false);
       }
     }
   });
