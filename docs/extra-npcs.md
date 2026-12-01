@@ -225,9 +225,10 @@ The `npcs.md` negative prompt, minus `full body` and `multiple people`, plus:
 - **Tint:** green
 - **Pronouns:** he/him
 - **Used by:** `time_news_broadcast`
-- **Canon:** "The newsfeed crackles to life. '...trade disputes continue
-  between the inner and outer colonies. Commodity prices remain
-  volatile...'" The player's reaction: "Same old story."
+- **Canon:** "The newsfeed crackles to life." A rotating feed of flavor
+  snippets (`src/game/data/news-snippets.js`): colony politics, culture,
+  sport and human-interest stories, three per broadcast. The player can keep
+  listening or switch it off.
 - **Look:** West African (Ghanaian) heritage, late 40s. Close-cut hair, a
   neat beard and a presenter's suit and tie, the most "professional" frame in
   the set. He's tired underneath it, reading the same headline for the
