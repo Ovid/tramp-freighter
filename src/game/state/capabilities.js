@@ -406,8 +406,9 @@
  *   NPC reputation (trust-modified)
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyColeRep
- * @property {function(number): void} addColeHeat
  *   Direct Cole reputation delta (bypasses trust modifier)
+ * @property {function(number): void} addColeHeat
+ *   Raises Cole's heat, as a failed mandatory favor does
  * @property {function(string, number): void} removeCargoForMission
  * @property {function(Array): void} updateCargo
  *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
