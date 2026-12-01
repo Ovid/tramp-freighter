@@ -59,6 +59,16 @@ describe('CargoManifestPanel', () => {
     mockHiddenCargo = [];
   });
 
+  it('counts the hidden compartment in the total value', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    mockHiddenCargo = [{ good: 'electronics', qty: 2, buyPrice: 100 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(
+      document.getElementById('cargo-manifest-total-value').textContent
+    ).toBe(`₡${(250).toLocaleString()}`);
+  });
+
   it('offers no jettison for mission cargo', () => {
     mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10, missionId: 'm1' }];
     render(<CargoManifestPanel onClose={defaultOnClose} />);

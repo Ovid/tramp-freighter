@@ -136,7 +136,7 @@ export function CargoManifestPanel({ onClose }) {
 
   const cargoUsed = tradeCargo + passengerTotal;
 
-  const totalValue = cargoValue(cargo);
+  const totalValue = cargoValue([...(cargo ?? []), ...hiddenCargo]);
 
   /**
    * Render a single cargo manifest item
