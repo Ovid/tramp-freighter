@@ -102,6 +102,46 @@ export function getReachableSystems(
   return result;
 }
 
+/**
+ * Picks a job's destination, nearer systems more often, and its deadline.
+ * Returns null when nothing is in range.
+ */
+function pickMissionRoute(fromSystem, starData, wormholeData, rng) {
+  const reachable = getReachableSystems(
+    fromSystem,
+    wormholeData,
+    MISSION_CONFIG.MAX_MISSION_HOPS,
+    starData
+  );
+  if (reachable.length === 0) return null;
+
+  const chosen = pickWeightedDestination(reachable, rng);
+  return {
+    toSystem: chosen.systemId,
+    hopCount: chosen.hopCount,
+    destStar: starData.find((s) => s.id === chosen.systemId),
+    deadline: chosen.travelDays + MISSION_CONFIG.DEADLINE_BUFFER_DAYS,
+  };
+}
+
+/**
+ * Reward multiplier for a route run recently: each run in the window takes
+ * a cut, down to a floor, so farming one route pays less.
+ */
+function routeSaturation(completionHistory, fromSystem, toSystem, currentDay) {
+  const windowStart = currentDay - MISSION_CONFIG.SATURATION_WINDOW_DAYS;
+  const recentCompletions = completionHistory.filter(
+    (entry) =>
+      entry.to === toSystem &&
+      entry.from === fromSystem &&
+      entry.day > windowStart
+  ).length;
+  return Math.max(
+    MISSION_CONFIG.SATURATION_FLOOR,
+    1.0 - recentCompletions * MISSION_CONFIG.SATURATION_PENALTY_PER_RUN
+  );
+}
+
 export function generateCargoRun(
   fromSystem,
   starData,
@@ -112,20 +152,9 @@ export function generateCargoRun(
   completionHistory = [],
   currentDay = 0
 ) {
-  const reachable = getReachableSystems(
-    fromSystem,
-    wormholeData,
-    MISSION_CONFIG.MAX_MISSION_HOPS,
-    starData
-  );
-  if (reachable.length === 0) return null;
-
-  const chosen = pickWeightedDestination(reachable, rng);
-  const toSystem = chosen.systemId;
-  const hopCount = chosen.hopCount;
-  const destStar = starData.find((s) => s.id === toSystem);
-
-  const deadline = chosen.travelDays + MISSION_CONFIG.DEADLINE_BUFFER_DAYS;
+  const route = pickMissionRoute(fromSystem, starData, wormholeData, rng);
+  if (!route) return null;
+  const { toSystem, hopCount, destStar, deadline } = route;
 
   // Determine legal vs illegal based on origin zone
   const illegalChance =
@@ -157,17 +186,11 @@ export function generateCargoRun(
   const dangerMultiplier =
     MISSION_CONFIG.DANGER_MULTIPLIERS[destDangerZone] || 1.0;
 
-  // Route saturation
-  const windowStart = currentDay - MISSION_CONFIG.SATURATION_WINDOW_DAYS;
-  const recentCompletions = completionHistory.filter(
-    (entry) =>
-      entry.to === toSystem &&
-      entry.from === fromSystem &&
-      entry.day > windowStart
-  ).length;
-  const saturationMultiplier = Math.max(
-    MISSION_CONFIG.SATURATION_FLOOR,
-    1.0 - recentCompletions * MISSION_CONFIG.SATURATION_PENALTY_PER_RUN
+  const saturationMultiplier = routeSaturation(
+    completionHistory,
+    fromSystem,
+    toSystem,
+    currentDay
   );
 
   const reward = Math.ceil(
@@ -232,18 +255,9 @@ export function generatePassengerMission(
   completionHistory = [],
   currentDay = 0
 ) {
-  const reachable = getReachableSystems(
-    fromSystem,
-    wormholeData,
-    MISSION_CONFIG.MAX_MISSION_HOPS,
-    starData
-  );
-  if (reachable.length === 0) return null;
-
-  const chosen = pickWeightedDestination(reachable, rng);
-  const toSystem = chosen.systemId;
-  const hopCount = chosen.hopCount;
-  const destStar = starData.find((s) => s.id === toSystem);
+  const route = pickMissionRoute(fromSystem, starData, wormholeData, rng);
+  if (!route) return null;
+  const { toSystem, hopCount, destStar, deadline } = route;
 
   const typeNames = Object.keys(PASSENGER_CONFIG.TYPES);
   const typeName = pickRandomFrom(typeNames, rng);
@@ -252,19 +266,11 @@ export function generatePassengerMission(
   const name = generatePersonName(rng);
   const dialogue = pickRandomFrom(typeConfig.dialogue, rng);
 
-  const deadline = chosen.travelDays + MISSION_CONFIG.DEADLINE_BUFFER_DAYS;
-
-  // Route saturation
-  const windowStart = currentDay - MISSION_CONFIG.SATURATION_WINDOW_DAYS;
-  const recentCompletions = completionHistory.filter(
-    (entry) =>
-      entry.to === toSystem &&
-      entry.from === fromSystem &&
-      entry.day > windowStart
-  ).length;
-  const saturationMultiplier = Math.max(
-    MISSION_CONFIG.SATURATION_FLOOR,
-    1.0 - recentCompletions * MISSION_CONFIG.SATURATION_PENALTY_PER_RUN
+  const saturationMultiplier = routeSaturation(
+    completionHistory,
+    fromSystem,
+    toSystem,
+    currentDay
   );
 
   // Use base prices without active events/market conditions so passenger
