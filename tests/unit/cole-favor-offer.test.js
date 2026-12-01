@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { createRealGame } from '../test-utils.js';
 
 const BARNARDS_STAR = 4;
@@ -54,6 +55,15 @@ describe('Cole favor offer', () => {
   it("shows the job's scene", () => {
     const { game, mission } = withPendingFavor();
     expect(dock(game)[0].content.art).toBe(`scene/${mission.templateId}`);
+  });
+
+  // Only one dock narrative shows per dock; a tie would fall to array order
+  it('outranks every other dock narrative', () => {
+    const offer = NARRATIVE_EVENTS.find((e) => e.id === 'cole_favor_offer');
+    const others = NARRATIVE_EVENTS.filter(
+      (e) => e.type === 'dock' && e !== offer
+    );
+    for (const e of others) expect(offer.priority).toBeGreaterThan(e.priority);
   });
 
   it('wins the dock over a high-priority first visit', () => {

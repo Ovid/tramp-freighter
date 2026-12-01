@@ -10,6 +10,7 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 
 const {
+  NARRATIVE_PRIORITY_COLE_FAVOR,
   NARRATIVE_PRIORITY_CRITICAL,
   NARRATIVE_PRIORITY_HIGH,
   NARRATIVE_PRIORITY_DEFAULT,
@@ -522,9 +523,7 @@ export const NARRATIVE_EVENTS = [
     },
     once: false,
     cooldown: 0,
-    // Only one dock narrative shows per dock, and a critical favor may get
-    // only two or three docks before the checkpoint settles it
-    priority: NARRATIVE_PRIORITY_CRITICAL,
+    priority: NARRATIVE_PRIORITY_COLE_FAVOR,
     generateContent(state) {
       return buildColeFavorOffer(state.player.finance.pendingFavor);
     },
