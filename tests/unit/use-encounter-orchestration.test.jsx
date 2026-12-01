@@ -284,12 +284,10 @@ describe('useEncounterOrchestration', () => {
 
       expect(result.current.encounterPhase).toBe('escalated_combat');
       expect(result.current.encounterOutcome).not.toBeNull();
-      // Threat level should be bumped
+      // The outcome shows the pirate the player just faced; the bump waits
+      // for Continue
       expect(result.current.currentEncounter.encounter.threatLevel).toBe(
-        'strong'
-      );
-      expect(result.current.currentEncounter.encounter.strengthModifier).toBe(
-        0.1
+        'moderate'
       );
     });
   });
@@ -348,7 +346,12 @@ describe('useEncounterOrchestration', () => {
       expect(result.current.encounterPhase).toBe('initial');
       expect(result.current.encounterOutcome).toBeNull();
       expect(result.current.combatContext).toEqual({ escalated: true });
-      expect(result.current.currentEncounter).not.toBeNull();
+      expect(result.current.currentEncounter.encounter.threatLevel).toBe(
+        'strong'
+      );
+      expect(result.current.currentEncounter.encounter.strengthModifier).toBe(
+        0.1
+      );
     });
 
     it('clears everything on normal outcome continue', () => {

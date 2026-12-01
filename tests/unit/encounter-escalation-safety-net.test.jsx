@@ -78,6 +78,10 @@ describe('Encounter escalation safety net', () => {
       });
 
       expect(result.current.encounterPhase).toBe('escalated_combat');
+      act(() => {
+        result.current.handleOutcomeContinue();
+      });
+
       expect(result.current.currentEncounter.encounter.threatLevel).toBe(to);
       expect(result.current.currentEncounter.encounter.strengthModifier).toBe(
         NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE
