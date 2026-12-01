@@ -1,68 +1,43 @@
 # Tramp Freighter Blues
 
-**A full game, built entirely with AI — to find out where AI coding actually breaks.**
+**You owe a loan shark 10,000 credits, your ship is falling apart, and all you want is to retire. Can you?**
 
-Tramp Freighter Blues is a space trading survival game: 117 real stars in 84 systems, NPC relationships, pirate combat, branching dialogue, a multi-stage quest line, and 2,300+ passing tests. It was built first with [Kiro](https://kiro.dev/) and continued with [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
-
-It's not a perfect product. Perfect was never the point. The point was to push AI-assisted development as far as it goes and document where it fails.
-
-What I found: four problems. I call them PAAD.
-
-
-[Tramp Freighter Blues](https://curtispoe.org/paad/tramp-freighter/).
+Tramp Freighter Blues is a space trading survival game set among the real stars near Earth. You're not a hero or an admiral. You're a broke captain with an old freighter, hauling whatever pays through a web of wormholes, trying to stay one jump ahead of your debts.
 
 ![Tramp Freighter Blues](screenshots/main.png)
 
-## PAAD: The Four Problems with AI Coding
+## Why Play It
 
-**PAAD = Pushback · Alignment · Architecture · Discipline**
+**The stars are real.** The map holds 117 actual stars in 84 systems within 20 light-years of Sol: Alpha Centauri, Barnard's Star, Tau Ceti, and more. You fly a 3D starmap of the neighborhood we'll actually explore someday.
 
-### Pushback
+**Every jump costs you something.** Fuel runs low. Your hull takes hits. Your engines wear out and your life support needs repairs. A good trade means nothing if you can't afford to fix the ship that carries it.
 
-AI tends to agree with whatever you say. It doesn't push back, ask clarifying questions, or tell you your idea has problems. Systems that attempt this don't do it well.
+**The people remember you.** Stations are full of characters with their own lives: a dock worker who might tip you off, a chaplain who listens, an information broker who sells what she knows, a gambler who always has an angle. Be decent to them and doors open. Cross them and they don't forget.
 
-**Status:** Largely solved. Specialized hooks and review workflows force the AI to challenge assumptions before writing code.
+**Your debt has a face.** Marcus Cole lent you the money, and he wants it back. Pay on time, or pay him in favors: a sealed package you don't open, a passenger you don't ask about.
 
-### Alignment
+**Trouble finds you.** Pirates, customs inspections, distress calls in the dark, and breakdowns at the worst moment. Each one is a choice: fight, run, bribe, talk, or help, and each one has consequences.
 
-For larger tasks, AI "understands" the assignment — then implements most of it, plus things you didn't ask for. Scope creep from the machine.
+**There's a way out.** Get close to the right people and a longer story opens up: a series of missions for an engineer with a prototype and a plan to go somewhere no wormhole reaches.
 
-**Status:** Largely solved. The same hook-based workflows keep implementation tightly scoped to what was actually requested.
+## What's In It
 
-### Architecture
+- A 3D starmap of real nearby stars, connected by wormholes
+- Commodity trading with shifting prices, economic events, and brokers who sell market tips
+- Ship systems that wear down — fuel, hull, engines, life support
+- Named NPCs with branching dialogue and relationships that grow (or sour) over time
+- Pirate encounters, customs inspections, distress calls, and mechanical failures
+- Delivery, fetch, and passenger contracts
+- A multi-stage quest line with an endgame and epilogue
 
-AI is often bad at architecture. When a feature is hard to implement because the architecture is wrong, AI forces the feature through instead of recognizing the structural problem. It builds around bad foundations.
+**Honest warning:** this is alpha. Prices may be off, difficulty hasn't been tuned, and some encounters are rougher than others. It's playable, and it's a real game, but it isn't balanced yet.
 
-**Status:** Partially solved. Pausing between tasks to run specialized architectural review catches issues, but requires diligence and skipping this will kill you.
+## Play It
 
-### Discipline
+You [can play for free online](https://curtispoe.org/paad/tramp-freighter/). It runs in your browser. No server, no account; saves live in your browser.
 
-A broad category. As software grows, complexity creates edge cases — security holes, subtle logic bugs, weird interactions. AI can't see these patterns. Humans struggle to articulate them clearly enough to teach AI what to watch for.
-
-**Status:** Unsolved. This is the hard problem. Some promising work (like Anthropic's zero-day bug research) may help, but cost and scalability are open questions.
-
-## The Game
-
-The result of this experiment is a playable (if unbalanced) space trading survival game.
-
-You're a broke freighter captain hauling cargo through wormhole networks, dodging pirates, bribing customs officials, and trying to keep your ship from falling apart. All you want to do is retire. Can you?
-
-**What's in it:**
-
-- 117 real stars in 84 systems within 20 light-years of Sol, rendered in an interactive 3D starmap
-- Commodity trading with dynamic prices, economic events, and information brokers
-- Ship systems that degrade — fuel, hull, engines, life support — all need managing
-- NPCs at stations who remember you and build relationships over time
-- Pirate encounters, customs inspections, distress calls, mechanical failures
-- A branching mission system with delivery, fetch, and passenger contracts
-- A multi-stage quest line with an endgame sequence
-- 2,300+ tests across 261 test files (as of this writing)
-
-**What's not in it:** Game balance. This is alpha. Prices may be off, difficulty curves are untested, and some encounters are rougher than others. The goal was to build it, not perfect it.
-
-## Try It
-
-To run locally:
+If you'd rather play locally, you can clone the repo and run it yourself.
+You'll need Node.js 20 or later.
 
 ```bash
 git clone https://github.com/Ovid/tramp-freighter/
@@ -71,20 +46,26 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser.
+Then open `http://localhost:5173`.
 
 ## Technical Details
 
 - **Stack:** React 18, Three.js, Vite
 - **Platform:** Browser-based, no server required
-- **Storage:** All saves in browser localStorage
-- **Tests:** Vitest with property-based testing (fast-check)
+- **Storage:** Saves in browser localStorage
+- **Tests:** Vitest, with property-based testing (fast-check)
+
+Developers: see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Contributing
 
-This is a personal project, but feedback, bug reports, and collaboration are welcome! Please open an issue if you encounter problems or have suggestions.
+This is a personal project, but feedback, bug reports, and collaboration are welcome. Please open an issue if you hit a problem or have an idea.
 
 Many thanks to [myrrhlin](https://github.com/myrrhlin) for excellent feedback and testing!
+
+## How It Was Built
+
+Tramp Freighter Blues was built entirely with AI. It's the test bed for [PAAD](https://curtispoe.org/paad/tramp-freighter/), a set of tools for the four places AI coding breaks down: Pushback, Alignment, Architecture, and Discipline.
 
 ## License
 
