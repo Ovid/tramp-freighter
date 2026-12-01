@@ -83,6 +83,19 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByRole('form', { name: 'Jettison Ore' })).toBeTruthy();
   });
 
+  it('names the hidden compartment on its jettison button', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    mockHiddenCargo = [{ good: 'grain', qty: 2, buyPrice: 10 }];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByRole('button', { name: 'Jettison Grain' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: 'Jettison Grain from hidden compartment',
+      })
+    ).toBeTruthy();
+  });
+
   // The real jettison drops a fully emptied stack, so later rows shift up
   const removeStackOnJettison = (hidden = false) =>
     mockJettison.mockImplementationOnce(({ stackIndex }) => {
@@ -133,7 +146,7 @@ describe('CargoManifestPanel', () => {
     removeStackOnJettison(true);
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    jettisonAll('Medicine', 2);
+    jettisonAll('Medicine from hidden compartment', 2);
 
     expect(screen.queryByText('Hidden compartment')).toBeNull();
     expect(document.activeElement).toBe(heading());
@@ -175,7 +188,11 @@ describe('CargoManifestPanel', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
     expect(screen.getByText('Hidden compartment')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Jettison Medicine' }));
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Jettison Medicine from hidden compartment',
+      })
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Confirm jettison' }));
 
     // Defaults to one unit so a hasty confirm can't dump the whole stack

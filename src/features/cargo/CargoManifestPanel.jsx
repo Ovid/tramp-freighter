@@ -22,7 +22,8 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 import { formatCargoAge } from './cargoUtils';
 
 // A form, so Enter in the quantity field confirms. Each row's controls are
-// named after its good, so a screen reader's button list can tell rows apart.
+// named after its good and hold, so a screen reader's button list can tell
+// rows apart.
 // The panel owns which form is open: rows are keyed by index, so a second
 // open form would slide onto another good when a stack above it is removed.
 function JettisonControl({
@@ -40,6 +41,7 @@ function JettisonControl({
   const inputRef = useRef(null);
   const buttonRef = useRef(null);
   const refocusButton = useRef(false);
+  const label = `Jettison ${goodName}${hidden ? ' from hidden compartment' : ''}`;
 
   // Swapping the button for the form, or back, would drop keyboard focus to
   // the page body. Only this row's own cancel or partial jettison refocuses
@@ -62,7 +64,7 @@ function JettisonControl({
         ref={buttonRef}
         type="button"
         className="action-btn secondary jettison-btn"
-        aria-label={`Jettison ${goodName}`}
+        aria-label={label}
         onClick={() => {
           setQty(1);
           setError(null);
@@ -87,11 +89,7 @@ function JettisonControl({
   };
 
   return (
-    <form
-      className="jettison-confirm"
-      aria-label={`Jettison ${goodName}`}
-      onSubmit={confirm}
-    >
+    <form className="jettison-confirm" aria-label={label} onSubmit={confirm}>
       <label>
         Units to jettison
         <input
