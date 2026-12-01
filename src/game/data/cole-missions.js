@@ -1,3 +1,5 @@
+import { PASSENGER_CONFIG } from '@game/constants.js';
+
 export const COLE_FAVOR_MISSIONS = [
   {
     id: 'cole_courier',
@@ -30,6 +32,15 @@ export const COLE_FAVOR_MISSIONS = [
     reward: 0,
     abandonable: false,
     coleRepReward: 10,
+    passenger: {
+      name: 'Mr. Lisle',
+      type: 'business',
+      satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
+      satisfactionWeights: {
+        ...PASSENGER_CONFIG.TYPES.business.satisfactionWeights,
+      },
+      dialogue: ["Mr. Cole said you'd be discreet."],
+    },
   },
   {
     id: 'cole_intimidation',

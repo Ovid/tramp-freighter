@@ -486,6 +486,7 @@ export class DebtManager extends BaseManager {
 
     return {
       id: `${template.id}_${daysElapsed}_${Math.floor(rng.next() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
+      templateId: template.id,
       type: template.type,
       source: template.source,
       title: template.title,
@@ -501,6 +502,13 @@ export class DebtManager extends BaseManager {
         name: destStar.name,
       },
       missionCargo: template.missionCargo || null,
+      // Copied so satisfaction changes on one job never touch the template
+      ...(template.passenger && {
+        passenger: {
+          ...template.passenger,
+          satisfactionWeights: { ...template.passenger.satisfactionWeights },
+        },
+      }),
       rewards: { credits: template.reward },
       reward: template.reward,
       abandonable: template.abandonable,
