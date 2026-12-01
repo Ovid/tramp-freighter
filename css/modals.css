@@ -86,6 +86,11 @@
   text-align: center;
 }
 
+/* Job Complete: keep the passenger's thumbnail off the title and rewards */
+.passenger-delivery-info {
+  margin: var(--grid-gap-small) 0 var(--grid-gap-medium);
+}
+
 .modal-actions {
   display: flex;
   gap: var(--section-padding);

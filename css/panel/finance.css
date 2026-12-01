@@ -16,6 +16,9 @@
   font-size: var(--font-size-large);
   display: none;
   z-index: var(--z-panel);
+  /* Cole's portrait makes the panel taller than a laptop viewport */
+  max-height: var(--panel-max-height);
+  overflow-y: auto;
 }
 
 #finance-panel.visible {
@@ -71,16 +74,20 @@
 .finance-section .info-row {
   display: flex;
   justify-content: space-between;
+  gap: var(--grid-gap-small);
   margin: var(--grid-gap-small) 0;
 }
 
 .finance-section .label {
   color: var(--color-primary);
   font-weight: bold;
+  /* Beside the portrait the column is narrow; wrap the value, not the label */
+  white-space: nowrap;
 }
 
 .finance-section .value {
   color: var(--color-white);
+  text-align: right;
 }
 
 .finance-buttons {

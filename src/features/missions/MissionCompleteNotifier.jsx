@@ -83,6 +83,7 @@ export function MissionCompleteNotifier() {
                 'narrative',
                 `passenger_${current.passenger.type}`
               )}
+              className="portrait-thumb"
             />
             <div>
               <p>{current.passenger.name} disembarks.</p>

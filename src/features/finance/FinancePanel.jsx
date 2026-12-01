@@ -135,15 +135,17 @@ export function FinancePanel({ onClose }) {
                         : 'no payment yet'}
                     </span>
                   </div>
-                  <p className="finance-note">
-                    Pay something before each check-in. Missing a check-in
-                    raises Cole&apos;s attention, which raises withholding and
-                    interest. Larger payments calm him faster.
-                  </p>
                 </>
               )}
             </div>
           </div>
+          {debtInfo.debt > 0 && (
+            <p className="finance-note">
+              Pay something before each check-in. Missing a check-in raises
+              Cole&apos;s attention, which raises withholding and interest.
+              Larger payments calm him faster.
+            </p>
+          )}
         </div>
 
         {debtInfo.debt > 0 && (

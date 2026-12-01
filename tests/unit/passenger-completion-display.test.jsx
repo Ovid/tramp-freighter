@@ -52,11 +52,12 @@ describe('MissionCompleteNotifier passenger display', () => {
     expect(screen.getByText(/Dr\. Chen disembarks/)).toBeDefined();
   });
 
-  it("shows the passenger's portrait as they disembark", () => {
+  // A thumbnail: the full portrait squeezed the small modal's text column
+  it("shows the passenger's portrait thumbnail as they disembark", () => {
     render(<MissionCompleteNotifier />);
-    expect(document.querySelector('img.portrait')?.getAttribute('src')).toBe(
-      '/portraits/narrative/passenger_scientist.webp'
-    );
+    expect(
+      document.querySelector('img.portrait-thumb')?.getAttribute('src')
+    ).toBe('/portraits/narrative/passenger_scientist.webp');
   });
 
   it('should show satisfaction percentage and label', () => {
