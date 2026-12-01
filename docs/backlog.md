@@ -685,3 +685,45 @@ as "Total Value". Salvage bought at 0 reads ₡0 while it sells for ₡29 at
 Procyon. Either relabel it ("Paid") or value the hold at the docked market.
 
 Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
+
+## Distress calls always show the same fallback details
+
+`DistressCallPanel.jsx` reads `severity`, `vesselType`, `crewCount` and
+`timeElapsed` from the call, but `src/game/state/managers/distress.js` never
+sets any of them. Every call shows the panel's fallbacks: "moderate",
+"Civilian Transport", "3-5 persons" and "2.3 hours". (The "Unknown Emergency"
+type label, from `type: 'civilian_distress'`, is a separate known issue noted
+in `docs/npcs.md`.) Either generate these fields, seeded per encounter, or
+remove them from the panel.
+
+Found while writing `docs/new-images.md` on 2026-11-30.
+
+## Combat intensity is always "Moderate"
+
+`CombatPanel.jsx` shows a "Combat Intensity" of `light | moderate | heavy |
+intense`, with a colour for each, but only the dev preview data
+(`src/features/dev-admin/panelPreviewData.js`) sets `combat.intensity`. In
+play it always reads "Moderate". Either derive it (for example from
+`threatLevel`) or remove the row.
+
+Found while writing `docs/new-images.md` on 2026-11-30.
+
+## Station names in the art brief don't exist in the game
+
+`docs/npcs.md` names stations ("Bore Station 7", "Sol Central", "Eridani
+Hub", "Ross 154 Medical" and others), and so does some NPC text, but
+`StationMenu.jsx` always shows `{system.name} Station`, and `star-data.js`
+has only a station count (`st`). Either give the NPC home stations real
+names in the game, or drop the names from the brief.
+
+Found while writing `docs/new-images.md` on 2026-11-30.
+
+## Epilogue can leave out Tanaka
+
+The `tanaka` section of `src/game/data/epilogue-data.js` has variants for
+rep ≥ 90 and rep ≥ 60, and no default, so it is left out below 60. The final
+quest stage needs rep 90, so this only happens if her rep falls after that
+stage. Confirm whether it can. If it can't, the ≥ 60 variant is dead text; if
+it can, the epilogue should probably still mention her.
+
+Found while writing `docs/new-images.md` on 2026-11-30.
