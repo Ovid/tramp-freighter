@@ -97,6 +97,19 @@ describe('DevAdminPanel', () => {
         { good: 'grain', qty: 5, missionId: undefined },
       ]);
     });
+
+    it('records the current system id as the buy system', () => {
+      const wrapper = createWrapper(game);
+      const { getByRole } = render(<DevAdminPanel onClose={() => {}} />, {
+        wrapper,
+      });
+      fireEvent.click(getByRole('button', { name: 'Add cargo' }));
+
+      const { id, name } = game.getCurrentSystem();
+      const stack = game.getShip().cargo.at(-1);
+      expect(stack.buySystem).toBe(id);
+      expect(stack.buySystemName).toBe(name);
+    });
   });
 
   describe('Hidden cargo list', () => {

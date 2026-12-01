@@ -334,8 +334,8 @@ export function DevAdminPanel({ onClose }) {
         good: selectedCommodity,
         qty,
         buyPrice: 50, // Default price for testing
-        buySystem: currentSystem,
-        buySystemName: 'Dev Admin',
+        buySystem: currentSystem.id,
+        buySystemName: currentSystem.name,
         buyDate: daysElapsed,
       };
 
