@@ -760,3 +760,18 @@ Possible fix: a per-mission effect key that targets the passenger the event is
 about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
+
+## Job cargo shows a wrong purchase date and system
+
+`acceptMission` in `src/game/state/managers/mission.js` loads job cargo with
+`buyPrice: 0` but no `buyDate`, `buySystem` or `buySystemName`. The save
+validator later fills in `buyDate: 0`, and for some stacks Sol as the system.
+So a package loaded today shows "Purchased: 32 days ago" and "Purchased at:
+Unknown" in the Cargo Manifest. Trade shows "Bought at: 0 ₡/unit", with "in
+Sol (32 days ago)" on older stacks. That's misleading for cargo the player
+never bought.
+
+Possible fix: stamp `buyDate` and `buySystem`/`buySystemName` with the accept
+day and system, or hide the purchase fields for stacks with a `missionId`.
+
+Found during UAT of `ovid/images-cole` (Cole's sealed package).
