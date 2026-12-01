@@ -37,6 +37,18 @@ describe('Mission Abandonment', () => {
     expect(manager.getKarma()).toBe(-1);
   });
 
+  // The confirm dialog promises "any penalties", faction ones included
+  it('applies faction failure penalties', () => {
+    manager.acceptMission({
+      ...testMission,
+      penalties: { failure: { faction: { civilians: -3 } } },
+    });
+    const before = manager.getFactionRep('civilians');
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getFactionRep('civilians')).toBe(before - 3);
+  });
+
   it('should fail if mission not found', () => {
     const result = manager.abandonMission('nonexistent');
     expect(result.success).toBe(false);

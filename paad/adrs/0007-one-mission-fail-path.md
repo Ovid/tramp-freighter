@@ -19,7 +19,11 @@ needed a fourth copy.
 `MissionManager.failMission(mission, reason)` removes the job, clears its
 cargo, applies `penalties.failure`, −5 Cole rep for `source === 'cole'` and
 +15 heat when `mandatory`. All three fail paths call it. Abandoning stays a
-separate, player-chosen action that respects `abandonable`.
+separate, player-chosen action that respects `abandonable`; once allowed, it
+also calls `failMission`, so abandoning costs what failing costs (the confirm
+dialog promises "any penalties"). Before this, abandon kept its own copy
+without faction penalties, and abandoning a passenger job just before its
+deadline dodged the -3 civilians.
 
 ## Alternatives rejected
 

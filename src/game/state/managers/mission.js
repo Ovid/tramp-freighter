@@ -320,43 +320,19 @@ export class MissionManager extends BaseManager {
   abandonMission(missionId) {
     const missions = this.capabilities.getOwnState();
 
-    const missionIndex = missions.active.findIndex((m) => m.id === missionId);
-    if (missionIndex === -1) {
+    const mission = missions.active.find((m) => m.id === missionId);
+    if (!mission) {
       return {
         success: false,
         reason: 'Job not found in active jobs.',
       };
     }
 
-    const mission = missions.active[missionIndex];
-
     if (mission.abandonable === false) {
       return { success: false, reason: 'This job cannot be abandoned.' };
     }
 
-    missions.active.splice(missionIndex, 1);
-    missions.active = [...missions.active];
-    missions.failed.push(missionId);
-
-    if (mission.missionCargo) {
-      this.removeMissionCargo(mission.id);
-    }
-
-    if (mission.penalties && mission.penalties.failure) {
-      if (mission.penalties.failure.rep) {
-        for (const [npcId, amount] of Object.entries(
-          mission.penalties.failure.rep
-        )) {
-          this.capabilities.modifyRep(npcId, amount, 'mission_abandon');
-        }
-      }
-      if (mission.penalties.failure.karma) {
-        this.capabilities.modifyKarma(
-          mission.penalties.failure.karma,
-          'mission_abandon'
-        );
-      }
-    }
+    this.failMission(mission, 'mission_abandon');
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
@@ -366,8 +342,8 @@ export class MissionManager extends BaseManager {
 
   /**
    * Fails an active job: removes it and its cargo and applies every failure
-   * penalty. All three ways a job fails come here, so a penalty added once
-   * applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
+   * penalty. Every way a job fails comes here, abandoning included, so a
+   * penalty added once applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
    * a batch emits once.
    *
    * @param {Object} mission - Active mission
