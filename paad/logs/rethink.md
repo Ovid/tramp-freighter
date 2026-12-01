@@ -574,3 +574,64 @@ purpose", were stated before the full path was traced).
   the value with the same meaning.
 - "This never fires in play" needs a traced data path (event-state-map, emitters,
   validator) before it goes into a recommendation, not after.
+
+## 2026-12-01 — Cole debt-cleared rep farm (review I1, ovid/npc-services.md)
+
+**Verdict:** Premise false + Lucky.
+
+**What went wrong:** The recommended fix (grant `REP_DEBT_CLEARED_BONUS` only
+once in `makePayment`) rested on an unstated premise: that the +15 bonus was the
+only farmable Cole rep source. It was not. `makePayment` gives
+`max(1, floor(amount/500))` rep per call, and `borrow()` gives +1 per call, with
+no cooldown. Borrow ₡100 → repay ₡100 still farms +2 per cycle after the fix, and
+splitting an existing debt into ₡100 clicks farms +1 each at no extra cost. The
+comment at `debt.js:313` ("splitting … gains nothing") is true for heat only.
+The other claims (no once-only guard, borrowing ungated, checkpoint penalty
+never fires after a clear, plan:1394 lists stale timers as a known edge) were
+true but were checked only after the recommendation was made.
+
+**Guidance for future sessions:**
+
+- Before recommending a fix for a "can be farmed" finding, list every call
+  site that grants the same resource (grep `modifyColeRep`, `modifyRep*` with
+  the NPC id) and check each for a per-call floor, a missing cooldown or a
+  missing once-only guard. Fix the class, not the instance the review named.
+- Any `Math.max(1, …)` on a per-action reward is a farm when the action can
+  be split. Check whether the UI lets the player split it.
+- Don't trust a code comment's claim about a whole function; check it against
+  each quantity the function changes.
+- When a review lists a plan as an intent source, read the plan's
+  "known edges" / "deliberately left alone" sections before accepting the
+  review's claims as bugs.
+- When a review says a penalty "fires", trace the guard condition (here
+  `madePayments`) rather than the scheduling field alone.
+
+## 2026-12-01 — Jettison form rebinding (review S5/S7, ovid/npc-services.md)
+
+**Verdict:** Wrong reason + Lucky.
+
+**What went wrong:** The recommendation downgraded S5 by claiming the open
+form's jump to another row is visible because "the form's label updates". The
+label is the form's `aria-label` only; the form shows no good name as text
+(`CargoManifestPanel.jsx:72-98`), and the user's focus is on the row they just
+confirmed. The conclusion (one open form, parent owns focus) survived. The
+unstated load-bearing premise — a fully jettisoned stack is removed from the
+array, shifting indices (`game-trading.js:495-500`) — was true but unchecked.
+S7's scope was also incomplete: the Jettison control is not rendered for
+mission cargo (`:188`), so a mission stack shifting into the slot also drops
+focus to the body.
+
+**Guidance for future sessions:**
+
+- Before calling a UI change "visible", read the JSX and separate visible
+  text from `aria-label`/`title`. An aria-label change is invisible to sighted
+  users.
+- Ask where the user's attention is at the moment of the change; a change in
+  a row they aren't looking at is effectively silent.
+- For any index-keyed list bug, first confirm the removal really shifts
+  indices (filter/splice vs. zeroing the entry).
+- When a focus fix is "move focus when the element unmounts", enumerate every
+  condition that unmounts it (last row, conditional render such as
+  `!missionId`, a section wrapped in `length > 0 &&`), not only "last row".
+- Check whether tests mock the action that would change the list; a mocked
+  action means no test can catch shift or unmount bugs.
