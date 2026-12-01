@@ -69,6 +69,89 @@ describe('CargoManifestPanel', () => {
     ).toBe(`₡${(250).toLocaleString()}`);
   });
 
+  it('opening a second jettison form closes the first', () => {
+    mockCargo = [
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'ore', qty: 3, buyPrice: 20 },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Grain' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jettison Ore' }));
+
+    expect(screen.queryByRole('form', { name: 'Jettison Grain' })).toBeNull();
+    expect(screen.getByRole('form', { name: 'Jettison Ore' })).toBeTruthy();
+  });
+
+  // The real jettison drops a fully emptied stack, so later rows shift up
+  const removeStackOnJettison = (hidden = false) =>
+    mockJettison.mockImplementationOnce(({ stackIndex }) => {
+      const drop = (list) => list.filter((_, i) => i !== stackIndex);
+      if (hidden) mockHiddenCargo = drop(mockHiddenCargo);
+      else mockCargo = drop(mockCargo);
+      return { success: true, reason: null };
+    });
+
+  const jettisonAll = (goodName, qty) => {
+    fireEvent.click(
+      screen.getByRole('button', { name: `Jettison ${goodName}` })
+    );
+    fireEvent.change(screen.getByLabelText('Units to jettison'), {
+      target: { value: String(qty) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm jettison' }));
+  };
+
+  const heading = () => screen.getByRole('heading', { level: 2 });
+
+  it('moves focus to the panel heading when the last stack is jettisoned', () => {
+    mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+    removeStackOnJettison();
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    jettisonAll('Grain', 5);
+
+    expect(document.activeElement).toBe(heading());
+  });
+
+  it('does not hand focus to the next good when a stack above it is removed', () => {
+    mockCargo = [
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'ore', qty: 3, buyPrice: 20 },
+    ];
+    removeStackOnJettison();
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    jettisonAll('Grain', 5);
+
+    expect(document.activeElement).toBe(heading());
+    expect(screen.queryByRole('form')).toBeNull();
+  });
+
+  it('moves focus to the panel heading when the hidden compartment empties', () => {
+    mockHiddenCargo = [{ good: 'medicine', qty: 2, buyPrice: 30 }];
+    removeStackOnJettison(true);
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    jettisonAll('Medicine', 2);
+
+    expect(screen.queryByText('Hidden compartment')).toBeNull();
+    expect(document.activeElement).toBe(heading());
+  });
+
+  it('moves focus to the panel heading when mission cargo slides into the row', () => {
+    mockCargo = [
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'ore', qty: 1, buyPrice: 0, missionId: 'm1' },
+    ];
+    removeStackOnJettison();
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    jettisonAll('Grain', 5);
+
+    expect(document.activeElement).toBe(heading());
+  });
+
   it('offers no jettison for mission cargo', () => {
     mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10, missionId: 'm1' }];
     render(<CargoManifestPanel onClose={defaultOnClose} />);

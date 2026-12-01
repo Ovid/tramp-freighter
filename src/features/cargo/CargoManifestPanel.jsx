@@ -23,22 +23,38 @@ import { formatCargoAge } from './cargoUtils';
 
 // A form, so Enter in the quantity field confirms. Each row's controls are
 // named after its good, so a screen reader's button list can tell rows apart.
-function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
+// The panel owns which form is open: rows are keyed by index, so a second
+// open form would slide onto another good when a stack above it is removed.
+function JettisonControl({
+  stackIndex,
+  maxQty,
+  hidden,
+  goodName,
+  open,
+  onOpen,
+  onClose,
+}) {
   const { jettisonCargo } = useShipActions();
-  const [open, setOpen] = useState(false);
   const [qty, setQty] = useState(1);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
   const buttonRef = useRef(null);
-  const wasOpen = useRef(false);
+  const refocusButton = useRef(false);
 
   // Swapping the button for the form, or back, would drop keyboard focus to
-  // the page body. wasOpen keeps the first render from taking focus.
+  // the page body. Only this row's own cancel or partial jettison refocuses
+  // its button: after a stack is removed, a different good can slide into
+  // this row, and focus there would point at the wrong cargo.
   useEffect(() => {
     if (open) inputRef.current?.focus();
-    else if (wasOpen.current) buttonRef.current?.focus();
-    wasOpen.current = open;
+    else if (refocusButton.current) buttonRef.current?.focus();
+    refocusButton.current = false;
   }, [open]);
+
+  const close = () => {
+    refocusButton.current = true;
+    onClose({ removedStack: false });
+  };
 
   if (!open) {
     return (
@@ -50,7 +66,7 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
         onClick={() => {
           setQty(1);
           setError(null);
-          setOpen(true);
+          onOpen();
         }}
       >
         Jettison
@@ -61,8 +77,10 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
   const confirm = (e) => {
     e.preventDefault();
     const result = jettisonCargo({ stackIndex, qty, hidden });
-    if (result.success) {
-      setOpen(false);
+    if (result.success && qty >= maxQty) {
+      onClose({ removedStack: true });
+    } else if (result.success) {
+      close();
     } else {
       setError(result.reason);
     }
@@ -88,11 +106,7 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
       <button type="submit" className="action-btn">
         Confirm jettison
       </button>
-      <button
-        type="button"
-        className="action-btn secondary"
-        onClick={() => setOpen(false)}
-      >
+      <button type="button" className="action-btn secondary" onClick={close}>
         Cancel
       </button>
       {error && <div role="alert">{error}</div>}
@@ -122,6 +136,14 @@ export function CargoManifestPanel({ onClose }) {
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
+  const [openJettison, setOpenJettison] = useState(null);
+  const headingRef = useRef(null);
+
+  // A removed stack takes its row, and maybe its whole section, with it
+  const closeJettison = ({ removedStack }) => {
+    setOpenJettison(null);
+    if (removedStack) headingRef.current?.focus();
+  };
 
   // Calculate cargo usage
   const tradeCargo = tradeCargoUsed(cargo);
@@ -191,6 +213,15 @@ export function CargoManifestPanel({ onClose }) {
             maxQty={cargoEntry.qty}
             hidden={hidden}
             goodName={formatCargoDisplayName(cargoEntry.good)}
+            open={
+              openJettison?.hidden === hidden &&
+              openJettison.index === index &&
+              openJettison.good === cargoEntry.good
+            }
+            onOpen={() =>
+              setOpenJettison({ hidden, index, good: cargoEntry.good })
+            }
+            onClose={closeJettison}
           />
         )}
       </div>
@@ -202,7 +233,7 @@ export function CargoManifestPanel({ onClose }) {
       <button className="close-btn" onClick={onClose} aria-label="Close">
         ×
       </button>
-      <h2>
+      <h2 ref={headingRef} tabIndex={-1}>
         CARGO MANIFEST — <span id="cargo-manifest-ship-name">{shipName}</span>
       </h2>
 
