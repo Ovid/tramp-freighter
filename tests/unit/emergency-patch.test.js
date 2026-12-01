@@ -23,6 +23,7 @@ describe('Emergency Patch', () => {
       getDaysElapsed: () => mockState.player.daysElapsed,
       updateShipCondition: vi.fn(),
       advanceTime: vi.fn(),
+      updatePassengerSatisfaction: vi.fn(),
       markDirty: vi.fn(),
     };
 
@@ -50,6 +51,20 @@ describe('Emergency Patch', () => {
     expect(capabilities.advanceTime).toHaveBeenCalledWith(
       10 + REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY
     );
+  });
+
+  it('drops passenger satisfaction once for the delay', () => {
+    repairManager.applyEmergencyPatch('hull');
+    expect(capabilities.updatePassengerSatisfaction).toHaveBeenCalledTimes(1);
+    expect(capabilities.updatePassengerSatisfaction).toHaveBeenCalledWith(
+      'delay'
+    );
+  });
+
+  it('a rejected patch leaves passenger satisfaction alone', () => {
+    mockState.ship.engine = 50;
+    repairManager.applyEmergencyPatch('engine');
+    expect(capabilities.updatePassengerSatisfaction).not.toHaveBeenCalled();
   });
 
   it('should reject patch for system above critical threshold', () => {

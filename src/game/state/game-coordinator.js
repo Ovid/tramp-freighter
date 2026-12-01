@@ -260,6 +260,8 @@ export class GameCoordinator {
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
       advanceTime: (newDays) => this.eventsManager.updateTime(newDays),
+      updatePassengerSatisfaction: (event) =>
+        this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
     this.dialogueManager = new DialogueManager({

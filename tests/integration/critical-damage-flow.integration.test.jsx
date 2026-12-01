@@ -49,6 +49,7 @@ describe('Integration: Critical Damage Confinement Flow', () => {
       advanceTime: vi.fn((d) => {
         mockState.player.daysElapsed = d;
       }),
+      updatePassengerSatisfaction: vi.fn(),
       markDirty: vi.fn(),
     };
 

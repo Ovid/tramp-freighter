@@ -322,6 +322,8 @@
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} advanceTime
  *   For emergency patch time penalty
+ * @property {function(string): void} updatePassengerSatisfaction
+ *   The patch moves time outside the outcome path, so it drops for delay itself
  * @property {function(): void} markDirty
  */
 
