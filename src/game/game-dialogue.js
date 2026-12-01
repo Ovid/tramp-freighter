@@ -12,7 +12,7 @@
  *
  * ## Integration Points
  *
- * - **NPC Data**: Uses ALL_NPCS for NPC definitions and validation
+ * - **NPC Data**: Uses getNPCData for NPC definitions and validation
  * - **Dialogue Trees**: Uses ALL_DIALOGUE_TREES for conversation content
  * - **Reputation System**: Integrates with GameCoordinator for reputation queries and modifications
  * - **Story Flags**: Manages persistent story flags in NPC state
@@ -29,7 +29,7 @@
 
 import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
-import { ALL_NPCS } from './data/npc-data.js';
+import { getNPCData } from './data/npc-data.js';
 
 // Dialogue state is now managed by GameCoordinator
 
@@ -102,24 +102,6 @@ export function buildDialogueContext(gameStateManager, npcId) {
 }
 
 /**
- * Validates NPC ID and returns NPC data
- *
- * Ensures the provided NPC ID exists in the NPC data definitions.
- * Used internally by dialogue functions to validate NPC references.
- *
- * @param {string} npcId - NPC identifier to validate (e.g., 'chen_barnards', 'whisper_sirius')
- * @returns {Object} NPC data object containing id, name, role, station, and other properties
- * @throws {Error} If NPC ID is invalid or not found in ALL_NPCS
- */
-function validateNPCId(npcId) {
-  const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-  if (!npcData) {
-    throw new Error(`Unknown NPC ID: ${npcId}`);
-  }
-  return npcData;
-}
-
-/**
  * Display dialogue node with filtered choices
  *
  * Shows NPC dialogue text and available player response choices. Text functions
@@ -145,7 +127,7 @@ function validateNPCId(npcId) {
  */
 export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
   // Validate NPC ID exists in NPC data
-  const npcData = validateNPCId(npcId);
+  const npcData = getNPCData(npcId);
 
   // Get dialogue tree for this NPC
   const dialogueTree = ALL_DIALOGUE_TREES[npcId];
@@ -286,7 +268,7 @@ export function selectChoice(
   options = {}
 ) {
   // Validate NPC ID exists in NPC data
-  validateNPCId(npcId);
+  getNPCData(npcId);
 
   // Get dialogue tree for this NPC
   const dialogueTree = ALL_DIALOGUE_TREES[npcId];

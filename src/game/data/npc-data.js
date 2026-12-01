@@ -723,6 +723,21 @@ export const ALL_NPCS = [
 ];
 
 /**
+ * The NPC definition for `npcId`.
+ *
+ * @param {string} npcId
+ * @returns {Object} NPC data object
+ * @throws {Error} If no NPC has that id
+ */
+export function getNPCData(npcId) {
+  const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
+  if (!npcData) {
+    throw new Error(`Unknown NPC ID: ${npcId}`);
+  }
+  return npcData;
+}
+
+/**
  * Validates all NPC definitions to ensure data integrity during game initialization.
  *
  * This function should be called during game startup to catch data errors early
