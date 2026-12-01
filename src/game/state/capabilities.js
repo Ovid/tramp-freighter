@@ -535,6 +535,7 @@
  * @property {function(): void} endJump
  * @property {function(number): void} completeJump
  *   Call once location and wear are applied; runs the arrival checks
+ * @property {function(string): void} updatePassengerSatisfaction
  *
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty

@@ -1,8 +1,25 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { createRealGame } from '../test-utils.js';
+import { PASSENGER_CONFIG } from '@game/constants.js';
+import { NavigationSystem } from '@game/game-navigation.js';
 
 const SOL = 0;
+
+function addPassenger(game, type, satisfaction = 50) {
+  game.state.missions.active.push({
+    id: `p_${type}`,
+    type: 'passenger',
+    requirements: { destination: 1, deadline: 999 },
+    passenger: {
+      type,
+      satisfaction,
+      satisfactionWeights: {
+        ...PASSENGER_CONFIG.TYPES[type].satisfactionWeights,
+      },
+    },
+  });
+}
 
 describe('Jump execution through the coordinator', () => {
   let game;
@@ -30,6 +47,29 @@ describe('Jump execution through the coordinator', () => {
 
     expect(result).toEqual({ success: true });
     expect(game.state.player.currentSystem).toBe(dest);
+  });
+
+  describe('passengers and life support', () => {
+    const jumpWithLifeSupport = async (lifeSupport) => {
+      vi.spyOn(NavigationSystem, 'applyJumpDegradation').mockReturnValue({
+        hull: 100,
+        engine: 100,
+        lifeSupport,
+      });
+      await game.executeJump(game.navigationSystem.getConnectedSystems(SOL)[0]);
+    };
+
+    it('drops satisfaction when life support ends the jump below 50%', async () => {
+      addPassenger(game, 'wealthy');
+      await jumpWithLifeSupport(49);
+      expect(game.state.missions.active[0].passenger.satisfaction).toBe(43);
+    });
+
+    it('leaves satisfaction alone when life support ends the jump at 50%', async () => {
+      addPassenger(game, 'wealthy');
+      await jumpWithLifeSupport(50);
+      expect(game.state.missions.active[0].passenger.satisfaction).toBe(50);
+    });
   });
 
   it('updateLocation rejects an unknown system without changing location or exploration', () => {

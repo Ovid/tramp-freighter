@@ -227,6 +227,8 @@ export class GameCoordinator {
       beginJump: () => this.beginJump(),
       endJump: () => this.endJump(),
       completeJump: (systemId) => this.completeJump(systemId),
+      updatePassengerSatisfaction: (event) =>
+        this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
