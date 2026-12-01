@@ -13,7 +13,19 @@ import { CREDITS_CONFIG } from '../../src/game/constants.js';
 
 vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: () => ({
-    getEpilogueData: () => [{ id: 'arrival', text: 'Test arrival text' }],
+    getEpilogueData: () => [
+      { id: 'arrival', text: 'Test arrival text' },
+      {
+        id: 'tanaka',
+        text: 'Test Tanaka text',
+        art: 'npc/tanaka_barnards_arrived',
+      },
+      {
+        id: 'reflection',
+        text: 'Test reflection text',
+        art: 'keyart/epilogue_good',
+      },
+    ],
     getEpilogueStats: () => ({
       daysElapsed: 100,
       systemsVisited: 5,
@@ -45,6 +57,25 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('Epilogue art', () => {
+  it('leads with the karma hero art', () => {
+    const { container } = render(<Epilogue onCreditsComplete={vi.fn()} />);
+    const first = container.querySelector('.endgame-panel img');
+    expect(first?.getAttribute('src')).toBe(
+      '/portraits/keyart/epilogue_good.webp'
+    );
+    expect(first?.className).toBe('endgame-hero');
+  });
+
+  it("shows Tanaka's portrait with her section", () => {
+    render(<Epilogue onCreditsComplete={vi.fn()} />);
+    const tanaka = screen.getByText('Test Tanaka text');
+    expect(tanaka.previousElementSibling?.getAttribute('src')).toBe(
+      '/portraits/npc/tanaka_barnards_arrived.webp'
+    );
+  });
 });
 
 describe('Epilogue voyage statistics', () => {

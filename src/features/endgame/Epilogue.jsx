@@ -1,14 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { CREDITS_CONFIG } from '@game/constants.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { useGameAction } from '@hooks/useGameAction.js';
 
 import { Button } from '@components/Button.jsx';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { EndCredits } from './EndCredits.jsx';
 
 import './endgame.css';
+
+const artUrl = (art) => getPortraitUrl(...art.split('/'));
+
+// Key art is the whole ending's picture, so it leads the panel rather than
+// sitting beside the section that chose it
+const isHero = (section) => section.art?.startsWith('keyart/');
 
 export function Epilogue({ onCreditsComplete }) {
   const { getEpilogueData, getEpilogueStats } = useGameAction();
@@ -17,6 +32,7 @@ export function Epilogue({ onCreditsComplete }) {
   // Computed once — the game is over by the time Epilogue renders
   const sections = useMemo(() => getEpilogueData(), [getEpilogueData]);
   const stats = useMemo(() => getEpilogueStats(), [getEpilogueStats]);
+  const hero = sections.find(isHero);
 
   const fadeTimerRef = useRef(null);
   const revealTimerRef = useRef(null);
@@ -97,11 +113,15 @@ export function Epilogue({ onCreditsComplete }) {
   return (
     <div id="epilogue" className="visible">
       <div className="endgame-panel">
+        {hero && <Portrait src={artUrl(hero.art)} className="endgame-hero" />}
         <h2>EPILOGUE</h2>
         {sections.map((section) => (
-          <p key={section.id} className="epilogue-text">
-            {section.text}
-          </p>
+          <Fragment key={section.id}>
+            {section.art && !isHero(section) && (
+              <Portrait src={artUrl(section.art)} />
+            )}
+            <p className="epilogue-text">{section.text}</p>
+          </Fragment>
         ))}
         <Button onClick={() => setPhase('stats')}>Continue</Button>
       </div>

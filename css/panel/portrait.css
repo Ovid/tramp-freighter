@@ -29,6 +29,11 @@
   border: 1px solid var(--color-primary);
 }
 
+/* Sits inline in a panel heading, beside the ship's name */
+h2 > .portrait-thumb {
+  vertical-align: middle;
+}
+
 /* The row's gap already spaces it */
 .portrait-row > .portrait-thumb {
   margin-right: 0;

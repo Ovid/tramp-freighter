@@ -47,6 +47,31 @@ describe('PostCreditsStation', () => {
     expect(screen.getByText('Family')).toBeInTheDocument();
   });
 
+  it('shows the colony as a banner under the heading', () => {
+    const { container } = render(
+      <GameProvider game={game}>
+        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
+      </GameProvider>
+    );
+
+    expect(
+      container.querySelector('h2 + img.endgame-hero')?.getAttribute('src')
+    ).toBe('/portraits/scene/delta_pavonis_colony.webp');
+  });
+
+  // The square art's sun and moon sit near the top, so a centred crop loses them
+  it('crops the colony banner toward the top of the art', () => {
+    const { container } = render(
+      <GameProvider game={game}>
+        <PostCreditsStation onOpenPanel={() => {}} onReturnToTitle={() => {}} />
+      </GameProvider>
+    );
+
+    expect(
+      container.querySelector('img.endgame-hero.colony-banner')
+    ).not.toBeNull();
+  });
+
   it("shows Yumi's portrait thumbnail on her button", () => {
     render(
       <GameProvider game={game}>

@@ -2,6 +2,9 @@ import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 /**
  * ShipStatusPanel - React component for displaying ship status
  *
@@ -108,7 +111,13 @@ export function ShipStatusPanel({ onClose }) {
       <button className="close-btn" onClick={onClose} aria-label="Close">
         ×
       </button>
-      <h2>SHIP STATUS — {shipName}</h2>
+      <h2>
+        <Portrait
+          src={getPortraitUrl('ship', 'tanaka_mk3')}
+          className="portrait-thumb"
+        />
+        SHIP STATUS — {shipName}
+      </h2>
 
       {/* Ship Condition Section */}
       <div className="ship-status-section">

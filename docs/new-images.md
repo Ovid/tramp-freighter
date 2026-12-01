@@ -10,9 +10,10 @@ briefs stop:
   scenes.
 
 All of that art exists and is wired in. It shows in `DialoguePanel`, the four
-encounter panels, `NarrativeEventPanel` and the end-credits cast list. Every
-other screen is text only today: the title, the station, the ship, the
-economy, the endgame and the results of encounters.
+encounter panels, `NarrativeEventPanel` and the end-credits cast list, and
+(since Tier 0 shipped) in the other panels that name a character. Tiers 1 and
+2 added the ship, the title screen and the ending. The station, the economy
+and encounter results are still text only.
 
 ---
 
@@ -24,9 +25,9 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 
 | Tier | What | New images | Why first |
 |---|---|---|---|
-| 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | Code only. Nine panels name a character but don't show their face. |
-| 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | The player names the ship, but never sees it. |
-| 2 | [The ending](#tier-2-the-ending) | 9 | The biggest moment in the game is a few lines of text on black. |
+| 0 | [Art you already have, shown in more places](#tier-0-art-you-already-have) | **0** | **Done.** Code only; kept as a record of what the fallbacks are. |
+| 1 | [The ship](#tier-1-the-ship) and the [title screen](#title-screen) | 2 | **Done.** The player names the ship, but never sees it. |
+| 2 | [The ending](#tier-2-the-ending) | 9 | **Done.** The biggest moment in the game was a few lines of text on black. |
 | 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | These are the moments of highest tension, and they are text only. |
 | 4 | [The station](#tier-4-the-station) | 11 | Players see these screens on every visit. |
 | 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | These are the ship's personality, and they are listed with a ⚙ and a 🔧. |
@@ -129,10 +130,9 @@ Use the scene negative prompt from `extra-npcs.md`.
 - **New categories:** `ship`, `scene`, `icon`, `badge`, `star`, `keyart`.
   Each entry gives its path.
 - **Square art** is generated at 1024 px or larger, as before.
-- **Key art is 16:9.** The build script currently forces every image to
-  384×384 (`-resize 384 384`), which would squash it. Before adding key art,
-  change the script to resize `keyart/` to a width of 1280 with the height
-  left at `0` (cwebp then keeps the aspect ratio).
+- **Key art is 16:9.** The build script resizes `keyart/` to a width of 1280
+  with the height left at `0`, so cwebp keeps the aspect ratio. Everything
+  else is forced to 384×384.
 - **Icons** can ship at 128 px instead of 384 px to save bytes. That is also
   a one-line change in the script, but it isn't required.
 
@@ -140,22 +140,24 @@ Use the scene negative prompt from `extra-npcs.md`.
 
 ## Tier 0: art you already have
 
-These need **no new images**. Each panel below names or describes someone
-whose portrait already ships, but doesn't show it. Each change is one
-`<Portrait>` line, the same as the existing panels.
+**Status: done.** Every row below is wired in. The table stays as a record,
+because later tiers fall back to these portraits.
 
-| Where | What it would show | Existing key |
+These needed **no new images**. Each panel below names or describes someone
+whose portrait already shipped, and now shows it with one `<Portrait>` line.
+
+| Where | What it shows | Existing key |
 |---|---|---|
 | `StationMenu.jsx`, PEOPLE list buttons | A thumbnail of each NPC beside their name, like the end-credits cast list (`portrait-thumb`). Players learn faces before they click. | `npc/<npcId>` |
 | `PostCreditsStation.jsx`, PEOPLE list | The same, for Yumi | `npc/yumi_delta_pavonis` |
-| `FinancePanel.jsx:88`, "Cole Credit Line" | Marcus Cole, watching you decide how much to pay. This is the panel where the debt feels real. | `npc/cole_sol` |
-| `CombatPanel.jsx:86`, "Combat Resolution" | The pirate you're fighting. The design doc left this out of scope as "a one-line addition later". | `pirate/<threatLevel>` |
-| `MissionBoardPanel.jsx:80–86`, passenger cards | The passenger's face beside their quote. The quote is already there. | `narrative/passenger_<type>` |
-| `CargoManifestPanel.jsx:134`, Passengers | Who's riding with you | `narrative/passenger_<type>` |
-| `MissionCompleteNotifier.jsx:69`, "{name} disembarks." | The passenger saying goodbye | `narrative/passenger_<type>` |
+| `FinancePanel.jsx`, "Cole Credit Line" | Marcus Cole, watching you decide how much to pay. This is the panel where the debt feels real. | `npc/cole_sol` |
+| `CombatPanel.jsx`, "Combat Resolution" | The pirate you're fighting | `pirate/<threatLevel>` |
+| `MissionBoardPanel.jsx`, passenger cards | The passenger's face beside their quote | `narrative/passenger_<type>` |
+| `CargoManifestPanel.jsx`, Passengers | Who's riding with you | `narrative/passenger_<type>` |
+| `MissionCompleteNotifier.jsx`, "{name} disembarks." | The passenger saying goodbye | `narrative/passenger_<type>` |
 | `PavonisRun.jsx`, `confirm` phase, "Tanaka stands beside your ship" | Yuki Tanaka | `npc/tanaka_barnards` |
 | `PavonisRun.jsx`, jump beat 2 (Tanaka on the comm: "Coordinates locked…") | Yuki Tanaka | `npc/tanaka_barnards` |
-| `OutcomePanel.jsx:66`, results of a pirate, customs or distress encounter | The same face as the encounter you've just resolved, until Tier 3's result scenes exist | `pirate/<threatLevel>`, `encounter/inspection`, `encounter/distress` |
+| `OutcomePanel.jsx`, results of a pirate, customs or distress encounter | The same face as the encounter you've just resolved. Tier 3's result scenes replace it where one exists. | `pirate/<threatLevel>`, `encounter/inspection`, `encounter/distress` |
 
 The asset test (`tests/unit/portrait-assets.test.js`) needs no change for
 these, because every key already exists.
@@ -163,6 +165,9 @@ these, because every key already exists.
 ---
 
 ## Tier 1: the ship
+
+**Status: done.** Both images ship and are wired into every place listed
+below.
 
 The player names the ship before they do anything else, and the game keeps
 using that name ("*{shipName}* is second-hand — a Tanaka Mark III freighter",
@@ -225,6 +230,11 @@ credits). But they never see it. One painting fixes that in four places.
 ---
 
 ## Tier 2: the ending
+
+**Status: done.** All nine images ship and are wired in. Each epilogue
+variant names its image in an `art` field in `epilogue-data.js`, which
+`generateEpilogue` passes through. `Epilogue.jsx` shows key art at the top
+of the panel and any other art above its section.
 
 The ending is the payoff for the whole game, and it is text on a black
 screen today. These images turn it into a scene the player remembers.
@@ -348,7 +358,7 @@ prompt, because the epilogue is full-screen.
   `npc/tanaka_barnards_arrived`
 - **Kind:** portrait (a variant of Yuki Tanaka's existing portrait)
 - **Tint:** green
-- **Where:** `Epilogue.jsx`, beside the `tanaka` section when it is shown.
+- **Where:** `Epilogue.jsx`, centred above the `tanaka` section when it is shown.
 - **Canon:** at rep ≥ 90: "We made it… Thank you. For everything." At rep ≥
   60: she stands at the viewport with tears in her eyes, "My sister is down
   there. Somewhere." `npcs.md` says she "shows emotion almost never". This is
@@ -374,8 +384,10 @@ prompt, because the epilogue is full-screen.
   `scene/delta_pavonis_colony`
 - **Kind:** scene
 - **Tint:** green, with warm natural daylight
-- **Where:** `PostCreditsStation.jsx`, beside the "Delta Pavonis Colony"
-  heading.
+- **Where:** `PostCreditsStation.jsx`, as a full-width 16:9 banner under
+  the "Delta Pavonis Colony" heading. The square art is cropped to 16:9
+  from near the top (`object-position: 50% 10%`), so the sun, the
+  freighter and the greenhouse roofs must sit in the top two-thirds.
 - **Look:** a small frontier colony in daylight: prefab domes, greenhouses, a
   landing pad with the player's freighter parked on it, and alien plants
   that are not quite Earth-green. This should match the light in Yumi's
@@ -434,25 +446,49 @@ colour), paths `scene/<key>`. They show the inside of the player's ship.
 
 ### Encounter results
 
-`OutcomePanel.jsx:66` ("Encounter Outcome") has no image. Tier 0 puts the
-encounter's portrait there. These scenes go further and show **what
-happened**, keyed by the encounter type, the choice and whether it worked.
+`OutcomePanel.jsx` ("Encounter Outcome") shows the encounter's portrait
+(Tier 0). These scenes go further and show **what happened**.
 
 Path: `scene/outcome_<key>`. All are **scenes**. Results that share a key
 share an image. Any combination not listed falls back to the Tier 0
 portrait.
 
+#### Computing the key
+
+The key **cannot** be worked out from what `OutcomePanel` receives today
+(`encounterType`, `choiceMade`, `success`):
+
+- `choiceMade` is the name of the button the player clicked, not the choice
+  the game resolved. A pirate **`flee`** resolves as `evasive` (from the
+  initial, combat and negotiation panels), and **`surrender`** resolves as
+  `accept_demand` (`game-coordinator.js`).
+- Some outcomes share choice and success and differ only in `costs`. If the
+  player can't pay, `accept_demand` either seizes a passenger
+  (`costs.kidnappedPassengerId`) or damages a ship system
+  (`costs.hull | engine | lifeSupport`), and both have `success: false`. A
+  `cooperate` inspection is always `success: true`, whether or not there was a
+  fine (`costs.isFine`).
+
+`transformOutcomeForDisplay` (`src/features/danger/transformOutcome.js`) has
+the raw outcome, so it computes an **`outcomeKey`** (or `null` for the
+fallback) and returns it with the rest. `OutcomePanel` only reads it. In the
+transform, treat a pirate `flee` as `evasive` and `surrender` as
+`accept_demand`. The dev-admin preview (`panelPreviewData.js`) bypasses the
+transform, so give its outcome fixture an `outcomeKey` by hand.
+
+The **When** column below uses the resolved choice, after that mapping.
+
 | Key | Tint | When | Outcome text |
 |---|---|---|---|
 | `pirate_escaped` | red | `evasive` success, or the lucky save for it | "Successfully evaded the pirates using evasive maneuvers." |
-| `pirate_drove_off` | red | `return_fire` success | "You drove off the pirates, but not before taking some hits." |
+| `pirate_drove_off` | red | `return_fire` success, or the lucky save for it | "You drove off the pirates, but not before taking some hits." |
 | `pirate_boarded` | red | `return_fire` failure | "Pirates boarded and took everything." |
-| `pirate_hit` | red | `evasive` or `distress_call` failure | "Pirates scored hits on your hull." / "Pirates attacked while you waited." |
+| `pirate_hit` | red | `evasive` or `distress_call` failure; `accept_demand` when the player can't pay and a ship system is damaged | "Pirates scored hits on your hull." / "Pirates attacked while you waited." / "You couldn't pay. Pirates damaged your {system} before leaving." |
 | `pirate_dump_cargo` | red | `dump_cargo` | "Dumped cargo to distract pirates and escaped safely." |
-| `pirate_patrol` | cyan | `distress_call` success | "Patrol responded to distress call and drove off the pirates." |
-| `pirate_tribute` | red | `accept_demand`, or a successful `counter_proposal` | "Paid the pirates their demanded tribute and continued safely." |
-| `pirate_passenger_taken` | red | `accept_demand`, can't pay, passenger seized | "You couldn't pay. The pirates seized your passenger, {name}." |
-| `inspection_fined` | cyan | `cooperate` with restricted or hidden cargo; `bribe` failure | "Restricted goods. There will be a fine." |
+| `pirate_patrol` | cyan | `distress_call` success, or the lucky save for it | "Patrol responded to distress call and drove off the pirates." |
+| `pirate_tribute` | red | `accept_demand` success (cargo or credits), or a successful `counter_proposal` | "Paid the pirates their demanded tribute and continued safely." |
+| `pirate_passenger_taken` | red | `accept_demand` when the player can't pay and `costs.kidnappedPassengerId` is set | "You couldn't pay. The pirates seized your passenger, {name}." |
+| `inspection_fined` | cyan | `cooperate` with `costs.isFine`; `bribe` failure | "Restricted goods. There will be a fine." |
 | `inspection_bribe` | cyan | `bribe` success | "The inspector pockets your credits and waves you through." |
 | `inspection_flee` | cyan | `flee` | "You punch the throttle and break away." |
 | `distress_rescued` | amber | `respond` | "You helped the distressed vessel repair their engines." |
@@ -616,20 +652,21 @@ ship's personality: a new ship gets 2–3 at random, and each has a joke in its
 `flavor` text. A picture of each quirk makes every new game's ship feel
 different.
 
-All are **scenes** (small, a close-up of one part of the ship), tinted
-**green**, paths `scene/quirk_<id>`. Keep each to one object, like an icon,
-because the panel lists several.
+All are **icons** (a close-up of one part of the ship), tinted **green**,
+paths `icon/quirk_<id>`. The panel lists several beside their flavour text,
+at icon size, where the scene prompt's scanlines and extra colours turn to
+mud. Icons also match the upgrade icons in the same panel.
 
 | Id | Name | Flavor | Prompt |
 |---|---|---|---|
 | `sticky_seal` | Sticky Cargo Seal | "You've learned to kick it in just the right spot." | A heavy cargo hatch, stuck half open, with a worn, dented, boot-shaped scuff on its lower edge. |
 | `hot_thruster` | Hot Thruster | "The engineers say it's 'within tolerances.' Barely." | A single thruster nozzle glowing cherry red, with heat shimmer and a hand-painted warning stripe. |
-| `sensitive_sensors` | Sensitive Sensors | "You've learned to tell the difference. Mostly." | A sensor console covered in dozens of blinking blips, most of them clearly nothing. |
-| `cramped_quarters` | Cramped Quarters | "At least you don't have to share." | A tiny crew bunk wedged between pipes, with a fold-down shelf, one mug and a pillow. |
-| `lucky_ship` | Lucky Ship | "Knock on hull plating." | A worn good-luck charm (a dangling dice pair or a horseshoe) hanging over the cockpit console. |
+| `sensitive_sensors` | Sensitive Sensors | "You've learned to tell the difference. Mostly." | A single round radar screen crowded with dozens of blinking blips, most of them clearly nothing. |
+| `cramped_quarters` | Cramped Quarters | "At least you don't have to share." | A tiny crew bunk squeezed so tightly between two pipes that its mattress bends. |
+| `lucky_ship` | Lucky Ship | "Knock on hull plating." | A worn pair of fuzzy dice hanging from a short chain. |
 | `fuel_sipper` | Fuel Sipper | "One of the few things that actually works better than spec." | A gleaming, immaculately maintained drive core, the only clean thing in a grimy engine room. |
 | `leaky_seals` | Leaky Seals | "You can hear the whistle when you're in the cargo bay." | A hull seam in the cargo bay with a faint plume of escaping air and a strip of tape over it. |
-| `smooth_talker` | Smooth Talker's Ride | "People remember this ship. Usually fondly." | A cockpit dashboard with old stickers, a souvenir trinket, and a faded photo of a stranger tucked in a corner. |
+| `smooth_talker` | Smooth Talker's Ride | "People remember this ship. Usually fondly." | A battered cockpit dashboard panel plastered with faded, overlapping travel stickers (no readable text). |
 
 ### Upgrades
 
@@ -819,7 +856,8 @@ These came up while writing this brief. None are fixed here.
   the game uses has no file. Extend it as each category is wired, so a
   rename can't silently drop an image.
 - Keys come from data the panels already have: `encounter.type`,
-  `threatLevel`, `choiceMade` and `success`, `getDangerZone(systemId)`, the
+  `threatLevel`, the `outcomeKey` from `transformOutcomeForDisplay` (see
+  [Computing the key](#computing-the-key)), `getDangerZone(systemId)`, the
   quirk and upgrade ids, commodity and cargo ids, the economic event id, the
   first letter of a star's `type`, the achievement category and the karma
   bucket. None of them needs new game state.

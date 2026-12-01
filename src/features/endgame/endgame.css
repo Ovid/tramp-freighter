@@ -22,12 +22,17 @@
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
   justify-content: center;
   background: black;
   color: var(--color-white);
   z-index: var(--z-modal);
   overflow-y: auto;
+}
+
+/* Auto margins centre the panel only while it fits; align-items: center
+   would push an over-tall panel's top (the hero art) out of scroll reach */
+#epilogue > .endgame-panel {
+  margin-block: auto;
 }
 
 .endgame-panel {
@@ -61,6 +66,34 @@
 .endgame-panel .portrait {
   display: block;
   margin: 0 auto var(--section-gap);
+}
+
+/* Aspect ratios reserve space so lazy loading doesn't shift the text. Also
+   the colony banner, whose square art crops to 16:9. */
+.endgame-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: var(--section-gap);
+  border: 1px solid var(--color-primary);
+}
+
+/* The colony's sun and moon sit near the top of the square art, which a
+   centred crop would cut off */
+.colony-banner {
+  object-position: 50% 10%;
+}
+
+/* The jump is the climax, so larger than a 160px portrait; the vh cap keeps
+   text and button on a short screen, as #pavonis-run does not scroll */
+.endgame-scene {
+  display: block;
+  width: min(384px, 100%, 45vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 0 auto var(--section-gap);
+  border: 1px solid var(--color-primary);
 }
 
 /* Button styling within endgame panels */
@@ -273,6 +306,12 @@
   margin-top: 25px;
   color: rgba(255, 255, 255, 0.6);
   font-size: var(--font-size-large);
+}
+
+/* The ship's cast photo, centred above its billing */
+.credits-cast-ship .portrait {
+  display: block;
+  margin: 0 auto 12px;
 }
 
 .credits-ship-name {

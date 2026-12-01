@@ -232,6 +232,10 @@ export function CargoManifestPanel({ onClose }) {
         ×
       </button>
       <h2 ref={headingRef} tabIndex={-1}>
+        <Portrait
+          src={getPortraitUrl('ship', 'tanaka_mk3')}
+          className="portrait-thumb"
+        />
         CARGO MANIFEST — <span id="cargo-manifest-ship-name">{shipName}</span>
       </h2>
 

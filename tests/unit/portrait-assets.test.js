@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'fs';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { EPILOGUE_CONFIG } from '../../src/game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { determineThreatLevel } from '../../src/game/utils/danger-utils.js';
 import {
@@ -64,4 +65,25 @@ describe('portrait assets', () => {
       expect(portraitExists('narrative', `passenger_${type}`)).toBe(true);
     }
   );
+
+  // Every art key a variant can pick, so a rename can't drop an ending's image
+  it.each(
+    EPILOGUE_CONFIG.sections.flatMap((section) =>
+      section.variants.filter((v) => v.art).map((v) => v.art)
+    )
+  )('has epilogue art %s', (art) => {
+    expect(portraitExists(...art.split('/'))).toBe(true);
+  });
+
+  it.each([
+    ['ship', 'tanaka_mk3'],
+    ['keyart', 'title'],
+    ['scene', 'pavonis_hum'],
+    ['scene', 'pavonis_stretch'],
+    ['scene', 'pavonis_silence'],
+    ['scene', 'pavonis_arrival'],
+    ['scene', 'delta_pavonis_colony'],
+  ])('has art for %s/%s', (category, key) => {
+    expect(portraitExists(category, key)).toBe(true);
+  });
 });

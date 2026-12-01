@@ -3,6 +3,7 @@ import {
   generateEpilogue,
   generateStats,
 } from '../../src/game/data/epilogue-data.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 
 describe('Epilogue generation', () => {
   it('always includes arrival section', () => {
@@ -54,6 +55,37 @@ describe('Epilogue generation', () => {
     const rep = sections.find((s) => s.id === 'reputation');
     expect(rep).toBeDefined();
   });
+
+  it.each([
+    [31, 'keyart/epilogue_good'],
+    [-31, 'keyart/epilogue_bad'],
+    [0, 'keyart/epilogue_neutral'],
+  ])('picks the karma %i hero art from the reflection', (karma, art) => {
+    const state = {
+      player: { karma },
+      npcs: {},
+      world: { visitedSystems: [] },
+      missions: { completed: [] },
+    };
+    const reflection = generateEpilogue(state).find(
+      (s) => s.id === 'reflection'
+    );
+    expect(reflection.art).toBe(art);
+  });
+
+  it.each([REPUTATION_BOUNDS.FAMILY_MIN, REPUTATION_BOUNDS.TRUSTED_MIN])(
+    'shows Tanaka arrived at rep %i',
+    (rep) => {
+      const state = {
+        player: { karma: 0 },
+        npcs: { tanaka_barnards: { rep } },
+        world: { visitedSystems: [] },
+        missions: { completed: [] },
+      };
+      const tanaka = generateEpilogue(state).find((s) => s.id === 'tanaka');
+      expect(tanaka.art).toBe('npc/tanaka_barnards_arrived');
+    }
+  );
 
   it('generates stats from game state', () => {
     const state = {

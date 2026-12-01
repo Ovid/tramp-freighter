@@ -13,5 +13,10 @@ for png in "$src"/*/*.png; do
   rel=${png#"$src"/}
   dest="$out/${rel%.png}.webp"
   mkdir -p "$(dirname "$dest")"
-  cwebp -quiet -q "$quality" -resize "$size" "$size" "$png" -o "$dest"
+  # Key art is 16:9 and shown full-screen; a height of 0 keeps its aspect
+  case $rel in
+    keyart/*) dims=(1280 0) ;;
+    *) dims=("$size" "$size") ;;
+  esac
+  cwebp -quiet -q "$quality" -resize "${dims[@]}" "$png" -o "$dest"
 done

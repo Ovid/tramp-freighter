@@ -430,7 +430,9 @@ describe('CargoManifestPanel', () => {
     );
 
     expect(
-      container.querySelector('img.portrait-thumb')?.getAttribute('src')
+      container
+        .querySelector('.cargo-manifest-name img.portrait-thumb')
+        ?.getAttribute('src')
     ).toBe('/portraits/narrative/passenger_wealthy.webp');
   });
 
@@ -449,7 +451,7 @@ describe('CargoManifestPanel', () => {
       <CargoManifestPanel onClose={defaultOnClose} />
     );
 
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.cargo-manifest-name img')).toBeNull();
   });
 
   it('close button calls onClose', () => {
