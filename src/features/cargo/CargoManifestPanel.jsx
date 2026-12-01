@@ -26,7 +26,7 @@ import { formatCargoAge } from './cargoUtils';
 function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
   const { jettisonCargo } = useShipActions();
   const [open, setOpen] = useState(false);
-  const [qty, setQty] = useState(maxQty);
+  const [qty, setQty] = useState(1);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
   const buttonRef = useRef(null);
@@ -48,7 +48,7 @@ function JettisonControl({ stackIndex, maxQty, hidden, goodName }) {
         className="action-btn secondary jettison-btn"
         aria-label={`Jettison ${goodName}`}
         onClick={() => {
-          setQty(maxQty);
+          setQty(1);
           setError(null);
           setOpen(true);
         }}

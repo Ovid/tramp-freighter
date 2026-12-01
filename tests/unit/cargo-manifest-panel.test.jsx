@@ -85,9 +85,10 @@ describe('CargoManifestPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Jettison Medicine' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm jettison' }));
 
+    // Defaults to one unit so a hasty confirm can't dump the whole stack
     expect(mockJettison).toHaveBeenCalledWith({
       stackIndex: 0,
-      qty: 2,
+      qty: 1,
       hidden: true,
     });
   });

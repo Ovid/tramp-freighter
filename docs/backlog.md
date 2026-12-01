@@ -770,3 +770,16 @@ work) so the panel and the sale agree. If not, delete the helpers and their
 tests.
 
 Found during pushback on `docs/plans/2026-12-01-npc-services.md`.
+
+## Notifications cover the station panel's title
+
+On a desktop viewport (about 1288px wide), a toast such as "Docking fee ₡23
+(10% off via Station Master Kowalski)." appears top-centre, on top of the
+station panel's heading ("Alpha Centauri Station") for its 3 s lifetime. The
+arrival notices from the NPC services work make this more common, because
+every arrival dock now shows one.
+
+Possible fix: offset the notification container below the panel header, or
+anchor it to a corner that no panel uses.
+
+Found during UAT of the NPC services branch.
