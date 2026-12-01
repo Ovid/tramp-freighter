@@ -19,6 +19,7 @@ import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
 
 import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -190,7 +191,10 @@ export function TradePanel({ onClose }) {
               return (
                 <div key={goodType} className="good-item">
                   <div className="good-info">
-                    <div className="good-name">{capitalizeFirst(goodType)}</div>
+                    <div className="good-name">
+                      <GoodIcon good={goodType} />
+                      {capitalizeFirst(goodType)}
+                    </div>
                     <div className="good-price">
                       {price} ₡/unit
                       {isRestricted && (
@@ -318,6 +322,7 @@ export function TradePanel({ onClose }) {
                   <div key={index} className="cargo-stack">
                     <div className="stack-info">
                       <div className="stack-name">
+                        <GoodIcon good={stack.good} />
                         {formatCargoDisplayName(stack.good)}
                       </div>
                       <div className="stack-details">{detailsText}</div>
@@ -445,6 +450,7 @@ export function TradePanel({ onClose }) {
                       <div key={index} className="cargo-stack">
                         <div className="stack-info">
                           <div className="stack-name">
+                            <GoodIcon good={stack.good} />
                             {formatCargoDisplayName(stack.good)}
                           </div>
                           <div className="stack-details">{detailsText}</div>
