@@ -92,6 +92,18 @@ describe("Father Okonkwo's gift", () => {
     }
   });
 
+  it('gives nothing with a no-room line when the hold is over capacity', () => {
+    // A cargo-shrinking upgrade can leave more cargo aboard than fits
+    game.npcManager.getNPCState(OKONKWO).rep = 90;
+    const capacity = game.getCargoRemaining();
+    game.updateCargo([{ good: 'grain', qty: capacity + 5, buyPrice: 1 }]);
+
+    const gift = arrive();
+
+    expect(gift.qty).toBe(0);
+    expect(LINES.NO_ROOM).toContain(gift.line);
+  });
+
   it('does not change his reputation', () => {
     game.npcManager.getNPCState(OKONKWO).rep = 60;
     arrive();

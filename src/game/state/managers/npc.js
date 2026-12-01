@@ -472,7 +472,11 @@ export class NPCManager extends BaseManager {
         break;
       }
     }
-    const qty = Math.min(size, this.capabilities.getCargoRemaining());
+    // Clamped: a cargo-shrinking upgrade can leave the hold over capacity
+    const qty = Math.max(
+      0,
+      Math.min(size, this.capabilities.getCargoRemaining())
+    );
 
     const { GAVE, GAVE_EXTRA, NO_ROOM } = OKONKWO_GIFT_CONFIG.LINES;
     let lines = GAVE;
