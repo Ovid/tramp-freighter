@@ -69,7 +69,11 @@ export const SHIP_EFFECTS = {
     combine: 'multiply',
     label: percentChange('Hidden cargo discovery chance'),
   },
-  dumpCargoFuel: { combine: 'add', label: amount('Dump Cargo fuel cost') },
+  dumpCargoFuel: {
+    combine: 'add',
+    // Dump Cargo's fuel cost is shown as a percent of the tank in combat
+    label: (value) => `${amount('Dump Cargo fuel cost')(value)}%`,
+  },
 };
 
 const IDENTITY = { multiply: 1, add: 0, flag: false };

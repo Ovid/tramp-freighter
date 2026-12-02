@@ -58,6 +58,12 @@ describe('ship effect catalogue', () => {
     ]);
   });
 
+  it('shows Dump Cargo fuel in the same percent units as the combat panel', () => {
+    expect(formatShipEffects({ dumpCargoFuel: 5 })).toEqual([
+      'Dump Cargo fuel cost: +5%',
+    ]);
+  });
+
   it('every catalogue key is read by game code', () => {
     const source = gameSource();
     for (const key of Object.keys(SHIP_EFFECTS)) {
