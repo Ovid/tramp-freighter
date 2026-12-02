@@ -133,7 +133,9 @@ Behavior tests (TDD, one failing test at a time):
 Order (each step leaves `make all` green):
 
 1. Add the catalogue and `getShipEffect`, and move existing values into
-   `effects`. Behavior unchanged. Guard tests 1 and 2.
+   `effects`. Behavior unchanged. Guard tests 1 and 2. Only keys that
+   already have a reader enter the catalogue now. Each new key arrives with
+   its mechanic in step 3, so guard test 3 stays green.
 2. Move the readers to `getShipEffect`. Delete `COMBAT_CONFIG.MODIFIERS` and
    `ADVANCED_SENSORS_PIRATE_REDUCTION`. Guard test 3.
 3. Add the new mechanics, one commit each: salvage, Sticky Seal, upgrade
