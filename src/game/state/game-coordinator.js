@@ -1233,7 +1233,7 @@ export class GameCoordinator {
   /**
    * Every NPC record that exists so far, keyed by NPC id. Unlike
    * getNPCState, this never creates a record or stamps lastInteraction.
-   * @returns {Object<string, Object>} Read-only view
+   * @returns {Readonly<Record<string, import('@game/state/game-state').NPCState>>} Read-only view
    */
   getNPCStates() {
     return readOnlyView(this.requireState().npcs);

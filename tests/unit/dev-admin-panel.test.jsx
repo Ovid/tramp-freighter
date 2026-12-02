@@ -80,6 +80,27 @@ describe('DevAdminPanel', () => {
     });
   });
 
+  describe('Encounter triggers', () => {
+    it('emit the fields a jump-triggered encounter carries', () => {
+      const systemId = game.getCurrentSystem().id;
+      const emitted = [];
+      game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, (e) => emitted.push(e));
+
+      const wrapper = createWrapper(game);
+      const { getByRole } = render(<DevAdminPanel onClose={() => {}} />, {
+        wrapper,
+      });
+      fireEvent.click(getByRole('button', { name: /Pirate/ }));
+      fireEvent.click(getByRole('button', { name: /Inspection/ }));
+      fireEvent.click(getByRole('button', { name: /Mech Failure/ }));
+
+      const [pirate, inspection, failure] = emitted.map((e) => e.encounter);
+      expect(pirate.systemId).toBe(systemId);
+      expect(inspection).toMatchObject({ systemId, severity: 'routine' });
+      expect(failure).toMatchObject({ systemId, luckyNegated: false });
+    });
+  });
+
   describe('Mech Failure trigger', () => {
     it('picks the failure type from the thresholds the failure rule uses', () => {
       const live = FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD;
