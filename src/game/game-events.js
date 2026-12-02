@@ -6,6 +6,18 @@ import {
 import { SeededRandom } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
+/** @typedef {import('@game/state/game-state').EconomicEvent} EconomicEvent */
+/** @typedef {import('@game/state/game-state').StarSystem} StarSystem */
+/**
+ * @typedef {object} EconomicEventType
+ * @property {string} name
+ * @property {string} description
+ * @property {number[]} duration - [min, max] days
+ * @property {Record<string, number>} modifiers - Price multiplier per good
+ * @property {number} chance - Daily chance per eligible system
+ * @property {'any'|'core'|'mining'} targetSystems
+ */
+
 /**
  * EconomicEventsSystem - Manages random economic events that affect commodity prices
  *
@@ -15,6 +27,8 @@ import { isWormholeConnected } from './utils/wormhole-graph.js';
 export class EconomicEventsSystem {
   /**
    * Event type definitions with triggers, durations, and modifiers
+   *
+   * @type {Record<string, EconomicEventType>}
    */
   static EVENT_TYPES = {
     mining_strike: {
@@ -58,15 +72,17 @@ export class EconomicEventsSystem {
 
   /**
    * Spectral classes that indicate mining systems (high ore production)
+   *
+   * @type {string[]}
    */
   static MINING_SPECTRAL_CLASSES = ['M', 'L', 'T'];
 
   /**
    * Update events for new day - trigger new events and remove expired ones
    *
-   * @param {Object} gameState - Current game state
-   * @param {Array} starData - Star system data
-   * @returns {Array} Updated active events array
+   * @param {{player: {daysElapsed: number}, world: {activeEvents: EconomicEvent[]}}|null|undefined} gameState
+   * @param {StarSystem[]|null|undefined} starData - Star system data
+   * @returns {EconomicEvent[]} Updated active events array
    */
   static updateEvents(gameState, starData) {
     if (!gameState || !starData) {
@@ -127,8 +143,8 @@ export class EconomicEventsSystem {
   /**
    * Check if system is eligible for event type based on target criteria
    *
-   * @param {Object} system - Star system data
-   * @param {Object} eventType - Event type definition
+   * @param {StarSystem|null|undefined} system - Star system data
+   * @param {EconomicEventType|null|undefined} eventType - Event type definition
    * @returns {boolean} True if eligible
    */
   static isSystemEligible(system, eventType) {
@@ -162,7 +178,7 @@ export class EconomicEventsSystem {
    * @param {string} eventTypeKey - Event type identifier
    * @param {number} systemId - Target system ID
    * @param {number} currentDay - Current game day
-   * @returns {Object} Event instance
+   * @returns {EconomicEvent} Event instance
    */
   static createEvent(eventTypeKey, systemId, currentDay) {
     const eventType = EconomicEventsSystem.EVENT_TYPES[eventTypeKey];
@@ -199,9 +215,9 @@ export class EconomicEventsSystem {
   /**
    * Remove expired events where currentDay > endDay
    *
-   * @param {Array} activeEvents - Current active events
+   * @param {EconomicEvent[]} activeEvents - Current active events
    * @param {number} currentDay - Current game day
-   * @returns {Array} Filtered active events
+   * @returns {EconomicEvent[]} Filtered active events
    */
   static removeExpiredEvents(activeEvents, currentDay) {
     if (!Array.isArray(activeEvents)) {
@@ -222,6 +238,7 @@ export class EconomicEventsSystem {
         // may carry stale modifier keys from previous versions)
         const typeDef = EconomicEventsSystem.EVENT_TYPES[event.type];
         const validModifiers = typeDef.modifiers;
+        /** @type {Record<string, number>} */
         const sanitized = {};
         for (const key of Object.keys(event.modifiers || {})) {
           if (key in validModifiers) {
@@ -241,8 +258,8 @@ export class EconomicEventsSystem {
    * Get active event for a specific system
    *
    * @param {number} systemId - System identifier
-   * @param {Array} activeEvents - Active events list
-   * @returns {Object|null} Active event or null
+   * @param {EconomicEvent[]} activeEvents - Active events list
+   * @returns {EconomicEvent|null} Active event or null
    */
   static getActiveEventForSystem(systemId, activeEvents) {
     if (!Array.isArray(activeEvents)) {
