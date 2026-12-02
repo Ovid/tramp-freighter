@@ -278,8 +278,12 @@ export class EncounterTriggerManager extends BaseManager {
           },
         };
       }
-      case 'distress_call':
-        return { type: 'distress_call', encounter: context.distressResult };
+      case 'distress_call': {
+        const call = context.distressResult;
+        // Certain only when a call was rolled, as with mechanical failure
+        if (!call) throw new Error('Distress call event with no distress call');
+        return { type: 'distress_call', encounter: call };
+      }
       default:
         return null;
     }
