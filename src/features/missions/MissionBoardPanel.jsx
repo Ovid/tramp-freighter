@@ -35,6 +35,10 @@ function requirePassengerJob(mission) {
   return { passenger, cargoSpace };
 }
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onClose
+ */
 export function MissionBoardPanel({ onClose }) {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // validateAcceptMission reads these: the Tanaka quest takes a mission
@@ -55,6 +59,7 @@ export function MissionBoardPanel({ onClose }) {
     if (!missions?.board) {
       return {};
     }
+    /** @type {Record<string, ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getRouteIndicator']>>} */
     const indicators = {};
     for (const mission of missions.board) {
       const destId = mission.destination?.systemId;
@@ -66,6 +71,7 @@ export function MissionBoardPanel({ onClose }) {
     return indicators;
   }, [missions, game]);
 
+  /** @param {import('@game/state/game-state').Mission} mission */
   const handleAccept = (mission) => {
     const result = acceptMission(mission);
     if (!result.success) {

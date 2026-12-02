@@ -2161,6 +2161,7 @@ export class GameCoordinator {
     return this.missionManager.refreshMissionBoard();
   }
 
+  /** @type {MissionManager['getCompletableMissions']} */
   getCompletableMissions() {
     return readOnlyView(this.missionManager.getCompletableMissions());
   }
