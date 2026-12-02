@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
+import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import {
   COLE_DEBT_CONFIG,
   MISSION_CONFIG,
@@ -215,6 +216,8 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       },
     });
 
+    const coleRep = game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep;
+
     game.applyEncounterOutcome({
       costs: { kidnappedPassengerId: 'cole_passenger_1' },
     });
@@ -223,16 +226,32 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       'cole_passenger_1'
     );
     expect(game.state.missions.failed).toContain('cole_passenger_1');
+    expect(game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep).toBe(
+      coleRep + COLE_DEBT_CONFIG.REP_FAVOR_FAIL
+    );
   });
 
-  it('coleFavor accept starts the pending job', () => {
+  it('coleFavor accept starts the pending job and loads its package', () => {
     const finance = game.debtManager.getFinance();
-    const mission = game.debtManager.generateFavorMission();
+    const courier = COLE_FAVOR_MISSIONS.find((t) => t.id === 'cole_courier');
+    const mission = {
+      ...game.debtManager.generateFavorMission(),
+      templateId: courier.id,
+      type: courier.type,
+      missionCargo: courier.missionCargo,
+    };
     finance.pendingFavor = { mission, mandatory: false };
 
     game.applyEncounterOutcome({ rewards: { coleFavor: 'accept' } });
 
     expect(game.state.missions.active.map((m) => m.id)).toContain(mission.id);
+    expect(game.state.ship.cargo).toContainEqual(
+      expect.objectContaining({
+        good: 'sealed_package',
+        qty: 1,
+        missionId: mission.id,
+      })
+    );
   });
 
   it('coleFavor accept that is refused reports why and keeps the favor pending', () => {
@@ -258,10 +277,14 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     const mission = game.debtManager.generateFavorMission();
     finance.pendingFavor = { mission, mandatory: false };
     const heat = finance.heat;
+    const coleRep = game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep;
 
     game.applyEncounterOutcome({ rewards: { coleFavor: 'decline' } });
 
     expect(finance.heat).toBe(heat + COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR);
+    expect(game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep).toBe(
+      coleRep + COLE_DEBT_CONFIG.REP_DECLINE_FAVOR
+    );
     expect(finance.pendingFavor).toBeNull();
   });
 });
