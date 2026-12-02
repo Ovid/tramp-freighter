@@ -1,5 +1,8 @@
 import { NEW_GAME_DEFAULTS, SHIP_CONFIG } from '@game/constants.js';
-import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
+import {
+  getShipEffect,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
 
 /**
  * Base ship values with every installed upgrade's effects applied. Shared by
@@ -12,31 +15,21 @@ import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
  *   lifeSupportDrain: number, hiddenCargoCapacity: number}}
  */
 export function computeShipCapabilities(upgradeIds, onUnknown = () => {}) {
-  const caps = {
-    fuelCapacity: SHIP_CONFIG.FUEL_CAPACITY,
-    cargoCapacity: NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY,
-    fuelConsumption: 1.0,
-    hullDegradation: 1.0,
-    lifeSupportDrain: 1.0,
-    hiddenCargoCapacity: 0,
-  };
-
-  for (const upgradeId of upgradeIds) {
-    const upgrade = getUpgradeDefinition(upgradeId);
-    if (!upgrade) {
-      onUnknown(upgradeId);
-      continue;
-    }
-    const e = upgrade.effects;
-    if (e.fuelCapacity) caps.fuelCapacity += e.fuelCapacity;
-    if (e.cargoCapacity) caps.cargoCapacity += e.cargoCapacity;
-    if (e.fuelConsumption) caps.fuelConsumption *= e.fuelConsumption;
-    if (e.hullDegradation) caps.hullDegradation *= e.hullDegradation;
-    if (e.lifeSupportDrain) caps.lifeSupportDrain *= e.lifeSupportDrain;
-    if (e.hiddenCargoCapacity) {
-      caps.hiddenCargoCapacity += e.hiddenCargoCapacity;
-    }
+  for (const id of upgradeIds) {
+    if (!getUpgradeDefinition(id)) onUnknown(id);
   }
-
-  return caps;
+  // Upgrades only: quirks apply their fuel, hull and life support multipliers
+  // in game-navigation.js, so passing them here would count them twice.
+  // Literal keys, so the catalogue's reader guard test can find each one.
+  return {
+    fuelCapacity:
+      SHIP_CONFIG.FUEL_CAPACITY + getShipEffect('fuelCapacity', [], upgradeIds),
+    cargoCapacity:
+      NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY +
+      getShipEffect('cargoCapacity', [], upgradeIds),
+    fuelConsumption: getShipEffect('fuelConsumption', [], upgradeIds),
+    hullDegradation: getShipEffect('hullDegradation', [], upgradeIds),
+    lifeSupportDrain: getShipEffect('lifeSupportDrain', [], upgradeIds),
+    hiddenCargoCapacity: getShipEffect('hiddenCargoCapacity', [], upgradeIds),
+  };
 }

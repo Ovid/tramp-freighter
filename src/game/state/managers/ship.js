@@ -2,7 +2,10 @@ import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
-import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
+import {
+  getShipEffect,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
 import { sanitizeShipName } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
@@ -73,25 +76,15 @@ export class ShipManager extends BaseManager {
    * @returns {number} Modified value after applying all relevant quirk modifiers
    */
   applyQuirkModifiers(baseValue, attribute, quirks) {
-    let modified = baseValue;
-
     for (const quirkId of quirks) {
-      const quirk = SHIP_CONFIG.QUIRKS[quirkId];
-
-      // If quirk doesn't exist, this is a critical bug - fail loudly
-      if (!quirk) {
+      // An unknown id here means corrupt state; fail loudly
+      if (!SHIP_CONFIG.QUIRKS[quirkId]) {
         throw new Error(
           `Invalid quirk ID: ${quirkId} not found in SHIP_CONFIG.QUIRKS`
         );
       }
-
-      // Only apply modifier if this quirk affects the specified attribute
-      if (quirk.effects[attribute]) {
-        modified *= quirk.effects[attribute];
-      }
     }
-
-    return modified;
+    return baseValue * getShipEffect(attribute, quirks);
   }
 
   /**
