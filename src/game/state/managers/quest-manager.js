@@ -47,9 +47,11 @@ export class QuestManager extends BaseManager {
 
   advanceQuest(questId) {
     const questDef = this.questDefinitions[questId];
-    if (!questDef) return { success: false, reason: 'Quest not found' };
-
     const questState = this.getQuestState(questId);
+    if (!questDef || !questState) {
+      return { success: false, reason: 'Quest not found' };
+    }
+
     if (questState.completedDay != null) {
       return { success: false, reason: 'Quest already complete' };
     }
@@ -282,7 +284,11 @@ export class QuestManager extends BaseManager {
       'tanaka_supply'
     );
 
-    const questState = this.getQuestState('tanaka');
+    // Only null for an undefined quest, and tanaka is always defined
+    const questState =
+      /** @type {import('@game/state/game-state').QuestState} */ (
+        this.getQuestState('tanaka')
+      );
     questState.data.lastSupplyDay = this.capabilities.getDaysElapsed();
 
     const quests = this.capabilities.getOwnState();

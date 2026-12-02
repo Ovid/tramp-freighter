@@ -226,7 +226,11 @@ export class MissionManager extends BaseManager {
     // Remove delivered cargo for delivery missions
     if (mission.type === 'delivery' && mission.missionCargo) {
       this.removeMissionCargo(mission.id);
-    } else if (mission.type === 'delivery' && mission.requirements.cargo) {
+    } else if (
+      mission.type === 'delivery' &&
+      mission.requirements.cargo &&
+      mission.requirements.quantity
+    ) {
       // Legacy: remove by good type and quantity
       this.capabilities.removeCargoForMission(
         mission.requirements.cargo,

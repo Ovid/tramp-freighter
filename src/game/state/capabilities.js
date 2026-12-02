@@ -148,7 +148,7 @@
 /**
  * @typedef {Object} AchievementsCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => Record<string, import('@game/state/game-state').AchievementRecord>} getOwnState
  *   Returns: state.achievements
  *
  * @property {function(): Object} getNpcs
@@ -170,7 +170,7 @@
 /**
  * @typedef {Object} QuestCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => Record<string, import('@game/state/game-state').QuestState>} getOwnState
  *   Returns: state.quests
  *
  * @property {function(): number} getDaysElapsed
@@ -209,7 +209,7 @@
 /**
  * @typedef {Object} DialogueCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => import('@game/state/game-state').DialogueState} getOwnState
  *   Returns: state.dialogue
  *
  * @property {(eventName: string, data?: any) => void} emit
@@ -227,7 +227,7 @@
 /**
  * @typedef {Object} ShipCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => import('@game/state/game-state').ShipState} getOwnState
  *   Returns: state.ship, with fuel and cargo read-only (readOnlyKeys)
  *   ShipManager owns: hull, engine, lifeSupport, quirks, upgrades,
  *   cargoCapacity, hiddenCargo, hiddenCargoCapacity, name
@@ -247,7 +247,7 @@
 /**
  * @typedef {Object} NPCCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => Record<string, import('@game/state/game-state').NPCState>} getOwnState
  *   Returns: state.npcs (mutable reference)
  *
  * @property {function(): number} getDaysElapsed
@@ -273,7 +273,7 @@
  *   Returns: state.player.karma (read only — use setKarma to write)
  * @property {function(number): void} setKarma
  *   Sets state.player.karma to exact value
- * @property {function(): Object} getOwnState
+ * @property {() => {factions: Record<string, number>, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
  *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
  *
  * @property {function(): number} getCurrentSystem
@@ -335,7 +335,7 @@
 /**
  * @typedef {Object} InfoBrokerCapabilities
  *
- * @property {function(): Object} getState
+ * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): Object} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
@@ -362,7 +362,7 @@
 /**
  * @typedef {Object} TradingCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => Pick<import('@game/state/game-state').WorldState, 'priceKnowledge'|'marketConditions'|'currentSystemPrices'>} getOwnState
  *   Returns: { priceKnowledge: state.world.priceKnowledge,
  *              marketConditions: state.world.marketConditions,
  *              currentSystemPrices: state.world.currentSystemPrices }
@@ -392,7 +392,7 @@
 /**
  * @typedef {Object} MissionCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => import('@game/state/game-state').MissionState} getOwnState
  *   Returns: state.missions
  *
  * @property {function(): number} getDaysElapsed
@@ -430,7 +430,7 @@
 /**
  * @typedef {Object} EventsCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => {activeEvents: import('@game/state/game-state').EconomicEvent[], daysElapsed: number}} getOwnState
  *   Returns: { activeEvents: state.world.activeEvents,
  *              daysElapsed: state.player.daysElapsed }
  *   (EventsManager owns both the events list and the day counter)
@@ -466,7 +466,7 @@
 /**
  * @typedef {Object} DebtCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => {debt: number, finance: import('@game/state/game-state').Finance}} getOwnState
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
@@ -497,7 +497,7 @@
 /**
  * @typedef {Object} NavigationCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => {currentSystem: number, visitedSystems: number[], pendingArrival: boolean}} getOwnState
  *   Returns: { currentSystem: state.player.currentSystem,
  *              visitedSystems: state.world.visitedSystems,
  *              pendingArrival: state.player.pendingArrival }
@@ -528,7 +528,7 @@
  * @property {function(number, Object, number, string): void} updatePriceKnowledge
  *   Delegates to TradingManager
  *
- * @property {function(): Object} getShip
+ * @property {() => import('@game/state/game-state').ShipState} getShip
  *   Returns: readOnlyView of state.ship (read-only-view.js)
  * @property {function(): Object} calculateShipCapabilities
  * @property {function(number, string, string[]): number} applyQuirkModifiers
@@ -555,10 +555,10 @@
 /**
  * @typedef {Object} EventEngineCapabilities
  *
- * @property {function(): Object} getOwnState
+ * @property {() => import('@game/state/game-state').NarrativeEventsState} getOwnState
  *   Returns: state.world.narrativeEvents (flags, fired, cooldowns)
  *
- * @property {function(): Object} getState
+ * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
  * @property {(eventName: string, data?: any) => void} emit
@@ -568,7 +568,7 @@
 /**
  * @typedef {Object} EncounterTriggerCapabilities
  *
- * @property {function(): Object} getState
+ * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(string, Object, function): Object|null} checkEvents
  *   Delegates to EventEngineManager
@@ -596,7 +596,7 @@
  * Every mutator routes through the GameCoordinator facade, so an outcome
  * uses the same entry points as every other caller.
  *
- * @property {function(): Object} getState
+ * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(number): void} updateFuel
  * @property {function(number, number, number): void} updateShipCondition
@@ -633,14 +633,14 @@
  * @property {function(): Array} getShipCargo
  * @property {function(Array): void} setShipCargo
  * @property {function(): number} getShipCargoCapacity
- * @property {function(): Object} getPlayer
+ * @property {() => import('@game/state/game-state').PlayerState} getPlayer
  *   Returns: readOnlyView of state.player
- * @property {function(): Object} getShip
+ * @property {() => import('@game/state/game-state').ShipState} getShip
  *   Returns: readOnlyView of state.ship
  * @property {function(): Array|undefined} getActiveMissions
- * @property {function(): Object} getOwnState
+ * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
  *   Returns: { stats: state.stats }, which updateStats writes through
- * @property {function(): Object} getState
+ * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): number} getFuelCapacity
  *   Delegates to ShipManager
@@ -651,7 +651,7 @@
 /**
  * @typedef {Object} SaveLoadManagerCapabilities
  *
- * @property {function(): Object} getState
+ * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(Object): Object} restoreState
  *   Delegates to coordinator

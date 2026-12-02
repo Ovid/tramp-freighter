@@ -15,9 +15,11 @@ export class DebtManager extends BaseManager {
     super(capabilities);
   }
 
+  /** @returns {import('@game/state/game-state').Finance} */
   getFinance() {
     const ownState = this.capabilities.getOwnState();
     if (!ownState.finance) {
+      /** @type {import('@game/state/game-state').Finance} */
       const financeObj = {
         heat: COLE_DEBT_CONFIG.STARTING_HEAT,
         lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
