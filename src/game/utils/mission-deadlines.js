@@ -27,10 +27,14 @@ export function partitionExpiredMissions(activeMissions, currentDay) {
  * Whole days left before a mission's deadline. The mission is valid through
  * its deadline day, so 0 means due today and only a negative value is late.
  *
- * @param {{deadlineDay: number}} mission - Active mission
+ * @param {{id: string, deadlineDay?: number}} mission - Active mission
  * @param {number} currentDay - Current game day
  * @returns {number}
+ * @throws {Error} If the mission has no deadline day
  */
 export function daysUntilDeadline(mission, currentDay) {
+  if (mission.deadlineDay === undefined) {
+    throw new Error(`Mission ${mission.id} has no deadline day`);
+  }
   return Math.ceil(mission.deadlineDay - currentDay);
 }
