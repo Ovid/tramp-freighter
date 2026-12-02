@@ -6,6 +6,19 @@ import { CustomSelect } from '@components/CustomSelect';
 
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 
+/**
+ * @param {object} props
+ * @param {() => void} props.onZoomIn
+ * @param {() => void} props.onZoomOut
+ * @param {(value: string) => void} props.onFindStar
+ * @param {Array<{value: string, label: string}>} [props.starOptions]
+ * @param {Record<string, boolean>} [props.toggles] - Toggle key to whether it is on
+ * @param {(key: string) => void} props.onToggle
+ * @param {number} props.rotationSpeed - Degrees per second; 0 is off
+ * @param {(speed: number) => void} props.onRotationSpeedChange
+ * @param {() => void} [props.onShowInstructions]
+ * @param {() => void} [props.onShowAchievements]
+ */
 export function MobileCameraToolbar({
   onZoomIn,
   onZoomOut,

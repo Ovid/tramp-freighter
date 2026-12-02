@@ -105,6 +105,7 @@ export const StarMapCanvas = forwardRef(
     useImperativeHandle(
       ref,
       () => ({
+        /** @param {number} systemId */
         selectStarById: (systemId) => {
           if (starmapMethods.current.selectStarById) {
             starmapMethods.current.selectStarById(systemId);
@@ -145,6 +146,7 @@ export const StarMapCanvas = forwardRef(
       }
       const container = containerRef.current;
 
+      /** @type {number|null|undefined} */
       let animationFrameId;
 
       // Dies with this mount, so a remount never sees the old scene's stars
@@ -156,8 +158,11 @@ export const StarMapCanvas = forwardRef(
         sceneComponents;
 
       // Listeners the teardown removes; set during setup
+      /** @type {((event: MouseEvent) => void)|null} */
       let handleCanvasClick = null;
+      /** @type {((event: PointerEvent) => void)|null} */
       let handlePointerDown = null;
+      /** @type {(() => void)|null} */
       let handleResize = null;
       // App keeps the star methods published below after the map is gone
       let disposed = false;
@@ -171,10 +176,15 @@ export const StarMapCanvas = forwardRef(
         }
 
         // Remove resize listener
-        window.removeEventListener('resize', handleResize);
+        if (handleResize) window.removeEventListener('resize', handleResize);
 
         // Remove click listeners
-        if (renderer && renderer.domElement && handleCanvasClick) {
+        if (
+          renderer &&
+          renderer.domElement &&
+          handleCanvasClick &&
+          handlePointerDown
+        ) {
           renderer.domElement.removeEventListener('click', handleCanvasClick);
           renderer.domElement.removeEventListener(
             'pointerdown',
@@ -249,6 +259,7 @@ export const StarMapCanvas = forwardRef(
 
         // Set up star selection (only if stars exist)
         if (stars && stars.length > 0) {
+          /** @type {{x: number, y: number, pointerType: string}|null} */
           let pointerDownAt = null;
           handlePointerDown = (event) => {
             pointerDownAt = {
@@ -321,6 +332,7 @@ export const StarMapCanvas = forwardRef(
         updateConnectionColors(game);
 
         // Set up starmap interaction methods for context
+        /** @param {number} systemId */
         const selectStarById = (systemId) => {
           if (disposed) return;
           const star = stars.find((s) => s.data.id === systemId);
@@ -482,57 +494,61 @@ export const StarMapCanvas = forwardRef(
     };
 
     // Keyboard camera controls: arrow keys rotate, +/- zoom
-    const handleKeyDown = useCallback((event) => {
-      if (!sceneRef.current) return;
-      const { camera, controls } = sceneRef.current;
+    const handleKeyDown = useCallback(
+      (/** @type {import('react').KeyboardEvent} */ event) => {
+        if (!sceneRef.current) return;
+        const { camera, controls } = sceneRef.current;
 
-      const step = VISUAL_CONFIG.keyboardRotationStep * THREE.MathUtils.DEG2RAD;
+        const step =
+          VISUAL_CONFIG.keyboardRotationStep * THREE.MathUtils.DEG2RAD;
 
-      switch (event.key) {
-        case 'ArrowLeft':
-        case 'ArrowRight':
-        case 'ArrowUp':
-        case 'ArrowDown': {
-          event.preventDefault();
-          const offset = _keyboardOffset.subVectors(
-            camera.position,
-            controls.target
-          );
-          const spherical = _keyboardSpherical.setFromVector3(offset);
-
-          if (event.key === 'ArrowLeft') {
-            spherical.theta -= step;
-          } else if (event.key === 'ArrowRight') {
-            spherical.theta += step;
-          } else if (event.key === 'ArrowUp') {
-            spherical.phi = Math.max(
-              VISUAL_CONFIG.keyboardPolarMargin,
-              spherical.phi - step
+        switch (event.key) {
+          case 'ArrowLeft':
+          case 'ArrowRight':
+          case 'ArrowUp':
+          case 'ArrowDown': {
+            event.preventDefault();
+            const offset = _keyboardOffset.subVectors(
+              camera.position,
+              controls.target
             );
-          } else if (event.key === 'ArrowDown') {
-            spherical.phi = Math.min(
-              Math.PI - VISUAL_CONFIG.keyboardPolarMargin,
-              spherical.phi + step
-            );
+            const spherical = _keyboardSpherical.setFromVector3(offset);
+
+            if (event.key === 'ArrowLeft') {
+              spherical.theta -= step;
+            } else if (event.key === 'ArrowRight') {
+              spherical.theta += step;
+            } else if (event.key === 'ArrowUp') {
+              spherical.phi = Math.max(
+                VISUAL_CONFIG.keyboardPolarMargin,
+                spherical.phi - step
+              );
+            } else if (event.key === 'ArrowDown') {
+              spherical.phi = Math.min(
+                Math.PI - VISUAL_CONFIG.keyboardPolarMargin,
+                spherical.phi + step
+              );
+            }
+
+            offset.setFromSpherical(spherical);
+            camera.position.copy(controls.target).add(offset);
+            controls.update();
+            break;
           }
-
-          offset.setFromSpherical(spherical);
-          camera.position.copy(controls.target).add(offset);
-          controls.update();
-          break;
+          case '+':
+          case '=':
+            event.preventDefault();
+            zoomIn(camera, controls);
+            break;
+          case '-':
+          case '_':
+            event.preventDefault();
+            zoomOut(camera, controls);
+            break;
         }
-        case '+':
-        case '=':
-          event.preventDefault();
-          zoomIn(camera, controls);
-          break;
-        case '-':
-        case '_':
-          event.preventDefault();
-          zoomOut(camera, controls);
-          break;
-      }
-    }, []);
+      },
+      []
+    );
 
     return (
       <>

@@ -19,7 +19,13 @@ import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-/** Lists every star in a multi-star system; renders nothing for a lone star. */
+/**
+ * Lists every star in a multi-star system; renders nothing for a lone star.
+ *
+ * @param {object} props
+ * @param {import('@game/state/game-state').StarSystem} props.star
+ * @param {import('@game/state/game-state').StarSystem[]} props.starData
+ */
 function SystemStars({ star, starData }) {
   const companions = getCompanions(starData, star.id);
   if (companions.length === 0) return null;
@@ -255,6 +261,12 @@ export function SystemPanel({
   );
 }
 
+/**
+ * @param {object} props
+ * @param {import('@game/state/game-state').StarSystem} props.system
+ * @param {import('@game/state/game-state').StarSystem[]} props.starData
+ * @param {import('@game/state/game-state').DangerZone} props.dangerZone
+ */
 function SystemDetails({ system, starData, dangerZone }) {
   return (
     <div className="system-details">
@@ -300,6 +312,11 @@ function SystemDetails({ system, starData, dangerZone }) {
   );
 }
 
+/**
+ * @param {object} props
+ * @param {ReturnType<typeof useJumpValidation>} props.validation
+ * @param {() => void} props.onJump
+ */
 function JumpSection({ validation, onJump }) {
   const errorId = useId();
   return (
@@ -348,6 +365,15 @@ function JumpSection({ validation, onJump }) {
   );
 }
 
+/**
+ * @param {object} props
+ * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game
+ * @param {import('@game/state/game-state').StarSystem} props.currentSystem
+ * @param {import('@game/state/game-state').StarSystem[]} props.starData
+ * @param {string[]} props.upgrades - Installed upgrade ids
+ * @param {number} props.currentDay
+ * @param {(systemId: number) => void} props.selectStarById
+ */
 function ConnectedSystems({
   game,
   currentSystem,
@@ -361,13 +387,12 @@ function ConnectedSystems({
 
   const connectedSystems = game
     .getConnectedSystems(currentSystem.id)
-    .map((id) => {
+    .flatMap((id) => {
       const system = starData.find((s) => s.id === id);
-      if (!system) return null;
+      if (!system) return [];
       const { distance, fuelCost, jumpTime } = game.previewJump(id);
-      return { ...system, distance, fuelCost, jumpTime };
+      return [{ ...system, distance, fuelCost, jumpTime }];
     })
-    .filter(Boolean)
     .sort((a, b) => a.distance - b.distance);
 
   return (
@@ -383,14 +408,12 @@ function ConnectedSystems({
           aria-labelledby={`${idPrefix}-heading`}
         >
           {connectedSystems.map((system) => {
-            let destinationEvent = null;
-            let destinationEventType = null;
-            if (hasAdvancedSensors) {
-              destinationEvent = game.getActiveEventForSystem(system.id);
-              if (destinationEvent) {
-                destinationEventType = game.getEventType(destinationEvent.type);
-              }
-            }
+            const destinationEvent = hasAdvancedSensors
+              ? game.getActiveEventForSystem(system.id)
+              : null;
+            const destinationEventType = destinationEvent
+              ? game.getEventType(destinationEvent.type)
+              : null;
             const timeLeft = eventTimeLeft(destinationEvent, currentDay);
 
             const days = `${system.jumpTime} day${system.jumpTime !== 1 ? 's' : ''}`;

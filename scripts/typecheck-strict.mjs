@@ -11,6 +11,7 @@ const STRICT_PATHS = [
   'src/context/',
   'src/error-reporting.js',
   'src/features/danger/',
+  'src/features/navigation/',
   'src/game/',
   'src/globals.d.ts',
   'src/hooks/',

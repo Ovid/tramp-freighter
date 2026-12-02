@@ -56,7 +56,7 @@ export class EventsManager extends BaseManager {
    * Get active event for a specific system
    *
    * @param {number} systemId - System identifier
-   * @returns {Object|null} Active event or null
+   * @returns Active event or null
    */
   getActiveEventForSystem(systemId) {
     const activeEvents = this.getActiveEvents();
@@ -66,7 +66,7 @@ export class EventsManager extends BaseManager {
   /**
    * Get event type definition by event type key
    * @param {string} eventTypeKey - Event type identifier
-   * @returns {Object|null} Event type definition or null
+   * @returns Event type definition or null
    */
   getEventType(eventTypeKey) {
     return Object.hasOwn(EconomicEventsSystem.EVENT_TYPES, eventTypeKey)
