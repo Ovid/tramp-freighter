@@ -33,7 +33,7 @@ the `SHIP_EFFECTS` catalogue (a combine rule and a label per key),
 - **Comments:** Explain why, never what, and never mention task numbers.
 - **Floats:** Compare computed chances with `toBeCloseTo`.
 
-### Three deviations from the design, on purpose
+### Deviations from the design, on purpose
 
 1. `formatShipEffects` arrives in Task 2, not in step 4. Deleting
    `COMBAT_CONFIG.MODIFIERS` in Task 4 forces the CombatPanel modifier list
@@ -47,6 +47,20 @@ the `SHIP_EFFECTS` catalogue (a combine rule and a label per key),
    `constants.js`. Each entry carries a label function, and the fold and
    format functions belong beside the catalogue they read; `constants.js`
    holds plain data.
+
+Three more came up during implementation. The design now records each one;
+The code in Tasks 9 and 12 below shows the original plan.
+
+4. The Lucky Ship roll is a second draw from the `'check_mechanical'`
+   generator, not a `'lucky_mechanical'` seed (Task 12 Steps 1-2). Two seeds
+   whose type strings have the same length give rolls a fixed offset apart,
+   so luck could never pass on a day that failed.
+5. `resolveMechanicalFailure` validates `'lucky'` before returning the free
+   outcome (Task 12 Step 4). Validation re-runs the failure check and refuses
+   unless the re-roll is lucky and of the same failure type.
+6. The `dumpCargoFuel` label reads "+5%", not "+5" (Task 9 Step 2), to match
+   the combat panel's "% fuel". See the backlog entry "Fuel costs read as
+   percent but are units".
 
 ---
 

@@ -88,8 +88,11 @@ lives only in `getShipEffect`.
   constants) × `salvageChance`. The event engine already resolves string
   chances.
 - **Lucky Ship on failures:** When `checkMechanicalFailure` rolls a failure, a
-  second seeded roll (`buildEncounterSeed(day, system, 'lucky_mechanical')`)
-  checks for a negate. On success the result carries `luckyNegated: true` and
+  second draw from the same seeded generator (`'check_mechanical'`) checks
+  for a negate. It is not a second seed: two seeds whose type strings have the
+  same length give rolls a fixed offset apart, so a `'lucky_mechanical'` roll
+  could never pass on a day that failed. The first draw still picks the
+  failure, so luck never changes which failure was rolled. On success the result carries `luckyNegated: true` and
   the encounter still fires. The flag travels in three places:
   1. `generateEncounter` (`encounter-trigger.js`) copies `luckyNegated` onto
      the encounter, next to `type` and `severity`.
@@ -98,6 +101,10 @@ lives only in `getShipEffect`.
   3. `resolveMechanicalFailure` returns a no-cost outcome for `lucky` before
      it switches on the failure type. Otherwise `resolveEngineFailure` would
      throw on the unknown choice, and `resolveHullBreach` would apply damage.
+     Validation first re-runs `checkMechanicalFailure` and refuses `lucky`
+     unless the re-roll is marked `luckyNegated` and has the same failure
+     type, so a caller can't claim a free pass the panel was never shown.
+     Nothing the check reads changes while the failure panel is open.
 - **`ship.js`, `ship-capabilities.js`, `npc.js`:** Their per-attribute and
   per-id lookups become `getShipEffect` calls. Behavior doesn't change.
 
@@ -107,6 +114,11 @@ lives only in `getShipEffect`.
 `formatCombatHullEffect`. It emits one line per key, in catalogue order, using
 the key's formatter. Formatters return rounded integers (`Math.round` on
 percentages). Absolute amounts display as amounts: "Fuel capacity: +50".
+One exception: the Dump Cargo fuel cost displays as "+5%", because the combat
+panel shows that cost with a percent sign and the two must read alike. Fuel
+costs are units shown as percents throughout the game; `docs/backlog.md`
+("Fuel costs read as percent but are units") tracks fixing that everywhere at
+once.
 
 - **Ship Status:** For quirks: name, description, effect lines, flavor. For
   upgrades: name, description, effect lines, tradeoff.
