@@ -28,19 +28,23 @@ intended, then places all the Tier 6 art.
    State is the channel; `processDebtTick` still ignores the return value.
 2. **Offer.** A new `cole_favor_offer` dock narrative fires when a favor is
    pending **and the job fits**: a free job slot (3 active, Tanaka's quest
-   counts) and hold space (1 for the package, 5 for the passenger). It
-   shows Cole's message, the job's description and destination, and
+   counts) and hold space (1 for the package, 5 for the passenger), **and
+   the player is not docked at the job's destination**. The destination is
+   picked at the checkpoint, which runs before the jump lands, so the
+   arrival system can be the destination; an offer there would be a job
+   done on the spot. It shows Cole's message, the job's description and destination, and
    `art: scene/<template id>` (`cole_courier`, `cole_passenger`,
    `cole_intimidation`). Choices: "Take the job." always, and "Not this
    time." only when the favor is not mandatory. If the job never fits
    before the next checkpoint, step 1 settles it, so stalling costs exactly
    what refusing costs.
 
-   Trigger: `priority: NARRATIVE_PRIORITY_CRITICAL`, `chance: 1.0`,
-   `once: false`, `cooldown: 0`. Only the highest-priority dock narrative
-   shows on a dock, and at critical there may be only two or three docks
-   before the next checkpoint, so the offer must not lose a dock to a
-   first-dock scene or a quest beat.
+   Trigger: `priority: NARRATIVE_PRIORITY_COLE_FAVOR` (30, above
+   `NARRATIVE_PRIORITY_CRITICAL` at 25), `chance: 1.0`, `once: false`,
+   `cooldown: 0`. Only the highest-priority dock narrative shows on a dock,
+   and at critical there may be only two or three docks before the next
+   checkpoint, so the offer must not lose a dock to a first-dock scene or a
+   quest beat, nor tie with a critical one.
 3. **Choice effects.** New reward key `coleFavor` in `OutcomeManager.apply`:
    - `'accept'`: `acceptMission(pending.mission)` with `mandatory` copied
      onto the mission, then clear `pendingFavor`.
@@ -139,8 +143,10 @@ validator accepts the new `mandatory` boolean.
 - The package is lost (jettison, customs, pirates) or Mr. Lisle is
   kidnapped: `failMission` applies, with −5 Cole rep and the mandatory
   heat, and Mr. Lisle leaves the ship.
-- `generateFavorMission` already avoids the current system and needs
-  `r === 1`, so the destination is reachable.
+- `generateFavorMission` avoids the system the player is in at the
+  checkpoint and needs `r === 1`. That system is the one being left, so the
+  destination can be where the jump lands; the offer waits until the player
+  docks somewhere else (step 2).
 
 **Tests** (TDD, one failing test at a time):
 - `DebtManager`: the checkpoint stores a favor at high and critical only,
@@ -154,8 +160,8 @@ validator accepts the new `mandatory` boolean.
   mandatory; a kidnapped Mr. Lisle's job is gone; Mr. Lisle's job
   completes.
 - Narrative: the offer needs a pending favor that fits; no decline when
-  mandatory; the art matches the template; the offer wins a dock over a
-  `HIGH`-priority dock narrative.
+  mandatory; no offer while docked at the destination; the art matches the
+  template; the offer wins a dock over a `CRITICAL`-priority dock narrative.
 - Save validator: accepts `pendingFavor` null and object, rejects junk.
 - Art: the asset test loops over `COMMODITY_TYPES`, `MISSION_CARGO_TYPES`,
   `sealed_package`, `EconomicEventsSystem.EVENT_TYPES` and

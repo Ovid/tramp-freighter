@@ -805,11 +805,14 @@ Implement:
 - Coordinator method:
 
   ```js
-  // A favor is offered only when taking it would succeed
+  // A favor is offered only when taking it would succeed. Its destination was
+  // picked at the checkpoint, before the jump that brought us here, so an
+  // offer made at the destination would be a job done on the spot.
   canOfferColeFavor() {
     const pending = this.debtManager.getPendingFavor();
     return (
       pending !== null &&
+      this.getCurrentSystem().id !== pending.mission.requirements.destination &&
       this.missionManager.validateAcceptMission(pending.mission).valid
     );
   }
@@ -876,7 +879,7 @@ Implement:
     cooldown: 0,
     // Only one dock narrative shows per dock, and a critical favor may get
     // only two or three docks before the checkpoint settles it
-    priority: NARRATIVE_PRIORITY_CRITICAL,
+    priority: NARRATIVE_PRIORITY_COLE_FAVOR,
     generateContent(state) {
       return buildColeFavorOffer(state.player.finance.pendingFavor);
     },
