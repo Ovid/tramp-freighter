@@ -15,6 +15,26 @@ import {
   getFeasibilityWarning,
 } from './missionRouteUtils.js';
 
+/** @typedef {import('@game/state/game-state').Mission} Mission */
+
+/**
+ * The passenger and berth size a passenger job's card shows.
+ *
+ * @param {Mission} mission - A passenger job
+ * @returns {{passenger: NonNullable<Mission['passenger']>, cargoSpace: number}}
+ * @throws {Error} If the job lacks either
+ */
+function requirePassengerJob(mission) {
+  const { passenger } = mission;
+  const { cargoSpace } = mission.requirements;
+  if (!passenger || cargoSpace === undefined) {
+    throw new Error(
+      `Passenger job ${mission.id} has no passenger or cargo space`
+    );
+  }
+  return { passenger, cargoSpace };
+}
+
 export function MissionBoardPanel({ onClose }) {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // validateAcceptMission reads these: the Tanaka quest takes a mission
@@ -69,6 +89,8 @@ export function MissionBoardPanel({ onClose }) {
       <div className="mission-list">
         {missions?.board?.map((mission) => {
           const check = validateAcceptMission(mission);
+          const passengerJob =
+            mission.type === 'passenger' ? requirePassengerJob(mission) : null;
           return (
             <div key={mission.id} className="mission-card">
               <h3>
@@ -84,28 +106,27 @@ export function MissionBoardPanel({ onClose }) {
                 </div>
               )}
               <div className="mission-details">
-                {mission.type === 'passenger' ? (
+                {passengerJob ? (
                   <>
                     <div className="portrait-row">
                       <Portrait
                         src={getPortraitUrl(
                           'narrative',
-                          `passenger_${mission.passenger.type}`
+                          `passenger_${passengerJob.passenger.type}`
                         )}
                         className="portrait-thumb"
                       />
                       <div>
                         <div className="passenger-type">
-                          {capitalizeFirst(mission.passenger.type)}
+                          {capitalizeFirst(passengerJob.passenger.type)}
                         </div>
                         <div className="passenger-dialogue">
-                          &ldquo;{mission.passenger.dialogue}&rdquo;
+                          &ldquo;{passengerJob.passenger.dialogue}&rdquo;
                         </div>
                       </div>
                     </div>
                     <div>
-                      Space Required:{' '}
-                      {pluralizeUnit(mission.requirements.cargoSpace)}
+                      Space Required: {pluralizeUnit(passengerJob.cargoSpace)}
                     </div>
                   </>
                 ) : mission.missionCargo ? (
