@@ -158,7 +158,10 @@ export class DebtManager extends BaseManager {
     return tiers;
   }
 
-  /** @param {number} amount */
+  /**
+   * @param {number} amount
+   * @returns {{success: false, reason: string} | {success: true, amount: number}}
+   */
   borrow(amount) {
     const finance = this.getFinance();
     const maxDraw = this.getMaxDraw();
@@ -289,7 +292,10 @@ export class DebtManager extends BaseManager {
     return { valid: true, reason: null };
   }
 
-  /** @param {number} amount */
+  /**
+   * @param {number} amount
+   * @returns {{success: false, reason: string} | {success: true, amount: number, fee: number}}
+   */
   makePayment(amount) {
     const quote = this.quotePayment(amount);
     if (!quote.success) {

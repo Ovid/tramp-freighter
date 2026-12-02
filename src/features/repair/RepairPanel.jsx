@@ -56,7 +56,9 @@ export function RepairPanel({ onClose }) {
     getBestServiceDiscount,
   } = useGameAction();
 
-  const [validationMessage, setValidationMessage] = useState('');
+  const [validationMessage, setValidationMessage] = useState(
+    /** @type {string|null} */ ('')
+  );
   const [validationClass, setValidationClass] = useState('');
   const [cannibalizeAllocation, setCannibalizeAllocation] = useState({});
 

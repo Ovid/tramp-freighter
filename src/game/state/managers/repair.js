@@ -332,7 +332,7 @@ export class RepairManager extends BaseManager {
    * together cannot cover the requirement.
    *
    * @param {ShipSystem} targetType
-   * @returns {{required: number, donors: Array<{system: string, max: number}>}|null}
+   * @returns {{required: number, donors: Array<{system: ShipSystem, max: number}>}|null}
    */
   getCannibalizePlan(targetType) {
     const condition = this.capabilities.getShipCondition();

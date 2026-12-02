@@ -123,7 +123,7 @@ export class InfoBrokerManager extends BaseManager {
    * Charges for a rumor and returns it as `rumor`.
    *
    * @param {number} discount - Discount fraction (0-1)
-   * @returns {{success: boolean, reason: string|null, rumor?: string}}
+   * @returns {{success: false, reason: string|null} | {success: true, reason: null, rumor: string}}
    */
   purchaseRumor(discount = 0) {
     const validation = this.validateRumorPurchase(discount);

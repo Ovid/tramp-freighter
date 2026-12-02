@@ -53,7 +53,9 @@ export function InfoBrokerPanel({ onClose }) {
   const purchaseTabRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const marketDataTabRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const [rumor, setRumor] = useState('');
-  const [validationMessage, setValidationMessage] = useState('');
+  const [validationMessage, setValidationMessage] = useState(
+    /** @type {string|null} */ ('')
+  );
   const [validationClass, setValidationClass] = useState('');
   // One-shot read each render: location, price-knowledge and purchase
   // updates all re-render the panel, so the list is never stale

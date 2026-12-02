@@ -41,7 +41,9 @@ export function UpgradesPanel({ onClose }) {
     /** @type {string|null} */ (null)
   );
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [purchaseError, setPurchaseError] = useState(null);
+  const [purchaseError, setPurchaseError] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   // Subscribe to upgrades changes to get current upgrade state
   const installedUpgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);

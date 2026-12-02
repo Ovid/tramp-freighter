@@ -10,6 +10,22 @@ import { useQuestActions } from './useQuestActions.js';
 import { useShipActions } from './useShipActions.js';
 import { useTradeActions } from './useTradeActions.js';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
+/**
+ * Every domain hook's actions, plus the general-purpose ones added here.
+ *
+ * @typedef {import('./useTradeActions.js').TradeActions
+ *   & import('./useNavigationActions.js').NavigationActions
+ *   & import('./useShipActions.js').ShipActions
+ *   & import('./useNPCActions.js').NPCActions
+ *   & import('./useMissionActions.js').MissionActions
+ *   & import('./useQuestActions.js').QuestActions
+ *   & import('./useDebtActions.js').DebtActions
+ *   & {dock: GameCoordinator['dock'], undock: GameCoordinator['undock'],
+ *      updateCredits: GameCoordinator['updateCredits']}} GameActions
+ */
+
 /**
  * Custom hook for triggering game actions through GameCoordinator.
  *
@@ -20,7 +36,7 @@ import { useTradeActions } from './useTradeActions.js';
  * For new code, prefer importing the domain-specific hooks directly
  * (useTradeActions, useNavigationActions, etc.) to get a narrower API.
  *
- * @returns {Object} Object containing all action methods
+ * @returns {GameActions} Object containing all action methods
  *
  * @example
  * function TradePanel() {
