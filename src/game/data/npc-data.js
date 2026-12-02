@@ -726,7 +726,7 @@ export const ALL_NPCS = [
  * The NPC definition for `npcId`.
  *
  * @param {string} npcId
- * @returns {Object} NPC data object
+ * @returns {import('@game/state/game-state').NPCDefinition}
  * @throws {Error} If no NPC has that id
  */
 export function getNPCData(npcId) {

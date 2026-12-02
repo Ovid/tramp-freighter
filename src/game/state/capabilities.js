@@ -318,7 +318,7 @@
  *   Safe during render (canGetFreeRepair).
  * @property {(npcId: string) => import('@game/state/game-state').NPCState|null} getStoredNPCState
  *   Returns state.npcs[npcId], or null, without creating a record.
- * @property {function(string): Object} validateAndGetNPCData
+ * @property {(npcId: string) => import('@game/state/game-state').NPCDefinition} validateAndGetNPCData
  *   Returns NPC static data (from ALL_NPCS)
  * @property {(rep: number) => import('@game/state/game-state').ReputationTier} getRepTier
  *   Returns reputation tier object for given rep value

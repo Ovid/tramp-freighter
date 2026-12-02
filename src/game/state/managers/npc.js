@@ -18,10 +18,22 @@ import { pluralizeUnit } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+/** @typedef {import('@game/state/game-state').NPCState} NPCState */
+/** @typedef {import('@game/state/game-state').ReputationTier} ReputationTier */
+/** @typedef {{stackIndex: number, qty: number}} CargoSelection */
+
+// Looked up by tier name; tiers missing from a table give nothing
+/** @type {Record<string, number|undefined>} */
+const TIER_DISCOUNTS = NPC_BENEFITS_CONFIG.TIER_DISCOUNTS;
+/** @type {Record<string, Array<{qty: number, chance: number}>|undefined>} */
+const OKONKWO_EXTRA_ODDS = OKONKWO_GIFT_CONFIG.EXTRA_ODDS;
+
 const TIERS_LOW_TO_HIGH = Object.values(REPUTATION_TIERS).sort(
   (a, b) => a.min - b.min
 );
 
+/** @param {CargoStack[]} stacks */
 function totalUnits(stacks) {
   return stacks.reduce((total, stack) => total + stack.qty, 0);
 }
@@ -46,7 +58,7 @@ export class NPCManager extends BaseManager {
    * Used by other managers that need to work with NPC data.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} NPC data object
+   * @returns {import('@game/state/game-state').NPCDefinition}
    * @throws {Error} If NPC ID is not found
    */
   validateAndGetNPCData(npcId) {
@@ -60,7 +72,7 @@ export class NPCManager extends BaseManager {
    * Each tier has a name and min/max bounds for display purposes.
    *
    * @param {number} rep - Reputation value (-100 to 100)
-   * @returns {Object} Tier object with name, min, max properties
+   * @returns {ReputationTier}
    */
   getRepTier(rep) {
     for (const tier of Object.values(REPUTATION_TIERS)) {
@@ -80,7 +92,7 @@ export class NPCManager extends BaseManager {
    * NPC state includes reputation, last interaction day, story flags, and interaction count.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} NPC state object
+   * @returns {NPCState}
    */
   getNPCState(npcId) {
     // Validate NPC ID and get NPC data
@@ -202,7 +214,7 @@ export class NPCManager extends BaseManager {
    * Read an NPC's stored record without creating one.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object|null} The stored record, or null if the NPC has none yet
+   * @returns {NPCState|null} The stored record, or null if the NPC has none yet
    */
   getStoredNPCState(npcId) {
     return this.capabilities.getOwnState()[npcId] ?? null;
@@ -412,8 +424,7 @@ export class NPCManager extends BaseManager {
     const repTier = this.getRepTier(this.getNPCRep(npcId));
 
     // Get discount percentage based on tier
-    const discountPercentage =
-      NPC_BENEFITS_CONFIG.TIER_DISCOUNTS[repTier.name.toLowerCase()] || 0;
+    const discountPercentage = TIER_DISCOUNTS[repTier.name.toLowerCase()] || 0;
 
     return {
       discount: discountPercentage,
@@ -427,7 +438,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {number} systemId - Station system
    * @param {string} serviceType - 'refuel', 'repair' or 'intel'
-   * @param {Object} narrativeFlags - Flags that reveal hidden NPCs
+   * @param {Record<string, boolean>} narrativeFlags - Flags that reveal hidden NPCs
    * @returns {{discount: number, npcName: string|null}}
    */
   getBestServiceDiscount(systemId, serviceType, narrativeFlags) {
@@ -451,7 +462,7 @@ export class NPCManager extends BaseManager {
     if (systemId !== FATHER_OKONKWO.system) return null;
 
     const tier = this.getRepTier(this.getNPCRep(FATHER_OKONKWO.id));
-    const extraOdds = OKONKWO_GIFT_CONFIG.EXTRA_ODDS[tier.name.toLowerCase()];
+    const extraOdds = OKONKWO_EXTRA_ODDS[tier.name.toLowerCase()];
     if (!extraOdds) return null;
 
     const day = this.capabilities.getDaysElapsed();
@@ -744,8 +755,8 @@ export class NPCManager extends BaseManager {
    * Check picker selections against the stacks they index into.
    * Runs every check before anything changes, so nothing is half-applied.
    *
-   * @param {Array<{stackIndex: number, qty: number}>} selections
-   * @param {Array} source - Stacks the selections index into
+   * @param {CargoSelection[]} selections
+   * @param {CargoStack[]} source - Stacks the selections index into
    * @param {boolean} rejectMissionCargo
    * @returns {{ total: number, reason?: undefined } | { reason: string, total?: undefined }}
    */
@@ -787,9 +798,14 @@ export class NPCManager extends BaseManager {
    * Build new source and target arrays from the original indices.
    * Never splice while walking the selections: removing an earlier stack
    * would shift the indices of later ones.
+   *
+   * @param {CargoSelection[]} selections - Already checked by _checkSelections
+   * @param {CargoStack[]} source
+   * @param {CargoStack[]} target
    */
   _moveSelections(selections, source, target) {
     const taken = new Map(selections.map((s) => [s.stackIndex, s.qty]));
+    /** @type {CargoStack[]} */
     const newSource = [];
     source.forEach((stack, index) => {
       const left = stack.qty - (taken.get(index) ?? 0);

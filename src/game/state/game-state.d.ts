@@ -114,7 +114,33 @@ export interface NPCState {
   loanDay: number | null;
   storedCargo: CargoStack[];
   lastFreeRepairDay: number | null;
-  repGainsClaimed?: Record<string, boolean>;
+  /** Keys of the rep-gaining dialogue choices already paid out */
+  repGainsClaimed?: string[];
+}
+
+/** A character, as defined in npc-data.js */
+export interface NPCDefinition {
+  id: string;
+  name: string;
+  role: string;
+  system: number;
+  station: string;
+  personality: {
+    trust: number;
+    greed: number;
+    loyalty: number;
+    morality: number;
+  };
+  speechStyle: { greeting: string; vocabulary: string; quirk: string };
+  description: string;
+  initialRep: number;
+  tips: string[];
+  discountService: string | null;
+  tierBenefits: Record<string, { benefit: string }>;
+  questId?: string;
+  /** Hidden NPCs appear once their reveal flag is set */
+  hidden?: boolean;
+  revealFlag?: string;
 }
 
 export interface DialogueState {
