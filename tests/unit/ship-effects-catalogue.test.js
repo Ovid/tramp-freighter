@@ -74,6 +74,12 @@ describe('ship effect catalogue', () => {
     }
   });
 
+  it('writes every description as a full sentence', () => {
+    for (const [id, def] of ITEMS) {
+      expect(def.description, `${id}.description`).toMatch(/[.!?]$/);
+    }
+  });
+
   it('every catalogue key is read by game code', () => {
     const source = gameSource();
     for (const key of Object.keys(SHIP_EFFECTS)) {

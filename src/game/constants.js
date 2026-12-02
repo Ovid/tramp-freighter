@@ -350,7 +350,7 @@ export const SHIP_CONFIG = {
     medical_bay: {
       name: 'Medical Bay',
       cost: 2500,
-      description: 'Slower life support degradation',
+      description: 'Slower life support degradation.',
       effects: {
         lifeSupportDrain: 0.7, // -30% drain
         cargoCapacity: -5, // Costs 5 cargo space
@@ -363,7 +363,8 @@ export const SHIP_CONFIG = {
   QUEST_UPGRADES: {
     range_extender: {
       name: 'Range Extender',
-      description: 'One-way jump to Delta Pavonis, beyond the wormhole network',
+      description:
+        'One-way jump to Delta Pavonis, beyond the wormhole network.',
       effects: {},
       tradeoff: 'Single use. There is no coming back.',
     },
