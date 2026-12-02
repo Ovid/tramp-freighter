@@ -38,7 +38,7 @@ function JettisonControl({
 }) {
   const { jettisonCargo } = useShipActions();
   const [qty, setQty] = useState(1);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(/** @type {string|null} */ (null));
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const refocusButton = useRef(false);
