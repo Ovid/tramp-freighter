@@ -34,7 +34,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | **Done.** These are the ship's personality, and they were listed with a ⚙ and a 🔧. |
 | 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | **Done.** Icons. Lots of them, each small. |
 | 7 | [Stars](#tier-7-stars) | 8 | **Done.** 117 stars, but only 8 spectral classes. |
-| 8 | [Achievements](#tier-8-achievements) | 6 | These are collectibles. A badge makes them feel worth collecting. |
+| 8 | [Achievements](#tier-8-achievements) | 6 | **Done.** These are collectibles. A badge makes them feel worth collecting. |
 
 That comes to **90 new images**, plus Tier 0, which needs code but no art.
 
@@ -807,6 +807,13 @@ The class is the first letter of the `type` field in `star-data.js`.
 ---
 
 ## Tier 8: achievements
+
+**Status: done.** All 6 badges ship. `AchievementsList.jsx` shows one
+badge per category, beside its heading, rather than one per achievement, which
+would repeat each badge four times. The badge's border shows the highest tier
+unlocked (bronze, silver, gold, then glowing phosphor green), and a category
+with nothing unlocked is greyed out. `AchievementToast.jsx` shows the badge
+with the border of the tier just unlocked.
 
 `AchievementsList.jsx` shows a ✓ beside unlocked achievements, and
 `AchievementToast.jsx` shows "Achievement Unlocked!" in text. There are 24

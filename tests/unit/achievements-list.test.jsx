@@ -159,4 +159,24 @@ describe('AchievementsList', () => {
     expect(items[1].textContent).toContain('Tier 2');
     expect(items[2].textContent).toContain('Tier 3');
   });
+
+  it('shows each category badge, bordered by the highest tier unlocked', () => {
+    mockGSM.getAchievementProgress.mockReturnValue([
+      buildAchievement({ id: 'e1', tier: 1, unlocked: true }),
+      buildAchievement({ id: 'e2', tier: 2, unlocked: true }),
+      buildAchievement({ id: 'e3', tier: 3 }),
+      buildAchievement({ id: 't1', category: 'trading', tier: 1 }),
+    ]);
+    const { container } = render(<AchievementsList />);
+
+    const badges = [...container.querySelectorAll('img.badge')];
+    expect(badges.map((b) => [b.getAttribute('src'), b.className])).toEqual([
+      [
+        '/portraits/badge/exploration.webp',
+        'portrait-thumb badge badge-tier-2',
+      ],
+      ['/portraits/badge/trading.webp', 'portrait-thumb badge badge-tier-0'],
+      ['/portraits/badge/survival.webp', 'portrait-thumb badge badge-tier-0'],
+    ]);
+  });
 });

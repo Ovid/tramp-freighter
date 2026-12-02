@@ -152,4 +152,22 @@ describe('AchievementToast queue', () => {
     // No toast should be visible
     expect(screen.queryByText('Achievement Unlocked!')).not.toBeInTheDocument();
   });
+
+  it('shows the category badge, bordered by the tier just unlocked', () => {
+    const { container } = renderToast();
+
+    act(() => {
+      mockGSM.emit('achievementUnlocked', {
+        id: 'trader',
+        name: 'Trader',
+        description: 'Earn credits',
+        category: 'trading',
+        tier: 3,
+      });
+    });
+
+    const badge = container.querySelector('img.badge');
+    expect(badge.getAttribute('src')).toBe('/portraits/badge/trading.webp');
+    expect(badge.className).toBe('portrait-thumb badge badge-tier-3');
+  });
 });
