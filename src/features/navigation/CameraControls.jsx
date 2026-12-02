@@ -53,12 +53,23 @@ export function CameraControls({
     return new Set(game.getVisitedSystems());
   }, [game, currentLocation]);
 
-  const sortedStars = useMemo(() => {
+  // One list for the desktop and mobile pickers, so their filters match the
+  // same label text
+  const starOptions = useMemo(() => {
     if (!starData) return [];
     return starData
       .filter((s) => !isCompanion(s))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [starData]);
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((star) => ({
+        value: String(star.id),
+        label: `${visitedSet.has(star.id) ? '\u2713 ' : '  '}${star.name}`,
+      }));
+  }, [starData, visitedSet]);
+
+  const findStar = (val) => {
+    const systemId = parseInt(val, 10);
+    if (!isNaN(systemId)) selectStarById(systemId);
+  };
 
   const collapseSettings = useCallback(() => setIsExpanded(false), []);
   useClickOutside(controlsRef, collapseSettings, isExpanded && !isMobile);
@@ -90,12 +101,8 @@ export function CameraControls({
         <MobileCameraToolbar
           onZoomIn={onZoomIn}
           onZoomOut={onZoomOut}
-          onFindStar={(val) => {
-            const systemId = parseInt(val, 10);
-            if (!isNaN(systemId)) selectStarById(systemId);
-          }}
-          stars={sortedStars}
-          visitedSet={visitedSet}
+          onFindStar={findStar}
+          starOptions={starOptions}
           rotationSpeed={autoRotationSpeed}
           onRotationSpeedChange={setAutoRotationSpeed}
           toggles={{
@@ -200,17 +207,9 @@ export function CameraControls({
               <span className="settings-label">Find Star</span>
               <CustomSelect
                 className="star-finder-select"
-                options={sortedStars.map((star) => ({
-                  value: String(star.id),
-                  label: `${visitedSet.has(star.id) ? '\u2713 ' : '  '}${star.name}`,
-                }))}
+                options={starOptions}
                 value=""
-                onChange={(val) => {
-                  const systemId = parseInt(val, 10);
-                  if (!isNaN(systemId)) {
-                    selectStarById(systemId);
-                  }
-                }}
+                onChange={findStar}
                 placeholder="-- Select --"
                 aria-label="Find star system"
                 filterable

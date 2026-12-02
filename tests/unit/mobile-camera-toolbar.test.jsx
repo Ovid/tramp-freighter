@@ -10,9 +10,9 @@ describe('MobileCameraToolbar', () => {
     onZoomIn: vi.fn(),
     onZoomOut: vi.fn(),
     onFindStar: vi.fn(),
-    stars: [
-      { id: 0, name: 'Sol' },
-      { id: 1, name: 'Alpha Centauri' },
+    starOptions: [
+      { value: '0', label: 'Sol' },
+      { value: '1', label: 'Alpha Centauri' },
     ],
     toggles: {
       showAntimatter: false,

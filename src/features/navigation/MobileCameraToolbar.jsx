@@ -10,8 +10,7 @@ export function MobileCameraToolbar({
   onZoomIn,
   onZoomOut,
   onFindStar,
-  stars = [],
-  visitedSet,
+  starOptions = [],
   toggles = {},
   onToggle,
   rotationSpeed,
@@ -47,10 +46,7 @@ export function MobileCameraToolbar({
       </button>
       <div className="mobile-toolbar-find">
         <CustomSelect
-          options={stars.map((star) => ({
-            value: String(star.id),
-            label: `${visitedSet?.has(star.id) ? '\u2713 ' : '  '}${star.name}`,
-          }))}
+          options={starOptions}
           value=""
           onChange={onFindStar}
           placeholder="Find..."
