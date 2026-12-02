@@ -106,17 +106,6 @@ Do it when a flow first needs nested dialogs.
 Found during the SystemPanel accessibility audit
 (`paad/a11y-reviews/a11y-2026-11-25-15-35-10.md`).
 
-## Trade sale feedback is not announced
-
-`src/features/trade/TradePanel.jsx` shows Cole's withholding breakdown after a
-sale in a `validation-message` div with no `role`, so screen readers don't
-announce it. The other panels use `role="alert"` for this pattern.
-
-Possible fix: `role="status"` on that div. Testing it needs the mocked
-`sellGood` to return `withheld > 0` together with a sellable stack.
-
-Found while fixing the SystemPanel accessibility audit.
-
 ## Close buttons across panels are all named "Close"
 
 Most panels' `×` buttons use `aria-label="Close"` (Trade, Refuel, Repair,
@@ -146,38 +135,6 @@ Possible fix: reset `dialogue` to its inactive defaults
 load, in `restoreState` or `addStateDefaults`.
 
 Found while debugging NPC dialogue not opening under StrictMode on `ovid/images`.
-
-## Dialogue panel sits flush left between 500px and 600px wide
-
-At viewport widths from 500px to 600px, the dialogue panel is pinned to the
-left edge at its 500px `max-width` (from the `@media (max-width: 900px)` rule
-in `css/panel/dialogue.css`), so the station menu shows in the gap on the
-right. Real phones are narrower than 500px and get a full-width panel, so
-this mostly affects narrow desktop windows and small tablets.
-
-Possible fix: drop the `max-width` inside the 600px mobile rule so the panel
-fills the width there.
-
-Found during UAT of the `ovid/images` branch (NPC portraits).
-
-## Gameplay RNG parameters default to `Math.random`
-
-`generateMissionBoard` and its helpers (`mission-generator.js`),
-`EventEngineManager.checkEvents` (`event-engine.js`) and `assignShipQuirks`
-(`ship.js` and the `game-coordinator.js` facade) take an `rng` argument that
-defaults to `Math.random`. Every current caller passes a seeded RNG, but a new
-caller that omits it silently loses determinism, against the project rule. Make
-the argument required, or throw when it is missing.
-
-Found during the 2026-11-27 CLAUDE.md pushback review.
-
-## Save-failure toasts are invisible on the title and ship-naming screens
-
-`<NotificationContainer />` is only mounted inside the in-game view branch of
-`App.jsx`. A `SAVE_FAILED` from `handleShipNamed`'s `saveGame()` shows only if
-the player is still in ORBIT within the toast duration.
-
-Found during the 2026-11-27 rethink of the F-1 fix options.
 
 ## Dev admin panel hand-builds encounter payloads
 
@@ -303,19 +260,6 @@ managers through `createTestGame()`.
 
 Found during rethink on the F-5 cargo-writer fix (2026-11-27 report).
 
-## The dialogue engine writes NPC state itself
-
-`selectChoice` in `src/game/game-dialogue.js` (`shouldAwardRepGain`, around
-lines 333-339) pushes into `npcState.repGainsClaimed` on the live record that
-`getNPCState` returns. That makes the dialogue engine one more writer of the
-NPC slice outside `NPCManager`, the same kind of problem as architecture flaw
-F-5.
-
-Possible fix: an `NPCManager` method such as `claimRepGain(npcId, key)` that
-returns whether the key was new, called through the dialogue API.
-
-Found during the F-5 dialogue-API fix (2026-11-27 architecture report).
-
 ## resolveEncounter passes a state argument both resolvers ignore
 
 `GameCoordinator.resolveEncounter` (`src/game/state/game-coordinator.js`,
@@ -329,25 +273,6 @@ Possible fix: drop the parameter from both facade methods and their callers,
 including the tests that pass a state.
 
 Found during the F-5 read-only state view fix (2026-11-27 architecture report).
-
-## Dynamic imports use parent-relative paths that a lint rule won't catch
-
-`src/game/state/managers/dialogue.js` (around lines 133 and 166) uses
-`import('../...')`. ESLint's `no-restricted-imports` ignores dynamic
-`import()`, so an alias-enforcement rule would not flag these. Convert them by
-hand if the alias codemod goes ahead.
-
-Found during the lint-enforcement rethink (2026-11-28).
-
-## jscpd skips the largest source files at its default settings
-
-jscpd's default `maxLines` is 1000. `constants.js`, `game-coordinator.js`,
-`star-data.js` and `state-validators.js` are all longer, so they are skipped
-without warning. A duplication gate needs `--max-lines` raised and
-`--min-tokens` at about 40. At 50 tokens it missed the historical
-`updateStats` copies.
-
-Found during the lint-enforcement rethink (2026-11-28).
 
 ## DialoguePanel calls onClose twice when a choice throws
 
@@ -475,7 +400,6 @@ the sub-panel's ×.
 
 Found during UAT on 2026-11-30.
 
-
 ## Price swings outrun the trade spreads
 
 Prices move 20–30% within one jump. Struve tritium went 60 → 49 in 4 days,
@@ -577,17 +501,6 @@ trust it. Removing the parameter so the managers look it up themselves
 changes many method signatures, hooks and tests.
 
 Found while fixing dedup finding I7 on 2026-11-30.
-
-## Three panels share a global `.condition-label` rule
-
-`.condition-label` is defined in `css/panel/combat.css`,
-`css/panel/negotiation.css` and `css/panel/repair.css` with different styles,
-so whichever stylesheet loads last styles all three panels. The same kind of
-collision with `css/hud.css`'s `.condition-text` made the Negotiation panel's
-"Medicine in cargo" note float out of its card (fixed by renaming it
-`.requirement-text`).
-
-Found during UAT of `ovid/dead-or-duplicated`.
 
 ## Lender loan reminders say "1 days"
 
@@ -878,5 +791,24 @@ problem, because they read through `useGameEvent`. Dev-only.
 
 Possible fix: mirror them from `KARMA_CHANGED` and `FACTION_REP_CHANGED`, the
 way the credits input does.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Pirates are almost always Moderate on the starting ship
+
+Over 13 pirate encounters across 230 days, every one was "Threat Level:
+MODERATE". `determineThreatLevel` (`src/game/utils/danger-utils.js:34`) checks,
+in order: hold value over ₡10,000 (Dangerous), over ₡5,000 (Strong), hull
+under 30% (Strong), hull under 60% (Moderate), outlaw rep over +50 (Strong),
+under −50 (Weak); otherwise Moderate. Hold value is `qty × buyPrice`, so a full
+50-unit hold of the dearest good (tritium at about ₡98) is about ₡4,900,
+just under the Strong line, and mission cargo counts as ₡0 because its
+buyPrice is 0. On the starting ship the cargo tiers can't be reached, and only
+a near-wrecked hull or an extreme outlaw reputation changes the tier. The
+Weak, Strong and Dangerous art and colours are almost never seen.
+
+Possible fix: scale the cargo thresholds to the ship's capacity (or use the
+local market value, counting mission cargo at its reward), so a valuable load
+on a small ship can draw a stronger crew.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
