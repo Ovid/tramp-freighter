@@ -65,6 +65,11 @@ export const SHIP_EFFECTS = {
     combine: 'multiply',
     label: percentChange('Salvage find chance'),
   },
+  hiddenCargoDiscovery: {
+    combine: 'multiply',
+    label: percentChange('Hidden cargo discovery chance'),
+  },
+  dumpCargoFuel: { combine: 'add', label: amount('Dump Cargo fuel cost') },
 };
 
 const IDENTITY = { multiply: 1, add: 0, flag: false };

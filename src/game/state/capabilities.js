@@ -99,6 +99,8 @@
  * @property {function(): number} getCurrentSystem
  * @property {function(): Array} getShipCargo
  * @property {function(): Array} getShipHiddenCargo
+ * @property {function(): string[]} getShipQuirks
+ * @property {function(): string[]} getShipUpgrades
  * @property {function(): number} getCredits
  * @property {function(number): Object} getDangerZone
  * @property {function(Array, Object, number): number} countRestrictedGoods

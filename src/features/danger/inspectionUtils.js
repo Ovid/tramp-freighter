@@ -48,9 +48,10 @@ export function isGoodRestrictedInZone(
  *
  * @param {Object} inspection - The inspection encounter
  * @param {Array} cargo - Current regular cargo
- * @param {Array} _hiddenCargo - Unused: the discovery chance depends only on security level
+ * @param {Array} _hiddenCargo - Unused: the discovery chance does not depend on what is hidden
  * @param {number} currentSystem - Current system ID
  * @param {string} dangerZone - Danger zone from DangerManager.getDangerZone()
+ * @param {number} [discoveryMultiplier] - The ship's hiddenCargoDiscovery effect
  * @returns {Object} Analysis of the inspection situation
  */
 export function calculateInspectionAnalysis(
@@ -58,7 +59,8 @@ export function calculateInspectionAnalysis(
   cargo = [],
   _hiddenCargo = [],
   currentSystem = 0,
-  dangerZone = 'contested'
+  dangerZone = 'contested',
+  discoveryMultiplier = 1
 ) {
   // Find restricted items in regular cargo, passing the full cargo item
   // so illegal mission cargo is detected
@@ -82,7 +84,9 @@ export function calculateInspectionAnalysis(
   }
 
   const hiddenCargoDiscoveryChance =
-    INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE * securityMultiplier;
+    INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
+    securityMultiplier *
+    discoveryMultiplier;
 
   return {
     restrictedItems,

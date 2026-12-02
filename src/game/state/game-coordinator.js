@@ -381,6 +381,8 @@ export class GameCoordinator {
       getCurrentSystem: () => this.state.player.currentSystem,
       getShipCargo: () => this.state.ship.cargo,
       getShipHiddenCargo: () => this.state.ship.hiddenCargo,
+      getShipQuirks: () => this.state.ship.quirks,
+      getShipUpgrades: () => this.state.ship.upgrades,
       getCredits: () => this.state.player.credits,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       countRestrictedGoods: (cargo, zone, systemId) =>

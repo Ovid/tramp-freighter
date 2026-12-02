@@ -328,7 +328,7 @@ export function CombatPanel({
                     <span className="breakdown-label">Cargo Lost:</span>
                     <span className="breakdown-value">
                       {COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT}% of cargo,{' '}
-                      {COMBAT_CONFIG.DUMP_CARGO.FUEL_COST}% fuel
+                      {combatAnalysis.dumpCargo.fuelCost}% fuel
                     </span>
                   </div>
                 </div>

@@ -214,7 +214,10 @@ export const SHIP_CONFIG = {
     sticky_seal: {
       name: 'Sticky Cargo Seal',
       description: 'The main cargo hatch sticks. Every. Single. Time.',
-      effects: {},
+      effects: {
+        hiddenCargoDiscovery: 0.7, // 0.7x chance inspectors find hidden cargo
+        dumpCargoFuel: 5, // Extra fuel to force the hatch for Dump Cargo
+      },
       effectLabel: '+10% loading time, -5% theft risk',
       flavor: "You've learned to kick it in just the right spot.",
     },

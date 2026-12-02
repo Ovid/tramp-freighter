@@ -77,7 +77,7 @@ export class CombatManager extends BaseManager {
    * rescue of a failed roll is a separate hidden draw and is not included.
    *
    * @param {Object} encounter - The pirate encounter (may carry strengthModifier)
-   * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds}}
+   * @returns {{evasive: Odds, returnFire: Odds, distressCall: Odds, dumpCargo: {fuelCost: number}}}
    */
   getCombatOdds(encounter) {
     const gameState = this._buildStateView();
@@ -85,7 +85,20 @@ export class CombatManager extends BaseManager {
       evasive: this.calculateEvasiveOdds(encounter, gameState),
       returnFire: this.calculateReturnFireOdds(encounter, gameState),
       distressCall: this.calculateDistressCallOdds(encounter, gameState),
+      dumpCargo: { fuelCost: this.getDumpCargoFuelCost() },
     };
+  }
+
+  /** Fuel Dump Cargo burns, after ship effects. */
+  getDumpCargoFuelCost() {
+    return (
+      COMBAT_CONFIG.DUMP_CARGO.FUEL_COST +
+      getShipEffect(
+        'dumpCargoFuel',
+        this.capabilities.getShipQuirks(),
+        this.capabilities.getShipUpgrades()
+      )
+    );
   }
 
   /**
@@ -291,7 +304,7 @@ export class CombatManager extends BaseManager {
    * Resolve dump cargo combat choice
    *
    * Success rate: 100% (guaranteed)
-   * Cost: -50% cargo, -10% fuel
+   * Cost: CARGO_LOSS_PERCENT of cargo, and getDumpCargoFuelCost() fuel
    *
    * @returns {Object} Combat outcome
    */
@@ -302,7 +315,7 @@ export class CombatManager extends BaseManager {
       success: true,
       costs: {
         cargoPercent: DUMP_CARGO.CARGO_LOSS_PERCENT,
-        fuel: DUMP_CARGO.FUEL_COST,
+        fuel: this.getDumpCargoFuelCost(),
       },
       rewards: {},
       description: 'Dumped cargo to distract pirates and escaped safely.',
