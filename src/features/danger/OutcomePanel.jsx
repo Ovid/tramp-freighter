@@ -14,8 +14,7 @@ import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 /**
  * OutcomePanel - React component for displaying encounter outcomes
  *
- * Displays encounter outcome with explanation, shows what modifiers
- * affected the result, and displays karma/reputation changes.
+ * Displays encounter outcome with explanation and karma/reputation changes.
  * Provides feedback on why specific outcomes occurred.
  *
  * Architecture: danger-system
@@ -42,7 +41,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
       encounterType: outcome.encounterType || 'unknown',
       choiceMade: outcome.choiceMade || 'unknown',
       explanation: outcome.explanation || 'Encounter resolved.',
-      modifiers: outcome.modifiers || [],
       consequences: outcome.consequences || {},
       karmaChanges: outcome.karmaChanges || [],
       reputationChanges: outcome.reputationChanges || [],
@@ -110,33 +108,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
             </div>
           </div>
         </div>
-
-        {/* Modifiers That Affected Result */}
-        {outcomeAnalysis.modifiers.length > 0 && (
-          <div className="outcome-section modifiers-section">
-            <h3>Factors That Influenced the Outcome</h3>
-            <div className="modifiers-list">
-              {outcomeAnalysis.modifiers.map((modifier, index) => (
-                <div
-                  key={index}
-                  className={`modifier-item ${modifier.type || 'neutral'}`}
-                >
-                  <div className="modifier-header">
-                    <span className="modifier-name">{modifier.name}</span>
-                    <span className="modifier-impact">
-                      {formatModifierImpact(modifier.value, modifier.type)}
-                    </span>
-                  </div>
-                  {modifier.description && (
-                    <div className="modifier-description">
-                      {modifier.description}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* Consequences Section - only render when there's content */}
         {(Object.keys(outcomeAnalysis.resourceChanges).length > 0 ||
@@ -283,20 +254,13 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 function formatEncounterType(encounterType) {
   switch (encounterType) {
     case 'pirate':
-    case 'pirate_encounter':
       return 'Pirate Encounter';
     case 'inspection':
-    case 'customs_inspection':
       return 'Customs Inspection';
     case 'mechanical_failure':
       return 'Mechanical Failure';
     case 'distress_call':
-    case 'civilian_distress':
       return 'Distress Call';
-    case 'combat':
-      return 'Combat';
-    case 'negotiation':
-      return 'Negotiation';
     default:
       return 'Encounter';
   }
@@ -313,30 +277,6 @@ function formatChoiceName(choice) {
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
-}
-
-/**
- * Format modifier impact for display
- *
- * @param {number|undefined} value - The modifier value
- * @param {string|undefined} type - The modifier type (bonus, penalty, neutral)
- * @returns {string} Formatted impact display
- */
-function formatModifierImpact(value, type) {
-  if (typeof value === 'number') {
-    const percentage = Math.round(Math.abs(value) * 100);
-    const sign = value >= 0 ? '+' : '-';
-    return `${sign}${percentage}%`;
-  }
-
-  switch (type) {
-    case 'bonus':
-      return 'Positive';
-    case 'penalty':
-      return 'Negative';
-    default:
-      return 'Neutral';
-  }
 }
 
 /**

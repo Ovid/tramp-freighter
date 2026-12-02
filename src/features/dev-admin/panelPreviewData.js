@@ -93,20 +93,6 @@ export const PREVIEW_PANELS = {
         outcomeKey: 'pirate_drove_off',
         explanation:
           'Your weapons found their mark. The pirate vessel broke off its attack and limped away.',
-        modifiers: [
-          {
-            name: 'Hull Integrity',
-            type: 'bonus',
-            value: 0.15,
-            description: 'Good condition gave combat bonus',
-          },
-          {
-            name: 'Weapons Upgrade',
-            type: 'bonus',
-            value: 0.1,
-            description: 'Improved targeting systems',
-          },
-        ],
         consequences: {},
         karmaChanges: [{ amount: 2, reason: 'Self-defense against pirates' }],
         reputationChanges: [

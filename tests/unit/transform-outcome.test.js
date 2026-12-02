@@ -195,7 +195,6 @@ describe('transformOutcomeForDisplay', () => {
 
     expect(result.karmaChanges).toEqual([]);
     expect(result.reputationChanges).toEqual([]);
-    expect(result.modifiers).toEqual([]);
   });
 
   it('should handle cargoLoss cost', () => {

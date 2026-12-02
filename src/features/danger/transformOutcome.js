@@ -9,20 +9,12 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * }} RawOutcome
  */
 /**
- * @typedef {object} OutcomeModifier
- * @property {string} name
- * @property {number} [value] - Fraction shown as a signed percentage
- * @property {'bonus'|'penalty'|'neutral'} [type]
- * @property {string} [description]
- */
-/**
  * What OutcomePanel shows
  * @typedef {object} DisplayOutcome
  * @property {boolean} success
  * @property {string} encounterType
  * @property {string} choiceMade
  * @property {string} explanation
- * @property {OutcomeModifier[]} modifiers
  * @property {{additionalEffects?: string[]}} consequences
  * @property {{amount: number, reason: string}[]} karmaChanges
  * @property {{faction: string, amount: number, reason: string}[]} reputationChanges
@@ -37,7 +29,7 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  *
  * DangerManager returns: { success, costs, rewards, description }
  * OutcomePanel expects: { success, encounterType, choiceMade, explanation,
- *   modifiers, consequences, karmaChanges, reputationChanges, resourceChanges,
+ *   consequences, karmaChanges, reputationChanges, resourceChanges,
  *   outcomeKey }
  *
  * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
@@ -138,7 +130,6 @@ export function transformOutcomeForDisplay(
     encounterType,
     choiceMade: choice,
     explanation: rawOutcome.description,
-    modifiers: [],
     consequences,
     karmaChanges,
     reputationChanges,
