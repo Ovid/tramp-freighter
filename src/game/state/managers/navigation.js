@@ -10,7 +10,7 @@ import { TradingSystem } from '@game/game-trading.js';
 import { BaseManager } from './base-manager.js';
 
 /**
- * @param {string} zone - 'safe', 'contested' or 'dangerous'
+ * @param {import('@game/state/game-state').DangerZone} zone
  * @param {number} discount - 0..1
  * @returns {number} Whole credits, rounded up
  */

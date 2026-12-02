@@ -42,7 +42,7 @@ export class DangerManager extends BaseManager {
    * 4. Default to contested for unlisted systems within threshold
    *
    * @param {number} systemId - The star system ID to classify
-   * @returns {string} Zone type: 'safe', 'contested', or 'dangerous'
+   * @returns {import('@game/state/game-state').DangerZone} Zone type
    */
   getDangerZone(systemId) {
     const { ZONES } = DANGER_CONFIG;

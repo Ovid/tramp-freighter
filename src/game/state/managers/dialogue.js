@@ -166,10 +166,9 @@ export class DialogueManager extends BaseManager {
 
     const dialogue = this.capabilities.getOwnState();
 
+    // showDialogue has already recorded the new node through setDialogueState
     if (result.display) {
       dialogue.currentNpcId = npcId;
-      dialogue.currentNodeId =
-        result.display.currentNodeId || dialogue.currentNodeId;
       dialogue.isActive = true;
       dialogue.display = result.display;
     } else {

@@ -1,6 +1,11 @@
 import { EVENT_NAMES } from '@game/constants.js';
 
 /**
+ * Each event carries its own payload shape, listed on subscribe()
+ * @typedef {(data: unknown) => void} EventCallback
+ */
+
+/**
  * EventSystemManager - Bridges imperative game state with React's declarative rendering
  *
  * React components need to re-render when game state changes, but GameCoordinator
@@ -15,6 +20,7 @@ export class EventSystemManager {
   constructor() {
     // Supports multiple UI components subscribing to same state changes
     // Built dynamically from EVENT_NAMES so new events only need to be added in constants.js
+    /** @type {Record<string, EventCallback[]>} */
     this.subscribers = {};
     for (const eventName of Object.values(EVENT_NAMES)) {
       this.subscribers[eventName] = [];
@@ -46,7 +52,7 @@ export class EventSystemManager {
    *   - karmaChanged: (number) - Player karma value for reputation and encounter outcomes
    *   - intelligenceChanged: (Object) - Information broker intelligence database
    *   - currentSystemChanged: (number) - Current system ID (alias for locationChanged)
-   * @param {function} callback - Function to call when event occurs, receives event data as parameter
+   * @param {EventCallback} callback - Function to call when event occurs, receives event data as parameter
    */
   subscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
@@ -61,7 +67,7 @@ export class EventSystemManager {
    * Unsubscribe from state change events
    *
    * @param {string} eventType - Event type to unsubscribe from
-   * @param {function} callback - Callback function to remove
+   * @param {EventCallback} callback - Callback function to remove
    */
   unsubscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
@@ -100,7 +106,7 @@ export class EventSystemManager {
   /**
    * Get subscribers object for testing purposes
    *
-   * @returns {Object} The subscribers object
+   * @returns {Record<string, EventCallback[]>} The subscribers object
    */
   getSubscribers() {
     return this.subscribers;

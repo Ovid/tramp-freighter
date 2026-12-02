@@ -5,18 +5,23 @@
 import { execFileSync } from 'node:child_process';
 
 const STRICT_PATHS = [
+  'src/game/state/capabilities.js',
   'src/game/state/game-state.d.ts',
   'src/game/state/read-only-view.js',
   'src/game/state/save-load.js',
   'src/game/state/state-validators.js',
   'src/game/state/managers/achievements.js',
   'src/game/state/managers/base-manager.js',
+  'src/game/state/managers/dialogue.js',
   'src/game/state/managers/distress.js',
   'src/game/state/managers/event-engine.js',
+  'src/game/state/managers/event-system.js',
   'src/game/state/managers/events.js',
   'src/game/state/managers/info-broker.js',
   'src/game/state/managers/initialization.js',
   'src/game/state/managers/inspection.js',
+  'src/game/state/managers/mechanical-failure.js',
+  'src/game/state/managers/navigation.js',
   'src/game/state/managers/refuel.js',
   'src/game/state/managers/save-load.js',
   'src/game/state/managers/state.js',

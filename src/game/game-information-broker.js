@@ -65,7 +65,7 @@ export class InformationBroker {
    * @param {Object} gameState - Current game state (read only)
    * @param {number} systemId - Target system ID, which must be in `starData`
    * @param {Array} starData - Star system data
-   * @returns {{lastVisit: number, prices: Object, source: string}}
+   * @returns {{lastVisit: number, prices: Record<string, number>, source: string}}
    */
   static buildIntelligencePriceEntry(gameState, systemId, starData) {
     const system = starData.find((s) => s.id === systemId);
@@ -73,6 +73,7 @@ export class InformationBroker {
     // Calculate current prices for the system
     const currentDay = gameState.player.daysElapsed;
     const activeEvents = gameState.world.activeEvents || [];
+    /** @type {Record<string, number>} */
     const currentPrices = {};
 
     // Use seeded random for deterministic price manipulation

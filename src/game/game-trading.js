@@ -12,7 +12,7 @@ export class TradingSystem {
    * @param {number} currentDay - Current game day for temporal price modifiers
    * @param {Array} activeEvents - Active economic events affecting prices
    * @param {Object} marketConditions - Market condition modifiers per system
-   * @returns {Object} Map of commodity type to integer price
+   * @returns {Record<string, number>} Map of commodity type to integer price
    */
   static calculateSystemPrices(
     system,
@@ -20,6 +20,7 @@ export class TradingSystem {
     activeEvents,
     marketConditions
   ) {
+    /** @type {Record<string, number>} */
     const prices = {};
     for (const goodType of COMMODITY_TYPES) {
       prices[goodType] = TradingSystem.calculatePrice(

@@ -102,8 +102,8 @@
  * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getCredits
- * @property {(systemId: number) => string} getDangerZone
- * @property {function(Array, Object, number): number} countRestrictedGoods
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {(cargo: import('@game/state/game-state').CargoStack[], zone: string, systemId?: number) => number} countRestrictedGoods
  *
  * @property {function(string): void} incrementDangerFlag
  *
@@ -259,7 +259,7 @@
  *
  * @property {function(number): void} updateCredits
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
- * @property {function(Array, Object, number): void} addToCargoArray
+ * @property {(cargoArray: import('@game/state/game-state').CargoStack[], sourceStack: Omit<import('@game/state/game-state').CargoStack, 'qty'>, qty: number) => void} addToCargoArray
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
@@ -350,7 +350,7 @@
  * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {import('@game/game-navigation.js').NavigationSystem|null} navigationSystem
  * @property {function(number): void} updateCredits
- * @property {function(number, Object, number, string): void} updatePriceKnowledge
+ * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
  *   Delegates to TradingManager
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  */
@@ -376,7 +376,7 @@
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
  *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
- * @property {(systemId: number) => string} getDangerZone
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *
  * @property {function(number): void} updateCredits
@@ -401,7 +401,7 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
  * @property {function(): number} getCargoRemaining
- * @property {(systemId: number) => string} getDangerZone
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  * @property {function(string): number} getFactionRep
  *
  * @property {function(number): void} updateCredits
@@ -506,7 +506,7 @@
  *   Sets state.player.currentSystem
  * @property {function(boolean): void} setPendingArrival
  *   Sets state.player.pendingArrival
- * @property {(systemId: number) => string} getDangerZone
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  *   Delegates to DangerManager
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
  *   Best discount from an NPC at the current system
@@ -525,14 +525,14 @@
  *   Delegates to EventEngineManager
  * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
- * @property {function(number, Object, number, string): void} updatePriceKnowledge
+ * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
  *   Delegates to TradingManager
  *
  * @property {() => import('@game/state/game-state').ShipState} getShip
  *   Returns: readOnlyView of state.ship (read-only-view.js)
- * @property {function(): Object} calculateShipCapabilities
+ * @property {() => ReturnType<typeof import('@game/utils/ship-capabilities.js').computeShipCapabilities>} calculateShipCapabilities
  * @property {function(number, string, string[]): number} applyQuirkModifiers
- * @property {function(...*): Object} validateJump
+ * @property {import('@game/game-navigation.js').NavigationSystem['validateJump']} validateJump
  *   Delegates to NavigationSystem.validateJump; looked up at call time
  *   because navigationSystem may be attached after construction
  * @property {function(number): void} updateFuel
@@ -661,7 +661,7 @@
 /**
  * @typedef {Object} InitializationCapabilities
  *
- * @property {function(function): Array} assignShipQuirks
+ * @property {(rng?: () => number) => string[]} assignShipQuirks
  *   Delegates to ShipManager
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */

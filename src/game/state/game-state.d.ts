@@ -338,3 +338,6 @@ export type ValidatedSave = VersionedSave & {
   world: DeepPartial<WorldState> & { visitedSystems: number[] };
   meta: { version: string; timestamp: number };
 };
+
+/** How dangerous a system is; fees and encounter odds key on it */
+export type DangerZone = 'safe' | 'contested' | 'dangerous';

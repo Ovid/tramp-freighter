@@ -5,6 +5,13 @@ import { getLuckyNegateChance } from '@game/utils/ship-effects.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} MechanicalFailure
+ * @property {'hull_breach'|'engine_failure'|'life_support'} type
+ * @property {number} severity - The failing system's condition
+ * @property {boolean} [luckyNegated] - The ship's luck undid it
+ */
+
+/**
  * MechanicalFailureManager - Handles ship system failure checks and repairs
  *
  * Extracted from DangerManager. Checks for and resolves mechanical failures:
@@ -22,8 +29,7 @@ export class MechanicalFailureManager extends BaseManager {
    * ship's luck undoes is still returned, marked luckyNegated, so the player
    * sees the near miss.
    *
-   * @returns {Object|null} Failure object with type, severity and maybe
-   *   luckyNegated, or null if no failure
+   * @returns {MechanicalFailure|null} The failure, or null if none
    */
   checkMechanicalFailure() {
     const rng = new SeededRandom(
@@ -51,7 +57,7 @@ export class MechanicalFailureManager extends BaseManager {
 
   /**
    * @param {number} seededRng - The failure check's roll
-   * @returns {Object|null} Failure object with type and severity, or null
+   * @returns {MechanicalFailure|null} The failure, or null if none
    */
   _rollFailure(seededRng) {
     const ship = this.capabilities.getShipCondition();
