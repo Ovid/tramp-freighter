@@ -85,6 +85,7 @@ export class DebtManager extends BaseManager {
     }
   }
 
+  /** @param {number} heat */
   clampHeat(heat) {
     return Math.max(
       COLE_DEBT_CONFIG.HEAT_MIN,
@@ -92,6 +93,7 @@ export class DebtManager extends BaseManager {
     );
   }
 
+  /** @param {number} delta */
   updateHeat(delta) {
     const finance = this.getFinance();
     finance.heat = this.clampHeat(finance.heat + delta);
@@ -156,6 +158,7 @@ export class DebtManager extends BaseManager {
     return tiers;
   }
 
+  /** @param {number} amount */
   borrow(amount) {
     const finance = this.getFinance();
     const maxDraw = this.getMaxDraw();
@@ -286,6 +289,7 @@ export class DebtManager extends BaseManager {
     return { valid: true, reason: null };
   }
 
+  /** @param {number} amount */
   makePayment(amount) {
     const quote = this.quotePayment(amount);
     if (!quote.success) {
@@ -344,6 +348,7 @@ export class DebtManager extends BaseManager {
     return { success: true, amount: actualPayment, fee };
   }
 
+  /** @param {number} totalRevenue */
   calculateWithholding(totalRevenue) {
     const debt = this.getDebt();
     if (debt === 0) {
@@ -359,6 +364,7 @@ export class DebtManager extends BaseManager {
     };
   }
 
+  /** @param {number} totalRevenue */
   applyWithholding(totalRevenue) {
     const { withheld } = this.calculateWithholding(totalRevenue);
     if (withheld === 0) return { withheld: 0 };
@@ -414,6 +420,7 @@ export class DebtManager extends BaseManager {
     const requiresFavor = tier === 'high' || tier === 'critical';
     const favorMandatory = tier === 'critical';
 
+    /** @type {{madePayments: boolean, tier: string, requiresFavor: boolean, favorMandatory: boolean, debt: number, heat: number, favorMission?: import('@game/state/game-state').Mission}} */
     const result = {
       madePayments,
       tier,
@@ -429,9 +436,10 @@ export class DebtManager extends BaseManager {
       .getActiveMissions()
       .some((m) => m.source === 'cole');
     if (requiresFavor && !coleJobActive) {
-      result.favorMission = this.generateFavorMission();
+      const favorMission = this.generateFavorMission();
+      result.favorMission = favorMission;
       finance.pendingFavor = {
-        mission: result.favorMission,
+        mission: favorMission,
         mandatory: favorMandatory,
       };
     }
@@ -582,6 +590,7 @@ export class DebtManager extends BaseManager {
   }
 
   /** Heat from outside the debt itself, such as a failed mandatory favor. */
+  /** @param {number} delta */
   addHeat(delta) {
     // With no debt there is no heat to raise; paying off resets it to 0
     if (this.getDebt() === 0) return;
@@ -590,6 +599,7 @@ export class DebtManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
+  /** @param {number} delta */
   modifyColeRep(delta) {
     this.capabilities.modifyRepRaw(
       COLE_DEBT_CONFIG.COLE_NPC_ID,

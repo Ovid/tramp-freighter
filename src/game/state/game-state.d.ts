@@ -134,6 +134,8 @@ export interface Mission {
   abandonable?: boolean;
   saturated?: boolean;
   coleRepReward?: number;
+  /** A Cole favor the player cannot refuse; failing it adds heat */
+  mandatory?: boolean;
   requirements: {
     destination: number;
     deadline?: number;
@@ -151,13 +153,15 @@ export interface Mission {
   penalties?: {
     failure?: { faction?: Record<string, number>; karma?: number };
   };
-  missionCargo?: { good: string; quantity: number };
+  /** Favor missions set null rather than omitting it */
+  missionCargo?: { good: string; quantity: number } | null;
   passenger?: {
     name: string;
     type: string;
     satisfaction: number;
     satisfactionWeights: Record<string, number>;
-    dialogue: Record<string, string>;
+    /** One line, shown on the mission board */
+    dialogue: string;
   };
 }
 

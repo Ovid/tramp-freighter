@@ -474,7 +474,7 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
- * @property {function(Object): Object} acceptMission
+ * @property {(mission: import('@game/state/game-state').Mission) => {success: boolean, reason?: string|null}} acceptMission
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
