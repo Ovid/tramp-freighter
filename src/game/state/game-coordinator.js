@@ -746,7 +746,7 @@ export class GameCoordinator {
    * @private
    */
   _applyMigrations(state) {
-    return applyMigrations(state, this.starData);
+    return applyMigrations(state);
   }
 
   /**
@@ -1746,6 +1746,10 @@ export class GameCoordinator {
 
   getCombatOdds(encounter) {
     return this.combatManager.getCombatOdds(encounter);
+  }
+
+  getCombatHullDamage() {
+    return this.combatManager.getCombatHullDamage();
   }
 
   getNegotiationOdds() {

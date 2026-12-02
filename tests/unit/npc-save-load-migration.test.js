@@ -2,7 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { migrateFromV2_1ToV4 } from '../../src/game/state/state-validators.js';
+import {
+  addStateDefaults,
+  applyMigrations,
+} from '../../src/game/state/state-validators.js';
+import { SAVE_FORMAT_VERSION } from '../../src/game/constants.js';
 
 /**
  * Unit tests for NPC save/load migration
@@ -30,62 +34,6 @@ describe('NPC Save/Load Migration Unit Tests', () => {
 
   afterEach(() => {
     global.localStorage = originalLocalStorage;
-  });
-
-  it('should migrate version 2.1.0 save to version 4.1.0 with empty npcs object', () => {
-    // Create a mock v2.1.0 save state
-    const v2_1_0State = {
-      player: {
-        credits: 1000,
-        debt: 500,
-        currentSystem: 0,
-        daysElapsed: 10,
-      },
-      ship: {
-        name: 'Test Ship',
-        fuel: 100,
-        hull: 100,
-        engine: 100,
-        lifeSupport: 100,
-        cargoCapacity: 50,
-        cargo: [],
-        quirks: [],
-        upgrades: [],
-        hiddenCargo: [],
-        hiddenCargoCapacity: 0,
-      },
-      world: {
-        visitedSystems: [0],
-        priceKnowledge: {},
-        activeEvents: [],
-        marketConditions: {},
-        currentSystemPrices: {},
-      },
-      meta: {
-        version: '2.1.0',
-        timestamp: Date.now(),
-      },
-    };
-
-    // Migrate the state
-    const migratedState = migrateFromV2_1ToV4(v2_1_0State);
-
-    // Verify migration results
-    expect(migratedState.meta.version).toBe('4.0.0');
-    expect(migratedState.npcs).toBeDefined();
-    expect(migratedState.npcs).toEqual({});
-    expect(migratedState.dialogue).toBeDefined();
-    expect(migratedState.dialogue).toEqual({
-      currentNpcId: null,
-      currentNodeId: null,
-      isActive: false,
-      display: null,
-    });
-
-    // Verify original data is preserved
-    expect(migratedState.player).toEqual(v2_1_0State.player);
-    expect(migratedState.ship).toEqual(v2_1_0State.ship);
-    expect(migratedState.world).toEqual(v2_1_0State.world);
   });
 
   it('should load version 2.1.0 save and migrate to version 4.1.0', () => {
@@ -323,10 +271,13 @@ describe('NPC Save/Load Migration Unit Tests', () => {
     };
 
     // Migrate the state
-    const migratedState = migrateFromV2_1ToV4(v2_1_0StateWithNPCs);
+    const migratedState = addStateDefaults(
+      applyMigrations(v2_1_0StateWithNPCs),
+      STAR_DATA
+    );
 
     // Verify existing NPC data is preserved
-    expect(migratedState.meta.version).toBe('4.0.0');
+    expect(migratedState.meta.version).toBe(SAVE_FORMAT_VERSION);
     expect(migratedState.npcs).toBeDefined();
     expect(migratedState.npcs.existing_npc).toBeDefined();
     expect(migratedState.npcs.existing_npc.rep).toBe(50);

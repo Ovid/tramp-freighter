@@ -70,7 +70,6 @@ Endgame NOT FULLY TESTED (2)
 - i18n?
 - Liskov and Law of Demeter?
 - GCT
-- We no longer need the migrateFromV1toV12 code
 - Duplicate tests?
 - Lots of HTML in tests (<div id ...). Refactor?
 - Multi-route jumps?

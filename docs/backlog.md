@@ -371,17 +371,6 @@ Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
 
-## DEVELOPMENT.md describes the old migration chain
-
-`DEVELOPMENT.md` ("Versioning and migration") says migrations are registered
-in a chain in `game-coordinator.js`. They now live in `applyMigrations()` in
-`src/game/state/state-validators.js`, which also stamps each step's version
-and throws if the chain misses `SAVE_FORMAT_VERSION`.
-
-Possible fix: rewrite that paragraph to point at `applyMigrations()`.
-
-Found during fix-architecture (S:SEC-2) on the 2026-11-27 architecture report.
-
 ## Save repairs on load are logged only in dev builds
 
 When a save loads, `src/game/state/state-validators.js` (cargo and ship config

@@ -157,16 +157,39 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
   }
 }
 
+// Saves before 4.0.0 differ from it only by missing sections, which
+// addStateDefaults fills on every load. Their old steps also replaced an
+// empty (null) section before validation ran, and validation refuses a null
+// one, so the step drops it for addStateDefaults to fill.
+const PRE_V4_EMPTY_SECTIONS = [
+  ['player', 'factions'],
+  ['ship', 'quirks'],
+  ['ship', 'upgrades'],
+  ['ship', 'hiddenCargo'],
+  ['world', 'activeEvents'],
+  [null, 'npcs'],
+  [null, 'dialogue'],
+];
+
+function migratePreV4(state) {
+  for (const [parentKey, key] of PRE_V4_EMPTY_SECTIONS) {
+    const parent = parentKey ? state[parentKey] : state;
+    if (parent && !parent[key]) delete parent[key];
+  }
+  state.meta.version = '4.0.0';
+  return state;
+}
+
 // Each step upgrades a save from the version on its left and stamps the
 // literal version it produces. Stamping SAVE_FORMAT_VERSION instead would make
 // a later step keyed on that version never run. A new save version needs a
 // new step here plus the SAVE_FORMAT_VERSION bump; compatibility is derived
 // from this table, and applyMigrations throws if the chain falls short.
-/** @type {Array<[string, function(Object, Array): Object]>} */
+/** @type {Array<[string, function(Object): Object]>} */
 const MIGRATIONS = [
-  ['1.0.0', migrateFromV1ToV2],
-  ['2.0.0', migrateFromV2ToV2_1],
-  ['2.1.0', migrateFromV2_1ToV4],
+  ['1.0.0', migratePreV4],
+  ['2.0.0', migratePreV4],
+  ['2.1.0', migratePreV4],
   ['4.0.0', migrateFromV4ToV4_1],
   ['4.1.0', migrateFromV4_1ToV5],
 ];
@@ -191,14 +214,13 @@ export function isVersionCompatible(saveVersion) {
  * Run every migration step from the save's version up to the current one.
  *
  * @param {Object} state - Raw saved state
- * @param {Array} starData - Star system data (needed by the v1 step)
  * @returns {Object} Migrated state
  */
-export function applyMigrations(state, starData) {
+export function applyMigrations(state) {
   let migrated = state;
   for (const [version, migrateFn] of MIGRATIONS) {
     if (migrated.meta.version === version) {
-      migrated = migrateFn(migrated, starData);
+      migrated = migrateFn(migrated);
     }
   }
   // A version bump without its migration step would otherwise load an old
@@ -619,214 +641,6 @@ function isValidFinance(finance) {
       );
     return isNumber(value);
   });
-}
-
-/**
- * Migrate save data from v1.0.0 to v4.1.0
- *
- * Adds Phase 2 features:
- * - Ship condition (hull, engine, lifeSupport)
- * - Cargo purchase metadata (purchaseSystem, purchaseDay)
- * - Price knowledge database
- * - Active events array
- * - Market conditions (deterministic economy)
- * - NPC state tracking (reputation, flags, interactions)
- * - Dialogue state management
- *
- * @param {Object} state - v1.0.0 state
- * @param {Array} systemData - Star system data for lookups
- * @returns {Object} Migrated v4.1.0 state
- */
-export function migrateFromV1ToV2(state, systemData) {
-  devLog('Migrating save from v1.0.0 to v4.1.0');
-
-  // Add ship condition fields (default to maximum)
-  if (state.ship.hull === undefined) {
-    state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  }
-  if (state.ship.engine === undefined) {
-    state.ship.engine = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  }
-  if (state.ship.lifeSupport === undefined) {
-    state.ship.lifeSupport = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
-  }
-
-  // Add cargo purchase metadata and migrate field names
-  if (state.ship.cargo && Array.isArray(state.ship.cargo)) {
-    state.ship.cargo.forEach((cargoStack) => {
-      normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
-    });
-  }
-
-  // Add ship personality fields
-  if (!state.ship.quirks) {
-    state.ship.quirks = [];
-  }
-  if (!state.ship.upgrades) {
-    state.ship.upgrades = [];
-  }
-  if (!state.ship.hiddenCargo) {
-    state.ship.hiddenCargo = [];
-  }
-  if (state.ship.hiddenCargoCapacity === undefined) {
-    state.ship.hiddenCargoCapacity = 0;
-  }
-
-  // Add danger system fields
-  if (state.player.karma === undefined) {
-    state.player.karma = 0;
-  }
-  state.player.factions = {
-    ...createDefaultFactions(),
-    ...state.player.factions,
-  };
-
-  // Validate quirk IDs and remove unknown ones
-  if (Array.isArray(state.ship.quirks)) {
-    state.ship.quirks = validateShipConfigIds(
-      state.ship.quirks,
-      SHIP_CONFIG.QUIRKS,
-      'quirk'
-    );
-  }
-
-  // Validate upgrade IDs and remove unknown ones
-  if (Array.isArray(state.ship.upgrades)) {
-    state.ship.upgrades = validateShipConfigIds(
-      state.ship.upgrades,
-      ALL_UPGRADES,
-      'upgrade'
-    );
-  }
-
-  // Add price knowledge database
-  if (!state.world.priceKnowledge) {
-    state.world.priceKnowledge = {};
-
-    // Initialize with current system's prices
-    const currentSystemId = state.player.currentSystem;
-    const currentSystem = systemData.find((s) => s.id === currentSystemId);
-
-    if (!currentSystem) {
-      throw new Error(
-        `Migration failed: current system ID ${currentSystemId} not found in star data`
-      );
-    }
-
-    const currentDay = state.player.daysElapsed;
-    const marketConditions = {}; // No market conditions in v1.0.0
-    const currentPrices = {};
-
-    for (const goodType of COMMODITY_TYPES) {
-      currentPrices[goodType] = TradingSystem.calculatePrice(
-        goodType,
-        currentSystem,
-        currentDay,
-        [], // No events in v1.0.0
-        marketConditions
-      );
-    }
-
-    state.world.priceKnowledge[currentSystemId] = {
-      lastVisit: 0,
-      prices: currentPrices,
-    };
-  }
-
-  // Add active events array
-  if (!state.world.activeEvents) {
-    state.world.activeEvents = [];
-  }
-
-  // Add market conditions (deterministic economy)
-  if (!state.world.marketConditions) {
-    state.world.marketConditions = {};
-  }
-
-  // Add NPC state tracking (empty object for backward compatibility)
-  if (!state.npcs) {
-    state.npcs = {};
-  }
-
-  // Add dialogue state management
-  if (!state.dialogue) {
-    state.dialogue = createDefaultDialogueState();
-  }
-
-  // Step to v2.0.0 (chain continues through subsequent migrations)
-  state.meta.version = '2.0.0';
-
-  devLog('Migration to v2.0.0 complete');
-
-  return state;
-}
-
-/**
- * Migrate save data from v2.0.0 to v2.1.0
- *
- * Adds deterministic economy features:
- * - Market conditions tracking for local supply/demand effects
- * - NPC state tracking (reputation, flags, interactions)
- * - Dialogue state management
- *
- * @param {Object} state - v2.0.0 state
- * @returns {Object} Migrated v4.0.0 state
- */
-export function migrateFromV2ToV2_1(state) {
-  devLog('Migrating save from v2.0.0 to v2.1.0');
-
-  // Add market conditions (empty object for backward compatibility)
-  if (!state.world.marketConditions) {
-    state.world.marketConditions = {};
-  }
-
-  // Add NPC state tracking (empty object for backward compatibility)
-  if (!state.npcs) {
-    state.npcs = {};
-  }
-
-  // Add dialogue state management
-  if (!state.dialogue) {
-    state.dialogue = createDefaultDialogueState();
-  }
-
-  // Step to v2.1.0 (chain continues through subsequent migrations)
-  state.meta.version = '2.1.0';
-
-  devLog('Migration to v2.1.0 complete');
-
-  return state;
-}
-
-/**
- * Migrate save data from v2.1.0 to v4.0.0
- *
- * Adds NPC foundation features:
- * - NPC state tracking (reputation, flags, interactions)
- * - Dialogue state management
- *
- * @param {Object} state - v2.1.0 state
- * @returns {Object} Migrated v4.0.0 state
- */
-export function migrateFromV2_1ToV4(state) {
-  devLog('Migrating save from v2.1.0 to v4.0.0');
-
-  // Add NPC state tracking (empty object for backward compatibility)
-  if (!state.npcs) {
-    state.npcs = {};
-  }
-
-  // Add dialogue state management
-  if (!state.dialogue) {
-    state.dialogue = createDefaultDialogueState();
-  }
-
-  // Step to v4.0.0 (chain continues through subsequent migrations)
-  state.meta.version = '4.0.0';
-
-  devLog('Migration to v4.0.0 complete');
-
-  return state;
 }
 
 /**

@@ -318,30 +318,7 @@ const _tempZoomPosition = new THREE.Vector3();
  * @param {OrbitControls} controls - The controls
  */
 export function zoomIn(camera, controls) {
-  if (controls) {
-    // Reuse temp vector to avoid allocation during user interaction
-    _tempZoomDirection.subVectors(controls.target, camera.position).normalize();
-
-    // Calculate current distance
-    const currentDistance = camera.position.distanceTo(controls.target);
-
-    const zoomAmount = Math.max(
-      currentDistance * VISUAL_CONFIG.zoomStepRatio,
-      VISUAL_CONFIG.zoomMinStep
-    );
-
-    // Calculate new position using temp vector to avoid allocation
-    _tempZoomPosition
-      .copy(camera.position)
-      .add(_tempZoomDirection.multiplyScalar(zoomAmount));
-
-    // Check if new distance would be below minimum
-    const newDistance = _tempZoomPosition.distanceTo(controls.target);
-    if (newDistance > controls.minDistance) {
-      camera.position.copy(_tempZoomPosition);
-      controls.update();
-    }
-  }
+  zoomStep(camera, controls, 1);
 }
 
 /**
@@ -350,29 +327,37 @@ export function zoomIn(camera, controls) {
  * @param {OrbitControls} controls - The controls
  */
 export function zoomOut(camera, controls) {
-  if (controls) {
-    // Reuse temp vector to avoid allocation during user interaction
-    _tempZoomDirection.subVectors(camera.position, controls.target).normalize();
+  zoomStep(camera, controls, -1);
+}
 
-    // Calculate current distance
-    const currentDistance = camera.position.distanceTo(controls.target);
+// Moves the camera one step toward (+1) or away from (-1) the target, unless
+// that would cross the controls' distance limit.
+function zoomStep(camera, controls, direction) {
+  if (!controls) return;
 
-    const zoomAmount = Math.max(
-      currentDistance * VISUAL_CONFIG.zoomStepRatio,
-      VISUAL_CONFIG.zoomMinStep
-    );
+  const currentDistance = camera.position.distanceTo(controls.target);
+  const zoomAmount = Math.max(
+    currentDistance * VISUAL_CONFIG.zoomStepRatio,
+    VISUAL_CONFIG.zoomMinStep
+  );
 
-    // Calculate new position using temp vector to avoid allocation
-    _tempZoomPosition
-      .copy(camera.position)
-      .add(_tempZoomDirection.multiplyScalar(zoomAmount));
+  // Reuse temp vectors to avoid allocation during user interaction
+  _tempZoomDirection
+    .subVectors(controls.target, camera.position)
+    .normalize()
+    .multiplyScalar(direction * zoomAmount);
+  _tempZoomPosition.copy(camera.position).add(_tempZoomDirection);
 
-    // Check if new distance would be above maximum
-    const newDistance = _tempZoomPosition.distanceTo(controls.target);
-    if (newDistance < controls.maxDistance) {
-      camera.position.copy(_tempZoomPosition);
-      controls.update();
-    }
+  const newDistance = _tempZoomPosition.distanceTo(controls.target);
+  // Only the limit being moved toward applies, so a camera already past the
+  // far limit can still zoom in
+  const withinLimit =
+    direction > 0
+      ? newDistance > controls.minDistance
+      : newDistance < controls.maxDistance;
+  if (withinLimit) {
+    camera.position.copy(_tempZoomPosition);
+    controls.update();
   }
 }
 

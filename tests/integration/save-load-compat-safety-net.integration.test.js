@@ -273,6 +273,80 @@ describe('save loading compatibility', () => {
     }
   );
 
+  // The steps before 4.0.0 only fill defaults, which addStateDefaults fills on
+  // every load anyway. If one of them starts doing real work, this fails.
+  it.each(['1.0.0', '2.0.0', '2.1.0'])(
+    'a %s save loads the same as that save stamped 4.0.0',
+    (version) => {
+      const oldSave = {
+        player: {
+          credits: 1000,
+          debt: 5000,
+          currentSystem: 4,
+          daysElapsed: 10,
+        },
+        ship: {
+          name: 'Serendipity',
+          fuel: 75,
+          cargoCapacity: 50,
+          cargo: [
+            { good: 'grain', qty: 10, purchasePrice: 10, purchaseSystem: 0 },
+            { good: 'ore', qty: 5, buyPrice: 20 },
+          ],
+          quirks: ['not_a_quirk'],
+          upgrades: ['not_an_upgrade'],
+        },
+        world: { visitedSystems: [SOL_SYSTEM_ID, 4] },
+        meta: { version, timestamp: 0 },
+      };
+      const asV4 = structuredClone(oldSave);
+      asV4.meta.version = '4.0.0';
+
+      const migrated = loadFromDisk(oldSave).loaded;
+      const skipped = loadFromDisk(asV4).loaded;
+
+      expect(migrated).not.toBeNull();
+      expect(migrated).toEqual(skipped);
+    }
+  );
+
+  // The old pre-4.0.0 steps ran before validation and replaced an empty
+  // section with its default, so such a save loaded rather than being refused
+  it.each(['1.0.0', '2.0.0', '2.1.0'])(
+    'a %s save with null sections loads like one without them',
+    (version) => {
+      const withoutSections = {
+        player: {
+          credits: 1000,
+          debt: 5000,
+          currentSystem: 4,
+          daysElapsed: 10,
+        },
+        ship: {
+          name: 'Serendipity',
+          fuel: 75,
+          cargoCapacity: 50,
+          cargo: [],
+        },
+        world: { visitedSystems: [SOL_SYSTEM_ID, 4] },
+        meta: { version, timestamp: 0 },
+      };
+      const withNulls = structuredClone(withoutSections);
+      withNulls.player.factions = null;
+      withNulls.ship.quirks = null;
+      withNulls.ship.upgrades = null;
+      withNulls.ship.hiddenCargo = null;
+      withNulls.world.activeEvents = null;
+      withNulls.npcs = null;
+      withNulls.dialogue = null;
+
+      const { game, loaded } = loadFromDisk(withNulls);
+
+      expect(game.getLoadError()).toBeNull();
+      expect(loaded).toEqual(loadFromDisk(withoutSections).loaded);
+    }
+  );
+
   it('every real star id is accepted as the current system', () => {
     const base = freshSave();
     const ids = STAR_DATA.map((s) => s.id);

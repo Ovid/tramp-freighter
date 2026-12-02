@@ -18,7 +18,7 @@
     "all": "npm run clean && npm run typecheck && npm test && npm run knip && npm run dup",
     "knip": "knip",
     "typecheck": "tsc -p jsconfig.json",
-    "dup": "jscpd src --min-tokens 40 --max-lines 100000 --ignore \"**/data/**\" --threshold 2.48 --reporters console --silent"
+    "dup": "jscpd src --min-tokens 40 --max-lines 100000 --ignore \"**/data/**\" --threshold 1.0 --reporters console --silent"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

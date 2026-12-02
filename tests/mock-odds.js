@@ -21,6 +21,7 @@ export function realOddsGetters({
   const negotiation = new NegotiationManager(shared);
   return {
     getCombatOdds: (encounter) => combat.getCombatOdds(encounter),
+    getCombatHullDamage: () => combat.getCombatHullDamage(),
     getNegotiationOdds: () => negotiation.getNegotiationOdds(),
   };
 }

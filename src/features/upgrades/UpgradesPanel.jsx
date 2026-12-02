@@ -78,7 +78,7 @@ export function UpgradesPanel({ onClose }) {
     const upgrade = getUpgradeDefinition(upgradeId);
     if (!upgrade) return null;
 
-    const effectsText = formatUpgradeEffects(upgrade.effects);
+    const effectsText = formatUpgradeEffects(upgrade.effects, upgradeId);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
     const validation = validateUpgradePurchase(upgradeId);
 
@@ -153,7 +153,7 @@ export function UpgradesPanel({ onClose }) {
     const upgrade = SHIP_CONFIG.UPGRADES[pendingUpgradeId];
     if (!upgrade) return null;
 
-    const effectsText = formatUpgradeEffects(upgrade.effects);
+    const effectsText = formatUpgradeEffects(upgrade.effects, pendingUpgradeId);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
     const creditsAfter = calculateCreditsAfterPurchase(
       pendingUpgradeId,

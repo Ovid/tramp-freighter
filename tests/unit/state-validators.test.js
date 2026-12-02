@@ -9,18 +9,28 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   isVersionCompatible,
   validateStateStructure,
-  migrateFromV1ToV2,
-  migrateFromV2ToV2_1,
+  applyMigrations,
   addStateDefaults,
 } from '../../src/game/state/state-validators.js';
 import { createRealGame } from '../test-utils.js';
-import { NEW_GAME_DEFAULTS, SHIP_CONFIG } from '../../src/game/constants.js';
+import {
+  NEW_GAME_DEFAULTS,
+  SAVE_FORMAT_VERSION,
+  SHIP_CONFIG,
+} from '../../src/game/constants.js';
 
 const TEST_STAR_DATA = [
   { id: 0, name: 'Sol', x: 0, y: 0, z: 0 },
   { id: 1, name: 'Alpha Centauri', x: 43, y: 0, z: 0 },
   { id: 2, name: 'Barnard', x: 60, y: 0, z: 0 },
 ];
+
+// What loading does to an older save: migrate, validate, then fill defaults
+const loadOldSave = (state) => {
+  const migrated = applyMigrations(state);
+  expect(validateStateStructure(migrated)).toBe(true);
+  return addStateDefaults(migrated, TEST_STAR_DATA);
+};
 
 describe('State Validators Module', () => {
   afterEach(() => {
@@ -144,7 +154,7 @@ describe('State Validators Module', () => {
     });
   });
 
-  describe('migrateFromV1ToV2', () => {
+  describe('loading a v1.0.0 save', () => {
     let v1State;
 
     beforeEach(() => {
@@ -175,7 +185,7 @@ describe('State Validators Module', () => {
     });
 
     it('should add ship condition fields with max values', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       expect(migrated.ship.hull).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
       expect(migrated.ship.engine).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
@@ -183,7 +193,7 @@ describe('State Validators Module', () => {
     });
 
     it('should migrate cargo field names from old to new', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       migrated.ship.cargo.forEach((stack) => {
         expect(stack.buyPrice).toBeDefined();
@@ -192,7 +202,7 @@ describe('State Validators Module', () => {
     });
 
     it('should add cargo metadata with defaults', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       migrated.ship.cargo.forEach((stack) => {
         expect(stack.buySystem).toBe(0);
@@ -202,7 +212,7 @@ describe('State Validators Module', () => {
     });
 
     it('should initialize ship personality fields', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       expect(Array.isArray(migrated.ship.quirks)).toBe(true);
       expect(Array.isArray(migrated.ship.upgrades)).toBe(true);
@@ -211,7 +221,7 @@ describe('State Validators Module', () => {
     });
 
     it('should initialize price knowledge', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       expect(migrated.world.priceKnowledge).toBeDefined();
       expect(migrated.world.priceKnowledge[0]).toBeDefined();
@@ -220,31 +230,31 @@ describe('State Validators Module', () => {
     });
 
     it('should initialize active events array', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       expect(Array.isArray(migrated.world.activeEvents)).toBe(true);
       expect(migrated.world.activeEvents).toHaveLength(0);
     });
 
     it('should initialize market conditions', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       expect(migrated.world.marketConditions).toBeDefined();
       expect(typeof migrated.world.marketConditions).toBe('object');
     });
 
-    it('should update version to 2.0.0', () => {
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+    it('should update version to the current one', () => {
+      const migrated = loadOldSave(v1State);
 
-      expect(migrated.meta.version).toBe('2.0.0');
+      expect(migrated.meta.version).toBe(SAVE_FORMAT_VERSION);
     });
 
     it('should throw error if current system not found in star data', () => {
       v1State.player.currentSystem = 999;
 
       expect(() => {
-        migrateFromV1ToV2(v1State, TEST_STAR_DATA);
-      }).toThrow('Migration failed');
+        loadOldSave(v1State);
+      }).toThrow('Load failed');
     });
 
     it('should filter out unknown quirk IDs', () => {
@@ -252,7 +262,7 @@ describe('State Validators Module', () => {
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       // Should only keep valid quirks (none in this case since we don't have real quirk IDs)
       expect(Array.isArray(migrated.ship.quirks)).toBe(true);
@@ -263,14 +273,14 @@ describe('State Validators Module', () => {
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      const migrated = migrateFromV1ToV2(v1State, TEST_STAR_DATA);
+      const migrated = loadOldSave(v1State);
 
       // Should only keep valid upgrades (none in this case since we don't have real upgrade IDs)
       expect(Array.isArray(migrated.ship.upgrades)).toBe(true);
     });
   });
 
-  describe('migrateFromV2ToV2_1', () => {
+  describe('loading a v2.0.0 save', () => {
     let v2State;
 
     beforeEach(() => {
@@ -303,20 +313,20 @@ describe('State Validators Module', () => {
     });
 
     it('should add market conditions', () => {
-      const migrated = migrateFromV2ToV2_1(v2State);
+      const migrated = loadOldSave(v2State);
 
       expect(migrated.world.marketConditions).toBeDefined();
       expect(typeof migrated.world.marketConditions).toBe('object');
     });
 
-    it('should update version to 2.1.0', () => {
-      const migrated = migrateFromV2ToV2_1(v2State);
+    it('should update version to the current one', () => {
+      const migrated = loadOldSave(v2State);
 
-      expect(migrated.meta.version).toBe('2.1.0');
+      expect(migrated.meta.version).toBe(SAVE_FORMAT_VERSION);
     });
 
     it('should preserve existing state', () => {
-      const migrated = migrateFromV2ToV2_1(v2State);
+      const migrated = loadOldSave(v2State);
 
       expect(migrated.player.credits).toBe(1000);
       expect(migrated.ship.hull).toBe(85);

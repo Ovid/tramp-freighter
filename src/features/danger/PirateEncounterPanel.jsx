@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
+  COMBAT_CONFIG,
   EVENT_NAMES,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
@@ -16,6 +17,9 @@ import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
+
+// Fight resolves as return fire and Flee as evasive maneuvers
+const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
 
 /**
  * PirateEncounterPanel - React component for pirate encounter resolution
@@ -68,6 +72,13 @@ export function PirateEncounterPanel({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, encounter, engine, upgrades, quirks, karma]);
+
+  // Hull upgrades and quirks change the damage each outcome deals
+  const hullDamage = useMemo(
+    () => game.getCombatHullDamage(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [game, upgrades, quirks]
+  );
 
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
@@ -208,11 +219,10 @@ export function PirateEncounterPanel({
               </div>
               <div className="option-consequences">
                 <div className="consequence success">
-                  Success: Minor hull damage (-10%), drive off pirates, +5
-                  outlaw reputation
+                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`}
                 </div>
                 <div className="consequence failure">
-                  Failure: Heavy hull damage (-30%), lose all cargo and ₡500
+                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS}`}
                 </div>
               </div>
             </button>
@@ -239,10 +249,10 @@ export function PirateEncounterPanel({
               </div>
               <div className="option-consequences">
                 <div className="consequence success">
-                  Success: Escape safely, -15% fuel, -5% engine condition
+                  {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST}% fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
                 </div>
                 <div className="consequence failure">
-                  Failure: Hull damage (-20%), combat continues
+                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%)`}
                 </div>
               </div>
             </button>
