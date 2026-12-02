@@ -27,6 +27,16 @@ import { formatCargoAge } from './cargoUtils';
 // rows apart.
 // The panel owns which form is open: rows are keyed by index, so a second
 // open form would slide onto another good when a stack above it is removed.
+/**
+ * @param {Object} props
+ * @param {number} props.stackIndex
+ * @param {number} props.maxQty
+ * @param {boolean} props.hidden
+ * @param {string} props.goodName
+ * @param {boolean} props.open
+ * @param {() => void} props.onOpen
+ * @param {(closed: {removedStack: boolean}) => void} props.onClose
+ */
 function JettisonControl({
   stackIndex,
   maxQty,
@@ -77,6 +87,7 @@ function JettisonControl({
     );
   }
 
+  /** @param {import('react').FormEvent<HTMLFormElement>} e */
   const confirm = (e) => {
     e.preventDefault();
     const result = jettisonCargo({ stackIndex, qty, hidden });
@@ -141,6 +152,7 @@ export function CargoManifestPanel({ onClose }) {
   const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 
   // A removed stack takes its row, and maybe its whole section, with it
+  /** @param {{removedStack: boolean}} closed */
   const closeJettison = ({ removedStack }) => {
     setOpenJettison(null);
     if (removedStack) headingRef.current?.focus();
@@ -164,7 +176,7 @@ export function CargoManifestPanel({ onClose }) {
   /**
    * Render a single cargo manifest item
    *
-   * @param {Object} cargoEntry - Cargo stack with metadata
+   * @param {import('@game/state/game-state').CargoStack} cargoEntry
    * @param {number} index - Index in cargo array
    * @param {boolean} [hidden] - Whether the stack is in the hidden compartment
    * @returns {JSX.Element} Cargo manifest item

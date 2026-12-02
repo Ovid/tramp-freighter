@@ -20,6 +20,8 @@ import {
   totalUnits,
 } from './cargoStorageUtils.js';
 
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+
 /**
  * Lets the player choose which cargo to store with, or retrieve from, an NPC.
  * Only collects selections: DialoguePanel passes them to the dialogue engine,
@@ -42,7 +44,9 @@ export function CargoStoragePicker({
   const game = useGame();
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED) ?? [];
   const npcs = useGameEvent(EVENT_NAMES.NPCS_CHANGED) ?? {};
-  const [quantities, setQuantities] = useState({});
+  const [quantities, setQuantities] = useState(
+    /** @type {import('./cargoStorageUtils.js').Quantities} */ ({})
+  );
 
   const isStore = mode === 'store';
   const verb = isStore ? 'Store' : 'Retrieve';
@@ -53,6 +57,7 @@ export function CargoStoragePicker({
     ? remainingLimit(NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT, storedUnits)
     : remainingLimit(game.getCargoRemaining(), 0);
   const selected = selectedTotal(quantities);
+  /** @param {CargoStack} stack */
   const canMove = (stack) => !(isStore && stack.missionId);
 
   let emptyMessage = null;
@@ -62,6 +67,11 @@ export function CargoStoragePicker({
     emptyMessage = 'No room in your hold';
   }
 
+  /**
+   * @param {number} index
+   * @param {CargoStack} stack
+   * @param {number} qty
+   */
   const change = (index, stack, qty) =>
     setQuantities((current) =>
       setRowQty(current, index, qty, rowMax(stack, index, current, limit))
