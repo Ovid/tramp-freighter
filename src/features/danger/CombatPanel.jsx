@@ -238,44 +238,26 @@ export function CombatPanel({
                 Use your ship's agility and engine power to avoid enemy fire and
                 escape.
               </div>
-              <div className="option-analysis">
-                <div className="probability-breakdown">
-                  <div className="base-chance">
-                    <span className="breakdown-label">Base Success Rate:</span>
-                    <span className="breakdown-value">
-                      {Math.round(COMBAT_CONFIG.EVASIVE.BASE_CHANCE * 100)}%
-                    </span>
-                  </div>
-                  {combatAnalysis.evasive.modifiers.map((mod) => (
-                    <div
-                      key={mod.name}
-                      className={`modifier-breakdown ${mod.type}`}
-                    >
-                      <span className="breakdown-label">{mod.name}:</span>
-                      <span className="breakdown-value">
-                        {mod.value > 0 ? '+' : ''}
-                        {Math.round(mod.value * 100)}%
-                      </span>
-                    </div>
-                  ))}
-                  <div className="final-chance">
-                    <span className="breakdown-label">Final Success Rate:</span>
-                    <span className="breakdown-value final">
-                      {Math.round(combatAnalysis.evasive.finalChance * 100)}%
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <ProbabilityBreakdown
+                baseChance={COMBAT_CONFIG.EVASIVE.BASE_CHANCE}
+                odds={combatAnalysis.evasive}
+              />
               <div className="option-outcomes">
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Escape combat, -15% fuel, -5% engine condition
+                    Escape combat, -{COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST}%
+                    fuel, -{COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST}% engine
+                    condition
                   </span>
                 </div>
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
-                  <span className="outcome-text">Take hull damage (-20%)</span>
+                  <span className="outcome-text">
+                    Take hull damage (-
+                    {COMBAT_CONFIG.EVASIVE.FAILURE_HULL_DAMAGE}
+                    %)
+                  </span>
                 </div>
               </div>
             </button>
@@ -292,45 +274,26 @@ export function CombatPanel({
               <div className="option-description">
                 Engage the enemy directly with your ship's weapons systems.
               </div>
-              <div className="option-analysis">
-                <div className="probability-breakdown">
-                  <div className="base-chance">
-                    <span className="breakdown-label">Base Success Rate:</span>
-                    <span className="breakdown-value">
-                      {Math.round(COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE * 100)}%
-                    </span>
-                  </div>
-                  {combatAnalysis.returnFire.modifiers.map((mod) => (
-                    <div
-                      key={mod.name}
-                      className={`modifier-breakdown ${mod.type}`}
-                    >
-                      <span className="breakdown-label">{mod.name}:</span>
-                      <span className="breakdown-value">
-                        {mod.value > 0 ? '+' : ''}
-                        {Math.round(mod.value * 100)}%
-                      </span>
-                    </div>
-                  ))}
-                  <div className="final-chance">
-                    <span className="breakdown-label">Final Success Rate:</span>
-                    <span className="breakdown-value final">
-                      {Math.round(combatAnalysis.returnFire.finalChance * 100)}%
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <ProbabilityBreakdown
+                baseChance={COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE}
+                odds={combatAnalysis.returnFire}
+              />
               <div className="option-outcomes">
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Drive off enemy, -10% hull, +5 outlaw reputation
+                    Drive off enemy, -
+                    {COMBAT_CONFIG.RETURN_FIRE.SUCCESS_HULL_DAMAGE}% hull, +
+                    {COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw
+                    reputation
                   </span>
                 </div>
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    Heavy damage (-30% hull), lose cargo and ₡500
+                    Heavy damage (-
+                    {COMBAT_CONFIG.RETURN_FIRE.FAILURE_HULL_DAMAGE}% hull), lose
+                    cargo and ₡{COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS}
                   </span>
                 </div>
               </div>
@@ -387,51 +350,24 @@ export function CombatPanel({
               <div className="option-description">
                 Broadcast an emergency signal hoping for rescue or intervention.
               </div>
-              <div className="option-analysis">
-                <div className="probability-breakdown">
-                  <div className="base-chance">
-                    <span className="breakdown-label">Base Success Rate:</span>
-                    <span className="breakdown-value">
-                      {Math.round(
-                        COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE * 100
-                      )}
-                      %
-                    </span>
-                  </div>
-                  {combatAnalysis.distressCall.modifiers.map((mod) => (
-                    <div
-                      key={mod.name}
-                      className={`modifier-breakdown ${mod.type}`}
-                    >
-                      <span className="breakdown-label">{mod.name}:</span>
-                      <span className="breakdown-value">
-                        {mod.value > 0 ? '+' : ''}
-                        {Math.round(mod.value * 100)}%
-                      </span>
-                    </div>
-                  ))}
-                  <div className="final-chance">
-                    <span className="breakdown-label">Final Success Rate:</span>
-                    <span className="breakdown-value final">
-                      {Math.round(
-                        combatAnalysis.distressCall.finalChance * 100
-                      )}
-                      %
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <ProbabilityBreakdown
+                baseChance={COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE}
+                odds={combatAnalysis.distressCall}
+              />
               <div className="option-outcomes">
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Rescue arrives, escape combat, +10 authority reputation
+                    Rescue arrives, escape combat, +
+                    {COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN} authority
+                    reputation
                   </span>
                 </div>
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    No response, take hull damage (-25%)
+                    No response, take hull damage (-
+                    {COMBAT_CONFIG.DISTRESS_CALL.FAILURE_HULL_DAMAGE}%)
                   </span>
                 </div>
               </div>
@@ -456,6 +392,43 @@ export function CombatPanel({
               Select a combat option to proceed
             </div>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Success odds for one combat option: base rate, each modifier, final rate.
+ *
+ * @param {Object} props
+ * @param {number} props.baseChance - The option's unmodified success chance
+ * @param {{modifiers: Array, finalChance: number}} props.odds - The option's entry from getCombatOdds
+ */
+function ProbabilityBreakdown({ baseChance, odds }) {
+  return (
+    <div className="option-analysis">
+      <div className="probability-breakdown">
+        <div className="base-chance">
+          <span className="breakdown-label">Base Success Rate:</span>
+          <span className="breakdown-value">
+            {Math.round(baseChance * 100)}%
+          </span>
+        </div>
+        {odds.modifiers.map((mod) => (
+          <div key={mod.name} className={`modifier-breakdown ${mod.type}`}>
+            <span className="breakdown-label">{mod.name}:</span>
+            <span className="breakdown-value">
+              {mod.value > 0 ? '+' : ''}
+              {Math.round(mod.value * 100)}%
+            </span>
+          </div>
+        ))}
+        <div className="final-chance">
+          <span className="breakdown-label">Final Success Rate:</span>
+          <span className="breakdown-value final">
+            {Math.round(odds.finalChance * 100)}%
+          </span>
         </div>
       </div>
     </div>

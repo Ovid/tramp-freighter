@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { realOddsGetters } from '../mock-odds.js';
+import { COMBAT_CONFIG } from '../../src/game/constants.js';
 
 // Mock the GameCoordinator
 const mockGameCoordinator = {
@@ -268,6 +269,16 @@ describe('CombatPanel', () => {
     expect(screen.getByText('Take hull damage (-20%)')).toBeInTheDocument();
     expect(
       screen.getByText('No response, take hull damage (-25%)')
+    ).toBeInTheDocument();
+  });
+
+  // The reputation the text promises must be what resolution applies
+  it('promises the distress call reputation gain the config grants', () => {
+    renderWithContext();
+    expect(
+      screen.getByText(
+        `Rescue arrives, escape combat, +${COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN} authority reputation`
+      )
     ).toBeInTheDocument();
   });
 });
