@@ -7,7 +7,25 @@
  * and reusability.
  */
 
-import { SHIP_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+
+/**
+ * Combat hull damage change a quirk or upgrade gives, read from the same
+ * modifiers combat resolution applies.
+ *
+ * @param {string} id - Quirk or upgrade id
+ * @returns {string|null} e.g. "Combat hull damage: -25%", or null if none
+ */
+export function formatCombatHullEffect(id) {
+  const modifier = COMBAT_CONFIG.MODIFIERS[id];
+  if (modifier?.damageReduction) {
+    return `Combat hull damage: -${Math.round(modifier.damageReduction * 100)}%`;
+  }
+  if (modifier?.damageIncrease) {
+    return `Combat hull damage: +${Math.round(modifier.damageIncrease * 100)}%`;
+  }
+  return null;
+}
 
 /**
  * Formats upgrade effects for display.
@@ -15,9 +33,10 @@ import { SHIP_CONFIG } from '@game/constants.js';
  * Converts effect object into human-readable strings.
  *
  * @param {Object} effects - Upgrade effects object
+ * @param {string} [upgradeId] - Adds the upgrade's combat hull damage line
  * @returns {string[]} Array of formatted effect strings
  */
-export function formatUpgradeEffects(effects) {
+export function formatUpgradeEffects(effects, upgradeId) {
   const formatted = [];
 
   // Helper to format reduction/increase effects (multipliers)
@@ -51,6 +70,9 @@ export function formatUpgradeEffects(effects) {
       formatted.push('See economic events in connected systems');
     }
   }
+
+  const combatHull = formatCombatHullEffect(upgradeId);
+  if (combatHull) formatted.push(combatHull);
 
   return formatted;
 }

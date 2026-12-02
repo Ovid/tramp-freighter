@@ -4,6 +4,12 @@ import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { formatCombatHullEffect } from '@features/upgrades/upgradesUtils.js';
+
+const renderCombatHullEffect = (id) => {
+  const text = formatCombatHullEffect(id);
+  return text && <div className="quirk-effect">{text}</div>;
+};
 
 /**
  * ShipStatusPanel - React component for displaying ship status
@@ -73,6 +79,7 @@ export function ShipStatusPanel({ onClose }) {
         {quirk.effectLabel && (
           <div className="quirk-effect">{quirk.effectLabel}</div>
         )}
+        {renderCombatHullEffect(quirkId)}
         <div className="quirk-flavor">{quirk.flavor}</div>
       </div>
     );
@@ -101,6 +108,7 @@ export function ShipStatusPanel({ onClose }) {
           <span className="quirk-name">{upgrade.name}</span>
         </div>
         <div className="quirk-description">{upgrade.description}</div>
+        {renderCombatHullEffect(upgradeId)}
         {upgrade.tradeoff && (
           <div className="quirk-flavor">Tradeoff: {upgrade.tradeoff}</div>
         )}
