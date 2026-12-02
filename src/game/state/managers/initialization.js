@@ -120,9 +120,15 @@ export class InitializationManager {
     const shipQuirks = this.capabilities.assignShipQuirks(() => rng.next());
 
     // Get Sol's grain price for initial cargo using dynamic pricing
-    const solSystem = this.starData.find((s) => s.id === SOL_SYSTEM_ID);
+    // Sol is in every star data set
+    const solSystem =
+      /** @type {import('@game/state/game-state').StarSystem} */ (
+        this.starData.find((s) => s.id === SOL_SYSTEM_ID)
+      );
     const currentDay = 0; // Game starts at day 0
+    /** @type {import('@game/state/game-state').EconomicEvent[]} */
     const activeEvents = []; // No events at game start
+    /** @type {import('@game/state/game-state').WorldState['marketConditions']} */
     const marketConditions = {}; // No market conditions at game start
     const solGrainPrice = TradingSystem.calculatePrice(
       'grain',
@@ -164,11 +170,18 @@ export class InitializationManager {
    */
   initializeWorldState() {
     // Calculate all Sol prices for price knowledge initialization
-    const solSystem = this.starData.find((s) => s.id === SOL_SYSTEM_ID);
+    // Sol is in every star data set
+    const solSystem =
+      /** @type {import('@game/state/game-state').StarSystem} */ (
+        this.starData.find((s) => s.id === SOL_SYSTEM_ID)
+      );
     const currentDay = 0;
+    /** @type {import('@game/state/game-state').EconomicEvent[]} */
     const activeEvents = [];
+    /** @type {import('@game/state/game-state').WorldState['marketConditions']} */
     const marketConditions = {};
 
+    /** @type {Record<string, number>} */
     const solPrices = {};
     for (const goodType of COMMODITY_TYPES) {
       solPrices[goodType] = TradingSystem.calculatePrice(

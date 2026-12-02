@@ -24,6 +24,7 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').EncounterTriggerCapabilities>}
  */
 export class EncounterTriggerManager extends BaseManager {
+  /** @param {import('@game/state/capabilities.js').EncounterTriggerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
     this.jumpInProgress = false;

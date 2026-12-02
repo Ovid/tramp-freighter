@@ -341,7 +341,8 @@ export class NegotiationManager extends BaseManager {
 
     const activeMissions = this.capabilities.getActiveMissions() || [];
     const passengerMissions = activeMissions.filter(
-      (m) => m.type === 'passenger' && m.passenger
+      /** @returns {m is import('@game/state/game-state').PassengerMission} */
+      (m) => m.type === 'passenger' && !!m.passenger
     );
 
     if (passengerMissions.length > 0) {

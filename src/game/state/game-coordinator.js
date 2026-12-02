@@ -670,7 +670,7 @@ export class GameCoordinator {
    * UI events.
    *
    * @param {Object} rawState - Raw state data (e.g., from localStorage parse)
-   * @returns {{ success: boolean, state?: Object, reason?: string }}
+   * @returns {{success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}}
    */
   restoreState(rawState) {
     if (!rawState) {

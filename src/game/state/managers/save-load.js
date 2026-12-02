@@ -23,6 +23,7 @@ const SAVES_SUSPENDED_MESSAGE =
  * @extends {BaseManager<import('@game/state/capabilities.js').SaveLoadManagerCapabilities>}
  */
 export class SaveLoadManager extends BaseManager {
+  /** @param {import('@game/state/capabilities.js').SaveLoadManagerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
 

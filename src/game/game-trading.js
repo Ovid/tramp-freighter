@@ -42,10 +42,10 @@ export class TradingSystem {
    * This replaces the old random-based system with predictable, simulation-based pricing.
    *
    * @param {string} goodType - Commodity type
-   * @param {Object} system - Star system with coordinates and ID
+   * @param {import('@game/state/game-state').StarSystem} system - Star system with coordinates and ID
    * @param {number} currentDay - Current game day for temporal modifier
-   * @param {Array} activeEvents - Active economic events
-   * @param {Object} marketConditions - Market saturation data: { [systemId]: { [goodType]: netQuantity } }
+   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents - Active economic events
+   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions - Market saturation data: { [systemId]: { [goodType]: netQuantity } }
    * @returns {number} Final price in credits (rounded integer)
    */
   static calculatePrice(

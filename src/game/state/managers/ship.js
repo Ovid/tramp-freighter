@@ -106,7 +106,7 @@ export class ShipManager extends BaseManager {
    * Used by dev admin panel for testing. Does not add duplicate quirks.
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   addQuirk(quirkId) {
     const quirk = SHIP_CONFIG.QUIRKS[quirkId];
@@ -132,7 +132,7 @@ export class ShipManager extends BaseManager {
    * Used by dev admin panel for testing.
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   removeQuirk(quirkId) {
     const ship = this.capabilities.getOwnState();
@@ -168,7 +168,7 @@ export class ShipManager extends BaseManager {
    * quest-only upgrades. Does not add duplicate upgrades.
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   addUpgrade(upgradeId) {
     if (!this.getUpgradeDefinition(upgradeId)) {
@@ -196,7 +196,7 @@ export class ShipManager extends BaseManager {
    * Used by dev admin panel for testing.
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   removeUpgrade(upgradeId) {
     const ship = this.capabilities.getOwnState();
@@ -334,7 +334,7 @@ export class ShipManager extends BaseManager {
    * Validate upgrade purchase
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { valid: boolean, reason: string }
+   * @returns {{ valid: boolean, reason: string|null }}
    */
   validateUpgradePurchase(upgradeId) {
     const ship = this.capabilities.getOwnState();
@@ -361,7 +361,7 @@ export class ShipManager extends BaseManager {
    * Purchase and install an upgrade
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   purchaseUpgrade(upgradeId) {
     // Validate purchase
@@ -558,7 +558,7 @@ export class ShipManager extends BaseManager {
    *
    * @param {number} cargoIndex - Index of the stack in regular cargo
    * @param {number} qty - Quantity to move
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   moveToHiddenCargo(cargoIndex, qty) {
     const validation = this.validateMoveToHidden(cargoIndex, qty);
@@ -620,7 +620,7 @@ export class ShipManager extends BaseManager {
    *
    * @param {number} hiddenIndex - Index of the stack in hidden cargo
    * @param {number} qty - Quantity to move
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   moveToRegularCargo(hiddenIndex, qty) {
     const validation = this.validateMoveToRegular(hiddenIndex, qty);

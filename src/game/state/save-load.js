@@ -8,7 +8,7 @@ import { devLog } from '@game/utils/dev-logger.js';
  * Does not mutate the input. Callers own scheduling: managers call
  * markDirty(), which debounces before writing through here.
  *
- * @param {Object} state - Complete game state to save
+ * @param {import('@game/state/game-state').GameState|null} state - Complete game state to save
  * @returns {{success: true, newLastSaveTime: number}
  *   | {success: false, newLastSaveTime: null, error?: Error}}
  */

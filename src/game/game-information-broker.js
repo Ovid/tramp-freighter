@@ -235,7 +235,7 @@ export class InformationBroker {
    *
    * @param {number} cost - Intelligence cost
    * @param {number} credits - Player credits
-   * @returns {Object} { valid: boolean, reason: string }
+   * @returns {{ valid: boolean, reason: string|null }}
    */
   static validatePurchase(cost, credits) {
     if (credits < cost) {
@@ -260,10 +260,10 @@ export class InformationBroker {
    * @param {Object} priceKnowledge - Player's price knowledge database
    * @param {Array} starData - Star system data
    * @param {number} currentSystemId - Current system ID
-   * @param {Object} navigationSystem - NavigationSystem instance for checking connections
+   * @param {import('@game/game-navigation.js').NavigationSystem} navigationSystem - For checking connections
    * @param {Array} activeEvents - Active economic events (optional)
    * @param {boolean} hasAdvancedSensors - Whether Advanced Sensor Array is installed (optional)
-   * @returns {Array} Array of { systemId, systemName, cost, lastVisit, event? }
+   * @returns {import('@game/state/game-state').IntelligenceListing[]}
    */
   static listAvailableIntelligence(
     priceKnowledge,

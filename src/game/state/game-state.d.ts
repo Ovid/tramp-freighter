@@ -7,9 +7,11 @@ export interface CargoStack {
   good: string;
   qty: number;
   buyPrice: number;
-  buySystem: number;
-  buySystemName: string;
-  buyDate: number;
+  // Mission cargo is loaded without a purchase record. A reload fills these
+  // in, so only a hold from this session can lack them.
+  buySystem?: number;
+  buySystemName?: string;
+  buyDate?: number;
   /** Present only on mission cargo */
   missionId?: string;
 }
@@ -218,4 +220,85 @@ export interface GameState {
   achievements: Record<string, AchievementRecord>;
   preferences: Preferences;
   meta: { version: string; timestamp: number; victory?: boolean };
+}
+
+// Static data the managers read, from @game/data/star-data.js and
+// wormhole-data.js
+
+export interface StarSystem {
+  id: number;
+  x: number;
+  y: number;
+  z: number;
+  name: string;
+  /** A primary's own star name, when its system is named for the group */
+  starName?: string;
+  /** Spectral type */
+  type: string;
+  /** Wormhole count */
+  wh: number;
+  /** Station count */
+  st: number;
+  /** 1 when reachable */
+  r: number;
+  /** For a companion star, the id of the star its system is drawn at */
+  primary?: number;
+}
+
+export type Wormhole = [number, number];
+
+export interface ShipCondition {
+  hull: number;
+  engine: number;
+  lifeSupport: number;
+}
+
+export interface ReputationTier {
+  min: number;
+  max: number;
+  name: string;
+}
+
+export type PassengerMission = Mission & {
+  passenger: NonNullable<Mission['passenger']>;
+};
+
+/** A narrative or danger event, as registered with EventEngineManager */
+export interface EventDefinition {
+  id: string;
+  /** dock | jump | time | condition | chain */
+  type: string;
+  category: string;
+  once?: boolean;
+  /** Days before the event can fire again */
+  cooldown?: number;
+  priority?: number;
+  trigger: {
+    system?: number | null;
+    condition?: object | object[] | null;
+    /** A probability, or the name of one in the trigger context's chances */
+    chance: number | string;
+  };
+  /** Text, speaker and choices; some events build it from game state */
+  content?: any;
+}
+
+export interface EventContext {
+  system?: number;
+  chances?: Record<string, number>;
+}
+
+/** A connected system the information broker can sell prices for */
+export interface IntelligenceListing {
+  systemId: number;
+  systemName: string;
+  cost: number;
+  lastVisit: number | null;
+  source: string | null;
+  /** Shown only with the Advanced Sensor Array */
+  event?: {
+    name: string;
+    commodities: string[];
+    modifiers: Record<string, number>;
+  };
 }

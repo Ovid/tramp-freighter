@@ -760,6 +760,7 @@ export function addStateDefaults(state, systemData) {
     }
 
     const currentDay = state.player.daysElapsed;
+    /** @type {import('@game/state/game-state').WorldState['marketConditions']} */
     const marketConditions = {}; // No market conditions if missing
     const currentPrices = {};
 

@@ -258,7 +258,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
  * @param {Object} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @param {Object} [options]
  * @param {Array<{stackIndex: number, qty: number}>} [options.selections] - Cargo picked for a picker choice
- * @returns {Object} { success: boolean, message?: string, reason?: string, display: Object|null }
+ * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: Object|null }}
  * @throws {Error} If NPC ID is invalid or choice index is out of bounds
  */
 export function selectChoice(

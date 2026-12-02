@@ -304,7 +304,7 @@ export class NPCManager extends BaseManager {
    * Returns availability status and reason if unavailable.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} { available: boolean, reason: string | null }
+   * @returns {{ available: boolean, reason: string | null }}
    */
   canGetTip(npcId) {
     // Validate NPC ID and get NPC data
@@ -394,7 +394,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {string} serviceType - Service type (e.g., 'repair', 'refuel', 'intel', 'docking', 'trade', 'debt', 'medical')
-   * @returns {Object} { discount: number, npcName: string | null }
+   * @returns {{ discount: number, npcName: string | null }}
    */
   getServiceDiscount(npcId, serviceType) {
     // Validate NPC ID and get NPC data
@@ -483,6 +483,7 @@ export class NPCManager extends BaseManager {
     if (qty > 0) {
       const cargo = this.capabilities.getShipCargo().map((s) => ({ ...s }));
       const system = this.capabilities.starData.find((s) => s.id === systemId);
+      if (!system) throw new Error(`Unknown system: ${systemId}`);
       this.capabilities.addToCargoArray(
         cargo,
         {
@@ -512,7 +513,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {string} favorType - 'loan' or 'storage'
-   * @returns {Object} { available: boolean, reason: string, daysRemaining?: number }
+   * @returns {{ available: boolean, reason: string, daysRemaining?: number }}
    */
   canRequestFavor(npcId, favorType) {
     // Validate NPC ID
@@ -596,7 +597,7 @@ export class NPCManager extends BaseManager {
    * records loan details, increases NPC reputation by 5, and sets favor cooldown.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} { success: boolean, message?: string, reason?: string }
+   * @returns {{ success: boolean, message?: string, reason?: string }}
    */
   requestLoan(npcId) {
     // Validate with canRequestFavor
@@ -643,7 +644,7 @@ export class NPCManager extends BaseManager {
    * then deducts 500 credits from player and clears the loan record.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} { success: boolean, message?: string, reason?: string }
+   * @returns {{ success: boolean, message?: string, reason?: string }}
    */
   repayLoan(npcId) {
     // Validate NPC ID
@@ -809,7 +810,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into ship cargo
-   * @returns {Object} { success: boolean, stored: number, message?: string, reason?: string }
+   * @returns {{ success: boolean, stored: number, message?: string, reason?: string }}
    */
   storeCargo(npcId, selections) {
     if (!npcId || typeof npcId !== 'string') {
@@ -872,7 +873,7 @@ export class NPCManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into storedCargo
-   * @returns {Object} { success: boolean, retrieved: number, message?: string, reason?: string }
+   * @returns {{ success: boolean, retrieved: number, message?: string, reason?: string }}
    */
   retrieveCargo(npcId, selections) {
     if (!npcId || typeof npcId !== 'string') {

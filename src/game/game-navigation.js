@@ -281,7 +281,7 @@ export class NavigationSystem {
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @param {Object|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)
-   * @returns {Object} { valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }
+   * @returns {{ valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }}
    */
   validateJump(
     currentSystemId,

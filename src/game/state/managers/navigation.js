@@ -30,10 +30,6 @@ export function calculateDockingFee(zone, discount) {
  * @extends {BaseManager<import('@game/state/capabilities.js').NavigationCapabilities>}
  */
 export class NavigationManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   /**
    * Validate a jump from the current system against live ship state. The
    * jump itself validates through this, so a preview shows exactly what
@@ -270,7 +266,7 @@ export class NavigationManager extends BaseManager {
    * Currently a state transition marker for auto-save
    * Future: Will close station UI, enable jumps, track undocked state.
    *
-   * @returns {Object} { success: boolean }
+   * @returns {{ success: boolean }}
    * @throws {Error} If called before game initialization
    */
   undock() {

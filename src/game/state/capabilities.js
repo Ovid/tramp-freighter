@@ -64,8 +64,8 @@
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
- * @property {function(): Array} getShipQuirks
- * @property {function(): Array} getShipUpgrades
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getShipEngine
  * @property {function(): number} getKarma
  *
@@ -81,9 +81,9 @@
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getKarma
- * @property {function(): Array} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCredits
- * @property {function(): Array|undefined} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
  * @property {function(): boolean} getHasPriorIntel
  *
  * @property {function(string): void} incrementDangerFlag
@@ -97,12 +97,12 @@
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
- * @property {function(): Array} getShipCargo
- * @property {function(): Array} getShipHiddenCargo
- * @property {function(): string[]} getShipQuirks
- * @property {function(): string[]} getShipUpgrades
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getCredits
- * @property {function(number): Object} getDangerZone
+ * @property {(systemId: number) => string} getDangerZone
  * @property {function(Array, Object, number): number} countRestrictedGoods
  *
  * @property {function(string): void} incrementDangerFlag
@@ -130,11 +130,11 @@
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
- * @property {function(): Object} getShipCondition
+ * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
  *   Returns: { hull: number, engine: number, lifeSupport: number }
  * @property {function(): number} getCredits
- * @property {function(): string[]} getShipQuirks
- * @property {function(): string[]} getShipUpgrades
+ * @property {() => string[]} getShipQuirks
+ * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getKarma
  *
  * @property {(eventName: string, data?: any) => void} emit
@@ -151,16 +151,16 @@
  * @property {() => Record<string, import('@game/state/game-state').AchievementRecord>} getOwnState
  *   Returns: state.achievements
  *
- * @property {function(): Object} getNpcs
+ * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
  *   Returns: state.npcs (read-only, for counting trusted NPCs)
- * @property {function(): Object|undefined} getDangerFlags
+ * @property {() => import('@game/state/game-state').DangerFlags|undefined} getDangerFlags
  *   Returns: state.world.dangerFlags
  * @property {function(): number|undefined} getKarma
  *   Returns: state.player.karma
  * @property {function(): number} getDaysElapsed
- * @property {function(): Object|undefined} getStats
+ * @property {() => import('@game/state/game-state').Stats|undefined} getStats
  *   Returns: state.stats
- * @property {function(): Array|undefined} getVisitedSystems
+ * @property {() => number[]|undefined} getVisitedSystems
  *   Returns: state.world.visitedSystems
  *
  * @property {function(): void} markDirty
@@ -176,15 +176,15 @@
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
- * @property {function(): Array} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getShipHull
  * @property {function(): number} getShipEngine
- * @property {function(): Array} getShipUpgrades
- * @property {function(): Object} getNpcs
+ * @property {() => string[]} getShipUpgrades
+ * @property {() => Record<string, import('@game/state/game-state').NPCState>} getNpcs
  *   Returns: state.npcs (read-only, for quest stage requirement checks)
  * @property {function(): number|undefined} getDebt
  *   Returns: state.player.debt
- * @property {function(): Object|undefined} getNarrativeFlags
+ * @property {() => Record<string, boolean>|undefined} getNarrativeFlags
  *   Returns: state.world.narrativeEvents.flags
  *
  * @property {function(number): void} updateCredits
@@ -197,13 +197,13 @@
  *   Sets ship engine condition to exact value (for engine restore rewards)
  * @property {function(string): void} addShipUpgrade
  *   Adds upgrade to ship if not already present
- * @property {function(string, number): void} updateStats
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  *   Increments a stats key by delta
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
  * @property {function(string, function): void} subscribe
  *   Subscribe to game events (for JUMP_COMPLETED, DOCKED)
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -239,7 +239,7 @@
  * @property {function(): number} getCargoRemaining
  *
  * @property {function(number): void} updateCredits
- * @property {function(Array): void} updateCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
  */
@@ -252,18 +252,18 @@
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCredits
- * @property {function(): Array} getShipCargo
- * @property {function(): Array} getShipQuirks
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => string[]} getShipQuirks
  *   Needed for smooth_talker quirk check in modifyRep
  * @property {function(): number} getCargoRemaining
  *
  * @property {function(number): void} updateCredits
- * @property {function(Array): void} updateCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  * @property {function(Array, Object, number): void} addToCargoArray
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -277,16 +277,16 @@
  *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
  *
  * @property {function(): number} getCurrentSystem
- * @property {function(): Array} getShipCargo
- * @property {function(): Array} getShipUpgrades
- * @property {function(string, number): void} updateStats
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => string[]} getShipUpgrades
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  *
- * @property {function(Array): void} updateCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  *   For removeRestrictedCargo
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -301,13 +301,13 @@
  * @property {function(number): void} updateFuel
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
  * @typedef {Object} RepairCapabilities
  *
- * @property {function(): Object} getShipCondition
+ * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
  *   Returns: { hull, engine, lifeSupport }
  * @property {function(): number} getCredits
  * @property {function(): number} getDaysElapsed
@@ -316,11 +316,11 @@
  * @property {function(string): number} getNPCRep
  *   Returns stored rep, or the NPC's initialRep, without creating a record.
  *   Safe during render (canGetFreeRepair).
- * @property {function(string): (Object|null)} getStoredNPCState
+ * @property {(npcId: string) => import('@game/state/game-state').NPCState|null} getStoredNPCState
  *   Returns state.npcs[npcId], or null, without creating a record.
  * @property {function(string): Object} validateAndGetNPCData
  *   Returns NPC static data (from ALL_NPCS)
- * @property {function(number): Object} getRepTier
+ * @property {(rep: number) => import('@game/state/game-state').ReputationTier} getRepTier
  *   Returns reputation tier object for given rep value
  *
  * @property {function(number): void} updateCredits
@@ -337,22 +337,22 @@
  *
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {function(): Object} getPriceKnowledge
+ * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
  * @property {function(): number} getCredits
- * @property {function(): Array} getActiveEvents
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *   Returns: state.world.activeEvents
  * @property {function(): number} getCurrentSystem
- * @property {function(): Array} getShipUpgrades
+ * @property {() => string[]} getShipUpgrades
  *
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
- * @property {Object} navigationSystem
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/game-navigation.js').NavigationSystem|null} navigationSystem
  * @property {function(number): void} updateCredits
  * @property {function(number, Object, number, string): void} updatePriceKnowledge
  *   Delegates to TradingManager
- * @property {function(string, number): void} updateStats
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  */
 
 // ========================================================================
@@ -366,27 +366,27 @@
  *   Returns: { priceKnowledge: state.world.priceKnowledge,
  *              marketConditions: state.world.marketConditions,
  *              currentSystemPrices: state.world.currentSystemPrices }
- * @property {function(Object): void} setCurrentSystemPrices
+ * @property {(prices: Record<string, number>) => void} setCurrentSystemPrices
  *   Sets state.world.currentSystemPrices
  *
  * @property {function(): number} getCredits
  * @property {function(): number} getCurrentSystem
- * @property {function(): Array} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCargoRemaining
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
  *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
- * @property {function(number): Object} getDangerZone
- * @property {function(): Array} getActiveEvents
+ * @property {(systemId: number) => string} getDangerZone
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *
  * @property {function(number): void} updateCredits
- * @property {function(Array): void} updateCargo
- * @property {function(number): {withheld: number, playerReceives: number}} applyTradeWithholding
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
+ * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
  * @property {function(): void} checkAchievements
- * @property {function(string, number): void} updateStats
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -398,14 +398,14 @@
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
- * @property {function(): Array} getShipCargo
- * @property {function(): Array} getShipHiddenCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
  * @property {function(): number} getCargoRemaining
- * @property {function(number): Object} getDangerZone
+ * @property {(systemId: number) => string} getDangerZone
  * @property {function(string): number} getFactionRep
  *
  * @property {function(number): void} updateCredits
- * @property {function(number): {withheld: number, playerReceives: number}} applyTradeWithholding
+ * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(string, number, string): void} modifyRep
  *   NPC reputation (trust-modified)
@@ -415,15 +415,15 @@
  * @property {function(boolean): void} applyColeFavorFailure
  *   Cole's penalties for a failed favor; heat only when it was mandatory
  * @property {function(string, number): void} removeCargoForMission
- * @property {function(Array): void} updateCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
- * @property {function(Array): void} updateHiddenCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateHiddenCargo
  *   Replaces the hidden hold; pass a new array (see STATE OWNERSHIP MODEL)
- * @property {function(string, number): void} updateStats
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
- * @property {Array} wormholeData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  * @property {function(): boolean} isTanakaQuestActive
  */
 
@@ -437,11 +437,11 @@
  *
  * @property {function(number): void} setDaysElapsed
  *   Sets state.player.daysElapsed to a new value
- * @property {function(Array): void} setActiveEvents
+ * @property {(events: import('@game/state/game-state').EconomicEvent[]) => void} setActiveEvents
  *   Replaces state.world.activeEvents with a new array
- * @property {function(): Object} getPriceKnowledge
+ * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
  *   Returns: state.world.priceKnowledge (read-only for staleness check)
- * @property {function(): Object} getMarketConditions
+ * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
  *   Returns: state.world.marketConditions (read-only for event processing)
  *
  * @property {function(number): void} incrementPriceKnowledgeStaleness
@@ -460,7 +460,7 @@
  *   Delegates to TradingManager
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -471,14 +471,14 @@
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): number} getCredits
- * @property {function(): Array} getShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
- * @property {function(): Array} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
  * @property {function(Object): Object} acceptMission
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
- * @property {function(Object): void} initFinance
+ * @property {(finance: import('@game/state/game-state').Finance) => void} initFinance
  *   Initializes state.player.finance when not yet set
  * @property {function(number): void} updateDebt
  * @property {function(number): void} updateCredits
@@ -486,7 +486,7 @@
  *   For Cole reputation changes
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {function(string): void} setNarrativeFlag
  */
 
@@ -506,7 +506,7 @@
  *   Sets state.player.currentSystem
  * @property {function(boolean): void} setPendingArrival
  *   Sets state.player.pendingArrival
- * @property {function(number): string} getDangerZone
+ * @property {(systemId: number) => string} getDangerZone
  *   Delegates to DangerManager
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
  *   Best discount from an NPC at the current system
@@ -514,16 +514,16 @@
  *   Delegates to DebtManager; a shortfall goes to debt
  * @property {function(number): ({qty: number, line: string}|null)} giveArrivalGift
  *   Delegates to NPCManager: Father Okonkwo's medicine at Ross 154
- * @property {function(Object): void} setCurrentSystemPrices
+ * @property {(prices: Record<string, number>) => void} setCurrentSystemPrices
  *   Delegates to TradingManager
  * @property {function(): number} getDaysElapsed
- * @property {function(): Array} getActiveEvents
- * @property {function(): Object} getMarketConditions
- * @property {function(string, number): void} updateStats
+ * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
+ * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  *   Delegates to StateManager
  * @property {function(number): void} markDocked
  *   Delegates to EventEngineManager
- * @property {function(): Object} getPriceKnowledge
+ * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
  *   Returns: state.world.priceKnowledge
  * @property {function(number, Object, number, string): void} updatePriceKnowledge
  *   Delegates to TradingManager
@@ -549,7 +549,7 @@
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -561,7 +561,6 @@
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
- * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): number} getDaysElapsed
  */
 
@@ -570,7 +569,7 @@
  *
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {function(string, Object, function): Object|null} checkEvents
+ * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
  * @property {function(string): Object|undefined} getEventById
  *   Delegates to EventEngineManager
@@ -587,7 +586,7 @@
  *
  * @property {(eventName: string, data?: any) => void} emit
  * @property {function(string, function): void} subscribe
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -602,7 +601,7 @@
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateDebt
- * @property {function(Array): void} updateCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  * @property {function(): number} getCargoRemaining
  * @property {function(): void} clearHiddenCargo
  * @property {function(): void} removeRestrictedCargo
@@ -630,14 +629,14 @@
  * @property {function(number): void} setPlayerDebt
  * @property {function(): number} getShipFuel
  * @property {function(number): void} setShipFuel
- * @property {function(): Array} getShipCargo
- * @property {function(Array): void} setShipCargo
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
+ * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} setShipCargo
  * @property {function(): number} getShipCargoCapacity
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
  *   Returns: readOnlyView of state.player
  * @property {() => import('@game/state/game-state').ShipState} getShip
  *   Returns: readOnlyView of state.ship
- * @property {function(): Array|undefined} getActiveMissions
+ * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
  * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
  *   Returns: { stats: state.stats }, which updateStats writes through
  * @property {() => import('@game/state/game-state').GameState} getState
@@ -653,7 +652,7 @@
  *
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {function(Object): Object} restoreState
+ * @property {(rawState: any) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator
  *
  * @property {(eventName: string, data?: any) => void} emit
@@ -664,7 +663,7 @@
  *
  * @property {function(function): Array} assignShipQuirks
  *   Delegates to ShipManager
- * @property {Array} starData
+ * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 // A module, so managers can import these typedefs with import('...').

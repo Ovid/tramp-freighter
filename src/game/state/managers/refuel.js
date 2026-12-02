@@ -42,7 +42,7 @@ export class RefuelManager extends BaseManager {
    * @param {number} amount - Amount to refuel (percentage points)
    * @param {number} credits - Player's current credits
    * @param {number} pricePerPercent - Fuel price per percentage point
-   * @returns {Object} { valid: boolean, reason: string, cost: number }
+   * @returns {{ valid: boolean, reason: string|null, cost: number }}
    */
   validateRefuel(currentFuel, amount, credits, pricePerPercent) {
     const totalCost = Math.ceil(amount * pricePerPercent);
@@ -91,7 +91,7 @@ export class RefuelManager extends BaseManager {
    *
    * @param {number} amount - Amount to refuel (percentage points)
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off. Cost is ceiled after discount.
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    * @throws {Error} If refuel would reduce fuel (critical bug detection)
    */
   refuel(amount, discount = 0) {

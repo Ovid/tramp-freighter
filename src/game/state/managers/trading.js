@@ -23,10 +23,6 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').TradingCapabilities>}
  */
 export class TradingManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   /**
    * Returns whether buyGood would accept `quantity` units of `goodType`, and
    * why not.
@@ -104,6 +100,10 @@ export class TradingManager extends BaseManager {
     const currentSystemObj = this.capabilities.starData.find(
       (s) => s.id === currentSystemId
     );
+    // Throw before any credits move, so a bad system costs nothing
+    if (!currentSystemObj) {
+      throw new Error(`Unknown current system: ${currentSystemId}`);
+    }
     const currentSystemName = currentSystemObj.name;
     const currentDay = this.capabilities.getDaysElapsed();
 

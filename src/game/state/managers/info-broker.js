@@ -16,6 +16,7 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').InfoBrokerCapabilities>}
  */
 export class InfoBrokerManager extends BaseManager {
+  /** @param {import('@game/state/capabilities.js').InfoBrokerCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
     this.starData = this.capabilities.starData;
@@ -68,7 +69,7 @@ export class InfoBrokerManager extends BaseManager {
    *
    * @param {number} systemId - Target system ID
    * @param {number} discount - Discount fraction (0-1), e.g. 0.15 for 15% off
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   purchaseIntelligence(systemId, discount = 0) {
     const validation = this.validateIntelligencePurchase(systemId, discount);
@@ -159,9 +160,12 @@ export class InfoBrokerManager extends BaseManager {
    * When Advanced Sensor Array upgrade is installed, includes active economic
    * events for connected systems.
    *
-   * @returns {Array} Array of { systemId, systemName, cost, lastVisit, event? }
+   * @returns {import('@game/state/game-state').IntelligenceListing[]}
    */
   listAvailableIntelligence() {
+    if (!this.navigationSystem) {
+      throw new Error('InfoBrokerManager has no NavigationSystem attached');
+    }
     const priceKnowledge = this.capabilities.getPriceKnowledge();
     const currentSystemId = this.capabilities.getCurrentSystem();
     const activeEvents = this.capabilities.getActiveEvents();

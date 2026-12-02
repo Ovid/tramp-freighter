@@ -130,7 +130,7 @@ export class RepairManager extends BaseManager {
    * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
    * @param {number} amount - Percentage points to restore
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   repairShipSystem(systemType, amount, discount = 0) {
     const validation = this.validateRepair(systemType, amount, discount);
@@ -208,7 +208,7 @@ export class RepairManager extends BaseManager {
    * Restore every system to maximum in a single charge
    *
    * @param {number} discount - Discount fraction (0-1)
-   * @returns {Object} { success: boolean, reason: string | null }
+   * @returns {{ success: boolean, reason: string | null }}
    */
   repairAll(discount = 0) {
     const validation = this.validateRepairAll(discount);
@@ -293,7 +293,7 @@ export class RepairManager extends BaseManager {
    *
    * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
    * @param {number} discount - Repair discount the panel's buttons apply
-   * @returns {Object} { success: boolean, reason: string | null }
+   * @returns {{ success: boolean, reason: string | null }}
    */
   applyEmergencyPatch(systemType, discount = 0) {
     const validation = this.validateEmergencyPatch(systemType, discount);
@@ -443,7 +443,7 @@ export class RepairManager extends BaseManager {
    *
    * @param {string} targetType - 'hull', 'engine', or 'lifeSupport' (must be at or below 20%)
    * @param {Array<{system: string, amount: number}>} donations - systems and amounts to take from each
-   * @returns {Object} { success: boolean, reason: string | null }
+   * @returns {{ success: boolean, reason: string | null }}
    */
   cannibalizeSystem(targetType, donations) {
     const validation = this.validateCannibalize(targetType, donations);
@@ -478,7 +478,7 @@ export class RepairManager extends BaseManager {
    * Returns availability status and tier-based repair limits.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object} { available: boolean, maxHullPercent: number, reason: string | null }
+   * @returns {{ available: boolean, maxHullPercent: number, reason: string | null }}
    */
   canGetFreeRepair(npcId) {
     // Validate NPC ID
@@ -515,12 +515,10 @@ export class RepairManager extends BaseManager {
     }
 
     // Determine max hull percent based on tier
-    let maxHullPercent;
-    if (isFamily) {
-      maxHullPercent = NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family;
-    } else if (isTrusted) {
-      maxHullPercent = NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.trusted;
-    }
+    // The early return above leaves only Family or Trusted here
+    const maxHullPercent = isFamily
+      ? NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family
+      : NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.trusted;
 
     return {
       available: true,
@@ -538,7 +536,7 @@ export class RepairManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {number} hullDamagePercent - Current hull damage percentage (0-100)
-   * @returns {Object} { success: boolean, repairedPercent: number, message?: string, reason?: string }
+   * @returns {{ success: boolean, repairedPercent: number, message?: string, reason?: string|null }}
    */
   applyFreeRepair(npcId, hullDamagePercent) {
     // Validate with canGetFreeRepair

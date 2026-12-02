@@ -1,7 +1,11 @@
 const views = new WeakMap();
 const isView = new WeakSet();
 
-/** @returns {never} */
+/**
+ * @param {object} _target
+ * @param {unknown} key - A property key, or the prototype for setPrototypeOf
+ * @returns {never}
+ */
 function refuse(_target, key) {
   throw new TypeError(
     `Game state is read-only here: cannot change "${String(key)}". ` +

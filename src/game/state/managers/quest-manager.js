@@ -11,6 +11,7 @@ import { BaseManager } from './base-manager.js';
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').QuestCapabilities>} */
 export class QuestManager extends BaseManager {
+  /** @param {import('@game/state/capabilities.js').QuestCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
     this.questDefinitions = {};

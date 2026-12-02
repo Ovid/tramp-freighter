@@ -120,7 +120,12 @@ export class InspectionManager extends BaseManager {
       ) {
         securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
       } else {
-        securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];
+        securityMultiplier =
+          INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[
+            /** @type {keyof typeof INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS} */ (
+              zone
+            )
+          ];
       }
 
       const discoveryChance =
@@ -156,6 +161,7 @@ export class InspectionManager extends BaseManager {
         'Inspection complete. Everything checks out. The inspector nods approvingly.';
     }
 
+    /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: Record<string, number>}, description: string}} */
     const outcome = {
       success: true,
       costs: {
@@ -208,6 +214,7 @@ export class InspectionManager extends BaseManager {
         'Bribery attempt failed. Inspector imposed additional penalties.';
     }
 
+    /** @type {{credits: number, isFine?: boolean}} */
     const costs = { credits: totalCost };
     if (!success) {
       costs.isFine = true;

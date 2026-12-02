@@ -26,7 +26,7 @@ import {
  * Returns visual properties for a star based on its spectral type.
  *
  * @param {string} type - The spectral type string (e.g., "G2", "M5.5", "DA2")
- * @returns {Object} - { color: string, radius: number }
+ * @returns {{ color: string, radius: number }}
  *   - color: Hex color string (e.g., "#fff4e8")
  *   - radius: Relative size where 1.0 = Solar radius
  */

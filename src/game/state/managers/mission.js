@@ -17,10 +17,6 @@ const SATISFACTION_DROPS = {
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').MissionCapabilities>} */
 export class MissionManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   /**
    * Returns whether acceptMission would take `mission`, and why not.
    *

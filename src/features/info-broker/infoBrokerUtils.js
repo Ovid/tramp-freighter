@@ -48,7 +48,7 @@ export function formatSource(source) {
  * Centralizes staleness display logic to ensure consistency across UI.
  *
  * @param {number} lastVisit - Days since last visit (0 = current)
- * @returns {Object} { text: string, cssClass: string }
+ * @returns {{ text: string, cssClass: string }}
  */
 export function formatStaleness(lastVisit) {
   if (lastVisit === 0) {

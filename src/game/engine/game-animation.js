@@ -316,7 +316,7 @@ export class JumpAnimationSystem {
    * @param {THREE.Vector3} originPos - Origin star position
    * @param {THREE.Vector3} destPos - Destination star position
    * @param {number} distance - Distance between stars
-   * @returns {Object} { position: THREE.Vector3, lookAt: THREE.Vector3 }
+   * @returns {{ position: THREE.Vector3, lookAt: THREE.Vector3 }}
    */
   calculateSideViewPosition(originPos, destPos, distance) {
     // Position camera to look at midpoint for balanced framing of both stars

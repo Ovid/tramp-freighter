@@ -32,10 +32,6 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').EventsCapabilities>}
  */
 export class EventsManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   /**
    * Get active events array
    */
@@ -49,7 +45,7 @@ export class EventsManager extends BaseManager {
    *
    * This method should be called by external event system logic
    *
-   * @param {Array} newEvents - Updated events array
+   * @param {import('@game/state/game-state').EconomicEvent[]} newEvents - Updated events array
    */
   updateActiveEvents(newEvents) {
     this.capabilities.setActiveEvents(newEvents);
@@ -74,7 +70,11 @@ export class EventsManager extends BaseManager {
    */
   getEventType(eventTypeKey) {
     return Object.hasOwn(EconomicEventsSystem.EVENT_TYPES, eventTypeKey)
-      ? EconomicEventsSystem.EVENT_TYPES[eventTypeKey]
+      ? EconomicEventsSystem.EVENT_TYPES[
+          /** @type {keyof typeof EconomicEventsSystem.EVENT_TYPES} */ (
+            eventTypeKey
+          )
+        ]
       : null;
   }
 

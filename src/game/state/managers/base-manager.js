@@ -13,7 +13,7 @@ function readOnlyGetters(capabilities) {
     Object.entries(capabilities).map(([name, cap]) => [
       name,
       typeof cap === 'function' && /^get/.test(name) && name !== 'getOwnState'
-        ? (...args) => readOnlyView(cap(...args))
+        ? (/** @type {unknown[]} */ ...args) => readOnlyView(cap(...args))
         : cap,
     ])
   );

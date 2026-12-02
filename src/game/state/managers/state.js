@@ -12,10 +12,6 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').StateManagerCapabilities>}
  */
 export class StateManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   // ========================================================================
   // STATE QUERIES
   // ========================================================================
@@ -93,7 +89,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Add to a lifetime stat counter. Older saves without stats are left alone.
-   * @param {string} key - Stat name
+   * @param {keyof import('@game/state/game-state').Stats} key - Stat name
    * @param {number} delta - Amount to add
    */
   updateStats(key, delta) {
@@ -132,9 +128,10 @@ export class StateManager extends BaseManager {
 
   /**
    * Stores a copy of each stack in `newCargo` as the hold and announces it.
-   * @param {Array} newCargo - New cargo array; its stacks may be read-only views
+   * @param {import('@game/state/game-state').CargoStack[]} newCargo - New cargo array; its stacks may be read-only views
    */
   updateCargo(newCargo) {
+    /** @type {Array<keyof import('@game/state/game-state').CargoStack>} */
     const requiredFields = ['good', 'qty', 'buyPrice'];
     newCargo.forEach((item, i) => {
       const missing = requiredFields.filter((f) => item[f] === undefined);
