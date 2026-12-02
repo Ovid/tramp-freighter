@@ -66,6 +66,18 @@ describe('CargoStoragePicker', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows no purchase price for job cargo', () => {
+    game.updateCargo([
+      { good: 'sealed_containers', qty: 2, buyPrice: 0, missionId: 'm1' },
+      { good: 'grain', qty: 3, buyPrice: 10 },
+    ]);
+    renderPicker('store');
+    expect(screen.getByText('Qty: 2')).toBeInTheDocument();
+    expect(
+      screen.getByText('Qty: 3 | Bought at: 10 ₡/unit')
+    ).toBeInTheDocument();
+  });
+
   it('tells apart two stacks of the same good by buy price', () => {
     game.updateCargo([
       { good: 'grain', qty: 2, buyPrice: 10 },

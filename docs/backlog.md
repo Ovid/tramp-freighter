@@ -601,16 +601,6 @@ until the player scrolls down.
 
 Found during UAT of `ovid/dead-or-duplicated`.
 
-## Mission cargo shows "Purchased N days ago" from day 0
-
-`acceptMission` in `src/game/state/managers/mission.js` puts mission cargo in
-the hold without `buyDate` or `buySystem`. The load validator then fills
-`buyDate: 0`, so the Cargo Manifest shows client-provided samples as
-"Purchased at Sol, ₡0/unit, 32 days ago". Either stamp the acceptance day and
-giver system, or have the manifest label mission cargo as client cargo.
-
-Found during UAT of `ovid/dead-or-duplicated`.
-
 ## Three panels share a global `.condition-label` rule
 
 `.condition-label` is defined in `css/panel/combat.css`,

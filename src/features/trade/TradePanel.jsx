@@ -19,6 +19,7 @@ import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
 
+import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
 import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -462,10 +463,9 @@ export function TradePanel({ onClose }) {
  * differently.
  */
 function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
-  let detailsText = `Qty: ${stack.qty}`;
+  let detailsText = formatStackQtyAndPrice(stack);
   // Job cargo was never bought, so it has no price, place or date
   if (!stack.missionId) {
-    detailsText += ` | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
     if (stack.buySystem !== undefined && stack.buyDate !== undefined) {
       const purchaseSystem = starData.find((s) => s.id === stack.buySystem);
       const systemName = purchaseSystem
