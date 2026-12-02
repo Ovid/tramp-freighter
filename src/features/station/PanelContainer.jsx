@@ -29,6 +29,7 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
+    /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       // A modal over the panel (cargo storage picker, upgrade confirmation,

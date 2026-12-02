@@ -18,6 +18,8 @@ export function calculateDockingFee(zone, discount) {
   return Math.ceil(DOCKING_CONFIG.FEES[zone] * (1 - discount));
 }
 
+/** @typedef {ReturnType<NavigationManager['processArrival']>} Arrival */
+
 /**
  * NavigationManager - Manages player location, docking, and system exploration
  *
@@ -184,7 +186,7 @@ export class NavigationManager extends BaseManager {
    * The first dock after a jump is an arrival, which runs the per-arrival
    * charges and perks; a redock is not.
    *
-   * @returns {{success: boolean, arrival: Object|null}} arrival is null
+   * @returns {{success: boolean, arrival: Arrival|null}} arrival is null
    *   unless this dock is the first since a jump
    * @throws {Error} If called before game initialization or system not found
    */
