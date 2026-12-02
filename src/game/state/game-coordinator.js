@@ -601,38 +601,47 @@ export class GameCoordinator {
   // SHIP CONFIGURATION
   // ========================================================================
 
+  /** @type {ShipManager['assignShipQuirks']} */
   assignShipQuirks(rng) {
     return this.shipManager.assignShipQuirks(rng);
   }
 
+  /** @type {ShipManager['applyQuirkModifiers']} */
   applyQuirkModifiers(baseValue, attribute, quirks) {
     return this.shipManager.applyQuirkModifiers(baseValue, attribute, quirks);
   }
 
+  /** @type {ShipManager['getQuirkDefinition']} */
   getQuirkDefinition(quirkId) {
     return this.shipManager.getQuirkDefinition(quirkId);
   }
 
+  /** @type {ShipManager['getUpgradeDefinition']} */
   getUpgradeDefinition(upgradeId) {
     return this.shipManager.getUpgradeDefinition(upgradeId);
   }
 
+  /** @type {ShipManager['addQuirk']} */
   addQuirk(quirkId) {
     return this.shipManager.addQuirk(quirkId);
   }
 
+  /** @type {ShipManager['removeQuirk']} */
   removeQuirk(quirkId) {
     return this.shipManager.removeQuirk(quirkId);
   }
 
+  /** @type {ShipManager['addUpgrade']} */
   addUpgrade(upgradeId) {
     return this.shipManager.addUpgrade(upgradeId);
   }
 
+  /** @type {ShipManager['removeUpgrade']} */
   removeUpgrade(upgradeId) {
     return this.shipManager.removeUpgrade(upgradeId);
   }
 
+  /** @type {ShipManager['addToCargoArray']} */
   addToCargoArray(cargoArray, sourceStack, qty) {
     return this.shipManager.addToCargoArray(cargoArray, sourceStack, qty);
   }
@@ -833,14 +842,17 @@ export class GameCoordinator {
   // EVENT SYSTEM
   // ========================================================================
 
+  /** @type {EventSystemManager['subscribe']} */
   subscribe(eventType, callback) {
     return this.eventSystemManager.subscribe(eventType, callback);
   }
 
+  /** @type {EventSystemManager['unsubscribe']} */
   unsubscribe(eventType, callback) {
     return this.eventSystemManager.unsubscribe(eventType, callback);
   }
 
+  /** @type {EventSystemManager['emit']} */
   emit(eventType, data) {
     return this.eventSystemManager.emit(eventType, data);
   }
@@ -886,6 +898,7 @@ export class GameCoordinator {
     return this.shipManager.getFuelCapacity();
   }
 
+  /** @type {NavigationManager['isSystemVisited']} */
   isSystemVisited(systemId) {
     return this.navigationManager.isSystemVisited(systemId);
   }
@@ -910,6 +923,7 @@ export class GameCoordinator {
     return readOnlyView(this.tradingManager.getKnownPrices(systemId));
   }
 
+  /** @type {TradingManager['hasVisitedSystem']} */
   hasVisitedSystem(systemId) {
     return this.tradingManager.hasVisitedSystem(systemId);
   }
@@ -918,22 +932,27 @@ export class GameCoordinator {
   // STATE MUTATIONS
   // ========================================================================
 
+  /** @type {StateManager['updateCredits']} */
   updateCredits(newCredits) {
     return this.stateManager.updateCredits(newCredits);
   }
 
+  /** @type {StateManager['updateDebt']} */
   updateDebt(newDebt) {
     return this.stateManager.updateDebt(newDebt);
   }
 
+  /** @type {StateManager['updateFuel']} */
   updateFuel(newFuel) {
     return this.stateManager.updateFuel(newFuel);
   }
 
+  /** @type {StateManager['updateCargo']} */
   updateCargo(newCargo) {
     return this.stateManager.updateCargo(newCargo);
   }
 
+  /** @type {NavigationManager['updateLocation']} */
   updateLocation(newSystemId) {
     return this.navigationManager.updateLocation(newSystemId);
   }
@@ -958,6 +977,7 @@ export class GameCoordinator {
     return this.requireNavigationSystem().getConnectedSystems(systemId);
   }
 
+  /** @type {NavigationManager['previewJump']} */
   previewJump(targetSystemId) {
     return this.navigationManager.previewJump(targetSystemId);
   }
@@ -984,30 +1004,37 @@ export class GameCoordinator {
     return result;
   }
 
+  /** @type {StateManager['setCredits']} */
   setCredits(amount) {
     return this.stateManager.setCredits(amount);
   }
 
+  /** @type {StateManager['setDebt']} */
   setDebt(amount) {
     return this.stateManager.setDebt(amount);
   }
 
+  /** @type {StateManager['setFuel']} */
   setFuel(amount) {
     return this.stateManager.setFuel(amount);
   }
 
+  /** @type {EventsManager['updateTime']} */
   updateTime(newDays) {
     return this.eventsManager.updateTime(newDays);
   }
 
+  /** @type {ShipManager['updateShipName']} */
   updateShipName(newName) {
     this.shipManager.updateShipName(newName);
   }
 
+  /** @type {ShipManager['updateShipCondition']} */
   updateShipCondition(hull, engine, lifeSupport) {
     this.shipManager.updateShipCondition(hull, engine, lifeSupport);
   }
 
+  /** @type {TradingManager['updateMarketConditions']} */
   updateMarketConditions(systemId, goodType, quantityDelta) {
     return this.tradingManager.updateMarketConditions(
       systemId,
@@ -1016,6 +1043,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {TradingManager['applyMarketRecovery']} */
   applyMarketRecovery(daysPassed) {
     return this.tradingManager.applyMarketRecovery(daysPassed);
   }
@@ -1050,6 +1078,7 @@ export class GameCoordinator {
     return readOnlyView(this.eventsManager.getActiveEvents());
   }
 
+  /** @type {EventsManager['updateActiveEvents']} */
   updateActiveEvents(newEvents) {
     return this.eventsManager.updateActiveEvents(newEvents);
   }
@@ -1058,6 +1087,7 @@ export class GameCoordinator {
     return readOnlyView(this.eventsManager.getActiveEventForSystem(systemId));
   }
 
+  /** @type {EventsManager['getEventType']} */
   getEventType(eventTypeKey) {
     return this.eventsManager.getEventType(eventTypeKey);
   }
@@ -1066,10 +1096,12 @@ export class GameCoordinator {
   // INFORMATION BROKER SYSTEM
   // ========================================================================
 
+  /** @type {InfoBrokerManager['getIntelligenceCost']} */
   getIntelligenceCost(systemId, discount = 0) {
     return this.infoBrokerManager.getIntelligenceCost(systemId, discount);
   }
 
+  /** @type {InfoBrokerManager['validateIntelligencePurchase']} */
   validateIntelligencePurchase(systemId, discount = 0) {
     return this.infoBrokerManager.validateIntelligencePurchase(
       systemId,
@@ -1077,6 +1109,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {InfoBrokerManager['purchaseIntelligence']} */
   purchaseIntelligence(systemId, discount = 0) {
     return this.infoBrokerManager.purchaseIntelligence(systemId, discount);
   }
@@ -1101,10 +1134,12 @@ export class GameCoordinator {
   // NPC REPUTATION SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['validateAndGetNPCData']} */
   validateAndGetNPCData(npcId) {
     return this.npcManager.validateAndGetNPCData(npcId);
   }
 
+  /** @type {NPCManager['getRepTier']} */
   getRepTier(rep) {
     return this.npcManager.getRepTier(rep);
   }
@@ -1129,34 +1164,42 @@ export class GameCoordinator {
     return readOnlyView(this.state.npcs);
   }
 
+  /** @type {NPCManager['getNPCRep']} */
   getNPCRep(npcId) {
     return this.npcManager.getNPCRep(npcId);
   }
 
+  /** @type {NPCManager['resetInteractions']} */
   resetNPCInteractions(npcId) {
     return this.npcManager.resetInteractions(npcId);
   }
 
+  /** @type {NPCManager['addFlags']} */
   addNPCFlags(npcId, flags) {
     return this.npcManager.addFlags(npcId, flags);
   }
 
+  /** @type {NPCManager['claimRepGain']} */
   claimNPCRepGain(npcId, key) {
     return this.npcManager.claimRepGain(npcId, key);
   }
 
+  /** @type {NPCManager['recordInteraction']} */
   recordNPCInteraction(npcId) {
     return this.npcManager.recordInteraction(npcId);
   }
 
+  /** @type {NPCManager['modifyRep']} */
   modifyRep(npcId, amount, reason) {
     this.npcManager.modifyRep(npcId, amount, reason);
   }
 
+  /** @type {NPCManager['modifyRepRaw']} */
   modifyRepRaw(npcId, amount, reason) {
     this.npcManager.modifyRepRaw(npcId, amount, reason);
   }
 
+  /** @type {NPCManager['setNpcRep']} */
   setNpcRep(npcId, value) {
     this.npcManager.setNpcRep(npcId, value);
   }
@@ -1165,6 +1208,7 @@ export class GameCoordinator {
   // QUEST MANAGEMENT
   // ========================================================================
 
+  /** @type {QuestManager['registerQuest']} */
   registerQuest(questDef) {
     this.questManager.registerQuest(questDef);
   }
@@ -1173,30 +1217,37 @@ export class GameCoordinator {
     return readOnlyView(this.questManager.getQuestState(questId));
   }
 
+  /** @type {QuestManager['getQuestDefinition']} */
   getQuestDefinition(questId) {
     return this.questManager.getQuestDefinition(questId);
   }
 
+  /** @type {QuestManager['getQuestStage']} */
   getQuestStage(questId) {
     return this.questManager.getQuestStage(questId);
   }
 
+  /** @type {QuestManager['advanceQuest']} */
   advanceQuest(questId) {
     return this.questManager.advanceQuest(questId);
   }
 
+  /** @type {QuestManager['claimStageRewards']} */
   claimStageRewards(questId) {
     return this.questManager.claimStageRewards(questId);
   }
 
+  /** @type {QuestManager['hasClaimedStageRewards']} */
   hasClaimedStageRewards(questId) {
     return this.questManager.hasClaimedStageRewards(questId);
   }
 
+  /** @type {QuestManager['updateQuestData']} */
   updateQuestData(questId, key, value) {
     this.questManager.updateQuestData(questId, key, value);
   }
 
+  /** @type {QuestManager['isQuestComplete']} */
   isQuestComplete(questId) {
     return this.questManager.isQuestComplete(questId);
   }
@@ -1205,14 +1256,17 @@ export class GameCoordinator {
     return this.questManager.getActiveQuests();
   }
 
+  /** @type {QuestManager['canStartStage']} */
   canStartQuestStage(questId, stage) {
     return this.questManager.canStartStage(questId, stage);
   }
 
+  /** @type {QuestManager['getUnmetRequirements']} */
   getUnmetRequirements(questId, stage) {
     return this.questManager.getUnmetRequirements(questId, stage);
   }
 
+  /** @type {QuestManager['checkObjectivesComplete']} */
   checkQuestObjectives(questId) {
     return this.questManager.checkObjectivesComplete(questId);
   }
@@ -1292,30 +1346,37 @@ export class GameCoordinator {
     return this.debtManager.getDebtInfo();
   }
 
+  /** @type {DebtManager['borrow']} */
   borrowFromCole(amount) {
     return this.debtManager.borrow(amount);
   }
 
+  /** @type {DebtManager['makePayment']} */
   makeDebtPayment(amount) {
     return this.debtManager.makePayment(amount);
   }
 
+  /** @type {DebtManager['validatePayment']} */
   validateDebtPayment(amount) {
     return this.debtManager.validatePayment(amount);
   }
 
+  /** @type {DebtManager['quotePayment']} */
   quoteDebtPayment(amount) {
     return this.debtManager.quotePayment(amount);
   }
 
+  /** @type {DebtManager['getPaymentFee']} */
   getDebtPaymentFee(amount) {
     return this.debtManager.getPaymentFee(amount);
   }
 
+  /** @type {DebtManager['calculateWithholding']} */
   calculateTradeWithholding(totalRevenue) {
     return this.debtManager.calculateWithholding(totalRevenue);
   }
 
+  /** @type {DebtManager['applyWithholding']} */
   applyTradeWithholding(totalRevenue) {
     return this.debtManager.applyWithholding(totalRevenue);
   }
@@ -1324,6 +1385,7 @@ export class GameCoordinator {
     return this.debtManager.getHeatTier();
   }
 
+  /** @type {DebtManager['modifyColeRep']} */
   modifyColeRep(delta) {
     this.debtManager.modifyColeRep(delta);
   }
@@ -1392,6 +1454,7 @@ export class GameCoordinator {
   // DIALOGUE STATE MANAGEMENT
   // ========================================================================
 
+  /** @type {DialogueManager['setDialogueState']} */
   setDialogueState(npcId, nodeId) {
     return this.dialogueManager.setDialogueState(npcId, nodeId);
   }
@@ -1404,10 +1467,12 @@ export class GameCoordinator {
     return this.dialogueManager.clearDialogueState();
   }
 
+  /** @type {DialogueManager['startDialogue']} */
   startDialogue(npcId, nodeId = 'greeting') {
     return this.dialogueManager.startDialogue(npcId, nodeId);
   }
 
+  /** @type {DialogueManager['selectDialogueChoice']} */
   selectDialogueChoice(npcId, choiceIndex, options) {
     return this.dialogueManager.selectDialogueChoice(
       npcId,
@@ -1420,10 +1485,12 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - TIP SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['canGetTip']} */
   canGetTip(npcId) {
     return this.npcManager.canGetTip(npcId);
   }
 
+  /** @type {NPCManager['getTip']} */
   getTip(npcId) {
     return this.npcManager.getTip(npcId);
   }
@@ -1432,6 +1499,7 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - DISCOUNT SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['getServiceDiscount']} */
   getServiceDiscount(npcId, serviceType) {
     return this.npcManager.getServiceDiscount(npcId, serviceType);
   }
@@ -1448,14 +1516,17 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - FAVOR SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['canRequestFavor']} */
   canRequestFavor(npcId, favorType) {
     return this.npcManager.canRequestFavor(npcId, favorType);
   }
 
+  /** @type {NPCManager['requestLoan']} */
   requestLoan(npcId) {
     return this.npcManager.requestLoan(npcId);
   }
 
+  /** @type {NPCManager['repayLoan']} */
   repayLoan(npcId) {
     return this.npcManager.repayLoan(npcId);
   }
@@ -1464,10 +1535,12 @@ export class GameCoordinator {
     this.npcManager.checkLoanDefaults();
   }
 
+  /** @type {NPCManager['storeCargo']} */
   storeCargo(npcId, selections) {
     return this.npcManager.storeCargo(npcId, selections);
   }
 
+  /** @type {NPCManager['retrieveCargo']} */
   retrieveCargo(npcId, selections) {
     return this.npcManager.retrieveCargo(npcId, selections);
   }
@@ -1476,10 +1549,12 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - FREE REPAIR SYSTEM
   // ========================================================================
 
+  /** @type {RepairManager['canGetFreeRepair']} */
   canGetFreeRepair(npcId) {
     return this.repairManager.canGetFreeRepair(npcId);
   }
 
+  /** @type {RepairManager['applyFreeRepair']} */
   getFreeRepair(npcId, hullDamagePercent) {
     return this.repairManager.applyFreeRepair(npcId, hullDamagePercent);
   }
@@ -1488,30 +1563,37 @@ export class GameCoordinator {
   // TRADING OPERATIONS
   // ========================================================================
 
+  /** @type {TradingManager['validateBuy']} */
   validateBuy(goodType, quantity) {
     return this.tradingManager.validateBuy(goodType, quantity);
   }
 
+  /** @type {TradingManager['getMaxBuyQuantity']} */
   getMaxBuyQuantity(goodType) {
     return this.tradingManager.getMaxBuyQuantity(goodType);
   }
 
+  /** @type {TradingManager['buyGood']} */
   buyGood(goodType, quantity) {
     return this.tradingManager.buyGood(goodType, quantity);
   }
 
+  /** @type {TradingManager['validateSell']} */
   validateSell(stackIndex, quantity) {
     return this.tradingManager.validateSell(stackIndex, quantity);
   }
 
+  /** @type {TradingManager['sellGood']} */
   sellGood(stackIndex, quantity) {
     return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
+  /** @type {TradingManager['getSalePrice']} */
   getSalePrice(stackIndex) {
     return this.tradingManager.getSalePrice(stackIndex);
   }
 
+  /** @type {TradingManager['getStackSalePrice']} */
   getStackSalePrice(stack) {
     return this.tradingManager.getStackSalePrice(stack);
   }
@@ -1520,10 +1602,12 @@ export class GameCoordinator {
   // REFUEL SYSTEM
   // ========================================================================
 
+  /** @type {RefuelManager['getFuelPrice']} */
   getFuelPrice(systemId) {
     return this.refuelManager.getFuelPrice(systemId);
   }
 
+  /** @type {RefuelManager['validateRefuel']} */
   validateRefuel(currentFuel, amount, credits, pricePerPercent) {
     return this.refuelManager.validateRefuel(
       currentFuel,
@@ -1533,6 +1617,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {RefuelManager['refuel']} */
   refuel(amount, discount = 0) {
     return this.refuelManager.refuel(amount, discount);
   }
@@ -1541,6 +1626,7 @@ export class GameCoordinator {
   // SHIP REPAIR SYSTEM
   // ========================================================================
 
+  /** @type {RepairManager['getRepairCost']} */
   getRepairCost(systemType, amount, currentCondition, discount = 0) {
     return this.repairManager.getRepairCost(
       systemType,
@@ -1558,10 +1644,12 @@ export class GameCoordinator {
     return this.repairManager.repairAll(discount);
   }
 
+  /** @type {RepairManager['validateRepair']} */
   validateRepair(systemType, amount, discount = 0) {
     return this.repairManager.validateRepair(systemType, amount, discount);
   }
 
+  /** @type {RepairManager['repairShipSystem']} */
   repairShipSystem(systemType, amount, discount = 0) {
     return this.repairManager.repairShipSystem(systemType, amount, discount);
   }
@@ -1570,22 +1658,27 @@ export class GameCoordinator {
     return this.repairManager.validateRepairAll(discount);
   }
 
+  /** @type {RepairManager['validateEmergencyPatch']} */
   validateEmergencyPatch(systemType, discount = 0) {
     return this.repairManager.validateEmergencyPatch(systemType, discount);
   }
 
+  /** @type {RepairManager['applyEmergencyPatch']} */
   applyEmergencyPatch(systemType, discount = 0) {
     return this.repairManager.applyEmergencyPatch(systemType, discount);
   }
 
+  /** @type {RepairManager['getCannibalizePlan']} */
   getCannibalizePlan(targetType) {
     return this.repairManager.getCannibalizePlan(targetType);
   }
 
+  /** @type {RepairManager['validateCannibalize']} */
   validateCannibalize(targetType, donations) {
     return this.repairManager.validateCannibalize(targetType, donations);
   }
 
+  /** @type {RepairManager['cannibalizeSystem']} */
   cannibalizeSystem(targetType, donations) {
     return this.repairManager.cannibalizeSystem(targetType, donations);
   }
@@ -1594,10 +1687,12 @@ export class GameCoordinator {
   // UPGRADE SYSTEM
   // ========================================================================
 
+  /** @type {ShipManager['validateUpgradePurchase']} */
   validateUpgradePurchase(upgradeId) {
     return this.shipManager.validateUpgradePurchase(upgradeId);
   }
 
+  /** @type {ShipManager['purchaseUpgrade']} */
   purchaseUpgrade(upgradeId) {
     return this.shipManager.purchaseUpgrade(upgradeId);
   }
@@ -1618,22 +1713,27 @@ export class GameCoordinator {
     return this.shipManager.getHiddenCargoRemaining();
   }
 
+  /** @type {ShipManager['validateMoveToHidden']} */
   validateMoveToHidden(index, qty) {
     return this.shipManager.validateMoveToHidden(index, qty);
   }
 
+  /** @type {ShipManager['jettisonCargo']} */
   jettisonCargo(args) {
     return this.shipManager.jettisonCargo(args);
   }
 
+  /** @type {ShipManager['moveToHiddenCargo']} */
   moveToHiddenCargo(index, qty) {
     return this.shipManager.moveToHiddenCargo(index, qty);
   }
 
+  /** @type {ShipManager['validateMoveToRegular']} */
   validateMoveToRegular(index, qty) {
     return this.shipManager.validateMoveToRegular(index, qty);
   }
 
+  /** @type {ShipManager['moveToRegularCargo']} */
   moveToRegularCargo(index, qty) {
     return this.shipManager.moveToRegularCargo(index, qty);
   }
@@ -1646,6 +1746,7 @@ export class GameCoordinator {
     return this.shipManager.clearHiddenCargo();
   }
 
+  /** @type {ShipManager['updateHiddenCargo']} */
   updateHiddenCargo(newHiddenCargo) {
     return this.shipManager.updateHiddenCargo(newHiddenCargo);
   }
@@ -1714,10 +1815,15 @@ export class GameCoordinator {
   // DANGER SYSTEM
   // ========================================================================
 
+  /** @type {DangerManager['getDangerZone']} */
   getDangerZone(systemId) {
     return this.dangerManager.getDangerZone(systemId);
   }
 
+  /**
+   * @param {number} systemId
+   * @param {import('@game/state/game-state').EncounterOddsState} [gameState]
+   */
   calculatePirateEncounterChance(systemId, gameState = this.state) {
     return this.dangerManager.calculatePirateEncounterChance(
       systemId,
@@ -1725,6 +1831,10 @@ export class GameCoordinator {
     );
   }
 
+  /**
+   * @param {number} systemId
+   * @param {import('@game/state/game-state').EncounterOddsState} [gameState]
+   */
   calculateInspectionChance(systemId, gameState = this.state) {
     return this.dangerManager.calculateInspectionChance(systemId, gameState);
   }
@@ -1733,22 +1843,27 @@ export class GameCoordinator {
     return this.dangerManager.getKarma();
   }
 
+  /** @type {DangerManager['setKarma']} */
   setKarma(value) {
     this.dangerManager.setKarma(value);
   }
 
+  /** @type {DangerManager['modifyKarma']} */
   modifyKarma(amount, reason) {
     this.dangerManager.modifyKarma(amount, reason);
   }
 
+  /** @type {DangerManager['getFactionRep']} */
   getFactionRep(faction) {
     return this.dangerManager.getFactionRep(faction);
   }
 
+  /** @type {DangerManager['setFactionRep']} */
   setFactionRep(faction, value) {
     this.dangerManager.setFactionRep(faction, value);
   }
 
+  /** @type {DangerManager['modifyFactionRep']} */
   modifyFactionRep(faction, amount, reason) {
     this.dangerManager.modifyFactionRep(faction, amount, reason);
   }
@@ -1757,6 +1872,7 @@ export class GameCoordinator {
     return this.dangerManager.hasIllegalMissionCargo();
   }
 
+  /** @type {DangerManager['countRestrictedGoods']} */
   countRestrictedGoods(cargo, zone, systemId) {
     return this.dangerManager.countRestrictedGoods(cargo, zone, systemId);
   }
@@ -1765,14 +1881,17 @@ export class GameCoordinator {
     return this.dangerManager.removeRestrictedCargo();
   }
 
+  /** @type {DangerManager['incrementDangerFlag']} */
   incrementDangerFlag(flagName) {
     return this.dangerManager.incrementDangerFlag(flagName);
   }
 
+  /** @type {CombatManager['resolveCombatChoice']} */
   resolveCombatChoice(encounter, choice) {
     return this.combatManager.resolveCombatChoice(encounter, choice);
   }
 
+  /** @type {CombatManager['getCombatOdds']} */
   getCombatOdds(encounter) {
     return this.combatManager.getCombatOdds(encounter);
   }
@@ -1785,18 +1904,22 @@ export class GameCoordinator {
     return this.negotiationManager.getNegotiationOdds();
   }
 
+  /** @type {NegotiationManager['resolveNegotiation']} */
   resolveNegotiation(encounter, choice) {
     return this.negotiationManager.resolveNegotiation(encounter, choice);
   }
 
+  /** @type {InspectionManager['validateInspectionChoice']} */
   validateInspectionChoice(choice) {
     return this.inspectionManager.validateInspectionChoice(choice);
   }
 
+  /** @type {DistressManager['validateDistressChoice']} */
   validateDistressChoice(choice) {
     return this.distressManager.validateDistressChoice(choice);
   }
 
+  /** @type {MechanicalFailureManager['validateMechanicalFailureChoice']} */
   validateMechanicalFailureChoice(failureType, choice) {
     return this.mechanicalFailureManager.validateMechanicalFailureChoice(
       failureType,
@@ -1812,6 +1935,7 @@ export class GameCoordinator {
     return this.distressManager.checkDistressCall();
   }
 
+  /** @type {DistressManager['resolveDistressCallEncounter']} */
   resolveDistressCall(distressCall, choice) {
     return this.distressManager.resolveDistressCallEncounter(
       distressCall,
@@ -1890,14 +2014,17 @@ export class GameCoordinator {
   // MISSION SYSTEM
   // ========================================================================
 
+  /** @type {MissionManager['validateAcceptMission']} */
   validateAcceptMission(mission) {
     return this.missionManager.validateAcceptMission(mission);
   }
 
+  /** @type {MissionManager['acceptMission']} */
   acceptMission(mission) {
     return this.missionManager.acceptMission(mission);
   }
 
+  /** @type {MissionManager['completeMission']} */
   completeMission(missionId) {
     return this.missionManager.completeMission(missionId);
   }
@@ -1914,6 +2041,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {MissionManager['abandonMission']} */
   abandonMission(missionId) {
     return this.missionManager.abandonMission(missionId);
   }
@@ -1922,6 +2050,7 @@ export class GameCoordinator {
     return this.missionManager.checkMissionDeadlines();
   }
 
+  /** @type {ShipManager['removeCargoForMission']} */
   removeCargoForMission(goodType, quantity) {
     return this.shipManager.removeCargoForMission(goodType, quantity);
   }
@@ -1942,18 +2071,22 @@ export class GameCoordinator {
     return this.missionManager.failMissionsDueToCargoLoss();
   }
 
+  /** @type {MissionManager['failMissionById']} */
   failMissionById(missionId, reason) {
     return this.missionManager.failMissionById(missionId, reason);
   }
 
+  /** @type {MissionManager['updatePassengerSatisfaction']} */
   updatePassengerSatisfaction(event) {
     return this.missionManager.updatePassengerSatisfaction(event);
   }
 
+  /** @type {MissionManager['modifyAllPassengerSatisfaction']} */
   modifyAllPassengerSatisfaction(delta) {
     return this.missionManager.modifyAllPassengerSatisfaction(delta);
   }
 
+  /** @type {MissionManager['dismissMissionFailureNotice']} */
   dismissMissionFailureNotice(missionId) {
     return this.missionManager.dismissMissionFailureNotice(missionId);
   }
@@ -1962,14 +2095,17 @@ export class GameCoordinator {
   // EVENT ENGINE
   // ========================================================================
 
+  /** @type {EventEngineManager['registerEvent']} */
   registerEvent(event) {
     return this.eventEngineManager.registerEvent(event);
   }
 
+  /** @type {EventEngineManager['registerEvents']} */
   registerEvents(events) {
     return this.eventEngineManager.registerEvents(events);
   }
 
+  /** @type {OutcomeManager['apply']} */
   applyEncounterOutcome(outcome) {
     return this.outcomeManager.apply(outcome);
   }
@@ -1982,26 +2118,32 @@ export class GameCoordinator {
     this.encounterTriggerManager.endJump();
   }
 
+  /** @type {EncounterTriggerManager['completeJump']} */
   completeJump(systemId) {
     this.encounterTriggerManager.completeJump(systemId);
   }
 
+  /** @type {EventEngineManager['checkEvents']} */
   checkEvents(eventType, context, rng) {
     return this.eventEngineManager.checkEvents(eventType, context, rng);
   }
 
+  /** @type {EventEngineManager['getEventById']} */
   getEventById(id) {
     return this.eventEngineManager.getEventById(id);
   }
 
+  /** @type {EventEngineManager['markFired']} */
   markEventFired(eventId) {
     return this.eventEngineManager.markFired(eventId);
   }
 
+  /** @type {EventEngineManager['setCooldown']} */
   setEventCooldown(eventId, cooldownDays) {
     return this.eventEngineManager.setCooldown(eventId, cooldownDays);
   }
 
+  /** @type {EventEngineManager['setFlag']} */
   setNarrativeFlag(flagName) {
     return this.eventEngineManager.setFlag(flagName);
   }
@@ -2048,6 +2190,7 @@ export class GameCoordinator {
 
   // A teleport is not a jump, so it rolls no arrival encounters or
   // narratives; the dev panel triggers each encounter type directly.
+  /** @type {NavigationManager['updateLocation']} */
   devTeleport(systemId) {
     this.navigationManager.updateLocation(systemId);
   }

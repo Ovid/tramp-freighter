@@ -84,7 +84,7 @@ export class EventSystemManager {
    * Emit event to all registered subscribers
    *
    * @param {string} eventType - Event type to emit
-   * @param {*} data - Event data to pass to subscribers
+   * @param {unknown} [data] - Event data to pass to subscribers
    */
   emit(eventType, data) {
     if (!this.subscribers[eventType]) {

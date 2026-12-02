@@ -327,7 +327,7 @@
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} advanceTime
  *   For emergency patch time penalty
- * @property {function(string): void} updatePassengerSatisfaction
+ * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *   The patch moves time outside the outcome path, so it drops for delay itself
  * @property {function(): void} markDirty
  */
@@ -544,7 +544,7 @@
  * @property {function(): void} endJump
  * @property {function(number): void} completeJump
  *   Call once location and wear are applied; runs the arrival checks
- * @property {function(string): void} updatePassengerSatisfaction
+ * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
@@ -612,7 +612,7 @@
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction
- * @property {function(string): void} updatePassengerSatisfaction
+ * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  * @property {function(): void} markDirty
  */
 

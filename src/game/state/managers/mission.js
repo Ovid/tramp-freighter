@@ -263,7 +263,7 @@ export class MissionManager extends BaseManager {
    * the trip: 'delay', 'combat' or 'low_life_support'. Each passenger cares
    * by their type's weight, so some don't care at all.
    *
-   * @param {'delay'|'combat'|'low_life_support'} event
+   * @param {import('@game/state/game-state').PassengerSatisfactionEvent} event
    */
   updatePassengerSatisfaction(event) {
     const drop = SATISFACTION_DROPS[event];

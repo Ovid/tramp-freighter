@@ -198,6 +198,12 @@ export interface Mission {
   };
 }
 
+/** Something on the trip that passengers mind */
+export type PassengerSatisfactionEvent =
+  | 'delay'
+  | 'combat'
+  | 'low_life_support';
+
 export interface MissionState {
   active: Mission[];
   /** Mission ids */
