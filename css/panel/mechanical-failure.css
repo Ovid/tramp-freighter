@@ -328,37 +328,37 @@
 
 .outcome.success {
   background: rgba(0, 255, 136, 0.1);
-  border-left: 3px solid var(--color-primary);
+  border: 1px solid var(--color-primary);
 }
 
 .outcome.failure {
   background: rgba(255, 107, 107, 0.1);
-  border-left: 3px solid var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 
 .outcome.guaranteed {
   background: rgba(0, 255, 136, 0.15);
-  border-left: 3px solid var(--color-primary);
+  border: 1px solid var(--color-primary);
 }
 
 .outcome.damage {
   background: rgba(255, 107, 107, 0.15);
-  border-left: 3px solid var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 
 .outcome.warning {
   background: rgba(255, 170, 0, 0.1);
-  border-left: 3px solid var(--color-secondary);
+  border: 1px solid var(--color-secondary);
 }
 
 .outcome.critical {
   background: rgba(255, 0, 0, 0.15);
-  border-left: 3px solid var(--color-critical);
+  border: 1px solid var(--color-critical);
 }
 
 .outcome.risk {
   background: rgba(255, 170, 0, 0.15);
-  border-left: 3px solid var(--color-secondary);
+  border: 1px solid var(--color-secondary);
 }
 
 .outcome-label {

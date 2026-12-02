@@ -89,7 +89,7 @@
   font-style: italic;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
-  border-left: 3px solid #ffaa00;
+  border: 1px solid #ffaa00;
   border-radius: 3px;
 }
 
@@ -260,7 +260,7 @@
   margin-bottom: 12px;
   padding: 10px;
   background-color: rgba(255, 170, 0, 0.05);
-  border-left: 3px solid #ffaa00;
+  border: 1px solid #ffaa00;
   border-radius: 3px;
   font-size: var(--font-size-large);
   line-height: 1.4;
@@ -268,7 +268,7 @@
 
 .conditional .option-dialogue {
   background-color: rgba(0, 255, 136, 0.05);
-  border-left-color: #00ff88;
+  border-color: #00ff88;
 }
 
 /* Option Analysis */
@@ -323,12 +323,12 @@
 
 .modifier-display.bonus {
   background-color: rgba(0, 255, 136, 0.1);
-  border-left: 2px solid #00ff88;
+  border: 1px solid #00ff88;
 }
 
 .modifier-display.penalty {
   background-color: rgba(255, 107, 107, 0.1);
-  border-left: 2px solid #ff6b6b;
+  border: 1px solid #ff6b6b;
 }
 
 .modifier-label {
@@ -383,27 +383,27 @@
   padding: 6px 10px;
   border-radius: 3px;
   font-size: var(--font-size-normal);
-  border-left: 3px solid;
+  border: 1px solid;
 }
 
 .outcome.success {
   background-color: rgba(0, 255, 136, 0.1);
-  border-left-color: #00ff88;
+  border-color: #00ff88;
 }
 
 .outcome.failure {
   background-color: rgba(255, 107, 107, 0.1);
-  border-left-color: #ff6b6b;
+  border-color: #ff6b6b;
 }
 
 .outcome.guaranteed {
   background-color: rgba(255, 170, 0, 0.1);
-  border-left-color: #ffaa00;
+  border-color: #ffaa00;
 }
 
 .outcome.warning {
   background-color: rgba(255, 170, 0, 0.15);
-  border-left-color: #ffaa00;
+  border-color: #ffaa00;
   border-style: dashed;
 }
 

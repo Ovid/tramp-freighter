@@ -132,7 +132,7 @@
   text-align: center;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
-  border-left: 3px solid #ffaa00;
+  border: 1px solid #ffaa00;
   border-radius: 3px;
 }
 
@@ -184,16 +184,16 @@
   padding: 10px 12px;
   background-color: rgba(0, 0, 0, 0.3);
   border-radius: 5px;
-  border-left: 3px solid;
+  border: 1px solid;
 }
 
 .cargo-item.legal {
-  border-left-color: #00ff88;
+  border-color: #00ff88;
   background-color: rgba(0, 255, 136, 0.1);
 }
 
 .cargo-item.restricted {
-  border-left-color: #ff6b6b;
+  border-color: #ff6b6b;
   background-color: rgba(255, 107, 107, 0.1);
 }
 
@@ -489,7 +489,7 @@
   gap: 4px;
   padding: 8px;
   background-color: rgba(255, 107, 107, 0.1);
-  border-left: 3px solid #ff6b6b;
+  border: 1px solid #ff6b6b;
   border-radius: 3px;
 }
 
@@ -532,41 +532,41 @@
   gap: 4px;
   padding: 8px 10px;
   border-radius: 5px;
-  border-left: 3px solid;
+  border: 1px solid;
 }
 
 .outcome.base {
-  border-left-color: #00ff88;
+  border-color: #00ff88;
   background-color: rgba(0, 255, 136, 0.1);
 }
 
 .outcome.success {
-  border-left-color: #00ff88;
+  border-color: #00ff88;
   background-color: rgba(0, 255, 136, 0.1);
 }
 
 .outcome.failure {
-  border-left-color: #ff6b6b;
+  border-color: #ff6b6b;
   background-color: rgba(255, 107, 107, 0.1);
 }
 
 .outcome.penalty {
-  border-left-color: #ff6b6b;
+  border-color: #ff6b6b;
   background-color: rgba(255, 107, 107, 0.1);
 }
 
 .outcome.risk {
-  border-left-color: #ffaa00;
+  border-color: #ffaa00;
   background-color: rgba(255, 170, 0, 0.1);
 }
 
 .outcome.guaranteed {
-  border-left-color: #ffffff;
+  border-color: #ffffff;
   background-color: rgba(255, 255, 255, 0.1);
 }
 
 .outcome.combat {
-  border-left-color: #ff0000;
+  border-color: #ff0000;
   background-color: rgba(255, 0, 0, 0.1);
 }
 
