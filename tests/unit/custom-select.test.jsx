@@ -227,8 +227,11 @@ describe('CustomSelect', () => {
       const box = screen.getByRole('textbox', { name: 'Filter' });
       fireEvent.change(box, { target: { value: 'zzz' } });
       expect(screen.getByText('No matches')).toBeTruthy();
+      box.focus();
       fireEvent.keyDown(box, { key: 'Enter' });
       expect(onChange).not.toHaveBeenCalled();
+      // The list stays open, so the box keeps focus for fixing the typo
+      expect(document.activeElement).toBe(box);
     });
 
     const withPointer = (fine) =>

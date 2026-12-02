@@ -186,8 +186,9 @@ export function CustomSelect({
                 // Space, Home and End edit the filter text
                 if ([' ', 'Home', 'End'].includes(e.key)) return;
                 handleKeyDown(e);
-                // The box unmounts when the list closes
-                if (['Enter', 'Escape'].includes(e.key)) {
+                // The box unmounts when the list closes; Enter with no
+                // matches picks nothing, so the list and box stay open
+                if (e.key === 'Escape' || (e.key === 'Enter' && activeId)) {
                   triggerRef.current?.focus();
                 }
               }}
