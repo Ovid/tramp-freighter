@@ -139,8 +139,8 @@ every narrative popup and dialogue node that matters.
 12. "What do you need?" → accept (+5). The HUD shows **"0/5 samples"**.
 13. **Collect samples.** On each dock at a new station ≥ 15 LY from Sol, the
     scanner either finds a sample ("Scanner: Exotic matter detected… [n/5]")
-    or reports "Scanner: No exotic matter here. Odds improve at the next
-    distant station." The base chance is 60%, and each miss adds 20% to the
+    or reports "Scanner: No exotic matter here." (no hint about the odds:
+    gameplay hints are not given automatically). The base chance is 60%, and each miss adds 20% to the
     next scan (so never more than two misses in a row). Docking again at any
     station already scanned shows "Scanner: Already scanned this station."
     Suggested loop from Barnard's (≥ 15 LY stations in **bold**):

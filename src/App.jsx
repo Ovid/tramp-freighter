@@ -219,9 +219,7 @@ export default function App({ devMode = false }) {
       showInfo('Scanner: Already scanned this station.');
     };
     const handleNotFound = () => {
-      showInfo(
-        'Scanner: No exotic matter here. Odds improve at the next distant station.'
-      );
+      showInfo('Scanner: No exotic matter here.');
     };
 
     game.subscribe(EVENT_NAMES.EXOTIC_MATTER_COLLECTED, handleCollected);
