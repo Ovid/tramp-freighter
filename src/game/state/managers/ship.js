@@ -50,7 +50,7 @@ export class ShipManager extends BaseManager {
    * Feature: ship-personality, Property 1: Quirk Assignment
    * Validates: Requirements 1.1, 1.2, 1.3
    *
-   * @param {Function} rng - Random number generator function (default: a fixed seed)
+   * @param {() => number} rng - Random number generator (default: a fixed seed)
    * @returns {string[]} Array of quirk IDs
    */
   assignShipQuirks(rng = seededFallback('ship-quirks')) {

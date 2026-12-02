@@ -1,18 +1,37 @@
 import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 
+/** @typedef {(value: number) => string} EffectLabel */
+/** @typedef {'multiply'|'add'|'flag'} CombineRule */
+/** @typedef {import('@game/state/game-state').ShipEffects} ShipEffects */
+/** @typedef {import('@game/state/game-state').UpgradeDefinition} UpgradeDefinition */
+
+/** @param {number} n */
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 // A multiplier of 0.85 reads as "-15%"
+/** @type {(label: string) => EffectLabel} */
 const percentChange = (label) => (value) =>
   `${label}: ${signed(Math.round((value - 1) * 100))}%`;
 // A chance added to a roll: 0.1 reads as "+10%"
+/** @type {(label: string) => EffectLabel} */
 const percentPoints = (label) => (value) =>
   `${label}: ${signed(Math.round(value * 100))}%`;
+/** @type {(label: string) => EffectLabel} */
 const amount = (label) => (value) => `${label}: ${signed(value)}`;
+
+// Ids come from saves and the UI, so a lookup can miss
+/** @type {Record<string, UpgradeDefinition|undefined>} */
+const UPGRADES = SHIP_CONFIG.UPGRADES;
+/** @type {Record<string, UpgradeDefinition|undefined>} */
+const QUEST_UPGRADES = SHIP_CONFIG.QUEST_UPGRADES;
+/** @type {Record<string, {name: string, effects: ShipEffects}|undefined>} */
+const QUIRKS = SHIP_CONFIG.QUIRKS;
 
 /**
  * Every effect key a quirk or upgrade may use, in display order. `combine`
  * says how values from several installed items fold into one, so that adding
  * a key here is all a new effect needs before game code reads it.
+ *
+ * @type {Record<string, {combine: CombineRule, label: EffectLabel}>}
  */
 export const SHIP_EFFECTS = {
   fuelConsumption: {
@@ -78,10 +97,13 @@ export const SHIP_EFFECTS = {
   },
 };
 
+/** @type {Record<CombineRule, number|boolean>} */
 const IDENTITY = { multiply: 1, add: 0, flag: false };
+// Multiply and add keys hold numbers, so Number() leaves their values as they are
+/** @type {Record<CombineRule, (a: number|boolean, b: number|boolean) => number|boolean>} */
 const FOLD = {
-  multiply: (a, b) => a * b,
-  add: (a, b) => a + b,
+  multiply: (a, b) => Number(a) * Number(b),
+  add: (a, b) => Number(a) + Number(b),
   flag: (a, b) => a || Boolean(b),
 };
 
@@ -90,14 +112,10 @@ const FOLD = {
  * but are still real installed upgrades.
  *
  * @param {string} upgradeId
- * @returns {Object|null}
+ * @returns {UpgradeDefinition|null}
  */
 export function getUpgradeDefinition(upgradeId) {
-  return (
-    SHIP_CONFIG.UPGRADES[upgradeId] ||
-    SHIP_CONFIG.QUEST_UPGRADES[upgradeId] ||
-    null
-  );
+  return UPGRADES[upgradeId] || QUEST_UPGRADES[upgradeId] || null;
 }
 
 /**
@@ -107,14 +125,14 @@ export function getUpgradeDefinition(upgradeId) {
  * @param {string} key - A SHIP_EFFECTS key
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
- * @returns {Array<{id: string, kind: 'quirk'|'upgrade', name: string, value: *}>}
+ * @returns {Array<{id: string, kind: 'quirk'|'upgrade', name: string, value: number|boolean}>}
  */
 export function getShipEffectSources(key, quirks, upgrades) {
   const items = [
     ...(quirks ?? []).map((id) => ({
       id,
       kind: /** @type {const} */ ('quirk'),
-      def: SHIP_CONFIG.QUIRKS[id],
+      def: QUIRKS[id],
     })),
     ...(upgrades ?? []).map((id) => ({
       id,
@@ -122,14 +140,12 @@ export function getShipEffectSources(key, quirks, upgrades) {
       def: getUpgradeDefinition(id),
     })),
   ];
-  return items
-    .filter(({ def }) => def?.effects?.[key] !== undefined)
-    .map(({ id, kind, def }) => ({
-      id,
-      kind,
-      name: def.name,
-      value: def.effects[key],
-    }));
+  return items.flatMap(({ id, kind, def }) => {
+    const value = def?.effects?.[key];
+    return def && value !== undefined
+      ? [{ id, kind, name: def.name, value }]
+      : [];
+  });
 }
 
 /**
@@ -170,12 +186,17 @@ export function getLuckyNegateChance(quirks, upgrades, karma) {
  * One display line per effect, in catalogue order. `keys` narrows the list,
  * such as to the effects that matter in combat.
  *
- * @param {Object} effects - A quirk or upgrade `effects` object
+ * @param {Record<string, number|boolean>|undefined} effects - A quirk or
+ *   upgrade `effects` object
  * @param {string[]} [keys] - Catalogue keys to include
  * @returns {string[]}
  */
 export function formatShipEffects(effects, keys = Object.keys(SHIP_EFFECTS)) {
-  return keys
-    .filter((key) => effects?.[key] !== undefined)
-    .map((key) => SHIP_EFFECTS[key].label(effects[key]));
+  return keys.flatMap((key) => {
+    const value = effects?.[key];
+    // Flag keys are the only booleans, and their labels ignore the value
+    return value === undefined
+      ? []
+      : [SHIP_EFFECTS[key].label(/** @type {number} */ (value))];
+  });
 }

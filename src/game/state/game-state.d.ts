@@ -120,6 +120,19 @@ export interface NPCState {
   repGainsClaimed?: string[];
 }
 
+/** Values are numbers, except flag effects, which are booleans */
+export type ShipEffects = Record<string, number | boolean>;
+
+/** A shop or quest upgrade, as defined in SHIP_CONFIG */
+export interface UpgradeDefinition {
+  name: string;
+  description: string;
+  effects: ShipEffects;
+  tradeoff: string;
+  /** Quest upgrades are not sold, so have no price */
+  cost?: number;
+}
+
 /** A character, as defined in npc-data.js */
 export interface NPCDefinition {
   id: string;

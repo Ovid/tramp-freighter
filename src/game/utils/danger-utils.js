@@ -8,6 +8,12 @@ import {
 } from '@game/constants.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+
+// Unknown threat levels escalate from the default
+/** @type {Record<string, string|undefined>} */
+const ESCALATION = THREAT_ESCALATION;
+
 /**
  * Calculate karma modifier for success rates.
  * Karma provides a hidden +-5% modifier at extreme values.
@@ -22,7 +28,7 @@ export function calculateKarmaModifier(karma) {
 /**
  * Determine pirate threat level based on game state.
  *
- * @param {Object} gameState - Game state with ship.cargo, ship.hull, player.factions.outlaws
+ * @param {{ship: {cargo: CargoStack[], hull: number}, player: {factions: Record<string, number>}}} gameState
  * @returns {string} 'dangerous' | 'strong' | 'moderate' | 'weak'
  */
 export function determineThreatLevel(gameState) {
@@ -43,16 +49,16 @@ export function determineThreatLevel(gameState) {
  * Returns a copy of a pirate encounter one threat tier stronger, carrying the
  * failed-negotiation strength modifier. The original is not modified.
  *
- * @param {Object} encounter - Pirate encounter with optional threatLevel
- * @returns {Object}
+ * @template {{threatLevel?: string}} E
+ * @param {E} encounter - Pirate encounter with optional threatLevel
+ * @returns {E & {threatLevel: string, strengthModifier: number}}
  */
 export function escalateEncounter(encounter) {
   const current = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
   return {
     ...encounter,
     threatLevel:
-      THREAT_ESCALATION[current] ??
-      THREAT_ESCALATION[THREAT_ESCALATION_DEFAULT],
+      ESCALATION[current] ?? THREAT_ESCALATION[THREAT_ESCALATION_DEFAULT],
     strengthModifier:
       NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE,
   };
@@ -61,7 +67,7 @@ export function escalateEncounter(encounter) {
 /**
  * Determine inspection severity based on game state.
  *
- * @param {Object} gameState - Game state with ship.cargo, ship.hiddenCargo, player.factions.authorities
+ * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: Record<string, number>}}} gameState
  * @returns {string} 'thorough' | 'routine'
  */
 export function determineInspectionSeverity(gameState) {

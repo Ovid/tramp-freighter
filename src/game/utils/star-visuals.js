@@ -36,7 +36,8 @@ export function getStarVisuals(type) {
   }
 
   const mainClass = type.charAt(0).toUpperCase();
-  const { color, radius } =
-    STAR_VISUALS_BY_CLASS[mainClass] ?? STAR_VISUALS_FALLBACK;
+  /** @type {Record<string, {color: string, radius: number}|undefined>} */
+  const byClass = STAR_VISUALS_BY_CLASS;
+  const { color, radius } = byClass[mainClass] ?? STAR_VISUALS_FALLBACK;
   return { color, radius };
 }

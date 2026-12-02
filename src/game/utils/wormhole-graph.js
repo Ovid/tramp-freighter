@@ -6,24 +6,38 @@ import {
   calculateDistanceBetween,
 } from '@game/utils/navigation-formulas.js';
 
+/**
+ * @typedef {object} WormholeGraph
+ * @property {Map<number, Set<number>>} adjacencyMap
+ * @property {Map<string, {hops: number, path: number[]}>} shortestPaths
+ * @property {Map<number, string>} starNameMap
+ * @property {Map<number, import('@game/state/game-state').StarSystem>} starByIdMap
+ */
+
 // Lazy-initialized cache — built once on first access, never recomputed
-let adjacencyMap = null;
-let shortestPaths = null;
-let starNameMap = null;
-let starByIdMap = null;
+/** @type {WormholeGraph|null} */
+let graph = null;
 
 /**
  * Build a Map<systemId, Set<systemId>> from the static wormhole pair array.
  * Each pair is bidirectional.
  */
 function buildAdjacencyMap() {
+  /** @type {Map<number, Set<number>>} */
   const map = new Map();
+  /** @param {number} id */
+  const neighbours = (id) => {
+    let set = map.get(id);
+    if (!set) {
+      set = new Set();
+      map.set(id, set);
+    }
+    return set;
+  };
 
   for (const [a, b] of WORMHOLE_DATA) {
-    if (!map.has(a)) map.set(a, new Set());
-    if (!map.has(b)) map.set(b, new Set());
-    map.get(a).add(b);
-    map.get(b).add(a);
+    neighbours(a).add(b);
+    neighbours(b).add(a);
   }
 
   return map;
@@ -33,6 +47,7 @@ function buildAdjacencyMap() {
  * Build a Map<systemId, string> for fast name lookups from STAR_DATA.
  */
 function buildStarNameMap() {
+  /** @type {Map<number, string>} */
   const map = new Map();
   for (const star of STAR_DATA) {
     map.set(star.id, star.name);
@@ -46,20 +61,30 @@ function buildStarNameMap() {
  *
  * Returns Map<"fromId-toId", { hops, path }>
  * where path is an array of system IDs from source to destination.
+ *
+ * @param {Map<number, Set<number>>} adjMap
+ * @returns {WormholeGraph['shortestPaths']}
  */
 function buildShortestPaths(adjMap) {
+  /** @type {WormholeGraph['shortestPaths']} */
   const paths = new Map();
   const nodes = Array.from(adjMap.keys());
 
   for (const source of nodes) {
     // BFS from source
-    const visited = new Map(); // systemId -> { hops, parent }
+    /** @type {Map<number, {hops: number, parent: number|null}>} */
+    const visited = new Map();
     visited.set(source, { hops: 0, parent: null });
     const queue = [source];
 
-    while (queue.length > 0) {
-      const current = queue.shift();
-      const currentHops = visited.get(current).hops;
+    // Every queued node was visited first, so the lookups below can't miss
+    for (
+      let current = queue.shift();
+      current !== undefined;
+      current = queue.shift()
+    ) {
+      const currentHops = /** @type {{hops: number}} */ (visited.get(current))
+        .hops;
       const neighbors = adjMap.get(current);
 
       if (!neighbors) continue;
@@ -77,10 +102,11 @@ function buildShortestPaths(adjMap) {
       if (dest === source) continue;
 
       const path = [];
+      /** @type {number|null} */
       let node = dest;
       while (node !== null) {
         path.push(node);
-        node = visited.get(node).parent;
+        node = /** @type {{parent: number|null}} */ (visited.get(node)).parent;
       }
       path.reverse();
 
@@ -94,8 +120,11 @@ function buildShortestPaths(adjMap) {
 /**
  * Calculate total travel days along a path of system IDs.
  * Falls back to MIN_JUMP_DAYS per hop if star coordinate data is missing.
+ *
+ * @param {number[]} path
  */
 function calculatePathTravelDays(path) {
+  const { starByIdMap } = getGraph();
   let totalDays = 0;
   for (let i = 0; i < path.length - 1; i++) {
     const from = starByIdMap.get(path[i]);
@@ -110,15 +139,21 @@ function calculatePathTravelDays(path) {
 }
 
 /**
- * Ensure the cache is initialized. Called lazily on first API access.
+ * The graph, built on first API access.
+ *
+ * @returns {WormholeGraph}
  */
-function ensureInitialized() {
-  if (adjacencyMap === null) {
-    adjacencyMap = buildAdjacencyMap();
-    shortestPaths = buildShortestPaths(adjacencyMap);
-    starNameMap = buildStarNameMap();
-    starByIdMap = new Map(STAR_DATA.map((s) => [s.id, s]));
+function getGraph() {
+  if (graph === null) {
+    const adjacencyMap = buildAdjacencyMap();
+    graph = {
+      adjacencyMap,
+      shortestPaths: buildShortestPaths(adjacencyMap),
+      starNameMap: buildStarNameMap(),
+      starByIdMap: new Map(STAR_DATA.map((s) => [s.id, s])),
+    };
   }
+  return graph;
 }
 
 /**
@@ -128,7 +163,7 @@ function ensureInitialized() {
  * @returns {number[]} Array of connected system IDs
  */
 export function getConnectedSystems(systemId) {
-  ensureInitialized();
+  const { adjacencyMap } = getGraph();
   const neighbors = adjacencyMap.get(systemId);
   return neighbors ? Array.from(neighbors) : [];
 }
@@ -142,7 +177,7 @@ export function getConnectedSystems(systemId) {
  *   null if no path exists between the systems
  */
 export function getShortestPath(fromId, toId) {
-  ensureInitialized();
+  const { starNameMap, shortestPaths } = getGraph();
 
   // Same system — zero-hop path
   if (fromId === toId) {
@@ -171,11 +206,12 @@ export function getShortestPath(fromId, toId) {
  *   Array sorted by hopCount ascending, then systemId ascending
  */
 export function getReachableSystems(systemId, maxHops) {
-  ensureInitialized();
+  const { adjacencyMap, shortestPaths } = getGraph();
 
   if (maxHops <= 0) return [];
   if (!adjacencyMap.has(systemId)) return [];
 
+  /** @type {{ systemId: number, hopCount: number, travelDays: number }[]} */
   const result = [];
 
   // Scan all pre-computed paths from this source
@@ -201,16 +237,14 @@ export function getReachableSystems(systemId, maxHops) {
  * Allows tests to re-initialize with mocked data.
  */
 export function _resetCacheForTesting() {
-  adjacencyMap = null;
-  shortestPaths = null;
-  starNameMap = null;
-  starByIdMap = null;
+  graph = null;
 }
 
 /**
  * Gameplay targets (rumors, events) must be reachable by lane.
  * See paad/adrs/0002-gameplay-targets-wormhole-connected-systems.md.
  */
+/** @param {number} systemId */
 export function isWormholeConnected(systemId) {
   return getConnectedSystems(systemId).length > 0;
 }

@@ -432,11 +432,14 @@ const bonus = (name, value) => ({ name, value, type: 'bonus' });
 const penalty = (name, value) => ({ name, value, type: 'penalty' });
 // One breakdown line per item, named the way the odds panel always has
 /** @param {ReturnType<typeof getShipEffectSources>[number]} s */
-const sourceModifier = (s) =>
-  (s.value >= 0 ? bonus : penalty)(
+const sourceModifier = (s) => {
+  // Combat odds keys are all add keys, so their values are numbers
+  const value = Number(s.value);
+  return (value >= 0 ? bonus : penalty)(
     `${s.name} ${s.kind === 'quirk' ? 'Quirk' : 'Upgrade'}`,
-    s.value
+    value
   );
+};
 
 /**
  * Apply the modifiers every combat option shares (karma, escalated
