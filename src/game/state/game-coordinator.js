@@ -2283,11 +2283,11 @@ export class GameCoordinator {
   }
 
   getEpilogueData() {
-    return generateEpilogue(this.state);
+    return generateEpilogue(this.requireState());
   }
 
   getEpilogueStats() {
-    return generateStats(this.state);
+    return generateStats(this.requireState());
   }
 
   markVictory() {

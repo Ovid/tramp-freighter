@@ -54,6 +54,11 @@ export const NEWS_SNIPPETS = [
 ];
 
 /**
+ * @typedef {{id: string, content: {text: string[], speaker: null, art: string,
+ *   mood: string, choices: Array<{text: string, nextEvent?: NewsStep}>}}} NewsStep
+ */
+
+/**
  * Builds a broadcast of distinct snippets as a chain of steps. "Keep
  * listening." carries the next step inline as `nextEvent`, so the panel can
  * play a chain that exists only for this broadcast.
@@ -91,6 +96,9 @@ export function buildNewsBroadcast(rng) {
         choices,
       },
     };
-  }, /** @type {Object | null} */ (null));
+  }, /** @type {NewsStep | null} */ (null));
+  if (!first) {
+    throw new Error('A news broadcast needs at least one snippet');
+  }
   return first.content;
 }
