@@ -9,6 +9,8 @@ const STRICT_PATHS = [
   'src/components/',
   'src/context/',
   'src/error-reporting.js',
+  'src/features/cargo-storage/',
+  'src/features/cargo/',
   'src/features/danger/',
   'src/features/dev-admin/',
   'src/features/endgame/',
