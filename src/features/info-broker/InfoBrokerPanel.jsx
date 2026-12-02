@@ -88,6 +88,7 @@ export function InfoBrokerPanel({ onClose }) {
     setValidationClass('info');
   };
 
+  /** @param {number} systemId */
   const handlePurchaseIntelligence = (systemId) => {
     const intelligenceOutcome = purchaseIntelligence(
       systemId,
@@ -107,6 +108,10 @@ export function InfoBrokerPanel({ onClose }) {
     setValidationClass('info');
   };
 
+  /**
+   * @param {string} tabName
+   * @param {boolean} [focusTab]
+   */
   const handleTabSwitch = (tabName, focusTab = false) => {
     setActiveTab(tabName);
     // Clear validation message when switching tabs
@@ -118,6 +123,7 @@ export function InfoBrokerPanel({ onClose }) {
     }
   };
 
+  /** @param {import('react').KeyboardEvent} e */
   const handleTabKeyDown = (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -126,6 +132,7 @@ export function InfoBrokerPanel({ onClose }) {
     }
   };
 
+  /** @param {import('@game/state/game-state').IntelligenceListing} option */
   const renderIntelligenceItem = (option) => {
     const baseCost = option.cost;
     const finalCost = getIntelligenceCost(
