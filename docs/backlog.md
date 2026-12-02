@@ -828,3 +828,19 @@ Possible fix: `SystemPanel` reads `getShipEffect('eventVisibility', ...)`;
 upgrades) < 1` (it needs the quirks passed in).
 
 Found during agentic review of the `ovid/effects` branch.
+
+## The pirate Intel Offer option can never appear
+
+`NegotiationPanel.jsx` shows the Intel Offer choice only when
+`useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED)` returns a non-empty object.
+Nothing writes `state.world.intelligence` and nothing emits
+`INTELLIGENCE_CHANGED`, so the panel always gets `{}` from the
+`event-state-map.js` extractor. The resolver, `resolveIntelOffer` in
+`negotiation.js`, separately requires `world.flags.hasPriorIntel`, which
+nothing sets either. The option is unreachable end to end.
+
+Possible fix: decide what "having intel" means (for example, a purchase from
+the information broker), set one flag for it, and have both the panel and
+the resolver read that flag. Or remove the option.
+
+Found while typing `event-state-map.js`.
