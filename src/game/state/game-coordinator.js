@@ -2042,36 +2042,29 @@ export class GameCoordinator {
    * Resolve encounter based on type and choice
    * Routes to appropriate specific resolution method
    *
-   * @param {{type: string, encounter: unknown}} encounterData - Full
-   *   encounter data from event; type says what encounter holds
+   * @param {import('@game/state/game-state').EncounterData} encounterData -
+   *   Full encounter data from event
    * @param {string} choice - Player's choice
    */
   resolveEncounter(encounterData, choice) {
-    const { type, encounter } = encounterData;
-
-    switch (type) {
+    switch (encounterData.type) {
       case 'pirate':
-        return this.resolvePirateEncounter(
-          /** @type {import('@game/state/game-state').PirateEncounter} */ (
-            encounter
-          ),
-          choice
-        );
+        return this.resolvePirateEncounter(encounterData.encounter, choice);
       case 'inspection':
         return this.resolveInspection(choice, this.getState());
       case 'mechanical_failure':
         return this.resolveMechanicalFailure(
-          /** @type {{type: string}} */ (encounter).type,
+          encounterData.encounter.type,
           choice,
           this.getState()
         );
       case 'distress_call':
-        return this.resolveDistressCall(
-          /** @type {object} */ (encounter),
-          choice
-        );
+        return this.resolveDistressCall(encounterData.encounter, choice);
       default:
-        throw new Error(`Unknown encounter type: ${type}`);
+        // Payloads from tests and the dev panel are not type-checked
+        throw new Error(
+          `Unknown encounter type: ${/** @type {{type: unknown}} */ (encounterData).type}`
+        );
     }
   }
 

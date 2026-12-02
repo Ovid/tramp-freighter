@@ -556,6 +556,36 @@ export interface PirateEncounter {
   strengthModifier?: number;
 }
 
+export interface InspectionEncounter {
+  id: string;
+  type: 'inspection';
+  systemId: number;
+  severity: string;
+}
+
+export interface MechanicalFailureEncounter {
+  id: string;
+  type: import('@game/state/managers/mechanical-failure.js').MechanicalFailure['type'];
+  systemId: number;
+  /** The failing system's condition */
+  severity: number;
+  luckyNegated: boolean;
+}
+
+export interface DistressCall {
+  id: string;
+  type: string;
+  description: string;
+  options: string[];
+}
+
+/** The ENCOUNTER_TRIGGERED payload; `type` says what `encounter` holds */
+export type EncounterData =
+  | { type: 'pirate'; encounter: PirateEncounter }
+  | { type: 'inspection'; encounter: InspectionEncounter }
+  | { type: 'mechanical_failure'; encounter: MechanicalFailureEncounter }
+  | { type: 'distress_call'; encounter: DistressCall };
+
 export interface QuestRewards {
   credits?: number;
   /** NPC id to reputation gained */

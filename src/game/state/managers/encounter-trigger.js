@@ -19,6 +19,7 @@ import { BaseManager } from './base-manager.js';
  * A jump's context also carries the rolls behind its certain-or-impossible
  * mechanical and distress chances, for the encounter payload.
  * @typedef {import('@game/state/game-state').EventContext & {
+ *   system: number,
  *   mechanicalResult?: import('@game/state/managers/mechanical-failure.js').MechanicalFailure|null,
  *   distressResult?: ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>,
  * }} TriggerContext
@@ -232,7 +233,7 @@ export class EncounterTriggerManager extends BaseManager {
    *
    * @param {EventDefinition} event - Danger event
    * @param {TriggerContext} context - Jump context from buildJumpContext
-   * @returns {{type: string, encounter: Record<string, unknown>|null|undefined}|null}
+   * @returns {import('@game/state/game-state').EncounterData|null}
    */
   generateEncounter(event, context) {
     const state = this.capabilities.getState();

@@ -18,7 +18,7 @@ export class DistressManager extends BaseManager {
   /**
    * Check for distress call encounters during jump
    *
-   * @returns {{id: string, type: string, description: string, options: string[]}|null}
+   * @returns {import('@game/state/game-state').DistressCall|null}
    *   The distress call, or null if no encounter
    */
   checkDistressCall() {

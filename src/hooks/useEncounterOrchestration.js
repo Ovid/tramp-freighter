@@ -10,9 +10,7 @@ const ENCOUNTER_FAILED_MESSAGE =
   'Something went wrong with this encounter, so it has been dismissed.';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
-// The trigger emits an untyped encounter that the resolvers read as a
-// specific kind (a PirateEncounter for combat), so it stays loose here
-/** @typedef {{type: string, encounter: *}} EncounterData */
+/** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
 /**
  * Why combat started other than by choice: a failed negotiation or a failed flee
  * @typedef {{escalated: true, fleeAttemptFailed?: undefined}
@@ -162,14 +160,18 @@ export function useEncounterOrchestration(
     try {
       // Route combat/negotiation sub-choices to their specific resolvers
       let outcome;
-      if (encounterPhase === 'combat') {
+      // Only a pirate encounter has combat and negotiation phases
+      if (encounterPhase === 'combat' && currentEncounter.type === 'pirate') {
         // 'flee' from combat/negotiation sub-panels maps to evasive maneuvers
         const combatChoice = choice === 'flee' ? 'evasive' : choice;
         outcome = game.resolveCombatChoice(
           currentEncounter.encounter,
           combatChoice
         );
-      } else if (encounterPhase === 'negotiation') {
+      } else if (
+        encounterPhase === 'negotiation' &&
+        currentEncounter.type === 'pirate'
+      ) {
         if (choice === 'flee') {
           // Breaking off negotiation to flee triggers evasive maneuvers
           outcome = game.resolveCombatChoice(
@@ -231,7 +233,10 @@ export function useEncounterOrchestration(
   };
 
   const handleOutcomeContinue = () => {
-    if (encounterPhase === 'escalated_combat' && currentEncounter) {
+    if (
+      encounterPhase === 'escalated_combat' &&
+      currentEncounter?.type === 'pirate'
+    ) {
       // Transition from negotiation failure to encounter panel with negotiate disabled
       setCurrentEncounter({
         ...currentEncounter,
