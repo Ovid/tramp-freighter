@@ -1,15 +1,17 @@
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/constants.js';
+import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
-import { formatCombatHullEffect } from '@features/upgrades/upgradesUtils.js';
 
-const renderCombatHullEffect = (id) => {
-  const text = formatCombatHullEffect(id);
-  return text && <div className="quirk-effect">{text}</div>;
-};
+const renderEffects = (effects) =>
+  formatShipEffects(effects).map((line) => (
+    <div className="quirk-effect" key={line}>
+      {line}
+    </div>
+  ));
 
 /**
  * ShipStatusPanel - React component for displaying ship status
@@ -76,10 +78,7 @@ export function ShipStatusPanel({ onClose }) {
           <span className="quirk-name">{quirk.name}</span>
         </div>
         <div className="quirk-description">{quirk.description}</div>
-        {quirk.effectLabel && (
-          <div className="quirk-effect">{quirk.effectLabel}</div>
-        )}
-        {renderCombatHullEffect(quirkId)}
+        {renderEffects(quirk.effects)}
         <div className="quirk-flavor">{quirk.flavor}</div>
       </div>
     );
@@ -108,7 +107,7 @@ export function ShipStatusPanel({ onClose }) {
           <span className="quirk-name">{upgrade.name}</span>
         </div>
         <div className="quirk-description">{upgrade.description}</div>
-        {renderCombatHullEffect(upgradeId)}
+        {renderEffects(upgrade.effects)}
         {upgrade.tradeoff && (
           <div className="quirk-flavor">Tradeoff: {upgrade.tradeoff}</div>
         )}

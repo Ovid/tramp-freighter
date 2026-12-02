@@ -1,7 +1,10 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants';
-import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
+import {
+  formatShipEffects,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -11,7 +14,6 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   calculateCreditsAfterPurchase,
-  formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
 } from './upgradesUtils';
@@ -78,7 +80,7 @@ export function UpgradesPanel({ onClose }) {
     const upgrade = getUpgradeDefinition(upgradeId);
     if (!upgrade) return null;
 
-    const effectsText = formatUpgradeEffects(upgrade.effects, upgradeId);
+    const effectsText = formatShipEffects(upgrade.effects);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
     const validation = validateUpgradePurchase(upgradeId);
 
@@ -153,7 +155,7 @@ export function UpgradesPanel({ onClose }) {
     const upgrade = SHIP_CONFIG.UPGRADES[pendingUpgradeId];
     if (!upgrade) return null;
 
-    const effectsText = formatUpgradeEffects(upgrade.effects, pendingUpgradeId);
+    const effectsText = formatShipEffects(upgrade.effects);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
     const creditsAfter = calculateCreditsAfterPurchase(
       pendingUpgradeId,

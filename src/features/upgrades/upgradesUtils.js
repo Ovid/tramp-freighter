@@ -1,79 +1,14 @@
 /**
  * Upgrades Utility Functions
  *
- * Pure functions for upgrade display and calculations. Whether a purchase
+ * Pure functions for upgrade calculations. Effect lines come from
+ * formatShipEffects in the ship effect catalogue. Whether a purchase
  * is allowed is the game's call (validateUpgradePurchase).
  * These functions are separated from React components for testability
  * and reusability.
  */
 
 import { SHIP_CONFIG } from '@game/constants.js';
-import {
-  formatShipEffects,
-  getUpgradeDefinition,
-} from '@game/utils/ship-effects.js';
-
-/**
- * Combat hull damage change a quirk or upgrade gives, read from the ship
- * effect catalogue that combat resolution applies.
- *
- * @param {string} id - Quirk or upgrade id
- * @returns {string|null} e.g. "Combat hull damage: -25%", or null if none
- */
-export function formatCombatHullEffect(id) {
-  const def = SHIP_CONFIG.QUIRKS[id] ?? getUpgradeDefinition(id);
-  return formatShipEffects(def?.effects, ['combatHullDamage'])[0] ?? null;
-}
-
-/**
- * Formats upgrade effects for display.
- *
- * Converts effect object into human-readable strings.
- *
- * @param {Object} effects - Upgrade effects object
- * @param {string} [upgradeId] - Adds the upgrade's combat hull damage line
- * @returns {string[]} Array of formatted effect strings
- */
-export function formatUpgradeEffects(effects, upgradeId) {
-  const formatted = [];
-
-  // Helper to format reduction/increase effects (multipliers)
-  const formatReduction = (label, multiplier) => {
-    const percent = Math.round((1 - multiplier) * 100);
-    if (percent > 0) {
-      return `${label}: -${percent}%`;
-    } else if (percent < 0) {
-      return `${label}: +${Math.abs(percent)}%`;
-    }
-    return null;
-  };
-
-  for (const [attr, value] of Object.entries(effects)) {
-    if (attr === 'fuelCapacity') {
-      formatted.push(`Fuel capacity: ${value}%`);
-    } else if (attr === 'cargoCapacity') {
-      formatted.push(`Cargo capacity: ${value} units`);
-    } else if (attr === 'hiddenCargoCapacity') {
-      formatted.push(`Hidden cargo: ${value} units`);
-    } else if (attr === 'fuelConsumption') {
-      const text = formatReduction('Fuel consumption', value);
-      if (text) formatted.push(text);
-    } else if (attr === 'hullDegradation') {
-      const text = formatReduction('Hull degradation', value);
-      if (text) formatted.push(text);
-    } else if (attr === 'lifeSupportDrain') {
-      const text = formatReduction('Life support drain', value);
-      if (text) formatted.push(text);
-    } else if (attr === 'eventVisibility') {
-      formatted.push('See economic events in connected systems');
-    }
-  }
-
-  const combatHull = formatCombatHullEffect(upgradeId);
-  if (combatHull) formatted.push(combatHull);
-
-  return formatted;
-}
 
 /**
  * Gets available (unpurchased) upgrades.

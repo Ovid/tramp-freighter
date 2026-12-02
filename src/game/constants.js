@@ -218,7 +218,6 @@ export const SHIP_CONFIG = {
         hiddenCargoDiscovery: 0.7, // 0.7x chance inspectors find hidden cargo
         dumpCargoFuel: 5, // Extra fuel to force the hatch for Dump Cargo
       },
-      effectLabel: '+10% loading time, -5% theft risk',
       flavor: "You've learned to kick it in just the right spot.",
     },
     hot_thruster: {
@@ -228,7 +227,6 @@ export const SHIP_CONFIG = {
         fuelConsumption: 1.05, // +5% fuel use
         evasiveChance: 0.1, // +10% evasive maneuvers chance
       },
-      effectLabel: '+5% fuel consumption',
       flavor: "The engineers say it's 'within tolerances.' Barely.",
     },
     sensitive_sensors: {
@@ -239,7 +237,6 @@ export const SHIP_CONFIG = {
         distressChance: 0.05, // +5% distress call chance
         salvageChance: 1.5, // 1.5x jump salvage chance
       },
-      effectLabel: '+15% salvage detection, +10% false alarms',
       flavor: "You've learned to tell the difference. Mostly.",
     },
     cramped_quarters: {
@@ -248,7 +245,6 @@ export const SHIP_CONFIG = {
       effects: {
         lifeSupportDrain: 0.9, // -10% drain
       },
-      effectLabel: '-10% life support drain',
       flavor: "At least you don't have to share.",
     },
     lucky_ship: {
@@ -257,7 +253,6 @@ export const SHIP_CONFIG = {
       effects: {
         luckyNegate: 0.05, // Base chance; karma shifts it
       },
-      effectLabel: '+5% chance to negate bad events',
       flavor: 'Knock on hull plating.',
     },
     fuel_sipper: {
@@ -266,7 +261,6 @@ export const SHIP_CONFIG = {
       effects: {
         fuelConsumption: 0.85, // -15% fuel use
       },
-      effectLabel: '-15% fuel consumption',
       flavor: 'One of the few things that actually works better than spec.',
     },
     leaky_seals: {
@@ -276,7 +270,6 @@ export const SHIP_CONFIG = {
         hullDegradation: 1.5, // +50% hull damage
         combatHullDamage: 1.1, // +10% combat hull damage
       },
-      effectLabel: '+50% hull degradation',
       flavor: "You can hear the whistle when you're in the cargo bay.",
     },
     smooth_talker: {
@@ -285,7 +278,6 @@ export const SHIP_CONFIG = {
       effects: {
         npcRepGain: 1.05, // +5% reputation gains
       },
-      effectLabel: '+5% reputation gains',
       flavor: 'People remember this ship. Usually fondly.',
     },
   },
