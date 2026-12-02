@@ -6,6 +6,7 @@ import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/constants';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
+import { eventTimeLeft } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
@@ -17,7 +18,6 @@ import { Modal } from '@components/Modal';
 import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
-import { eventTimeLeft } from '@features/trade/tradeUtils.js';
 
 /** Lists every star in a multi-star system; renders nothing for a lone star. */
 function SystemStars({ star, starData }) {

@@ -10,6 +10,7 @@ import {
 } from '@game/constants.js';
 import {
   capitalizeFirst,
+  eventTimeLeft,
   formatCargoDisplayName,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
@@ -27,7 +28,6 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   calculateProfit,
-  eventTimeLeft,
   formatCargoAge,
   formatProfitText,
 } from './tradeUtils';
