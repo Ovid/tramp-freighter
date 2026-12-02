@@ -3,6 +3,13 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+/** @typedef {import('@game/state/game-state').GameState} GameState */
+
+// Event names arrive as plain strings, and direct-data events have no entry
+/** @type {Record<string, ((state: GameState) => unknown) | undefined>} */
+const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
+
 /**
  * Custom hook for subscribing to GameCoordinator events.
  *
@@ -45,9 +52,9 @@ export function useGameEvent(eventName) {
  * unchanged value causes no re-render, which means a change made only below
  * the top level is not caught there.
  *
- * @param {Object} game - GameCoordinator
+ * @param {GameCoordinator} game
  * @param {string} eventName - Event name
- * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): any}}
+ * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): unknown}}
  */
 function createEventStore(game, eventName) {
   let value = readCurrent(game, eventName);
@@ -55,6 +62,7 @@ function createEventStore(game, eventName) {
   return {
     getSnapshot: () => value,
     subscribe(onStoreChange) {
+      /** @param {unknown} data */
       const listener = (data) => {
         value = data;
         onStoreChange();
@@ -76,9 +84,9 @@ function createEventStore(game, eventName) {
  * Read an event's current value as a top-level copy, so the first value
  * behaves like every emitted payload and never changes under a render.
  *
- * @param {Object} game - GameCoordinator
+ * @param {GameCoordinator} game
  * @param {string} eventName - Event name
- * @returns {any} Copied value, or the value itself for primitives and null
+ * @returns {unknown} Copied value, or the value itself for primitives and null
  */
 function readCurrent(game, eventName) {
   const value = extractStateForEvent(eventName, game.getState());
@@ -120,8 +128,8 @@ function shallowEqual(a, b) {
  * Once game is initialized, fails loudly if state is incomplete to expose bugs.
  *
  * @param {string} eventName - Event name
- * @param {Object} state - Full game state
- * @returns {any} Extracted state value for the event, or null if not initialized
+ * @param {GameState|null} state - Full game state
+ * @returns {unknown} Extracted state value for the event, or null if not initialized
  * @throws {Error} If state is initialized but missing required properties
  * @private
  */
@@ -134,7 +142,7 @@ function extractStateForEvent(eventName, state) {
   if (!state.dialogue)
     throw new Error('Invalid game state: dialogue object missing');
 
-  const extractor = EVENT_STATE_MAP[eventName];
+  const extractor = EXTRACTOR_BY_EVENT[eventName];
   if (extractor) return extractor(state);
   return null; // Direct-data events (encounter, narrative, etc.)
 }
