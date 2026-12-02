@@ -170,7 +170,11 @@ export interface Mission {
   type: string;
   title: string;
   description?: string;
+  /** Who posted a generated job: 'station_master' or 'passenger' */
+  giver?: string;
   giverSystem?: number;
+  /** Wormhole jumps from the giver system to the destination */
+  hopCount?: number;
   deadlineDay?: number;
   source?: string;
   templateId?: string;
@@ -202,7 +206,7 @@ export interface Mission {
     };
   };
   /** Favor missions set null rather than omitting it */
-  missionCargo?: { good: string; quantity: number } | null;
+  missionCargo?: { good: string; quantity: number; isIllegal?: boolean } | null;
   passenger?: {
     name: string;
     type: string;

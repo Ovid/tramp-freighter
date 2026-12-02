@@ -17,6 +17,22 @@ import {
   getReachableSystems as getCachedReachableSystems,
 } from './utils/wormhole-graph.js';
 
+/** @typedef {{ systemId: number, hopCount: number, travelDays: number }} ReachableSystem */
+/** @typedef {import('@game/state/game-state').MissionState['completionHistory']} CompletionHistory */
+/** Generated jobs always carry a credit reward */
+/** @typedef {{ rewards: { credits: number } }} PaidReward */
+
+// Lookups by a zone name the caller passes: a miss is undefined.
+/** @type {Record<string, number|undefined>} */
+const ILLEGAL_CHANCE_BY_ZONE = MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE;
+/** @type {Record<string, number|undefined>} */
+const DANGER_MULTIPLIER_BY_ZONE = MISSION_CONFIG.DANGER_MULTIPLIERS;
+
+/**
+ * @param {ReachableSystem[]} reachable - Non-empty
+ * @param {() => number} rng
+ * @returns {ReachableSystem}
+ */
 function pickWeightedDestination(reachable, rng) {
   const weights = reachable.map((r) => 1 / (r.hopCount * r.hopCount));
   const totalWeight = weights.reduce((sum, w) => sum + w, 0);
@@ -32,7 +48,13 @@ function pickWeightedDestination(reachable, rng) {
   return chosen;
 }
 
+/**
+ * @param {number} systemId
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @returns {number[]}
+ */
 function getConnectedSystemsDirect(systemId, wormholeData) {
+  /** @type {number[]} */
   const connected = [];
   for (const [a, b] of wormholeData) {
     if (a === systemId) connected.push(b);
@@ -47,10 +69,10 @@ function getConnectedSystemsDirect(systemId, wormholeData) {
  * falls back to BFS for test data.
  *
  * @param {number} systemId - Origin system ID
- * @param {Array} wormholeData - Wormhole connection pairs
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData - Wormhole connection pairs
  * @param {number} maxHops - Maximum number of jumps
- * @param {Array} starData - Star data array (needed for travel time calculation in fallback BFS)
- * @returns {{ systemId: number, hopCount: number, travelDays: number }[]}
+ * @param {import('@game/state/game-state').StarSystem[]} starData - Star data array (needed for travel time calculation in fallback BFS)
+ * @returns {ReachableSystem[]}
  */
 export function getReachableSystems(
   systemId,
@@ -65,6 +87,7 @@ export function getReachableSystems(
   // Fallback BFS for non-production data (tests)
   const starById = new Map(starData.map((s) => [s.id, s]));
   const visited = new Set([systemId]);
+  /** @type {ReachableSystem[]} */
   const result = [];
   // Track cumulative travel days per frontier node
   let frontier = [{ id: systemId, days: 0 }];
@@ -105,6 +128,11 @@ export function getReachableSystems(
 /**
  * Picks a job's destination, nearer systems more often, and its deadline.
  * Returns null when nothing is in range.
+ *
+ * @param {number} fromSystem
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @param {() => number} rng
  */
 function pickMissionRoute(fromSystem, starData, wormholeData, rng) {
   const reachable = getReachableSystems(
@@ -127,6 +155,12 @@ function pickMissionRoute(fromSystem, starData, wormholeData, rng) {
 /**
  * Reward multiplier for a route run recently: each run in the window takes
  * a cut, down to a floor, so farming one route pays less.
+ *
+ * @param {CompletionHistory} completionHistory
+ * @param {number} fromSystem
+ * @param {number} toSystem
+ * @param {number} currentDay
+ * @returns {number}
  */
 function routeSaturation(completionHistory, fromSystem, toSystem, currentDay) {
   const windowStart = currentDay - MISSION_CONFIG.SATURATION_WINDOW_DAYS;
@@ -142,6 +176,17 @@ function routeSaturation(completionHistory, fromSystem, toSystem, currentDay) {
   );
 }
 
+/**
+ * @param {number} fromSystem
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @param {string} [dangerZone]
+ * @param {() => number} [rng]
+ * @param {((systemId: number) => string)|null} [destinationDangerZoneFn]
+ * @param {CompletionHistory} [completionHistory]
+ * @param {number} [currentDay]
+ * @returns {(import('@game/state/game-state').Mission & PaidReward)|null}
+ */
 export function generateCargoRun(
   fromSystem,
   starData,
@@ -160,7 +205,7 @@ export function generateCargoRun(
 
   // Determine legal vs illegal based on origin zone
   const illegalChance =
-    MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE[dangerZone] ||
+    ILLEGAL_CHANCE_BY_ZONE[dangerZone] ||
     MISSION_CONFIG.CARGO_RUN_ZONE_ILLEGAL_CHANCE.safe;
   const isIllegal = rng() < illegalChance;
 
@@ -185,8 +230,7 @@ export function generateCargoRun(
   const destDangerZone = destinationDangerZoneFn
     ? destinationDangerZoneFn(toSystem)
     : dangerZone;
-  const dangerMultiplier =
-    MISSION_CONFIG.DANGER_MULTIPLIERS[destDangerZone] || 1.0;
+  const dangerMultiplier = DANGER_MULTIPLIER_BY_ZONE[destDangerZone] || 1.0;
 
   const saturationMultiplier = routeSaturation(
     completionHistory,
@@ -200,11 +244,13 @@ export function generateCargoRun(
   );
 
   // Build faction rewards
+  /** @type {Record<string, number>} */
   const faction = { traders: 2 };
   if (isIllegal) {
     faction.outlaws = 3;
   }
 
+  /** @type {Record<string, number>} */
   const failureFaction = { traders: -2 };
   if (isIllegal) {
     failureFaction.outlaws = -2;
@@ -243,12 +289,25 @@ export function generateCargoRun(
   };
 }
 
+/**
+ * @param {() => number} rng
+ * @returns {string}
+ */
 function generatePersonName(rng) {
   const first = pickRandomFrom(PASSENGER_CONFIG.FIRST_NAMES, rng);
   const last = pickRandomFrom(PASSENGER_CONFIG.LAST_NAMES, rng);
   return `${first} ${last}`;
 }
 
+/**
+ * @param {number} fromSystem
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @param {() => number} [rng]
+ * @param {CompletionHistory} [completionHistory]
+ * @param {number} [currentDay]
+ * @returns {(import('@game/state/game-state').PassengerMission & PaidReward)|null}
+ */
 export function generatePassengerMission(
   fromSystem,
   starData,
@@ -261,7 +320,9 @@ export function generatePassengerMission(
   if (!route) return null;
   const { toSystem, hopCount, destStar, deadline } = route;
 
-  const typeNames = Object.keys(PASSENGER_CONFIG.TYPES);
+  const typeNames = /** @type {(keyof typeof PASSENGER_CONFIG.TYPES)[]} */ (
+    Object.keys(PASSENGER_CONFIG.TYPES)
+  );
   const typeName = pickRandomFrom(typeNames, rng);
   const typeConfig = PASSENGER_CONFIG.TYPES[typeName];
 
@@ -278,6 +339,12 @@ export function generatePassengerMission(
   // Use base prices without active events/market conditions so passenger
   // payments reflect typical route profitability, not transient market swings
   const fromStar = starData.find((s) => s.id === fromSystem);
+  if (!fromStar) {
+    throw new Error(`No star system with id ${fromSystem}`);
+  }
+  if (!destStar) {
+    throw new Error(`No star system with id ${toSystem}`);
+  }
   const originPrices = TradingSystem.calculateSystemPrices(
     fromStar,
     currentDay,
@@ -305,8 +372,8 @@ export function generatePassengerMission(
   return {
     id: `passenger_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'passenger',
-    title: `Passenger: ${name} to ${destStar ? destStar.name : `System ${toSystem}`}`,
-    description: `Transport ${name} to ${destStar ? destStar.name : `System ${toSystem}`}.`,
+    title: `Passenger: ${name} to ${destStar.name}`,
+    description: `Transport ${name} to ${destStar.name}.`,
     giver: 'passenger',
     giverSystem: fromSystem,
     hopCount,
@@ -317,7 +384,7 @@ export function generatePassengerMission(
     },
     destination: {
       systemId: toSystem,
-      name: destStar ? destStar.name : `System ${toSystem}`,
+      name: destStar.name,
     },
     rewards: { credits: reward, faction: { civilians: 5 } },
     penalties: { failure: { faction: { civilians: -3 } } },
@@ -332,6 +399,18 @@ export function generatePassengerMission(
   };
 }
 
+/**
+ * @param {number} systemId
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @param {string} [dangerZone]
+ * @param {() => number} [rng]
+ * @param {((systemId: number) => string)|null} [destinationDangerZoneFn]
+ * @param {CompletionHistory} [completionHistory]
+ * @param {number} [currentDay]
+ * @param {{civilians?: number, traders?: number}|null} [factionReps]
+ * @returns {import('@game/state/game-state').Mission[]}
+ */
 export function generateMissionBoard(
   systemId,
   starData,
@@ -358,6 +437,7 @@ export function generateMissionBoard(
 
   const priorityConfig = MISSION_CONFIG.PRIORITY_MISSION;
 
+  /** @type {(import('@game/state/game-state').Mission & PaidReward)[]} */
   const board = [];
   for (let i = 0; i < boardSize; i++) {
     const isPassenger = rng() < MISSION_CONFIG.PASSENGER_BOARD_CHANCE;

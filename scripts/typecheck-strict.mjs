@@ -10,6 +10,7 @@ const STRICT_PATHS = [
   'src/game/game-navigation.js',
   'src/game/game-npcs.js',
   'src/game/game-trading.js',
+  'src/game/mission-generator.js',
   'src/game/state/',
   'src/game/utils/',
 ];
