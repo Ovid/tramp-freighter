@@ -214,10 +214,7 @@ export const SHIP_CONFIG = {
     sticky_seal: {
       name: 'Sticky Cargo Seal',
       description: 'The main cargo hatch sticks. Every. Single. Time.',
-      effects: {
-        loadingTime: 1.1, // +10% slower (future use)
-        theftRisk: 0.95, // -5% theft risk (future use)
-      },
+      effects: {},
       effectLabel: '+10% loading time, -5% theft risk',
       flavor: "You've learned to kick it in just the right spot.",
     },
@@ -226,6 +223,7 @@ export const SHIP_CONFIG = {
       description: 'Port thruster runs hot. Burns extra fuel but responsive.',
       effects: {
         fuelConsumption: 1.05, // +5% fuel use
+        evasiveChance: 0.1, // +10% evasive maneuvers chance
       },
       effectLabel: '+5% fuel consumption',
       flavor: "The engineers say it's 'within tolerances.' Barely.",
@@ -235,8 +233,7 @@ export const SHIP_CONFIG = {
       description:
         'Sensor array picks up everything. Including false positives.',
       effects: {
-        salvageDetection: 1.15, // +15% salvage (future use)
-        falseAlarms: 1.1, // +10% false alarms (future use)
+        distressChance: 0.05, // +5% distress call chance
       },
       effectLabel: '+15% salvage detection, +10% false alarms',
       flavor: "You've learned to tell the difference. Mostly.",
@@ -254,7 +251,7 @@ export const SHIP_CONFIG = {
       name: 'Lucky Ship',
       description: 'This ship has a history of beating the odds.',
       effects: {
-        negateEventChance: 0.05, // 5% to negate bad events (future use)
+        luckyNegate: 0.05, // Base chance; karma shifts it
       },
       effectLabel: '+5% chance to negate bad events',
       flavor: 'Knock on hull plating.',
@@ -273,6 +270,7 @@ export const SHIP_CONFIG = {
       description: "Hull seals aren't quite right. Slow degradation.",
       effects: {
         hullDegradation: 1.5, // +50% hull damage
+        combatHullDamage: 1.1, // +10% combat hull damage
       },
       effectLabel: '+50% hull degradation',
       flavor: "You can hear the whistle when you're in the cargo bay.",
@@ -281,7 +279,7 @@ export const SHIP_CONFIG = {
       name: "Smooth Talker's Ride",
       description: 'Previous owner had a reputation. It rubs off.',
       effects: {
-        npcRepGain: 1.05, // +5% reputation gains (future use)
+        npcRepGain: 1.05, // +5% reputation gains
       },
       effectLabel: '+5% reputation gains',
       flavor: 'People remember this ship. Usually fondly.',
@@ -304,6 +302,7 @@ export const SHIP_CONFIG = {
       effects: {
         hullDegradation: 0.5, // Half degradation
         cargoCapacity: -5, // Costs 5 cargo space
+        combatHullDamage: 0.75, // -25% combat hull damage
       },
       tradeoff: 'Extra plating takes up cargo space.',
     },
@@ -313,6 +312,7 @@ export const SHIP_CONFIG = {
       description: 'Reduces fuel consumption by 20%',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
+        evasiveChance: 0.1,
       },
       tradeoff: 'Optimized for efficiency, not speed.',
     },
@@ -339,7 +339,8 @@ export const SHIP_CONFIG = {
       cost: 3500,
       description: 'See economic events one jump ahead',
       effects: {
-        eventVisibility: 1, // Can see events in connected systems
+        eventVisibility: true, // Can see events in connected systems
+        pirateEncounterChance: 0.8, // 0.8x pirate chance
       },
       tradeoff: 'None',
     },

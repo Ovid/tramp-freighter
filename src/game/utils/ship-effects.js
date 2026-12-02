@@ -133,3 +133,17 @@ export function getShipEffect(key, quirks, upgrades) {
     .map((s) => s.value)
     .reduce(FOLD[entry.combine], IDENTITY[entry.combine]);
 }
+
+/**
+ * One display line per effect, in catalogue order. `keys` narrows the list,
+ * such as to the effects that matter in combat.
+ *
+ * @param {Object} effects - A quirk or upgrade `effects` object
+ * @param {string[]} [keys] - Catalogue keys to include
+ * @returns {string[]}
+ */
+export function formatShipEffects(effects, keys = Object.keys(SHIP_EFFECTS)) {
+  return keys
+    .filter((key) => effects?.[key] !== undefined)
+    .map((key) => SHIP_EFFECTS[key].label(effects[key]));
+}
