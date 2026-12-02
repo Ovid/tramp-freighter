@@ -4,6 +4,11 @@ const MobileContext = createContext(
   /** @type {{isMobile: boolean}|null} */ (null)
 );
 
+/**
+ * @param {object} props
+ * @param {boolean} props.isMobile
+ * @param {import('react').ReactNode} props.children
+ */
 export function MobileProvider({ isMobile, children }) {
   const value = useMemo(() => ({ isMobile }), [isMobile]);
   return (

@@ -10,12 +10,13 @@ const UNEXPECTED_ERROR_MESSAGE =
  *
  * The browser already prints these to the console, so this only notifies.
  *
- * @param {{emit: (eventName: string, data: Object) => void}} game
+ * @param {{emit: (eventName: string, data: unknown) => void}} game
  * @param {Window} win
  * @returns {() => void} Removes the listeners
  */
 export function registerErrorReporting(game, win) {
   let lastNoticeAt = -Infinity;
+  /** @param {Event} event - An ErrorEvent or PromiseRejectionEvent */
   const notify = (event) => {
     if (
       event.timeStamp - lastNoticeAt <

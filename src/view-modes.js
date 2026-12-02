@@ -24,6 +24,7 @@ const VIEW_MODE_TITLES = {
   [VIEW_MODES.EPILOGUE]: 'Epilogue',
 };
 
+/** @param {string} viewMode */
 export function getPageTitle(viewMode) {
   const prefix = VIEW_MODE_TITLES[viewMode];
   return prefix ? `${prefix} - ${BASE_TITLE}` : BASE_TITLE;

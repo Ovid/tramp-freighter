@@ -13,7 +13,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
  * @param {{
  *   options: Array<{value: string, label: string}>,
  *   value: string,
- *   onChange: Callback,
+ *   onChange: (value: string) => void,
  *   placeholder?: string,
  *   className?: string,
  *   'aria-label'?: string,
@@ -57,7 +57,7 @@ export function CustomSelect({
       : undefined;
   const listId = `cs-list-${instanceId}`;
 
-  const setIsOpen = useCallback((open) => {
+  const setIsOpen = useCallback((/** @type {boolean} */ open) => {
     setIsOpenState(open);
     setMovedIndex(null);
     setQuery('');
@@ -65,8 +65,10 @@ export function CustomSelect({
 
   useEffect(() => {
     if (!isOpen) return;
+    /** @param {MouseEvent} e */
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      const target = /** @type {Node|null} */ (e.target);
+      if (containerRef.current && !containerRef.current.contains(target)) {
         setIsOpen(false);
       }
     };
@@ -90,6 +92,7 @@ export function CustomSelect({
   }, [isOpen, focusedIndex]);
 
   const handleSelect = useCallback(
+    /** @param {string} optionValue */
     (optionValue) => {
       onChange(optionValue);
       setIsOpen(false);
@@ -97,6 +100,7 @@ export function CustomSelect({
     [onChange, setIsOpen]
   );
 
+  /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
       // Only the list closes; a hosting panel closes on a later Escape

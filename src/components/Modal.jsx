@@ -44,6 +44,7 @@ export function Modal({
   useEffect(() => {
     if (!isOpen) return;
 
+    /** @param {KeyboardEvent} event */
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
         onClose();

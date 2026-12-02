@@ -1,5 +1,7 @@
 import { useNotificationContext } from '@context/NotificationContext';
 
+// Keyed by Notification.type, which is a plain string
+/** @type {Record<string, string|undefined>} */
 const NOTIFICATION_PREFIXES = {
   info: '\u2139 ',
   success: '\u2713 ',

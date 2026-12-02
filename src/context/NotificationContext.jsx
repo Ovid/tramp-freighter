@@ -6,6 +6,10 @@ const NotificationContext = createContext(
   /** @type {ReturnType<typeof useNotification>|null} */ (null)
 );
 
+/**
+ * @param {object} props
+ * @param {import('react').ReactNode} props.children
+ */
 export function NotificationProvider({ children }) {
   const notification = useNotification();
 

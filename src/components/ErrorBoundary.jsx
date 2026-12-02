@@ -23,6 +23,7 @@ import React from 'react';
  * React Migration Spec: Requirements 36.1, 36.2, 36.3, 36.4, 36.5
  */
 export class ErrorBoundary extends React.Component {
+  /** @param {{children?: React.ReactNode}} props */
   constructor(props) {
     super(props);
     /** @type {{hasError: boolean, error: Error|null, errorInfo: React.ErrorInfo|null}} */
