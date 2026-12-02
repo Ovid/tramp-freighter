@@ -844,3 +844,20 @@ the information broker), set one flag for it, and have both the panel and
 the resolver read that flag. Or remove the option.
 
 Found while typing `event-state-map.js`.
+
+## The ENCOUNTER_TRIGGERED payload is untyped where the resolvers need a kind
+
+`EncounterTriggerManager.generateEncounter` returns
+`{type: string, encounter: Record<string, unknown>|null|undefined}`, but
+`resolveCombatChoice` and `resolveNegotiation` take a `PirateEncounter`,
+and `GameCoordinator.resolveEncounter` casts `encounter` per `type`.
+`useEncounterOrchestration` bridges the two with
+`{type: string, encounter: *}`, so nothing checks that a pirate payload
+has the fields combat reads.
+
+Possible fix: an `EncounterData` union keyed by `type` (pirate,
+inspection, mechanical_failure, distress_call) in `game-state.d.ts`,
+returned by `generateEncounter` and taken by `resolveEncounter`, so a
+`switch` narrows instead of casting.
+
+Found while typing `useEncounterOrchestration.js`.
