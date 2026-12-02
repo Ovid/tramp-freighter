@@ -167,7 +167,7 @@ export class ShipManager extends BaseManager {
    * Used by UI to display upgrade information.
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object|null} Upgrade definition or null if not found
+   * @returns {import('@game/state/game-state').UpgradeDefinition|null} Upgrade definition or null if not found
    */
   getUpgradeDefinition(upgradeId) {
     return getUpgradeDefinition(upgradeId);

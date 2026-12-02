@@ -7,7 +7,7 @@ import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
 import { formatChoiceCosts } from '@features/narrative/narrativeUtils.js';
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getArtUrl } from '@features/portraits/portrait-url.js';
 
 import '@css/panel/narrative-event.css';
 
@@ -120,7 +120,7 @@ export function NarrativeEventPanel({ event, onClose }) {
           <div className="event-speaker">{content.speaker}</div>
         )}
         <div className="portrait-row">
-          {art && <Portrait src={getPortraitUrl(...art.split('/'))} />}
+          {art && <Portrait src={getArtUrl(art)} />}
           <div className="event-text" ref={textRef} tabIndex={-1}>
             {content.text.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>

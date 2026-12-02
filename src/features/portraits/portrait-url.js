@@ -15,17 +15,33 @@ const JOB_CARGO = new Set([
 
 // BASE_URL, not '/', because VITE_BASE_PATH sub-path deploys serve public/
 // under a prefix.
+/**
+ * @param {string} category
+ * @param {string} key
+ */
 export function getPortraitUrl(category, key) {
   return `${import.meta.env.BASE_URL}portraits/${category}/${key}.webp`;
 }
 
+/**
+ * @param {string} art - A 'category/key' portrait path
+ */
+export function getArtUrl(art) {
+  const [category, key] = art.split('/');
+  return getPortraitUrl(category, key);
+}
+
 // A tierless pirate gets the tier escalation already treats it as, so every
 // panel shows the same face
+/** @param {string|undefined} threatLevel */
 export function getPiratePortraitUrl(threatLevel) {
   return getPortraitUrl('pirate', threatLevel || THREAT_ESCALATION_DEFAULT);
 }
 
-/** The icon for a good or job cargo id, or null for an unknown one. */
+/**
+ * The icon for a good or job cargo id, or null for an unknown one.
+ * @param {string} good
+ */
 export function getGoodIconUrl(good) {
   if (COMMODITY_TYPES.includes(good)) {
     return getPortraitUrl('icon', `commodity_${good}`);

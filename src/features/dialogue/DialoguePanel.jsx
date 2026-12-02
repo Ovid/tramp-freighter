@@ -81,6 +81,7 @@ export function DialoguePanel({ npcId, onClose }) {
   // stale active dialogue would be saved and flash on the next open
   useEffect(() => clearDialogue, [clearDialogue]);
 
+  /** @param {import('@game/game-dialogue.js').DialogueDisplay['choices'][number]} choice */
   const handleChoiceSelection = (choice) => {
     if (!dialogueState.display || !npcId) return;
 
@@ -107,6 +108,7 @@ export function DialoguePanel({ npcId, onClose }) {
   };
 
   // The node can't change while the modal is open, so choiceIndex stays valid
+  /** @param {ReturnType<typeof import('@features/cargo-storage/cargoStorageUtils.js').buildSelections>} selections */
   const handlePickerConfirm = (selections) => {
     if (!picker) return;
     const result = selectChoice(npcId, picker.choiceIndex, {

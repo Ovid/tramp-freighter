@@ -4,9 +4,13 @@ import { useState } from 'react';
  * Character portrait. Decorative (alt=""), because the character's name is the
  * adjacent heading. Missing art renders nothing rather than a broken icon;
  * tests/unit/portrait-assets.test.js is what catches missing files.
+ *
+ * @param {Object} props
+ * @param {string} props.src
+ * @param {string} [props.className]
  */
 export function Portrait({ src, className = 'portrait' }) {
-  const [failedSrc, setFailedSrc] = useState(null);
+  const [failedSrc, setFailedSrc] = useState(/** @type {string|null} */ (null));
 
   if (failedSrc === src) return null;
 

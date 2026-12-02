@@ -32,6 +32,7 @@ export function AchievementToast() {
 
   useEffect(() => {
     // Pending timer ids, cleared on unmount
+    /** @type {ReturnType<typeof setTimeout>[]} */
     let timers = [];
 
     function showNext() {
@@ -64,6 +65,7 @@ export function AchievementToast() {
       timers = [fadeTimer, removeTimer];
     }
 
+    /** @param {{name: string, category: string, tier: number}} data */
     const handler = (data) => {
       queueRef.current.push(data);
       if (!showingRef.current) {

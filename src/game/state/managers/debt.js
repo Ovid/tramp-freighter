@@ -41,6 +41,7 @@ export class DebtManager extends BaseManager {
     return this.capabilities.getOwnState().debt;
   }
 
+  /** @returns {'low'|'medium'|'high'|'critical'} */
   getHeatTier() {
     const heat = this.getFinance().heat;
     if (heat <= COLE_DEBT_CONFIG.HEAT_TIER_LOW_MAX) return 'low';

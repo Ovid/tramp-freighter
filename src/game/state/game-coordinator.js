@@ -1509,7 +1509,10 @@ export class GameCoordinator {
       charitableActs: stats?.charitableActs ?? 0,
       daysElapsed: Math.round(state?.player?.daysElapsed ?? 0),
       visitedCount: (state?.world?.visitedSystems ?? []).length,
-      dangerFlags: state?.world?.dangerFlags ?? {},
+      dangerFlags:
+        /** @type {Partial<import('@game/state/game-state').DangerFlags>} */ (
+          state?.world?.dangerFlags ?? {}
+        ),
     };
   }
 

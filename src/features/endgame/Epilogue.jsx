@@ -13,14 +13,11 @@ import { useGameAction } from '@hooks/useGameAction.js';
 
 import { Button } from '@components/Button.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getArtUrl } from '@features/portraits/portrait-url.js';
 
 import { EndCredits } from './EndCredits.jsx';
 
 import './endgame.css';
-
-/** @param {string} art */
-const artUrl = (art) => getPortraitUrl(...art.split('/'));
 
 // Key art is the whole ending's picture, so it leads the panel rather than
 // sitting beside the section that chose it
@@ -127,12 +124,14 @@ export function Epilogue({ onCreditsComplete }) {
   return (
     <div id="epilogue" className="visible">
       <div className="endgame-panel">
-        {hero && <Portrait src={artUrl(hero.art)} className="endgame-hero" />}
+        {hero && (
+          <Portrait src={getArtUrl(hero.art)} className="endgame-hero" />
+        )}
         <h2>EPILOGUE</h2>
         {sections.map((section) => (
           <Fragment key={section.id}>
             {section.art && !isHero(section) && (
-              <Portrait src={artUrl(section.art)} />
+              <Portrait src={getArtUrl(section.art)} />
             )}
             <p className="epilogue-text">{section.text}</p>
           </Fragment>

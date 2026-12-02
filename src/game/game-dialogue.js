@@ -46,7 +46,7 @@ const DIALOGUE_ACTION_ERROR_MESSAGE =
  * @property {string} text
  * @property {string|null} next
  * @property {number} [repGain]
- * @property {string} [picker] - A PICKER_OPERATIONS key
+ * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
  * @property {(rep: number, context: DialogueContext) => boolean} [condition]
  * @property {(context: DialogueContext) => unknown} [action]
  */
@@ -205,7 +205,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
   }
 
   // Filter choices based on condition functions
-  /** @type {Array<{index: number, text: string, next: string|null, repGain: number, picker?: string}>} */
+  /** @type {Array<{index: number, text: string, next: string|null, repGain: number, picker?: DialogueChoice['picker']}>} */
   const availableChoices = [];
   for (let i = 0; i < dialogueNode.choices.length; i++) {
     const choice = dialogueNode.choices[i];

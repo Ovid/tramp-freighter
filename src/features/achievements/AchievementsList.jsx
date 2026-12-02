@@ -6,6 +6,7 @@ import { useGameEvent } from '@hooks/useGameEvent.js';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+/** @type {Record<string, string>} */
 const CATEGORY_DISPLAY_NAMES = {
   exploration: 'Exploration',
   trading: 'Trading',
