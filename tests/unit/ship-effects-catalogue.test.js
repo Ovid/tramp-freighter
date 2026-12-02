@@ -64,6 +64,16 @@ describe('ship effect catalogue', () => {
     ]);
   });
 
+  it('keeps numbers out of hand-written text', () => {
+    for (const [id, def] of ITEMS) {
+      for (const field of ['description', 'tradeoff', 'flavor']) {
+        if (def[field] !== undefined) {
+          expect(def[field], `${id}.${field}`).not.toMatch(/\d/);
+        }
+      }
+    }
+  });
+
   it('every catalogue key is read by game code', () => {
     const source = gameSource();
     for (const key of Object.keys(SHIP_EFFECTS)) {

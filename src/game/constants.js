@@ -232,7 +232,7 @@ export const SHIP_CONFIG = {
     sensitive_sensors: {
       name: 'Sensitive Sensors',
       description:
-        'Sensor array picks up everything. Including false positives.',
+        'Sensor array picks up everything. Wreckage, distress beacons, the lot.',
       effects: {
         distressChance: 0.05, // +5% distress call chance
         salvageChance: 1.5, // 1.5x jump salvage chance
@@ -281,13 +281,17 @@ export const SHIP_CONFIG = {
       flavor: 'People remember this ship. Usually fondly.',
     },
   },
+  // A tradeoff is 'None', describes an effect in the generated effect list,
+  // or describes a real rule outside the ship effect catalogue: Smuggler's
+  // Panels' discovery penalty lives in inspection.js, and the Range
+  // Extender's single use is the Pavonis run.
   UPGRADES: {
     extended_tank: {
       name: 'Extended Fuel Tank',
       cost: 3000,
-      description: 'Increases fuel capacity by 50%',
+      description: 'Auxiliary tank for longer hauls between refuels.',
       effects: {
-        fuelCapacity: 50, // +50% of base 100
+        fuelCapacity: 50,
         combatHullDamage: 1.1, // Bigger tank, bigger target
       },
       tradeoff: 'Larger tank is more vulnerable to weapons fire.',
@@ -295,7 +299,7 @@ export const SHIP_CONFIG = {
     reinforced_hull: {
       name: 'Reinforced Hull Plating',
       cost: 5000,
-      description: 'Reduces hull degradation by 50%',
+      description: 'Extra plating against wear and weapons fire.',
       effects: {
         hullDegradation: 0.5, // Half degradation
         cargoCapacity: -5, // Costs 5 cargo space
@@ -306,7 +310,7 @@ export const SHIP_CONFIG = {
     efficient_drive: {
       name: 'Efficient Drive System',
       cost: 4000,
-      description: 'Reduces fuel consumption by 20%',
+      description: 'Tuned drive core that burns less fuel per jump.',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
         evasiveChance: -0.1, // Tuned for economy, not bursts of speed
@@ -316,9 +320,9 @@ export const SHIP_CONFIG = {
     expanded_hold: {
       name: 'Expanded Cargo Hold',
       cost: 6000,
-      description: 'Increases cargo capacity by 50%',
+      description: 'More room in the hold for cargo.',
       effects: {
-        cargoCapacity: 25, // +50% of base 50
+        cargoCapacity: 25,
         evasiveChance: -0.1, // Heavier ship evades worse
       },
       tradeoff: 'Heavier ship is less maneuverable.',
@@ -326,7 +330,7 @@ export const SHIP_CONFIG = {
     smuggler_panels: {
       name: "Smuggler's Panels",
       cost: 4500,
-      description: 'Hidden cargo compartment (10 units)',
+      description: 'Hidden compartment that inspectors may miss.',
       effects: {
         hiddenCargoCapacity: 10,
       },
@@ -335,7 +339,8 @@ export const SHIP_CONFIG = {
     advanced_sensors: {
       name: 'Advanced Sensor Array',
       cost: 3500,
-      description: 'See economic events one jump ahead',
+      description:
+        'Long-range array. You see trouble coming, and markets moving next door.',
       effects: {
         eventVisibility: true, // Can see events in connected systems
         pirateEncounterChance: 0.8, // 0.8x pirate chance
