@@ -42,6 +42,12 @@ Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, 
 ### Constants
 Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/game/constants.js`. The rule can't see object properties, so don't park a number in a local object literal.
 
+### Types
+JS + JSDoc, checked by `tsc` (`strictNullChecks` on). Files in `STRICT_PATHS` (`scripts/typecheck-strict.mjs`) must also pass `noImplicitAny`; add a file there once it is clean.
+- Don't type with `any`, bare `Object` or bare `Array`. Use a real shape; use `unknown` for untrusted input and narrow it.
+- Shared shapes live in `src/game/state/game-state.d.ts`. Raw save data is `RawSave`, never `GameState`, until validated.
+- When a type exposes a possible null, keep the existing behaviour; don't add a silent fallback.
+
 ### Numeric Display
 **Round at the calculation layer, not the display layer.** Utility functions must return integers — never raw floating-point values that will be displayed to the player.
 - **Credits (costs):** `Math.ceil()` — always round up so the player never pays less than the true cost.
