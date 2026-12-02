@@ -15,6 +15,7 @@ const STRICT_PATHS = [
   'src/features/dev-admin/',
   'src/features/endgame/',
   'src/features/navigation/',
+  'src/features/repair/',
   'src/game/',
   'src/globals.d.ts',
   'src/hooks/',
