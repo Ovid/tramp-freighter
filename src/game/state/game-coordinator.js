@@ -746,7 +746,7 @@ export class GameCoordinator {
    * @private
    */
   _applyMigrations(state) {
-    return applyMigrations(state, this.starData);
+    return applyMigrations(state);
   }
 
   /**
