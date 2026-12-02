@@ -1,19 +1,5 @@
 import { NEW_GAME_DEFAULTS, SHIP_CONFIG } from '@game/constants.js';
-
-/**
- * Shop or quest upgrade definition. Quest rewards live outside the shop list
- * but are still real installed upgrades.
- *
- * @param {string} upgradeId
- * @returns {Object|null}
- */
-export function getUpgradeDefinition(upgradeId) {
-  return (
-    SHIP_CONFIG.UPGRADES[upgradeId] ||
-    SHIP_CONFIG.QUEST_UPGRADES[upgradeId] ||
-    null
-  );
-}
+import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
 
 /**
  * Base ship values with every installed upgrade's effects applied. Shared by

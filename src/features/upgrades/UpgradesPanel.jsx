@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants';
-import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
+import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';

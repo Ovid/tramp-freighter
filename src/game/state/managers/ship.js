@@ -1,10 +1,8 @@
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
-import {
-  computeShipCapabilities,
-  getUpgradeDefinition,
-} from '@game/utils/ship-capabilities.js';
+import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
+import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
 import { sanitizeShipName } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';

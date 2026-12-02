@@ -15,7 +15,7 @@ import {
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
+import { getUpgradeDefinition } from '@game/utils/ship-effects.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
 
