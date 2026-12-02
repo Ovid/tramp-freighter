@@ -234,6 +234,7 @@ export const SHIP_CONFIG = {
         'Sensor array picks up everything. Including false positives.',
       effects: {
         distressChance: 0.05, // +5% distress call chance
+        salvageChance: 1.5, // 1.5x jump salvage chance
       },
       effectLabel: '+15% salvage detection, +10% false alarms',
       flavor: "You've learned to tell the difference. Mostly.",
@@ -1743,6 +1744,9 @@ export const RESTRICTED_GOODS_CONFIG = {
  * Narrative Event System Configuration
  */
 export const NARRATIVE_EVENT_CONFIG = {
+  // Per-jump chance of the salvage narrative before ship effects
+  JUMP_SALVAGE_BASE_CHANCE: 0.05,
+
   // Danger encounter priorities (higher = checked first)
   DANGER_PRIORITY_PIRATE: 100,
   DANGER_PRIORITY_INSPECTION: 80,

@@ -29,6 +29,11 @@ describe('Narrative Event Data', () => {
       it('should have a trigger with chance', () => {
         // Chain events don't need triggers
         if (event.type === 'chain') return;
+        // A named chance is resolved from the jump context at roll time
+        if (typeof event.trigger?.chance === 'string') {
+          expect(event.trigger.chance).toMatch(/_chance$/);
+          return;
+        }
         expect(event.trigger).toEqual(
           expect.objectContaining({ chance: expect.any(Number) })
         );

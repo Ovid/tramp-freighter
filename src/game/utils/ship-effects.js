@@ -61,6 +61,10 @@ export const SHIP_EFFECTS = {
     combine: 'multiply',
     label: percentChange('Pirate encounter chance'),
   },
+  salvageChance: {
+    combine: 'multiply',
+    label: percentChange('Salvage find chance'),
+  },
 };
 
 const IDENTITY = { multiply: 1, add: 0, flag: false };

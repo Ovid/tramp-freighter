@@ -1,9 +1,14 @@
-import { EVENT_NAMES, PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import {
+  EVENT_NAMES,
+  NARRATIVE_EVENT_CONFIG,
+  PIRATE_CREDIT_DEMAND_CONFIG,
+} from '@game/constants.js';
 import {
   determineInspectionSeverity,
   determineThreatLevel,
 } from '@game/utils/danger-utils.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
+import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -166,6 +171,13 @@ export class EncounterTriggerManager extends BaseManager {
         ),
         mechanical_chance: mechanicalResult ? 1.0 : 0,
         distress_chance: distressResult ? 1.0 : 0,
+        salvage_chance:
+          NARRATIVE_EVENT_CONFIG.JUMP_SALVAGE_BASE_CHANCE *
+          getShipEffect(
+            'salvageChance',
+            state.ship.quirks,
+            state.ship.upgrades
+          ),
       },
       mechanicalResult,
       distressResult,
