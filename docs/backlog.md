@@ -371,17 +371,6 @@ Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
 
-## DEVELOPMENT.md describes the old migration chain
-
-`DEVELOPMENT.md` ("Versioning and migration") says migrations are registered
-in a chain in `game-coordinator.js`. They now live in `applyMigrations()` in
-`src/game/state/state-validators.js`, which also stamps each step's version
-and throws if the chain misses `SAVE_FORMAT_VERSION`.
-
-Possible fix: rewrite that paragraph to point at `applyMigrations()`.
-
-Found during fix-architecture (S:SEC-2) on the 2026-11-27 architecture report.
-
 ## Save repairs on load are logged only in dev builds
 
 When a save loads, `src/game/state/state-validators.js` (cargo and ship config
@@ -750,3 +739,31 @@ Possible fix: a per-mission effect key that targets the passenger the event is
 about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
+
+## Pirate encounter panel hard-codes combat numbers
+
+`src/features/danger/PirateEncounterPanel.jsx` shows the Fight and Flee
+outcomes as literals (-10% hull, +5 outlaw rep, -30% hull, ₡500, -15% fuel,
+-5% engine, -20% hull) and the counter-proposal "10%". They match
+`COMBAT_CONFIG` and `NEGOTIATION_CONFIG` today, but will drift on the next
+balance change, the way the distress call's +10 reputation did in
+`CombatPanel.jsx`.
+
+Possible fix: read every number from the config, as `CombatPanel.jsx` now
+does.
+
+Found during agentic-review of `ovid/duplicates` on 2026-12-02 (paad backlog
+id `826123fb`).
+
+## Combat outcome text ignores hull damage modifiers
+
+`CombatPanel.jsx` shows base hull damage from `COMBAT_CONFIG`, but
+`src/game/state/managers/combat.js` passes every hull cost through
+`applyHullDamageModifiers` (reinforced hull -25%, leaky seals +10%). A ship
+with a reinforced hull is told -20% and takes 15%.
+
+Possible fix: have the odds getter return the modified hull damage for each
+option and show that, or label the figures as base damage.
+
+Found during agentic-review of `ovid/duplicates` on 2026-12-02 (paad backlog
+id `7fb87163`).
