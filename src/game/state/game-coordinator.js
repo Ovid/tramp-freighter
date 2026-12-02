@@ -313,21 +313,26 @@ export class GameCoordinator {
       emit: this.emit.bind(this),
       // Looked up at call time, so a method replaced later (a test spy) is
       // the one called; a name the game lacks still fails here, at startup
-      dialogueApi: Object.fromEntries(
-        DIALOGUE_API.map((name) => {
-          // By name, so the coordinator is a lookup table here
-          const api =
-            /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
-              /** @type {unknown} */ (this)
-            );
-          if (typeof api[name] !== 'function') {
-            throw new Error(`DIALOGUE_API names ${name}, which the game lacks`);
-          }
-          return [
-            name,
-            (/** @type {unknown[]} */ ...args) => api[name](...args),
-          ];
-        })
+      // Built by name, so tsc can't see that every DIALOGUE_API method is here
+      dialogueApi: /** @type {import('./managers/dialogue.js').DialogueApi} */ (
+        Object.fromEntries(
+          DIALOGUE_API.map((name) => {
+            // By name, so the coordinator is a lookup table here
+            const api =
+              /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
+                /** @type {unknown} */ (this)
+              );
+            if (typeof api[name] !== 'function') {
+              throw new Error(
+                `DIALOGUE_API names ${name}, which the game lacks`
+              );
+            }
+            return [
+              name,
+              (/** @type {unknown[]} */ ...args) => api[name](...args),
+            ];
+          })
+        )
       ),
     });
     this.eventsManager = new EventsManager({
@@ -1219,7 +1224,7 @@ export class GameCoordinator {
    * default record first if the NPC has none. Not for use during render.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object}
+   * @returns {import('@game/state/game-state').NPCState}
    */
   getNPCState(npcId) {
     return readOnlyView(this.npcManager.getNPCState(npcId));

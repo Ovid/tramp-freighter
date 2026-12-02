@@ -23,7 +23,7 @@ const RETRIEVE_CONFIRM_TEXT = 'Let me choose what to take.';
  * @param {string} lines.retrieveText - retrieve_cargo node text
  * @param {string} lines.retrieveFlag - Flag set when retrieve_cargo is shown
  * @param {string} lines.retrieveDeclineText
- * @returns {{ storeGreetingChoice: Object, retrieveGreetingChoice: Object, nodes: Object }}
+ * @returns {{ storeGreetingChoice: import('@game/game-dialogue.js').DialogueChoice, retrieveGreetingChoice: import('@game/game-dialogue.js').DialogueChoice, nodes: Record<string, import('@game/game-dialogue.js').DialogueNode> }}
  */
 export function buildStorageDialogue({
   requestText,

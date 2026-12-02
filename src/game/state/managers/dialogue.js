@@ -24,7 +24,7 @@ import { BaseManager } from './base-manager.js';
  * The coordinator exposes exactly these, so the engine never holds the whole
  * game; a name the coordinator lacks fails when the game is built.
  */
-export const DIALOGUE_API = [
+export const DIALOGUE_API = /** @type {const} */ ([
   'addNPCFlags',
   'advanceQuest',
   'canContributeSupply',
@@ -62,7 +62,11 @@ export const DIALOGUE_API = [
   'startPavonisRun',
   'storeCargo',
   'updateQuestData',
-];
+]);
+
+/**
+ * @typedef {Pick<import('@game/state/game-coordinator.js').GameCoordinator, typeof DIALOGUE_API[number]>} DialogueApi
+ */
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').DialogueCapabilities>} */
 export class DialogueManager extends BaseManager {
