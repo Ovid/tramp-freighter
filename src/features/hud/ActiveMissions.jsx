@@ -9,6 +9,10 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 
+/**
+ * @param {import('@game/state/game-state').Mission} mission
+ * @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo
+ */
 function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {
     return null;

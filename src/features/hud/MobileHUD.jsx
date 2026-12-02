@@ -11,6 +11,11 @@ import { QuickAccessButtons } from './QuickAccessButtons';
 import { ResourceBar } from './ResourceBar';
 import { ShipStatus } from './ShipStatus';
 
+/**
+ * @param {number|undefined} fuel
+ * @param {number} fuelCapacity
+ * @param {import('@game/state/game-state').ShipCondition|undefined} condition
+ */
 function getWorstResources(fuel, fuelCapacity, condition) {
   const safeFuelCap = fuelCapacity > 0 ? fuelCapacity : 100;
   const fuelPct = ((fuel ?? safeFuelCap) / safeFuelCap) * 100;
@@ -35,10 +40,17 @@ const CONDITION_TO_SEVERITY = {
   critical: 'critical',
 };
 
+/** @param {number} value */
 function getSeverityClass(value) {
   return CONDITION_TO_SEVERITY[getConditionClass(value)];
 }
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onDock
+ * @param {() => void} props.onSystemInfo
+ * @param {boolean} props.panelActive
+ */
 export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const [expanded, setExpanded] = useState(false);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
