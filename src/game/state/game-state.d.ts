@@ -154,7 +154,11 @@ export interface Mission {
     faction?: Record<string, number>;
   };
   penalties?: {
-    failure?: { faction?: Record<string, number>; karma?: number };
+    failure?: {
+      faction?: Record<string, number>;
+      karma?: number;
+      rep?: Record<string, number>;
+    };
   };
   /** Favor missions set null rather than omitting it */
   missionCargo?: { good: string; quantity: number } | null;
@@ -170,8 +174,9 @@ export interface Mission {
 
 export interface MissionState {
   active: Mission[];
-  completed: Mission[];
-  failed: Mission[];
+  /** Mission ids */
+  completed: string[];
+  failed: string[];
   board: Mission[];
   boardLastRefresh: number;
   /** from is missing for missions with no giver system, such as Cole favors */

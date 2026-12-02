@@ -9,6 +9,12 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+/** @typedef {import('@game/state/game-state').Mission} Mission */
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+/** @typedef {NonNullable<Mission['passenger']>} Passenger */
+
+// The runtime check in updatePassengerSatisfaction catches a miss
+/** @type {Record<string, [keyof typeof PASSENGER_CONFIG.SATISFACTION_IMPACTS, string]|undefined>} */
 const SATISFACTION_DROPS = {
   delay: ['DELAY', 'speed'],
   combat: ['COMBAT', 'safety'],
@@ -20,7 +26,7 @@ export class MissionManager extends BaseManager {
   /**
    * Returns whether acceptMission would take `mission`, and why not.
    *
-   * @param {Object} mission - A mission from the board
+   * @param {Mission} mission - A mission from the board
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateAcceptMission(mission) {
@@ -45,6 +51,7 @@ export class MissionManager extends BaseManager {
 
     if (
       mission.type === 'passenger' &&
+      mission.requirements.cargoSpace !== undefined &&
       mission.requirements.cargoSpace > cargoRemaining
     ) {
       return {
@@ -66,12 +73,20 @@ export class MissionManager extends BaseManager {
     return { valid: true, reason: null };
   }
 
+  /**
+   * @param {Mission} mission - A mission from the board
+   * @returns {{success: boolean, reason?: string|null}}
+   */
   acceptMission(mission) {
     const validation = this.validateAcceptMission(mission);
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
     const missions = this.capabilities.getOwnState();
+    const { deadline } = mission.requirements;
+    if (deadline === undefined) {
+      throw new Error(`Job ${mission.id} has no deadline`);
+    }
 
     // The UI hands in a read-only view of a board entry. Storing its nested
     // views in the live state would make later passenger writes throw, so
@@ -79,8 +94,7 @@ export class MissionManager extends BaseManager {
     const activeMission = {
       ...JSON.parse(JSON.stringify(mission)),
       acceptedDay: this.capabilities.getDaysElapsed(),
-      deadlineDay:
-        this.capabilities.getDaysElapsed() + mission.requirements.deadline,
+      deadlineDay: this.capabilities.getDaysElapsed() + deadline,
     };
 
     missions.active.push(activeMission);
@@ -110,7 +124,7 @@ export class MissionManager extends BaseManager {
    * can. Both completeMission and the completion notifier ask this, so a
    * mission is offered exactly when completing it would succeed.
    *
-   * @param {Object} mission - Active mission
+   * @param {Mission} mission - Active mission
    * @returns {string|null}
    */
   completionBlocker(mission) {
@@ -139,13 +153,17 @@ export class MissionManager extends BaseManager {
         .getShipCargo()
         .filter((c) => c.good === mission.requirements.cargo)
         .reduce((sum, c) => sum + c.qty, 0);
-      if (totalCargo < mission.requirements.quantity) {
+      if (totalCargo < (mission.requirements.quantity ?? 0)) {
         return `Not enough ${mission.requirements.cargo} in cargo.`;
       }
     }
     return null;
   }
 
+  /**
+   * @param {string} missionId
+   * @returns {{success: false, reason: string} | {success: true, rewards: Mission['rewards'], withheld: number}}
+   */
   completeMission(missionId) {
     const missions = this.capabilities.getOwnState();
 
@@ -256,12 +274,14 @@ export class MissionManager extends BaseManager {
     const [impactKey, weightKey] = drop;
     const impact = PASSENGER_CONFIG.SATISFACTION_IMPACTS[impactKey];
     this.changeAllPassengerSatisfaction(
+      /** @param {Passenger} passenger */
       (passenger) =>
         -Math.round(impact * (passenger.satisfactionWeights[weightKey] ?? 0)),
       event
     );
   }
 
+  /** @param {number} delta */
   modifyAllPassengerSatisfaction(delta) {
     this.changeAllPassengerSatisfaction(
       () => delta,
@@ -269,6 +289,10 @@ export class MissionManager extends BaseManager {
     );
   }
 
+  /**
+   * @param {(passenger: Passenger) => number} deltaFor
+   * @param {string} reason
+   */
   changeAllPassengerSatisfaction(deltaFor, reason) {
     const missions = this.capabilities.getOwnState();
     let changed = false;
@@ -292,8 +316,17 @@ export class MissionManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
+  /**
+   * @param {Mission} mission - A passenger job
+   * @returns {number}
+   */
   calculatePassengerPayment(mission) {
     const base = mission.rewards.credits;
+    if (base === undefined || !mission.passenger) {
+      throw new Error(
+        `Passenger job ${mission.id} lacks credits or a passenger`
+      );
+    }
     const satisfaction = mission.passenger.satisfaction;
     const thresholds = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
     const multipliers = PASSENGER_CONFIG.PAYMENT_MULTIPLIERS;
@@ -309,13 +342,20 @@ export class MissionManager extends BaseManager {
       multiplier = multipliers.DISSATISFIED;
     else multiplier = multipliers.VERY_DISSATISFIED;
 
-    if (this.capabilities.getDaysElapsed() <= mission.deadlineDay) {
+    if (
+      mission.deadlineDay !== undefined &&
+      this.capabilities.getDaysElapsed() <= mission.deadlineDay
+    ) {
       multiplier += multipliers.ON_TIME_BONUS;
     }
 
     return Math.round(base * multiplier);
   }
 
+  /**
+   * @param {string} missionId
+   * @returns {{success: boolean, reason?: string}}
+   */
   abandonMission(missionId) {
     const missions = this.capabilities.getOwnState();
 
@@ -345,7 +385,7 @@ export class MissionManager extends BaseManager {
    * penalty added once applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
    * a batch emits once.
    *
-   * @param {Object} mission - Active mission
+   * @param {Mission} mission - Active mission
    * @param {string} reason - Logged with each reputation change
    */
   failMission(mission, reason) {
@@ -367,6 +407,10 @@ export class MissionManager extends BaseManager {
     }
   }
 
+  /**
+   * @param {string} missionId
+   * @param {string} reason
+   */
   failMissionById(missionId, reason) {
     const missions = this.capabilities.getOwnState();
     const mission = missions.active.find((m) => m.id === missionId);
@@ -419,6 +463,7 @@ export class MissionManager extends BaseManager {
 
     const dangerZone = this.capabilities.getDangerZone(currentSystem);
 
+    /** @param {number} systemId */
     const destinationDangerZoneFn = (systemId) =>
       this.capabilities.getDangerZone(systemId);
 
@@ -450,6 +495,7 @@ export class MissionManager extends BaseManager {
   }
 
   // Smuggled mission cargo in the hidden compartment still counts
+  /** @param {string} missionId */
   hasMissionCargo(missionId) {
     return [
       ...this.capabilities.getShipCargo(),
@@ -457,8 +503,9 @@ export class MissionManager extends BaseManager {
     ].some((c) => c.missionId === missionId);
   }
 
+  /** @param {string} missionId */
   removeMissionCargo(missionId) {
-    /** @type {Array<[Array, function(Array): void]>} */
+    /** @type {Array<[CargoStack[], (cargo: CargoStack[]) => void]>} */
     const holds = [
       [this.capabilities.getShipCargo(), this.capabilities.updateCargo],
       [
@@ -509,6 +556,7 @@ export class MissionManager extends BaseManager {
     return this.capabilities.getOwnState().active;
   }
 
+  /** @param {string} missionId */
   dismissMissionFailureNotice(missionId) {
     const missions = this.capabilities.getOwnState();
     const notices = missions.pendingFailureNotices;

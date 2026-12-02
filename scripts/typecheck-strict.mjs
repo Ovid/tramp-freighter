@@ -26,6 +26,7 @@ const STRICT_PATHS = [
   'src/game/state/managers/initialization.js',
   'src/game/state/managers/inspection.js',
   'src/game/state/managers/mechanical-failure.js',
+  'src/game/state/managers/mission.js',
   'src/game/state/managers/navigation.js',
   'src/game/state/managers/negotiation.js',
   'src/game/state/managers/outcome.js',
