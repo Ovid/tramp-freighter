@@ -31,6 +31,24 @@ describe('DevAdminPanel', () => {
     expect(queryAllByRole('combobox', { name: '' })).toHaveLength(0);
   });
 
+  it('shows the danger state of the current system', () => {
+    const systemId = game.getCurrentSystem().id;
+    const wrapper = createWrapper(game);
+    const { container, getByText } = render(
+      <DevAdminPanel onClose={() => {}} />,
+      { wrapper }
+    );
+
+    const zone = container.querySelector('[class^="zone-"]');
+    expect(zone.textContent).toBe(game.getDangerZone(systemId));
+    const pirateChance = (
+      game.calculatePirateEncounterChance(systemId) * 100
+    ).toFixed(1);
+    expect(getByText('Pirate Chance:').nextElementSibling.textContent).toBe(
+      `${pirateChance}%`
+    );
+  });
+
   describe('Repair All button', () => {
     it('should set fuel to 100 in addition to repairing all systems', () => {
       // Set fuel to a low value first

@@ -368,9 +368,9 @@ export function DevAdminPanel({ onClose }) {
     const currentSystem = game.getCurrentSystem();
     if (currentSystem == null) return null;
 
-    const dangerZone = game.getDangerZone(currentSystem);
-    const pirateChance = game.calculatePirateEncounterChance(currentSystem);
-    const inspectionChance = game.calculateInspectionChance(currentSystem);
+    const dangerZone = game.getDangerZone(currentSystem.id);
+    const pirateChance = game.calculatePirateEncounterChance(currentSystem.id);
+    const inspectionChance = game.calculateInspectionChance(currentSystem.id);
 
     return {
       dangerZone,
