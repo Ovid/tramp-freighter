@@ -11,6 +11,7 @@ const STRICT_PATHS = [
   'src/error-reporting.js',
   'src/features/danger/',
   'src/features/dev-admin/',
+  'src/features/endgame/',
   'src/features/navigation/',
   'src/game/',
   'src/globals.d.ts',
