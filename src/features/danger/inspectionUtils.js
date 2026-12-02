@@ -14,9 +14,9 @@ import {
  * and the good type is in MISSION_CARGO_TYPES.illegal).
  *
  * @param {string} goodType - Commodity type
- * @param {string} dangerZone - Danger zone classification
+ * @param {import('@game/state/game-state').DangerZone} dangerZone - Danger zone classification
  * @param {number} systemId - System ID
- * @param {Object} [cargoItem] - Full cargo item (optional, for mission cargo check)
+ * @param {{missionId?: string}} [cargoItem] - Full cargo item (optional, for mission cargo check)
  * @returns {boolean} Whether the good is restricted
  */
 export function isGoodRestrictedInZone(
@@ -46,18 +46,14 @@ export function isGoodRestrictedInZone(
 /**
  * Calculate inspection analysis including restricted goods and discovery chances.
  *
- * @param {Object} inspection - The inspection encounter
- * @param {Array} cargo - Current regular cargo
- * @param {Array} _hiddenCargo - Unused: the discovery chance does not depend on what is hidden
+ * @param {import('@game/state/game-state').CargoStack[]} cargo - Current regular cargo
  * @param {number} currentSystem - Current system ID
- * @param {string} dangerZone - Danger zone from DangerManager.getDangerZone()
+ * @param {import('@game/state/game-state').DangerZone} dangerZone - Danger zone from DangerManager.getDangerZone()
  * @param {number} [discoveryMultiplier] - The ship's hiddenCargoDiscovery effect
- * @returns {Object} Analysis of the inspection situation
+ * @returns Analysis of the inspection situation
  */
 export function calculateInspectionAnalysis(
-  inspection,
   cargo = [],
-  _hiddenCargo = [],
   currentSystem = 0,
   dangerZone = 'contested',
   discoveryMultiplier = 1

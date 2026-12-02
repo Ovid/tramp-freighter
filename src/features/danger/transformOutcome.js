@@ -1,6 +1,38 @@
 import { FAILURE_CONFIG } from '@game/constants.js';
 
 /**
+ * A resolver's result, once a refused choice has been filtered out
+ * @typedef {import('@game/state/game-state').EncounterOutcome & {
+ *   success: boolean,
+ *   description: string,
+ *   escalate?: boolean,
+ * }} RawOutcome
+ */
+/**
+ * @typedef {object} OutcomeModifier
+ * @property {string} name
+ * @property {number} [value] - Fraction shown as a signed percentage
+ * @property {'bonus'|'penalty'|'neutral'} [type]
+ * @property {string} [description]
+ */
+/**
+ * What OutcomePanel shows
+ * @typedef {object} DisplayOutcome
+ * @property {boolean} success
+ * @property {string} encounterType
+ * @property {string} choiceMade
+ * @property {string} explanation
+ * @property {OutcomeModifier[]} modifiers
+ * @property {{additionalEffects?: string[]}} consequences
+ * @property {{amount: number, reason: string}[]} karmaChanges
+ * @property {{faction: string, amount: number, reason: string}[]} reputationChanges
+ * @property {Record<string, number>} resourceChanges - Resource name to
+ *   signed change; days and debt are positive when they grow
+ * @property {string|null} outcomeKey - Result scene, or null for the
+ *   encounter's own portrait
+ */
+
+/**
  * Transform a raw DangerManager outcome into the shape OutcomePanel expects.
  *
  * DangerManager returns: { success, costs, rewards, description }
@@ -8,17 +40,14 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  *   modifiers, consequences, karmaChanges, reputationChanges, resourceChanges,
  *   outcomeKey }
  *
- * @param {Object} rawOutcome - Raw outcome from DangerManager resolution
+ * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
- * @param {Object} [applied] - What applying the outcome actually did
- * @param {number} [applied.creditsPaid] - Credits the cost actually took,
- *   which is less than the cost when the player couldn't cover it
- * @param {number} [applied.fineAddedToDebt] - Part of a fine the player
- *   couldn't pay, which went onto the debt
- * @param {string[]} [applied.failedJobs] - Jobs failed because their cargo
- *   was lost
- * @returns {Object} Transformed outcome for OutcomePanel
+ * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[]}} [applied] -
+ *   What applying the outcome actually did. creditsPaid is less than the
+ *   cost when the player couldn't cover it; fineAddedToDebt is the part of a
+ *   fine that went onto the debt; failedJobs lost their cargo.
+ * @returns {DisplayOutcome} Transformed outcome for OutcomePanel
  */
 export function transformOutcomeForDisplay(
   rawOutcome,
@@ -26,6 +55,7 @@ export function transformOutcomeForDisplay(
   choice,
   { creditsPaid, fineAddedToDebt = 0, failedJobs = [] } = {}
 ) {
+  /** @type {Record<string, number>} */
   const resourceChanges = {};
 
   // Convert costs to negative resource changes (days kept positive as a delay)
@@ -61,12 +91,14 @@ export function transformOutcomeForDisplay(
   }
 
   // Extract karma changes
+  /** @type {DisplayOutcome['karmaChanges']} */
   const karmaChanges = [];
   if (rewards.karma) {
     karmaChanges.push({ amount: rewards.karma, reason: encounterType });
   }
 
   // Extract faction reputation changes
+  /** @type {DisplayOutcome['reputationChanges']} */
   const reputationChanges = [];
   if (rewards.factionRep) {
     Object.entries(rewards.factionRep).forEach(([faction, amount]) => {
@@ -75,6 +107,7 @@ export function transformOutcomeForDisplay(
   }
 
   // Build consequences with additional effects
+  /** @type {DisplayOutcome['consequences']} */
   const consequences = {};
   const additionalEffects = [];
 
@@ -115,8 +148,10 @@ export function transformOutcomeForDisplay(
 }
 
 // The pirate buttons resolve as other choices (see GameCoordinator)
+/** @type {Record<string, string>} */
 const PIRATE_CHOICE_ALIASES = { flee: 'evasive', surrender: 'accept_demand' };
 
+/** @type {Record<string, string>} */
 const DISTRESS_KEYS = {
   respond: 'distress_rescued',
   ignore: 'distress_ignored',
@@ -127,7 +162,7 @@ const DISTRESS_KEYS = {
  * Pick the result scene for an outcome, or null for the encounter's own
  * portrait. Reads costs because some results share choice and success.
  *
- * @param {{ success: boolean, costs?: Object }} rawOutcome
+ * @param {RawOutcome} rawOutcome
  * @param {string} encounterType
  * @param {string} choice
  * @returns {string|null}

@@ -52,10 +52,18 @@ export function CombatPanel({
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
 
   const combatItems = [
-    ...(upgrades ?? []).map((id) => ['upgrade', id, getUpgradeDefinition(id)]),
-    ...(quirks ?? []).map((id) => ['quirk', id, SHIP_CONFIG.QUIRKS[id]]),
+    ...(upgrades ?? []).map((id) => ({
+      kind: 'upgrade',
+      id,
+      def: getUpgradeDefinition(id),
+    })),
+    ...(quirks ?? []).map((id) => ({
+      kind: 'quirk',
+      id,
+      def: game.getQuirkDefinition(id),
+    })),
   ]
-    .map(([kind, id, def]) => ({
+    .map(({ kind, id, def }) => ({
       kind,
       id,
       name: def?.name ?? id,
@@ -64,7 +72,9 @@ export function CombatPanel({
     .filter((item) => item.lines.length > 0);
 
   // Local state for selected combat option
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   // The deps are the values the odds depend on, so the breakdown refreshes
   // whenever the ship or karma changes mid-encounter
@@ -81,6 +91,7 @@ export function CombatPanel({
     [game, upgrades, quirks]
   );
 
+  /** @param {string} option */
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };
@@ -410,7 +421,7 @@ export function CombatPanel({
  *
  * @param {Object} props
  * @param {number} props.baseChance - The option's unmodified success chance
- * @param {{modifiers: Array, finalChance: number}} props.odds - The option's entry from getCombatOdds
+ * @param {import('@game/state/managers/combat.js').Odds} props.odds - The option's entry from getCombatOdds
  */
 function ProbabilityBreakdown({ baseChance, odds }) {
   return (

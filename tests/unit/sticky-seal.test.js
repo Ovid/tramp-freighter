@@ -49,8 +49,6 @@ describe('Sticky Cargo Seal', () => {
   it('the inspection panel shows the lowered discovery chance', () => {
     const seal = SHIP_CONFIG.QUIRKS.sticky_seal.effects.hiddenCargoDiscovery;
     const { hiddenCargoDiscoveryChance } = calculateInspectionAnalysis(
-      {},
-      [],
       [],
       0,
       'safe',

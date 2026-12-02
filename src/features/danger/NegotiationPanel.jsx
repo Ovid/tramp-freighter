@@ -42,7 +42,9 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   const intelligence = useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
 
   // Local state for selected negotiation option
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   const game = useGame();
 
@@ -58,6 +60,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
   const hasTradeCargo = hasTradeCargoFor(cargo);
 
+  /** @param {string} option */
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };
@@ -413,7 +416,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
 /**
  * Calculate total cargo value for display
  *
- * @param {Array} cargo - Current cargo array
+ * @param {import('@game/state/game-state').CargoStack[]|null|undefined} cargo - Current cargo array
  * @returns {number} Total cargo value in credits
  */
 function calculateCargoValue(cargo) {
@@ -432,7 +435,10 @@ function calculateCargoValue(cargo) {
  * @returns {number} Estimated price per unit
  */
 function getEstimatedPrice(good) {
-  return BASE_PRICES[good] || NEGOTIATION_CONFIG.UNKNOWN_GOOD_PRICE;
+  return (
+    /** @type {Record<string, number|undefined>} */ (BASE_PRICES)[good] ||
+    NEGOTIATION_CONFIG.UNKNOWN_GOOD_PRICE
+  );
 }
 
 /**

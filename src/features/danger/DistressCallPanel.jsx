@@ -50,8 +50,11 @@ export function DistressCallPanel({
   const respondCheck = useGame().validateDistressChoice('respond');
 
   // Local state for selected moral choice
-  const [selectedChoice, setSelectedChoice] = useState(null);
+  const [selectedChoice, setSelectedChoice] = useState(
+    /** @type {string|null} */ (null)
+  );
 
+  /** @param {string} choice */
   const handleChoiceSelect = (choice) => {
     setSelectedChoice(choice);
   };
@@ -404,7 +407,7 @@ export function DistressCallPanel({
  * Get color for distress call severity display based on urgency level.
  * Colors follow the game's visual hierarchy: green (routine) to red (critical).
  *
- * @param {string} severity - The distress call severity level
+ * @param {keyof typeof DISTRESS_CONFIG.SEVERITY_COLORS} severity - The distress call severity level
  * @returns {string} CSS color value for the severity level
  */
 function getDistressSeverityColor(severity) {

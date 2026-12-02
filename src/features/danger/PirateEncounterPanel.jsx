@@ -82,6 +82,7 @@ export function PirateEncounterPanel({
     [game, upgrades, quirks]
   );
 
+  /** @param {string} option */
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };

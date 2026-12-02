@@ -28,13 +28,17 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
     useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const game = useGame();
+  /** @param {string} choice */
   const checkChoice = (choice) =>
     game.validateMechanicalFailureChoice(failure.type, choice);
   const callForHelpCheck = checkChoice('call_for_help');
 
   // Local state for selected repair option
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(
+    /** @type {string|null} */ (null)
+  );
 
+  /** @param {string} option */
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };

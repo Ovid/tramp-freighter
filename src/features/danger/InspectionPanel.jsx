@@ -48,22 +48,12 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   const inspectionAnalysis = useMemo(
     () =>
       calculateInspectionAnalysis(
-        inspection,
         cargo,
-        hiddenCargo,
         currentSystem,
         dangerZone,
         getShipEffect('hiddenCargoDiscovery', quirks, upgrades)
       ),
-    [
-      inspection,
-      cargo,
-      hiddenCargo,
-      currentSystem,
-      dangerZone,
-      quirks,
-      upgrades,
-    ]
+    [cargo, currentSystem, dangerZone, quirks, upgrades]
   );
 
   // Determine inspection severity for display

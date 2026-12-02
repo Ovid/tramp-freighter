@@ -22,7 +22,7 @@ import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
  * Validates: Requirements 9.9, 12.6
  *
  * @param {Object} props
- * @param {Object} props.outcome - The encounter outcome object
+ * @param {import('./transformOutcome.js').DisplayOutcome} props.outcome - The encounter outcome object
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
  * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as
@@ -318,8 +318,8 @@ function formatChoiceName(choice) {
 /**
  * Format modifier impact for display
  *
- * @param {number} value - The modifier value
- * @param {string} type - The modifier type (bonus, penalty, neutral)
+ * @param {number|undefined} value - The modifier value
+ * @param {string|undefined} type - The modifier type (bonus, penalty, neutral)
  * @returns {string} Formatted impact display
  */
 function formatModifierImpact(value, type) {
@@ -369,6 +369,10 @@ function formatResourceName(resource) {
 }
 
 // More debt is a loss even though the number goes up
+/**
+ * @param {string} resource
+ * @param {number} change
+ */
 function isGain(resource, change) {
   return resource === 'debt' ? change <= 0 : change >= 0;
 }
@@ -422,6 +426,7 @@ function formatFactionName(faction) {
 }
 
 // The same faces the encounter panels show; a mechanical failure has none
+/** @param {import('@game/state/game-state').EncounterData|null|undefined} encounter */
 function getEncounterPortraitUrl(encounter) {
   switch (encounter?.type) {
     case 'pirate':
