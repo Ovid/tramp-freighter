@@ -342,6 +342,40 @@ export type PassengerMission = Mission & {
   passenger: NonNullable<Mission['passenger']>;
 };
 
+/** An event trigger test; CONDITION_TYPES in constants.js names the types */
+export type TriggerCondition =
+  | {
+      type:
+        | 'first_visit'
+        | 'first_dock'
+        | 'has_passenger'
+        | 'has_wealthy_passenger'
+        | 'has_family_passenger'
+        | 'debt_zero'
+        | 'cole_favor_offerable';
+    }
+  | {
+      type:
+        | 'debt_above'
+        | 'debt_below'
+        | 'karma_above'
+        | 'karma_below'
+        | 'fuel_below'
+        | 'hull_below'
+        | 'days_past'
+        | 'systems_visited_count'
+        | 'credits_above'
+        | 'hull_above'
+        | 'engine_above';
+      value: number;
+    }
+  | { type: 'has_visited'; system: number }
+  | { type: 'has_cargo'; good: string }
+  | { type: 'flag_set' | 'flag_not_set'; flag: string }
+  | { type: 'has_upgrade'; upgrade: string }
+  | { type: 'npc_rep_above'; npcId: string; value: number }
+  | { type: 'quest_stage'; questId: string; value: number };
+
 /** A narrative or danger event, as registered with EventEngineManager */
 export interface EventDefinition {
   id: string;
@@ -354,7 +388,7 @@ export interface EventDefinition {
   priority?: number;
   trigger: {
     system?: number | null;
-    condition?: object | object[] | null;
+    condition?: TriggerCondition | TriggerCondition[] | null;
     /** A probability, or the name of one in the trigger context's chances */
     chance: number | string;
   };

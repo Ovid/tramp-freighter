@@ -20,6 +20,7 @@ const {
  * Mechanical failure and distress call use string chance keys too, resolved
  * in the hook from DangerManager's check methods.
  */
+/** @type {import('@game/state/game-state').EventDefinition[]} */
 export const DANGER_EVENTS = [
   {
     id: 'danger_pirate',
