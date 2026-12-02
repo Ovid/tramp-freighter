@@ -619,23 +619,24 @@ Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
 
 ## Distress calls always show the same fallback details
 
-`DistressCallPanel.jsx` reads `severity`, `vesselType`, `crewCount` and
-`timeElapsed` from the call, but `src/game/state/managers/distress.js` never
-sets any of them. Every call shows the panel's fallbacks: "moderate",
-"Civilian Transport", "3-5 persons" and "2.3 hours". (The "Unknown Emergency"
-type label, from `type: 'civilian_distress'`, is a separate known issue noted
-in `docs/npcs.md`.) Either generate these fields, seeded per encounter, or
-remove them from the panel.
+`DistressCallPanel.jsx` shows the same details on every call: severity
+"moderate", "Civilian Transport", "3-5 persons" and "2.3 hours". The game never
+generated these fields, so commit 9c322708 (`ovid/improved-typing`) dropped
+them from the call's type and hard-coded the old fallbacks as text. (The
+"Unknown Emergency" type label, from `type: 'civilian_distress'`, is a separate
+known issue noted in `docs/npcs.md`.) Either generate the details, seeded per
+encounter, or remove the rows from the panel.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
 ## Combat intensity is always "Moderate"
 
-`CombatPanel.jsx` shows a "Combat Intensity" of `light | moderate | heavy |
-intense`, with a colour for each, but only the dev preview data
-(`src/features/dev-admin/panelPreviewData.js`) sets `combat.intensity`. In
-play it always reads "Moderate". Either derive it (for example from
-`threatLevel`) or remove the row.
+`CombatPanel.jsx` shows a "Combat Intensity" row, with a colour per level
+from `getCombatIntensityColor`, but the value is hard-coded:
+`const intensity = 'moderate'` (around line 110). Commit 9c322708
+(`ovid/improved-typing`) dropped `combat.intensity`, which only the dev
+preview data ever set. Either derive it (for example from `threatLevel`) or
+remove the row and the colour helper.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
@@ -844,3 +845,38 @@ the information broker), set one flag for it, and have both the panel and
 the resolver read that flag. Or remove the option.
 
 Found while typing `event-state-map.js`.
+
+## Outcome panel shows internal ids as reasons
+
+The karma and reputation lines in `src/features/danger/OutcomePanel.jsx`
+(around lines 156 and 185) print `change.reason` as is, so the player sees
+"Karma: -1 (distress_call)" and "Authorities: +5 (inspection)". The reason is
+an internal encounter id, not player text.
+
+Possible fix: map the id to a label (the panel already has
+`formatEncounterType`), or drop the reason, since the panel's title already
+names the encounter.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Inspection manifest says "1 units"
+
+`src/features/danger/InspectionPanel.jsx` (around line 131) prints
+`{item.qty} units`, so a single unit reads "1 units". `formatCargoAge` in
+`src/features/trade/tradeUtils.js` already handles the singular for days.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Dev Admin karma and faction inputs go stale
+
+`DevAdminPanel.jsx` reads karma and faction reputation once, through
+`readInitialInputs` in a `useState` initializer, and nothing updates them
+afterwards. After an encounter changes karma (2 → 1) or Authorities (0 → 5),
+the panel still shows the old values, and pressing "Set" without retyping
+writes the stale value back. Credits, fuel and ship condition don't have this
+problem, because they read through `useGameEvent`. Dev-only.
+
+Possible fix: mirror them from `KARMA_CHANGED` and `FACTION_REP_CHANGED`, the
+way the credits input does.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.

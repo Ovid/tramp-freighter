@@ -69,6 +69,21 @@ After a fix, you do not need to re-run the entire test plan. Instead:
 In those cases, announce that you are doing a full re-run and why, so the user can decide whether
 to let it proceed or override.
 
+### Out-of-scope findings go to the backlog
+
+Some findings aren't caused by the change under test: bugs that are also on `main`, or problems
+the test plan doesn't cover. Don't fix them during UAT. Check whether `git show main:<file>` has
+the same code to tell a pre-existing bug from a regression. Then record each one in
+`docs/backlog.md` before the final report:
+
+- Search the backlog first. If an entry already covers the finding, update it instead of adding a
+  duplicate. Also update any entry the change under test has made out of date.
+- Follow the existing entry format: a `##` heading naming the problem, what the player sees, the
+  file (and rough line) responsible, a "Possible fix:" when one is clear, and a closing line
+  "Found during UAT of `<branch>` on <YYYY-MM-DD>."
+
+An out-of-scope finding that isn't in the backlog is lost when the session ends.
+
 ## 6. Game Balancing
 
 Activities often involve trade-offs. Players need to be able understand them or else they will be unsatisfied.
@@ -109,6 +124,8 @@ Tested against: [brief description of intent]
   1. ...
 
 Fixes applied: [list of what ovid-vibe changed, or "none"]
+
+Backlog: [headings added or updated in docs/backlog.md, or "none"]
 ```
 
 If everything passed and fixes were applied, confirm that `make all` (or equivalent) is green before declaring success.
