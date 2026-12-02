@@ -145,8 +145,10 @@ export function TradePanel({ onClose }) {
   // the game refused, so it has to show rather than pass silently.
   const [tradeFeedback, setTradeFeedback] = useState(null);
 
-  const reportTrade = (outcome, successMessage = null) =>
-    setTradeFeedback(outcome.success ? successMessage : outcome.reason);
+  const reportTrade = (
+    outcome,
+    successMessage = /** @type {string|null} */ (null)
+  ) => setTradeFeedback(outcome.success ? successMessage : outcome.reason);
 
   // Get locked prices for current system (prevents intra-system arbitrage)
   const currentSystemPrices = getCurrentSystemPrices();

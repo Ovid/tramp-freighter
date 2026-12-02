@@ -57,7 +57,9 @@ export function PirateEncounterPanel({
   const hasTradeCargo = hasTradeCargoFor(cargo);
 
   // Local state for selected tactical option
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   // The deps are the values the odds depend on, so they refresh whenever
   // the ship or karma changes mid-encounter

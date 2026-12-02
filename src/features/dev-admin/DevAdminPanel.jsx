@@ -642,6 +642,7 @@ export function DevAdminPanel({ onClose }) {
         {selectedNpcId &&
           (() => {
             const npc = ALL_NPCS.find((n) => n.id === selectedNpcId);
+            if (!npc) return null;
             const rep = parseInt(npcRepInputs[selectedNpcId]) || 0;
             const tierName =
               Object.values(REPUTATION_TIERS).find(

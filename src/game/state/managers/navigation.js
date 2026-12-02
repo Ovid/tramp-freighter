@@ -66,7 +66,7 @@ export class NavigationManager extends BaseManager {
    * them until the animation nears its end.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {{success: boolean, reason?: string}}
+   * @returns {{success: boolean, reason?: string|null}}
    */
   executeJump(targetSystemId) {
     const ship = this.capabilities.getShip();

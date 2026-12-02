@@ -25,6 +25,7 @@ import React from 'react';
 export class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
+    /** @type {{hasError: boolean, error: Error|null, errorInfo: React.ErrorInfo|null}} */
     this.state = {
       hasError: false,
       error: null,

@@ -26,10 +26,16 @@ export function useEncounterOrchestration(
   notificationCtx,
   encounterEvent
 ) {
-  const [currentEncounter, setCurrentEncounter] = useState(null);
+  const [currentEncounter, setCurrentEncounter] = useState(
+    /** @type {{type: string, encounter: *}|null} */ (null)
+  );
   const [encounterOutcome, setEncounterOutcome] = useState(null);
   const [encounterPhase, setEncounterPhase] = useState('initial');
-  const [combatContext, setCombatContext] = useState(null);
+  const [combatContext, setCombatContext] = useState(
+    /** @type {{escalated?: boolean, fleeAttemptFailed?: boolean, hullDamage?: number, description?: string}|null} */ (
+      null
+    )
+  );
 
   const lastHandledEncounter = useRef(null);
   const jumpInProgressRef = useRef(false);
@@ -37,7 +43,9 @@ export function useEncounterOrchestration(
 
   // App.jsx registers its setViewMode via this ref so the hook can
   // request ENCOUNTER/ORBIT transitions without owning viewMode state.
-  const setViewModeRef = useRef(null);
+  const setViewModeRef = useRef(
+    /** @type {((mode: string) => void)|null} */ (null)
+  );
 
   const setViewMode = (mode) => {
     if (setViewModeRef.current) {
@@ -200,7 +208,7 @@ export function useEncounterOrchestration(
   };
 
   const handleOutcomeContinue = () => {
-    if (encounterPhase === 'escalated_combat') {
+    if (encounterPhase === 'escalated_combat' && currentEncounter) {
       // Transition from negotiation failure to encounter panel with negotiate disabled
       setCurrentEncounter({
         ...currentEncounter,

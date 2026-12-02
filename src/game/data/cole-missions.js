@@ -69,6 +69,9 @@ export const COLE_FAVOR_MISSIONS = [
  */
 export function buildColeFavorOffer({ mission, mandatory }) {
   const template = COLE_FAVOR_MISSIONS.find((t) => t.id === mission.templateId);
+  if (!template) {
+    throw new Error(`Unknown Cole favor template: ${mission.templateId}`);
+  }
   const choices = [
     {
       text: 'Take the job.',

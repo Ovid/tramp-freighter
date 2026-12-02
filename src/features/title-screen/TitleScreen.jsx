@@ -25,7 +25,7 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
   const [hasSave, setHasSave] = useState(false);
-  const [loadError, setLoadError] = useState(null);
+  const [loadError, setLoadError] = useState(/** @type {string|null} */ (null));
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   // Check for saved game on mount

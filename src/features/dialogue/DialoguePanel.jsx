@@ -33,7 +33,9 @@ export function DialoguePanel({ npcId, onClose }) {
   // Null-safe: tests and some trees render without NotificationProvider
   const notificationCtx = useNotificationContext();
   // { mode, choiceIndex } while the storage picker is open
-  const [picker, setPicker] = useState(null);
+  const [picker, setPicker] = useState(
+    /** @type {{mode: 'store'|'retrieve', choiceIndex: number}|null} */ (null)
+  );
   const [pickerError, setPickerError] = useState(null);
   // A restarted dialogue invalidates the open picker's choiceIndex
   const [pickerNpcId, setPickerNpcId] = useState(npcId);
@@ -104,6 +106,7 @@ export function DialoguePanel({ npcId, onClose }) {
 
   // The node can't change while the modal is open, so choiceIndex stays valid
   const handlePickerConfirm = (selections) => {
+    if (!picker) return;
     const result = selectChoice(npcId, picker.choiceIndex, {
       selections,
     });

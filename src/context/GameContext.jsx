@@ -6,7 +6,11 @@ import { createContext, useContext } from 'react';
  * This is the foundation of the Bridge Pattern that connects the imperative
  * game coordinator to React's declarative component model.
  */
-const GameContext = createContext(null);
+const GameContext = createContext(
+  /** @type {import('@game/state/game-coordinator.js').GameCoordinator|null} */ (
+    null
+  )
+);
 
 /**
  * Provider component that makes the game coordinator available to all child components.

@@ -81,7 +81,7 @@ export class NavigationSystem {
    *
    * @param {number} distance - Distance in light years
    * @param {number} engineCondition - Engine condition percentage (0-100)
-   * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {Function|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @returns {number} Fuel cost as percentage
@@ -157,7 +157,7 @@ export class NavigationSystem {
    *
    * @param {Object} ship - Ship state with hull, engine, lifeSupport fields
    * @param {number} jumpDays - Jump duration in days
-   * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {Function|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} hullUpgradeModifier - Upgrade hull degradation modifier (default 1.0)
    * @param {number} lifeSupportUpgradeModifier - Upgrade life support drain modifier (default 1.0)
@@ -277,7 +277,7 @@ export class NavigationSystem {
    * @param {number} targetSystemId - Target system ID
    * @param {number} currentFuel - Current fuel percentage
    * @param {number} engineCondition - Engine condition percentage (0-100), optional for backward compatibility
-   * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {Function|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @param {Object|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)

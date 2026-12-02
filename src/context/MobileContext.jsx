@@ -1,6 +1,8 @@
 import { createContext, useContext, useMemo } from 'react';
 
-const MobileContext = createContext(null);
+const MobileContext = createContext(
+  /** @type {{isMobile: boolean}|null} */ (null)
+);
 
 export function MobileProvider({ isMobile, children }) {
   const value = useMemo(() => ({ isMobile }), [isMobile]);

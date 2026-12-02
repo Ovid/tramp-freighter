@@ -50,8 +50,8 @@ export function InfoBrokerPanel({ onClose }) {
   } = useGameAction();
 
   const [activeTab, setActiveTab] = useState('purchase');
-  const purchaseTabRef = useRef(null);
-  const marketDataTabRef = useRef(null);
+  const purchaseTabRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
+  const marketDataTabRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const [rumor, setRumor] = useState('');
   const [validationMessage, setValidationMessage] = useState('');
   const [validationClass, setValidationClass] = useState('');

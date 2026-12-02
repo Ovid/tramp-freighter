@@ -161,6 +161,7 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
 // addStateDefaults fills on every load. Their old steps also replaced an
 // empty (null) section before validation ran, and validation refuses a null
 // one, so the step drops it for addStateDefaults to fill.
+/** @type {Array<[string|null, string]>} */
 const PRE_V4_EMPTY_SECTIONS = [
   ['player', 'factions'],
   ['ship', 'quirks'],

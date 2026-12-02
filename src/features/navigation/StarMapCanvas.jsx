@@ -57,10 +57,16 @@ const _keyboardSpherical = new THREE.Spherical();
  * @property {Callback} [onSystemDeselected]
  * @property {Callback} [onStarmapMethodsReady]
  */
+/**
+ * three.js has no type declarations installed, so its objects stay untyped
+ * @typedef {{scene: *, camera: *, renderer: *, controls: *, lights: *,
+ *   animationSystem: JumpAnimationSystem, sectorBoundary: *, stars: *,
+ *   selection: *}} StarmapScene
+ */
 export const StarMapCanvas = forwardRef(
   function StarMapCanvas(/** @type {StarMapCanvasProps} */ props, ref) {
-    const containerRef = useRef(null);
-    const sceneRef = useRef(null);
+    const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
+    const sceneRef = useRef(/** @type {StarmapScene|null} */ (null));
     const game = useGame();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
@@ -88,10 +94,12 @@ export const StarMapCanvas = forwardRef(
     }, [reducedMotion]);
 
     // Starmap interaction methods for context
-    const starmapMethods = useRef({
-      selectStarById: null,
-      deselectStar: null,
-    });
+    const starmapMethods = useRef(
+      /** @type {{selectStarById: ((systemId: number) => void)|null, deselectStar: (() => void)|null}} */ ({
+        selectStarById: null,
+        deselectStar: null,
+      })
+    );
 
     // Expose imperative methods to parent component
     useImperativeHandle(

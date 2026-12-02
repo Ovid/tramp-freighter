@@ -34,6 +34,7 @@ const noop = () => {};
 class PanelErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
+    /** @type {{hasError: boolean, error: Error|null}} */
     this.state = { hasError: false, error: null };
   }
 
@@ -71,7 +72,9 @@ class PanelErrorBoundary extends React.Component {
 }
 
 export function DevPanelPreview({ onClose }) {
-  const [selectedPanel, setSelectedPanel] = useState(null);
+  const [selectedPanel, setSelectedPanel] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   const handleKeyDown = useCallback(
     (e) => {

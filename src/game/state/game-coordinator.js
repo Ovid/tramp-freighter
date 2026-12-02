@@ -75,7 +75,13 @@ const TANAKA_REQUIREMENT_PROGRESS = {
  * - Support multiple subscribers per event type
  */
 export class GameCoordinator {
-  constructor(starData, wormholeData, navigationSystem = null) {
+  constructor(
+    starData,
+    wormholeData,
+    navigationSystem = /** @type {import('@game/game-navigation.js').NavigationSystem|null} */ (
+      null
+    )
+  ) {
     this.starData = starData;
     this.wormholeData = wormholeData;
     this.navigationSystem = navigationSystem;
@@ -220,7 +226,9 @@ export class GameCoordinator {
       calculateShipCapabilities: () => this.calculateShipCapabilities(),
       applyQuirkModifiers: (...args) => this.applyQuirkModifiers(...args),
       // Read at call time: some callers attach navigationSystem after construction
-      validateJump: (...args) => this.navigationSystem.validateJump(...args),
+      validateJump: (
+        /** @type {Parameters<import('@game/game-navigation.js').NavigationSystem['validateJump']>} */ ...args
+      ) => this.requireNavigationSystem().validateJump(...args),
       updateFuel: (value) => this.updateFuel(value),
       updateTime: (days) => this.updateTime(days),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
@@ -583,7 +591,7 @@ export class GameCoordinator {
    *
    * React Migration Spec: Requirements 43.2, 43.5
    *
-   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem} animationSystem - The animation system instance
+   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem|null} animationSystem - The animation system instance, or null on unmount
    */
   setAnimationSystem(animationSystem) {
     this.animationSystem = animationSystem;
@@ -927,12 +935,24 @@ export class GameCoordinator {
     return this.navigationManager.updateLocation(newSystemId);
   }
 
+  // Many tests build a coordinator without one, and the game attaches it at
+  // startup, so a missing one is a wiring bug worth naming
+  requireNavigationSystem() {
+    if (!this.navigationSystem) {
+      throw new Error('GameCoordinator has no NavigationSystem attached');
+    }
+    return this.navigationSystem;
+  }
+
   getRouteIndicator(fromSystemId, toSystemId) {
-    return this.navigationSystem.getRouteIndicator(fromSystemId, toSystemId);
+    return this.requireNavigationSystem().getRouteIndicator(
+      fromSystemId,
+      toSystemId
+    );
   }
 
   getConnectedSystems(systemId) {
-    return this.navigationSystem.getConnectedSystems(systemId);
+    return this.requireNavigationSystem().getConnectedSystems(systemId);
   }
 
   previewJump(targetSystemId) {
@@ -944,7 +964,7 @@ export class GameCoordinator {
    * attached. State is committed before the animation starts.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, reason?: string}>}
+   * @returns {Promise<{success: boolean, reason?: string|null}>}
    */
   async executeJump(targetSystemId) {
     const fromSystemId = this.state.player.currentSystem;

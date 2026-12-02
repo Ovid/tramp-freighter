@@ -9,7 +9,8 @@ import { devLog } from '@game/utils/dev-logger.js';
  * markDirty(), which debounces before writing through here.
  *
  * @param {Object} state - Complete game state to save
- * @returns {{success: boolean, newLastSaveTime: number|null, error?: Error}}
+ * @returns {{success: true, newLastSaveTime: number}
+ *   | {success: false, newLastSaveTime: null, error?: Error}}
  */
 export function saveGame(state) {
   if (!state) {

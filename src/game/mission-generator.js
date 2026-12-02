@@ -148,7 +148,9 @@ export function generateCargoRun(
   wormholeData,
   dangerZone = 'safe',
   rng = seededFallback('cargo-run'),
-  destinationDangerZoneFn = null,
+  destinationDangerZoneFn = /** @type {((systemId: number) => string)|null} */ (
+    null
+  ),
   completionHistory = [],
   currentDay = 0
 ) {
@@ -336,10 +338,14 @@ export function generateMissionBoard(
   wormholeData,
   dangerZone = 'safe',
   rng = seededFallback('mission-board'),
-  destinationDangerZoneFn = null,
+  destinationDangerZoneFn = /** @type {((systemId: number) => string)|null} */ (
+    null
+  ),
   completionHistory = [],
   currentDay = 0,
-  factionReps = null
+  factionReps = /** @type {{civilians?: number, traders?: number}|null} */ (
+    null
+  )
 ) {
   const connectionCount =
     wormholeData === WORMHOLE_DATA

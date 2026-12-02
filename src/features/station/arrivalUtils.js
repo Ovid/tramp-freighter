@@ -9,6 +9,7 @@ import { pluralizeUnit } from '@game/utils/string-utils.js';
  * @returns {{fee: string|null, gift: string|null}}
  */
 export function describeArrival(arrival) {
+  /** @type {{fee: string|null, gift: string|null}} */
   const notices = { fee: null, gift: null };
   if (!arrival) return notices;
   const parts = [];

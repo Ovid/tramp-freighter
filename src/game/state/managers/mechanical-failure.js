@@ -184,7 +184,7 @@ export class MechanicalFailureManager extends BaseManager {
   /**
    * Resolve engine failure with repair choice
    *
-   * @param {string} choice - Repair choice ('emergency_restart', 'call_for_help', 'jury_rig')
+   * @param {string|null} choice - Repair choice ('emergency_restart', 'call_for_help', 'jury_rig')
    * @param {number} rng - Random number (0-1) for success determination
    * @returns {Object} Engine failure resolution outcome
    */

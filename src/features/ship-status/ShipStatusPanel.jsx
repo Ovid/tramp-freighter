@@ -59,7 +59,7 @@ export function ShipStatusPanel({ onClose }) {
    * Render a single quirk item
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {JSX.Element} Quirk item element
+   * @returns {JSX.Element|null} Quirk item element
    */
   const renderQuirk = (quirkId) => {
     const quirk = game.getQuirkDefinition(quirkId);
@@ -88,7 +88,7 @@ export function ShipStatusPanel({ onClose }) {
    * Render a single upgrade item
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {JSX.Element} Upgrade item element
+   * @returns {JSX.Element|null} Upgrade item element
    */
   const renderUpgrade = (upgradeId) => {
     const upgrade = game.getUpgradeDefinition(upgradeId);

@@ -22,7 +22,7 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
  *
  * @param {Object} props
  * @param {string} props.activePanel - Name of the currently active panel
- * @param {string} [props.npcId] - NPC ID for dialogue panel (optional)
+ * @param {string|null} [props.npcId] - NPC ID for dialogue panel (optional)
  * @param {Callback} props.onClose - Callback to close just this panel
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
@@ -72,7 +72,7 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
       case 'ship-status':
         return <ShipStatusPanel onClose={onClose} />;
       case 'dialogue':
-        return <DialoguePanel npcId={npcId} onClose={onClose} />;
+        return npcId ? <DialoguePanel npcId={npcId} onClose={onClose} /> : null;
       case 'mission-board':
         return <MissionBoardPanel onClose={onClose} />;
       case 'finance':

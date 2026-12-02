@@ -37,7 +37,9 @@ export function UpgradesPanel({ onClose }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
 
-  const [pendingUpgradeId, setPendingUpgradeId] = useState(null);
+  const [pendingUpgradeId, setPendingUpgradeId] = useState(
+    /** @type {string|null} */ (null)
+  );
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [purchaseError, setPurchaseError] = useState(null);
 

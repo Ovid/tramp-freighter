@@ -27,7 +27,7 @@ export function NarrativeEventPanel({ event, onClose }) {
   const notificationCtx = useNotificationContext();
   const [currentEvent, setCurrentEvent] = useState(event);
   const panelRef = useRef(null);
-  const textRef = useRef(null);
+  const textRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(panelRef);
 
   // The buttons are reused across chained steps, so focus would stay on

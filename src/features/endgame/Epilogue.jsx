@@ -34,8 +34,12 @@ export function Epilogue({ onCreditsComplete }) {
   const stats = useMemo(() => getEpilogueStats(), [getEpilogueStats]);
   const hero = sections.find(isHero);
 
-  const fadeTimerRef = useRef(null);
-  const revealTimerRef = useRef(null);
+  const fadeTimerRef = useRef(
+    /** @type {ReturnType<typeof setTimeout>|undefined} */ (undefined)
+  );
+  const revealTimerRef = useRef(
+    /** @type {ReturnType<typeof setTimeout>|undefined} */ (undefined)
+  );
 
   useEffect(() => {
     return () => {

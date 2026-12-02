@@ -10,7 +10,7 @@ export function MobileCameraToolbar({
   onZoomIn,
   onZoomOut,
   onFindStar,
-  starOptions = [],
+  starOptions = /** @type {Array<{value: string, label: string}>} */ ([]),
   toggles = {},
   onToggle,
   rotationSpeed,

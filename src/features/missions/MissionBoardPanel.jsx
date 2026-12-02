@@ -24,7 +24,7 @@ export function MissionBoardPanel({ onClose }) {
   const { acceptMission, refreshMissionBoard, validateAcceptMission } =
     useGameAction();
   const game = useGame();
-  const [feedback, setFeedback] = useState(null);
+  const [feedback, setFeedback] = useState(/** @type {string|null} */ (null));
 
   useEffect(() => {
     refreshMissionBoard();

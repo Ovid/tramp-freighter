@@ -72,7 +72,7 @@ export function SystemPanel({
   const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
   const headingId = useId();
-  const headingRef = useRef(null);
+  const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 
   const validation = useJumpValidation(viewingSystemId);
 

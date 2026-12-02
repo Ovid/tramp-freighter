@@ -71,7 +71,7 @@
  *
  * @property {function(string): void} incrementDangerFlag
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
  */
 
@@ -88,7 +88,7 @@
  *
  * @property {function(string): void} incrementDangerFlag
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
  */
 
@@ -107,7 +107,7 @@
  *
  * @property {function(string): void} incrementDangerFlag
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
  */
 
@@ -121,7 +121,7 @@
  *
  * @property {function(string): void} incrementDangerFlag
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
  */
 
@@ -137,7 +137,7 @@
  * @property {function(): string[]} getShipUpgrades
  * @property {function(): number} getKarma
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
  */
 
@@ -164,7 +164,7 @@
  *   Returns: state.world.visitedSystems
  *
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  */
 
 /**
@@ -200,7 +200,7 @@
  * @property {function(string, number): void} updateStats
  *   Increments a stats key by delta
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(string, function): void} subscribe
  *   Subscribe to game events (for JUMP_COMPLETED, DOCKED)
  * @property {Array} starData
@@ -212,7 +212,7 @@
  * @property {function(): Object} getOwnState
  *   Returns: state.dialogue
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  *
  * @property {Object} dialogueApi
  *   The coordinator methods named in DIALOGUE_API (managers/dialogue.js),
@@ -241,7 +241,7 @@
  * @property {function(number): void} updateCredits
  * @property {function(Array): void} updateCargo
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  */
 
 /**
@@ -262,7 +262,7 @@
  * @property {function(Array, Object, number): void} addToCargoArray
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  */
 
@@ -285,7 +285,7 @@
  *   For removeRestrictedCargo
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  */
 
@@ -300,7 +300,7 @@
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateFuel
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  */
 
@@ -346,7 +346,7 @@
  * @property {function(): Array} getShipUpgrades
  *
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  * @property {Object} navigationSystem
  * @property {function(number): void} updateCredits
@@ -385,7 +385,7 @@
  * @property {function(): void} checkAchievements
  * @property {function(string, number): void} updateStats
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  */
 
@@ -421,7 +421,7 @@
  *   Replaces the hidden hold; pass a new array (see STATE OWNERSHIP MODEL)
  * @property {function(string, number): void} updateStats
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  * @property {Array} wormholeData
  * @property {function(): boolean} isTanakaQuestActive
@@ -459,7 +459,7 @@
  * @property {function(): void} cleanupOldIntelligence
  *   Delegates to TradingManager
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  */
 
@@ -485,7 +485,7 @@
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  * @property {function(string): void} setNarrativeFlag
  */
@@ -548,7 +548,7 @@
  *
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {Array} starData
  */
 
@@ -561,7 +561,7 @@
  * @property {function(): Object} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): number} getDaysElapsed
  */
 
@@ -585,7 +585,7 @@
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  * @property {function(string, function): void} subscribe
  * @property {Array} starData
  */
@@ -645,7 +645,7 @@
  * @property {function(): number} getFuelCapacity
  *   Delegates to ShipManager
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  */
 
 /**
@@ -656,7 +656,7 @@
  * @property {function(Object): Object} restoreState
  *   Delegates to coordinator
  *
- * @property {function(string, *): void} emit
+ * @property {(eventName: string, data?: any) => void} emit
  */
 
 /**

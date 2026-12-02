@@ -83,8 +83,12 @@ export default function App({ devMode = false }) {
     registerSetViewMode,
   } = useEncounterOrchestration(game, notificationCtx, encounterEvent);
 
-  const starmapRef = useRef(null);
-  const mainRef = useRef(null);
+  const starmapRef = useRef(
+    /** @type {{selectStarById: (systemId: number) => void, deselectStar: () => void}|null} */ (
+      null
+    )
+  );
+  const mainRef = useRef(/** @type {HTMLElement|null} */ (null));
 
   const [viewMode, setViewMode] = useState(VIEW_MODES.TITLE);
   const [activePanel, setActivePanel] = useState(null);

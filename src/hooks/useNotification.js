@@ -3,6 +3,11 @@ import { useCallback, useRef, useState } from 'react';
 import { NOTIFICATION_CONFIG } from '@game/constants';
 
 /**
+ * @typedef {{id: number, message: string, duration: number, type: string, fadeOut: boolean}} Notification
+ * @typedef {{timeoutId: ReturnType<typeof setTimeout>|null, startTime: number, remaining: number, notificationId: number}} NotificationTimer
+ */
+
+/**
  * Custom hook for managing notifications
  *
  * Provides methods to show error, success, and info notifications.
@@ -10,16 +15,19 @@ import { NOTIFICATION_CONFIG } from '@game/constants';
  * Notifications automatically expire and fade out after their duration.
  * Supports pause (hover/focus), resume, and manual dismiss.
  *
- * @returns {Object} Notification methods and state
  */
 export function useNotification() {
-  const [notifications, setNotifications] = useState([]);
-  const queueRef = useRef([]);
+  const [notifications, setNotifications] = useState(
+    /** @type {Notification[]} */ ([])
+  );
+  const queueRef = useRef(/** @type {Notification[]} */ ([]));
   const isShowingRef = useRef(false);
   const nextIdRef = useRef(0);
-  // Tracks the active auto-dismiss timer: { timeoutId, startTime, remaining, notificationId }
-  const timerRef = useRef(null);
-  const fadeTimerRef = useRef(null);
+  // The active auto-dismiss timer, kept so hover can pause it
+  const timerRef = useRef(/** @type {NotificationTimer|null} */ (null));
+  const fadeTimerRef = useRef(
+    /** @type {ReturnType<typeof setTimeout>|null} */ (null)
+  );
 
   /**
    * Fade out a notification and remove it, then process the next queued item.
@@ -45,13 +53,13 @@ export function useNotification() {
    */
   const processQueue = useCallback(
     function showNextQueued() {
-      if (queueRef.current.length === 0) {
+      const notification = queueRef.current.shift();
+      if (!notification) {
         isShowingRef.current = false;
         return;
       }
 
       isShowingRef.current = true;
-      const notification = queueRef.current.shift();
 
       // Add notification to visible list
       setNotifications((prev) => [...prev, notification]);

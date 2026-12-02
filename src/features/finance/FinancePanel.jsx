@@ -39,7 +39,9 @@ export function FinancePanel({ onClose }) {
     validateDebtPayment,
   } = useGameAction();
 
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState(
+    /** @type {{type: string, text: string}|null} */ (null)
+  );
 
   const debtInfo =
     debt === undefined || !finance || credits === undefined

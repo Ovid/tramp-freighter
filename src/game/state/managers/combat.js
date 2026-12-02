@@ -133,7 +133,7 @@ export class CombatManager extends BaseManager {
       this.capabilities.getCurrentSystem(),
       'combat'
     );
-    if (this._rollSeed !== seed) {
+    if (!this._roller || this._rollSeed !== seed) {
       this._rollSeed = seed;
       this._roller = new SeededRandom(seed);
     }

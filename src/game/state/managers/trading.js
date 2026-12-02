@@ -87,7 +87,7 @@ export class TradingManager extends BaseManager {
    *
    * @param {string} goodType - Commodity to buy
    * @param {number} quantity - Units to buy, a positive whole number
-   * @returns {{success: boolean, reason?: string}}
+   * @returns {{success: boolean, reason?: string|null}}
    */
   buyGood(goodType, quantity) {
     const validation = this.validateBuy(goodType, quantity);
@@ -208,7 +208,7 @@ export class TradingManager extends BaseManager {
    *
    * @param {number} stackIndex - Index of the stack in the ship's cargo
    * @param {number} quantity - Units to sell
-   * @returns {{success: boolean, reason?: string, profitMargin?: number, totalRevenue?: number, playerReceives?: number, withheld?: number}}
+   * @returns {{success: boolean, reason?: string|null, profitMargin?: number, totalRevenue?: number, playerReceives?: number, withheld?: number}}
    *   On success, withheld is the part of totalRevenue taken for debt and
    *   playerReceives is the rest
    */

@@ -39,8 +39,8 @@ function JettisonControl({
   const { jettisonCargo } = useShipActions();
   const [qty, setQty] = useState(1);
   const [error, setError] = useState(null);
-  const inputRef = useRef(null);
-  const buttonRef = useRef(null);
+  const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
+  const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const refocusButton = useRef(false);
   const label = `Jettison ${goodName}${hidden ? ' from hidden compartment' : ''}`;
 
@@ -135,8 +135,10 @@ export function CargoManifestPanel({ onClose }) {
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
-  const [openJettison, setOpenJettison] = useState(null);
-  const headingRef = useRef(null);
+  const [openJettison, setOpenJettison] = useState(
+    /** @type {{hidden: boolean, index: number, good: string}|null} */ (null)
+  );
+  const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 
   // A removed stack takes its row, and maybe its whole section, with it
   const closeJettison = ({ removedStack }) => {

@@ -828,7 +828,7 @@ export class NPCManager extends BaseManager {
     const shipCargo = this.capabilities.getShipCargo();
 
     const check = this._checkSelections(selections, shipCargo, true);
-    if (check.reason) {
+    if (check.reason !== undefined) {
       return { success: false, stored: 0, reason: check.reason };
     }
 
@@ -885,7 +885,7 @@ export class NPCManager extends BaseManager {
     const storedCargo = npcState.storedCargo ?? [];
 
     const check = this._checkSelections(selections, storedCargo, false);
-    if (check.reason) {
+    if (check.reason !== undefined) {
       return { success: false, retrieved: 0, reason: check.reason };
     }
 

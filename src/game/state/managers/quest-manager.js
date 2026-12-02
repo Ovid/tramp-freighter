@@ -266,11 +266,10 @@ export class QuestManager extends BaseManager {
   }
 
   contributeSupply() {
-    if (!this.canContributeSupply()) {
+    const goodToDonate = this.findSupplyGood();
+    if (!goodToDonate || !this.canContributeSupply()) {
       return { success: false, reason: 'Not eligible' };
     }
-
-    const goodToDonate = this.findSupplyGood();
 
     this.capabilities.removeCargoForMission(
       goodToDonate,

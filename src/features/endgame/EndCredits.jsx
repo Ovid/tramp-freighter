@@ -15,8 +15,8 @@ export function EndCredits({ onCreditsComplete }) {
   const [scrollFinished, setScrollFinished] = useState(false);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
-  const scrollRef = useRef(null);
-  const animationRef = useRef(null);
+  const scrollRef = useRef(/** @type {HTMLDivElement|null} */ (null));
+  const animationRef = useRef(/** @type {Animation|null} */ (null));
 
   // Direct access acceptable: read-only mount-time value that never changes during credits
   const shipName = useMemo(() => game.getShip()?.name || 'Your Ship', [game]);
