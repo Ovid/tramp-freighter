@@ -213,6 +213,7 @@ export function CameraControls({
                 }}
                 placeholder="-- Select --"
                 aria-label="Find star system"
+                filterable
               />
             </div>
 

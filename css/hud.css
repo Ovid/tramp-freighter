@@ -1237,7 +1237,13 @@
   background-color: rgba(0, 255, 136, 0.2);
 }
 
-.mobile-toolbar-select {
+/* The toolbar sits at the bottom of the screen, so the star list opens
+   upward instead of below the viewport. */
+.mobile-toolbar-find {
+  width: 220px;
+}
+
+.mobile-toolbar-find .custom-select-trigger {
   min-height: 44px;
   background-color: transparent;
   border: 1px solid var(--border-primary);
@@ -1246,6 +1252,18 @@
   font-family: var(--font-family-mono);
   font-size: var(--font-size-medium);
   padding: 0 8px;
+}
+
+.mobile-toolbar-find .custom-select-dropdown {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 2px;
+  max-height: 50vh;
+}
+
+/* iOS Safari zooms the page when an input under 16px gets focus. */
+.mobile-toolbar-find .custom-select-filter {
+  font-size: 16px;
 }
 
 .mobile-toolbar-popover {

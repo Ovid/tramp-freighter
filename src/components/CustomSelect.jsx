@@ -17,6 +17,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
  *   placeholder?: string,
  *   className?: string,
  *   'aria-label'?: string,
+ *   filterable?: boolean,
  * }} props - onChange receives the chosen option value
  */
 export function CustomSelect({
@@ -26,24 +27,38 @@ export function CustomSelect({
   placeholder = '-- Select --',
   className = '',
   'aria-label': ariaLabel,
+  filterable = false,
 }) {
   const [isOpen, setIsOpenState] = useState(false);
   // null until the user moves focus; until then focus sits on the selection
   const [movedIndex, setMovedIndex] = useState(null);
+  const [query, setQuery] = useState('');
   const containerRef = useRef(null);
   const listRef = useRef(null);
+  const triggerRef = useRef(null);
+  const filterRef = useRef(null);
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
   const displayText = selectedOption ? selectedOption.label : placeholder;
-  const selectedIndex = options.indexOf(selectedOption);
+  const needle = query.trim().toLowerCase();
+  const shown = needle
+    ? options.filter((opt) => opt.label.toLowerCase().includes(needle))
+    : options;
+  const selectedIndex = shown.indexOf(selectedOption);
   const focusedIndex = !isOpen
     ? -1
     : (movedIndex ?? (selectedIndex >= 0 ? selectedIndex : 0));
+  const activeId =
+    focusedIndex >= 0 && focusedIndex < shown.length
+      ? `cs-opt-${instanceId}-${focusedIndex}`
+      : undefined;
+  const listId = `cs-list-${instanceId}`;
 
   const setIsOpen = useCallback((open) => {
     setIsOpenState(open);
     setMovedIndex(null);
+    setQuery('');
   }, []);
 
   useEffect(() => {
@@ -56,6 +71,14 @@ export function CustomSelect({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen, setIsOpen]);
+
+  // On a phone, focusing the box would raise the on-screen keyboard every
+  // time the list opens, so only a mouse or trackpad gets it focused.
+  useEffect(() => {
+    if (isOpen && window.matchMedia('(pointer: fine)').matches) {
+      filterRef.current?.focus();
+    }
+  }, [isOpen]);
 
   // Scroll focused option into view
   useEffect(() => {
@@ -95,7 +118,7 @@ export function CustomSelect({
       case 'ArrowDown':
         e.preventDefault();
         setMovedIndex(
-          focusedIndex < options.length - 1 ? focusedIndex + 1 : focusedIndex
+          focusedIndex < shown.length - 1 ? focusedIndex + 1 : focusedIndex
         );
         break;
       case 'ArrowUp':
@@ -105,8 +128,8 @@ export function CustomSelect({
       case 'Enter':
       case ' ':
         e.preventDefault();
-        if (focusedIndex >= 0 && focusedIndex < options.length) {
-          handleSelect(options[focusedIndex].value);
+        if (focusedIndex >= 0 && focusedIndex < shown.length) {
+          handleSelect(shown[focusedIndex].value);
         }
         break;
       case 'Tab':
@@ -118,7 +141,7 @@ export function CustomSelect({
         break;
       case 'End':
         e.preventDefault();
-        setMovedIndex(options.length - 1);
+        setMovedIndex(shown.length - 1);
         break;
     }
   };
@@ -126,6 +149,7 @@ export function CustomSelect({
   return (
     <div className={`custom-select ${className}`} ref={containerRef}>
       <button
+        ref={triggerRef}
         className="custom-select-trigger"
         onClick={() => setIsOpen(!isOpen)}
         // Focus stays here while the list is open (aria-activedescendant)
@@ -144,28 +168,60 @@ export function CustomSelect({
         <span className="custom-select-arrow">{isOpen ? '▴' : '▾'}</span>
       </button>
       {isOpen && (
-        <ul
-          className="custom-select-dropdown"
-          role="listbox"
-          ref={listRef}
-          aria-label={ariaLabel}
-        >
-          {options.map((opt, idx) => (
-            // Keyboard selection runs through the trigger's onKeyDown
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-            <li
-              key={opt.value}
-              id={`cs-opt-${instanceId}-${idx}`}
-              className={`custom-select-option${opt.value === value ? ' selected' : ''}${idx === focusedIndex ? ' focused' : ''}`}
-              role="option"
-              aria-selected={opt.value === value}
-              data-selected={opt.value === value ? 'true' : undefined}
-              onClick={() => handleSelect(opt.value)}
-            >
-              {opt.label}
-            </li>
-          ))}
-        </ul>
+        <div className="custom-select-dropdown">
+          {filterable && (
+            <input
+              ref={filterRef}
+              className="custom-select-filter"
+              type="text"
+              aria-label="Filter"
+              value={query}
+              aria-controls={listId}
+              aria-activedescendant={activeId}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setMovedIndex(null);
+              }}
+              onKeyDown={(e) => {
+                // Space, Home and End edit the filter text
+                if ([' ', 'Home', 'End'].includes(e.key)) return;
+                handleKeyDown(e);
+                // The box unmounts when the list closes
+                if (['Enter', 'Escape'].includes(e.key)) {
+                  triggerRef.current?.focus();
+                }
+              }}
+            />
+          )}
+          <ul
+            className="custom-select-list"
+            id={listId}
+            role="listbox"
+            ref={listRef}
+            aria-label={ariaLabel}
+          >
+            {shown.map((opt, idx) => (
+              // Keyboard selection runs through the trigger's onKeyDown
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+              <li
+                key={opt.value}
+                id={`cs-opt-${instanceId}-${idx}`}
+                className={`custom-select-option${opt.value === value ? ' selected' : ''}${idx === focusedIndex ? ' focused' : ''}`}
+                role="option"
+                aria-selected={opt.value === value}
+                data-selected={opt.value === value ? 'true' : undefined}
+                onClick={() => handleSelect(opt.value)}
+              >
+                {opt.label}
+              </li>
+            ))}
+          </ul>
+          {shown.length === 0 && (
+            <p className="custom-select-empty" role="status">
+              No matches
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

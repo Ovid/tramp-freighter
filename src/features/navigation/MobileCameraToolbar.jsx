@@ -2,6 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useClickOutside } from '@hooks/useClickOutside';
 
+import { CustomSelect } from '@components/CustomSelect';
+
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 
 export function MobileCameraToolbar({
@@ -18,7 +20,6 @@ export function MobileCameraToolbar({
   onShowAchievements,
 }) {
   const [showSettings, setShowSettings] = useState(false);
-  const [selectKey, setSelectKey] = useState(0);
   const toolbarRef = useRef(null);
   const collapseSettings = useCallback(() => setShowSettings(false), []);
   useClickOutside(toolbarRef, collapseSettings, showSettings);
@@ -44,28 +45,19 @@ export function MobileCameraToolbar({
       >
         +
       </button>
-      <label className="mobile-toolbar-find">
-        <select
-          key={selectKey}
-          className="mobile-toolbar-select"
+      <div className="mobile-toolbar-find">
+        <CustomSelect
+          options={stars.map((star) => ({
+            value: String(star.id),
+            label: `${visitedSet?.has(star.id) ? '\u2713 ' : '  '}${star.name}`,
+          }))}
           value=""
-          onChange={(e) => {
-            onFindStar(e.target.value);
-            setSelectKey((k) => k + 1);
-          }}
+          onChange={onFindStar}
+          placeholder="Find..."
+          filterable
           aria-label="Find star"
-        >
-          <option value="" disabled>
-            Find...
-          </option>
-          {stars.map((star) => (
-            <option key={star.id} value={star.id}>
-              {visitedSet?.has(star.id) ? '\u2713 ' : '  '}
-              {star.name}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <button
         className="mobile-toolbar-btn"
         onClick={() => setShowSettings(!showSettings)}

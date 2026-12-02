@@ -29,9 +29,26 @@ describe('MobileCameraToolbar', () => {
     expect(screen.getByRole('button', { name: /zoom out/i })).toBeTruthy();
   });
 
-  it('should render a Find Star select', () => {
+  it('uses the themed dropdown, not a native select, to find a star', () => {
+    const onFindStar = vi.fn();
+    const { container } = render(
+      <MobileCameraToolbar {...defaultProps} onFindStar={onFindStar} />
+    );
+    expect(container.querySelector('select')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /find star/i }));
+    fireEvent.click(screen.getByRole('option', { name: /alpha centauri/i }));
+    expect(onFindStar).toHaveBeenCalledWith('1');
+  });
+
+  it('filters the star list by typed text', () => {
     render(<MobileCameraToolbar {...defaultProps} />);
-    expect(screen.getByRole('combobox', { name: /find star/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /find star/i }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter' }), {
+      target: { value: 'alpha' },
+    });
+    expect(
+      screen.getAllByRole('option').map((o) => o.textContent.trim())
+    ).toEqual(['Alpha Centauri']);
   });
 
   it('should render a settings button', () => {
@@ -70,7 +87,7 @@ describe('MobileCameraToolbar', () => {
 
   it('all buttons should have mobile-toolbar-btn class', () => {
     const { container } = render(<MobileCameraToolbar {...defaultProps} />);
-    const buttons = container.querySelectorAll('button');
+    const buttons = container.querySelectorAll('[role=toolbar] > button');
     buttons.forEach((btn) => {
       expect(btn.classList.contains('mobile-toolbar-btn')).toBe(true);
     });
