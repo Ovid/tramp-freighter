@@ -157,13 +157,27 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
   }
 }
 
-// Saves before 4.0.0 differ from it only by missing fields, and
-// addStateDefaults fills those on every load, so their step only restamps.
-function restampAs(version) {
-  return (state) => {
-    state.meta.version = version;
-    return state;
-  };
+// Saves before 4.0.0 differ from it only by missing sections, which
+// addStateDefaults fills on every load. Their old steps also replaced an
+// empty (null) section before validation ran, and validation refuses a null
+// one, so the step drops it for addStateDefaults to fill.
+const PRE_V4_EMPTY_SECTIONS = [
+  ['player', 'factions'],
+  ['ship', 'quirks'],
+  ['ship', 'upgrades'],
+  ['ship', 'hiddenCargo'],
+  ['world', 'activeEvents'],
+  [null, 'npcs'],
+  [null, 'dialogue'],
+];
+
+function migratePreV4(state) {
+  for (const [parentKey, key] of PRE_V4_EMPTY_SECTIONS) {
+    const parent = parentKey ? state[parentKey] : state;
+    if (parent && !parent[key]) delete parent[key];
+  }
+  state.meta.version = '4.0.0';
+  return state;
 }
 
 // Each step upgrades a save from the version on its left and stamps the
@@ -173,9 +187,9 @@ function restampAs(version) {
 // from this table, and applyMigrations throws if the chain falls short.
 /** @type {Array<[string, function(Object): Object]>} */
 const MIGRATIONS = [
-  ['1.0.0', restampAs('4.0.0')],
-  ['2.0.0', restampAs('4.0.0')],
-  ['2.1.0', restampAs('4.0.0')],
+  ['1.0.0', migratePreV4],
+  ['2.0.0', migratePreV4],
+  ['2.1.0', migratePreV4],
   ['4.0.0', migrateFromV4ToV4_1],
   ['4.1.0', migrateFromV4_1ToV5],
 ];

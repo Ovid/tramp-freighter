@@ -310,6 +310,43 @@ describe('save loading compatibility', () => {
     }
   );
 
+  // The old pre-4.0.0 steps ran before validation and replaced an empty
+  // section with its default, so such a save loaded rather than being refused
+  it.each(['1.0.0', '2.0.0', '2.1.0'])(
+    'a %s save with null sections loads like one without them',
+    (version) => {
+      const withoutSections = {
+        player: {
+          credits: 1000,
+          debt: 5000,
+          currentSystem: 4,
+          daysElapsed: 10,
+        },
+        ship: {
+          name: 'Serendipity',
+          fuel: 75,
+          cargoCapacity: 50,
+          cargo: [],
+        },
+        world: { visitedSystems: [SOL_SYSTEM_ID, 4] },
+        meta: { version, timestamp: 0 },
+      };
+      const withNulls = structuredClone(withoutSections);
+      withNulls.player.factions = null;
+      withNulls.ship.quirks = null;
+      withNulls.ship.upgrades = null;
+      withNulls.ship.hiddenCargo = null;
+      withNulls.world.activeEvents = null;
+      withNulls.npcs = null;
+      withNulls.dialogue = null;
+
+      const { game, loaded } = loadFromDisk(withNulls);
+
+      expect(game.getLoadError()).toBeNull();
+      expect(loaded).toEqual(loadFromDisk(withoutSections).loaded);
+    }
+  );
+
   it('every real star id is accepted as the current system', () => {
     const base = freshSave();
     const ids = STAR_DATA.map((s) => s.id);

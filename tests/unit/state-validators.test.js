@@ -25,9 +25,12 @@ const TEST_STAR_DATA = [
   { id: 2, name: 'Barnard', x: 60, y: 0, z: 0 },
 ];
 
-// What loading does to an older save: migrate, then fill defaults
-const loadOldSave = (state) =>
-  addStateDefaults(applyMigrations(state), TEST_STAR_DATA);
+// What loading does to an older save: migrate, validate, then fill defaults
+const loadOldSave = (state) => {
+  const migrated = applyMigrations(state);
+  expect(validateStateStructure(migrated)).toBe(true);
+  return addStateDefaults(migrated, TEST_STAR_DATA);
+};
 
 describe('State Validators Module', () => {
   afterEach(() => {
