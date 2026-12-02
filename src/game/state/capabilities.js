@@ -69,7 +69,7 @@
  * @property {function(): number} getShipEngine
  * @property {function(): number} getKarma
  *
- * @property {function(string): void} incrementDangerFlag
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
  * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
@@ -86,7 +86,7 @@
  * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
  * @property {function(): boolean} getHasPriorIntel
  *
- * @property {function(string): void} incrementDangerFlag
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
  * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
@@ -103,9 +103,9 @@
  * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getCredits
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
- * @property {(cargo: import('@game/state/game-state').CargoStack[], zone: string, systemId?: number) => number} countRestrictedGoods
+ * @property {(cargo: import('@game/state/game-state').CargoStack[], zone: import('@game/state/game-state').DangerZone, systemId?: number) => number} countRestrictedGoods
  *
- * @property {function(string): void} incrementDangerFlag
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
  * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
@@ -119,7 +119,7 @@
  * @property {function(): number} getFuel
  * @property {function(): number} getLifeSupport
  *
- * @property {function(string): void} incrementDangerFlag
+ * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
  * @property {(eventName: string, data?: any) => void} emit
  * @property {function(): void} markDirty
@@ -573,9 +573,9 @@
  *   Delegates to EventEngineManager
  * @property {function(string): Object|undefined} getEventById
  *   Delegates to EventEngineManager
- * @property {function(number, Object): number} calculatePirateEncounterChance
+ * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculatePirateEncounterChance
  *   Delegates to DangerManager
- * @property {function(number, Object): number} calculateInspectionChance
+ * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculateInspectionChance
  *   Delegates to DangerManager
  * @property {function(): Object|null} checkMechanicalFailure
  *   Delegates to MechanicalFailureManager (seeded roll)

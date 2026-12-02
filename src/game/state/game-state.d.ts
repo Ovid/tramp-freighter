@@ -346,3 +346,17 @@ export type ValidatedSave = VersionedSave & {
 
 /** How dangerous a system is; fees and encounter odds key on it */
 export type DangerZone = 'safe' | 'contested' | 'dangerous';
+
+/**
+ * What the encounter odds read. The danger warning builds one by hand for a
+ * jump not yet taken, so the odds cannot require a whole GameState.
+ */
+export interface EncounterOddsState {
+  player: { factions: Record<string, number> };
+  ship: {
+    cargo: CargoStack[];
+    engine: number;
+    quirks?: string[];
+    upgrades?: string[];
+  };
+}

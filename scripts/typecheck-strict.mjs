@@ -12,6 +12,7 @@ const STRICT_PATHS = [
   'src/game/state/state-validators.js',
   'src/game/state/managers/achievements.js',
   'src/game/state/managers/base-manager.js',
+  'src/game/state/managers/danger.js',
   'src/game/state/managers/debt.js',
   'src/game/state/managers/dialogue.js',
   'src/game/state/managers/distress.js',

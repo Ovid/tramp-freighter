@@ -127,7 +127,7 @@ export class DangerManager extends BaseManager {
    * Calculate the probability of a pirate encounter for a given system
    *
    * @param {number} systemId - The destination system ID
-   * @param {Object} gameState - Current game state for modifier calculations
+   * @param {import('@game/state/game-state').EncounterOddsState} gameState - Current game state for modifier calculations
    * @returns {number} Probability of pirate encounter (0.0 to 1.0)
    */
   calculatePirateEncounterChance(systemId, gameState) {
@@ -193,7 +193,7 @@ export class DangerManager extends BaseManager {
   /**
    * Calculate the total value of cargo in the ship's hold
    *
-   * @param {Array} cargo - Array of cargo objects with quantity and purchasePrice
+   * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @returns {number} Total cargo value in credits
    */
   calculateCargoValue(cargo) {
@@ -208,7 +208,7 @@ export class DangerManager extends BaseManager {
    * Calculate the probability of a customs inspection for a given system
    *
    * @param {number} systemId - The destination system ID
-   * @param {Object} gameState - Current game state for modifier calculations
+   * @param {import('@game/state/game-state').EncounterOddsState} gameState - Current game state for modifier calculations
    * @returns {number} Probability of customs inspection (0.0 to 1.0)
    */
   calculateInspectionChance(systemId, gameState) {
@@ -249,7 +249,7 @@ export class DangerManager extends BaseManager {
   /**
    * Check if cargo contains illegal mission cargo
    *
-   * @param {Array} [cargo] - Cargo to check; defaults to the ship's cargo
+   * @param {import('@game/state/game-state').CargoStack[]} [cargo] - Cargo to check; defaults to the ship's cargo
    * @returns {boolean} True if illegal mission cargo is present
    */
   hasIllegalMissionCargo(cargo) {
@@ -265,9 +265,9 @@ export class DangerManager extends BaseManager {
   /**
    * Build the combined list of restricted goods for a given zone and system.
    *
-   * @param {string} zone - Danger zone type ('safe', 'contested', 'dangerous')
+   * @param {import('@game/state/game-state').DangerZone} zone
    * @param {number} [systemId] - Optional system ID for core system checks
-   * @returns {Array<string>} Combined list of restricted good names
+   * @returns {string[]} Combined list of restricted good names
    */
   _buildRestrictedList(zone, systemId) {
     const zoneRestrictions =
@@ -282,8 +282,8 @@ export class DangerManager extends BaseManager {
   /**
    * Count the number of restricted goods in cargo for a given zone and system
    *
-   * @param {Array} cargo - Array of cargo objects with 'good' property
-   * @param {string} zone - Danger zone type ('safe', 'contested', 'dangerous')
+   * @param {import('@game/state/game-state').CargoStack[]} cargo
+   * @param {import('@game/state/game-state').DangerZone} zone
    * @param {number} [systemId] - Optional system ID for core system checks
    * @returns {number} Number of restricted goods in cargo
    */
@@ -322,7 +322,7 @@ export class DangerManager extends BaseManager {
   /**
    * Increment a specific danger flag counter
    *
-   * @param {string} flagName - Name of the flag to increment (e.g. 'piratesFought')
+   * @param {keyof import('@game/state/game-state').DangerFlags} flagName
    */
   incrementDangerFlag(flagName) {
     const dangerFlags = this.capabilities.getOwnState().dangerFlags;
