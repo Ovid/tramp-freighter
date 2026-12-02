@@ -8,6 +8,8 @@ import {
 
 import { BaseManager } from './base-manager.js';
 
+/** @typedef {import('@game/state/game-state').ShipSystem} ShipSystem */
+
 /**
  * Returns the whole points donors must give to lift a system at
  * `targetCondition` to the emergency patch target, rounded up.
@@ -53,7 +55,7 @@ export class RepairManager extends BaseManager {
    * Cost is ₡5 per 1% restored, rounded up. If system is already at maximum
    * condition, cost is 0.
    *
-   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} systemType
    * @param {number} amount - Percentage points to restore
    * @param {number} currentCondition - Current condition percentage
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
@@ -75,7 +77,7 @@ export class RepairManager extends BaseManager {
   /**
    * Returns whether repairShipSystem would accept these arguments, and why not.
    *
-   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} systemType
    * @param {number} amount - Percentage points to restore
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {{valid: boolean, reason: string|null}}
@@ -127,7 +129,7 @@ export class RepairManager extends BaseManager {
   /**
    * Execute repair transaction for a ship system
    *
-   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} systemType
    * @param {number} amount - Percentage points to restore
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {{ success: boolean, reason: string|null }}
@@ -234,7 +236,7 @@ export class RepairManager extends BaseManager {
    * Full), not the exact points needed. Pricing the exact points would call a
    * player solvent when every button is out of reach.
    *
-   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} systemType
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {boolean}
    */
@@ -258,7 +260,7 @@ export class RepairManager extends BaseManager {
   /**
    * Returns whether applyEmergencyPatch would accept `systemType`, and why not.
    *
-   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} systemType
    * @param {number} discount - Repair discount the panel's buttons apply
    * @returns {{valid: boolean, reason: string|null}}
    */
@@ -291,7 +293,7 @@ export class RepairManager extends BaseManager {
    * the player cannot afford standard repair. Sets the system to exactly
    * EMERGENCY_PATCH_TARGET and advances time as a penalty.
    *
-   * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} systemType
    * @param {number} discount - Repair discount the panel's buttons apply
    * @returns {{ success: boolean, reason: string | null }}
    */
@@ -329,7 +331,7 @@ export class RepairManager extends BaseManager {
    * Returns null when `targetType` is not critical, or when its donors
    * together cannot cover the requirement.
    *
-   * @param {string} targetType - One of: 'hull', 'engine', 'lifeSupport'
+   * @param {ShipSystem} targetType
    * @returns {{required: number, donors: Array<{system: string, max: number}>}|null}
    */
   getCannibalizePlan(targetType) {
@@ -356,8 +358,8 @@ export class RepairManager extends BaseManager {
    * Returns whether cannibalizeSystem would accept these donations, and why
    * not.
    *
-   * @param {string} targetType - One of: 'hull', 'engine', 'lifeSupport'
-   * @param {Array<{system: string, amount: number}>} donations - At most one per system
+   * @param {ShipSystem} targetType
+   * @param {Array<{system: ShipSystem, amount: number}>} donations - At most one per system
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateCannibalize(targetType, donations) {
@@ -441,8 +443,8 @@ export class RepairManager extends BaseManager {
    * EMERGENCY_PATCH_TARGET. A 1.5x waste multiplier means donors lose more
    * than the target gains, reflecting improvised field repairs.
    *
-   * @param {string} targetType - 'hull', 'engine', or 'lifeSupport' (must be at or below 20%)
-   * @param {Array<{system: string, amount: number}>} donations - systems and amounts to take from each
+   * @param {ShipSystem} targetType - Must be at or below 20%
+   * @param {Array<{system: ShipSystem, amount: number}>} donations - systems and amounts to take from each
    * @returns {{ success: boolean, reason: string | null }}
    */
   cannibalizeSystem(targetType, donations) {

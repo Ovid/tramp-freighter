@@ -18,8 +18,10 @@ export class QuestManager extends BaseManager {
     this.capabilities.subscribe(EVENT_NAMES.JUMP_COMPLETED, () =>
       this.onJump()
     );
-    this.capabilities.subscribe(EVENT_NAMES.DOCKED, (data) =>
-      this.onDock(data?.systemId)
+    this.capabilities.subscribe(
+      EVENT_NAMES.DOCKED,
+      /** @param {import('@game/state/game-state').DockedEvent|undefined} data */
+      (data) => this.onDock(data?.systemId)
     );
   }
 

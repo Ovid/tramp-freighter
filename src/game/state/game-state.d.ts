@@ -286,11 +286,20 @@ export interface EventDefinition {
   };
   /** Text, speaker and choices; some events build it from game state */
   content?: any;
+  /** Danger events only: which encounter the danger panels open */
+  encounter?: { generator: string };
+  /** Builds content at emit time, merged over the static content */
+  generateContent?: (
+    state: GameState,
+    starData: StarSystem[]
+  ) => Record<string, unknown>;
 }
 
 export interface EventContext {
   system?: number;
   chances?: Record<string, number>;
+  /** Dock checks only: whether Cole can offer a favor now */
+  coleFavorOfferable?: boolean;
 }
 
 /** A connected system the information broker can sell prices for */
@@ -359,4 +368,12 @@ export interface EncounterOddsState {
     quirks?: string[];
     upgrades?: string[];
   };
+}
+
+/** A ship system that has a condition and can be repaired */
+export type ShipSystem = keyof ShipCondition;
+
+/** Payload of the DOCKED event */
+export interface DockedEvent {
+  systemId: number;
 }

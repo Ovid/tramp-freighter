@@ -18,7 +18,8 @@ export class DistressManager extends BaseManager {
   /**
    * Check for distress call encounters during jump
    *
-   * @returns {Object|null} Distress call object or null if no encounter
+   * @returns {{id: string, type: string, description: string, options: string[]}|null}
+   *   The distress call, or null if no encounter
    */
   checkDistressCall() {
     const seed = buildEncounterSeed(

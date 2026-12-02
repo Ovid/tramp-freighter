@@ -13,6 +13,18 @@ import { getShipEffect } from '@game/utils/ship-effects.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {import('@game/state/game-state').EventDefinition} EventDefinition
+ * @typedef {import('@game/state/game-state').GameState} GameState
+ *
+ * A jump's context also carries the rolls behind its certain-or-impossible
+ * mechanical and distress chances, for the encounter payload.
+ * @typedef {import('@game/state/game-state').EventContext & {
+ *   mechanicalResult?: import('@game/state/managers/mechanical-failure.js').MechanicalFailure|null,
+ *   distressResult?: ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>,
+ * }} TriggerContext
+ */
+
+/**
  * Decides when danger encounters and narrative events fire, and emits them
  * as ENCOUNTER_TRIGGERED / NARRATIVE_EVENT_TRIGGERED.
  *
@@ -29,13 +41,18 @@ export class EncounterTriggerManager extends BaseManager {
     super(capabilities);
     this.jumpInProgress = false;
 
-    capabilities.subscribe(EVENT_NAMES.DOCKED, (data) => {
-      if (data?.systemId == null) return;
-      this.trigger('dock', {
-        system: data.systemId,
-        coleFavorOfferable: capabilities.canOfferColeFavor(),
-      });
-    });
+    capabilities.subscribe(
+      EVENT_NAMES.DOCKED,
+      /** @param {import('@game/state/game-state').DockedEvent|undefined} data */ (
+        data
+      ) => {
+        if (data?.systemId == null) return;
+        this.trigger('dock', {
+          system: data.systemId,
+          coleFavorOfferable: capabilities.canOfferColeFavor(),
+        });
+      }
+    );
     capabilities.subscribe(EVENT_NAMES.TIME_CHANGED, () => {
       if (this.jumpInProgress) return;
       const state = capabilities.getState();
@@ -72,6 +89,7 @@ export class EncounterTriggerManager extends BaseManager {
     const timeEvent = this.guarded('Time event check failed:', () =>
       this.check('time', { system: systemId })
     );
+    /** @type {TriggerContext|null} */
     let jumpContext = null;
     const jumpEvent = this.guarded('Jump event check failed:', () => {
       jumpContext = this.buildJumpContext(systemId, state);
@@ -99,7 +117,14 @@ export class EncounterTriggerManager extends BaseManager {
     );
   }
 
-  /** Runs `fn`, logging and swallowing any error; returns null on error. */
+  /**
+   * Runs `fn`, logging and swallowing any error; returns null on error.
+   *
+   * @template T
+   * @param {string} label
+   * @param {() => T} fn
+   * @returns {T|null}
+   */
   guarded(label, fn) {
     try {
       return fn();
@@ -114,7 +139,7 @@ export class EncounterTriggerManager extends BaseManager {
    * fires, and emits the winner.
    *
    * @param {string} eventType - 'dock' | 'time' | 'condition'
-   * @param {Object} context - { system }
+   * @param {TriggerContext} context
    */
   trigger(eventType, context) {
     const state = this.capabilities.getState();
@@ -135,8 +160,8 @@ export class EncounterTriggerManager extends BaseManager {
    * when the player resolves the event.
    *
    * @param {string} eventType
-   * @param {Object} context - { system, chances? }
-   * @returns {Object|null}
+   * @param {TriggerContext} context
+   * @returns {EventDefinition|null}
    */
   check(eventType, context) {
     const state = this.capabilities.getState();
@@ -153,8 +178,8 @@ export class EncounterTriggerManager extends BaseManager {
    * managers, and passed to the engine as a certain or impossible chance.
    *
    * @param {number} systemId
-   * @param {Object} state - Game state
-   * @returns {Object}
+   * @param {GameState} state
+   * @returns {TriggerContext}
    */
   buildJumpContext(systemId, state) {
     const mechanicalResult = this.capabilities.checkMechanicalFailure();
@@ -185,9 +210,15 @@ export class EncounterTriggerManager extends BaseManager {
     };
   }
 
+  /**
+   * @param {EventDefinition|null} event
+   * @param {TriggerContext|null} context - Null for time and condition
+   *   checks, whose events are never danger
+   */
   dispatch(event, context) {
     if (!event) return;
     if (event.category === 'danger') {
+      if (!context) throw new Error(`Danger event ${event.id} has no context`);
       const data = this.generateEncounter(event, context);
       if (data) this.capabilities.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, data);
     } else {
@@ -199,16 +230,16 @@ export class EncounterTriggerManager extends BaseManager {
    * Returns the encounter payload the danger panels expect, or null for an
    * unknown generator.
    *
-   * @param {Object} event - Danger event
-   * @param {Object} context - Jump context from buildJumpContext
-   * @returns {Object|null}
+   * @param {EventDefinition} event - Danger event
+   * @param {TriggerContext} context - Jump context from buildJumpContext
+   * @returns {{type: string, encounter: Record<string, unknown>|null|undefined}|null}
    */
   generateEncounter(event, context) {
     const state = this.capabilities.getState();
     const systemId = context.system;
     const day = Math.floor(state.player.daysElapsed);
 
-    switch (event.encounter.generator) {
+    switch (event.encounter?.generator) {
       case 'pirate':
         return {
           type: 'pirate',
@@ -232,6 +263,10 @@ export class EncounterTriggerManager extends BaseManager {
         };
       case 'mechanical_failure': {
         const failure = context.mechanicalResult;
+        // The engine gives this event a certain chance only when a failure
+        // was rolled, so a missing one is a bug
+        if (!failure)
+          throw new Error('Mechanical failure event with no failure');
         return {
           type: 'mechanical_failure',
           encounter: {
@@ -250,6 +285,7 @@ export class EncounterTriggerManager extends BaseManager {
     }
   }
 
+  /** @param {EventDefinition} event */
   emitNarrative(event) {
     let emitted = { ...event };
     if (typeof event.generateContent === 'function') {

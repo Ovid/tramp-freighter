@@ -201,7 +201,7 @@
  *   Increments a stats key by delta
  * @property {function(): void} markDirty
  * @property {(eventName: string, data?: any) => void} emit
- * @property {function(string, function): void} subscribe
+ * @property {(eventName: string, callback: import('@game/state/managers/event-system.js').EventCallback) => void} subscribe
  *   Subscribe to game events (for JUMP_COMPLETED, DOCKED)
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
@@ -571,21 +571,21 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
- * @property {function(string): Object|undefined} getEventById
+ * @property {(id: string) => import('@game/state/game-state').EventDefinition|undefined} getEventById
  *   Delegates to EventEngineManager
  * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculatePirateEncounterChance
  *   Delegates to DangerManager
  * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculateInspectionChance
  *   Delegates to DangerManager
- * @property {function(): Object|null} checkMechanicalFailure
+ * @property {() => import('@game/state/managers/mechanical-failure.js').MechanicalFailure|null} checkMechanicalFailure
  *   Delegates to MechanicalFailureManager (seeded roll)
- * @property {function(): Object|null} checkDistressCall
+ * @property {() => ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>} checkDistressCall
  *   Delegates to DistressManager (seeded roll)
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
  *
  * @property {(eventName: string, data?: any) => void} emit
- * @property {function(string, function): void} subscribe
+ * @property {(eventName: string, callback: import('@game/state/managers/event-system.js').EventCallback) => void} subscribe
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
