@@ -4,7 +4,19 @@
 // once it is clean; when every file is, move the flag into jsconfig.json.
 import { execFileSync } from 'node:child_process';
 
-const STRICT_PATHS = ['src/game/', 'src/hooks/'];
+// Everything in src/ except src/features/
+const STRICT_PATHS = [
+  'src/App.jsx',
+  'src/components/',
+  'src/context/',
+  'src/error-reporting.js',
+  'src/game/',
+  'src/globals.d.ts',
+  'src/hooks/',
+  'src/main.jsx',
+  'src/persistence-lifecycle.js',
+  'src/view-modes.js',
+];
 
 let output = '';
 try {
