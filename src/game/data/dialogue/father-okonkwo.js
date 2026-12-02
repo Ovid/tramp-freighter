@@ -19,6 +19,7 @@ import { REPUTATION_BOUNDS } from '@game/constants.js';
  * - greeting → faith_talk → (agree | skeptical) → greeting
  * - greeting → help (WARM_MIN tier) → help_details → greeting
  */
+/** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const FATHER_OKONKWO_DIALOGUE = {
   greeting: {
     text: (rep) => {

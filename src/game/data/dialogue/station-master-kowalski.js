@@ -40,6 +40,7 @@ const STORAGE = buildStorageDialogue({
  * - greeting → request_loan (conditional on Trusted tier) → loan_response → greeting
  * - greeting → request_storage → picker → greeting (storage via buildStorageDialogue)
  */
+/** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   greeting: {
     text: (rep, context) => {

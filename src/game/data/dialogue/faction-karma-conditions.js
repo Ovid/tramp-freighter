@@ -16,13 +16,15 @@
 import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
 
 /**
+ * @typedef {{karma: number, factionReps: Record<string, number|undefined>}} KarmaContext
+ */
+
+/**
  * Check if player has minimum faction reputation
  *
  * @param {string} faction - Faction name (authorities, traders, outlaws, civilians)
  * @param {number} minRep - Minimum reputation required
- * @param {object} context - Context object with karma and factionReps
- * @param {number} context.karma - Player's current karma
- * @param {object} context.factionReps - Faction reputation values keyed by faction name
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player meets minimum faction reputation
  */
 export function hasFactionRep(faction, minRep, context) {
@@ -39,8 +41,7 @@ export function hasFactionRep(faction, minRep, context) {
  * Check if player has minimum karma level
  *
  * @param {number} minKarma - Minimum karma required
- * @param {object} context - Context object with karma and factionReps
- * @param {number} context.karma - Player's current karma
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player meets minimum karma level
  */
 export function hasKarma(minKarma, context) {
@@ -51,8 +52,7 @@ export function hasKarma(minKarma, context) {
  * Check if player has maximum karma level (for negative karma checks)
  *
  * @param {number} maxKarma - Maximum karma allowed
- * @param {object} context - Context object with karma and factionReps
- * @param {number} context.karma - Player's current karma
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player is at or below maximum karma level
  */
 export function hasMaxKarma(maxKarma, context) {
@@ -62,7 +62,7 @@ export function hasMaxKarma(maxKarma, context) {
 /**
  * Check if player is trusted by authorities (high authority reputation)
  *
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has high authority reputation (>=50)
  */
 export function isTrustedByAuthorities(context) {
@@ -76,7 +76,7 @@ export function isTrustedByAuthorities(context) {
 /**
  * Check if player is known to outlaws (high outlaw reputation)
  *
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has high outlaw reputation (>=50)
  */
 export function isKnownToOutlaws(context) {
@@ -90,7 +90,7 @@ export function isKnownToOutlaws(context) {
 /**
  * Check if player is a friend to civilians (high civilian reputation)
  *
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has high civilian reputation (>=50)
  */
 export function isFriendToCivilians(context) {
@@ -104,7 +104,7 @@ export function isFriendToCivilians(context) {
 /**
  * Check if player has good karma (positive moral alignment)
  *
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has good karma (>=25)
  */
 export function hasGoodKarma(context) {
@@ -114,7 +114,7 @@ export function hasGoodKarma(context) {
 /**
  * Check if player has bad karma (negative moral alignment)
  *
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has bad karma (<=-25)
  */
 export function hasBadKarma(context) {
@@ -124,7 +124,7 @@ export function hasBadKarma(context) {
 /**
  * Check if player is wanted by authorities (low authority reputation)
  *
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has low authority reputation (<=-25)
  */
 export function isWantedByAuthorities(context) {
@@ -137,7 +137,7 @@ export function isWantedByAuthorities(context) {
  *
  * @param {string} highFaction - Faction that should have high reputation
  * @param {string} lowFaction - Faction that should have low reputation
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {boolean} True if player has high rep with one faction and low with the other
  */
 export function hasMixedReputation(highFaction, lowFaction, context) {
@@ -213,7 +213,7 @@ export function getKarmaFirstImpression(karma, npcPersonality = 'neutral') {
  * their attitude based on the player's faction standing.
  *
  * @param {string} npcFaction - The faction this NPC belongs to or sympathizes with
- * @param {object} context - Context object with karma and factionReps
+ * @param {KarmaContext} context - Context object with karma and factionReps
  * @returns {string} Text modifier to append to dialogue
  */
 export function getFactionAttitudeModifier(npcFaction, context) {

@@ -8,11 +8,14 @@
  * @module dialogue/yumi-tanaka
  */
 
-const advanceRound = (context) => {
+const advanceRound = (
+  /** @type {import('@game/game-dialogue.js').DialogueContext} */ context
+) => {
   context.recordInteraction();
   return { success: true };
 };
 
+/** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const YUMI_TANAKA_POSTCREDITS_DIALOGUE = {
   greeting: {
     text: (rep, context) => {

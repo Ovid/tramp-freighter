@@ -38,15 +38,17 @@ export function validateRequiredConstants() {
     );
   }
 
+  // Checked by name, so read as a plain record
+  const bounds = /** @type {Record<string, unknown>} */ (REPUTATION_BOUNDS);
   for (const bound of requiredBounds) {
-    if (!(bound in REPUTATION_BOUNDS)) {
+    if (!(bound in bounds)) {
       throw new Error(
         `Missing required reputation bound: REPUTATION_BOUNDS.${bound}`
       );
     }
-    if (typeof REPUTATION_BOUNDS[bound] !== 'number') {
+    if (typeof bounds[bound] !== 'number') {
       throw new Error(
-        `REPUTATION_BOUNDS.${bound} must be a number, got ${typeof REPUTATION_BOUNDS[bound]}`
+        `REPUTATION_BOUNDS.${bound} must be a number, got ${typeof bounds[bound]}`
       );
     }
   }
@@ -80,20 +82,21 @@ export function validateRequiredConstants() {
 
 /**
  * Validates that a dialogue tree has the required structure
- * @param {Object} tree - Dialogue tree to validate
+ * @param {unknown} tree - Dialogue tree to validate
  * @throws {Error} If tree structure is invalid
  */
 export function validateDialogueTree(tree) {
   if (!tree || typeof tree !== 'object') {
     throw new Error('Dialogue tree must be an object');
   }
+  const nodes = /** @type {Record<string, unknown>} */ (tree);
 
-  if (!tree.greeting) {
+  if (!nodes.greeting) {
     throw new Error('Dialogue tree must have a greeting node');
   }
 
   // Validate each node in the tree
-  for (const [nodeId, node] of Object.entries(tree)) {
+  for (const [nodeId, node] of Object.entries(nodes)) {
     validateDialogueNode(nodeId, node);
   }
 }
@@ -101,30 +104,31 @@ export function validateDialogueTree(tree) {
 /**
  * Validates that a dialogue node has the required structure
  * @param {string} nodeId - Node identifier for error messages
- * @param {Object} node - Dialogue node to validate
+ * @param {unknown} node - Dialogue node to validate
  * @throws {Error} If node structure is invalid
  */
 export function validateDialogueNode(nodeId, node) {
   if (!node || typeof node !== 'object') {
     throw new Error(`Dialogue node '${nodeId}' must be an object`);
   }
+  const fields = /** @type {Record<string, unknown>} */ (node);
 
-  if (!node.text) {
+  if (!fields.text) {
     throw new Error(`Dialogue node '${nodeId}' must have text property`);
   }
 
-  if (typeof node.text !== 'string' && typeof node.text !== 'function') {
+  if (typeof fields.text !== 'string' && typeof fields.text !== 'function') {
     throw new Error(
       `Dialogue node '${nodeId}' text must be string or function`
     );
   }
 
-  if (!Array.isArray(node.choices)) {
+  if (!Array.isArray(fields.choices)) {
     throw new Error(`Dialogue node '${nodeId}' must have choices array`);
   }
 
   // Validate each choice
-  node.choices.forEach((choice, index) => {
+  fields.choices.forEach((choice, index) => {
     validateDialogueChoice(nodeId, index, choice);
   });
 }
@@ -133,7 +137,7 @@ export function validateDialogueNode(nodeId, node) {
  * Validates that a dialogue choice has the required structure
  * @param {string} nodeId - Node identifier for error messages
  * @param {number} choiceIndex - Choice index for error messages
- * @param {Object} choice - Dialogue choice to validate
+ * @param {unknown} choice - Dialogue choice to validate
  * @throws {Error} If choice structure is invalid
  */
 export function validateDialogueChoice(nodeId, choiceIndex, choice) {
@@ -142,22 +146,23 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
       `Choice ${choiceIndex} in node '${nodeId}' must be an object`
     );
   }
+  const fields = /** @type {Record<string, unknown>} */ (choice);
 
-  if (!choice.text || typeof choice.text !== 'string') {
+  if (!fields.text || typeof fields.text !== 'string') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' must have text string`
     );
   }
 
   // next can be string or null
-  if (choice.next !== null && typeof choice.next !== 'string') {
+  if (fields.next !== null && typeof fields.next !== 'string') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' next must be string or null`
     );
   }
 
   // repGain is optional but must be number if present
-  if (choice.repGain !== undefined && typeof choice.repGain !== 'number') {
+  if (fields.repGain !== undefined && typeof fields.repGain !== 'number') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' repGain must be number`
     );
@@ -165,8 +170,8 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
 
   // condition is optional but must be function if present
   if (
-    choice.condition !== undefined &&
-    typeof choice.condition !== 'function'
+    fields.condition !== undefined &&
+    typeof fields.condition !== 'function'
   ) {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' condition must be function`
@@ -174,7 +179,7 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
   }
 
   // action is optional but must be function if present
-  if (choice.action !== undefined && typeof choice.action !== 'function') {
+  if (fields.action !== undefined && typeof fields.action !== 'function') {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' action must be function`
     );

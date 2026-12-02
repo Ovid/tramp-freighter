@@ -1,6 +1,11 @@
 import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
+/**
+ * @param {import('@game/game-dialogue.js').DialogueContext} context
+ * @param {number} nextStage
+ * @returns {string|null} Tanaka's hint at the first unmet requirement
+ */
 function getRequirementHint(context, nextStage) {
   const [first] = context.getUnmetRequirements('tanaka', nextStage);
   switch (first) {
@@ -19,6 +24,7 @@ function getRequirementHint(context, nextStage) {
   }
 }
 
+/** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const YUKI_TANAKA_DIALOGUE = {
   greeting: {
     text: (rep, context) => {
