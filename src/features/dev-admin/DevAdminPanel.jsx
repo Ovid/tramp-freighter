@@ -623,6 +623,7 @@ export function DevAdminPanel({ onClose }) {
             value={selectedNpcId}
             onChange={(val) => setSelectedNpcId(val)}
             placeholder="Select NPC..."
+            aria-label="NPC"
             options={[...ALL_NPCS]
               .sort((a, b) =>
                 a.name.localeCompare(b.name, undefined, {
@@ -695,6 +696,7 @@ export function DevAdminPanel({ onClose }) {
             value={selectedTeleportSystem}
             onChange={(val) => setSelectedTeleportSystem(val)}
             placeholder="Select star..."
+            aria-label="Teleport destination"
             options={[...STAR_DATA]
               .filter(
                 (s) => s.r === 1 || s.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID
@@ -744,6 +746,7 @@ export function DevAdminPanel({ onClose }) {
               value={selectedQuirk}
               onChange={(val) => setSelectedQuirk(val)}
               placeholder="Select quirk..."
+              aria-label="Quirk"
               options={availableQuirks.map((quirkId) => ({
                 value: quirkId,
                 label: SHIP_CONFIG.QUIRKS[quirkId].name,
@@ -783,6 +786,7 @@ export function DevAdminPanel({ onClose }) {
               value={selectedUpgrade}
               onChange={(val) => setSelectedUpgrade(val)}
               placeholder="Select upgrade..."
+              aria-label="Upgrade"
               options={availableUpgrades.map((upgradeId) => ({
                 value: upgradeId,
                 label: SHIP_CONFIG.UPGRADES[upgradeId].name,
@@ -828,6 +832,7 @@ export function DevAdminPanel({ onClose }) {
           <CustomSelect
             value={selectedCommodity}
             onChange={(val) => setSelectedCommodity(val)}
+            aria-label="Commodity"
             options={COMMODITY_TYPES.map((type) => ({
               value: type,
               label: type,

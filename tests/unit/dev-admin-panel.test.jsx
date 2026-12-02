@@ -20,6 +20,17 @@ describe('DevAdminPanel', () => {
     vi.restoreAllMocks();
   });
 
+  it('gives every select a name for screen readers', () => {
+    const wrapper = createWrapper(game);
+    const { getAllByRole, queryAllByRole } = render(
+      <DevAdminPanel onClose={() => {}} />,
+      { wrapper }
+    );
+    // A combobox is not named by its text, unlike the plain button it was
+    expect(getAllByRole('combobox').length).toBeGreaterThan(0);
+    expect(queryAllByRole('combobox', { name: '' })).toHaveLength(0);
+  });
+
   describe('Repair All button', () => {
     it('should set fuel to 100 in addition to repairing all systems', () => {
       // Set fuel to a low value first
