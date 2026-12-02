@@ -604,7 +604,7 @@
  * @property {function(): string[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
  * @property {function(string, string): void} failMissionById
- * @property {function('accept'|'decline'): void} resolveColeFavor
+ * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction

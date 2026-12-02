@@ -1298,9 +1298,14 @@ export class GameCoordinator {
     this.debtManager.modifyColeRep(delta);
   }
 
+  /** @returns {string|null} why taking the job was refused, else null */
   resolveColeFavor(choice) {
-    if (choice === 'accept') this.debtManager.acceptFavor();
-    else this.debtManager.declineFavor();
+    if (choice === 'accept') {
+      const result = this.debtManager.acceptFavor();
+      return result.success ? null : result.reason;
+    }
+    this.debtManager.declineFavor();
+    return null;
   }
 
   processDebtTick() {

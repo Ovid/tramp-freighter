@@ -19,16 +19,18 @@ export class OutcomeManager extends BaseManager {
    * salvage that did not fit in the hold, the credits a cost actually took
    * (less than asked when they couldn't cover it), the part of a fine they couldn't
    * pay (it went onto the debt), and the titles of jobs that failed
-   * because their cargo was lost.
+   * because their cargo was lost, and why taking Cole's favor was refused
+   * (null when it wasn't).
    *
    * @param {Object} outcome - { costs?, rewards?, combat? } from a resolver or
    *   a narrative choice's effects; `combat: true` when pirates hit the hull
-   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[] }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], favorRefusal: string|null }}
    */
   apply(outcome) {
     const caps = this.capabilities;
     const state = caps.getState();
     const salvageMessages = [];
+    let favorRefusal = null;
     const { creditsPaid, fineAddedToDebt, failedJobs } = outcome.costs
       ? this.applyCosts(outcome.costs, state)
       : { creditsPaid: 0, fineAddedToDebt: 0, failedJobs: [] };
@@ -37,7 +39,7 @@ export class OutcomeManager extends BaseManager {
       const { rewards } = outcome;
 
       if (rewards.coleFavor) {
-        caps.resolveColeFavor(rewards.coleFavor);
+        favorRefusal = caps.resolveColeFavor(rewards.coleFavor);
       }
 
       if (rewards.credits) {
@@ -75,7 +77,13 @@ export class OutcomeManager extends BaseManager {
 
     caps.markDirty();
 
-    return { salvageMessages, creditsPaid, fineAddedToDebt, failedJobs };
+    return {
+      salvageMessages,
+      creditsPaid,
+      fineAddedToDebt,
+      failedJobs,
+      favorRefusal,
+    };
   }
 
   applyCosts(costs, state) {

@@ -54,6 +54,9 @@ export function NarrativeEventPanel({ event, onClose }) {
               notificationCtx.showInfo(msg)
             );
           }
+          if (result.favorRefusal) {
+            notificationCtx?.showError(result.favorRefusal);
+          }
         }
       }
 

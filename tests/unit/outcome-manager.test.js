@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+import {
+  COLE_DEBT_CONFIG,
+  MISSION_CONFIG,
+  PASSENGER_CONFIG,
+} from '@game/constants.js';
 
 function addPassenger(game, type, satisfaction = 50) {
   game.state.missions.active.push({
@@ -76,6 +80,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       creditsPaid: 30,
       fineAddedToDebt: 0,
       failedJobs: [],
+      favorRefusal: null,
     });
   });
 
@@ -228,6 +233,24 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     game.applyEncounterOutcome({ rewards: { coleFavor: 'accept' } });
 
     expect(game.state.missions.active.map((m) => m.id)).toContain(mission.id);
+  });
+
+  it('coleFavor accept that is refused reports why and keeps the favor pending', () => {
+    const finance = game.debtManager.getFinance();
+    const mission = game.debtManager.generateFavorMission();
+    finance.pendingFavor = { mission, mandatory: true };
+    for (let i = 0; i < MISSION_CONFIG.MAX_ACTIVE; i++) {
+      game.state.missions.active.push({ id: `filler_${i}` });
+    }
+
+    const result = game.applyEncounterOutcome({
+      rewards: { coleFavor: 'accept' },
+    });
+
+    expect(result.favorRefusal).toBe(
+      'You have the maximum number of active jobs.'
+    );
+    expect(finance.pendingFavor).not.toBeNull();
   });
 
   it('coleFavor decline raises heat and drops the pending job', () => {
