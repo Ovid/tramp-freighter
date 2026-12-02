@@ -47,7 +47,7 @@ export class DistressManager extends BaseManager {
    * responding has a cost: the fuel and life support the trip uses.
    *
    * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
-   * @returns {{valid: boolean, reason: string|null}}
+   * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateDistressChoice(choice) {
     if (choice !== 'respond') {
@@ -70,14 +70,17 @@ export class DistressManager extends BaseManager {
    *
    * @param {Object} distressCall - The distress call encounter object
    * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
-   * @returns {Object} Distress call outcome with success, costs, rewards, and
+   * @returns Distress call outcome with success, costs, rewards, and
    *   description; or { refused: true, reason } when the check refuses
    *   `choice`, with nothing changed
    */
   resolveDistressCallEncounter(distressCall, choice) {
     const validation = this.validateDistressChoice(choice);
     if (!validation.valid) {
-      return { refused: true, reason: validation.reason };
+      return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
+        refused: true,
+        reason: validation.reason,
+      });
     }
     let result;
     switch (choice) {
@@ -105,7 +108,7 @@ export class DistressManager extends BaseManager {
    * Costs: 2 days, 15% fuel, 5% life support
    * Rewards: ₡500, +10 civilian reputation, +1 karma
    *
-   * @returns {Object} Distress call outcome
+   * @returns Distress call outcome
    */
   resolveDistressRespond() {
     return {
@@ -132,7 +135,7 @@ export class DistressManager extends BaseManager {
    *
    * Costs: -1 karma
    *
-   * @returns {Object} Distress call outcome
+   * @returns Distress call outcome
    */
   resolveDistressIgnore() {
     return {
@@ -152,7 +155,7 @@ export class DistressManager extends BaseManager {
    * Costs: 1 day, -3 karma, -15 civilian reputation
    * Rewards: +5 outlaw reputation, cargo
    *
-   * @returns {Object} Distress call outcome
+   * @returns Distress call outcome
    */
   resolveDistressLoot() {
     return {

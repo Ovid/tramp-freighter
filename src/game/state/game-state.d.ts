@@ -531,6 +531,12 @@ export interface EncounterOutcome {
   combat?: boolean;
 }
 
+/** An encounter choice the check turned down; nothing changed */
+export interface RefusedOutcome {
+  refused: true;
+  reason: string;
+}
+
 /** A combat or negotiation choice's result */
 export interface ResolvedOutcome extends EncounterOutcome {
   success: boolean;

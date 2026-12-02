@@ -6,6 +6,14 @@ import { escalateEncounter } from '@game/utils/danger-utils.js';
 
 import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
 
+const ENCOUNTER_FAILED_MESSAGE =
+  'Something went wrong with this encounter, so it has been dismissed.';
+
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+// The trigger emits an untyped encounter that the resolvers read as a
+// specific kind (a PirateEncounter for combat), so it stays loose here
+/** @typedef {{type: string, encounter: *}} EncounterData */
+
 /**
  * Orchestrates encounter state machine, buffering, and resolution logic.
  *
@@ -13,23 +21,22 @@ import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
  * encounter lifecycle: triggering, phase routing (initial/combat/negotiation),
  * outcome display, jump buffering, and cleanup.
  *
- * @param {Object} game - GameCoordinator instance
- * @param {Object} notificationCtx - Notification context with showInfo()
- * @param {Object} encounterEvent - Latest encounter event from useGameEvent
- * @returns {Object} Encounter state, handlers, and jump coordination
+ * @param {GameCoordinator} game
+ * @param {ReturnType<typeof import('@hooks/useNotification').useNotification>|null} notificationCtx
+ * @param {EncounterData|null} encounterEvent - Latest encounter event from useGameEvent
+ * @returns Encounter state, handlers, and jump coordination
  */
-const ENCOUNTER_FAILED_MESSAGE =
-  'Something went wrong with this encounter, so it has been dismissed.';
-
 export function useEncounterOrchestration(
   game,
   notificationCtx,
   encounterEvent
 ) {
   const [currentEncounter, setCurrentEncounter] = useState(
-    /** @type {{type: string, encounter: *}|null} */ (null)
+    /** @type {EncounterData|null} */ (null)
   );
-  const [encounterOutcome, setEncounterOutcome] = useState(null);
+  const [encounterOutcome, setEncounterOutcome] = useState(
+    /** @type {ReturnType<typeof transformOutcomeForDisplay>|null} */ (null)
+  );
   const [encounterPhase, setEncounterPhase] = useState('initial');
   const [combatContext, setCombatContext] = useState(
     /** @type {{escalated?: boolean, fleeAttemptFailed?: boolean, hullDamage?: number, description?: string}|null} */ (
@@ -37,9 +44,9 @@ export function useEncounterOrchestration(
     )
   );
 
-  const lastHandledEncounter = useRef(null);
+  const lastHandledEncounter = useRef(/** @type {EncounterData|null} */ (null));
   const jumpInProgressRef = useRef(false);
-  const pendingEncounterRef = useRef(null);
+  const pendingEncounterRef = useRef(/** @type {EncounterData|null} */ (null));
 
   // App.jsx registers its setViewMode via this ref so the hook can
   // request ENCOUNTER/ORBIT transitions without owning viewMode state.
@@ -47,26 +54,34 @@ export function useEncounterOrchestration(
     /** @type {((mode: string) => void)|null} */ (null)
   );
 
+  /** @param {string} mode */
   const setViewMode = (mode) => {
     if (setViewModeRef.current) {
       setViewModeRef.current(mode);
     }
   };
 
-  /**
-   * Register App.jsx's setViewMode so the hook can drive view transitions.
-   * Call once from App.jsx after creating the hook.
-   */
-  const registerSetViewMode = useCallback((fn) => {
-    setViewModeRef.current = fn;
-  }, []);
+  const registerSetViewMode = useCallback(
+    /**
+     * Register App.jsx's setViewMode so the hook can drive view transitions.
+     * Call once from App.jsx after creating the hook.
+     *
+     * @param {(mode: string) => void} fn
+     */
+    (fn) => {
+      setViewModeRef.current = fn;
+    },
+    []
+  );
 
+  /** @param {EncounterData} encounterData */
   const handleEncounterTriggered = (encounterData) => {
     setCurrentEncounter(encounterData);
     setEncounterPhase('initial');
     setViewMode(VIEW_MODES.ENCOUNTER);
   };
 
+  /** @param {Parameters<GameCoordinator['applyEncounterOutcome']>[0]} outcome */
   const handleApplyOutcome = (outcome) => {
     const result = game.applyEncounterOutcome(outcome);
     if (result.salvageMessages.length > 0 && notificationCtx) {
@@ -77,6 +92,10 @@ export function useEncounterOrchestration(
 
   // A failed resolution can't be retried safely, so drop the encounter and
   // say so rather than leaving the player in orbit wondering what happened
+  /**
+   * @param {string} logLabel
+   * @param {unknown} error
+   */
   const abandonEncounter = (logLabel, error) => {
     console.error(logLabel, error);
     setCurrentEncounter(null);
@@ -86,6 +105,7 @@ export function useEncounterOrchestration(
     notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
   };
 
+  /** @param {string} choice */
   const handleEncounterChoice = (choice) => {
     if (!currentEncounter) return;
 
@@ -162,13 +182,13 @@ export function useEncounterOrchestration(
 
       // The panel's gate should have kept this choice off. The game changed
       // nothing, so the player stays on the choice screen and picks again.
-      if (outcome.refused) {
+      if ('refused' in outcome && outcome.refused) {
         notificationCtx?.showError(outcome.reason);
         return;
       }
 
       // Failed negotiation escalates to combat — skip applying empty outcome
-      if (outcome.escalate) {
+      if ('escalate' in outcome && outcome.escalate) {
         // The escalation itself waits for Continue, so the Outcome panel
         // shows the pirate the player just negotiated with
         const displayOutcome = transformOutcomeForDisplay(
