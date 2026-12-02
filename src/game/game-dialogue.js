@@ -40,6 +40,7 @@ const DIALOGUE_ACTION_ERROR_MESSAGE =
 
 /** @typedef {import('@game/state/managers/dialogue.js').DialogueApi} DialogueApi */
 /** @typedef {ReturnType<typeof buildDialogueContext>} DialogueContext */
+/** @typedef {ReturnType<typeof showDialogue>} DialogueDisplay */
 /**
  * @typedef {object} DialogueChoice
  * @property {string} text

@@ -162,7 +162,7 @@ export interface DialogueState {
   currentNpcId: string | null;
   currentNodeId: string | null;
   isActive: boolean;
-  display: object | null;
+  display: import('@game/game-dialogue.js').DialogueDisplay | null;
 }
 
 export interface Mission {

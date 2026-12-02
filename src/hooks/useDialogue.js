@@ -5,6 +5,8 @@ import { EVENT_NAMES } from '@game/constants.js';
 
 import { useGameEvent } from './useGameEvent.js';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
 /**
  * Custom hook for dialogue system interactions.
  *
@@ -13,7 +15,7 @@ import { useGameEvent } from './useGameEvent.js';
  * 2. Providing dialogue actions that report failures as results, not throws
  * 3. Ensuring React components never directly call GameCoordinator methods
  *
- * @returns {Object} Dialogue state and actions
+ * @returns Dialogue state and actions
  *
  * @example
  * function DialoguePanel() {
@@ -36,17 +38,17 @@ export function useDialogue() {
   const game = useGame();
   const dialogueState = useGameEvent(EVENT_NAMES.DIALOGUE_CHANGED);
 
-  /**
-   * Start dialogue with an NPC
-   *
-   * The dialogue state updates are handled through the event system, not
-   * through the return value.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
-   * @returns {boolean} Success status (true if dialogue started)
-   */
   const startDialogue = useCallback(
+    /**
+     * Start dialogue with an NPC
+     *
+     * The dialogue state updates are handled through the event system, not
+     * through the return value.
+     *
+     * @param {string} npcId - NPC identifier
+     * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
+     * @returns {boolean} Success status (true if dialogue started)
+     */
     (npcId, nodeId = 'greeting') => {
       try {
         game.startDialogue(npcId, nodeId);
@@ -59,18 +61,18 @@ export function useDialogue() {
     [game]
   );
 
-  /**
-   * Select a dialogue choice and advance conversation
-   *
-   * The dialogue state updates are handled through the event system, not
-   * through the return value.
-   *
-   * @param {string} npcId - NPC identifier
-   * @param {number} choiceIndex - Index of selected choice
-   * @param {Object} [options] - e.g. { selections } for picker choices
-   * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
-   */
   const selectChoice = useCallback(
+    /**
+     * Select a dialogue choice and advance conversation
+     *
+     * The dialogue state updates are handled through the event system, not
+     * through the return value.
+     *
+     * @param {string} npcId - NPC identifier
+     * @param {number} choiceIndex - Index of selected choice
+     * @param {Parameters<GameCoordinator['selectDialogueChoice']>[2]} [options] - e.g. { selections } for picker choices
+     * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
+     */
     (npcId, choiceIndex, options) => {
       try {
         return game.selectDialogueChoice(npcId, choiceIndex, options);
@@ -82,14 +84,17 @@ export function useDialogue() {
     [game]
   );
 
-  /**
-   * Clear current dialogue state
-   *
-   * Immediately clears the dialogue state and updates UI through event system.
-   */
-  const clearDialogue = useCallback(() => {
-    game.clearDialogueState();
-  }, [game]);
+  const clearDialogue = useCallback(
+    /**
+     * Clear current dialogue state
+     *
+     * Immediately clears the dialogue state and updates UI through event system.
+     */
+    () => {
+      game.clearDialogueState();
+    },
+    [game]
+  );
 
   return {
     dialogueState,

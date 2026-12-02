@@ -153,7 +153,7 @@ export class DialogueManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {number} choiceIndex - Index of selected choice
-   * @param {Object} [options] - e.g. { selections } for picker choices
+   * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
    * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
    */
   selectDialogueChoice(npcId, choiceIndex, options = {}) {

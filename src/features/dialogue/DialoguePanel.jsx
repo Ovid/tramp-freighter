@@ -36,7 +36,9 @@ export function DialoguePanel({ npcId, onClose }) {
   const [picker, setPicker] = useState(
     /** @type {{mode: 'store'|'retrieve', choiceIndex: number}|null} */ (null)
   );
-  const [pickerError, setPickerError] = useState(null);
+  const [pickerError, setPickerError] = useState(
+    /** @type {string|null} */ (null)
+  );
   // A restarted dialogue invalidates the open picker's choiceIndex
   const [pickerNpcId, setPickerNpcId] = useState(npcId);
   if (npcId !== pickerNpcId) {
@@ -114,7 +116,9 @@ export function DialoguePanel({ npcId, onClose }) {
       setPickerError(result.reason || PICKER_FALLBACK_ERROR);
       return;
     }
-    notificationCtx?.showSuccess(result.message);
+    // Picker operations always report a message; the result type is shared
+    // with plain choices, which have none, and blank renders as nothing
+    notificationCtx?.showSuccess(result.message ?? '');
     setPicker(null);
   };
 
