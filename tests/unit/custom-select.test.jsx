@@ -106,6 +106,20 @@ describe('CustomSelect', () => {
     expect(screen.queryByText('Sol')).toBeNull();
   });
 
+  // A host panel closes on a document-level Escape (useClickOutside)
+  it('keeps the Escape that closes the list from closing its panel', () => {
+    const onDocEscape = vi.fn();
+    document.addEventListener('keydown', onDocEscape);
+    render(<CustomSelect options={options} onChange={onChange} value="" />);
+    const combo = screen.getByRole('combobox');
+    fireEvent.click(combo);
+    fireEvent.keyDown(combo, { key: 'Escape' });
+    expect(onDocEscape).not.toHaveBeenCalled();
+    fireEvent.keyDown(combo, { key: 'Escape' });
+    expect(onDocEscape).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', onDocEscape);
+  });
+
   it('exposes the trigger as a combobox that controls the open list', () => {
     render(
       <CustomSelect

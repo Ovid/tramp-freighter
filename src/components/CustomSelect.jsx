@@ -97,6 +97,8 @@ export function CustomSelect({
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
+      // Only the list closes; a hosting panel closes on a later Escape
+      if (isOpen) e.stopPropagation();
       setIsOpen(false);
       return;
     }

@@ -750,3 +750,14 @@ Possible fix: a per-mission effect key that targets the passenger the event is
 about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
+
+## Dev admin selects have no accessible name
+
+The five `CustomSelect`s in `src/features/dev-admin/DevAdminPanel.jsx` pass a
+`placeholder` but no `aria-label`. Now that the trigger has
+`role="combobox"`, whose name does not come from its text, screen readers
+announce them without a name. Dev-only panel, so low priority.
+
+Possible fix: pass `aria-label` (e.g. "NPC", "Teleport destination") to each.
+
+Found during UAT of the `ovid/images-stars` branch.
