@@ -88,4 +88,15 @@ describe('Lucky Ship and mechanical failures', () => {
     );
     expect(data.encounter.luckyNegated).toBe(true);
   });
+
+  it('refuses lucky for a failure luck did not undo', () => {
+    const result = manager(day, []).resolveMechanicalFailure(
+      'hull_breach',
+      'lucky'
+    );
+    expect(result).toEqual({
+      refused: true,
+      reason: expect.any(String),
+    });
+  });
 });

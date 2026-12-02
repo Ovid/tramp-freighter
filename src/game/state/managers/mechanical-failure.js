@@ -88,14 +88,20 @@ export class MechanicalFailureManager extends BaseManager {
 
   /**
    * Returns whether the player can take `choice` for `failureType`, and why
-   * not. Only calling for help has a cost the player must be able to pay up
-   * front.
+   * not. Calling for help has a cost the player must be able to pay up
+   * front, and 'lucky' needs a failure the ship's luck actually undid.
    *
    * @param {string} failureType - Type of failure
    * @param {string|null} choice - Repair choice
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateMechanicalFailureChoice(failureType, choice) {
+    // The check is seeded by day and system, neither of which moves while
+    // the failure is open, so re-rolling it gives the same answer the panel
+    // was shown
+    if (choice === 'lucky' && !this.checkMechanicalFailure()?.luckyNegated) {
+      return { valid: false, reason: 'Luck did not undo this failure' };
+    }
     if (
       failureType === 'engine_failure' &&
       choice === 'call_for_help' &&
@@ -119,8 +125,13 @@ export class MechanicalFailureManager extends BaseManager {
    *   `choice`, with nothing changed
    */
   resolveMechanicalFailure(failureType, choice) {
-    // checkMechanicalFailure already rolled the rescue; the panel only
-    // offers 'lucky' for a failure it marked
+    const validation = this.validateMechanicalFailureChoice(
+      failureType,
+      choice
+    );
+    if (!validation.valid) {
+      return { refused: true, reason: validation.reason };
+    }
     if (choice === 'lucky') {
       return {
         success: true,
@@ -128,13 +139,6 @@ export class MechanicalFailureManager extends BaseManager {
         rewards: {},
         description: FAILURE_CONFIG.LUCKY_DESCRIPTION,
       };
-    }
-    const validation = this.validateMechanicalFailureChoice(
-      failureType,
-      choice
-    );
-    if (!validation.valid) {
-      return { refused: true, reason: validation.reason };
     }
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
