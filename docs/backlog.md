@@ -740,21 +740,6 @@ about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
 
-## Pirate encounter panel hard-codes combat numbers
-
-`src/features/danger/PirateEncounterPanel.jsx` shows the Fight and Flee
-outcomes as literals (-10% hull, +5 outlaw rep, -30% hull, ₡500, -15% fuel,
--5% engine, -20% hull) and the counter-proposal "10%". They match
-`COMBAT_CONFIG` and `NEGOTIATION_CONFIG` today, but will drift on the next
-balance change, the way the distress call's +10 reputation did in
-`CombatPanel.jsx`.
-
-Possible fix: read every number from the config, as `CombatPanel.jsx` now
-does.
-
-Found during agentic-review of `ovid/duplicates` on 2026-12-02 (paad backlog
-id `826123fb`).
-
 ## Combat outcome text ignores hull damage modifiers
 
 `CombatPanel.jsx` shows base hull damage from `COMBAT_CONFIG`, but

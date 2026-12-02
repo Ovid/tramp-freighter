@@ -175,9 +175,9 @@ export class CombatManager extends BaseManager {
   /**
    * Resolve evasive maneuvers combat choice
    *
-   * Success rate: 70% base chance + modifiers
-   * Success: -15% fuel, -5% engine condition
-   * Failure: -20% hull damage (modified by hull quirks/upgrades)
+   * Success rate: EVASIVE.BASE_CHANCE + modifiers
+   * Success: -SUCCESS_FUEL_COST% fuel, -SUCCESS_ENGINE_COST% engine condition
+   * Failure: -FAILURE_HULL_DAMAGE% hull (modified by hull quirks/upgrades)
    *
    * @param {Object} encounter - The pirate encounter
    * @param {Object} gameState - Current game state
@@ -223,9 +223,9 @@ export class CombatManager extends BaseManager {
   /**
    * Resolve return fire combat choice
    *
-   * Success rate: 45% base chance
-   * Success: -10% hull damage, +5 outlaw reputation
-   * Failure: -30% hull damage, lose all cargo and ₡500 credits
+   * Success rate: RETURN_FIRE.BASE_CHANCE + modifiers
+   * Success: -SUCCESS_HULL_DAMAGE% hull, +SUCCESS_OUTLAW_REP outlaw reputation
+   * Failure: -FAILURE_HULL_DAMAGE% hull, lose all cargo and FAILURE_CREDITS_LOSS credits
    *
    * @param {Object} encounter - The pirate encounter
    * @param {Object} gameState - Current game state
@@ -300,9 +300,9 @@ export class CombatManager extends BaseManager {
   /**
    * Resolve distress call combat choice
    *
-   * Success rate: 30% base chance
-   * Success: +5 authority reputation (patrol arrives)
-   * Failure: -25% hull damage (pirates attack while waiting)
+   * Success rate: DISTRESS_CALL.BASE_CHANCE + modifiers
+   * Success: +SUCCESS_REP_GAIN authority reputation (patrol arrives)
+   * Failure: -FAILURE_HULL_DAMAGE% hull (pirates attack while waiting)
    *
    * @param {Object} encounter - The pirate encounter
    * @param {Object} gameState - Current game state

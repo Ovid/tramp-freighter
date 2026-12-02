@@ -1,0 +1,71 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, cleanup } from '@testing-library/react';
+import { GameProvider } from '../../src/context/GameContext.jsx';
+import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
+import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { createRealGame } from '../test-utils.js';
+
+// Fight resolves as return fire and Flee as evasive maneuvers, so the
+// consequences shown must be the numbers those resolutions apply. The config
+// is changed here so text that only happens to match today still fails.
+const CHANGED = {
+  RETURN_FIRE: {
+    SUCCESS_HULL_DAMAGE: 11,
+    SUCCESS_OUTLAW_REP: 6,
+    FAILURE_HULL_DAMAGE: 31,
+    FAILURE_CREDITS_LOSS: 501,
+  },
+  EVASIVE: {
+    SUCCESS_FUEL_COST: 16,
+    SUCCESS_ENGINE_COST: 6,
+    FAILURE_HULL_DAMAGE: 21,
+  },
+};
+
+describe('PirateEncounterPanel outcome text', () => {
+  const original = {
+    RETURN_FIRE: { ...COMBAT_CONFIG.RETURN_FIRE },
+    EVASIVE: { ...COMBAT_CONFIG.EVASIVE },
+  };
+
+  afterEach(() => {
+    Object.assign(COMBAT_CONFIG.RETURN_FIRE, original.RETURN_FIRE);
+    Object.assign(COMBAT_CONFIG.EVASIVE, original.EVASIVE);
+    cleanup();
+  });
+
+  it('shows the fight and flee consequences the combat config applies', () => {
+    Object.assign(COMBAT_CONFIG.RETURN_FIRE, CHANGED.RETURN_FIRE);
+    Object.assign(COMBAT_CONFIG.EVASIVE, CHANGED.EVASIVE);
+
+    const { container } = render(
+      <GameProvider game={createRealGame()}>
+        <PirateEncounterPanel
+          encounter={{
+            id: 'pirate_test',
+            type: 'pirate',
+            systemId: 0,
+            threatLevel: 'moderate',
+          }}
+          onChoice={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </GameProvider>
+    );
+    const text = Array.from(container.querySelectorAll('.consequence')).map(
+      (el) => el.textContent
+    );
+
+    expect(text).toContain(
+      'Success: Minor hull damage (-11%), drive off pirates, +6 outlaw reputation'
+    );
+    expect(text).toContain(
+      'Failure: Heavy hull damage (-31%), lose all cargo and ₡501'
+    );
+    expect(text).toContain(
+      'Success: Escape safely, -16% fuel, -6% engine condition'
+    );
+    // A failed evasion ends the encounter; there is no further combat
+    expect(text).toContain('Failure: Hull damage (-21%)');
+  });
+});
