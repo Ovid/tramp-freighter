@@ -195,10 +195,26 @@ export interface Stats {
   rumorsPurchased?: number;
 }
 
+/**
+ * A quest's progress. Objective counters are keyed by the names in its
+ * stages' objectives (jumpsCompleted, exoticMaterials, messageDelivered).
+ */
+export interface QuestData {
+  /** Highest stage whose rewards were paid */
+  _rewardsClaimedStage?: number;
+  jumpsCompleted?: number;
+  exoticMaterials?: number;
+  messageDelivered?: number;
+  lastSupplyDay?: number;
+  exoticMisses?: number;
+  exoticStations?: number[];
+  exoticFailedStations?: number[];
+  [counter: string]: number | number[] | undefined;
+}
+
 export interface QuestState {
   stage: number;
-  /** Each quest keeps its own progress here; see its definition */
-  data: Record<string, any>;
+  data: QuestData;
   startedDay: number | null;
   completedDay: number | null;
 }
@@ -442,4 +458,40 @@ export interface PirateEncounter {
   demandPercent?: number;
   /** Lowers every combat chance after a failed negotiation */
   strengthModifier?: number;
+}
+
+export interface QuestRewards {
+  credits?: number;
+  /** NPC id to reputation gained */
+  rep?: Record<string, number>;
+  karma?: number;
+  engineRestore?: boolean;
+  upgrade?: string;
+}
+
+export interface QuestStage {
+  stage: number;
+  name: string;
+  /** All must hold before the quest giver offers the stage */
+  requirements?: {
+    npcRep?: [npcId: string, minRep: number];
+    engineCondition?: number;
+    hullCondition?: number;
+    debt?: number;
+    credits?: number;
+  };
+  /** Counter name in QuestData to the value that completes the stage */
+  objectives?: Record<string, number>;
+  rewards?: QuestRewards;
+  dialogueNode?: string;
+}
+
+export interface QuestDefinition {
+  id: string;
+  name: string;
+  npcId: string;
+  unlockConditions?: { systemsVisited: number; system: number };
+  stages: QuestStage[];
+  /** Reaching this stage completes the quest */
+  victoryStage: number;
 }

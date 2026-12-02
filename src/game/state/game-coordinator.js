@@ -1251,9 +1251,10 @@ export class GameCoordinator {
         (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
       );
       if (blocker) {
-        const reqs = questDef.stages.find(
-          (s) => s.stage === nextStage
-        ).requirements;
+        // getUnmetRequirements names blockers only for a stage that exists
+        const nextStageDef = questDef.stages.find((s) => s.stage === nextStage);
+        if (!nextStageDef) throw new Error(`No Tanaka stage ${nextStage}`);
+        const reqs = nextStageDef.requirements;
         progress = TANAKA_REQUIREMENT_PROGRESS[blocker](reqs);
       } else if (tanakaSystem) {
         progress = `Return to Tanaka at ${tanakaSystem.name}`;
