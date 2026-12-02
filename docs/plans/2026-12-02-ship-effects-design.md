@@ -54,21 +54,27 @@ gives a combine rule and a label formatter.
 | `hiddenCargoDiscovery` | multiply | Sticky Seal 0.7 |
 | `dumpCargoFuel` | add | Sticky Seal +5 |
 
-`getShipEffect(key, quirks, upgrades)` folds every installed item's value
-using the key's combine rule. It returns the identity (1, 0 or false) when no
-installed item has the key. Only the combat odds breakdown still walks items one
-by one, so it can name each source.
+`getShipEffectSources(key, quirks, upgrades)` returns one `{ name, value }`
+per installed item that has the key. `getShipEffect(key, quirks, upgrades)`
+folds those values using the key's combine rule. It returns the identity (1, 0
+or false) when no installed item has the key. The combat odds breakdown uses
+`getShipEffectSources` directly, so it can name each source. The fold logic
+lives only in `getShipEffect`.
 
 `COMBAT_CONFIG.MODIFIERS` and `ADVANCED_SENSORS_PIRATE_REDUCTION` are deleted.
 `effectLabel` is deleted. `description` becomes prose with no digits.
 
 ## Section 2: Game code
 
-- **Combat (`combat.js`):** The per-id `if` chains become loops over installed
-  items that have `evasiveChance` or `distressChance`, one named breakdown
-  entry per item. `applyHullDamageModifiers` becomes
+- **Combat (`combat.js`):** The per-id `if` chains become loops over
+  `getShipEffectSources('evasiveChance')` and
+  `getShipEffectSources('distressChance')`, one named breakdown entry per
+  item. `applyHullDamageModifiers` becomes
   `× getShipEffect('combatHullDamage')`. `checkLuckyShipNegate` becomes a pure
-  helper (`luckyNegate` + karma) that combat and mechanical failure share.
+  helper that combat and mechanical failure share. The chance is 0 when
+  `getShipEffect('luckyNegate')` is 0: karma alone never grants a rescue.
+  Otherwise it is `luckyNegate + karma × KARMA_CONFIG.LUCKY_SHIP_KARMA_SCALE`,
+  clamped to [0, 1].
 - **Dump Cargo:** The fuel cost is `FUEL_COST + getShipEffect('dumpCargoFuel')`.
   `CombatPanel.jsx` currently prints `COMBAT_CONFIG.DUMP_CARGO.FUEL_COST`
   directly, so it must show the modified cost, passed along with the odds data.
@@ -82,9 +88,15 @@ by one, so it can name each source.
   chances.
 - **Lucky Ship on failures:** When `checkMechanicalFailure` rolls a failure, a
   second seeded roll (`buildEncounterSeed(day, system, 'lucky_mechanical')`)
-  checks for a negate. On success the result carries `luckyNegated: true`, the
-  encounter still fires, and the failure panel shows a no-damage "lucky ship"
-  outcome with a single Continue button.
+  checks for a negate. On success the result carries `luckyNegated: true` and
+  the encounter still fires. The flag travels in three places:
+  1. `generateEncounter` (`encounter-trigger.js`) copies `luckyNegated` onto
+     the encounter, next to `type` and `severity`.
+  2. `MechanicalFailurePanel` shows a no-damage "lucky ship" outcome with a
+     single Continue button, which sends the choice `lucky`.
+  3. `resolveMechanicalFailure` returns a no-cost outcome for `lucky` before
+     it switches on the failure type. Otherwise `resolveEngineFailure` would
+     throw on the unknown choice, and `resolveHullBreach` would apply damage.
 - **`ship.js`, `ship-capabilities.js`, `npc.js`:** Their per-attribute and
   per-id lookups become `getShipEffect` calls. Behavior doesn't change.
 
@@ -102,8 +114,11 @@ percentages). Absolute amounts display as amounts: "Fuel capacity: +50".
 - **Dev Admin tooltip:** Description plus effect lines.
 - **Combat odds breakdown:** Per-source lines using catalogue labels.
 
-Tradeoff rule (a comment on `UPGRADES`): a tradeoff is "None" or describes
-an effect that appears in the generated list.
+Tradeoff rule (a comment on `UPGRADES`): a tradeoff is "None", describes an
+effect that appears in the generated list, or describes a real game rule
+outside the catalogue. In the last case, the comment names where that rule
+lives. Smuggler's Panels (the discovery penalty in `inspection.js`) and Range
+Extender (single use, the Pavonis run) are the current cases.
 
 Text drafts: Sticky Seal keeps its description and flavor. Efficient Drive
 keeps "Optimized for efficiency, not speed." Advanced Sensors becomes
@@ -117,7 +132,7 @@ Guard tests (`tests/unit/ship-effects-catalogue.test.js`):
 1. Every key in any quirk or upgrade `effects` is in `SHIP_EFFECTS`.
 2. Every catalogue formatter returns non-empty text for every value in use.
 3. Every catalogue key is read by game code: scan `src/game/` for
-   `getShipEffect('<key>'`.
+   `getShipEffect('<key>'` or `getShipEffectSources('<key>'`.
 4. No digits in quirk or upgrade `description`, `tradeoff` or `flavor`.
 
 Behavior tests (TDD, one failing test at a time):
@@ -126,7 +141,9 @@ Behavior tests (TDD, one failing test at a time):
   product, add keys equal the sum, an empty ship gives the identity.
 - One unit test per new mechanic: salvage chance, Sticky Seal discovery and
   dump fuel, evasive odds and breakdown entries for tank/hold/drive, tank hull
-  damage, a seeded Lucky Ship mechanical negate.
+  damage, a seeded Lucky Ship mechanical negate (engine failure and hull
+  breach both resolve with no cost), and a ship without Lucky Ship at maximum
+  karma never negating.
 - Existing combat, inspection, danger and ship tests pass unchanged through
   the refactor steps.
 
@@ -134,7 +151,11 @@ Order (each step leaves `make all` green):
 
 1. Add the catalogue and `getShipEffect`, and move existing values into
    `effects`. Behavior unchanged. Guard tests 1 and 2. Only keys that
-   already have a reader enter the catalogue now. Each new key arrives with
+   already have a reader enter the catalogue now. The five keys with no
+   reader (`loadingTime`, `theftRisk`, `salvageDetection`, `falseAlarms`,
+   `negateEventChance`) are deleted, and Lucky Ship's value moves to
+   `luckyNegate`. The hand-written `effectLabel` stays until step 4, so
+   players see no change. Each new key arrives with
    its mechanic in step 3, so guard test 3 stays green.
 2. Move the readers to `getShipEffect`. Delete `COMBAT_CONFIG.MODIFIERS` and
    `ADVANCED_SENSORS_PIRATE_REDUCTION`. Guard test 3.
