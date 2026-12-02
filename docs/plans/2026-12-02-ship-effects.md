@@ -33,7 +33,7 @@ the `SHIP_EFFECTS` catalogue (a combine rule and a label per key),
 - **Comments:** Explain why, never what, and never mention task numbers.
 - **Floats:** Compare computed chances with `toBeCloseTo`.
 
-### Two deviations from the design, on purpose
+### Three deviations from the design, on purpose
 
 1. `formatShipEffects` arrives in Task 2, not in step 4. Deleting
    `COMBAT_CONFIG.MODIFIERS` in Task 4 forces the CombatPanel modifier list
@@ -43,6 +43,10 @@ the `SHIP_EFFECTS` catalogue (a combine rule and a label per key),
    (`src/features/danger/inspectionUtils.js:84`). The design doesn't mention
    it, but without a change the panel would show a different number from the
    one the game rolls against. Task 9 fixes this.
+3. `SHIP_EFFECTS` lives in `src/game/utils/ship-effects.js`, not in
+   `constants.js`. Each entry carries a label function, and the fold and
+   format functions belong beside the catalogue they read; `constants.js`
+   holds plain data.
 
 ---
 

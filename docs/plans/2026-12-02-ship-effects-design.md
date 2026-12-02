@@ -30,9 +30,10 @@ new tradeoffs.
 
 ## Section 1: The effect catalogue
 
-`SHIP_EFFECTS` (next to the quirk and upgrade definitions in
-`src/game/constants.js`, or a sibling data module if lint or import order
-requires one) lists every effect key a quirk or upgrade may use. Each entry
+`SHIP_EFFECTS` (in `src/game/utils/ship-effects.js`, beside the functions
+that fold and format it; each entry carries a label function, so it doesn't
+fit `constants.js`, which holds plain data) lists every effect key a quirk or
+upgrade may use. Each entry
 gives a combine rule and a label formatter.
 
 | Key | Combine | Values |
@@ -148,8 +149,9 @@ Behavior tests (TDD, one failing test at a time):
   damage, a seeded Lucky Ship mechanical negate (engine failure and hull
   breach both resolve with no cost), and a ship without Lucky Ship at maximum
   karma never negating.
-- Existing combat, inspection, danger and ship tests pass unchanged through
-  the refactor steps.
+- Existing combat, inspection, danger and ship tests keep their expected
+  values through the refactor steps; tests that read a deleted constant read
+  the same number from `effects` instead.
 
 Order (each step leaves `make all` green):
 
