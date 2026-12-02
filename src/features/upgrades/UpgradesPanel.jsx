@@ -1,17 +1,20 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants';
-import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
+import {
+  formatShipEffects,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Modal } from '@components/Modal';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   calculateCreditsAfterPurchase,
-  formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
 } from './upgradesUtils';
@@ -78,7 +81,7 @@ export function UpgradesPanel({ onClose }) {
     const upgrade = getUpgradeDefinition(upgradeId);
     if (!upgrade) return null;
 
-    const effectsText = formatUpgradeEffects(upgrade.effects, upgradeId);
+    const effectsText = formatShipEffects(upgrade.effects);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
     const validation = validateUpgradePurchase(upgradeId);
 
@@ -153,7 +156,7 @@ export function UpgradesPanel({ onClose }) {
     const upgrade = SHIP_CONFIG.UPGRADES[pendingUpgradeId];
     if (!upgrade) return null;
 
-    const effectsText = formatUpgradeEffects(upgrade.effects, pendingUpgradeId);
+    const effectsText = formatShipEffects(upgrade.effects);
     const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
     const creditsAfter = calculateCreditsAfterPurchase(
       pendingUpgradeId,
@@ -161,80 +164,62 @@ export function UpgradesPanel({ onClose }) {
     );
 
     return (
-      <div className="upgrade-confirmation-overlay">
-        <div
-          className="upgrade-confirmation-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="upgrade-confirm-title"
-        >
-          <h3 id="upgrade-confirm-title" className="upgrade-confirmation-title">
-            {upgrade.name}
-          </h3>
-
-          <div className="upgrade-confirmation-effects">
-            {effectsText.map((effect, index) => (
-              <div key={index} className="upgrade-effect-item">
-                • {effect}
-              </div>
-            ))}
-            {hasTradeoff && (
-              <div className="upgrade-effect-item upgrade-tradeoff-item">
-                <span aria-hidden="true">⚠ </span>
-                {upgrade.tradeoff}
-              </div>
-            )}
-          </div>
-
-          <div className="upgrade-confirmation-cost">
-            <div className="cost-breakdown">
-              <div className="cost-row">
-                <span>Current Credits:</span>
-                <span className="upgrade-current-credits">
-                  ₡{credits.toLocaleString()}
-                </span>
-              </div>
-              <div className="cost-row">
-                <span>Cost:</span>
-                <span className="upgrade-cost-value">
-                  -₡{upgrade.cost.toLocaleString()}
-                </span>
-              </div>
-              <div className="cost-row total">
-                <span>After Purchase:</span>
-                <span className="upgrade-credits-after">
-                  ₡{creditsAfter.toLocaleString()}
-                </span>
-              </div>
+      <Modal
+        isOpen
+        onClose={handleCancelPurchase}
+        title={upgrade.name}
+        showCloseButton={false}
+      >
+        <div className="upgrade-confirmation-section">
+          {effectsText.map((effect, index) => (
+            <div key={index} className="upgrade-effect-item">
+              • {effect}
             </div>
-          </div>
-
-          <div className="upgrade-confirmation-warning">
-            ⚠ Upgrades are permanent and cannot be removed
-          </div>
-
-          {purchaseError && (
-            <div className="validation-message error" role="alert">
-              {purchaseError}
+          ))}
+          {hasTradeoff && (
+            <div className="upgrade-effect-item upgrade-tradeoff-item">
+              <span aria-hidden="true">⚠ </span>
+              {upgrade.tradeoff}
             </div>
           )}
+        </div>
 
-          <div className="upgrade-confirmation-actions">
-            <button
-              className="upgrade-cancel-btn"
-              onClick={handleCancelPurchase}
-            >
-              Cancel
-            </button>
-            <button
-              className="upgrade-confirm-btn"
-              onClick={handleConfirmPurchase}
-            >
-              Confirm Purchase
-            </button>
+        <div className="upgrade-confirmation-section upgrade-cost-display">
+          <div className="cost-row">
+            <span className="cost-label">Current Credits:</span>
+            <span className="cost-value">₡{credits.toLocaleString()}</span>
+          </div>
+          <div className="cost-row">
+            <span className="cost-label">Cost:</span>
+            <span className="cost-value">
+              -₡{upgrade.cost.toLocaleString()}
+            </span>
+          </div>
+          <div className="cost-row total-row">
+            <span className="cost-label">After Purchase:</span>
+            <span className="cost-value">₡{creditsAfter.toLocaleString()}</span>
           </div>
         </div>
-      </div>
+
+        <div className="upgrade-warning">
+          ⚠ Upgrades are permanent and cannot be removed
+        </div>
+
+        {purchaseError && (
+          <div className="validation-message error" role="alert">
+            {purchaseError}
+          </div>
+        )}
+
+        <div className="modal-actions">
+          <button className="modal-cancel" onClick={handleCancelPurchase}>
+            Cancel
+          </button>
+          <button className="modal-confirm" onClick={handleConfirmPurchase}>
+            Confirm Purchase
+          </button>
+        </div>
+      </Modal>
     );
   };
 

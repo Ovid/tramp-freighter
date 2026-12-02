@@ -1,5 +1,6 @@
 import { FAILURE_CONFIG } from '@game/constants.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { getLuckyNegateChance } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -17,18 +18,42 @@ import { BaseManager } from './base-manager.js';
  */
 export class MechanicalFailureManager extends BaseManager {
   /**
-   * Check for mechanical failures based on ship condition
+   * Check for mechanical failures based on ship condition. A failure the
+   * ship's luck undoes is still returned, marked luckyNegated, so the player
+   * sees the near miss.
    *
-   * @returns {Object|null} Failure object with type and severity, or null if no failure
+   * @returns {Object|null} Failure object with type, severity and maybe
+   *   luckyNegated, or null if no failure
    */
   checkMechanicalFailure() {
-    const seed = buildEncounterSeed(
-      this.capabilities.getDaysElapsed(),
-      this.capabilities.getCurrentSystem(),
-      'check_mechanical'
+    const rng = new SeededRandom(
+      buildEncounterSeed(
+        this.capabilities.getDaysElapsed(),
+        this.capabilities.getCurrentSystem(),
+        'check_mechanical'
+      )
     );
-    const seededRng = new SeededRandom(seed).next();
+    const failure = this._rollFailure(rng.next());
+    if (!failure) return null;
 
+    // A second draw, not a second seed: two seeds whose types have the same
+    // length give rolls a fixed offset apart, so luck would never pass on a
+    // day that failed. The first draw is unchanged, so luck never shifts
+    // which failure was rolled.
+    const luck = rng.next();
+    const chance = getLuckyNegateChance(
+      this.capabilities.getShipQuirks(),
+      this.capabilities.getShipUpgrades(),
+      this.capabilities.getKarma()
+    );
+    return luck < chance ? { ...failure, luckyNegated: true } : failure;
+  }
+
+  /**
+   * @param {number} seededRng - The failure check's roll
+   * @returns {Object|null} Failure object with type and severity, or null
+   */
+  _rollFailure(seededRng) {
     const ship = this.capabilities.getShipCondition();
 
     if (ship.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD) {
@@ -63,14 +88,24 @@ export class MechanicalFailureManager extends BaseManager {
 
   /**
    * Returns whether the player can take `choice` for `failureType`, and why
-   * not. Only calling for help has a cost the player must be able to pay up
-   * front.
+   * not. Calling for help has a cost the player must be able to pay up
+   * front, and 'lucky' needs a failure the ship's luck actually undid.
    *
    * @param {string} failureType - Type of failure
    * @param {string|null} choice - Repair choice
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateMechanicalFailureChoice(failureType, choice) {
+    // The check is seeded by day and system, and nothing it reads moves
+    // while the failure is open, so re-rolling it gives the failure the
+    // panel was shown. Matching the type stops a caller passing 'lucky' for
+    // a failure other than the one luck undid.
+    if (choice === 'lucky') {
+      const rolled = this.checkMechanicalFailure();
+      if (!rolled?.luckyNegated || rolled.type !== failureType) {
+        return { valid: false, reason: 'Luck did not undo this failure' };
+      }
+    }
     if (
       failureType === 'engine_failure' &&
       choice === 'call_for_help' &&
@@ -86,7 +121,9 @@ export class MechanicalFailureManager extends BaseManager {
    * Resolve a mechanical failure with the chosen repair option
    *
    * @param {string} failureType - Type of failure ('hull_breach', 'engine_failure', 'life_support')
-   * @param {string|null} choice - Repair choice (null for immediate consequences)
+   * @param {string|null} choice - Repair choice (null for immediate
+   *   consequences, 'lucky' for a failure checkMechanicalFailure marked
+   *   luckyNegated)
    * @returns {Object} Failure resolution outcome with success, costs, and
    *   description; or { refused: true, reason } when the check refuses
    *   `choice`, with nothing changed
@@ -98,6 +135,14 @@ export class MechanicalFailureManager extends BaseManager {
     );
     if (!validation.valid) {
       return { refused: true, reason: validation.reason };
+    }
+    if (choice === 'lucky') {
+      return {
+        success: true,
+        costs: {},
+        rewards: {},
+        description: FAILURE_CONFIG.LUCKY_DESCRIPTION,
+      };
     }
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),

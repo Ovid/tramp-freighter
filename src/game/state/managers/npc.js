@@ -4,7 +4,6 @@ import {
   OKONKWO_GIFT_CONFIG,
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
-  SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
@@ -14,6 +13,7 @@ import {
   pickRandomFrom,
   SeededRandom,
 } from '@game/utils/seeded-random.js';
+import { getShipEffect } from '@game/utils/ship-effects.js';
 import { pluralizeUnit } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
@@ -227,11 +227,11 @@ export class NPCManager extends BaseManager {
       modifiedAmount *= npcData.personality.trust;
     }
 
-    if (
-      amount > 0 &&
-      this.capabilities.getShipQuirks().includes('smooth_talker')
-    ) {
-      modifiedAmount *= SHIP_CONFIG.QUIRKS.smooth_talker.effects.npcRepGain;
+    if (amount > 0) {
+      modifiedAmount *= getShipEffect(
+        'npcRepGain',
+        this.capabilities.getShipQuirks()
+      );
     }
 
     this.modifyRepRaw(npcId, modifiedAmount, reason);

@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
-  formatUpgradeEffects,
   getAvailableUpgrades,
   getInstalledUpgrades,
   calculateCreditsAfterPurchase,
 } from '../../src/features/upgrades/upgradesUtils.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { formatShipEffects } from '../../src/game/utils/ship-effects.js';
 
 /**
  * Property: Utility functions are pure
@@ -16,7 +16,7 @@ import { SHIP_CONFIG } from '../../src/game/constants.js';
  * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Upgrade utility functions are pure', () => {
-  it('formatUpgradeEffects should be pure - same inputs produce same outputs', () => {
+  it('formatShipEffects should be pure - same inputs produce same outputs', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
@@ -25,8 +25,8 @@ describe('Property: Upgrade utility functions are pure', () => {
           const effects = upgrade.effects;
 
           // Call function twice with same inputs
-          const result1 = formatUpgradeEffects(effects);
-          const result2 = formatUpgradeEffects(effects);
+          const result1 = formatShipEffects(effects);
+          const result2 = formatShipEffects(effects);
 
           // Results should be identical
           expect(result1).toEqual(result2);
@@ -36,13 +36,13 @@ describe('Property: Upgrade utility functions are pure', () => {
     );
   });
 
-  it('formatUpgradeEffects should return array of strings', () => {
+  it('formatShipEffects should return array of strings', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
         (upgradeId) => {
           const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-          const result = formatUpgradeEffects(upgrade.effects);
+          const result = formatShipEffects(upgrade.effects);
 
           expect(Array.isArray(result)).toBe(true);
           result.forEach((item) => {

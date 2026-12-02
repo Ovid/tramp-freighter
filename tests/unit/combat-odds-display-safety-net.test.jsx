@@ -8,6 +8,7 @@ import {
   COMBAT_CONFIG,
   NEGOTIATION_CONFIG,
   KARMA_CONFIG,
+  SHIP_CONFIG,
 } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
@@ -51,10 +52,10 @@ function expectedOdds({ quirks, upgrades, karma }) {
   const k = karma * KARMA_CONFIG.SUCCESS_RATE_SCALE;
   let evasive = COMBAT_CONFIG.EVASIVE.BASE_CHANCE + k;
   if (quirks.includes('hot_thruster')) {
-    evasive += COMBAT_CONFIG.MODIFIERS.hot_thruster.evasiveBonus;
+    evasive += SHIP_CONFIG.QUIRKS.hot_thruster.effects.evasiveChance;
   }
   if (upgrades.includes('efficient_drive')) {
-    evasive += COMBAT_CONFIG.MODIFIERS.efficient_drive.fleeBonus;
+    evasive += SHIP_CONFIG.UPGRADES.efficient_drive.effects.evasiveChance;
   }
   return {
     evasive: pct(evasive),

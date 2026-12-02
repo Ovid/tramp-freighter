@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { DANGER_CONFIG } from '../../src/game/constants.js';
+import { DANGER_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Encounter Probability Modifiers Properties', () => {
@@ -157,7 +157,8 @@ describe('Encounter Probability Modifiers Properties', () => {
             // Should be multiplied by 0.8x with advanced sensors
             expect(baseRate).toBeCloseTo(
               expectedBaseRate *
-                DANGER_CONFIG.ADVANCED_SENSORS_PIRATE_REDUCTION,
+                SHIP_CONFIG.UPGRADES.advanced_sensors.effects
+                  .pirateEncounterChance,
               5
             );
           } else {

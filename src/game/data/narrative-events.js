@@ -318,7 +318,7 @@ export const NARRATIVE_EVENTS = [
     id: 'jump_salvage',
     type: 'jump',
     category: 'narrative',
-    trigger: { system: null, condition: null, chance: 0.05 },
+    trigger: { system: null, condition: null, chance: 'salvage_chance' },
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,

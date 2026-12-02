@@ -106,7 +106,7 @@ describe('ShipManager', () => {
     });
 
     it('applyQuirkModifiers ignores quirks without matching attribute', () => {
-      // sticky_seal has loadingTime and theftRisk effects, but not fuelConsumption
+      // sticky_seal has no fuelConsumption effect
       const baseValue = 100;
       const result = gsm.shipManager.applyQuirkModifiers(
         baseValue,

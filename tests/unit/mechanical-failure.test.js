@@ -25,6 +25,9 @@ describe('MechanicalFailureManager', () => {
         lifeSupport: mockState.ship.lifeSupport,
       }),
       getCredits: () => mockState.player.credits,
+      getShipQuirks: () => [],
+      getShipUpgrades: () => [],
+      getKarma: () => 0,
       emit: vi.fn(),
       markDirty: vi.fn(),
     };

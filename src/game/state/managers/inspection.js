@@ -4,6 +4,7 @@ import {
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -123,7 +124,13 @@ export class InspectionManager extends BaseManager {
       }
 
       const discoveryChance =
-        INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE * securityMultiplier;
+        INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
+        securityMultiplier *
+        getShipEffect(
+          'hiddenCargoDiscovery',
+          this.capabilities.getShipQuirks(),
+          this.capabilities.getShipUpgrades()
+        );
 
       if (rng < discoveryChance) {
         totalFine += INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;

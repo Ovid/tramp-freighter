@@ -578,18 +578,6 @@ changes many method signatures, hooks and tests.
 
 Found while fixing dedup finding I7 on 2026-11-30.
 
-## Upgrade purchase confirmation is unstyled and off-screen
-
-`css/panel/upgrades.css` styles `#upgrade-confirmation-overlay` (an id) and
-`.modal-*` children, but `UpgradesPanel.jsx` renders
-`className="upgrade-confirmation-overlay"` with `upgrade-confirmation-*`
-children. None of the dialog styles apply: the confirmation renders as plain
-text with browser-default buttons at the bottom of the scrolling panel,
-overlapping "Back to Station". Pressing "Purchase" looks like it does nothing
-until the player scrolls down.
-
-Found during UAT of `ovid/dead-or-duplicated`.
-
 ## Three panels share a global `.condition-label` rule
 
 `.condition-label` is defined in `css/panel/combat.css`,
@@ -739,3 +727,71 @@ Possible fix: a per-mission effect key that targets the passenger the event is
 about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
+
+## Fuel costs read as percent but are units
+
+Fuel is stored in units, and capacity is 150 with the Extended Fuel Tank.
+`outcome.js:95-96` subtracts `costs.fuel` as units, but `CombatPanel.jsx:330`
+("10% fuel") and `narrativeUtils.js:13` show it as a percent. On a ship with the
+tank, Dump Cargo's "10% fuel" is about 6.7% of the tank.
+
+The same mix-up is game-wide, not just in costs. Places that show fuel units
+with a percent sign:
+
+- Gauges: `CombatPanel.jsx`, `PirateEncounterPanel.jsx`,
+  `DistressCallPanel.jsx` ("Fuel Reserves: 150%" on a full Extended Tank) and
+  `RefuelPanel.jsx` (current fuel, "Price per %", "Max (N%)"). The HUD
+  (`ShipStatus.jsx`, `MobileHUD.jsx`) divides by capacity, so it disagrees
+  with them.
+- Costs: Dump Cargo and evasive success in `CombatPanel.jsx` and
+  `PirateEncounterPanel.jsx`, flee in `InspectionPanel.jsx`, respond in
+  `DistressCallPanel.jsx`, jump cost in `SystemPanel.jsx`, narrative choice
+  costs in `narrativeUtils.js`, and the `dumpCargoFuel` ship effect label in
+  `ship-effects.js` ("+5%").
+
+Possible fix: decide one unit for the player (percent of capacity, or plain
+fuel units) and apply it at the calculation layer for every site above in one
+change. Mixing the two, screen by screen, is what this entry is about.
+
+Found during pushback on `docs/plans/2026-12-02-ship-effects.md`. Widened
+during review of the `ovid/effects` branch, which kept the `dumpCargoFuel`
+label's "%" so it matches the combat panel until this is fixed.
+
+## Hidden cargo discovery chance is calculated twice
+
+The chance that an inspection finds hidden cargo is calculated in two places:
+by the game when it rolls (`resolveInspection` in
+`src/game/state/managers/inspection.js`) and by the inspection panel to show
+the odds (`calculateInspectionAnalysis` in
+`src/features/danger/inspectionUtils.js`). Both repeat the core-system check,
+the zone multiplier, `HIDDEN_CARGO_DISCOVERY_CHANCE`, and now the
+`hiddenCargoDiscovery` ship effect. The panel passes the ship effect in as a
+sixth positional argument that defaults to 1, so a caller that leaves it out
+shows higher odds than the game rolls on a ship with the Sticky Cargo Seal.
+`tests/unit/sticky-seal.test.js` and
+`tests/property/inspection-outcomes.property.test.js` build the formula a
+third time.
+
+Possible fix: have the inspection manager own the calculation (for example
+`getHiddenCargoDiscoveryChance(systemId)`) and have the panel read it through
+the game facade, the way the combat panel reads `getCombatOdds`. Then drop the
+positional parameter.
+
+Found during agentic review of the `ovid/effects` branch.
+
+## Advanced Sensors checked by name instead of by ship effect
+
+The game now decides what Advanced Sensors does through the ship effect
+catalogue: the info broker reads `eventVisibility` and pirate chance reads
+`pirateEncounterChance`. Two screens still check for the upgrade by its id:
+`SystemPanel.jsx` (`upgrades.includes('advanced_sensors')`, to show
+connected-system events) and `DangerWarningDialog.jsx` (to list "Advanced
+sensors reduce pirate detection"). They agree today because only Advanced
+Sensors has either effect. Give another quirk or upgrade one of those effects,
+and the game applies it while these screens ignore it.
+
+Possible fix: `SystemPanel` reads `getShipEffect('eventVisibility', ...)`;
+`DangerWarningDialog` tests `getShipEffect('pirateEncounterChance', quirks,
+upgrades) < 1` (it needs the quirks passed in).
+
+Found during agentic review of the `ovid/effects` branch.

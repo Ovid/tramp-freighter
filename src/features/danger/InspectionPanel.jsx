@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, INSPECTION_CONFIG } from '@game/constants.js';
+import { getShipEffect } from '@game/utils/ship-effects.js';
 import { formatCargoDisplayName } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -36,6 +37,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useGameEvent(EVENT_NAMES.CURRENT_SYSTEM_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
 
   // Get danger zone from the single source of truth
   const dangerZone = game.getDangerZone(currentSystem);
@@ -49,9 +52,18 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
         cargo,
         hiddenCargo,
         currentSystem,
-        dangerZone
+        dangerZone,
+        getShipEffect('hiddenCargoDiscovery', quirks, upgrades)
       ),
-    [inspection, cargo, hiddenCargo, currentSystem, dangerZone]
+    [
+      inspection,
+      cargo,
+      hiddenCargo,
+      currentSystem,
+      dangerZone,
+      quirks,
+      upgrades,
+    ]
   );
 
   // Determine inspection severity for display

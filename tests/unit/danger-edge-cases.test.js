@@ -50,6 +50,9 @@ describe('Danger Edge Cases', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     gsm = createTestGame();
+    // A rolled quirk such as Sticky Cargo Seal would change the figures
+    // these tests pin
+    gsm.state.ship.quirks = [];
   });
 
   afterEach(() => {

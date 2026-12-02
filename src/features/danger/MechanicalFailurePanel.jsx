@@ -90,10 +90,20 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                   {severity.charAt(0).toUpperCase() + severity.slice(1)}
                 </span>
               </div>
-              <div className="failure-description">
-                {getFailureDescription(failure.type)}
-              </div>
-              <div className="system-alert">{getSystemAlert(failure.type)}</div>
+              {failure.luckyNegated ? (
+                <div className="failure-description">
+                  {FAILURE_CONFIG.LUCKY_DESCRIPTION}
+                </div>
+              ) : (
+                <>
+                  <div className="failure-description">
+                    {getFailureDescription(failure.type)}
+                  </div>
+                  <div className="system-alert">
+                    {getSystemAlert(failure.type)}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -149,271 +159,294 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
         </div>
 
         {/* Repair Options Section */}
-        <div className="failure-section repair-options">
-          <h3>Repair Options</h3>
-          <div className="options-list">
-            {/* Engine Failure Specific Options */}
-            {failure.type === 'engine_failure' && (
-              <>
-                {/* Emergency Restart Option */}
-                <button
-                  className={`repair-option ${selectedOption === 'emergency_restart' ? 'selected' : ''}`}
-                  onClick={() => handleOptionSelect('emergency_restart')}
-                >
-                  <div className="option-header">
-                    <span className="option-name">Emergency Restart</span>
-                    <span className="option-type">Quick Fix</span>
-                  </div>
-                  <div className="option-description">
-                    Attempt to restart the engine using emergency protocols.
-                    Risky but fast.
-                  </div>
-                  <div className="option-analysis">
-                    <div className="probability-display">
-                      <span className="prob-label">Success Rate:</span>
-                      <span className="prob-value">
-                        {Math.round(
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                            .CHANCE * 100
-                        )}
-                        %
-                      </span>
+        {!failure.luckyNegated && (
+          <div className="failure-section repair-options">
+            <h3>Repair Options</h3>
+            <div className="options-list">
+              {/* Engine Failure Specific Options */}
+              {failure.type === 'engine_failure' && (
+                <>
+                  {/* Emergency Restart Option */}
+                  <button
+                    className={`repair-option ${selectedOption === 'emergency_restart' ? 'selected' : ''}`}
+                    onClick={() => handleOptionSelect('emergency_restart')}
+                  >
+                    <div className="option-header">
+                      <span className="option-name">Emergency Restart</span>
+                      <span className="option-type">Quick Fix</span>
                     </div>
-                    <div className="cost-display">
-                      <span className="cost-label">Engine Wear:</span>
-                      <span className="cost-value">
-                        -
-                        {
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                            .ENGINE_COST
-                        }
-                        %
-                      </span>
+                    <div className="option-description">
+                      Attempt to restart the engine using emergency protocols.
+                      Risky but fast.
                     </div>
-                  </div>
-                  <div className="option-outcomes">
-                    <div className="outcome success">
-                      <span className="outcome-label">Success:</span>
-                      <span className="outcome-text">
-                        Engine restarted, -
-                        {
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                            .ENGINE_COST
-                        }
-                        % engine condition
-                      </span>
-                    </div>
-                    <div className="outcome failure">
-                      <span className="outcome-label">Failure:</span>
-                      <span className="outcome-text">
-                        Engine still failed, -
-                        {
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                            .ENGINE_COST
-                        }
-                        % engine condition
-                      </span>
-                    </div>
-                  </div>
-                </button>
-
-                {/* Call for Help Option */}
-                <button
-                  className={`repair-option ${selectedOption === 'call_for_help' ? 'selected' : ''} ${callForHelpCheck.valid ? '' : 'disabled'}`}
-                  disabled={!callForHelpCheck.valid}
-                  onClick={() => handleOptionSelect('call_for_help')}
-                >
-                  <div className="option-header">
-                    <span className="option-name">Call for Help</span>
-                    <span className="option-type">Professional Repair</span>
-                  </div>
-                  <div className="option-description">
-                    Contact emergency services for professional repair
-                    assistance.
-                  </div>
-                  <div className="option-analysis">
-                    <div className="guaranteed-success">
-                      <span className="prob-label">Success Rate:</span>
-                      <span className="prob-value guaranteed">100%</span>
-                    </div>
-                    <div className="cost-display">
-                      <span className="cost-label">Service Cost:</span>
-                      <span className="cost-value">
-                        ₡
-                        {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="delay-display">
-                      <span className="delay-label">Time Delay:</span>
-                      <span className="delay-value">
-                        {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY}{' '}
-                        days
-                      </span>
-                    </div>
-                    {!callForHelpCheck.valid && (
-                      <div className="insufficient-funds">
-                        <span className="error-text">
-                          {callForHelpCheck.reason}
+                    <div className="option-analysis">
+                      <div className="probability-display">
+                        <span className="prob-label">Success Rate:</span>
+                        <span className="prob-value">
+                          {Math.round(
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .CHANCE * 100
+                          )}
+                          %
                         </span>
                       </div>
-                    )}
-                  </div>
-                  <div className="option-outcomes">
-                    <div className="outcome guaranteed">
-                      <span className="outcome-label">Guaranteed:</span>
-                      <span className="outcome-text">
-                        Engine fully repaired, +
-                        {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY}{' '}
-                        days delay, -₡
-                        {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST.toLocaleString()}
-                      </span>
+                      <div className="cost-display">
+                        <span className="cost-label">Engine Wear:</span>
+                        <span className="cost-value">
+                          -
+                          {
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .ENGINE_COST
+                          }
+                          %
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </button>
+                    <div className="option-outcomes">
+                      <div className="outcome success">
+                        <span className="outcome-label">Success:</span>
+                        <span className="outcome-text">
+                          Engine restarted, -
+                          {
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .ENGINE_COST
+                          }
+                          % engine condition
+                        </span>
+                      </div>
+                      <div className="outcome failure">
+                        <span className="outcome-label">Failure:</span>
+                        <span className="outcome-text">
+                          Engine still failed, -
+                          {
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .ENGINE_COST
+                          }
+                          % engine condition
+                        </span>
+                      </div>
+                    </div>
+                  </button>
 
-                {/* Jury-Rig Repair Option */}
-                <button
-                  className={`repair-option ${selectedOption === 'jury_rig' ? 'selected' : ''}`}
-                  onClick={() => handleOptionSelect('jury_rig')}
-                >
+                  {/* Call for Help Option */}
+                  <button
+                    className={`repair-option ${selectedOption === 'call_for_help' ? 'selected' : ''} ${callForHelpCheck.valid ? '' : 'disabled'}`}
+                    disabled={!callForHelpCheck.valid}
+                    onClick={() => handleOptionSelect('call_for_help')}
+                  >
+                    <div className="option-header">
+                      <span className="option-name">Call for Help</span>
+                      <span className="option-type">Professional Repair</span>
+                    </div>
+                    <div className="option-description">
+                      Contact emergency services for professional repair
+                      assistance.
+                    </div>
+                    <div className="option-analysis">
+                      <div className="guaranteed-success">
+                        <span className="prob-label">Success Rate:</span>
+                        <span className="prob-value guaranteed">100%</span>
+                      </div>
+                      <div className="cost-display">
+                        <span className="cost-label">Service Cost:</span>
+                        <span className="cost-value">
+                          ₡
+                          {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="delay-display">
+                        <span className="delay-label">Time Delay:</span>
+                        <span className="delay-value">
+                          {
+                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                              .DAYS_DELAY
+                          }{' '}
+                          days
+                        </span>
+                      </div>
+                      {!callForHelpCheck.valid && (
+                        <div className="insufficient-funds">
+                          <span className="error-text">
+                            {callForHelpCheck.reason}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="option-outcomes">
+                      <div className="outcome guaranteed">
+                        <span className="outcome-label">Guaranteed:</span>
+                        <span className="outcome-text">
+                          Engine fully repaired, +
+                          {
+                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                              .DAYS_DELAY
+                          }{' '}
+                          days delay, -₡
+                          {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Jury-Rig Repair Option */}
+                  <button
+                    className={`repair-option ${selectedOption === 'jury_rig' ? 'selected' : ''}`}
+                    onClick={() => handleOptionSelect('jury_rig')}
+                  >
+                    <div className="option-header">
+                      <span className="option-name">Jury-Rig Repair</span>
+                      <span className="option-type">Field Repair</span>
+                    </div>
+                    <div className="option-description">
+                      Attempt a makeshift repair using available parts and
+                      tools.
+                    </div>
+                    <div className="option-analysis">
+                      <div className="probability-display">
+                        <span className="prob-label">Success Rate:</span>
+                        <span className="prob-value">
+                          {Math.round(
+                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE * 100
+                          )}
+                          %
+                        </span>
+                      </div>
+                      <div className="cost-display">
+                        <span className="cost-label">Engine Wear:</span>
+                        <span className="cost-value">
+                          -{FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
+                        </span>
+                      </div>
+                    </div>
+                    <div className="option-outcomes">
+                      <div className="outcome success">
+                        <span className="outcome-label">Success:</span>
+                        <span className="outcome-text">
+                          Engine operational, -
+                          {FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
+                          engine condition
+                        </span>
+                      </div>
+                      <div className="outcome failure">
+                        <span className="outcome-label">Failure:</span>
+                        <span className="outcome-text">
+                          Repair failed, -
+                          {FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
+                          engine condition
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                </>
+              )}
+
+              {/* Hull Breach - No repair options, just consequences */}
+              {failure.type === 'hull_breach' && (
+                <div className="repair-option hull-breach-info">
                   <div className="option-header">
-                    <span className="option-name">Jury-Rig Repair</span>
-                    <span className="option-type">Field Repair</span>
+                    <span className="option-name">Hull Breach Damage</span>
+                    <span className="option-type">Automatic</span>
                   </div>
                   <div className="option-description">
-                    Attempt a makeshift repair using available parts and tools.
-                  </div>
-                  <div className="option-analysis">
-                    <div className="probability-display">
-                      <span className="prob-label">Success Rate:</span>
-                      <span className="prob-value">
-                        {Math.round(
-                          FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE * 100
-                        )}
-                        %
-                      </span>
-                    </div>
-                    <div className="cost-display">
-                      <span className="cost-label">Engine Wear:</span>
-                      <span className="cost-value">
-                        -{FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
-                      </span>
-                    </div>
+                    The hull breach has caused immediate damage and cargo loss.
                   </div>
                   <div className="option-outcomes">
-                    <div className="outcome success">
-                      <span className="outcome-label">Success:</span>
+                    <div className="outcome damage">
+                      <span className="outcome-label">Immediate Effects:</span>
                       <span className="outcome-text">
-                        Engine operational, -
-                        {FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
-                        engine condition
+                        -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull
+                        integrity, some cargo lost to space
                       </span>
                     </div>
-                    <div className="outcome failure">
-                      <span className="outcome-label">Failure:</span>
+                    <div className="outcome warning">
+                      <span className="outcome-label">Recommendation:</span>
                       <span className="outcome-text">
-                        Repair failed, -
-                        {FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
-                        engine condition
+                        Seek repairs at the nearest station to prevent further
+                        deterioration
                       </span>
                     </div>
                   </div>
-                </button>
-              </>
-            )}
+                </div>
+              )}
 
-            {/* Hull Breach - No repair options, just consequences */}
-            {failure.type === 'hull_breach' && (
-              <div className="repair-option hull-breach-info">
-                <div className="option-header">
-                  <span className="option-name">Hull Breach Damage</span>
-                  <span className="option-type">Automatic</span>
-                </div>
-                <div className="option-description">
-                  The hull breach has caused immediate damage and cargo loss.
-                </div>
-                <div className="option-outcomes">
-                  <div className="outcome damage">
-                    <span className="outcome-label">Immediate Effects:</span>
-                    <span className="outcome-text">
-                      -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull integrity,
-                      some cargo lost to space
-                    </span>
+              {/* Life Support Emergency - No repair options, just consequences */}
+              {failure.type === 'life_support' && (
+                <div className="repair-option life-support-info">
+                  <div className="option-header">
+                    <span className="option-name">Life Support Emergency</span>
+                    <span className="option-type">Critical</span>
                   </div>
-                  <div className="outcome warning">
-                    <span className="outcome-label">Recommendation:</span>
-                    <span className="outcome-text">
-                      Seek repairs at the nearest station to prevent further
-                      deterioration
-                    </span>
+                  <div className="option-description">
+                    Life support systems are failing. Emergency protocols
+                    activated.
                   </div>
-                </div>
-              </div>
-            )}
-
-            {/* Life Support Emergency - No repair options, just consequences */}
-            {failure.type === 'life_support' && (
-              <div className="repair-option life-support-info">
-                <div className="option-header">
-                  <span className="option-name">Life Support Emergency</span>
-                  <span className="option-type">Critical</span>
-                </div>
-                <div className="option-description">
-                  Life support systems are failing. Emergency protocols
-                  activated.
-                </div>
-                <div className="option-outcomes">
-                  <div className="outcome critical">
-                    <span className="outcome-label">
-                      Immediate Action Required:
-                    </span>
-                    <span className="outcome-text">
-                      Proceed to nearest station immediately for life support
-                      repairs
-                    </span>
-                  </div>
-                  <div className="outcome warning">
-                    <span className="outcome-label">Risk:</span>
-                    <span className="outcome-text">
-                      Continued operation without repair may result in crew
-                      casualties
-                    </span>
+                  <div className="option-outcomes">
+                    <div className="outcome critical">
+                      <span className="outcome-label">
+                        Immediate Action Required:
+                      </span>
+                      <span className="outcome-text">
+                        Proceed to nearest station immediately for life support
+                        repairs
+                      </span>
+                    </div>
+                    <div className="outcome warning">
+                      <span className="outcome-label">Risk:</span>
+                      <span className="outcome-text">
+                        Continued operation without repair may result in crew
+                        casualties
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Action Buttons */}
         <div className="failure-actions">
-          {failure.type === 'engine_failure' && selectedOption && (
-            <>
-              <button
-                className="failure-btn primary"
-                onClick={handleConfirm}
-                disabled={!checkChoice(selectedOption).valid}
-              >
-                {getActionButtonText(selectedOption)}
-              </button>
-              <button className="failure-btn secondary" onClick={handleCancel}>
-                Reconsider
-              </button>
-            </>
-          )}
-          {failure.type === 'engine_failure' && !selectedOption && (
-            <div className="selection-prompt">
-              Choose a repair option to address the engine failure
-            </div>
-          )}
-          {(failure.type === 'hull_breach' ||
-            failure.type === 'life_support') && (
+          {failure.luckyNegated ? (
             <button
               className="failure-btn primary"
-              onClick={() => onChoice('acknowledge')}
+              onClick={() => onChoice('lucky')}
             >
-              Acknowledge
+              Continue
             </button>
+          ) : (
+            <>
+              {failure.type === 'engine_failure' && selectedOption && (
+                <>
+                  <button
+                    className="failure-btn primary"
+                    onClick={handleConfirm}
+                    disabled={!checkChoice(selectedOption).valid}
+                  >
+                    {getActionButtonText(selectedOption)}
+                  </button>
+                  <button
+                    className="failure-btn secondary"
+                    onClick={handleCancel}
+                  >
+                    Reconsider
+                  </button>
+                </>
+              )}
+              {failure.type === 'engine_failure' && !selectedOption && (
+                <div className="selection-prompt">
+                  Choose a repair option to address the engine failure
+                </div>
+              )}
+              {(failure.type === 'hull_breach' ||
+                failure.type === 'life_support') && (
+                <button
+                  className="failure-btn primary"
+                  onClick={() => onChoice('acknowledge')}
+                >
+                  Acknowledge
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

@@ -215,10 +215,9 @@ export const SHIP_CONFIG = {
       name: 'Sticky Cargo Seal',
       description: 'The main cargo hatch sticks. Every. Single. Time.',
       effects: {
-        loadingTime: 1.1, // +10% slower (future use)
-        theftRisk: 0.95, // -5% theft risk (future use)
+        hiddenCargoDiscovery: 0.7, // 0.7x chance inspectors find hidden cargo
+        dumpCargoFuel: 5, // Extra fuel to force the hatch for Dump Cargo
       },
-      effectLabel: '+10% loading time, -5% theft risk',
       flavor: "You've learned to kick it in just the right spot.",
     },
     hot_thruster: {
@@ -226,19 +225,18 @@ export const SHIP_CONFIG = {
       description: 'Port thruster runs hot. Burns extra fuel but responsive.',
       effects: {
         fuelConsumption: 1.05, // +5% fuel use
+        evasiveChance: 0.1, // +10% evasive maneuvers chance
       },
-      effectLabel: '+5% fuel consumption',
       flavor: "The engineers say it's 'within tolerances.' Barely.",
     },
     sensitive_sensors: {
       name: 'Sensitive Sensors',
       description:
-        'Sensor array picks up everything. Including false positives.',
+        'Sensor array picks up everything. Wreckage, distress beacons, the lot.',
       effects: {
-        salvageDetection: 1.15, // +15% salvage (future use)
-        falseAlarms: 1.1, // +10% false alarms (future use)
+        distressChance: 0.05, // +5% distress call chance
+        salvageChance: 1.5, // 1.5x jump salvage chance
       },
-      effectLabel: '+15% salvage detection, +10% false alarms',
       flavor: "You've learned to tell the difference. Mostly.",
     },
     cramped_quarters: {
@@ -247,16 +245,14 @@ export const SHIP_CONFIG = {
       effects: {
         lifeSupportDrain: 0.9, // -10% drain
       },
-      effectLabel: '-10% life support drain',
       flavor: "At least you don't have to share.",
     },
     lucky_ship: {
       name: 'Lucky Ship',
       description: 'This ship has a history of beating the odds.',
       effects: {
-        negateEventChance: 0.05, // 5% to negate bad events (future use)
+        luckyNegate: 0.05, // Base chance; karma shifts it
       },
-      effectLabel: '+5% chance to negate bad events',
       flavor: 'Knock on hull plating.',
     },
     fuel_sipper: {
@@ -265,7 +261,6 @@ export const SHIP_CONFIG = {
       effects: {
         fuelConsumption: 0.85, // -15% fuel use
       },
-      effectLabel: '-15% fuel consumption',
       flavor: 'One of the few things that actually works better than spec.',
     },
     leaky_seals: {
@@ -273,62 +268,69 @@ export const SHIP_CONFIG = {
       description: "Hull seals aren't quite right. Slow degradation.",
       effects: {
         hullDegradation: 1.5, // +50% hull damage
+        combatHullDamage: 1.1, // +10% combat hull damage
       },
-      effectLabel: '+50% hull degradation',
       flavor: "You can hear the whistle when you're in the cargo bay.",
     },
     smooth_talker: {
       name: "Smooth Talker's Ride",
       description: 'Previous owner had a reputation. It rubs off.',
       effects: {
-        npcRepGain: 1.05, // +5% reputation gains (future use)
+        npcRepGain: 1.05, // +5% reputation gains
       },
-      effectLabel: '+5% reputation gains',
       flavor: 'People remember this ship. Usually fondly.',
     },
   },
+  // A tradeoff is 'None', describes an effect in the generated effect list,
+  // or describes a real rule outside the ship effect catalogue: Smuggler's
+  // Panels' discovery penalty lives in inspection.js, and the Range
+  // Extender's single use is the Pavonis run.
   UPGRADES: {
     extended_tank: {
       name: 'Extended Fuel Tank',
       cost: 3000,
-      description: 'Increases fuel capacity by 50%',
+      description: 'Auxiliary tank for longer hauls between refuels.',
       effects: {
-        fuelCapacity: 50, // +50% of base 100
+        fuelCapacity: 50,
+        combatHullDamage: 1.1, // Bigger tank, bigger target
       },
       tradeoff: 'Larger tank is more vulnerable to weapons fire.',
     },
     reinforced_hull: {
       name: 'Reinforced Hull Plating',
       cost: 5000,
-      description: 'Reduces hull degradation by 50%',
+      description: 'Extra plating against wear and weapons fire.',
       effects: {
         hullDegradation: 0.5, // Half degradation
         cargoCapacity: -5, // Costs 5 cargo space
+        combatHullDamage: 0.75, // -25% combat hull damage
       },
       tradeoff: 'Extra plating takes up cargo space.',
     },
     efficient_drive: {
       name: 'Efficient Drive System',
       cost: 4000,
-      description: 'Reduces fuel consumption by 20%',
+      description: 'Tuned drive core that burns less fuel per jump.',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
+        evasiveChance: -0.1, // Tuned for economy, not bursts of speed
       },
       tradeoff: 'Optimized for efficiency, not speed.',
     },
     expanded_hold: {
       name: 'Expanded Cargo Hold',
       cost: 6000,
-      description: 'Increases cargo capacity by 50%',
+      description: 'More room in the hold for cargo.',
       effects: {
-        cargoCapacity: 25, // +50% of base 50
+        cargoCapacity: 25,
+        evasiveChance: -0.1, // Heavier ship evades worse
       },
       tradeoff: 'Heavier ship is less maneuverable.',
     },
     smuggler_panels: {
       name: "Smuggler's Panels",
       cost: 4500,
-      description: 'Hidden cargo compartment (10 units)',
+      description: 'Hidden compartment that inspectors may miss.',
       effects: {
         hiddenCargoCapacity: 10,
       },
@@ -337,16 +339,18 @@ export const SHIP_CONFIG = {
     advanced_sensors: {
       name: 'Advanced Sensor Array',
       cost: 3500,
-      description: 'See economic events one jump ahead',
+      description:
+        'Long-range array. You see trouble coming, and markets moving next door.',
       effects: {
-        eventVisibility: 1, // Can see events in connected systems
+        eventVisibility: true, // Can see events in connected systems
+        pirateEncounterChance: 0.8, // 0.8x pirate chance
       },
       tradeoff: 'None',
     },
     medical_bay: {
       name: 'Medical Bay',
       cost: 2500,
-      description: 'Slower life support degradation',
+      description: 'Slower life support degradation.',
       effects: {
         lifeSupportDrain: 0.7, // -30% drain
         cargoCapacity: -5, // Costs 5 cargo space
@@ -359,7 +363,8 @@ export const SHIP_CONFIG = {
   QUEST_UPGRADES: {
     range_extender: {
       name: 'Range Extender',
-      description: 'One-way jump to Delta Pavonis, beyond the wormhole network',
+      description:
+        'One-way jump to Delta Pavonis, beyond the wormhole network.',
       effects: {},
       tradeoff: 'Single use. There is no coming back.',
     },
@@ -1326,9 +1331,6 @@ export const DANGER_CONFIG = {
     POOR_CONDITION_MULTIPLIER: 1.1, // 1.1x pirate chance when engine < 50%
   },
 
-  // Advanced sensors upgrade reduces pirate encounter chance
-  ADVANCED_SENSORS_PIRATE_REDUCTION: 0.8, // 0.8x pirate chance with advanced sensors upgrade
-
   // Core systems inspection multiplier
   CORE_SYSTEMS_INSPECTION_MULTIPLIER: 2.0, // 2x inspection rate in core systems (Sol, Alpha Centauri)
 
@@ -1428,14 +1430,6 @@ export const COMBAT_CONFIG = {
   MIN_DISPLAYED_MODIFIER: 0.001,
 
   // Quirk and upgrade modifiers for combat resolution
-  MODIFIERS: {
-    hot_thruster: { evasiveBonus: 0.1 },
-    lucky_ship: { negateChanceBase: 0.05 },
-    reinforced_hull: { damageReduction: 0.25 },
-    efficient_drive: { fleeBonus: 0.1 },
-    sensitive_sensors: { distressBonus: 0.05 },
-    leaky_seals: { damageIncrease: 0.1 },
-  },
 };
 
 /**
@@ -1531,6 +1525,9 @@ export const INSPECTION_CONFIG = {
  * All thresholds, chances, and costs are centralized for balance tuning.
  */
 export const FAILURE_CONFIG = {
+  LUCKY_DESCRIPTION:
+    'Lucky ship. The fault clears itself before it does any damage.',
+
   // Damage amounts for failures
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // Percentage representing complete cargo loss
@@ -1753,6 +1750,9 @@ export const RESTRICTED_GOODS_CONFIG = {
  * Narrative Event System Configuration
  */
 export const NARRATIVE_EVENT_CONFIG = {
+  // Per-jump chance of the salvage narrative before ship effects
+  JUMP_SALVAGE_BASE_CHANCE: 0.05,
+
   // Danger encounter priorities (higher = checked first)
   DANGER_PRIORITY_PIRATE: 100,
   DANGER_PRIORITY_INSPECTION: 80,

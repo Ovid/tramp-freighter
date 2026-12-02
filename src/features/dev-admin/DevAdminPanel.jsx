@@ -15,7 +15,10 @@ import {
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { getUpgradeDefinition } from '@game/utils/ship-capabilities.js';
+import {
+  formatShipEffects,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -731,7 +734,16 @@ export function DevAdminPanel({ onClose }) {
             const quirk = SHIP_CONFIG.QUIRKS[quirkId];
             return (
               <div key={quirkId} className="dev-admin-list-item">
-                <span title={quirk?.description}>{quirk?.name || quirkId}</span>
+                <span
+                  title={[
+                    quirk?.description,
+                    ...formatShipEffects(quirk?.effects),
+                  ]
+                    .filter(Boolean)
+                    .join('\n')}
+                >
+                  {quirk?.name || quirkId}
+                </span>
                 <button onClick={() => handleRemoveQuirk(quirkId)}>×</button>
               </div>
             );
@@ -767,7 +779,14 @@ export function DevAdminPanel({ onClose }) {
             const upgrade = getUpgradeDefinition(upgradeId);
             return (
               <div key={upgradeId} className="dev-admin-list-item">
-                <span title={upgrade?.description}>
+                <span
+                  title={[
+                    upgrade?.description,
+                    ...formatShipEffects(upgrade?.effects),
+                  ]
+                    .filter(Boolean)
+                    .join('\n')}
+                >
                   {upgrade?.name || upgradeId}
                 </span>
                 <button onClick={() => handleRemoveUpgrade(upgradeId)}>

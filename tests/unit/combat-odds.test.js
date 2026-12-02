@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { COMBAT_CONFIG, NEGOTIATION_CONFIG } from '../../src/game/constants.js';
+import {
+  COMBAT_CONFIG,
+  NEGOTIATION_CONFIG,
+  SHIP_CONFIG,
+} from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -86,7 +90,7 @@ describe('Combat odds', () => {
 
     expect(odds.distressCall.finalChance).toBeCloseTo(
       COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE +
-        COMBAT_CONFIG.MODIFIERS.sensitive_sensors.distressBonus
+        SHIP_CONFIG.QUIRKS.sensitive_sensors.effects.distressChance
     );
   });
 

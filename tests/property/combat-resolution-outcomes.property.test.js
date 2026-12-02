@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
 import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { getShipEffect } from '../../src/game/utils/ship-effects.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -114,9 +115,15 @@ describe('Combat Resolution Outcomes Property Tests', () => {
                 'cargoPercent',
                 COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT
               );
+              // The new game's random quirks may include Sticky Cargo Seal
               expect(outcome.costs).toHaveProperty(
                 'fuel',
-                COMBAT_CONFIG.DUMP_CARGO.FUEL_COST
+                COMBAT_CONFIG.DUMP_CARGO.FUEL_COST +
+                  getShipEffect(
+                    'dumpCargoFuel',
+                    game.state.ship.quirks,
+                    game.state.ship.upgrades
+                  )
               );
               break;
 
