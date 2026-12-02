@@ -7,24 +7,22 @@
  * and reusability.
  */
 
-import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
+import {
+  formatShipEffects,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
 
 /**
- * Combat hull damage change a quirk or upgrade gives, read from the same
- * modifiers combat resolution applies.
+ * Combat hull damage change a quirk or upgrade gives, read from the ship
+ * effect catalogue that combat resolution applies.
  *
  * @param {string} id - Quirk or upgrade id
  * @returns {string|null} e.g. "Combat hull damage: -25%", or null if none
  */
 export function formatCombatHullEffect(id) {
-  const modifier = COMBAT_CONFIG.MODIFIERS[id];
-  if (modifier?.damageReduction) {
-    return `Combat hull damage: -${Math.round(modifier.damageReduction * 100)}%`;
-  }
-  if (modifier?.damageIncrease) {
-    return `Combat hull damage: +${Math.round(modifier.damageIncrease * 100)}%`;
-  }
-  return null;
+  const def = SHIP_CONFIG.QUIRKS[id] ?? getUpgradeDefinition(id);
+  return formatShipEffects(def?.effects, ['combatHullDamage'])[0] ?? null;
 }
 
 /**

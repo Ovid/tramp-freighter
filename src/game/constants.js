@@ -1429,14 +1429,6 @@ export const COMBAT_CONFIG = {
   MIN_DISPLAYED_MODIFIER: 0.001,
 
   // Quirk and upgrade modifiers for combat resolution
-  MODIFIERS: {
-    hot_thruster: { evasiveBonus: 0.1 },
-    lucky_ship: { negateChanceBase: 0.05 },
-    reinforced_hull: { damageReduction: 0.25 },
-    efficient_drive: { fleeBonus: 0.1 },
-    sensitive_sensors: { distressBonus: 0.05 },
-    leaky_seals: { damageIncrease: 0.1 },
-  },
 };
 
 /**

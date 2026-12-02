@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CombatManager } from '../../src/game/state/managers/combat.js';
-import { COMBAT_CONFIG, KARMA_CONFIG } from '../../src/game/constants.js';
+import {
+  COMBAT_CONFIG,
+  KARMA_CONFIG,
+  SHIP_CONFIG,
+} from '../../src/game/constants.js';
 
 describe('CombatManager coverage', () => {
   let manager;
@@ -226,7 +230,7 @@ describe('CombatManager coverage', () => {
         player: { karma: 100 },
         ship: { quirks: ['lucky_ship'], upgrades: [] },
       });
-      const baseChance = COMBAT_CONFIG.MODIFIERS.lucky_ship.negateChanceBase;
+      const baseChance = SHIP_CONFIG.QUIRKS.lucky_ship.effects.luckyNegate;
       const karmaBonus = 100 * KARMA_CONFIG.LUCKY_SHIP_KARMA_SCALE;
       const totalChance = baseChance + karmaBonus;
       // rng just below total chance should succeed
@@ -251,7 +255,7 @@ describe('CombatManager coverage', () => {
       const expected = Math.max(
         1,
         Math.round(
-          20 * (1 - COMBAT_CONFIG.MODIFIERS.reinforced_hull.damageReduction)
+          20 * SHIP_CONFIG.UPGRADES.reinforced_hull.effects.combatHullDamage
         )
       );
       expect(damage).toBe(expected);
@@ -264,9 +268,7 @@ describe('CombatManager coverage', () => {
       const damage = manager.applyHullDamageModifiers(20, gameState);
       const expected = Math.max(
         1,
-        Math.round(
-          20 * (1 + COMBAT_CONFIG.MODIFIERS.leaky_seals.damageIncrease)
-        )
+        Math.round(20 * SHIP_CONFIG.QUIRKS.leaky_seals.effects.combatHullDamage)
       );
       expect(damage).toBe(expected);
     });
@@ -277,8 +279,8 @@ describe('CombatManager coverage', () => {
       });
       const damage = manager.applyHullDamageModifiers(20, gameState);
       let expected =
-        20 * (1 - COMBAT_CONFIG.MODIFIERS.reinforced_hull.damageReduction);
-      expected *= 1 + COMBAT_CONFIG.MODIFIERS.leaky_seals.damageIncrease;
+        20 * SHIP_CONFIG.UPGRADES.reinforced_hull.effects.combatHullDamage;
+      expected *= SHIP_CONFIG.QUIRKS.leaky_seals.effects.combatHullDamage;
       expect(damage).toBe(Math.max(1, Math.round(expected)));
     });
 

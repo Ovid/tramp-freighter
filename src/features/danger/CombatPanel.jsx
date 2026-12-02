@@ -3,13 +3,22 @@ import { useMemo, useState } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { COMBAT_CONFIG, EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
 import {
-  formatCargoDisplayName as formatModifierName,
-  getConditionClass,
-} from '@game/utils/string-utils.js';
+  formatShipEffects,
+  getUpgradeDefinition,
+} from '@game/utils/ship-effects.js';
+import { getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
+
+// Effects that change how a fight goes; the rest belong to Ship Status
+const COMBAT_EFFECT_KEYS = [
+  'evasiveChance',
+  'distressChance',
+  'combatHullDamage',
+  'luckyNegate',
+];
 
 /**
  * CombatPanel - React component for combat resolution
@@ -41,6 +50,18 @@ export function CombatPanel({
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+
+  const combatItems = [
+    ...(upgrades ?? []).map((id) => ['upgrade', id, getUpgradeDefinition(id)]),
+    ...(quirks ?? []).map((id) => ['quirk', id, SHIP_CONFIG.QUIRKS[id]]),
+  ]
+    .map(([kind, id, def]) => ({
+      kind,
+      id,
+      name: def?.name ?? id,
+      lines: formatShipEffects(def?.effects, COMBAT_EFFECT_KEYS),
+    }))
+    .filter((item) => item.lines.length > 0);
 
   // Local state for selected combat option
   const [selectedOption, setSelectedOption] = useState(null);
@@ -191,38 +212,18 @@ export function CombatPanel({
           </div>
 
           {/* Combat Modifiers Display */}
-          {(upgrades?.length > 0 || quirks?.length > 0) && (
+          {combatItems.length > 0 && (
             <div className="combat-modifiers">
               <h4>Combat Modifiers</h4>
               <div className="modifiers-grid">
-                {upgrades?.map((upgrade) => {
-                  const modifier = COMBAT_CONFIG.MODIFIERS[upgrade];
-                  if (!modifier) return null;
-                  return (
-                    <div key={upgrade} className="modifier-item upgrade">
-                      <span className="modifier-name">
-                        {formatModifierName(upgrade)}
-                      </span>
-                      <span className="modifier-effects">
-                        {getModifierEffectsText(upgrade, modifier)}
-                      </span>
-                    </div>
-                  );
-                })}
-                {quirks?.map((quirk) => {
-                  const modifier = COMBAT_CONFIG.MODIFIERS[quirk];
-                  if (!modifier) return null;
-                  return (
-                    <div key={quirk} className="modifier-item quirk">
-                      <span className="modifier-name">
-                        {formatModifierName(quirk)}
-                      </span>
-                      <span className="modifier-effects">
-                        {getModifierEffectsText(quirk, modifier)}
-                      </span>
-                    </div>
-                  );
-                })}
+                {combatItems.map((item) => (
+                  <div key={item.id} className={`modifier-item ${item.kind}`}>
+                    <span className="modifier-name">{item.name}</span>
+                    <span className="modifier-effects">
+                      {item.lines.join(', ')}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -475,31 +476,4 @@ function formatOptionName(optionName) {
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
-}
-
-/**
- * Get modifier effects text for display in the combat modifiers section.
- * Translates numeric bonuses into human-readable descriptions.
- * Shows percentage bonuses for different combat actions (evasion, combat, flee).
- *
- * @param {string} modifierName - The modifier identifier (for debugging)
- * @param {Object} modifier - The modifier configuration object
- * @returns {string} Human-readable effects description or fallback text
- */
-function getModifierEffectsText(modifierName, modifier) {
-  const effects = [];
-
-  if (modifier.evasiveBonus) {
-    effects.push(`+${Math.round(modifier.evasiveBonus * 100)}% evasion`);
-  }
-
-  if (modifier.fleeBonus) {
-    effects.push(`+${Math.round(modifier.fleeBonus * 100)}% flee`);
-  }
-
-  if (modifier.returnFireBonus) {
-    effects.push(`+${Math.round(modifier.returnFireBonus * 100)}% combat`);
-  }
-
-  return effects.join(', ') || 'Combat modifier';
 }

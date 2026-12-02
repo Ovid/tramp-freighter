@@ -3,16 +3,18 @@ import { render, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
-import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 // Resolution passes every hull cost through the hull modifiers, so the
 // outcome text must show the modified figure, not the configured base
-const { EVASIVE, RETURN_FIRE, DISTRESS_CALL, MODIFIERS } = COMBAT_CONFIG;
+const { EVASIVE, RETURN_FIRE, DISTRESS_CALL } = COMBAT_CONFIG;
 const reinforced = (base) =>
   Math.max(
     1,
-    Math.round(base * (1 - MODIFIERS.reinforced_hull.damageReduction))
+    Math.round(
+      base * SHIP_CONFIG.UPGRADES.reinforced_hull.effects.combatHullDamage
+    )
   );
 
 // A new game rolls random quirks, and leaky_seals would add damage
