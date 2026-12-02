@@ -1,4 +1,4 @@
-import { SHIP_CONFIG } from '@game/constants.js';
+import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 // A multiplier of 0.85 reads as "-15%"
@@ -94,7 +94,7 @@ export function getUpgradeDefinition(upgradeId) {
  * @param {string[]} [upgrades]
  * @returns {Array<{id: string, kind: 'quirk'|'upgrade', name: string, value: *}>}
  */
-function getShipEffectSources(key, quirks, upgrades) {
+export function getShipEffectSources(key, quirks, upgrades) {
   const items = [
     ...(quirks ?? []).map((id) => ({
       id,
@@ -124,7 +124,8 @@ function getShipEffectSources(key, quirks, upgrades) {
  * @param {string} key - A SHIP_EFFECTS key
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
- * @returns {number|boolean}
+ * @returns {any} A number for multiply and add keys, a boolean for flag
+ *   keys; typed loosely so numeric callers need no cast
  */
 export function getShipEffect(key, quirks, upgrades) {
   const entry = SHIP_EFFECTS[key];
@@ -132,6 +133,22 @@ export function getShipEffect(key, quirks, upgrades) {
   return getShipEffectSources(key, quirks, upgrades)
     .map((s) => s.value)
     .reduce(FOLD[entry.combine], IDENTITY[entry.combine]);
+}
+
+/**
+ * Chance that Lucky Ship undoes a failure. Karma only scales a ship's luck;
+ * it never grants luck to a ship without the quirk.
+ *
+ * @param {string[]} quirks
+ * @param {string[]} upgrades
+ * @param {number} karma
+ * @returns {number} 0 to 1
+ */
+export function getLuckyNegateChance(quirks, upgrades, karma) {
+  const base = getShipEffect('luckyNegate', quirks, upgrades);
+  if (base === 0) return 0;
+  const chance = base + karma * KARMA_CONFIG.LUCKY_SHIP_KARMA_SCALE;
+  return Math.min(1, Math.max(0, chance));
 }
 
 /**

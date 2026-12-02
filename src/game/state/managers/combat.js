@@ -1,6 +1,11 @@
-import { COMBAT_CONFIG, KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import {
+  getLuckyNegateChance,
+  getShipEffect,
+  getShipEffectSources,
+} from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -141,22 +146,12 @@ export class CombatManager extends BaseManager {
         penalty('Poor Engine Condition', COMBAT_CONFIG.ENGINE_PENALTY_VALUE)
       );
     }
-    if (gameState.ship.quirks.includes('hot_thruster')) {
-      modifiers.push(
-        bonus(
-          'Hot Thruster Quirk',
-          COMBAT_CONFIG.MODIFIERS.hot_thruster.evasiveBonus
-        )
-      );
-    }
-    if (gameState.ship.upgrades.includes('efficient_drive')) {
-      modifiers.push(
-        bonus(
-          'Efficient Drive Upgrade',
-          COMBAT_CONFIG.MODIFIERS.efficient_drive.fleeBonus
-        )
-      );
-    }
+    const { quirks, upgrades } = gameState.ship;
+    modifiers.push(
+      ...getShipEffectSources('evasiveChance', quirks, upgrades).map(
+        sourceModifier
+      )
+    );
     return finishOdds(
       COMBAT_CONFIG.EVASIVE.BASE_CHANCE,
       modifiers,
@@ -175,15 +170,12 @@ export class CombatManager extends BaseManager {
   }
 
   calculateDistressCallOdds(encounter, gameState) {
-    const modifiers = [];
-    if (gameState.ship.quirks.includes('sensitive_sensors')) {
-      modifiers.push(
-        bonus(
-          'Sensitive Sensors Quirk',
-          COMBAT_CONFIG.MODIFIERS.sensitive_sensors.distressBonus
-        )
-      );
-    }
+    const { quirks, upgrades } = gameState.ship;
+    const modifiers = getShipEffectSources(
+      'distressChance',
+      quirks,
+      upgrades
+    ).map(sourceModifier);
     return finishOdds(
       COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE,
       modifiers,
@@ -366,51 +358,42 @@ export class CombatManager extends BaseManager {
   }
 
   /**
-   * Check if lucky_ship quirk negates a bad outcome
+   * Check if the ship's luck negates a bad outcome. The chance comes from the
+   * ship effect catalogue's luckyNegate, shifted by karma.
    *
    * @param {Object} gameState - Current game state
    * @param {number} rng - Random number (0-1) for luck determination
    * @returns {boolean} True if lucky ship negates the bad outcome
    */
   checkLuckyShipNegate(gameState, rng) {
-    if (!gameState.ship.quirks.includes('lucky_ship')) {
-      return false;
-    }
-
-    const baseChance = COMBAT_CONFIG.MODIFIERS.lucky_ship.negateChanceBase;
-    const karmaBonus =
-      gameState.player.karma * KARMA_CONFIG.LUCKY_SHIP_KARMA_SCALE;
-    const luckyChance = baseChance + karmaBonus;
-
-    return rng < luckyChance;
+    const { quirks, upgrades } = gameState.ship;
+    return rng < getLuckyNegateChance(quirks, upgrades, gameState.player.karma);
   }
 
   /**
-   * Apply hull damage modifiers from quirks and upgrades
+   * Apply the ship effect catalogue's combatHullDamage multiplier from every
+   * installed quirk and upgrade
    *
    * @param {number} baseDamage - Base hull damage amount
    * @param {Object} gameState - Current game state
    * @returns {number} Modified hull damage amount
    */
   applyHullDamageModifiers(baseDamage, gameState) {
-    let modifiedDamage = baseDamage;
-
-    if (gameState.ship.upgrades.includes('reinforced_hull')) {
-      const reduction = COMBAT_CONFIG.MODIFIERS.reinforced_hull.damageReduction;
-      modifiedDamage *= 1 - reduction;
-    }
-
-    if (gameState.ship.quirks.includes('leaky_seals')) {
-      const increase = COMBAT_CONFIG.MODIFIERS.leaky_seals.damageIncrease;
-      modifiedDamage *= 1 + increase;
-    }
-
-    return Math.max(1, Math.round(modifiedDamage));
+    const { quirks, upgrades } = gameState.ship;
+    const modified =
+      baseDamage * getShipEffect('combatHullDamage', quirks, upgrades);
+    return Math.max(1, Math.round(modified));
   }
 }
 
 const bonus = (name, value) => ({ name, value, type: 'bonus' });
 const penalty = (name, value) => ({ name, value, type: 'penalty' });
+// One breakdown line per item, named the way the odds panel always has
+const sourceModifier = (s) =>
+  (s.value >= 0 ? bonus : penalty)(
+    `${s.name} ${s.kind === 'quirk' ? 'Quirk' : 'Upgrade'}`,
+    s.value
+  );
 
 /**
  * Apply the modifiers every combat option shares (karma, escalated

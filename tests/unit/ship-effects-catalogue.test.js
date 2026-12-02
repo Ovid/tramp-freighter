@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { SHIP_CONFIG } from '@game/constants.js';
-import { formatShipEffects, SHIP_EFFECTS } from '@game/utils/ship-effects.js';
+import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import {
+  formatShipEffects,
+  getLuckyNegateChance,
+  SHIP_EFFECTS,
+} from '@game/utils/ship-effects.js';
 
 const ITEMS = [
   ...Object.entries(SHIP_CONFIG.QUIRKS),
@@ -37,5 +41,21 @@ describe('ship effect catalogue', () => {
       'Fuel consumption: -20%',
       'Combat hull damage: -25%',
     ]);
+  });
+});
+
+describe('getLuckyNegateChance', () => {
+  it('is zero without Lucky Ship, whatever the karma', () => {
+    expect(getLuckyNegateChance([], [], KARMA_CONFIG.MAX)).toBe(0);
+  });
+
+  it('adds the karma bonus to Lucky Ship and clamps to [0, 1]', () => {
+    const base = SHIP_CONFIG.QUIRKS.lucky_ship.effects.luckyNegate;
+    expect(
+      getLuckyNegateChance(['lucky_ship'], [], KARMA_CONFIG.MAX)
+    ).toBeCloseTo(
+      base + KARMA_CONFIG.MAX * KARMA_CONFIG.LUCKY_SHIP_KARMA_SCALE
+    );
+    expect(getLuckyNegateChance(['lucky_ship'], [], KARMA_CONFIG.MIN)).toBe(0);
   });
 });
