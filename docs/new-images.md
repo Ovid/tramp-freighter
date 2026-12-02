@@ -820,8 +820,8 @@ with the border of the tier just unlocked.
 achievements in 6 categories of 4 tiers each (`achievements-data.js`).
 
 Make **6 category badges, not 24**. The tier (1–4) is shown with CSS: a
-bronze, silver, gold or phosphor-green border, or a row of pips. Locked
-achievements show the badge greyed out. Painting 24 near-identical badges
+bronze, silver, gold or phosphor-green border, or a row of pips. A category
+with nothing unlocked shows its badge greyed out. Painting 24 near-identical badges
 wouldn't add fun.
 
 All are **icons**, paths `badge/<category>`. Use the icon prompt, but add
