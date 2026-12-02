@@ -307,6 +307,7 @@ describe('NarrativeEventPanel', () => {
   it('chains to the next event when choice has next and event exists', () => {
     const nextEvent = {
       id: 'test-event-2',
+      category: 'narrative',
       cooldown: null,
       content: {
         speaker: 'Captain Renn',
@@ -396,6 +397,34 @@ describe('NarrativeEventPanel', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockGSM.setEventCooldown).toHaveBeenCalledTimes(1);
     expect(mockGSM.setEventCooldown).toHaveBeenCalledWith('test-event-1', 5);
+  });
+
+  it('refuses to chain into an event that is not narrative', () => {
+    mockGSM.getEventById.mockReturnValue({
+      id: 'danger_pirate',
+      category: 'danger',
+      encounter: { generator: 'pirate' },
+    });
+    const event = makeEvent({
+      content: {
+        speaker: null,
+        text: ['A blip on the scanner.'],
+        choices: [{ text: 'Look', next: 'danger_pirate' }],
+      },
+    });
+
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    // A click handler's throw is reported as a window error, not rethrown
+    const onError = vi.fn((e) => e.preventDefault());
+    window.addEventListener('error', onError);
+    try {
+      fireEvent.click(screen.getByText('Look'));
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+    expect(onError.mock.calls[0][0].error.message).toBe(
+      'Narrative chain to danger_pirate, which is not a narrative event'
+    );
   });
 
   it('calls onClose when choice has next but the event is not found', () => {

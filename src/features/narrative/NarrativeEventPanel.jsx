@@ -75,8 +75,16 @@ export function NarrativeEventPanel({ event, onClose }) {
       game.markDirty();
 
       // Generated chains carry the next step inline; authored chains name it.
-      const nextEvent =
-        choice.nextEvent ?? (choice.next && game.getEventById(choice.next));
+      const authored =
+        !choice.nextEvent && choice.next
+          ? game.getEventById(choice.next)
+          : null;
+      if (authored && authored.category !== 'narrative') {
+        throw new Error(
+          `Narrative chain to ${choice.next}, which is not a narrative event`
+        );
+      }
+      const nextEvent = choice.nextEvent ?? authored;
       if (nextEvent) {
         setCurrentEvent(nextEvent);
         return;

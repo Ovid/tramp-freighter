@@ -310,6 +310,9 @@ export class EncounterTriggerManager extends BaseManager {
   showDebtFree() {
     const event = this.capabilities.getEventById('cond_debt_free');
     if (!event) return;
+    if (event.category !== 'narrative') {
+      throw new Error(`${event.id} is not a narrative event`);
+    }
     const { fired } = this.capabilities.getState().world.narrativeEvents;
     if (event.once && fired.includes(event.id)) return;
     this.emitNarrative(event);
