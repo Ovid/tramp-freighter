@@ -8,6 +8,7 @@ const STRICT_PATHS = [
   'src/game/state/game-state.d.ts',
   'src/game/state/read-only-view.js',
   'src/game/state/save-load.js',
+  'src/game/state/state-validators.js',
   'src/game/state/managers/achievements.js',
   'src/game/state/managers/base-manager.js',
   'src/game/state/managers/distress.js',

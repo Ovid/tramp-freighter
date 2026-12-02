@@ -669,7 +669,7 @@ export class GameCoordinator {
    * adds defaults, assigns state, registers event engine, and emits
    * UI events.
    *
-   * @param {Object} rawState - Raw state data (e.g., from localStorage parse)
+   * @param {import("@game/state/game-state").RawSave} rawState - Raw state data (e.g., from localStorage parse)
    * @returns {{success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}}
    */
   restoreState(rawState) {
@@ -692,7 +692,10 @@ export class GameCoordinator {
       };
     }
 
-    let migratedState = this._applyMigrations(rawState);
+    // The checks above confirmed meta.version, which is all migration reads
+    const migratedState = this._applyMigrations(
+      /** @type {import('@game/state/game-state').VersionedSave} */ (rawState)
+    );
 
     // NaN credits persist as null (issue #57). The true balance is
     // unrecoverable, but resetting it beats rejecting the whole save.
@@ -722,12 +725,12 @@ export class GameCoordinator {
       };
     }
 
-    migratedState = addStateDefaults(migratedState, this.starData);
+    const restoredState = addStateDefaults(migratedState, this.starData);
 
     // The steps below need this.state installed, so a throw must put the
     // previous state back rather than leave a half-restored coordinator.
     const previousState = this.state;
-    this.state = migratedState;
+    this.state = restoredState;
     // Emits run gameplay subscribers (the time-based encounter trigger), so
     // they go last: a throw before them leaves nothing to undo or re-emit.
     let emitted = false;
@@ -740,7 +743,7 @@ export class GameCoordinator {
       this.achievementsManager.checkAchievements();
 
       emitted = true;
-      this._emitAllStateEvents(migratedState);
+      this._emitAllStateEvents(restoredState);
     } catch (error) {
       this.state = previousState;
       if (emitted && previousState) this._emitAllStateEvents(previousState);
@@ -749,13 +752,13 @@ export class GameCoordinator {
 
     devLog('State restored successfully');
 
-    return { success: true, state: migratedState };
+    return { success: true, state: restoredState };
   }
 
   /**
    * Apply version migration chain to raw state
-   * @param {Object} state - State to migrate
-   * @returns {Object} Migrated state
+   * @param {import("@game/state/game-state").VersionedSave} state - State to migrate
+   * @returns {import("@game/state/game-state").VersionedSave} Migrated state
    * @private
    */
   _applyMigrations(state) {

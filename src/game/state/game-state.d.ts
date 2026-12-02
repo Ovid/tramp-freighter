@@ -302,3 +302,39 @@ export interface IntelligenceListing {
     modifiers: Record<string, number>;
   };
 }
+
+/**
+ * Save data as read from storage: any field may be missing, and the validator
+ * treats a null section the same as a missing one.
+ */
+export type DeepPartial<T> = T extends (infer U)[]
+  ? DeepPartial<U>[]
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial<T[K]> | null }
+    : T;
+
+export type RawSave = DeepPartial<GameState>;
+
+/** A save the loader has confirmed carries a version, so migrations can run */
+export type VersionedSave = RawSave & {
+  meta: DeepPartial<GameState['meta']> & { version: string };
+};
+
+/** Saves before buyPrice/buySystem/buyDate used the purchase* names */
+export type RawCargoStack = DeepPartial<CargoStack> & {
+  purchasePrice?: number | null;
+  purchaseSystem?: number | null;
+  purchaseDay?: number | null;
+};
+
+/** The sections validateStateStructure guarantees before defaults are added */
+export type ValidatedSave = VersionedSave & {
+  player: DeepPartial<PlayerState> &
+    Pick<PlayerState, 'credits' | 'debt' | 'currentSystem' | 'daysElapsed'>;
+  ship: DeepPartial<ShipState> &
+    Pick<ShipState, 'name' | 'fuel' | 'cargoCapacity'> & {
+      cargo: RawCargoStack[];
+    };
+  world: DeepPartial<WorldState> & { visitedSystems: number[] };
+  meta: { version: string; timestamp: number };
+};

@@ -17,6 +17,19 @@ import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
  *
  * Handles validation and migration of game save data.
  * Ensures save files are compatible with current game version and have valid structure.
+ *
+ * Save data is typed as partial (RawSave) until validateStateStructure
+ * narrows it, and becomes a GameState only once addStateDefaults has filled
+ * every section.
+ *
+ * @typedef {import('@game/state/game-state').GameState} GameState
+ * @typedef {import('@game/state/game-state').RawSave} RawSave
+ * @typedef {import('@game/state/game-state').VersionedSave} VersionedSave
+ * @typedef {import('@game/state/game-state').ValidatedSave} ValidatedSave
+ * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
+ * @typedef {import('@game/state/game-state').StarSystem} StarSystem
+ * @typedef {import('@game/state/game-state').EconomicEvent} EconomicEvent
+ * @typedef {import('@game/state/game-state').NPCState} NPCState
  */
 
 const MISSION_GOODS = [
@@ -26,8 +39,9 @@ const MISSION_GOODS = [
 
 // Older saves stripped missionId from mission goods. Without it they can't
 // be sold, delivered or jettisoned, so they would hold cargo space forever.
+/** @param {RawCargoStack} stack */
 const isOrphanedMissionGood = (stack) =>
-  !stack.missionId && MISSION_GOODS.includes(stack.good);
+  !stack.missionId && !!stack.good && MISSION_GOODS.includes(stack.good);
 
 // Quest rewards live outside the shop list but are still real installed upgrades.
 const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
@@ -36,12 +50,13 @@ const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
  * Validate and filter ship configuration IDs (quirks or upgrades).
  * Removes unknown IDs and warns about them.
  *
- * @param {Array} configIds - Array of configuration IDs to validate
- * @param {Object} validConfigs - Map of valid IDs (e.g., SHIP_CONFIG.QUIRKS)
+ * @param {string[]} configIds - Array of configuration IDs to validate
+ * @param {Record<string, unknown>} validConfigs - Map of valid IDs (e.g., SHIP_CONFIG.QUIRKS)
  * @param {string} configType - Type of config for warning messages ('quirk' or 'upgrade')
- * @returns {Array} Filtered array containing only valid IDs
+ * @returns {string[]} Filtered array containing only valid IDs
  */
 function validateShipConfigIds(configIds, validConfigs, configType) {
+  /** @type {string[]} */
   const validatedIds = [];
   for (const configId of configIds) {
     if (validConfigs[configId]) {
@@ -57,9 +72,9 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
  * Validate and repair cargo stack structure, ensuring all required fields are present.
  * Used during state loading to handle corrupted or incomplete save data.
  *
- * @param {Array} cargoStacks - Array of cargo stacks to validate
+ * @param {RawCargoStack[]} cargoStacks - Array of cargo stacks to validate
  * @param {number} currentSystemId - System ID to use for missing buySystem
- * @param {Array} systemData - Star system data for system name lookups
+ * @param {StarSystem[]} systemData - Star system data for system name lookups
  * @param {string} compartmentType - Type of cargo for warning messages ('cargo' or 'hidden cargo')
  */
 function validateAndRepairCargoStacks(
@@ -116,9 +131,9 @@ function validateAndRepairCargoStacks(
  * Migrates purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
  * Adds defaults for missing metadata fields.
  *
- * @param {Object} cargoStack - Cargo stack to normalize
+ * @param {RawCargoStack} cargoStack - Cargo stack to normalize
  * @param {number} currentSystemId - System ID to use if buySystem is missing
- * @param {Array} systemData - Star system data for system name lookups
+ * @param {StarSystem[]} systemData - Star system data for system name lookups
  */
 function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
   // Migrate old field names to new ones
@@ -161,7 +176,7 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
 // addStateDefaults fills on every load. Their old steps also replaced an
 // empty (null) section before validation ran, and validation refuses a null
 // one, so the step drops it for addStateDefaults to fill.
-/** @type {Array<[string|null, string]>} */
+/** @type {Array<['player' | 'ship' | 'world' | null, string]>} */
 const PRE_V4_EMPTY_SECTIONS = [
   ['player', 'factions'],
   ['ship', 'quirks'],
@@ -172,8 +187,10 @@ const PRE_V4_EMPTY_SECTIONS = [
   [null, 'dialogue'],
 ];
 
+/** @param {VersionedSave} state */
 function migratePreV4(state) {
   for (const [parentKey, key] of PRE_V4_EMPTY_SECTIONS) {
+    /** @type {Record<string, unknown> | null | undefined} */
     const parent = parentKey ? state[parentKey] : state;
     if (parent && !parent[key]) delete parent[key];
   }
@@ -186,7 +203,7 @@ function migratePreV4(state) {
 // a later step keyed on that version never run. A new save version needs a
 // new step here plus the SAVE_FORMAT_VERSION bump; compatibility is derived
 // from this table, and applyMigrations throws if the chain falls short.
-/** @type {Array<[string, function(Object): Object]>} */
+/** @type {Array<[string, function(VersionedSave): VersionedSave]>} */
 const MIGRATIONS = [
   ['1.0.0', migratePreV4],
   ['2.0.0', migratePreV4],
@@ -214,8 +231,8 @@ export function isVersionCompatible(saveVersion) {
 /**
  * Run every migration step from the save's version up to the current one.
  *
- * @param {Object} state - Raw saved state
- * @returns {Object} Migrated state
+ * @param {VersionedSave} state - Raw saved state
+ * @returns {VersionedSave} Migrated state
  */
 export function applyMigrations(state) {
   let migrated = state;
@@ -308,8 +325,8 @@ export function createDefaultNarrativeEvents() {
  * Optional fields (like ship condition, price knowledge) are allowed to be missing
  * and will be initialized by addStateDefaults if needed.
  *
- * @param {Object} state - State to validate
- * @returns {boolean} True if valid
+ * @param {RawSave} state - State to validate
+ * @returns {state is ValidatedSave} True if valid
  */
 export function validateStateStructure(state) {
   if (!state) return false;
@@ -399,7 +416,7 @@ export function validateStateStructure(state) {
   }
 
   // Check cargo stacks
-  for (const stack of state.ship.cargo) {
+  for (const stack of /** @type {RawCargoStack[]} */ (state.ship.cargo)) {
     if (!stack.good || typeof stack.qty !== 'number') {
       return false;
     }
@@ -457,8 +474,8 @@ export function validateStateStructure(state) {
       return false;
     }
     // Validate danger flag values
-    for (const flag in state.world.dangerFlags) {
-      if (typeof state.world.dangerFlags[flag] !== 'number') {
+    for (const count of Object.values(state.world.dangerFlags)) {
+      if (typeof count !== 'number') {
         return false;
       }
     }
@@ -471,8 +488,8 @@ export function validateStateStructure(state) {
     }
 
     // Validate each price knowledge entry
-    for (const systemId in state.world.priceKnowledge) {
-      const knowledge = state.world.priceKnowledge[systemId];
+    // A null priceKnowledge passes here; addStateDefaults replaces it
+    for (const knowledge of Object.values(state.world.priceKnowledge ?? {})) {
       if (
         !knowledge ||
         typeof knowledge.lastVisit !== 'number' ||
@@ -527,6 +544,7 @@ export function validateStateStructure(state) {
 
     // A key absent from an older save is filled by addStateDefaults
     const { currentNpcId, currentNodeId, isActive, display } = state.dialogue;
+    /** @param {unknown} value */
     const isString = (value) => typeof value === 'string';
     if (
       !isAbsentOr(currentNpcId, isString) ||
@@ -550,21 +568,35 @@ export function validateStateStructure(state) {
   return true;
 }
 
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
 const isPlainObject = (value) =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * @param {unknown} value
+ * @param {(value: unknown) => boolean} check
+ */
 const isOptional = (value, check) => value === undefined || check(value);
 
 // addStateDefaults fills a section that is null as well as one that is missing
+/**
+ * @param {unknown} value
+ * @param {(value: unknown) => boolean} check
+ */
 const isAbsentOr = (value, check) =>
   value === undefined || value === null || check(value);
 
+/** @param {unknown} value */
 const isNumber = (value) => typeof value === 'number';
 
 const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
   (key) => key !== 'boardLastRefresh'
 );
 
+/** @param {unknown} missions */
 function isValidMissions(missions) {
   return (
     isPlainObject(missions) &&
@@ -575,6 +607,7 @@ function isValidMissions(missions) {
 
 // Counters are checked only where present: a save from before one was added
 // lacks it
+/** @param {unknown} stats */
 function isValidStats(stats) {
   return (
     isPlainObject(stats) &&
@@ -582,6 +615,7 @@ function isValidStats(stats) {
   );
 }
 
+/** @param {unknown} quests */
 function isValidQuests(quests) {
   return (
     isPlainObject(quests) &&
@@ -594,6 +628,7 @@ function isValidQuests(quests) {
   );
 }
 
+/** @param {unknown} preferences */
 function isValidPreferences(preferences) {
   return (
     isPlainObject(preferences) &&
@@ -614,6 +649,7 @@ function isValidPreferences(preferences) {
 
 // The dock offer reads these fields, and a throw there is swallowed by the
 // event handler, so a bad save would silently suppress every dock narrative
+/** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (
     isPlainObject(mission) &&
@@ -627,6 +663,7 @@ function isValidFavorMission(mission) {
 }
 
 // Fields are checked only where present: older saves lack lastBorrowDay
+/** @param {unknown} finance */
 function isValidFinance(finance) {
   if (!isPlainObject(finance)) return false;
   return Object.entries(finance).every(([key, value]) => {
@@ -646,9 +683,9 @@ function isValidFinance(finance) {
 
 /**
  * Add defaults for missing fields in loaded state
- * @param {Object} state - State to normalize
- * @param {Array} systemData - Star system data for lookups
- * @returns {Object} Normalized state
+ * @param {ValidatedSave} state - State to normalize
+ * @param {StarSystem[]} systemData - Star system data for lookups
+ * @returns {GameState} Normalized state
  */
 export function addStateDefaults(state, systemData) {
   // Add defaults for missing Phase 2 fields
@@ -682,7 +719,7 @@ export function addStateDefaults(state, systemData) {
   if (state.ship.hiddenCargoCapacity === undefined) {
     state.ship.hiddenCargoCapacity = 0;
   }
-  for (const hold of ['cargo', 'hiddenCargo']) {
+  for (const hold of /** @type {const} */ (['cargo', 'hiddenCargo'])) {
     if (Array.isArray(state.ship[hold])) {
       state.ship[hold] = state.ship[hold].filter(
         (stack) => !isOrphanedMissionGood(stack)
@@ -762,6 +799,7 @@ export function addStateDefaults(state, systemData) {
     const currentDay = state.player.daysElapsed;
     /** @type {import('@game/state/game-state').WorldState['marketConditions']} */
     const marketConditions = {}; // No market conditions if missing
+    /** @type {Record<string, number>} */
     const currentPrices = {};
 
     for (const goodType of COMMODITY_TYPES) {
@@ -783,11 +821,11 @@ export function addStateDefaults(state, systemData) {
 
   // Add source field to existing price knowledge entries if missing (backward compatibility)
   if (state.world.priceKnowledge) {
-    for (const systemId in state.world.priceKnowledge) {
-      if (!state.world.priceKnowledge[systemId].source) {
+    // validateStateStructure has already refused a null entry
+    for (const knowledge of Object.values(state.world.priceKnowledge)) {
+      if (knowledge && !knowledge.source) {
         // Default to 'visited' for old saves
-        state.world.priceKnowledge[systemId].source =
-          INTELLIGENCE_CONFIG.SOURCES.VISITED;
+        knowledge.source = INTELLIGENCE_CONFIG.SOURCES.VISITED;
       }
     }
   }
@@ -814,8 +852,16 @@ export function addStateDefaults(state, systemData) {
     }
 
     const currentDay = state.player.daysElapsed;
-    const activeEvents = state.world.activeEvents || [];
-    const marketConditions = state.world.marketConditions || {};
+    // validateStateStructure checks neither events nor market conditions.
+    // The game wrote both, so they are trusted to be complete.
+    const activeEvents = /** @type {EconomicEvent[]} */ (
+      state.world.activeEvents || []
+    );
+    const marketConditions =
+      /** @type {import('@game/state/game-state').WorldState['marketConditions']} */ (
+        state.world.marketConditions || {}
+      );
+    /** @type {Record<string, number>} */
     const currentPrices = {};
 
     for (const goodType of COMMODITY_TYPES) {
@@ -904,7 +950,7 @@ export function addStateDefaults(state, systemData) {
     typeof state.player.finance.debtClearedBonusGiven !== 'boolean'
   ) {
     state.player.finance.debtClearedBonusGiven =
-      state.player.debt === 0 && state.player.finance.totalRepaid > 0;
+      state.player.debt === 0 && (state.player.finance.totalRepaid ?? 0) > 0;
   }
 
   // Pre-docking-fee saves: never charge a fee for a jump made before it existed
@@ -912,7 +958,7 @@ export function addStateDefaults(state, systemData) {
     state.player.pendingArrival = false;
   }
 
-  return state;
+  return /** @type {GameState} */ (state);
 }
 /**
  * Migrate save data from v4.0.0 to v4.1.0
@@ -920,8 +966,8 @@ export function addStateDefaults(state, systemData) {
  * Adds NPC benefits system features:
  * - NPC benefits tracking (lastTipDay, lastFavorDay, loanAmount, loanDay, storedCargo, lastFreeRepairDay)
  *
- * @param {Object} state - v4.0.0 state
- * @returns {Object} Migrated v4.1.0 state
+ * @param {VersionedSave} state - v4.0.0 state
+ * @returns {VersionedSave} Migrated v4.1.0 state
  */
 function migrateFromV4ToV4_1(state) {
   devLog('Migrating save from v4.0.0 to v4.1.0');
@@ -929,7 +975,12 @@ function migrateFromV4ToV4_1(state) {
   // Add NPC benefits fields to existing NPC state entries
   if (state.npcs && typeof state.npcs === 'object') {
     for (const npcId in state.npcs) {
-      const npcState = state.npcs[npcId];
+      // A null entry throws here rather than failing validation (see
+      // docs/backlog.md); the cast keeps that behaviour unchanged
+      const npcState =
+        /** @type {import('@game/state/game-state').DeepPartial<NPCState>} */ (
+          state.npcs[npcId]
+        );
 
       // Add default values for new NPC benefits fields if they don't exist
       if (npcState.lastTipDay === undefined) {
@@ -967,8 +1018,8 @@ function migrateFromV4ToV4_1(state) {
  * Adds mission system:
  * - missions state (active, completed, failed, board, boardLastRefresh)
  *
- * @param {Object} state - v4.1.0 state
- * @returns {Object} Migrated v5.0.0 state
+ * @param {VersionedSave} state - v4.1.0 state
+ * @returns {VersionedSave} Migrated v5.0.0 state
  */
 export function migrateFromV4_1ToV5(state) {
   devLog('Migrating save from v4.1.0 to v5.0.0');
