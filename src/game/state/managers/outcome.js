@@ -3,6 +3,11 @@ import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {import('@game/state/game-state').GameState} GameState
+ * @typedef {import('@game/state/game-state').CargoStack} CargoStack
+ */
+
+/**
  * Applies the costs and rewards of a resolved encounter or narrative choice.
  *
  * The writes run in a fixed order that later writes depend on: hidden and
@@ -22,13 +27,14 @@ export class OutcomeManager extends BaseManager {
    * because their cargo was lost, and why taking Cole's favor was refused
    * (null when it wasn't).
    *
-   * @param {Object} outcome - { costs?, rewards?, combat? } from a resolver or
-   *   a narrative choice's effects; `combat: true` when pirates hit the hull
+   * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
+   *   a resolver or a narrative choice's effects
    * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], favorRefusal: string|null }}
    */
   apply(outcome) {
     const caps = this.capabilities;
     const state = caps.getState();
+    /** @type {string[]} */
     const salvageMessages = [];
     let favorRefusal = null;
     const { creditsPaid, fineAddedToDebt, failedJobs } = outcome.costs
@@ -86,10 +92,16 @@ export class OutcomeManager extends BaseManager {
     };
   }
 
+  /**
+   * @param {import('@game/state/game-state').OutcomeCosts} costs
+   * @param {GameState} state - Live game state
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: string[]}}
+   */
   applyCosts(costs, state) {
     const caps = this.capabilities;
     let creditsPaid = 0;
     let fineAddedToDebt = 0;
+    /** @type {string[]} */
     let failedJobs = [];
 
     if (costs.fuel) {
@@ -179,10 +191,10 @@ export class OutcomeManager extends BaseManager {
    * capacity. Stacks it does not change are the hold's own. Pushes a message
    * for each reward that did not fully fit.
    *
-   * @param {Object} state - Live game state
-   * @param {Object[]} rewardCargo - [{ good, qty, buyPrice, buySystemName? }]
+   * @param {GameState} state - Live game state
+   * @param {import('@game/state/game-state').SalvageReward[]} rewardCargo
    * @param {string[]} salvageMessages - Receives player-facing notes
-   * @returns {Object[]}
+   * @returns {CargoStack[]}
    */
   mergeSalvage(state, rewardCargo, salvageMessages) {
     const cargo = [...state.ship.cargo];

@@ -377,3 +377,67 @@ export type ShipSystem = keyof ShipCondition;
 export interface DockedEvent {
   systemId: number;
 }
+
+/** What a resolved encounter or narrative choice takes from the player */
+export interface OutcomeCosts {
+  fuel?: number;
+  hull?: number;
+  engine?: number;
+  lifeSupport?: number;
+  credits?: number;
+  /** A fine's unpaid rest goes onto the debt; other costs' is waived */
+  isFine?: boolean;
+  cargoLoss?: boolean;
+  cargoPercent?: number;
+  hiddenCargoConfiscated?: boolean;
+  restrictedGoodsConfiscated?: boolean;
+  days?: number;
+  kidnappedPassengerId?: string;
+  passengerSatisfaction?: number;
+}
+
+/** Salvage added to the hold; buySystem is always the current system */
+export interface SalvageReward {
+  good: string;
+  qty: number;
+  buyPrice: number;
+  buySystemName?: string;
+}
+
+/** What a resolved encounter or narrative choice gives the player */
+export interface OutcomeRewards {
+  coleFavor?: 'accept' | 'decline';
+  credits?: number;
+  fuelMinimum?: number;
+  karma?: number;
+  factionRep?: Record<string, number>;
+  cargo?: SalvageReward[];
+  passengerSatisfaction?: number;
+}
+
+/** The input OutcomeManager.apply takes */
+export interface EncounterOutcome {
+  costs?: OutcomeCosts;
+  rewards?: OutcomeRewards;
+  /** Pirates hit the hull, which upsets passengers */
+  combat?: boolean;
+}
+
+/** A combat or negotiation choice's result */
+export interface ResolvedOutcome extends EncounterOutcome {
+  success: boolean;
+  description: string;
+  /** A failed counter-proposal forces combat */
+  escalate?: boolean;
+}
+
+export interface PirateEncounter {
+  id: string;
+  type: 'pirate';
+  systemId: number;
+  threatLevel: string;
+  /** Cargo share the pirates demand */
+  demandPercent?: number;
+  /** Lowers every combat chance after a failed negotiation */
+  strengthModifier?: number;
+}

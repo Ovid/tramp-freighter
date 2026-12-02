@@ -69,8 +69,9 @@ export class SeededRandom {
   /**
    * Pick a random element from an array.
    *
-   * @param {Array} array - Non-empty array to pick from
-   * @returns {*} A random element
+   * @template T
+   * @param {T[]} array - Non-empty array to pick from
+   * @returns {T} A random element
    */
   pickRandom(array) {
     return array[this.nextInt(0, array.length - 1)];
