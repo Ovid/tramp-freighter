@@ -32,6 +32,13 @@ Use your Chrome skill to open `http://localhost:5173/`. **Take a screenshot imme
 Work through each item in your test plan one at a time:
 
 - Interact with the UI as a real user would.
+- **One panel at a time, so the user can follow along.** Before every click, check for an open overlay
+  (narrative, modal, Job Complete/Failed, dialogue, encounter). If one is open, resolve or close it
+  first. Never click a control that a real player couldn't reach because something sits on top of it:
+  scripted `button.click()` goes through overlays, but the user watching the browser sees a stack of
+  panels that doesn't match what you're doing. Close each panel (Back, Cancel, a dialogue's goodbye
+  choice) before opening the next. If you click from `javascript_tool`, make the helper refuse clicks
+  outside the topmost overlay.
 - **Take a screenshot after each meaningful action** to capture what is actually rendered.
 - You may also read Chrome console output and server logs to support your findings, but visual confirmation is primary.
 - If you struggle to complete a task, as the user for guidance.
