@@ -86,7 +86,7 @@ describe('Find Star lists systems, not stars', () => {
     mobile.isMobile = true;
     render(<CameraControls {...props} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /find star/i }));
+    fireEvent.click(screen.getByRole('combobox', { name: /find star/i }));
     const labels = screen
       .getAllByRole('option')
       .map((o) => o.textContent.trim());

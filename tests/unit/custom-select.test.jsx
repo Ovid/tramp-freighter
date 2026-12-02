@@ -106,10 +106,26 @@ describe('CustomSelect', () => {
     expect(screen.queryByText('Sol')).toBeNull();
   });
 
+  it('exposes the trigger as a combobox that controls the open list', () => {
+    render(
+      <CustomSelect
+        options={options}
+        onChange={onChange}
+        value=""
+        aria-label="Find star"
+      />
+    );
+    const combo = screen.getByRole('combobox', { name: 'Find star' });
+    fireEvent.click(combo);
+    expect(combo.getAttribute('aria-controls')).toBe(
+      screen.getByRole('listbox').id
+    );
+  });
+
   describe('keyboard focus', () => {
     const focusedLabel = () =>
       document.querySelector('.custom-select-option.focused')?.textContent;
-    const trigger = () => screen.getByRole('button');
+    const trigger = () => screen.getByRole('combobox');
 
     it('focuses the selected option when opened', () => {
       render(<CustomSelect options={options} onChange={onChange} value="1" />);
@@ -155,7 +171,7 @@ describe('CustomSelect', () => {
     afterEach(() => vi.restoreAllMocks());
 
     const open = () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Find star' }));
+      fireEvent.click(screen.getByRole('combobox', { name: 'Find star' }));
     const renderFilterable = () =>
       render(
         <CustomSelect

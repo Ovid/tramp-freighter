@@ -35,14 +35,14 @@ describe('MobileCameraToolbar', () => {
       <MobileCameraToolbar {...defaultProps} onFindStar={onFindStar} />
     );
     expect(container.querySelector('select')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /find star/i }));
+    fireEvent.click(screen.getByRole('combobox', { name: /find star/i }));
     fireEvent.click(screen.getByRole('option', { name: /alpha centauri/i }));
     expect(onFindStar).toHaveBeenCalledWith('1');
   });
 
   it('filters the star list by typed text', () => {
     render(<MobileCameraToolbar {...defaultProps} />);
-    fireEvent.click(screen.getByRole('button', { name: /find star/i }));
+    fireEvent.click(screen.getByRole('combobox', { name: /find star/i }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Filter' }), {
       target: { value: 'alpha' },
     });

@@ -157,11 +157,9 @@ export function CustomSelect({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-activedescendant={
-          isOpen && focusedIndex >= 0
-            ? `cs-opt-${instanceId}-${focusedIndex}`
-            : undefined
-        }
+        role="combobox"
+        aria-controls={isOpen ? listId : undefined}
+        aria-activedescendant={activeId}
         type="button"
       >
         <span className="custom-select-text">{displayText}</span>
