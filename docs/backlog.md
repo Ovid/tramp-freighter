@@ -779,6 +779,39 @@ positional parameter.
 
 Found during agentic review of the `ovid/effects` branch.
 
+## Null entries in a save throw during load instead of being rejected
+
+Some code in `src/game/state/state-validators.js` dereferences save entries
+without checking them for null:
+- `migrateFromV4ToV4_1` reads `npcState.lastTipDay` on each `state.npcs`
+  entry.
+- `validateStateStructure`'s cargo loop reads `stack.good`.
+- `isOrphanedMissionGood` reads `stack.missionId`. It is reached from
+  `addStateDefaults` for `ship.hiddenCargo` and `npcs[*].storedCargo`
+  elements, and nothing validates those elements.
+
+A save with `null` in any of these places throws a TypeError where it should
+fail validation. `save-load.js` `loadGame` catches it, so the player sees the
+generic "Save data could not be loaded" rather than a crash. The load still
+fails, but for the wrong reason.
+
+Possible fix: have the validator reject null elements in `cargo`,
+`hiddenCargo`, `storedCargo` and `npcs` before any migration or defaulting
+touches them.
+
+Found during rethink on typing `state-validators.js`.
+
+## Saved preferences are not merged with new defaults
+
+`addStateDefaults` sets `state.preferences` only when it is missing (line
+~888). A saved `preferences` object that predates a new preference key keeps
+that key undefined. `missions`, `stats` and `dialogue` are merged with their
+defaults; preferences are not.
+
+Possible fix: `state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences }`.
+
+Found during rethink on typing `state-validators.js`.
+
 ## Advanced Sensors checked by name instead of by ship effect
 
 The game now decides what Advanced Sensors does through the ship effect
