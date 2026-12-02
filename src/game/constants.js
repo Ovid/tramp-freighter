@@ -296,6 +296,7 @@ export const SHIP_CONFIG = {
       description: 'Increases fuel capacity by 50%',
       effects: {
         fuelCapacity: 50, // +50% of base 100
+        combatHullDamage: 1.1, // Bigger tank, bigger target
       },
       tradeoff: 'Larger tank is more vulnerable to weapons fire.',
     },
@@ -326,6 +327,7 @@ export const SHIP_CONFIG = {
       description: 'Increases cargo capacity by 50%',
       effects: {
         cargoCapacity: 25, // +50% of base 50
+        evasiveChance: -0.1, // Heavier ship evades worse
       },
       tradeoff: 'Heavier ship is less maneuverable.',
     },
