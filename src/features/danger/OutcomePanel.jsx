@@ -95,12 +95,15 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                   {outcomeAnalysis.success ? 'Success' : 'Failure'}
                 </span>
               </div>
-              <div className="choice-made">
-                <span className="choice-label">Your Choice:</span>
-                <span className="choice-value">
-                  {formatChoiceName(outcomeAnalysis.choiceMade)}
-                </span>
-              </div>
+              {/* The ship's luck undid the failure; the player chose nothing */}
+              {outcomeAnalysis.choiceMade !== 'lucky' && (
+                <div className="choice-made">
+                  <span className="choice-label">Your Choice:</span>
+                  <span className="choice-value">
+                    {formatChoiceName(outcomeAnalysis.choiceMade)}
+                  </span>
+                </div>
+              )}
               <div className="outcome-explanation">
                 {outcomeAnalysis.explanation}
               </div>

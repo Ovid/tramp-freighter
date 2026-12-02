@@ -419,4 +419,21 @@ describe('MechanicalFailurePanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(onChoice).toHaveBeenCalledWith('lucky');
   });
+
+  // A near miss names the failure but never claims the damage happened
+  it('a lucky failure replaces the damage report with the lucky outcome', () => {
+    const { container } = render(
+      <MechanicalFailurePanel
+        failure={{ ...makeFailure('engine_failure', 20), luckyNegated: true }}
+        onChoice={onChoice}
+        onClose={onClose}
+      />
+    );
+    expect(screen.getByText('Engine Failure')).toBeInTheDocument();
+    expect(screen.queryByText(/stranded/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ALERT/)).not.toBeInTheDocument();
+    expect(container.querySelector('.failure-status')).toHaveTextContent(
+      FAILURE_CONFIG.LUCKY_DESCRIPTION
+    );
+  });
 });

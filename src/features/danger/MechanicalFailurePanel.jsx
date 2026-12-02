@@ -90,10 +90,20 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                   {severity.charAt(0).toUpperCase() + severity.slice(1)}
                 </span>
               </div>
-              <div className="failure-description">
-                {getFailureDescription(failure.type)}
-              </div>
-              <div className="system-alert">{getSystemAlert(failure.type)}</div>
+              {failure.luckyNegated ? (
+                <div className="failure-description">
+                  {FAILURE_CONFIG.LUCKY_DESCRIPTION}
+                </div>
+              ) : (
+                <>
+                  <div className="failure-description">
+                    {getFailureDescription(failure.type)}
+                  </div>
+                  <div className="system-alert">
+                    {getSystemAlert(failure.type)}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -147,13 +157,6 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
             </div>
           </div>
         </div>
-
-        {failure.luckyNegated && (
-          <div className="failure-section lucky-outcome">
-            <h3>Lucky Ship</h3>
-            <p>{FAILURE_CONFIG.LUCKY_DESCRIPTION}</p>
-          </div>
-        )}
 
         {/* Repair Options Section */}
         {!failure.luckyNegated && (

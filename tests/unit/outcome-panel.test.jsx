@@ -142,6 +142,18 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('Negotiate')).toBeInTheDocument();
   });
 
+  // Luck undoing a mechanical failure is not something the player chose
+  it('names no choice for a failure luck undid', () => {
+    renderWithContext({
+      outcome: {
+        ...defaultOutcome,
+        encounterType: 'mechanical_failure',
+        choiceMade: 'lucky',
+      },
+    });
+    expect(screen.queryByText('Your Choice:')).not.toBeInTheDocument();
+  });
+
   it('should display outcome explanation', () => {
     renderWithContext();
     expect(
