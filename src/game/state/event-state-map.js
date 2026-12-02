@@ -10,6 +10,8 @@ import { EVENT_NAMES } from '@game/constants.js';
  * Events NOT listed here are "direct-data" events: they pass data through
  * the event payload rather than extracting from state (e.g., ENCOUNTER_TRIGGERED,
  * CONDITION_WARNING, SAVE_FAILED, SAVES_SUSPENDED, UNEXPECTED_ERROR, animation/signal events).
+ *
+ * @satisfies {Record<string, (state: import('@game/state/game-state').GameState) => unknown>}
  */
 export const EVENT_STATE_MAP = {
   // Player resources

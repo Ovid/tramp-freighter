@@ -99,6 +99,8 @@ export interface WorldState {
   currentSystemPrices: Record<string, number>;
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
+  /** Read for the pirate Intel Offer, but nothing writes it yet (see docs/backlog.md) */
+  intelligence?: Record<string, unknown>;
 }
 
 export interface NPCState {

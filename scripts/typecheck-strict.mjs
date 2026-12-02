@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 const STRICT_PATHS = [
   'src/game/state/capabilities.js',
+  'src/game/state/event-state-map.js',
   'src/game/state/game-state.d.ts',
   'src/game/state/read-only-view.js',
   'src/game/state/save-load.js',
