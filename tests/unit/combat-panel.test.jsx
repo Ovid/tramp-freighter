@@ -62,10 +62,7 @@ vi.mock('../../src/hooks/useGameEvent.js', () => ({
 
 describe('CombatPanel', () => {
   const defaultProps = {
-    combat: {
-      intensity: 'moderate',
-      description: 'You are engaged in combat with hostile forces.',
-    },
+    combat: {},
     onChoice: vi.fn(),
     onClose: vi.fn(),
   };
@@ -114,7 +111,7 @@ describe('CombatPanel', () => {
   it('should display combat description', () => {
     renderWithContext();
     expect(
-      screen.getByText('You are engaged in combat with hostile forces.')
+      screen.getByText(/You are engaged in combat\. Choose your tactical/)
     ).toBeInTheDocument();
   });
 
@@ -225,18 +222,6 @@ describe('CombatPanel', () => {
 
     // Since we're mocking empty upgrades, we shouldn't see the modifiers section
     expect(screen.queryByText('Combat Modifiers')).not.toBeInTheDocument();
-  });
-
-  it('should display different combat intensities with appropriate colors', () => {
-    const intenseCombat = {
-      intensity: 'intense',
-      description: 'Intense combat situation.',
-    };
-
-    renderWithContext({ combat: intenseCombat });
-
-    const intensityValue = screen.getByText('Intense');
-    expect(intensityValue).toHaveClass('intense');
   });
 
   it('should show selection prompt when no option is selected', () => {

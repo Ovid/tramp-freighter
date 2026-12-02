@@ -24,7 +24,7 @@ import { calculateInspectionAnalysis } from './inspectionUtils.js';
  * Validates: Requirements 5.3, 5.13, 12.1, 12.5
  *
  * @param {Object} props
- * @param {Object} props.inspection - The inspection encounter object
+ * @param {import('@game/state/game-state').InspectionEncounter} props.inspection - The inspection encounter object
  * @param {Callback} props.onChoice - Callback when player makes an inspection choice
  * @param {Callback} props.onClose - Callback to close the panel
  */
@@ -104,8 +104,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 </span>
               </div>
               <div className="inspection-description">
-                {inspection.description ||
-                  'Customs officials are conducting a standard cargo inspection. Cooperation is expected.'}
+                Customs officials are conducting a standard cargo inspection.
+                Cooperation is expected.
               </div>
               <div className="inspector-dialogue">
                 "Please prepare your cargo manifest for inspection. Any

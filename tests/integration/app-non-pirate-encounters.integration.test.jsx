@@ -288,12 +288,8 @@ describe('Non-Pirate Encounter Integration', () => {
       type: 'distress_call',
       encounter: {
         id: 'dist_test_1',
-        severity: 'moderate',
         type: 'mechanical',
         description: 'A civilian transport is requesting emergency assistance.',
-        vesselType: 'Civilian Transport',
-        crewCount: '4 persons',
-        timeElapsed: '1.5 hours',
         choices: [{ id: 'respond', label: 'Respond' }],
       },
     };

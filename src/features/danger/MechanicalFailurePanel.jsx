@@ -18,7 +18,7 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
  * Validates: Requirements 6.6, 6.11, 12.1, 12.5
  *
  * @param {Object} props
- * @param {Object} props.failure - The mechanical failure object
+ * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure - The mechanical failure object
  * @param {Callback} props.onChoice - Callback when player makes a repair choice
  * @param {Callback} props.onClose - Callback to close the panel
  */

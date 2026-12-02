@@ -31,7 +31,7 @@ const COMBAT_EFFECT_KEYS = [
  * Validates: Requirements 3.1, 12.1, 12.2, 12.4, 12.5
  *
  * @param {Object} props
- * @param {Object} props.combat - The combat encounter object
+ * @param {import('@game/state/game-state').PirateEncounter} props.combat - The combat encounter object
  * @param {Callback} props.onChoice - Callback when player makes a choice
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
@@ -96,7 +96,7 @@ export function CombatPanel({
   };
 
   // Determine combat intensity for display
-  const intensity = combat.intensity || 'moderate';
+  const intensity = 'moderate';
   const intensityColor = getCombatIntensityColor(intensity);
 
   return (
@@ -152,8 +152,8 @@ export function CombatPanel({
                 </span>
               </div>
               <div className="combat-description">
-                {combat.description ||
-                  'You are engaged in combat. Choose your tactical response carefully.'}
+                You are engaged in combat. Choose your tactical response
+                carefully.
               </div>
             </div>
           </div>

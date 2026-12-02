@@ -30,7 +30,7 @@ import {
  * Validates: Requirements 4.1, 4.5, 4.8, 4.11, 12.1, 12.5
  *
  * @param {Object} props
- * @param {Object} props.encounter - The pirate encounter object
+ * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
  * @param {Callback} props.onChoice - Callback when player makes a negotiation choice
  * @param {Callback} props.onClose - Callback to close the panel
  */
@@ -80,11 +80,9 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   const demandText = hasTradeCargo
     ? `${demandPercent}% of cargo`
     : `₡${MIN_CREDIT_DEMAND}-₡${MAX_CREDIT_DEMAND}`;
-  const pirateDescription =
-    encounter.description ||
-    (hasTradeCargo
-      ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
-      : 'You have no trade cargo, so the pirates are demanding credits.');
+  const pirateDescription = hasTradeCargo
+    ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
+    : 'You have no trade cargo, so the pirates are demanding credits.';
   const counterSuccessText = hasTradeCargo
     ? `Pay only ${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% of cargo instead of ${demandPercent}%`
     : `Reduced credit demand (₡${Math.round(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT)})`;

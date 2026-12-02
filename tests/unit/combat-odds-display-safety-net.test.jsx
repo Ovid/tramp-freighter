@@ -132,11 +132,7 @@ describe('Combat odds display safety net', () => {
       const expected = expectedOdds(scenario);
       const { container } = render(
         <GameProvider game={game}>
-          <CombatPanel
-            combat={{ intensity: 'moderate', description: 'Combat.' }}
-            onChoice={vi.fn()}
-            onClose={vi.fn()}
-          />
+          <CombatPanel combat={{}} onChoice={vi.fn()} onClose={vi.fn()} />
         </GameProvider>
       );
 

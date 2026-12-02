@@ -13,10 +13,7 @@ export const PREVIEW_PANELS = {
     props: {
       encounter: {
         threatLevel: 'moderate',
-        description:
-          'A scarred corvette drops out of warp, weapons hot. The pirate captain hails you with a sneer.',
         demandPercent: 30,
-        name: 'Captain Vex',
       },
       escalated: false,
     },
@@ -26,11 +23,7 @@ export const PREVIEW_PANELS = {
     label: 'Combat',
     component: 'CombatPanel',
     props: {
-      combat: {
-        intensity: 'moderate',
-        description:
-          'The pirate vessel opens fire. Your shields absorb the first volley, but they are closing fast.',
-      },
+      combat: {},
       fleeContext: null,
     },
   },
@@ -41,10 +34,7 @@ export const PREVIEW_PANELS = {
     props: {
       encounter: {
         threatLevel: 'moderate',
-        description:
-          'Captain Vex considers your counter-offer, fingers drumming on the console.',
         demandPercent: 30,
-        name: 'Captain Vex',
       },
     },
   },
@@ -55,8 +45,6 @@ export const PREVIEW_PANELS = {
     props: {
       inspection: {
         severity: 'routine',
-        description:
-          'An Authority patrol vessel signals you to halt for routine cargo inspection.',
       },
     },
   },
@@ -77,13 +65,9 @@ export const PREVIEW_PANELS = {
     component: 'DistressCallPanel',
     props: {
       distressCall: {
-        severity: 'moderate',
         type: 'medical',
         description:
           'A civilian freighter is broadcasting an emergency beacon. Their life support is failing.',
-        vesselType: 'Civilian Transport',
-        crewCount: '4 persons',
-        timeElapsed: '1.7 hours',
       },
     },
   },
