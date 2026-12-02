@@ -739,16 +739,3 @@ Possible fix: a per-mission effect key that targets the passenger the event is
 about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
-
-## Combat outcome text ignores hull damage modifiers
-
-`CombatPanel.jsx` shows base hull damage from `COMBAT_CONFIG`, but
-`src/game/state/managers/combat.js` passes every hull cost through
-`applyHullDamageModifiers` (reinforced hull -25%, leaky seals +10%). A ship
-with a reinforced hull is told -20% and takes 15%.
-
-Possible fix: have the odds getter return the modified hull damage for each
-option and show that, or label the figures as base damage.
-
-Found during agentic-review of `ovid/duplicates` on 2026-12-02 (paad backlog
-id `7fb87163`).

@@ -84,6 +84,26 @@ export class CombatManager extends BaseManager {
   }
 
   /**
+   * Hull damage each combat outcome deals to this ship, after the hull
+   * modifiers the resolvers apply, so the panels can show what will happen.
+   *
+   * @returns {{evasive: {failure: number}, returnFire: {success: number, failure: number}, distressCall: {failure: number}}}
+   */
+  getCombatHullDamage() {
+    const gameState = this._buildStateView();
+    const hull = (base) => this.applyHullDamageModifiers(base, gameState);
+    const { EVASIVE, RETURN_FIRE, DISTRESS_CALL } = COMBAT_CONFIG;
+    return {
+      evasive: { failure: hull(EVASIVE.FAILURE_HULL_DAMAGE) },
+      returnFire: {
+        success: hull(RETURN_FIRE.SUCCESS_HULL_DAMAGE),
+        failure: hull(RETURN_FIRE.FAILURE_HULL_DAMAGE),
+      },
+      distressCall: { failure: hull(DISTRESS_CALL.FAILURE_HULL_DAMAGE) },
+    };
+  }
+
+  /**
    * Next random number for this day and system. Nothing between two choices
    * in one encounter changes the day or system, so a fresh generator per
    * call would hand every choice the same number. Keeping the generator and

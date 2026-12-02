@@ -37,9 +37,13 @@ describe('PirateEncounterPanel outcome text', () => {
   it('shows the fight and flee consequences the combat config applies', () => {
     Object.assign(COMBAT_CONFIG.RETURN_FIRE, CHANGED.RETURN_FIRE);
     Object.assign(COMBAT_CONFIG.EVASIVE, CHANGED.EVASIVE);
+    // A new game rolls random quirks, and leaky_seals would add hull damage
+    const game = createRealGame();
+    game.state.ship.quirks = [];
+    game.state.ship.upgrades = [];
 
     const { container } = render(
-      <GameProvider game={createRealGame()}>
+      <GameProvider game={game}>
         <PirateEncounterPanel
           encounter={{
             id: 'pirate_test',

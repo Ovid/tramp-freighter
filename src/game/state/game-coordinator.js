@@ -1748,6 +1748,10 @@ export class GameCoordinator {
     return this.combatManager.getCombatOdds(encounter);
   }
 
+  getCombatHullDamage() {
+    return this.combatManager.getCombatHullDamage();
+  }
+
   getNegotiationOdds() {
     return this.negotiationManager.getNegotiationOdds();
   }

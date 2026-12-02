@@ -73,6 +73,13 @@ export function PirateEncounterPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, encounter, engine, upgrades, quirks, karma]);
 
+  // Hull upgrades and quirks change the damage each outcome deals
+  const hullDamage = useMemo(
+    () => game.getCombatHullDamage(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [game, upgrades, quirks]
+  );
+
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };
@@ -212,10 +219,10 @@ export function PirateEncounterPanel({
               </div>
               <div className="option-consequences">
                 <div className="consequence success">
-                  {`Success: Minor hull damage (-${RETURN_FIRE.SUCCESS_HULL_DAMAGE}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`}
+                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`}
                 </div>
                 <div className="consequence failure">
-                  {`Failure: Heavy hull damage (-${RETURN_FIRE.FAILURE_HULL_DAMAGE}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS}`}
+                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS}`}
                 </div>
               </div>
             </button>
@@ -245,7 +252,7 @@ export function PirateEncounterPanel({
                   {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST}% fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
                 </div>
                 <div className="consequence failure">
-                  {`Failure: Hull damage (-${EVASIVE.FAILURE_HULL_DAMAGE}%)`}
+                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%)`}
                 </div>
               </div>
             </button>

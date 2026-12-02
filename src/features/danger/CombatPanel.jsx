@@ -53,6 +53,13 @@ export function CombatPanel({
     [game, combat, engine, upgrades, quirks, karma]
   );
 
+  // Hull upgrades and quirks change the damage each outcome deals
+  const hullDamage = useMemo(
+    () => game.getCombatHullDamage(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [game, upgrades, quirks]
+  );
+
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };
@@ -255,7 +262,7 @@ export function CombatPanel({
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
                     Take hull damage (-
-                    {COMBAT_CONFIG.EVASIVE.FAILURE_HULL_DAMAGE}
+                    {hullDamage.evasive.failure}
                     %)
                   </span>
                 </div>
@@ -282,8 +289,7 @@ export function CombatPanel({
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Drive off enemy, -
-                    {COMBAT_CONFIG.RETURN_FIRE.SUCCESS_HULL_DAMAGE}% hull, +
+                    Drive off enemy, -{hullDamage.returnFire.success}% hull, +
                     {COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw
                     reputation
                   </span>
@@ -292,8 +298,8 @@ export function CombatPanel({
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
                     Heavy damage (-
-                    {COMBAT_CONFIG.RETURN_FIRE.FAILURE_HULL_DAMAGE}% hull), lose
-                    cargo and ₡{COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS}
+                    {hullDamage.returnFire.failure}% hull), lose cargo and ₡
+                    {COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS}
                   </span>
                 </div>
               </div>
@@ -367,7 +373,7 @@ export function CombatPanel({
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
                     No response, take hull damage (-
-                    {COMBAT_CONFIG.DISTRESS_CALL.FAILURE_HULL_DAMAGE}%)
+                    {hullDamage.distressCall.failure}%)
                   </span>
                 </div>
               </div>
