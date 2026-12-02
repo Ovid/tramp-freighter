@@ -77,31 +77,31 @@
   padding: var(--section-padding);
 }
 
-.condition-status {
+#repair-panel .condition-status {
   display: flex;
   flex-direction: column;
   gap: var(--section-padding);
 }
 
-.condition-item {
+#repair-panel .condition-item {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.condition-header {
+#repair-panel .condition-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.condition-label {
+#repair-panel .condition-label {
   color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
-.condition-value {
+#repair-panel .condition-value {
   color: var(--color-white);
   font-size: var(--font-size-medium);
 }
