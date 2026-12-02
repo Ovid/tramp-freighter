@@ -1261,9 +1261,10 @@
   max-height: 50vh;
 }
 
-/* iOS Safari zooms the page when an input under 16px gets focus. */
+/* iOS Safari zooms the page when an input under 16px gets focus; the
+   mobile value of --font-size-normal is 16px. */
 .mobile-toolbar-find .custom-select-filter {
-  font-size: 16px;
+  font-size: var(--font-size-normal);
 }
 
 .mobile-toolbar-popover {
