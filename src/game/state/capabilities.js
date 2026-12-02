@@ -407,8 +407,8 @@
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyColeRep
  *   Direct Cole reputation delta (bypasses trust modifier)
- * @property {function(number): void} addColeHeat
- *   Raises Cole's heat, as a failed mandatory favor does
+ * @property {function(boolean): void} applyColeFavorFailure
+ *   Cole's penalties for a failed favor; heat only when it was mandatory
  * @property {function(string, number): void} removeCargoForMission
  * @property {function(Array): void} updateCargo
  *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)

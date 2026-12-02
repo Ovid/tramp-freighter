@@ -482,9 +482,19 @@ export class DebtManager extends BaseManager {
       return;
     }
     // A mandatory favor can't be refused, so ignoring it is failing it
-    this.updateHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
-    this.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+    this.applyFavorFailure(true);
     finance.pendingFavor = null;
+  }
+
+  /**
+   * The one place Cole's favor-failure penalties live, so a failed job and
+   * an ignored mandatory offer can't drift apart (ADR 0007).
+   *
+   * @param {boolean} mandatory
+   */
+  applyFavorFailure(mandatory) {
+    this.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+    if (mandatory) this.addHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
   }
 
   getDebtInfo() {

@@ -1,5 +1,4 @@
 import {
-  COLE_DEBT_CONFIG,
   EVENT_NAMES,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
@@ -364,10 +363,7 @@ export class MissionManager extends BaseManager {
       this.capabilities.modifyFactionRep(faction, amount, reason);
     }
     if (mission.source === 'cole') {
-      this.capabilities.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
-      if (mission.mandatory) {
-        this.capabilities.addColeHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
-      }
+      this.capabilities.applyColeFavorFailure(Boolean(mission.mandatory));
     }
   }
 
