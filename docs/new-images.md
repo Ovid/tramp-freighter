@@ -33,7 +33,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 4 | [The station](#tier-4-the-station) | 11 | **Done.** Players see these screens on every visit. |
 | 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | **Done.** These are the ship's personality, and they were listed with a ⚙ and a 🔧. |
 | 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | **Done.** Icons. Lots of them, each small. |
-| 7 | [Stars](#tier-7-stars) | 8 | 117 stars, but only 8 spectral classes. |
+| 7 | [Stars](#tier-7-stars) | 8 | **Done.** 117 stars, but only 8 spectral classes. |
 | 8 | [Achievements](#tier-8-achievements) | 6 | These are collectibles. A badge makes them feel worth collecting. |
 
 That comes to **90 new images**, plus Tier 0, which needs code but no art.
@@ -774,6 +774,12 @@ doing the villain's errands, and an image makes that unmistakable. All are
 ---
 
 ## Tier 7: stars
+
+**Status: done.** All 8 images ship. `SystemPanel.jsx` shows the star as a
+3:1 banner (`.scene-banner.star-banner`) above "Spectral Class", built at
+768 px like the station banners. The crop sits at 35% from the top, because
+the art places the star above the centre of the viewport. A thumbnail would
+have hidden the white dwarf, which is a single point of light.
 
 `SystemPanel.jsx:259` shows each system's spectral class as text. There are
 117 stars but only 8 classes, so 8 images cover all of them. The image shows
