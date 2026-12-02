@@ -53,10 +53,7 @@ export const NEWS_SNIPPETS = [
   NEWS_SIGN_OFF,
 ];
 
-/**
- * @typedef {{id: string, content: {text: string[], speaker: null, art: string,
- *   mood: string, choices: Array<{text: string, nextEvent?: NewsStep}>}}} NewsStep
- */
+/** @typedef {import('@game/state/game-state').NarrativeStep} NewsStep */
 
 /**
  * Builds a broadcast of distinct snippets as a chain of steps. "Keep
@@ -64,7 +61,8 @@ export const NEWS_SNIPPETS = [
  * play a chain that exists only for this broadcast.
  *
  * @param {import('@game/utils/seeded-random.js').SeededRandom} rng
- * @returns {Record<string, unknown>} Content for the first step
+ * @returns {import('@game/state/game-state').NarrativeContent} Content for
+ *   the first step
  */
 export function buildNewsBroadcast(rng) {
   const pool = [...NEWS_SNIPPETS];

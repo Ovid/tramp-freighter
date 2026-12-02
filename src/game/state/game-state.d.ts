@@ -376,12 +376,39 @@ export type TriggerCondition =
   | { type: 'npc_rep_above'; npcId: string; value: number }
   | { type: 'quest_stage'; questId: string; value: number };
 
-/** A narrative or danger event, as registered with EventEngineManager */
-export interface EventDefinition {
+export interface NarrativeChoice {
+  text: string;
+  /** Id of the authored event this choice chains to */
+  next?: string | null;
+  /** A generated chain's next step, carried inline instead of by id */
+  nextEvent?: NarrativeStep;
+  flags?: string[] | null;
+  effects?: EncounterOutcome | null;
+  /** Shown when the choice has no paid cost to show */
+  costLabel?: string;
+}
+
+export interface NarrativeContent {
+  text: string[];
+  /** An NPC's display name, which picks their portrait */
+  speaker?: string | null;
+  /** A 'category/key' portrait path, for events without an NPC speaker */
+  art?: string;
+  mood?: string;
+  choices: NarrativeChoice[];
+}
+
+/** What the narrative panel shows: an authored event, or a generated step */
+export interface NarrativeStep {
+  id: string;
+  cooldown?: number | null;
+  content: NarrativeContent;
+}
+
+interface EventDefinitionBase {
   id: string;
   /** dock | jump | time | condition | chain */
   type: string;
-  category: string;
   once?: boolean;
   /** Days before the event can fire again */
   cooldown?: number;
@@ -392,16 +419,26 @@ export interface EventDefinition {
     /** A probability, or the name of one in the trigger context's chances */
     chance: number | string;
   };
-  /** Text, speaker and choices; some events build it from game state */
-  content?: any;
-  /** Danger events only: which encounter the danger panels open */
-  encounter?: { generator: string };
+}
+
+export interface NarrativeEventDefinition extends EventDefinitionBase {
+  category: 'narrative';
+  content: NarrativeContent;
   /** Builds content at emit time, merged over the static content */
   generateContent?: (
     state: GameState,
     starData: StarSystem[]
-  ) => Record<string, unknown>;
+  ) => Partial<NarrativeContent>;
 }
+
+export interface DangerEventDefinition extends EventDefinitionBase {
+  category: 'danger';
+  /** Which encounter the danger panels open */
+  encounter: { generator: string };
+}
+
+/** A narrative or danger event, as registered with EventEngineManager */
+export type EventDefinition = NarrativeEventDefinition | DangerEventDefinition;
 
 export interface EventContext {
   system?: number;

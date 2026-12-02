@@ -3,7 +3,8 @@
  * player pays from their own resources are shown; a satisfaction cost is
  * reported by its own toast.
  *
- * @param {Object} [costs] - A choice's `effects.costs`
+ * @param {import('@game/state/game-state').OutcomeCosts} [costs] - A
+ *   choice's `effects.costs`
  * @returns {string} '' when nothing is shown
  */
 export function formatChoiceCosts(costs) {

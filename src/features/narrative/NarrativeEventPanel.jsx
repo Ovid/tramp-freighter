@@ -19,7 +19,7 @@ import '@css/panel/narrative-event.css';
  * carry the chained event inline as `nextEvent`.
  *
  * @param {Object} props
- * @param {Object} props.event - Narrative event object from EventEngine
+ * @param {import('@game/state/game-state').NarrativeStep} props.event
  * @param {Callback} props.onClose - Called when event is dismissed
  */
 export function NarrativeEventPanel({ event, onClose }) {
@@ -38,6 +38,7 @@ export function NarrativeEventPanel({ event, onClose }) {
   }, [currentEvent, event]);
 
   const handleChoice = useCallback(
+    /** @param {import('@game/state/game-state').NarrativeChoice} choice */
     (choice) => {
       // Apply effects if any
       if (choice.effects) {

@@ -78,7 +78,7 @@ export function buildColeFavorOffer({ mission, mandatory }) {
     throw new Error(`Cole favor ${mission.id} has no destination`);
   }
   const destination = mission.destination;
-  /** @type {Array<{text: string, costLabel?: string, next: null, effects: {costs: {}, rewards: {coleFavor: string}}}>} */
+  /** @type {import('@game/state/game-state').NarrativeChoice[]} */
   const choices = [
     {
       text: 'Take the job.',
@@ -98,7 +98,8 @@ export function buildColeFavorOffer({ mission, mandatory }) {
   return {
     text: [
       template.offer,
-      mission.description,
+      // A mission's description is optional; a favor's is copied from here
+      template.description,
       `Destination: ${destination.name}. ${mission.requirements.deadline} days.`,
       ...(mandatory ? ['"This isn\'t a request."'] : []),
     ],

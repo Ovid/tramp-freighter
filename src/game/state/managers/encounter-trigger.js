@@ -231,7 +231,7 @@ export class EncounterTriggerManager extends BaseManager {
    * Returns the encounter payload the danger panels expect, or null for an
    * unknown generator.
    *
-   * @param {EventDefinition} event - Danger event
+   * @param {import('@game/state/game-state').DangerEventDefinition} event
    * @param {TriggerContext} context - Jump context from buildJumpContext
    * @returns {import('@game/state/game-state').EncounterData|null}
    */
@@ -290,7 +290,7 @@ export class EncounterTriggerManager extends BaseManager {
     }
   }
 
-  /** @param {EventDefinition} event */
+  /** @param {import('@game/state/game-state').NarrativeEventDefinition} event */
   emitNarrative(event) {
     let emitted = { ...event };
     if (typeof event.generateContent === 'function') {
