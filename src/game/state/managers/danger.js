@@ -10,6 +10,7 @@ import {
 } from '@game/constants.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -145,7 +146,6 @@ export class DangerManager extends BaseManager {
         POOR_CONDITION_MULTIPLIER,
       },
       ILLEGAL_CARGO_PIRATE_MULTIPLIER,
-      ADVANCED_SENSORS_PIRATE_REDUCTION,
       FACTION_REPUTATION_SCALES: {
         OUTLAW_PIRATE_REDUCTION_SCALE,
         AUTHORITY_PIRATE_INCREASE_SCALE,
@@ -166,9 +166,11 @@ export class DangerManager extends BaseManager {
       probability *= POOR_CONDITION_MULTIPLIER;
     }
 
-    if (gameState.ship.upgrades.includes('advanced_sensors')) {
-      probability *= ADVANCED_SENSORS_PIRATE_REDUCTION;
-    }
+    probability *= getShipEffect(
+      'pirateEncounterChance',
+      gameState.ship.quirks,
+      gameState.ship.upgrades
+    );
 
     const outlawRep = gameState.player.factions.outlaws;
     const authorityRep = gameState.player.factions.authorities;

@@ -1327,9 +1327,6 @@ export const DANGER_CONFIG = {
     POOR_CONDITION_MULTIPLIER: 1.1, // 1.1x pirate chance when engine < 50%
   },
 
-  // Advanced sensors upgrade reduces pirate encounter chance
-  ADVANCED_SENSORS_PIRATE_REDUCTION: 0.8, // 0.8x pirate chance with advanced sensors upgrade
-
   // Core systems inspection multiplier
   CORE_SYSTEMS_INSPECTION_MULTIPLIER: 2.0, // 2x inspection rate in core systems (Sol, Alpha Centauri)
 
