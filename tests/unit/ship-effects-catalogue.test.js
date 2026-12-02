@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
@@ -12,6 +15,18 @@ const ITEMS = [
   ...Object.entries(SHIP_CONFIG.UPGRADES),
   ...Object.entries(SHIP_CONFIG.QUEST_UPGRADES),
 ];
+
+function gameSource(dir = 'src/game') {
+  return readdirSync(dir, { withFileTypes: true })
+    .map((e) =>
+      e.isDirectory()
+        ? gameSource(join(dir, e.name))
+        : /\.jsx?$/.test(e.name)
+          ? readFileSync(join(dir, e.name), 'utf8')
+          : ''
+    )
+    .join('\n');
+}
 
 describe('ship effect catalogue', () => {
   it('lists every effect key a quirk or upgrade uses', () => {
@@ -41,6 +56,15 @@ describe('ship effect catalogue', () => {
       'Fuel consumption: -20%',
       'Combat hull damage: -25%',
     ]);
+  });
+
+  it('every catalogue key is read by game code', () => {
+    const source = gameSource();
+    for (const key of Object.keys(SHIP_EFFECTS)) {
+      // Prettier may wrap the key onto the next line
+      const reader = new RegExp(`getShipEffect(?:Sources)?\\(\\s*'${key}'`);
+      expect(reader.test(source), key).toBe(true);
+    }
   });
 });
 
