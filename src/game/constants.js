@@ -274,7 +274,7 @@ export const SHIP_CONFIG = {
       effects: {
         hullDegradation: 1.5, // +50% hull damage
       },
-      effectLabel: '+50% hull degradation',
+      effectLabel: '+50% hull degradation, +10% combat hull damage',
       flavor: "You can hear the whistle when you're in the cargo bay.",
     },
     smooth_talker: {
@@ -300,7 +300,8 @@ export const SHIP_CONFIG = {
     reinforced_hull: {
       name: 'Reinforced Hull Plating',
       cost: 5000,
-      description: 'Reduces hull degradation by 50%',
+      description:
+        'Reduces hull degradation by 50% and takes 25% less combat hull damage',
       effects: {
         hullDegradation: 0.5, // Half degradation
         cargoCapacity: -5, // Costs 5 cargo space
