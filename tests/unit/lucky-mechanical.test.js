@@ -57,19 +57,27 @@ describe('Lucky Ship and mechanical failures', () => {
     });
   });
 
-  it.each(['hull_breach', 'engine_failure', 'life_support'])(
-    'resolves a lucky %s with no cost',
+  it('resolves the lucky failure it rolled with no cost', () => {
+    const result = manager(day, ['lucky_ship']).resolveMechanicalFailure(
+      'hull_breach',
+      'lucky'
+    );
+    expect(result).toEqual({
+      success: true,
+      costs: {},
+      rewards: {},
+      description: FAILURE_CONFIG.LUCKY_DESCRIPTION,
+    });
+  });
+
+  it.each(['engine_failure', 'life_support'])(
+    'refuses lucky for a %s when luck undid a different failure',
     (type) => {
       const result = manager(day, ['lucky_ship']).resolveMechanicalFailure(
         type,
         'lucky'
       );
-      expect(result).toEqual({
-        success: true,
-        costs: {},
-        rewards: {},
-        description: FAILURE_CONFIG.LUCKY_DESCRIPTION,
-      });
+      expect(result).toEqual({ refused: true, reason: expect.any(String) });
     }
   );
 

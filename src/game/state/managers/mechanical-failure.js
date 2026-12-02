@@ -96,11 +96,15 @@ export class MechanicalFailureManager extends BaseManager {
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateMechanicalFailureChoice(failureType, choice) {
-    // The check is seeded by day and system, neither of which moves while
-    // the failure is open, so re-rolling it gives the same answer the panel
-    // was shown
-    if (choice === 'lucky' && !this.checkMechanicalFailure()?.luckyNegated) {
-      return { valid: false, reason: 'Luck did not undo this failure' };
+    // The check is seeded by day and system, and nothing it reads moves
+    // while the failure is open, so re-rolling it gives the failure the
+    // panel was shown. Matching the type stops a caller passing 'lucky' for
+    // a failure other than the one luck undid.
+    if (choice === 'lucky') {
+      const rolled = this.checkMechanicalFailure();
+      if (!rolled?.luckyNegated || rolled.type !== failureType) {
+        return { valid: false, reason: 'Luck did not undo this failure' };
+      }
     }
     if (
       failureType === 'engine_failure' &&
