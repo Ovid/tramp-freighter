@@ -19,12 +19,22 @@ import { EndCredits } from './EndCredits.jsx';
 
 import './endgame.css';
 
+/** @param {string} art */
 const artUrl = (art) => getPortraitUrl(...art.split('/'));
 
 // Key art is the whole ending's picture, so it leads the panel rather than
 // sitting beside the section that chose it
-const isHero = (section) => section.art?.startsWith('keyart/');
+/**
+ * @template {{art: string|undefined}} T
+ * @param {T} section
+ * @returns {section is T & {art: string}}
+ */
+const isHero = (section) => section.art?.startsWith('keyart/') === true;
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onCreditsComplete
+ */
 export function Epilogue({ onCreditsComplete }) {
   const { getEpilogueData, getEpilogueStats } = useGameAction();
   const [phase, setPhase] = useState('epilogue');

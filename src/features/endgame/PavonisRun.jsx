@@ -10,6 +10,7 @@ import './endgame.css';
 
 const TANAKA_PORTRAIT = getPortraitUrl('npc', 'tanaka_barnards');
 
+/** @param {string} key */
 const scene = (key) => getPortraitUrl('scene', key);
 
 // Tanaka is on the comm, so the beat shows her face rather than the cockpit
@@ -35,6 +36,11 @@ const JUMP_SEQUENCE = [
   { text: 'You made it.', art: scene('pavonis_arrival') },
 ];
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onComplete
+ * @param {() => void} props.onCancel
+ */
 export function PavonisRun({ onComplete, onCancel }) {
   const game = useGame();
   const [phase, setPhase] = useState('confirm');

@@ -10,6 +10,10 @@ import { buildCastList, CREDITS_SECTIONS } from './credits-data.js';
 
 import './endgame.css';
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onCreditsComplete
+ */
 export function EndCredits({ onCreditsComplete }) {
   const game = useGame();
   const [scrollFinished, setScrollFinished] = useState(false);
@@ -45,11 +49,15 @@ export function EndCredits({ onCreditsComplete }) {
 
   useEffect(() => {
     if (scrollFinished) return;
+    /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') handleSkip();
       // Only handle Space when focus is NOT on an interactive control,
       // so that button activation via Space still works normally.
-      const tag = e.target?.tagName?.toLowerCase();
+      const tag =
+        e.target instanceof Element
+          ? e.target.tagName.toLowerCase()
+          : undefined;
       if (
         e.key === ' ' &&
         tag !== 'button' &&
@@ -99,6 +107,10 @@ export function EndCredits({ onCreditsComplete }) {
     }
   }, [scrollFinished, onCreditsComplete]);
 
+  /**
+   * @param {import('./credits-data.js').CreditsSection} section
+   * @param {number} idx
+   */
   const renderSection = (section, idx) => {
     switch (section.type) {
       case 'title':
