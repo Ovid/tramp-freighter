@@ -3,6 +3,7 @@
     "allowJs": true,
     "checkJs": true,
     "strictNullChecks": true,
+    "noImplicitAny": true,
     "noEmit": true,
     "skipLibCheck": true,
     "maxNodeModuleJsDepth": 0,

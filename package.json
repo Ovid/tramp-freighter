@@ -17,7 +17,7 @@
     "clean": "eslint . --fix --max-warnings 0 && prettier --write . --log-level warn",
     "all": "npm run clean && npm run typecheck && npm test && npm run knip && npm run dup",
     "knip": "knip",
-    "typecheck": "tsc -p jsconfig.json && node scripts/typecheck-strict.mjs",
+    "typecheck": "tsc -p jsconfig.json",
     "dup": "jscpd src --min-tokens 40 --max-lines 100000 --ignore \"**/data/**\" --threshold 1.0 --reporters console --silent"
   },
   "devDependencies": {
