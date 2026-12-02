@@ -120,7 +120,11 @@ outside the catalogue. In the last case, the comment names where that rule
 lives. Smuggler's Panels (the discovery penalty in `inspection.js`) and Range
 Extender (single use, the Pavonis run) are the current cases.
 
-Text drafts: Sticky Seal keeps its description and flavor. Efficient Drive
+Text drafts: Sticky Seal keeps its description and flavor. Sensitive Sensors'
+description loses "Including false positives" and becomes "Sensor array picks
+up everything. Wreckage, distress beacons, the lot." Lucky Ship's effect line
+says karma shifts it ("...: +5%, shifted by karma"), because the label shows
+only the base `luckyNegate` value. Efficient Drive
 keeps "Optimized for efficiency, not speed." Advanced Sensors becomes
 "Long-range array. You see trouble coming, and markets moving next door."
 Upgrade descriptions lose their numbers.

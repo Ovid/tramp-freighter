@@ -739,3 +739,15 @@ Possible fix: a per-mission effect key that targets the passenger the event is
 about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
+
+## Fuel costs read as percent but are units
+
+Fuel is stored in units, and capacity is 150 with the Extended Fuel Tank.
+`outcome.js:95-96` subtracts `costs.fuel` as units, but `CombatPanel.jsx:330`
+("10% fuel") and `narrativeUtils.js:13` show it as a percent. On a ship with the
+tank, Dump Cargo's "10% fuel" is about 6.7% of the tank.
+
+Possible fix: show fuel costs as units, or convert to a percent of the ship's
+capacity at the calculation layer.
+
+Found during pushback on `docs/plans/2026-12-02-ship-effects.md`.
