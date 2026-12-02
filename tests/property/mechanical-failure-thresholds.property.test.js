@@ -48,6 +48,8 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
     });
 
     game = createRealGame();
+    // A rolled Lucky Ship would mark some failures luckyNegated
+    game.state.ship.quirks = [];
   });
 
   afterEach(() => {

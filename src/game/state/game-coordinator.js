@@ -411,6 +411,9 @@ export class GameCoordinator {
         lifeSupport: this.state.ship.lifeSupport,
       }),
       getCredits: () => this.state.player.credits,
+      getShipQuirks: () => this.state.ship.quirks,
+      getShipUpgrades: () => this.state.ship.upgrades,
+      getKarma: () => this.state.player.karma,
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });

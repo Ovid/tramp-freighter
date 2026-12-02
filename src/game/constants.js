@@ -1527,6 +1527,9 @@ export const INSPECTION_CONFIG = {
  * All thresholds, chances, and costs are centralized for balance tuning.
  */
 export const FAILURE_CONFIG = {
+  LUCKY_DESCRIPTION:
+    'Lucky ship. The fault clears itself before it does any damage.',
+
   // Damage amounts for failures
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // Percentage representing complete cargo loss

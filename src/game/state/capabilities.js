@@ -133,6 +133,9 @@
  * @property {function(): Object} getShipCondition
  *   Returns: { hull: number, engine: number, lifeSupport: number }
  * @property {function(): number} getCredits
+ * @property {function(): string[]} getShipQuirks
+ * @property {function(): string[]} getShipUpgrades
+ * @property {function(): number} getKarma
  *
  * @property {function(string, *): void} emit
  * @property {function(): void} markDirty

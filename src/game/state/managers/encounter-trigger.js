@@ -238,6 +238,7 @@ export class EncounterTriggerManager extends BaseManager {
             type: failure.type,
             systemId,
             severity: failure.severity,
+            luckyNegated: Boolean(failure.luckyNegated),
           },
         };
       }

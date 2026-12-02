@@ -55,7 +55,9 @@ export const SHIP_EFFECTS = {
     // Karma moves the real chance (getLuckyNegateChance), so the label
     // must not pass the base value off as the whole story
     label: (value) =>
-      `${percentPoints('Chance to undo a failed combat roll')(value)}, shifted by karma`,
+      `${percentPoints(
+        'Chance to undo a failed combat roll or mechanical failure'
+      )(value)}, shifted by karma`,
   },
   pirateEncounterChance: {
     combine: 'multiply',

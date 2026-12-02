@@ -1,0 +1,91 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { MechanicalFailureManager } from '@game/state/managers/mechanical-failure.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+
+import { createRealGame } from '../test-utils.js';
+
+// The failure check's generator: its first draw picks the failure, its
+// second is the luck roll
+function rolls(day) {
+  const rng = new SeededRandom(buildEncounterSeed(day, 0, 'check_mechanical'));
+  return [rng.next(), rng.next()];
+}
+
+// A day whose failure check breaches a weak hull and whose luck roll passes
+function luckyBreachDay() {
+  const luck = SHIP_CONFIG.QUIRKS.lucky_ship.effects.luckyNegate;
+  for (let d = 0; d < 20000; d++) {
+    const [failure, luckRoll] = rolls(d);
+    if (failure < FAILURE_CONFIG.HULL_BREACH.CHANCE && luckRoll < luck) {
+      return d;
+    }
+  }
+  throw new Error('No lucky breach day in range');
+}
+
+function manager(day, quirks) {
+  return new MechanicalFailureManager({
+    getDaysElapsed: () => day,
+    getCurrentSystem: () => 0,
+    getShipCondition: () => ({ hull: 10, engine: 100, lifeSupport: 100 }),
+    getCredits: () => 0,
+    getShipQuirks: () => quirks,
+    getShipUpgrades: () => [],
+    getKarma: () => 0,
+    emit: vi.fn(),
+    markDirty: vi.fn(),
+  });
+}
+
+describe('Lucky Ship and mechanical failures', () => {
+  const day = luckyBreachDay();
+
+  it('marks a failure it undoes', () => {
+    expect(manager(day, ['lucky_ship']).checkMechanicalFailure()).toEqual({
+      type: 'hull_breach',
+      severity: 10,
+      luckyNegated: true,
+    });
+  });
+
+  it('leaves the failure alone without Lucky Ship', () => {
+    expect(manager(day, []).checkMechanicalFailure()).toEqual({
+      type: 'hull_breach',
+      severity: 10,
+    });
+  });
+
+  it.each(['hull_breach', 'engine_failure', 'life_support'])(
+    'resolves a lucky %s with no cost',
+    (type) => {
+      const result = manager(day, ['lucky_ship']).resolveMechanicalFailure(
+        type,
+        'lucky'
+      );
+      expect(result).toEqual({
+        success: true,
+        costs: {},
+        rewards: {},
+        description: FAILURE_CONFIG.LUCKY_DESCRIPTION,
+      });
+    }
+  );
+
+  it('generateEncounter carries luckyNegated to the panel', () => {
+    const game = createRealGame({ seed: 'lucky' });
+    const data = game.encounterTriggerManager.generateEncounter(
+      { encounter: { generator: 'mechanical_failure' } },
+      {
+        system: 0,
+        mechanicalResult: {
+          type: 'hull_breach',
+          severity: 10,
+          luckyNegated: true,
+        },
+      }
+    );
+    expect(data.encounter.luckyNegated).toBe(true);
+  });
+});

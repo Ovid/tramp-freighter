@@ -406,4 +406,17 @@ describe('MechanicalFailurePanel', () => {
     // Life support -> critical (below POOR threshold)
     expect(statusValues[2].classList.contains('critical')).toBe(true);
   });
+
+  it('shows a lucky failure with a single Continue that sends lucky', () => {
+    render(
+      <MechanicalFailurePanel
+        failure={{ ...makeFailure('engine_failure', 20), luckyNegated: true }}
+        onChoice={onChoice}
+        onClose={onClose}
+      />
+    );
+    expect(screen.queryByText(/Repair Options/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onChoice).toHaveBeenCalledWith('lucky');
+  });
 });
