@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+/** @param {string} query */
 function safeMatchMedia(query) {
   try {
     return window.matchMedia(query);
@@ -8,7 +9,10 @@ function safeMatchMedia(query) {
   }
 }
 
-/** Live value of a CSS media query; follows changes mid-session. */
+/**
+ * Live value of a CSS media query; follows changes mid-session.
+ * @param {string} query
+ */
 export function useMediaQuery(query) {
   const [matches, setMatches] = useState(
     () => safeMatchMedia(query)?.matches ?? false
@@ -17,6 +21,7 @@ export function useMediaQuery(query) {
   useEffect(() => {
     const mql = safeMatchMedia(query);
     if (!mql) return;
+    /** @param {MediaQueryListEvent} e */
     const handler = (e) => setMatches(e.matches);
     mql.addEventListener('change', handler);
     return () => mql.removeEventListener('change', handler);

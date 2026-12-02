@@ -7,8 +7,8 @@ import { useGame } from '@context/GameContext';
  * Calculates pirate and inspection chances for a given system and game state.
  *
  * @param {number} systemId - System ID to calculate probabilities for
- * @param {Object} gameState - Game state object with ship and player data
- * @returns {Object} Encounter probabilities: { pirateChance, inspectionChance }
+ * @param {import('@game/state/game-state').EncounterOddsState | null} gameState - Ship and player data
+ * @returns {{pirateChance: number, inspectionChance: number}}
  */
 export function useEncounterProbabilities(systemId, gameState) {
   const game = useGame();
