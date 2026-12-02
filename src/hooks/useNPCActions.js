@@ -2,10 +2,27 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
+/**
+ * Each action forwards to the coordinator method of the same signature.
+ *
+ * @typedef {object} NPCActions
+ * @property {GameCoordinator['canGetFreeRepair']} canGetFreeRepair
+ * @property {GameCoordinator['getFreeRepair']} getFreeRepair
+ * @property {GameCoordinator['getBestServiceDiscount']} getBestServiceDiscount
+ * @property {GameCoordinator['getIntelligenceCost']} getIntelligenceCost
+ * @property {GameCoordinator['validateIntelligencePurchase']} validateIntelligencePurchase
+ * @property {GameCoordinator['purchaseIntelligence']} purchaseIntelligence
+ * @property {GameCoordinator['getRumorCost']} getRumorCost
+ * @property {GameCoordinator['validateRumorPurchase']} validateRumorPurchase
+ * @property {GameCoordinator['purchaseRumor']} purchaseRumor
+ */
+
 /**
  * Hook providing NPC-related game actions.
  *
- * @returns {Object} NPC action methods
+ * @returns {NPCActions} NPC action methods
  */
 export function useNPCActions() {
   const game = useGame();

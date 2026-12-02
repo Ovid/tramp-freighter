@@ -208,7 +208,7 @@ export class TradingManager extends BaseManager {
    *
    * @param {number} stackIndex - Index of the stack in the ship's cargo
    * @param {number} quantity - Units to sell
-   * @returns {{success: boolean, reason?: string|null, profitMargin?: number, totalRevenue?: number, playerReceives?: number, withheld?: number}}
+   * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
    *   On success, withheld is the part of totalRevenue taken for debt and
    *   playerReceives is the rest
    */

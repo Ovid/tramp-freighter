@@ -2,10 +2,26 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
+/**
+ * Each action forwards to the coordinator method of the same signature.
+ *
+ * @typedef {object} MissionActions
+ * @property {GameCoordinator['acceptMission']} acceptMission
+ * @property {GameCoordinator['validateAcceptMission']} validateAcceptMission
+ * @property {GameCoordinator['completeMission']} completeMission
+ * @property {GameCoordinator['abandonMission']} abandonMission
+ * @property {GameCoordinator['refreshMissionBoard']} refreshMissionBoard
+ * @property {GameCoordinator['getActiveMissions']} getActiveMissions
+ * @property {GameCoordinator['getCompletableMissions']} getCompletableMissions
+ * @property {GameCoordinator['dismissMissionFailureNotice']} dismissMissionFailureNotice
+ */
+
 /**
  * Hook providing mission-related game actions.
  *
- * @returns {Object} Mission action methods
+ * @returns {MissionActions} Mission action methods
  */
 export function useMissionActions() {
   const game = useGame();

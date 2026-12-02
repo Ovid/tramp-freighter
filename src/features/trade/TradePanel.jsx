@@ -158,7 +158,7 @@ export function TradePanel({ onClose }) {
 
     reportTrade(
       saleOutcome,
-      saleOutcome.withheld > 0
+      saleOutcome.success && saleOutcome.withheld > 0
         ? `Revenue: ₡${saleOutcome.totalRevenue.toLocaleString()} · Cole's cut: -₡${saleOutcome.withheld.toLocaleString()} · You receive: ₡${saleOutcome.playerReceives.toLocaleString()} (does not reduce your debt)`
         : null
     );
