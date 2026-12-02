@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { PASSENGER_CONFIG } from '@game/constants.js';
+import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
+import {
+  COLE_DEBT_CONFIG,
+  MISSION_CONFIG,
+  PASSENGER_CONFIG,
+} from '@game/constants.js';
 
 function addPassenger(game, type, satisfaction = 50) {
   game.state.missions.active.push({
@@ -76,6 +81,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       creditsPaid: 30,
       fineAddedToDebt: 0,
       failedJobs: [],
+      favorRefusal: null,
     });
   });
 
@@ -193,5 +199,92 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     const cargo = game.state.ship.cargo;
     expect(cargo.map((c) => c.good)).toEqual(['ore']);
     expect(game.state.missions.failed).toContain('expiring_run');
+  });
+
+  it('fails a kidnapped passenger job even when it cannot be abandoned', () => {
+    game.state.missions.active.push({
+      id: 'cole_passenger_1',
+      type: 'passenger',
+      source: 'cole',
+      abandonable: false,
+      requirements: { destination: 1, deadline: 14 },
+      passenger: {
+        name: 'Mr. Lisle',
+        type: 'business',
+        satisfaction: 50,
+        satisfactionWeights: {},
+      },
+    });
+
+    const coleRep = game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep;
+
+    game.applyEncounterOutcome({
+      costs: { kidnappedPassengerId: 'cole_passenger_1' },
+    });
+
+    expect(game.state.missions.active.map((m) => m.id)).not.toContain(
+      'cole_passenger_1'
+    );
+    expect(game.state.missions.failed).toContain('cole_passenger_1');
+    expect(game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep).toBe(
+      coleRep + COLE_DEBT_CONFIG.REP_FAVOR_FAIL
+    );
+  });
+
+  it('coleFavor accept starts the pending job and loads its package', () => {
+    const finance = game.debtManager.getFinance();
+    const courier = COLE_FAVOR_MISSIONS.find((t) => t.id === 'cole_courier');
+    const mission = {
+      ...game.debtManager.generateFavorMission(),
+      templateId: courier.id,
+      type: courier.type,
+      missionCargo: courier.missionCargo,
+    };
+    finance.pendingFavor = { mission, mandatory: false };
+
+    game.applyEncounterOutcome({ rewards: { coleFavor: 'accept' } });
+
+    expect(game.state.missions.active.map((m) => m.id)).toContain(mission.id);
+    expect(game.state.ship.cargo).toContainEqual(
+      expect.objectContaining({
+        good: 'sealed_package',
+        qty: 1,
+        missionId: mission.id,
+      })
+    );
+  });
+
+  it('coleFavor accept that is refused reports why and keeps the favor pending', () => {
+    const finance = game.debtManager.getFinance();
+    const mission = game.debtManager.generateFavorMission();
+    finance.pendingFavor = { mission, mandatory: true };
+    for (let i = 0; i < MISSION_CONFIG.MAX_ACTIVE; i++) {
+      game.state.missions.active.push({ id: `filler_${i}` });
+    }
+
+    const result = game.applyEncounterOutcome({
+      rewards: { coleFavor: 'accept' },
+    });
+
+    expect(result.favorRefusal).toBe(
+      'You have the maximum number of active jobs.'
+    );
+    expect(finance.pendingFavor).not.toBeNull();
+  });
+
+  it('coleFavor decline raises heat and drops the pending job', () => {
+    const finance = game.debtManager.getFinance();
+    const mission = game.debtManager.generateFavorMission();
+    finance.pendingFavor = { mission, mandatory: false };
+    const heat = finance.heat;
+    const coleRep = game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep;
+
+    game.applyEncounterOutcome({ rewards: { coleFavor: 'decline' } });
+
+    expect(finance.heat).toBe(heat + COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR);
+    expect(game.getNPCState(COLE_DEBT_CONFIG.COLE_NPC_ID).rep).toBe(
+      coleRep + COLE_DEBT_CONFIG.REP_DECLINE_FAVOR
+    );
+    expect(finance.pendingFavor).toBeNull();
   });
 });

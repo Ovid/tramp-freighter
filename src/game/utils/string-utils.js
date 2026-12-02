@@ -81,3 +81,18 @@ export function getConditionClass(condition) {
   if (condition >= thresholds.POOR) return 'poor';
   return 'critical';
 }
+
+/**
+ * How long an economic event has left, for display.
+ *
+ * @param {{endDay: number}|null} event
+ * @param {number} currentDay
+ * @returns {string|null} null when there is no event or it has ended
+ */
+export function eventTimeLeft(event, currentDay) {
+  if (!event) return null;
+  const daysLeft = event.endDay - currentDay;
+  if (daysLeft < 0) return null;
+  if (daysLeft === 0) return 'Final day';
+  return `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`;
+}

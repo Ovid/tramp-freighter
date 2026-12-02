@@ -1316,4 +1316,39 @@ describe('Mission Generator', () => {
       expect(foundPriority).toBe(true);
     });
   });
+
+  // Cargo runs and passenger jobs share one saturation rule
+  it('cuts a cargo run reward on a recently run route', () => {
+    const from = 0;
+    const rng = () => 0.0001; // first reachable system, legal cargo
+    const fresh = generateCargoRun(
+      from,
+      TEST_STAR_DATA,
+      TEST_WORMHOLE_DATA,
+      'safe',
+      rng,
+      null,
+      [],
+      1
+    );
+    const to = fresh.requirements.destination;
+    const history = [
+      { from, to, day: 0 },
+      { from, to, day: 0 },
+    ];
+    const stale = generateCargoRun(
+      from,
+      TEST_STAR_DATA,
+      TEST_WORMHOLE_DATA,
+      'safe',
+      rng,
+      null,
+      history,
+      1
+    );
+
+    expect(stale.requirements.destination).toBe(to);
+    expect(stale.saturated).toBe(true);
+    expect(stale.rewards.credits).toBeLessThan(fresh.rewards.credits);
+  });
 });

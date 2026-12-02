@@ -8,6 +8,9 @@ import {
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
+import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
+
 import {
   buildSelections,
   remainingLimit,
@@ -79,9 +82,12 @@ export function CargoStoragePicker({
             return (
               <div key={index} className="cargo-stack">
                 <div className="stack-info">
-                  <div className="stack-name">{name}</div>
+                  <div className="stack-name">
+                    <GoodIcon good={stack.good} />
+                    {name}
+                  </div>
                   <div className="stack-details">
-                    {`Qty: ${stack.qty} | Bought at: ${price} ₡/unit`}
+                    {formatStackQtyAndPrice(stack)}
                   </div>
                 </div>
                 {canMove(stack) ? (

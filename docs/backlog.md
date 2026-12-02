@@ -32,17 +32,6 @@ missing station notice are still open.
 
 Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
 
-## Cargo-loss mission failures skip some penalties
-
-`failMissionsDueToCargoLoss` (`src/game/state/managers/mission.js`) applies
-only `penalties.failure.faction`. The deadline and abandon paths also apply
-`penalties.failure.rep` and `karma`, and the deadline path applies Cole's rep
-penalty for Cole favor missions. This may be on purpose (losing cargo to
-pirates is not the player's fault). Confirm, then either match the other paths
-or add a comment explaining why.
-
-Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
-
 ## Delivery missions pay in full after partial cargo loss
 
 `getCompletableMissions` in `src/game/state/managers/mission.js` treats a
@@ -63,22 +52,6 @@ so a failure needs state to change between listing and clicking. Low risk, but
 a failed claim should show its `reason` rather than vanish silently.
 
 Found during rethink on issue #57.
-
-## Cole passenger favor template would crash on completion
-
-A Cole favor passenger template in `src/game/state/managers/debt.js` has no
-`passenger` object, so `calculatePassengerPayment` would throw on
-`mission.passenger.satisfaction`. Unreachable today: the `favorMission` from
-`checkCheckpoint` is discarded (`events.js`) and never reaches
-`missions.active`. Fix before wiring favor missions up.
-
-Give that `passenger` object a `type` from `PASSENGER_CONFIG.TYPES` too.
-Without one, `passenger_complaint_comfort`'s `generateContent`
-(`src/game/data/narrative-events.js`) returns `{}`, and the complaint shows
-the static `narrative/passenger_business` portrait for Cole's associate.
-
-Found during rethink on issue #57. Portrait note added during rethink of
-the `ovid/images-2` agentic review.
 
 ## Contested-zone config points at the wrong star
 
@@ -226,15 +199,6 @@ Possible fix: point those tests at the managers and delete the two facade
 methods (see F-18 in the 2026-11-27 architecture report).
 
 Found during the F-2 architecture fix (2026-11-27 report).
-
-## Kidnap penalties apply even when abandoning the passenger mission fails
-
-In `OutcomeManager` (`src/game/state/managers/outcome.js`, ~134-143),
-`costs.kidnappedPassengerId` calls `abandonMission` and then applies the faction and karma penalties
-regardless of its `{success: false}` result (missing or non-abandonable
-mission). Decide whether the penalties should depend on the abandon succeeding.
-
-Found during rethink on the F-4 architecture fix (2026-11-27 report).
 
 ## Narrative choices have no error handling
 
@@ -634,16 +598,6 @@ children. None of the dialog styles apply: the confirmation renders as plain
 text with browser-default buttons at the bottom of the scrolling panel,
 overlapping "Back to Station". Pressing "Purchase" looks like it does nothing
 until the player scrolls down.
-
-Found during UAT of `ovid/dead-or-duplicated`.
-
-## Mission cargo shows "Purchased N days ago" from day 0
-
-`acceptMission` in `src/game/state/managers/mission.js` puts mission cargo in
-the hold without `buyDate` or `buySystem`. The load validator then fills
-`buyDate: 0`, so the Cargo Manifest shows client-provided samples as
-"Purchased at Sol, ₡0/unit, 32 days ago". Either stamp the acceptance day and
-giver system, or have the manifest label mission cargo as client cargo.
 
 Found during UAT of `ovid/dead-or-duplicated`.
 

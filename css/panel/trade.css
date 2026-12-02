@@ -57,6 +57,10 @@
   color: var(--color-white);
 }
 
+#trade-panel .trade-event {
+  margin-bottom: var(--section-gap);
+}
+
 .trade-content {
   display: flex;
   flex-direction: column;

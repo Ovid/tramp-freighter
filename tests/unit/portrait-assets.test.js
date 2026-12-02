@@ -4,7 +4,11 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { EPILOGUE_CONFIG } from '../../src/game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { determineThreatLevel } from '../../src/game/utils/danger-utils.js';
+import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
+import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import {
+  COMMODITY_TYPES,
+  MISSION_CARGO_TYPES,
   PASSENGER_CONFIG,
   SHIP_CONFIG,
   THREAT_LEVEL_CONFIG,
@@ -135,5 +139,30 @@ describe('portrait assets', () => {
 
   it.each(OUTCOME_KEYS)('has a result scene for %s', (key) => {
     expect(portraitExists('scene', `outcome_${key}`)).toBe(true);
+  });
+
+  it.each(COMMODITY_TYPES)('has an icon for commodity %s', (id) => {
+    expect(portraitExists('icon', `commodity_${id}`)).toBe(true);
+  });
+
+  it.each([
+    ...MISSION_CARGO_TYPES.legal,
+    ...MISSION_CARGO_TYPES.illegal,
+    ...COLE_FAVOR_MISSIONS.flatMap((t) =>
+      t.missionCargo ? [t.missionCargo.good] : []
+    ),
+  ])('has an icon for job cargo %s', (id) => {
+    expect(portraitExists('icon', `cargo_${id}`)).toBe(true);
+  });
+
+  it.each(Object.keys(EconomicEventsSystem.EVENT_TYPES))(
+    'has a scene for economic event %s',
+    (id) => {
+      expect(portraitExists('scene', `event_${id}`)).toBe(true);
+    }
+  );
+
+  it.each(COLE_FAVOR_MISSIONS.map((t) => t.id))('has a scene for %s', (id) => {
+    expect(portraitExists('scene', id)).toBe(true);
   });
 });

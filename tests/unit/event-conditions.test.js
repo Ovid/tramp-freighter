@@ -483,4 +483,14 @@ describe('evaluateCondition', () => {
       ).toBe(false);
     });
   });
+
+  describe('cole_favor_offerable', () => {
+    const condition = { type: CONDITION_TYPES.COLE_FAVOR_OFFERABLE };
+    it('passes only when the dock says the favor fits', () => {
+      expect(
+        evaluateCondition(condition, baseState, { coleFavorOfferable: true })
+      ).toBe(true);
+      expect(evaluateCondition(condition, baseState, {})).toBe(false);
+    });
+  });
 });

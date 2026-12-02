@@ -6,7 +6,7 @@ import {
   REPUTATION_TIERS,
   SHIP_CONFIG,
 } from '@game/constants.js';
-import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
+import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import {
@@ -50,11 +50,7 @@ export class NPCManager extends BaseManager {
    * @throws {Error} If NPC ID is not found
    */
   validateAndGetNPCData(npcId) {
-    const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-    if (!npcData) {
-      throw new Error(`Unknown NPC ID: ${npcId}`);
-    }
-    return npcData;
+    return getNPCData(npcId);
   }
 
   /**

@@ -31,3 +31,15 @@ export function formatCargoAge(currentDay, purchaseDay) {
     return `${daysSincePurchase} days ago`;
   }
 }
+
+/**
+ * A stack's quantity and, for bought cargo, its purchase price. Job cargo was
+ * never bought, so showing its placeholder price of 0 would mislead.
+ *
+ * @param {{qty: number, buyPrice?: number, missionId?: string}} stack
+ * @returns {string} e.g. "Qty: 3 | Bought at: 10 ₡/unit"
+ */
+export function formatStackQtyAndPrice(stack) {
+  if (stack.missionId) return `Qty: ${stack.qty}`;
+  return `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
+}

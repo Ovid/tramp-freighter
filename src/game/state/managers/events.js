@@ -132,10 +132,12 @@ export class EventsManager extends BaseManager {
       // Check for loan defaults and apply penalties
       this.capabilities.checkLoanDefaults();
 
+      // Before the debt tick, so a Cole job that expires this tick frees the
+      // favor slot and its failure heat counts toward this checkpoint's tier
+      this.capabilities.checkMissionDeadlines();
+
       // Process Cole debt: interest accrual and checkpoint checks
       this.capabilities.processDebtTick();
-
-      this.capabilities.checkMissionDeadlines();
 
       // Emit event changes
       this.capabilities.emit(

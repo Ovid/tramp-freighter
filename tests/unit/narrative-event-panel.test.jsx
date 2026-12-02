@@ -13,6 +13,7 @@ const mockGSM = {
 
 const mockNotificationCtx = {
   showInfo: vi.fn(),
+  showError: vi.fn(),
 };
 
 vi.mock('../../src/context/GameContext.jsx', () => ({
@@ -53,6 +54,14 @@ describe('NarrativeEventPanel', () => {
     render(<NarrativeEventPanel event={event} onClose={onClose} />);
     const button = screen.getByRole('button', { name: /Accept the deal/ });
     expect(within(button).getByText('₡10')).toBeInTheDocument();
+  });
+
+  it("shows a choice's cost label when it has no paid cost", () => {
+    const event = makeEvent();
+    event.content.choices[1].costLabel = '+5 heat';
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    const button = screen.getByRole('button', { name: /Walk away/ });
+    expect(within(button).getByText('+5 heat')).toBeInTheDocument();
   });
 
   it('shows no cost tag for a choice without effects', () => {
@@ -231,6 +240,32 @@ describe('NarrativeEventPanel', () => {
       'Recovered medical supplies'
     );
     expect(mockNotificationCtx.showInfo).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows why taking a favor was refused', () => {
+    mockGSM.applyEncounterOutcome.mockReturnValue({
+      salvageMessages: [],
+      favorRefusal: 'You have the maximum number of active jobs.',
+    });
+    const event = makeEvent({
+      content: {
+        speaker: null,
+        text: ['Cole has a job.'],
+        choices: [
+          {
+            text: 'Take the job.',
+            effects: { costs: {}, rewards: { coleFavor: 'accept' } },
+            flags: null,
+            next: null,
+          },
+        ],
+      },
+    });
+    render(<NarrativeEventPanel event={event} onClose={onClose} />);
+    fireEvent.click(screen.getByText('Take the job.'));
+    expect(mockNotificationCtx.showError).toHaveBeenCalledWith(
+      'You have the maximum number of active jobs.'
+    );
   });
 
   it('calls setNarrativeFlag for each flag in the choice', () => {

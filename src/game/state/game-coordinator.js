@@ -435,6 +435,8 @@ export class GameCoordinator {
       modifyKarma: (amount, reason) =>
         this.dangerManager.modifyKarma(amount, reason),
       modifyColeRep: (delta) => this.debtManager.modifyColeRep(delta),
+      applyColeFavorFailure: (mandatory) =>
+        this.debtManager.applyFavorFailure(mandatory),
       removeCargoForMission: (goodType, qty) =>
         this.shipManager.removeCargoForMission(goodType, qty),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
@@ -492,6 +494,7 @@ export class GameCoordinator {
       checkMechanicalFailure: () =>
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),
+      canOfferColeFavor: () => this.canOfferColeFavor(),
       emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
@@ -519,7 +522,8 @@ export class GameCoordinator {
           this.endJump();
         }
       },
-      abandonMission: (...args) => this.abandonMission(...args),
+      failMissionById: (...args) => this.failMissionById(...args),
+      resolveColeFavor: (choice) => this.resolveColeFavor(choice),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
       modifyKarma: (...args) => this.modifyKarma(...args),
       modifyAllPassengerSatisfaction: (...args) =>
@@ -540,6 +544,8 @@ export class GameCoordinator {
       getCredits: () => this.state.player.credits,
       getShipCargo: () => this.state.ship.cargo,
       getCurrentSystem: () => this.state.player.currentSystem,
+      getActiveMissions: () => this.state.missions?.active ?? [],
+      acceptMission: (mission) => this.missionManager.acceptMission(mission),
       updateDebt: (amount) => this.stateManager.updateDebt(amount),
       getServiceDiscount: (npcId, serviceType) =>
         this.npcManager.getServiceDiscount(npcId, serviceType),
@@ -1293,6 +1299,16 @@ export class GameCoordinator {
     this.debtManager.modifyColeRep(delta);
   }
 
+  /** @returns {string|null} why taking the job was refused, else null */
+  resolveColeFavor(choice) {
+    if (choice === 'accept') {
+      const result = this.debtManager.acceptFavor();
+      return result.success ? null : result.reason;
+    }
+    this.debtManager.declineFavor();
+    return null;
+  }
+
   processDebtTick() {
     this.debtManager.applyInterest();
     return this.debtManager.checkCheckpoint();
@@ -1853,6 +1869,18 @@ export class GameCoordinator {
     return this.missionManager.completeMission(missionId);
   }
 
+  // A favor is offered only when taking it would succeed. Its destination was
+  // picked at the checkpoint, before the jump that brought us here, so an
+  // offer made at the destination would be a job done on the spot.
+  canOfferColeFavor() {
+    const pending = this.debtManager.getPendingFavor();
+    return (
+      pending !== null &&
+      this.getCurrentSystem().id !== pending.mission.requirements.destination &&
+      this.missionManager.validateAcceptMission(pending.mission).valid
+    );
+  }
+
   abandonMission(missionId) {
     return this.missionManager.abandonMission(missionId);
   }
@@ -1879,6 +1907,10 @@ export class GameCoordinator {
 
   failMissionsDueToCargoLoss() {
     return this.missionManager.failMissionsDueToCargoLoss();
+  }
+
+  failMissionById(missionId, reason) {
+    return this.missionManager.failMissionById(missionId, reason);
   }
 
   updatePassengerSatisfaction(event) {

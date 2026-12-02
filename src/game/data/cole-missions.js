@@ -1,6 +1,10 @@
+import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+
 export const COLE_FAVOR_MISSIONS = [
   {
     id: 'cole_courier',
+    offer:
+      '"A small package. It goes where I say, it arrives sealed, and you never wonder what\'s in it."',
     type: 'delivery',
     source: 'cole',
     title: 'Sealed Package',
@@ -19,6 +23,7 @@ export const COLE_FAVOR_MISSIONS = [
   },
   {
     id: 'cole_passenger',
+    offer: '"A friend of mine needs a ride. He likes quiet, and so do I."',
     type: 'passenger',
     source: 'cole',
     title: 'Discreet Passenger',
@@ -30,9 +35,20 @@ export const COLE_FAVOR_MISSIONS = [
     reward: 0,
     abandonable: false,
     coleRepReward: 10,
+    passenger: {
+      name: 'Mr. Lisle',
+      type: 'business',
+      satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
+      satisfactionWeights: {
+        ...PASSENGER_CONFIG.TYPES.business.satisfactionWeights,
+      },
+      dialogue: "Mr. Cole said you'd be discreet.",
+    },
   },
   {
     id: 'cole_intimidation',
+    offer:
+      '"Nothing to carry. Just dock where I tell you. They\'ll know who sent you."',
     type: 'delivery',
     source: 'cole',
     title: 'Show of Presence',
@@ -46,3 +62,37 @@ export const COLE_FAVOR_MISSIONS = [
     coleRepReward: 12,
   },
 ];
+
+/**
+ * The offer narrative's content for a pending favor. A mandatory favor
+ * has no way to say no.
+ */
+export function buildColeFavorOffer({ mission, mandatory }) {
+  const template = COLE_FAVOR_MISSIONS.find((t) => t.id === mission.templateId);
+  const choices = [
+    {
+      text: 'Take the job.',
+      next: null,
+      effects: { costs: {}, rewards: { coleFavor: 'accept' } },
+    },
+  ];
+  if (!mandatory) {
+    choices.push({
+      text: 'Not this time.',
+      // Display only: declineFavor applies these, not the outcome's costs
+      costLabel: `+${COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR} heat · Cole rep −${Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR)}`,
+      next: null,
+      effects: { costs: {}, rewards: { coleFavor: 'decline' } },
+    });
+  }
+  return {
+    text: [
+      template.offer,
+      mission.description,
+      `Destination: ${mission.destination.name}. ${mission.requirements.deadline} days.`,
+      ...(mandatory ? ['"This isn\'t a request."'] : []),
+    ],
+    art: `scene/${mission.templateId}`,
+    choices,
+  };
+}

@@ -191,7 +191,8 @@ export class CombatManager extends BaseManager {
     const success =
       rng < this.calculateEvasiveOdds(encounter, gameState).finalChance;
 
-    if (success) {
+    // A lucky ship turns a failure into the success result, with its own line
+    if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
         costs: {
@@ -199,22 +200,11 @@ export class CombatManager extends BaseManager {
           engine: EVASIVE.SUCCESS_ENGINE_COST,
         },
         rewards: {},
-        description: 'Successfully evaded the pirates using evasive maneuvers.',
+        description: success
+          ? 'Successfully evaded the pirates using evasive maneuvers.'
+          : 'Lucky ship systems helped evade the pirates at the last moment.',
       };
     } else {
-      if (this.checkLuckyShipNegate(gameState, luckRoll)) {
-        return {
-          success: true,
-          costs: {
-            fuel: EVASIVE.SUCCESS_FUEL_COST,
-            engine: EVASIVE.SUCCESS_ENGINE_COST,
-          },
-          rewards: {},
-          description:
-            'Lucky ship systems helped evade the pirates at the last moment.',
-        };
-      }
-
       let hullDamage = EVASIVE.FAILURE_HULL_DAMAGE;
       hullDamage = this.applyHullDamageModifiers(hullDamage, gameState);
 
@@ -249,43 +239,26 @@ export class CombatManager extends BaseManager {
     const success =
       rng < this.calculateReturnFireOdds(encounter, gameState).finalChance;
 
-    if (success) {
-      let hullDamage = RETURN_FIRE.SUCCESS_HULL_DAMAGE;
-      hullDamage = this.applyHullDamageModifiers(hullDamage, gameState);
-
+    // A lucky ship turns a failure into the success result, with its own line
+    if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
         costs: {
-          hull: hullDamage,
+          hull: this.applyHullDamageModifiers(
+            RETURN_FIRE.SUCCESS_HULL_DAMAGE,
+            gameState
+          ),
         },
         rewards: {
           factionRep: {
             outlaws: RETURN_FIRE.SUCCESS_OUTLAW_REP,
           },
         },
-        description:
-          'You drove off the pirates, but not before taking some hits. Your hull shows fresh scoring.',
+        description: success
+          ? 'You drove off the pirates, but not before taking some hits. Your hull shows fresh scoring.'
+          : 'Lucky ship systems turned the tide of battle in your favor.',
       };
     } else {
-      if (this.checkLuckyShipNegate(gameState, luckRoll)) {
-        let hullDamage = RETURN_FIRE.SUCCESS_HULL_DAMAGE;
-        hullDamage = this.applyHullDamageModifiers(hullDamage, gameState);
-
-        return {
-          success: true,
-          costs: {
-            hull: hullDamage,
-          },
-          rewards: {
-            factionRep: {
-              outlaws: RETURN_FIRE.SUCCESS_OUTLAW_REP,
-            },
-          },
-          description:
-            'Lucky ship systems turned the tide of battle in your favor.',
-        };
-      }
-
       let hullDamage = RETURN_FIRE.FAILURE_HULL_DAMAGE;
       hullDamage = this.applyHullDamageModifiers(hullDamage, gameState);
 
@@ -343,7 +316,8 @@ export class CombatManager extends BaseManager {
     const success =
       rng < this.calculateDistressCallOdds(encounter, gameState).finalChance;
 
-    if (success) {
+    // A lucky ship turns a failure into the success result, with its own line
+    if (success || this.checkLuckyShipNegate(gameState, luckRoll)) {
       return {
         success: true,
         costs: {},
@@ -352,24 +326,11 @@ export class CombatManager extends BaseManager {
             authorities: DISTRESS_CALL.SUCCESS_REP_GAIN,
           },
         },
-        description:
-          'Patrol responded to distress call and drove off the pirates.',
+        description: success
+          ? 'Patrol responded to distress call and drove off the pirates.'
+          : 'Lucky ship systems boosted the distress signal at the last moment.',
       };
     } else {
-      if (this.checkLuckyShipNegate(gameState, luckRoll)) {
-        return {
-          success: true,
-          costs: {},
-          rewards: {
-            factionRep: {
-              authorities: DISTRESS_CALL.SUCCESS_REP_GAIN,
-            },
-          },
-          description:
-            'Lucky ship systems boosted the distress signal at the last moment.',
-        };
-      }
-
       let hullDamage = DISTRESS_CALL.FAILURE_HULL_DAMAGE;
       hullDamage = this.applyHullDamageModifiers(hullDamage, gameState);
 

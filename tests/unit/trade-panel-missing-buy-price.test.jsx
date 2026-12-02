@@ -26,6 +26,16 @@ describe('TradePanel stack with no recorded buy price', () => {
     );
   });
 
+  // Job cargo was never bought, so it has no purchase line at all
+  it('shows only the quantity for job cargo', () => {
+    game.updateCargo([
+      { good: 'sealed_package', qty: 1, buyPrice: 0, missionId: 'm1' },
+    ]);
+    renderPanel();
+    expect(screen.getByText('Qty: 1')).toBeInTheDocument();
+    expect(screen.queryByText(/Bought at:/)).toBeNull();
+  });
+
   it('shows a hidden stack as bought at 0', () => {
     game.updateCargo([]);
     game.addUpgrade('smuggler_panels');

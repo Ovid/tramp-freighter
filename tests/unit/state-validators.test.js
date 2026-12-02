@@ -13,6 +13,7 @@ import {
   migrateFromV2ToV2_1,
   addStateDefaults,
 } from '../../src/game/state/state-validators.js';
+import { createRealGame } from '../test-utils.js';
 import { NEW_GAME_DEFAULTS, SHIP_CONFIG } from '../../src/game/constants.js';
 
 const TEST_STAR_DATA = [
@@ -613,6 +614,68 @@ describe('State Validators Module', () => {
       expect(normalized.world.narrativeEvents.cooldowns.some_event).toBe(20);
       expect(normalized.world.narrativeEvents.flags.met_chen).toBe(true);
       expect(normalized.world.narrativeEvents.dockedSystems).toContain(0);
+    });
+  });
+
+  describe('finance.pendingFavor', () => {
+    function stateWith(pendingFavor) {
+      const game = createRealGame();
+      game.state.player.finance = {
+        ...game.debtManager.getFinance(),
+        pendingFavor,
+      };
+      return game.state;
+    }
+
+    function favorMission() {
+      return createRealGame().debtManager.generateFavorMission();
+    }
+
+    it('accepts a pending favor', () => {
+      expect(
+        validateStateStructure(
+          stateWith({ mission: favorMission(), mandatory: false })
+        )
+      ).toBe(true);
+    });
+
+    it('rejects a favor whose mission has no destination', () => {
+      const mission = { ...favorMission(), destination: undefined };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
+    it('accepts no pending favor', () => {
+      expect(validateStateStructure(stateWith(null))).toBe(true);
+    });
+
+    it('rejects a favor whose template no longer exists', () => {
+      const mission = { ...favorMission(), templateId: 'cole_removed' };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
+    it('rejects a favor whose mission has no requirements', () => {
+      const mission = { ...favorMission(), requirements: undefined };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
+    it('rejects a favor whose mission is not an object', () => {
+      expect(
+        validateStateStructure(stateWith({ mission: 'x', mandatory: true }))
+      ).toBe(false);
+    });
+
+    it('rejects a favor whose mandatory flag is not a boolean', () => {
+      expect(
+        validateStateStructure(
+          stateWith({ mission: favorMission(), mandatory: 'yes' })
+        )
+      ).toBe(false);
     });
   });
 });

@@ -12,9 +12,9 @@ briefs stop:
 All of that art exists and is wired in. It shows in `DialoguePanel`, the four
 encounter panels, `NarrativeEventPanel` and the end-credits cast list, and
 (since Tier 0 shipped) in the other panels that name a character. Tiers 1 to
-5 added the ship, the title screen, the ending, mechanical failures,
-encounter results, the jump warning, the station, and the ship's quirks and
-upgrades. The economy is still text only.
+6 added the ship, the title screen, the ending, mechanical failures,
+encounter results, the jump warning, the station, the ship's quirks and
+upgrades, and the economy's goods, events and Cole's jobs.
 
 ---
 
@@ -32,7 +32,7 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 3 | [Mechanical failures and encounter results](#tier-3-encounters) | 19 | **Done.** These are the moments of highest tension, and they were text only. |
 | 4 | [The station](#tier-4-the-station) | 11 | **Done.** Players see these screens on every visit. |
 | 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | **Done.** These are the ship's personality, and they were listed with a ⚙ and a 🔧. |
-| 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | Icons. Lots of them, each small. |
+| 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | **Done.** Icons. Lots of them, each small. |
 | 7 | [Stars](#tier-7-stars) | 8 | 117 stars, but only 8 spectral classes. |
 | 8 | [Achievements](#tier-8-achievements) | 6 | These are collectibles. A badge makes them feel worth collecting. |
 
@@ -704,6 +704,15 @@ All are **icons**, tinted **green**, paths `icon/upgrade_<id>`.
 ---
 
 ## Tier 6: goods, events and jobs
+
+**Status: done.** All 19 images ship. `GoodIcon` draws a 32 px commodity or
+job cargo icon before a good's name in Trade (market, cargo and hidden
+cargo), the Job Board, the Cargo Manifest, Info Broker market data,
+Inspection, the cargo storage picker and the active jobs HUD. An economic
+event's scene replaces the 📊 on System Info connections and, while the
+event runs, replaces the Trade banner, with the event's details beneath.
+Each Cole job's scene is the art of its offer narrative, shown on dock after
+a high or critical heat checkpoint.
 
 ### Commodities
 

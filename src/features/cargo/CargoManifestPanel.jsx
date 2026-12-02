@@ -16,6 +16,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -177,6 +178,7 @@ export function CargoManifestPanel({ onClose }) {
         className="cargo-manifest-item"
       >
         <div className="cargo-manifest-name">
+          <GoodIcon good={cargoEntry.good} />
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
         <div className="cargo-manifest-details">
@@ -186,24 +188,31 @@ export function CargoManifestPanel({ onClose }) {
               {pluralizeUnit(cargoEntry.qty)}
             </span>
           </div>
-          <div className="cargo-manifest-detail">
-            <span className="detail-label">Purchased at:</span>
-            <span className="detail-value">{locationName}</span>
-          </div>
-          <div className="cargo-manifest-detail">
-            <span className="detail-label">Purchase price:</span>
-            <span className="detail-value">
-              ₡{cargoEntry.buyPrice ?? 0}/unit
-            </span>
-          </div>
-          <div className="cargo-manifest-detail">
-            <span className="detail-label">Purchased:</span>
-            <span className="detail-value">{ageText}</span>
-          </div>
-          <div className="cargo-manifest-detail cargo-manifest-value">
-            <span className="detail-label">Current value:</span>
-            <span className="detail-value">₡{stackValue.toLocaleString()}</span>
-          </div>
+          {/* Job cargo was never bought, so it has no price, date or value */}
+          {!cargoEntry.missionId && (
+            <>
+              <div className="cargo-manifest-detail">
+                <span className="detail-label">Purchased at:</span>
+                <span className="detail-value">{locationName}</span>
+              </div>
+              <div className="cargo-manifest-detail">
+                <span className="detail-label">Purchase price:</span>
+                <span className="detail-value">
+                  ₡{cargoEntry.buyPrice ?? 0}/unit
+                </span>
+              </div>
+              <div className="cargo-manifest-detail">
+                <span className="detail-label">Purchased:</span>
+                <span className="detail-value">{ageText}</span>
+              </div>
+              <div className="cargo-manifest-detail cargo-manifest-value">
+                <span className="detail-label">Current value:</span>
+                <span className="detail-value">
+                  ₡{stackValue.toLocaleString()}
+                </span>
+              </div>
+            </>
+          )}
         </div>
         {!cargoEntry.missionId && (
           <JettisonControl

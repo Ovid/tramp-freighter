@@ -1,0 +1,84 @@
+import { describe, it, expect, vi } from 'vitest';
+import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
+import { createRealGame } from '../test-utils.js';
+
+const BARNARDS_STAR = 4;
+
+describe('Cole favor offer', () => {
+  function withPendingFavor({ mandatory = false } = {}) {
+    const game = createRealGame();
+    const mission = game.debtManager.generateFavorMission();
+    game.debtManager.getFinance().pendingFavor = { mission, mandatory };
+    return { game, mission };
+  }
+
+  function dock(game) {
+    const shown = vi.fn();
+    game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, shown);
+    game.emit(EVENT_NAMES.DOCKED, {
+      systemId: game.state.player.currentSystem,
+    });
+    return shown.mock.calls.map(([event]) => event);
+  }
+
+  it('offers a pending favor on dock', () => {
+    const { game } = withPendingFavor();
+    expect(dock(game).map((e) => e.id)).toContain('cole_favor_offer');
+  });
+
+  it('offers nothing when the job would not be accepted', () => {
+    const { game } = withPendingFavor();
+    for (let i = 0; i < MISSION_CONFIG.MAX_ACTIVE; i++) {
+      game.state.missions.active.push({
+        id: `job_${i}`,
+        type: 'delivery',
+        requirements: { destination: 1, deadline: 99 },
+      });
+    }
+    expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
+  });
+
+  it('holds the offer while docked at the job destination', () => {
+    const { game, mission } = withPendingFavor();
+    game.state.player.currentSystem = mission.requirements.destination;
+    expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
+  });
+
+  it('gives a mandatory favor no way to decline', () => {
+    const optional = dock(withPendingFavor().game)[0];
+    const mandatory = dock(withPendingFavor({ mandatory: true }).game)[0];
+    expect(optional.content.choices).toHaveLength(2);
+    expect(mandatory.content.choices).toHaveLength(1);
+  });
+
+  it('says what declining costs', () => {
+    const [, decline] = dock(withPendingFavor().game)[0].content.choices;
+    expect(decline.costLabel).toBe('+5 heat · Cole rep −2');
+  });
+
+  it("shows the job's scene", () => {
+    const { game, mission } = withPendingFavor();
+    expect(dock(game)[0].content.art).toBe(`scene/${mission.templateId}`);
+  });
+
+  // Only one dock narrative shows per dock; a tie would fall to array order
+  it('outranks every other dock narrative', () => {
+    const offer = NARRATIVE_EVENTS.find((e) => e.id === 'cole_favor_offer');
+    const others = NARRATIVE_EVENTS.filter(
+      (e) => e.type === 'dock' && e !== offer
+    );
+    for (const e of others) expect(offer.priority).toBeGreaterThan(e.priority);
+  });
+
+  it('wins the dock over a high-priority first visit', () => {
+    const game = createRealGame();
+    game.state.player.currentSystem = BARNARDS_STAR;
+    expect(dock(game).map((e) => e.id)).toEqual(['dock_barnards_first']);
+
+    const mission = game.debtManager.generateFavorMission();
+    game.debtManager.getFinance().pendingFavor = { mission, mandatory: false };
+
+    expect(dock(game).map((e) => e.id)).toEqual(['cole_favor_offer']);
+  });
+});

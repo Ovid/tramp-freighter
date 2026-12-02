@@ -18,10 +18,6 @@
   margin-bottom: var(--grid-gap-small);
 }
 
-.event-icon {
-  font-size: var(--font-size-xxlarge);
-}
-
 .event-name {
   font-weight: bold;
   color: #88ccff;

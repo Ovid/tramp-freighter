@@ -7,6 +7,7 @@ import {
   SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
 } from '@game/constants.js';
+import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { devLog, devWarn } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
@@ -588,6 +589,20 @@ function isValidPreferences(preferences) {
   );
 }
 
+// The dock offer reads these fields, and a throw there is swallowed by the
+// event handler, so a bad save would silently suppress every dock narrative
+function isValidFavorMission(mission) {
+  return (
+    isPlainObject(mission) &&
+    COLE_FAVOR_MISSIONS.some((t) => t.id === mission.templateId) &&
+    isPlainObject(mission.destination) &&
+    typeof mission.destination.name === 'string' &&
+    isPlainObject(mission.requirements) &&
+    isNumber(mission.requirements.destination) &&
+    isNumber(mission.requirements.deadline)
+  );
+}
+
 // Fields are checked only where present: older saves lack lastBorrowDay
 function isValidFinance(finance) {
   if (!isPlainObject(finance)) return false;
@@ -595,6 +610,13 @@ function isValidFinance(finance) {
     if (key === 'borrowedThisPeriod' || key === 'debtClearedBonusGiven')
       return typeof value === 'boolean';
     if (key === 'lastBorrowDay') return value === null || isNumber(value);
+    if (key === 'pendingFavor')
+      return (
+        value === null ||
+        (isPlainObject(value) &&
+          isValidFavorMission(value.mission) &&
+          typeof value.mandatory === 'boolean')
+      );
     return isNumber(value);
   });
 }

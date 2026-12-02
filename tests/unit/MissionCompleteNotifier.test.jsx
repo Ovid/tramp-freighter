@@ -55,6 +55,23 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     ).not.toBeInTheDocument();
   });
 
+  // A Cole favor pays nothing, so without this line the modal names no reward
+  it("names a Cole job's rep reward", () => {
+    getCompletableMissions.mockReturnValue([
+      {
+        id: 'cole_1',
+        title: 'Sealed Package',
+        source: 'cole',
+        grossCredits: 0,
+        coleRepReward: 8,
+      },
+    ]);
+
+    render(<MissionCompleteNotifier />);
+
+    expect(screen.getByText('Unpaid. Cole rep +8')).toBeInTheDocument();
+  });
+
   it('re-checks completable missions when MISSIONS_CHANGED fires', () => {
     const { rerender } = render(<MissionCompleteNotifier />);
 

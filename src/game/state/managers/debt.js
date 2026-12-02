@@ -327,6 +327,7 @@ export class DebtManager extends BaseManager {
     // If debt is now 0, reset heat and notify for immediate narrative trigger
     if (this.getDebt() === 0) {
       finance.heat = 0;
+      finance.pendingFavor = null;
       finance.lienRate = 0;
       finance.interestRate = 0;
       if (!finance.debtClearedBonusGiven) {
@@ -394,6 +395,9 @@ export class DebtManager extends BaseManager {
     if (debt === 0) return null;
     if (daysElapsed < finance.nextCheckpoint) return null;
 
+    // Before the missed-payment check, so its heat counts toward this tier
+    this.settlePendingFavor();
+
     const madePayments = finance.totalRepaid > finance.lastCheckpointRepaid;
 
     if (!madePayments) {
@@ -412,8 +416,6 @@ export class DebtManager extends BaseManager {
     const requiresFavor = tier === 'high' || tier === 'critical';
     const favorMandatory = tier === 'critical';
 
-    this.emitFinanceChanged();
-
     const result = {
       madePayments,
       tier,
@@ -423,11 +425,76 @@ export class DebtManager extends BaseManager {
       heat: finance.heat,
     };
 
-    if (requiresFavor) {
+    // Critical checkpoints come every 7 days and favors run 14–21, so a new
+    // one while the last is running would stack unpaid jobs in every slot
+    const coleJobActive = this.capabilities
+      .getActiveMissions()
+      .some((m) => m.source === 'cole');
+    if (requiresFavor && !coleJobActive) {
       result.favorMission = this.generateFavorMission();
+      finance.pendingFavor = {
+        mission: result.favorMission,
+        mandatory: favorMandatory,
+      };
     }
 
+    this.emitFinanceChanged();
     return result;
+  }
+
+  getPendingFavor() {
+    return this.getFinance().pendingFavor ?? null;
+  }
+
+  acceptFavor() {
+    const finance = this.getFinance();
+    const pending = finance.pendingFavor;
+    if (!pending) return { success: false, reason: 'No favor pending.' };
+    const result = this.capabilities.acceptMission({
+      ...pending.mission,
+      mandatory: pending.mandatory,
+    });
+    if (result.success) {
+      finance.pendingFavor = null;
+      this.emitFinanceChanged();
+      this.capabilities.markDirty();
+    }
+    return result;
+  }
+
+  /** The player turned Cole down, by button or by ignoring him. */
+  declineFavor() {
+    const finance = this.getFinance();
+    if (!finance.pendingFavor) return;
+    this.updateHeat(COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR);
+    this.modifyColeRep(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR);
+    finance.pendingFavor = null;
+    this.emitFinanceChanged();
+    this.capabilities.markDirty();
+  }
+
+  // Ignoring Cole costs what refusing him costs, so stalling is never cheaper
+  settlePendingFavor() {
+    const finance = this.getFinance();
+    if (!finance.pendingFavor) return;
+    if (!finance.pendingFavor.mandatory) {
+      this.declineFavor();
+      return;
+    }
+    // A mandatory favor can't be refused, so ignoring it is failing it
+    this.applyFavorFailure(true);
+    finance.pendingFavor = null;
+  }
+
+  /**
+   * The one place Cole's favor-failure penalties live, so a failed job and
+   * an ignored mandatory offer can't drift apart (ADR 0007).
+   *
+   * @param {boolean} mandatory
+   */
+  applyFavorFailure(mandatory) {
+    this.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+    if (mandatory) this.addHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
   }
 
   getDebtInfo() {
@@ -486,6 +553,7 @@ export class DebtManager extends BaseManager {
 
     return {
       id: `${template.id}_${daysElapsed}_${Math.floor(rng.next() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
+      templateId: template.id,
       type: template.type,
       source: template.source,
       title: template.title,
@@ -501,11 +569,27 @@ export class DebtManager extends BaseManager {
         name: destStar.name,
       },
       missionCargo: template.missionCargo || null,
+      // Copied so satisfaction changes on one job never touch the template
+      ...(template.passenger && {
+        passenger: {
+          ...template.passenger,
+          satisfactionWeights: { ...template.passenger.satisfactionWeights },
+        },
+      }),
       rewards: { credits: template.reward },
       reward: template.reward,
       abandonable: template.abandonable,
       coleRepReward: template.coleRepReward,
     };
+  }
+
+  /** Heat from outside the debt itself, such as a failed mandatory favor. */
+  addHeat(delta) {
+    // With no debt there is no heat to raise; paying off resets it to 0
+    if (this.getDebt() === 0) return;
+    this.updateHeat(delta);
+    this.emitFinanceChanged();
+    this.capabilities.markDirty();
   }
 
   modifyColeRep(delta) {

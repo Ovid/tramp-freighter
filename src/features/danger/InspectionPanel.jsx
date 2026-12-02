@@ -5,6 +5,7 @@ import { EVENT_NAMES, INSPECTION_CONFIG } from '@game/constants.js';
 import { formatCargoDisplayName } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -121,6 +122,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                       >
                         <div className="item-info">
                           <span className="item-name">
+                            <GoodIcon good={item.good} />
                             {formatCargoDisplayName(item.good)}
                           </span>
                           <span className="item-quantity">

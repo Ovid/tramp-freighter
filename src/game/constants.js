@@ -527,6 +527,7 @@ export const COLE_DEBT_CONFIG = {
   REP_MISSED_CHECKPOINT: -3,
   REP_WITHHOLDING_THRESHOLD: 500,
   REP_FAVOR_FAIL: -5,
+  REP_DECLINE_FAVOR: -2,
   REP_DEBT_CLEARED_BONUS: 15,
 
   // Starting values
@@ -1759,6 +1760,9 @@ export const NARRATIVE_EVENT_CONFIG = {
   DANGER_PRIORITY_DISTRESS: 40,
 
   // Narrative event priority range
+  // A Cole favor may get only two or three docks before its checkpoint, and
+  // only one dock narrative shows per dock, so it must not tie with anything
+  NARRATIVE_PRIORITY_COLE_FAVOR: 30,
   NARRATIVE_PRIORITY_CRITICAL: 25,
   NARRATIVE_PRIORITY_HIGH: 20,
   NARRATIVE_PRIORITY_DEFAULT: 10,
@@ -1804,6 +1808,7 @@ export const CONDITION_TYPES = {
   CREDITS_ABOVE: 'credits_above',
   HULL_ABOVE: 'hull_above',
   ENGINE_ABOVE: 'engine_above',
+  COLE_FAVOR_OFFERABLE: 'cole_favor_offerable',
 };
 
 /**

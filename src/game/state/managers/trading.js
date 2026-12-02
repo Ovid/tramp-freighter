@@ -1,6 +1,5 @@
 import {
   ALPHA_CENTAURI_SYSTEM_ID,
-  COMMODITY_TYPES,
   ECONOMY_CONFIG,
   EVENT_NAMES,
   INTELLIGENCE_CONFIG,
@@ -494,21 +493,14 @@ export class TradingManager extends BaseManager {
       const system = starData.find((s) => s.id === systemId);
 
       if (system && ownState.priceKnowledge[systemId].prices !== null) {
-        const newPrices = {};
-
-        // Calculate new prices for all commodities
-        for (const goodType of COMMODITY_TYPES) {
-          newPrices[goodType] = TradingSystem.calculatePrice(
-            goodType,
+        // Update prices while preserving lastVisit
+        ownState.priceKnowledge[systemId].prices =
+          TradingSystem.calculateSystemPrices(
             system,
             currentDay,
             activeEvents,
             marketConditions
           );
-        }
-
-        // Update prices while preserving lastVisit
-        ownState.priceKnowledge[systemId].prices = newPrices;
       }
     }
 

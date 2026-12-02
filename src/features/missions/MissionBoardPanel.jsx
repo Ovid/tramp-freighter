@@ -6,6 +6,7 @@ import { capitalizeFirst, pluralizeUnit } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -110,6 +111,7 @@ export function MissionBoardPanel({ onClose }) {
                 ) : mission.missionCargo ? (
                   <>
                     <div>
+                      <GoodIcon good={mission.missionCargo.good} />
                       Cargo: {mission.missionCargo.quantity}{' '}
                       {mission.missionCargo.good
                         .replace(/_/g, ' ')
@@ -121,6 +123,7 @@ export function MissionBoardPanel({ onClose }) {
                   </>
                 ) : mission.requirements?.cargo ? (
                   <div>
+                    <GoodIcon good={mission.requirements.cargo} />
                     Deliver: {mission.requirements.quantity}{' '}
                     {mission.requirements.cargo}
                   </div>

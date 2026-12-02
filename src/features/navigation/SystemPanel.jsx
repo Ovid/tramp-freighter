@@ -6,6 +6,7 @@ import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/constants';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
+import { eventTimeLeft } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
@@ -15,6 +16,8 @@ import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
 import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 /** Lists every star in a multi-star system; renders nothing for a lone star. */
 function SystemStars({ star, starData }) {
@@ -384,13 +387,11 @@ function ConnectedSystems({
                 destinationEventType = game.getEventType(destinationEvent.type);
               }
             }
-            const daysRemaining = destinationEvent
-              ? destinationEvent.endDay - currentDay
-              : 0;
+            const timeLeft = eventTimeLeft(destinationEvent, currentDay);
 
             const days = `${system.jumpTime} day${system.jumpTime !== 1 ? 's' : ''}`;
             const fuelPercent = Math.round(system.fuelCost);
-            const hasEvent = destinationEventType && daysRemaining >= 0;
+            const hasEvent = destinationEventType && timeLeft;
             const ids = `${idPrefix}-${system.id}`;
 
             // Name the button by system only; the stats and any event become
@@ -425,9 +426,13 @@ function ConnectedSystems({
                       className="system-event-info destination-event"
                     >
                       <span className="event-indicator">
-                        <span className="event-icon" aria-hidden="true">
-                          📊
-                        </span>
+                        <Portrait
+                          src={getPortraitUrl(
+                            'scene',
+                            `event_${destinationEvent.type}`
+                          )}
+                          className="portrait-thumb"
+                        />
                         <span className="event-name">
                           {destinationEventType.name} at {system.name}
                         </span>
@@ -435,11 +440,7 @@ function ConnectedSystems({
                       <span className="event-description">
                         {destinationEventType.description}
                       </span>
-                      <span className="event-time-remaining">
-                        {daysRemaining === 0
-                          ? 'Final day'
-                          : `${daysRemaining} day${daysRemaining !== 1 ? 's' : ''} remaining`}
-                      </span>
+                      <span className="event-time-remaining">{timeLeft}</span>
                     </span>
                   )}
                 </button>

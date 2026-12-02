@@ -322,7 +322,7 @@ describe('applyEncounterOutcome - kidnap', () => {
     vi.restoreAllMocks();
   });
 
-  it('should abandon mission and apply penalties on kidnap', () => {
+  it('should fail the mission and apply penalties on kidnap', () => {
     const state = manager.state;
     state.missions.active.push(
       createPassengerMission({
@@ -332,7 +332,6 @@ describe('applyEncounterOutcome - kidnap', () => {
       })
     );
 
-    const abandonSpy = vi.spyOn(manager, 'abandonMission');
     const karmaSpy = vi.spyOn(manager, 'modifyKarma');
     const factionSpy = vi.spyOn(manager, 'modifyFactionRep');
 
@@ -345,7 +344,10 @@ describe('applyEncounterOutcome - kidnap', () => {
 
     manager.applyEncounterOutcome(outcome);
 
-    expect(abandonSpy).toHaveBeenCalledWith('kidnap-target');
+    expect(state.missions.active.map((m) => m.id)).not.toContain(
+      'kidnap-target'
+    );
+    expect(state.missions.failed).toContain('kidnap-target');
     expect(factionSpy).toHaveBeenCalledWith(
       'civilians',
       PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_FACTION_PENALTY.civilians,

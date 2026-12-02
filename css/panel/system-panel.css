@@ -151,10 +151,6 @@
   margin-bottom: 8px;
 }
 
-.event-icon {
-  font-size: var(--font-size-title);
-}
-
 .event-name {
   color: #00ff88;
   font-weight: bold;

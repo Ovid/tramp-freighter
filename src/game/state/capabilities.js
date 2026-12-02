@@ -407,6 +407,8 @@
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyColeRep
  *   Direct Cole reputation delta (bypasses trust modifier)
+ * @property {function(boolean): void} applyColeFavorFailure
+ *   Cole's penalties for a failed favor; heat only when it was mandatory
  * @property {function(string, number): void} removeCargoForMission
  * @property {function(Array): void} updateCargo
  *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
@@ -466,6 +468,8 @@
  * @property {function(): number} getCredits
  * @property {function(): Array} getShipCargo
  * @property {function(): number} getCurrentSystem
+ * @property {function(): Array} getActiveMissions
+ * @property {function(Object): Object} acceptMission
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
@@ -573,6 +577,8 @@
  *   Delegates to MechanicalFailureManager (seeded roll)
  * @property {function(): Object|null} checkDistressCall
  *   Delegates to DistressManager (seeded roll)
+ * @property {function(): boolean} canOfferColeFavor
+ *   Whether a pending Cole favor would be accepted now
  *
  * @property {function(string, *): void} emit
  * @property {function(string, function): void} subscribe
@@ -597,7 +603,8 @@
  * @property {function(): void} removeRestrictedCargo
  * @property {function(): string[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
- * @property {function(string): Object} abandonMission
+ * @property {function(string, string): void} failMissionById
+ * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
  * @property {function(string, number, string): void} modifyFactionRep
  * @property {function(number, string): void} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction

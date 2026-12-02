@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 
-import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data';
 import { getNPCsAtSystem } from '@game/game-npcs';
@@ -13,6 +12,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Modal } from '@components/Modal';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { StationPeople } from '@features/station/StationPeople.jsx';
 
 /**
  * Station menu component.
@@ -36,11 +36,8 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // No per-station data exists, so the exterior follows the security zone
   const dangerZone = useDangerZone(currentSystemId);
-  const game = useGame();
   const { getNarrativeFlags, dismissMissionFailureNotice } = useGameAction();
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // Subscribed only to re-render tier badges when rep changes while docked
-  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const pendingNotices = missions?.pendingFailureNotices ?? [];
   const currentNotice = pendingNotices[0] ?? null;
 
@@ -58,18 +55,6 @@ export function StationMenu({ onOpenPanel, onUndock }) {
 
   // Get NPCs at current system (pass narrative flags to resolve quest-revealed NPCs)
   const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
-
-  // Handle NPC selection to open dialogue
-  const handleNPCClick = (npcId) => {
-    onOpenPanel('dialogue', npcId);
-  };
-
-  const npcDisplayData = npcsAtSystem.map((npc) => ({
-    id: npc.id,
-    name: npc.name,
-    role: npc.role,
-    tierName: game.getRepTier(game.getNPCRep(npc.id)).name,
-  }));
 
   return (
     <div id="station-interface" className="visible" ref={ref} data-panel>
@@ -94,33 +79,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         </div>
       </div>
 
-      {/* PEOPLE section - only shown when NPCs are present */}
-      {npcsAtSystem.length > 0 && (
-        <div className="station-people">
-          <h3>PEOPLE</h3>
-          <div className="npc-list">
-            {npcDisplayData.map((npcDisplay) => (
-              <button
-                key={npcDisplay.id}
-                className="npc-btn"
-                onClick={() => handleNPCClick(npcDisplay.id)}
-              >
-                <Portrait
-                  src={getPortraitUrl('npc', npcDisplay.id)}
-                  className="portrait-thumb"
-                />
-                <span className="npc-name">{npcDisplay.name}</span>
-                <span className="npc-role">{npcDisplay.role}</span>
-                <span
-                  className={`npc-tier tier-${npcDisplay.tierName.toLowerCase()}`}
-                >
-                  {npcDisplay.tierName}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      <StationPeople npcs={npcsAtSystem} onOpenPanel={onOpenPanel} />
 
       <div className="station-actions">
         <button
