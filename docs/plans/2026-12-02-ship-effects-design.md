@@ -1,0 +1,143 @@
+# Ship Effects: One Source of Truth for Quirks and Upgrades
+
+Date: 2026-12-02. Source: `notes/effects.md` (UAT findings on `ovid/duplicates`).
+
+## Goal
+
+Every effect a player sees on a quirk or upgrade is real, and every real effect
+is shown. Numbers live in one place per item, and the text is generated from
+them.
+
+Rule: an advertised effect is either implemented using an existing system or
+removed. Effects that don't fit today's gameplay (loading time, theft, false
+alarms) are replaced or dropped.
+
+## Decisions
+
+| Item | Change |
+|---|---|
+| Sticky Cargo Seal | Replaces loading time/theft with: hidden cargo found in inspections ×0.7, Dump Cargo fuel +5 (base 10). |
+| Sensitive Sensors | Drops "false alarms". Salvage event chance ×1.5 (5% → 7.5% per jump). Keeps +5% distress call. Pure upside. |
+| Lucky Ship | Negate roll (5% + karma) now also covers mechanical failures, besides failed combat rolls. |
+| Extended Fuel Tank | Tradeoff becomes real: combat hull damage ×1.1. |
+| Expanded Cargo Hold | Tradeoff becomes real: evasive maneuvers −10%. |
+| Efficient Drive | Its +10% evasive bonus becomes −10%, which matches "not speed". (The old key `fleeBonus` was misnamed: it changed evasive odds.) |
+| Advanced Sensors | Its 0.8× pirate encounter chance is now shown. |
+
+These are balance changes: Extended Tank, Expanded Hold and Efficient Drive get
+worse. Saves store only ids, so no migration is needed. Existing owners get the
+new tradeoffs.
+
+## Section 1: The effect catalogue
+
+`SHIP_EFFECTS` (next to the quirk and upgrade definitions in
+`src/game/constants.js`, or a sibling data module if lint or import order
+requires one) lists every effect key a quirk or upgrade may use. Each entry
+gives a combine rule and a label formatter.
+
+| Key | Combine | Values |
+|---|---|---|
+| `fuelConsumption` | multiply | Hot Thruster 1.05, Fuel Sipper 0.85, Efficient Drive 0.8 |
+| `hullDegradation` | multiply | Leaky Seals 1.5, Reinforced Hull 0.5 |
+| `lifeSupportDrain` | multiply | Cramped Quarters 0.9, Medical Bay 0.7 |
+| `npcRepGain` | multiply | Smooth Talker 1.05 |
+| `fuelCapacity` | add | Extended Tank +50 |
+| `cargoCapacity` | add | Expanded Hold +25, Reinforced Hull −5, Medical Bay −5 |
+| `hiddenCargoCapacity` | add | Smuggler's Panels +10 |
+| `eventVisibility` | flag | Advanced Sensors |
+| `evasiveChance` | add | Hot Thruster +0.10, Efficient Drive −0.10, Expanded Hold −0.10 |
+| `distressChance` | add | Sensitive Sensors +0.05 |
+| `combatHullDamage` | multiply | Reinforced Hull 0.75, Leaky Seals 1.1, Extended Tank 1.1 |
+| `luckyNegate` | add | Lucky Ship 0.05 (karma bonus stays in `KARMA_CONFIG`) |
+| `pirateEncounterChance` | multiply | Advanced Sensors 0.8 |
+| `salvageChance` | multiply | Sensitive Sensors 1.5 |
+| `hiddenCargoDiscovery` | multiply | Sticky Seal 0.7 |
+| `dumpCargoFuel` | add | Sticky Seal +5 |
+
+`getShipEffect(key, quirks, upgrades)` folds every installed item's value
+using the key's combine rule. It returns the identity (1, 0 or false) when no
+installed item has the key. Only the combat odds breakdown still walks items one
+by one, so it can name each source.
+
+`COMBAT_CONFIG.MODIFIERS` and `ADVANCED_SENSORS_PIRATE_REDUCTION` are deleted.
+`effectLabel` is deleted. `description` becomes prose with no digits.
+
+## Section 2: Game code
+
+- **Combat (`combat.js`):** The per-id `if` chains become loops over installed
+  items that have `evasiveChance` or `distressChance`, one named breakdown
+  entry per item. `applyHullDamageModifiers` becomes
+  `× getShipEffect('combatHullDamage')`. `checkLuckyShipNegate` becomes a pure
+  helper (`luckyNegate` + karma) that combat and mechanical failure share.
+- **Dump Cargo:** The fuel cost is `FUEL_COST + getShipEffect('dumpCargoFuel')`.
+  `CombatPanel.jsx` currently prints `COMBAT_CONFIG.DUMP_CARGO.FUEL_COST`
+  directly, so it must show the modified cost, passed along with the odds data.
+- **Inspection (`inspection.js`):** The hidden cargo discovery chance is
+  multiplied by `getShipEffect('hiddenCargoDiscovery')`.
+- **Pirate chance (`danger.js`):** The `advanced_sensors` id check becomes
+  `× getShipEffect('pirateEncounterChance')`.
+- **Salvage:** `jump_salvage` changes from `chance: 0.05` to
+  `chance: 'salvage_chance'`. `buildJumpContext` computes base (moved to
+  constants) × `salvageChance`. The event engine already resolves string
+  chances.
+- **Lucky Ship on failures:** When `checkMechanicalFailure` rolls a failure, a
+  second seeded roll (`buildEncounterSeed(day, system, 'lucky_mechanical')`)
+  checks for a negate. On success the result carries `luckyNegated: true`, the
+  encounter still fires, and the failure panel shows a no-damage "lucky ship"
+  outcome with a single Continue button.
+- **`ship.js`, `ship-capabilities.js`, `npc.js`:** Their per-attribute and
+  per-id lookups become `getShipEffect` calls. Behavior doesn't change.
+
+## Section 3: Display
+
+`formatShipEffects(effects)` replaces `formatUpgradeEffects` and
+`formatCombatHullEffect`. It emits one line per key, in catalogue order, using
+the key's formatter. Formatters return rounded integers (`Math.round` on
+percentages). Absolute amounts display as amounts: "Fuel capacity: +50".
+
+- **Ship Status:** For quirks: name, description, effect lines, flavor. For
+  upgrades: name, description, effect lines, tradeoff.
+- **Upgrades panel:** The Effects list and the confirmation dialog use the
+  shared formatter.
+- **Dev Admin tooltip:** Description plus effect lines.
+- **Combat odds breakdown:** Per-source lines using catalogue labels.
+
+Tradeoff rule (a comment on `UPGRADES`): a tradeoff is "None" or describes
+an effect that appears in the generated list.
+
+Text drafts: Sticky Seal keeps its description and flavor. Efficient Drive
+keeps "Optimized for efficiency, not speed." Advanced Sensors becomes
+"Long-range array. You see trouble coming, and markets moving next door."
+Upgrade descriptions lose their numbers.
+
+## Section 4: Testing and order
+
+Guard tests (`tests/unit/ship-effects-catalogue.test.js`):
+
+1. Every key in any quirk or upgrade `effects` is in `SHIP_EFFECTS`.
+2. Every catalogue formatter returns non-empty text for every value in use.
+3. Every catalogue key is read by game code: scan `src/game/` for
+   `getShipEffect('<key>'`.
+4. No digits in quirk or upgrade `description`, `tradeoff` or `flavor`.
+
+Behavior tests (TDD, one failing test at a time):
+
+- `getShipEffect` property test (numRuns ≥ 100): multiply keys equal the
+  product, add keys equal the sum, an empty ship gives the identity.
+- One unit test per new mechanic: salvage chance, Sticky Seal discovery and
+  dump fuel, evasive odds and breakdown entries for tank/hold/drive, tank hull
+  damage, a seeded Lucky Ship mechanical negate.
+- Existing combat, inspection, danger and ship tests pass unchanged through
+  the refactor steps.
+
+Order (each step leaves `make all` green):
+
+1. Add the catalogue and `getShipEffect`, and move existing values into
+   `effects`. Behavior unchanged. Guard tests 1 and 2.
+2. Move the readers to `getShipEffect`. Delete `COMBAT_CONFIG.MODIFIERS` and
+   `ADVANCED_SENSORS_PIRATE_REDUCTION`. Guard test 3.
+3. Add the new mechanics, one commit each: salvage, Sticky Seal, upgrade
+   tradeoffs, Efficient Drive flip, Lucky Ship on failures.
+4. Switch the display to `formatShipEffects`, delete `effectLabel`, rewrite
+   descriptions. Guard test 4.
+5. Replace `notes/effects.md` with a pointer to this document.
