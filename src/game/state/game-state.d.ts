@@ -60,7 +60,8 @@ export interface ShipState {
 
 export interface PriceKnowledgeEntry {
   lastVisit: number;
-  prices: Record<string, number>;
+  /** Null for a system only seen from orbit */
+  prices: Record<string, number> | null;
   source: string;
 }
 
