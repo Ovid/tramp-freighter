@@ -91,9 +91,16 @@ function computeInspectionRng(daysElapsed, currentSystem) {
   return new SeededRandom(seed).next();
 }
 
+// A rolled quirk such as Sticky Cargo Seal would change the discovery chance
+function plainShipGame() {
+  const game = createRealGame();
+  game.state.ship.quirks = [];
+  return game;
+}
+
 describe('Inspection Resolution Outcomes Properties', () => {
   it('should handle cooperate choice correctly with restricted goods', () => {
-    const game = createRealGame();
+    const game = plainShipGame();
 
     fc.assert(
       fc.property(
@@ -156,7 +163,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should handle hidden cargo discovery correctly', () => {
-    const game = createRealGame();
+    const game = plainShipGame();
 
     fc.assert(
       fc.property(
@@ -240,7 +247,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should handle bribery choice correctly', () => {
-    const game = createRealGame();
+    const game = plainShipGame();
 
     fc.assert(
       fc.property(
@@ -291,7 +298,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should handle flee choice correctly', () => {
-    const game = createRealGame();
+    const game = plainShipGame();
 
     fc.assert(
       fc.property(
@@ -321,7 +328,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should apply security level scaling for hidden cargo discovery', () => {
-    const game = createRealGame();
+    const game = plainShipGame();
 
     fc.assert(
       fc.property(
@@ -408,7 +415,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
   });
 
   it('should apply reputation penalties correctly for violations', () => {
-    const game = createRealGame();
+    const game = plainShipGame();
 
     fc.assert(
       fc.property(
