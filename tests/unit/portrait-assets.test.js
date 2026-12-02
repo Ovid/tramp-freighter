@@ -6,6 +6,8 @@ import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { determineThreatLevel } from '../../src/game/utils/danger-utils.js';
 import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { ACHIEVEMENT_CATEGORIES } from '../../src/game/data/achievements-data.js';
 import {
   COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
@@ -165,4 +167,18 @@ describe('portrait assets', () => {
   it.each(COLE_FAVOR_MISSIONS.map((t) => t.id))('has a scene for %s', (id) => {
     expect(portraitExists('scene', id)).toBe(true);
   });
+
+  it.each([...new Set(STAR_DATA.map((s) => s.type[0]))])(
+    'has a viewport scene for spectral class %s',
+    (cls) => {
+      expect(portraitExists('star', cls)).toBe(true);
+    }
+  );
+
+  it.each(ACHIEVEMENT_CATEGORIES)(
+    'has a badge for achievements in %s',
+    (cat) => {
+      expect(portraitExists('badge', cat)).toBe(true);
+    }
+  );
 });

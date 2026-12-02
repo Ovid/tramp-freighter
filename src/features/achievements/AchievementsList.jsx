@@ -3,6 +3,9 @@ import { EVENT_NAMES } from '@game/constants.js';
 import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 const CATEGORY_DISPLAY_NAMES = {
   exploration: 'Exploration',
   trading: 'Trading',
@@ -27,10 +30,19 @@ export function AchievementsList() {
         const categoryAchievements = progress
           .filter((a) => a.category === category)
           .sort((a, b) => a.tier - b.tier);
+        // Tier 0 means nothing unlocked yet; the CSS greys the badge out
+        const topTier = Math.max(
+          0,
+          ...categoryAchievements.filter((a) => a.unlocked).map((a) => a.tier)
+        );
 
         return (
           <div className="achievement-category" key={category}>
             <h3 className="achievement-category-title">
+              <Portrait
+                src={getPortraitUrl('badge', category)}
+                className={`portrait-thumb badge badge-tier-${topTier}`}
+              />
               {CATEGORY_DISPLAY_NAMES[category]}
             </h3>
             {categoryAchievements.map((achievement) => {

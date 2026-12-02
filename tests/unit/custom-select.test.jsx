@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CustomSelect } from '../../src/components/CustomSelect';
 
@@ -106,10 +106,40 @@ describe('CustomSelect', () => {
     expect(screen.queryByText('Sol')).toBeNull();
   });
 
+  // A host panel closes on a document-level Escape (useClickOutside)
+  it('keeps the Escape that closes the list from closing its panel', () => {
+    const onDocEscape = vi.fn();
+    document.addEventListener('keydown', onDocEscape);
+    render(<CustomSelect options={options} onChange={onChange} value="" />);
+    const combo = screen.getByRole('combobox');
+    fireEvent.click(combo);
+    fireEvent.keyDown(combo, { key: 'Escape' });
+    expect(onDocEscape).not.toHaveBeenCalled();
+    fireEvent.keyDown(combo, { key: 'Escape' });
+    expect(onDocEscape).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', onDocEscape);
+  });
+
+  it('exposes the trigger as a combobox that controls the open list', () => {
+    render(
+      <CustomSelect
+        options={options}
+        onChange={onChange}
+        value=""
+        aria-label="Find star"
+      />
+    );
+    const combo = screen.getByRole('combobox', { name: 'Find star' });
+    fireEvent.click(combo);
+    expect(combo.getAttribute('aria-controls')).toBe(
+      screen.getByRole('listbox').id
+    );
+  });
+
   describe('keyboard focus', () => {
     const focusedLabel = () =>
       document.querySelector('.custom-select-option.focused')?.textContent;
-    const trigger = () => screen.getByRole('button');
+    const trigger = () => screen.getByRole('combobox');
 
     it('focuses the selected option when opened', () => {
       render(<CustomSelect options={options} onChange={onChange} value="1" />);
@@ -148,6 +178,83 @@ describe('CustomSelect', () => {
     it('has no active descendant while closed', () => {
       render(<CustomSelect options={options} onChange={onChange} value="0" />);
       expect(trigger().getAttribute('aria-activedescendant')).toBeNull();
+    });
+  });
+
+  describe('filterable', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const open = () =>
+      fireEvent.click(screen.getByRole('combobox', { name: 'Find star' }));
+    const renderFilterable = () =>
+      render(
+        <CustomSelect
+          options={options}
+          onChange={onChange}
+          value=""
+          filterable
+          aria-label="Find star"
+        />
+      );
+    const optionLabels = () =>
+      screen.queryAllByRole('option').map((o) => o.textContent);
+
+    it('keeps options whose label contains the typed text, ignoring case', () => {
+      renderFilterable();
+      open();
+      fireEvent.change(screen.getByRole('textbox', { name: 'Filter' }), {
+        target: { value: 'CENT' },
+      });
+      expect(optionLabels()).toEqual([
+        'Proxima Centauri C',
+        'Alpha Centauri A',
+      ]);
+    });
+
+    it('picks from the filtered list with arrow keys and Enter in the box', () => {
+      renderFilterable();
+      open();
+      const box = screen.getByRole('textbox', { name: 'Filter' });
+      fireEvent.change(box, { target: { value: 'cent' } });
+      fireEvent.keyDown(box, { key: 'ArrowDown' });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      expect(onChange).toHaveBeenCalledWith('2');
+    });
+
+    it('says so when nothing matches, and Enter picks nothing', () => {
+      renderFilterable();
+      open();
+      const box = screen.getByRole('textbox', { name: 'Filter' });
+      fireEvent.change(box, { target: { value: 'zzz' } });
+      expect(screen.getByText('No matches')).toBeTruthy();
+      box.focus();
+      fireEvent.keyDown(box, { key: 'Enter' });
+      expect(onChange).not.toHaveBeenCalled();
+      // The list stays open, so the box keeps focus for fixing the typo
+      expect(document.activeElement).toBe(box);
+    });
+
+    const withPointer = (fine) =>
+      vi.spyOn(window, 'matchMedia').mockImplementation((q) => ({
+        matches: q === '(pointer: fine)' && fine,
+      }));
+
+    it('leaves the box unfocused on a touch screen', () => {
+      withPointer(false);
+      renderFilterable();
+      open();
+      expect(document.activeElement).not.toBe(
+        screen.getByRole('textbox', { name: 'Filter' })
+      );
+    });
+
+    it('focuses the box on open with a mouse or trackpad', () => {
+      withPointer(true);
+      renderFilterable();
+      open();
+      expect(document.activeElement).toBe(
+        screen.getByRole('textbox', { name: 'Filter' })
+      );
     });
   });
 });

@@ -81,3 +81,9 @@ h2 > .portrait-thumb {
   margin-block: 10px var(--section-gap);
   border: 1px solid var(--color-primary);
 }
+
+/* The star art centres the star above the middle of the viewport, so a
+   centred 3:1 crop would cut off its top. */
+.scene-banner.star-banner {
+  object-position: 50% 35%;
+}

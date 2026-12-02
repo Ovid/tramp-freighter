@@ -258,6 +258,10 @@ export function SystemPanel({
 function SystemDetails({ system, starData, dangerZone }) {
   return (
     <div className="system-details">
+      <Portrait
+        src={getPortraitUrl('star', system.type[0])}
+        className="scene-banner star-banner"
+      />
       <div className="system-property">
         <span className="label">Spectral Class:</span>
         <span className="value">{`${system.type} (${starKind(system.type)})`}</span>

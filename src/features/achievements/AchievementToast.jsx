@@ -7,6 +7,9 @@ import {
   NOTIFICATION_CONFIG,
 } from '@game/constants';
 
+import { Portrait } from '@features/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
 /**
  * Toast notification that appears when an achievement is unlocked.
  *
@@ -79,8 +82,14 @@ export function AchievementToast() {
       role="status"
       aria-live="polite"
     >
-      <div className="achievement-toast-title">Achievement Unlocked!</div>
-      <div className="achievement-toast-name">{toast.name}</div>
+      <Portrait
+        src={getPortraitUrl('badge', toast.category)}
+        className={`portrait-thumb badge badge-tier-${toast.tier}`}
+      />
+      <div>
+        <div className="achievement-toast-title">Achievement Unlocked!</div>
+        <div className="achievement-toast-name">{toast.name}</div>
+      </div>
     </div>
   );
 }

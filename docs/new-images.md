@@ -33,8 +33,8 @@ Work top to bottom. Each tier gives more fun per image than the one after it.
 | 4 | [The station](#tier-4-the-station) | 11 | **Done.** Players see these screens on every visit. |
 | 5 | [Ship quirks and upgrades](#tier-5-ship-quirks-and-upgrades) | 16 | **Done.** These are the ship's personality, and they were listed with a ⚙ and a 🔧. |
 | 6 | [Goods, events and jobs](#tier-6-goods-events-and-jobs) | 19 | **Done.** Icons. Lots of them, each small. |
-| 7 | [Stars](#tier-7-stars) | 8 | 117 stars, but only 8 spectral classes. |
-| 8 | [Achievements](#tier-8-achievements) | 6 | These are collectibles. A badge makes them feel worth collecting. |
+| 7 | [Stars](#tier-7-stars) | 8 | **Done.** 117 stars, but only 8 spectral classes. |
+| 8 | [Achievements](#tier-8-achievements) | 6 | **Done.** These are collectibles. A badge makes them feel worth collecting. |
 
 That comes to **90 new images**, plus Tier 0, which needs code but no art.
 
@@ -775,6 +775,12 @@ doing the villain's errands, and an image makes that unmistakable. All are
 
 ## Tier 7: stars
 
+**Status: done.** All 8 images ship. `SystemPanel.jsx` shows the star as a
+3:1 banner (`.scene-banner.star-banner`) above "Spectral Class", built at
+768 px like the station banners. The crop sits at 35% from the top, because
+the art places the star above the centre of the viewport. A thumbnail would
+have hidden the white dwarf, which is a single point of light.
+
 `SystemPanel.jsx:259` shows each system's spectral class as text. There are
 117 stars but only 8 classes, so 8 images cover all of them. The image shows
 **the star as seen from a cockpit viewport**, coloured by its class, so a
@@ -802,13 +808,20 @@ The class is the first letter of the `type` field in `star-data.js`.
 
 ## Tier 8: achievements
 
+**Status: done.** All 6 badges ship. `AchievementsList.jsx` shows one
+badge per category, beside its heading, rather than one per achievement, which
+would repeat each badge four times. The badge's border shows the highest tier
+unlocked (bronze, silver, gold, then glowing phosphor green), and a category
+with nothing unlocked is greyed out. `AchievementToast.jsx` shows the badge
+with the border of the tier just unlocked.
+
 `AchievementsList.jsx` shows a ✓ beside unlocked achievements, and
 `AchievementToast.jsx` shows "Achievement Unlocked!" in text. There are 24
 achievements in 6 categories of 4 tiers each (`achievements-data.js`).
 
 Make **6 category badges, not 24**. The tier (1–4) is shown with CSS: a
-bronze, silver, gold or phosphor-green border, or a row of pips. Locked
-achievements show the badge greyed out. Painting 24 near-identical badges
+bronze, silver, gold or phosphor-green border, or a row of pips. A category
+with nothing unlocked shows its badge greyed out. Painting 24 near-identical badges
 wouldn't add fun.
 
 All are **icons**, paths `badge/<category>`. Use the icon prompt, but add

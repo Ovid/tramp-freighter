@@ -70,13 +70,25 @@ describe('Find Star lists systems, not stars', () => {
     expectSystems(labels);
   });
 
+  it('desktop list filters by typed text', () => {
+    const { container } = render(<CameraControls {...props} />);
+    fireEvent.click(container.querySelector('.camera-controls-toggle'));
+    fireEvent.click(container.querySelector('.custom-select-trigger'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter' }), {
+      target: { value: 'sir' },
+    });
+    expect(
+      screen.getAllByRole('option').map((o) => o.textContent.trim())
+    ).toEqual(['Sirius']);
+  });
+
   it('mobile', () => {
     mobile.isMobile = true;
     render(<CameraControls {...props} />);
 
-    const select = screen.getByRole('combobox', { name: /find star/i });
-    const labels = Array.from(select.querySelectorAll('option'))
-      .filter((o) => o.value !== '')
+    fireEvent.click(screen.getByRole('combobox', { name: /find star/i }));
+    const labels = screen
+      .getAllByRole('option')
       .map((o) => o.textContent.trim());
     expectSystems(labels);
   });
