@@ -13,6 +13,11 @@ const ENCOUNTER_FAILED_MESSAGE =
 // The trigger emits an untyped encounter that the resolvers read as a
 // specific kind (a PirateEncounter for combat), so it stays loose here
 /** @typedef {{type: string, encounter: *}} EncounterData */
+/**
+ * Why combat started other than by choice: a failed negotiation or a failed flee
+ * @typedef {{escalated: true, fleeAttemptFailed?: undefined}
+ *   | {escalated?: undefined, fleeAttemptFailed: true, hullDamage: number, description: string}} CombatContext
+ */
 
 /**
  * Orchestrates encounter state machine, buffering, and resolution logic.
@@ -39,9 +44,7 @@ export function useEncounterOrchestration(
   );
   const [encounterPhase, setEncounterPhase] = useState('initial');
   const [combatContext, setCombatContext] = useState(
-    /** @type {{escalated?: boolean, fleeAttemptFailed?: boolean, hullDamage?: number, description?: string}|null} */ (
-      null
-    )
+    /** @type {CombatContext|null} */ (null)
   );
 
   const lastHandledEncounter = useRef(/** @type {EncounterData|null} */ (null));

@@ -25,7 +25,7 @@ import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
  * @param {Object} props.outcome - The encounter outcome object
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
- * @param {Object} [props.encounter] - The resolved encounter, as
+ * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as
  *   `{ type, encounter }`, so the result shows who the player just faced
  */
 export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {

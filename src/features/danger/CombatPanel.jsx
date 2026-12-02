@@ -34,7 +34,7 @@ const COMBAT_EFFECT_KEYS = [
  * @param {Object} props.combat - The combat encounter object
  * @param {Callback} props.onChoice - Callback when player makes a choice
  * @param {Callback} props.onClose - Callback to close the panel
- * @param {Object} [props.fleeContext] - Set when combat follows a failed flee
+ * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({
   combat,

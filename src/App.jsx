@@ -91,8 +91,12 @@ export default function App({ devMode = false }) {
   const mainRef = useRef(/** @type {HTMLElement|null} */ (null));
 
   const [viewMode, setViewMode] = useState(VIEW_MODES.TITLE);
-  const [activePanel, setActivePanel] = useState(null);
-  const [activePanelNpcId, setActivePanelNpcId] = useState(null);
+  const [activePanel, setActivePanel] = useState(
+    /** @type {string|null} */ (null)
+  );
+  const [activePanelNpcId, setActivePanelNpcId] = useState(
+    /** @type {string|null} */ (null)
+  );
   const [showDevAdmin, setShowDevAdmin] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [viewingSystemId, setViewingSystemId] = useState(
@@ -201,9 +205,14 @@ export default function App({ devMode = false }) {
   useEffect(() => {
     if (!game || !showInfo) return;
 
+    /** @param {unknown} data */
     const handleCollected = (data) => {
+      // QuestManager emits {count, total}
+      const { count, total } = /** @type {{count: number, total: number}} */ (
+        data
+      );
       showInfo(
-        `Scanner: Exotic matter detected. Sample collected. [${data.count}/${data.total}]`
+        `Scanner: Exotic matter detected. Sample collected. [${count}/${total}]`
       );
     };
     const handleAlreadySampled = () => {
@@ -233,8 +242,13 @@ export default function App({ devMode = false }) {
 
   useEffect(() => {
     if (!game || !showInfo) return;
-    const handleSatisfaction = ({ reason }) =>
+    /** @param {unknown} data */
+    const handleSatisfaction = (data) => {
+      // MissionManager emits a reason from PASSENGER_MOOD_MESSAGES' keys
+      const { reason } =
+        /** @type {{reason: keyof typeof PASSENGER_MOOD_MESSAGES}} */ (data);
       showInfo(PASSENGER_MOOD_MESSAGES[reason]);
+    };
     game.subscribe(
       EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
       handleSatisfaction
@@ -251,6 +265,7 @@ export default function App({ devMode = false }) {
   // System Info should always be accessible, even when panels are open
   const showSystemPanel = viewingSystemId !== null;
 
+  /** @param {boolean} isNewGame */
   const handleStartGame = (isNewGame) => {
     if (isNewGame) {
       // Initialize new game
@@ -272,6 +287,7 @@ export default function App({ devMode = false }) {
     }
   };
 
+  /** @param {string} shipName */
   const handleShipNamed = (shipName) => {
     // Update ship name in game state
     game.updateShipName(shipName);
@@ -312,6 +328,10 @@ export default function App({ devMode = false }) {
     setViewingSystemId(null);
   };
 
+  /**
+   * @param {string} panelName
+   * @param {string|null} [npcId]
+   */
   const handleOpenPanel = (panelName, npcId = null) => {
     setActivePanel(panelName);
     setActivePanelNpcId(npcId);
@@ -340,6 +360,7 @@ export default function App({ devMode = false }) {
     }
   };
 
+  /** @param {number} systemId */
   const handleSystemSelected = (systemId) => {
     setViewingSystemId(systemId);
   };

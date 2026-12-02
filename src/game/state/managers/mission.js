@@ -291,7 +291,7 @@ export class MissionManager extends BaseManager {
 
   /**
    * @param {(passenger: Passenger) => number} deltaFor
-   * @param {string} reason
+   * @param {import('@game/state/game-state').PassengerSatisfactionEvent | 'happier' | 'less_happy'} reason
    */
   changeAllPassengerSatisfaction(deltaFor, reason) {
     const missions = this.capabilities.getOwnState();
