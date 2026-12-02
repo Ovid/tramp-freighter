@@ -33,6 +33,7 @@ const STRICT_PATHS = [
   'src/game/state/managers/refuel.js',
   'src/game/state/managers/repair.js',
   'src/game/state/managers/save-load.js',
+  'src/game/state/managers/ship.js',
   'src/game/state/managers/state.js',
   'src/game/state/managers/trading.js',
 ];
