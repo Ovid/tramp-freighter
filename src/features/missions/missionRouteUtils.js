@@ -23,8 +23,8 @@ export function formatRouteIndicator(routeData) {
  * travel time. Returns a warning object for display, or null when the
  * deadline is comfortably reachable.
  *
- * @param {number} totalDays - Estimated travel days from game.getRouteIndicator
- * @param {number} deadline - Mission deadline in days
+ * @param {number|undefined} totalDays - Estimated travel days from game.getRouteIndicator
+ * @param {number|undefined} deadline - Mission deadline in days
  * @param {number} [threshold] - Ratio above which the deadline is considered tight
  * @returns {{ level: string, text: string } | null}
  */

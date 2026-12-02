@@ -30,7 +30,11 @@ export function MissionCompleteNotifier() {
   // Re-read the completable set once per MISSIONS_CHANGED (a new missions
   // reference). Done during render rather than in an effect, so the modal
   // never shows a stale mission for a frame.
-  const [seenMissions, setSeenMissions] = useState(NOT_SEEN);
+  const [seenMissions, setSeenMissions] = useState(
+    /** @type {import('@game/state/game-state').MissionState | typeof NOT_SEEN} */ (
+      NOT_SEEN
+    )
+  );
   const [seenIds, setSeenIds] = useState(null);
   if (missions !== seenMissions) {
     const found = getCompletableMissions();

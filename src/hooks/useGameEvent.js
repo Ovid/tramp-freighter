@@ -24,8 +24,9 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  *
  * React Migration Spec: Requirements 5.2, 5.3, 5.4, 34.1, 34.2, 34.3, 34.4, 34.5
  *
- * @param {string} eventName - Event name from GameCoordinator.subscribers
- * @returns {any} Current state value from the event
+ * @template {string} K
+ * @param {K} eventName - Event name from GameCoordinator.subscribers
+ * @returns {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : any} Current state value from the event
  *
  * @example
  * function ResourceBar() {
@@ -40,7 +41,9 @@ export function useGameEvent(eventName) {
     () => createEventStore(game, eventName),
     [game, eventName]
   );
-  return useSyncExternalStore(store.subscribe, store.getSnapshot);
+  return /** @type {any} */ (
+    useSyncExternalStore(store.subscribe, store.getSnapshot)
+  );
 }
 
 /**

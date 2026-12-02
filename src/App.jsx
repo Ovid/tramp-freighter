@@ -95,7 +95,9 @@ export default function App({ devMode = false }) {
   const [activePanelNpcId, setActivePanelNpcId] = useState(null);
   const [showDevAdmin, setShowDevAdmin] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
-  const [viewingSystemId, setViewingSystemId] = useState(null);
+  const [viewingSystemId, setViewingSystemId] = useState(
+    /** @type {number|null} */ (null)
+  );
   const [activeNarrativeEvent, setActiveNarrativeEvent] = useState(null);
   const [lastHandledNarrative, setLastHandledNarrative] = useState(null);
   const [narrativeCount, setNarrativeCount] = useState(0);
