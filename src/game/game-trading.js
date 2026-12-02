@@ -1,6 +1,12 @@
 import { BASE_PRICES, COMMODITY_TYPES, ECONOMY_CONFIG } from './constants.js';
 import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
 
+// Lookups by a commodity name from saves or callers: a miss is undefined.
+/** @type {Record<string, number|undefined>} */
+const BASE_PRICE_BY_GOOD = BASE_PRICES;
+/** @type {Record<string, number|undefined>} */
+const TECH_BIAS_BY_GOOD = ECONOMY_CONFIG.TECH_BIASES;
+
 /**
  * TradingSystem - Handles commodity trading, price calculations, and cargo management
  */
@@ -8,10 +14,10 @@ export class TradingSystem {
   /**
    * Calculate prices for all commodities at a given system.
    *
-   * @param {Object} system - Star system object with id, x, y, z properties
+   * @param {import('@game/state/game-state').StarSystem} system - Star system object with id, x, y, z properties
    * @param {number} currentDay - Current game day for temporal price modifiers
-   * @param {Array} activeEvents - Active economic events affecting prices
-   * @param {Object} marketConditions - Market condition modifiers per system
+   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents - Active economic events affecting prices
+   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions - Market condition modifiers per system
    * @returns {Record<string, number>} Map of commodity type to integer price
    */
   static calculateSystemPrices(
@@ -56,7 +62,7 @@ export class TradingSystem {
     activeEvents = [],
     marketConditions = {}
   ) {
-    const basePrice = BASE_PRICES[goodType];
+    const basePrice = BASE_PRICE_BY_GOOD[goodType];
     if (basePrice === undefined) {
       throw new Error(`Unknown good type: ${goodType}`);
     }
@@ -97,6 +103,12 @@ export class TradingSystem {
     return Math.round(price);
   }
 
+  /**
+   * @param {number} systemId
+   * @param {string} goodType
+   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents
+   * @returns {number} The event's multiplier for the good, or 1.0 when none
+   */
   static getEventModifier(systemId, goodType, activeEvents) {
     if (!Array.isArray(activeEvents)) {
       return 1.0;
@@ -126,7 +138,7 @@ export class TradingSystem {
    * - Barnard's Star (~6 LY): TL ≈ 7.4
    * - Frontier (21+ LY): TL = 1.0
    *
-   * @param {Object} system - Star system with x, y, z coordinates
+   * @param {{x: number, y: number, z: number}} system - Star system with x, y, z coordinates
    * @returns {number} Technology level between 1.0 and 10.0
    */
   static calculateTechLevel(system) {
@@ -179,7 +191,7 @@ export class TradingSystem {
       );
     }
 
-    const bias = ECONOMY_CONFIG.TECH_BIASES[goodType];
+    const bias = TECH_BIAS_BY_GOOD[goodType];
     if (bias === undefined) {
       throw new Error(`Unknown good type: ${goodType}`);
     }
@@ -266,7 +278,7 @@ export class TradingSystem {
    *
    * @param {number} systemId - System identifier
    * @param {string} goodType - Commodity type
-   * @param {Object} marketConditions - Market conditions data structure: { [systemId]: { [goodType]: netQuantity } }
+   * @param {import('@game/state/game-state').WorldState['marketConditions']} marketConditions - Market conditions data structure: { [systemId]: { [goodType]: netQuantity } }
    * @returns {number} Local modifier between 0.25 and 2.0
    */
   static getLocalModifier(systemId, goodType, marketConditions) {
@@ -301,12 +313,15 @@ export class TradingSystem {
    * @returns {number} Galaxy max normal price (rounded integer)
    */
   static getGalaxyMaxNormalPrice(goodType) {
-    const basePrice = BASE_PRICES[goodType];
+    const basePrice = BASE_PRICE_BY_GOOD[goodType];
     if (basePrice === undefined) {
       throw new Error(`Unknown good type: ${goodType}`);
     }
 
-    const bias = ECONOMY_CONFIG.TECH_BIASES[goodType];
+    const bias = TECH_BIAS_BY_GOOD[goodType];
+    if (bias === undefined) {
+      throw new Error(`Unknown good type: ${goodType}`);
+    }
     // Worst-case tech level: frontier (1.0) for positive bias, core (10.0) for negative bias
     const worstTechLevel =
       bias > 0 ? ECONOMY_CONFIG.MIN_TECH_LEVEL : ECONOMY_CONFIG.MAX_TECH_LEVEL;
@@ -330,6 +345,13 @@ export class TradingSystem {
     return Math.ceil(maxNormal * ECONOMY_CONFIG.EVENT_PREMIUM);
   }
 
+  /**
+   * @param {number} credits
+   * @param {number} cargoSpace
+   * @param {number} quantity
+   * @param {number} price
+   * @returns {{ valid: boolean, reason?: string }}
+   */
   static validatePurchase(credits, cargoSpace, quantity, price) {
     const totalCost = quantity * price;
 
@@ -350,6 +372,12 @@ export class TradingSystem {
     return { valid: true };
   }
 
+  /**
+   * @param {import('@game/state/game-state').CargoStack[]} cargo
+   * @param {number} stackIndex
+   * @param {number} quantity
+   * @returns {{ valid: boolean, reason?: string }}
+   */
   static validateSale(cargo, stackIndex, quantity) {
     if (!Array.isArray(cargo) || stackIndex < 0 || stackIndex >= cargo.length) {
       return {
@@ -389,14 +417,14 @@ export class TradingSystem {
    * Feature: ship-personality, Property 6: Cargo Purchase Metadata Completeness
    * Validates: Requirements 5.6
    *
-   * @param {Array} cargo - Current cargo array
+   * @param {import('@game/state/game-state').CargoStack[]} cargo - Current cargo array
    * @param {string} goodType - Commodity type
    * @param {number} quantity - Quantity purchased
    * @param {number} price - Price per unit
    * @param {number} systemId - System ID where purchased
    * @param {string} systemName - System name where purchased
    * @param {number} day - Game day when purchased
-   * @returns {Array} Updated cargo array
+   * @returns {import('@game/state/game-state').CargoStack[]} Updated cargo array
    */
   static recordCargoPurchase(
     cargo,
@@ -442,6 +470,11 @@ export class TradingSystem {
   /**
    * Removes stack entirely if quantity reaches zero. Returns a new hold and a
    * new stack: holds in state have been announced, and subscribers keep them.
+   *
+   * @param {import('@game/state/game-state').CargoStack[]} cargo
+   * @param {number} stackIndex
+   * @param {number} quantity
+   * @returns {import('@game/state/game-state').CargoStack[]}
    */
   static removeFromCargoStack(cargo, stackIndex, quantity) {
     const remaining = cargo[stackIndex].qty - quantity;
