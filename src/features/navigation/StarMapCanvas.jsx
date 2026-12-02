@@ -57,11 +57,11 @@ const _keyboardSpherical = new THREE.Spherical();
  * @property {Callback} [onSystemDeselected]
  * @property {Callback} [onStarmapMethodsReady]
  */
+/** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
 /**
- * three.js has no type declarations installed, so its objects stay untyped
- * @typedef {{scene: *, camera: *, renderer: *, controls: *, lights: *,
- *   animationSystem: JumpAnimationSystem, sectorBoundary: *, stars: *,
- *   selection: *}} StarmapScene
+ * @typedef {Omit<ReturnType<typeof initScene>, 'starfield'|'wormholes'> & {
+ *   animationSystem: JumpAnimationSystem,
+ *   selection: ReturnType<typeof createStarSelection>}} StarmapScene
  */
 export const StarMapCanvas = forwardRef(
   function StarMapCanvas(/** @type {StarMapCanvasProps} */ props, ref) {
@@ -202,7 +202,12 @@ export const StarMapCanvas = forwardRef(
 
         // Dispose scene children (geometries, materials, textures)
         if (scene) {
-          scene.traverse((object) => {
+          scene.traverse((node) => {
+            // Meshes, lines, points and sprites carry these; other nodes have neither
+            const object =
+              /** @type {import('three').Object3D & {geometry?: import('three').BufferGeometry, material?: DisposableMaterial|DisposableMaterial[]}} */ (
+                node
+              );
             if (object.geometry) {
               object.geometry.dispose();
             }
@@ -236,6 +241,7 @@ export const StarMapCanvas = forwardRef(
           width: window.innerWidth,
           height: window.innerHeight,
         };
+        /** @type {Array<import('@game/engine/stars.js').StarObject|null>} */
         const pinnedStars = [null, null];
 
         // Append renderer to container

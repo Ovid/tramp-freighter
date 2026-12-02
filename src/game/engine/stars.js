@@ -13,12 +13,32 @@ import { getStarVisuals } from '@game/utils/star-visuals.js';
 
 import { declutterLabels } from './starmap-math.js';
 
+/**
+ * A star on the map. selectStar sets selectionRing and originalMaterial;
+ * updateLabels sets labelBox.
+ * @typedef {object} StarObject
+ * @property {import('@game/state/game-state').StarSystem} data
+ * @property {THREE.Sprite} sprite
+ * @property {THREE.Sprite} label
+ * @property {THREE.Sprite|null} selectionRing
+ * @property {THREE.Vector3} position
+ * @property {number} originalColor
+ * @property {ReturnType<typeof getStarVisuals>} visualProperties
+ * @property {THREE.SpriteMaterial} [originalMaterial]
+ * @property {LabelBox} [labelBox]
+ */
+/** @typedef {import('./starmap-math.js').LabelRect & {star: StarObject}} LabelBox */
+
 // Shared texture and material caches to reduce GPU memory usage
+/** @type {THREE.CanvasTexture|null} */
 let sharedStarTexture = null;
+/** @type {Map<number, THREE.SpriteMaterial>} */
 const starMaterials = new Map();
 
 // Shared reticle texture and material for selection rings
+/** @type {THREE.CanvasTexture|null} */
 let sharedReticleTexture = null;
+/** @type {THREE.SpriteMaterial|null} */
 let sharedReticleMaterial = null;
 
 /**
@@ -125,10 +145,11 @@ function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
  * astronomically accurate properties from getStarVisuals().
  *
  * @param {THREE.Scene} scene - The scene to add stars to
- * @param {Array} starData - Array of star system data
- * @returns {Array} Array of star objects
+ * @param {import('@game/state/game-state').StarSystem[]} starData - Array of star system data
+ * @returns {StarObject[]} Array of star objects
  */
 export function createStarSystems(scene, starData) {
+  /** @type {StarObject[]} */
   const stars = [];
 
   // Texture creation is expensive; cache and reuse across all star sprites
@@ -360,17 +381,18 @@ function calculateLabelOpacity(distance) {
 // Reused every frame to avoid allocation
 const _tempLabelDistance = new THREE.Vector3();
 const _labelNdc = new THREE.Vector3();
+/** @type {LabelBox[]} */
 const _labelBoxes = [];
 
 /**
  * Keep labels a fixed height on screen, fade them with distance, hide those
  * so close to the camera that they would cover the wormhole lanes, and hide
  * those that would overlap a nearer or pinned label (see declutterLabels).
- * @param {Array} stars - Array of star objects
+ * @param {StarObject[]} stars - Array of star objects
  * @param {THREE.PerspectiveCamera} camera - The camera
  * @param {number} unitsPerPx - Sprite scale per CSS px (see pxToSpriteScale)
  * @param {{width: number, height: number}} viewport - Canvas size in CSS px
- * @param {Array} [pinnedStars] - Stars whose labels beat unpinned ones in declutter
+ * @param {Array<StarObject|null>} [pinnedStars] - Stars whose labels beat unpinned ones in declutter
  *   and never fade; still hidden within hideDistance (null entries ignored)
  */
 export function updateLabels(
@@ -403,7 +425,11 @@ export function updateLabels(
     star.label.material.opacity = pinned
       ? LABEL_CONFIG.maxOpacity
       : calculateLabelOpacity(distance);
-    const canvas = star.label.material.map.image;
+    const labelTexture = star.label.material.map;
+    if (!labelTexture) {
+      throw new Error(`Label for ${star.data.name} has no texture`);
+    }
+    const canvas = labelTexture.image;
     const aspect = canvas.width / canvas.height;
     star.label.scale.set(height * aspect, height, 1);
 
@@ -414,7 +440,16 @@ export function updateLabels(
     const bottom = sy + LABEL_CONFIG.anchorCenterY * heightPx;
 
     // One box per star, created once
-    const box = (star.labelBox ??= { star });
+    const box = (star.labelBox ??= {
+      star,
+      x0: 0,
+      y0: 0,
+      x1: 0,
+      y1: 0,
+      depth: 0,
+      pinned: false,
+      visible: false,
+    });
     box.x0 = sx - halfWidthPx + inset;
     box.x1 = sx + halfWidthPx - inset;
     box.y0 = bottom - heightPx + inset;

@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 
 const STRICT_PATHS = [
+  'src/game/engine/',
   'src/game/event-conditions.js',
   'src/game/game-dialogue.js',
   'src/game/game-events.js',

@@ -2,10 +2,16 @@ import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/constants.js';
 
 import { createSelectionRing } from './stars.js';
 
+/** @typedef {import('./stars.js').StarObject} StarObject */
+
 const TWO_PI = 2 * Math.PI;
 
 // Sprite rotation is a float32 shader uniform: an unwrapped wall-clock angle
 // (~1e8 rad) breaks sin/cos on the GPU and the sprite disappears
+/**
+ * @param {number} angle - Radians
+ * @returns {number} The same angle in [0, 2π)
+ */
 function wrapAngle(angle) {
   return ((angle % TWO_PI) + TWO_PI) % TWO_PI;
 }
@@ -16,9 +22,13 @@ function wrapAngle(angle) {
  * stars and disposed materials can't leak into the next one.
  */
 export function createStarSelection() {
+  /** @type {StarObject|null} */
   let selectedStar = null;
+  /** @type {import('three').Sprite|null} */
   let currentSystemIndicator = null;
+  /** @type {StarObject|null} */
   let currentSystemStar = null;
+  /** @type {import('three').SpriteMaterial|null} */
   let currentSystemMaterial = null;
 
   /**
@@ -44,7 +54,7 @@ export function createStarSelection() {
 
   /**
    * Select a star and show targeting reticle
-   * @param {Object} star - The star to select
+   * @param {StarObject} star - The star to select
    * @param {import('three').Scene} scene - The scene
    * @param {import('three').PerspectiveCamera} [_camera] - Unused: the reticle is a sprite, so it always faces the camera
    */
@@ -88,9 +98,9 @@ export function createStarSelection() {
    * Update the current system indicator to show player's location
    * @param {import('three').Scene} scene - The scene
    * @param {import('three').PerspectiveCamera} camera - The camera
-   * @param {Array} stars - Array of star objects
+   * @param {StarObject[]} stars - Array of star objects
    * @param {number} currentSystemId - The current system ID
-   * @returns {Object|null} The current system indicator
+   * @returns {import('three').Sprite|null} The current system indicator
    */
   function updateCurrentSystemIndicator(scene, camera, stars, currentSystemId) {
     const currentStar = stars.find((star) => star.data.id === currentSystemId);

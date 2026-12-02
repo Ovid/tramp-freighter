@@ -7,7 +7,17 @@ import {
 } from '@game/constants.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
+/**
+ * @typedef {object} WormholeConnection
+ * @property {number} systemId1
+ * @property {number} systemId2
+ * @property {THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>} line
+ * @property {import('./stars.js').StarObject} star1
+ * @property {import('./stars.js').StarObject} star2
+ */
+
 // The live star map's connections, recoloured as fuel and location change
+/** @type {WormholeConnection[]} */
 const wormholeConnections = [];
 
 /**
@@ -30,9 +40,9 @@ export function determineConnectionColor(currentFuel, fuelCost) {
 /**
  * Create wormhole connection lines with dynamic fuel-based coloring
  * @param {THREE.Scene} scene - The scene to add lines to
- * @param {Array} connections - Array of wormhole connections
- * @param {Array} starObjects - Array of star objects
- * @returns {Array} Array of wormhole connection data
+ * @param {import('@game/state/game-state').Wormhole[]} connections - Array of wormhole connections
+ * @param {import('./stars.js').StarObject[]} starObjects - Array of star objects
+ * @returns {WormholeConnection[]} Array of wormhole connection data
  */
 export function createWormholeLines(scene, connections, starObjects) {
   // Each star map mount builds a new scene; entries from an earlier one point
@@ -135,7 +145,7 @@ export function createWormholeLines(scene, connections, starObjects) {
  * Colours come from the game's own jump preview, so engine wear, quirks,
  * upgrades and damage colour the line exactly as the jump will be judged.
  *
- * @param {Object} game - The game coordinator
+ * @param {Pick<import('@game/state/game-coordinator.js').GameCoordinator, 'previewJump'|'getCurrentSystem'|'getShip'>|null|undefined} game - The game coordinator
  */
 export function updateConnectionColors(game) {
   if (!game?.previewJump) {

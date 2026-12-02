@@ -6,6 +6,10 @@ import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/constants.js';
  * OrbitControls still fires `click` after a drag. Comparing the click
  * position with the pointerdown position tells a drag from a click.
  * `down.pointerType` comes from pointerdown; Safari's click has none.
+ *
+ * @param {{x: number, y: number, pointerType?: string}|null|undefined} down
+ * @param {{x: number, y: number}} up
+ * @returns {boolean}
  */
 export function isDrag(down, up) {
   if (!down) return false;
@@ -16,7 +20,11 @@ export function isDrag(down, up) {
   return Math.hypot(up.x - down.x, up.y - down.y) > threshold;
 }
 
-/** Fingertips need a bigger target than a mouse pointer. */
+/**
+ * Fingertips need a bigger target than a mouse pointer.
+ * @param {string|undefined} pointerType
+ * @returns {number}
+ */
 export function minPickRadiusFor(pointerType) {
   return pointerType === 'touch'
     ? STARMAP_CONFIG.MIN_PICK_RADIUS_TOUCH_PX
@@ -25,13 +33,23 @@ export function minPickRadiusFor(pointerType) {
 
 const DEG_TO_RAD = THREE.MathUtils.DEG2RAD;
 
-/** Rotation for one frame. Frame time is capped so rotation stays smooth. */
+/**
+ * Rotation for one frame. Frame time is capped so rotation stays smooth.
+ * @param {number} speedDegPerSec
+ * @param {number} dtSec
+ * @returns {number} Radians
+ */
 export function rotationAngle(speedDegPerSec, dtSec) {
   const dt = Math.min(Math.max(dtSec, 0), STARMAP_CONFIG.MAX_FRAME_DT_SEC);
   return speedDegPerSec * dt * DEG_TO_RAD;
 }
 
-/** null/undefined means "player never chose": default, or 0 for reduced motion. */
+/**
+ * null/undefined means "player never chose": default, or 0 for reduced motion.
+ * @param {number|null|undefined} preference
+ * @param {boolean} reducedMotion
+ * @returns {number}
+ */
 export function resolveAutoRotationSpeed(preference, reducedMotion) {
   if (preference !== null && preference !== undefined) return preference;
   return reducedMotion ? 0 : VISUAL_CONFIG.autoRotationDefaultSpeed;
@@ -40,18 +58,33 @@ export function resolveAutoRotationSpeed(preference, reducedMotion) {
 /**
  * A sizeAttenuation:false sprite's scale is a fraction of viewport height,
  * so a fixed pixel size needs the viewport height and field of view.
+ * @param {number} px
+ * @param {number} fovDeg
+ * @param {number} viewportHeightPx
+ * @returns {number}
  */
 export function pxToSpriteScale(px, fovDeg, viewportHeightPx) {
   return (px * 2 * Math.tan((fovDeg * DEG_TO_RAD) / 2)) / viewportHeightPx;
 }
 
+/**
+ * A label's screen rect; declutterLabels writes `visible`.
+ * @typedef {{x0: number, y0: number, x1: number, y1: number, depth: number, pinned: boolean, visible: boolean}} LabelRect
+ */
+
 // Reused so per-frame decluttering doesn't allocate
+/** @type {LabelRect[]} */
 const _kept = [];
 
+/**
+ * @param {LabelRect} a
+ * @param {LabelRect} b
+ */
 function byClaimOrder(a, b) {
-  return b.pinned - a.pinned || a.depth - b.depth;
+  return Number(b.pinned) - Number(a.pinned) || a.depth - b.depth;
 }
 
+/** @param {LabelRect} b */
 function overlapsKept(b) {
   for (const k of _kept) {
     if (b.x0 < k.x1 && k.x0 < b.x1 && b.y0 < k.y1 && k.y0 < b.y1) return true;
@@ -65,6 +98,8 @@ function overlapsKept(b) {
  * then nearer ones. Boxes are screen rects {x0, y0, x1, y1, depth, pinned};
  * `visible` is written on each. Sorts `boxes` in place.
  * ponytail: O(n²) overlap scan; fine for ~100 labels, use a grid if that grows.
+ *
+ * @param {LabelRect[]} boxes
  */
 export function declutterLabels(boxes) {
   boxes.sort(byClaimOrder);
@@ -86,8 +121,10 @@ const _ndc = new THREE.Vector3();
  *
  * x, y are CSS px relative to the canvas; width/height are the canvas CSS size.
  *
- * @param {{x: number, y: number, width: number, height: number, camera: Object,
- *   stars: Array<Object>, minRadiusPx?: number}} args
+ * @template {{position: THREE.Vector3, sprite: THREE.Sprite}} S
+ * @param {{x: number, y: number, width: number, height: number,
+ *   camera: THREE.PerspectiveCamera, stars: S[], minRadiusPx?: number}} args
+ * @returns {S|null} The star hit, or null
  */
 export function pickStar({
   x,
@@ -100,6 +137,7 @@ export function pickStar({
 }) {
   camera.updateMatrixWorld();
   const tanHalfFov = Math.tan((camera.fov * DEG_TO_RAD) / 2);
+  /** @type {S|null} */
   let best = null;
   let bestDistance = Infinity;
 
