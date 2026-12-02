@@ -297,7 +297,7 @@ export class NavigationManager extends BaseManager {
   /**
    * Get current system data
    *
-   * @returns {Object} Current system object with id, name, coordinates, etc.
+   * @returns {import('@game/state/game-state').StarSystem} Current system
    * @throws {Error} If called before game initialization or system not found
    */
   getCurrentSystem() {

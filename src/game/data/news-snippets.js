@@ -59,7 +59,7 @@ export const NEWS_SNIPPETS = [
  * play a chain that exists only for this broadcast.
  *
  * @param {import('@game/utils/seeded-random.js').SeededRandom} rng
- * @returns {Object} Content for the first step
+ * @returns {Record<string, unknown>} Content for the first step
  */
 export function buildNewsBroadcast(rng) {
   const pool = [...NEWS_SNIPPETS];

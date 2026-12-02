@@ -711,7 +711,8 @@ export class ShipManager extends BaseManager {
    * the hold in state: subscribers keep the hold they were announced.
    *
    * @param {CargoStack[]} cargoArray - Target cargo array
-   * @param {CargoStack} sourceStack - Source cargo stack
+   * @param {Omit<CargoStack, 'qty'>} sourceStack - Source cargo stack; its
+   *   qty, if any, is ignored
    * @param {number} qty - Quantity to add
    */
   addToCargoArray(cargoArray, sourceStack, qty) {

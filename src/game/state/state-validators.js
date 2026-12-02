@@ -255,7 +255,7 @@ export function applyMigrations(state) {
  * The mission state a new game starts with. New games, defaulted saves and
  * migrated saves all build missions from here so their shapes cannot drift.
  *
- * @returns {Object} Fresh mission state
+ * @returns {import('@game/state/game-state').MissionState} Fresh mission state
  */
 export function createDefaultMissionState() {
   return {

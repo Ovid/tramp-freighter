@@ -52,7 +52,7 @@ export class EventEngineManager extends BaseManager {
   /**
    * Look up an event by ID (used for chain resolution).
    * @param {string} id - Event ID
-   * @returns {Object|null} Event definition or null
+   * @returns {EventDefinition|null} Event definition or null
    */
   getEventById(id) {
     return this.events.find((e) => e.id === id) || null;
@@ -167,7 +167,7 @@ export class EventEngineManager extends BaseManager {
 
   /**
    * Get all narrative flags.
-   * @returns {Object} Current narrative flags object
+   * @returns {Record<string, boolean>} Current narrative flags object
    */
   getFlags() {
     return this.capabilities.getOwnState()?.flags ?? {};

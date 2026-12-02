@@ -75,7 +75,7 @@ export class MissionManager extends BaseManager {
 
   /**
    * @param {Mission} mission - A mission from the board
-   * @returns {{success: boolean, reason?: string|null}}
+   * @returns {{success: false, reason: string|null} | {success: true}}
    */
   acceptMission(mission) {
     const validation = this.validateAcceptMission(mission);

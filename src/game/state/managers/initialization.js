@@ -50,7 +50,7 @@ export class InitializationManager {
    * - NPC and dialogue state
    * - Game metadata
    *
-   * @returns {Object} Complete initial game state
+   * @returns {import('@game/state/game-state').GameState} Complete initial game state
    */
   createInitialState(gameSeed = now().toString()) {
     // Validate dialogue trees and constants during game initialization
@@ -82,7 +82,7 @@ export class InitializationManager {
   /**
    * Initialize player state with default values
    *
-   * @returns {Object} Player state object
+   * @returns {import('@game/state/game-state').PlayerState}
    */
   initializePlayerState() {
     return {
@@ -112,7 +112,7 @@ export class InitializationManager {
   /**
    * Initialize ship state with default values and random quirks
    *
-   * @returns {Object} Ship state object
+   * @returns {import('@game/state/game-state').ShipState}
    */
   initializeShipState(gameSeed = now().toString()) {
     // Assign quirks using a seeded RNG so the same seed always produces the same ship
@@ -166,7 +166,7 @@ export class InitializationManager {
   /**
    * Initialize world state with Sol system data
    *
-   * @returns {Object} World state object
+   * @returns {import('@game/state/game-state').WorldState}
    */
   initializeWorldState() {
     // Calculate all Sol prices for price knowledge initialization
@@ -213,7 +213,7 @@ export class InitializationManager {
   /**
    * Initialize NPC state (empty at game start)
    *
-   * @returns {Object} Empty NPC state object
+   * @returns {Record<string, import('@game/state/game-state').NPCState>}
    */
   initializeNPCState() {
     return {};
@@ -222,7 +222,7 @@ export class InitializationManager {
   /**
    * Initialize dialogue state (inactive at game start)
    *
-   * @returns {Object} Dialogue state object
+   * @returns {import('@game/state/game-state').DialogueState}
    */
   initializeDialogueState() {
     return createDefaultDialogueState();
@@ -231,7 +231,7 @@ export class InitializationManager {
   /**
    * Initialize mission state (empty at game start)
    *
-   * @returns {Object} Mission state object
+   * @returns {import('@game/state/game-state').MissionState}
    */
   initializeMissionState() {
     return createDefaultMissionState();
@@ -240,7 +240,7 @@ export class InitializationManager {
   /**
    * Initialize game metadata
    *
-   * @returns {Object} Meta state object
+   * @returns {import('@game/state/game-state').GameState['meta']}
    */
   initializeMetaState() {
     return {

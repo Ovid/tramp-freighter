@@ -474,7 +474,7 @@
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').Mission[]} getActiveMissions
- * @property {(mission: import('@game/state/game-state').Mission) => {success: boolean, reason?: string|null}} acceptMission
+ * @property {(mission: import('@game/state/game-state').Mission) => {success: false, reason: string|null} | {success: true}} acceptMission
  * @property {function(string, string): {discount: number, npcName: string|null}} getServiceDiscount
  *   Delegates to NPCManager
  *
@@ -571,7 +571,7 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
- * @property {(id: string) => import('@game/state/game-state').EventDefinition|undefined} getEventById
+ * @property {(id: string) => import('@game/state/game-state').EventDefinition|null} getEventById
  *   Delegates to EventEngineManager
  * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculatePirateEncounterChance
  *   Delegates to DangerManager

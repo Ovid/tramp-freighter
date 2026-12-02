@@ -18,7 +18,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Returns the whole game state as a read-only view (GameCoordinator.getState).
-   * @returns {Object|null}
+   * @returns {import('@game/state/game-state').GameState|null}
    */
   getState() {
     return this.capabilities.getState();
