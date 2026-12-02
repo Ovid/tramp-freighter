@@ -105,17 +105,17 @@ describe('CombatManager coverage', () => {
       expect(result.success).toBe(true);
     });
 
-    it('applies efficient_drive bonus', () => {
+    it('applies efficient_drive penalty', () => {
       const gameState = makeGameState({
         ship: { quirks: [], upgrades: ['efficient_drive'] },
       });
-      // With efficient_drive: base 0.7 + 0.1 = 0.8
+      // With efficient_drive: base 0.7 - 0.1 = 0.6
       const result = manager.resolveEvasiveManeuvers(
         encounter,
         gameState,
-        0.75
+        0.65
       );
-      expect(result.success).toBe(true);
+      expect(result.success).toBe(false);
     });
 
     it('applies encounter strength modifier', () => {

@@ -317,7 +317,7 @@ export const SHIP_CONFIG = {
       description: 'Reduces fuel consumption by 20%',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
-        evasiveChance: 0.1,
+        evasiveChance: -0.1, // Tuned for economy, not bursts of speed
       },
       tradeoff: 'Optimized for efficiency, not speed.',
     },

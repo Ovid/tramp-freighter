@@ -37,4 +37,15 @@ describe('upgrade tradeoffs', () => {
       })
     );
   });
+
+  it('Efficient Drive lowers evasive odds: efficiency, not speed', () => {
+    const odds = ship(['efficient_drive']).getCombatOdds({}).evasive;
+    expect(odds.finalChance).toBeLessThan(COMBAT_CONFIG.EVASIVE.BASE_CHANCE);
+    expect(odds.modifiers).toContainEqual(
+      expect.objectContaining({
+        name: 'Efficient Drive System Upgrade',
+        type: 'penalty',
+      })
+    );
+  });
 });
