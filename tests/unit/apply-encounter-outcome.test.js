@@ -68,6 +68,38 @@ describe('applyEncounterOutcome', () => {
     });
   });
 
+  describe('job cargo and percentage loss', () => {
+    const jobStack = {
+      good: 'prohibited_tech',
+      qty: 7,
+      buyPrice: 0,
+      missionId: 'job_1',
+    };
+
+    it('spares job stacks and takes its share of trade stacks', () => {
+      gsm.updateCargo([
+        { good: 'food', qty: 10, buyPrice: 50 },
+        { ...jobStack },
+      ]);
+
+      gsm.applyEncounterOutcome({ costs: { cargoPercent: 20 } });
+
+      const cargo = gsm.state.ship.cargo;
+      expect(cargo.find((c) => c.good === 'food').qty).toBe(8);
+      expect(cargo.find((c) => c.missionId === 'job_1').qty).toBe(7);
+    });
+
+    it('takes its share of job stacks when the cost opts in', () => {
+      gsm.updateCargo([{ ...jobStack }]);
+
+      gsm.applyEncounterOutcome({
+        costs: { cargoPercent: 50, includeJobCargo: true },
+      });
+
+      expect(gsm.state.ship.cargo[0].qty).toBe(4);
+    });
+  });
+
   describe('full cargo loss', () => {
     it('clears all cargo when cargoLoss is true', () => {
       gsm.updateCargo([

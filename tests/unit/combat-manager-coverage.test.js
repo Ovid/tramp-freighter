@@ -66,6 +66,10 @@ describe('CombatManager coverage', () => {
       const result = manager.resolveDumpCargo();
       expect(result.rewards).toEqual({});
     });
+
+    it('jettisons job cargo too', () => {
+      expect(manager.resolveDumpCargo().costs.includeJobCargo).toBe(true);
+    });
   });
 
   describe('resolveEvasiveManeuvers', () => {

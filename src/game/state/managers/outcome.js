@@ -137,10 +137,11 @@ export class OutcomeManager extends BaseManager {
       const percent = costs.cargoPercent;
       caps.updateCargo(
         state.ship.cargo
-          .map((item) => ({
-            ...item,
-            qty: item.qty - percentLossUnits(item.qty, percent),
-          }))
+          .map((item) =>
+            item.missionId && !costs.includeJobCargo
+              ? item
+              : { ...item, qty: item.qty - percentLossUnits(item.qty, percent) }
+          )
           .filter((item) => item.qty > 0)
       );
     }
