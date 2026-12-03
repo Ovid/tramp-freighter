@@ -576,29 +576,6 @@ Possible fix: rename the keys to `WARM` and `COLD` (and their uses in
 
 Found during pushback on `docs/plans/2026-12-01-npc-services.md` on 2026-12-01.
 
-## Restricted-goods sale price and sale gating are never used
-
-`TradingManager.calculateSellPrice` (the premium for selling a good that is
-restricted elsewhere) and `TradingManager.canSellGood` (selling restricted
-goods only with a black market contact) in
-`src/game/state/managers/trading.js` are called only by tests
-(`trading-restricted-goods.test.js`, `trading-manager-coverage.test.js`,
-`restricted-goods-premium-pricing.property.test.js`). `sellGood` pays the plain
-market price and never checks restrictions, and the trade panel only shows a
-"Restricted" badge. So in play, restricted goods sell anywhere at the normal
-price, with no premium and no gate, while the tests make the rules look
-implemented.
-
-Possible fix: decide whether the premium and the gate are wanted. If they
-are, apply them inside `getSalePrice` / `validateSell` (from the NPC services
-work) so the panel and the sale agree. If not, delete the helpers and their
-tests.
-
-Found during pushback on `docs/plans/2026-12-01-npc-services.md`.
-
-Seen in play: sold 50 medicine at L 789-6 (restricted there) and electronics at Sol and Alpha Centauri (restricted
-there) at the full market price, and bought electronics at Sol while restricted, with no warning. Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## Notifications cover the station panel's title
 
 On a desktop viewport (about 1288px wide), a toast such as "Docking fee ₡23
@@ -1125,19 +1102,5 @@ a hidden compartment shows a "thorough" inspection. Severity is display-only
 outcome.
 
 Possible fix: use `countRestrictedGoods` for the zone and system.
-
-Found during rethink of the customs/pirate reputation balance, 2026-12-03.
-
-## Black-market sale code is dead
-
-`TradingManager.calculateSellPrice` and `canSellGood` (`trading.js` ~600-643)
-are called only from tests. `RESTRICTED_GOODS_CONFIG.BLACK_MARKET_MULTIPLIER`
-and `CONFISCATION_RISK` (`constants.js` ~1740-1745) are never read. Live sales
-(`sellGood` → `getStackSalePrice`) use the plain market price, so restricted
-goods carry only risk (inspection odds, fines) and no premium.
-`calculateSellPrice` also returns an unrounded float (`basePrice * 1.5`).
-
-Possible fix: wire it into the sell path (see the reputation-balance design)
-or delete it.
 
 Found during rethink of the customs/pirate reputation balance, 2026-12-03.

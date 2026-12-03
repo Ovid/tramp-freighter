@@ -476,8 +476,6 @@ export const FACTION_CONFIG = {
 ```javascript
 export const RESTRICTED_GOODS_CONFIG = {
   // Zone-based restrictions using existing commodities
-  // Restricted goods can only be sold legally in zones where they're NOT restricted
-  // In restricted zones, they can only be sold via black market contacts or hidden cargo
   ZONE_RESTRICTIONS: {
     safe: ['electronics'],      // High-tech goods restricted in core systems (military tech concerns)
     contested: ['medicine'],    // Medical supplies restricted in contested zones (hoarding prevention)
@@ -486,17 +484,12 @@ export const RESTRICTED_GOODS_CONFIG = {
   
   // Core systems (Sol, Alpha Centauri) have additional restrictions
   CORE_SYSTEM_RESTRICTED: ['parts'],  // Manufactured parts restricted to protect local industry
-  
-  // Premium price multiplier when selling restricted goods legally (in non-restricted zones)
-  PREMIUM_MULTIPLIER: 1.5,
-  
-  // Black market price multiplier (selling restricted goods in restricted zones via contacts)
-  BLACK_MARKET_MULTIPLIER: 2.0,
-  
-  // Penalty multiplier for attempting to sell restricted goods without contacts
-  CONFISCATION_RISK: 0.25  // 25% chance goods are confiscated if caught selling illegally
 };
 ```
+
+Restricted goods sell at the normal market price everywhere. Fence sales and
+their markup are configured in `BLACK_MARKET_CONFIG`; see
+`docs/plans/2026-12-03-black-market-fence-design.md`.
 
 ## Correctness Properties
 
@@ -592,11 +585,11 @@ export const RESTRICTED_GOODS_CONFIG = {
 
 **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5**
 
-### Property 16: Restricted Goods Premium Pricing
+### Property 16: Restricted Goods Fence Sales
 
-*For any* restricted good sold in a zone where it is NOT restricted, the sell price SHALL be multiplied by the PREMIUM_MULTIPLIER (1.5x); and *for any* restricted good in a zone where it IS restricted, normal trade SHALL be blocked unless the player has black market contacts.
+*For any* good restricted at the current station and bought at another system, when the player's outlaw standing is above 0, a fence SHALL pay the normal sale price times a markup of 1.2x to 2.0x by outlaw standing, never less than the normal sale price, and each fence sale SHALL cost one authority standing per 5 units, rounded up. The earlier 1.5x premium for selling restricted goods where they are legal was removed: it made contraband profitable without any outlaw standing.
 
-**Validates: Requirements 11.10, 11.11**
+**Validates: Requirements 11.10, 11.12**
 
 ## Error Handling
 

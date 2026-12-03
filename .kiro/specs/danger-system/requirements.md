@@ -219,9 +219,9 @@ The Danger System adds tension and risk to space travel through pirate encounter
 7. WHEN inspecting for hidden cargo, THE System SHALL have a base 10% chance to discover hidden compartments
 8. WHEN system security level is higher, THE System SHALL increase hidden cargo discovery chance
 9. WHEN hidden cargo is discovered, THE System SHALL impose severe penalties (₡2,000 fine, -20 authority reputation)
-10. WHEN selling restricted goods in systems where they are legal, THE System SHALL allow premium prices
+10. WHEN selling restricted goods in systems where they are legal, THE System SHALL pay the normal market price
 11. WHEN attempting to sell restricted goods in systems where they are illegal, THE System SHALL prevent normal trade
-12. WHEN the player has black market contacts or special NPCs, THE System SHALL allow selling restricted goods in prohibited systems
+12. WHEN the player has outlaw standing above 0 and sells a good restricted at the current station that was bought at another system, THE System SHALL offer a fence sale at a markup of 1.2x to 2.0x by outlaw standing, costing one authority standing per 5 units, rounded up
 
 ### Requirement 12: Risk Communication
 

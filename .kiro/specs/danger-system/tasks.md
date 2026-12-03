@@ -227,6 +227,7 @@ This implementation plan breaks down the Danger System into incremental tasks th
     - Block normal trade for restricted goods in restricted zones
     - Allow trade if player has black market contacts (NPC benefit)
     - _Requirements: 11.11, 11.12_
+  - Note: the premium and black-market pricing above were later replaced by fence sales (`docs/plans/2026-12-03-black-market-fence-design.md`); `calculateSellPrice` and `canSellGood` were deleted.
 
 - [x] 16. Integrate DangerManager with GameStateManager (TDD)
   - [x] 16.1 RED: Write property test for state persistence round-trip
