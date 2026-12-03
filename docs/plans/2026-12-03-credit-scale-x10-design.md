@@ -75,10 +75,17 @@ price, or a threshold/divisor measured in credits.
   - Tanaka's "one thousand" / "three thousand credits" must match the
     scaled `STAGE_*_REWARD_CREDITS`
   - `₡500` in `npc-data.js`
+- Docs naming amounts: the `README.md` tagline (10,000 credits of debt) and
+  the retirement UAT script `uat/uat-retirement.md`, whose expected values
+  would otherwise fail a correct build. The dated `uat/*-notes.md` files are
+  records of past runs and stay as they are.
 - Comments citing amounts: `npc.js` (500 credits), `repair.js` (₡5),
   `distress.js` (₡500)
-- Dev tooling: credit amounts in `DevAdminPanel.jsx` and mocks in
-  `panelPreviewData.js`, so previews show realistic magnitudes
+
+Dev tooling needs no change. `DevAdminPanel.jsx` holds no credit amounts, and
+the `panelPreviewData.js` mocks hold only the shape of each encounter: the
+previewed panels read fines and fees from constants and the player's credits
+and cargo from the live game.
 
 ## Save migration
 
@@ -92,7 +99,9 @@ values by 10:
   (`totalRepaid` has to scale: per ADR 0006, reputation is
   `floor(totalRepaid / REP_PER_CREDIT_DIVISOR)` deltas)
 - `buyPrice` on every cargo stack: `ship.cargo`, `ship.hiddenCargo`,
-  `npcs[*].storedCargo`
+  `npcs[*].storedCargo`. Saves from before 4.0.0 can still name it
+  `purchasePrice`, which the validator renames to `buyPrice` only after the
+  migrations run, so `purchasePrice` scales too.
 - `npcs[*].loanAmount` (when not null)
 - `world.priceKnowledge[*].prices[*]` (when `prices` is not null),
   `world.currentSystemPrices[*]`
@@ -115,7 +124,14 @@ Every amount gains a digit, often a comma. Realistic maxima after the change:
 | Upgrade costs | 6,000 | 60,000 |
 | Commodity prices (Trade) | 2 digits | 3–4 digits |
 
-Formatting already uses `toLocaleString()`. The risk is fixed widths:
+Only some displays group digits (`toLocaleString()`). About 38 sites print the
+raw number, which went unnoticed while most amounts were three digits. Every
+`₡` amount goes through one helper, `formatCredits(n)` in
+`src/game/utils/string-utils.js`, which returns `₡` plus the amount grouped by
+the browser's locale, matching the HUD. Signed displays put the sign before
+the call and pass the absolute amount.
+
+The other risk is fixed widths:
 
 - `css/hud.css` widths (lines ~125, 209, 433 `6rem`), mobile HUD at the 600px
   breakpoint
@@ -132,16 +148,21 @@ widening or switching to `min-width`, not redesign.
 
 1. Screenshot every screen that shows money, at desktop width and at about
    375px:
-   - Encounter panels (`DevPanelPreview` covers only these): set the
-     `panelPreviewData.js` mocks to worst-case values, such as event-priced
-     goods and the largest fines.
    - HUD, Trade, Finance, Upgrades, Cargo Manifest: in a live game, use
      DevAdminPanel to set credits to 1,234,567 and debt to 100,000, then open
      each screen.
+   - Encounter panels (`DevPanelPreview` covers only these): with the same
+     credits set, open each preview. Fines and fees come from constants and
+     the balance from the live game, so the previews show the scaled amounts
+     with no change to their mocks.
    - Epilogue: it needs lifetime earnings of about 5,000,000. If DevAdminPanel
      can't set that, edit a save by hand.
 2. Fix overflows found.
 3. Play a few jumps (trade, refuel, repair) to confirm balance feels unchanged.
+4. Load a real 5.0.0 save and check that its amounts came through ×10. The
+   game has no save export, so before any code changes, copy
+   `localStorage.trampFreighterSave` from a `main` build in devtools. A save
+   built by hand tests only the fields its author thought of.
 
 ## Testing
 
@@ -156,6 +177,7 @@ widening or switching to `min-width`, not redesign.
   migration" ×10 and `marketConditions` unchanged. A save with
   `finance`, `priceKnowledge[*].prices` or `pendingFavor` absent or null
   migrates without throwing.
+- A unit test for `formatCredits`: grouping, and no grouping below a thousand.
 - Update tests that hard-code amounts; constant-reading tests need nothing.
 - `make all` passes.
 
