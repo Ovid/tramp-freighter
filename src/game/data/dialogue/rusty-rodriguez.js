@@ -8,7 +8,11 @@
  * @module dialogue/rusty-rodriguez
  */
 
-import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import {
+  FAILURE_CONFIG,
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+} from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
@@ -169,13 +173,23 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
     choices: [
       {
         text: 'What should I watch for specifically?',
-        next: 'greeting',
+        next: 'what_to_watch',
         repGain: 2,
       },
       {
         text: 'Good advice. Thank you.',
         next: 'greeting',
         repGain: 1,
+      },
+    ],
+  },
+
+  what_to_watch: {
+    text: `Three numbers. Learn 'em by heart. Hull under ${FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD}% and she can spring a breach mid-jump - you'll lose cargo to vacuum. Engine under ${FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD}% and she can quit on you between systems. Life support under ${FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD}% and she'll start choking on you. Keep her above all three and she'll never let you down.`,
+    choices: [
+      {
+        text: "I'll keep an eye on her gauges.",
+        next: 'greeting',
       },
     ],
   },
