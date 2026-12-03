@@ -939,11 +939,15 @@ export function addStateDefaults(state, systemData) {
     ...(state.ship.hiddenCargo ?? []),
   ];
   for (const job of state.missions.active ?? []) {
-    if (!job.missionCargo) continue;
-    const aboard = holds
-      .filter((stack) => stack.missionId === job.id)
-      .reduce((total, stack) => total + stack.qty, 0);
-    if (aboard > 0 && aboard < job.missionCargo.quantity) {
+    const quantity = job.missionCargo?.quantity;
+    if (!job.missionCargo || typeof quantity !== 'number') continue;
+    let aboard = 0;
+    for (const stack of holds) {
+      if (stack.missionId === job.id && typeof stack.qty === 'number') {
+        aboard += stack.qty;
+      }
+    }
+    if (aboard > 0 && aboard < quantity) {
       job.missionCargo.quantity = aboard;
     }
   }
