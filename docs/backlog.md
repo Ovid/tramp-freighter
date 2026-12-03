@@ -1086,3 +1086,26 @@ Possible fix: delete it and that assertion, or wire it into the withholding
 reputation rule it was meant for.
 
 Found during pushback on `docs/plans/2026-12-03-credit-scale-x10-design.md`.
+
+## Outcome panel faction label runs under its badge
+
+In the Encounter Outcome panel's Faction Standing box, "Authorities:" is
+cut off under its "+3" badge ("Authorities+3"). `.change-label`
+(`css/panel/outcome.css`, ~line 243) has `min-width: 80px` but is a flex item
+that shrinks, so labels wider than 80px collapse into the value. It shows at
+1456px and at about 570px (Dev Admin → Preview All Panels → Outcome).
+
+Possible fix: `flex-shrink: 0` on `.change-label`.
+
+Found during UAT of `ovid/pricing` on 2026-12-03.
+
+## Epilogue stats row has no gap between label and value
+
+In the epilogue's Voyage Statistics, "NPCs at Trusted or higher:0" prints the
+value against the colon. `.stat-row` (`src/features/endgame/endgame.css`,
+~line 174) uses `justify-content: space-between` with no `gap`, so the
+longest label fills the row and leaves no space.
+
+Possible fix: `gap: 1rem` on `.stat-row`.
+
+Found during UAT of `ovid/pricing` on 2026-12-03.
