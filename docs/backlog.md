@@ -48,18 +48,6 @@ a failed claim should show its `reason` rather than vanish silently.
 
 Found during rethink on issue #57.
 
-## Contested-zone config points at the wrong star
-
-`DANGER_CONFIG` in `src/game/constants.js` (around line 1192) has
-`systems: [7, 10], // Sirius, Epsilon Eridani`. Id 10 is `L 726-8 B`, an
-unreachable companion star. Epsilon Eridani is id 13. As a result, Epsilon
-Eridani never gets the contested pirate and inspection rates.
-
-Possible fix: change `10` to `13`. Add a test that looks up each contested id
-in `STAR_DATA` and checks its name.
-
-Found during rethink on multi-star merging (GitHub #56).
-
 ## Economic events: at most one new event per type per day
 
 In `EconomicEventsSystem.updateEvents` (`src/game/game-events.js`), the
@@ -307,28 +295,16 @@ problem or an expected migration step needs deciding before switching them to
 
 Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
 
-## Encounter panels are not full-screen on mobile
-
-`.panel-base` encounter panels (`#pirate-encounter-panel`, `#combat-panel`,
-`#negotiation-panel`, `#outcome-panel`, …) size themselves with id-level
-900px rules (`width: 90vw; max-width: 700px`), which beat the class-only
-`.panel-base` mobile rule in `css/variables.css`. On a phone they sit at
-90vw against the left edge instead of full-screen.
-`tests/unit/encounter-fullscreen-mobile.test.js` claims they "inherit mobile
-fullscreen from the .panel-base rule". They don't. They also keep a higher
-z-index on purpose (`tests/unit/danger-warning-mobile-zindex.test.js`), so
-adding their ids to the `.panel-base` mobile rule needs care. Their
-`h2 { padding: 10px }` rules also outrank the shared
-`.close-btn + h2` title padding.
-
-Found during UAT on 2026-11-29 (uat/2026-11-29-uat-retirement-notes.md).
-
 ## Rumors point at stations off the wormhole network
 
 An Epsilon Eridani rumor said "grain prices are pretty good at L 674-15".
 L 674-15 has no wormhole connections, so the tip can't be acted on. At
 CD-40 9712 the dockworker announced a medicine spike "at CD-40 9712", the
 station the player is already docked at.
+
+Update 2026-12-03: the off-network half is fixed (`isWormholeConnected`
+filter in `game-information-broker.js`). The docked-station half remains:
+`narrative-events.js` adds `currentSystem` to the rumor's reachable ids.
 
 Found during UAT on 2026-11-29.
 
@@ -722,17 +698,6 @@ touches them.
 
 Found during rethink on typing `state-validators.js`.
 
-## Saved preferences are not merged with new defaults
-
-`addStateDefaults` sets `state.preferences` only when it is missing (line
-~888). A saved `preferences` object that predates a new preference key keeps
-that key undefined. `missions`, `stats` and `dialogue` are merged with their
-defaults; preferences are not.
-
-Possible fix: `state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences }`.
-
-Found during rethink on typing `state-validators.js`.
-
 ## Advanced Sensors checked by name instead of by ship effect
 
 The game now decides what Advanced Sensors does through the ship effect
@@ -823,19 +788,6 @@ on a small ship can draw a stronger crew.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
-## Customs Cooperate preview hides confiscation, and the outcome says SUCCESS
-
-Carrying contraband for a job, the Cooperate preview in
-`src/features/danger/InspectionPanel.jsx` (around line 227) lists only
-"RESTRICTED GOODS: ₡1,000 fine, −10 authority reputation". The outcome also
-confiscated the goods and failed the job ("its cargo is gone"), and its badge
-said SUCCESS in green after a ₡1,000 fine.
-
-Possible fix: name confiscation (and any job it fails) in the preview, and show
-a neutral or failure badge when cooperating cost the player.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## Encounter outcome badges don't match what happened
 
 `OutcomePanel.jsx` (around line 91) shows Success or Failure from
@@ -847,41 +799,9 @@ customs Flee that escaped cleanly shows FAILURE.
 Possible fix: let each resolver choose a badge (or none) that matches the
 player's view of the result.
 
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## A failed bribe skips the inspection its preview promises
-
-The bribe preview says "FAILURE: Pay ₡2,000, full inspection proceeds", and the
-JSDoc of `resolveInspectionBribe` (`src/game/state/managers/inspection.js`,
-around line 205) says failure confiscates goods. The code only charges ₡2,000
-and −10 authority. At Sol with 50 restricted electronics the bribe failed, and
-the player kept every unit with no fine.
-
-Possible fix: run the cooperate outcome after a failed bribe, or change the
-preview and the comment to match.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## Customs Bribe and Flee resolve on one click
-
-In `InspectionPanel.jsx` the Bribe and Flee cards call `onChoice` directly
-(around lines 303 and 360), while pirate and distress options select a card
-and then need a Confirm button. A misclick on Bribe costs up to ₡2,000 and
-authority standing.
-
-Possible fix: use the same select-then-confirm pattern as the other panels.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## A distress-call delay silently cuts a passenger's fare
-
-Responding to a distress call adds 2 days; with a passenger aboard,
-`outcome.js` (around line 168) applies a 'delay' satisfaction hit. Satisfaction
-went 50 → 38 (Dissatisfied, ×0.7), so a ₡119 fare plus on-time bonus paid ₡95
-instead of about ₡131. The distress panel shows "+2 days" and never mentions
-the passenger.
-
-Possible fix: list the passenger effect in the Respond preview.
+Update 2026-12-03: Cooperate now shows Failure when goods are fined and
+confiscated, and customs Flee shows Success. Distress-call Ignore still shows
+FAILURE; it needs a neutral badge, which `OutcomePanel` can't show yet.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
@@ -1065,17 +985,6 @@ reputation rule it was meant for.
 
 Found during pushback on `docs/plans/2026-12-03-credit-scale-x10-design.md`.
 
-## Dump Cargo is a free escape with an empty hold
-
-`resolveDumpCargo` in `src/game/state/managers/combat.js` always succeeds and
-costs 50% of the cargo plus fuel. With an empty hold, the cargo cost is
-nothing, so the player escapes for fuel alone. The option is offered whether
-or not there is cargo aboard.
-
-Possible fix: disable Dump Cargo when the hold has nothing it can jettison.
-
-Found during rethink on `docs/plans/2026-12-03-job-cargo-pirate-loss-design.md`.
-
 ## Mobile implementation plan still lists the swapped z-index values
 
 `docs/plans/2026-04-09-mobile-responsive-implementation.md:36-39` gives
@@ -1136,54 +1045,18 @@ wrappers in `game-coordinator.js` and the call at `:915`.
 
 Found during pushback on `docs/plans/2026-12-03-linting-plan.md`.
 
-## Wrong comments on the pirate danger constants
+## Cooperate preview implies hidden-cargo reputation adds up; it replaces
 
-In `src/game/constants.js`:
+In `resolveInspectionCooperate` (`src/game/state/managers/inspection.js`),
+finding hidden cargo sets `authorityRepChange = REPUTATION_PENALTIES.HIDDEN_CARGO`
+(`=`, not `+=`). That drops the cooperation gain and any restricted-goods
+penalty. The Cooperate preview in `InspectionPanel.jsx` lists the base,
+restricted-goods and hidden-cargo reputation lines as if they add up, so with
+both kinds of contraband aboard, the reputation change differs from what the
+preview implies.
 
-- `DANGER_CONFIG.ZONES.contested.systems` is `[7, 10]`, and its comment says
-  "Sirius, Epsilon Eridani". System 10 is L 726-8 B; Epsilon Eridani is 13
-  (`src/game/data/star-data.js`). Any system within 15 LY that isn't in the safe
-  list is contested by default anyway (`getDangerZone`,
-  `src/game/state/managers/danger.js`), so the list only matters for
-  documentation. Fix the comment, or drop the list if nothing needs it.
-- The `CARGO_VALUE_MODIFIERS` comments say "> 15,000" and "> 20,000".
-  `calculatePirateEncounterChance` uses `>=`, and the higher multiplier
-  replaces the lower one rather than stacking on it.
+Possible fix: decide whether the hidden-cargo penalty replaces or adds, then
+make the preview say so.
 
-Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
+Found by the validation pass on the `ovid/backlog` encounter fixes, 2026-12-03.
 
-## Authority standing raises pirate odds
-
-`calculatePirateEncounterChance` (`src/game/state/managers/danger.js`)
-multiplies the pirate chance by `1 + (authorityRep / 100) *
-AUTHORITY_PIRATE_INCREASE_SCALE`, with the scale at `0.2`. So +100 authority
-gives 1.2x pirate odds, and -100 gives 0.8x. The comments on the scale in
-`DANGER_CONFIG.FACTION_REPUTATION_SCALES` (`src/game/constants.js`) say the
-reverse: "Low authority reputation increases pirate encounters (less patrol
-protection)" and "+100 authority = 0.8x pirate chance". The only test
-(`tests/property/encounter-probability-modifiers.property.test.js`) copies
-the formula, so it can't say which was meant.
-
-Decide which is intended. If it's the comment, flip the sign (or the scale)
-and fix the test. If it's the code, fix the comments. Either way, the
-balance between faction paths changes. As the code stands, a clean record
-costs the player more pirates. Outlaw standing has no penalty of its own:
-its cost is the authority reputation lost by the actions that earn it.
-
-Whisper's threat answer (dialogue dead-ends work) says nothing about
-authority standing until this is decided.
-
-Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-plan.md`.
-
-## Life support warning comes after emergencies can start
-
-`SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT` is 20, so
-`checkConditionWarnings` (`src/game/state/managers/ship.js`) only warns below
-20. But `_rollFailure` (`src/game/state/managers/mechanical-failure.js`) can
-roll a life support emergency anywhere below
-`FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD` (30). Between 20 and 29 the
-player gets emergencies with no warning. Hull (50) and engine (30) match their
-failure thresholds. Possible fix: derive the warning thresholds from
-`FAILURE_CONFIG`, so they can't drift apart again.
-
-Found while planning `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
