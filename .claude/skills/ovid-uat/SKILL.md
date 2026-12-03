@@ -21,7 +21,7 @@ From this, produce an explicit **Test Plan** as a numbered list before doing any
 
 ## 2. Start the Dev Server
 
-Check if something is already listening on port 5173. If not, run `npm run dev` in the background and wait until the server is ready before proceeding.
+Restart the dev server at the start of every UAT session: stop whatever is listening on port 5173, then run `npm run dev` in the background and wait until it is ready. A long-running server keeps the app version (and other config-time values) from when it started, so the title screen shows a stale version.
 
 ## 3. Open the Browser
 

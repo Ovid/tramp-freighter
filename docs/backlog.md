@@ -1060,3 +1060,60 @@ make the preview say so.
 
 Found by the validation pass on the `ovid/backlog` encounter fixes, 2026-12-03.
 
+
+## Encounter previews and outcomes leave out a failed job's reputation loss
+
+When an inspection confiscates mission cargo, `failMissionsDueToCargoLoss`
+(`src/game/state/managers/mission.js`, ~line 545) calls `failMission`, which
+applies the job's `penalties.failure` faction and NPC reputation (~line 400).
+The Cooperate preview in `src/features/danger/InspectionPanel.jsx` names the
+jobs that fail, and the Encounter Outcome lists "Job failed: ...", but
+neither shows the reputation it costs. In UAT, Traders dropped 10 → 8 while
+the outcome's Faction Standing listed only Authorities.
+
+Possible fix: have the preview's "Jobs failed" line and the outcome's job
+line include each job's failure penalty.
+
+Found during UAT of `ovid/backlog` on 2026-12-03.
+
+## Inspection previews don't say an unpaid fine goes onto the debt
+
+`applyEncounterOutcome` in `src/game/state/managers/outcome.js` (~line 128)
+adds the unpaid part of a fine to the debt. The inspection previews state the
+fine (Cooperate: ₡10,000; failed bribe: ₡20,000 plus the inspection's
+fines) but never that a shortfall becomes debt. In UAT a player with ₡26,000
+attempted a bribe (only ₡5,000 is required to try it), failed, and paid
+₡26,000 with ₡4,000 added to debt; the outcome showed this, the preview did
+not.
+
+Possible fix: when a fine on the preview exceeds current credits, add
+"(₡N added to debt)" to that line.
+
+Found during UAT of `ovid/backlog` on 2026-12-03.
+
+## Inspection preview: "fine,-10" spacing and repeated goods names
+
+In `src/features/danger/InspectionPanel.jsx`, the Restricted Goods and If
+Hidden Cargo Found lines render "₡10,000 fine,-10 authority reputation":
+the JSX after `fine,` (~lines 305 and 325) has no `{' '}`. The Restricted
+Goods Detected line (~line 276) joins `restrictedItems`, which has one entry
+per cargo stack (`src/features/danger/inspectionUtils.js`, ~line 63), so two
+medicine stacks read "Medicine, Medicine".
+
+Possible fix: add the space, and dedupe the names (`[...new Set(...)]`)
+before formatting.
+
+Found during UAT of `ovid/backlog` on 2026-12-03.
+
+## Distress Call costs are styled by inspection.css
+
+`css/panel/inspection.css` (~line 461) styles the unscoped `.cost-label` and
+`.cost-value` (green, bold, `--font-size-medium`), and since every panel's CSS
+loads globally it also restyles the Distress Call panel's "Resource Costs"
+rows. They render large and green, unlike the small grey Rewards rows beside
+them, which follow `css/panel/distress-call.css`.
+
+Possible fix: scope the inspection rules under `.inspection-panel` (or
+whatever the panel's root class is).
+
+Found during UAT of `ovid/backlog` on 2026-12-03.
