@@ -2,6 +2,7 @@ import { ECONOMY_CONFIG } from '@game/constants.js';
 
 // Float products like 25 × 1.3199999999999998 land a hair off a whole number,
 // and floor or ceil then moves them a full credit the wrong way
+/** @param {number} amount */
 const snapToWhole = (amount) => {
   const whole = Math.round(amount);
   return Math.abs(amount - whole) < ECONOMY_CONFIG.CREDIT_ROUNDING_EPSILON
