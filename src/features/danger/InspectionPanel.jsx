@@ -91,6 +91,15 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
     missions?.active
   );
 
+  // Finding hidden cargo fails the inspection too, so it rules out a
+  // guaranteed success just as restricted goods do
+  let cooperateLabel = 'Guaranteed Success';
+  if (inspectionAnalysis.restrictedItems.length > 0) {
+    cooperateLabel = 'Compliance — fines apply for restricted goods';
+  } else if (hiddenCargo?.length) {
+    cooperateLabel = 'Compliance — hidden cargo may be found';
+  }
+
   // Determine inspection severity for display
   const severity = inspection.severity || 'routine';
   const severityColor = getInspectionSeverityColor(severity);
@@ -253,11 +262,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="guaranteed-outcome">
                   <span className="outcome-label">Outcome:</span>
                   <span
-                    className={`outcome-value ${inspectionAnalysis.restrictedItems.length > 0 ? 'warning' : 'guaranteed'}`}
+                    className={`outcome-value ${cooperateLabel === 'Guaranteed Success' ? 'guaranteed' : 'warning'}`}
                   >
-                    {inspectionAnalysis.restrictedItems.length > 0
-                      ? 'Compliance — fines apply for restricted goods'
-                      : 'Guaranteed Success'}
+                    {cooperateLabel}
                   </span>
                 </div>
                 {inspectionAnalysis.restrictedItems.length > 0 && (

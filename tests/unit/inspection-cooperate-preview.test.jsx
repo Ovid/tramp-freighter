@@ -33,4 +33,25 @@ describe('InspectionPanel cooperate option', () => {
     expect(screen.getByText(/goods confiscated/i)).toBeInTheDocument();
     expect(screen.getByText(/Quiet Delivery/)).toBeInTheDocument();
   });
+
+  // Finding hidden cargo makes the outcome a failure, so a clean hold
+  // with a hidden compartment in use is not a guaranteed success
+  it('does not promise success with hidden cargo aboard', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.player.currentSystem = 0;
+    game.state.ship.cargo = [];
+    game.state.ship.hiddenCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
+
+    render(
+      <InspectionPanel
+        inspection={{ securityLevel: 'standard' }}
+        onChoice={() => {}}
+        onClose={() => {}}
+      />,
+      { wrapper: createWrapper(game) }
+    );
+
+    expect(screen.queryByText('Guaranteed Success')).toBeNull();
+    expect(screen.getByText(/hidden cargo may be found/i)).toBeInTheDocument();
+  });
 });
