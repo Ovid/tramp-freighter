@@ -8,7 +8,7 @@
  * Validates: Requirements 15.1, 15.5, 26.4
  */
 
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 
 /**
  * @typedef {{margin: number, percentage: number|null,
@@ -31,7 +31,7 @@ export function calculateProfit(stack, currentPrice) {
 
   const buyPrice = stack.buyPrice ?? 0;
   const margin = currentPrice - buyPrice;
-  const percentage = buyPrice ? Math.round((margin / buyPrice) * 100) : null;
+  const percentage = buyPrice ? toPercent(margin / buyPrice) : null;
 
   /** @type {Profit['direction']} */
   let direction = 'neutral';

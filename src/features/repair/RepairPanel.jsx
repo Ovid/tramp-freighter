@@ -8,7 +8,7 @@ import {
   UI_CONFIG,
 } from '@game/constants';
 import { getNPCsAtSystem } from '@game/game-npcs';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -433,8 +433,8 @@ export function RepairPanel({ onClose }) {
               <div className="discount-details">
                 <p>
                   <strong>{bestDiscount.npcName}</strong> is providing a{' '}
-                  <strong>{Math.round(bestDiscount.discount * 100)}%</strong>{' '}
-                  discount on repair services.
+                  <strong>{toPercent(bestDiscount.discount)}%</strong> discount
+                  on repair services.
                 </p>
                 <p className="discount-note">
                   <em>All repair prices shown above include this discount.</em>

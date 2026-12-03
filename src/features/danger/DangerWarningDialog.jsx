@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { DANGER_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
 import { useFocusTrap } from '@hooks/useFocusTrap';
@@ -133,7 +134,7 @@ export function DangerWarningDialog({
                 <div className="risk-header">
                   <span className="risk-label">Pirate Encounters</span>
                   <span className={`risk-value ${getRiskLevel(pirateChance)}`}>
-                    {Math.round(pirateChance * 100)}%
+                    {toPercent(pirateChance)}%
                   </span>
                 </div>
                 <div className="risk-description">
@@ -147,7 +148,7 @@ export function DangerWarningDialog({
                   <span
                     className={`risk-value ${getRiskLevel(inspectionChance)}`}
                   >
-                    {Math.round(inspectionChance * 100)}%
+                    {toPercent(inspectionChance)}%
                   </span>
                 </div>
                 <div className="risk-description">

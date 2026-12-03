@@ -2,7 +2,11 @@ import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES, EVENT_NAMES } from '@game/constants';
-import { capitalizeFirst, formatCredits } from '@game/utils/string-utils';
+import {
+  capitalizeFirst,
+  formatCredits,
+  toPercent,
+} from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -338,7 +342,7 @@ export function InfoBrokerPanel({ onClose }) {
                 <div className="discount-details">
                   <p>
                     <strong>{bestDiscount.npcName}</strong> is providing a{' '}
-                    <strong>{Math.round(bestDiscount.discount * 100)}%</strong>{' '}
+                    <strong>{toPercent(bestDiscount.discount)}%</strong>{' '}
                     discount on intelligence services.
                   </p>
                   <p className="discount-note">

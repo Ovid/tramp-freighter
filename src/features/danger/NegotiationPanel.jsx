@@ -12,7 +12,7 @@ import {
   counterProposalCredits,
   creditDemandRangeText,
 } from '@game/utils/danger-utils.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -188,9 +188,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                 <div className="probability-display">
                   <span className="prob-label">Success Chance:</span>
                   <span className="prob-value">
-                    {Math.round(
-                      negotiationAnalysis.counterProposal.finalChance * 100
-                    )}
+                    {toPercent(negotiationAnalysis.counterProposal.finalChance)}
                     %
                   </span>
                 </div>
@@ -202,7 +200,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                     <span className="modifier-label">{mod.name}:</span>
                     <span className="modifier-value">
                       {mod.value > 0 ? '+' : ''}
-                      {Math.round(mod.value * 100)}%
+                      {toPercent(mod.value)}%
                     </span>
                   </div>
                 ))}
@@ -216,9 +214,9 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
                     Pirates become more aggressive (+
-                    {Math.round(
+                    {toPercent(
                       NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                        .FAILURE_STRENGTH_INCREASE * 100
+                        .FAILURE_STRENGTH_INCREASE
                     )}
                     % threat), combat likely
                   </span>
@@ -244,9 +242,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   <div className="probability-display">
                     <span className="prob-label">Sympathy Chance:</span>
                     <span className="prob-value">
-                      {Math.round(
-                        negotiationAnalysis.medicineClaim.finalChance * 100
-                      )}
+                      {toPercent(negotiationAnalysis.medicineClaim.finalChance)}
                       %
                     </span>
                   </div>
@@ -290,10 +286,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   <div className="probability-display">
                     <span className="prob-label">Acceptance Chance:</span>
                     <span className="prob-value">
-                      {Math.round(
-                        negotiationAnalysis.intelOffer.finalChance * 100
-                      )}
-                      %
+                      {toPercent(negotiationAnalysis.intelOffer.finalChance)}%
                     </span>
                   </div>
                   <div className="conditional-note">
@@ -316,9 +309,9 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                     <span className="outcome-label">Failure:</span>
                     <span className="outcome-text">
                       Pirates suspicious of intel quality, +
-                      {Math.round(
+                      {toPercent(
                         NEGOTIATION_CONFIG.INTEL_OFFER
-                          .SUSPICIOUS_STRENGTH_INCREASE * 100
+                          .SUSPICIOUS_STRENGTH_INCREASE
                       )}
                       % threat
                     </span>

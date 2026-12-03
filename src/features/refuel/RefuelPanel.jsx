@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -163,7 +163,7 @@ export function RefuelPanel({ onClose }) {
             {bestDiscount.discount > 0 && (
               <div className="discount-row">
                 <span className="discount-label">
-                  Discount ({Math.round(bestDiscount.discount * 100)}% from{' '}
+                  Discount ({toPercent(bestDiscount.discount)}% from{' '}
                   {bestDiscount.npcName}):
                 </span>
                 <span className="discount-value">

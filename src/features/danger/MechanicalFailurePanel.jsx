@@ -2,7 +2,11 @@ import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
-import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
+import {
+  formatCredits,
+  getConditionClass,
+  toPercent,
+} from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -187,9 +191,9 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                       <div className="probability-display">
                         <span className="prob-label">Success Rate:</span>
                         <span className="prob-value">
-                          {Math.round(
+                          {toPercent(
                             FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                              .CHANCE * 100
+                              .CHANCE
                           )}
                           %
                         </span>
@@ -314,8 +318,8 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                       <div className="probability-display">
                         <span className="prob-label">Success Rate:</span>
                         <span className="prob-value">
-                          {Math.round(
-                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE * 100
+                          {toPercent(
+                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE
                           )}
                           %
                         </span>

@@ -7,7 +7,11 @@ import {
   formatShipEffects,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
-import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
+import {
+  formatCredits,
+  getConditionClass,
+  toPercent,
+} from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -447,23 +451,21 @@ function ProbabilityBreakdown({ baseChance, odds }) {
       <div className="probability-breakdown">
         <div className="base-chance">
           <span className="breakdown-label">Base Success Rate:</span>
-          <span className="breakdown-value">
-            {Math.round(baseChance * 100)}%
-          </span>
+          <span className="breakdown-value">{toPercent(baseChance)}%</span>
         </div>
         {odds.modifiers.map((mod) => (
           <div key={mod.name} className={`modifier-breakdown ${mod.type}`}>
             <span className="breakdown-label">{mod.name}:</span>
             <span className="breakdown-value">
               {mod.value > 0 ? '+' : ''}
-              {Math.round(mod.value * 100)}%
+              {toPercent(mod.value)}%
             </span>
           </div>
         ))}
         <div className="final-chance">
           <span className="breakdown-label">Final Success Rate:</span>
           <span className="breakdown-value final">
-            {Math.round(odds.finalChance * 100)}%
+            {toPercent(odds.finalChance)}%
           </span>
         </div>
       </div>

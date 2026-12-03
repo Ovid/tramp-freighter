@@ -1175,25 +1175,6 @@ authority standing until this is decided.
 
 Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-plan.md`.
 
-## Hand-written fraction-to-percent conversions
-
-24 places in 14 files convert a fraction to a display percentage with an
-inline `Math.round(x * 100)`: `FinancePanel.jsx` (4),
-`PirateEncounterPanel.jsx` (4), `CombatPanel.jsx` (3),
-`DangerWarningDialog.jsx` (2), `ship-effects.js` (2), and one each in
-`AchievementsList.jsx`, `InspectionPanel.jsx`, `NegotiationPanel.jsx`,
-`InfoBrokerPanel.jsx`, `RefuelPanel.jsx`, `RepairPanel.jsx`,
-`arrivalUtils.js`, `TradePanel.jsx` and `tradeUtils.js`. The dialogue
-dead-ends work adds `toPercent` to `src/game/utils/string-utils.js`. Move
-these onto it so the rounding rule lives in one place.
-`grep -rn "Math.round(.* \* 100)" src` finds them.
-
-One is not a plain fraction: `ship-effects.js:13` is
-`Math.round((value - 1) * 100)`, a multiplier's change from 1. It becomes
-`toPercent(value - 1)`.
-
-Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
-
 ## Life support warning comes after emergencies can start
 
 `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT` is 20, so

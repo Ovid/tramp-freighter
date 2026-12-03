@@ -1,6 +1,7 @@
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/constants.js';
 import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
+import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -49,7 +50,7 @@ export function AchievementsList() {
             {categoryAchievements.map((achievement) => {
               const percent = Math.min(
                 100,
-                Math.round((achievement.current / achievement.target) * 100)
+                toPercent(achievement.current / achievement.target)
               );
               return (
                 <div className="achievement-item" key={achievement.id}>
