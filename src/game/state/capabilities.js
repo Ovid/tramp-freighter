@@ -378,6 +378,8 @@
  *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {function(string): number} getFactionRep
+ * @property {function(string, number, string): void} modifyFactionRep
  * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *
  * @property {function(number): void} updateCredits

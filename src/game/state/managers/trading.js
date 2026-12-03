@@ -8,6 +8,10 @@ import {
 } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { TradingSystem } from '@game/game-trading.js';
+import {
+  fenceAuthorityCost,
+  fenceMultiplier,
+} from '@game/utils/black-market.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -235,6 +239,33 @@ export class TradingManager extends BaseManager {
       quantity,
       this.getSalePrice(stackIndex)
     );
+  }
+
+  /**
+   * What a fence here would pay for `quantity` units of a stack, and the
+   * authority standing it costs, or null when no fence will deal.
+   *
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} quantity - Units to fence
+   * @returns {{pricePerUnit: number, authorityCost: number} | null}
+   */
+  getFenceQuote(stackIndex, quantity) {
+    if (!this.validateSell(stackIndex, quantity).valid) return null;
+    const stack = this.capabilities.getShipCargo()[stackIndex];
+    const multiplier = fenceMultiplier(
+      this.capabilities.getFactionRep('outlaws')
+    );
+    if (
+      multiplier === null ||
+      !this._isImportedStack(stack) ||
+      !this.isGoodRestricted(stack.good, this.capabilities.getCurrentSystem())
+    ) {
+      return null;
+    }
+    return {
+      pricePerUnit: Math.floor(this.getStackSalePrice(stack) * multiplier),
+      authorityCost: fenceAuthorityCost(quantity),
+    };
   }
 
   /**

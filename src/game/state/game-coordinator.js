@@ -182,6 +182,9 @@ export class GameCoordinator {
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
+      getFactionRep: (faction) => this.dangerManager.getFactionRep(faction),
+      modifyFactionRep: (faction, amount, reason) =>
+        this.dangerManager.modifyFactionRep(faction, amount, reason),
       getActiveEvents: () => this.requireState().world.activeEvents,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
