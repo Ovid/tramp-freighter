@@ -533,7 +533,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 7: Inspection Outcomes
 
-*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡1,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and costs ₡2,000 fine and -20 authority rep; bribery costs ₡500 with 60% success chance; bribery failure adds ₡1,500 penalty.
+*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡1,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡2,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡500 with 60% success chance; bribery failure adds ₡1,500 penalty.
 
 **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.11, 11.8**
 
@@ -587,9 +587,9 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 16: Restricted Goods Fence Sales
 
-*For any* good restricted at the current station and bought at another system, when the player's outlaw standing is above 0, a fence SHALL pay the normal sale price times a markup of 1.2x to 2.0x by outlaw standing, never less than the normal sale price, and each fence sale SHALL cost one authority standing per 5 units, rounded up. The earlier 1.5x premium for selling restricted goods where they are legal was removed: it made contraband profitable without any outlaw standing.
+*For any* good restricted at the current station and bought at another system, when the player's outlaw standing is above 0, a fence SHALL pay the normal sale price times a markup of 1.2x to 2.0x by outlaw standing, never less than the normal sale price, and each fence sale SHALL cost one authority standing per 5 units, rounded up, but never more than the standing left above the minimum. A normal sale at the market price SHALL remain available. The earlier 1.5x premium for selling restricted goods where they are legal was removed: it made contraband profitable without any outlaw standing.
 
-**Validates: Requirements 11.10, 11.12**
+**Validates: Requirements 11.10, 11.11, 11.12**
 
 ## Error Handling
 
