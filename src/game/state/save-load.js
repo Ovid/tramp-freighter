@@ -42,7 +42,7 @@ export function saveGame(state) {
  * Returns the raw loaded state without validation or migration.
  * Validation and migration should be handled by the caller.
  *
- * @returns {Object|null} Loaded state or null if no save exists or load fails
+ * @returns {import("@game/state/game-state").RawSave|null} Parsed but unvalidated save, or null if no save exists or load fails
  */
 export function loadGame() {
   try {

@@ -157,7 +157,7 @@ export class SaveLoadManager extends BaseManager {
    * Delegates to GameCoordinator.restoreState() for version checking,
    * migrations, validation, defaults, state assignment, and event emission.
    *
-   * @returns {Object|null} Loaded and validated game state, or null if load failed
+   * @returns {import("@game/state/game-state").GameState|null} Loaded and validated game state, or null if load failed
    */
   loadGame() {
     try {

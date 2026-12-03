@@ -652,7 +652,7 @@
  *
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {(rawState: any) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
+ * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator
  *
  * @property {(eventName: string, data?: any) => void} emit
