@@ -336,7 +336,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
                     Avoid inspection, pay{' '}
-                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)},
+                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)},{' '}
                     {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
                     reputation
                   </span>

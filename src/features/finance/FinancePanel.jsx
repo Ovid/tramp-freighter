@@ -181,7 +181,14 @@ export function FinancePanel({ onClose }) {
                     onClick={() => handlePayment(payAmount)}
                   >
                     Pay {formatCredits(payAmount)}
-                    {fee > 0 ? ` (+${formatCredits(fee)} fee)` : ''}
+                    {fee > 0 && (
+                      <>
+                        {' '}
+                        <span className="finance-fee">
+                          (+{formatCredits(fee)} fee)
+                        </span>
+                      </>
+                    )}
                   </button>
                 );
               })}
@@ -191,7 +198,15 @@ export function FinancePanel({ onClose }) {
                 onClick={payAll}
               >
                 Pay All ({formatCredits(payAllAmount)}
-                {payAllFee > 0 ? ` +${formatCredits(payAllFee)} fee` : ''})
+                {payAllFee > 0 && (
+                  <>
+                    {' '}
+                    <span className="finance-fee">
+                      +{formatCredits(payAllFee)} fee
+                    </span>
+                  </>
+                )}
+                )
               </button>
             </div>
           </div>
