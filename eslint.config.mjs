@@ -199,7 +199,6 @@ export default [
       'vitest.config.js',
       'shared-config.js',
       '.claude/hooks/*.mjs',
-      'scripts/*.mjs',
     ],
     languageOptions: {
       ecmaVersion: 2022,
