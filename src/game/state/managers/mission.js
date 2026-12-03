@@ -179,6 +179,15 @@ export class MissionManager extends BaseManager {
     const reason = this.completionBlocker(mission);
     if (reason) return { success: false, reason };
 
+    // Before the splice: the pay calculation throws on a corrupt job, and
+    // the job must still be active when it does
+    let grossCredits = 0;
+    if (mission.type === 'passenger') {
+      grossCredits = this.calculatePassengerPayment(mission);
+    } else if (mission.rewards.credits) {
+      grossCredits = mission.rewards.credits;
+    }
+
     missions.active.splice(missionIndex, 1);
     missions.completed.push(missionId);
 
@@ -192,13 +201,6 @@ export class MissionManager extends BaseManager {
         to: mission.requirements.destination,
         day: this.capabilities.getDaysElapsed(),
       });
-    }
-
-    let grossCredits = 0;
-    if (mission.type === 'passenger') {
-      grossCredits = this.calculatePassengerPayment(mission);
-    } else if (mission.rewards.credits) {
-      grossCredits = mission.rewards.credits;
     }
 
     let withheld = 0;
