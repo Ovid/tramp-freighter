@@ -143,7 +143,7 @@ export class MissionManager extends BaseManager {
     }
     // New-style cargo runs: check missionId-tagged cargo
     if (mission.missionCargo) {
-      return this.hasMissionCargo(mission.id)
+      return this.hasMissionCargo(mission)
         ? null
         : 'Job cargo is no longer in your hold.';
     }
@@ -496,13 +496,17 @@ export class MissionManager extends BaseManager {
     return board;
   }
 
-  // Smuggled mission cargo in the hidden compartment still counts
-  /** @param {string} missionId */
-  hasMissionCargo(missionId) {
-    return [
+  // Smuggled mission cargo in the hidden compartment still counts, and a
+  // job split between the hold and the compartment counts as one
+  /** @param {Mission} mission */
+  hasMissionCargo(mission) {
+    const aboard = [
       ...this.capabilities.getShipCargo(),
       ...this.capabilities.getShipHiddenCargo(),
-    ].some((c) => c.missionId === missionId);
+    ]
+      .filter((c) => c.missionId === mission.id)
+      .reduce((total, c) => total + c.qty, 0);
+    return aboard >= (mission.missionCargo?.quantity ?? 0) && aboard > 0;
   }
 
   /** @param {string} missionId */
@@ -542,7 +546,7 @@ export class MissionManager extends BaseManager {
     const missions = this.capabilities.getOwnState();
 
     const toFail = missions.active.filter(
-      (mission) => mission.missionCargo && !this.hasMissionCargo(mission.id)
+      (mission) => mission.missionCargo && !this.hasMissionCargo(mission)
     );
     if (toFail.length === 0) return [];
 
