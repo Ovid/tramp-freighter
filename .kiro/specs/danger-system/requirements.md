@@ -38,7 +38,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 8. WHEN checking for inspections in a contested zone, THE System SHALL use a 15% inspection rate
 9. WHEN checking for inspections in a dangerous zone, THE System SHALL use a 5% inspection rate
 10. WHEN classifying systems 0, 1, 4 (Sol, Alpha Centauri, Barnard's Star), THE System SHALL designate them as safe zones
-11. WHEN classifying systems 7, 10 (Sirius, Epsilon Eridani), THE System SHALL designate them as contested zones
+11. WHEN classifying systems 7, 13 (Sirius, Epsilon Eridani), THE System SHALL designate them as contested zones
 12. WHEN classifying systems beyond 15 light-years from Sol, THE System SHALL designate them as dangerous zones
 
 ### Requirement 2: Pirate Encounters

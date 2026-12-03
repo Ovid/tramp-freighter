@@ -247,7 +247,7 @@ export const DANGER_CONFIG = {
     contested: {
       pirateChance: 0.20,
       inspectionChance: 0.15,
-      systems: [7, 10]  // Sirius, Epsilon Eridani
+      systems: [7, 13]  // Sirius, Epsilon Eridani
     },
     dangerous: {
       pirateChance: 0.35,
@@ -281,8 +281,8 @@ export const DANGER_CONFIG = {
     OUTLAW_PIRATE_SCALE: -0.3,  // +100 outlaw = 0.7x pirate chance, -100 = 1.3x
     // High authority rep reduces inspection chance (they trust you)
     AUTHORITY_INSPECTION_SCALE: -0.4,  // +100 authority = 0.6x inspection, -100 = 1.4x
-    // Low authority rep increases pirate encounters (less patrol protection)
-    AUTHORITY_PIRATE_SCALE: 0.2  // +100 authority = 0.8x pirate chance, -100 = 1.2x
+    // High authority rep reduces pirate encounters (patrols look out for you)
+    AUTHORITY_PIRATE_SCALE: -0.2  // +100 authority = 0.8x pirate chance, -100 = 1.2x
   }
 };
 ```
@@ -504,7 +504,7 @@ export const RESTRICTED_GOODS_CONFIG = {
 
 ### Property 1: Danger Zone Classification Consistency
 
-*For any* star system, calling `getDangerZone(systemId)` multiple times with the same system ID and game state SHALL return the same classification, and the classification SHALL follow the rules: systems 0, 1, 4 are safe; systems 7, 10 are contested; systems beyond 15 LY from Sol are dangerous.
+*For any* star system, calling `getDangerZone(systemId)` multiple times with the same system ID and game state SHALL return the same classification, and the classification SHALL follow the rules: systems 0, 1, 4 are safe; systems 7, 13 are contested; systems beyond 15 LY from Sol are dangerous.
 
 **Validates: Requirements 1.1, 1.2, 1.10, 1.11, 1.12**
 
