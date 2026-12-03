@@ -149,7 +149,8 @@ export class InspectionManager extends BaseManager {
       if (rng < discoveryChance) {
         totalFine += INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;
         hiddenCargoConfiscated = true;
-        authorityRepChange =
+        // Adds like the fines do; the Cooperate preview lists each change
+        authorityRepChange +=
           INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO;
         outlawRepChange =
           INSPECTION_CONFIG.REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS;

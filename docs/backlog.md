@@ -1045,22 +1045,6 @@ wrappers in `game-coordinator.js` and the call at `:915`.
 
 Found during pushback on `docs/plans/2026-12-03-linting-plan.md`.
 
-## Cooperate preview implies hidden-cargo reputation adds up; it replaces
-
-In `resolveInspectionCooperate` (`src/game/state/managers/inspection.js`),
-finding hidden cargo sets `authorityRepChange = REPUTATION_PENALTIES.HIDDEN_CARGO`
-(`=`, not `+=`). That drops the cooperation gain and any restricted-goods
-penalty. The Cooperate preview in `InspectionPanel.jsx` lists the base,
-restricted-goods and hidden-cargo reputation lines as if they add up, so with
-both kinds of contraband aboard, the reputation change differs from what the
-preview implies.
-
-Possible fix: decide whether the hidden-cargo penalty replaces or adds, then
-make the preview say so.
-
-Found by the validation pass on the `ovid/backlog` encounter fixes, 2026-12-03.
-
-
 ## Encounter previews and outcomes leave out a failed job's reputation loss
 
 When an inspection confiscates mission cargo, `failMissionsDueToCargoLoss`

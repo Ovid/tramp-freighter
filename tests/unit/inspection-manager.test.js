@@ -194,11 +194,30 @@ describe('InspectionManager', () => {
       expect(outcome.costs.credits).toBe(
         INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE
       );
+      // Adds to the cooperation gain, as the Cooperate preview lists them
       expect(outcome.rewards.factionRep.authorities).toBe(
-        INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
+        INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
+          INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
       );
       expect(outcome.rewards.factionRep.outlaws).toBe(
         INSPECTION_CONFIG.REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS
+      );
+    });
+
+    it('adds every reputation change when restricted and hidden cargo are both found', () => {
+      const state = gsm.state;
+      state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
+      state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
+      // Sol's core multiplier makes the discovery chance 0.2
+      state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
+
+      const outcome = gsm.resolveInspection('cooperate', state);
+
+      expect(outcome.costs.hiddenCargoConfiscated).toBe(true);
+      expect(outcome.rewards.factionRep.authorities).toBe(
+        INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
+          INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS +
+          INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
       );
     });
 

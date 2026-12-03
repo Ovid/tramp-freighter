@@ -187,7 +187,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
           const testGameState = createTestGameState(
             gameState,
             {
-              ship: { hiddenCargo },
+              ship: { cargo: [], hiddenCargo },
               player: { currentSystem: systemId },
             },
             game
@@ -229,7 +229,8 @@ describe('Inspection Resolution Outcomes Properties', () => {
             );
             expect(outcome.rewards.factionRep).toHaveProperty(
               'authorities',
-              INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
+              INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
+                INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
             );
             expect(outcome.rewards.factionRep).toHaveProperty(
               'outlaws',
@@ -467,9 +468,13 @@ describe('Inspection Resolution Outcomes Properties', () => {
             securityMultiplier;
 
           if (hasHiddenCargo && seededRng < discoveryChance) {
-            // Should apply hidden cargo penalty and outlaw bonus (Requirement 5.11)
+            // Every penalty adds, as the Cooperate preview lists them (Requirement 5.11)
             expect(outcome.rewards.factionRep.authorities).toBe(
-              INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
+              INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
+                (hasRestrictedGoods
+                  ? INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
+                  : 0) +
+                INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO
             );
             expect(outcome.rewards.factionRep.outlaws).toBe(
               INSPECTION_CONFIG.REPUTATION_PENALTIES.SMUGGLING_OUTLAW_BONUS
