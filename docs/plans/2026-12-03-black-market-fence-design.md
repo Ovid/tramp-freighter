@@ -70,7 +70,8 @@ Starting numbers, to be tuned in playtesting. All live in a new `BLACK_MARKET_CO
 ## UI
 
 - **`TradePanel`:** when a quote exists, a restricted good's row shows **Fence** beside **Sell**.
-  - The label reads like "Fence ₡1,840 · −2 Authorities" and follows the chosen quantity.
+  - The label reads like "Fence ₡1,840 · −2 Authorities" for that button's quantity.
+  - Two buttons: **Fence 5**, shown when the stack holds more than 5, and **Fence All**. A 1-unit button would cost a full authority point per unit, five times the 1-per-5 rate, and the panel has no quantity input.
   - The accessible label spells out the cost.
   - The row wraps on narrow screens.
 - The panel reads outlaw standing through `useGameEvent` on faction reputation changes, so the button appears and disappears live.

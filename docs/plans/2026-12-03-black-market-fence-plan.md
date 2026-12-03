@@ -479,6 +479,7 @@ Run it and confirm it passes. Commit with `-m "test(trade): fence never pays bel
   it('fenceGood pays the quote and lowers authority standing by its cost', () => {
     const quote = game.tradingManager.getFenceQuote(0, 12);
     const credits = game.getPlayer().credits;
+    const earned = game.state.stats.creditsEarned;
 
     const result = game.tradingManager.fenceGood(0, 12);
 
@@ -490,6 +491,10 @@ Run it and confirm it passes. Commit with `-m "test(trade): fence never pays bel
     expect(game.getPlayer().credits).toBe(credits + 12 * quote.pricePerUnit);
     expect(game.state.player.factions.authorities).toBe(-quote.authorityCost);
     expect(game.state.ship.cargo).toHaveLength(0);
+    // Fencing must not raise outlaw standing, or a better price buys more
+    // fencing, which buys a better price
+    expect(game.state.player.factions.outlaws).toBe(50);
+    expect(game.state.stats.creditsEarned).toBe(earned + 12 * quote.pricePerUnit);
   });
 ```
 
@@ -670,7 +675,7 @@ Run `npm test -- tests/unit/trade-panel-fence.test.jsx`. Expected: FAIL, because
 
 GREEN, in `TradePanel.jsx`:
 
-1. Add `fenceGood` and `getFenceQuote` to the `useTradeActions()` destructure.
+1. Add `fenceGood` and `getFenceQuote` to the `useTradeActions()` destructure. Import `BLACK_MARKET_CONFIG` from `@game/constants.js` and read `const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;` at module level.
 2. In the "Unread below" subscriptions, add `useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);`. Extend the comment to say outlaw standing decides whether Fence shows.
 3. Next to `handleSellStack`:
 
@@ -697,7 +702,17 @@ GREEN, in `TradePanel.jsx`:
 
 ```jsx
                             {[
-                              { label: 'Fence 1', quantity: 1 },
+                              // One authority point buys this many units, so a
+                              // partial fence pays the same rate as a full one;
+                              // a 1-unit button would cost five times as much
+                              ...(stack.qty > FENCE_UNITS_PER_AUTHORITY_POINT
+                                ? [
+                                    {
+                                      label: `Fence ${FENCE_UNITS_PER_AUTHORITY_POINT}`,
+                                      quantity: FENCE_UNITS_PER_AUTHORITY_POINT,
+                                    },
+                                  ]
+                                : []),
                               { label: `Fence All (${stack.qty})`, quantity: stack.qty },
                             ].map(({ label, quantity }) => {
                               const quote = getFenceQuote(index, quantity);
@@ -722,7 +737,7 @@ GREEN, in `TradePanel.jsx`:
  * A fence sale button that names what the player earns and what it costs.
  *
  * @param {Object} props
- * @param {string} props.label - "Fence 1" or "Fence All (n)"
+ * @param {string} props.label - "Fence 5" or "Fence All (n)"
  * @param {number} props.total - Credits the fence pays in all
  * @param {number} props.authorityCost - Authority standing lost
  * @param {() => void} props.onFence
@@ -746,17 +761,32 @@ Run the test and confirm it passes. Commit with `-m "feat(trade): Fence buttons 
 **8b. The button appears and disappears live** (add the test, confirm it passes):
 
 ```jsx
-  it('appears when outlaws come to know the player, without reopening the panel', () => {
+  it('appears and disappears as outlaw standing crosses 0, without reopening the panel', () => {
     const game = renderAtSol(0);
     expect(screen.queryByRole('button', { name: /^Fence/ })).toBeNull();
 
     act(() => game.modifyFactionRep('outlaws', 10, 'test'));
 
     expect(screen.getAllByRole('button', { name: /^Fence/ })).toHaveLength(2);
+
+    act(() => game.modifyFactionRep('outlaws', -10, 'test'));
+
+    expect(screen.queryByRole('button', { name: /^Fence/ })).toBeNull();
   });
 ```
 
-If it fails, the `FACTION_REP_CHANGED` subscription from step 2 is missing or wrong.
+If it fails, the `FACTION_REP_CHANGED` subscription from step 2 is missing or wrong. The two buttons are Fence 5 and Fence All (10).
+
+**8b′. A partial fence pays the full-sale rate** (add the test, confirm it passes):
+
+```jsx
+  it('offers a 5-unit fence that costs one authority point', () => {
+    renderAtSol(50);
+    expect(
+      screen.getByRole('button', { name: /^Fence 5 / }).getAttribute('aria-label')
+    ).toMatch(/losing 1 authority standing$/);
+  });
+```
 
 **8c. The sale result names the authority loss:**
 

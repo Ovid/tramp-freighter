@@ -869,3 +869,16 @@ the brief unchecked, and it was wrong in three more places.
 - Before calling a price "locked", grep every writer of the state it reads, not just the getter.
 - Before recommending a filter on a cargo field, read every stack creator and merger (`recordCargoPurchase`, `addToCargoArray`, `mergeSalvage`, mission cargo) to see whether that field survives.
 - When proposing to reuse an existing guard, copy the whole predicate (here: `buySystem` defined, different from here, not mission cargo), not the clause that's easy to remember.
+
+## 2026-12-03: black-market fence plan, "Fence 1" overcharge (plan pushback issue 1)
+
+**Verdict:** Lucky, with one ungrounded premise and a gap in the option set. The overcharge is real (ceil per sale, only 1/All buttons, no sell-quantity input, the rest of the stack stays fence-eligible). I had read the panel and `removeFromCargoStack` before deciding. But "the design doesn't intend a splitting penalty" was an inference, and the design's "follows the chosen quantity" is ambiguous.
+
+- I recommended dropping Fence 1 without listing its main cost: with no quantity input, the player can no longer fence part of a stack. They can only sell the rest at market first, or juggle the hidden compartment.
+- I treated the option set as complete while the design's "follows the chosen quantity" might mean a quantity chooser that the plan never built.
+
+**Guidance for future sessions:**
+
+- When recommending removing a UI control, first name what the player can no longer do, and check for other paths to the same result.
+- When the design's UI wording ("chosen quantity", "follows the selection") implies a control, grep for that control before treating a plan's fixed buttons as faithful.
+- A rounding rule applied per action and fixed-size buttons interact: check them together for splitting penalties or exploits.
