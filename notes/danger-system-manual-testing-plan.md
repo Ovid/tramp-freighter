@@ -153,8 +153,8 @@
    - Contested zones: 1.0x = 10% discovery
    - Dangerous zones: 0.5x = 5% discovery
 7. If hidden cargo discovered:
-   - **Expected**: ₡2,000 fine
-   - **Expected**: -20 authority rep
+   - **Expected**: ₡20,000 fine, added to any restricted-goods fine
+   - **Expected**: -20 authority rep, added to the other changes (e.g. Cooperate's +5 and a restricted-goods -10 give -25)
    - **Expected**: +5 outlaw rep (smuggling activity)
 
 ### 8. Mechanical Failures (MechanicalFailurePanel)
@@ -250,7 +250,7 @@
 6. Test faction effects on NPC dialogue options and attitudes
 
 ### 12. Restricted Goods Trading
-**Objective**: Test smuggling mechanics and premium pricing
+**Objective**: Test smuggling mechanics and fence sales
 
 **Test Steps**:
 1. Understand zone restrictions:
@@ -263,15 +263,24 @@
    - Buy medicine in safe/dangerous zones
    - Buy tritium in safe/contested zones
 3. Sell in legal zones (where NOT restricted):
-   - **Expected**: 1.5x premium price multiplier
-4. Try to sell restricted goods in restricted zones:
-   - **Expected**: Normal trade blocked without black market contacts
-   - **Expected**: Trade allowed if NPC provides black market contact benefit (2.0x price)
-5. Test hidden cargo for smuggling:
+   - **Expected**: Normal market price, no premium
+4. Sell restricted goods in a zone where they are restricted:
+   - **Expected**: Normal Sell buttons work at the normal market price
+   - With outlaw standing 0 or below: **Expected**: no Fence buttons
+   - Raise outlaw standing above 0: **Expected**: "Fence 5" and "Fence All (n)" appear without reopening the panel
+   - **Expected**: Fence price is the normal sale price × 1.2 (just above 0 outlaw) to 2.0 (+100 outlaw), rounded down
+   - **Expected**: Each button names its total and its authority cost: 1 per 5 units, rounded up (Fence 5 costs 1)
+   - Near -100 authority standing: **Expected**: the cost shown never exceeds the standing left above -100
+   - Fence a stack: **Expected**: receipt shows "Fenced for ₡X · −N Authorities"; with debt, it also shows Cole's cut and "(does not reduce your debt)"
+   - **Expected**: Outlaw standing does not change; lower authority standing raises the next jump's inspection odds
+5. Stacks with no fence offer:
+   - Goods bought at this station: **Expected**: no Fence buttons
+   - Mission cargo: **Expected**: no Fence buttons
+6. Test hidden cargo for smuggling:
    - Install smuggler_panels upgrade
    - Move restricted goods to hidden storage
    - **Expected**: Goods hidden from normal inspections
-   - **Expected**: Can sell via black market if contacts available
+   - **Expected**: Fences buy only regular cargo; move goods out of hidden storage to fence them
 
 ### 13. State Persistence
 **Objective**: Verify danger state saves/loads correctly
@@ -587,10 +596,10 @@ This section maps each requirement to the test section that covers it.
 | 11.6 | Inspections show only regular cargo | §6, §7 |
 | 11.7 | 10% base hidden discovery chance | §7 |
 | 11.8 | Higher security = higher discovery | §7 |
-| 11.9 | Hidden discovery: ₡2,000 + -20 authority | §7 |
-| 11.10 | Premium prices in legal zones | §12 |
-| 11.11 | Block trade in restricted zones | §12 |
-| 11.12 | Black market contacts bypass | §12 |
+| 11.9 | Hidden discovery adds ₡20,000 and -20 authority | §7 |
+| 11.10 | Normal price in legal zones | §12 |
+| 11.11 | Normal sale still allowed in restricted zones | §12 |
+| 11.12 | Fence sales by outlaw standing | §12 |
 
 ### Requirement 12: Risk Communication
 | Req | Description | Test Section |
