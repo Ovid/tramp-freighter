@@ -102,7 +102,9 @@ export function validateAllDialogueTrees() {
       validateDialogueTree(tree);
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid dialogue tree for NPC '${npcId}': ${reason}`);
+      throw new Error(`Invalid dialogue tree for NPC '${npcId}': ${reason}`, {
+        cause: error,
+      });
     }
   });
 }
