@@ -191,13 +191,26 @@ export class TradingManager extends BaseManager {
    */
   getStackSalePrice(stack) {
     const marketPrice = this.getCurrentSystemPrices()[stack.good];
-    const imported =
-      stack.buySystem !== undefined &&
-      stack.buySystem !== this.capabilities.getCurrentSystem() &&
-      !stack.missionId;
-    if (!imported || !Number.isFinite(marketPrice)) return marketPrice;
+    if (!this._isImportedStack(stack) || !Number.isFinite(marketPrice)) {
+      return marketPrice;
+    }
     const { discount } = this.capabilities.getBestServiceDiscount('trade');
     return Math.floor(marketPrice * (1 + discount));
+  }
+
+  /**
+   * Whether a stack was brought in from another system. Trade bonuses and
+   * fences pay only for these, so buying and reselling here can't loop.
+   *
+   * @param {import('@game/state/game-state').CargoStack} stack
+   * @returns {boolean}
+   */
+  _isImportedStack(stack) {
+    return (
+      stack.buySystem !== undefined &&
+      stack.buySystem !== this.capabilities.getCurrentSystem() &&
+      !stack.missionId
+    );
   }
 
   /**
@@ -217,13 +230,29 @@ export class TradingManager extends BaseManager {
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
+    return this._completeSale(
+      stackIndex,
+      quantity,
+      this.getSalePrice(stackIndex)
+    );
+  }
 
+  /**
+   * Pays `unitPrice` for `quantity` units of an already validated stack, with
+   * withholding, stats, achievements and market surplus applied the same way
+   * for every kind of sale.
+   *
+   * @param {number} stackIndex - Index of the stack in the ship's cargo
+   * @param {number} quantity - Units to sell, already validated
+   * @param {number} unitPrice - Credits per unit, computed by this manager
+   * @returns {{success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
+   */
+  _completeSale(stackIndex, quantity, unitPrice) {
     const cargo = this.capabilities.getShipCargo();
     const stack = cargo[stackIndex];
-    const salePrice = this.getSalePrice(stackIndex);
 
-    const totalRevenue = quantity * salePrice;
-    const profitMargin = salePrice - stack.buyPrice;
+    const totalRevenue = quantity * unitPrice;
+    const profitMargin = unitPrice - stack.buyPrice;
 
     // Apply Cole's lien withholding before crediting player
     const { withheld } = this.capabilities.applyTradeWithholding(totalRevenue);
