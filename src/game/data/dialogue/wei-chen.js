@@ -31,6 +31,7 @@ import {
  * Dialogue Flow:
  * - greeting → small_talk → (boring_response | honest_work) → greeting
  * - greeting → backstory (FRIENDLY_MIN tier) → backstory_2 → greeting
+ * - honest_work → backstory at FRIENDLY_MIN tier, honest_work_story below it
  */
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const WEI_CHEN_DIALOGUE = {
@@ -189,9 +190,18 @@ export const WEI_CHEN_DIALOGUE = {
   honest_work: {
     text: "Exactly. Used to think excitement was everything. Adventure, risk, big scores... learned better. Steady work, steady pay, steady ground under your feet. That's worth something.",
     choices: [
+      // Same text twice, so the repGain (keyed on text) is paid once. At
+      // Friendly her greeting already offers the backstory, so she tells it
       {
         text: "Sounds like there's a story there.",
         next: 'honest_work_story',
+        condition: (rep) => rep < REPUTATION_BOUNDS.FRIENDLY_MIN,
+        repGain: 1,
+      },
+      {
+        text: "Sounds like there's a story there.",
+        next: 'backstory',
+        condition: (rep) => rep >= REPUTATION_BOUNDS.FRIENDLY_MIN,
         repGain: 1,
       },
       {

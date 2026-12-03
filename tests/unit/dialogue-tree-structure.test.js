@@ -91,6 +91,24 @@ describe('Dialogue Tree Structure', () => {
       expect(backstoryChoice.condition(50)).toBe(true); // Above threshold
     });
 
+    it('tells the story behind honest work once the player is Friendly', () => {
+      // Below Friendly she deflects; at Friendly her greeting already offers
+      // the backstory, so deflecting here would contradict it
+      const storyChoiceAt = (rep) =>
+        WEI_CHEN_DIALOGUE.honest_work.choices.find(
+          (c) =>
+            c.text === "Sounds like there's a story there." &&
+            (!c.condition || c.condition(rep, null))
+        );
+
+      expect(storyChoiceAt(REPUTATION_BOUNDS.FRIENDLY_MIN - 1).next).toBe(
+        'honest_work_story'
+      );
+      expect(storyChoiceAt(REPUTATION_BOUNDS.FRIENDLY_MIN).next).toBe(
+        'backstory'
+      );
+    });
+
     it('should have all required dialogue nodes', () => {
       const requiredNodes = [
         'greeting',
@@ -1286,5 +1304,21 @@ describe('Dialogue dead ends', () => {
       }
     }
     expect(broken).toEqual([]);
+  });
+
+  // A reply longer than the longest one that already fit pushes the choices
+  // below the fold, and the player has to scroll to find a way out
+  it('keeps every static reply short enough to show its choices', () => {
+    const MAX_REPLY_CHARS = 400;
+    const tooLong = [];
+    for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
+      for (const [nodeId, node] of Object.entries(tree)) {
+        if (typeof node.text !== 'string') continue;
+        if (node.text.length > MAX_REPLY_CHARS) {
+          tooLong.push(`${npcId} ${nodeId}: ${node.text.length}`);
+        }
+      }
+    }
+    expect(tooLong).toEqual([]);
   });
 });

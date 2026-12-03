@@ -356,7 +356,17 @@ export const WHISPER_DIALOGUE = {
   },
 
   threats_out_there: {
-    text: `Then listen carefully. Pirates choose their prey; they do not stumble on it. ${SAFE_SYSTEM_NAMES} are the safest lanes, though not even they are certain. Within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol, the lanes are contested, and pirates hunt them often. Beyond that, they belong to the pirates. They read manifests, too: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And a discreet delivery in your hold... they always seem to know. A good sensor array helps; you see them before they see you. Of course, those who run with outlaws find the lanes friendlier.`,
+    text: `Then listen carefully. Pirates choose their prey; they do not stumble on it. ${SAFE_SYSTEM_NAMES} are the safest lanes, though not even they are certain. Within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol, the lanes are contested, and pirates hunt them often. Beyond that, they belong to the pirates.`,
+    choices: [
+      {
+        text: 'What else draws them?',
+        next: 'what_draws_them',
+      },
+    ],
+  },
+
+  what_draws_them: {
+    text: `They read manifests: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And a discreet delivery in your hold... they always seem to know. A good sensor array helps; you see them before they see you. Of course, those who run with outlaws find the lanes friendlier.`,
     choices: [
       {
         text: 'Then I know what to watch for.',

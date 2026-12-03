@@ -7,14 +7,14 @@ describe('NPC advice facts', () => {
   it('Whisper ties the pirate draw to illegal jobs, not all illegal goods', () => {
     // Only mission cargo raises pirate odds (hasIllegalMissionCargo);
     // restricted trade goods affect inspections alone
-    const text = WHISPER_DIALOGUE.threats_out_there.text;
+    const text = WHISPER_DIALOGUE.what_draws_them.text;
     expect(text).not.toMatch(/illegal cargo/i);
     expect(text).toMatch(/discreet deliver/i);
   });
 
   it('Whisper names the one purchase that lowers pirate odds', () => {
     // The Advanced Sensor Array's pirateEncounterChance effect
-    expect(WHISPER_DIALOGUE.threats_out_there.text).toMatch(/sensor/i);
+    expect(WHISPER_DIALOGUE.what_draws_them.text).toMatch(/sensor/i);
   });
 
   it('Zara warns that a flooded market stays at the price floor', () => {
