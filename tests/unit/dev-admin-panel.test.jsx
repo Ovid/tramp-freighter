@@ -31,6 +31,24 @@ describe('DevAdminPanel', () => {
     expect(queryAllByRole('combobox', { name: '' })).toHaveLength(0);
   });
 
+  it('shows the danger state of the current system', () => {
+    const systemId = game.getCurrentSystem().id;
+    const wrapper = createWrapper(game);
+    const { container, getByText } = render(
+      <DevAdminPanel onClose={() => {}} />,
+      { wrapper }
+    );
+
+    const zone = container.querySelector('[class^="zone-"]');
+    expect(zone.textContent).toBe(game.getDangerZone(systemId));
+    const pirateChance = (
+      game.calculatePirateEncounterChance(systemId) * 100
+    ).toFixed(1);
+    expect(getByText('Pirate Chance:').nextElementSibling.textContent).toBe(
+      `${pirateChance}%`
+    );
+  });
+
   describe('Repair All button', () => {
     it('should set fuel to 100 in addition to repairing all systems', () => {
       // Set fuel to a low value first
@@ -59,6 +77,27 @@ describe('DevAdminPanel', () => {
       // Verify fuel is also set to 100
       const ship = game.getShip();
       expect(ship.fuel).toBe(100);
+    });
+  });
+
+  describe('Encounter triggers', () => {
+    it('emit the fields a jump-triggered encounter carries', () => {
+      const systemId = game.getCurrentSystem().id;
+      const emitted = [];
+      game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, (e) => emitted.push(e));
+
+      const wrapper = createWrapper(game);
+      const { getByRole } = render(<DevAdminPanel onClose={() => {}} />, {
+        wrapper,
+      });
+      fireEvent.click(getByRole('button', { name: /Pirate/ }));
+      fireEvent.click(getByRole('button', { name: /Inspection/ }));
+      fireEvent.click(getByRole('button', { name: /Mech Failure/ }));
+
+      const [pirate, inspection, failure] = emitted.map((e) => e.encounter);
+      expect(pirate.systemId).toBe(systemId);
+      expect(inspection).toMatchObject({ systemId, severity: 'routine' });
+      expect(failure).toMatchObject({ systemId, luckyNegated: false });
     });
   });
 

@@ -235,7 +235,7 @@ describe('App Notification Integration', () => {
       );
     });
 
-    it('should show an info notification when a scan finds nothing', async () => {
+    it('should show an info notification, with no odds hint, when a scan finds nothing', async () => {
       renderApp();
       await navigateToOrbit();
 
@@ -243,7 +243,7 @@ describe('App Notification Integration', () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/Scanner: No exotic matter here/)
+          screen.getByText(/Scanner: No exotic matter here\.$/)
         ).toBeInTheDocument();
       });
     });

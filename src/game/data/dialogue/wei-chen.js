@@ -32,6 +32,7 @@ import {
  * - greeting → small_talk → (boring_response | honest_work) → greeting
  * - greeting → backstory (FRIENDLY_MIN tier) → backstory_2 → greeting
  */
+/** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const WEI_CHEN_DIALOGUE = {
   greeting: {
     text: (rep, context) => {

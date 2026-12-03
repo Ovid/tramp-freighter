@@ -67,6 +67,30 @@ describe('EncounterTriggerManager', () => {
     vi.restoreAllMocks();
   });
 
+  it('a distress event with no rolled distress call is a bug, not an empty panel', () => {
+    const game = newGame();
+    expect(() =>
+      game.encounterTriggerManager.generateEncounter(
+        { id: 'danger_distress', encounter: { generator: 'distress_call' } },
+        { system: SOL, distressResult: null }
+      )
+    ).toThrow('Distress call event with no distress call');
+  });
+
+  it('a debt-free event that is not narrative is a bug, not an empty panel', () => {
+    const game = newGame();
+    onlyEvents(game, [
+      event('cond_debt_free', 'condition', {
+        category: 'danger',
+        content: undefined,
+        encounter: { generator: 'pirate' },
+      }),
+    ]);
+    expect(() => game.encounterTriggerManager.showDebtFree()).toThrow(
+      'cond_debt_free is not a narrative event'
+    );
+  });
+
   it('a jump triggers an encounter with no UI mounted', async () => {
     const game = newGame();
     onlyEvents(game, [

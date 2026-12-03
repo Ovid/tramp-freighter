@@ -12,17 +12,13 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').StateManagerCapabilities>}
  */
 export class StateManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   // ========================================================================
   // STATE QUERIES
   // ========================================================================
 
   /**
    * Returns the whole game state as a read-only view (GameCoordinator.getState).
-   * @returns {Object|null}
+   * @returns {import('@game/state/game-state').GameState|null}
    */
   getState() {
     return this.capabilities.getState();
@@ -30,7 +26,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Returns the player record as a read-only view.
-   * @returns {Object}
+   * @returns {import('@game/state/game-state').PlayerState}
    */
   getPlayer() {
     return this.capabilities.getPlayer();
@@ -38,7 +34,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Returns the ship record as a read-only view.
-   * @returns {Object}
+   * @returns {import('@game/state/game-state').ShipState}
    */
   getShip() {
     return this.capabilities.getShip();
@@ -93,7 +89,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Add to a lifetime stat counter. Older saves without stats are left alone.
-   * @param {string} key - Stat name
+   * @param {keyof import('@game/state/game-state').Stats} key - Stat name
    * @param {number} delta - Amount to add
    */
   updateStats(key, delta) {
@@ -132,9 +128,10 @@ export class StateManager extends BaseManager {
 
   /**
    * Stores a copy of each stack in `newCargo` as the hold and announces it.
-   * @param {Array} newCargo - New cargo array; its stacks may be read-only views
+   * @param {import('@game/state/game-state').CargoStack[]} newCargo - New cargo array; its stacks may be read-only views
    */
   updateCargo(newCargo) {
+    /** @type {Array<keyof import('@game/state/game-state').CargoStack>} */
     const requiredFields = ['good', 'qty', 'buyPrice'];
     newCargo.forEach((item, i) => {
       const missing = requiredFields.filter((f) => item[f] === undefined);

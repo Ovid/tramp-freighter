@@ -10,6 +10,20 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {import('@game/state/game-state').PirateEncounter} PirateEncounter
+ * @typedef {import('@game/state/game-state').ResolvedOutcome} ResolvedOutcome
+ * @typedef {{name: string, value: number, type: string}} OddsModifier
+ * @typedef {{finalChance: number, modifiers: OddsModifier[]}} Odds
+ *
+ * What the resolvers read, built from capabilities rather than live state
+ * @typedef {{
+ *   player: {karma: number},
+ *   ship: {cargo: import('@game/state/game-state').CargoStack[]},
+ *   world: {flags: {hasPriorIntel: boolean}},
+ * }} NegotiationStateView
+ */
+
+/**
  * NegotiationManager - Handles pirate negotiation resolution
  *
  * Extracted from DangerManager. Resolves dialogue-based pirate encounter options:
@@ -24,9 +38,7 @@ export class NegotiationManager extends BaseManager {
   /**
    * Success chances the negotiation resolvers roll against, with the
    * modifiers to list beside them.
-   * @returns {{counterProposal: {finalChance: number, modifiers: Array},
-   *   medicineClaim: {finalChance: number, modifiers: Array},
-   *   intelOffer: {finalChance: number, modifiers: Array}}}
+   * @returns {{counterProposal: Odds, medicineClaim: Odds, intelOffer: Odds}}
    */
   getNegotiationOdds() {
     const karma = this.capabilities.getKarma();
@@ -50,9 +62,9 @@ export class NegotiationManager extends BaseManager {
   /**
    * Resolve a negotiation choice and return the outcome
    *
-   * @param {Object} encounter - The pirate encounter object
+   * @param {PirateEncounter} encounter
    * @param {string} choice - Negotiation choice ('counter_proposal', 'medicine_claim', 'intel_offer', 'accept_demand')
-   * @returns {Object} Negotiation outcome with success, costs, rewards, and description
+   * @returns {ResolvedOutcome}
    */
   resolveNegotiation(encounter, choice) {
     const seed = buildEncounterSeed(
@@ -64,18 +76,14 @@ export class NegotiationManager extends BaseManager {
     const rngValue = seededRng.next();
 
     // Build stateView for internal methods that check karma, cargo, world flags
+    /** @type {NegotiationStateView} */
     const stateView = {
-      player: {
-        karma: this.capabilities.getKarma(),
-        credits: this.capabilities.getCredits(),
-        daysElapsed: this.capabilities.getDaysElapsed(),
-        currentSystem: this.capabilities.getCurrentSystem(),
-      },
+      player: { karma: this.capabilities.getKarma() },
       ship: { cargo: this.capabilities.getShipCargo() },
-      missions: { active: this.capabilities.getActiveMissions() },
       world: { flags: { hasPriorIntel: this.capabilities.getHasPriorIntel() } },
     };
 
+    /** @type {ResolvedOutcome} */
     let result;
     switch (choice) {
       case 'counter_proposal':
@@ -105,10 +113,10 @@ export class NegotiationManager extends BaseManager {
    * Success: 10% cargo payment instead of full demand
    * Failure: +10% enemy strength increase, forces combat
    *
-   * @param {Object} encounter - The pirate encounter
-   * @param {Object} gameState - Current game state
+   * @param {PirateEncounter} encounter
+   * @param {NegotiationStateView} gameState
    * @param {number} rng - Random number (0-1) for success determination
-   * @returns {Object} Negotiation outcome
+   * @returns {ResolvedOutcome}
    */
   resolveCounterProposal(encounter, gameState, rng) {
     const { COUNTER_PROPOSAL } = NEGOTIATION_CONFIG;
@@ -158,10 +166,10 @@ export class NegotiationManager extends BaseManager {
    * Success: Free passage
    * Failure: Forces combat or other consequence
    *
-   * @param {Object} encounter - The pirate encounter
-   * @param {Object} gameState - Current game state
+   * @param {PirateEncounter} encounter
+   * @param {NegotiationStateView} gameState
    * @param {number} rng - Random number (0-1) for success determination
-   * @returns {Object} Negotiation outcome
+   * @returns {ResolvedOutcome}
    */
   resolveMedicineClaim(encounter, gameState, rng) {
     const hasMedicine = gameState.ship.cargo.some(
@@ -209,10 +217,10 @@ export class NegotiationManager extends BaseManager {
    * Success: Free passage, +3 outlaw reputation for cooperating with pirates
    * Failure: Reputation penalty if discovered, forces combat
    *
-   * @param {Object} encounter - The pirate encounter
-   * @param {Object} gameState - Current game state
+   * @param {PirateEncounter} encounter
+   * @param {NegotiationStateView} gameState
    * @param {number} rng - Random number (0-1) for success determination
-   * @returns {Object} Negotiation outcome
+   * @returns {ResolvedOutcome}
    */
   resolveIntelOffer(encounter, gameState, rng) {
     const { INTEL_OFFER } = NEGOTIATION_CONFIG;
@@ -273,8 +281,8 @@ export class NegotiationManager extends BaseManager {
    * If no trade cargo, demands flat credits instead. If player can't
    * afford credits, routes to kidnap/damage resolution.
    *
-   * @param {Object} [encounter] - The pirate encounter, carrying its demand
-   * @returns {Object} Negotiation outcome
+   * @param {PirateEncounter} [encounter] - Carries the cargo share demanded
+   * @returns {ResolvedOutcome}
    */
   resolveAcceptDemand(encounter) {
     if (this.hasTradeCargoForPirates()) {
@@ -326,7 +334,7 @@ export class NegotiationManager extends BaseManager {
    * passenger (weighted by type). Otherwise, pirates damage the ship.
    *
    * @param {SeededRandom} [rng] - Seeded RNG instance (created internally if not provided)
-   * @returns {Object} Negotiation outcome with kidnap or damage costs
+   * @returns {ResolvedOutcome} Kidnap or damage costs
    */
   resolveCannotPayPirates(rng) {
     if (!rng) {
@@ -341,21 +349,21 @@ export class NegotiationManager extends BaseManager {
 
     const activeMissions = this.capabilities.getActiveMissions() || [];
     const passengerMissions = activeMissions.filter(
-      (m) => m.type === 'passenger' && m.passenger
+      /** @returns {m is import('@game/state/game-state').PassengerMission} */
+      (m) => m.type === 'passenger' && !!m.passenger
     );
 
+    /** @type {Record<string, number>} */
+    const kidnapWeights = PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_WEIGHTS;
     if (passengerMissions.length > 0) {
       const sorted = [...passengerMissions].sort((a, b) => {
-        const wA =
-          PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_WEIGHTS[a.passenger.type] || 0;
-        const wB =
-          PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_WEIGHTS[b.passenger.type] || 0;
+        const wA = kidnapWeights[a.passenger.type] || 0;
+        const wB = kidnapWeights[b.passenger.type] || 0;
         return wB - wA;
       });
 
       const target = sorted[0];
-      const weight =
-        PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_WEIGHTS[target.passenger.type] || 0;
+      const weight = kidnapWeights[target.passenger.type] || 0;
       const rngValue = rng.next();
 
       if (rngValue < weight) {
@@ -377,9 +385,11 @@ export class NegotiationManager extends BaseManager {
       MIN_PERCENT + damageRng * (MAX_PERCENT - MIN_PERCENT)
     );
 
+    /** @type {import('@game/state/game-state').ShipSystem[]} */
     const systems = ['hull', 'engine', 'lifeSupport'];
     const targetSystem = rng.pickRandom(systems);
 
+    /** @type {import('@game/state/game-state').OutcomeCosts} */
     const costs = {};
     costs[targetSystem] = damagePercent;
 
@@ -393,10 +403,15 @@ export class NegotiationManager extends BaseManager {
   }
 }
 
+/** @param {number} chance */
 const clampChance = (chance) => Math.max(0, Math.min(1, chance));
 
 // Karma always applies; it is only listed once it moves the odds visibly,
 // matching the combat odds.
+/**
+ * @param {number} karma
+ * @returns {OddsModifier[]}
+ */
 function karmaModifiers(karma) {
   const value = calculateKarmaModifier(karma);
   if (Math.abs(value) <= COMBAT_CONFIG.MIN_DISPLAYED_MODIFIER) return [];
@@ -407,6 +422,7 @@ function karmaModifiers(karma) {
   ];
 }
 
+/** @param {number} karma */
 function counterProposalChance(karma) {
   return clampChance(
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.BASE_CHANCE +
@@ -414,6 +430,7 @@ function counterProposalChance(karma) {
   );
 }
 
+/** @param {number} karma */
 function intelOfferChance(karma) {
   return clampChance(
     NEGOTIATION_CONFIG.INTEL_OFFER.BASE_SUCCESS_RATE +
@@ -421,6 +438,7 @@ function intelOfferChance(karma) {
   );
 }
 
+/** @param {number} karma */
 function medicineClaimChance(karma) {
   return clampChance(
     NEGOTIATION_CONFIG.MEDICINE_CLAIM.SYMPATHY_CHANCE +

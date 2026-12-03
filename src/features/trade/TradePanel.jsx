@@ -143,20 +143,32 @@ export function TradePanel({ onClose }) {
   // withholding receipt. Persists until the next trade or panel close, with
   // no auto-dismiss timer. A refusal here means a button was on for a click
   // the game refused, so it has to show rather than pass silently.
-  const [tradeFeedback, setTradeFeedback] = useState(null);
+  const [tradeFeedback, setTradeFeedback] = useState(
+    /** @type {string|null|undefined} */ (null)
+  );
 
-  const reportTrade = (outcome, successMessage = null) =>
-    setTradeFeedback(outcome.success ? successMessage : outcome.reason);
+  /**
+   * @param {{success: boolean, reason?: string|null}} outcome
+   * @param {string|null} [successMessage]
+   */
+  const reportTrade = (
+    outcome,
+    successMessage = /** @type {string|null} */ (null)
+  ) => setTradeFeedback(outcome.success ? successMessage : outcome.reason);
 
   // Get locked prices for current system (prevents intra-system arbitrage)
   const currentSystemPrices = getCurrentSystemPrices();
 
+  /**
+   * @param {number} stackIndex
+   * @param {number} quantity
+   */
   const handleSellStack = (stackIndex, quantity) => {
     const saleOutcome = sellGood(stackIndex, quantity);
 
     reportTrade(
       saleOutcome,
-      saleOutcome.withheld > 0
+      saleOutcome.success && saleOutcome.withheld > 0
         ? `Revenue: ₡${saleOutcome.totalRevenue.toLocaleString()} · Cole's cut: -₡${saleOutcome.withheld.toLocaleString()} · You receive: ₡${saleOutcome.playerReceives.toLocaleString()} (does not reduce your debt)`
         : null
     );
@@ -461,6 +473,12 @@ export function TradePanel({ onClose }) {
  * A cargo stack's name, purchase details and sale outlook. The regular and
  * hidden holds both render it, so the two lists cannot describe a stack
  * differently.
+ *
+ * @param {Object} props
+ * @param {import('@game/state/game-state').CargoStack} props.stack
+ * @param {number|undefined} props.currentPrice
+ * @param {import('@game/state/game-state').StarSystem[]} props.starData
+ * @param {number} props.currentDay
  */
 function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
   let detailsText = formatStackQtyAndPrice(stack);

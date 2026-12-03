@@ -7,7 +7,7 @@ import { FUEL_PRICING_CONFIG, NAVIGATION_CONFIG } from '@game/constants.js';
  * Coordinates are stored in map units. Multiply by LY_PER_UNIT to get light-years.
  * This is a fundamental game mechanic used for fuel pricing, navigation, and future features.
  *
- * @param {Object} system - Star system with x, y, z coordinates
+ * @param {{x: number, y: number, z: number}} system - Star map coordinates
  * @returns {number} Distance in light years
  */
 export function calculateDistanceFromSol(system) {
@@ -17,8 +17,8 @@ export function calculateDistanceFromSol(system) {
 /**
  * Straight-line distance between two star systems, in light-years.
  *
- * @param {Object} a - Star with x, y, z map coordinates
- * @param {Object} b - Star with x, y, z map coordinates
+ * @param {{x: number, y: number, z: number}} a - Star map coordinates
+ * @param {{x: number, y: number, z: number}} b - Star map coordinates
  * @returns {number}
  */
 export function calculateDistanceBetween(a, b) {
@@ -32,7 +32,7 @@ export function calculateDistanceBetween(a, b) {
  * fuel gets dearer the further a system is from Sol.
  *
  * @param {number} systemId
- * @param {Array} starData
+ * @param {import('@game/state/game-state').StarSystem[]} starData
  * @returns {number}
  */
 export function getFuelPricePerPercent(systemId, starData) {

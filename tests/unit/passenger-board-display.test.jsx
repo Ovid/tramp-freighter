@@ -122,6 +122,22 @@ describe('MissionBoardPanel passenger rendering', () => {
     expect(screen.getAllByText(/grain/).length).toBeGreaterThanOrEqual(1);
   });
 
+  it('names a passenger job that has no cargo space', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    useGameEvent.mockReturnValue({
+      board: [
+        {
+          ...passengerMission,
+          requirements: { destination: 13, deadline: 10 },
+        },
+      ],
+    });
+    expect(() => render(<MissionBoardPanel onClose={vi.fn()} />)).toThrow(
+      'Passenger job passenger_001 has no passenger or cargo space'
+    );
+    console.error.mockRestore();
+  });
+
   it('should show the route from the giver to the destination', () => {
     useGameEvent.mockReturnValue({ board: [routedMission] });
     render(<MissionBoardPanel onClose={vi.fn()} />);

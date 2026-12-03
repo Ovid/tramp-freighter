@@ -441,7 +441,11 @@ export const TRADE_CONFIG = {
  * Configuration for ship repair costs.
  */
 export const REPAIR_CONFIG = {
-  SYSTEMS: ['hull', 'engine', 'lifeSupport'],
+  SYSTEMS: /** @type {import('@game/state/game-state').ShipSystem[]} */ ([
+    'hull',
+    'engine',
+    'lifeSupport',
+  ]),
 
   // Repair costs are linear: ₡5 per 1% restored for any ship system
   // Example: Repairing hull from 78% to 100% costs ₡110 (22% × ₡5)
@@ -1783,7 +1787,8 @@ export const NARRATIVE_EVENT_CONFIG = {
  * Condition types for the event engine's enum+params system.
  * Each key maps to a condition evaluator function.
  */
-export const CONDITION_TYPES = {
+// Const, so a switch on a condition's type narrows to its parameters
+export const CONDITION_TYPES = /** @type {const} */ ({
   FIRST_VISIT: 'first_visit',
   FIRST_DOCK: 'first_dock',
   DEBT_ABOVE: 'debt_above',
@@ -1809,7 +1814,7 @@ export const CONDITION_TYPES = {
   HULL_ABOVE: 'hull_above',
   ENGINE_ABOVE: 'engine_above',
   COLE_FAVOR_OFFERABLE: 'cole_favor_offerable',
-};
+});
 
 /**
  * Achievements System Configuration

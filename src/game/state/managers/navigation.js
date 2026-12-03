@@ -10,13 +10,15 @@ import { TradingSystem } from '@game/game-trading.js';
 import { BaseManager } from './base-manager.js';
 
 /**
- * @param {string} zone - 'safe', 'contested' or 'dangerous'
+ * @param {import('@game/state/game-state').DangerZone} zone
  * @param {number} discount - 0..1
  * @returns {number} Whole credits, rounded up
  */
 export function calculateDockingFee(zone, discount) {
   return Math.ceil(DOCKING_CONFIG.FEES[zone] * (1 - discount));
 }
+
+/** @typedef {ReturnType<NavigationManager['processArrival']>} Arrival */
 
 /**
  * NavigationManager - Manages player location, docking, and system exploration
@@ -30,10 +32,6 @@ export function calculateDockingFee(zone, discount) {
  * @extends {BaseManager<import('@game/state/capabilities.js').NavigationCapabilities>}
  */
 export class NavigationManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   /**
    * Validate a jump from the current system against live ship state. The
    * jump itself validates through this, so a preview shows exactly what
@@ -66,7 +64,7 @@ export class NavigationManager extends BaseManager {
    * them until the animation nears its end.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {{success: boolean, reason?: string}}
+   * @returns {{success: boolean, reason?: string|null}}
    */
   executeJump(targetSystemId) {
     const ship = this.capabilities.getShip();
@@ -188,7 +186,7 @@ export class NavigationManager extends BaseManager {
    * The first dock after a jump is an arrival, which runs the per-arrival
    * charges and perks; a redock is not.
    *
-   * @returns {{success: boolean, arrival: Object|null}} arrival is null
+   * @returns {{success: boolean, arrival: Arrival|null}} arrival is null
    *   unless this dock is the first since a jump
    * @throws {Error} If called before game initialization or system not found
    */
@@ -270,7 +268,7 @@ export class NavigationManager extends BaseManager {
    * Currently a state transition marker for auto-save
    * Future: Will close station UI, enable jumps, track undocked state.
    *
-   * @returns {Object} { success: boolean }
+   * @returns {{ success: boolean }}
    * @throws {Error} If called before game initialization
    */
   undock() {
@@ -301,7 +299,7 @@ export class NavigationManager extends BaseManager {
   /**
    * Get current system data
    *
-   * @returns {Object} Current system object with id, name, coordinates, etc.
+   * @returns {import('@game/state/game-state').StarSystem} Current system
    * @throws {Error} If called before game initialization or system not found
    */
   getCurrentSystem() {

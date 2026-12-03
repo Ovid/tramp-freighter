@@ -18,6 +18,7 @@ import { SAVE_KEY } from '@game/constants.js';
 export function registerPersistenceLifecycle(game, win) {
   // What the save held as this page left; a page restored from the
   // back/forward cache never received the storage events sent while away
+  /** @type {string|null|undefined} */
   let saveAtHide;
   const readSave = () => {
     try {
@@ -32,6 +33,7 @@ export function registerPersistenceLifecycle(game, win) {
     game.flushSave();
     saveAtHide = readSave();
   };
+  /** @param {PageTransitionEvent} event */
   const suspendIfChangedWhileCached = (event) => {
     if (event.persisted && readSave() !== saveAtHide) game.suspendSaves();
   };
@@ -39,6 +41,7 @@ export function registerPersistenceLifecycle(game, win) {
   const flushWhenHidden = () => {
     if (win.document.visibilityState === 'hidden') flush();
   };
+  /** @param {StorageEvent} event */
   const suspendIfSaveChanged = (event) => {
     // clear() reports a null key
     if (event.key === SAVE_KEY || event.key === null) game.suspendSaves();

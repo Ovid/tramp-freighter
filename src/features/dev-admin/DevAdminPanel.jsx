@@ -26,15 +26,22 @@ import { CustomSelect } from '@components/CustomSelect';
 
 import { DevPanelPreview } from './DevPanelPreview';
 
+/** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
+/** @typedef {import('@game/state/game-state').NPCState} NPCState */
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
 /**
  * Input state that starts at `initial` and is overwritten whenever `value`
  * changes, so it follows the game while the developer can still type.
  * Adjusting state during render, not in an effect, skips a stale render.
  *
- * @param {*} value - Game value to follow
- * @param {function(*): (*|undefined)} toInput - Input for a value; a falsy
- *   or undefined result leaves the input as it is
- * @param {*} initial - Input before the value first changes
+ * @template V, I
+ * @param {V} value - Game value to follow
+ * @param {(value: V) => I | null | undefined} toInput - Input for a value;
+ *   a falsy or undefined result leaves the input as it is
+ * @param {I} initial - Input before the value first changes
+ * @returns {[I, import('react').Dispatch<import('react').SetStateAction<I>>]}
  */
 function useMirroredInput(value, toInput, initial) {
   const [input, setInput] = useState(initial);
@@ -47,8 +54,12 @@ function useMirroredInput(value, toInput, initial) {
   return [input, setInput];
 }
 
-/** Rep inputs for the NPCs the player has met, keyed by NPC id. */
+/**
+ * Rep inputs for the NPCs the player has met, keyed by NPC id.
+ * @param {Readonly<Record<string, NPCState>>} npcStates
+ */
 function metNpcRepInputs(npcStates) {
+  /** @type {Record<string, string>} */
   const inputs = {};
   ALL_NPCS.forEach((npc) => {
     if (npcStates[npc.id]) inputs[npc.id] = String(npcStates[npc.id].rep);
@@ -59,6 +70,11 @@ function metNpcRepInputs(npcStates) {
 /**
  * Input values when the panel opens. getPlayer/getShip guard against an
  * uninitialized game; getKarma/getFactionReps always return safe defaults.
+ *
+ * @param {GameCoordinator} game
+ * @returns {{credits: string, debt: string, fuel: string, hull: string,
+ *   engine: string, lifeSupport: string, karma: string,
+ *   factions: Record<string, string>, npcReps: Record<string, string>}}
  */
 function readInitialInputs(game) {
   const player = game.getPlayer();
@@ -85,6 +101,7 @@ function readInitialInputs(game) {
   // Existing records only: getNPCState would create entries and stamp
   // lastInteraction as a side effect
   const npcStates = game.getNPCStates();
+  /** @type {Record<string, string>} */
   const npcReps = {};
   ALL_NPCS.forEach((npc) => {
     npcReps[npc.id] = String(npcStates[npc.id]?.rep ?? npc.initialRep);
@@ -115,6 +132,9 @@ function readInitialInputs(game) {
  * cargo management, and encounter triggers.
  *
  * Only rendered when dev mode is enabled (a dev build with a .dev file; see initDevMode).
+ *
+ * @param {Object} props
+ * @param {() => void} props.onClose
  */
 export function DevAdminPanel({ onClose }) {
   const ref = useRef(null);
@@ -192,11 +212,11 @@ export function DevAdminPanel({ onClose }) {
   const hasSmugglersPanel = currentUpgrades.includes('smuggler_panels');
 
   // Available quirks and upgrades (excluding already installed)
-  const availableQuirks = Object.keys(SHIP_CONFIG.QUIRKS).filter(
-    (q) => !currentQuirks.includes(q)
+  const availableQuirks = Object.entries(SHIP_CONFIG.QUIRKS).filter(
+    ([id]) => !currentQuirks.includes(id)
   );
-  const availableUpgrades = Object.keys(SHIP_CONFIG.UPGRADES).filter(
-    (u) => !currentUpgrades.includes(u)
+  const availableUpgrades = Object.entries(SHIP_CONFIG.UPGRADES).filter(
+    ([id]) => !currentUpgrades.includes(id)
   );
 
   // Handlers for player resources
@@ -263,12 +283,14 @@ export function DevAdminPanel({ onClose }) {
     }
   };
 
+  /** @param {number} value */
   const handleQuickKarma = (value) => {
     game.setKarma(value);
     setKarmaInput(String(value));
   };
 
   // Handlers for faction reputation
+  /** @param {string} faction */
   const handleSetFactionRep = (faction) => {
     const amount = parseInt(factionInputs[faction]);
     if (
@@ -280,12 +302,17 @@ export function DevAdminPanel({ onClose }) {
     }
   };
 
+  /**
+   * @param {string} faction
+   * @param {number} value
+   */
   const handleQuickFactionRep = (faction, value) => {
     game.setFactionRep(faction, value);
     setFactionInputs((prev) => ({ ...prev, [faction]: String(value) }));
   };
 
   // Handlers for NPC reputation
+  /** @param {string} npcId */
   const handleSetNpcRep = (npcId) => {
     const amount = parseInt(npcRepInputs[npcId]);
     if (
@@ -297,6 +324,10 @@ export function DevAdminPanel({ onClose }) {
     }
   };
 
+  /**
+   * @param {string} npcId
+   * @param {number} value
+   */
   const handleQuickNpcRep = (npcId, value) => {
     game.setNpcRep(npcId, value);
     setNpcRepInputs((prev) => ({ ...prev, [npcId]: String(value) }));
@@ -310,6 +341,7 @@ export function DevAdminPanel({ onClose }) {
     }
   };
 
+  /** @param {string} quirkId */
   const handleRemoveQuirk = (quirkId) => {
     game.removeQuirk(quirkId);
   };
@@ -322,6 +354,7 @@ export function DevAdminPanel({ onClose }) {
     }
   };
 
+  /** @param {string} upgradeId */
   const handleRemoveUpgrade = (upgradeId) => {
     game.removeUpgrade(upgradeId);
   };
@@ -343,6 +376,7 @@ export function DevAdminPanel({ onClose }) {
       };
 
       // The ship's own stacking rule, on a copy: the owners write the new hold
+      /** @param {readonly CargoStack[]} hold */
       const addTo = (hold) => {
         const next = hold.map((c) => ({ ...c }));
         game.addToCargoArray(next, newCargoItem, qty);
@@ -368,9 +402,9 @@ export function DevAdminPanel({ onClose }) {
     const currentSystem = game.getCurrentSystem();
     if (currentSystem == null) return null;
 
-    const dangerZone = game.getDangerZone(currentSystem);
-    const pirateChance = game.calculatePirateEncounterChance(currentSystem);
-    const inspectionChance = game.calculateInspectionChance(currentSystem);
+    const dangerZone = game.getDangerZone(currentSystem.id);
+    const pirateChance = game.calculatePirateEncounterChance(currentSystem.id);
+    const inspectionChance = game.calculateInspectionChance(currentSystem.id);
 
     return {
       dangerZone,
@@ -382,77 +416,94 @@ export function DevAdminPanel({ onClose }) {
 
   const dangerState = getDangerStateDisplay();
 
-  // Encounter trigger handlers
+  // Each payload carries every field a jump-triggered one does, so the
+  // encounter panels see what they see in play
   const handleTriggerPirate = () => {
-    const encounterData = {
-      type: 'pirate',
-      encounter: {
-        id: `pirate_dev_${Date.now()}`,
+    game.emit(
+      EVENT_NAMES.ENCOUNTER_TRIGGERED,
+      /** @satisfies {EncounterData} */ ({
         type: 'pirate',
-        threatLevel: 'moderate',
-        demandPercent: 20,
-      },
-    };
-
-    // Emit event to trigger pirate encounter panel
-    game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, encounterData);
+        encounter: {
+          id: `pirate_dev_${Date.now()}`,
+          type: 'pirate',
+          systemId: game.getCurrentSystem().id,
+          threatLevel: 'moderate',
+          demandPercent: 20,
+        },
+      })
+    );
   };
 
   const handleTriggerInspection = () => {
-    game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
-      type: 'inspection',
-      encounter: {
-        id: `inspection_dev_${Date.now()}`,
+    game.emit(
+      EVENT_NAMES.ENCOUNTER_TRIGGERED,
+      /** @satisfies {EncounterData} */ ({
         type: 'inspection',
-      },
-    });
+        encounter: {
+          id: `inspection_dev_${Date.now()}`,
+          type: 'inspection',
+          systemId: game.getCurrentSystem().id,
+          // InspectionPanel's own fallback for a missing severity
+          severity: 'routine',
+        },
+      })
+    );
   };
 
   const handleTriggerMechanicalFailure = () => {
     const condition = game.getShipCondition();
-    // Determine failure type based on ship condition
-    let failureType = 'engine_failure';
-    if (condition.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD) {
-      failureType = 'hull_breach';
-    } else if (
-      condition.lifeSupport < FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD
-    ) {
-      failureType = 'life_support';
-    }
+    const failureType =
+      condition.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD
+        ? 'hull_breach'
+        : condition.lifeSupport <
+            FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD
+          ? 'life_support'
+          : 'engine_failure';
 
-    game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
-      type: 'mechanical_failure',
-      encounter: {
-        id: `failure_dev_${Date.now()}`,
-        type: failureType,
-        severity: Math.min(
-          condition.hull,
-          condition.engine,
-          condition.lifeSupport
-        ),
-      },
-    });
+    game.emit(
+      EVENT_NAMES.ENCOUNTER_TRIGGERED,
+      /** @satisfies {EncounterData} */ ({
+        type: 'mechanical_failure',
+        encounter: {
+          id: `failure_dev_${Date.now()}`,
+          type: failureType,
+          systemId: game.getCurrentSystem().id,
+          severity: Math.min(
+            condition.hull,
+            condition.engine,
+            condition.lifeSupport
+          ),
+          luckyNegated: false,
+        },
+      })
+    );
   };
 
   const handleTriggerDistressCall = () => {
     // Today's seeded roll may miss; the else branch builds a call anyway
     const distressCall = game.checkDistressCall();
     if (distressCall) {
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
-        type: 'distress_call',
-        encounter: distressCall,
-      });
+      game.emit(
+        EVENT_NAMES.ENCOUNTER_TRIGGERED,
+        /** @satisfies {EncounterData} */ ({
+          type: 'distress_call',
+          encounter: distressCall,
+        })
+      );
     } else {
       // Create one manually if checkDistressCall didn't return one
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
-        type: 'distress_call',
-        encounter: {
-          id: `distress_dev_${Date.now()}`,
-          type: 'civilian_distress',
-          description: 'A civilian vessel is broadcasting a distress signal.',
-          options: ['respond', 'ignore', 'loot'],
-        },
-      });
+      game.emit(
+        EVENT_NAMES.ENCOUNTER_TRIGGERED,
+        /** @satisfies {EncounterData} */ ({
+          type: 'distress_call',
+          encounter: {
+            id: `distress_dev_${Date.now()}`,
+            type: 'civilian_distress',
+            description: 'A civilian vessel is broadcasting a distress signal.',
+            options: ['respond', 'ignore', 'loot'],
+          },
+        })
+      );
     }
   };
 
@@ -642,6 +693,8 @@ export function DevAdminPanel({ onClose }) {
         {selectedNpcId &&
           (() => {
             const npc = ALL_NPCS.find((n) => n.id === selectedNpcId);
+            // The select lists only ALL_NPCS, so a miss is a bug
+            if (!npc) throw new Error(`Unknown NPC ${selectedNpcId}`);
             const rep = parseInt(npcRepInputs[selectedNpcId]) || 0;
             const tierName =
               Object.values(REPUTATION_TIERS).find(
@@ -673,18 +726,19 @@ export function DevAdminPanel({ onClose }) {
                   </button>
                 </div>
                 <div className="dev-admin-quick-buttons npc">
-                  {Object.entries(REPUTATION_TIER_PRESETS).map(
-                    ([tierKey, presetValue]) => (
-                      <button
-                        key={tierKey}
-                        onClick={() =>
-                          handleQuickNpcRep(selectedNpcId, presetValue)
-                        }
-                      >
-                        {REPUTATION_TIERS[tierKey].name}
-                      </button>
-                    )
-                  )}
+                  {Object.entries(REPUTATION_TIERS).map(([tierKey, tier]) => (
+                    <button
+                      key={tierKey}
+                      onClick={() =>
+                        handleQuickNpcRep(
+                          selectedNpcId,
+                          REPUTATION_TIER_PRESETS[tierKey]
+                        )
+                      }
+                    >
+                      {tier.name}
+                    </button>
+                  ))}
                 </div>
               </div>
             );
@@ -731,7 +785,7 @@ export function DevAdminPanel({ onClose }) {
         <h3>Ship Quirks</h3>
         <div className="dev-admin-list">
           {currentQuirks.map((quirkId) => {
-            const quirk = SHIP_CONFIG.QUIRKS[quirkId];
+            const quirk = game.getQuirkDefinition(quirkId);
             return (
               <div key={quirkId} className="dev-admin-list-item">
                 <span
@@ -759,9 +813,9 @@ export function DevAdminPanel({ onClose }) {
               onChange={(val) => setSelectedQuirk(val)}
               placeholder="Select quirk..."
               aria-label="Quirk"
-              options={availableQuirks.map((quirkId) => ({
+              options={availableQuirks.map(([quirkId, quirk]) => ({
                 value: quirkId,
-                label: SHIP_CONFIG.QUIRKS[quirkId].name,
+                label: quirk.name,
               }))}
             />
             <button onClick={handleAddQuirk} disabled={!selectedQuirk}>
@@ -806,9 +860,9 @@ export function DevAdminPanel({ onClose }) {
               onChange={(val) => setSelectedUpgrade(val)}
               placeholder="Select upgrade..."
               aria-label="Upgrade"
-              options={availableUpgrades.map((upgradeId) => ({
+              options={availableUpgrades.map(([upgradeId, upgrade]) => ({
                 value: upgradeId,
-                label: SHIP_CONFIG.UPGRADES[upgradeId].name,
+                label: upgrade.name,
               }))}
             />
             <button onClick={handleAddUpgrade} disabled={!selectedUpgrade}>

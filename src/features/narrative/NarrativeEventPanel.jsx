@@ -7,7 +7,7 @@ import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
 import { formatChoiceCosts } from '@features/narrative/narrativeUtils.js';
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getArtUrl } from '@features/portraits/portrait-url.js';
 
 import '@css/panel/narrative-event.css';
 
@@ -19,7 +19,7 @@ import '@css/panel/narrative-event.css';
  * carry the chained event inline as `nextEvent`.
  *
  * @param {Object} props
- * @param {Object} props.event - Narrative event object from EventEngine
+ * @param {import('@game/state/game-state').NarrativeStep} props.event
  * @param {Callback} props.onClose - Called when event is dismissed
  */
 export function NarrativeEventPanel({ event, onClose }) {
@@ -27,7 +27,7 @@ export function NarrativeEventPanel({ event, onClose }) {
   const notificationCtx = useNotificationContext();
   const [currentEvent, setCurrentEvent] = useState(event);
   const panelRef = useRef(null);
-  const textRef = useRef(null);
+  const textRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   useFocusTrap(panelRef);
 
   // The buttons are reused across chained steps, so focus would stay on
@@ -38,7 +38,21 @@ export function NarrativeEventPanel({ event, onClose }) {
   }, [currentEvent, event]);
 
   const handleChoice = useCallback(
+    /** @param {import('@game/state/game-state').NarrativeChoice} choice */
     (choice) => {
+      // Checked before any mutation: the panel stays open after a throw, so
+      // each further click would re-apply the choice's effects.
+      // Generated chains carry the next step inline; authored chains name it.
+      const authored =
+        !choice.nextEvent && choice.next
+          ? game.getEventById(choice.next)
+          : null;
+      if (authored && authored.category !== 'narrative') {
+        throw new Error(
+          `Narrative chain to ${choice.next}, which is not a narrative event`
+        );
+      }
+
       // Apply effects if any
       if (choice.effects) {
         const hasEffects =
@@ -74,9 +88,7 @@ export function NarrativeEventPanel({ event, onClose }) {
       // Persist narrative event state (fired, cooldowns, flags)
       game.markDirty();
 
-      // Generated chains carry the next step inline; authored chains name it.
-      const nextEvent =
-        choice.nextEvent ?? (choice.next && game.getEventById(choice.next));
+      const nextEvent = choice.nextEvent ?? authored;
       if (nextEvent) {
         setCurrentEvent(nextEvent);
         return;
@@ -111,7 +123,7 @@ export function NarrativeEventPanel({ event, onClose }) {
           <div className="event-speaker">{content.speaker}</div>
         )}
         <div className="portrait-row">
-          {art && <Portrait src={getPortraitUrl(...art.split('/'))} />}
+          {art && <Portrait src={getArtUrl(art)} />}
           <div className="event-text" ref={textRef} tabIndex={-1}>
             {content.text.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>

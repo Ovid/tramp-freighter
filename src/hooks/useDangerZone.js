@@ -8,7 +8,7 @@ import { useGame } from '@context/GameContext';
  * gameplay, this hook simply returns the classification without event subscriptions.
  *
  * @param {number} systemId - The system ID to get danger zone for
- * @returns {string} Danger zone classification: 'safe', 'contested', or 'dangerous'
+ * @returns {import('@game/state/game-state').DangerZone} Danger zone classification
  */
 export function useDangerZone(systemId) {
   const game = useGame();

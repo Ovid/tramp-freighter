@@ -8,8 +8,9 @@ import { devLog } from '@game/utils/dev-logger.js';
  * Does not mutate the input. Callers own scheduling: managers call
  * markDirty(), which debounces before writing through here.
  *
- * @param {Object} state - Complete game state to save
- * @returns {{success: boolean, newLastSaveTime: number|null, error?: Error}}
+ * @param {import('@game/state/game-state').GameState|null} state - Complete game state to save
+ * @returns {{success: true, newLastSaveTime: number}
+ *   | {success: false, newLastSaveTime: null, error?: Error}}
  */
 export function saveGame(state) {
   if (!state) {
@@ -41,7 +42,7 @@ export function saveGame(state) {
  * Returns the raw loaded state without validation or migration.
  * Validation and migration should be handled by the caller.
  *
- * @returns {Object|null} Loaded state or null if no save exists or load fails
+ * @returns {import("@game/state/game-state").RawSave|null} Parsed but unvalidated save, or null if no save exists or load fails
  */
 export function loadGame() {
   try {

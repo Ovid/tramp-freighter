@@ -3,6 +3,26 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+/** @typedef {import('@game/state/game-state').GameState} GameState */
+
+/**
+ * Payloads of the events that carry their data directly instead of having
+ * an EVENT_STATE_MAP entry. The hook returns null until the first emit.
+ *
+ * @typedef {{
+ *   encounterTriggered: import('@game/state/game-state').EncounterData,
+ *   narrativeEventTriggered: import('@game/state/game-state').NarrativeEventDefinition,
+ *   saveFailed: {message: string},
+ *   savesSuspended: {message: string},
+ *   unexpectedError: {message: string},
+ * }} DirectEventPayloads
+ */
+
+// Event names arrive as plain strings, and direct-data events have no entry
+/** @type {Record<string, ((state: GameState) => unknown) | undefined>} */
+const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
+
 /**
  * Custom hook for subscribing to GameCoordinator events.
  *
@@ -17,8 +37,9 @@ import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
  *
  * React Migration Spec: Requirements 5.2, 5.3, 5.4, 34.1, 34.2, 34.3, 34.4, 34.5
  *
- * @param {string} eventName - Event name from GameCoordinator.subscribers
- * @returns {any} Current state value from the event
+ * @template {string} K
+ * @param {K} eventName - Event name from GameCoordinator.subscribers
+ * @returns {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} Current state value from the event
  *
  * @example
  * function ResourceBar() {
@@ -33,7 +54,11 @@ export function useGameEvent(eventName) {
     () => createEventStore(game, eventName),
     [game, eventName]
   );
-  return useSyncExternalStore(store.subscribe, store.getSnapshot);
+  // tsc cannot check a value against a conditional return type, so the
+  // per-event types above are asserted here, not inferred
+  return /** @type {any} */ (
+    useSyncExternalStore(store.subscribe, store.getSnapshot)
+  );
 }
 
 /**
@@ -45,9 +70,9 @@ export function useGameEvent(eventName) {
  * unchanged value causes no re-render, which means a change made only below
  * the top level is not caught there.
  *
- * @param {Object} game - GameCoordinator
+ * @param {GameCoordinator} game
  * @param {string} eventName - Event name
- * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): any}}
+ * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): unknown}}
  */
 function createEventStore(game, eventName) {
   let value = readCurrent(game, eventName);
@@ -55,6 +80,7 @@ function createEventStore(game, eventName) {
   return {
     getSnapshot: () => value,
     subscribe(onStoreChange) {
+      /** @param {unknown} data */
       const listener = (data) => {
         value = data;
         onStoreChange();
@@ -76,9 +102,9 @@ function createEventStore(game, eventName) {
  * Read an event's current value as a top-level copy, so the first value
  * behaves like every emitted payload and never changes under a render.
  *
- * @param {Object} game - GameCoordinator
+ * @param {GameCoordinator} game
  * @param {string} eventName - Event name
- * @returns {any} Copied value, or the value itself for primitives and null
+ * @returns {unknown} Copied value, or the value itself for primitives and null
  */
 function readCurrent(game, eventName) {
   const value = extractStateForEvent(eventName, game.getState());
@@ -88,8 +114,8 @@ function readCurrent(game, eventName) {
 }
 
 /**
- * @param {any} a
- * @param {any} b
+ * @param {unknown} a
+ * @param {unknown} b
  * @returns {boolean} True if a and b are identical or hold identical top-level entries
  */
 function shallowEqual(a, b) {
@@ -106,7 +132,7 @@ function shallowEqual(a, b) {
   const keys = Object.keys(a);
   return (
     keys.length === Object.keys(b).length &&
-    keys.every((key) => Object.is(a[key], b[key]))
+    keys.every((key) => Object.is(Reflect.get(a, key), Reflect.get(b, key)))
   );
 }
 
@@ -120,8 +146,8 @@ function shallowEqual(a, b) {
  * Once game is initialized, fails loudly if state is incomplete to expose bugs.
  *
  * @param {string} eventName - Event name
- * @param {Object} state - Full game state
- * @returns {any} Extracted state value for the event, or null if not initialized
+ * @param {GameState|null} state - Full game state
+ * @returns {unknown} Extracted state value for the event, or null if not initialized
  * @throws {Error} If state is initialized but missing required properties
  * @private
  */
@@ -134,7 +160,7 @@ function extractStateForEvent(eventName, state) {
   if (!state.dialogue)
     throw new Error('Invalid game state: dialogue object missing');
 
-  const extractor = EVENT_STATE_MAP[eventName];
+  const extractor = EXTRACTOR_BY_EVENT[eventName];
   if (extractor) return extractor(state);
   return null; // Direct-data events (encounter, narrative, etc.)
 }

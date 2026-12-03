@@ -13,7 +13,19 @@ import { BaseManager } from './base-manager.js';
 // Same rule as NPC storage selections: a negative qty would move cargo the
 // other way past the capacity check, a fractional one leaves fractional stacks
 const INVALID_QTY_REASON = 'Quantity must be a positive whole number';
+/** @param {number} qty */
 const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
+
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+/** @typedef {(typeof SHIP_CONFIG.QUIRKS)[keyof typeof SHIP_CONFIG.QUIRKS]} QuirkDefinition */
+/** @typedef {(typeof SHIP_CONFIG.UPGRADES)[keyof typeof SHIP_CONFIG.UPGRADES]} UpgradeDefinition */
+/** @typedef {{system: string, message: string, severity: string}} ConditionWarning */
+
+// Ids come from saves and UI, so a lookup can miss
+/** @type {Record<string, QuirkDefinition|undefined>} */
+const QUIRKS = SHIP_CONFIG.QUIRKS;
+/** @type {Record<string, UpgradeDefinition|undefined>} */
+const UPGRADES = SHIP_CONFIG.UPGRADES;
 
 /**
  * Ship Manager - Handles all ship-related operations
@@ -38,7 +50,7 @@ export class ShipManager extends BaseManager {
    * Feature: ship-personality, Property 1: Quirk Assignment
    * Validates: Requirements 1.1, 1.2, 1.3
    *
-   * @param {Function} rng - Random number generator function (default: a fixed seed)
+   * @param {() => number} rng - Random number generator (default: a fixed seed)
    * @returns {string[]} Array of quirk IDs
    */
   assignShipQuirks(rng = seededFallback('ship-quirks')) {
@@ -78,7 +90,7 @@ export class ShipManager extends BaseManager {
   applyQuirkModifiers(baseValue, attribute, quirks) {
     for (const quirkId of quirks) {
       // An unknown id here means corrupt state; fail loudly
-      if (!SHIP_CONFIG.QUIRKS[quirkId]) {
+      if (!QUIRKS[quirkId]) {
         throw new Error(
           `Invalid quirk ID: ${quirkId} not found in SHIP_CONFIG.QUIRKS`
         );
@@ -94,10 +106,10 @@ export class ShipManager extends BaseManager {
    * Used by UI to display quirk information.
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {Object|null} Quirk definition or null if not found
+   * @returns {QuirkDefinition|null} Quirk definition or null if not found
    */
   getQuirkDefinition(quirkId) {
-    return SHIP_CONFIG.QUIRKS[quirkId] || null;
+    return QUIRKS[quirkId] || null;
   }
 
   /**
@@ -106,10 +118,10 @@ export class ShipManager extends BaseManager {
    * Used by dev admin panel for testing. Does not add duplicate quirks.
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   addQuirk(quirkId) {
-    const quirk = SHIP_CONFIG.QUIRKS[quirkId];
+    const quirk = QUIRKS[quirkId];
     if (!quirk) {
       return { success: false, reason: 'Unknown quirk' };
     }
@@ -132,7 +144,7 @@ export class ShipManager extends BaseManager {
    * Used by dev admin panel for testing.
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   removeQuirk(quirkId) {
     const ship = this.capabilities.getOwnState();
@@ -155,7 +167,7 @@ export class ShipManager extends BaseManager {
    * Used by UI to display upgrade information.
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object|null} Upgrade definition or null if not found
+   * @returns {import('@game/state/game-state').UpgradeDefinition|null} Upgrade definition or null if not found
    */
   getUpgradeDefinition(upgradeId) {
     return getUpgradeDefinition(upgradeId);
@@ -168,7 +180,7 @@ export class ShipManager extends BaseManager {
    * quest-only upgrades. Does not add duplicate upgrades.
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   addUpgrade(upgradeId) {
     if (!this.getUpgradeDefinition(upgradeId)) {
@@ -196,7 +208,7 @@ export class ShipManager extends BaseManager {
    * Used by dev admin panel for testing.
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   removeUpgrade(upgradeId) {
     const ship = this.capabilities.getOwnState();
@@ -272,7 +284,7 @@ export class ShipManager extends BaseManager {
 
   /**
    * Get ship condition values
-   * @returns {Object} { hull, engine, lifeSupport }
+   * @returns {import('@game/state/game-state').ShipCondition}
    */
   getShipCondition() {
     const ship = this.capabilities.getOwnState();
@@ -289,12 +301,13 @@ export class ShipManager extends BaseManager {
    * Evaluates current ship condition against warning thresholds and returns
    * an array of warning objects for systems that need attention.
    *
-   * @returns {Array} Array of warning objects: { system: string, message: string, severity: string }
+   * @returns {ConditionWarning[]}
    */
   checkConditionWarnings() {
     const condition = this.getShipCondition();
     if (!condition) return [];
 
+    /** @type {ConditionWarning[]} */
     const warnings = [];
 
     // Hull integrity affects cargo safety during jumps
@@ -334,11 +347,11 @@ export class ShipManager extends BaseManager {
    * Validate upgrade purchase
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { valid: boolean, reason: string }
+   * @returns {{ valid: boolean, reason: string|null }}
    */
   validateUpgradePurchase(upgradeId) {
     const ship = this.capabilities.getOwnState();
-    const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
+    const upgrade = UPGRADES[upgradeId];
 
     if (!upgrade) {
       return { valid: false, reason: 'Unknown upgrade' };
@@ -361,7 +374,7 @@ export class ShipManager extends BaseManager {
    * Purchase and install an upgrade
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   purchaseUpgrade(upgradeId) {
     // Validate purchase
@@ -371,7 +384,12 @@ export class ShipManager extends BaseManager {
     }
 
     const ship = this.capabilities.getOwnState();
-    const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
+    const upgrade = UPGRADES[upgradeId];
+    if (!upgrade) {
+      throw new Error(
+        `Upgrade ${upgradeId} passed validation but is not in SHIP_CONFIG.UPGRADES`
+      );
+    }
 
     // Deduct credits through capabilities
     this.capabilities.updateCredits(
@@ -399,7 +417,7 @@ export class ShipManager extends BaseManager {
    * to base ship configuration. Used for fuel capacity, cargo capacity,
    * and operational efficiency modifiers.
    *
-   * @returns {Object} Ship capabilities with all upgrades applied
+   * @returns {ReturnType<typeof computeShipCapabilities>}
    */
   calculateShipCapabilities() {
     return computeShipCapabilities(
@@ -459,7 +477,7 @@ export class ShipManager extends BaseManager {
    * Hidden cargo is separate from regular cargo and not visible
    * during customs inspections unless discovered.
    *
-   * @returns {Array} Array of hidden cargo stacks
+   * @returns {CargoStack[]}
    */
   getHiddenCargo() {
     const ship = this.capabilities.getOwnState();
@@ -475,7 +493,7 @@ export class ShipManager extends BaseManager {
    * the hold in state is never edited, so an announced hold stays as it was
    * announced.
    *
-   * @param {Array} newHiddenCargo - Replacement hidden hold; its stacks may
+   * @param {CargoStack[]} newHiddenCargo - Replacement hidden hold; its stacks may
    *   be read-only views
    */
   updateHiddenCargo(newHiddenCargo) {
@@ -486,6 +504,12 @@ export class ShipManager extends BaseManager {
 
   // Works on copies of both holds and their stacks, so neither the holds in
   // state nor any announced hold is edited.
+  /**
+   * @param {CargoStack[]} fromHold
+   * @param {CargoStack[]} toHold
+   * @param {number} index
+   * @param {number} qty
+   */
   _transfer(fromHold, toHold, index, qty) {
     const from = fromHold.map((s) => ({ ...s }));
     const to = toHold.map((s) => ({ ...s }));
@@ -558,7 +582,7 @@ export class ShipManager extends BaseManager {
    *
    * @param {number} cargoIndex - Index of the stack in regular cargo
    * @param {number} qty - Quantity to move
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   moveToHiddenCargo(cargoIndex, qty) {
     const validation = this.validateMoveToHidden(cargoIndex, qty);
@@ -620,7 +644,7 @@ export class ShipManager extends BaseManager {
    *
    * @param {number} hiddenIndex - Index of the stack in hidden cargo
    * @param {number} qty - Quantity to move
-   * @returns {Object} { success: boolean, reason: string }
+   * @returns {{ success: boolean, reason: string|null }}
    */
   moveToRegularCargo(hiddenIndex, qty) {
     const validation = this.validateMoveToRegular(hiddenIndex, qty);
@@ -686,8 +710,9 @@ export class ShipManager extends BaseManager {
    * Edits cargoArray and its stacks in place, so pass a copy of a hold, never
    * the hold in state: subscribers keep the hold they were announced.
    *
-   * @param {Array} cargoArray - Target cargo array
-   * @param {Object} sourceStack - Source cargo stack
+   * @param {CargoStack[]} cargoArray - Target cargo array
+   * @param {Omit<CargoStack, 'qty'>} sourceStack - Source cargo stack; its
+   *   qty, if any, is ignored
    * @param {number} qty - Quantity to add
    */
   addToCargoArray(cargoArray, sourceStack, qty) {
@@ -712,6 +737,11 @@ export class ShipManager extends BaseManager {
     }
   }
 
+  /**
+   * @param {string} goodType
+   * @param {number} quantity
+   * @returns {{success: boolean, reason?: string}}
+   */
   removeCargoForMission(goodType, quantity) {
     const ship = this.capabilities.getOwnState();
     const relevantStacks = ship.cargo.filter((c) => c.good === goodType);

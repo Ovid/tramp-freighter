@@ -396,12 +396,8 @@ describe('Encounter Buffering During Jump Animations', () => {
       type: 'distress_call',
       encounter: {
         id: 'dist_salvage_test',
-        severity: 'moderate',
         type: 'mechanical',
         description: 'A civilian transport needs help.',
-        vesselType: 'Civilian Transport',
-        crewCount: '3 persons',
-        timeElapsed: '1 hour',
         choices: [{ id: 'loot', label: 'Loot' }],
       },
     };

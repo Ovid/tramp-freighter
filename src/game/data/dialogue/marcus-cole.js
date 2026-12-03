@@ -19,8 +19,7 @@ import { REPUTATION_BOUNDS } from '@game/constants.js';
  * Safely retrieves the heat tier from the context object.
  * Returns 'low' if the context is unavailable or lacks heat data.
  *
- * @param {Object} context - Dialogue context object
- * @param {string} context.heat - Heat tier value
+ * @param {{heat?: string}|null|undefined} context - Dialogue context object
  * @returns {string} Heat tier: 'low', 'medium', 'high', or 'critical'
  */
 function safeGetHeatTier(context) {
@@ -35,7 +34,7 @@ function safeGetHeatTier(context) {
  * Falls back to reputation-based variants within each tier.
  *
  * @param {number} rep - Current reputation with Cole
- * @param {Object} context - Dialogue context object
+ * @param {import('@game/game-dialogue.js').DialogueContext} context - Dialogue context object
  * @returns {string} Greeting text
  */
 function getGreetingText(rep, context) {
@@ -90,6 +89,7 @@ function getGreetingText(rep, context) {
  * - greeting → cole_threat (high heat) → (comply | refuse_job) → greeting
  * - greeting → cole_demand (critical heat) → comply_demand → greeting
  */
+/** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const MARCUS_COLE_DIALOGUE = {
   greeting: {
     text: (rep, context) => getGreetingText(rep, context),

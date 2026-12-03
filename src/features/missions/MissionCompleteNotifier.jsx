@@ -12,6 +12,7 @@ const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
 // Differs from every missions value, so the first render reads the set
 const NOT_SEEN = Symbol('not seen');
 
+/** @param {number} satisfaction */
 function getSatisfactionLabel(satisfaction) {
   if (satisfaction >= THRESHOLDS.VERY_SATISFIED) return 'Very Satisfied';
   if (satisfaction >= THRESHOLDS.SATISFIED) return 'Satisfied';
@@ -25,13 +26,19 @@ export function MissionCompleteNotifier() {
     useGameAction();
   // Re-render trigger only — getCompletableMissions() returns the derived view
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const [completable, setCompletable] = useState([]);
+  const [completable, setCompletable] = useState(
+    /** @type {ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getCompletableMissions']>} */ ([])
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   // Re-read the completable set once per MISSIONS_CHANGED (a new missions
   // reference). Done during render rather than in an effect, so the modal
   // never shows a stale mission for a frame.
-  const [seenMissions, setSeenMissions] = useState(NOT_SEEN);
-  const [seenIds, setSeenIds] = useState(null);
+  const [seenMissions, setSeenMissions] = useState(
+    /** @type {import('@game/state/game-state').MissionState | typeof NOT_SEEN} */ (
+      NOT_SEEN
+    )
+  );
+  const [seenIds, setSeenIds] = useState(/** @type {string|null} */ (null));
   if (missions !== seenMissions) {
     const found = getCompletableMissions();
     const ids = found.map((m) => m.id).join(',');
@@ -94,7 +101,7 @@ export function MissionCompleteNotifier() {
             </div>
           </div>
         )}
-        {current.coleRepReward > 0 && (
+        {current.coleRepReward !== undefined && current.coleRepReward > 0 && (
           <div className="mission-complete-rewards">
             <h4>Rewards:</h4>
             <div>{`Unpaid. Cole rep +${current.coleRepReward}`}</div>

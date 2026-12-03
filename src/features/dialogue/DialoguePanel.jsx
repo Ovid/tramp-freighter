@@ -33,8 +33,12 @@ export function DialoguePanel({ npcId, onClose }) {
   // Null-safe: tests and some trees render without NotificationProvider
   const notificationCtx = useNotificationContext();
   // { mode, choiceIndex } while the storage picker is open
-  const [picker, setPicker] = useState(null);
-  const [pickerError, setPickerError] = useState(null);
+  const [picker, setPicker] = useState(
+    /** @type {{mode: 'store'|'retrieve', choiceIndex: number}|null} */ (null)
+  );
+  const [pickerError, setPickerError] = useState(
+    /** @type {string|null} */ (null)
+  );
   // A restarted dialogue invalidates the open picker's choiceIndex
   const [pickerNpcId, setPickerNpcId] = useState(npcId);
   if (npcId !== pickerNpcId) {
@@ -77,6 +81,7 @@ export function DialoguePanel({ npcId, onClose }) {
   // stale active dialogue would be saved and flash on the next open
   useEffect(() => clearDialogue, [clearDialogue]);
 
+  /** @param {import('@game/game-dialogue.js').DialogueDisplay['choices'][number]} choice */
   const handleChoiceSelection = (choice) => {
     if (!dialogueState.display || !npcId) return;
 
@@ -103,13 +108,21 @@ export function DialoguePanel({ npcId, onClose }) {
   };
 
   // The node can't change while the modal is open, so choiceIndex stays valid
+  /** @param {ReturnType<typeof import('@features/cargo-storage/cargoStorageUtils.js').buildSelections>} selections */
   const handlePickerConfirm = (selections) => {
+    // The picker, and so this handler, renders only while picker is set
+    if (!picker) throw new Error('Picker confirmed with no picker open');
     const result = selectChoice(npcId, picker.choiceIndex, {
       selections,
     });
     if (!result.success) {
       setPickerError(result.reason || PICKER_FALLBACK_ERROR);
       return;
+    }
+    // Picker operations always report a message; the result type is shared
+    // with plain choices, which have none
+    if (result.message === undefined) {
+      throw new Error(`Picker choice for ${npcId} reported no message`);
     }
     notificationCtx?.showSuccess(result.message);
     setPicker(null);

@@ -4,52 +4,66 @@ import {
   SHIP_CONFIG,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+/** @typedef {import('@game/state/game-state').QuestDefinition} QuestDefinition */
+
 /** @extends {BaseManager<import('@game/state/capabilities.js').QuestCapabilities>} */
 export class QuestManager extends BaseManager {
+  /** @param {import('@game/state/capabilities.js').QuestCapabilities} capabilities */
   constructor(capabilities) {
     super(capabilities);
+    /** @type {Record<string, QuestDefinition>} */
     this.questDefinitions = {};
     this.capabilities.subscribe(EVENT_NAMES.JUMP_COMPLETED, () =>
       this.onJump()
     );
-    this.capabilities.subscribe(EVENT_NAMES.DOCKED, (data) =>
-      this.onDock(data?.systemId)
+    this.capabilities.subscribe(
+      EVENT_NAMES.DOCKED,
+      /** @param {import('@game/state/game-state').DockedEvent|undefined} data */
+      (data) => this.onDock(data?.systemId)
     );
   }
 
+  /** @param {QuestDefinition} questDef */
   registerQuest(questDef) {
     this.questDefinitions[questDef.id] = questDef;
     this.getQuestState(questDef.id);
   }
 
+  /**
+   * @param {string} questId
+   * @returns {QuestDefinition|null}
+   */
   getQuestDefinition(questId) {
     return this.questDefinitions[questId] || null;
   }
 
+  /**
+   * @param {string} questId
+   * @returns {import('@game/state/game-state').QuestState|null}
+   */
   getQuestState(questId) {
     if (!this.questDefinitions[questId]) return null;
     const quests = this.capabilities.getOwnState();
     if (!quests[questId]) {
-      quests[questId] = {
-        stage: 0,
-        data: {},
-        startedDay: null,
-        completedDay: null,
-      };
+      quests[questId] = createDefaultQuestState();
     }
     return quests[questId];
   }
 
+  /** @param {string} questId */
   advanceQuest(questId) {
     const questDef = this.questDefinitions[questId];
-    if (!questDef) return { success: false, reason: 'Quest not found' };
-
     const questState = this.getQuestState(questId);
+    if (!questDef || !questState) {
+      return { success: false, reason: 'Quest not found' };
+    }
+
     if (questState.completedDay != null) {
       return { success: false, reason: 'Quest already complete' };
     }
@@ -73,6 +87,7 @@ export class QuestManager extends BaseManager {
     return { success: true, stage: nextStage };
   }
 
+  /** @param {string} questId */
   claimStageRewards(questId) {
     const questDef = this.questDefinitions[questId];
     const questState = this.getQuestState(questId);
@@ -106,12 +121,14 @@ export class QuestManager extends BaseManager {
     return { success: true, stage: currentStage };
   }
 
+  /** @param {string} questId */
   hasClaimedStageRewards(questId) {
     const questState = this.getQuestState(questId);
     if (!questState) return false;
     return (questState.data._rewardsClaimedStage || 0) >= questState.stage;
   }
 
+  /** @param {import('@game/state/game-state').QuestRewards} rewards */
   _applyRewards(rewards) {
     if (rewards.credits) {
       const currentCredits = this.capabilities.getCredits();
@@ -138,6 +155,11 @@ export class QuestManager extends BaseManager {
     }
   }
 
+  /**
+   * @param {string} questId
+   * @param {string} key - An objective counter or other QuestData key
+   * @param {number} value
+   */
   updateQuestData(questId, key, value) {
     const questState = this.getQuestState(questId);
     if (!questState) return;
@@ -147,6 +169,7 @@ export class QuestManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
+  /** @param {string} questId */
   isQuestComplete(questId) {
     const questDef = this.questDefinitions[questId];
     const questState = this.getQuestState(questId);
@@ -163,11 +186,16 @@ export class QuestManager extends BaseManager {
     });
   }
 
+  /** @param {string} questId */
   getQuestStage(questId) {
     const questState = this.getQuestState(questId);
     return questState ? questState.stage : 0;
   }
 
+  /**
+   * @param {string} questId
+   * @param {number} stage
+   */
   canStartStage(questId, stage) {
     const questDef = this.questDefinitions[questId];
     if (!questDef) return false;
@@ -194,6 +222,7 @@ export class QuestManager extends BaseManager {
     if (!stageDef?.requirements) return [];
 
     const reqs = stageDef.requirements;
+    /** @type {string[]} */
     const unmet = [];
 
     if (
@@ -220,6 +249,7 @@ export class QuestManager extends BaseManager {
     return unmet;
   }
 
+  /** @param {string} questId */
   checkObjectivesComplete(questId) {
     const questDef = this.questDefinitions[questId];
     const questState = this.getQuestState(questId);
@@ -229,7 +259,8 @@ export class QuestManager extends BaseManager {
     if (!stageDef?.objectives) return true;
 
     for (const [key, target] of Object.entries(stageDef.objectives)) {
-      if ((questState.data[key] || 0) < target) return false;
+      // Number() is the conversion < applied before typing
+      if (Number(questState.data[key] || 0) < target) return false;
     }
     return true;
   }
@@ -266,11 +297,10 @@ export class QuestManager extends BaseManager {
   }
 
   contributeSupply() {
-    if (!this.canContributeSupply()) {
+    const goodToDonate = this.findSupplyGood();
+    if (!goodToDonate || !this.canContributeSupply()) {
       return { success: false, reason: 'Not eligible' };
     }
-
-    const goodToDonate = this.findSupplyGood();
 
     this.capabilities.removeCargoForMission(
       goodToDonate,
@@ -283,7 +313,11 @@ export class QuestManager extends BaseManager {
       'tanaka_supply'
     );
 
-    const questState = this.getQuestState('tanaka');
+    // Only null for an undefined quest, and tanaka is always defined
+    const questState =
+      /** @type {import('@game/state/game-state').QuestState} */ (
+        this.getQuestState('tanaka')
+      );
     questState.data.lastSupplyDay = this.capabilities.getDaysElapsed();
 
     const quests = this.capabilities.getOwnState();
@@ -321,10 +355,16 @@ export class QuestManager extends BaseManager {
     }
   }
 
+  /**
+   * @param {number|undefined} systemId
+   * @param {() => number} [rngFn] - Replaces the seeded roll in tests
+   */
   onDock(systemId, rngFn) {
     const tanakaState = this.getQuestState('tanaka');
     if (!tanakaState || tanakaState.stage !== 2) return;
 
+    // A DOCKED payload without a system can't match a station anyway
+    if (systemId === undefined) return;
     const starData = this.capabilities.starData;
     const system = starData.find((s) => s.id === systemId);
     if (!system) return;

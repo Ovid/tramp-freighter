@@ -6,7 +6,7 @@ import { INTELLIGENCE_CONFIG } from '@game/constants';
  * Prioritizes systems where intelligence is most valuable:
  * never visited → stale → recent → current
  *
- * @param {Object} option - Intelligence option with lastVisit property
+ * @param {import('@game/state/game-state').IntelligenceListing} option
  * @returns {number} Priority value (lower = higher priority)
  */
 export function getIntelligencePriority(option) {
@@ -48,7 +48,7 @@ export function formatSource(source) {
  * Centralizes staleness display logic to ensure consistency across UI.
  *
  * @param {number} lastVisit - Days since last visit (0 = current)
- * @returns {Object} { text: string, cssClass: string }
+ * @returns {{ text: string, cssClass: string }}
  */
 export function formatStaleness(lastVisit) {
   if (lastVisit === 0) {
@@ -69,6 +69,7 @@ export function formatStaleness(lastVisit) {
  *
  * @param {number|null} lastVisit - Days since last visit (0 = current; null =
  *   no price data, either never docked or expired after MAX_AGE days)
+ * @param {string|null} source - How the prices were learned
  * @returns {string} Human-readable visit information
  */
 export function formatVisitInfo(lastVisit, source) {
@@ -89,8 +90,8 @@ export function formatVisitInfo(lastVisit, source) {
 /**
  * Sort intelligence options by priority
  *
- * @param {Array} options - Array of intelligence options
- * @returns {Array} Sorted array (highest priority first)
+ * @param {readonly import('@game/state/game-state').IntelligenceListing[]} options
+ * @returns {import('@game/state/game-state').IntelligenceListing[]} Highest priority first
  */
 export function sortIntelligenceByPriority(options) {
   return [...options].sort(
@@ -98,17 +99,25 @@ export function sortIntelligenceByPriority(options) {
   );
 }
 
+/** @typedef {import('@game/state/game-state').PriceKnowledgeEntry} PriceKnowledgeEntry */
+
+/**
+ * @param {PriceKnowledgeEntry} knowledge
+ * @returns {knowledge is PriceKnowledgeEntry & {prices: Record<string, number>}}
+ */
+const hasPrices = (knowledge) => knowledge.prices !== null;
+
 /**
  * Get systems with known prices sorted by staleness
  *
- * @param {Object} priceKnowledge - Player's price knowledge database
- * @param {Array} starData - Star system data
- * @returns {Array} Array of { system, knowledge } sorted by staleness (current first)
+ * @param {Readonly<Record<number, PriceKnowledgeEntry>>} priceKnowledge
+ * @param {readonly import('@game/state/game-state').StarSystem[]} starData
+ * @returns Systems with their knowledge, current first
  */
 export function getKnownSystemsSortedByStaleness(priceKnowledge, starData) {
   const knownSystemIds = Object.keys(priceKnowledge)
     .map(Number)
-    .filter((id) => priceKnowledge[id].prices !== null);
+    .filter((id) => hasPrices(priceKnowledge[id]));
 
   if (knownSystemIds.length === 0) {
     return [];
@@ -121,15 +130,9 @@ export function getKnownSystemsSortedByStaleness(priceKnowledge, starData) {
     return aLastVisit - bLastVisit;
   });
 
-  return sortedIds
-    .map((systemId) => {
-      const system = starData.find((s) => s.id === systemId);
-      if (!system) return null;
-
-      return {
-        system,
-        knowledge: priceKnowledge[systemId],
-      };
-    })
-    .filter((item) => item !== null);
+  return sortedIds.flatMap((systemId) => {
+    const system = starData.find((s) => s.id === systemId);
+    const knowledge = priceKnowledge[systemId];
+    return system && hasPrices(knowledge) ? [{ system, knowledge }] : [];
+  });
 }

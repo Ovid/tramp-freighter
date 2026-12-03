@@ -19,7 +19,7 @@ export class InformationBroker {
    * Calculate intelligence cost for a system based on visit history
    *
    * @param {number} systemId - Target system ID
-   * @param {Object} priceKnowledge - Player's price knowledge database
+   * @param {import('@game/state/game-state').WorldState['priceKnowledge']} priceKnowledge - Player's price knowledge database
    * @param {number} discount - Discount fraction (0-1); the result is rounded up
    * @returns {number} Cost in credits
    */
@@ -35,7 +35,7 @@ export class InformationBroker {
    * player's prices for `systemId` are.
    *
    * @param {number} systemId - Target system ID
-   * @param {Object} priceKnowledge - Player's price knowledge database
+   * @param {import('@game/state/game-state').WorldState['priceKnowledge']} priceKnowledge - Player's price knowledge database
    * @returns {number} Cost in credits
    */
   static getBaseIntelligenceCost(systemId, priceKnowledge) {
@@ -62,17 +62,21 @@ export class InformationBroker {
    * data is sometimes unreliable - prices may be manipulated to show false
    * profit opportunities.
    *
-   * @param {Object} gameState - Current game state (read only)
+   * @param {import('@game/state/game-state').GameState} gameState - Current game state (read only)
    * @param {number} systemId - Target system ID, which must be in `starData`
-   * @param {Array} starData - Star system data
-   * @returns {{lastVisit: number, prices: Object, source: string}}
+   * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
+   * @returns {{lastVisit: number, prices: Record<string, number>, source: string}}
    */
   static buildIntelligencePriceEntry(gameState, systemId, starData) {
     const system = starData.find((s) => s.id === systemId);
+    if (!system) {
+      throw new Error(`No star system with id ${systemId}`);
+    }
 
     // Calculate current prices for the system
     const currentDay = gameState.player.daysElapsed;
     const activeEvents = gameState.world.activeEvents || [];
+    /** @type {Record<string, number>} */
     const currentPrices = {};
 
     // Use seeded random for deterministic price manipulation
@@ -120,7 +124,7 @@ export class InformationBroker {
    * lastVisit represents days since last visit and is incremented automatically
    * as time passes, so we just check if it exceeds the threshold.
    *
-   * @param {Object} priceKnowledge - Player's price knowledge database
+   * @param {import('@game/state/game-state').WorldState['priceKnowledge']} priceKnowledge - Player's price knowledge database
    * @returns {number} Number of systems cleaned up
    */
   static cleanupOldIntelligence(priceKnowledge) {
@@ -148,8 +152,8 @@ export class InformationBroker {
    * This ensures rumors are consistent for the same game state, making
    * testing reliable while still providing variety across different days.
    *
-   * @param {Object} gameState - Current game state
-   * @param {Array} starData - Star system data
+   * @param {import('@game/state/game-state').GameState} gameState - Current game state
+   * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
    * @param {number} purchaseCount - Number of rumors already purchased (for seed variation)
    * @returns {string} Rumor text
    */
@@ -186,6 +190,7 @@ export class InformationBroker {
 
       if (system) {
         // Get event type name from the event object or use generic description
+        /** @type {Record<string, string|undefined>} */
         const eventDescriptions = {
           mining_strike: 'labor troubles',
           medical_emergency: 'a health crisis',
@@ -235,7 +240,7 @@ export class InformationBroker {
    *
    * @param {number} cost - Intelligence cost
    * @param {number} credits - Player credits
-   * @returns {Object} { valid: boolean, reason: string }
+   * @returns {{ valid: boolean, reason: string|null }}
    */
   static validatePurchase(cost, credits) {
     if (credits < cost) {
@@ -257,13 +262,13 @@ export class InformationBroker {
    * When Advanced Sensor Array upgrade is installed, includes active economic
    * events for connected systems.
    *
-   * @param {Object} priceKnowledge - Player's price knowledge database
-   * @param {Array} starData - Star system data
+   * @param {import('@game/state/game-state').WorldState['priceKnowledge']} priceKnowledge - Player's price knowledge database
+   * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
    * @param {number} currentSystemId - Current system ID
-   * @param {Object} navigationSystem - NavigationSystem instance for checking connections
-   * @param {Array} activeEvents - Active economic events (optional)
+   * @param {import('@game/game-navigation.js').NavigationSystem} navigationSystem - For checking connections
+   * @param {import('@game/state/game-state').EconomicEvent[]} activeEvents - Active economic events (optional)
    * @param {boolean} hasAdvancedSensors - Whether Advanced Sensor Array is installed (optional)
-   * @returns {Array} Array of { systemId, systemName, cost, lastVisit, event? }
+   * @returns {import('@game/state/game-state').IntelligenceListing[]}
    */
   static listAvailableIntelligence(
     priceKnowledge,
@@ -288,6 +293,7 @@ export class InformationBroker {
         );
         const lastVisit = knowledge ? knowledge.lastVisit : null;
 
+        /** @type {import('@game/state/game-state').IntelligenceListing} */
         const result = {
           systemId: system.id,
           systemName: system.name,

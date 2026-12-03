@@ -10,12 +10,14 @@ import { createContext, useContext } from 'react';
  * - selectStarById(systemId): Select a star by system ID
  * - deselectStar(): Deselect the currently selected star
  */
-const StarmapContext = createContext(null);
+/** @typedef {{selectStarById: (systemId: number) => void, deselectStar: () => void}} StarmapApi */
+
+const StarmapContext = createContext(/** @type {StarmapApi|null} */ (null));
 
 /**
  * Hook to access starmap interaction methods.
  *
- * @returns {Object} Starmap interaction methods
+ * @returns {StarmapApi} Starmap interaction methods
  * @throws {Error} If used outside of StarmapProvider
  */
 export function useStarmap() {
@@ -29,9 +31,9 @@ export function useStarmap() {
 /**
  * Provider component for starmap interaction methods.
  *
- * @param {Object} props
- * @param {Object} props.value - Starmap interaction methods
- * @param {React.ReactNode} props.children - Child components
+ * @param {object} props
+ * @param {StarmapApi} props.value - Starmap interaction methods
+ * @param {import('react').ReactNode} props.children - Child components
  */
 export function StarmapProvider({ value, children }) {
   return (

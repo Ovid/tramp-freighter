@@ -9,6 +9,10 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 
+/**
+ * @param {import('@game/state/game-state').Mission} mission
+ * @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo
+ */
 function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {
     return null;
@@ -29,7 +33,9 @@ export function ActiveMissions() {
   const daysElapsed = useGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const { abandonMission } = useGameAction();
-  const [missionToAbandon, setMissionToAbandon] = useState(null);
+  const [missionToAbandon, setMissionToAbandon] = useState(
+    /** @type {{id: string, title: string}|null} */ (null)
+  );
   const game = useGame();
 
   // The Tanaka hint reads quest stage plus the ship, debt, credit and trust

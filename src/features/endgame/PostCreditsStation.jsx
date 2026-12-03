@@ -8,6 +8,11 @@ import { StationPeople } from '@features/station/StationPeople.jsx';
 
 import './endgame.css';
 
+/**
+ * @param {Object} props
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
+ * @param {() => void} props.onReturnToTitle
+ */
 export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const systemId = ENDGAME_CONFIG.DELTA_PAVONIS_ID;
   const system = STAR_DATA.find((s) => s.id === systemId);

@@ -260,7 +260,7 @@
 
 .dev-admin-cargo-item.hidden {
   background: rgba(100, 0, 100, 0.3);
-  border-left: 2px solid #a0a;
+  border: 1px solid #a0a;
 }
 
 /* Checkbox styling */

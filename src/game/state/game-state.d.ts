@@ -1,0 +1,661 @@
+// The shape of the saved game state. JS files import these with
+// `import('@game/state/game-state').GameState`. Saves from older versions
+// reach this shape only after applyMigrations and addStateDefaults, so code
+// that reads raw save data must not assume it.
+
+export interface CargoStack {
+  good: string;
+  qty: number;
+  buyPrice: number;
+  // Mission cargo is loaded without a purchase record. A reload fills these
+  // in, so only a hold from this session can lack them.
+  buySystem?: number;
+  buySystemName?: string;
+  buyDate?: number;
+  /** Present only on mission cargo */
+  missionId?: string;
+}
+
+export interface Finance {
+  heat: number;
+  lienRate: number;
+  interestRate: number;
+  lastInterestDay: number;
+  nextCheckpoint: number;
+  totalBorrowed: number;
+  totalRepaid: number;
+  lastCheckpointRepaid: number;
+  borrowedThisPeriod: boolean;
+  lastBorrowDay: number | null;
+  debtClearedBonusGiven: boolean;
+  /** A Cole favor offered and not yet answered */
+  pendingFavor?: { mission: Mission; mandatory: boolean } | null;
+}
+
+export interface PlayerState {
+  credits: number;
+  debt: number;
+  currentSystem: number;
+  daysElapsed: number;
+  pendingArrival: boolean;
+  karma: number;
+  factions: Record<string, number>;
+  /** The validator accepts saves without it; DebtManager.getFinance creates it on first use */
+  finance?: Finance;
+}
+
+export interface ShipState {
+  name: string;
+  quirks: string[];
+  upgrades: string[];
+  fuel: number;
+  hull: number;
+  engine: number;
+  lifeSupport: number;
+  fuelCapacity: number;
+  cargoCapacity: number;
+  cargo: CargoStack[];
+  hiddenCargo: CargoStack[];
+  hiddenCargoCapacity: number;
+}
+
+export interface PriceKnowledgeEntry {
+  lastVisit: number;
+  /** Null for a system only seen from orbit */
+  prices: Record<string, number> | null;
+  source: string;
+}
+
+export interface EconomicEvent {
+  id: string;
+  type: string;
+  systemId: number;
+  startDay: number;
+  endDay: number;
+  modifiers: Record<string, number>;
+}
+
+export interface DangerFlags {
+  piratesFought: number;
+  piratesNegotiated: number;
+  civiliansSaved: number;
+  civiliansLooted: number;
+  inspectionsPassed: number;
+  inspectionsBribed: number;
+  inspectionsFled: number;
+}
+
+export interface NarrativeEventsState {
+  fired: string[];
+  cooldowns: Record<string, number>;
+  flags: Record<string, boolean>;
+  dockedSystems: number[];
+}
+
+export interface WorldState {
+  visitedSystems: number[];
+  priceKnowledge: Record<number, PriceKnowledgeEntry>;
+  activeEvents: EconomicEvent[];
+  marketConditions: Record<number, Record<string, number>>;
+  currentSystemPrices: Record<string, number>;
+  dangerFlags: DangerFlags;
+  narrativeEvents: NarrativeEventsState;
+  /** Read for the pirate Intel Offer, but nothing writes it yet (see docs/backlog.md) */
+  intelligence?: Record<string, unknown>;
+  /** Read for the same Intel Offer; nothing writes it yet either */
+  flags?: { hasPriorIntel?: boolean };
+}
+
+export interface NPCState {
+  rep: number;
+  lastInteraction: number;
+  flags: string[];
+  interactions: number;
+  lastTipDay: number | null;
+  lastFavorDay: number | null;
+  loanAmount: number | null;
+  loanDay: number | null;
+  storedCargo: CargoStack[];
+  lastFreeRepairDay: number | null;
+  /** Keys of the rep-gaining dialogue choices already paid out */
+  repGainsClaimed?: string[];
+}
+
+/** Values are numbers, except flag effects, which are booleans */
+export type ShipEffects = Record<string, number | boolean>;
+
+/** A shop or quest upgrade, as defined in SHIP_CONFIG */
+export interface UpgradeDefinition {
+  name: string;
+  description: string;
+  effects: ShipEffects;
+  tradeoff: string;
+  /** Quest upgrades are not sold, so have no price */
+  cost?: number;
+}
+
+/** A character, as defined in npc-data.js */
+export interface NPCDefinition {
+  id: string;
+  name: string;
+  role: string;
+  system: number;
+  station: string;
+  personality: {
+    trust: number;
+    greed: number;
+    loyalty: number;
+    morality: number;
+  };
+  speechStyle: { greeting: string; vocabulary: string; quirk: string };
+  description: string;
+  initialRep: number;
+  tips: string[];
+  discountService: string | null;
+  tierBenefits: Record<string, { benefit: string }>;
+  questId?: string;
+  /** Hidden NPCs appear once their reveal flag is set */
+  hidden?: boolean;
+  revealFlag?: string;
+}
+
+export interface DialogueState {
+  currentNpcId: string | null;
+  currentNodeId: string | null;
+  isActive: boolean;
+  display: import('@game/game-dialogue.js').DialogueDisplay | null;
+}
+
+export interface Mission {
+  id: string;
+  type: string;
+  title: string;
+  description?: string;
+  /** Who posted a generated job: 'station_master' or 'passenger' */
+  giver?: string;
+  giverSystem?: number;
+  /** Wormhole jumps from the giver system to the destination */
+  hopCount?: number;
+  deadlineDay?: number;
+  source?: string;
+  templateId?: string;
+  priority?: boolean;
+  abandonable?: boolean;
+  saturated?: boolean;
+  coleRepReward?: number;
+  /** A Cole favor the player cannot refuse; failing it adds heat */
+  mandatory?: boolean;
+  requirements: {
+    destination: number;
+    deadline?: number;
+    cargo?: string;
+    quantity?: number;
+    cargoSpace?: number;
+  };
+  destination?: { systemId: number; name: string };
+  rewards: {
+    credits?: number;
+    rep?: Record<string, number>;
+    karma?: number;
+    faction?: Record<string, number>;
+  };
+  penalties?: {
+    failure?: {
+      faction?: Record<string, number>;
+      karma?: number;
+      rep?: Record<string, number>;
+    };
+  };
+  /** Favor missions set null rather than omitting it */
+  missionCargo?: { good: string; quantity: number; isIllegal?: boolean } | null;
+  passenger?: {
+    name: string;
+    type: string;
+    satisfaction: number;
+    satisfactionWeights: Record<string, number>;
+    /** One line, shown on the mission board */
+    dialogue: string;
+  };
+}
+
+/** Something on the trip that passengers mind */
+export type PassengerSatisfactionEvent =
+  | 'delay'
+  | 'combat'
+  | 'low_life_support';
+
+export interface MissionState {
+  active: Mission[];
+  /** Mission ids */
+  completed: string[];
+  failed: string[];
+  board: Mission[];
+  boardLastRefresh: number;
+  /** from is missing for missions with no giver system, such as Cole favors */
+  completionHistory: Array<{
+    from: number | undefined;
+    to: number;
+    day: number;
+  }>;
+  pendingFailureNotices: Array<{
+    id: string;
+    title: string;
+    destination: string | null;
+  }>;
+}
+
+export interface Stats {
+  creditsEarned: number;
+  jumpsCompleted: number;
+  cargoHauled: number;
+  charitableActs: number;
+  rumorsPurchased?: number;
+}
+
+/**
+ * A quest's progress. Objective counters are keyed by the names in its
+ * stages' objectives (jumpsCompleted, exoticMaterials, messageDelivered).
+ */
+export interface QuestData {
+  /** Highest stage whose rewards were paid */
+  _rewardsClaimedStage?: number;
+  jumpsCompleted?: number;
+  exoticMaterials?: number;
+  messageDelivered?: number;
+  lastSupplyDay?: number;
+  exoticMisses?: number;
+  exoticStations?: number[];
+  exoticFailedStations?: number[];
+  [counter: string]: number | number[] | undefined;
+}
+
+export interface QuestState {
+  stage: number;
+  data: QuestData;
+  startedDay: number | null;
+  completedDay: number | null;
+}
+
+export interface AchievementRecord {
+  unlocked: boolean;
+  unlockedOnDay: number;
+}
+
+export interface Preferences {
+  jumpWarningsEnabled: boolean;
+  /** Degrees per second; null until the player picks one */
+  autoRotationSpeed: number | null;
+  restrictedExplained: boolean;
+}
+
+export interface GameState {
+  player: PlayerState;
+  ship: ShipState;
+  world: WorldState;
+  npcs: Record<string, NPCState>;
+  dialogue: DialogueState;
+  missions: MissionState;
+  stats: Stats;
+  quests: Record<string, QuestState>;
+  achievements: Record<string, AchievementRecord>;
+  preferences: Preferences;
+  meta: { version: string; timestamp: number; victory?: boolean };
+}
+
+// Static data the managers read, from @game/data/star-data.js and
+// wormhole-data.js
+
+export interface StarSystem {
+  id: number;
+  x: number;
+  y: number;
+  z: number;
+  name: string;
+  /** A primary's own star name, when its system is named for the group */
+  starName?: string;
+  /** Spectral type */
+  type: string;
+  /** Wormhole count */
+  wh: number;
+  /** Station count */
+  st: number;
+  /** 1 when reachable */
+  r: number;
+  /** For a companion star, the id of the star its system is drawn at */
+  primary?: number;
+}
+
+export type Wormhole = [number, number];
+
+export interface ShipCondition {
+  hull: number;
+  engine: number;
+  lifeSupport: number;
+}
+
+export interface ReputationTier {
+  min: number;
+  max: number;
+  name: string;
+}
+
+export type PassengerMission = Mission & {
+  passenger: NonNullable<Mission['passenger']>;
+};
+
+/** An event trigger test; CONDITION_TYPES in constants.js names the types */
+export type TriggerCondition =
+  | {
+      type:
+        | 'first_visit'
+        | 'first_dock'
+        | 'has_passenger'
+        | 'has_wealthy_passenger'
+        | 'has_family_passenger'
+        | 'debt_zero'
+        | 'cole_favor_offerable';
+    }
+  | {
+      type:
+        | 'debt_above'
+        | 'debt_below'
+        | 'karma_above'
+        | 'karma_below'
+        | 'fuel_below'
+        | 'hull_below'
+        | 'days_past'
+        | 'systems_visited_count'
+        | 'credits_above'
+        | 'hull_above'
+        | 'engine_above';
+      value: number;
+    }
+  | { type: 'has_visited'; system: number }
+  | { type: 'has_cargo'; good: string }
+  | { type: 'flag_set' | 'flag_not_set'; flag: string }
+  | { type: 'has_upgrade'; upgrade: string }
+  | { type: 'npc_rep_above'; npcId: string; value: number }
+  | { type: 'quest_stage'; questId: string; value: number };
+
+export interface NarrativeChoice {
+  text: string;
+  /** Id of the authored event this choice chains to */
+  next?: string | null;
+  /** A generated chain's next step, carried inline instead of by id */
+  nextEvent?: NarrativeStep;
+  flags?: string[] | null;
+  effects?: EncounterOutcome | null;
+  /** Shown when the choice has no paid cost to show */
+  costLabel?: string;
+}
+
+export interface NarrativeContent {
+  text: string[];
+  /** An NPC's display name, which picks their portrait */
+  speaker?: string | null;
+  /** A 'category/key' portrait path, for events without an NPC speaker */
+  art?: string;
+  mood?: string;
+  choices: NarrativeChoice[];
+}
+
+/** What the narrative panel shows: an authored event, or a generated step */
+export interface NarrativeStep {
+  id: string;
+  cooldown?: number | null;
+  content: NarrativeContent;
+}
+
+interface EventDefinitionBase {
+  id: string;
+  /** dock | jump | time | condition | chain */
+  type: string;
+  once?: boolean;
+  /** Days before the event can fire again */
+  cooldown?: number;
+  priority?: number;
+  trigger: {
+    system?: number | null;
+    condition?: TriggerCondition | TriggerCondition[] | null;
+    /** A probability, or the name of one in the trigger context's chances */
+    chance: number | string;
+  };
+}
+
+export interface NarrativeEventDefinition extends EventDefinitionBase {
+  category: 'narrative';
+  content: NarrativeContent;
+  /** Builds content at emit time, merged over the static content */
+  generateContent?: (
+    state: GameState,
+    starData: StarSystem[]
+  ) => Partial<NarrativeContent>;
+}
+
+export interface DangerEventDefinition extends EventDefinitionBase {
+  category: 'danger';
+  /** Which encounter the danger panels open */
+  encounter: { generator: string };
+}
+
+/** A narrative or danger event, as registered with EventEngineManager */
+export type EventDefinition = NarrativeEventDefinition | DangerEventDefinition;
+
+export interface EventContext {
+  system?: number;
+  chances?: Record<string, number>;
+  /** Dock checks only: whether Cole can offer a favor now */
+  coleFavorOfferable?: boolean;
+}
+
+/** A connected system the information broker can sell prices for */
+export interface IntelligenceListing {
+  systemId: number;
+  systemName: string;
+  cost: number;
+  lastVisit: number | null;
+  source: string | null;
+  /** Shown only with the Advanced Sensor Array */
+  event?: {
+    name: string;
+    commodities: string[];
+    modifiers: Record<string, number>;
+  };
+}
+
+/**
+ * Save data as read from storage: any field may be missing, and the validator
+ * treats a null section the same as a missing one.
+ */
+export type DeepPartial<T> = T extends (infer U)[]
+  ? DeepPartial<U>[]
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial<T[K]> | null }
+    : T;
+
+export type RawSave = DeepPartial<GameState>;
+
+/** A save the loader has confirmed carries a version, so migrations can run */
+export type VersionedSave = RawSave & {
+  meta: DeepPartial<GameState['meta']> & { version: string };
+};
+
+/** Saves before buyPrice/buySystem/buyDate used the purchase* names */
+export type RawCargoStack = DeepPartial<CargoStack> & {
+  purchasePrice?: number | null;
+  purchaseSystem?: number | null;
+  purchaseDay?: number | null;
+};
+
+/** The sections validateStateStructure guarantees before defaults are added */
+export type ValidatedSave = VersionedSave & {
+  player: DeepPartial<PlayerState> &
+    Pick<PlayerState, 'credits' | 'debt' | 'currentSystem' | 'daysElapsed'>;
+  ship: DeepPartial<ShipState> &
+    Pick<ShipState, 'name' | 'fuel' | 'cargoCapacity'> & {
+      cargo: RawCargoStack[];
+    };
+  world: DeepPartial<WorldState> & { visitedSystems: number[] };
+  meta: { version: string; timestamp: number };
+};
+
+/** How dangerous a system is; fees and encounter odds key on it */
+export type DangerZone = 'safe' | 'contested' | 'dangerous';
+
+/**
+ * What the encounter odds read. The danger warning builds one by hand for a
+ * jump not yet taken, so the odds cannot require a whole GameState.
+ */
+export interface EncounterOddsState {
+  player: { factions: Record<string, number> };
+  ship: {
+    cargo: CargoStack[];
+    engine: number;
+    quirks?: string[];
+    upgrades?: string[];
+  };
+}
+
+/** A ship system that has a condition and can be repaired */
+export type ShipSystem = keyof ShipCondition;
+
+/** Payload of the DOCKED event */
+export interface DockedEvent {
+  systemId: number;
+}
+
+/** What a resolved encounter or narrative choice takes from the player */
+export interface OutcomeCosts {
+  fuel?: number;
+  hull?: number;
+  engine?: number;
+  lifeSupport?: number;
+  credits?: number;
+  /** A fine's unpaid rest goes onto the debt; other costs' is waived */
+  isFine?: boolean;
+  cargoLoss?: boolean;
+  cargoPercent?: number;
+  hiddenCargoConfiscated?: boolean;
+  restrictedGoodsConfiscated?: boolean;
+  days?: number;
+  kidnappedPassengerId?: string;
+  passengerSatisfaction?: number;
+}
+
+/** Salvage added to the hold; buySystem is always the current system */
+export interface SalvageReward {
+  good: string;
+  qty: number;
+  buyPrice: number;
+  buySystemName?: string;
+}
+
+/** What a resolved encounter or narrative choice gives the player */
+export interface OutcomeRewards {
+  coleFavor?: 'accept' | 'decline';
+  credits?: number;
+  fuelMinimum?: number;
+  karma?: number;
+  factionRep?: Record<string, number>;
+  cargo?: SalvageReward[];
+  passengerSatisfaction?: number;
+}
+
+/** The input OutcomeManager.apply takes */
+export interface EncounterOutcome {
+  costs?: OutcomeCosts;
+  rewards?: OutcomeRewards;
+  /** Pirates hit the hull, which upsets passengers */
+  combat?: boolean;
+}
+
+/** An encounter choice the check turned down; nothing changed */
+export interface RefusedOutcome {
+  refused: true;
+  reason: string;
+}
+
+/** A combat or negotiation choice's result */
+export interface ResolvedOutcome extends EncounterOutcome {
+  success: boolean;
+  description: string;
+  /** A failed counter-proposal forces combat */
+  escalate?: boolean;
+}
+
+export interface PirateEncounter {
+  id: string;
+  type: 'pirate';
+  systemId: number;
+  threatLevel: string;
+  /** Cargo share the pirates demand */
+  demandPercent?: number;
+  /** Lowers every combat chance after a failed negotiation */
+  strengthModifier?: number;
+}
+
+export interface InspectionEncounter {
+  id: string;
+  type: 'inspection';
+  systemId: number;
+  severity: string;
+}
+
+export interface MechanicalFailureEncounter {
+  id: string;
+  type: import('@game/state/managers/mechanical-failure.js').MechanicalFailure['type'];
+  systemId: number;
+  /** The failing system's condition */
+  severity: number;
+  luckyNegated: boolean;
+}
+
+export interface DistressCall {
+  id: string;
+  type: string;
+  description: string;
+  options: string[];
+}
+
+/** The ENCOUNTER_TRIGGERED payload; `type` says what `encounter` holds */
+export type EncounterData =
+  | { type: 'pirate'; encounter: PirateEncounter }
+  | { type: 'inspection'; encounter: InspectionEncounter }
+  | { type: 'mechanical_failure'; encounter: MechanicalFailureEncounter }
+  | { type: 'distress_call'; encounter: DistressCall };
+
+export interface QuestRewards {
+  credits?: number;
+  /** NPC id to reputation gained */
+  rep?: Record<string, number>;
+  karma?: number;
+  engineRestore?: boolean;
+  upgrade?: string;
+}
+
+export interface QuestStage {
+  stage: number;
+  name: string;
+  /** All must hold before the quest giver offers the stage */
+  requirements?: {
+    npcRep?: [npcId: string, minRep: number];
+    engineCondition?: number;
+    hullCondition?: number;
+    debt?: number;
+    credits?: number;
+  };
+  /** Counter name in QuestData to the value that completes the stage */
+  objectives?: Record<string, number>;
+  rewards?: QuestRewards;
+  dialogueNode?: string;
+}
+
+export interface QuestDefinition {
+  id: string;
+  name: string;
+  npcId: string;
+  unlockConditions?: { systemsVisited: number; system: number };
+  stages: QuestStage[];
+  /** Reaching this stage completes the quest */
+  victoryStage: number;
+}

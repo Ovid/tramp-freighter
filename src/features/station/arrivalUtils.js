@@ -5,10 +5,11 @@ import { pluralizeUnit } from '@game/utils/string-utils.js';
  * the money message stays short and Father Okonkwo's line has time to be
  * read.
  *
- * @param {Object|null} arrival - dock().arrival
+ * @param {import('@game/state/managers/navigation.js').Arrival|null} arrival
  * @returns {{fee: string|null, gift: string|null}}
  */
 export function describeArrival(arrival) {
+  /** @type {{fee: string|null, gift: string|null}} */
   const notices = { fee: null, gift: null };
   if (!arrival) return notices;
   const parts = [];

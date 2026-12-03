@@ -9,14 +9,18 @@
  */
 
 /**
+ * @typedef {{margin: number, percentage: number|null,
+ *   direction: 'positive'|'negative'|'neutral'}} Profit
+ */
+
+/**
  * Returns the per-unit margin of selling a cargo stack at `currentPrice`.
  * A missing buyPrice counts as 0, as in cargoValue, and a zero buyPrice
  * (salvage) gives a null percentage.
  *
- * @param {Object} stack - The cargo stack
- * @param {number} currentPrice - The current sell price
- * @returns {{margin: number, percentage: number|null,
- *   direction: string}}
+ * @param {import('@game/state/game-state').CargoStack} stack
+ * @param {number|undefined} currentPrice - The current sell price
+ * @returns {Profit}
  */
 export function calculateProfit(stack, currentPrice) {
   if (!stack || !currentPrice) {
@@ -27,6 +31,7 @@ export function calculateProfit(stack, currentPrice) {
   const margin = currentPrice - buyPrice;
   const percentage = buyPrice ? Math.round((margin / buyPrice) * 100) : null;
 
+  /** @type {Profit['direction']} */
   let direction = 'neutral';
   if (margin > 0) {
     direction = 'positive';
@@ -44,7 +49,7 @@ export function calculateProfit(stack, currentPrice) {
  * "no market" message instead of "Sell at: undefined".
  *
  * @param {number|undefined} currentPrice - Local market price for the good
- * @param {Object} profit - Result of calculateProfit
+ * @param {Profit} profit
  * @returns {string} Display text
  */
 export function formatProfitText(currentPrice, profit) {

@@ -6,6 +6,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+/** @param {import('@game/state/game-state').ShipEffects|undefined} effects */
 const renderEffects = (effects) =>
   formatShipEffects(effects).map((line) => (
     <div className="quirk-effect" key={line}>
@@ -40,6 +41,7 @@ export function ShipStatusPanel({ onClose }) {
    *
    * @param {string} label - Condition label (Hull, Engine, Life Support)
    * @param {number} value - Condition value (0-100)
+   * @param {string} systemClass
    * @returns {JSX.Element} Condition bar element
    */
   const renderConditionBar = (label, value, systemClass) => {
@@ -59,7 +61,7 @@ export function ShipStatusPanel({ onClose }) {
    * Render a single quirk item
    *
    * @param {string} quirkId - Quirk identifier
-   * @returns {JSX.Element} Quirk item element
+   * @returns {JSX.Element|null} Quirk item element
    */
   const renderQuirk = (quirkId) => {
     const quirk = game.getQuirkDefinition(quirkId);
@@ -88,7 +90,7 @@ export function ShipStatusPanel({ onClose }) {
    * Render a single upgrade item
    *
    * @param {string} upgradeId - Upgrade identifier
-   * @returns {JSX.Element} Upgrade item element
+   * @returns {JSX.Element|null} Upgrade item element
    */
   const renderUpgrade = (upgradeId) => {
     const upgrade = game.getUpgradeDefinition(upgradeId);

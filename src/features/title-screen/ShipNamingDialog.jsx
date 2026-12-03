@@ -29,12 +29,14 @@ export function ShipNamingDialog({ onSubmit }) {
     onSubmit(sanitized);
   };
 
+  /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       handleSubmit();
     }
   };
 
+  /** @param {string} name */
   const handleSuggestionClick = (name) => {
     setShipName(name);
   };

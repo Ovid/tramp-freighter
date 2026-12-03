@@ -7,7 +7,7 @@ import { useGame } from '@context/GameContext';
  * Since star data is static and doesn't change during gameplay, this hook
  * simply returns the data without event subscriptions.
  *
- * @returns {Array} Array of star system objects
+ * @returns {import('@game/state/game-state').StarSystem[]}
  */
 export function useStarData() {
   const game = useGame();

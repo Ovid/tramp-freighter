@@ -2,6 +2,12 @@ import { Modal } from '@components/Modal';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+/**
+ * @param {Object} props
+ * @param {boolean} props.isOpen
+ * @param {() => void} props.onClose
+ * @param {string} props.shipName
+ */
 export function InstructionsModal({ isOpen, onClose, shipName }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Captain's Briefing">

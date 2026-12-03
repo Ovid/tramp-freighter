@@ -10,7 +10,7 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
  * their dialogue. Shared by the regular station and the post-credits colony.
  *
  * @param {Object} props
- * @param {Array} props.npcs - NPC definitions present at the station
+ * @param {import('@game/state/game-state').NPCDefinition[]} props.npcs
  * @param {Callback} props.onOpenPanel - Opens a panel; called as ('dialogue', npcId)
  */
 export function StationPeople({ npcs, onOpenPanel }) {

@@ -69,24 +69,15 @@ export class SeededRandom {
   /**
    * Pick a random element from an array.
    *
-   * @param {Array} array - Non-empty array to pick from
-   * @returns {*} A random element
+   * @template T
+   * @param {T[]} array - Non-empty array to pick from
+   * @returns {T} A random element
    */
   pickRandom(array) {
     return array[this.nextInt(0, array.length - 1)];
   }
 }
 
-/**
- * Pick a random element from an array using a plain rng function.
- *
- * Standalone version for call sites that use dependency-injected rng
- * functions rather than SeededRandom instances.
- *
- * @param {Array} array - Non-empty array to pick from
- * @param {Function} rngFn - Function returning a number in [0, 1)
- * @returns {*} A random element
- */
 /**
  * Build a deterministic seed string from game context.
  * Same day + system + type always produces same RNG sequence.
@@ -100,6 +91,17 @@ export function buildEncounterSeed(gameDay, systemId, encounterType) {
   return `${gameDay}_${systemId}_${encounterType}`;
 }
 
+/**
+ * Pick a random element from an array using a plain rng function.
+ *
+ * Standalone version for call sites that use dependency-injected rng
+ * functions rather than SeededRandom instances.
+ *
+ * @template T
+ * @param {readonly T[]} array - Non-empty array to pick from
+ * @param {() => number} rngFn - Function returning a number in [0, 1)
+ * @returns {T} A random element
+ */
 export function pickRandomFrom(array, rngFn) {
   const index = Math.min(Math.floor(rngFn() * array.length), array.length - 1);
   return array[index];

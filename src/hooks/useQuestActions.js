@@ -2,10 +2,27 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
+/**
+ * Each action forwards to the coordinator method of the same signature.
+ *
+ * @typedef {object} QuestActions
+ * @property {GameCoordinator['getQuestStage']} getQuestStage
+ * @property {GameCoordinator['advanceQuest']} advanceQuest
+ * @property {GameCoordinator['isQuestComplete']} isQuestComplete
+ * @property {GameCoordinator['getQuestState']} getQuestState
+ * @property {GameCoordinator['canStartQuestStage']} canStartQuestStage
+ * @property {GameCoordinator['checkQuestObjectives']} checkQuestObjectives
+ * @property {GameCoordinator['getNarrativeFlags']} getNarrativeFlags
+ * @property {GameCoordinator['getEpilogueData']} getEpilogueData
+ * @property {GameCoordinator['getEpilogueStats']} getEpilogueStats
+ */
+
 /**
  * Hook providing quest and narrative game actions.
  *
- * @returns {Object} Quest action methods
+ * @returns {QuestActions} Quest action methods
  */
 export function useQuestActions() {
   const game = useGame();

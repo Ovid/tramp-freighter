@@ -31,6 +31,7 @@ const {
  *   art is a 'category/key' portrait path, for events without an NPC speaker
  * - choices[].effects: { costs: {}, rewards: {} }
  */
+/** @type {import('@game/state/game-state').EventDefinition[]} */
 export const NARRATIVE_EVENTS = [
   // === DOCK EVENTS ===
 
@@ -525,7 +526,11 @@ export const NARRATIVE_EVENTS = [
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_COLE_FAVOR,
     generateContent(state) {
-      return buildColeFavorOffer(state.player.finance.pendingFavor);
+      const pendingFavor = state.player.finance?.pendingFavor;
+      if (!pendingFavor) {
+        throw new Error('cole_favor_offer fired with no pending favor');
+      }
+      return buildColeFavorOffer(pendingFavor);
     },
     // Shown only if generation is skipped; the data tests require content
     content: {
@@ -688,11 +693,11 @@ export const NARRATIVE_EVENTS = [
     priority: NARRATIVE_PRIORITY_DEFAULT,
     // Any passenger type can complain, so show whoever is on board.
     generateContent(state) {
-      const mission = state.missions.active.find(
+      const passengerType = state.missions.active.find(
         (m) => m.type === 'passenger' && m.passenger?.type
-      );
-      return mission
-        ? { art: `narrative/passenger_${mission.passenger.type}` }
+      )?.passenger?.type;
+      return passengerType
+        ? { art: `narrative/passenger_${passengerType}` }
         : {};
     },
     content: {

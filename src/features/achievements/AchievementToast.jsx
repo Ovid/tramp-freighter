@@ -21,23 +21,28 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
  */
 export function AchievementToast() {
   const game = useGame();
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(
+    /** @type {{name: string, category: string, tier: number}|null} */ (null)
+  );
   const [fadeOut, setFadeOut] = useState(false);
-  const queueRef = useRef([]);
+  const queueRef = useRef(
+    /** @type {Array<{name: string, category: string, tier: number}>} */ ([])
+  );
   const showingRef = useRef(false);
 
   useEffect(() => {
     // Pending timer ids, cleared on unmount
+    /** @type {ReturnType<typeof setTimeout>[]} */
     let timers = [];
 
     function showNext() {
-      if (queueRef.current.length === 0) {
+      const next = queueRef.current.shift();
+      if (!next) {
         showingRef.current = false;
         return;
       }
 
       showingRef.current = true;
-      const next = queueRef.current.shift();
 
       setFadeOut(false);
       setToast(next);
@@ -60,6 +65,7 @@ export function AchievementToast() {
       timers = [fadeTimer, removeTimer];
     }
 
+    /** @param {{name: string, category: string, tier: number}} data */
     const handler = (data) => {
       queueRef.current.push(data);
       if (!showingRef.current) {

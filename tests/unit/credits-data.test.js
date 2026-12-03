@@ -7,13 +7,16 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { CREDITS_CONFIG } from '../../src/game/constants.js';
 
 describe('Credits data', () => {
-  it('CREDITS_SECTIONS is a non-empty array of { type, lines } objects', () => {
-    expect(Array.isArray(CREDITS_SECTIONS)).toBe(true);
+  it('CREDITS_SECTIONS gives each section the field its type renders', () => {
     expect(CREDITS_SECTIONS.length).toBeGreaterThan(0);
     for (const section of CREDITS_SECTIONS) {
-      expect(section).toHaveProperty('type');
-      expect(section).toHaveProperty('lines');
-      expect(Array.isArray(section.lines)).toBe(true);
+      if (section.type === 'separator') {
+        expect(Object.keys(section)).toEqual(['type']);
+      } else if (section.type === 'credit-pair') {
+        expect(Array.isArray(section.pairs)).toBe(true);
+      } else {
+        expect(Array.isArray(section.lines)).toBe(true);
+      }
     }
   });
 

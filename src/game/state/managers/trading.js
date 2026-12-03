@@ -23,10 +23,6 @@ import { BaseManager } from './base-manager.js';
  * @extends {BaseManager<import('@game/state/capabilities.js').TradingCapabilities>}
  */
 export class TradingManager extends BaseManager {
-  constructor(capabilities) {
-    super(capabilities);
-  }
-
   /**
    * Returns whether buyGood would accept `quantity` units of `goodType`, and
    * why not.
@@ -87,7 +83,7 @@ export class TradingManager extends BaseManager {
    *
    * @param {string} goodType - Commodity to buy
    * @param {number} quantity - Units to buy, a positive whole number
-   * @returns {{success: boolean, reason?: string}}
+   * @returns {{success: boolean, reason?: string|null}}
    */
   buyGood(goodType, quantity) {
     const validation = this.validateBuy(goodType, quantity);
@@ -104,6 +100,10 @@ export class TradingManager extends BaseManager {
     const currentSystemObj = this.capabilities.starData.find(
       (s) => s.id === currentSystemId
     );
+    // Throw before any credits move, so a bad system costs nothing
+    if (!currentSystemObj) {
+      throw new Error(`Unknown current system: ${currentSystemId}`);
+    }
     const currentSystemName = currentSystemObj.name;
     const currentDay = this.capabilities.getDaysElapsed();
 
@@ -186,7 +186,7 @@ export class TradingManager extends BaseManager {
    * getSalePrice for a stack held anywhere, so the hidden compartment can
    * quote what its goods will earn once moved to the regular hold.
    *
-   * @param {Object} stack - A cargo stack
+   * @param {import('@game/state/game-state').CargoStack} stack - A cargo stack
    * @returns {number} Credits per unit, rounded down
    */
   getStackSalePrice(stack) {
@@ -208,7 +208,7 @@ export class TradingManager extends BaseManager {
    *
    * @param {number} stackIndex - Index of the stack in the ship's cargo
    * @param {number} quantity - Units to sell
-   * @returns {{success: boolean, reason?: string, profitMargin?: number, totalRevenue?: number, playerReceives?: number, withheld?: number}}
+   * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
    *   On success, withheld is the part of totalRevenue taken for debt and
    *   playerReceives is the rest
    */
@@ -272,7 +272,7 @@ export class TradingManager extends BaseManager {
   /**
    * Stores the price snapshot taken on arrival at the current system.
    *
-   * @param {Object} prices - Price per commodity
+   * @param {Record<string, number>} prices - Price per commodity
    */
   setCurrentSystemPrices(prices) {
     this.capabilities.setCurrentSystemPrices(prices);
@@ -284,7 +284,7 @@ export class TradingManager extends BaseManager {
    * Returns the price snapshot taken when player arrived at current system.
    * These prices remain fixed until player leaves, preventing intra-system arbitrage.
    *
-   * @returns {Object} Price object with all commodity prices
+   * @returns {Record<string, number>} Price per commodity
    */
   getCurrentSystemPrices() {
     const ownState = this.capabilities.getOwnState();
@@ -418,7 +418,8 @@ export class TradingManager extends BaseManager {
    * Update price knowledge for a system
    *
    * @param {number} systemId - System ID
-   * @param {Object} prices - Price object with all commodity prices
+   * @param {Record<string, number>|null} prices - Price per commodity; null
+   *   for a system only seen from orbit
    * @param {number} lastVisit - Days since last visit (0 = current)
    * @param {string} source - Source of data: 'visited' or 'intelligence_broker'
    */
@@ -519,6 +520,9 @@ export class TradingManager extends BaseManager {
 
   /**
    * Get known prices for a specific system
+   *
+   * @param {number} systemId
+   * @returns {Record<string, number>|null}
    */
   getKnownPrices(systemId) {
     const ownState = this.capabilities.getOwnState();
@@ -530,6 +534,8 @@ export class TradingManager extends BaseManager {
 
   /**
    * Check if player has price knowledge for a system
+   *
+   * @param {number} systemId
    */
   hasVisitedSystem(systemId) {
     const ownState = this.capabilities.getOwnState();

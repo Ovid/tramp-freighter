@@ -18,7 +18,7 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
  * Validates: Requirements 6.6, 6.11, 12.1, 12.5
  *
  * @param {Object} props
- * @param {Object} props.failure - The mechanical failure object
+ * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure - The mechanical failure object
  * @param {Callback} props.onChoice - Callback when player makes a repair choice
  * @param {Callback} props.onClose - Callback to close the panel
  */
@@ -28,13 +28,17 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
     useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const game = useGame();
+  /** @param {string} choice */
   const checkChoice = (choice) =>
     game.validateMechanicalFailureChoice(failure.type, choice);
   const callForHelpCheck = checkChoice('call_for_help');
 
   // Local state for selected repair option
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(
+    /** @type {string|null} */ (null)
+  );
 
+  /** @param {string} option */
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };
@@ -50,7 +54,7 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
   };
 
   // Determine failure severity for display
-  const severity = getFailureSeverity(failure.type, failure.severity);
+  const severity = getFailureSeverity(failure.type);
   const severityColor = getFailureSeverityColor(severity);
 
   return (
@@ -455,15 +459,12 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
 }
 
 /**
- * Get failure severity based on type and severity value
+ * Get failure severity based on type
  *
  * @param {string} failureType - Type of failure
- * @param {number} severity - Severity value (if provided)
  * @returns {string} Severity level
  */
-function getFailureSeverity(failureType, severity) {
-  if (typeof severity === 'string') return severity;
-
+function getFailureSeverity(failureType) {
   switch (failureType) {
     case 'hull_breach':
       return 'serious';

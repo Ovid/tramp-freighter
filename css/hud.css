@@ -1022,12 +1022,10 @@
 .mission-hud-item {
   padding: var(--grid-gap-small);
   margin-bottom: var(--grid-gap-small);
-  border-left: 2px solid rgba(0, 255, 136, 0.3);
-  padding-left: 10px;
 }
 
-.mission-hud-item.urgent {
-  border-left-color: var(--color-danger);
+.mission-hud-item.urgent .mission-hud-deadline {
+  color: var(--color-danger);
 }
 
 .mission-hud-title {
@@ -1103,10 +1101,6 @@
 }
 
 /* Star finder uses CustomSelect component; see css/custom-select.css */
-
-.mission-hud-item.quest-mission {
-  border-left: 3px solid #ffd700;
-}
 
 .mission-hud-quest-label {
   color: #ffd700;

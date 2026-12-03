@@ -24,7 +24,7 @@ import { BaseManager } from './base-manager.js';
  * The coordinator exposes exactly these, so the engine never holds the whole
  * game; a name the coordinator lacks fails when the game is built.
  */
-export const DIALOGUE_API = [
+export const DIALOGUE_API = /** @type {const} */ ([
   'addNPCFlags',
   'advanceQuest',
   'canContributeSupply',
@@ -62,7 +62,11 @@ export const DIALOGUE_API = [
   'startPavonisRun',
   'storeCargo',
   'updateQuestData',
-];
+]);
+
+/**
+ * @typedef {Pick<import('@game/state/game-coordinator.js').GameCoordinator, typeof DIALOGUE_API[number]>} DialogueApi
+ */
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').DialogueCapabilities>} */
 export class DialogueManager extends BaseManager {
@@ -90,7 +94,7 @@ export class DialogueManager extends BaseManager {
    * Returns a copy of the current dialogue state including active status,
    * current NPC, node, and display information.
    *
-   * @returns {Object} Current dialogue state
+   * @returns {import('@game/state/game-state').DialogueState} Current dialogue state
    */
   getDialogueState() {
     const dialogue = this.capabilities.getOwnState();
@@ -121,7 +125,7 @@ export class DialogueManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
-   * @returns {Object} Dialogue display object with text, choices, and NPC info
+   * @returns {import('@game/game-dialogue.js').DialogueDisplay} Dialogue display object with text, choices, and NPC info
    */
   startDialogue(npcId, nodeId = 'greeting') {
     const dialogueDisplay = showDialogue(
@@ -149,7 +153,7 @@ export class DialogueManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {number} choiceIndex - Index of selected choice
-   * @param {Object} [options] - e.g. { selections } for picker choices
+   * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
    * @returns {{success: boolean, reason?: string, message?: string, warning?: string}}
    */
   selectDialogueChoice(npcId, choiceIndex, options = {}) {
@@ -166,10 +170,9 @@ export class DialogueManager extends BaseManager {
 
     const dialogue = this.capabilities.getOwnState();
 
+    // showDialogue has already recorded the new node through setDialogueState
     if (result.display) {
       dialogue.currentNpcId = npcId;
-      dialogue.currentNodeId =
-        result.display.currentNodeId || dialogue.currentNodeId;
       dialogue.isActive = true;
       dialogue.display = result.display;
     } else {

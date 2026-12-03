@@ -5,17 +5,21 @@ import { devLog, devWarn } from '@game/utils/dev-logger.js';
  * Returns a copy of `capabilities` in which every getter except getOwnState
  * hands back a read-only view, so a manager can write only its own slice.
  *
- * @param {Object} capabilities - As passed to a manager
- * @returns {Object}
+ * @template {object} C
+ * @param {C} capabilities - As passed to a manager
+ * @returns {C}
  */
 function readOnlyGetters(capabilities) {
-  return Object.fromEntries(
-    Object.entries(capabilities).map(([name, cap]) => [
-      name,
-      typeof cap === 'function' && /^get/.test(name) && name !== 'getOwnState'
-        ? (...args) => readOnlyView(cap(...args))
-        : cap,
-    ])
+  // Same keys, and each getter returns a read-only view of the same type
+  return /** @type {C} */ (
+    Object.fromEntries(
+      Object.entries(capabilities).map(([name, cap]) => [
+        name,
+        typeof cap === 'function' && /^get/.test(name) && name !== 'getOwnState'
+          ? (/** @type {unknown[]} */ ...args) => readOnlyView(cap(...args))
+          : cap,
+      ])
+    )
   );
 }
 
@@ -29,7 +33,7 @@ function readOnlyGetters(capabilities) {
  * this.capabilities is typed without a class field (a field declared in a
  * subclass would run after super() and reset it to undefined).
  *
- * @template [C=Object]
+ * @template {object} [C=Record<string, unknown>]
  */
 export class BaseManager {
   /**

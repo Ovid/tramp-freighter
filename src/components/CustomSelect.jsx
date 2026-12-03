@@ -13,7 +13,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
  * @param {{
  *   options: Array<{value: string, label: string}>,
  *   value: string,
- *   onChange: Callback,
+ *   onChange: (value: string) => void,
  *   placeholder?: string,
  *   className?: string,
  *   'aria-label'?: string,
@@ -31,12 +31,14 @@ export function CustomSelect({
 }) {
   const [isOpen, setIsOpenState] = useState(false);
   // null until the user moves focus; until then focus sits on the selection
-  const [movedIndex, setMovedIndex] = useState(null);
+  const [movedIndex, setMovedIndex] = useState(
+    /** @type {number|null} */ (null)
+  );
   const [query, setQuery] = useState('');
-  const containerRef = useRef(null);
-  const listRef = useRef(null);
-  const triggerRef = useRef(null);
-  const filterRef = useRef(null);
+  const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
+  const listRef = useRef(/** @type {HTMLUListElement|null} */ (null));
+  const triggerRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
+  const filterRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
@@ -45,7 +47,7 @@ export function CustomSelect({
   const shown = needle
     ? options.filter((opt) => opt.label.toLowerCase().includes(needle))
     : options;
-  const selectedIndex = shown.indexOf(selectedOption);
+  const selectedIndex = selectedOption ? shown.indexOf(selectedOption) : -1;
   const focusedIndex = !isOpen
     ? -1
     : (movedIndex ?? (selectedIndex >= 0 ? selectedIndex : 0));
@@ -55,7 +57,7 @@ export function CustomSelect({
       : undefined;
   const listId = `cs-list-${instanceId}`;
 
-  const setIsOpen = useCallback((open) => {
+  const setIsOpen = useCallback((/** @type {boolean} */ open) => {
     setIsOpenState(open);
     setMovedIndex(null);
     setQuery('');
@@ -63,8 +65,10 @@ export function CustomSelect({
 
   useEffect(() => {
     if (!isOpen) return;
+    /** @param {MouseEvent} e */
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      const target = /** @type {Node|null} */ (e.target);
+      if (containerRef.current && !containerRef.current.contains(target)) {
         setIsOpen(false);
       }
     };
@@ -88,6 +92,7 @@ export function CustomSelect({
   }, [isOpen, focusedIndex]);
 
   const handleSelect = useCallback(
+    /** @param {string} optionValue */
     (optionValue) => {
       onChange(optionValue);
       setIsOpen(false);
@@ -95,6 +100,7 @@ export function CustomSelect({
     [onChange, setIsOpen]
   );
 
+  /** @param {import('react').KeyboardEvent} e */
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
       // Only the list closes; a hosting panel closes on a later Escape

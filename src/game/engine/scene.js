@@ -15,7 +15,7 @@ import { createWormholeLines } from './wormholes.js';
 
 /**
  * Initialize Three.js scene, camera, renderer, and controls
- * @returns {Object} Scene components: { scene, camera, renderer, controls, lights }
+ * @returns Scene components: { scene, camera, renderer, controls, lights, starfield, sectorBoundary, stars, wormholes }
  */
 export function initScene() {
   // Check for WebGL support
@@ -259,7 +259,10 @@ function createStarfield(scene) {
     }
 
     // Get color from SPECTRAL_COLORS
-    const baseColor = SPECTRAL_COLORS[spectralType];
+    const baseColor = SPECTRAL_COLOR_BY_TYPE[spectralType];
+    if (baseColor === undefined) {
+      throw new Error(`No starfield colour for spectral type ${spectralType}`);
+    }
     const brightness =
       VISUAL_CONFIG.starfieldMinBrightness +
       Math.random() * VISUAL_CONFIG.starfieldBrightnessRange;
@@ -306,6 +309,10 @@ function createStarfield(scene) {
   return starfield;
 }
 
+// Looked up by the starfield's weighted types: a miss is undefined.
+/** @type {Record<string, number|undefined>} */
+const SPECTRAL_COLOR_BY_TYPE = SPECTRAL_COLORS;
+
 // Temp vectors for camera control calculations (reused to avoid allocation during user interaction)
 // These are module-scoped because zoom functions are called from React event handlers,
 // and we want to avoid allocating new Vector3 objects on every button click.
@@ -332,6 +339,11 @@ export function zoomOut(camera, controls) {
 
 // Moves the camera one step toward (+1) or away from (-1) the target, unless
 // that would cross the controls' distance limit.
+/**
+ * @param {THREE.PerspectiveCamera} camera
+ * @param {OrbitControls|null|undefined} controls
+ * @param {1|-1} direction
+ */
 function zoomStep(camera, controls, direction) {
   if (!controls) return;
 

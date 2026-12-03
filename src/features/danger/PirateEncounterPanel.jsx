@@ -32,7 +32,7 @@ const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
  * Validates: Requirements 2.2, 2.11, 2.12, 12.1, 12.2, 12.4, 12.5
  *
  * @param {Object} props
- * @param {Object} props.encounter - The pirate encounter object
+ * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
  * @param {Callback} props.onChoice - Callback when player makes a choice
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {boolean} [props.escalated] - Whether a failed negotiation escalated it
@@ -57,7 +57,9 @@ export function PirateEncounterPanel({
   const hasTradeCargo = hasTradeCargoFor(cargo);
 
   // Local state for selected tactical option
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   // The deps are the values the odds depend on, so they refresh whenever
   // the ship or karma changes mid-encounter
@@ -80,6 +82,7 @@ export function PirateEncounterPanel({
     [game, upgrades, quirks]
   );
 
+  /** @param {string} option */
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
   };
@@ -132,10 +135,9 @@ export function PirateEncounterPanel({
                 </span>
               </div>
               <div className="pirate-description">
-                {encounter.description ||
-                  (hasTradeCargo
-                    ? `${encounter.name || 'Pirates'} are demanding ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}% of your cargo as tribute.`
-                    : 'You have no trade cargo, so the pirates are demanding credits.')}
+                {hasTradeCargo
+                  ? `Pirates are demanding ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}% of your cargo as tribute.`
+                  : 'You have no trade cargo, so the pirates are demanding credits.'}
               </div>
             </div>
           </div>

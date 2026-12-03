@@ -24,13 +24,7 @@ const PANELS = [
   {
     name: 'CombatPanel',
     shows: [HULL, ENGINE, LIFE_SUPPORT],
-    element: (
-      <CombatPanel
-        combat={{ intensity: 'moderate', description: 'Combat.' }}
-        onChoice={noop}
-        onClose={noop}
-      />
-    ),
+    element: <CombatPanel combat={{}} onChoice={noop} onClose={noop} />,
   },
   {
     name: 'PirateEncounterPanel',

@@ -43,6 +43,9 @@ design). Confirm, then either check quantity or add a comment explaining why.
 
 Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
 
+Seen in play: pirate tribute took 7 → 6 Prohibited Tech and Dump Cargo took 15 → 8 freight, and both still paid the full
+reward with nothing on screen about the shortfall. Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
 ## Job Complete dialog ignores a failed claim
 
 `handleComplete` in `src/features/missions/MissionCompleteNotifier.jsx` calls
@@ -106,16 +109,8 @@ Do it when a flow first needs nested dialogs.
 Found during the SystemPanel accessibility audit
 (`paad/a11y-reviews/a11y-2026-11-25-15-35-10.md`).
 
-## Trade sale feedback is not announced
-
-`src/features/trade/TradePanel.jsx` shows Cole's withholding breakdown after a
-sale in a `validation-message` div with no `role`, so screen readers don't
-announce it. The other panels use `role="alert"` for this pattern.
-
-Possible fix: `role="status"` on that div. Testing it needs the mocked
-`sellGood` to return `withheld > 0` together with a sellable stack.
-
-Found while fixing the SystemPanel accessibility audit.
+Update: a flow does stack Modals now. A Job Failed notice opened on top of a Job Complete at Struve 2398; one Escape
+closed only the top one, so it works today, but "no current flow stacks Modals" is out of date. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## Close buttons across panels are all named "Close"
 
@@ -146,38 +141,6 @@ Possible fix: reset `dialogue` to its inactive defaults
 load, in `restoreState` or `addStateDefaults`.
 
 Found while debugging NPC dialogue not opening under StrictMode on `ovid/images`.
-
-## Dialogue panel sits flush left between 500px and 600px wide
-
-At viewport widths from 500px to 600px, the dialogue panel is pinned to the
-left edge at its 500px `max-width` (from the `@media (max-width: 900px)` rule
-in `css/panel/dialogue.css`), so the station menu shows in the gap on the
-right. Real phones are narrower than 500px and get a full-width panel, so
-this mostly affects narrow desktop windows and small tablets.
-
-Possible fix: drop the `max-width` inside the 600px mobile rule so the panel
-fills the width there.
-
-Found during UAT of the `ovid/images` branch (NPC portraits).
-
-## Gameplay RNG parameters default to `Math.random`
-
-`generateMissionBoard` and its helpers (`mission-generator.js`),
-`EventEngineManager.checkEvents` (`event-engine.js`) and `assignShipQuirks`
-(`ship.js` and the `game-coordinator.js` facade) take an `rng` argument that
-defaults to `Math.random`. Every current caller passes a seeded RNG, but a new
-caller that omits it silently loses determinism, against the project rule. Make
-the argument required, or throw when it is missing.
-
-Found during the 2026-11-27 CLAUDE.md pushback review.
-
-## Save-failure toasts are invisible on the title and ship-naming screens
-
-`<NotificationContainer />` is only mounted inside the in-game view branch of
-`App.jsx`. A `SAVE_FAILED` from `handleShipNamed`'s `saveGame()` shows only if
-the player is still in ORBIT within the toast duration.
-
-Found during the 2026-11-27 rethink of the F-1 fix options.
 
 ## Dev admin panel hand-builds encounter payloads
 
@@ -303,19 +266,6 @@ managers through `createTestGame()`.
 
 Found during rethink on the F-5 cargo-writer fix (2026-11-27 report).
 
-## The dialogue engine writes NPC state itself
-
-`selectChoice` in `src/game/game-dialogue.js` (`shouldAwardRepGain`, around
-lines 333-339) pushes into `npcState.repGainsClaimed` on the live record that
-`getNPCState` returns. That makes the dialogue engine one more writer of the
-NPC slice outside `NPCManager`, the same kind of problem as architecture flaw
-F-5.
-
-Possible fix: an `NPCManager` method such as `claimRepGain(npcId, key)` that
-returns whether the key was new, called through the dialogue API.
-
-Found during the F-5 dialogue-API fix (2026-11-27 architecture report).
-
 ## resolveEncounter passes a state argument both resolvers ignore
 
 `GameCoordinator.resolveEncounter` (`src/game/state/game-coordinator.js`,
@@ -329,25 +279,6 @@ Possible fix: drop the parameter from both facade methods and their callers,
 including the tests that pass a state.
 
 Found during the F-5 read-only state view fix (2026-11-27 architecture report).
-
-## Dynamic imports use parent-relative paths that a lint rule won't catch
-
-`src/game/state/managers/dialogue.js` (around lines 133 and 166) uses
-`import('../...')`. ESLint's `no-restricted-imports` ignores dynamic
-`import()`, so an alias-enforcement rule would not flag these. Convert them by
-hand if the alias codemod goes ahead.
-
-Found during the lint-enforcement rethink (2026-11-28).
-
-## jscpd skips the largest source files at its default settings
-
-jscpd's default `maxLines` is 1000. `constants.js`, `game-coordinator.js`,
-`star-data.js` and `state-validators.js` are all longer, so they are skipped
-without warning. A duplication gate needs `--max-lines` raised and
-`--min-tokens` at about 40. At 50 tokens it missed the historical
-`updateStats` copies.
-
-Found during the lint-enforcement rethink (2026-11-28).
 
 ## DialoguePanel calls onClose twice when a choice throws
 
@@ -424,6 +355,9 @@ withholding (also F3 in uat/2026-11-25-uat-retirement-notes.md).
 
 Found during UAT on 2026-11-29.
 
+Also: in a new game the "Grace period's over. Interest starts accruing" message arrived on day 46, after interest had
+already been charged on day 30. Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
 ## Wealthy passenger tips can repeat on one ride
 
 `passenger_wealthy_tip` (src/game/data/narrative-events.js) fires at 50% on
@@ -467,6 +401,10 @@ donated goods are unpaid.
 
 Found during UAT on 2026-11-30.
 
+More: during the 7-day supply cooldown she still says "Bring supplies" and the option is silently missing. At trust 100
+the donation still takes 5 goods and gives nothing, with no warning. The Stage 2 and Stage 3 offers never name the reward
+(₡3,000 and Advanced Sensors; ₡2,000), which appears only after accepting. Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
 ## Station sub-panels clip a wrapped station title
 
 When a long station name wraps ("Barnard's Star Station"), Trade, the dialogue
@@ -474,7 +412,6 @@ and other sub-panels cover its second line, and the station's × shows beside
 the sub-panel's ×.
 
 Found during UAT on 2026-11-30.
-
 
 ## Price swings outrun the trade spreads
 
@@ -503,6 +440,10 @@ destination (medicine into Struve, a contested system). The player learns the
 zone rules only from a fine.
 
 Found during UAT on 2026-11-30.
+
+Also: contraband job cards say only "Discreet delivery. No questions asked."
+(`mission-generator.js:268`), and the Cargo Manifest doesn't flag the goods, so the
+first sign that a job's cargo is illegal is a customs fine and confiscation. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## Two low-fuel narratives on one dock
 
@@ -535,6 +476,9 @@ introduces themselves ("I'm Vasquez - used to run freight…") after the player 
 delivered Tanaka's letter to them.
 
 Found during UAT on 2026-11-30.
+
+Same after the Stage 1 claim ("The field test data looks excellent") and after the Stage 2 claim at the start of
+Stage 3. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## Jump fuel cost is rounded in JSX, not at the calculation layer
 
@@ -578,17 +522,6 @@ changes many method signatures, hooks and tests.
 
 Found while fixing dedup finding I7 on 2026-11-30.
 
-## Three panels share a global `.condition-label` rule
-
-`.condition-label` is defined in `css/panel/combat.css`,
-`css/panel/negotiation.css` and `css/panel/repair.css` with different styles,
-so whichever stylesheet loads last styles all three panels. The same kind of
-collision with `css/hud.css`'s `.condition-text` made the Negotiation panel's
-"Medicine in cargo" note float out of its card (fixed by renaming it
-`.requirement-text`).
-
-Found during UAT of `ovid/dead-or-duplicated`.
-
 ## Lender loan reminders say "1 days"
 
 The seven lender dialogues in `src/game/data/dialogue/` print the due-soon
@@ -619,23 +552,24 @@ Found during UAT of `ovid/dead-or-duplicated` on 2026-11-30.
 
 ## Distress calls always show the same fallback details
 
-`DistressCallPanel.jsx` reads `severity`, `vesselType`, `crewCount` and
-`timeElapsed` from the call, but `src/game/state/managers/distress.js` never
-sets any of them. Every call shows the panel's fallbacks: "moderate",
-"Civilian Transport", "3-5 persons" and "2.3 hours". (The "Unknown Emergency"
-type label, from `type: 'civilian_distress'`, is a separate known issue noted
-in `docs/npcs.md`.) Either generate these fields, seeded per encounter, or
-remove them from the panel.
+`DistressCallPanel.jsx` shows the same details on every call: severity
+"moderate", "Civilian Transport", "3-5 persons" and "2.3 hours". The game never
+generated these fields, so commit 9c322708 (`ovid/improved-typing`) dropped
+them from the call's type and hard-coded the old fallbacks as text. (The
+"Unknown Emergency" type label, from `type: 'civilian_distress'`, is a separate
+known issue noted in `docs/npcs.md`.) Either generate the details, seeded per
+encounter, or remove the rows from the panel.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
 ## Combat intensity is always "Moderate"
 
-`CombatPanel.jsx` shows a "Combat Intensity" of `light | moderate | heavy |
-intense`, with a colour for each, but only the dev preview data
-(`src/features/dev-admin/panelPreviewData.js`) sets `combat.intensity`. In
-play it always reads "Moderate". Either derive it (for example from
-`threatLevel`) or remove the row.
+`CombatPanel.jsx` shows a "Combat Intensity" row, with a colour per level
+from `getCombatIntensityColor`, but the value is hard-coded:
+`const intensity = 'moderate'` (around line 110). Commit 9c322708
+(`ovid/improved-typing`) dropped `combat.intensity`, which only the dev
+preview data ever set. Either derive it (for example from `threatLevel`) or
+remove the row and the colour helper.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
@@ -701,6 +635,9 @@ work) so the panel and the sale agree. If not, delete the helpers and their
 tests.
 
 Found during pushback on `docs/plans/2026-12-01-npc-services.md`.
+
+Seen in play: sold 50 medicine at L 789-6 (restricted there) and electronics at Sol and Alpha Centauri (restricted
+there) at the full market price, and bought electronics at Sol while restricted, with no warning. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## Notifications cover the station panel's title
 
@@ -779,6 +716,39 @@ positional parameter.
 
 Found during agentic review of the `ovid/effects` branch.
 
+## Null entries in a save throw during load instead of being rejected
+
+Some code in `src/game/state/state-validators.js` dereferences save entries
+without checking them for null:
+- `migrateFromV4ToV4_1` reads `npcState.lastTipDay` on each `state.npcs`
+  entry.
+- `validateStateStructure`'s cargo loop reads `stack.good`.
+- `isOrphanedMissionGood` reads `stack.missionId`. It is reached from
+  `addStateDefaults` for `ship.hiddenCargo` and `npcs[*].storedCargo`
+  elements, and nothing validates those elements.
+
+A save with `null` in any of these places throws a TypeError where it should
+fail validation. `save-load.js` `loadGame` catches it, so the player sees the
+generic "Save data could not be loaded" rather than a crash. The load still
+fails, but for the wrong reason.
+
+Possible fix: have the validator reject null elements in `cargo`,
+`hiddenCargo`, `storedCargo` and `npcs` before any migration or defaulting
+touches them.
+
+Found during rethink on typing `state-validators.js`.
+
+## Saved preferences are not merged with new defaults
+
+`addStateDefaults` sets `state.preferences` only when it is missing (line
+~888). A saved `preferences` object that predates a new preference key keeps
+that key undefined. `missions`, `stats` and `dialogue` are merged with their
+defaults; preferences are not.
+
+Possible fix: `state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences }`.
+
+Found during rethink on typing `state-validators.js`.
+
 ## Advanced Sensors checked by name instead of by ship effect
 
 The game now decides what Advanced Sensors does through the ship effect
@@ -795,3 +765,307 @@ Possible fix: `SystemPanel` reads `getShipEffect('eventVisibility', ...)`;
 upgrades) < 1` (it needs the quirks passed in).
 
 Found during agentic review of the `ovid/effects` branch.
+
+## The pirate Intel Offer option can never appear
+
+`NegotiationPanel.jsx` shows the Intel Offer choice only when
+`useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED)` returns a non-empty object.
+Nothing writes `state.world.intelligence` and nothing emits
+`INTELLIGENCE_CHANGED`, so the panel always gets `{}` from the
+`event-state-map.js` extractor. The resolver, `resolveIntelOffer` in
+`negotiation.js`, separately requires `world.flags.hasPriorIntel`, which
+nothing sets either. The option is unreachable end to end.
+
+Possible fix: decide what "having intel" means (for example, a purchase from
+the information broker), set one flag for it, and have both the panel and
+the resolver read that flag. Or remove the option.
+
+Found while typing `event-state-map.js`.
+
+## Outcome panel shows internal ids as reasons
+
+The karma and reputation lines in `src/features/danger/OutcomePanel.jsx`
+(around lines 156 and 185) print `change.reason` as is, so the player sees
+"Karma: -1 (distress_call)" and "Authorities: +5 (inspection)". The reason is
+an internal encounter id, not player text.
+
+Possible fix: map the id to a label (the panel already has
+`formatEncounterType`), or drop the reason, since the panel's title already
+names the encounter.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Inspection manifest says "1 units"
+
+`src/features/danger/InspectionPanel.jsx` (around line 131) prints
+`{item.qty} units`, so a single unit reads "1 units". `formatCargoAge` in
+`src/features/trade/tradeUtils.js` already handles the singular for days.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+Also: with two stacks of the same good, the panel says "RESTRICTED ITEMS: 2" (stacks, not units) and lists
+"Electronics, Electronics". Sum by good, and count units. Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Dev Admin karma and faction inputs go stale
+
+`DevAdminPanel.jsx` reads karma and faction reputation once, through
+`readInitialInputs` in a `useState` initializer, and nothing updates them
+afterwards. After an encounter changes karma (2 → 1) or Authorities (0 → 5),
+the panel still shows the old values, and pressing "Set" without retyping
+writes the stale value back. Credits, fuel and ship condition don't have this
+problem, because they read through `useGameEvent`. Dev-only.
+
+Possible fix: mirror them from `KARMA_CHANGED` and `FACTION_REP_CHANGED`, the
+way the credits input does.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Pirates are almost always Moderate on the starting ship
+
+Over 13 pirate encounters across 230 days, every one was "Threat Level:
+MODERATE". `determineThreatLevel` (`src/game/utils/danger-utils.js:34`) checks,
+in order: hold value over ₡10,000 (Dangerous), over ₡5,000 (Strong), hull
+under 30% (Strong), hull under 60% (Moderate), outlaw rep over +50 (Strong),
+under −50 (Weak); otherwise Moderate. Hold value is `qty × buyPrice`, so a full
+50-unit hold of the dearest good (tritium at about ₡98) is about ₡4,900,
+just under the Strong line, and mission cargo counts as ₡0 because its
+buyPrice is 0. On the starting ship the cargo tiers can't be reached, and only
+a near-wrecked hull or an extreme outlaw reputation changes the tier. The
+Weak, Strong and Dangerous art and colours are almost never seen.
+
+Possible fix: scale the cargo thresholds to the ship's capacity (or use the
+local market value, counting mission cargo at its reward), so a valuable load
+on a small ship can draw a stronger crew.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Customs Cooperate preview hides confiscation, and the outcome says SUCCESS
+
+Carrying contraband for a job, the Cooperate preview in
+`src/features/danger/InspectionPanel.jsx` (around line 227) lists only
+"RESTRICTED GOODS: ₡1,000 fine, −10 authority reputation". The outcome also
+confiscated the goods and failed the job ("its cargo is gone"), and its badge
+said SUCCESS in green after a ₡1,000 fine.
+
+Possible fix: name confiscation (and any job it fails) in the preview, and show
+a neutral or failure badge when cooperating cost the player.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Encounter outcome badges don't match what happened
+
+`OutcomePanel.jsx` (around line 91) shows Success or Failure from
+`outcome.success`, which reads oddly in several places: Cooperate with
+restricted goods shows SUCCESS after a fine and confiscation; distress-call
+Ignore (a valid "Pragmatic" choice, −1 karma as previewed) shows FAILURE; and a
+customs Flee that escaped cleanly shows FAILURE.
+
+Possible fix: let each resolver choose a badge (or none) that matches the
+player's view of the result.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## A failed bribe skips the inspection its preview promises
+
+The bribe preview says "FAILURE: Pay ₡2,000, full inspection proceeds", and the
+JSDoc of `resolveInspectionBribe` (`src/game/state/managers/inspection.js`,
+around line 205) says failure confiscates goods. The code only charges ₡2,000
+and −10 authority. At Sol with 50 restricted electronics the bribe failed, and
+the player kept every unit with no fine.
+
+Possible fix: run the cooperate outcome after a failed bribe, or change the
+preview and the comment to match.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Customs Bribe and Flee resolve on one click
+
+In `InspectionPanel.jsx` the Bribe and Flee cards call `onChoice` directly
+(around lines 303 and 360), while pirate and distress options select a card
+and then need a Confirm button. A misclick on Bribe costs up to ₡2,000 and
+authority standing.
+
+Possible fix: use the same select-then-confirm pattern as the other panels.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## A distress-call delay silently cuts a passenger's fare
+
+Responding to a distress call adds 2 days; with a passenger aboard,
+`outcome.js` (around line 168) applies a 'delay' satisfaction hit. Satisfaction
+went 50 → 38 (Dissatisfied, ×0.7), so a ₡119 fare plus on-time bonus paid ₡95
+instead of about ₡131. The distress panel shows "+2 days" and never mentions
+the passenger.
+
+Possible fix: list the passenger effect in the Respond preview.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Refuel shows current plus maximum over 100%
+
+`calculateMaxCapacity` (`src/features/refuel/refuelUtils.js:35`) rounds the
+gap up while the panel rounds current fuel to nearest, so "Current 45%" with
+"Max (56%)" adds to 101%, and the player is charged for the extra percent.
+
+Possible fix: compute the max from the same rounded value the panel shows.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Abandon confirmation doesn't name the penalty
+
+`ActiveMissions.jsx:126` says "apply any penalties" without saying what they
+are. Abandoning a passenger job cost −3 civilians; the player can't weigh that
+before confirming.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Cole's check-in date drifts with arrival day
+
+`debt.js:424` sets the next check-in from the day it was processed
+(`daysElapsed + interval`). A check-in due on day 60 but processed on arrival on
+day 62 moves the next one to day 92, and later ones drift further (60 → 92 →
+122 → 154 …). Finance shows the new date, so it's honest, but the schedule
+isn't the fixed 30 days the player expects.
+
+Possible fix: add the interval to the previous due date.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## The load-failure screen clears the whole origin's storage
+
+`src/main.jsx:115` calls `localStorage.clear()` when the player starts over
+after a load failure. That removes every key for the origin, not just the
+save (other apps on localhost in development, and UAT backups).
+
+Possible fix: remove only the game's own keys.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## The Tanaka quest takes a job slot without saying so
+
+With two jobs and the Tanaka quest active, the board says "You have the
+maximum number of active jobs" (`mission.js:41`), though only two jobs are
+listed there. The HUD lists the quest under Active Jobs, so a careful player
+can work it out, but nothing says the quest counts.
+
+Possible fix: mention the quest in the message, or don't count it.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Combat Flee preview and outcome leave out steps
+
+The Flee preview says only "Failure: Hull damage (−20%)" and doesn't say the
+fight continues ("You are still engaged"). After a failed flee and then Dump
+Cargo, the final outcome lists only the last step's consequences and omits
+the −20% hull from the flee.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Quest rewards land one choice after the text says they did
+
+Tanaka says she "transfers your payment" (Stage 1, Stage 3) or "installs the
+sensor upgrade" (Stage 2), but credits and upgrades arrive only when the
+player picks the next choice ("What's next?", "What comes next?", "I'll hear
+you out"). Leaving the dialogue at that point would delay the reward.
+
+Possible fix: apply the reward on the choice that leads to the payout text.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Tanaka's supply thanks names the wrong goods
+
+`research_supply` in `src/game/data/dialogue/tanaka-dialogue.js` (around line
+601) picks the line by trust tier, not by what was donated. At high trust a
+donation of electronics is thanked as "Medical-grade sealant compounds"; at
+low trust a medicine donation would be thanked as "Electronics".
+
+Possible fix: pick lines by the good actually taken.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Looting a distress call with a full hold says you salvaged parts
+
+`resolveDistressLoot` (`src/game/state/managers/distress.js`, around line 160)
+always says "You salvaged valuable parts", and the preview promises "Random
+goods", but the code always gives parts. With a full hold nothing is added; a
+toast says so, but the outcome panel still says parts were salvaged and lists
+no cargo.
+
+Possible fix: say "Random goods" only if they're random, and word the outcome
+for a full hold.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Plain dialogue choices drop their success message
+
+`DialoguePanel.jsx` shows `result.message` only after a storage picker
+confirms. A plain choice's action message is ignored, so Vasquez's
+"Message delivered." never appears when the player hands over Tanaka's
+letter. A comment on this branch says plain choices "have none", which this
+choice disproves.
+
+Possible fix: show `result.message` for plain choices too, and fix the
+comment.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## NPC dialogue panel is not marked as a dialog
+
+`div.dialogue-panel` has no `role="dialog"` or `aria-modal`, unlike the
+narrative and encounter panels, so screen readers don't announce it as a
+dialog and focus can leave it.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Finance shows a 0% rate with a goodwill discount after the debt is paid
+
+With the debt at ₡0, Finance reads "Interest: 0% every 30 days (−5%, Cole's
+goodwill)" (`FinancePanel.jsx:117`). A discount on nothing is confusing; hide
+the rate line when there's no debt. Similarly, Repairs at full condition shows
+disabled buttons labelled "+10% (₡0)".
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## The pre-Tanaka hint loses to Barnard's first-visit event
+
+On the first Barnard's Star dock, `dock_barnards_first` and
+`dock_barnards_pre_tanaka` (`src/game/data/narrative-events.js`, around lines
+66 and 807) are both HIGH priority dock events, and the first-visit one wins,
+so the hint about visiting more systems only appears on a later dock. A player
+who docks once and moves on never hears it. Separately, when the player
+reaches 10 systems, `tanaka_intro` (CRITICAL) appeared only after a newsfeed
+narrative from the arrival, so a flavor broadcast went ahead of the story beat.
+
+Possible fix: give the pre-Tanaka hint a higher priority than the first-visit
+greeting (or fold the hint into it), and let story-critical dock events go
+ahead of arrival flavor.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## Continuing after victory opens in orbit, not at the colony
+
+After the Pavonis Run, reloading and pressing Continue Game puts the ship in
+orbit at Delta Pavonis with the normal HUD (Dock, System Info). Docking returns
+to the colony with Yumi and "Return to Title", and nothing else is possible, so
+the state is safe, but the extra orbit step and a System Info panel rating the
+colony "Dangerous" are odd for a finished game.
+
+Possible fix: on load with `meta.victory`, open the colony station (or the
+title) directly.
+
+Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## useGameEvent's mapped events never report null
+
+`useGameEvent` (`src/hooks/useGameEvent.js`) types a mapped event's value as
+the extractor's return type, but `extractStateForEvent` returns null before a
+game starts. Adding `| null` to that type gives 104 tsc errors across 27
+components (most in panels that only render during a game). Only `App.jsx`
+reads mapped events on the title screen.
+
+Deferred from the `ovid/improved-typing` review (finding S4): the direct-data
+events got real payload types there, but adding null to every mapped event
+changes the contract every panel relies on.
+
+Possible fix: add `| null`, then have in-game panels read through a hook that
+throws when no game is loaded, so only App.jsx handles null.

@@ -20,19 +20,10 @@ export function getSystemName(systemType) {
 /**
  * Get current condition value for a specific ship system
  *
- * @param {Object} condition - Ship condition object with hull, engine, lifeSupport
- * @param {string} systemType - One of: 'hull', 'engine', 'lifeSupport'
+ * @param {import('@game/state/game-state').ShipCondition} condition
+ * @param {import('@game/state/game-state').ShipSystem} systemType
  * @returns {number} Current condition percentage
  */
 export function getSystemCondition(condition, systemType) {
-  switch (systemType) {
-    case 'hull':
-      return condition.hull;
-    case 'engine':
-      return condition.engine;
-    case 'lifeSupport':
-      return condition.lifeSupport;
-    default:
-      return 0;
-  }
+  return condition[systemType];
 }

@@ -224,7 +224,7 @@
 .upgrade-tradeoff-item {
   color: #ffcc66;
   background: rgba(255, 170, 0, 0.1);
-  border-left: 3px solid #ffaa00;
+  border: 1px solid #ffaa00;
   padding: 8px;
   margin-top: 8px;
 }

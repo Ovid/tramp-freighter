@@ -55,6 +55,25 @@ describe('MissionManager completeMission passenger and edge cases', () => {
       gsm.missionManager.completeMission('p1');
       expect(gsm.state.player.credits).toBeGreaterThan(initialCredits);
     });
+
+    it('leaves a corrupt passenger job active when its pay cannot be computed', () => {
+      const currentSystem = gsm.state.player.currentSystem;
+      gsm.state.missions.active = [
+        {
+          id: 'p1',
+          type: 'passenger',
+          requirements: { destination: currentSystem },
+          rewards: { credits: 1000 },
+          deadlineDay: 999,
+        },
+      ];
+      gsm.state.missions.completed = [];
+      expect(() => gsm.missionManager.completeMission('p1')).toThrow(
+        'Passenger job p1 lacks credits or a passenger'
+      );
+      expect(gsm.state.missions.active.map((m) => m.id)).toEqual(['p1']);
+      expect(gsm.state.missions.completed).toEqual([]);
+    });
   });
 
   describe('calculatePassengerPayment satisfaction tiers', () => {

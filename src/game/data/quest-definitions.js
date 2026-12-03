@@ -1,5 +1,6 @@
 import { ENDGAME_CONFIG } from '@game/constants.js';
 
+/** @type {import('@game/state/game-state').QuestDefinition} */
 export const TANAKA_QUEST = {
   id: 'tanaka',
   name: 'The Tanaka Sequence',

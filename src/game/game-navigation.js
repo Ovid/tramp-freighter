@@ -18,6 +18,10 @@ import {
  * - Validate wormhole connections
  */
 export class NavigationSystem {
+  /**
+   * @param {import('@game/state/game-state').StarSystem[]} starData
+   * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+   */
   constructor(starData, wormholeData) {
     this.starData = starData;
     this.wormholeData = wormholeData;
@@ -31,8 +35,8 @@ export class NavigationSystem {
    * Calculate distance between two star systems
    * Formula: hypot(x₁-x₂, y₁-y₂, z₁-z₂) * LY_PER_UNIT
    *
-   * @param {Object} star1 - First star system with x, y, z coordinates
-   * @param {Object} star2 - Second star system with x, y, z coordinates
+   * @param {{x: number, y: number, z: number}} star1 - First star's coordinates
+   * @param {{x: number, y: number, z: number}} star2 - Second star's coordinates
    * @returns {number} Distance in light years
    */
   calculateDistanceBetween(star1, star2) {
@@ -81,7 +85,7 @@ export class NavigationSystem {
    *
    * @param {number} distance - Distance in light years
    * @param {number} engineCondition - Engine condition percentage (0-100)
-   * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @returns {number} Fuel cost as percentage
@@ -155,9 +159,9 @@ export class NavigationSystem {
    * Quirk modifiers and upgrade effects are applied multiplicatively to base degradation rates.
    * For example, leaky_seals (1.5×) and reinforced_hull (0.5×) combine to 0.75× hull degradation.
    *
-   * @param {Object} ship - Ship state with hull, engine, lifeSupport fields
+   * @param {import('@game/state/game-state').ShipCondition} ship - Ship condition
    * @param {number} jumpDays - Jump duration in days
-   * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} hullUpgradeModifier - Upgrade hull degradation modifier (default 1.0)
    * @param {number} lifeSupportUpgradeModifier - Upgrade life support drain modifier (default 1.0)
@@ -277,11 +281,11 @@ export class NavigationSystem {
    * @param {number} targetSystemId - Target system ID
    * @param {number} currentFuel - Current fuel percentage
    * @param {number} engineCondition - Engine condition percentage (0-100), optional for backward compatibility
-   * @param {Function} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
-   * @param {Object|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)
-   * @returns {Object} { valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }
+   * @param {import('@game/state/game-state').ShipCondition|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)
+   * @returns {{ valid: boolean, reason: string|null, code: string|null, fuelCost: number, distance: number, jumpTime: number }}
    */
   validateJump(
     currentSystemId,
@@ -406,6 +410,13 @@ export class NavigationSystem {
     for (let i = 0; i < route.path.length - 1; i++) {
       const from = this.starData.find((s) => s.id === route.path[i]);
       const to = this.starData.find((s) => s.id === route.path[i + 1]);
+      // The route comes from the wormhole graph, so a missing star means
+      // this system was built with different star data
+      if (!from || !to) {
+        throw new Error(
+          `Route ${fromSystemId}->${toSystemId} passes a system not in starData`
+        );
+      }
       totalDays += this.calculateJumpTime(
         this.calculateDistanceBetween(from, to)
       );

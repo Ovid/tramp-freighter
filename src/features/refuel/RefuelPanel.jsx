@@ -91,6 +91,7 @@ export function RefuelPanel({ onClose }) {
   };
 
   // Determine validation message
+  /** @type {string|null} */
   let validationMessage = '';
   let validationClass = 'validation-message';
 

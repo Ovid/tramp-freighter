@@ -140,7 +140,7 @@
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
   border-radius: 3px;
-  border-left: 3px solid #ffffff;
+  border: 1px solid var(--border-medium);
 }
 
 .choice-label {
@@ -158,22 +158,12 @@
   font-style: italic;
   padding: 15px;
   background-color: rgba(0, 0, 0, 0.2);
-  border-left: 3px solid #ffaa00;
+  border: 1px solid #ffaa00;
   border-radius: 3px;
   line-height: 1.4;
 }
 
-/* Modifiers Section */
-.modifiers-section {
-  background-color: rgba(0, 255, 136, 0.05);
-  border-color: rgba(0, 255, 136, 0.2);
-}
-
-.modifiers-section h3 {
-  color: #00ff88;
-  border-bottom-color: rgba(0, 255, 136, 0.3);
-}
-
+/* Unscoped, so the pirate and combat panels pick these up too */
 .modifiers-list {
   display: flex;
   flex-direction: column;
@@ -184,64 +174,13 @@
   padding: 12px;
   background-color: rgba(0, 0, 0, 0.3);
   border-radius: 5px;
-  border-left: 3px solid #ffffff;
-}
-
-.modifier-item.bonus {
-  border-left-color: #00ff88;
-  background-color: rgba(0, 255, 136, 0.1);
-}
-
-.modifier-item.penalty {
-  border-left-color: #ff6b6b;
-  background-color: rgba(255, 107, 107, 0.1);
-}
-
-.modifier-item.neutral {
-  border-left-color: #ffaa00;
-  background-color: rgba(255, 170, 0, 0.1);
-}
-
-.modifier-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 5px;
+  border: 1px solid var(--border-medium);
 }
 
 .modifier-name {
   color: #ffffff;
   font-weight: bold;
   font-size: var(--font-size-large);
-}
-
-.modifier-impact {
-  font-weight: bold;
-  font-size: var(--font-size-large);
-  padding: 2px 8px;
-  border-radius: 3px;
-  background-color: rgba(0, 0, 0, 0.5);
-}
-
-.modifier-item.bonus .modifier-impact {
-  color: #00ff88;
-  border: 1px solid #00ff88;
-}
-
-.modifier-item.penalty .modifier-impact {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
-}
-
-.modifier-item.neutral .modifier-impact {
-  color: #ffaa00;
-  border: 1px solid #ffaa00;
-}
-
-.modifier-description {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: var(--font-size-normal);
-  margin-top: 5px;
 }
 
 /* Consequences Section */
@@ -294,11 +233,11 @@
 }
 
 .change-item.karma {
-  border-left: 3px solid var(--color-karma);
+  border: 1px solid var(--color-karma);
 }
 
 .change-item.reputation {
-  border-left: 3px solid var(--color-info-accent);
+  border: 1px solid var(--color-info-accent);
 }
 
 .change-label {
@@ -442,7 +381,7 @@
   padding: 10px 12px;
   background-color: rgba(0, 0, 0, 0.2);
   border-radius: 3px;
-  border-left: 3px solid var(--color-info-accent);
+  border: 1px solid var(--color-info-accent);
 }
 
 .effect-icon {
@@ -529,12 +468,6 @@
   }
 
   .choice-made {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-
-  .modifier-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;

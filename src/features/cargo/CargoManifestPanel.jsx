@@ -27,6 +27,16 @@ import { formatCargoAge } from './cargoUtils';
 // rows apart.
 // The panel owns which form is open: rows are keyed by index, so a second
 // open form would slide onto another good when a stack above it is removed.
+/**
+ * @param {Object} props
+ * @param {number} props.stackIndex
+ * @param {number} props.maxQty
+ * @param {boolean} props.hidden
+ * @param {string} props.goodName
+ * @param {boolean} props.open
+ * @param {() => void} props.onOpen
+ * @param {(closed: {removedStack: boolean}) => void} props.onClose
+ */
 function JettisonControl({
   stackIndex,
   maxQty,
@@ -38,9 +48,9 @@ function JettisonControl({
 }) {
   const { jettisonCargo } = useShipActions();
   const [qty, setQty] = useState(1);
-  const [error, setError] = useState(null);
-  const inputRef = useRef(null);
-  const buttonRef = useRef(null);
+  const [error, setError] = useState(/** @type {string|null} */ (null));
+  const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
+  const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const refocusButton = useRef(false);
   const label = `Jettison ${goodName}${hidden ? ' from hidden compartment' : ''}`;
 
@@ -77,6 +87,7 @@ function JettisonControl({
     );
   }
 
+  /** @param {import('react').FormEvent<HTMLFormElement>} e */
   const confirm = (e) => {
     e.preventDefault();
     const result = jettisonCargo({ stackIndex, qty, hidden });
@@ -135,10 +146,13 @@ export function CargoManifestPanel({ onClose }) {
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
-  const [openJettison, setOpenJettison] = useState(null);
-  const headingRef = useRef(null);
+  const [openJettison, setOpenJettison] = useState(
+    /** @type {{hidden: boolean, index: number, good: string}|null} */ (null)
+  );
+  const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 
   // A removed stack takes its row, and maybe its whole section, with it
+  /** @param {{removedStack: boolean}} closed */
   const closeJettison = ({ removedStack }) => {
     setOpenJettison(null);
     if (removedStack) headingRef.current?.focus();
@@ -162,7 +176,7 @@ export function CargoManifestPanel({ onClose }) {
   /**
    * Render a single cargo manifest item
    *
-   * @param {Object} cargoEntry - Cargo stack with metadata
+   * @param {import('@game/state/game-state').CargoStack} cargoEntry
    * @param {number} index - Index in cargo array
    * @param {boolean} [hidden] - Whether the stack is in the hidden compartment
    * @returns {JSX.Element} Cargo manifest item

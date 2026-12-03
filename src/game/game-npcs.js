@@ -22,8 +22,8 @@ if (!ALL_NPCS || !Array.isArray(ALL_NPCS)) {
  * specified system. Used by station menus to show available NPCs.
  *
  * @param {number} systemId - Star system ID to filter by
- * @param {Object} [narrativeFlags={}] - Narrative event flags for revealing hidden NPCs
- * @returns {Array} Array of NPC definition objects at the specified system
+ * @param {Readonly<Record<string, boolean>>} [narrativeFlags={}] - Narrative event flags for revealing hidden NPCs
+ * @returns {import('@game/state/game-state').NPCDefinition[]} NPCs at the specified system
  */
 export function getNPCsAtSystem(systemId, narrativeFlags = {}) {
   // Validate input

@@ -5,6 +5,7 @@ import { BaseManager } from './base-manager.js';
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').AchievementsCapabilities>} */
 export class AchievementsManager extends BaseManager {
+  /** @param {string} statPath - From an achievement definition */
   resolveStatPath(statPath) {
     if (statPath.startsWith('computed.')) {
       return this._resolveComputed(statPath);
@@ -12,7 +13,10 @@ export class AchievementsManager extends BaseManager {
 
     const statsPrefix = 'stats.';
     if (statPath.startsWith(statsPrefix)) {
-      const stats = this.capabilities.getStats();
+      // The key comes from achievement data, so it may name no stat
+      const stats = /** @type {Record<string, unknown>|undefined} */ (
+        this.capabilities.getStats()
+      );
       const key = statPath.slice(statsPrefix.length);
       return typeof stats?.[key] === 'number' ? stats[key] : 0;
     }
@@ -25,6 +29,7 @@ export class AchievementsManager extends BaseManager {
     return 0;
   }
 
+  /** @param {string} statPath */
   _resolveComputed(statPath) {
     switch (statPath) {
       case 'computed.trustedNPCCount':

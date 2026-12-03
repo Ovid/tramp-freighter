@@ -72,7 +72,7 @@ export function formatCargoDisplayName(id) {
  * Map a ship condition percentage to a CSS class name
  *
  * @param {number} condition - Condition percentage (0-100)
- * @returns {string} CSS class name: 'good', 'fair', 'poor', or 'critical'
+ * @returns {'good'|'fair'|'poor'|'critical'} CSS class name
  */
 export function getConditionClass(condition) {
   const thresholds = SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS;

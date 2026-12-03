@@ -86,7 +86,9 @@ function initializeGame() {
 function renderErrorUI(error) {
   console.error('Failed to initialize game:', error);
 
-  ReactDOM.createRoot(document.getElementById('root')).render(
+  ReactDOM.createRoot(
+    /** @type {HTMLElement} */ (document.getElementById('root'))
+  ).render(
     <div
       style={{
         padding: '40px',
@@ -157,7 +159,9 @@ async function initializeApp() {
 
   // Render application
   // Pass devMode as a prop to ensure React knows about it
-  ReactDOM.createRoot(document.getElementById('root')).render(
+  ReactDOM.createRoot(
+    /** @type {HTMLElement} */ (document.getElementById('root'))
+  ).render(
     <React.StrictMode>
       <GameProvider game={game}>
         <NotificationProvider>

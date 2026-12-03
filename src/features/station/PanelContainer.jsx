@@ -22,13 +22,14 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
  *
  * @param {Object} props
  * @param {string} props.activePanel - Name of the currently active panel
- * @param {string} [props.npcId] - NPC ID for dialogue panel (optional)
+ * @param {string|null} [props.npcId] - NPC ID for dialogue panel (optional)
  * @param {Callback} props.onClose - Callback to close just this panel
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
+    /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       // A modal over the panel (cargo storage picker, upgrade confirmation,
@@ -72,6 +73,7 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
       case 'ship-status':
         return <ShipStatusPanel onClose={onClose} />;
       case 'dialogue':
+        if (!npcId) throw new Error('Dialogue panel opened with no NPC');
         return <DialoguePanel npcId={npcId} onClose={onClose} />;
       case 'mission-board':
         return <MissionBoardPanel onClose={onClose} />;

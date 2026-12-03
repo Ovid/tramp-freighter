@@ -14,6 +14,9 @@ import { PREVIEW_PANELS } from './panelPreviewData';
 
 import '@css/panel/dev-panel-preview.css';
 
+// Indexed by the name each preview entry gives as a string, so the entries'
+// mock props are not checked against the panel they render
+/** @type {Record<string, import('react').ComponentType<Record<string, unknown>>>} */
 const PANEL_COMPONENTS = {
   PirateEncounterPanel,
   CombatPanel,
@@ -25,22 +28,35 @@ const PANEL_COMPONENTS = {
   OutcomePanel,
 };
 
+/** @typedef {keyof typeof PREVIEW_PANELS} PanelKey */
+
+// Object.keys widens to string[]; these are exactly the entries' own keys
+const PANEL_KEYS = /** @type {PanelKey[]} */ (Object.keys(PREVIEW_PANELS));
+
 const noop = () => {};
+
+/** @typedef {{panelName: string, children: import('react').ReactNode}} BoundaryProps */
 
 /**
  * Lightweight error boundary for individual panel previews.
  * Catches render errors so one broken panel does not crash the entire previewer.
+ *
+ * @extends {React.Component<BoundaryProps, {hasError: boolean, error: Error|null}>}
  */
 class PanelErrorBoundary extends React.Component {
+  /** @param {BoundaryProps} props */
   constructor(props) {
     super(props);
+    /** @type {{hasError: boolean, error: Error|null}} */
     this.state = { hasError: false, error: null };
   }
 
+  /** @param {Error} error */
   static getDerivedStateFromError(error) {
     return { hasError: true, error };
   }
 
+  /** @param {BoundaryProps} prevProps */
   componentDidUpdate(prevProps) {
     if (prevProps.panelName !== this.props.panelName) {
       this.setState({ hasError: false, error: null });
@@ -70,10 +86,17 @@ class PanelErrorBoundary extends React.Component {
   }
 }
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onClose
+ */
 export function DevPanelPreview({ onClose }) {
-  const [selectedPanel, setSelectedPanel] = useState(null);
+  const [selectedPanel, setSelectedPanel] = useState(
+    /** @type {PanelKey|null} */ (null)
+  );
 
   const handleKeyDown = useCallback(
+    /** @param {KeyboardEvent} e */
     (e) => {
       if (e.key === 'Escape') {
         onClose();
@@ -87,6 +110,7 @@ export function DevPanelPreview({ onClose }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
+  /** @param {import('react').MouseEvent<HTMLDivElement>} e */
   const handleBackdropClick = (e) => {
     if (e.target === e.currentTarget) {
       onClose();
@@ -97,12 +121,12 @@ export function DevPanelPreview({ onClose }) {
     if (!selectedPanel) return null;
 
     const panelConfig = PREVIEW_PANELS[selectedPanel];
-    if (!panelConfig) return null;
 
     const Component = PANEL_COMPONENTS[panelConfig.component];
     if (!Component) return null;
 
     // Build props with no-op callbacks
+    /** @type {Record<string, unknown>} */
     const props = { ...panelConfig.props };
 
     // Add appropriate no-op callbacks based on panel type
@@ -136,13 +160,13 @@ export function DevPanelPreview({ onClose }) {
       aria-label="Panel Preview"
     >
       <div className="dev-preview-toolbar">
-        {Object.entries(PREVIEW_PANELS).map(([key, config]) => (
+        {PANEL_KEYS.map((key) => (
           <button
             key={key}
             className={selectedPanel === key ? 'active' : ''}
             onClick={() => setSelectedPanel(key)}
           >
-            {config.label}
+            {PREVIEW_PANELS[key].label}
           </button>
         ))}
         <button className="close-preview-btn" onClick={onClose}>

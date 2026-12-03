@@ -13,18 +13,25 @@ import { useGameAction } from '@hooks/useGameAction.js';
 
 import { Button } from '@components/Button.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { getArtUrl } from '@features/portraits/portrait-url.js';
 
 import { EndCredits } from './EndCredits.jsx';
 
 import './endgame.css';
 
-const artUrl = (art) => getPortraitUrl(...art.split('/'));
-
 // Key art is the whole ending's picture, so it leads the panel rather than
 // sitting beside the section that chose it
-const isHero = (section) => section.art?.startsWith('keyart/');
+/**
+ * @template {{art: string|undefined}} T
+ * @param {T} section
+ * @returns {section is T & {art: string}}
+ */
+const isHero = (section) => section.art?.startsWith('keyart/') === true;
 
+/**
+ * @param {Object} props
+ * @param {() => void} props.onCreditsComplete
+ */
 export function Epilogue({ onCreditsComplete }) {
   const { getEpilogueData, getEpilogueStats } = useGameAction();
   const [phase, setPhase] = useState('epilogue');
@@ -34,8 +41,12 @@ export function Epilogue({ onCreditsComplete }) {
   const stats = useMemo(() => getEpilogueStats(), [getEpilogueStats]);
   const hero = sections.find(isHero);
 
-  const fadeTimerRef = useRef(null);
-  const revealTimerRef = useRef(null);
+  const fadeTimerRef = useRef(
+    /** @type {ReturnType<typeof setTimeout>|undefined} */ (undefined)
+  );
+  const revealTimerRef = useRef(
+    /** @type {ReturnType<typeof setTimeout>|undefined} */ (undefined)
+  );
 
   useEffect(() => {
     return () => {
@@ -113,12 +124,14 @@ export function Epilogue({ onCreditsComplete }) {
   return (
     <div id="epilogue" className="visible">
       <div className="endgame-panel">
-        {hero && <Portrait src={artUrl(hero.art)} className="endgame-hero" />}
+        {hero && (
+          <Portrait src={getArtUrl(hero.art)} className="endgame-hero" />
+        )}
         <h2>EPILOGUE</h2>
         {sections.map((section) => (
           <Fragment key={section.id}>
             {section.art && !isHero(section) && (
-              <Portrait src={artUrl(section.art)} />
+              <Portrait src={getArtUrl(section.art)} />
             )}
             <p className="epilogue-text">{section.text}</p>
           </Fragment>

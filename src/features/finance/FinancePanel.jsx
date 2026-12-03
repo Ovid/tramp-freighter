@@ -39,7 +39,9 @@ export function FinancePanel({ onClose }) {
     validateDebtPayment,
   } = useGameAction();
 
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState(
+    /** @type {{type: string, text: string}|null} */ (null)
+  );
 
   const debtInfo =
     debt === undefined || !finance || credits === undefined
@@ -48,6 +50,7 @@ export function FinancePanel({ onClose }) {
 
   if (!debtInfo) return null;
 
+  /** @param {number} amount */
   const handleBorrow = (amount) => {
     const result = borrowFromCole(amount);
     if (result.success) {
@@ -57,6 +60,7 @@ export function FinancePanel({ onClose }) {
     }
   };
 
+  /** @param {number} amount */
   const handlePayment = (amount) => {
     const result = makeDebtPayment(amount);
     if (result.success) {

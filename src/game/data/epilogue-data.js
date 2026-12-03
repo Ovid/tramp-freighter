@@ -1,5 +1,12 @@
 import { REPUTATION_BOUNDS } from '@game/constants.js';
 
+/**
+ * Every field set must hold for a variant to apply; null always applies.
+ * @typedef {{npcRep?: [string, number], karmaAbove?: number, karmaBelow?: number, trustedNPCs?: number}} EpilogueCondition
+ */
+/** @typedef {{condition: EpilogueCondition|null, text: string, art?: string}} EpilogueVariant */
+
+/** @type {{sections: Array<{id: string, variants: EpilogueVariant[]}>}} */
 export const EPILOGUE_CONFIG = {
   sections: [
     {
@@ -70,7 +77,12 @@ export const EPILOGUE_CONFIG = {
   ],
 };
 
+/**
+ * @param {import('@game/state/game-state').GameState} gameState
+ * @returns {Array<{id: string, text: string, art: string|undefined}>}
+ */
 export function generateEpilogue(gameState) {
+  /** @type {Array<{id: string, text: string, art: string|undefined}>} */
   const sections = [];
 
   for (const section of EPILOGUE_CONFIG.sections) {
@@ -89,6 +101,11 @@ export function generateEpilogue(gameState) {
   return sections;
 }
 
+/**
+ * @param {EpilogueCondition|null} condition
+ * @param {import('@game/state/game-state').GameState} gameState
+ * @returns {boolean}
+ */
 function evaluateEpilogueCondition(condition, gameState) {
   if (!condition) return true;
 
@@ -115,6 +132,7 @@ function evaluateEpilogueCondition(condition, gameState) {
   return true;
 }
 
+/** @param {import('@game/state/game-state').GameState} gameState */
 export function generateStats(gameState) {
   return {
     daysElapsed: gameState.player.daysElapsed,

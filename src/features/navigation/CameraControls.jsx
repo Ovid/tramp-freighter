@@ -18,6 +18,13 @@ import { InstructionsModal } from '@features/instructions/InstructionsModal';
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 
+/**
+ * @param {object} props
+ * @param {{boundaryVisible: boolean}} props.cameraState
+ * @param {() => void} props.onZoomIn
+ * @param {() => void} props.onZoomOut
+ * @param {() => void} props.onToggleBoundary
+ */
 export function CameraControls({
   cameraState,
   onZoomIn,
@@ -44,6 +51,7 @@ export function CameraControls({
     preferences?.autoRotationSpeed,
     reducedMotion
   );
+  /** @param {number} value */
   const setAutoRotationSpeed = (value) =>
     game.setPreference('autoRotationSpeed', value);
 
@@ -66,6 +74,7 @@ export function CameraControls({
       }));
   }, [starData, visitedSet]);
 
+  /** @param {string} val */
   const findStar = (val) => {
     const systemId = parseInt(val, 10);
     if (!isNaN(systemId)) selectStarById(systemId);
@@ -111,6 +120,7 @@ export function CameraControls({
             showBoundary: cameraState.boundaryVisible,
           }}
           onToggle={(key) => {
+            /** @type {Record<string, (() => void) | undefined>} */
             const handlers = {
               showAntimatter: toggleAntimatter,
               showJumpWarnings: toggleJumpWarnings,

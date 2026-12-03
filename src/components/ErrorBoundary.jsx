@@ -23,8 +23,10 @@ import React from 'react';
  * React Migration Spec: Requirements 36.1, 36.2, 36.3, 36.4, 36.5
  */
 export class ErrorBoundary extends React.Component {
+  /** @param {{children?: React.ReactNode}} props */
   constructor(props) {
     super(props);
+    /** @type {{hasError: boolean, error: Error|null, errorInfo: React.ErrorInfo|null}} */
     this.state = {
       hasError: false,
       error: null,
@@ -38,7 +40,7 @@ export class ErrorBoundary extends React.Component {
    * React Migration Spec: Requirements 36.1, 36.2
    *
    * @param {Error} error - The error that was thrown
-   * @returns {Object} New state with error information
+   * @returns {{hasError: true, error: Error}} New state with error information
    */
   static getDerivedStateFromError(error) {
     return {
@@ -53,7 +55,7 @@ export class ErrorBoundary extends React.Component {
    * React Migration Spec: Requirements 36.3
    *
    * @param {Error} error - The error that was thrown
-   * @param {Object} errorInfo - React error info with component stack
+   * @param {import('react').ErrorInfo} errorInfo - React error info with component stack
    */
   componentDidCatch(error, errorInfo) {
     // React already logs every error a boundary catches, in every build

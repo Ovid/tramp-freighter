@@ -10,6 +10,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+/** @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo */
 function hasIllegalCargo(cargo) {
   return (cargo || []).some(
     (item) => item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good)

@@ -2,8 +2,14 @@ import { createContext, useContext } from 'react';
 
 import { useNotification } from '@hooks/useNotification';
 
-const NotificationContext = createContext(null);
+const NotificationContext = createContext(
+  /** @type {ReturnType<typeof useNotification>|null} */ (null)
+);
 
+/**
+ * @param {object} props
+ * @param {import('react').ReactNode} props.children
+ */
 export function NotificationProvider({ children }) {
   const notification = useNotification();
 

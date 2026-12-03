@@ -115,11 +115,12 @@ class InputLockManager {
   /**
    * Create input lock manager
    *
-   * @param {Object} controls - Three.js OrbitControls instance
+   * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls} controls - Three.js OrbitControls instance
    */
   constructor(controls) {
     this.controls = controls;
     this.isLocked = false;
+    /** @type {boolean|null} */
     this.originalControlsEnabled = null;
   }
 
@@ -205,7 +206,7 @@ function createShipIndicatorSprite() {
  * Uses a LineLoop with manually created circle vertices for a simple ring.
  * Configured with cyan color for contrast against the red ship indicator.
  *
- * @returns {THREE.LineLoop} Reticle line object
+ * @returns {THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial>} Reticle line object
  */
 function createShipReticle() {
   // Create circle vertices manually
@@ -252,9 +253,9 @@ export class JumpAnimationSystem {
    *
    * @param {THREE.Scene} scene - Three.js scene
    * @param {THREE.Camera} camera - Three.js camera
-   * @param {Object} controls - Three.js OrbitControls instance
-   * @param {Array} starData - Array of star system data
-   * @param {Function} prefersReducedMotion - Returns the live OS reduce-motion setting
+   * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls} controls - Three.js OrbitControls instance
+   * @param {import('@game/state/game-state').StarSystem[]} starData - Array of star system data
+   * @param {() => boolean} [prefersReducedMotion] - Returns the live OS reduce-motion setting
    */
   constructor(
     scene,
@@ -270,11 +271,13 @@ export class JumpAnimationSystem {
     this.prefersReducedMotion = prefersReducedMotion;
     this.isAnimating = false;
 
-    // Create ship indicator sprite (reused across all jumps)
+    // Create ship indicator sprite (reused across all jumps); null once disposed
+    /** @type {THREE.Sprite|null} */
     this.shipIndicator = createShipIndicatorSprite();
     this.scene.add(this.shipIndicator);
 
-    // Create reticle for ship indicator
+    // Create reticle for ship indicator; null once disposed
+    /** @type {ReturnType<typeof createShipReticle>|null} */
     this.shipReticle = createShipReticle();
     this.scene.add(this.shipReticle);
 
@@ -316,7 +319,7 @@ export class JumpAnimationSystem {
    * @param {THREE.Vector3} originPos - Origin star position
    * @param {THREE.Vector3} destPos - Destination star position
    * @param {number} distance - Distance between stars
-   * @returns {Object} { position: THREE.Vector3, lookAt: THREE.Vector3 }
+   * @returns {{ position: THREE.Vector3, lookAt: THREE.Vector3 }}
    */
   calculateSideViewPosition(originPos, destPos, distance) {
     // Position camera to look at midpoint for balanced framing of both stars
@@ -468,25 +471,30 @@ export class JumpAnimationSystem {
    * @param {THREE.Vector3} originPos - Origin star position
    * @param {THREE.Vector3} destPos - Destination star position
    * @param {number} distance - Distance between stars in light years
-   * @param {Function|null} onNearEnd - Optional callback invoked once when travel
+   * @param {(() => void)|null} onNearEnd - Optional callback invoked once when travel
    *   progress reaches the configured encounter reveal threshold
    * @returns {Promise<void>} Resolves when travel animation completes
    */
   animateShipTravel(originPos, destPos, distance, onNearEnd = null) {
+    const indicator = this.shipIndicator;
+    const reticle = this.shipReticle;
+    if (!indicator || !reticle) {
+      throw new Error('animateShipTravel called after dispose');
+    }
     return new Promise((resolve) => {
       // Calculate travel duration based on distance with bounds
       const duration =
         AnimationTimingCalculator.calculateTravelDuration(distance);
 
       // Position ship indicator at origin star
-      this.shipIndicator.position.copy(originPos);
+      indicator.position.copy(originPos);
 
       // Position reticle at origin star
-      this.shipReticle.position.copy(originPos);
+      reticle.position.copy(originPos);
 
       // Make ship indicator and reticle visible
-      this.shipIndicator.visible = true;
-      this.shipReticle.visible = true;
+      indicator.visible = true;
+      reticle.visible = true;
 
       // Reuse temp vector for interpolated position (avoid allocations in loop)
       const currentPosition = this._tempVec1;
@@ -513,19 +521,19 @@ export class JumpAnimationSystem {
         // Apply linear interpolation for constant velocity ship movement
         // No easing function - ship travels at constant speed
         currentPosition.copy(originPos).lerp(destPos, progress);
-        this.shipIndicator.position.copy(currentPosition);
-        this.shipReticle.position.copy(currentPosition);
+        indicator.position.copy(currentPosition);
+        reticle.position.copy(currentPosition);
 
         // Orient reticle to face camera for consistent appearance
-        this.shipReticle.lookAt(this.camera.position);
+        reticle.lookAt(this.camera.position);
 
         // Continue animation or resolve
         if (progress < 1.0) {
           requestAnimationFrame(animateShipFrame);
         } else {
           // Hide ship indicator and reticle when travel completes
-          this.shipIndicator.visible = false;
-          this.shipReticle.visible = false;
+          indicator.visible = false;
+          reticle.visible = false;
           resolve();
         }
       };
@@ -577,7 +585,7 @@ export class JumpAnimationSystem {
    *
    * @param {number} originSystemId - Origin star system ID
    * @param {number} destinationSystemId - Destination star system ID
-   * @param {Function|null} onTravelNearEnd - Optional callback invoked once when
+   * @param {(() => void)|null} onTravelNearEnd - Optional callback invoked once when
    *   ship travel progress reaches the encounter reveal threshold
    * @returns {Promise<void>} Resolves when animation completes
    */

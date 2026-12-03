@@ -41,6 +41,7 @@ export function DangerWarningDialog({
   // Other panels stand down on Escape while a .modal-overlay is open, so this
   // dialog has to handle it itself.
   useEffect(() => {
+    /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onCancel();
     };
@@ -318,7 +319,7 @@ export function DangerWarningDialog({
  * Used to inform players about the risk level of their destination.
  *
  * @param {string} dangerZone - The danger zone type (safe, contested, dangerous)
- * @returns {Object} Display info with name, color, and description properties
+ * @returns Display info with name, color, and description properties
  */
 function getZoneDisplayInfo(dangerZone) {
   switch (dangerZone) {

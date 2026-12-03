@@ -66,9 +66,19 @@ export const COLE_FAVOR_MISSIONS = [
 /**
  * The offer narrative's content for a pending favor. A mandatory favor
  * has no way to say no.
+ *
+ * @param {{mission: import('@game/state/game-state').Mission, mandatory: boolean}} pendingFavor
  */
 export function buildColeFavorOffer({ mission, mandatory }) {
   const template = COLE_FAVOR_MISSIONS.find((t) => t.id === mission.templateId);
+  if (!template) {
+    throw new Error(`Unknown Cole favor template: ${mission.templateId}`);
+  }
+  if (!mission.destination) {
+    throw new Error(`Cole favor ${mission.id} has no destination`);
+  }
+  const destination = mission.destination;
+  /** @type {import('@game/state/game-state').NarrativeChoice[]} */
   const choices = [
     {
       text: 'Take the job.',
@@ -88,8 +98,9 @@ export function buildColeFavorOffer({ mission, mandatory }) {
   return {
     text: [
       template.offer,
-      mission.description,
-      `Destination: ${mission.destination.name}. ${mission.requirements.deadline} days.`,
+      // A mission's description is optional; a favor's is copied from here
+      template.description,
+      `Destination: ${destination.name}. ${mission.requirements.deadline} days.`,
       ...(mandatory ? ['"This isn\'t a request."'] : []),
     ],
     art: `scene/${mission.templateId}`,

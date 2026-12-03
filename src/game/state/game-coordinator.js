@@ -46,13 +46,36 @@ import {
   validateStateStructure,
 } from './state-validators.js';
 
-/** HUD text for each requirement key, given the blocked stage's requirements. */
+/** @typedef {import('@game/state/game-state').GameState} GameState */
+/** @typedef {NonNullable<import('@game/state/game-state').QuestStage['requirements']>} StageRequirements */
+
+// A blocker names a requirement its stage sets, so a missing one is a bad
+// quest definition
+/**
+ * @template T
+ * @param {T|undefined} value
+ * @param {string} key
+ * @returns {T}
+ */
+function stageRequirement(value, key) {
+  if (value === undefined) {
+    throw new Error(`Tanaka stage requirement ${key} is missing`);
+  }
+  return value;
+}
+
+/**
+ * HUD text for each requirement key, given the blocked stage's requirements.
+ * @type {Record<string, (reqs: StageRequirements) => string>}
+ */
 const TANAKA_REQUIREMENT_PROGRESS = {
   engine: (reqs) => `Repair engine to ${reqs.engineCondition}%`,
   hull: (reqs) => `Repair hull to ${reqs.hullCondition}%`,
   debt: () => "Pay off Cole's debt",
-  credits: (reqs) => `Earn ₡${reqs.credits.toLocaleString()}`,
-  rep: (reqs) => `Raise Tanaka's trust to ${reqs.npcRep[1]}`,
+  credits: (reqs) =>
+    `Earn ₡${stageRequirement(reqs.credits, 'credits').toLocaleString()}`,
+  rep: (reqs) =>
+    `Raise Tanaka's trust to ${stageRequirement(reqs.npcRep, 'npcRep')[1]}`,
 };
 
 /**
@@ -75,7 +98,18 @@ const TANAKA_REQUIREMENT_PROGRESS = {
  * - Support multiple subscribers per event type
  */
 export class GameCoordinator {
-  constructor(starData, wormholeData, navigationSystem = null) {
+  /**
+   * @param {import('@game/state/game-state').StarSystem[]} starData
+   * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+   * @param {import('@game/game-navigation.js').NavigationSystem|null} [navigationSystem]
+   */
+  constructor(
+    starData,
+    wormholeData,
+    navigationSystem = /** @type {import('@game/game-navigation.js').NavigationSystem|null} */ (
+      null
+    )
+  ) {
     this.starData = starData;
     this.wormholeData = wormholeData;
     this.navigationSystem = navigationSystem;
@@ -85,36 +119,40 @@ export class GameCoordinator {
     this.animationSystem = null;
 
     // Initialize with null state (will be set by initNewGame or loadGame)
+    /** @type {import('@game/state/game-state').GameState|null} */
     this.state = null;
 
     // Managers that read the whole state get this view, never the root, so a
     // write must go through the slice's owner, which emits and marks dirty.
     const readState = () => readOnlyView(this.state);
+    // For managers that only run during a game: no state there is a bug
+    const requireView = () => readOnlyView(this.requireState());
 
     // Initialize managers
     this.eventSystemManager = new EventSystemManager();
+    /** @type {StateManager} */
     this.stateManager = new StateManager({
-      getPlayerCredits: () => this.state.player.credits,
+      getPlayerCredits: () => this.requireState().player.credits,
       setPlayerCredits: (value) => {
-        this.state.player.credits = value;
+        this.requireState().player.credits = value;
       },
-      getPlayerDebt: () => this.state.player.debt,
+      getPlayerDebt: () => this.requireState().player.debt,
       setPlayerDebt: (value) => {
-        this.state.player.debt = value;
+        this.requireState().player.debt = value;
       },
-      getShipFuel: () => this.state.ship.fuel,
+      getShipFuel: () => this.requireState().ship.fuel,
       setShipFuel: (value) => {
-        this.state.ship.fuel = value;
+        this.requireState().ship.fuel = value;
       },
-      getShipCargo: () => this.state.ship.cargo,
+      getShipCargo: () => this.requireState().ship.cargo,
       setShipCargo: (value) => {
-        this.state.ship.cargo = value;
+        this.requireState().ship.cargo = value;
       },
-      getShipCargoCapacity: () => this.state.ship.cargoCapacity,
-      getPlayer: () => readState().player,
-      getShip: () => readState().ship,
-      getActiveMissions: () => this.state.missions?.active,
-      getOwnState: () => ({ stats: this.state.stats }),
+      getShipCargoCapacity: () => this.requireState().ship.cargoCapacity,
+      getPlayer: () => requireView().player,
+      getShip: () => requireView().ship,
+      getActiveMissions: () => this.requireState().missions?.active,
+      getOwnState: () => ({ stats: this.requireState().stats }),
       getState: readState,
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       emit: (...args) => this.emit(...args),
@@ -130,20 +168,20 @@ export class GameCoordinator {
     });
     this.tradingManager = new TradingManager({
       getOwnState: () => ({
-        priceKnowledge: this.state.world.priceKnowledge,
-        marketConditions: this.state.world.marketConditions,
-        currentSystemPrices: this.state.world.currentSystemPrices,
+        priceKnowledge: this.requireState().world.priceKnowledge,
+        marketConditions: this.requireState().world.marketConditions,
+        currentSystemPrices: this.requireState().world.currentSystemPrices,
       }),
       setCurrentSystemPrices: (prices) => {
-        this.state.world.currentSystemPrices = prices;
+        this.requireState().world.currentSystemPrices = prices;
       },
-      getCredits: () => this.state.player.credits,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getShipCargo: () => this.state.ship.cargo,
+      getCredits: () => this.requireState().player.credits,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipCargo: () => this.requireState().ship.cargo,
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
-      getDaysElapsed: () => this.state.player.daysElapsed,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
-      getActiveEvents: () => this.state.world.activeEvents,
+      getActiveEvents: () => this.requireState().world.activeEvents,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       applyTradeWithholding: (totalRevenue) =>
@@ -156,11 +194,15 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
       starData: this.starData,
     });
+    /** @type {ShipManager} */
     this.shipManager = new ShipManager({
       // fuel and cargo are StateManager's: ShipManager writes them through it
-      getOwnState: () => readOnlyKeys(this.state.ship, ['fuel', 'cargo']),
+      getOwnState: () =>
+        /** @type {import('@game/state/game-state').ShipState} */ (
+          readOnlyKeys(this.requireState().ship, ['fuel', 'cargo'])
+        ),
       updateFuel: (value) => this.stateManager.updateFuel(value),
-      getCredits: () => this.state.player.credits,
+      getCredits: () => this.requireState().player.credits,
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
@@ -168,11 +210,11 @@ export class GameCoordinator {
       emit: (...args) => this.emit(...args),
     });
     this.npcManager = new NPCManager({
-      getOwnState: () => this.state.npcs,
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCredits: () => this.state.player.credits,
-      getShipCargo: () => this.state.ship.cargo,
-      getShipQuirks: () => this.state.ship.quirks,
+      getOwnState: () => this.requireState().npcs,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCredits: () => this.requireState().player.credits,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getShipQuirks: () => this.requireState().ship.quirks,
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
@@ -185,15 +227,15 @@ export class GameCoordinator {
     });
     this.navigationManager = new NavigationManager({
       getOwnState: () => ({
-        currentSystem: this.state.player.currentSystem,
-        visitedSystems: this.state.world.visitedSystems,
-        pendingArrival: this.state.player.pendingArrival,
+        currentSystem: this.requireState().player.currentSystem,
+        visitedSystems: this.requireState().world.visitedSystems,
+        pendingArrival: this.requireState().player.pendingArrival,
       }),
       setCurrentSystem: (systemId) => {
-        this.state.player.currentSystem = systemId;
+        this.requireState().player.currentSystem = systemId;
       },
       setPendingArrival: (value) => {
-        this.state.player.pendingArrival = value;
+        this.requireState().player.pendingArrival = value;
       },
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       getBestServiceDiscount: (serviceType) =>
@@ -202,12 +244,12 @@ export class GameCoordinator {
       giveArrivalGift: (systemId) => this.npcManager.giveOkonkwoGift(systemId),
       setCurrentSystemPrices: (prices) =>
         this.tradingManager.setCurrentSystemPrices(prices),
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getActiveEvents: () => this.state.world.activeEvents,
-      getMarketConditions: () => this.state.world.marketConditions,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getActiveEvents: () => this.requireState().world.activeEvents,
+      getMarketConditions: () => this.requireState().world.marketConditions,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDocked: (systemId) => this.eventEngineManager.markDocked(systemId),
-      getPriceKnowledge: () => this.state.world.priceKnowledge,
+      getPriceKnowledge: () => this.requireState().world.priceKnowledge,
       updatePriceKnowledge: (systemId, prices, lastVisit, source) =>
         this.tradingManager.updatePriceKnowledge(
           systemId,
@@ -216,11 +258,13 @@ export class GameCoordinator {
           source
         ),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
-      getShip: () => readState().ship,
+      getShip: () => requireView().ship,
       calculateShipCapabilities: () => this.calculateShipCapabilities(),
       applyQuirkModifiers: (...args) => this.applyQuirkModifiers(...args),
       // Read at call time: some callers attach navigationSystem after construction
-      validateJump: (...args) => this.navigationSystem.validateJump(...args),
+      validateJump: (
+        /** @type {Parameters<import('@game/game-navigation.js').NavigationSystem['validateJump']>} */ ...args
+      ) => this.requireNavigationSystem().validateJump(...args),
       updateFuel: (value) => this.updateFuel(value),
       updateTime: (days) => this.updateTime(days),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
@@ -234,9 +278,9 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.refuelManager = new RefuelManager({
-      getShipFuel: () => this.state.ship.fuel,
-      getCredits: () => this.state.player.credits,
-      getCurrentSystem: () => this.state.player.currentSystem,
+      getShipFuel: () => this.requireState().ship.fuel,
+      getCredits: () => this.requireState().player.credits,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateFuel: (value) => this.stateManager.updateFuel(value),
@@ -246,12 +290,12 @@ export class GameCoordinator {
     });
     this.repairManager = new RepairManager({
       getShipCondition: () => ({
-        hull: this.state.ship.hull,
-        engine: this.state.ship.engine,
-        lifeSupport: this.state.ship.lifeSupport,
+        hull: this.requireState().ship.hull,
+        engine: this.requireState().ship.engine,
+        lifeSupport: this.requireState().ship.lifeSupport,
       }),
-      getCredits: () => this.state.player.credits,
-      getDaysElapsed: () => this.state.player.daysElapsed,
+      getCredits: () => this.requireState().player.credits,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
       recordFreeRepair: (npcId) => this.npcManager.recordFreeRepair(npcId),
       getNPCRep: (npcId) => this.npcManager.getNPCRep(npcId),
       getStoredNPCState: (npcId) => this.npcManager.getStoredNPCState(npcId),
@@ -267,32 +311,45 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
     });
     this.dialogueManager = new DialogueManager({
-      getOwnState: () => this.state.dialogue,
+      getOwnState: () => this.requireState().dialogue,
       emit: this.emit.bind(this),
       // Looked up at call time, so a method replaced later (a test spy) is
       // the one called; a name the game lacks still fails here, at startup
-      dialogueApi: Object.fromEntries(
-        DIALOGUE_API.map((name) => {
-          if (typeof this[name] !== 'function') {
-            throw new Error(`DIALOGUE_API names ${name}, which the game lacks`);
-          }
-          return [name, (...args) => this[name](...args)];
-        })
+      // Built by name, so tsc can't see that every DIALOGUE_API method is here
+      dialogueApi: /** @type {import('./managers/dialogue.js').DialogueApi} */ (
+        Object.fromEntries(
+          DIALOGUE_API.map((name) => {
+            // By name, so the coordinator is a lookup table here
+            const api =
+              /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
+                /** @type {unknown} */ (this)
+              );
+            if (typeof api[name] !== 'function') {
+              throw new Error(
+                `DIALOGUE_API names ${name}, which the game lacks`
+              );
+            }
+            return [
+              name,
+              (/** @type {unknown[]} */ ...args) => api[name](...args),
+            ];
+          })
+        )
       ),
     });
     this.eventsManager = new EventsManager({
       getOwnState: () => ({
-        activeEvents: this.state.world.activeEvents,
-        daysElapsed: this.state.player.daysElapsed,
+        activeEvents: this.requireState().world.activeEvents,
+        daysElapsed: this.requireState().player.daysElapsed,
       }),
       setDaysElapsed: (newDays) => {
-        this.state.player.daysElapsed = newDays;
+        this.requireState().player.daysElapsed = newDays;
       },
       setActiveEvents: (events) => {
-        this.state.world.activeEvents = events;
+        this.requireState().world.activeEvents = events;
       },
-      getPriceKnowledge: () => this.state.world.priceKnowledge,
-      getMarketConditions: () => this.state.world.marketConditions,
+      getPriceKnowledge: () => this.requireState().world.priceKnowledge,
+      getMarketConditions: () => this.requireState().world.marketConditions,
       incrementPriceKnowledgeStaleness: (days) =>
         this.tradingManager.incrementPriceKnowledgeStaleness(days),
       applyMarketRecovery: (daysPassed) =>
@@ -312,9 +369,9 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.infoBrokerManager = new InfoBrokerManager({
-      getState: readState,
-      getPriceKnowledge: () => this.state.world.priceKnowledge,
-      getCredits: () => this.state.player.credits,
+      getState: requireView,
+      getPriceKnowledge: () => this.requireState().world.priceKnowledge,
+      getCredits: () => this.requireState().player.credits,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       updatePriceKnowledge: (systemId, prices, lastVisit, source) =>
@@ -324,26 +381,26 @@ export class GameCoordinator {
           lastVisit,
           source
         ),
-      getActiveEvents: () => this.state.world.activeEvents,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getShipUpgrades: () => this.state.ship.upgrades,
+      getActiveEvents: () => this.requireState().world.activeEvents,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
       navigationSystem: this.navigationSystem,
     });
     this.dangerManager = new DangerManager({
-      getKarma: () => this.state.player.karma,
+      getKarma: () => this.requireState().player.karma,
       setKarma: (value) => {
-        this.state.player.karma = value;
+        this.requireState().player.karma = value;
       },
       getOwnState: () => ({
-        factions: this.state.player.factions,
-        dangerFlags: this.state.world.dangerFlags,
+        factions: this.requireState().player.factions,
+        dangerFlags: this.requireState().world.dangerFlags,
       }),
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getShipCargo: () => this.state.ship.cargo,
-      getShipUpgrades: () => this.state.ship.upgrades,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
@@ -352,38 +409,39 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.combatManager = new CombatManager({
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getShipQuirks: () => this.state.ship.quirks,
-      getShipUpgrades: () => this.state.ship.upgrades,
-      getShipEngine: () => this.state.ship.engine,
-      getKarma: () => this.state.player.karma,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipQuirks: () => this.requireState().ship.quirks,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
+      getShipEngine: () => this.requireState().ship.engine,
+      getKarma: () => this.requireState().player.karma,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });
     this.negotiationManager = new NegotiationManager({
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getKarma: () => this.state.player.karma,
-      getShipCargo: () => this.state.ship.cargo,
-      getCredits: () => this.state.player.credits,
-      getActiveMissions: () => this.state.missions?.active,
-      getHasPriorIntel: () => this.state.world?.flags?.hasPriorIntel || false,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getKarma: () => this.requireState().player.karma,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getCredits: () => this.requireState().player.credits,
+      getActiveMissions: () => this.requireState().missions?.active,
+      getHasPriorIntel: () =>
+        this.requireState().world?.flags?.hasPriorIntel || false,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });
     this.inspectionManager = new InspectionManager({
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getShipCargo: () => this.state.ship.cargo,
-      getShipHiddenCargo: () => this.state.ship.hiddenCargo,
-      getShipQuirks: () => this.state.ship.quirks,
-      getShipUpgrades: () => this.state.ship.upgrades,
-      getCredits: () => this.state.player.credits,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getShipHiddenCargo: () => this.requireState().ship.hiddenCargo,
+      getShipQuirks: () => this.requireState().ship.quirks,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
+      getCredits: () => this.requireState().player.credits,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       countRestrictedGoods: (cargo, zone, systemId) =>
         this.dangerManager.countRestrictedGoods(cargo, zone, systemId),
@@ -393,37 +451,38 @@ export class GameCoordinator {
       markDirty: this.markDirty.bind(this),
     });
     this.distressManager = new DistressManager({
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getFuel: () => this.state.ship.fuel,
-      getLifeSupport: () => this.state.ship.lifeSupport,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getFuel: () => this.requireState().ship.fuel,
+      getLifeSupport: () => this.requireState().ship.lifeSupport,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });
     this.mechanicalFailureManager = new MechanicalFailureManager({
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCondition: () => ({
-        hull: this.state.ship.hull,
-        engine: this.state.ship.engine,
-        lifeSupport: this.state.ship.lifeSupport,
+        hull: this.requireState().ship.hull,
+        engine: this.requireState().ship.engine,
+        lifeSupport: this.requireState().ship.lifeSupport,
       }),
-      getCredits: () => this.state.player.credits,
-      getShipQuirks: () => this.state.ship.quirks,
-      getShipUpgrades: () => this.state.ship.upgrades,
-      getKarma: () => this.state.player.karma,
+      getCredits: () => this.requireState().player.credits,
+      getShipQuirks: () => this.requireState().ship.quirks,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
+      getKarma: () => this.requireState().player.karma,
       emit: this.emit.bind(this),
       markDirty: this.markDirty.bind(this),
     });
+    /** @type {MissionManager} */
     this.missionManager = new MissionManager({
-      getOwnState: () => this.state.missions,
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getCredits: () => this.state.player.credits,
-      getShipCargo: () => this.state.ship.cargo,
-      getShipHiddenCargo: () => this.state.ship.hiddenCargo,
+      getOwnState: () => this.requireState().missions,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getCredits: () => this.requireState().player.credits,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getShipHiddenCargo: () => this.requireState().ship.hiddenCargo,
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       updateHiddenCargo: (newHidden) =>
         this.shipManager.updateHiddenCargo(newHidden),
@@ -452,22 +511,23 @@ export class GameCoordinator {
       wormholeData: this.wormholeData,
     });
     this.eventEngineManager = new EventEngineManager({
-      getOwnState: () => this.state.world.narrativeEvents,
-      getState: readState,
-      getDaysElapsed: () => this.state.player.daysElapsed,
+      getOwnState: () => this.requireState().world.narrativeEvents,
+      getState: requireView,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
     });
     this.questManager = new QuestManager({
-      getOwnState: () => this.state.quests,
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getCredits: () => this.state.player.credits,
-      getShipCargo: () => this.state.ship.cargo,
-      getShipHull: () => this.state.ship.hull,
-      getShipEngine: () => this.state.ship.engine,
-      getShipUpgrades: () => this.state.ship.upgrades,
-      getNpcs: () => this.state.npcs,
-      getDebt: () => this.state.player.debt,
-      getNarrativeFlags: () => this.state.world?.narrativeEvents?.flags,
+      getOwnState: () => this.requireState().quests,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getCredits: () => this.requireState().player.credits,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getShipHull: () => this.requireState().ship.hull,
+      getShipEngine: () => this.requireState().ship.engine,
+      getShipUpgrades: () => this.requireState().ship.upgrades,
+      getNpcs: () => this.requireState().npcs,
+      getDebt: () => this.requireState().player.debt,
+      getNarrativeFlags: () =>
+        this.requireState().world?.narrativeEvents?.flags,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
@@ -476,7 +536,7 @@ export class GameCoordinator {
       removeCargoForMission: (goodType, qty) =>
         this.shipManager.removeCargoForMission(goodType, qty),
       setShipEngine: (value) => {
-        const { hull, lifeSupport } = this.state.ship;
+        const { hull, lifeSupport } = this.requireState().ship;
         this.shipManager.updateShipCondition(hull, value, lifeSupport);
       },
       addShipUpgrade: (upgrade) => this.shipManager.addUpgrade(upgrade),
@@ -507,7 +567,7 @@ export class GameCoordinator {
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
     this.outcomeManager = new OutcomeManager({
-      getState: readState,
+      getState: requireView,
       updateFuel: (...args) => this.updateFuel(...args),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
       updateCredits: (...args) => this.updateCredits(...args),
@@ -537,19 +597,20 @@ export class GameCoordinator {
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
     });
+    /** @type {DebtManager} */
     this.debtManager = new DebtManager({
       getOwnState: () => ({
-        debt: this.state.player.debt,
-        finance: this.state.player.finance,
+        debt: this.requireState().player.debt,
+        finance: this.requireState().player.finance,
       }),
       initFinance: (financeObj) => {
-        this.state.player.finance = financeObj;
+        this.requireState().player.finance = financeObj;
       },
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getCredits: () => this.state.player.credits,
-      getShipCargo: () => this.state.ship.cargo,
-      getCurrentSystem: () => this.state.player.currentSystem,
-      getActiveMissions: () => this.state.missions?.active ?? [],
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getCredits: () => this.requireState().player.credits,
+      getShipCargo: () => this.requireState().ship.cargo,
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getActiveMissions: () => this.requireState().missions?.active ?? [],
       acceptMission: (mission) => this.missionManager.acceptMission(mission),
       updateDebt: (amount) => this.stateManager.updateDebt(amount),
       getServiceDiscount: (npcId, serviceType) =>
@@ -563,13 +624,13 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.achievementsManager = new AchievementsManager({
-      getOwnState: () => this.state.achievements,
-      getNpcs: () => this.state.npcs,
-      getDangerFlags: () => this.state.world?.dangerFlags,
-      getKarma: () => this.state.player?.karma,
-      getDaysElapsed: () => this.state.player.daysElapsed,
-      getStats: () => this.state.stats,
-      getVisitedSystems: () => this.state.world?.visitedSystems,
+      getOwnState: () => this.requireState().achievements,
+      getNpcs: () => this.requireState().npcs,
+      getDangerFlags: () => this.requireState().world?.dangerFlags,
+      getKarma: () => this.requireState().player?.karma,
+      getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getStats: () => this.requireState().stats,
+      getVisitedSystems: () => this.requireState().world?.visitedSystems,
       markDirty: this.markDirty.bind(this),
       emit: this.emit.bind(this),
     });
@@ -583,7 +644,7 @@ export class GameCoordinator {
    *
    * React Migration Spec: Requirements 43.2, 43.5
    *
-   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem} animationSystem - The animation system instance
+   * @param {import('@game/engine/game-animation.js').JumpAnimationSystem|null} animationSystem - The animation system instance, or null on unmount
    */
   setAnimationSystem(animationSystem) {
     this.animationSystem = animationSystem;
@@ -593,38 +654,47 @@ export class GameCoordinator {
   // SHIP CONFIGURATION
   // ========================================================================
 
+  /** @type {ShipManager['assignShipQuirks']} */
   assignShipQuirks(rng) {
     return this.shipManager.assignShipQuirks(rng);
   }
 
+  /** @type {ShipManager['applyQuirkModifiers']} */
   applyQuirkModifiers(baseValue, attribute, quirks) {
     return this.shipManager.applyQuirkModifiers(baseValue, attribute, quirks);
   }
 
+  /** @type {ShipManager['getQuirkDefinition']} */
   getQuirkDefinition(quirkId) {
     return this.shipManager.getQuirkDefinition(quirkId);
   }
 
+  /** @type {ShipManager['getUpgradeDefinition']} */
   getUpgradeDefinition(upgradeId) {
     return this.shipManager.getUpgradeDefinition(upgradeId);
   }
 
+  /** @type {ShipManager['addQuirk']} */
   addQuirk(quirkId) {
     return this.shipManager.addQuirk(quirkId);
   }
 
+  /** @type {ShipManager['removeQuirk']} */
   removeQuirk(quirkId) {
     return this.shipManager.removeQuirk(quirkId);
   }
 
+  /** @type {ShipManager['addUpgrade']} */
   addUpgrade(upgradeId) {
     return this.shipManager.addUpgrade(upgradeId);
   }
 
+  /** @type {ShipManager['removeUpgrade']} */
   removeUpgrade(upgradeId) {
     return this.shipManager.removeUpgrade(upgradeId);
   }
 
+  /** @type {ShipManager['addToCargoArray']} */
   addToCargoArray(cargoArray, sourceStack, qty) {
     return this.shipManager.addToCargoArray(cargoArray, sourceStack, qty);
   }
@@ -637,7 +707,8 @@ export class GameCoordinator {
    * Initialize a new game with default values
    * Uses InitializationManager for state creation but maintains control over state assignment
    *
-   * @returns {Object} Complete initial game state
+   * @param {string} [gameSeed]
+   * @returns {GameState} Complete initial game state
    */
   initNewGame(gameSeed = now().toString()) {
     const completeState =
@@ -661,8 +732,8 @@ export class GameCoordinator {
    * adds defaults, assigns state, registers event engine, and emits
    * UI events.
    *
-   * @param {Object} rawState - Raw state data (e.g., from localStorage parse)
-   * @returns {{ success: boolean, state?: Object, reason?: string }}
+   * @param {import("@game/state/game-state").RawSave} rawState - Raw state data (e.g., from localStorage parse)
+   * @returns {{success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}}
    */
   restoreState(rawState) {
     if (!rawState) {
@@ -684,7 +755,10 @@ export class GameCoordinator {
       };
     }
 
-    let migratedState = this._applyMigrations(rawState);
+    // The checks above confirmed meta.version, which is all migration reads
+    const migratedState = this._applyMigrations(
+      /** @type {import('@game/state/game-state').VersionedSave} */ (rawState)
+    );
 
     // NaN credits persist as null (issue #57). The true balance is
     // unrecoverable, but resetting it beats rejecting the whole save.
@@ -694,7 +768,10 @@ export class GameCoordinator {
     }
 
     // The same NaN sale added NaN to the lifetime counters, persisted as null
-    const stats = migratedState.stats;
+    // Any key, not only the known ones: the NaN reached whatever was saved
+    const stats = /** @type {Record<string, unknown>|undefined} */ (
+      migratedState.stats
+    );
     if (stats && typeof stats === 'object') {
       for (const key of Object.keys(stats)) {
         if (stats[key] === null) {
@@ -714,12 +791,12 @@ export class GameCoordinator {
       };
     }
 
-    migratedState = addStateDefaults(migratedState, this.starData);
+    const restoredState = addStateDefaults(migratedState, this.starData);
 
     // The steps below need this.state installed, so a throw must put the
     // previous state back rather than leave a half-restored coordinator.
     const previousState = this.state;
-    this.state = migratedState;
+    this.state = restoredState;
     // Emits run gameplay subscribers (the time-based encounter trigger), so
     // they go last: a throw before them leaves nothing to undo or re-emit.
     let emitted = false;
@@ -732,7 +809,7 @@ export class GameCoordinator {
       this.achievementsManager.checkAchievements();
 
       emitted = true;
-      this._emitAllStateEvents(migratedState);
+      this._emitAllStateEvents(restoredState);
     } catch (error) {
       this.state = previousState;
       if (emitted && previousState) this._emitAllStateEvents(previousState);
@@ -741,13 +818,13 @@ export class GameCoordinator {
 
     devLog('State restored successfully');
 
-    return { success: true, state: migratedState };
+    return { success: true, state: restoredState };
   }
 
   /**
    * Apply version migration chain to raw state
-   * @param {Object} state - State to migrate
-   * @returns {Object} Migrated state
+   * @param {import("@game/state/game-state").VersionedSave} state - State to migrate
+   * @returns {import("@game/state/game-state").VersionedSave} Migrated state
    * @private
    */
   _applyMigrations(state) {
@@ -769,7 +846,7 @@ export class GameCoordinator {
   /**
    * Emit all state events for UI synchronization.
    * Shared by initNewGame() and restoreState().
-   * @param {Object} state - Complete game state
+   * @param {GameState} state - Complete game state
    * @private
    */
   _emitAllStateEvents(state) {
@@ -822,14 +899,17 @@ export class GameCoordinator {
   // EVENT SYSTEM
   // ========================================================================
 
+  /** @type {EventSystemManager['subscribe']} */
   subscribe(eventType, callback) {
     return this.eventSystemManager.subscribe(eventType, callback);
   }
 
+  /** @type {EventSystemManager['unsubscribe']} */
   unsubscribe(eventType, callback) {
     return this.eventSystemManager.unsubscribe(eventType, callback);
   }
 
+  /** @type {EventSystemManager['emit']} */
   emit(eventType, data) {
     return this.eventSystemManager.emit(eventType, data);
   }
@@ -845,7 +925,7 @@ export class GameCoordinator {
   /**
    * Returns the whole game state as a read-only view; any write through it
    * throws. Change state through the facade method that owns the slice.
-   * @returns {Object|null} null before a game is started or loaded
+   * @returns {GameState|null} null before a game is started or loaded
    */
   getState() {
     return this.stateManager.getState();
@@ -875,6 +955,7 @@ export class GameCoordinator {
     return this.shipManager.getFuelCapacity();
   }
 
+  /** @type {NavigationManager['isSystemVisited']} */
   isSystemVisited(systemId) {
     return this.navigationManager.isSystemVisited(systemId);
   }
@@ -895,10 +976,12 @@ export class GameCoordinator {
     return readOnlyView(this.tradingManager.getCurrentSystemPrices());
   }
 
+  /** @param {number} systemId */
   getKnownPrices(systemId) {
     return readOnlyView(this.tradingManager.getKnownPrices(systemId));
   }
 
+  /** @type {TradingManager['hasVisitedSystem']} */
   hasVisitedSystem(systemId) {
     return this.tradingManager.hasVisitedSystem(systemId);
   }
@@ -907,34 +990,69 @@ export class GameCoordinator {
   // STATE MUTATIONS
   // ========================================================================
 
+  /** @type {StateManager['updateCredits']} */
   updateCredits(newCredits) {
     return this.stateManager.updateCredits(newCredits);
   }
 
+  /** @type {StateManager['updateDebt']} */
   updateDebt(newDebt) {
     return this.stateManager.updateDebt(newDebt);
   }
 
+  /** @type {StateManager['updateFuel']} */
   updateFuel(newFuel) {
     return this.stateManager.updateFuel(newFuel);
   }
 
+  /** @type {StateManager['updateCargo']} */
   updateCargo(newCargo) {
     return this.stateManager.updateCargo(newCargo);
   }
 
+  /** @type {NavigationManager['updateLocation']} */
   updateLocation(newSystemId) {
     return this.navigationManager.updateLocation(newSystemId);
   }
 
+  // Nothing is loaded until initNewGame or loadGame runs, so a call before
+  // then is a sequencing bug worth naming
+  /** @returns {import('@game/state/game-state').GameState} */
+  requireState() {
+    if (!this.state) {
+      throw new Error(
+        'GameCoordinator has no game state: start or load a game first'
+      );
+    }
+    return this.state;
+  }
+
+  // Many tests build a coordinator without one, and the game attaches it at
+  // startup, so a missing one is a wiring bug worth naming
+  requireNavigationSystem() {
+    if (!this.navigationSystem) {
+      throw new Error('GameCoordinator has no NavigationSystem attached');
+    }
+    return this.navigationSystem;
+  }
+
+  /**
+   * @param {number} fromSystemId
+   * @param {number} toSystemId
+   */
   getRouteIndicator(fromSystemId, toSystemId) {
-    return this.navigationSystem.getRouteIndicator(fromSystemId, toSystemId);
+    return this.requireNavigationSystem().getRouteIndicator(
+      fromSystemId,
+      toSystemId
+    );
   }
 
+  /** @param {number} systemId */
   getConnectedSystems(systemId) {
-    return this.navigationSystem.getConnectedSystems(systemId);
+    return this.requireNavigationSystem().getConnectedSystems(systemId);
   }
 
+  /** @type {NavigationManager['previewJump']} */
   previewJump(targetSystemId) {
     return this.navigationManager.previewJump(targetSystemId);
   }
@@ -944,10 +1062,10 @@ export class GameCoordinator {
    * attached. State is committed before the animation starts.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, reason?: string}>}
+   * @returns {Promise<{success: boolean, reason?: string|null}>}
    */
   async executeJump(targetSystemId) {
-    const fromSystemId = this.state.player.currentSystem;
+    const fromSystemId = this.requireState().player.currentSystem;
     const result = this.navigationManager.executeJump(targetSystemId);
     if (!result.success || !this.animationSystem) {
       return result;
@@ -961,30 +1079,37 @@ export class GameCoordinator {
     return result;
   }
 
+  /** @type {StateManager['setCredits']} */
   setCredits(amount) {
     return this.stateManager.setCredits(amount);
   }
 
+  /** @type {StateManager['setDebt']} */
   setDebt(amount) {
     return this.stateManager.setDebt(amount);
   }
 
+  /** @type {StateManager['setFuel']} */
   setFuel(amount) {
     return this.stateManager.setFuel(amount);
   }
 
+  /** @type {EventsManager['updateTime']} */
   updateTime(newDays) {
     return this.eventsManager.updateTime(newDays);
   }
 
+  /** @type {ShipManager['updateShipName']} */
   updateShipName(newName) {
     this.shipManager.updateShipName(newName);
   }
 
+  /** @type {ShipManager['updateShipCondition']} */
   updateShipCondition(hull, engine, lifeSupport) {
     this.shipManager.updateShipCondition(hull, engine, lifeSupport);
   }
 
+  /** @type {TradingManager['updateMarketConditions']} */
   updateMarketConditions(systemId, goodType, quantityDelta) {
     return this.tradingManager.updateMarketConditions(
       systemId,
@@ -993,10 +1118,12 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {TradingManager['applyMarketRecovery']} */
   applyMarketRecovery(daysPassed) {
     return this.tradingManager.applyMarketRecovery(daysPassed);
   }
 
+  /** @type {TradingManager['updatePriceKnowledge']} */
   updatePriceKnowledge(
     systemId,
     prices,
@@ -1027,14 +1154,17 @@ export class GameCoordinator {
     return readOnlyView(this.eventsManager.getActiveEvents());
   }
 
+  /** @type {EventsManager['updateActiveEvents']} */
   updateActiveEvents(newEvents) {
     return this.eventsManager.updateActiveEvents(newEvents);
   }
 
+  /** @param {number} systemId */
   getActiveEventForSystem(systemId) {
     return readOnlyView(this.eventsManager.getActiveEventForSystem(systemId));
   }
 
+  /** @type {EventsManager['getEventType']} */
   getEventType(eventTypeKey) {
     return this.eventsManager.getEventType(eventTypeKey);
   }
@@ -1043,10 +1173,12 @@ export class GameCoordinator {
   // INFORMATION BROKER SYSTEM
   // ========================================================================
 
+  /** @type {InfoBrokerManager['getIntelligenceCost']} */
   getIntelligenceCost(systemId, discount = 0) {
     return this.infoBrokerManager.getIntelligenceCost(systemId, discount);
   }
 
+  /** @type {InfoBrokerManager['validateIntelligencePurchase']} */
   validateIntelligencePurchase(systemId, discount = 0) {
     return this.infoBrokerManager.validateIntelligencePurchase(
       systemId,
@@ -1054,6 +1186,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {InfoBrokerManager['purchaseIntelligence']} */
   purchaseIntelligence(systemId, discount = 0) {
     return this.infoBrokerManager.purchaseIntelligence(systemId, discount);
   }
@@ -1078,10 +1211,12 @@ export class GameCoordinator {
   // NPC REPUTATION SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['validateAndGetNPCData']} */
   validateAndGetNPCData(npcId) {
     return this.npcManager.validateAndGetNPCData(npcId);
   }
 
+  /** @type {NPCManager['getRepTier']} */
   getRepTier(rep) {
     return this.npcManager.getRepTier(rep);
   }
@@ -1091,7 +1226,7 @@ export class GameCoordinator {
    * default record first if the NPC has none. Not for use during render.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {Object}
+   * @returns {import('@game/state/game-state').NPCState}
    */
   getNPCState(npcId) {
     return readOnlyView(this.npcManager.getNPCState(npcId));
@@ -1100,40 +1235,48 @@ export class GameCoordinator {
   /**
    * Every NPC record that exists so far, keyed by NPC id. Unlike
    * getNPCState, this never creates a record or stamps lastInteraction.
-   * @returns {Object<string, Object>} Read-only view
+   * @returns {Readonly<Record<string, import('@game/state/game-state').NPCState>>} Read-only view
    */
   getNPCStates() {
-    return readOnlyView(this.state.npcs);
+    return readOnlyView(this.requireState().npcs);
   }
 
+  /** @type {NPCManager['getNPCRep']} */
   getNPCRep(npcId) {
     return this.npcManager.getNPCRep(npcId);
   }
 
+  /** @type {NPCManager['resetInteractions']} */
   resetNPCInteractions(npcId) {
     return this.npcManager.resetInteractions(npcId);
   }
 
+  /** @type {NPCManager['addFlags']} */
   addNPCFlags(npcId, flags) {
     return this.npcManager.addFlags(npcId, flags);
   }
 
+  /** @type {NPCManager['claimRepGain']} */
   claimNPCRepGain(npcId, key) {
     return this.npcManager.claimRepGain(npcId, key);
   }
 
+  /** @type {NPCManager['recordInteraction']} */
   recordNPCInteraction(npcId) {
     return this.npcManager.recordInteraction(npcId);
   }
 
+  /** @type {NPCManager['modifyRep']} */
   modifyRep(npcId, amount, reason) {
     this.npcManager.modifyRep(npcId, amount, reason);
   }
 
+  /** @type {NPCManager['modifyRepRaw']} */
   modifyRepRaw(npcId, amount, reason) {
     this.npcManager.modifyRepRaw(npcId, amount, reason);
   }
 
+  /** @type {NPCManager['setNpcRep']} */
   setNpcRep(npcId, value) {
     this.npcManager.setNpcRep(npcId, value);
   }
@@ -1142,38 +1285,47 @@ export class GameCoordinator {
   // QUEST MANAGEMENT
   // ========================================================================
 
+  /** @type {QuestManager['registerQuest']} */
   registerQuest(questDef) {
     this.questManager.registerQuest(questDef);
   }
 
+  /** @param {string} questId */
   getQuestState(questId) {
     return readOnlyView(this.questManager.getQuestState(questId));
   }
 
+  /** @type {QuestManager['getQuestDefinition']} */
   getQuestDefinition(questId) {
     return this.questManager.getQuestDefinition(questId);
   }
 
+  /** @type {QuestManager['getQuestStage']} */
   getQuestStage(questId) {
     return this.questManager.getQuestStage(questId);
   }
 
+  /** @type {QuestManager['advanceQuest']} */
   advanceQuest(questId) {
     return this.questManager.advanceQuest(questId);
   }
 
+  /** @type {QuestManager['claimStageRewards']} */
   claimStageRewards(questId) {
     return this.questManager.claimStageRewards(questId);
   }
 
+  /** @type {QuestManager['hasClaimedStageRewards']} */
   hasClaimedStageRewards(questId) {
     return this.questManager.hasClaimedStageRewards(questId);
   }
 
+  /** @type {QuestManager['updateQuestData']} */
   updateQuestData(questId, key, value) {
     this.questManager.updateQuestData(questId, key, value);
   }
 
+  /** @type {QuestManager['isQuestComplete']} */
   isQuestComplete(questId) {
     return this.questManager.isQuestComplete(questId);
   }
@@ -1182,14 +1334,17 @@ export class GameCoordinator {
     return this.questManager.getActiveQuests();
   }
 
+  /** @type {QuestManager['canStartStage']} */
   canStartQuestStage(questId, stage) {
     return this.questManager.canStartStage(questId, stage);
   }
 
+  /** @type {QuestManager['getUnmetRequirements']} */
   getUnmetRequirements(questId, stage) {
     return this.questManager.getUnmetRequirements(questId, stage);
   }
 
+  /** @type {QuestManager['checkObjectivesComplete']} */
   checkQuestObjectives(questId) {
     return this.questManager.checkObjectivesComplete(questId);
   }
@@ -1228,9 +1383,13 @@ export class GameCoordinator {
         (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
       );
       if (blocker) {
-        const reqs = questDef.stages.find(
-          (s) => s.stage === nextStage
-        ).requirements;
+        // getUnmetRequirements names blockers only for a stage that exists
+        const nextStageDef = questDef.stages.find((s) => s.stage === nextStage);
+        if (!nextStageDef) throw new Error(`No Tanaka stage ${nextStage}`);
+        const reqs = stageRequirement(
+          nextStageDef.requirements,
+          'requirements'
+        );
         progress = TANAKA_REQUIREMENT_PROGRESS[blocker](reqs);
       } else if (tanakaSystem) {
         progress = `Return to Tanaka at ${tanakaSystem.name}`;
@@ -1268,30 +1427,37 @@ export class GameCoordinator {
     return this.debtManager.getDebtInfo();
   }
 
+  /** @type {DebtManager['borrow']} */
   borrowFromCole(amount) {
     return this.debtManager.borrow(amount);
   }
 
+  /** @type {DebtManager['makePayment']} */
   makeDebtPayment(amount) {
     return this.debtManager.makePayment(amount);
   }
 
+  /** @type {DebtManager['validatePayment']} */
   validateDebtPayment(amount) {
     return this.debtManager.validatePayment(amount);
   }
 
+  /** @type {DebtManager['quotePayment']} */
   quoteDebtPayment(amount) {
     return this.debtManager.quotePayment(amount);
   }
 
+  /** @type {DebtManager['getPaymentFee']} */
   getDebtPaymentFee(amount) {
     return this.debtManager.getPaymentFee(amount);
   }
 
+  /** @type {DebtManager['calculateWithholding']} */
   calculateTradeWithholding(totalRevenue) {
     return this.debtManager.calculateWithholding(totalRevenue);
   }
 
+  /** @type {DebtManager['applyWithholding']} */
   applyTradeWithholding(totalRevenue) {
     return this.debtManager.applyWithholding(totalRevenue);
   }
@@ -1300,11 +1466,15 @@ export class GameCoordinator {
     return this.debtManager.getHeatTier();
   }
 
+  /** @type {DebtManager['modifyColeRep']} */
   modifyColeRep(delta) {
     this.debtManager.modifyColeRep(delta);
   }
 
-  /** @returns {string|null} why taking the job was refused, else null */
+  /**
+   * @param {string} choice - 'accept' takes the job; anything else declines it
+   * @returns {string|null} why taking the job was refused, else null
+   */
   resolveColeFavor(choice) {
     if (choice === 'accept') {
       const result = this.debtManager.acceptFavor();
@@ -1333,17 +1503,18 @@ export class GameCoordinator {
 
   getStatsSnapshot() {
     const state = this.stateManager.getState();
-    const stats = state?.stats ?? {};
-    const player = state?.player ?? {};
-    const world = state?.world ?? {};
+    const stats = state?.stats;
     return {
-      jumpsCompleted: stats.jumpsCompleted ?? 0,
-      creditsEarned: stats.creditsEarned ?? 0,
-      cargoHauled: stats.cargoHauled ?? 0,
-      charitableActs: stats.charitableActs ?? 0,
-      daysElapsed: Math.round(player.daysElapsed ?? 0),
-      visitedCount: (world.visitedSystems ?? []).length,
-      dangerFlags: world.dangerFlags ?? {},
+      jumpsCompleted: stats?.jumpsCompleted ?? 0,
+      creditsEarned: stats?.creditsEarned ?? 0,
+      cargoHauled: stats?.cargoHauled ?? 0,
+      charitableActs: stats?.charitableActs ?? 0,
+      daysElapsed: Math.round(state?.player?.daysElapsed ?? 0),
+      visitedCount: (state?.world?.visitedSystems ?? []).length,
+      dangerFlags:
+        /** @type {Partial<import('@game/state/game-state').DangerFlags>} */ (
+          state?.world?.dangerFlags ?? {}
+        ),
     };
   }
 
@@ -1351,16 +1522,26 @@ export class GameCoordinator {
   // PREFERENCES
   // ========================================================================
 
+  /**
+   * @template {keyof import('@game/state/game-state').Preferences} K
+   * @param {K} key
+   */
   getPreference(key) {
     return this.state?.preferences?.[key] ?? DEFAULT_PREFERENCES[key];
   }
 
+  /**
+   * @template {keyof import('@game/state/game-state').Preferences} K
+   * @param {K} key
+   * @param {import('@game/state/game-state').Preferences[K]} value
+   */
   setPreference(key, value) {
-    if (!this.state.preferences) {
-      this.state.preferences = { ...DEFAULT_PREFERENCES };
+    const state = this.requireState();
+    if (!state.preferences) {
+      state.preferences = { ...DEFAULT_PREFERENCES };
     }
-    this.state.preferences[key] = value;
-    this.emit(EVENT_NAMES.PREFERENCES_CHANGED, { ...this.state.preferences });
+    state.preferences[key] = value;
+    this.emit(EVENT_NAMES.PREFERENCES_CHANGED, { ...state.preferences });
     this.markDirty();
   }
 
@@ -1368,6 +1549,7 @@ export class GameCoordinator {
   // DIALOGUE STATE MANAGEMENT
   // ========================================================================
 
+  /** @type {DialogueManager['setDialogueState']} */
   setDialogueState(npcId, nodeId) {
     return this.dialogueManager.setDialogueState(npcId, nodeId);
   }
@@ -1380,10 +1562,12 @@ export class GameCoordinator {
     return this.dialogueManager.clearDialogueState();
   }
 
+  /** @type {DialogueManager['startDialogue']} */
   startDialogue(npcId, nodeId = 'greeting') {
     return this.dialogueManager.startDialogue(npcId, nodeId);
   }
 
+  /** @type {DialogueManager['selectDialogueChoice']} */
   selectDialogueChoice(npcId, choiceIndex, options) {
     return this.dialogueManager.selectDialogueChoice(
       npcId,
@@ -1396,10 +1580,12 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - TIP SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['canGetTip']} */
   canGetTip(npcId) {
     return this.npcManager.canGetTip(npcId);
   }
 
+  /** @type {NPCManager['getTip']} */
   getTip(npcId) {
     return this.npcManager.getTip(npcId);
   }
@@ -1408,13 +1594,15 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - DISCOUNT SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['getServiceDiscount']} */
   getServiceDiscount(npcId, serviceType) {
     return this.npcManager.getServiceDiscount(npcId, serviceType);
   }
 
+  /** @param {string} serviceType */
   getBestServiceDiscount(serviceType) {
     return this.npcManager.getBestServiceDiscount(
-      this.state.player.currentSystem,
+      this.requireState().player.currentSystem,
       serviceType,
       this.getNarrativeFlags()
     );
@@ -1424,14 +1612,17 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - FAVOR SYSTEM
   // ========================================================================
 
+  /** @type {NPCManager['canRequestFavor']} */
   canRequestFavor(npcId, favorType) {
     return this.npcManager.canRequestFavor(npcId, favorType);
   }
 
+  /** @type {NPCManager['requestLoan']} */
   requestLoan(npcId) {
     return this.npcManager.requestLoan(npcId);
   }
 
+  /** @type {NPCManager['repayLoan']} */
   repayLoan(npcId) {
     return this.npcManager.repayLoan(npcId);
   }
@@ -1440,10 +1631,12 @@ export class GameCoordinator {
     this.npcManager.checkLoanDefaults();
   }
 
+  /** @type {NPCManager['storeCargo']} */
   storeCargo(npcId, selections) {
     return this.npcManager.storeCargo(npcId, selections);
   }
 
+  /** @type {NPCManager['retrieveCargo']} */
   retrieveCargo(npcId, selections) {
     return this.npcManager.retrieveCargo(npcId, selections);
   }
@@ -1452,10 +1645,12 @@ export class GameCoordinator {
   // NPC BENEFITS SYSTEM - FREE REPAIR SYSTEM
   // ========================================================================
 
+  /** @type {RepairManager['canGetFreeRepair']} */
   canGetFreeRepair(npcId) {
     return this.repairManager.canGetFreeRepair(npcId);
   }
 
+  /** @type {RepairManager['applyFreeRepair']} */
   getFreeRepair(npcId, hullDamagePercent) {
     return this.repairManager.applyFreeRepair(npcId, hullDamagePercent);
   }
@@ -1464,30 +1659,37 @@ export class GameCoordinator {
   // TRADING OPERATIONS
   // ========================================================================
 
+  /** @type {TradingManager['validateBuy']} */
   validateBuy(goodType, quantity) {
     return this.tradingManager.validateBuy(goodType, quantity);
   }
 
+  /** @type {TradingManager['getMaxBuyQuantity']} */
   getMaxBuyQuantity(goodType) {
     return this.tradingManager.getMaxBuyQuantity(goodType);
   }
 
+  /** @type {TradingManager['buyGood']} */
   buyGood(goodType, quantity) {
     return this.tradingManager.buyGood(goodType, quantity);
   }
 
+  /** @type {TradingManager['validateSell']} */
   validateSell(stackIndex, quantity) {
     return this.tradingManager.validateSell(stackIndex, quantity);
   }
 
+  /** @type {TradingManager['sellGood']} */
   sellGood(stackIndex, quantity) {
     return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
+  /** @type {TradingManager['getSalePrice']} */
   getSalePrice(stackIndex) {
     return this.tradingManager.getSalePrice(stackIndex);
   }
 
+  /** @type {TradingManager['getStackSalePrice']} */
   getStackSalePrice(stack) {
     return this.tradingManager.getStackSalePrice(stack);
   }
@@ -1496,10 +1698,12 @@ export class GameCoordinator {
   // REFUEL SYSTEM
   // ========================================================================
 
+  /** @type {RefuelManager['getFuelPrice']} */
   getFuelPrice(systemId) {
     return this.refuelManager.getFuelPrice(systemId);
   }
 
+  /** @type {RefuelManager['validateRefuel']} */
   validateRefuel(currentFuel, amount, credits, pricePerPercent) {
     return this.refuelManager.validateRefuel(
       currentFuel,
@@ -1509,6 +1713,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {RefuelManager['refuel']} */
   refuel(amount, discount = 0) {
     return this.refuelManager.refuel(amount, discount);
   }
@@ -1517,6 +1722,7 @@ export class GameCoordinator {
   // SHIP REPAIR SYSTEM
   // ========================================================================
 
+  /** @type {RepairManager['getRepairCost']} */
   getRepairCost(systemType, amount, currentCondition, discount = 0) {
     return this.repairManager.getRepairCost(
       systemType,
@@ -1534,10 +1740,12 @@ export class GameCoordinator {
     return this.repairManager.repairAll(discount);
   }
 
+  /** @type {RepairManager['validateRepair']} */
   validateRepair(systemType, amount, discount = 0) {
     return this.repairManager.validateRepair(systemType, amount, discount);
   }
 
+  /** @type {RepairManager['repairShipSystem']} */
   repairShipSystem(systemType, amount, discount = 0) {
     return this.repairManager.repairShipSystem(systemType, amount, discount);
   }
@@ -1546,22 +1754,27 @@ export class GameCoordinator {
     return this.repairManager.validateRepairAll(discount);
   }
 
+  /** @type {RepairManager['validateEmergencyPatch']} */
   validateEmergencyPatch(systemType, discount = 0) {
     return this.repairManager.validateEmergencyPatch(systemType, discount);
   }
 
+  /** @type {RepairManager['applyEmergencyPatch']} */
   applyEmergencyPatch(systemType, discount = 0) {
     return this.repairManager.applyEmergencyPatch(systemType, discount);
   }
 
+  /** @type {RepairManager['getCannibalizePlan']} */
   getCannibalizePlan(targetType) {
     return this.repairManager.getCannibalizePlan(targetType);
   }
 
+  /** @type {RepairManager['validateCannibalize']} */
   validateCannibalize(targetType, donations) {
     return this.repairManager.validateCannibalize(targetType, donations);
   }
 
+  /** @type {RepairManager['cannibalizeSystem']} */
   cannibalizeSystem(targetType, donations) {
     return this.repairManager.cannibalizeSystem(targetType, donations);
   }
@@ -1570,10 +1783,12 @@ export class GameCoordinator {
   // UPGRADE SYSTEM
   // ========================================================================
 
+  /** @type {ShipManager['validateUpgradePurchase']} */
   validateUpgradePurchase(upgradeId) {
     return this.shipManager.validateUpgradePurchase(upgradeId);
   }
 
+  /** @type {ShipManager['purchaseUpgrade']} */
   purchaseUpgrade(upgradeId) {
     return this.shipManager.purchaseUpgrade(upgradeId);
   }
@@ -1594,22 +1809,27 @@ export class GameCoordinator {
     return this.shipManager.getHiddenCargoRemaining();
   }
 
+  /** @type {ShipManager['validateMoveToHidden']} */
   validateMoveToHidden(index, qty) {
     return this.shipManager.validateMoveToHidden(index, qty);
   }
 
+  /** @type {ShipManager['jettisonCargo']} */
   jettisonCargo(args) {
     return this.shipManager.jettisonCargo(args);
   }
 
+  /** @type {ShipManager['moveToHiddenCargo']} */
   moveToHiddenCargo(index, qty) {
     return this.shipManager.moveToHiddenCargo(index, qty);
   }
 
+  /** @type {ShipManager['validateMoveToRegular']} */
   validateMoveToRegular(index, qty) {
     return this.shipManager.validateMoveToRegular(index, qty);
   }
 
+  /** @type {ShipManager['moveToRegularCargo']} */
   moveToRegularCargo(index, qty) {
     return this.shipManager.moveToRegularCargo(index, qty);
   }
@@ -1622,6 +1842,7 @@ export class GameCoordinator {
     return this.shipManager.clearHiddenCargo();
   }
 
+  /** @type {ShipManager['updateHiddenCargo']} */
   updateHiddenCargo(newHiddenCargo) {
     return this.shipManager.updateHiddenCargo(newHiddenCargo);
   }
@@ -1690,18 +1911,27 @@ export class GameCoordinator {
   // DANGER SYSTEM
   // ========================================================================
 
+  /** @type {DangerManager['getDangerZone']} */
   getDangerZone(systemId) {
     return this.dangerManager.getDangerZone(systemId);
   }
 
-  calculatePirateEncounterChance(systemId, gameState = this.state) {
+  /**
+   * @param {number} systemId
+   * @param {import('@game/state/game-state').EncounterOddsState} [gameState]
+   */
+  calculatePirateEncounterChance(systemId, gameState = this.requireState()) {
     return this.dangerManager.calculatePirateEncounterChance(
       systemId,
       gameState
     );
   }
 
-  calculateInspectionChance(systemId, gameState = this.state) {
+  /**
+   * @param {number} systemId
+   * @param {import('@game/state/game-state').EncounterOddsState} [gameState]
+   */
+  calculateInspectionChance(systemId, gameState = this.requireState()) {
     return this.dangerManager.calculateInspectionChance(systemId, gameState);
   }
 
@@ -1709,22 +1939,27 @@ export class GameCoordinator {
     return this.dangerManager.getKarma();
   }
 
+  /** @type {DangerManager['setKarma']} */
   setKarma(value) {
     this.dangerManager.setKarma(value);
   }
 
+  /** @type {DangerManager['modifyKarma']} */
   modifyKarma(amount, reason) {
     this.dangerManager.modifyKarma(amount, reason);
   }
 
+  /** @type {DangerManager['getFactionRep']} */
   getFactionRep(faction) {
     return this.dangerManager.getFactionRep(faction);
   }
 
+  /** @type {DangerManager['setFactionRep']} */
   setFactionRep(faction, value) {
     this.dangerManager.setFactionRep(faction, value);
   }
 
+  /** @type {DangerManager['modifyFactionRep']} */
   modifyFactionRep(faction, amount, reason) {
     this.dangerManager.modifyFactionRep(faction, amount, reason);
   }
@@ -1733,6 +1968,7 @@ export class GameCoordinator {
     return this.dangerManager.hasIllegalMissionCargo();
   }
 
+  /** @type {DangerManager['countRestrictedGoods']} */
   countRestrictedGoods(cargo, zone, systemId) {
     return this.dangerManager.countRestrictedGoods(cargo, zone, systemId);
   }
@@ -1741,14 +1977,17 @@ export class GameCoordinator {
     return this.dangerManager.removeRestrictedCargo();
   }
 
+  /** @type {DangerManager['incrementDangerFlag']} */
   incrementDangerFlag(flagName) {
     return this.dangerManager.incrementDangerFlag(flagName);
   }
 
+  /** @type {CombatManager['resolveCombatChoice']} */
   resolveCombatChoice(encounter, choice) {
     return this.combatManager.resolveCombatChoice(encounter, choice);
   }
 
+  /** @type {CombatManager['getCombatOdds']} */
   getCombatOdds(encounter) {
     return this.combatManager.getCombatOdds(encounter);
   }
@@ -1761,18 +2000,22 @@ export class GameCoordinator {
     return this.negotiationManager.getNegotiationOdds();
   }
 
+  /** @type {NegotiationManager['resolveNegotiation']} */
   resolveNegotiation(encounter, choice) {
     return this.negotiationManager.resolveNegotiation(encounter, choice);
   }
 
+  /** @type {InspectionManager['validateInspectionChoice']} */
   validateInspectionChoice(choice) {
     return this.inspectionManager.validateInspectionChoice(choice);
   }
 
+  /** @type {DistressManager['validateDistressChoice']} */
   validateDistressChoice(choice) {
     return this.distressManager.validateDistressChoice(choice);
   }
 
+  /** @type {MechanicalFailureManager['validateMechanicalFailureChoice']} */
   validateMechanicalFailureChoice(failureType, choice) {
     return this.mechanicalFailureManager.validateMechanicalFailureChoice(
       failureType,
@@ -1780,6 +2023,10 @@ export class GameCoordinator {
     );
   }
 
+  /**
+   * @param {string} choice
+   * @param {unknown} [_gameState] - Ignored; the manager reads live state
+   */
   resolveInspection(choice, _gameState) {
     return this.inspectionManager.resolveInspection(choice);
   }
@@ -1788,6 +2035,7 @@ export class GameCoordinator {
     return this.distressManager.checkDistressCall();
   }
 
+  /** @type {DistressManager['resolveDistressCallEncounter']} */
   resolveDistressCall(distressCall, choice) {
     return this.distressManager.resolveDistressCallEncounter(
       distressCall,
@@ -1799,28 +2047,29 @@ export class GameCoordinator {
    * Resolve encounter based on type and choice
    * Routes to appropriate specific resolution method
    *
-   * @param {Object} encounterData - Full encounter data from event
+   * @param {import('@game/state/game-state').EncounterData} encounterData -
+   *   Full encounter data from event
    * @param {string} choice - Player's choice
-   * @returns {Object} Resolution outcome
    */
   resolveEncounter(encounterData, choice) {
-    const { type, encounter } = encounterData;
-
-    switch (type) {
+    switch (encounterData.type) {
       case 'pirate':
-        return this.resolvePirateEncounter(encounter, choice);
+        return this.resolvePirateEncounter(encounterData.encounter, choice);
       case 'inspection':
         return this.resolveInspection(choice, this.getState());
       case 'mechanical_failure':
         return this.resolveMechanicalFailure(
-          encounter.type,
+          encounterData.encounter.type,
           choice,
           this.getState()
         );
       case 'distress_call':
-        return this.resolveDistressCall(encounter, choice);
+        return this.resolveDistressCall(encounterData.encounter, choice);
       default:
-        throw new Error(`Unknown encounter type: ${type}`);
+        // Payloads from tests and the dev panel are not type-checked
+        throw new Error(
+          `Unknown encounter type: ${/** @type {{type: unknown}} */ (encounterData).type}`
+        );
     }
   }
 
@@ -1828,9 +2077,9 @@ export class GameCoordinator {
    * Resolve pirate encounter based on choice
    * Maps UI choices to appropriate resolution methods
    *
-   * @param {Object} encounter - Pirate encounter data
+   * @param {import('@game/state/game-state').PirateEncounter} encounter
    * @param {string} choice - Player's choice (fight, flee, negotiate, surrender)
-   * @returns {Object} Resolution outcome
+   * @returns {import('@game/state/game-state').ResolvedOutcome}
    */
   resolvePirateEncounter(encounter, choice) {
     switch (choice) {
@@ -1851,10 +2100,16 @@ export class GameCoordinator {
     }
   }
 
+  /** @param {unknown} [_gameState] - Ignored; the manager reads live state */
   checkMechanicalFailure(_gameState) {
     return this.mechanicalFailureManager.checkMechanicalFailure();
   }
 
+  /**
+   * @param {string} failureType
+   * @param {string|null} choice
+   * @param {unknown} [_gameState] - Ignored; the manager reads live state
+   */
   resolveMechanicalFailure(failureType, choice, _gameState) {
     return this.mechanicalFailureManager.resolveMechanicalFailure(
       failureType,
@@ -1866,14 +2121,17 @@ export class GameCoordinator {
   // MISSION SYSTEM
   // ========================================================================
 
+  /** @type {MissionManager['validateAcceptMission']} */
   validateAcceptMission(mission) {
     return this.missionManager.validateAcceptMission(mission);
   }
 
+  /** @type {MissionManager['acceptMission']} */
   acceptMission(mission) {
     return this.missionManager.acceptMission(mission);
   }
 
+  /** @type {MissionManager['completeMission']} */
   completeMission(missionId) {
     return this.missionManager.completeMission(missionId);
   }
@@ -1890,6 +2148,7 @@ export class GameCoordinator {
     );
   }
 
+  /** @type {MissionManager['abandonMission']} */
   abandonMission(missionId) {
     return this.missionManager.abandonMission(missionId);
   }
@@ -1898,6 +2157,7 @@ export class GameCoordinator {
     return this.missionManager.checkMissionDeadlines();
   }
 
+  /** @type {ShipManager['removeCargoForMission']} */
   removeCargoForMission(goodType, quantity) {
     return this.shipManager.removeCargoForMission(goodType, quantity);
   }
@@ -1906,6 +2166,7 @@ export class GameCoordinator {
     return this.missionManager.refreshMissionBoard();
   }
 
+  /** @type {MissionManager['getCompletableMissions']} */
   getCompletableMissions() {
     return readOnlyView(this.missionManager.getCompletableMissions());
   }
@@ -1918,18 +2179,22 @@ export class GameCoordinator {
     return this.missionManager.failMissionsDueToCargoLoss();
   }
 
+  /** @type {MissionManager['failMissionById']} */
   failMissionById(missionId, reason) {
     return this.missionManager.failMissionById(missionId, reason);
   }
 
+  /** @type {MissionManager['updatePassengerSatisfaction']} */
   updatePassengerSatisfaction(event) {
     return this.missionManager.updatePassengerSatisfaction(event);
   }
 
+  /** @type {MissionManager['modifyAllPassengerSatisfaction']} */
   modifyAllPassengerSatisfaction(delta) {
     return this.missionManager.modifyAllPassengerSatisfaction(delta);
   }
 
+  /** @type {MissionManager['dismissMissionFailureNotice']} */
   dismissMissionFailureNotice(missionId) {
     return this.missionManager.dismissMissionFailureNotice(missionId);
   }
@@ -1938,14 +2203,17 @@ export class GameCoordinator {
   // EVENT ENGINE
   // ========================================================================
 
+  /** @type {EventEngineManager['registerEvent']} */
   registerEvent(event) {
     return this.eventEngineManager.registerEvent(event);
   }
 
+  /** @type {EventEngineManager['registerEvents']} */
   registerEvents(events) {
     return this.eventEngineManager.registerEvents(events);
   }
 
+  /** @type {OutcomeManager['apply']} */
   applyEncounterOutcome(outcome) {
     return this.outcomeManager.apply(outcome);
   }
@@ -1958,26 +2226,32 @@ export class GameCoordinator {
     this.encounterTriggerManager.endJump();
   }
 
+  /** @type {EncounterTriggerManager['completeJump']} */
   completeJump(systemId) {
     this.encounterTriggerManager.completeJump(systemId);
   }
 
+  /** @type {EventEngineManager['checkEvents']} */
   checkEvents(eventType, context, rng) {
     return this.eventEngineManager.checkEvents(eventType, context, rng);
   }
 
+  /** @type {EventEngineManager['getEventById']} */
   getEventById(id) {
     return this.eventEngineManager.getEventById(id);
   }
 
+  /** @type {EventEngineManager['markFired']} */
   markEventFired(eventId) {
     return this.eventEngineManager.markFired(eventId);
   }
 
+  /** @type {EventEngineManager['setCooldown']} */
   setEventCooldown(eventId, cooldownDays) {
     return this.eventEngineManager.setCooldown(eventId, cooldownDays);
   }
 
+  /** @type {EventEngineManager['setFlag']} */
   setNarrativeFlag(flagName) {
     return this.eventEngineManager.setFlag(flagName);
   }
@@ -1995,6 +2269,7 @@ export class GameCoordinator {
   }
 
   getFactionReps() {
+    /** @type {Record<string, number>} */
     const reps = {};
     for (const faction of FACTION_CONFIG.FACTIONS) {
       reps[faction] = this.getFactionRep(faction);
@@ -2007,16 +2282,16 @@ export class GameCoordinator {
   }
 
   getEpilogueData() {
-    return generateEpilogue(this.state);
+    return generateEpilogue(this.requireState());
   }
 
   getEpilogueStats() {
-    return generateStats(this.state);
+    return generateStats(this.requireState());
   }
 
   markVictory() {
-    if (this.state.meta) {
-      this.state.meta.victory = true;
+    if (this.requireState().meta) {
+      this.requireState().meta.victory = true;
       this.navigationManager.updateLocation(ENDGAME_CONFIG.DELTA_PAVONIS_ID);
       this.markDirty();
     }
@@ -2024,6 +2299,7 @@ export class GameCoordinator {
 
   // A teleport is not a jump, so it rolls no arrival encounters or
   // narratives; the dev panel triggers each encounter type directly.
+  /** @type {NavigationManager['updateLocation']} */
   devTeleport(systemId) {
     this.navigationManager.updateLocation(systemId);
   }

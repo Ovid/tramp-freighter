@@ -126,6 +126,19 @@ describe('State Validators Module', () => {
       expect(validateStateStructure(validState)).toBe(false);
     });
 
+    // The HUD computes days left from it on every render
+    it('rejects an active job with no deadline day', () => {
+      validState.missions = { active: [{ id: 'job_1', type: 'delivery' }] };
+      expect(validateStateStructure(validState)).toBe(false);
+    });
+
+    it('accepts an active job with a deadline day', () => {
+      validState.missions = {
+        active: [{ id: 'job_1', type: 'delivery', deadlineDay: 12 }],
+      };
+      expect(validateStateStructure(validState)).toBe(true);
+    });
+
     it('should accept optional ship condition fields', () => {
       validState.ship.hull = 85;
       validState.ship.engine = 90;
@@ -368,6 +381,28 @@ describe('State Validators Module', () => {
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
       expect(normalized.world.dangerFlags.piratesFought).toBe(3);
       expect(normalized.world.dangerFlags.inspectionsFled).toBe(0);
+    });
+
+    it('fills preference keys missing from a partial preferences record', () => {
+      partialState.preferences = { jumpWarningsEnabled: false };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.preferences).toEqual({
+        jumpWarningsEnabled: false,
+        autoRotationSpeed: null,
+        restrictedExplained: false,
+      });
+    });
+
+    // The quest manager writes into data without a guard
+    it('fills fields missing from a partial quest record', () => {
+      partialState.quests = { tanaka: { stage: 2 } };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.quests.tanaka).toEqual({
+        stage: 2,
+        data: {},
+        startedDay: null,
+        completedDay: null,
+      });
     });
 
     // Stands in for a dialogue key added after the save was written.

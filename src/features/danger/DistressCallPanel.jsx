@@ -29,7 +29,7 @@ import {
  * Validates: Requirements 7.2, 7.6, 12.1, 12.5
  *
  * @param {Object} props
- * @param {Object} props.distressCall - The distress call encounter object
+ * @param {import('@game/state/game-state').DistressCall} props.distressCall - The distress call encounter object
  * @param {Callback} props.onChoice - Callback when player makes a moral choice
  * @param {Callback} props.onClose - Callback to close the panel
  */
@@ -50,8 +50,11 @@ export function DistressCallPanel({
   const respondCheck = useGame().validateDistressChoice('respond');
 
   // Local state for selected moral choice
-  const [selectedChoice, setSelectedChoice] = useState(null);
+  const [selectedChoice, setSelectedChoice] = useState(
+    /** @type {string|null} */ (null)
+  );
 
+  /** @param {string} choice */
   const handleChoiceSelect = (choice) => {
     setSelectedChoice(choice);
   };
@@ -67,7 +70,7 @@ export function DistressCallPanel({
   };
 
   // Determine distress call severity and type for display
-  const severity = distressCall.severity || 'moderate';
+  const severity = 'moderate';
   const callType = distressCall.type || 'general';
   const severityColor = getDistressSeverityColor(severity);
 
@@ -120,21 +123,15 @@ export function DistressCallPanel({
               <div className="signal-analysis">
                 <div className="analysis-item">
                   <span className="analysis-label">Vessel Type:</span>
-                  <span className="analysis-value">
-                    {distressCall.vesselType || 'Civilian Transport'}
-                  </span>
+                  <span className="analysis-value">Civilian Transport</span>
                 </div>
                 <div className="analysis-item">
                   <span className="analysis-label">Estimated Crew:</span>
-                  <span className="analysis-value">
-                    {distressCall.crewCount || '3-5 persons'}
-                  </span>
+                  <span className="analysis-value">3-5 persons</span>
                 </div>
                 <div className="analysis-item">
                   <span className="analysis-label">Time Since Signal:</span>
-                  <span className="analysis-value">
-                    {distressCall.timeElapsed || '2.3 hours'}
-                  </span>
+                  <span className="analysis-value">2.3 hours</span>
                 </div>
               </div>
             </div>
@@ -410,7 +407,7 @@ export function DistressCallPanel({
  * Get color for distress call severity display based on urgency level.
  * Colors follow the game's visual hierarchy: green (routine) to red (critical).
  *
- * @param {string} severity - The distress call severity level
+ * @param {keyof typeof DISTRESS_CONFIG.SEVERITY_COLORS} severity - The distress call severity level
  * @returns {string} CSS color value for the severity level
  */
 function getDistressSeverityColor(severity) {

@@ -2,10 +2,31 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
+/**
+ * Each action forwards to the coordinator method of the same signature,
+ * except dismissRestrictedHint, which sets one fixed preference.
+ *
+ * @typedef {object} TradeActions
+ * @property {GameCoordinator['buyGood']} buyGood
+ * @property {GameCoordinator['validateBuy']} validateBuy
+ * @property {GameCoordinator['getMaxBuyQuantity']} getMaxBuyQuantity
+ * @property {GameCoordinator['sellGood']} sellGood
+ * @property {GameCoordinator['getStackSalePrice']} getStackSalePrice
+ * @property {GameCoordinator['validateSell']} validateSell
+ * @property {GameCoordinator['getCargoUsed']} getCargoUsed
+ * @property {GameCoordinator['getCargoRemaining']} getCargoRemaining
+ * @property {GameCoordinator['getCurrentSystemPrices']} getCurrentSystemPrices
+ * @property {GameCoordinator['recordVisitedPrices']} recordVisitedPrices
+ * @property {GameCoordinator['calculateTradeWithholding']} calculateTradeWithholding
+ * @property {() => void} dismissRestrictedHint
+ */
+
 /**
  * Hook providing trade-related game actions.
  *
- * @returns {Object} Trade action methods
+ * @returns {TradeActions} Trade action methods
  */
 export function useTradeActions() {
   const game = useGame();

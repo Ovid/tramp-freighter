@@ -1,5 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
+/**
+ * @param {{current: HTMLElement | null}} ref - The panel that clicks must land outside
+ * @param {() => void} onClose
+ * @param {boolean} [enabled]
+ */
 export function useClickOutside(ref, onClose, enabled = true) {
   const onCloseRef = useRef(onClose);
   // Keep the latest onClose without re-subscribing when the caller passes
@@ -11,32 +16,36 @@ export function useClickOutside(ref, onClose, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
 
+    /** @param {MouseEvent} e */
     const handleMouseDown = (e) => {
+      // Mousedown on the document always lands on an element
+      const target = /** @type {Element} */ (e.target);
       // Click inside this panel — ignore
-      if (ref.current?.contains(e.target)) return;
+      if (ref.current?.contains(target)) return;
 
       // Click inside any other interactive zone — ignore
-      if (e.target.closest('[data-panel]')) return;
-      if (e.target.closest('#game-hud')) return;
+      if (target.closest('[data-panel]')) return;
+      if (target.closest('#game-hud')) return;
       if (
-        e.target.closest(
+        target.closest(
           '.mobile-hud-bar, .mobile-hud-expanded, .mobile-hud-backdrop'
         )
       )
         return;
-      if (e.target.closest('#camera-controls')) return;
-      if (e.target.closest('#dev-admin-btn')) return;
-      if (e.target.closest('.modal-overlay')) return;
+      if (target.closest('#camera-controls')) return;
+      if (target.closest('#dev-admin-btn')) return;
+      if (target.closest('.modal-overlay')) return;
       // aria-modal dialogs with no .modal-overlay or [data-panel] ancestor
       // (encounter panels, dev panel preview) unmount if we close on
       // mousedown, swallowing their button's click (issue #49). The jump
       // warning now has an overlay, but keep this guard for those dialogs.
       // Mirrors the Escape guard below.
-      if (e.target.closest('[aria-modal="true"]')) return;
+      if (target.closest('[aria-modal="true"]')) return;
 
       onCloseRef.current();
     };
 
+    /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (document.querySelector('.modal-overlay')) return;

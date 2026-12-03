@@ -6,9 +6,9 @@ import { CONDITION_TYPES } from './constants.js';
  * Uses enum+params pattern: each condition has a `type` string
  * and optional parameters. Returns true if the condition is met.
  *
- * @param {Object|Object[]|null} condition - { type, ...params }, array of conditions (AND), or null (always true)
- * @param {Object} gameState - Current game state
- * @param {Object} context - Trigger context (e.g., { system: 4 })
+ * @param {import('@game/state/game-state').TriggerCondition|import('@game/state/game-state').TriggerCondition[]|null|undefined} condition - { type, ...params }, array of conditions (AND), or null (always true)
+ * @param {import('@game/state/game-state').GameState} gameState - Current game state
+ * @param {import('@game/state/game-state').EventContext} [context] - Trigger context (e.g., { system: 4 })
  * @returns {boolean} Whether the condition is met
  */
 export function evaluateCondition(condition, gameState, context = {}) {
@@ -21,11 +21,16 @@ export function evaluateCondition(condition, gameState, context = {}) {
 
   switch (condition.type) {
     case CONDITION_TYPES.FIRST_VISIT:
-      return !gameState.world.visitedSystems.includes(context.system);
+      return (
+        context.system === undefined ||
+        !gameState.world.visitedSystems.includes(context.system)
+      );
 
     case CONDITION_TYPES.FIRST_DOCK: {
       const dockedSystems = gameState.world.narrativeEvents.dockedSystems || [];
-      return !dockedSystems.includes(context.system);
+      return (
+        context.system === undefined || !dockedSystems.includes(context.system)
+      );
     }
 
     case CONDITION_TYPES.DEBT_ABOVE:

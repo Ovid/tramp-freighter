@@ -34,18 +34,10 @@ vi.mock('../../src/hooks/useGameEvent', () => ({
 describe('OutcomePanel', () => {
   const defaultOutcome = {
     success: true,
-    encounterType: 'pirate_encounter',
+    encounterType: 'pirate',
     choiceMade: 'negotiate',
     explanation:
       'You successfully negotiated with the pirates and avoided combat.',
-    modifiers: [
-      {
-        name: 'Good Karma',
-        value: 0.05,
-        type: 'bonus',
-        description: 'Your positive karma helped in negotiations.',
-      },
-    ],
     consequences: {},
     karmaChanges: [
       {
@@ -161,15 +153,6 @@ describe('OutcomePanel', () => {
         'You successfully negotiated with the pirates and avoided combat.'
       )
     ).toBeInTheDocument();
-  });
-
-  it('should display modifiers that affected the result', () => {
-    renderWithContext();
-    expect(
-      screen.getByText('Factors That Influenced the Outcome')
-    ).toBeInTheDocument();
-    expect(screen.getByText('Good Karma')).toBeInTheDocument();
-    expect(screen.getByText('+5%')).toBeInTheDocument();
   });
 
   it('should display karma changes', () => {

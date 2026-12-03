@@ -38,7 +38,31 @@ const TIP_NODE_ID = 'ask_tip';
 const DIALOGUE_ACTION_ERROR_MESSAGE =
   'Something went wrong with that request. It may not have gone through.';
 
+/** @typedef {import('@game/state/managers/dialogue.js').DialogueApi} DialogueApi */
+/** @typedef {ReturnType<typeof buildDialogueContext>} DialogueContext */
+/** @typedef {ReturnType<typeof showDialogue>} DialogueDisplay */
+/**
+ * @typedef {object} DialogueChoice
+ * @property {string} text
+ * @property {string|null} next
+ * @property {number} [repGain]
+ * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
+ * @property {(rep: number, context: DialogueContext) => boolean} [condition]
+ * @property {(context: DialogueContext) => unknown} [action]
+ */
+/**
+ * @typedef {object} DialogueNode
+ * @property {string | ((rep: number, context: DialogueContext) => string)} text
+ * @property {DialogueChoice[]} choices
+ * @property {string[]} [flags]
+ */
+
+// Looked up by NPC and node ids from callers and saves: a miss is undefined.
+/** @type {Record<string, Record<string, DialogueNode|undefined>|undefined>} */
+const DIALOGUE_TREES_BY_NPC = ALL_DIALOGUE_TREES;
+
 // Picker choices take player input (selections) before they take effect
+/** @type {Record<string, 'storeCargo'|'retrieveCargo'|undefined>} */
 const PICKER_OPERATIONS = {
   store: 'storeCargo',
   retrieve: 'retrieveCargo',
@@ -48,9 +72,9 @@ const PICKER_OPERATIONS = {
  * Build a flat context object for dialogue text/condition/action functions.
  * Replaces direct gameStateManager access in dialogue data files.
  *
- * @param {Object} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @param {string} npcId - NPC identifier for NPC-specific data
- * @returns {Object} Context object with data properties and action callbacks
+ * @returns Context object with data properties and action callbacks
  */
 export function buildDialogueContext(gameStateManager, npcId) {
   const player = gameStateManager.getPlayer();
@@ -76,26 +100,38 @@ export function buildDialogueContext(gameStateManager, npcId) {
     ),
 
     // Quest accessors (kept as functions since they take parameters)
-    getQuestStage: (questId) => gameStateManager.getQuestStage(questId),
-    getQuestState: (questId) => gameStateManager.getQuestState(questId),
-    canStartQuestStage: (questId, stage) =>
-      gameStateManager.canStartQuestStage(questId, stage),
-    checkQuestObjectives: (questId) =>
+    getQuestStage: (/** @type {string} */ questId) =>
+      gameStateManager.getQuestStage(questId),
+    getQuestState: (/** @type {string} */ questId) =>
+      gameStateManager.getQuestState(questId),
+    canStartQuestStage: (
+      /** @type {string} */ questId,
+      /** @type {number} */ stage
+    ) => gameStateManager.canStartQuestStage(questId, stage),
+    checkQuestObjectives: (/** @type {string} */ questId) =>
       gameStateManager.checkQuestObjectives(questId),
-    hasClaimedStageRewards: (questId) =>
+    hasClaimedStageRewards: (/** @type {string} */ questId) =>
       gameStateManager.hasClaimedStageRewards(questId),
-    getUnmetRequirements: (questId, stage) =>
-      gameStateManager.getUnmetRequirements(questId, stage),
+    getUnmetRequirements: (
+      /** @type {string} */ questId,
+      /** @type {number} */ stage
+    ) => gameStateManager.getUnmetRequirements(questId, stage),
 
     // Action callbacks (bound to npcId where appropriate)
     requestLoan: () => gameStateManager.requestLoan(npcId),
     repayLoan: () => gameStateManager.repayLoan(npcId),
     recordInteraction: () => gameStateManager.recordNPCInteraction(npcId),
-    advanceQuest: (questId) => gameStateManager.advanceQuest(questId),
-    claimStageRewards: (questId) => gameStateManager.claimStageRewards(questId),
+    advanceQuest: (/** @type {string} */ questId) =>
+      gameStateManager.advanceQuest(questId),
+    claimStageRewards: (/** @type {string} */ questId) =>
+      gameStateManager.claimStageRewards(questId),
     startPavonisRun: () => gameStateManager.startPavonisRun(),
-    updateQuestData: (...args) => gameStateManager.updateQuestData(...args),
-    modifyColeRep: (...args) => gameStateManager.modifyColeRep(...args),
+    updateQuestData: (
+      /** @type {Parameters<DialogueApi['updateQuestData']>} */ ...args
+    ) => gameStateManager.updateQuestData(...args),
+    modifyColeRep: (
+      /** @type {Parameters<DialogueApi['modifyColeRep']>} */ ...args
+    ) => gameStateManager.modifyColeRep(...args),
     contributeSupply: () => gameStateManager.contributeSupply(),
     canContributeSupply: () => gameStateManager.canContributeSupply(),
   };
@@ -113,8 +149,8 @@ export function buildDialogueContext(gameStateManager, npcId) {
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
- * @param {Object} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
- * @returns {Object} Dialogue display object with the following properties:
+ * @param {DialogueApi} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @returns Dialogue display object with the following properties:
  *   - npcId: string - The NPC identifier
  *   - npcName: string - Display name of the NPC
  *   - npcRole: string - Role/title of the NPC
@@ -130,7 +166,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
   const npcData = getNPCData(npcId);
 
   // Get dialogue tree for this NPC
-  const dialogueTree = ALL_DIALOGUE_TREES[npcId];
+  const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {
     throw new Error(`No dialogue tree found for NPC: ${npcId}`);
   }
@@ -169,6 +205,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
   }
 
   // Filter choices based on condition functions
+  /** @type {Array<{index: number, text: string, next: string|null, repGain: number, picker?: DialogueChoice['picker']}>} */
   const availableChoices = [];
   for (let i = 0; i < dialogueNode.choices.length; i++) {
     const choice = dialogueNode.choices[i];
@@ -255,10 +292,9 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {number} choiceIndex - Index of selected choice from the current dialogue node's choices array
- * @param {Object} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
- * @param {Object} [options]
- * @param {Array<{stackIndex: number, qty: number}>} [options.selections] - Cargo picked for a picker choice
- * @returns {Object} { success: boolean, message?: string, reason?: string, display: Object|null }
+ * @param {DialogueApi} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
+ * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: ReturnType<typeof showDialogue>|null }}
  * @throws {Error} If NPC ID is invalid or choice index is out of bounds
  */
 export function selectChoice(
@@ -271,7 +307,7 @@ export function selectChoice(
   getNPCData(npcId);
 
   // Get dialogue tree for this NPC
-  const dialogueTree = ALL_DIALOGUE_TREES[npcId];
+  const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {
     throw new Error(`No dialogue tree found for NPC: ${npcId}`);
   }
@@ -286,7 +322,9 @@ export function selectChoice(
   }
 
   // Get current dialogue node
-  const currentNode = dialogueTree[currentNodeId];
+  // An active dialogue with no node falls through to the unknown-node throw
+  const currentNode =
+    currentNodeId === null ? undefined : dialogueTree[currentNodeId];
   if (!currentNode) {
     throw new Error(
       `Unknown dialogue node: ${currentNodeId} for NPC: ${npcId}`
@@ -306,9 +344,17 @@ export function selectChoice(
   // farms every rep gate. Penalties, picker choices (which cost cargo) and
   // action choices (loans, quest steps) still apply each time; an action
   // that fails pays nothing.
-  const shouldAwardRepGain = (choice, id) => {
+  const shouldAwardRepGain = (
+    /** @type {DialogueChoice} */ choice,
+    /** @type {string} */ id
+  ) => {
     if (actionFailed) return false;
-    if (choice.repGain < 0 || choice.picker || choice.action) return true;
+    if (
+      (choice.repGain !== undefined && choice.repGain < 0) ||
+      choice.picker ||
+      choice.action
+    )
+      return true;
     // Keyed on text, not position, so reordering choices can't misattribute
     // claims in existing saves; rewording a choice just pays it once more.
     return gameStateManager.claimNPCRepGain(
@@ -319,6 +365,7 @@ export function selectChoice(
 
   // The engine, not the UI, runs picker operations, so no caller can collect
   // the repGain without the cargo actually moving (ADR 0001)
+  /** @type {string|undefined} */
   let message;
   if (selectedChoice.picker) {
     const operation = PICKER_OPERATIONS[selectedChoice.picker];
@@ -327,7 +374,11 @@ export function selectChoice(
         `Unknown picker '${selectedChoice.picker}' in node ${currentNodeId} for NPC ${npcId}`
       );
     }
-    const outcome = gameStateManager[operation](npcId, options.selections);
+    const outcome = gameStateManager[operation](
+      npcId,
+      // The manager answers no selections the same way as none passed
+      options.selections ?? []
+    );
     if (!outcome.success) {
       return { success: false, reason: outcome.reason, display: null };
     }
@@ -339,6 +390,7 @@ export function selectChoice(
 
   // Execute action if present
   let actionFailed = false;
+  /** @type {string|undefined} */
   let warning;
   if (selectedChoice.action && typeof selectedChoice.action === 'function') {
     try {
@@ -348,14 +400,18 @@ export function selectChoice(
       if (
         actionResult &&
         typeof actionResult === 'object' &&
+        'success' in actionResult &&
         actionResult.success === false
       ) {
         actionFailed = true;
         // The conversation carries on, so the panel shows why it didn't work
-        warning = actionResult.reason;
+        warning =
+          'reason' in actionResult && typeof actionResult.reason === 'string'
+            ? actionResult.reason
+            : undefined;
         console.warn(
           `Dialogue action failed for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
-          actionResult.reason || 'Unknown error'
+          warning || 'Unknown error'
         );
       }
     } catch (error) {
@@ -381,7 +437,9 @@ export function selectChoice(
     );
   }
 
-  const withMessage = (display) => ({
+  const withMessage = (
+    /** @type {ReturnType<typeof showDialogue>|null} */ display
+  ) => ({
     success: true,
     display,
     ...(message !== undefined && { message }),

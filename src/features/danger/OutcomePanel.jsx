@@ -14,18 +14,17 @@ import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 /**
  * OutcomePanel - React component for displaying encounter outcomes
  *
- * Displays encounter outcome with explanation, shows what modifiers
- * affected the result, and displays karma/reputation changes.
+ * Displays encounter outcome with explanation and karma/reputation changes.
  * Provides feedback on why specific outcomes occurred.
  *
  * Architecture: danger-system
  * Validates: Requirements 9.9, 12.6
  *
  * @param {Object} props
- * @param {Object} props.outcome - The encounter outcome object
+ * @param {import('./transformOutcome.js').DisplayOutcome} props.outcome - The encounter outcome object
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
- * @param {Object} [props.encounter] - The resolved encounter, as
+ * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as
  *   `{ type, encounter }`, so the result shows who the player just faced
  */
 export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
@@ -42,7 +41,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
       encounterType: outcome.encounterType || 'unknown',
       choiceMade: outcome.choiceMade || 'unknown',
       explanation: outcome.explanation || 'Encounter resolved.',
-      modifiers: outcome.modifiers || [],
       consequences: outcome.consequences || {},
       karmaChanges: outcome.karmaChanges || [],
       reputationChanges: outcome.reputationChanges || [],
@@ -110,33 +108,6 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
             </div>
           </div>
         </div>
-
-        {/* Modifiers That Affected Result */}
-        {outcomeAnalysis.modifiers.length > 0 && (
-          <div className="outcome-section modifiers-section">
-            <h3>Factors That Influenced the Outcome</h3>
-            <div className="modifiers-list">
-              {outcomeAnalysis.modifiers.map((modifier, index) => (
-                <div
-                  key={index}
-                  className={`modifier-item ${modifier.type || 'neutral'}`}
-                >
-                  <div className="modifier-header">
-                    <span className="modifier-name">{modifier.name}</span>
-                    <span className="modifier-impact">
-                      {formatModifierImpact(modifier.value, modifier.type)}
-                    </span>
-                  </div>
-                  {modifier.description && (
-                    <div className="modifier-description">
-                      {modifier.description}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* Consequences Section - only render when there's content */}
         {(Object.keys(outcomeAnalysis.resourceChanges).length > 0 ||
@@ -283,20 +254,13 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 function formatEncounterType(encounterType) {
   switch (encounterType) {
     case 'pirate':
-    case 'pirate_encounter':
       return 'Pirate Encounter';
     case 'inspection':
-    case 'customs_inspection':
       return 'Customs Inspection';
     case 'mechanical_failure':
       return 'Mechanical Failure';
     case 'distress_call':
-    case 'civilian_distress':
       return 'Distress Call';
-    case 'combat':
-      return 'Combat';
-    case 'negotiation':
-      return 'Negotiation';
     default:
       return 'Encounter';
   }
@@ -313,30 +277,6 @@ function formatChoiceName(choice) {
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
-}
-
-/**
- * Format modifier impact for display
- *
- * @param {number} value - The modifier value
- * @param {string} type - The modifier type (bonus, penalty, neutral)
- * @returns {string} Formatted impact display
- */
-function formatModifierImpact(value, type) {
-  if (typeof value === 'number') {
-    const percentage = Math.round(Math.abs(value) * 100);
-    const sign = value >= 0 ? '+' : '-';
-    return `${sign}${percentage}%`;
-  }
-
-  switch (type) {
-    case 'bonus':
-      return 'Positive';
-    case 'penalty':
-      return 'Negative';
-    default:
-      return 'Neutral';
-  }
 }
 
 /**
@@ -369,6 +309,10 @@ function formatResourceName(resource) {
 }
 
 // More debt is a loss even though the number goes up
+/**
+ * @param {string} resource
+ * @param {number} change
+ */
 function isGain(resource, change) {
   return resource === 'debt' ? change <= 0 : change >= 0;
 }
@@ -422,6 +366,7 @@ function formatFactionName(faction) {
 }
 
 // The same faces the encounter panels show; a mechanical failure has none
+/** @param {import('@game/state/game-state').EncounterData|null|undefined} encounter */
 function getEncounterPortraitUrl(encounter) {
   switch (encounter?.type) {
     case 'pirate':

@@ -103,7 +103,7 @@
   font-style: italic;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
-  border-left: 3px solid #ff6b6b;
+  border: 1px solid #ff6b6b;
   border-radius: 3px;
 }
 
@@ -298,24 +298,24 @@
   padding: 6px 10px;
   border-radius: 3px;
   font-size: var(--font-size-normal);
-  border-left: 3px solid;
+  border: 1px solid;
 }
 
 .consequence.success {
   background-color: rgba(0, 255, 136, 0.1);
-  border-left-color: #00ff88;
+  border-color: #00ff88;
   color: rgba(255, 255, 255, 0.9);
 }
 
 .consequence.failure {
   background-color: rgba(255, 107, 107, 0.1);
-  border-left-color: #ff6b6b;
+  border-color: #ff6b6b;
   color: rgba(255, 255, 255, 0.9);
 }
 
 .consequence.guaranteed {
   background-color: rgba(255, 170, 0, 0.1);
-  border-left-color: #ffaa00;
+  border-color: #ffaa00;
   color: rgba(255, 255, 255, 0.9);
 }
 

@@ -5,7 +5,10 @@ import {
   determineInspectionSeverity,
   determineThreatLevel,
 } from '../../src/game/utils/danger-utils.js';
-import { partitionExpiredMissions } from '../../src/game/utils/mission-deadlines.js';
+import {
+  daysUntilDeadline,
+  partitionExpiredMissions,
+} from '../../src/game/utils/mission-deadlines.js';
 import {
   COMMODITY_TYPES,
   THREAT_LEVEL_CONFIG,
@@ -93,6 +96,14 @@ describe('partitionExpiredMissions', () => {
     const result = partitionExpiredMissions([], 100);
     expect(result.expired).toEqual([]);
     expect(result.remaining).toEqual([]);
+  });
+});
+
+describe('daysUntilDeadline', () => {
+  it('names the mission when it has no deadline day', () => {
+    expect(() => daysUntilDeadline({ id: 'm1' }, 10)).toThrow(
+      'Mission m1 has no deadline day'
+    );
   });
 });
 

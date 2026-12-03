@@ -17,6 +17,8 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { getSystemCondition, getSystemName } from './repairUtils';
 
+/** @typedef {import('@game/state/game-state').ShipSystem} ShipSystem */
+
 /**
  * RepairPanel component for repairing ship systems.
  *
@@ -56,9 +58,13 @@ export function RepairPanel({ onClose }) {
     getBestServiceDiscount,
   } = useGameAction();
 
-  const [validationMessage, setValidationMessage] = useState('');
+  const [validationMessage, setValidationMessage] = useState(
+    /** @type {string|null} */ ('')
+  );
   const [validationClass, setValidationClass] = useState('');
-  const [cannibalizeAllocation, setCannibalizeAllocation] = useState({});
+  const [cannibalizeAllocation, setCannibalizeAllocation] = useState(
+    /** @type {Partial<Record<ShipSystem, number>>} */ ({})
+  );
 
   // Use Bridge Pattern to get ship condition
   const condition = shipCondition;
@@ -79,6 +85,10 @@ export function RepairPanel({ onClose }) {
 
   const bestDiscount = getBestServiceDiscount('repair');
 
+  /**
+   * @param {ShipSystem} systemType
+   * @param {number|string} amountStr - A percentage, or 'full'
+   */
   const handleRepairSystem = (systemType, amountStr) => {
     let amount = 0;
     const currentCondition = getSystemCondition(condition, systemType);
@@ -86,7 +96,7 @@ export function RepairPanel({ onClose }) {
     if (amountStr === 'full') {
       amount = SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition;
     } else {
-      amount = parseInt(amountStr);
+      amount = Number(amountStr);
     }
 
     // Execute repair
@@ -101,7 +111,8 @@ export function RepairPanel({ onClose }) {
     }
   };
 
-  const handleFreeRepair = (npcId, _maxHullPercent) => {
+  /** @param {string} npcId */
+  const handleFreeRepair = (npcId) => {
     // Calculate current hull damage percentage
     const currentHull = condition.hull;
     const maxHull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
@@ -119,6 +130,7 @@ export function RepairPanel({ onClose }) {
     }
   };
 
+  /** @param {ShipSystem} systemType */
   const handleEmergencyPatch = (systemType) => {
     const result = applyEmergencyPatch(systemType, bestDiscount.discount);
     if (result.success) {
@@ -132,6 +144,10 @@ export function RepairPanel({ onClose }) {
     }
   };
 
+  /**
+   * @param {ShipSystem} targetType
+   * @param {Array<{system: ShipSystem, amount: number}>} donations
+   */
   const handleCannibalize = (targetType, donations) => {
     const result = cannibalizeSystem(targetType, donations);
     if (result.success) {
@@ -157,6 +173,11 @@ export function RepairPanel({ onClose }) {
     }
   };
 
+  /**
+   * @param {ShipSystem} systemType
+   * @param {string} label
+   * @param {string} barClass
+   */
   const renderConditionItem = (systemType, label, barClass) => {
     const currentCondition = getSystemCondition(condition, systemType);
 
@@ -178,6 +199,10 @@ export function RepairPanel({ onClose }) {
     );
   };
 
+  /**
+   * @param {ShipSystem} systemType
+   * @param {string} label
+   */
   const renderSystemRepair = (systemType, label) => {
     const currentCondition = getSystemCondition(condition, systemType);
     const repairAmounts = UI_CONFIG.REPAIR_AMOUNTS;
@@ -464,9 +489,7 @@ export function RepairPanel({ onClose }) {
                     </div>
                     <button
                       className="free-repair-btn"
-                      onClick={() =>
-                        handleFreeRepair(npc.id, availability.maxHullPercent)
-                      }
+                      onClick={() => handleFreeRepair(npc.id)}
                       disabled={actualRepairPercent <= 0}
                     >
                       Get Free Repair

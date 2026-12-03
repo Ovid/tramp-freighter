@@ -1,5 +1,6 @@
 // Wormhole Connection Data
 // Each connection is a pair of star system IDs [fromId, toId]
+/** @type {import('@game/state/game-state').Wormhole[]} */
 export const WORMHOLE_DATA = [
   [0, 1],
   [0, 4],

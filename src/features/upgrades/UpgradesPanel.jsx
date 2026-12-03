@@ -19,6 +19,10 @@ import {
   getInstalledUpgrades,
 } from './upgradesUtils';
 
+// Indexed only by ids drawn from its own keys
+/** @type {Record<string, (typeof SHIP_CONFIG.UPGRADES)[keyof typeof SHIP_CONFIG.UPGRADES]>} */
+const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
+
 /**
  * UpgradesPanel component for purchasing ship upgrades.
  *
@@ -37,9 +41,13 @@ export function UpgradesPanel({ onClose }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
 
-  const [pendingUpgradeId, setPendingUpgradeId] = useState(null);
+  const [pendingUpgradeId, setPendingUpgradeId] = useState(
+    /** @type {string|null} */ (null)
+  );
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [purchaseError, setPurchaseError] = useState(null);
+  const [purchaseError, setPurchaseError] = useState(
+    /** @type {string|null} */ (null)
+  );
 
   // Subscribe to upgrades changes to get current upgrade state
   const installedUpgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -52,6 +60,7 @@ export function UpgradesPanel({ onClose }) {
     ship: { upgrades: installedUpgrades || [] },
   });
 
+  /** @param {string} upgradeId */
   const handlePurchaseClick = (upgradeId) => {
     setPendingUpgradeId(upgradeId);
     setPurchaseError(null);
@@ -76,6 +85,10 @@ export function UpgradesPanel({ onClose }) {
     setPendingUpgradeId(null);
   };
 
+  /**
+   * @param {string} upgradeId
+   * @param {boolean} isInstalled
+   */
   const renderUpgradeCard = (upgradeId, isInstalled) => {
     // Quest rewards are kept out of the shop list but still belong in Installed
     const upgrade = getUpgradeDefinition(upgradeId);
@@ -153,7 +166,7 @@ export function UpgradesPanel({ onClose }) {
   const renderConfirmationDialog = () => {
     if (!showConfirmation || !pendingUpgradeId) return null;
 
-    const upgrade = SHIP_CONFIG.UPGRADES[pendingUpgradeId];
+    const upgrade = SHOP_UPGRADES[pendingUpgradeId];
     if (!upgrade) return null;
 
     const effectsText = formatShipEffects(upgrade.effects);
@@ -225,7 +238,7 @@ export function UpgradesPanel({ onClose }) {
 
   // Sort available upgrades by cost (cheapest first)
   const sortedAvailableUpgrades = [...availableUpgradeIds].sort(
-    (a, b) => SHIP_CONFIG.UPGRADES[a].cost - SHIP_CONFIG.UPGRADES[b].cost
+    (a, b) => SHOP_UPGRADES[a].cost - SHOP_UPGRADES[b].cost
   );
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);

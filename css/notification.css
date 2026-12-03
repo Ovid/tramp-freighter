@@ -46,9 +46,9 @@
 }
 
 .notification-info {
-  background-color: rgba(0, 191, 255, 0.9);
-  color: #000;
-  border: 1px solid #00bfff;
+  background-color: var(--color-secondary);
+  color: var(--color-black);
+  border: 1px solid var(--border-secondary);
 }
 
 .notification-success {

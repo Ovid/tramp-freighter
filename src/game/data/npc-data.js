@@ -28,7 +28,7 @@ import {
  * preventing crashes when the game tries to access missing properties during relationship
  * calculations, dialogue generation, or benefit application.
  *
- * @param {Object} npc - NPC definition object containing personality, benefits, and metadata
+ * @param {import('@game/state/game-state').NPCDefinition} npc - NPC definition object containing personality, benefits, and metadata
  * @throws {Error} When required fields are missing - fails fast to expose data issues during development
  */
 export function validateNPCDefinition(npc) {
@@ -706,6 +706,8 @@ export const YUMI_TANAKA_POSTCREDITS = {
 /**
  * All NPCs in the game
  * Add new NPCs to this array to make them available to the game systems
+ *
+ * @type {import('@game/state/game-state').NPCDefinition[]}
  */
 export const ALL_NPCS = [
   WEI_CHEN,
@@ -726,7 +728,7 @@ export const ALL_NPCS = [
  * The NPC definition for `npcId`.
  *
  * @param {string} npcId
- * @returns {Object} NPC data object
+ * @returns {import('@game/state/game-state').NPCDefinition}
  * @throws {Error} If no NPC has that id
  */
 export function getNPCData(npcId) {

@@ -2,10 +2,42 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 
+/** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
+
+/**
+ * Each action forwards to the coordinator method of the same signature.
+ *
+ * @typedef {object} ShipActions
+ * @property {GameCoordinator['refuel']} refuel
+ * @property {GameCoordinator['repairShipSystem']} repair
+ * @property {GameCoordinator['repairAll']} repairAll
+ * @property {GameCoordinator['getRepairCost']} getRepairCost
+ * @property {GameCoordinator['getRepairAllCost']} getRepairAllCost
+ * @property {GameCoordinator['validateRepair']} validateRepair
+ * @property {GameCoordinator['validateRepairAll']} validateRepairAll
+ * @property {GameCoordinator['validateEmergencyPatch']} validateEmergencyPatch
+ * @property {GameCoordinator['applyEmergencyPatch']} applyEmergencyPatch
+ * @property {GameCoordinator['getCannibalizePlan']} getCannibalizePlan
+ * @property {GameCoordinator['validateCannibalize']} validateCannibalize
+ * @property {GameCoordinator['cannibalizeSystem']} cannibalizeSystem
+ * @property {GameCoordinator['purchaseUpgrade']} purchaseUpgrade
+ * @property {GameCoordinator['validateUpgradePurchase']} validateUpgradePurchase
+ * @property {GameCoordinator['updateShipName']} updateShipName
+ * @property {GameCoordinator['jettisonCargo']} jettisonCargo
+ * @property {GameCoordinator['moveToHiddenCargo']} moveToHiddenCargo
+ * @property {GameCoordinator['validateMoveToHidden']} validateMoveToHidden
+ * @property {GameCoordinator['moveToRegularCargo']} moveToRegularCargo
+ * @property {GameCoordinator['validateMoveToRegular']} validateMoveToRegular
+ * @property {GameCoordinator['getHiddenCargoCapacity']} getHiddenCargoCapacity
+ * @property {GameCoordinator['getHiddenCargoRemaining']} getHiddenCargoRemaining
+ * @property {GameCoordinator['validateRefuel']} validateRefuel
+ * @property {GameCoordinator['getFuelPrice']} getFuelPrice
+ */
+
 /**
  * Hook providing ship-related game actions.
  *
- * @returns {Object} Ship action methods
+ * @returns {ShipActions} Ship action methods
  */
 export function useShipActions() {
   const game = useGame();

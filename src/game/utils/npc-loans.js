@@ -5,7 +5,7 @@ import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
  * its deadline day and defaults the day after, so daysRemaining 0 is "due
  * today" and only a negative value is a default.
  *
- * @param {Object} npcState - NPC state holding loanAmount and loanDay
+ * @param {Pick<import('@game/state/game-state').NPCState, 'loanAmount'|'loanDay'>|null|undefined} npcState
  * @param {number} currentDay - Current game day
  * @returns {{amount: number, daysRemaining: number, dueToday: boolean,
  *   dueSoon: boolean, defaulted: boolean}|null} null when no loan is out

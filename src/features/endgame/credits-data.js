@@ -8,6 +8,14 @@ export function buildCastList() {
   }));
 }
 
+/**
+ * @typedef {{type: 'separator'}
+ *   | {type: 'credit-pair', pairs: [string, string][]}
+ *   | {type: 'title' | 'heading' | 'role' | 'thankyou' | 'quote' | 'location'
+ *       | 'thanks' | 'humor' | 'disclaimer', lines: string[]}} CreditsSection
+ */
+
+/** @type {CreditsSection[]} */
 export const CREDITS_SECTIONS = [
   {
     type: 'title',
@@ -15,7 +23,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'role',
@@ -27,7 +34,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'heading',
@@ -36,7 +42,6 @@ export const CREDITS_SECTIONS = [
   // NPC cast list is built dynamically by the component via buildCastList()
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'heading',
@@ -64,7 +69,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'heading',
@@ -72,7 +76,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'credit-pair',
-    lines: [],
     pairs: [
       ['Game Engine', 'React 18'],
       ['3D Starmap', 'Three.js'],
@@ -83,7 +86,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'heading',
@@ -91,7 +93,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'credit-pair',
-    lines: [],
     pairs: [
       ['Star Catalogue', 'HYG Stellar Database'],
       ['Wormhole Cartography', 'Purely Fictional'],
@@ -102,7 +103,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'heading',
@@ -121,7 +121,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'heading',
@@ -144,7 +143,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'humor',
@@ -155,7 +153,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'disclaimer',
@@ -167,7 +164,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'thankyou',
@@ -175,7 +171,6 @@ export const CREDITS_SECTIONS = [
   },
   {
     type: 'separator',
-    lines: [],
   },
   {
     type: 'quote',

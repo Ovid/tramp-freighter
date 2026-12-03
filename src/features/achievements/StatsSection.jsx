@@ -52,15 +52,16 @@ function capitalize(str) {
 /**
  * Human-readable labels for danger flag keys.
  */
-const DANGER_FLAG_LABELS = {
-  piratesFought: 'Pirates Fought',
-  piratesNegotiated: 'Pirates Negotiated',
-  civiliansSaved: 'Civilians Saved',
-  civiliansLooted: 'Civilians Looted',
-  inspectionsPassed: 'Inspections Passed',
-  inspectionsBribed: 'Inspections Bribed',
-  inspectionsFled: 'Inspections Fled',
-};
+/** @type {Array<[keyof import('@game/state/game-state').DangerFlags, string]>} */
+const DANGER_FLAG_LABELS = [
+  ['piratesFought', 'Pirates Fought'],
+  ['piratesNegotiated', 'Pirates Negotiated'],
+  ['civiliansSaved', 'Civilians Saved'],
+  ['civiliansLooted', 'Civilians Looted'],
+  ['inspectionsPassed', 'Inspections Passed'],
+  ['inspectionsBribed', 'Inspections Bribed'],
+  ['inspectionsFled', 'Inspections Fled'],
+];
 
 /**
  * StatsSection displays the player's reputation, gameplay counters,
@@ -142,7 +143,7 @@ export function StatsSection() {
 
       <div className="stats-group">
         <h3 className="stats-group-title">Danger History</h3>
-        {Object.entries(DANGER_FLAG_LABELS).map(([key, label]) => (
+        {DANGER_FLAG_LABELS.map(([key, label]) => (
           <div className="stat-row" key={key}>
             <span className="stat-label">{label}</span>
             <span className="stat-value">{snapshot.dangerFlags[key] ?? 0}</span>

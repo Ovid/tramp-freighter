@@ -53,13 +53,16 @@ export const NEWS_SNIPPETS = [
   NEWS_SIGN_OFF,
 ];
 
+/** @typedef {import('@game/state/game-state').NarrativeStep} NewsStep */
+
 /**
  * Builds a broadcast of distinct snippets as a chain of steps. "Keep
  * listening." carries the next step inline as `nextEvent`, so the panel can
  * play a chain that exists only for this broadcast.
  *
  * @param {import('@game/utils/seeded-random.js').SeededRandom} rng
- * @returns {Object} Content for the first step
+ * @returns {import('@game/state/game-state').NarrativeContent} Content for
+ *   the first step
  */
 export function buildNewsBroadcast(rng) {
   const pool = [...NEWS_SNIPPETS];
@@ -91,6 +94,9 @@ export function buildNewsBroadcast(rng) {
         choices,
       },
     };
-  }, /** @type {Object | null} */ (null));
+  }, /** @type {NewsStep | null} */ (null));
+  if (!first) {
+    throw new Error('A news broadcast needs at least one snippet');
+  }
   return first.content;
 }

@@ -5,6 +5,13 @@ import { getLuckyNegateChance } from '@game/utils/ship-effects.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * @typedef {Object} MechanicalFailure
+ * @property {'hull_breach'|'engine_failure'|'life_support'} type
+ * @property {number} severity - The failing system's condition
+ * @property {boolean} [luckyNegated] - The ship's luck undid it
+ */
+
+/**
  * MechanicalFailureManager - Handles ship system failure checks and repairs
  *
  * Extracted from DangerManager. Checks for and resolves mechanical failures:
@@ -22,8 +29,7 @@ export class MechanicalFailureManager extends BaseManager {
    * ship's luck undoes is still returned, marked luckyNegated, so the player
    * sees the near miss.
    *
-   * @returns {Object|null} Failure object with type, severity and maybe
-   *   luckyNegated, or null if no failure
+   * @returns {MechanicalFailure|null} The failure, or null if none
    */
   checkMechanicalFailure() {
     const rng = new SeededRandom(
@@ -51,7 +57,7 @@ export class MechanicalFailureManager extends BaseManager {
 
   /**
    * @param {number} seededRng - The failure check's roll
-   * @returns {Object|null} Failure object with type and severity, or null
+   * @returns {MechanicalFailure|null} The failure, or null if none
    */
   _rollFailure(seededRng) {
     const ship = this.capabilities.getShipCondition();
@@ -93,7 +99,7 @@ export class MechanicalFailureManager extends BaseManager {
    *
    * @param {string} failureType - Type of failure
    * @param {string|null} choice - Repair choice
-   * @returns {{valid: boolean, reason: string|null}}
+   * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateMechanicalFailureChoice(failureType, choice) {
     // The check is seeded by day and system, and nothing it reads moves
@@ -124,7 +130,7 @@ export class MechanicalFailureManager extends BaseManager {
    * @param {string|null} choice - Repair choice (null for immediate
    *   consequences, 'lucky' for a failure checkMechanicalFailure marked
    *   luckyNegated)
-   * @returns {Object} Failure resolution outcome with success, costs, and
+   * @returns Failure resolution outcome with success, costs, and
    *   description; or { refused: true, reason } when the check refuses
    *   `choice`, with nothing changed
    */
@@ -134,7 +140,10 @@ export class MechanicalFailureManager extends BaseManager {
       choice
     );
     if (!validation.valid) {
-      return { refused: true, reason: validation.reason };
+      return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
+        refused: true,
+        reason: validation.reason,
+      });
     }
     if (choice === 'lucky') {
       return {
@@ -166,7 +175,7 @@ export class MechanicalFailureManager extends BaseManager {
   /**
    * Resolve hull breach failure
    *
-   * @returns {Object} Hull breach outcome
+   * @returns Hull breach outcome
    */
   resolveHullBreach() {
     return {
@@ -184,9 +193,9 @@ export class MechanicalFailureManager extends BaseManager {
   /**
    * Resolve engine failure with repair choice
    *
-   * @param {string} choice - Repair choice ('emergency_restart', 'call_for_help', 'jury_rig')
+   * @param {string|null} choice - Repair choice ('emergency_restart', 'call_for_help', 'jury_rig')
    * @param {number} rng - Random number (0-1) for success determination
-   * @returns {Object} Engine failure resolution outcome
+   * @returns Engine failure resolution outcome
    */
   resolveEngineFailure(choice, rng) {
     switch (choice) {
@@ -205,7 +214,7 @@ export class MechanicalFailureManager extends BaseManager {
    * Resolve emergency restart repair option
    *
    * @param {number} rng - Random number (0-1) for success determination
-   * @returns {Object} Emergency restart outcome
+   * @returns Emergency restart outcome
    */
   resolveEmergencyRestart(rng) {
     const success =
@@ -237,7 +246,7 @@ export class MechanicalFailureManager extends BaseManager {
   /**
    * Resolve call for help repair option
    *
-   * @returns {Object} Call for help outcome
+   * @returns Call for help outcome
    */
   resolveCallForHelp() {
     return {
@@ -256,7 +265,7 @@ export class MechanicalFailureManager extends BaseManager {
    * Resolve jury-rig repair option
    *
    * @param {number} rng - Random number (0-1) for success determination
-   * @returns {Object} Jury-rig outcome
+   * @returns Jury-rig outcome
    */
   resolveJuryRig(rng) {
     const success = rng < FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE;
@@ -287,7 +296,7 @@ export class MechanicalFailureManager extends BaseManager {
   /**
    * Resolve life support emergency
    *
-   * @returns {Object} Life support emergency outcome
+   * @returns Life support emergency outcome
    */
   resolveLifeSupportEmergency() {
     return {

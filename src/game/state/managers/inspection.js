@@ -25,7 +25,7 @@ export class InspectionManager extends BaseManager {
    * bribe has a cost the player must be able to pay up front.
    *
    * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
-   * @returns {{valid: boolean, reason: string|null}}
+   * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateInspectionChoice(choice) {
     if (
@@ -41,14 +41,17 @@ export class InspectionManager extends BaseManager {
    * Resolve an inspection choice and return the outcome
    *
    * @param {string} choice - Inspection choice ('cooperate', 'bribe', 'flee')
-   * @returns {Object} Inspection outcome with success, costs, rewards, and
+   * @returns Inspection outcome with success, costs, rewards, and
    *   description; or { refused: true, reason } when the check refuses
    *   `choice`, with nothing changed
    */
   resolveInspection(choice) {
     const validation = this.validateInspectionChoice(choice);
     if (!validation.valid) {
-      return { refused: true, reason: validation.reason };
+      return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
+        refused: true,
+        reason: validation.reason,
+      });
     }
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
@@ -85,7 +88,7 @@ export class InspectionManager extends BaseManager {
    * and imposing fines. Hidden cargo may be discovered based on security level.
    *
    * @param {number} rng - Random number (0-1) for hidden cargo discovery
-   * @returns {Object} Inspection outcome
+   * @returns Inspection outcome
    */
   resolveInspectionCooperate(rng) {
     let totalFine = 0;
@@ -120,7 +123,12 @@ export class InspectionManager extends BaseManager {
       ) {
         securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
       } else {
-        securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];
+        securityMultiplier =
+          INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[
+            /** @type {keyof typeof INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS} */ (
+              zone
+            )
+          ];
       }
 
       const discoveryChance =
@@ -156,6 +164,7 @@ export class InspectionManager extends BaseManager {
         'Inspection complete. Everything checks out. The inspector nods approvingly.';
     }
 
+    /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: Record<string, number>}, description: string}} */
     const outcome = {
       success: true,
       costs: {
@@ -191,7 +200,7 @@ export class InspectionManager extends BaseManager {
    * Failure: Pay bribe cost + additional fine, confiscate goods
    *
    * @param {number} rng - Random number (0-1) for bribery success
-   * @returns {Object} Inspection outcome
+   * @returns Inspection outcome
    */
   resolveInspectionBribe(rng) {
     const success = rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE;
@@ -208,6 +217,7 @@ export class InspectionManager extends BaseManager {
         'Bribery attempt failed. Inspector imposed additional penalties.';
     }
 
+    /** @type {{credits: number, isFine?: boolean}} */
     const costs = { credits: totalCost };
     if (!success) {
       costs.isFine = true;
@@ -231,7 +241,7 @@ export class InspectionManager extends BaseManager {
    * Applies fuel and hull costs from an emergency burn, plus authority
    * reputation penalties.
    *
-   * @returns {Object} Inspection outcome
+   * @returns Inspection outcome
    */
   resolveInspectionFlee() {
     return {
