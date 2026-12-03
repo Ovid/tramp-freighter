@@ -61,7 +61,8 @@ export function AchievementsList() {
                       {achievement.name}
                     </span>
                     <span className="achievement-progress-text">
-                      {achievement.current}/{achievement.target}
+                      {achievement.current.toLocaleString()}/
+                      {achievement.target.toLocaleString()}
                     </span>
                   </div>
                   <div className="achievement-description">

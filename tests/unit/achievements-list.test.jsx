@@ -66,6 +66,20 @@ describe('AchievementsList', () => {
     expect(screen.getByText('3/5')).toBeDefined();
   });
 
+  it('groups digits in large progress counts', () => {
+    mockGSM.getAchievementProgress.mockReturnValue([
+      buildAchievement({
+        category: 'trading',
+        current: 50050,
+        target: 5000000,
+      }),
+    ]);
+    render(<AchievementsList />);
+
+    const expected = `${(50050).toLocaleString()}/${(5000000).toLocaleString()}`;
+    expect(screen.getByText(expected)).toBeDefined();
+  });
+
   it('shows checkmark for unlocked achievements', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
       buildAchievement({ id: 'e1', name: 'Done', unlocked: true }),
