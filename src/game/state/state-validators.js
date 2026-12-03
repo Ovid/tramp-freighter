@@ -877,17 +877,20 @@ export function addStateDefaults(state, systemData) {
         state.world.marketConditions || {}
       );
     /** @type {Record<string, number>} */
-    const currentPrices = { ...savedPrices };
+    const currentPrices = {};
 
     for (const goodType of COMMODITY_TYPES) {
-      if (Number.isFinite(currentPrices[goodType])) continue;
-      currentPrices[goodType] = TradingSystem.calculatePrice(
-        goodType,
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
+      const saved = savedPrices[goodType];
+      currentPrices[goodType] =
+        typeof saved === 'number' && Number.isFinite(saved)
+          ? saved
+          : TradingSystem.calculatePrice(
+              goodType,
+              currentSystem,
+              currentDay,
+              activeEvents,
+              marketConditions
+            );
     }
 
     state.world.currentSystemPrices = currentPrices;
