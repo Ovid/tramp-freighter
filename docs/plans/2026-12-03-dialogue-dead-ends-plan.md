@@ -319,11 +319,18 @@ import { SAFE_SYSTEM_NAMES } from './danger-facts.js';
 - `retirement_story`, "What mistakes should I avoid?":
   `next: 'mistakes_to_avoid'`
 
+Keep the zone wording relative, with no odds. Safe systems still have a
+pirate chance (`DANGER_CONFIG.ZONES.safe.pirateChance`), and jumps into them
+skip the danger warning (`SystemPanel.jsx`, `handleJump`), so never call them
+"truly safe". Contested systems have pirates on about one jump in five, and
+the warning dialog shows that number before every contested jump, so never
+say pirates there are rare.
+
 **New nodes** (add after `retirement_story`):
 
 ```js
   routes_to_avoid: {
-    text: `Avoid? Depends how brave you're feeling! Only ${SAFE_SYSTEM_NAMES} are truly safe. Everywhere else within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol is contested - pirates turn up, but not often. Past ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years, that's pirate country. Good money out there, but go in with a full tank and a hold you can afford to lose.`,
+    text: `Avoid? Depends how brave you're feeling! ${SAFE_SYSTEM_NAMES} are about as safe as it gets - pirates rarely bother them. Everywhere else within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol is contested, and pirates there are common enough that you plan for them. Past ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years, that's pirate country. Good money out there, but go in with a full tank and a hold you can afford to lose.`,
     choices: [
       {
         text: "I'll keep close to home for now.",
@@ -473,6 +480,14 @@ These are the facts, from `DangerManager.calculatePirateEncounterChance`
 - **Engine:** one below `POOR_CONDITION_THRESHOLD` raises the odds.
 - **Illegal cargo:** illegal job cargo raises the odds.
 - **Hull:** it does **not** change the odds. Don't add a line about it.
+- **Outlaw standing:** a positive outlaw reputation lowers the odds. Say so.
+- **Authority standing:** the code raises the odds for players the
+  authorities trust, but the comment on `AUTHORITY_PIRATE_INCREASE_SCALE`
+  says the reverse was intended. Which one is right is an open question in
+  `docs/backlog.md` ("Authority standing raises pirate odds"). Say nothing
+  about it, so the answer stays true whichever way that is decided.
+- **Zones:** the same relative wording as Vasquez. No "truly safe", and no
+  suggestion that contested lanes are quiet.
 
 **Imports:**
 
@@ -499,7 +514,7 @@ there.": `next: 'threats_out_there'`
 
 ```js
   threats_out_there: {
-    text: `Then listen carefully. Pirates choose their prey; they do not stumble on it. Only ${SAFE_SYSTEM_NAMES} are truly safe. Within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol, the lanes are contested. Beyond that, they belong to the pirates. They read manifests, too: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And illegal cargo... they always seem to know.`,
+    text: `Then listen carefully. Pirates choose their prey; they do not stumble on it. ${SAFE_SYSTEM_NAMES} are the safest lanes, though not even they are certain. Within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol, the lanes are contested, and pirates hunt them often. Beyond that, they belong to the pirates. They read manifests, too: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And illegal cargo... they always seem to know. Of course, those who run with outlaws find the lanes friendlier.`,
     choices: [
       {
         text: 'Then I know what to watch for.',

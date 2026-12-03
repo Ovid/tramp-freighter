@@ -66,13 +66,13 @@ advice matches how the game actually works.
 
 | Choice | Answer grounded in |
 |---|---|
-| Vasquez: routes to avoid | Only Sol, Alpha Centauri and Barnard's Star are safe (`DANGER_CONFIG.ZONES.safe.systems`); everything else within `DANGER_CONFIG.ZONES.dangerous.distanceThreshold` LY of Sol is contested, and beyond it is pirate country |
+| Vasquez: routes to avoid | Sol, Alpha Centauri and Barnard's Star are the safest (`DANGER_CONFIG.ZONES.safe.systems`), though pirates still turn up there; everything else within `DANGER_CONFIG.ZONES.dangerous.distanceThreshold` LY of Sol is contested, with pirates common enough to plan for, and beyond it is pirate country. Relative wording only: never "truly safe", never "rare" for contested space, whose odds the jump warning shows |
 | Vasquez: profitable routes | Fuel per jump against the margin; repeated runs saturate the market |
 | Vasquez: mistakes to avoid | Low fuel, skipped repairs, high-value cargo in dangerous space |
 | Rusty: what to watch for | The thresholds below which jumps can go wrong (`FAILURE_CONFIG.HULL_BREACH`, `ENGINE_FAILURE` and `LIFE_SUPPORT`, each `.CONDITION_THRESHOLD`, applied in `mechanical-failure.js`). Not `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS`: its life support value is 20, but emergencies start below 30 |
 | Zara: market intel | Visit systems yourself, or use the intelligence broker; data goes stale after `INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE` days |
 | Zara: price crashes | Markets recover by `ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR` each day: wait, or sell elsewhere |
-| Whisper: threats | What raises pirate odds (`DANGER_CONFIG`, applied in `DangerManager.calculatePirateEncounterChance`): the zone, as for Vasquez; cargo worth at least `CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD`, and more at `HIGH_VALUE_THRESHOLD` (the higher multiplier replaces the lower); an engine below `ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD`; illegal job cargo. Not hull, which doesn't affect the odds, and not `THREAT_LEVEL_CONFIG`, which only sets the encounter's label and portrait |
+| Whisper: threats | What raises pirate odds (`DANGER_CONFIG`, applied in `DangerManager.calculatePirateEncounterChance`): the zone, as for Vasquez; cargo worth at least `CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD`, and more at `HIGH_VALUE_THRESHOLD` (the higher multiplier replaces the lower); an engine below `ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD`; illegal job cargo; and, lowering them, outlaw standing. Not authority standing, whose effect on pirate odds is an open question in the backlog. Not hull, which doesn't affect the odds, and not `THREAT_LEVEL_CONFIG`, which only sets the encounter's label and portrait |
 | Wei: story (`honest_work`) | A deflection: maybe when she knows you better. Her lost-ship backstory needs `REPUTATION_BOUNDS.FRIENDLY_MIN` and `honest_work` doesn't, so it must not tell it |
 | Wei: advice (`backstory_2`) | Advice drawn from her mistake: check who you're dealing with, and don't stake everything on one run |
 | Wei: drive systems | A vague tease; this choice comes before the player meets Tanaka |

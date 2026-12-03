@@ -1152,6 +1152,29 @@ In `src/game/constants.js`:
 
 Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
 
+## Authority standing raises pirate odds
+
+`calculatePirateEncounterChance` (`src/game/state/managers/danger.js`)
+multiplies the pirate chance by `1 + (authorityRep / 100) *
+AUTHORITY_PIRATE_INCREASE_SCALE`, with the scale at `0.2`. So +100 authority
+gives 1.2x pirate odds, and -100 gives 0.8x. The comments on the scale in
+`DANGER_CONFIG.FACTION_REPUTATION_SCALES` (`src/game/constants.js`) say the
+reverse: "Low authority reputation increases pirate encounters (less patrol
+protection)" and "+100 authority = 0.8x pirate chance". The only test
+(`tests/property/encounter-probability-modifiers.property.test.js`) copies
+the formula, so it can't say which was meant.
+
+Decide which is intended. If it's the comment, flip the sign (or the scale)
+and fix the test. If it's the code, fix the comments. Either way, the
+balance between faction paths changes. As the code stands, a clean record
+costs the player more pirates. Outlaw standing has no penalty of its own:
+its cost is the authority reputation lost by the actions that earn it.
+
+Whisper's threat answer (dialogue dead-ends work) says nothing about
+authority standing until this is decided.
+
+Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-plan.md`.
+
 ## Hand-written fraction-to-percent conversions
 
 About 14 places convert a fraction to a display percentage with an inline
