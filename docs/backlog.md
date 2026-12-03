@@ -1135,3 +1135,14 @@ unmapped ones, but broke the 13 `(...args) => this.emit(...args)` capability
 wrappers in `game-coordinator.js` and the call at `:915`.
 
 Found during pushback on `docs/plans/2026-12-03-linting-plan.md`.
+
+## Font-size CSS lint skips CSS under src/
+
+`scripts/lint-css-font-sizes.sh` greps only `css/`, while
+`scripts/lint-css-z-index.sh` scans `css/` and `src/`. CSS under `src/`
+(today `src/features/endgame/endgame.css`) is never checked for small px
+font-sizes. Nothing violates today: its 28px and 32px are both allowed.
+
+Possible fix: scan `css/ src/` with `--include='*.css'`, as the z-index script does.
+
+Found by `/agentic-review` on `ovid/linting` (paad backlog id `6d0fb85f`).
