@@ -1117,3 +1117,43 @@ Possible fix: scope the inspection rules under `.inspection-panel` (or
 whatever the panel's root class is).
 
 Found during UAT of `ovid/backlog` on 2026-12-03.
+
+## Intel Offer copy promises effects the resolver never applies
+
+Adds to "The pirate Intel Offer option can never appear". If the option is
+ever reached, `NegotiationPanel.jsx` (~lines 308-326) promises "+15% threat"
+on failure and "-10 authorities if discovered later". `resolveIntelOffer`
+(`negotiation.js` ~258-274) applies -10 authorities at once on failure,
+never applies `SUSPICIOUS_STRENGTH_INCREASE`, and returns no `escalate` flag,
+so a failed offer ends the encounter with no other cost. There is no
+later-discovery mechanism, and `SUCCESS_REP_PENALTY` is used on the failure
+branch, against its name and comment. Fix together with the reachability
+entry.
+
+Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+
+## Inspection severity treats any cargo as restricted
+
+`determineInspectionSeverity` (`src/game/utils/danger-utils.js` ~line 111)
+sets `hasRestrictedGoods = gameState.ship.cargo.length > 0`, so any cargo plus
+a hidden compartment shows a "thorough" inspection. Severity is display-only
+(`inspection.js` never reads it), so this mislabels the panel and changes no
+outcome.
+
+Possible fix: use `countRestrictedGoods` for the zone and system.
+
+Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+
+## Black-market sale code is dead
+
+`TradingManager.calculateSellPrice` and `canSellGood` (`trading.js` ~600-643)
+are called only from tests. `RESTRICTED_GOODS_CONFIG.BLACK_MARKET_MULTIPLIER`
+and `CONFISCATION_RISK` (`constants.js` ~1740-1745) are never read. Live sales
+(`sellGood` → `getStackSalePrice`) use the plain market price, so restricted
+goods carry only risk (inspection odds, fines) and no premium.
+`calculateSellPrice` also returns an unrounded float (`basePrice * 1.5`).
+
+Possible fix: wire it into the sell path (see the reputation-balance design)
+or delete it.
+
+Found during rethink of the customs/pirate reputation balance, 2026-12-03.

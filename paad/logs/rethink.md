@@ -837,3 +837,19 @@ the brief unchecked, and it was wrong in three more places.
 - A trailing comment in `constants.js` is a claim, not the system. Before quoting which systems a list holds, look the ids up in `star-data.js`.
 - Before stating a rule's comparison or how its multipliers combine, read the function that applies it, not the constant that feeds it.
 - Before telling a player that a stat "makes X tougher", trace which code reads that stat. If only the UI reads it, it is cosmetic.
+
+## 2026-12-03: faction reputation balance (customs vs pirates brainstorm)
+
+**Verdict:** Wrong reason, plus Lucky. Recommending a money payoff for outlaw standing still holds, but two stated facts were false and most of the premises were unchecked.
+
+- "Outlaw standing above +50 makes pirates tougher" was false. The threat tier is display-only, and this log already said so in the previous entry. I didn't read the log first.
+- "Only a discovered intel deal moves both reputations" was false. Intel success gives only +3 outlaws, and the option is unreachable anyway. The only event that moves both at once is hidden cargo being found (+5 outlaws, -20 authorities).
+- "Restricted goods are the high-profit path" was unchecked and false in live play. The black-market price code is dead, so contraband is pure risk. The only illegal premium is mission pay.
+- Unchecked but true: outlaw standing has no mechanical payoff beyond pirate odds, and authority's only other payoff is flavour dialogue. Zones exist and the multipliers already scale with zone base odds.
+
+**Guidance for future sessions:**
+
+- Read this log before making claims about the danger system. The same mistake recurs.
+- Before claiming a game value "does X", trace its readers in `src/game`, not just its producer. Encounter fields like `threatLevel` and `severity` are UI-only.
+- Before calling something "the profitable path", find the live call path for the price. Config and manager methods can be dead code reachable only from tests.
+- Before saying two stats are independent, enumerate every `modifyFactionRep` and `rewards.factionRep` producer, including mission-generator reward and penalty data.
