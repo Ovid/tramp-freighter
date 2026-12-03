@@ -418,7 +418,7 @@ function ConnectedSystems({
 
             const days = `${system.jumpTime} day${system.jumpTime !== 1 ? 's' : ''}`;
             const fuelPercent = Math.round(system.fuelCost);
-            const hasEvent = destinationEventType && timeLeft;
+            const hasEvent = destinationEvent && destinationEventType && timeLeft;
             const ids = `${idPrefix}-${system.id}`;
 
             // Name the button by system only; the stats and any event become

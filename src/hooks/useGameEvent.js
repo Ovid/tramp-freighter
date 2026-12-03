@@ -114,8 +114,8 @@ function readCurrent(game, eventName) {
 }
 
 /**
- * @param {any} a
- * @param {any} b
+ * @param {unknown} a
+ * @param {unknown} b
  * @returns {boolean} True if a and b are identical or hold identical top-level entries
  */
 function shallowEqual(a, b) {
@@ -132,7 +132,7 @@ function shallowEqual(a, b) {
   const keys = Object.keys(a);
   return (
     keys.length === Object.keys(b).length &&
-    keys.every((key) => Object.is(a[key], b[key]))
+    keys.every((key) => Object.is(Reflect.get(a, key), Reflect.get(b, key)))
   );
 }
 

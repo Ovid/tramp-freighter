@@ -322,7 +322,9 @@ export function selectChoice(
   }
 
   // Get current dialogue node
-  const currentNode = dialogueTree[currentNodeId];
+  // An active dialogue with no node falls through to the unknown-node throw
+  const currentNode =
+    currentNodeId === null ? undefined : dialogueTree[currentNodeId];
   if (!currentNode) {
     throw new Error(
       `Unknown dialogue node: ${currentNodeId} for NPC: ${npcId}`

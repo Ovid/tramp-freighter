@@ -567,7 +567,7 @@
 /**
  * @typedef {Object} EncounterTriggerCapabilities
  *
- * @property {() => import('@game/state/game-state').GameState} getState
+ * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
@@ -639,7 +639,7 @@
  * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
  * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
  *   Returns: { stats: state.stats }, which updateStats writes through
- * @property {() => import('@game/state/game-state').GameState} getState
+ * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(): number} getFuelCapacity
  *   Delegates to ShipManager
@@ -650,7 +650,7 @@
 /**
  * @typedef {Object} SaveLoadManagerCapabilities
  *
- * @property {() => import('@game/state/game-state').GameState} getState
+ * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator

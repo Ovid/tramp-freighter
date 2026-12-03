@@ -68,7 +68,7 @@ export class DistressManager extends BaseManager {
   /**
    * Resolve a distress call encounter choice and return the outcome
    *
-   * @param {Object} distressCall - The distress call encounter object
+   * @param {import('@game/state/game-state').DistressCall} distressCall - The distress call encounter object
    * @param {string} choice - Distress call choice ('respond', 'ignore', 'loot')
    * @returns Distress call outcome with success, costs, rewards, and
    *   description; or { refused: true, reason } when the check refuses

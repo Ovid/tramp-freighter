@@ -94,7 +94,7 @@ export class DialogueManager extends BaseManager {
    * Returns a copy of the current dialogue state including active status,
    * current NPC, node, and display information.
    *
-   * @returns {Object} Current dialogue state
+   * @returns {import('@game/state/game-state').DialogueState} Current dialogue state
    */
   getDialogueState() {
     const dialogue = this.capabilities.getOwnState();
@@ -125,7 +125,7 @@ export class DialogueManager extends BaseManager {
    *
    * @param {string} npcId - NPC identifier
    * @param {string} nodeId - Dialogue node identifier (defaults to 'greeting')
-   * @returns {Object} Dialogue display object with text, choices, and NPC info
+   * @returns {import('@game/game-dialogue.js').DialogueDisplay} Dialogue display object with text, choices, and NPC info
    */
   startDialogue(npcId, nodeId = 'greeting') {
     const dialogueDisplay = showDialogue(

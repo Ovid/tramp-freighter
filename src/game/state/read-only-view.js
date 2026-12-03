@@ -36,9 +36,10 @@ const handler = {
  * on the raw state. A view passed in is returned as is. A value under a
  * frozen property is returned raw.
  *
- * @param {*} obj - State object (the root or any part of it); anything that
+ * @template T
+ * @param {T} obj - State object (the root or any part of it); anything that
  *   is not an object is returned as is
- * @returns {*} Read-only proxy over obj
+ * @returns {T} Read-only proxy over obj
  */
 export function readOnlyView(obj) {
   if (obj === null || typeof obj !== 'object' || isView.has(obj)) return obj;
@@ -55,9 +56,10 @@ export function readOnlyView(obj) {
  * Returns obj with only `keys` read-only: reading one gives a read-only view,
  * and writing or deleting one throws. Every other key stays writable.
  *
- * @param {Object} obj - State object part of which belongs to another owner
+ * @template {object} T
+ * @param {T} obj - State object part of which belongs to another owner
  * @param {ReadonlyArray<string | symbol>} keys - Top-level keys the holder may read but not write
- * @returns {Object} Proxy over obj
+ * @returns {T} Proxy over obj
  */
 export function readOnlyKeys(obj, keys) {
   return new Proxy(obj, {

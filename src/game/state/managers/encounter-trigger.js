@@ -64,6 +64,18 @@ export class EncounterTriggerManager extends BaseManager {
   }
 
   /**
+   * State for steps reached only through an entry point that has already
+   * returned when no game is loaded.
+   *
+   * @returns {import('@game/state/game-state').GameState}
+   */
+  requireState() {
+    const state = this.capabilities.getState();
+    if (!state) throw new Error('Encounter check with no game loaded');
+    return state;
+  }
+
+  /**
    * Suppresses time-triggered checks until endJump, so the time a jump takes
    * is checked once, at the destination, by completeJump.
    */
@@ -165,7 +177,7 @@ export class EncounterTriggerManager extends BaseManager {
    * @returns {EventDefinition|null}
    */
   check(eventType, context) {
-    const state = this.capabilities.getState();
+    const state = this.requireState();
     const day = Math.floor(state.player.daysElapsed);
     const rng = new SeededRandom(
       `event-${eventType}-${day}-${state.player.currentSystem}`
@@ -236,7 +248,7 @@ export class EncounterTriggerManager extends BaseManager {
    * @returns {import('@game/state/game-state').EncounterData|null}
    */
   generateEncounter(event, context) {
-    const state = this.capabilities.getState();
+    const state = this.requireState();
     const systemId = context.system;
     const day = Math.floor(state.player.daysElapsed);
 
@@ -295,7 +307,7 @@ export class EncounterTriggerManager extends BaseManager {
     let emitted = { ...event };
     if (typeof event.generateContent === 'function') {
       const dynamicContent = event.generateContent(
-        this.capabilities.getState(),
+        this.requireState(),
         this.capabilities.starData
       );
       emitted = {
@@ -313,7 +325,7 @@ export class EncounterTriggerManager extends BaseManager {
     if (event.category !== 'narrative') {
       throw new Error(`${event.id} is not a narrative event`);
     }
-    const { fired } = this.capabilities.getState().world.narrativeEvents;
+    const { fired } = this.requireState().world.narrativeEvents;
     if (event.once && fired.includes(event.id)) return;
     this.emitNarrative(event);
   }

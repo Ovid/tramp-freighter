@@ -125,6 +125,8 @@ export class GameCoordinator {
     // Managers that read the whole state get this view, never the root, so a
     // write must go through the slice's owner, which emits and marks dirty.
     const readState = () => readOnlyView(this.state);
+    // For managers that only run during a game: no state there is a bug
+    const requireView = () => readOnlyView(this.requireState());
 
     // Initialize managers
     this.eventSystemManager = new EventSystemManager();
@@ -147,8 +149,8 @@ export class GameCoordinator {
         this.requireState().ship.cargo = value;
       },
       getShipCargoCapacity: () => this.requireState().ship.cargoCapacity,
-      getPlayer: () => readState().player,
-      getShip: () => readState().ship,
+      getPlayer: () => requireView().player,
+      getShip: () => requireView().ship,
       getActiveMissions: () => this.requireState().missions?.active,
       getOwnState: () => ({ stats: this.requireState().stats }),
       getState: readState,
@@ -256,7 +258,7 @@ export class GameCoordinator {
           source
         ),
       checkAchievements: () => this.achievementsManager.checkAchievements(),
-      getShip: () => readState().ship,
+      getShip: () => requireView().ship,
       calculateShipCapabilities: () => this.calculateShipCapabilities(),
       applyQuirkModifiers: (...args) => this.applyQuirkModifiers(...args),
       // Read at call time: some callers attach navigationSystem after construction
@@ -367,7 +369,7 @@ export class GameCoordinator {
       starData: this.starData,
     });
     this.infoBrokerManager = new InfoBrokerManager({
-      getState: readState,
+      getState: requireView,
       getPriceKnowledge: () => this.requireState().world.priceKnowledge,
       getCredits: () => this.requireState().player.credits,
       updateCredits: (value) => this.stateManager.updateCredits(value),
@@ -510,7 +512,7 @@ export class GameCoordinator {
     });
     this.eventEngineManager = new EventEngineManager({
       getOwnState: () => this.requireState().world.narrativeEvents,
-      getState: readState,
+      getState: requireView,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
     });
     this.questManager = new QuestManager({
@@ -565,7 +567,7 @@ export class GameCoordinator {
     // Routed through the facade, not the managers, so an outcome goes through
     // the same entry points as every other caller.
     this.outcomeManager = new OutcomeManager({
-      getState: readState,
+      getState: requireView,
       updateFuel: (...args) => this.updateFuel(...args),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
       updateCredits: (...args) => this.updateCredits(...args),

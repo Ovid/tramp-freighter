@@ -85,7 +85,7 @@ export class NavigationSystem {
    *
    * @param {number} distance - Distance in light years
    * @param {number} engineCondition - Engine condition percentage (0-100)
-   * @param {Function|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @returns {number} Fuel cost as percentage
@@ -281,7 +281,7 @@ export class NavigationSystem {
    * @param {number} targetSystemId - Target system ID
    * @param {number} currentFuel - Current fuel percentage
    * @param {number} engineCondition - Engine condition percentage (0-100), optional for backward compatibility
-   * @param {Function|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
+   * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
    * @param {import('@game/state/game-state').ShipCondition|null} shipCondition - Ship condition with hull, engine, lifeSupport fields (optional)
