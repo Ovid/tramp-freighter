@@ -853,8 +853,10 @@ export function addStateDefaults(state, systemData) {
     state.world.marketConditions = {};
   }
 
-  // Initialize current system prices if missing (snapshot prices at current location)
-  if (!state.world.currentSystemPrices) {
+  // Price any commodity the snapshot lacks: the trade panel and the buy and
+  // sell paths read a price for every one.
+  const savedPrices = state.world.currentSystemPrices ?? {};
+  if (COMMODITY_TYPES.some((good) => !Number.isFinite(savedPrices[good]))) {
     const currentSystemId = state.player.currentSystem;
     const currentSystem = systemData.find((s) => s.id === currentSystemId);
 
@@ -875,9 +877,10 @@ export function addStateDefaults(state, systemData) {
         state.world.marketConditions || {}
       );
     /** @type {Record<string, number>} */
-    const currentPrices = {};
+    const currentPrices = { ...savedPrices };
 
     for (const goodType of COMMODITY_TYPES) {
+      if (Number.isFinite(currentPrices[goodType])) continue;
       currentPrices[goodType] = TradingSystem.calculatePrice(
         goodType,
         currentSystem,

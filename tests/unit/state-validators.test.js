@@ -14,6 +14,7 @@ import {
 } from '../../src/game/state/state-validators.js';
 import { createRealGame } from '../test-utils.js';
 import {
+  COMMODITY_TYPES,
   NEW_GAME_DEFAULTS,
   SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
@@ -391,6 +392,19 @@ describe('State Validators Module', () => {
         autoRotationSpeed: null,
         restrictedExplained: false,
       });
+    });
+
+    // The trade panel and the buy and sell paths read a price for every
+    // commodity, so one missing price would crash the panel or charge NaN.
+    it('prices commodities missing from a partial current-price snapshot', () => {
+      partialState.world.currentSystemPrices = { grain: 123 };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.world.currentSystemPrices.grain).toBe(123);
+      for (const good of COMMODITY_TYPES) {
+        expect(
+          Number.isFinite(normalized.world.currentSystemPrices[good])
+        ).toBe(true);
+      }
     });
 
     // The quest manager writes into data without a guard
