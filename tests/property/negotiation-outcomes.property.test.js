@@ -88,7 +88,15 @@ describe('Negotiation Outcomes Property Tests', () => {
           switch (choice) {
             case 'counter_proposal': {
               // Counter-proposal: 60% base chance + karma modifier
-              const hasCounterCargo = cargo.some((item) => item.qty > 0);
+              const hasCounterCargo = cargo.some(
+                (item) =>
+                  Math.floor(
+                    (item.qty *
+                      NEGOTIATION_CONFIG.COUNTER_PROPOSAL
+                        .SUCCESS_CARGO_PERCENT) /
+                      100
+                  ) > 0
+              );
               if (outcome.success) {
                 if (hasCounterCargo) {
                   expect(outcome.costs).toHaveProperty(
@@ -132,7 +140,12 @@ describe('Negotiation Outcomes Property Tests', () => {
             }
 
             case 'accept_demand': {
-              const hasAcceptCargo = cargo.some((item) => item.qty > 0);
+              // Pirates take cargo only when their share of a stack rounds
+              // to at least one unit
+              const hasAcceptCargo = cargo.some(
+                (item) =>
+                  Math.floor((item.qty * encounter.demandPercent) / 100) > 0
+              );
               if (hasAcceptCargo) {
                 expect(outcome.success).toBe(true);
                 expect(outcome.costs).toHaveProperty(

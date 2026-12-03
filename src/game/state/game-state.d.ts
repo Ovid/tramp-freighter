@@ -535,6 +535,8 @@ export interface OutcomeCosts {
   isFine?: boolean;
   cargoLoss?: boolean;
   cargoPercent?: number;
+  /** Lets cargoPercent take job cargo too; only choices the player makes set it */
+  includeJobCargo?: boolean;
   hiddenCargoConfiscated?: boolean;
   restrictedGoodsConfiscated?: boolean;
   days?: number;

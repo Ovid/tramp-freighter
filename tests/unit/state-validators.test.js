@@ -12,7 +12,7 @@ import {
   applyMigrations,
   addStateDefaults,
 } from '../../src/game/state/state-validators.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, createTestGame } from '../test-utils.js';
 import {
   COMMODITY_TYPES,
   NEW_GAME_DEFAULTS,
@@ -349,6 +349,48 @@ describe('State Validators Module', () => {
   });
 
   describe('addStateDefaults', () => {
+    describe('short jobs in old saves', () => {
+      const loadWith = ({ cargo, hiddenCargo = [], quantity = 7 }) => {
+        const state = JSON.parse(JSON.stringify(createTestGame().state));
+        state.ship.cargo = cargo;
+        state.ship.hiddenCargo = hiddenCargo;
+        state.missions.active = [
+          {
+            id: 'job_1',
+            type: 'delivery',
+            title: 'Crates',
+            missionCargo: { good: 'unmarked_crates', quantity },
+            requirements: { destination: 1, deadline: 10 },
+            rewards: { credits: 200 },
+            penalties: { failure: {} },
+            deadlineDay: 20,
+          },
+        ];
+        return addStateDefaults(state, TEST_STAR_DATA).missions.active[0];
+      };
+      const crates = (qty) => ({
+        good: 'unmarked_crates',
+        qty,
+        buyPrice: 0,
+        missionId: 'job_1',
+      });
+
+      it('lowers a short job to what is aboard, counting the hidden compartment', () => {
+        expect(
+          loadWith({ cargo: [crates(4)], hiddenCargo: [crates(2)] })
+            .missionCargo.quantity
+        ).toBe(6);
+      });
+
+      it('leaves a full job alone', () => {
+        expect(loadWith({ cargo: [crates(7)] }).missionCargo.quantity).toBe(7);
+      });
+
+      it('leaves a job with nothing aboard alone', () => {
+        expect(loadWith({ cargo: [] }).missionCargo.quantity).toBe(7);
+      });
+    });
+
     let partialState;
 
     beforeEach(() => {

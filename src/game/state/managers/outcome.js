@@ -1,4 +1,5 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
+import { percentLossUnits } from '@game/utils/cargo-space.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -133,13 +134,14 @@ export class OutcomeManager extends BaseManager {
     if (costs.cargoLoss === true) {
       caps.updateCargo([]);
     } else if (costs.cargoPercent) {
-      const lossPercent = costs.cargoPercent / 100;
+      const percent = costs.cargoPercent;
       caps.updateCargo(
         state.ship.cargo
-          .map((item) => ({
-            ...item,
-            qty: Math.max(0, item.qty - Math.floor(item.qty * lossPercent)),
-          }))
+          .map((item) =>
+            item.missionId && !costs.includeJobCargo
+              ? item
+              : { ...item, qty: item.qty - percentLossUnits(item.qty, percent) }
+          )
           .filter((item) => item.qty > 0)
       );
     }

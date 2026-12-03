@@ -9,6 +9,7 @@ const HANDLED_COST_FIELDS = [
   'credits',
   'cargoLoss',
   'cargoPercent',
+  'includeJobCargo',
   'days',
   'passengerSatisfaction',
   'kidnappedPassengerId',

@@ -258,3 +258,66 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
     expect(coleSpy).toHaveBeenCalledWith(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
   });
 });
+
+describe('job cargo must be aboard in full', () => {
+  let gsm;
+
+  const job = () => ({
+    id: 'job_1',
+    type: 'delivery',
+    title: 'Crates to Sol',
+    missionCargo: { good: 'unmarked_crates', quantity: 7 },
+    requirements: { destination: gsm.state.player.currentSystem, deadline: 10 },
+    rewards: { credits: 200 },
+    penalties: { failure: {} },
+  });
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    gsm = createTestGame();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('blocks completion when the job is short', () => {
+    gsm.state.missions.active = [job()];
+    gsm.state.ship.cargo = [
+      { good: 'unmarked_crates', qty: 6, buyPrice: 0, missionId: 'job_1' },
+    ];
+
+    expect(
+      gsm.missionManager.completionBlocker(gsm.state.missions.active[0])
+    ).not.toBeNull();
+  });
+
+  it('allows a full job split between the hold and the hidden compartment', () => {
+    gsm.state.missions.active = [job()];
+    gsm.state.ship.cargo = [
+      { good: 'unmarked_crates', qty: 4, buyPrice: 0, missionId: 'job_1' },
+    ];
+    gsm.state.ship.hiddenCargo = [
+      { good: 'unmarked_crates', qty: 3, buyPrice: 0, missionId: 'job_1' },
+    ];
+
+    expect(
+      gsm.missionManager.completionBlocker(gsm.state.missions.active[0])
+    ).toBeNull();
+  });
+
+  it('fails a job Dump Cargo leaves short and lists it', () => {
+    gsm.state.missions.active = [job()];
+    gsm.state.ship.cargo = [
+      { good: 'unmarked_crates', qty: 7, buyPrice: 0, missionId: 'job_1' },
+    ];
+
+    const result = gsm.applyEncounterOutcome({
+      costs: { cargoPercent: 50, includeJobCargo: true },
+    });
+
+    expect(result.failedJobs).toEqual(['Crates to Sol']);
+    expect(gsm.state.missions.active).toHaveLength(0);
+    expect(gsm.state.ship.cargo).toEqual([]);
+  });
+});

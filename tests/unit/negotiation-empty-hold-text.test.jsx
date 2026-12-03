@@ -66,7 +66,7 @@ describe('PirateEncounterPanel with an empty hold', () => {
 
     expect(container.textContent).not.toMatch(/of your cargo as tribute/);
     expect(container.textContent).toContain(
-      'You have no trade cargo, so the pirates are demanding credits.'
+      'You have too little trade cargo, so the pirates are demanding credits.'
     );
   });
 });

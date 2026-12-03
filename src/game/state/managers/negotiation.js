@@ -128,7 +128,9 @@ export class NegotiationManager extends BaseManager {
     const success = rng < counterProposalChance(gameState.player.karma);
 
     if (success) {
-      if (this.hasTradeCargoForPirates()) {
+      if (
+        this.hasTradeCargoForPirates(COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT)
+      ) {
         return {
           success: true,
           costs: {
@@ -198,13 +200,20 @@ export class NegotiationManager extends BaseManager {
           'Pirates showed sympathy for your medical mission and let you pass.',
       };
     } else {
+      const demandPercent =
+        encounter.demandPercent ??
+        PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+      if (!this.hasTradeCargoForPirates(demandPercent)) {
+        const demand = this.resolveAcceptDemand(encounter);
+        return {
+          ...demand,
+          success: false,
+          description: `Pirates acknowledged your medicine but still demanded payment. ${demand.description}`,
+        };
+      }
       return {
         success: false,
-        costs: {
-          cargoPercent:
-            encounter.demandPercent ??
-            PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT,
-        },
+        costs: { cargoPercent: demandPercent },
         rewards: {},
         description:
           'Pirates acknowledged your medicine but still demanded payment.',
@@ -267,33 +276,31 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Check if ship has any trade cargo for pirate tribute
-   *
-   * @returns {boolean} True if ship has trade cargo with qty > 0
+   * @param {number} percent - The share of cargo this outcome would take
+   * @returns {boolean} Whether that share of the trade cargo is worth taking
    */
-  hasTradeCargoForPirates() {
-    return hasTradeCargo(this.capabilities.getShipCargo());
+  hasTradeCargoForPirates(percent) {
+    return hasTradeCargo(this.capabilities.getShipCargo(), percent);
   }
 
   /**
    * Resolve accept demand negotiation choice
    *
-   * If the ship has trade cargo, pays the standard cargo percentage.
-   * If no trade cargo, demands flat credits instead. If player can't
-   * afford credits, routes to kidnap/damage resolution.
+   * Takes the demanded share of trade cargo when that share comes to at
+   * least one unit; otherwise demands flat credits. A player who can't pay
+   * the credits gets the kidnap/damage resolution.
    *
    * @param {PirateEncounter} [encounter] - Carries the cargo share demanded
    * @returns {ResolvedOutcome}
    */
   resolveAcceptDemand(encounter) {
-    if (this.hasTradeCargoForPirates()) {
+    const demandPercent =
+      encounter?.demandPercent ??
+      PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+    if (this.hasTradeCargoForPirates(demandPercent)) {
       return {
         success: true,
-        costs: {
-          cargoPercent:
-            encounter?.demandPercent ??
-            PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT,
-        },
+        costs: { cargoPercent: demandPercent },
         rewards: {},
         description:
           'Paid the pirates their demanded tribute and continued safely.',
@@ -321,7 +328,7 @@ export class NegotiationManager extends BaseManager {
           credits: creditDemand,
         },
         rewards: {},
-        description: `No cargo to plunder. Pirates demanded ${formatCredits(creditDemand)} in credits instead.`,
+        description: `The pirates have no use for your cargo. They demanded ${formatCredits(creditDemand)} in credits instead.`,
       };
     }
 

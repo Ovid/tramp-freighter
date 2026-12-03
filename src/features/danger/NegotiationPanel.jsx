@@ -63,7 +63,13 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   // Check for conditional options availability
   const hasMedicine = cargo?.some((item) => item.good === 'medicine') || false;
   const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
-  const hasTradeCargo = hasTradeCargoFor(cargo);
+  const demandPercent =
+    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+  const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
+  const counterTakesCargo = hasTradeCargoFor(
+    cargo,
+    NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
+  );
 
   /** @param {string} option */
   const handleOptionSelect = (option) => {
@@ -81,15 +87,13 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   };
 
   // Determine negotiation context for display
-  const demandPercent =
-    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
   const demandText = hasTradeCargo
     ? `${demandPercent}% of cargo`
     : creditDemandRangeText();
   const pirateDescription = hasTradeCargo
     ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
-    : 'You have no trade cargo, so the pirates are demanding credits.';
-  const counterSuccessText = hasTradeCargo
+    : 'You have too little trade cargo, so the pirates are demanding credits.';
+  const counterSuccessText = counterTakesCargo
     ? `Pay only ${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% of cargo instead of ${demandPercent}%`
     : `Reduced credit demand (${formatCredits(counterProposalCredits())})`;
 
@@ -343,7 +347,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
               <div className="option-dialogue">
                 {hasTradeCargo
                   ? '"Alright, you\'ve got me. I\'ll pay your tribute. Just let me get on with my business."'
-                  : '"I don\'t have cargo, but I can pay in credits..."'}
+                  : '"Nothing aboard worth your while, but I can pay in credits..."'}
               </div>
               <div className="option-analysis">
                 <div

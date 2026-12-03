@@ -715,3 +715,79 @@ the brief unchecked, and it was wrong in three more places.
   the grep hits inside it.
 - When a plan says "export", "import" or "download" a save, check that the game has
   that feature. If it doesn't, the step needs the manual method spelled out.
+
+## 2026-12-03 — pirates taking job cargo, option A (spare job stacks from percentage losses)
+
+**Verdict:** Premise false (primary), Sound (secondary).
+
+- Sound: the bug itself was checked in code before recommending. Percentage loss
+  hits every stack, and completion only checks that a job stack exists.
+- False, unstated: "protecting job cargo costs the player nothing." In
+  `resolveAcceptDemand`, a hold with only job cargo would stop counting as
+  payable, which leads to the credit demand. A player who can't pay can then
+  have a passenger kidnapped or the ship damaged.
+- False, unstated: "every `cargoPercent` is pirate tribute." Dump Cargo uses
+  the same key, so a guard in `outcome.js` would also stop the player from
+  jettisoning job cargo.
+- Missed precedent: kidnapping and the Cole favors design both treat losing job
+  goods or passengers to pirates as failing the job, not something the job is
+  shielded from.
+
+**Guidance for future sessions:**
+
+- Before exempting something from a cost, trace what the code does when the
+  exemption leaves nothing to pay with. Fallback paths can be harsher than the
+  cost you removed.
+- Before guarding a shared cost key, list every producer (`grep` the key). One
+  key can carry costs the player chose and costs imposed on them.
+- Check `docs/backlog.md` and `docs/plans/` for an existing rule or open
+  question before proposing options. This bug was already logged twice.
+
+## 2026-12-03 — pushback on docs/plans/2026-12-03-job-cargo-pirate-loss-design.md, issue "old saves with a short job"
+
+**Verdict:** Premise false (primary), Lucky (secondary).
+
+- False: "the player sees 'Job cargo is no longer in your hold.' at the
+  destination." Only `MissionCompleteNotifier` consumes `completionBlocker`,
+  through `getCompletableMissions` (which filters) and `completeMission`
+  (which ignores `reason`). A blocked job is silently not offered, so
+  rewording the message changes nothing the player sees.
+- Lucky, and broader than claimed: an old short job fails on any outcome with
+  `cargoLoss`, `cargoPercent`, `restrictedGoodsConfiscated` or
+  `hiddenCargoConfiscated` (`outcome.js:154-161`), not just tribute. The
+  screen says "(its cargo is gone)" even when most of it was still aboard.
+- Missed source: `state-validators.js` drops `missionId` stacks from NPC
+  storage on load, which also produces short jobs from old saves.
+
+**Guidance for future sessions:**
+
+- Before proposing to reword a message, trace it to the UI that renders it.
+  A returned `reason` string is not proof that anyone displays it.
+- When a fix rests on "only old saves hit this", grep the load path
+  (`state-validators.js`, `restoreState`) for code that already changes the
+  affected data. Load-time cleanup can create the very state you're
+  reasoning about.
+
+## 2026-12-03 — pushback on docs/plans/2026-12-03-job-cargo-pirate-loss-plan.md, issue "No cargo to plunder outcome text"
+
+**Verdict:** Lucky.
+
+- All premises held. The string at `negotiation.js:324` is returned on the
+  credit branch. After Task 4, that branch runs while cargo is still aboard.
+  Task 6 repeats the string after a failed medicine claim. No test asserts
+  it, and the plan never touches it.
+- Unchecked before recommending: whether the outcome `description` reaches
+  the player. It does: `transformOutcome.js:132` turns it into
+  `explanation`, which `OutcomePanel.jsx:106-107` renders.
+- Missed: the doc comments on `PIRATE_CREDIT_DEMAND_CONFIG`
+  (`constants.js`) and on `resolveAcceptDemand` (`negotiation.js:282`) say
+  "no trade cargo" too, and go stale the same way.
+
+**Guidance for future sessions:**
+
+- When a finding says "the player sees X", trace X to the component that
+  renders it before presenting the finding, not after. (This repeats the
+  lesson from the entry above; apply it at pushback time.)
+- When a plan rewords a concept, such as "no trade cargo" becoming "too
+  little trade cargo", grep comments and outcome descriptions as well as
+  panel copy for the old wording.

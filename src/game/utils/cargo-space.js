@@ -33,11 +33,53 @@ export function passengerCargoUsed(activeMissions) {
 }
 
 /**
- * @param {ReadonlyArray<{qty: number}>|null|undefined} cargo
- * @returns {boolean} Whether any trade goods are aboard to pay tribute with
+ * Whether the pirates' share of the trade goods comes to at least one
+ * unit. Job cargo never pays tribute, and a share rounded down to nothing
+ * pays nothing, so either case leaves the pirates demanding credits.
+ *
+ * @param {ReadonlyArray<{qty: number, missionId?: string}>|null|undefined} cargo
+ * @param {number} percent - The share of each stack the pirates would take
+ * @returns {boolean}
  */
-export function hasTradeCargo(cargo) {
-  return (cargo ?? []).some((stack) => stack.qty > 0);
+export function hasTradeCargo(cargo, percent) {
+  return (cargo ?? []).some(
+    (stack) => !stack.missionId && percentLossUnits(stack.qty, percent) > 0
+  );
+}
+
+/**
+ * Units a percentage loss takes from one stack. Rounds down, so a share
+ * smaller than one unit takes nothing. Integer math, so 29% of 100 is 29.
+ *
+ * @param {number} qty
+ * @param {number} percent
+ * @returns {number}
+ */
+export function percentLossUnits(qty, percent) {
+  return Math.floor((qty * percent) / 100);
+}
+
+/**
+ * Titles of the jobs a percentage loss of the hold would fail: any unit
+ * lost from a job's stack leaves the job short. The hidden compartment is
+ * never hit, so only the hold is passed.
+ *
+ * @param {ReadonlyArray<{qty: number, missionId?: string}>|null|undefined} cargo
+ * @param {ReadonlyArray<{id: string, title: string}>|null|undefined} activeJobs
+ * @param {number} percent
+ * @returns {string[]}
+ */
+export function jobsFailedByPercentLoss(cargo, activeJobs, percent) {
+  const hit = new Set(
+    (cargo ?? [])
+      .filter(
+        (stack) => stack.missionId && percentLossUnits(stack.qty, percent) > 0
+      )
+      .map((stack) => stack.missionId)
+  );
+  return (activeJobs ?? [])
+    .filter((job) => hit.has(job.id))
+    .map((job) => job.title);
 }
 
 /**

@@ -38,20 +38,6 @@ missing station notice are still open.
 
 Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
 
-## Delivery missions pay in full after partial cargo loss
-
-`getCompletableMissions` in `src/game/state/managers/mission.js` treats a
-`missionCargo` delivery as completable when any stack with its `missionId`
-exists (`hasMissionCargo`), whatever the quantity. If an encounter's
-`cargoPercent` loss takes some of the mission's units, the player can still
-deliver what is left for the full reward. This may be on purpose (forgiving
-design). Confirm, then either check quantity or add a comment explaining why.
-
-Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
-
-Seen in play: pirate tribute took 7 → 6 Prohibited Tech and Dump Cargo took 15 → 8 freight, and both still paid the full
-reward with nothing on screen about the shortfall. Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## Job Complete dialog ignores a failed claim
 
 `handleComplete` in `src/features/missions/MissionCompleteNotifier.jsx` calls
@@ -336,14 +322,6 @@ adding their ids to the `.panel-base` mobile rule needs care. Their
 `.close-btn + h2` title padding.
 
 Found during UAT on 2026-11-29 (uat/2026-11-29-uat-retirement-notes.md).
-
-## Pirate tribute takes client mission cargo with no consequence
-
-The 20% cargo tribute removes mission cargo as well (7 → 6 prohibited tech),
-but the delivery still pays in full. Either tribute should spare client cargo,
-or a short delivery should cost something.
-
-Found during UAT on 2026-11-29.
 
 ## Rumors point at stations off the wormhole network
 
@@ -1086,3 +1064,14 @@ Possible fix: delete it and that assertion, or wire it into the withholding
 reputation rule it was meant for.
 
 Found during pushback on `docs/plans/2026-12-03-credit-scale-x10-design.md`.
+
+## Dump Cargo is a free escape with an empty hold
+
+`resolveDumpCargo` in `src/game/state/managers/combat.js` always succeeds and
+costs 50% of the cargo plus fuel. With an empty hold, the cargo cost is
+nothing, so the player escapes for fuel alone. The option is offered whether
+or not there is cargo aboard.
+
+Possible fix: disable Dump Cargo when the hold has nothing it can jettison.
+
+Found during rethink on `docs/plans/2026-12-03-job-cargo-pirate-loss-design.md`.

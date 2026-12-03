@@ -342,6 +342,7 @@ export class CombatManager extends BaseManager {
       success: true,
       costs: {
         cargoPercent: DUMP_CARGO.CARGO_LOSS_PERCENT,
+        includeJobCargo: true,
         fuel: this.getDumpCargoFuelCost(),
       },
       rewards: {},
