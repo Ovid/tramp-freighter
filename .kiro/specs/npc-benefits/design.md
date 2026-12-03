@@ -64,7 +64,7 @@ npcs: {
     // NEW: Benefits tracking
     lastTipDay: number | null,      // Day when last tip was given
     lastFavorDay: number | null,    // Day when last favor was granted
-    loanAmount: number | null,      // Outstanding loan amount (₡500 or null)
+    loanAmount: number | null,      // Outstanding loan amount (₡5,000 or null)
     loanDay: number | null,         // Day when loan was granted
     storedCargo: CargoStack[],      // Cargo stored with this NPC
   }

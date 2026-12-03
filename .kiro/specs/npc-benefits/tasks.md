@@ -85,14 +85,14 @@ This implementation adds tier-based benefits, trading tips, special favors, and 
 
   - [x] 6.3 Write property test for loan grant effects
     - **Property 7: Loan Grant Effects**
-    - Test player receives 500 credits
+    - Test player receives 5,000 credits
     - Test loanAmount and loanDay are set
     - Test NPC reputation increases by 5
     - **Validates: Requirements 3.5**
 
   - [x] 6.4 Write property test for loan repayment effects
     - **Property 8: Loan Repayment Effects**
-    - Test 500 credits deducted from player
+    - Test 5,000 credits deducted from player
     - Test loanAmount and loanDay are cleared
     - **Validates: Requirements 3.14, 3.15**
 
@@ -114,15 +114,15 @@ This implementation adds tier-based benefits, trading tips, special favors, and 
 
   - [x] 6.7 Implement `requestLoan(npcId)` method
     - Validate with `canRequestFavor(npcId, 'loan')`
-    - Add 500 credits to player
+    - Add 5,000 credits to player
     - Set loanAmount to 500, loanDay to current day
     - Increase NPC reputation by 5
     - Set lastFavorDay to current day
     - _Requirements: 3.1, 3.5, 3.7_
 
   - [x] 6.8 Implement `repayLoan(npcId)` method
-    - Check player has 500 credits
-    - Deduct 500 credits from player
+    - Check player has 5,000 credits
+    - Deduct 5,000 credits from player
     - Clear loanAmount and loanDay
     - _Requirements: 3.14, 3.15_
 

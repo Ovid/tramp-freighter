@@ -1,5 +1,10 @@
 # Design Document: Tramp Freighter Core Loop
 
+> **Historical spec.** Its credit amounts and pricing formulas predate the
+> current economy: every credit amount was later multiplied by 10, and prices
+> are no longer computed this way. `src/game/constants.js` and the code are
+> authoritative.
+
 ## Overview
 
 The Tramp Freighter Core Loop implements the foundational gameplay mechanics for a browser-based space trading game. Built on top of the existing Sol Sector Starmap (Three.js 3D visualization), this design adds game state management, trading mechanics, navigation with fuel consumption, and persistent save/load functionality using browser localStorage.

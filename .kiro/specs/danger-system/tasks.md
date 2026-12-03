@@ -82,7 +82,7 @@ This implementation plan breaks down the Danger System into incremental tasks th
     - Test cargo value, engine condition, sensors, and faction modifiers
     - **Validates: Requirements 2.7, 2.8, 2.9, 2.10, 8.8**
   - [x] 5.4 GREEN: Complete calculatePirateEncounterChance with all modifiers
-    - Apply cargo value modifiers (1.2x at ₡5,000, 1.5x at ₡10,000)
+    - Apply cargo value modifiers (1.2x at ₡15,000, 1.5x at ₡20,000)
     - Apply engine condition modifier (1.1x below 50%)
     - Apply advanced sensors modifier (0.8x)
     - Apply faction reputation modifier (outlaw and authority rep both reduce chance)
@@ -147,10 +147,10 @@ This implementation plan breaks down the Danger System into incremental tasks th
     - Test security level scaling for hidden cargo discovery (2x core, 1.5x safe, 1x contested, 0.5x dangerous)
     - **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.11, 11.8**
   - [x] 10.2 GREEN: Add resolveInspection(choice, gameState, rng) (now in InspectionManager - src/game/state/managers/inspection.js)
-    - Implement cooperate (confiscate restricted, ₡1,000 fine, +5 authority rep for cooperation)
+    - Implement cooperate (confiscate restricted, ₡10,000 fine, +5 authority rep for cooperation)
     - Implement hidden cargo discovery (10% base chance, scaled by security level: 2x core, 1.5x safe, 1x contested, 0.5x dangerous)
-    - Hidden cargo discovery costs ₡2,000 fine, -20 authority rep
-    - Implement bribery (60% success, ₡500 cost, -10 authority rep on attempt for resisting)
+    - Hidden cargo discovery costs ₡20,000 fine, -20 authority rep
+    - Implement bribery (60% success, ₡5,000 cost, -10 authority rep on attempt for resisting)
     - Implement flee (trigger patrol combat, -15 authority rep for resisting/fleeing)
     - Apply reputation penalties for restricted goods (-10 authority rep)
     - Update outlaw rep when smuggling is discovered (+5 outlaw rep for smuggling activity)
@@ -189,7 +189,7 @@ This implementation plan breaks down the Danger System into incremental tasks th
     - Return distress call object or null
     - _Requirements: 7.1_
   - [x] 13.3 GREEN: Add resolveDistressCall(choice, gameState) (now in DistressManager - src/game/state/managers/distress.js)
-    - Implement respond (2 days, 15% fuel, 5% life support, +₡500, +10 civilian rep for helping civilians, +1 karma)
+    - Implement respond (2 days, 15% fuel, 5% life support, +₡1,500, +10 civilian rep for helping civilians, +1 karma)
     - Implement ignore (-1 karma)
     - Implement loot (1 day, -3 karma, -15 civilian rep, +5 outlaw rep for piracy, cargo reward)
     - _Requirements: 7.2-7.10, 8.6, 8.7_

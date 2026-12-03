@@ -1,5 +1,10 @@
 # Requirements Document
 
+> **Historical spec.** Its credit amounts and pricing formulas predate the
+> current economy: every credit amount was later multiplied by 10, and prices
+> are no longer computed this way. `src/game/constants.js` and the code are
+> authoritative.
+
 ## Introduction
 
 The Tramp Freighter Core Loop establishes the fundamental gameplay mechanics for a space trading game built on top of the Sol Sector Starmap. Players navigate between star systems via wormhole connections, engage in commodity trading to generate profit, manage ship fuel consumption, and track their financial status including credits and debt. This MVP proves the core game concept through a complete buy-low-sell-high trading loop with resource management.

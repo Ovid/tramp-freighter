@@ -509,7 +509,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 3: Encounter Probability Modifiers
 
-*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡5,000, by 1.5 if cargo value exceeds ₡10,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; faction reputation SHALL modify probabilities according to FACTION_MODIFIERS scales (outlaw rep reduces pirate chance, authority rep reduces inspection chance); the final probability SHALL be clamped between 0 and 1.
+*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡15,000, by 1.5 if cargo value exceeds ₡20,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; faction reputation SHALL modify probabilities according to FACTION_MODIFIERS scales (outlaw rep reduces pirate chance, authority rep reduces inspection chance); the final probability SHALL be clamped between 0 and 1.
 
 **Validates: Requirements 2.7, 2.8, 2.9, 2.10, 8.8**
 
@@ -533,7 +533,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 7: Inspection Outcomes
 
-*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡1,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡2,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡500 with 60% success chance; bribery failure adds ₡1,500 penalty.
+*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡10,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡20,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡5,000 with 60% success chance; bribery failure adds ₡15,000 penalty.
 
 **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.11, 11.8**
 
@@ -551,13 +551,13 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 10: Engine Failure Repair Options
 
-*For any* engine failure, the repair options SHALL have correct mechanics: emergency restart has 50% success with -10% engine cost; call for help costs ₡1,000 and +2 days; jury-rig has 75% success with -5% engine cost.
+*For any* engine failure, the repair options SHALL have correct mechanics: emergency restart has 50% success with -10% engine cost; call for help costs ₡10,000 and +2 days; jury-rig has 75% success with -5% engine cost.
 
 **Validates: Requirements 6.7, 6.8, 6.9**
 
 ### Property 11: Distress Call Outcomes
 
-*For any* distress call choice, the outcomes SHALL match: help costs 2 days, 15% fuel, 5% life support and rewards ₡500, +10 reputation, +1 karma; ignore costs -1 karma; loot costs 1 day, -3 karma, -15 reputation.
+*For any* distress call choice, the outcomes SHALL match: help costs 2 days, 15% fuel, 5% life support and rewards ₡1,500, +10 reputation, +1 karma; ignore costs -1 karma; loot costs 1 day, -3 karma, -15 reputation.
 
 **Validates: Requirements 7.7, 7.8, 7.9, 7.10**
 

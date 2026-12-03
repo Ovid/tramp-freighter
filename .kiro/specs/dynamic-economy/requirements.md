@@ -1,5 +1,10 @@
 # Requirements Document
 
+> **Historical spec.** Its credit amounts and pricing formulas predate the
+> current economy: every credit amount was later multiplied by 10, and prices
+> are no longer computed this way. `src/game/constants.js` and the code are
+> authoritative.
+
 ## Introduction
 
 This specification defines the Dynamic Economy system for Tramp Freighter Blues, transforming the fixed-price trading system from Phase 1 into a living economy with price fluctuations, price discovery mechanics, economic events, information trading, and ship condition management. This system builds upon the core loop established in Spec 01 and adds depth through dynamic pricing, maintenance costs, and market intelligence gathering.

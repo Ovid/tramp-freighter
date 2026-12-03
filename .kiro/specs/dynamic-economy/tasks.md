@@ -1,5 +1,10 @@
 # Implementation Plan
 
+> **Historical spec.** Its credit amounts and pricing formulas predate the
+> current economy: every credit amount was later multiplied by 10, and prices
+> are no longer computed this way. `src/game/constants.js` and the code are
+> authoritative.
+
 - [x] 1. Implement seeded random number generator
   - Create SeededRandom class with deterministic generation
   - Implement string-to-hash conversion using formula: hash = ((hash << 5) - hash) + charCode
