@@ -526,7 +526,7 @@ export const NARRATIVE_EVENTS = [
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_COLE_FAVOR,
     generateContent(state) {
-      const pendingFavor = state.player.finance.pendingFavor;
+      const pendingFavor = state.player.finance?.pendingFavor;
       if (!pendingFavor) {
         throw new Error('cole_favor_offer fired with no pending favor');
       }

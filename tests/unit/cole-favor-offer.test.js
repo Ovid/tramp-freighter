@@ -22,6 +22,15 @@ describe('Cole favor offer', () => {
     return shown.mock.calls.map(([event]) => event);
   }
 
+  it('names the fault when generated for a save with no finance record', () => {
+    const offer = NARRATIVE_EVENTS.find((e) => e.id === 'cole_favor_offer');
+    const game = createRealGame();
+    delete game.state.player.finance;
+    expect(() => offer.generateContent(game.state)).toThrow(
+      'cole_favor_offer fired with no pending favor'
+    );
+  });
+
   it('offers a pending favor on dock', () => {
     const { game } = withPendingFavor();
     expect(dock(game).map((e) => e.id)).toContain('cole_favor_offer');

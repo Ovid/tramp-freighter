@@ -466,7 +466,7 @@
 /**
  * @typedef {Object} DebtCapabilities
  *
- * @property {() => {debt: number, finance: import('@game/state/game-state').Finance}} getOwnState
+ * @property {() => {debt: number, finance: import('@game/state/game-state').Finance | undefined}} getOwnState
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
