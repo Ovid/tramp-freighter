@@ -17,13 +17,14 @@ IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about
 Scripts are in `package.json`; `DEVELOPMENT.md` explains each. The non-obvious ones:
 
 ```bash
-npm run all                                    # lint:fix + format + typecheck + test + knip + dup — run before committing
+make all                                       # lint (ESLint + CSS lints) + format + typecheck + build + test + knip + dup — run before committing
 npm test -- tests/unit/game-trading.test.js    # single file
 npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
 
 - `npm test` already runs `vitest --run`. Args need the `--` separator: `npm test --run` silently drops the flag instead of failing.
 - `npm run lint` fails on any warning (`--max-warnings 0`).
+- `npm run all` skips the CSS lints (`make lint-css`) and the build; only `make all` runs everything.
 
 ## Architecture
 
