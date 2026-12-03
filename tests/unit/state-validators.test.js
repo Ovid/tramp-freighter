@@ -126,6 +126,19 @@ describe('State Validators Module', () => {
       expect(validateStateStructure(validState)).toBe(false);
     });
 
+    // The HUD computes days left from it on every render
+    it('rejects an active job with no deadline day', () => {
+      validState.missions = { active: [{ id: 'job_1', type: 'delivery' }] };
+      expect(validateStateStructure(validState)).toBe(false);
+    });
+
+    it('accepts an active job with a deadline day', () => {
+      validState.missions = {
+        active: [{ id: 'job_1', type: 'delivery', deadlineDay: 12 }],
+      };
+      expect(validateStateStructure(validState)).toBe(true);
+    });
+
     it('should accept optional ship condition fields', () => {
       validState.ship.hull = 85;
       validState.ship.engine = 90;

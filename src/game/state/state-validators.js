@@ -606,7 +606,13 @@ function isValidMissions(missions) {
   return (
     isPlainObject(missions) &&
     MISSION_LISTS.every((key) => isOptional(missions[key], Array.isArray)) &&
-    isOptional(missions.boardLastRefresh, isNumber)
+    isOptional(missions.boardLastRefresh, isNumber) &&
+    // Accepting a job sets its deadline day, and the HUD reads it every render
+    isOptional(missions.active, (active) =>
+      /** @type {unknown[]} */ (active).every(
+        (job) => isPlainObject(job) && isNumber(job.deadlineDay)
+      )
+    )
   );
 }
 
