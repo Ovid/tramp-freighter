@@ -383,6 +383,9 @@ export const SHIP_CONFIG = {
  * This replaces the random price fluctuation model with a predictable, simulation-based economy.
  */
 export const ECONOMY_CONFIG = {
+  // Far wider than float error on any credit amount, far narrower than 1 credit
+  CREDIT_ROUNDING_EPSILON: 1e-6,
+
   MAX_COORD_DISTANCE: 21, // Calibrated for Sol Sector map (<21 LY radius)
 
   MAX_TECH_LEVEL: 10.0, // Sol and core systems

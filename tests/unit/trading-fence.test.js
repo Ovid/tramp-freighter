@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
 import { fenceMultiplier } from '@game/utils/black-market.js';
+import { floorCredits } from '@game/utils/credits.js';
 import { createRealGame } from '../test-utils.js';
 
 const SOL = 0; // safe core system: electronics restricted
@@ -25,7 +26,7 @@ describe('Fence quotes and sales', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('quotes the sale price times the markup, and the authority cost', () => {
-    const expected = Math.floor(game.getSalePrice(0) * fenceMultiplier(50));
+    const expected = floorCredits(game.getSalePrice(0) * fenceMultiplier(50));
     expect(game.getFenceQuote(0, 12)).toEqual({
       pricePerUnit: expected,
       authorityCost: Math.ceil(

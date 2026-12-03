@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+
+import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
+import { fenceMultiplier } from '@game/utils/black-market.js';
+import { ceilCredits, floorCredits } from '@game/utils/credits.js';
+
+describe('Credit rounding', () => {
+  it('floors a whole-number product that floats just below it', () => {
+    // The 1.32x markup at outlaw standing 15 computes as 1.3199999999999998
+    expect(floorCredits(25 * fenceMultiplier(15))).toBe(33);
+  });
+
+  it('ceils a whole-number product that floats just above it', () => {
+    // 0.1 × 3 × 10 is 3.0000000000000004 in floating point
+    expect(ceilCredits(0.1 * 3 * 10)).toBe(3);
+  });
+
+  it('prices every fence sale exactly as the design formula says', () => {
+    // Exact in integers: markup = (MIN×100·MAX + standing×100·(MAX−MIN)) / (100·MAX)
+    const { FENCE_MIN_MULTIPLIER, FENCE_MAX_MULTIPLIER } = BLACK_MARKET_CONFIG;
+    const min = Math.round(FENCE_MIN_MULTIPLIER * 100);
+    const spread = Math.round(FENCE_MAX_MULTIPLIER * 100) - min;
+    const scale = 100 * FACTION_CONFIG.MAX;
+    const wrong = [];
+    for (let standing = 1; standing <= FACTION_CONFIG.MAX; standing++) {
+      for (let price = 1; price <= 3000; price++) {
+        const exact = Math.floor(
+          (price * (min * FACTION_CONFIG.MAX + standing * spread)) / scale
+        );
+        if (floorCredits(price * fenceMultiplier(standing)) !== exact) {
+          wrong.push({ standing, price });
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});

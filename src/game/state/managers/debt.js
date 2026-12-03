@@ -5,6 +5,7 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
+import { ceilCredits } from '@game/utils/credits.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
@@ -223,7 +224,7 @@ export class DebtManager extends BaseManager {
    */
   getPaymentFee(amount) {
     return this.isEarlyRepayment()
-      ? Math.ceil(amount * COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)
+      ? ceilCredits(amount * COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)
       : 0;
   }
 
@@ -363,7 +364,7 @@ export class DebtManager extends BaseManager {
     }
 
     const lienRate = this.getLienRate();
-    const withheld = Math.ceil(totalRevenue * lienRate);
+    const withheld = ceilCredits(totalRevenue * lienRate);
 
     return {
       withheld,

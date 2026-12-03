@@ -13,6 +13,7 @@ import {
   fenceAuthorityCost,
   fenceMultiplier,
 } from '@game/utils/black-market.js';
+import { floorCredits } from '@game/utils/credits.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -200,7 +201,7 @@ export class TradingManager extends BaseManager {
       return marketPrice;
     }
     const { discount } = this.capabilities.getBestServiceDiscount('trade');
-    return Math.floor(marketPrice * (1 + discount));
+    return floorCredits(marketPrice * (1 + discount));
   }
 
   /**
@@ -264,7 +265,7 @@ export class TradingManager extends BaseManager {
       return null;
     }
     return {
-      pricePerUnit: Math.floor(this.getStackSalePrice(stack) * multiplier),
+      pricePerUnit: floorCredits(this.getStackSalePrice(stack) * multiplier),
       // Standing clamps at the floor, so quote only what can actually be lost
       authorityCost: Math.min(
         fenceAuthorityCost(quantity),

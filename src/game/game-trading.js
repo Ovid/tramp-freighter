@@ -1,3 +1,5 @@
+import { ceilCredits } from '@game/utils/credits.js';
+
 import { BASE_PRICES, COMMODITY_TYPES, ECONOMY_CONFIG } from './constants.js';
 import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
 
@@ -328,7 +330,7 @@ export class TradingSystem {
     const techMod = TradingSystem.getTechModifier(goodType, worstTechLevel);
     const peakTemporal = 1.0 + ECONOMY_CONFIG.TEMPORAL_AMPLITUDE;
 
-    return Math.ceil(basePrice * techMod * peakTemporal);
+    return ceilCredits(basePrice * techMod * peakTemporal);
   }
 
   /**
@@ -342,7 +344,7 @@ export class TradingSystem {
    */
   static getEventPrice(goodType) {
     const maxNormal = TradingSystem.getGalaxyMaxNormalPrice(goodType);
-    return Math.ceil(maxNormal * ECONOMY_CONFIG.EVENT_PREMIUM);
+    return ceilCredits(maxNormal * ECONOMY_CONFIG.EVENT_PREMIUM);
   }
 
   /**

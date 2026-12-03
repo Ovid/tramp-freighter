@@ -6,6 +6,7 @@ import {
 } from '@game/constants.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { ceilCredits } from '@game/utils/credits.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -15,7 +16,7 @@ import { BaseManager } from './base-manager.js';
  * @returns {number} Whole credits, rounded up
  */
 export function calculateDockingFee(zone, discount) {
-  return Math.ceil(DOCKING_CONFIG.FEES[zone] * (1 - discount));
+  return ceilCredits(DOCKING_CONFIG.FEES[zone] * (1 - discount));
 }
 
 /** @typedef {ReturnType<NavigationManager['processArrival']>} Arrival */
