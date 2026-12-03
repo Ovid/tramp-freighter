@@ -86,4 +86,15 @@ describe('TradePanel fence buttons', () => {
       `−${authorityCost} Authorities`
     );
   });
+
+  it("says Cole's cut does not reduce the debt, like a normal sale", () => {
+    const game = renderAtSol(50);
+    game.state.player.debt = 10000;
+
+    fireEvent.click(screen.getByRole('button', { name: /^Fence All/ }));
+
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Cole's cut: .* \(does not reduce your debt\)$/
+    );
+  });
 });

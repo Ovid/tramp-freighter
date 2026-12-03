@@ -178,7 +178,7 @@ export function TradePanel({ onClose }) {
     reportTrade(
       saleOutcome,
       saleOutcome.success && saleOutcome.withheld > 0
-        ? `Revenue: ${formatCredits(saleOutcome.totalRevenue)} · Cole's cut: -${formatCredits(saleOutcome.withheld)} · You receive: ${formatCredits(saleOutcome.playerReceives)} (does not reduce your debt)`
+        ? `Revenue: ${formatCredits(saleOutcome.totalRevenue)} · ${formatWithholding(saleOutcome)}`
         : null
     );
   };
@@ -193,9 +193,7 @@ export function TradePanel({ onClose }) {
       outcome,
       outcome.success
         ? `Fenced for ${formatCredits(outcome.totalRevenue)} · −${outcome.authorityCost} Authorities` +
-            (outcome.withheld > 0
-              ? ` · Cole's cut: -${formatCredits(outcome.withheld)} · You receive: ${formatCredits(outcome.playerReceives)}`
-              : '')
+            (outcome.withheld > 0 ? ` · ${formatWithholding(outcome)}` : '')
         : null
     );
   };
@@ -566,6 +564,17 @@ function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
       )}
     </div>
   );
+}
+
+/**
+ * Cole's cut of a sale. Players expect the cut to pay down the debt, so the
+ * receipt says it doesn't.
+ *
+ * @param {{withheld: number, playerReceives: number}} sale
+ * @returns {string}
+ */
+function formatWithholding({ withheld, playerReceives }) {
+  return `Cole's cut: -${formatCredits(withheld)} · You receive: ${formatCredits(playerReceives)} (does not reduce your debt)`;
 }
 
 /**
