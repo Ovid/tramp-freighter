@@ -14,6 +14,7 @@ import {
   fenceMultiplier,
 } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
+import { standingChange } from '@game/utils/danger-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -266,10 +267,11 @@ export class TradingManager extends BaseManager {
     }
     return {
       pricePerUnit: floorCredits(this.getStackSalePrice(stack) * multiplier),
-      // Standing clamps at the floor, so quote only what can actually be lost
-      authorityCost: Math.min(
-        fenceAuthorityCost(quantity),
-        this.capabilities.getFactionRep('authorities') - FACTION_CONFIG.MIN
+      // Standing stops at the floor, so quote only what can actually be lost
+      authorityCost: -standingChange(
+        this.capabilities.getFactionRep('authorities'),
+        -fenceAuthorityCost(quantity),
+        FACTION_CONFIG
       ),
     };
   }

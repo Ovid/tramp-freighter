@@ -9,6 +9,7 @@ import {
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
+import { standingChange } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
@@ -100,13 +101,12 @@ export class DangerManager extends BaseManager {
    *
    * @param {number} amount - Amount to add (positive) or subtract (negative)
    * @param {string} reason - Description of why karma changed
+   * @returns {number} The change applied, smaller than `amount` at a bound
    */
   modifyKarma(amount, reason) {
     const currentKarma = this.capabilities.getKarma();
-    const newKarma = Math.max(
-      KARMA_CONFIG.MIN,
-      Math.min(KARMA_CONFIG.MAX, currentKarma + amount)
-    );
+    const applied = standingChange(currentKarma, amount, KARMA_CONFIG);
+    const newKarma = currentKarma + applied;
     this.capabilities.setKarma(newKarma);
     if (amount > 0) {
       this.capabilities.updateStats('charitableActs', 1);
@@ -117,6 +117,7 @@ export class DangerManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.KARMA_CHANGED, newKarma);
     this.capabilities.checkAchievements();
     this.capabilities.markDirty();
+    return applied;
   }
 
   // ========================================================================
@@ -384,6 +385,7 @@ export class DangerManager extends BaseManager {
    * @param {string} faction - Faction name (authorities, traders, outlaws, civilians)
    * @param {number} amount - Amount to add (positive) or subtract (negative)
    * @param {string} reason - Description of why reputation changed
+   * @returns {number} The change applied, smaller than `amount` at a bound
    * @throws {Error} If faction name is not valid
    */
   modifyFactionRep(faction, amount, reason) {
@@ -394,10 +396,8 @@ export class DangerManager extends BaseManager {
     }
 
     const currentRep = this.capabilities.getOwnState().factions[faction];
-    const newRep = Math.max(
-      FACTION_CONFIG.MIN,
-      Math.min(FACTION_CONFIG.MAX, currentRep + amount)
-    );
+    const applied = standingChange(currentRep, amount, FACTION_CONFIG);
+    const newRep = currentRep + applied;
 
     this.capabilities.getOwnState().factions[faction] = newRep;
 
@@ -409,5 +409,6 @@ export class DangerManager extends BaseManager {
       ...this.capabilities.getOwnState().factions,
     });
     this.capabilities.markDirty();
+    return applied;
   }
 }

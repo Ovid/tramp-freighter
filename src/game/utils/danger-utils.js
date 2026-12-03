@@ -18,6 +18,19 @@ import { formatCredits } from '@game/utils/string-utils.js';
 const ESCALATION = THREAT_ESCALATION;
 
 /**
+ * How far a bounded standing (karma or a faction's reputation) actually moves
+ * when `amount` is applied, since it stops at its bounds.
+ *
+ * @param {number} current - Standing now
+ * @param {number} amount - Requested change
+ * @param {{MIN: number, MAX: number}} bounds - KARMA_CONFIG or FACTION_CONFIG
+ * @returns {number}
+ */
+export function standingChange(current, amount, { MIN, MAX }) {
+  return Math.max(MIN, Math.min(MAX, current + amount)) - current;
+}
+
+/**
  * Calculate karma modifier for success rates.
  * Karma provides a hidden +-5% modifier at extreme values.
  *

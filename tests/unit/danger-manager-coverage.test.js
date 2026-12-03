@@ -88,6 +88,11 @@ describe('DangerManager coverage', () => {
       expect(gsm.state.player.karma).toBe(KARMA_CONFIG.MAX);
     });
 
+    it('modifyKarma returns the change it actually applied', () => {
+      gsm.state.player.karma = 95;
+      expect(gsm.dangerManager.modifyKarma(20, 'very helpful')).toBe(5);
+    });
+
     it('modifyKarma increments charitableActs for positive amount', () => {
       gsm.state.stats = { charitableActs: 0 };
       gsm.dangerManager.modifyKarma(5, 'charity');
@@ -139,6 +144,13 @@ describe('DangerManager coverage', () => {
       gsm.state.player.factions.authorities = 95;
       gsm.dangerManager.modifyFactionRep('authorities', 20, 'test');
       expect(gsm.state.player.factions.authorities).toBe(FACTION_CONFIG.MAX);
+    });
+
+    it('modifyFactionRep returns the change it actually applied', () => {
+      gsm.state.player.factions.authorities = 95;
+      expect(gsm.dangerManager.modifyFactionRep('authorities', 20, 'test')).toBe(
+        5
+      );
     });
 
     it('modifyFactionRep throws for invalid faction', () => {

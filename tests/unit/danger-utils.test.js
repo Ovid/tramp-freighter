@@ -3,8 +3,10 @@ import {
   calculateKarmaModifier,
   bribeFailureCredits,
   counterProposalCredits,
+  standingChange,
 } from '../../src/game/utils/danger-utils.js';
 import {
+  FACTION_CONFIG,
   INSPECTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
@@ -49,6 +51,15 @@ describe('danger-utils', () => {
         INSPECTION_CONFIG.BRIBE.COST +
           INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
       );
+    });
+  });
+
+  describe('standingChange', () => {
+    it('stops at the bounds', () => {
+      expect(standingChange(95, 10, FACTION_CONFIG)).toBe(5);
+      expect(standingChange(-95, -10, KARMA_CONFIG)).toBe(-5);
+      expect(standingChange(-100, -10, FACTION_CONFIG)).toBe(0);
+      expect(standingChange(0, -10, FACTION_CONFIG)).toBe(-10);
     });
   });
 });

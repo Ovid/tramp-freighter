@@ -1961,7 +1961,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['modifyKarma']} */
   modifyKarma(amount, reason) {
-    this.dangerManager.modifyKarma(amount, reason);
+    return this.dangerManager.modifyKarma(amount, reason);
   }
 
   /** @type {DangerManager['getFactionRep']} */
@@ -1976,7 +1976,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['modifyFactionRep']} */
   modifyFactionRep(faction, amount, reason) {
-    this.dangerManager.modifyFactionRep(faction, amount, reason);
+    return this.dangerManager.modifyFactionRep(faction, amount, reason);
   }
 
   hasIllegalMissionCargo() {
