@@ -6,11 +6,26 @@
 # Allowed exceptions:
 #   - 24px and above (large display/title sizes already readable on mobile)
 #   - css/variables.css (where the variables themselves are defined)
+#
+# Usage: lint-css-font-sizes.sh [dir...]   (default: css src)
 
 set -euo pipefail
 
+# Paths are relative to the repo root; from anywhere else the scan would
+# find nothing and pass.
+cd "$(dirname "$0")/.."
+
+dirs=("$@")
+if [ ${#dirs[@]} -eq 0 ]; then dirs=(css src); fi
+for dir in "${dirs[@]}"; do
+  if [ ! -d "$dir" ]; then
+    echo "lint-css-font-sizes: no such directory: $dir" >&2
+    exit 2
+  fi
+done
+
 violations=$(
-  grep -rn 'font-size:[[:space:]]*[0-9]*px' css/ \
+  grep -rn 'font-size:[[:space:]]*[0-9]*px' "${dirs[@]}" \
     --include='*.css' \
     | grep -v 'css/variables.css' \
     | grep -vE 'font-size:[[:space:]]*(2[4-9]|[3-9][0-9]|[0-9]{3,})px' \
