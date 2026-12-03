@@ -5,6 +5,7 @@ import {
   FACTION_CONFIG,
 } from '@game/constants';
 import { gameDayToDate } from '@game/utils/date-utils.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
@@ -129,7 +130,9 @@ export function StatsSection() {
         </div>
         <div className="stat-row">
           <span className="stat-label">Credits Earned</span>
-          <span className="stat-value">{snapshot.creditsEarned}</span>
+          <span className="stat-value">
+            {formatCredits(snapshot.creditsEarned)}
+          </span>
         </div>
         <div className="stat-row">
           <span className="stat-label">Cargo Hauled</span>
