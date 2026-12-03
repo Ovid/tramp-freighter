@@ -931,6 +931,23 @@ export function addStateDefaults(state, systemData) {
   // readers never need their own missing-field guards.
   state.missions = { ...createDefaultMissionState(), ...state.missions };
 
+  // Saves from before a job needed its full cargo aboard can hold jobs that
+  // tribute or Dump Cargo already left short. Those jobs used to pay in full,
+  // so lowering them to what is aboard keeps them deliverable.
+  const holds = [
+    ...(state.ship.cargo ?? []),
+    ...(state.ship.hiddenCargo ?? []),
+  ];
+  for (const job of state.missions.active ?? []) {
+    if (!job.missionCargo) continue;
+    const aboard = holds
+      .filter((stack) => stack.missionId === job.id)
+      .reduce((total, stack) => total + stack.qty, 0);
+    if (aboard > 0 && aboard < job.missionCargo.quantity) {
+      job.missionCargo.quantity = aboard;
+    }
+  }
+
   // Initialize stats tracking if missing (pre-endgame saves)
   state.stats = { ...createDefaultStats(), ...state.stats };
 
