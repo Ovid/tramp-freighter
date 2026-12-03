@@ -60,6 +60,29 @@ export function percentLossUnits(qty, percent) {
 }
 
 /**
+ * Titles of the jobs a percentage loss of the hold would fail: any unit
+ * lost from a job's stack leaves the job short. The hidden compartment is
+ * never hit, so only the hold is passed.
+ *
+ * @param {ReadonlyArray<{qty: number, missionId?: string}>|null|undefined} cargo
+ * @param {ReadonlyArray<{id: string, title: string}>|null|undefined} activeJobs
+ * @param {number} percent
+ * @returns {string[]}
+ */
+export function jobsFailedByPercentLoss(cargo, activeJobs, percent) {
+  const hit = new Set(
+    (cargo ?? [])
+      .filter(
+        (stack) => stack.missionId && percentLossUnits(stack.qty, percent) > 0
+      )
+      .map((stack) => stack.missionId)
+  );
+  return (activeJobs ?? [])
+    .filter((job) => hit.has(job.id))
+    .map((job) => job.title);
+}
+
+/**
  * What the hold cost to fill: Σ qty × buyPrice. A stack with no recorded buy
  * price counts as 0, so one bad stack never turns the total into NaN.
  *

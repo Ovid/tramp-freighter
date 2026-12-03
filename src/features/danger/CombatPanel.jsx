@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { COMBAT_CONFIG, EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
@@ -50,6 +51,13 @@ export function CombatPanel({
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const jobsLostToDump = jobsFailedByPercentLoss(
+    cargo,
+    missions?.active,
+    COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT
+  );
 
   const combatItems = [
     ...(upgrades ?? []).map((id) => ({
@@ -355,6 +363,14 @@ export function CombatPanel({
                     hull damage
                   </span>
                 </div>
+                {jobsLostToDump.length > 0 && (
+                  <div className="outcome failure">
+                    <span className="outcome-label">Jobs failed:</span>
+                    <span className="outcome-text">
+                      {jobsLostToDump.join(', ')}
+                    </span>
+                  </div>
+                )}
               </div>
             </button>
 
