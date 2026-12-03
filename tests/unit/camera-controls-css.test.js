@@ -7,6 +7,7 @@ import { resolve } from 'path';
  */
 describe('Camera controls CSS', () => {
   const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+  const variablesCss = readFileSync(resolve('css/variables.css'), 'utf-8');
 
   it('should use mono font-family on settings action buttons', () => {
     const actionBtnBlock = css.match(/\.settings-action-btn\s*\{[^}]*\}/s)?.[0];
@@ -21,11 +22,14 @@ describe('Camera controls CSS', () => {
   });
 
   it('should have camera controls z-index above the HUD', () => {
-    // #camera-controls z-index must be higher than --z-hud (200)
     const cameraBlock = css.match(/#camera-controls\s*\{[^}]*\}/s)?.[0];
     expect(cameraBlock).toBeDefined();
-    const zMatch = cameraBlock.match(/z-index:\s*(\d+)/);
+    const zVar = cameraBlock.match(/z-index:\s*var\((--z-[\w-]+)\)/);
+    expect(zVar).not.toBeNull();
+    const zMatch = variablesCss.match(new RegExp(`${zVar[1]}:\\s*(\\d+)`));
     expect(zMatch).not.toBeNull();
-    expect(Number(zMatch[1])).toBeGreaterThan(200);
+    const hudMatch = variablesCss.match(/--z-hud:\s*(\d+)/);
+    expect(hudMatch).not.toBeNull();
+    expect(Number(zMatch[1])).toBeGreaterThan(Number(hudMatch[1]));
   });
 });

@@ -85,6 +85,13 @@
   --z-overlay: 250;
   --z-hud: 200;
   --z-background: 1;
+  --z-system-panel: 150;
+  --z-camera-controls: 210;
+  --z-title-screen: 1000;
+  /* Above --z-modal, so these stay visible over any dialog */
+  --z-notification: 9999;
+  --z-skip-link: 9999;
+  --z-dev-tools: 9999;
 
   /* Mobile z-index scale (used for mobile layout stacking order) */
   --z-camera-toolbar: 10;

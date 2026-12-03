@@ -364,7 +364,7 @@
   position: absolute;
   bottom: 20px;
   left: 20px;
-  z-index: 210;
+  z-index: var(--z-camera-controls);
   display: flex;
   flex-direction: row;
   align-items: flex-end;
@@ -837,7 +837,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: var(--z-title-screen);
 }
 
 /* The menu sits in the art's empty upper sky so it doesn't cover the ship */

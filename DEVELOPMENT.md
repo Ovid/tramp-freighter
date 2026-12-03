@@ -311,6 +311,8 @@ Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index lay
 
 When adding new mobile-aware UI, prefer these tokens over raw `z-index` numbers. The "system panel above HUD, below camera toolbar" relationship is encoded by these values — using ad-hoc numbers will reintroduce overlap bugs that have already been fixed.
 
+`make lint-css` (`scripts/lint-css-z-index.sh`) enforces this: any `z-index` in `css/` or `src/` other than `0`, `1` or a `var(--z-…)` fails the build. Add a variable to the `:root` block in `css/variables.css` for a new layer.
+
 **Testing mobile:**
 - See `notes/uat.md` for the canonical mobile UAT checklist, including viewport sizing tips and the "Expand HUD" interaction model.
 - Use a 375×812 viewport for iPhone-sized testing.

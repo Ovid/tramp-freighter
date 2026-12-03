@@ -18,8 +18,12 @@ describe('CSS z-index hierarchy', () => {
     expect(modalZMatch).not.toBeNull();
     const modalZ = parseInt(modalZMatch[1], 10);
 
-    const titleScreenMatch = hudCss.match(
-      /\.title-screen\s*\{[^}]*z-index:\s*(\d+)/s
+    const titleScreenVar = hudCss.match(
+      /\.title-screen\s*\{[^}]*z-index:\s*var\((--z-[\w-]+)\)/s
+    );
+    expect(titleScreenVar).not.toBeNull();
+    const titleScreenMatch = variablesCss.match(
+      new RegExp(`${titleScreenVar[1]}:\\s*(\\d+)`)
     );
     expect(titleScreenMatch).not.toBeNull();
     const titleScreenZ = parseInt(titleScreenMatch[1], 10);

@@ -53,7 +53,7 @@ canvas {
   position: absolute;
   top: -100%;
   left: 0;
-  z-index: 9999;
+  z-index: var(--z-skip-link);
   padding: 8px 16px;
   background: var(--bg-panel);
   color: var(--color-primary);
