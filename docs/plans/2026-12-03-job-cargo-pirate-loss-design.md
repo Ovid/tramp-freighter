@@ -31,8 +31,12 @@ Rejected:
 
 1. Tribute never takes job cargo. Tribute means accepting the demand, a
    successful counter-offer, or a failed medicine claim.
-2. A hold with only job cargo has no "trade cargo". Pirates demand cash, and
-   then go on to kidnapping or ship damage as they do now.
+2. The pirates take cargo only when their share of the trade cargo (the
+   stacks without a `missionId`) comes to at least one unit. The share is
+   rounded down per stack, so a hold with only job cargo, or with only a
+   few trade units, gets the cash demand, which goes on to kidnapping or ship
+   damage as it does now. A token unit of trade cargo never makes tribute
+   free.
 3. Dump Cargo jettisons its share of every stack, job stacks included.
 4. A delivery job completes only when its full `missionCargo.quantity` is
    aboard, counting the hold and the hidden compartment together. A job left
@@ -41,9 +45,17 @@ Rejected:
 
 ## Changes
 
-1. **`hasTradeCargo`** (`src/game/utils/cargo-space.js`) stops counting
-   stacks with a `missionId`. The pirates' choice between cargo and cash
+1. **`hasTradeCargo(cargo, percent)`** (`src/game/utils/cargo-space.js`)
+   is true only when some stack without a `missionId` would lose at least
+   one unit at `percent`, using the same rounding as the percentage loss in
+   `outcome.js`. Accepting the demand and a successful counter-offer
    (`negotiation.js`) and the text in both tribute panels already call it.
+   They pass the percent the outcome will use: the encounter's
+   `demandPercent` for accepting the demand, and `SUCCESS_CARGO_PERCENT`
+   for a successful counter-offer. A failed medicine claim does not check
+   today, and always returns `cargoPercent`. It must check too, with
+   `demandPercent`, and when the check fails it gets the same cash demand
+   as accepting the demand.
 2. **Percentage loss** (`src/game/state/managers/outcome.js`) skips job
    stacks by default. Dump Cargo (`combat.js`) sets a flag on its costs that
    lets the loss reach job stacks. A new source of percentage loss spares
@@ -58,13 +70,23 @@ Rejected:
    function takes the cargo, the active jobs and the dump percentage, and
    returns the titles of the jobs a dump would fail. The option shows them
    in a warning, and shows nothing when the list is empty.
+5. **Old saves** (`addStateDefaults` in `src/game/state/state-validators.js`):
+   a save from before this change can hold a job whose cargo is already
+   short, from an earlier tribute or dump, or from job cargo stored with an
+   NPC, which loading already drops. On load, each active job whose stacks
+   in the hold and the hidden compartment add up to more than zero but less
+   than `missionCargo.quantity` has its quantity lowered to that total. This
+   runs after the NPC storage cleanup. The job stays completable, as it was
+   before this change. Without it, the job would never be offered at its
+   destination, with no reason shown, and the next cargo outcome would fail
+   it as "its cargo is gone" while the cargo was still aboard.
 
 ## Known limits
 
 - Losses round down, so a dump never takes a job's single item, such as
   Cole's package.
-- A save from before this change can hold a job that is already short. That
-  job can no longer complete, and it fails at its deadline.
+- A job from an old save that was already short still pays in full (change
+  5). This happens only for jobs already in progress when the change ships.
 - Dump Cargo with an empty hold is still a free, sure escape that costs only
   fuel. This was true before this change, and it is logged in
   `docs/backlog.md`.
@@ -76,12 +98,19 @@ Write each test first and watch it fail before writing the code:
 - Tribute leaves job stacks untouched and takes its share of the trade
   stacks.
 - A hold with only job cargo gets the cash demand.
+- A hold with job cargo and a trade stack too small to lose a unit (such as
+  4 units at 20%) gets the cash demand, and so does a counter-offer on a
+  stack under 10 units at 10%. A failed medicine claim on such a hold gets
+  the cash demand too.
 - Dump Cargo cuts job stacks, and the job fails and is listed in
   `failedJobs`.
 - `completionBlocker` blocks a job whose cargo is short, and allows one
   whose full quantity is split between the hold and the hidden compartment.
 - The warning function returns the titles of the jobs a dump would fail,
   and an empty list when none would.
+- Loading a save lowers a short job's quantity to what is aboard, counting
+  the hidden compartment, and leaves full jobs and jobs with nothing aboard
+  alone.
 
 ## Cleanup
 

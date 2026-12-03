@@ -742,3 +742,28 @@ the brief unchecked, and it was wrong in three more places.
   key can carry costs the player chose and costs imposed on them.
 - Check `docs/backlog.md` and `docs/plans/` for an existing rule or open
   question before proposing options. This bug was already logged twice.
+
+## 2026-12-03 — pushback on docs/plans/2026-12-03-job-cargo-pirate-loss-design.md, issue "old saves with a short job"
+
+**Verdict:** Premise false (primary), Lucky (secondary).
+
+- False: "the player sees 'Job cargo is no longer in your hold.' at the
+  destination." Only `MissionCompleteNotifier` consumes `completionBlocker`,
+  through `getCompletableMissions` (which filters) and `completeMission`
+  (which ignores `reason`). A blocked job is silently not offered, so
+  rewording the message changes nothing the player sees.
+- Lucky, and broader than claimed: an old short job fails on any outcome with
+  `cargoLoss`, `cargoPercent`, `restrictedGoodsConfiscated` or
+  `hiddenCargoConfiscated` (`outcome.js:154-161`), not just tribute. The
+  screen says "(its cargo is gone)" even when most of it was still aboard.
+- Missed source: `state-validators.js` drops `missionId` stacks from NPC
+  storage on load, which also produces short jobs from old saves.
+
+**Guidance for future sessions:**
+
+- Before proposing to reword a message, trace it to the UI that renders it.
+  A returned `reason` string is not proof that anyone displays it.
+- When a fix rests on "only old saves hit this", grep the load path
+  (`state-validators.js`, `restoreState`) for code that already changes the
+  affected data. Load-time cleanup can create the very state you're
+  reasoning about.
