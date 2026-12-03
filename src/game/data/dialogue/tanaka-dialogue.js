@@ -343,7 +343,7 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_1_offer: {
-    text: '"I need someone to field-test my latest drive calibration. Three jumps with the modified firmware. Your ship, your route. I just need the telemetry data." She holds up a data chip. "Compensation: one thousand credits and a full engine restoration."',
+    text: '"I need someone to field-test my latest drive calibration. Three jumps with the modified firmware. Your ship, your route. I just need the telemetry data." She holds up a data chip. "Compensation: ten thousand credits and a full engine restoration."',
     choices: [
       {
         text: '"I\'ll do it. Three jumps, telemetry data."',
@@ -411,7 +411,7 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_2_accepted: {
-    text: '"The scanner integrates with your ship\'s sensors. When you dock at distant stations, it will alert you to any viable samples." She pauses. "Payment upon completion: three thousand credits and an advanced sensor upgrade."',
+    text: '"The scanner integrates with your ship\'s sensors. When you dock at distant stations, it will alert you to any viable samples." She pauses. "Payment upon completion: thirty thousand credits and an advanced sensor upgrade."',
     choices: [
       {
         text: '"I\'ll find them."',

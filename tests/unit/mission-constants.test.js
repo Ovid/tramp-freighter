@@ -46,11 +46,11 @@ describe('Mission Balance Constants', () => {
     expect(MISSION_CONFIG.PRIORITY_MISSION.REWARD_MULTIPLIER).toBe(1.2);
   });
 
-  it('should set smuggling base fee to 400', () => {
-    expect(MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE).toBe(400);
+  it('should set smuggling base fee to 4000', () => {
+    expect(MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE).toBe(4000);
   });
 
-  it('should set distress respond reward to 150', () => {
-    expect(DISTRESS_CONFIG.RESPOND.CREDITS_REWARD).toBe(150);
+  it('should set distress respond reward to 1500', () => {
+    expect(DISTRESS_CONFIG.RESPOND.CREDITS_REWARD).toBe(1500);
   });
 });

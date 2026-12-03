@@ -271,7 +271,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 
 **Backend:** `localStorage`, single key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/constants.js`). No remote sync, no IndexedDB, no file export. Private browsing breaks saves.
 
-**Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (currently `'5.0.0'`).
+**Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/constants.js`).
 
 **Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When you ship a state-shape change, you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break.
 

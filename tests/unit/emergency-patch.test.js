@@ -83,7 +83,7 @@ describe('Emergency Patch', () => {
   });
 
   it('should reject patch when player can afford repair above threshold', () => {
-    mockState.player.credits = 1000;
+    mockState.player.credits = 10000;
     const result = repairManager.applyEmergencyPatch('hull');
 
     expect(result.success).toBe(false);
@@ -91,8 +91,8 @@ describe('Emergency Patch', () => {
   });
 
   it('should reject patch when the discount makes standard repair affordable', () => {
-    // Hull 5% needs +25 (₡125); with 20% off that is ₡100
-    mockState.player.credits = 100;
+    // Hull 5% needs +25 (₡1,250); with 20% off that is ₡1,000
+    mockState.player.credits = 1000;
     const result = repairManager.applyEmergencyPatch('hull', 0.2);
 
     expect(result.success).toBe(false);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -54,7 +55,10 @@ export function FinancePanel({ onClose }) {
   const handleBorrow = (amount) => {
     const result = borrowFromCole(amount);
     if (result.success) {
-      setMessage({ type: 'info', text: `Borrowed ₡${amount} from Cole` });
+      setMessage({
+        type: 'info',
+        text: `Borrowed ${formatCredits(amount)} from Cole`,
+      });
     } else {
       setMessage({ type: 'error', text: result.reason });
     }
@@ -64,13 +68,14 @@ export function FinancePanel({ onClose }) {
   const handlePayment = (amount) => {
     const result = makeDebtPayment(amount);
     if (result.success) {
-      const feeText = result.fee > 0 ? ` (+ ₡${result.fee} fee)` : '';
+      const feeText =
+        result.fee > 0 ? ` (+ ${formatCredits(result.fee)} fee)` : '';
       setMessage({
         type: 'info',
         text:
           result.amount === debt
             ? 'Debt paid in full!'
-            : `Paid ₡${result.amount}${feeText} toward debt`,
+            : `Paid ${formatCredits(result.amount)}${feeText} toward debt`,
       });
     } else {
       setMessage({ type: 'error', text: result.reason });
@@ -102,7 +107,7 @@ export function FinancePanel({ onClose }) {
             <div>
               <div className="info-row">
                 <span className="label">Outstanding:</span>
-                <span className="value">₡{debtInfo.debt.toLocaleString()}</span>
+                <span className="value">{formatCredits(debtInfo.debt)}</span>
               </div>
               <div className="info-row">
                 <span className="label">Withholding:</span>
@@ -175,8 +180,15 @@ export function FinancePanel({ onClose }) {
                     disabled={!validateDebtPayment(payAmount).valid}
                     onClick={() => handlePayment(payAmount)}
                   >
-                    Pay ₡{payAmount}
-                    {fee > 0 ? ` (+₡${fee} fee)` : ''}
+                    Pay {formatCredits(payAmount)}
+                    {fee > 0 && (
+                      <>
+                        {' '}
+                        <span className="finance-fee">
+                          (+{formatCredits(fee)} fee)
+                        </span>
+                      </>
+                    )}
                   </button>
                 );
               })}
@@ -185,8 +197,16 @@ export function FinancePanel({ onClose }) {
                 disabled={payAllAmount <= 0 || debtInfo.debt === 0}
                 onClick={payAll}
               >
-                Pay All (₡{payAllAmount.toLocaleString()}
-                {payAllFee > 0 ? ` +₡${payAllFee} fee` : ''})
+                Pay All ({formatCredits(payAllAmount)}
+                {payAllFee > 0 && (
+                  <>
+                    {' '}
+                    <span className="finance-fee">
+                      +{formatCredits(payAllFee)} fee
+                    </span>
+                  </>
+                )}
+                )
               </button>
             </div>
           </div>
@@ -200,7 +220,7 @@ export function FinancePanel({ onClose }) {
           <div className="info-row">
             <span className="label">Available:</span>
             <span className="value">
-              up to ₡{debtInfo.maxDraw.toLocaleString()}
+              up to {formatCredits(debtInfo.maxDraw)}
             </span>
           </div>
           <div className="finance-buttons">
@@ -210,7 +230,7 @@ export function FinancePanel({ onClose }) {
                 className="station-btn borrow-btn"
                 onClick={() => handleBorrow(amount)}
               >
-                Borrow ₡{amount}
+                Borrow {formatCredits(amount)}
               </button>
             ))}
           </div>

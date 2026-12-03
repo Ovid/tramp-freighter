@@ -22,7 +22,7 @@ describe('TradePanel stack with no recorded buy price', () => {
     game.updateCargo([{ good: 'grain', qty: 2 }]);
     renderPanel();
     expect(screen.getByText(/Bought at:/)).toHaveTextContent(
-      'Qty: 2 | Bought at: 0 ₡/unit'
+      'Qty: 2 | Bought at: ₡0/unit'
     );
   });
 
@@ -42,7 +42,7 @@ describe('TradePanel stack with no recorded buy price', () => {
     game.updateHiddenCargo([{ good: 'grain', qty: 3 }]);
     renderPanel();
     expect(screen.getByText(/Bought at:/)).toHaveTextContent(
-      'Qty: 3 | Bought at: 0 ₡/unit'
+      'Qty: 3 | Bought at: ₡0/unit'
     );
   });
 });

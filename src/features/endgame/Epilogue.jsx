@@ -9,6 +9,7 @@ import {
 
 import { CREDITS_CONFIG } from '@game/constants.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction.js';
 
 import { Button } from '@components/Button.jsx';
@@ -93,7 +94,7 @@ export function Epilogue({ onCreditsComplete }) {
               </div>
               <div className="stat-row">
                 <span>Credits earned:</span>
-                <span>₡{stats.creditsEarned.toLocaleString()}</span>
+                <span>{formatCredits(stats.creditsEarned)}</span>
               </div>
               <div className="stat-row">
                 <span>Jobs completed:</span>

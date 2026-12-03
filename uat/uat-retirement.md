@@ -37,7 +37,7 @@ earned in play. Those are what this UAT tests.
 3. **Back up the user's save** (see `notes/uat.md`, "Protect the user's
    save"). Starting a new game overwrites it.
 4. Title screen → New Game → confirm → name the ship → you arrive in ORBIT at Sol.
-5. Record the starting state: credits ₡500, debt ₡10,000 to Marcus Cole,
+5. Record the starting state: credits ₡5,000, debt ₡100,000 to Marcus Cole,
    20 grain, 50 cargo capacity, and the HUD date.
 
 ---
@@ -58,20 +58,20 @@ her.
 | Stage 3 offer: The Prototype | rep ≥ **50**, hull ≥ **70%**, engine ≥ **80%** |
 | Stage 4 offer: Personal Request | rep ≥ **70** |
 | Stage 4 objective | Give Tanaka's message to **Captain Vasquez**, **Epsilon Eridani** |
-| Stage 5 offer: Final Preparations | rep ≥ **90**, **debt = 0**, credits ≥ **₡15,000**, hull ≥ **80%**, engine ≥ **90%** |
+| Stage 5 offer: Final Preparations | rep ≥ **90**, **debt = 0**, credits ≥ **₡150,000**, hull ≥ **80%**, engine ≥ **90%** |
 | Pavonis Run | Same as Stage 5, still true when you say "I'm ready" |
 
-Stage rewards: S1 ₡1,000, +15 rep, full engine repair · S2 ₡3,000, +15 rep,
-Advanced Sensors · S3 ₡2,000, +20 rep · S4 +20 rep · S5 Range Extender.
+Stage rewards: S1 ₡10,000, +15 rep, full engine repair · S2 ₡30,000, +15 rep,
+Advanced Sensors · S3 ₡20,000, +20 rep · S4 +20 rep · S5 Range Extender.
 
 **Rep math:** only the first 10 rep needs grinding. The rewards, plus the rep
 from accepting each stage, carry you past every later threshold. (Approximate
 totals: about 33 after S1, 56 after S2, 85 after S3, capped at 100 after S4.)
 If a threshold is still not met when you get there, that is a finding.
 
-**Money math:** about ₡10,000 or more of debt (it grows; check Finance) plus
-₡15,000 in hand, minus ₡6,000 in quest rewards, plus repair costs. You will need
-roughly **₡20,000+ of net trading profit**. In Honest mode this is most of
+**Money math:** about ₡100,000 or more of debt (it grows; check Finance) plus
+₡150,000 in hand, minus ₡60,000 in quest rewards, plus repair costs. You will need
+roughly **₡200,000+ of net trading profit**. In Honest mode this is most of
 the playtime.
 
 ---
@@ -84,7 +84,7 @@ every narrative popup and dialogue node that matters.
 ### Phase A: Opening and exploration
 
 1. **New game starts cleanly.** The ship naming screen works, ORBIT at Sol
-   appears, and the HUD shows ₡500, debt ₡10,000, and the date.
+   appears, and the HUD shows ₡5,000, debt ₡100,000, and the date.
 2. **First dock greeting.** Dock at Sol and dismiss the welcome narrative with
    "Time to get to work." The station menu shows People, Mission Board,
    Finance, Trade, Refuel, and Repair.
@@ -131,7 +131,7 @@ every narrative popup and dialogue node that matters.
 10. The HUD Active Missions shows **"Tanaka: Field Test — 0/3 jumps"**, and
     the count goes up with each jump.
 11. Make 3 jumps and come back. The greeting says the field test data looks
-    excellent. Choose "Glad the data worked out…" and check: **+₡1,000**,
+    excellent. Choose "Glad the data worked out…" and check: **+₡10,000**,
     **engine at 100%**, rep up by about 15–18.
 
 ### Phase D: Stage 2, Rare Materials
@@ -152,7 +152,7 @@ every narrative popup and dialogue node that matters.
     station. It must say "Already scanned" and must not roll again. Also check
     that the scan after two misses in a row always succeeds.
 15. Go back to Tanaka with 5/5 samples. Choose "Took some searching…" and check
-    **+₡3,000**, **Advanced Sensors** under ship upgrades, and the rep gain.
+    **+₡30,000**, **Advanced Sensors** under ship upgrades, and the rep gain.
 
 ### Phase E: Stage 3, The Prototype
 
@@ -163,7 +163,7 @@ every narrative popup and dialogue node that matters.
     diagnostics, then we talk." Stage 3 has **no objectives**, so talking to
     her again straight away should offer the claim, and she should say "The
     diagnostics came back clean." Check that nothing mentions a test flight.
-    Then claim: **+₡2,000**, +20 rep.
+    Then claim: **+₡20,000**, +20 rep.
 
 ### Phase F: Stage 4, Personal Request
 
@@ -185,14 +185,14 @@ every narrative popup and dialogue node that matters.
     Vasquez's line "Tanaka says she's ready when I am." should also show up
     while Stage 5 is blocked.
 23. **Pay off Cole:** Finance → Pay All. Debt goes to **0**. Record the total
-    paid against the starting ₡10,000.
-24. Get to **₡15,000 or more** in credits, with **hull ≥ 80%** and **engine ≥ 90%**.
+    paid against the starting ₡100,000.
+24. Get to **₡150,000 or more** in credits, with **hull ≥ 80%** and **engine ≥ 90%**.
 25. "Tell me about the final preparations." shows all the requirements. Choose
     "I'm ready. Let's do this." → "Together." → check that the **Range
     Extender** shows in ship upgrades.
-26. **Economic sanity:** the Stage 5 text says the ₡15,000 is "for fuel and
+26. **Economic sanity:** the Stage 5 text says the ₡150,000 is "for fuel and
     supplies". Watch whether any credits are actually deducted at the Pavonis
-    Run (the code suggests none are). If not, note that ₡15,000 is only a
+    Run (the code suggests none are). If not, note that ₡150,000 is only a
     threshold, and say whether that feels right.
 
 ### Phase H: Pavonis Run and ending

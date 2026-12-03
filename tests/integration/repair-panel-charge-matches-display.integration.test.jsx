@@ -14,7 +14,9 @@ const FRIENDLY_REP = 35;
 const PLENTY_OF_CREDITS = 10000;
 
 function priceOf(button) {
-  return Number(button.textContent.match(/₡(\d+)/)[1]);
+  // The separator follows the locale: ',', '.' or a space (ADR 0009)
+  const digits = button.textContent.match(/₡(\d{1,3}(?:[.,\s]\d{3})*)/)[1];
+  return Number(digits.replace(/\D/g, ''));
 }
 
 describe('RepairPanel charges the price it displays', () => {
@@ -57,7 +59,7 @@ describe('RepairPanel charges the price it displays', () => {
     const shown = priceOf(button);
     fireEvent.click(button);
 
-    expect(shown).toBe(300);
+    expect(shown).toBe(3000);
     expect(game.getState().player.credits).toBe(PLENTY_OF_CREDITS - shown);
     expect(game.getState().ship.hull).toBe(100);
     expect(game.getState().ship.engine).toBe(100);
@@ -66,7 +68,7 @@ describe('RepairPanel charges the price it displays', () => {
 
   it('disables Repair All when the player cannot afford the undiscounted total', () => {
     game.updateShipCondition(70, 80, 90);
-    game.updateCredits(299);
+    game.updateCredits(2999);
     renderPanel();
 
     expect(
@@ -83,7 +85,7 @@ describe('RepairPanel charges the price it displays', () => {
     const shown = priceOf(button);
     fireEvent.click(button);
 
-    expect(shown).toBe(135);
+    expect(shown).toBe(1350);
     expect(game.getState().player.credits).toBe(PLENTY_OF_CREDITS - shown);
     expect(game.getState().ship.hull).toBe(100);
   });
@@ -97,7 +99,7 @@ describe('RepairPanel charges the price it displays', () => {
     const shown = priceOf(button);
     fireEvent.click(button);
 
-    expect(shown).toBe(113);
+    expect(shown).toBe(1125);
     expect(game.getState().player.credits).toBe(PLENTY_OF_CREDITS - shown);
     expect(game.getState().ship.hull).toBe(75);
   });
@@ -111,7 +113,7 @@ describe('RepairPanel charges the price it displays', () => {
     const shown = priceOf(engineFull);
     fireEvent.click(engineFull);
 
-    expect(shown).toBe(200);
+    expect(shown).toBe(2000);
     expect(game.getState().player.credits).toBe(PLENTY_OF_CREDITS - shown);
     expect(game.getState().ship.engine).toBe(100);
   });
@@ -119,7 +121,7 @@ describe('RepairPanel charges the price it displays', () => {
   describe('Repair All with a discount, where per-system rounding differs', () => {
     it('charges exactly the discounted total shown on the button', () => {
       giveDiscount();
-      game.updateShipCondition(99, 99, 99);
+      game.updateShipCondition(99.9, 99.9, 99.9);
       renderPanel();
 
       const button = screen.getByRole('button', {
@@ -137,7 +139,7 @@ describe('RepairPanel charges the price it displays', () => {
 
     it('lets a player who can afford the discounted total repair everything', () => {
       giveDiscount();
-      game.updateShipCondition(99, 99, 99);
+      game.updateShipCondition(99.9, 99.9, 99.9);
       game.updateCredits(14);
       renderPanel();
 

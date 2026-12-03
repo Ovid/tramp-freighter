@@ -86,7 +86,7 @@ export function CargoStoragePicker({
           {stacks.map((stack, index) => {
             const name = formatCargoDisplayName(stack.good);
             const price = stack.buyPrice ?? 0;
-            const label = `${name} bought at ${price} credits`;
+            const label = `${name} bought at ${price.toLocaleString()} credits`;
             const qty = quantities[index] ?? 0;
             const max = rowMax(stack, index, quantities, limit);
             return (

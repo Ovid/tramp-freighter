@@ -70,11 +70,11 @@ export const LUCKY_LIU_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*About that stake I fronted you - ${amount} credits, due today, and the house always collects. Time to settle up, sport.*`;
+            baseText += `\n\n*About that stake I fronted you - ${amount.toLocaleString()} credits, due today, and the house always collects. Time to settle up, sport.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Quick reminder about your stake - ${amount} credits due in ${daysRemaining} days. Don't let it ride too long, yeah?*`;
+            baseText += `\n\n*Quick reminder about your stake - ${amount.toLocaleString()} credits due in ${daysRemaining} days. Don't let it ride too long, yeah?*`;
           } else {
-            baseText += `\n\n*Oh, and you still owe me ${amount} credits from that stake - ${daysRemaining} days left on the clock.*`;
+            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits from that stake - ${daysRemaining} days left on the clock.*`;
           }
         }
       }
@@ -228,7 +228,7 @@ export const LUCKY_LIU_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan? *leans back in chair* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits... Now that's interesting. Most people come to me for stakes, not loans. But I like your style - sometimes you gotta double down when you're short on chips. ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days to pay it back, standard terms. You in?`,
+    text: `Emergency loan? *leans back in chair* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... Now that's interesting. Most people come to me for stakes, not loans. But I like your style - sometimes you gotta double down when you're short on chips. ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days to pay it back, standard terms. You in?`,
     flags: ['liu_loan_discussed'],
     choices: [
       {
@@ -247,7 +247,7 @@ export const LUCKY_LIU_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment? *grins and checks his ledger* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, right on schedule. I like a player who knows when to cash out and settle their debts. Shows you understand the game - it's not just about the big wins, it's about staying in action.`,
+    text: `Loan repayment? *grins and checks his ledger* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, right on schedule. I like a player who knows when to cash out and settle their debts. Shows you understand the game - it's not just about the big wins, it's about staying in action.`,
     flags: ['liu_loan_repaid'],
     choices: [
       {

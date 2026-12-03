@@ -37,12 +37,12 @@ export const COMMODITY_TYPES = [
  * Base commodity prices in credits (before spectral modifiers)
  */
 export const BASE_PRICES = {
-  grain: 10,
-  ore: 15,
-  tritium: 50,
-  parts: 30,
-  medicine: 40,
-  electronics: 35,
+  grain: 100,
+  ore: 150,
+  tritium: 500,
+  parts: 300,
+  medicine: 400,
+  electronics: 350,
 };
 
 /**
@@ -73,10 +73,10 @@ export const SPECTRAL_COLORS = {
  */
 export const INTELLIGENCE_CONFIG = {
   PRICES: {
-    RECENT_VISIT: 50, // System visited within RECENT_THRESHOLD days
-    NEVER_VISITED: 100, // System never visited
-    STALE_VISIT: 75, // System visited more than RECENT_THRESHOLD days ago
-    RUMOR: 25, // Market rumor/hint
+    RECENT_VISIT: 500, // System visited within RECENT_THRESHOLD days
+    NEVER_VISITED: 1000, // System never visited
+    STALE_VISIT: 750, // System visited more than RECENT_THRESHOLD days ago
+    RUMOR: 250, // Market rumor/hint
   },
   RECENT_THRESHOLD: 30, // Days before price knowledge is considered stale
   MARKET_HINT_CHANCE: 0.5, // Chance a rumor hints at a reachable market event
@@ -111,18 +111,18 @@ export const INTELLIGENCE_CONFIG = {
 export const FUEL_PRICING_CONFIG = {
   CORE_SYSTEMS: {
     IDS: [SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID],
-    PRICE_PER_PERCENT: 2,
+    PRICE_PER_PERCENT: 20,
   },
   INNER_SYSTEMS: {
     DISTANCE_THRESHOLD: 4.5, // Systems < 4.5 LY (excluding core)
-    PRICE_PER_PERCENT: 3,
+    PRICE_PER_PERCENT: 30,
   },
   MID_RANGE_SYSTEMS: {
     DISTANCE_THRESHOLD: 10.0, // Systems >= 4.5 and < 10 LY
-    PRICE_PER_PERCENT: 3,
+    PRICE_PER_PERCENT: 30,
   },
   OUTER_SYSTEMS: {
-    PRICE_PER_PERCENT: 5,
+    PRICE_PER_PERCENT: 50,
   },
 };
 
@@ -288,7 +288,7 @@ export const SHIP_CONFIG = {
   UPGRADES: {
     extended_tank: {
       name: 'Extended Fuel Tank',
-      cost: 3000,
+      cost: 30000,
       description: 'Auxiliary tank for longer hauls between refuels.',
       effects: {
         fuelCapacity: 50,
@@ -298,7 +298,7 @@ export const SHIP_CONFIG = {
     },
     reinforced_hull: {
       name: 'Reinforced Hull Plating',
-      cost: 5000,
+      cost: 50000,
       description: 'Extra plating against wear and weapons fire.',
       effects: {
         hullDegradation: 0.5, // Half degradation
@@ -309,7 +309,7 @@ export const SHIP_CONFIG = {
     },
     efficient_drive: {
       name: 'Efficient Drive System',
-      cost: 4000,
+      cost: 40000,
       description: 'Tuned drive core that burns less fuel per jump.',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
@@ -319,7 +319,7 @@ export const SHIP_CONFIG = {
     },
     expanded_hold: {
       name: 'Expanded Cargo Hold',
-      cost: 6000,
+      cost: 60000,
       description: 'More room in the hold for cargo.',
       effects: {
         cargoCapacity: 25,
@@ -329,7 +329,7 @@ export const SHIP_CONFIG = {
     },
     smuggler_panels: {
       name: "Smuggler's Panels",
-      cost: 4500,
+      cost: 45000,
       description: 'Hidden compartment that inspectors may miss.',
       effects: {
         hiddenCargoCapacity: 10,
@@ -338,7 +338,7 @@ export const SHIP_CONFIG = {
     },
     advanced_sensors: {
       name: 'Advanced Sensor Array',
-      cost: 3500,
+      cost: 35000,
       description:
         'Long-range array. You see trouble coming, and markets moving next door.',
       effects: {
@@ -349,7 +349,7 @@ export const SHIP_CONFIG = {
     },
     medical_bay: {
       name: 'Medical Bay',
-      cost: 2500,
+      cost: 25000,
       description: 'Slower life support degradation.',
       effects: {
         lifeSupportDrain: 0.7, // -30% drain
@@ -447,9 +447,9 @@ export const REPAIR_CONFIG = {
     'lifeSupport',
   ]),
 
-  // Repair costs are linear: ₡5 per 1% restored for any ship system
-  // Example: Repairing hull from 78% to 100% costs ₡110 (22% × ₡5)
-  COST_PER_PERCENT: 5,
+  // Repair costs are linear: ₡50 per 1% restored for any ship system
+  // Example: Repairing hull from 78% to 100% costs ₡1,100 (22% × ₡50)
+  COST_PER_PERCENT: 50,
 
   // Critical damage confinement: systems at or below this % block jumping
   CRITICAL_SYSTEM_THRESHOLD: 20,
@@ -471,8 +471,8 @@ export const REPAIR_CONFIG = {
  * New game initialization values
  */
 export const NEW_GAME_DEFAULTS = {
-  STARTING_CREDITS: 500,
-  STARTING_DEBT: 10000,
+  STARTING_CREDITS: 5000,
+  STARTING_DEBT: 100000,
   STARTING_CARGO_CAPACITY: 50,
   STARTING_GRAIN_QUANTITY: 20,
   STARTING_SHIP_NAME: SHIP_CONFIG.DEFAULT_NAME,
@@ -506,10 +506,10 @@ export const COLE_DEBT_CONFIG = {
 
   // Heat changes
   HEAT_BORROW_BASE: 8,
-  HEAT_BORROW_STEP: 500,
+  HEAT_BORROW_STEP: 5000,
   HEAT_BORROW_PER_STEP: 2,
   HEAT_MISSED_CHECKPOINT: 10,
-  HEAT_CREDITS_PER_POINT: 250, // Each ₡250 repaid cools 1 heat; tiny payments cool none
+  HEAT_CREDITS_PER_POINT: 2500, // Each ₡2,500 repaid cools 1 heat; tiny payments cool none
   HEAT_NATURAL_DECAY: -1,
   HEAT_DECLINE_FAVOR: 5,
   HEAT_FAIL_MANDATORY: 15,
@@ -521,20 +521,20 @@ export const COLE_DEBT_CONFIG = {
   CHECKPOINT_INTERVAL_CRITICAL: 7,
 
   // Borrowing
-  MIN_DRAW: 100,
-  DEFAULT_DRAW: 200,
+  MIN_DRAW: 1000,
+  DEFAULT_DRAW: 2000,
   NET_WORTH_DRAW_PERCENT: 0.08,
-  DRAW_TIERS: [100, 250, 500],
+  DRAW_TIERS: [1000, 2500, 5000],
   BORROW_CHECKPOINT_ACCELERATION_DAYS: 7,
 
   // Payment UI
-  PAYMENT_TIERS: [100, 500, 1000],
+  PAYMENT_TIERS: [1000, 5000, 10000],
 
   // Cole NPC reputation from debt interactions
   COLE_NPC_ID: 'cole_sol',
-  REP_PER_CREDIT_DIVISOR: 500,
+  REP_PER_CREDIT_DIVISOR: 5000,
   REP_MISSED_CHECKPOINT: -3,
-  REP_WITHHOLDING_THRESHOLD: 500,
+  REP_WITHHOLDING_THRESHOLD: 5000,
   REP_FAVOR_FAIL: -5,
   REP_DECLINE_FAVOR: -2,
   REP_DEBT_CLEARED_BONUS: 15,
@@ -568,8 +568,15 @@ export const DEFAULT_PREFERENCES = Object.freeze({
  * - 2.1.0: Deterministic economy with market conditions
  * - 4.0.0: NPC foundation with reputation system and dialogue
  * - 4.1.0: NPC benefits system with tips, favors, loans, and storage
+ * - 5.0.0: Mission system
+ * - 6.0.0: Every credit amount ×10
  */
-export const SAVE_FORMAT_VERSION = '5.0.0';
+export const SAVE_FORMAT_VERSION = '6.0.0';
+
+// The v5 → v6 save migration multiplies saved credit amounts by this. It
+// records what that release did to old saves, so it must not change when
+// prices are tuned later.
+export const SAVE_V6_CREDIT_MULTIPLIER = 10;
 
 export const GAME_START_DATE = '2167-06-20';
 
@@ -582,8 +589,8 @@ export const MISSION_CONFIG = {
   BOARD_REFRESH_DAYS: 1,
   DEADLINE_BUFFER_DAYS: 3,
   REWARD_MARKUP: 0.3,
-  CARGO_RUN_BASE_FEE: 250,
-  CARGO_RUN_ILLEGAL_BASE_FEE: 400,
+  CARGO_RUN_BASE_FEE: 2500,
+  CARGO_RUN_ILLEGAL_BASE_FEE: 4000,
   CARGO_RUN_LEGAL_QUANTITY: { MIN: 5, MAX: 15 },
   CARGO_RUN_ILLEGAL_QUANTITY: { MIN: 5, MAX: 10 },
   CARGO_RUN_ZONE_ILLEGAL_CHANCE: {
@@ -599,9 +606,9 @@ export const MISSION_CONFIG = {
   SATURATION_PENALTY_PER_RUN: 0.25,
   SATURATION_FLOOR: 0.25,
   SATURATION_MAX_HISTORY: 50,
-  PASSENGER_BASE_FEE: 100,
+  PASSENGER_BASE_FEE: 1000,
   PASSENGER_PREMIUM: 1.25,
-  PASSENGER_MARGIN_FLOOR: 5,
+  PASSENGER_MARGIN_FLOOR: 50,
   FEASIBILITY_WARNING_THRESHOLD: 0.7,
   PASSENGER_BOARD_CHANCE: 0.3, // Share of board slots that are passenger missions
   // Mission IDs end in a seeded number below this, so same-day missions differ
@@ -615,25 +622,25 @@ export const MISSION_CONFIG = {
 };
 
 export const ENDGAME_CONFIG = {
-  VICTORY_CREDITS: 15000,
+  VICTORY_CREDITS: 150000,
   TANAKA_SYSTEM: 4, // Barnard's Star
   TANAKA_UNLOCK_SYSTEMS_VISITED: 10,
   STAGE_1_REP: 10,
   STAGE_1_ENGINE: 80,
   STAGE_1_JUMPS: 3,
-  STAGE_1_REWARD_CREDITS: 1000,
+  STAGE_1_REWARD_CREDITS: 10000,
   STAGE_1_REWARD_REP: 15,
   STAGE_2_REP: 30,
   STAGE_2_EXOTIC_NEEDED: 5,
   STAGE_2_EXOTIC_DISTANCE: 15,
   STAGE_2_EXOTIC_CHANCE: 0.6,
   STAGE_2_EXOTIC_MISS_BONUS: 0.2, // Each miss adds this to the next scan: 60% → 80% → 100%
-  STAGE_2_REWARD_CREDITS: 3000,
+  STAGE_2_REWARD_CREDITS: 30000,
   STAGE_2_REWARD_REP: 15,
   STAGE_3_REP: 50,
   STAGE_3_HULL: 70,
   STAGE_3_ENGINE: 80,
-  STAGE_3_REWARD_CREDITS: 2000,
+  STAGE_3_REWARD_CREDITS: 20000,
   STAGE_3_REWARD_REP: 20,
   PERSONAL_REQUEST_STAGE: 4,
   STAGE_4_REP: 70,
@@ -1201,7 +1208,7 @@ export const NPC_BENEFITS_CONFIG = {
   FAVOR_COOLDOWN_DAYS: 30, // Days between favors from same NPC
 
   // Emergency loan configuration
-  EMERGENCY_LOAN_AMOUNT: 500, // Credits for emergency loan
+  EMERGENCY_LOAN_AMOUNT: 5000, // Credits for emergency loan
   LOAN_REPAYMENT_DEADLINE: 30, // Days to repay loan
   LOAN_REMINDER_DAYS: 5, // Days remaining to trigger urgent loan reminder
   LOAN_DEFAULT_TIER_PENALTY: 1, // Tiers lost on loan default
@@ -1232,7 +1239,7 @@ export const NPC_BENEFITS_CONFIG = {
 // Charged once per arrival, by the system's danger zone. Safe stations are
 // busiest and charge most; frontier docks take what they can get.
 export const DOCKING_CONFIG = {
-  FEES: { safe: 25, contested: 15, dangerous: 5 },
+  FEES: { safe: 250, contested: 150, dangerous: 50 },
 };
 
 // Free medicine on arrival at Ross 154. Below Friendly there is no entry,
@@ -1320,10 +1327,10 @@ export const DANGER_CONFIG = {
 
   // Cargo value modifiers for pirate encounter probability
   CARGO_VALUE_MODIFIERS: {
-    LOW_VALUE_THRESHOLD: 1500, // Credits threshold for low-value cargo modifier (30+ units of expensive goods)
-    LOW_VALUE_MULTIPLIER: 1.2, // 1.2x pirate chance when cargo value > 1500 credits
-    HIGH_VALUE_THRESHOLD: 2000, // Credits threshold for high-value cargo modifier (40+ units of expensive goods)
-    HIGH_VALUE_MULTIPLIER: 1.5, // 1.5x pirate chance when cargo value > 2000 credits
+    LOW_VALUE_THRESHOLD: 15000, // Credits threshold for low-value cargo modifier (30+ units of expensive goods)
+    LOW_VALUE_MULTIPLIER: 1.2, // 1.2x pirate chance when cargo value > 15,000 credits
+    HIGH_VALUE_THRESHOLD: 20000, // Credits threshold for high-value cargo modifier (40+ units of expensive goods)
+    HIGH_VALUE_MULTIPLIER: 1.5, // 1.5x pirate chance when cargo value > 20,000 credits
   },
 
   // Illegal mission cargo modifier for pirate encounter probability
@@ -1358,8 +1365,8 @@ export const DANGER_CONFIG = {
  * Thresholds for determineThreatLevel() — pirate encounter threat classification.
  */
 export const THREAT_LEVEL_CONFIG = {
-  CARGO_VALUE_DANGEROUS: 10000,
-  CARGO_VALUE_STRONG: 5000,
+  CARGO_VALUE_DANGEROUS: 100000,
+  CARGO_VALUE_STRONG: 50000,
   HULL_CRITICAL: 30,
   HULL_WARNING: 60,
   OUTLAW_REP_STRONG: 50,
@@ -1411,7 +1418,7 @@ export const COMBAT_CONFIG = {
     SUCCESS_HULL_DAMAGE: 10,
     SUCCESS_OUTLAW_REP: 5,
     FAILURE_HULL_DAMAGE: 30,
-    FAILURE_CREDITS_LOSS: 500,
+    FAILURE_CREDITS_LOSS: 5000,
   },
 
   // Dump cargo - guaranteed escape but lose cargo
@@ -1443,7 +1450,7 @@ export const COMBAT_CONFIG = {
  * All success rates and outcome values are centralized for game balance tuning.
  */
 export const NEGOTIATION_CONFIG = {
-  UNKNOWN_GOOD_PRICE: 20, // Per-unit estimate for goods with no base price
+  UNKNOWN_GOOD_PRICE: 200, // Per-unit estimate for goods with no base price
   // Counter-proposal - attempt to negotiate lower payment
   COUNTER_PROPOSAL: {
     BASE_CHANCE: 0.6, // 60% base success chance
@@ -1482,16 +1489,16 @@ export const INSPECTION_CONFIG = {
   },
   // Cooperate - comply with inspection
   COOPERATE: {
-    RESTRICTED_FINE: 1000,
-    HIDDEN_FINE: 2000,
+    RESTRICTED_FINE: 10000,
+    HIDDEN_FINE: 20000,
     AUTHORITY_REP_GAIN: 5,
   },
 
   // Bribery - attempt to bribe inspector
   BRIBE: {
-    COST: 500,
+    COST: 5000,
     BASE_CHANCE: 0.6,
-    FAILURE_ADDITIONAL_FINE: 1500,
+    FAILURE_ADDITIONAL_FINE: 15000,
     AUTHORITY_REP_PENALTY: -10,
   },
 
@@ -1555,7 +1562,7 @@ export const FAILURE_CONFIG = {
     },
     // Call for help option
     CALL_FOR_HELP: {
-      CREDITS_COST: 1000,
+      CREDITS_COST: 10000,
       DAYS_DELAY: 2,
     },
     // Jury-rig repair option
@@ -1597,7 +1604,7 @@ export const DISTRESS_CONFIG = {
     DAYS_COST: 2, // Days delay for responding to distress call
     FUEL_COST: 15, // Fuel percentage consumed when responding
     LIFE_SUPPORT_COST: 5, // Life support condition cost when responding
-    CREDITS_REWARD: 150, // Credits reward for responding to distress call
+    CREDITS_REWARD: 1500, // Credits reward for responding to distress call
     REP_REWARD: 10, // Civilian reputation reward for helping
     KARMA_REWARD: 1, // Karma reward for helping civilians
   },
@@ -1694,8 +1701,8 @@ export const FACTION_CONFIG = {
  * kidnap a passenger (weighted by passenger value) or damage the ship.
  */
 export const PIRATE_CREDIT_DEMAND_CONFIG = {
-  MIN_CREDIT_DEMAND: 150,
-  MAX_CREDIT_DEMAND: 250,
+  MIN_CREDIT_DEMAND: 1500,
+  MAX_CREDIT_DEMAND: 2500,
   CARGO_DEMAND_PERCENT: 20, // Percentage of cargo demanded in pirate encounters
   COUNTER_PROPOSAL_DISCOUNT: 0.5, // Fraction of MIN_CREDIT_DEMAND offered on successful counter-proposal
 
@@ -1831,10 +1838,10 @@ export const ACHIEVEMENTS_CONFIG = {
     EXPLORATION_TIER_4: 48,
 
     // Trading: credits earned lifetime
-    TRADING_TIER_1: 5000,
-    TRADING_TIER_2: 25000,
-    TRADING_TIER_3: 100000,
-    TRADING_TIER_4: 500000,
+    TRADING_TIER_1: 50000,
+    TRADING_TIER_2: 250000,
+    TRADING_TIER_3: 1000000,
+    TRADING_TIER_4: 5000000,
 
     // Social: count of NPCs at Trusted tier or above
     SOCIAL_TIER_1: 1,

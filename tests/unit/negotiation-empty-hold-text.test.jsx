@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { creditText } from '../credit-text.js';
 import { render, screen } from '@testing-library/react';
 import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx';
 import { PirateEncounterPanel } from '../../src/features/danger/PirateEncounterPanel.jsx';
@@ -34,16 +35,19 @@ describe('NegotiationPanel with an empty hold', () => {
     );
     const { MIN_CREDIT_DEMAND, MAX_CREDIT_DEMAND, COUNTER_PROPOSAL_DISCOUNT } =
       PIRATE_CREDIT_DEMAND_CONFIG;
-    const reduced = Math.round(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT);
+    const reduced = Math.ceil(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT);
 
     expect(container.textContent).not.toMatch(/% of cargo/);
     expect(
-      screen.getByText(`₡${MIN_CREDIT_DEMAND}-₡${MAX_CREDIT_DEMAND}`, {
-        selector: '.demand-value',
-      })
+      screen.getByText(
+        `${creditText(MIN_CREDIT_DEMAND)}-${creditText(MAX_CREDIT_DEMAND)}`,
+        {
+          selector: '.demand-value',
+        }
+      )
     ).toBeTruthy();
     expect(container.textContent).toContain(
-      `Reduced credit demand (₡${reduced})`
+      `Reduced credit demand (${creditText(reduced)})`
     );
   });
 });

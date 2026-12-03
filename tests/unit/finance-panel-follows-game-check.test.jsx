@@ -16,8 +16,8 @@ describe('FinancePanel follows the game check', () => {
   it('turns every tier button off when the game check refuses it', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createRealGame();
-    game.state.player.credits = 100000;
-    game.state.player.debt = 5000;
+    game.state.player.credits = 1000000;
+    game.state.player.debt = 50000;
     vi.spyOn(game, 'validateDebtPayment').mockReturnValue({
       valid: false,
       reason: 'Refused by the game',
@@ -29,7 +29,9 @@ describe('FinancePanel follows the game check', () => {
 
     for (const amount of COLE_DEBT_CONFIG.PAYMENT_TIERS) {
       expect(
-        screen.getByRole('button', { name: new RegExp(`^Pay ₡${amount}\\b`) })
+        screen.getByRole('button', {
+          name: new RegExp(`^Pay ₡${amount.toLocaleString()}\\b`),
+        })
       ).toBeDisabled();
     }
   });

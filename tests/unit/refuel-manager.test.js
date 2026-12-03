@@ -18,13 +18,13 @@ describe('RefuelManager', () => {
     it('returns core system price for Sol (id 0)', () => {
       const price = gsm.getFuelPrice(0);
       expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT);
-      expect(price).toBe(2);
+      expect(price).toBe(20);
     });
 
     it('returns core system price for Alpha Centauri (id 1)', () => {
       const price = gsm.getFuelPrice(1);
       expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT);
-      expect(price).toBe(2);
+      expect(price).toBe(20);
     });
 
     it('returns mid-range price for Barnards Star (~5.9 LY from Sol)', () => {
@@ -32,19 +32,19 @@ describe('RefuelManager', () => {
       expect(price).toBe(
         FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_PERCENT
       );
-      expect(price).toBe(3);
+      expect(price).toBe(30);
     });
 
     it('returns outer system price for Epsilon Eridani (~10.5 LY from Sol)', () => {
       const price = gsm.getFuelPrice(13);
       expect(price).toBe(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT);
-      expect(price).toBe(5);
+      expect(price).toBe(50);
     });
 
     it('returns inner system price as fallback for unknown system ID', () => {
       const price = gsm.getFuelPrice(9999);
       expect(price).toBe(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT);
-      expect(price).toBe(3);
+      expect(price).toBe(30);
     });
   });
 
@@ -115,10 +115,10 @@ describe('RefuelManager', () => {
 
   describe('refuel', () => {
     it('deducts credits and increases fuel on successful refuel', () => {
-      // Start at Sol (id 0), price = 2 credits/percent
+      // Start at Sol (id 0), price = 20 credits/percent
       const state = gsm.state;
       state.ship.fuel = 50;
-      state.player.credits = 500;
+      state.player.credits = 5000;
       state.player.currentSystem = 0;
 
       const result = gsm.refuel(20);
@@ -126,8 +126,8 @@ describe('RefuelManager', () => {
       expect(result.success).toBe(true);
       expect(result.reason).toBeNull();
       expect(state.ship.fuel).toBe(70);
-      // Cost: 20 * 2 = 40
-      expect(state.player.credits).toBe(460);
+      // Cost: 20 * 20 = 400
+      expect(state.player.credits).toBe(4600);
     });
 
     it('clamps fuel to max capacity when refuel would exceed it', () => {
@@ -187,14 +187,14 @@ describe('RefuelManager', () => {
     it('uses fuel price based on current system', () => {
       const state = gsm.state;
       state.ship.fuel = 50;
-      state.player.credits = 1000;
-      // Epsilon Eridani, outer system, price = 5
+      state.player.credits = 10000;
+      // Epsilon Eridani, outer system, price = 50
       state.player.currentSystem = 13;
 
       gsm.refuel(10);
 
-      // Cost: 10 * 5 = 50
-      expect(state.player.credits).toBe(950);
+      // Cost: 10 * 50 = 500
+      expect(state.player.credits).toBe(9500);
     });
 
     it('throws Error if refuel would somehow reduce fuel (safety check)', () => {

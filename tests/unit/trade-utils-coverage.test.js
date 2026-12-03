@@ -57,6 +57,6 @@ describe('tradeUtils coverage', () => {
 describe('formatProfitText', () => {
   it('shows salvage profit without a percentage of a zero cost', () => {
     const text = formatProfitText(25, calculateProfit({ buyPrice: 0 }, 25));
-    expect(text).toBe('Sell at: 25 ₡/unit | Profit: +25 ₡/unit');
+    expect(text).toBe('Sell at: ₡25/unit | Profit: +₡25/unit');
   });
 });

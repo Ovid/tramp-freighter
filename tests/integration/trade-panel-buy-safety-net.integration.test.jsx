@@ -23,7 +23,9 @@ describe('TradePanel buy safety net', () => {
   const firstGood = () => {
     const row = document.querySelector('.good-item');
     const name = row.querySelector('.good-name').textContent.toLowerCase();
-    const price = parseInt(row.querySelector('.good-price').textContent, 10);
+    const price = Number(
+      row.querySelector('.good-price').textContent.replace(/[^\d]/g, '')
+    );
     return { row: within(row), name, price };
   };
 
@@ -43,8 +45,8 @@ describe('TradePanel buy safety net', () => {
 
     expect(game.getPlayer().credits).toBe(10000 - price);
     expect(cargoQty(name)).toBe(1);
-    expect(screen.getByText(/Bought at: \d+ ₡\/unit/)).toHaveTextContent(
-      `Qty: 1 | Bought at: ${price} ₡/unit`
+    expect(screen.getByText(/Bought at: ₡[\d.,\s]+\/unit/)).toHaveTextContent(
+      `Qty: 1 | Bought at: ₡${price.toLocaleString()}/unit`
     );
   });
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -115,13 +116,14 @@ export function MissionCompleteNotifier() {
             return (
               <div className="mission-complete-rewards">
                 <h4>Rewards:</h4>
-                <div>₡{gross}</div>
+                <div>{formatCredits(gross)}</div>
                 {withheld > 0 && (
                   <>
                     <div className="withholding-line">
-                      Cole&apos;s cut: -₡{withheld} (does not reduce your debt)
+                      Cole&apos;s cut: -{formatCredits(withheld)} (does not
+                      reduce your debt)
                     </div>
-                    <div>You receive: ₡{playerReceives}</div>
+                    <div>You receive: {formatCredits(playerReceives)}</div>
                   </>
                 )}
               </div>

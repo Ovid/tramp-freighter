@@ -20,17 +20,17 @@ describe('Currency Standardization (#15)', () => {
 
   it('ResourceBar should display ₡ prefix for credits', () => {
     const source = readFileSync('src/features/hud/ResourceBar.jsx', 'utf-8');
-    expect(source).toContain('₡{credits');
+    expect(source).toContain('formatCredits(credits)');
   });
 
   it('ResourceBar should display ₡ prefix for debt', () => {
     const source = readFileSync('src/features/hud/ResourceBar.jsx', 'utf-8');
-    expect(source).toContain('₡{debt');
+    expect(source).toContain('formatCredits(debt)');
   });
 
   it('Epilogue should display ₡ prefix for credits earned', () => {
     const source = readFileSync('src/features/endgame/Epilogue.jsx', 'utf-8');
-    expect(source).toContain('₡{stats.creditsEarned');
+    expect(source).toContain('formatCredits(stats.creditsEarned)');
   });
 
   it('no component file should use ¢ as currency symbol', () => {

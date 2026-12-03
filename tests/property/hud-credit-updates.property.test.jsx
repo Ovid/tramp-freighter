@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { creditText } from '../credit-text.js';
 import { render, screen, waitFor, cleanup } from '@testing-library/react';
 import fc from 'fast-check';
 import { ResourceBar } from '../../src/features/hud/ResourceBar';
@@ -26,7 +27,7 @@ describe('Property 19: HUD credit updates', () => {
   it('should update credits display when credits change', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.integer({ min: 600, max: 100000 }),
+        fc.integer({ min: 6000, max: 1000000 }),
         async (newCredits) => {
           cleanup();
 
@@ -40,9 +41,9 @@ describe('Property 19: HUD credit updates', () => {
             </GameProvider>
           );
 
-          // Verify initial credits display (new game starts with 500)
+          // Verify initial credits display (new game starts with 5000)
           await waitFor(() => {
-            expect(screen.getByText('₡500')).toBeInTheDocument();
+            expect(screen.getByText(creditText(5000))).toBeInTheDocument();
           });
 
           // Update credits
@@ -51,7 +52,7 @@ describe('Property 19: HUD credit updates', () => {
           // Verify credits display updated
           await waitFor(() => {
             expect(
-              screen.getByText(`₡${newCredits.toLocaleString()}`)
+              screen.getByText(creditText(newCredits))
             ).toBeInTheDocument();
           });
 

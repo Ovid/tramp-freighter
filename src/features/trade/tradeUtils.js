@@ -8,6 +8,8 @@
  * Validates: Requirements 15.1, 15.5, 26.4
  */
 
+import { formatCredits } from '@game/utils/string-utils.js';
+
 /**
  * @typedef {{margin: number, percentage: number|null,
  *   direction: 'positive'|'negative'|'neutral'}} Profit
@@ -53,16 +55,17 @@ export function calculateProfit(stack, currentPrice) {
  * @returns {string} Display text
  */
 export function formatProfitText(currentPrice, profit) {
-  if (!Number.isFinite(currentPrice)) return 'No market for this good';
+  if (typeof currentPrice !== 'number' || !Number.isFinite(currentPrice))
+    return 'No market for this good';
   if (profit.direction === 'positive') {
     const percent =
       profit.percentage === null ? '' : ` (+${profit.percentage}%)`;
-    return `Sell at: ${currentPrice} ₡/unit | Profit: +${profit.margin} ₡/unit${percent}`;
+    return `Sell at: ${formatCredits(currentPrice)}/unit | Profit: +${formatCredits(profit.margin)}/unit${percent}`;
   }
   if (profit.direction === 'negative') {
-    return `Sell at: ${currentPrice} ₡/unit | Loss: ${profit.margin} ₡/unit (${profit.percentage}%)`;
+    return `Sell at: ${formatCredits(currentPrice)}/unit | Loss: -${formatCredits(Math.abs(profit.margin))}/unit (${profit.percentage}%)`;
   }
-  return `Sell at: ${currentPrice} ₡/unit | Break even`;
+  return `Sell at: ${formatCredits(currentPrice)}/unit | Break even`;
 }
 
 /**

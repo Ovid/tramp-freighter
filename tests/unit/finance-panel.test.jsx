@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
+// Accessible names keep a no-break space that text matching collapses, so
+// role lookups use the raw amount and text lookups use creditText.
+import { creditText } from '../credit-text.js';
+import { formatCredits } from '../../src/game/utils/string-utils.js';
 
 const mockGetDebtInfo = vi.fn();
 const mockBorrowFromCole = vi.fn();
@@ -30,18 +34,18 @@ const { useGameEvent } = await import('../../src/hooks/useGameEvent.js');
 
 function makeDebtInfo(overrides = {}) {
   return {
-    debt: 2000,
+    debt: 20000,
     lienRate: 0.05,
     interestRate: 0.03,
     interestDiscount: 0,
     nextInterestDay: 45,
-    maxDraw: 500,
-    availableDrawTiers: [100, 250, 500],
+    maxDraw: 5000,
+    availableDrawTiers: [1000, 2500, 5000],
     ...overrides,
   };
 }
 
-function setDefaultHookValues({ debt = 2000, credits = 5000 } = {}) {
+function setDefaultHookValues({ debt = 20000, credits = 50000 } = {}) {
   useGameEvent.mockImplementation((eventName) => {
     switch (eventName) {
       case 'debtChanged':
@@ -109,7 +113,7 @@ describe('FinancePanel', () => {
         case 'debtChanged':
           return undefined;
         case 'creditsChanged':
-          return 5000;
+          return 50000;
         case 'financeChanged':
           return { heat: 10 };
         case 'timeChanged':
@@ -127,9 +131,9 @@ describe('FinancePanel', () => {
     useGameEvent.mockImplementation((eventName) => {
       switch (eventName) {
         case 'debtChanged':
-          return 2000;
+          return 20000;
         case 'creditsChanged':
-          return 5000;
+          return 50000;
         case 'financeChanged':
           return null;
         case 'timeChanged':
@@ -147,7 +151,7 @@ describe('FinancePanel', () => {
     useGameEvent.mockImplementation((eventName) => {
       switch (eventName) {
         case 'debtChanged':
-          return 2000;
+          return 20000;
         case 'creditsChanged':
           return undefined;
         case 'financeChanged':
@@ -203,15 +207,19 @@ describe('FinancePanel', () => {
   });
 
   it('clicking a payment button calls makeDebtPayment and shows success message', () => {
-    mockMakeDebtPayment.mockReturnValue({ success: true, amount: 500 });
+    mockMakeDebtPayment.mockReturnValue({ success: true, amount: 5000 });
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const pay500 = screen.getByRole('button', { name: /^Pay ₡500$/ });
-    fireEvent.click(pay500);
+    const pay5000 = screen.getByRole('button', {
+      name: `Pay ${formatCredits(5000)}`,
+    });
+    fireEvent.click(pay5000);
 
-    expect(mockMakeDebtPayment).toHaveBeenCalledWith(500);
-    expect(screen.getByText('Paid ₡500 toward debt')).toBeTruthy();
+    expect(mockMakeDebtPayment).toHaveBeenCalledWith(5000);
+    expect(
+      screen.getByText(`Paid ${creditText(5000)} toward debt`)
+    ).toBeTruthy();
   });
 
   it('shows error message on failed payment', () => {
@@ -222,8 +230,10 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const pay500 = screen.getByRole('button', { name: /^Pay ₡500$/ });
-    fireEvent.click(pay500);
+    const pay5000 = screen.getByRole('button', {
+      name: `Pay ${formatCredits(5000)}`,
+    });
+    fireEvent.click(pay5000);
 
     expect(screen.getByText('Insufficient credits')).toBeTruthy();
   });
@@ -233,11 +243,15 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡250$/ });
+    const borrowBtn = screen.getByRole('button', {
+      name: `Borrow ${formatCredits(2500)}`,
+    });
     fireEvent.click(borrowBtn);
 
-    expect(mockBorrowFromCole).toHaveBeenCalledWith(250);
-    expect(screen.getByText('Borrowed ₡250 from Cole')).toBeTruthy();
+    expect(mockBorrowFromCole).toHaveBeenCalledWith(2500);
+    expect(
+      screen.getByText(`Borrowed ${creditText(2500)} from Cole`)
+    ).toBeTruthy();
   });
 
   it('shows error message on failed borrow', () => {
@@ -248,27 +262,29 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡100$/ });
+    const borrowBtn = screen.getByRole('button', {
+      name: `Borrow ${formatCredits(1000)}`,
+    });
     fireEvent.click(borrowBtn);
 
     expect(screen.getByText('Maximum credit exceeded')).toBeTruthy();
   });
 
   it('Pay All button works correctly', () => {
-    // credits=5000, debt=2000 => payAll pays min(5000,2000) = 2000
-    mockMakeDebtPayment.mockReturnValue({ success: true, amount: 2000 });
+    // credits=50000, debt=20000 => payAll pays min(50000,20000) = 20000
+    mockMakeDebtPayment.mockReturnValue({ success: true, amount: 20000 });
 
     render(<FinancePanel onClose={vi.fn()} />);
 
     const payAllBtn = screen.getByRole('button', { name: /^Pay All/ });
-    expect(payAllBtn.textContent).toContain('2,000');
+    expect(payAllBtn).toHaveTextContent(creditText(20000));
 
     fireEvent.click(payAllBtn);
-    expect(mockMakeDebtPayment).toHaveBeenCalledWith(2000);
+    expect(mockMakeDebtPayment).toHaveBeenCalledWith(20000);
   });
 
   it('shows debt paid in full message when payment equals total debt', () => {
-    mockMakeDebtPayment.mockReturnValue({ success: true, amount: 2000 });
+    mockMakeDebtPayment.mockReturnValue({ success: true, amount: 20000 });
 
     render(<FinancePanel onClose={vi.fn()} />);
 

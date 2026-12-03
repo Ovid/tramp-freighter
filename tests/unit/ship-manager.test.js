@@ -292,7 +292,7 @@ describe('ShipManager', () => {
   describe('Upgrades', () => {
     it('validateUpgradePurchase - valid purchase', () => {
       const state = gsm.state;
-      state.player.credits = 10000;
+      state.player.credits = 100000;
       state.ship.upgrades = [];
 
       const result = gsm.shipManager.validateUpgradePurchase('extended_tank');
@@ -355,21 +355,21 @@ describe('ShipManager', () => {
 
     it('purchaseUpgrade deducts credits and installs', () => {
       const state = gsm.state;
-      state.player.credits = 10000;
+      state.player.credits = 100000;
       state.ship.upgrades = [];
 
       const result = gsm.shipManager.purchaseUpgrade('extended_tank');
       expect(result.success).toBe(true);
 
       expect(state.player.credits).toBe(
-        10000 - SHIP_CONFIG.UPGRADES.extended_tank.cost
+        100000 - SHIP_CONFIG.UPGRADES.extended_tank.cost
       );
       expect(state.ship.upgrades).toContain('extended_tank');
     });
 
     it('purchaseUpgrade emits UPGRADES_CHANGED', () => {
       const state = gsm.state;
-      state.player.credits = 10000;
+      state.player.credits = 100000;
       state.ship.upgrades = [];
 
       const events = [];

@@ -5,6 +5,7 @@ import {
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
   SAVE_FORMAT_VERSION,
+  SAVE_V6_CREDIT_MULTIPLIER,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
@@ -210,6 +211,7 @@ const MIGRATIONS = [
   ['2.1.0', migratePreV4],
   ['4.0.0', migrateFromV4ToV4_1],
   ['4.1.0', migrateFromV4_1ToV5],
+  ['5.0.0', migrateFromV5ToV6],
 ];
 
 export const MIGRATABLE_VERSIONS = MIGRATIONS.map(([version]) => version);
@@ -851,8 +853,10 @@ export function addStateDefaults(state, systemData) {
     state.world.marketConditions = {};
   }
 
-  // Initialize current system prices if missing (snapshot prices at current location)
-  if (!state.world.currentSystemPrices) {
+  // Price any commodity the snapshot lacks: the trade panel and the buy and
+  // sell paths read a price for every one.
+  const savedPrices = state.world.currentSystemPrices ?? {};
+  if (COMMODITY_TYPES.some((good) => !Number.isFinite(savedPrices[good]))) {
     const currentSystemId = state.player.currentSystem;
     const currentSystem = systemData.find((s) => s.id === currentSystemId);
 
@@ -876,13 +880,17 @@ export function addStateDefaults(state, systemData) {
     const currentPrices = {};
 
     for (const goodType of COMMODITY_TYPES) {
-      currentPrices[goodType] = TradingSystem.calculatePrice(
-        goodType,
-        currentSystem,
-        currentDay,
-        activeEvents,
-        marketConditions
-      );
+      const saved = savedPrices[goodType];
+      currentPrices[goodType] =
+        typeof saved === 'number' && Number.isFinite(saved)
+          ? saved
+          : TradingSystem.calculatePrice(
+              goodType,
+              currentSystem,
+              currentDay,
+              activeEvents,
+              marketConditions
+            );
     }
 
     state.world.currentSystemPrices = currentPrices;
@@ -1046,5 +1054,81 @@ export function migrateFromV4_1ToV5(state) {
 
   devLog('Migration complete');
 
+  return state;
+}
+
+/**
+ * Multiply the named numeric fields of a raw save section by the v6 credit
+ * multiplier. Absent sections and non-numeric fields are skipped, so the
+ * migration never invents data the validator would later trust.
+ *
+ * @param {object | null | undefined} section
+ * @param {string[]} keys
+ */
+function scaleCreditFields(section, keys) {
+  if (!section) return;
+  const record = /** @type {Record<string, unknown>} */ (section);
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'number') {
+      record[key] = value * SAVE_V6_CREDIT_MULTIPLIER;
+    }
+  }
+}
+
+/**
+ * Migrate save data from v5.0.0 to v6.0.0
+ *
+ * Every credit amount in the game grew tenfold. Prices are recomputed from
+ * constants, but a save holds amounts set at the old scale: left alone, the
+ * player's cash would buy a tenth as much, their debt would shrink to a tenth,
+ * and cost bases and price intel would be off by the same factor.
+ *
+ * @param {VersionedSave} state - v5.0.0 state
+ * @returns {VersionedSave} Migrated v6.0.0 state
+ */
+export function migrateFromV5ToV6(state) {
+  devLog('Migrating save from v5.0.0 to v6.0.0');
+  const { player, ship, npcs, world, missions, stats } = state;
+  const npcStates = Object.values(npcs ?? {});
+
+  scaleCreditFields(player, ['credits', 'debt']);
+  const finance = player?.finance;
+  scaleCreditFields(finance, [
+    'totalBorrowed',
+    'totalRepaid',
+    'lastCheckpointRepaid',
+  ]);
+  scaleCreditFields(finance?.pendingFavor?.mission?.rewards, ['credits']);
+
+  const stacks = [
+    ...(ship?.cargo ?? []),
+    ...(ship?.hiddenCargo ?? []),
+    ...npcStates.flatMap((npc) => npc?.storedCargo ?? []),
+  ];
+  // purchasePrice: addStateDefaults renames it to buyPrice after migrations run
+  for (const stack of stacks) {
+    scaleCreditFields(stack, ['buyPrice', 'purchasePrice']);
+  }
+  for (const npc of npcStates) {
+    scaleCreditFields(npc, ['loanAmount']);
+  }
+
+  for (const entry of Object.values(world?.priceKnowledge ?? {})) {
+    const prices = entry?.prices;
+    if (prices) scaleCreditFields(prices, Object.keys(prices));
+  }
+  const current = world?.currentSystemPrices;
+  if (current) scaleCreditFields(current, Object.keys(current));
+
+  for (const mission of [
+    ...(missions?.active ?? []),
+    ...(missions?.board ?? []),
+  ]) {
+    scaleCreditFields(mission?.rewards, ['credits']);
+  }
+  scaleCreditFields(stats, ['creditsEarned']);
+
+  state.meta.version = '6.0.0';
   return state;
 }

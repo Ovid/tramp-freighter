@@ -93,9 +93,9 @@ describe('NPCManager markDirty contract', () => {
   it('repayLoan calls markDirty on success', () => {
     const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
-    npcState.loanAmount = 500;
+    npcState.loanAmount = 5000;
     npcState.loanDay = 1;
-    gsm.state.player.credits = 1000;
+    gsm.state.player.credits = 10000;
 
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcManager.repayLoan(TEST_NPC_ID);

@@ -107,17 +107,17 @@ describe('Configuration Object Structure', () => {
 
     it('should have REPAIR_CONFIG with expected properties', () => {
       expect(REPAIR_CONFIG).toBeDefined();
-      expect(REPAIR_CONFIG.COST_PER_PERCENT).toBe(5);
+      expect(REPAIR_CONFIG.COST_PER_PERCENT).toBe(50);
     });
 
     it('should have INTELLIGENCE_CONFIG with expected properties', () => {
       expect(INTELLIGENCE_CONFIG).toBeDefined();
 
       expect(INTELLIGENCE_CONFIG.PRICES).toBeDefined();
-      expect(INTELLIGENCE_CONFIG.PRICES.RECENT_VISIT).toBe(50);
-      expect(INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED).toBe(100);
-      expect(INTELLIGENCE_CONFIG.PRICES.STALE_VISIT).toBe(75);
-      expect(INTELLIGENCE_CONFIG.PRICES.RUMOR).toBe(25);
+      expect(INTELLIGENCE_CONFIG.PRICES.RECENT_VISIT).toBe(500);
+      expect(INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED).toBe(1000);
+      expect(INTELLIGENCE_CONFIG.PRICES.STALE_VISIT).toBe(750);
+      expect(INTELLIGENCE_CONFIG.PRICES.RUMOR).toBe(250);
 
       expect(INTELLIGENCE_CONFIG.RECENT_THRESHOLD).toBe(30);
       expect(INTELLIGENCE_CONFIG.MAX_AGE).toBe(100);
@@ -137,14 +137,14 @@ describe('Configuration Object Structure', () => {
 
       expect(FUEL_PRICING_CONFIG.CORE_SYSTEMS).toBeDefined();
       expect(Array.isArray(FUEL_PRICING_CONFIG.CORE_SYSTEMS.IDS)).toBe(true);
-      expect(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT).toBe(2);
+      expect(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT).toBe(20);
 
       expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS).toBeDefined();
       expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS.DISTANCE_THRESHOLD).toBe(4.5);
-      expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT).toBe(3);
+      expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT).toBe(30);
 
       expect(FUEL_PRICING_CONFIG.OUTER_SYSTEMS).toBeDefined();
-      expect(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT).toBe(5);
+      expect(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT).toBe(50);
     });
   });
 });

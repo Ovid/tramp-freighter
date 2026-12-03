@@ -4,6 +4,7 @@ import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { realOddsGetters } from '../mock-odds.js';
 import { COMBAT_CONFIG } from '../../src/game/constants.js';
+import { creditText } from '../credit-text.js';
 
 // Mock the GameCoordinator
 const mockGameCoordinator = {
@@ -242,8 +243,8 @@ describe('CombatPanel', () => {
       screen.getByText(/Drive off enemy, -10% hull, \+5 outlaw reputation/)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Heavy damage \(-30% hull\), lose cargo and ₡500/)
-    ).toBeInTheDocument();
+      screen.getByText(/Heavy damage \(-30% hull\), lose cargo and/)
+    ).toHaveTextContent(creditText(5000));
   });
 
   // A failed choice here ends the encounter with the damage applied; the

@@ -46,3 +46,10 @@ fees and fines that reopen a zero debt led into the same +15.
 - Reputation already farmed in existing saves is kept.
 - Any new Cole reputation source tied to money must be counted from
   cumulative totals or be once-only, never per call.
+
+## Note, 2026-12-03
+
+Every credit amount was multiplied by 10
+(`docs/plans/2026-12-03-credit-scale-x10-design.md`). The divisor is now
+₡5,000 and the starting debt ₡100,000. The rule itself is unchanged, and so is
+the reputation a player earns for repaying the same share of their debt.

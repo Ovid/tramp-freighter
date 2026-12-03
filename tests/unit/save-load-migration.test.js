@@ -65,7 +65,7 @@ describe('Save/Load Migration System', () => {
 
     // Verify migration succeeded
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('5.0.0');
+    expect(loadedState.meta.version).toBe('6.0.0');
 
     // Verify ship condition fields were added with max values
     expect(loadedState.ship.hull).toBe(SHIP_CONDITION_BOUNDS.MAX);
@@ -92,8 +92,8 @@ describe('Save/Load Migration System', () => {
     expect(Array.isArray(loadedState.world.activeEvents)).toBe(true);
 
     // Verify original v1.0.0 data was preserved
-    expect(loadedState.player.credits).toBe(1000);
-    expect(loadedState.player.debt).toBe(5000);
+    expect(loadedState.player.credits).toBe(10000);
+    expect(loadedState.player.debt).toBe(50000);
     expect(loadedState.player.currentSystem).toBe(0);
     expect(loadedState.player.daysElapsed).toBe(10);
     expect(loadedState.ship.name).toBe('Serendipity');
@@ -174,7 +174,7 @@ describe('Save/Load Migration System', () => {
 
     // Verify load succeeded
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('5.0.0');
+    expect(loadedState.meta.version).toBe('6.0.0');
 
     // Verify all Phase 2 fields are preserved exactly
     expect(loadedState.ship.hull).toBe(85);
@@ -191,8 +191,8 @@ describe('Save/Load Migration System', () => {
     expect(loadedState.world.activeEvents[0].id).toBe('test_event_1');
 
     // Verify original data preserved
-    expect(loadedState.player.credits).toBe(2000);
-    expect(loadedState.player.debt).toBe(8000);
+    expect(loadedState.player.credits).toBe(20000);
+    expect(loadedState.player.debt).toBe(80000);
   });
 
   /**
@@ -511,7 +511,7 @@ describe('Save/Load Migration System', () => {
     const loadedState = manager.loadGame();
 
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('5.0.0');
+    expect(loadedState.meta.version).toBe('6.0.0');
     expect(loadedState.ship.cargo).toEqual([]);
     expect(loadedState.ship.hull).toBe(SHIP_CONDITION_BOUNDS.MAX);
     expect(loadedState.world.priceKnowledge).toBeDefined();

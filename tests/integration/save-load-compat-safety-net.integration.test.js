@@ -15,7 +15,7 @@ import {
 // Pins which saves a real player can have on disk and what they load as, so
 // stricter checks on load can be added without turning any of them away.
 
-const BORROW_AMOUNT = 100;
+const BORROW_AMOUNT = 1000;
 const BUY_QTY = 1;
 const ROTATION_SPEED = 12;
 const PLAYED_DAY = 7;

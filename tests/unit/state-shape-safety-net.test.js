@@ -62,7 +62,7 @@ describe('state shape safety net', () => {
       }
     );
 
-    it.each(['0.9.0', '3.0.0', '4.2.0', '5.0.1', '6.0.0', '', undefined])(
+    it.each(['0.9.0', '3.0.0', '4.2.0', '5.0.1', '7.0.0', '', undefined])(
       'rejects %s',
       (version) => {
         expect(isVersionCompatible(version)).toBe(false);
@@ -84,7 +84,7 @@ describe('state shape safety net', () => {
     it('the v4.1 to v5 migration gives a save without missions empty mission lists', () => {
       const result = migrateFromV4_1ToV5({ meta: { version: '4.1.0' } });
 
-      expect(result.meta.version).toBe(SAVE_FORMAT_VERSION);
+      expect(result.meta.version).toBe('5.0.0');
       expect(result.missions).toMatchObject({
         active: [],
         completed: [],

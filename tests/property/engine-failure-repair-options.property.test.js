@@ -112,7 +112,7 @@ describe('Property 10: Engine Failure Repair Options', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 100 }), // initial engine condition
-        fc.integer({ min: 1000, max: 10000 }), // initial credits (ensure enough for cost)
+        fc.integer({ min: 10000, max: 100000 }), // initial credits (ensure enough for cost)
         (initialEngine, initialCredits) => {
           // Set up game state
           const gameState = game.state;

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { EVENT_NAMES, FACTION_CONFIG } from '@game/constants.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -326,7 +327,7 @@ function isGain(resource, change) {
  */
 function formatResourceChange(resource, change) {
   if (resource === 'credits' || resource === 'debt') {
-    return `${change >= 0 ? '+' : '-'}₡${Math.abs(change)}`;
+    return `${change >= 0 ? '+' : '-'}${formatCredits(Math.abs(change))}`;
   }
 
   if (resource === 'days') {

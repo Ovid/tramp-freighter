@@ -22,10 +22,10 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
             cargo manifest again.
           </p>
           <p>
-            There's just one problem: you owe Marcus Cole ten thousand credits —
-            and he's not the patient type. Interest is ticking. You'll want to
-            check the <strong>Finance</strong> menu at any station before the
-            terms surprise you.
+            There's just one problem: you owe Marcus Cole a hundred thousand
+            credits — and he's not the patient type. Interest is ticking. You'll
+            want to check the <strong>Finance</strong> menu at any station
+            before the terms surprise you.
           </p>
           <p>
             Trade smart, pay down the debt, and build a reputation. The traders

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { creditText } from '../credit-text.js';
 
 // Default mock state
 let mockCargo = [];
@@ -320,7 +321,7 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('₡200/unit')).toBeTruthy();
     expect(screen.getByText('3 days ago')).toBeTruthy();
     // Value appears both on the item and in the total (since there's only one item)
-    const valueElements = screen.getAllByText('₡1,000');
+    const valueElements = screen.getAllByText(creditText(1000));
     expect(valueElements.length).toBe(2);
   });
 
@@ -539,6 +540,6 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('Alpha Centauri')).toBeTruthy();
 
     // Total value: (10*50) + (3*300) = 500 + 900 = 1400
-    expect(screen.getByText('₡1,400')).toBeTruthy();
+    expect(screen.getByText(creditText(1400))).toBeTruthy();
   });
 });

@@ -48,8 +48,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       // Step 1: Initialize new game
       const initialState = game.initNewGame();
 
-      expect(initialState.player.credits).toBe(500);
-      expect(initialState.player.debt).toBe(10000);
+      expect(initialState.player.credits).toBe(5000);
+      expect(initialState.player.debt).toBe(100000);
       expect(initialState.player.currentSystem).toBe(0); // Sol
       expect(initialState.player.daysElapsed).toBe(0);
       expect(initialState.ship.fuel).toBe(100);
@@ -75,7 +75,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
       expect(sellResult.success).toBe(true);
       expect(game.state.ship.cargo.length).toBe(0); // Cargo empty after selling all
-      expect(game.state.player.credits).toBeGreaterThan(500); // Made profit
+      expect(game.state.player.credits).toBeGreaterThan(5000); // Made profit
 
       const creditsAfterSale = game.state.player.credits;
 

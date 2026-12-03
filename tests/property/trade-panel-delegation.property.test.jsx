@@ -130,12 +130,12 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
           wrapper,
         });
 
-        // Verify that prices are displayed (should be numbers followed by "₡/unit")
+        // Verify that prices are displayed (₡ then a grouped amount, per unit)
         const priceElements = container.querySelectorAll('.good-price');
         expect(priceElements.length).toBeGreaterThan(0);
 
         priceElements.forEach((element) => {
-          expect(element.textContent).toMatch(/\d+ ₡\/unit/);
+          expect(element.textContent).toMatch(/₡[\d.,\s]+\/unit/);
         });
       }),
       { numRuns: 100 }

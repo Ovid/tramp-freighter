@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { creditText } from '../credit-text.js';
 import { render, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
@@ -55,7 +56,7 @@ describe('Combat hull damage display', () => {
       `Drive off enemy, -${reinforced(RETURN_FIRE.SUCCESS_HULL_DAMAGE)}% hull, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`
     );
     expect(text).toContain(
-      `Heavy damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}% hull), lose cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS}`
+      `Heavy damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}% hull), lose cargo and ${creditText(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`
     );
     expect(text).toContain(
       `No response, take hull damage (-${reinforced(DISTRESS_CALL.FAILURE_HULL_DAMAGE)}%)`
@@ -87,7 +88,7 @@ describe('Combat hull damage display', () => {
       `Success: Minor hull damage (-${reinforced(RETURN_FIRE.SUCCESS_HULL_DAMAGE)}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`
     );
     expect(text).toContain(
-      `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS}`
+      `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS.toLocaleString()}`
     );
     expect(text).toContain(
       `Failure: Hull damage (-${reinforced(EVASIVE.FAILURE_HULL_DAMAGE)}%)`

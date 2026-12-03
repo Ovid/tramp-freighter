@@ -1,4 +1,4 @@
-import { pluralizeUnit } from '@game/utils/string-utils.js';
+import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
 
 /**
  * The notices for an arrival at a station. The gift gets its own notice, so
@@ -19,10 +19,10 @@ export function describeArrival(arrival) {
       arrival.npcName && arrival.fee < arrival.baseFee
         ? ` (${Math.round(arrival.discount * 100)}% off via ${arrival.npcName})`
         : '';
-    parts.push(`Docking fee ₡${arrival.fee}${via}.`);
+    parts.push(`Docking fee ${formatCredits(arrival.fee)}${via}.`);
   }
   if (arrival.addedToDebt > 0) {
-    parts.push(`₡${arrival.addedToDebt} added to your debt.`);
+    parts.push(`${formatCredits(arrival.addedToDebt)} added to your debt.`);
   }
   if (parts.length > 0) notices.fee = parts.join(' ');
   if (arrival.gift) {

@@ -10,6 +10,7 @@
 
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import {
   getKarmaFirstImpression,
@@ -103,11 +104,11 @@ export const WHISPER_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*Your loan of ₡${amount} is due today. Repayment is expected.*`;
+            baseText += `\n\n*Your loan of ${formatCredits(amount)} is due today. Repayment is expected.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Reminder: Your loan of ₡${amount} is due in ${daysRemaining} days.*`;
+            baseText += `\n\n*Reminder: Your loan of ${formatCredits(amount)} is due in ${daysRemaining} days.*`;
           } else {
-            baseText += `\n\n*Outstanding loan: ₡${amount}, ${daysRemaining} days remaining.*`;
+            baseText += `\n\n*Outstanding loan: ${formatCredits(amount)}, ${daysRemaining} days remaining.*`;
           }
         }
       }
@@ -278,7 +279,7 @@ export const WHISPER_DIALOGUE = {
   },
 
   request_loan: {
-    text: `An emergency loan... ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits is a significant sum. But trust, once established, must be honored. I can arrange this, with the understanding that repayment is expected within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days.`,
+    text: `An emergency loan... ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits is a significant sum. But trust, once established, must be honored. I can arrange this, with the understanding that repayment is expected within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days.`,
     flags: ['whisper_loan_discussed'],
     choices: [
       {
@@ -297,7 +298,7 @@ export const WHISPER_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment... Yes, I see the record. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, as agreed. Your prompt attention to obligations is noted and appreciated.`,
+    text: `Loan repayment... Yes, I see the record. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, as agreed. Your prompt attention to obligations is noted and appreciated.`,
     flags: ['whisper_loan_repaid'],
     choices: [
       {

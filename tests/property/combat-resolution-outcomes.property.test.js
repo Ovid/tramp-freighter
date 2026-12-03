@@ -155,7 +155,7 @@ describe('Combat Resolution Outcomes Property Tests', () => {
           Object.values(outcome.costs).forEach((cost) => {
             if (typeof cost === 'number') {
               expect(cost).toBeGreaterThanOrEqual(0);
-              expect(cost).toBeLessThanOrEqual(1000); // Reasonable upper bound for costs including credits
+              expect(cost).toBeLessThanOrEqual(10000); // Reasonable upper bound for costs including credits
             }
           });
 

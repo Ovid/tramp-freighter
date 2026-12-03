@@ -4,8 +4,12 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
-import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
+import {
+  calculateKarmaModifier,
+  counterProposalCredits,
+} from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -136,17 +140,14 @@ export class NegotiationManager extends BaseManager {
         };
       }
 
-      const reducedCredits = Math.round(
-        PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND *
-          PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT
-      );
+      const reducedCredits = counterProposalCredits();
       return {
         success: true,
         costs: {
           credits: reducedCredits,
         },
         rewards: {},
-        description: `Talked the pirates down to ₡${reducedCredits} in credits.`,
+        description: `Talked the pirates down to ${formatCredits(reducedCredits)} in credits.`,
       };
     } else {
       return {
@@ -320,7 +321,7 @@ export class NegotiationManager extends BaseManager {
           credits: creditDemand,
         },
         rewards: {},
-        description: `No cargo to plunder. Pirates demanded ₡${creditDemand} in credits instead.`,
+        description: `No cargo to plunder. Pirates demanded ${formatCredits(creditDemand)} in credits instead.`,
       };
     }
 

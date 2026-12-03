@@ -694,3 +694,24 @@ the brief unchecked, and it was wrong in three more places.
   the resolvers, not only the rows that looked suspicious.
 - Find every renderer of a panel (including dev previews), not only every
   caller of its data transform.
+
+## 2026-12-03 — pushback on docs/plans/2026-12-03-credit-scale-x10.md, issue "three small plan errors"
+
+**Verdict:** Wrong reason (primary), Lucky (secondary).
+
+- The claim that an implementer would stop over the wrong "(it gets 5)" leaned on a
+  "stop on unexpected failures" rule. That rule lives in Task 2 Step 3 only; Task 1
+  has none. The fix still stands: the predicted number is wrong.
+- "Ore becomes cheapest, so 33" was right, but rested on a grep that showed only
+  matching lines of `BASE_PRICES`, not the whole object.
+- "Export a save from main": the game has no export feature. The save lives only in
+  localStorage (`trampFreighterSave`), so the step means copying that key by hand.
+
+**Guidance for future sessions:**
+
+- When citing a plan's rule as the mechanism, quote the line and check which task
+  it governs. A rule in one task does not bind another.
+- Before computing min/max over a constants object, read the whole object, not
+  the grep hits inside it.
+- When a plan says "export", "import" or "download" a save, check that the game has
+  that feature. If it doesn't, the step needs the manual method spelled out.

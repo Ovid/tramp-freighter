@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES, EVENT_NAMES } from '@game/constants';
-import { capitalizeFirst } from '@game/utils/string-utils';
+import { capitalizeFirst, formatCredits } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -155,9 +155,12 @@ export function InfoBrokerPanel({ onClose }) {
         </div>
         <div className="intelligence-actions">
           <div className="intelligence-cost">
-            ₡{finalCost}
+            {formatCredits(finalCost)}
             {bestDiscount.discount > 0 && baseCost !== finalCost && (
-              <span className="original-cost"> (was ₡{baseCost})</span>
+              <span className="original-cost">
+                {' '}
+                (was {formatCredits(baseCost)})
+              </span>
             )}
           </div>
           <button
@@ -211,7 +214,7 @@ export function InfoBrokerPanel({ onClose }) {
               </span>
               <span className="market-data-price">
                 {knowledge.prices[commodity] != null
-                  ? `₡${knowledge.prices[commodity]}`
+                  ? formatCredits(knowledge.prices[commodity])
                   : '—'}
               </span>
             </div>
@@ -300,7 +303,7 @@ export function InfoBrokerPanel({ onClose }) {
                 onClick={handleBuyRumor}
                 disabled={!rumorValidation.valid}
               >
-                Buy Rumor (₡{finalRumorCost})
+                Buy Rumor ({formatCredits(finalRumorCost)})
               </button>
             </div>
             {rumor && (

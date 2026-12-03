@@ -32,7 +32,7 @@ const arbShip = fc.record({
   hull: arbCondition,
   engine: arbCondition,
   lifeSupport: arbCondition,
-  credits: fc.integer({ min: 0, max: 3000 }),
+  credits: fc.integer({ min: 0, max: 30000 }),
   discount: fc.constantFrom(0, 0.1, 0.15),
 });
 
@@ -252,8 +252,8 @@ describe('Property: check matches action', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...COLE_DEBT_CONFIG.PAYMENT_TIERS),
-        fc.integer({ min: 0, max: 2000 }),
-        fc.integer({ min: 0, max: 1500 }),
+        fc.integer({ min: 0, max: 20000 }),
+        fc.integer({ min: 0, max: 15000 }),
         fc.boolean(),
         (amount, credits, debt, early) => {
           const game = createTestGame();
@@ -365,7 +365,7 @@ describe('Property: check matches action', () => {
     assertAgreement(
       [
         fc.constantFrom(...TEST_STAR_DATA.map((s) => s.id), 99999),
-        fc.integer({ min: 0, max: 300 }),
+        fc.integer({ min: 0, max: 3000 }),
         fc.constantFrom(0, 0.1, 0.15),
         fc.boolean(),
       ],
@@ -395,7 +395,7 @@ describe('Property: check matches action', () => {
     { weight: 1, arbitrary: fc.constant('unpriced') }
   );
   const arbHold = fc.record({
-    credits: fc.integer({ min: 0, max: 3000 }),
+    credits: fc.integer({ min: 0, max: 30000 }),
     cargo: fc.array(
       fc.record({
         good: arbGood,

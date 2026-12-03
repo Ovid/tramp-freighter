@@ -2,8 +2,12 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, INSPECTION_CONFIG } from '@game/constants.js';
+import { bribeFailureCredits } from '@game/utils/danger-utils.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
-import { formatCargoDisplayName } from '@game/utils/string-utils.js';
+import {
+  formatCargoDisplayName,
+  formatCredits,
+} from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
@@ -264,8 +268,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   <div className="outcome penalty">
                     <span className="outcome-label">Restricted Goods:</span>
                     <span className="outcome-text">
-                      ₡
-                      {INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE.toLocaleString()}{' '}
+                      {formatCredits(
+                        INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
+                      )}{' '}
                       fine,
                       {
                         INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
@@ -280,8 +285,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                       If Hidden Cargo Found:
                     </span>
                     <span className="outcome-text">
-                      ₡
-                      {INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE.toLocaleString()}{' '}
+                      {formatCredits(INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE)}{' '}
                       fine,
                       {INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO}{' '}
                       authority reputation, +
@@ -319,7 +323,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="cost-display">
                   <span className="cost-label">Attempt Cost:</span>
                   <span className="cost-value">
-                    ₡{INSPECTION_CONFIG.BRIBE.COST.toLocaleString()}
+                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}
                   </span>
                 </div>
                 {!bribeCheck.valid && (
@@ -332,8 +336,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Avoid inspection, pay ₡
-                    {INSPECTION_CONFIG.BRIBE.COST.toLocaleString()},
+                    Avoid inspection, pay{' '}
+                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)},{' '}
                     {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
                     reputation
                   </span>
@@ -341,14 +345,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    Pay ₡
-                    {(
-                      INSPECTION_CONFIG.BRIBE.COST +
-                      INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
-                    ).toLocaleString()}
-                    , full inspection proceeds,{' '}
-                    {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
-                    reputation
+                    Pay {formatCredits(bribeFailureCredits())}, full inspection
+                    proceeds, {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY}{' '}
+                    authority reputation
                   </span>
                 </div>
               </div>

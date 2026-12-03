@@ -170,7 +170,7 @@ export const MARCUS_COLE_DIALOGUE = {
       if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         return 'Your account is current. The terms remain as agreed. Continue making regular payments and we shall have no difficulties.';
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MIN) {
-        return 'Ten thousand credits. Plus interest. The terms were clear when you signed. I expect regular payments. Defaulting would be... inadvisable.';
+        return 'A hundred thousand credits. Plus interest. The terms were clear when you signed. I expect regular payments. Defaulting would be... inadvisable.';
       }
       return 'Your debt is substantial and your payment history is lacking. I advise you to make this a priority. I am not a patient man.';
     },

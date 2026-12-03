@@ -70,11 +70,11 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*About that loan, captain... ${amount} credits, and it's due today. Your ship needs you to be reliable.*`;
+            baseText += `\n\n*About that loan, captain... ${amount.toLocaleString()} credits, and it's due today. Your ship needs you to be reliable.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Don't forget - you owe me ${amount} credits, due in ${daysRemaining} days. Your ship's counting on you.*`;
+            baseText += `\n\n*Don't forget - you owe me ${amount.toLocaleString()} credits, due in ${daysRemaining} days. Your ship's counting on you.*`;
           } else {
-            baseText += `\n\n*By the way, you still owe me ${amount} credits - ${daysRemaining} days left to pay up.*`;
+            baseText += `\n\n*By the way, you still owe me ${amount.toLocaleString()} credits - ${daysRemaining} days left to pay up.*`;
           }
         }
       }
@@ -219,7 +219,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan, eh? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits... *wipes hands on coveralls* Look, I know what it's like when your ship needs work and your wallet's empty. I can spot you the credits, but I expect it back in ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Fair enough?`,
+    text: `Emergency loan, eh? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... *wipes hands on coveralls* Look, I know what it's like when your ship needs work and your wallet's empty. I can spot you the credits, but I expect it back in ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Fair enough?`,
     flags: ['rusty_loan_discussed'],
     choices: [
       {
@@ -238,7 +238,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, captain. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, right? Your ship'll be proud - she likes it when her captain's reliable.`,
+    text: `Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, captain. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, right? Your ship'll be proud - she likes it when her captain's reliable.`,
     flags: ['rusty_loan_repaid'],
     choices: [
       {

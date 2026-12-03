@@ -10,6 +10,7 @@
 
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -74,11 +75,11 @@ export const DR_SARAH_KIM_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*Per Financial Regulation 12-A, your loan of ₡${amount} is due today. Repayment is required by end of day.*`;
+            baseText += `\n\n*Per Financial Regulation 12-A, your loan of ${formatCredits(amount)} is due today. Repayment is required by end of day.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Financial reminder: Your loan of ₡${amount} is due in ${daysRemaining} days per standard terms.*`;
+            baseText += `\n\n*Financial reminder: Your loan of ${formatCredits(amount)} is due in ${daysRemaining} days per standard terms.*`;
           } else {
-            baseText += `\n\n*Outstanding financial obligation: ₡${amount}, ${daysRemaining} days remaining per agreement.*`;
+            baseText += `\n\n*Outstanding financial obligation: ${formatCredits(amount)}, ${daysRemaining} days remaining per agreement.*`;
           }
         }
       }
@@ -222,7 +223,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   request_loan: {
-    text: `An emergency loan request... Per Financial Regulation 12-A, I can authorize a ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credit emergency advance for trusted traders with established operational records. Standard ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE}-day repayment terms apply.`,
+    text: `An emergency loan request... Per Financial Regulation 12-A, I can authorize a ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credit emergency advance for trusted traders with established operational records. Standard ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE}-day repayment terms apply.`,
     flags: ['kim_loan_discussed'],
     choices: [
       {
@@ -241,7 +242,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment processing... Per Financial Regulation 12-A, I can confirm receipt of your ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credit repayment. Transaction logged and your account is now current. Thank you for your prompt attention to financial obligations.`,
+    text: `Loan repayment processing... Per Financial Regulation 12-A, I can confirm receipt of your ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credit repayment. Transaction logged and your account is now current. Thank you for your prompt attention to financial obligations.`,
     flags: ['kim_loan_repaid'],
     choices: [
       {

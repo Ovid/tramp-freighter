@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { calculateKarmaModifier } from '../../src/game/utils/danger-utils.js';
-import { KARMA_CONFIG } from '../../src/game/constants.js';
+import {
+  calculateKarmaModifier,
+  bribeFailureCredits,
+  counterProposalCredits,
+} from '../../src/game/utils/danger-utils.js';
+import {
+  INSPECTION_CONFIG,
+  KARMA_CONFIG,
+  PIRATE_CREDIT_DEMAND_CONFIG,
+} from '../../src/game/constants.js';
 
 describe('danger-utils', () => {
   describe('calculateKarmaModifier', () => {
@@ -18,6 +26,29 @@ describe('danger-utils', () => {
       const result = calculateKarmaModifier(-100);
       expect(result).toBe(-100 * KARMA_CONFIG.SUCCESS_RATE_SCALE);
       expect(result).toBeLessThan(0);
+    });
+  });
+
+  // The negotiation panels promise this amount and the negotiation manager
+  // charges it, so both must read it from here.
+  describe('counterProposalCredits', () => {
+    it('is the discounted minimum demand, rounded up', () => {
+      const { MIN_CREDIT_DEMAND, COUNTER_PROPOSAL_DISCOUNT } =
+        PIRATE_CREDIT_DEMAND_CONFIG;
+      expect(counterProposalCredits()).toBe(
+        Math.ceil(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT)
+      );
+    });
+  });
+
+  // The inspection panel previews this total and the inspection manager
+  // charges it, so both must read it from here.
+  describe('bribeFailureCredits', () => {
+    it('is the bribe plus the additional fine', () => {
+      expect(bribeFailureCredits()).toBe(
+        INSPECTION_CONFIG.BRIBE.COST +
+          INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
+      );
     });
   });
 });

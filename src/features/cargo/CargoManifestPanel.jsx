@@ -10,6 +10,7 @@ import {
 import {
   capitalizeFirst,
   formatCargoDisplayName,
+  formatCredits,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -212,7 +213,7 @@ export function CargoManifestPanel({ onClose }) {
               <div className="cargo-manifest-detail">
                 <span className="detail-label">Purchase price:</span>
                 <span className="detail-value">
-                  ₡{cargoEntry.buyPrice ?? 0}/unit
+                  {formatCredits(cargoEntry.buyPrice ?? 0)}/unit
                 </span>
               </div>
               <div className="cargo-manifest-detail">
@@ -222,7 +223,7 @@ export function CargoManifestPanel({ onClose }) {
               <div className="cargo-manifest-detail cargo-manifest-value">
                 <span className="detail-label">Current value:</span>
                 <span className="detail-value">
-                  ₡{stackValue.toLocaleString()}
+                  {formatCredits(stackValue)}
                 </span>
               </div>
             </>
@@ -374,7 +375,7 @@ export function CargoManifestPanel({ onClose }) {
           <div className="cargo-manifest-total">
             <span className="total-label">Total Value:</span>
             <span id="cargo-manifest-total-value" className="total-value">
-              ₡{totalValue.toLocaleString()}
+              {formatCredits(totalValue)}
             </span>
           </div>
         </div>

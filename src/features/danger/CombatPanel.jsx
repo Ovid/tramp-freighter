@@ -6,7 +6,7 @@ import {
   formatShipEffects,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
-import { getConditionClass } from '@game/utils/string-utils.js';
+import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -310,8 +310,10 @@ export function CombatPanel({
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
                     Heavy damage (-
-                    {hullDamage.returnFire.failure}% hull), lose cargo and ₡
-                    {COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS}
+                    {hullDamage.returnFire.failure}% hull), lose cargo and{' '}
+                    {formatCredits(
+                      COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
+                    )}
                   </span>
                 </div>
               </div>

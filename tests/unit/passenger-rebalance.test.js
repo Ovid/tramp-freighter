@@ -15,7 +15,7 @@ describe('Passenger Payment Rebalance', () => {
     });
 
     it('should define PASSENGER_MARGIN_FLOOR in MISSION_CONFIG', () => {
-      expect(MISSION_CONFIG.PASSENGER_MARGIN_FLOOR).toBe(5);
+      expect(MISSION_CONFIG.PASSENGER_MARGIN_FLOOR).toBe(50);
     });
 
     it('should not have PAYMENT_TIERS in PASSENGER_CONFIG', () => {
@@ -122,7 +122,7 @@ describe('Passenger Payment Rebalance', () => {
         0
       );
 
-      // With identical systems, all margins are 0, so floor of 5 is used
+      // With identical systems, all margins are 0, so floor of 50 is used
       const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
       const hopMultiplier =
         MISSION_CONFIG.HOP_MULTIPLIERS[mission.hopCount] || 1.0;
