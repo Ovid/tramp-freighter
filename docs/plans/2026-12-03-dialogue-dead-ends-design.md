@@ -69,7 +69,7 @@ advice matches how the game actually works.
 | Vasquez: routes to avoid | Only Sol, Alpha Centauri and Barnard's Star are safe (`DANGER_CONFIG.ZONES.safe.systems`); everything else within `DANGER_CONFIG.ZONES.dangerous.distanceThreshold` LY of Sol is contested, and beyond it is pirate country |
 | Vasquez: profitable routes | Fuel per jump against the margin; repeated runs saturate the market |
 | Vasquez: mistakes to avoid | Low fuel, skipped repairs, high-value cargo in dangerous space |
-| Rusty: what to watch for | `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS` (hull, engine, life support) |
+| Rusty: what to watch for | The thresholds below which jumps can go wrong (`FAILURE_CONFIG.HULL_BREACH`, `ENGINE_FAILURE` and `LIFE_SUPPORT`, each `.CONDITION_THRESHOLD`, applied in `mechanical-failure.js`). Not `SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS`: its life support value is 20, but emergencies start below 30 |
 | Zara: market intel | Visit systems yourself, or use the intelligence broker; data goes stale after `INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE` days |
 | Zara: price crashes | Markets recover by `ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR` each day: wait, or sell elsewhere |
 | Whisper: threats | What raises pirate odds (`DANGER_CONFIG`, applied in `DangerManager.calculatePirateEncounterChance`): the zone, as for Vasquez; cargo worth at least `CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD`, and more at `HIGH_VALUE_THRESHOLD` (the higher multiplier replaces the lower); an engine below `ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD`; illegal job cargo. Not hull, which doesn't affect the odds, and not `THREAT_LEVEL_CONFIG`, which only sets the encounter's label and portrait |

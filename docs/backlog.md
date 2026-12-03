@@ -1164,3 +1164,16 @@ rounding rule lives in one place. `grep -rn "Math.round(.* \* 100)" src` finds
 them.
 
 Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
+
+## Life support warning comes after emergencies can start
+
+`SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT` is 20, so
+`checkConditionWarnings` (`src/game/state/managers/ship.js`) only warns below
+20. But `_rollFailure` (`src/game/state/managers/mechanical-failure.js`) can
+roll a life support emergency anywhere below
+`FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD` (30). Between 20 and 29 the
+player gets emergencies with no warning. Hull (50) and engine (30) match their
+failure thresholds. Possible fix: derive the warning thresholds from
+`FAILURE_CONFIG`, so they can't drift apart again.
+
+Found while planning `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
