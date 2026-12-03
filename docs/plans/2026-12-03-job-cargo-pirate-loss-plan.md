@@ -465,8 +465,21 @@ In both panels, pass the demand percent. `NegotiationPanel.jsx` computes
 above line 62, use it there, and replace the three inline copies of that
 expression in the JSX with `demandPercent`.
 
-Update the old callers in tests: `hasTradeCargo(undefined)` and the
-empty-stack test in `tests/property/cargo-space.property.test.js` pass `20`.
+Update the old callers in tests. In
+`tests/property/cargo-space.property.test.js`, `hasTradeCargo(undefined)`
+passes `20`. Rewrite the empty-stack test so it doesn't just gain a `20`:
+one unit at 20% rounds down to nothing, so `qty: 1` is now `false`.
+
+```js
+  it('empty stacks are not trade cargo', () => {
+    expect(hasTradeCargo([{ good: 'ore', qty: 0, buyPrice: 5 }], 20)).toBe(false);
+    // One unit at 20% rounds down to nothing; five is the first that pays
+    expect(hasTradeCargo([{ good: 'ore', qty: 5, buyPrice: 5 }], 20)).toBe(true);
+  });
+```
+
+Never make this test pass by loosening `hasTradeCargo` back to `qty > 0`.
+That would make tribute free for a token unit of cargo.
 `hasTradeCargoForPirates()` in `tests/unit/passenger-cargo-pirate.test.js`
 passes `PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT` (already imported
 there; check).
@@ -532,6 +545,7 @@ panels describe the counter-offer with the demand's flag.
 - Modify: `src/features/danger/NegotiationPanel.jsx` (`counterSuccessText` ~92)
 - Modify: `src/features/danger/PirateEncounterPanel.jsx` (counter-offer success text ~299)
 - Modify: both panels' "You have no trade cargo" strings, and `tests/unit/negotiation-empty-hold-text.test.jsx:69`
+- Modify: `src/game/state/managers/negotiation.js` (`resolveAcceptDemand` credit description and doc comment), `src/game/constants.js` (`PIRATE_CREDIT_DEMAND_CONFIG` doc comment)
 - Test: `tests/unit/negotiation-job-cargo-text.test.jsx` (create)
 
 **Step 1: Write the failing test**
@@ -609,6 +623,16 @@ cargo", e.g. `'You have too little trade cargo, so the pirates are demanding
 credits.'`. Update the expected string in
 `tests/unit/negotiation-empty-hold-text.test.jsx:69` the same way.
 
+The outcome screen makes the same claim. `resolveAcceptDemand` in
+`negotiation.js` returns `No cargo to plunder. Pirates demanded … in credits
+instead.` The outcome panel renders it, and after a failed medicine claim it
+is repeated. Change it to something true while cargo is still aboard, e.g.
+`` `The pirates have no use for your cargo. They demanded ${formatCredits(creditDemand)} in credits instead.` ``.
+Also fix the two doc comments that say "no trade cargo": the one on
+`PIRATE_CREDIT_DEMAND_CONFIG` in `src/game/constants.js` and the one on
+`resolveAcceptDemand`. Use the writing-comments skill for them. Check with
+`grep -rn "no trade cargo\|No cargo to plunder" src`.
+
 **Step 4: Run tests**
 
 Run: `npm test -- tests/unit/negotiation-job-cargo-text.test.jsx tests/unit/negotiation-empty-hold-text.test.jsx`
@@ -628,7 +652,7 @@ Expected: PASS.
 **Step 6: Commit**
 
 ```bash
-git add src/features/danger/NegotiationPanel.jsx src/features/danger/PirateEncounterPanel.jsx tests/unit/negotiation-job-cargo-text.test.jsx tests/unit/negotiation-empty-hold-text.test.jsx
+git add src/features/danger/NegotiationPanel.jsx src/features/danger/PirateEncounterPanel.jsx src/game/state/managers/negotiation.js src/game/constants.js tests/unit/negotiation-job-cargo-text.test.jsx tests/unit/negotiation-empty-hold-text.test.jsx
 git commit -m "fix(danger): describe the counter-offer by its own cargo share" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 

@@ -55,7 +55,10 @@ Rejected:
    for a successful counter-offer. A failed medicine claim does not check
    today, and always returns `cargoPercent`. It must check too, with
    `demandPercent`, and when the check fails it gets the same cash demand
-   as accepting the demand.
+   as accepting the demand. Player-facing text that says the hold has no
+   cargo (the panels and the credit-demand outcome) is reworded, because
+   the credit demand now also applies to a hold with job cargo or too
+   little trade cargo.
 2. **Percentage loss** (`src/game/state/managers/outcome.js`) skips job
    stacks by default. Dump Cargo (`combat.js`) sets a flag on its costs that
    lets the loss reach job stacks. A new source of percentage loss spares

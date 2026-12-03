@@ -767,3 +767,27 @@ the brief unchecked, and it was wrong in three more places.
   (`state-validators.js`, `restoreState`) for code that already changes the
   affected data. Load-time cleanup can create the very state you're
   reasoning about.
+
+## 2026-12-03 — pushback on docs/plans/2026-12-03-job-cargo-pirate-loss-plan.md, issue "No cargo to plunder outcome text"
+
+**Verdict:** Lucky.
+
+- All premises held. The string at `negotiation.js:324` is returned on the
+  credit branch. After Task 4, that branch runs while cargo is still aboard.
+  Task 6 repeats the string after a failed medicine claim. No test asserts
+  it, and the plan never touches it.
+- Unchecked before recommending: whether the outcome `description` reaches
+  the player. It does: `transformOutcome.js:132` turns it into
+  `explanation`, which `OutcomePanel.jsx:106-107` renders.
+- Missed: the doc comments on `PIRATE_CREDIT_DEMAND_CONFIG`
+  (`constants.js`) and on `resolveAcceptDemand` (`negotiation.js:282`) say
+  "no trade cargo" too, and go stale the same way.
+
+**Guidance for future sessions:**
+
+- When a finding says "the player sees X", trace X to the component that
+  renders it before presenting the finding, not after. (This repeats the
+  lesson from the entry above; apply it at pushback time.)
+- When a plan rewords a concept, such as "no trade cargo" becoming "too
+  little trade cargo", grep comments and outcome descriptions as well as
+  panel copy for the old wording.
