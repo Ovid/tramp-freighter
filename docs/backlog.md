@@ -1,5 +1,11 @@
 # Backlog
 
+> **Credit scale.** On 2026-12-03 every credit amount in the game was
+> multiplied by 10 (`docs/plans/2026-12-03-credit-scale-x10-design.md`).
+> Amounts in entries written before then are on the old scale: read ₡1,000
+> as ₡10,000 today. They are left as recorded because several are worked
+> examples, such as rounding cases, that only hold at the old values.
+
 ## Tanaka supply donation can take mission cargo
 
 `contributeSupply` in `src/game/state/managers/quest-manager.js` counts and
