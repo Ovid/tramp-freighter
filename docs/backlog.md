@@ -1054,3 +1054,18 @@ Possible fix: on load with `meta.victory`, open the colony station (or the
 title) directly.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
+
+## useGameEvent's mapped events never report null
+
+`useGameEvent` (`src/hooks/useGameEvent.js`) types a mapped event's value as
+the extractor's return type, but `extractStateForEvent` returns null before a
+game starts. Adding `| null` to that type gives 104 tsc errors across 27
+components (most in panels that only render during a game). Only `App.jsx`
+reads mapped events on the title screen.
+
+Deferred from the `ovid/improved-typing` review (finding S4): the direct-data
+events got real payload types there, but adding null to every mapped event
+changes the contract every panel relies on.
+
+Possible fix: add `| null`, then have in-game panels read through a hook that
+throws when no game is loaded, so only App.jsx handles null.
