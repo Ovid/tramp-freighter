@@ -409,7 +409,14 @@ describe('NarrativeEventPanel', () => {
       content: {
         speaker: null,
         text: ['A blip on the scanner.'],
-        choices: [{ text: 'Look', next: 'danger_pirate' }],
+        choices: [
+          {
+            text: 'Look',
+            next: 'danger_pirate',
+            flags: ['looked'],
+            effects: { costs: { credits: 10 } },
+          },
+        ],
       },
     });
 
@@ -425,6 +432,12 @@ describe('NarrativeEventPanel', () => {
     expect(onError.mock.calls[0][0].error.message).toBe(
       'Narrative chain to danger_pirate, which is not a narrative event'
     );
+    // The panel stays open after the throw, so a mutation here would
+    // re-apply on every further click
+    expect(mockGSM.applyEncounterOutcome).not.toHaveBeenCalled();
+    expect(mockGSM.setNarrativeFlag).not.toHaveBeenCalled();
+    expect(mockGSM.markEventFired).not.toHaveBeenCalled();
+    expect(mockGSM.markDirty).not.toHaveBeenCalled();
   });
 
   it('calls onClose when choice has next but the event is not found', () => {

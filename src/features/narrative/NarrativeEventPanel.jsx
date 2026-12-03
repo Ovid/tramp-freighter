@@ -40,6 +40,19 @@ export function NarrativeEventPanel({ event, onClose }) {
   const handleChoice = useCallback(
     /** @param {import('@game/state/game-state').NarrativeChoice} choice */
     (choice) => {
+      // Checked before any mutation: the panel stays open after a throw, so
+      // each further click would re-apply the choice's effects.
+      // Generated chains carry the next step inline; authored chains name it.
+      const authored =
+        !choice.nextEvent && choice.next
+          ? game.getEventById(choice.next)
+          : null;
+      if (authored && authored.category !== 'narrative') {
+        throw new Error(
+          `Narrative chain to ${choice.next}, which is not a narrative event`
+        );
+      }
+
       // Apply effects if any
       if (choice.effects) {
         const hasEffects =
@@ -75,16 +88,6 @@ export function NarrativeEventPanel({ event, onClose }) {
       // Persist narrative event state (fired, cooldowns, flags)
       game.markDirty();
 
-      // Generated chains carry the next step inline; authored chains name it.
-      const authored =
-        !choice.nextEvent && choice.next
-          ? game.getEventById(choice.next)
-          : null;
-      if (authored && authored.category !== 'narrative') {
-        throw new Error(
-          `Narrative chain to ${choice.next}, which is not a narrative event`
-        );
-      }
       const nextEvent = choice.nextEvent ?? authored;
       if (nextEvent) {
         setCurrentEvent(nextEvent);
