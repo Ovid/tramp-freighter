@@ -26,11 +26,12 @@ export class OutcomeManager extends BaseManager {
    * (less than asked when they couldn't cover it), the part of a fine they couldn't
    * pay (it went onto the debt), and the titles of jobs that failed
    * because their cargo was lost, and why taking Cole's favor was refused
-   * (null when it wasn't).
+   * (null when it wasn't). karmaApplied and factionRepApplied are the
+   * changes actually made, smaller than asked when a standing hit its bound.
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
    *   a resolver or a narrative choice's effects
-   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], favorRefusal: string|null }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
    */
   apply(outcome) {
     const caps = this.capabilities;
@@ -38,6 +39,9 @@ export class OutcomeManager extends BaseManager {
     /** @type {string[]} */
     const salvageMessages = [];
     let favorRefusal = null;
+    let karmaApplied = 0;
+    /** @type {Record<string, number>} */
+    const factionRepApplied = {};
     const { creditsPaid, fineAddedToDebt, failedJobs } = outcome.costs
       ? this.applyCosts(outcome.costs, state)
       : { creditsPaid: 0, fineAddedToDebt: 0, failedJobs: [] };
@@ -58,12 +62,16 @@ export class OutcomeManager extends BaseManager {
       }
 
       if (rewards.karma) {
-        caps.modifyKarma(rewards.karma, 'encounter_resolution');
+        karmaApplied = caps.modifyKarma(rewards.karma, 'encounter_resolution');
       }
 
       if (rewards.factionRep) {
         Object.entries(rewards.factionRep).forEach(([faction, change]) => {
-          caps.modifyFactionRep(faction, change, 'encounter_resolution');
+          factionRepApplied[faction] = caps.modifyFactionRep(
+            faction,
+            change,
+            'encounter_resolution'
+          );
         });
       }
 
@@ -90,6 +98,8 @@ export class OutcomeManager extends BaseManager {
       fineAddedToDebt,
       failedJobs,
       favorRefusal,
+      karmaApplied,
+      factionRepApplied,
     };
   }
 
