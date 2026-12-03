@@ -1135,3 +1135,32 @@ unmapped ones, but broke the 13 `(...args) => this.emit(...args)` capability
 wrappers in `game-coordinator.js` and the call at `:915`.
 
 Found during pushback on `docs/plans/2026-12-03-linting-plan.md`.
+
+## Wrong comments on the pirate danger constants
+
+In `src/game/constants.js`:
+
+- `DANGER_CONFIG.ZONES.contested.systems` is `[7, 10]`, and its comment says
+  "Sirius, Epsilon Eridani". System 10 is L 726-8 B; Epsilon Eridani is 13
+  (`src/game/data/star-data.js`). Any system within 15 LY that isn't in the safe
+  list is contested by default anyway (`getDangerZone`,
+  `src/game/state/managers/danger.js`), so the list only matters for
+  documentation. Fix the comment, or drop the list if nothing needs it.
+- The `CARGO_VALUE_MODIFIERS` comments say "> 15,000" and "> 20,000".
+  `calculatePirateEncounterChance` uses `>=`, and the higher multiplier
+  replaces the lower one rather than stacking on it.
+
+Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
+
+## Hand-written fraction-to-percent conversions
+
+About 14 places convert a fraction to a display percentage with an inline
+`Math.round(x * 100)`, among them `FinancePanel.jsx`,
+`DangerWarningDialog.jsx`, `TradePanel.jsx`, `RefuelPanel.jsx`,
+`RepairPanel.jsx`, `InfoBrokerPanel.jsx`, `InspectionPanel.jsx`,
+`CombatPanel.jsx` and `arrivalUtils.js`. The dialogue dead-ends work adds
+`toPercent` to `src/game/utils/string-utils.js`. Move these onto it so the
+rounding rule lives in one place. `grep -rn "Math.round(.* \* 100)" src` finds
+them.
+
+Found during pushback on `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.

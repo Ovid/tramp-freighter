@@ -821,3 +821,19 @@ the brief unchecked, and it was wrong in three more places.
   its z-index as a global layer.
 - Before changing CSS values, grep `tests/` for regexes that parse them.
 - A CSS check must scan every directory that holds CSS (`css/` and `src/`).
+
+## 2026-12-03: grounding for Whisper's threat answer (dialogue dead ends pushback)
+
+**Verdict:** Wrong reason. Grounding the answer in `DANGER_CONFIG` was still right, but several of the facts behind it were false.
+
+- "Sirius and Epsilon Eridani are contested" came from the comment at `constants.js:1319`. System 10 is L 726-8 B; Epsilon Eridani is 13. Any system within 15 LY that isn't Sol, Alpha Centauri or Barnard's Star defaults to contested (`danger.js:66`).
+- The cargo thresholds use `>=` (`danger.js:159`, `:161`), not the `>` the constants comments give. ×1.5 replaces ×1.2 rather than stacking on it.
+- "A battered hull means tougher pirates" overstates things. The threat tier only drives the label, the colour and the portrait. Combat reads `strengthModifier`, which only a failed negotiation sets.
+- Missed: ship quirks and upgrades also change pirate odds (`danger.js:169-173`).
+- Unchecked until now, but it held: hull does not affect pirate odds.
+
+**Guidance for future sessions:**
+
+- A trailing comment in `constants.js` is a claim, not the system. Before quoting which systems a list holds, look the ids up in `star-data.js`.
+- Before stating a rule's comparison or how its multipliers combine, read the function that applies it, not the constant that feeds it.
+- Before telling a player that a stat "makes X tougher", trace which code reads that stat. If only the UI reads it, it is cosmetic.
