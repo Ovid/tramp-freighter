@@ -1069,3 +1069,14 @@ changes the contract every panel relies on.
 
 Possible fix: add `| null`, then have in-game panels read through a hook that
 throws when no game is loaded, so only App.jsx handles null.
+
+## REP_WITHHOLDING_THRESHOLD is never read
+
+`COLE_DEBT_CONFIG.REP_WITHHOLDING_THRESHOLD` (`src/game/constants.js`) is read
+only by a test (`tests/unit/debt-manager.test.js`), which pins its value. No
+code in `src/` uses it, so it has no effect on play.
+
+Possible fix: delete it and that assertion, or wire it into the withholding
+reputation rule it was meant for.
+
+Found during pushback on `docs/plans/2026-12-03-credit-scale-x10-design.md`.

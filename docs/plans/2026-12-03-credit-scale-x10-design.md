@@ -11,8 +11,10 @@ extra digits.
 - **Scope: whole economy.** Scaling commodity prices alone breaks the game
   (500 starting credits buys ~5 tritium). Every credit-denominated value
   scales together.
-- **Old saves: ignored.** No migration, no version bump. Old saves load at the
-  old scale. Acceptable because existing saves are dev/test only.
+- **Old saves: migrated.** The deployed build has outside players, so their
+  saves must be migrated. If an old save loaded unchanged, its cash would buy a
+  tenth as much, its debt would become easy to clear, and its cargo cost basis
+  and price intel would be off by a factor of ten. See "Save migration".
 - **Approach: hand-edit literals.** Multiply each money value in place
   (`grain: 10` → `grain: 100`). Rejected: a `CREDIT_SCALE` constant (permanent
   indirection to support a one-off change) and a display-only multiplier
@@ -32,9 +34,10 @@ price, or a threshold/divisor measured in credits.
 - `UPGRADES.*.cost`
 - `STARTING_CREDITS`, `STARTING_DEBT`
 - `COLE_DEBT_CONFIG`: `PAYMENT_TIERS`, `HEAT_CREDITS_PER_POINT`,
-  `REP_PER_CREDIT_DIVISOR`, and any other credit amounts
+  `REP_PER_CREDIT_DIVISOR`, `HEAT_BORROW_STEP`, `MIN_DRAW`, `DEFAULT_DRAW`,
+  `DRAW_TIERS`, `REP_WITHHOLDING_THRESHOLD`
 - Mission fees: `CARGO_RUN_BASE_FEE`, `CARGO_RUN_ILLEGAL_BASE_FEE`,
-  `PASSENGER_BASE_FEE`
+  `PASSENGER_BASE_FEE`, `PASSENGER_MARGIN_FLOOR` (a per-unit price margin)
 - `VICTORY_CREDITS`, `STAGE_*_REWARD_CREDITS`
 - `EMERGENCY_LOAN_AMOUNT`
 - Fines and bribes: `RESTRICTED_FINE`, `HIDDEN_FINE`, `BRIBE.COST`,
@@ -44,8 +47,10 @@ price, or a threshold/divisor measured in credits.
   `CREDITS_REWARD`
 - `UNKNOWN_GOOD_PRICE`
 - Pirate cargo-value thresholds (`LOW_VALUE_THRESHOLD`, `HIGH_VALUE_THRESHOLD`)
+- `THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS`, `CARGO_VALUE_STRONG` (hold
+  value, read by `determineThreatLevel` in `danger-utils.js`)
 - `ACHIEVEMENTS_CONFIG.THRESHOLDS.TRADING_TIER_*`
-- `FEES` (line ~1235) — if they are credits; check each such value's unit
+- `DOCKING_CONFIG.FEES` (credits charged per arrival)
 
 ### Do NOT scale
 
@@ -58,7 +63,12 @@ price, or a threshold/divisor measured in credits.
 ### Outside constants
 
 - `src/game/data/narrative-events.js`: `debt_above: 8000` → `80000`.
-  `debt_below: 1` stays (means "debt cleared").
+  `debt_below: 1` stays (means "debt cleared"). Choice effects
+  `costs: { credits: 50 }`, `20` and `10`, and `rewards: { credits: 500 }`,
+  are scaled too.
+- `paad/adrs/0006-cole-repayment-rep-per-500-repaid.md` names ₡500 and
+  ₡10,000. Add a note that this change scaled the amounts by 10 and left the
+  rule as it was.
 - Dialogue/UI text naming amounts:
   - "ten thousand credits" → "a hundred thousand credits"
     (`marcus-cole.js`, `InstructionsModal.jsx`)
@@ -69,6 +79,30 @@ price, or a threshold/divisor measured in credits.
   `distress.js` (₡500)
 - Dev tooling: credit amounts in `DevAdminPanel.jsx` and mocks in
   `panelPreviewData.js`, so previews show realistic magnitudes
+
+## Save migration
+
+Bump `SAVE_FORMAT_VERSION` to `6.0.0` and add a `['5.0.0', ...]` step to
+`MIGRATIONS` in `state-validators.js`. Saves from before 5.0.0 run through the
+existing chain and then this step. The step multiplies these saved credit
+values by 10:
+
+- `player.credits`, `player.debt`
+- `player.finance`: `totalBorrowed`, `totalRepaid`, `lastCheckpointRepaid`
+  (`totalRepaid` has to scale: per ADR 0006, reputation is
+  `floor(totalRepaid / REP_PER_CREDIT_DIVISOR)` deltas)
+- `buyPrice` on every cargo stack: `ship.cargo`, `ship.hiddenCargo`,
+  `npcs[*].storedCargo`
+- `npcs[*].loanAmount` (when not null)
+- `world.priceKnowledge[*].prices[*]` (when `prices` is not null),
+  `world.currentSystemPrices[*]`
+- `rewards.credits` on missions in `missions.active`, `missions.board`, and
+  `player.finance.pendingFavor.mission`
+- `stats.creditsEarned`
+
+Not scaled: `world.marketConditions` (units traded) and `activeEvents`
+modifiers (multipliers). Every field may be missing in a raw save, so the step
+skips anything that is absent and does not create it.
 
 ## Layout
 
@@ -96,9 +130,16 @@ widening or switching to `min-width`, not redesign.
 
 ## Verification
 
-1. Push `panelPreviewData.js` mocks to worst case (credits 1,234,567, debt
-   100,000, event-priced goods). Screenshot every money-bearing panel via
-   `DevPanelPreview` at desktop and ~375px mobile.
+1. Screenshot every screen that shows money, at desktop width and at about
+   375px:
+   - Encounter panels (`DevPanelPreview` covers only these): set the
+     `panelPreviewData.js` mocks to worst-case values, such as event-priced
+     goods and the largest fines.
+   - HUD, Trade, Finance, Upgrades, Cargo Manifest: in a live game, use
+     DevAdminPanel to set credits to 1,234,567 and debt to 100,000, then open
+     each screen.
+   - Epilogue: it needs lifetime earnings of about 5,000,000. If DevAdminPanel
+     can't set that, edit a save by hand.
 2. Fix overflows found.
 3. Play a few jumps (trade, refuel, repair) to confirm balance feels unchanged.
 
@@ -107,9 +148,17 @@ widening or switching to `min-width`, not redesign.
 - One new test pinning the ratio: starting credits buy the same number of
   units of the cheapest good as before. Catches scaling prices without cash
   (or vice versa).
+- One test pinning threat level: a hold worth the old `CARGO_VALUE_STRONG`
+  and `CARGO_VALUE_DANGEROUS` boundaries ×10 gets the same tier from
+  `determineThreatLevel` as the old hold did. Catches scaling cargo prices
+  without scaling the thresholds. The ratio test can't catch that.
+- Migration tests: a 5.0.0 save comes out with every field listed under "Save
+  migration" ×10 and `marketConditions` unchanged. A save with
+  `finance`, `priceKnowledge[*].prices` or `pendingFavor` absent or null
+  migrates without throwing.
 - Update tests that hard-code amounts; constant-reading tests need nothing.
 - `make all` passes.
 
 ## Out of scope
 
-Save migration, a `CREDIT_SCALE` constant, any rebalancing.
+A `CREDIT_SCALE` constant, any rebalancing.
