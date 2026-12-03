@@ -524,6 +524,15 @@ export interface DockedEvent {
   systemId: number;
 }
 
+/** Payload of the ACHIEVEMENT_UNLOCKED event */
+export interface AchievementUnlockedEvent {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  tier: number;
+}
+
 /** What a resolved encounter or narrative choice takes from the player */
 export interface OutcomeCosts {
   fuel?: number;

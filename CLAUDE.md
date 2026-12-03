@@ -43,7 +43,7 @@ Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, 
 Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/game/constants.js`. The rule can't see object properties, so don't park a number in a local object literal.
 
 ### Types
-JS + JSDoc, checked by `tsc` with `strictNullChecks` and `noImplicitAny` on.
+JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthroughCasesInSwitch` on.
 - Don't type with `any`, bare `Object` or bare `Array`. Use a real shape; use `unknown` for untrusted input and narrow it.
 - Shared shapes live in `src/game/state/game-state.d.ts`. Raw save data is `RawSave`, never `GameState`, until validated.
 - When a type exposes a possible null, keep the existing behaviour; don't add a silent fallback.

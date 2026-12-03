@@ -68,6 +68,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
 
       return () => clearInterval(pollInterval);
     }
+    return undefined;
   }, [currentSystemId, animationLock]);
 
   const handleSystemInfo = () => {

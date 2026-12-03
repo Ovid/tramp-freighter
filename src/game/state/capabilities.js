@@ -71,7 +71,7 @@
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
  */
 
@@ -88,7 +88,7 @@
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
  */
 
@@ -107,7 +107,7 @@
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
  */
 
@@ -121,7 +121,7 @@
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
  */
 
@@ -137,7 +137,7 @@
  * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getKarma
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {function(): void} markDirty
  */
 
@@ -164,7 +164,7 @@
  *   Returns: state.world.visitedSystems
  *
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
 
 /**
@@ -200,8 +200,8 @@
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  *   Increments a stats key by delta
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
- * @property {(eventName: string, callback: import('@game/state/managers/event-system.js').EventCallback) => void} subscribe
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe
  *   Subscribe to game events (for JUMP_COMPLETED, DOCKED)
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
@@ -212,7 +212,7 @@
  * @property {() => import('@game/state/game-state').DialogueState} getOwnState
  *   Returns: state.dialogue
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  *
  * @property {import('./managers/dialogue.js').DialogueApi} dialogueApi
  *   The coordinator methods named in DIALOGUE_API (managers/dialogue.js),
@@ -241,7 +241,7 @@
  * @property {function(number): void} updateCredits
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
 
 /**
@@ -262,7 +262,7 @@
  * @property {(cargoArray: import('@game/state/game-state').CargoStack[], sourceStack: Omit<import('@game/state/game-state').CargoStack, 'qty'>, qty: number) => void} addToCargoArray
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -285,7 +285,7 @@
  *   For removeRestrictedCargo
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -300,7 +300,7 @@
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateFuel
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -346,7 +346,7 @@
  * @property {() => string[]} getShipUpgrades
  *
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {import('@game/game-navigation.js').NavigationSystem|null} navigationSystem
  * @property {function(number): void} updateCredits
@@ -385,7 +385,7 @@
  * @property {function(): void} checkAchievements
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -421,7 +421,7 @@
  *   Replaces the hidden hold; pass a new array (see STATE OWNERSHIP MODEL)
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {import('@game/state/game-state').Wormhole[]} wormholeData
  * @property {function(): boolean} isTanakaQuestActive
@@ -459,7 +459,7 @@
  * @property {function(): void} cleanupOldIntelligence
  *   Delegates to TradingManager
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -485,7 +485,7 @@
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  * @property {function(string): void} setNarrativeFlag
  */
@@ -548,7 +548,7 @@
  *
  * @property {function(): void} checkAchievements
  * @property {function(): void} markDirty
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -584,8 +584,8 @@
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
  *
- * @property {(eventName: string, data?: unknown) => void} emit
- * @property {(eventName: string, callback: import('@game/state/managers/event-system.js').EventCallback) => void} subscribe
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe
  * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
@@ -644,7 +644,7 @@
  * @property {function(): number} getFuelCapacity
  *   Delegates to ShipManager
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
 
 /**
@@ -655,7 +655,7 @@
  * @property {(rawState: import('@game/state/game-state').RawSave) => {success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}} restoreState
  *   Delegates to coordinator
  *
- * @property {(eventName: string, data?: unknown) => void} emit
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
 
 /**
