@@ -89,4 +89,36 @@ describe('Fence quotes and sales', () => {
       earned + 12 * quote.pricePerUnit
     );
   });
+
+  it('fenceGood applies Cole withholding like a normal sale', () => {
+    game.state.player.debt = 10000;
+    const quote = game.tradingManager.getFenceQuote(0, 12);
+    const { withheld } = game.calculateTradeWithholding(
+      12 * quote.pricePerUnit
+    );
+    expect(withheld).toBeGreaterThan(0);
+
+    const result = game.tradingManager.fenceGood(0, 12);
+
+    expect(result).toMatchObject({ success: true, withheld });
+  });
+
+  it('fenceGood rejects an invalid quantity and changes nothing', () => {
+    const credits = game.getPlayer().credits;
+    expect(game.tradingManager.fenceGood(0, 13)).toEqual({
+      success: false,
+      reason: 'Not enough quantity in stack',
+    });
+    expect(game.getPlayer().credits).toBe(credits);
+    expect(game.state.player.factions.authorities).toBe(0);
+  });
+
+  it('fenceGood refuses without a quote and changes nothing', () => {
+    game.state.player.factions.outlaws = 0;
+    expect(game.tradingManager.fenceGood(0, 1)).toMatchObject({
+      success: false,
+    });
+    expect(game.state.ship.cargo[0].qty).toBe(12);
+    expect(game.state.player.factions.authorities).toBe(0);
+  });
 });
