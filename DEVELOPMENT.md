@@ -297,20 +297,26 @@ Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index lay
 
 **Consumer hook:** Components read mobile state with `useMobile()` from `@context/MobileContext`. It throws if used outside `MobileProvider`, so the consumer assumption is safe.
 
-**Z-index layering:** Mobile uses a separate z-index scale to keep the camera toolbar, expanded HUD, and full-screen panels from overlapping incorrectly. The values live in `css/variables.css`:
+**Z-index layering:** Every layer above 1 names a `--z-*` token from `css/variables.css`. Desktop and mobile use separate scales; the mobile tokens only apply inside the mobile media query, where they keep the camera toolbar, HUD and full-screen panels from overlapping.
 
 | Token | Value | Purpose |
 |---|---|---|
+| `--z-background` | 1 | Starmap canvas |
 | `--z-camera-toolbar` | 10 | Mobile camera/zoom toolbar |
 | `--z-panel-fullscreen` | 20 | Mobile full-screen panels (trade, repair, etc.) |
 | `--z-hud-collapsed` | 30 | Collapsed mobile HUD |
 | `--z-hud-expanded` | 40 | Expanded mobile HUD with quick-access buttons |
+| `--z-system-panel` | 150 | Desktop system info panel |
 | `--z-hud` | 200 | Desktop HUD |
-| `--z-overlay` | 250 | Narrative overlays |
+| `--z-camera-controls` | 210 | Desktop camera controls |
 | `--z-panel` | 300 | Desktop panels |
-| `--z-modal` | 1100 | Modals |
+| `--z-title-screen` | 1000 | Title screen |
+| `--z-modal` | 1100 | Modals and encounter overlays |
+| `--z-notification` | 9999 | Notifications, above any modal |
+| `--z-skip-link` | 9999 | Skip-to-content link |
+| `--z-dev-tools` | 9999 | Dev admin button and panel preview |
 
-When adding new mobile-aware UI, prefer these tokens over raw `z-index` numbers. The "system panel above HUD, below camera toolbar" relationship is encoded by these values — using ad-hoc numbers will reintroduce overlap bugs that have already been fixed.
+The orderings that have already caused overlap bugs: on desktop the system panel sits below the HUD and the camera controls sit above it. On mobile, full-screen panels sit above the camera toolbar and below the HUD. Use these tokens rather than raw numbers so those orderings hold.
 
 `make lint-css` (`scripts/lint-css-z-index.sh`) enforces this: any `z-index` in `css/` or `src/` other than `0`, `1`, `-1`, `auto`, a `var(--z-…)` that `css/variables.css` defines, or `calc(var(--z-…) + N)` fails `make lint-css`, and so `make all`. Add a variable to the `:root` block in `css/variables.css` for a new layer.
 
