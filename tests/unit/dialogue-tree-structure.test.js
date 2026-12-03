@@ -1244,3 +1244,47 @@ describe('Dialogue Tree Structure', () => {
     });
   });
 });
+
+describe('Dialogue dead ends', () => {
+  // Tanaka's greeting gives the hint for the next mission stage, so going
+  // back to it is the answer to these two questions
+  const ANSWERED_BY_GREETING = new Set([
+    'tanaka_barnards:mission_1_complete',
+    'tanaka_barnards:mission_2_complete',
+  ]);
+  // A question, optionally closed by a straight or curly quote
+  const QUESTION = /\?["”]?$/;
+
+  it('answers every question a choice asks', () => {
+    const deadEnds = [];
+    for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
+      for (const [nodeId, node] of Object.entries(tree)) {
+        if (ANSWERED_BY_GREETING.has(`${npcId}:${nodeId}`)) continue;
+        for (const choice of node.choices) {
+          if (typeof choice.text !== 'string') continue;
+          if (!QUESTION.test(choice.text)) continue;
+          if (choice.next === 'greeting' || choice.next === null) {
+            deadEnds.push(`${npcId} ${nodeId}: ${choice.text}`);
+          }
+        }
+      }
+    }
+    expect(deadEnds).toEqual([]);
+  });
+
+  // The navigation property test only follows choices shown on greeting,
+  // and validateDialogueTree only checks that next is a string or null
+  it('links every choice to a node in its own tree', () => {
+    const broken = [];
+    for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
+      for (const [nodeId, node] of Object.entries(tree)) {
+        for (const choice of node.choices) {
+          if (choice.next !== null && !Object.hasOwn(tree, choice.next)) {
+            broken.push(`${npcId} ${nodeId} -> ${choice.next}`);
+          }
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+});
