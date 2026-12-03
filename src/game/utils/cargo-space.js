@@ -41,6 +41,18 @@ export function hasTradeCargo(cargo) {
 }
 
 /**
+ * Units a percentage loss takes from one stack. Rounds down, so a share
+ * smaller than one unit takes nothing. Integer math, so 29% of 100 is 29.
+ *
+ * @param {number} qty
+ * @param {number} percent
+ * @returns {number}
+ */
+export function percentLossUnits(qty, percent) {
+  return Math.floor((qty * percent) / 100);
+}
+
+/**
  * What the hold cost to fill: Σ qty × buyPrice. A stack with no recorded buy
  * price counts as 0, so one bad stack never turns the total into NaN.
  *
