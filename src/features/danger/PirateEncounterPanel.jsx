@@ -10,6 +10,10 @@ import {
 } from '@game/constants.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
+  counterProposalCredits,
+  creditDemandRangeText,
+} from '@game/utils/danger-utils.js';
+import {
   formatCargoDisplayName as formatModifierName,
   formatCredits,
   getConditionClass,
@@ -294,7 +298,7 @@ export function PirateEncounterPanel({
                 <div className="consequence success">
                   {hasTradeCargo
                     ? `Success: Reduced payment (${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% cargo instead of ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}%)`
-                    : `Success: Reduced credit demand (${formatCredits(Math.round(PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND * PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT))})`}
+                    : `Success: Reduced credit demand (${formatCredits(counterProposalCredits())})`}
                 </div>
                 <div className="consequence failure">
                   Failure: Pirates become more aggressive (+
@@ -345,14 +349,7 @@ export function PirateEncounterPanel({
                 ) : (
                   <>
                     <div className="consequence guaranteed">
-                      Credit demand:{' '}
-                      {formatCredits(
-                        PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND
-                      )}
-                      -
-                      {formatCredits(
-                        PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND
-                      )}
+                      Credit demand: {creditDemandRangeText()}
                     </div>
                     <div className="consequence failure">
                       If you can't pay: pirates may kidnap a passenger or damage

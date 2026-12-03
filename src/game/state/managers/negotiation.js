@@ -4,7 +4,10 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
-import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
+import {
+  calculateKarmaModifier,
+  counterProposalCredits,
+} from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
@@ -137,10 +140,7 @@ export class NegotiationManager extends BaseManager {
         };
       }
 
-      const reducedCredits = Math.round(
-        PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND *
-          PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT
-      );
+      const reducedCredits = counterProposalCredits();
       return {
         success: true,
         costs: {

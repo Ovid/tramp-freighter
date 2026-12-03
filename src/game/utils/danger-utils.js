@@ -2,11 +2,13 @@ import {
   INSPECTION_SEVERITY_CONFIG,
   KARMA_CONFIG,
   NEGOTIATION_CONFIG,
+  PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION,
   THREAT_ESCALATION_DEFAULT,
   THREAT_LEVEL_CONFIG,
 } from '@game/constants.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 
@@ -23,6 +25,28 @@ const ESCALATION = THREAT_ESCALATION;
  */
 export function calculateKarmaModifier(karma) {
   return karma * KARMA_CONFIG.SUCCESS_RATE_SCALE;
+}
+
+/**
+ * Credits the pirates take after a won counter-proposal when the hold has no
+ * trade cargo. Rounded up so the player never pays less than the discount.
+ *
+ * @returns {number}
+ */
+export function counterProposalCredits() {
+  return Math.ceil(
+    PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND *
+      PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT
+  );
+}
+
+/**
+ * The range a pirate credit demand is drawn from, as the panels show it.
+ *
+ * @returns {string}
+ */
+export function creditDemandRangeText() {
+  return `${formatCredits(PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND)}-${formatCredits(PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND)}`;
 }
 
 /**
