@@ -392,14 +392,15 @@
 }
 
 /* Painted art, not a glyph: center it and let it fill most of the button */
-.achievements-toggle {
+.achievements-toggle,
+.camera-controls-toggle {
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.achievements-icon {
+.toolbar-icon {
   display: block;
   width: 30px;
   height: 30px;

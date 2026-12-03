@@ -161,7 +161,7 @@ export function CameraControls({
       >
         <Portrait
           src={getPortraitUrl('icon', 'achievements')}
-          className="achievements-icon"
+          className="toolbar-icon"
         />
       </button>
 
@@ -170,7 +170,10 @@ export function CameraControls({
         onClick={toggleExpanded}
         aria-label="Toggle settings"
       >
-        ⚙
+        <Portrait
+          src={getPortraitUrl('icon', 'settings')}
+          className="toolbar-icon"
+        />
       </button>
 
       {isExpanded && (

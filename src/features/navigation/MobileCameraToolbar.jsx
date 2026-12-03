@@ -77,7 +77,7 @@ export function MobileCameraToolbar({
         >
           <Portrait
             src={getPortraitUrl('icon', 'achievements')}
-            className="achievements-icon"
+            className="toolbar-icon"
           />
         </button>
       )}
@@ -87,7 +87,10 @@ export function MobileCameraToolbar({
         aria-label="Settings"
         aria-expanded={showSettings}
       >
-        ⚙
+        <Portrait
+          src={getPortraitUrl('icon', 'settings')}
+          className="toolbar-icon"
+        />
       </button>
 
       {showSettings && (

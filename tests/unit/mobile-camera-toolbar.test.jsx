@@ -53,7 +53,10 @@ describe('MobileCameraToolbar', () => {
 
   it('should render a settings button', () => {
     render(<MobileCameraToolbar {...defaultProps} />);
-    expect(screen.getByRole('button', { name: /settings/i })).toBeTruthy();
+    const gear = screen.getByRole('button', { name: /settings/i });
+    expect(gear.querySelector('img')?.getAttribute('src')).toMatch(
+      /portraits\/icon\/settings\.webp$/
+    );
   });
 
   it('should call onZoomIn when pressed', () => {

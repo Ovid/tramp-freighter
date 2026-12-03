@@ -57,7 +57,10 @@ describe('Settings Panel', () => {
 
   it('renders gear toggle button', () => {
     render(<CameraControls {...defaultProps} />);
-    expect(screen.getByLabelText('Toggle settings')).toBeTruthy();
+    const gear = screen.getByLabelText('Toggle settings');
+    expect(gear.querySelector('img')?.getAttribute('src')).toMatch(
+      /portraits\/icon\/settings\.webp$/
+    );
   });
 
   it('opens achievements from a button beside the gear, without opening settings', () => {
