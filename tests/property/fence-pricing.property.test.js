@@ -8,10 +8,12 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 
 import { BLACK_MARKET_CONFIG } from '@game/constants.js';
+import { STAR_DATA } from '@game/data/star-data.js';
 import {
   fenceAuthorityCost,
   fenceMultiplier,
 } from '@game/utils/black-market.js';
+import { createRealGame } from '../test-utils.js';
 
 const { FENCE_MIN_MULTIPLIER, FENCE_MAX_MULTIPLIER } = BLACK_MARKET_CONFIG;
 
@@ -63,6 +65,35 @@ describe('Fence authority cost', () => {
         }
       ),
       { numRuns: 200 }
+    );
+  });
+});
+
+describe('Fence quote against the sale price', () => {
+  // Feature: black-market-fence, Property 3: Fence pays at least the sale price
+  it('is never below the normal sale price when a quote exists', () => {
+    const game = createRealGame({ seed: 'fence-property' });
+    fc.assert(
+      fc.property(
+        fc.integer({ min: -100, max: 100 }),
+        fc.constantFrom('electronics', 'parts', 'medicine', 'tritium'),
+        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
+        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
+        (outlaws, good, here, boughtAt) => {
+          game.state.player.factions.outlaws = outlaws;
+          game.updateLocation(here);
+          game.updateCargo([
+            { good, qty: 3, buyPrice: 1, buySystem: boughtAt },
+          ]);
+          const quote = game.tradingManager.getFenceQuote(0, 3);
+          if (quote) {
+            expect(quote.pricePerUnit).toBeGreaterThanOrEqual(
+              game.getSalePrice(0)
+            );
+          }
+        }
+      ),
+      { numRuns: 100 }
     );
   });
 });
