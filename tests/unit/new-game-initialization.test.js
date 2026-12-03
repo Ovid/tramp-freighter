@@ -46,7 +46,7 @@ describe('Property 0: New Game Initialization', () => {
     expect(state.world.visitedSystems).toEqual([0]);
 
     // Verify meta
-    expect(state.meta.version).toBe('5.0.0');
+    expect(state.meta.version).toBe('6.0.0');
     expect(state.meta.timestamp).toBeTypeOf('number');
     expect(state.meta.timestamp).toBeGreaterThan(0);
   });

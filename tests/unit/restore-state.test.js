@@ -178,7 +178,7 @@ describe('GameCoordinator.restoreState', () => {
     expect(result.state.ship.hull).toBeDefined();
     expect(result.state.ship.engine).toBeDefined();
     // v1 migration normalizes cargo field names
-    expect(result.state.ship.cargo[0].buyPrice).toBe(15);
+    expect(result.state.ship.cargo[0].buyPrice).toBe(150);
   });
 
   it('emits UI state events after restore', () => {

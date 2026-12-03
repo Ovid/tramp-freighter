@@ -341,7 +341,7 @@ describe('State Validators Module', () => {
     it('should preserve existing state', () => {
       const migrated = loadOldSave(v2State);
 
-      expect(migrated.player.credits).toBe(1000);
+      expect(migrated.player.credits).toBe(10000);
       expect(migrated.ship.hull).toBe(85);
       expect(migrated.world.priceKnowledge).toBeDefined();
     });

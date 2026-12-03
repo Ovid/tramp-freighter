@@ -100,7 +100,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
 
     // Verify migration occurred
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('5.0.0');
+    expect(loadedState.meta.version).toBe('6.0.0');
 
     // Verify existing NPC data is preserved
     expect(loadedState.npcs.wei_chen_sol.rep).toBe(25);
@@ -224,7 +224,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
 
     // Verify state was loaded correctly
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('5.0.0');
+    expect(loadedState.meta.version).toBe('6.0.0');
 
     // Verify NPC benefits state is preserved exactly
     const weiChen = loadedState.npcs.wei_chen_sol;
@@ -240,13 +240,13 @@ describe('NPC Benefits Migration Unit Tests', () => {
     const marcusCole = loadedState.npcs.marcus_cole_sol;
     expect(marcusCole.lastTipDay).toBe(22);
     expect(marcusCole.lastFavorDay).toBe(15);
-    expect(marcusCole.loanAmount).toBe(500);
+    expect(marcusCole.loanAmount).toBe(5000);
     expect(marcusCole.loanDay).toBe(15);
     expect(marcusCole.storedCargo).toEqual([]);
     expect(marcusCole.lastFreeRepairDay).toBeNull();
 
     // Verify other data is preserved
-    expect(loadedState.player.credits).toBe(2000);
+    expect(loadedState.player.credits).toBe(20000);
     expect(loadedState.ship.name).toBe('Benefits Complete');
     expect(loadedState.ship.cargo).toHaveLength(1);
   });
@@ -304,7 +304,7 @@ describe('NPC Benefits Migration Unit Tests', () => {
 
     // Verify migration occurred
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('5.0.0');
+    expect(loadedState.meta.version).toBe('6.0.0');
 
     // Verify empty NPCs object is preserved
     expect(loadedState.npcs).toEqual({});

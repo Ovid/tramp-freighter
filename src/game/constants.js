@@ -568,8 +568,15 @@ export const DEFAULT_PREFERENCES = Object.freeze({
  * - 2.1.0: Deterministic economy with market conditions
  * - 4.0.0: NPC foundation with reputation system and dialogue
  * - 4.1.0: NPC benefits system with tips, favors, loans, and storage
+ * - 5.0.0: Mission system
+ * - 6.0.0: Every credit amount ×10
  */
-export const SAVE_FORMAT_VERSION = '5.0.0';
+export const SAVE_FORMAT_VERSION = '6.0.0';
+
+// The v5 → v6 save migration multiplies saved credit amounts by this. It
+// records what that release did to old saves, so it must not change when
+// prices are tuned later.
+export const SAVE_V6_CREDIT_MULTIPLIER = 10;
 
 export const GAME_START_DATE = '2167-06-20';
 
