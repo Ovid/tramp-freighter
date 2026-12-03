@@ -715,3 +715,30 @@ the brief unchecked, and it was wrong in three more places.
   the grep hits inside it.
 - When a plan says "export", "import" or "download" a save, check that the game has
   that feature. If it doesn't, the step needs the manual method spelled out.
+
+## 2026-12-03 — pirates taking job cargo, option A (spare job stacks from percentage losses)
+
+**Verdict:** Premise false (primary), Sound (secondary).
+
+- Sound: the bug itself was checked in code before recommending. Percentage loss
+  hits every stack, and completion only checks that a job stack exists.
+- False, unstated: "protecting job cargo costs the player nothing." In
+  `resolveAcceptDemand`, a hold with only job cargo would stop counting as
+  payable, which leads to the credit demand. A player who can't pay can then
+  have a passenger kidnapped or the ship damaged.
+- False, unstated: "every `cargoPercent` is pirate tribute." Dump Cargo uses
+  the same key, so a guard in `outcome.js` would also stop the player from
+  jettisoning job cargo.
+- Missed precedent: kidnapping and the Cole favors design both treat losing job
+  goods or passengers to pirates as failing the job, not something the job is
+  shielded from.
+
+**Guidance for future sessions:**
+
+- Before exempting something from a cost, trace what the code does when the
+  exemption leaves nothing to pay with. Fallback paths can be harsher than the
+  cost you removed.
+- Before guarding a shared cost key, list every producer (`grep` the key). One
+  key can carry costs the player chose and costs imposed on them.
+- Check `docs/backlog.md` and `docs/plans/` for an existing rule or open
+  question before proposing options. This bug was already logged twice.

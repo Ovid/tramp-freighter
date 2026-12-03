@@ -1086,3 +1086,14 @@ Possible fix: delete it and that assertion, or wire it into the withholding
 reputation rule it was meant for.
 
 Found during pushback on `docs/plans/2026-12-03-credit-scale-x10-design.md`.
+
+## Dump Cargo is a free escape with an empty hold
+
+`resolveDumpCargo` in `src/game/state/managers/combat.js` always succeeds and
+costs 50% of the cargo plus fuel. With an empty hold, the cargo cost is
+nothing, so the player escapes for fuel alone. The option is offered whether
+or not there is cargo aboard.
+
+Possible fix: disable Dump Cargo when the hold has nothing it can jettison.
+
+Found during rethink on `docs/plans/2026-12-03-job-cargo-pirate-loss-design.md`.
