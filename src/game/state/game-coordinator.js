@@ -11,6 +11,7 @@ import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
@@ -73,7 +74,7 @@ const TANAKA_REQUIREMENT_PROGRESS = {
   hull: (reqs) => `Repair hull to ${reqs.hullCondition}%`,
   debt: () => "Pay off Cole's debt",
   credits: (reqs) =>
-    `Earn ₡${stageRequirement(reqs.credits, 'credits').toLocaleString()}`,
+    `Earn ${formatCredits(stageRequirement(reqs.credits, 'credits'))}`,
   rep: (reqs) =>
     `Raise Tanaka's trust to ${stageRequirement(reqs.npcRep, 'npcRep')[1]}`,
 };

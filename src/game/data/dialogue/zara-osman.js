@@ -70,11 +70,11 @@ export const ZARA_OSMAN_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*Hey, about that loan - ${amount} credits, and it's due today. Time to settle up, partner.*`;
+            baseText += `\n\n*Hey, about that loan - ${amount.toLocaleString()} credits, and it's due today. Time to settle up, partner.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Quick reminder - you owe me ${amount} credits, due in ${daysRemaining} days. Don't let it slip, yeah?*`;
+            baseText += `\n\n*Quick reminder - you owe me ${amount.toLocaleString()} credits, due in ${daysRemaining} days. Don't let it slip, yeah?*`;
           } else {
-            baseText += `\n\n*Oh, and you still owe me ${amount} credits - ${daysRemaining} days left on the clock.*`;
+            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits - ${daysRemaining} days left on the clock.*`;
           }
         }
       }
@@ -218,7 +218,7 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits... *leans back in chair* Look, I've been where you are - sometimes the markets throw you a curveball and you need capital fast. I can front you the credits, but standard terms apply - ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days, no extensions. Deal?`,
+    text: `Emergency loan? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... *leans back in chair* Look, I've been where you are - sometimes the markets throw you a curveball and you need capital fast. I can front you the credits, but standard terms apply - ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days, no extensions. Deal?`,
     flags: ['osman_loan_discussed'],
     choices: [
       {
@@ -237,7 +237,7 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment? *checks her ledger* Right, ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits. Good to see you're keeping your word - that's what separates the pros from the amateurs in this business. Reputation's everything in the trade.`,
+    text: `Loan repayment? *checks her ledger* Right, ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits. Good to see you're keeping your word - that's what separates the pros from the amateurs in this business. Reputation's everything in the trade.`,
     flags: ['osman_loan_repaid'],
     choices: [
       {

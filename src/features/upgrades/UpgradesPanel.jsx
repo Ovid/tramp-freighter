@@ -5,6 +5,7 @@ import {
   formatShipEffects,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -115,9 +116,7 @@ export function UpgradesPanel({ onClose }) {
             )}
           </div>
           {upgrade.cost != null && (
-            <span className="upgrade-cost">
-              ₡{upgrade.cost.toLocaleString()}
-            </span>
+            <span className="upgrade-cost">{formatCredits(upgrade.cost)}</span>
           )}
         </div>
 
@@ -200,17 +199,15 @@ export function UpgradesPanel({ onClose }) {
         <div className="upgrade-confirmation-section upgrade-cost-display">
           <div className="cost-row">
             <span className="cost-label">Current Credits:</span>
-            <span className="cost-value">₡{credits.toLocaleString()}</span>
+            <span className="cost-value">{formatCredits(credits)}</span>
           </div>
           <div className="cost-row">
             <span className="cost-label">Cost:</span>
-            <span className="cost-value">
-              -₡{upgrade.cost.toLocaleString()}
-            </span>
+            <span className="cost-value">-{formatCredits(upgrade.cost)}</span>
           </div>
           <div className="cost-row total-row">
             <span className="cost-label">After Purchase:</span>
-            <span className="cost-value">₡{creditsAfter.toLocaleString()}</span>
+            <span className="cost-value">{formatCredits(creditsAfter)}</span>
           </div>
         </div>
 
@@ -268,7 +265,7 @@ export function UpgradesPanel({ onClose }) {
         {/* Credits Display */}
         <div className="upgrades-credits">
           Credits:{' '}
-          <span id="upgrades-credits-value">₡{credits.toLocaleString()}</span>
+          <span id="upgrades-credits-value">{formatCredits(credits)}</span>
         </div>
 
         {/* Available Upgrades Section */}

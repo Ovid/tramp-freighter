@@ -14,7 +14,7 @@ const FRIENDLY_REP = 35;
 const PLENTY_OF_CREDITS = 10000;
 
 function priceOf(button) {
-  return Number(button.textContent.match(/₡(\d+)/)[1]);
+  return Number(button.textContent.match(/₡([\d,]+)/)[1].replace(/,/g, ''));
 }
 
 describe('RepairPanel charges the price it displays', () => {

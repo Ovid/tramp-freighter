@@ -12,6 +12,7 @@ import {
   capitalizeFirst,
   eventTimeLeft,
   formatCargoDisplayName,
+  formatCredits,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -169,7 +170,7 @@ export function TradePanel({ onClose }) {
     reportTrade(
       saleOutcome,
       saleOutcome.success && saleOutcome.withheld > 0
-        ? `Revenue: ₡${saleOutcome.totalRevenue.toLocaleString()} · Cole's cut: -₡${saleOutcome.withheld.toLocaleString()} · You receive: ₡${saleOutcome.playerReceives.toLocaleString()} (does not reduce your debt)`
+        ? `Revenue: ${formatCredits(saleOutcome.totalRevenue)} · Cole's cut: -${formatCredits(saleOutcome.withheld)} · You receive: ${formatCredits(saleOutcome.playerReceives)} (does not reduce your debt)`
         : null
     );
   };
@@ -228,7 +229,7 @@ export function TradePanel({ onClose }) {
                       {capitalizeFirst(goodType)}
                     </div>
                     <div className="good-price">
-                      {price} ₡/unit
+                      {formatCredits(price)}/unit
                       {isRestricted && (
                         <span className="restricted-badge-wrapper">
                           <span

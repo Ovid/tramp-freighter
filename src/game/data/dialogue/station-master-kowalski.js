@@ -70,11 +70,11 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*Your loan of ${amount} credits is due today, captain. Station policy requires repayment before the day is out.*`;
+            baseText += `\n\n*Your loan of ${amount.toLocaleString()} credits is due today, captain. Station policy requires repayment before the day is out.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Reminder: Your loan of ${amount} credits is due in ${daysRemaining} days. Station policy - no extensions.*`;
+            baseText += `\n\n*Reminder: Your loan of ${amount.toLocaleString()} credits is due in ${daysRemaining} days. Station policy - no extensions.*`;
           } else {
-            baseText += `\n\n*Outstanding loan: ${amount} credits, ${daysRemaining} days remaining per station policy.*`;
+            baseText += `\n\n*Outstanding loan: ${amount.toLocaleString()} credits, ${daysRemaining} days remaining per station policy.*`;
           }
         }
       }
@@ -218,7 +218,7 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits... *checks records* Your operational record shows competence and reliability. I can authorize the advance, but I expect repayment within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Station policy - no exceptions.`,
+    text: `Emergency loan? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... *checks records* Your operational record shows competence and reliability. I can authorize the advance, but I expect repayment within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Station policy - no exceptions.`,
     flags: ['kowalski_loan_discussed'],
     choices: [
       {
@@ -237,7 +237,7 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment acknowledged. *checks station records* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, as agreed. Your prompt attention to financial obligations is noted. Professional conduct like this keeps the station running smoothly.`,
+    text: `Loan repayment acknowledged. *checks station records* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, as agreed. Your prompt attention to financial obligations is noted. Professional conduct like this keeps the station running smoothly.`,
     flags: ['kowalski_loan_repaid'],
     choices: [
       {

@@ -7,6 +7,7 @@ import {
   KARMA_CONFIG,
   SHIP_CONFIG,
 } from '@game/constants.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -172,10 +173,11 @@ export function DistressCallPanel({
             <div className="resource-item">
               <span className="resource-label">Credits:</span>
               <span className="resource-value">
-                ₡{(credits ?? 0).toLocaleString()}
+                {formatCredits(credits ?? 0)}
               </span>
               <span className="resource-impact">
-                Potential reward: ₡{DISTRESS_CONFIG.RESPOND.CREDITS_REWARD}
+                Potential reward:{' '}
+                {formatCredits(DISTRESS_CONFIG.RESPOND.CREDITS_REWARD)}
               </span>
             </div>
             <div className="resource-item">
@@ -259,7 +261,7 @@ export function DistressCallPanel({
                   <div className="reward-item">
                     <span className="reward-label">Credits:</span>
                     <span className="reward-value positive">
-                      +₡{DISTRESS_CONFIG.RESPOND.CREDITS_REWARD}
+                      +{formatCredits(DISTRESS_CONFIG.RESPOND.CREDITS_REWARD)}
                     </span>
                   </div>
                   <div className="reward-item">

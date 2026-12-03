@@ -32,12 +32,12 @@ vi.mock('../../src/hooks/useTradeActions', () => ({
     // The cargo is empty, so no stack is priced
     getStackSalePrice: () => undefined,
     getCurrentSystemPrices: () => ({
-      food: 10,
-      water: 8,
-      minerals: 15,
-      tech: 50,
-      medicine: 30,
-      luxuries: 80,
+      grain: 100,
+      ore: 150,
+      tritium: 500,
+      parts: 300,
+      medicine: 400,
+      electronics: 350,
     }),
   }),
 }));

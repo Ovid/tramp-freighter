@@ -36,7 +36,7 @@ describe("TradePanel with Zara's import bonus", () => {
     expect(quoted).toBeGreaterThan(market);
 
     expect(
-      screen.getByText(new RegExp(`Sell at: ${quoted} ₡/unit`))
+      screen.getByText(new RegExp(`Sell at: ₡${quoted.toLocaleString()}/unit`))
     ).toBeTruthy();
   });
 
@@ -57,7 +57,7 @@ describe("TradePanel with Zara's import bonus", () => {
 
     expect(
       within(document.getElementById('hidden-cargo-stacks')).getByText(
-        new RegExp(`Sell at: ${quoted} ₡/unit`)
+        new RegExp(`Sell at: ₡${quoted.toLocaleString()}/unit`)
       )
     ).toBeTruthy();
   });

@@ -242,7 +242,7 @@ describe('CombatPanel', () => {
       screen.getByText(/Drive off enemy, -10% hull, \+5 outlaw reputation/)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Heavy damage \(-30% hull\), lose cargo and ₡500/)
+      screen.getByText(/Heavy damage \(-30% hull\), lose cargo and ₡5,000/)
     ).toBeInTheDocument();
   });
 

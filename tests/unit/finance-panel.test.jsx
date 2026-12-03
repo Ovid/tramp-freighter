@@ -207,11 +207,11 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const pay5000 = screen.getByRole('button', { name: /^Pay ₡5000$/ });
+    const pay5000 = screen.getByRole('button', { name: /^Pay ₡5,000$/ });
     fireEvent.click(pay5000);
 
     expect(mockMakeDebtPayment).toHaveBeenCalledWith(5000);
-    expect(screen.getByText('Paid ₡5000 toward debt')).toBeTruthy();
+    expect(screen.getByText('Paid ₡5,000 toward debt')).toBeTruthy();
   });
 
   it('shows error message on failed payment', () => {
@@ -222,7 +222,7 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const pay5000 = screen.getByRole('button', { name: /^Pay ₡5000$/ });
+    const pay5000 = screen.getByRole('button', { name: /^Pay ₡5,000$/ });
     fireEvent.click(pay5000);
 
     expect(screen.getByText('Insufficient credits')).toBeTruthy();
@@ -233,11 +233,11 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡2500$/ });
+    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡2,500$/ });
     fireEvent.click(borrowBtn);
 
     expect(mockBorrowFromCole).toHaveBeenCalledWith(2500);
-    expect(screen.getByText('Borrowed ₡2500 from Cole')).toBeTruthy();
+    expect(screen.getByText('Borrowed ₡2,500 from Cole')).toBeTruthy();
   });
 
   it('shows error message on failed borrow', () => {
@@ -248,7 +248,7 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡1000$/ });
+    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡1,000$/ });
     fireEvent.click(borrowBtn);
 
     expect(screen.getByText('Maximum credit exceeded')).toBeTruthy();

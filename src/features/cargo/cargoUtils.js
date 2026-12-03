@@ -9,6 +9,8 @@
  * Validates: Requirements 15.5
  */
 
+import { formatCredits } from '@game/utils/string-utils.js';
+
 /**
  * Format the age of cargo purchase
  *
@@ -41,5 +43,5 @@ export function formatCargoAge(currentDay, purchaseDay) {
  */
 export function formatStackQtyAndPrice(stack) {
   if (stack.missionId) return `Qty: ${stack.qty}`;
-  return `Qty: ${stack.qty} | Bought at: ${stack.buyPrice ?? 0} ₡/unit`;
+  return `Qty: ${stack.qty} | Bought at: ${formatCredits(stack.buyPrice ?? 0)}/unit`;
 }

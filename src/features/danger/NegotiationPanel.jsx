@@ -8,6 +8,7 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -82,13 +83,13 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
     PIRATE_CREDIT_DEMAND_CONFIG;
   const demandText = hasTradeCargo
     ? `${demandPercent}% of cargo`
-    : `₡${MIN_CREDIT_DEMAND}-₡${MAX_CREDIT_DEMAND}`;
+    : `${formatCredits(MIN_CREDIT_DEMAND)}-${formatCredits(MAX_CREDIT_DEMAND)}`;
   const pirateDescription = hasTradeCargo
     ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
     : 'You have no trade cargo, so the pirates are demanding credits.';
   const counterSuccessText = hasTradeCargo
     ? `Pay only ${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% of cargo instead of ${demandPercent}%`
-    : `Reduced credit demand (₡${Math.round(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT)})`;
+    : `Reduced credit demand (${formatCredits(Math.round(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT))})`;
 
   return (
     <div
@@ -133,7 +134,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
             <div className="status-item">
               <span className="status-label">Est. market value:</span>
               <span className="status-value">
-                ₡{calculateCargoValue(cargo).toLocaleString()}
+                {formatCredits(calculateCargoValue(cargo))}
               </span>
             </div>
             <div className="status-item">
@@ -367,8 +368,13 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                     <div className="outcome guaranteed">
                       <span className="outcome-label">Credit demand:</span>
                       <span className="outcome-text">
-                        ₡{PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND}-₡
-                        {PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND}
+                        {formatCredits(
+                          PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND
+                        )}
+                        -
+                        {formatCredits(
+                          PIRATE_CREDIT_DEMAND_CONFIG.MAX_CREDIT_DEMAND
+                        )}
                       </span>
                     </div>
                     <div className="outcome failure">

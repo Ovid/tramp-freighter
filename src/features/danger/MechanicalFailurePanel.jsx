@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
-import { getConditionClass } from '@game/utils/string-utils.js';
+import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -156,7 +156,7 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
             <div className="status-item">
               <span className="status-label">Credits Available:</span>
               <span className="status-value">
-                ₡{(credits || 0).toLocaleString()}
+                {formatCredits(credits || 0)}
               </span>
             </div>
           </div>
@@ -254,8 +254,10 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                       <div className="cost-display">
                         <span className="cost-label">Service Cost:</span>
                         <span className="cost-value">
-                          ₡
-                          {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST.toLocaleString()}
+                          {formatCredits(
+                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                              .CREDITS_COST
+                          )}
                         </span>
                       </div>
                       <div className="delay-display">
@@ -285,8 +287,11 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                             FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
                               .DAYS_DELAY
                           }{' '}
-                          days delay, -₡
-                          {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST.toLocaleString()}
+                          days delay, -
+                          {formatCredits(
+                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                              .CREDITS_COST
+                          )}
                         </span>
                       </div>
                     </div>

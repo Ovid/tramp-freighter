@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
-import { getConditionClass } from '@game/utils/string-utils.js';
+import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { ActiveMissions } from './ActiveMissions.jsx';
@@ -83,7 +83,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
       >
         <span className="mobile-hud-ship">{shipName}</span>
         <span className="mobile-hud-credits">
-          ₡{(Number.isFinite(credits) ? credits : 0).toLocaleString()}
+          {formatCredits(Number.isFinite(credits) ? credits : 0)}
         </span>
         <span className="mobile-hud-resources">
           {worst.map((r) => (

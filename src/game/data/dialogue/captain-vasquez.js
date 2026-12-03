@@ -11,6 +11,7 @@ import {
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import {
   getKarmaFirstImpression,
@@ -109,11 +110,11 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         if (loan) {
           const { amount, daysRemaining } = loan;
           if (loan.dueToday) {
-            baseText += `\n\n*Captain, your loan of ₡${amount} is due today. I trust you haven't forgotten?*`;
+            baseText += `\n\n*Captain, your loan of ${formatCredits(amount)} is due today. I trust you haven't forgotten?*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Just a friendly reminder - your loan of ₡${amount} is due in ${daysRemaining} days.*`;
+            baseText += `\n\n*Just a friendly reminder - your loan of ${formatCredits(amount)} is due in ${daysRemaining} days.*`;
           } else {
-            baseText += `\n\n*By the way, you still owe me ₡${amount} - ${daysRemaining} days left to repay.*`;
+            baseText += `\n\n*By the way, you still owe me ${formatCredits(amount)} - ${daysRemaining} days left to repay.*`;
           }
         }
       }
@@ -410,7 +411,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
   },
 
   request_loan: {
-    text: `An emergency loan? Well, I've been where you are - sometimes the void throws you a curve and you need help. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, to be repaid within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. I trust you're good for it, or we wouldn't be having this conversation.`,
+    text: `An emergency loan? Well, I've been where you are - sometimes the void throws you a curve and you need help. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, to be repaid within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. I trust you're good for it, or we wouldn't be having this conversation.`,
     flags: ['vasquez_loan_discussed'],
     choices: [
       {
@@ -429,7 +430,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
   },
 
   repay_loan: {
-    text: `Loan repayment? Of course! *checks records* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT} credits, right on schedule. I appreciate traders who honor their commitments - it's what keeps this business running on trust.`,
+    text: `Loan repayment? Of course! *checks records* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, right on schedule. I appreciate traders who honor their commitments - it's what keeps this business running on trust.`,
     flags: ['vasquez_loan_repaid'],
     choices: [
       {

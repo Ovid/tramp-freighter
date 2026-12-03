@@ -8,6 +8,7 @@ import {
   UI_CONFIG,
 } from '@game/constants';
 import { getNPCsAtSystem } from '@game/game-npcs';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -223,8 +224,8 @@ export function RepairPanel({ onClose }) {
               bestDiscount.discount
             );
             const buttonText = isFull
-              ? `Full (₡${finalCost})`
-              : `+${amount}% (₡${finalCost})`;
+              ? `Full (${formatCredits(finalCost)})`
+              : `+${amount}% (${formatCredits(finalCost)})`;
 
             const disabled = !validateRepair(
               systemType,
@@ -328,7 +329,7 @@ export function RepairPanel({ onClose }) {
                 onClick={handleRepairAll}
                 disabled={repairAllDisabled}
               >
-                Repair All to Full (₡{finalTotalCost})
+                Repair All to Full ({formatCredits(finalTotalCost)})
               </button>
             </div>
           </div>

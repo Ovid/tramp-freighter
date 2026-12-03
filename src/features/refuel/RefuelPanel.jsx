@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -123,7 +124,7 @@ export function RefuelPanel({ onClose }) {
           </div>
           <div className="info-row">
             <span className="label">Price per %:</span>
-            <span className="value">{fuelPrice} ₡</span>
+            <span className="value">{formatCredits(fuelPrice)}</span>
           </div>
         </div>
 
@@ -155,7 +156,9 @@ export function RefuelPanel({ onClose }) {
           <div className="refuel-cost-display">
             <div className="cost-row">
               <span className="cost-label">Total Cost:</span>
-              <span className="cost-value">{finalTotalCost} ₡</span>
+              <span className="cost-value">
+                {formatCredits(finalTotalCost)}
+              </span>
             </div>
             {bestDiscount.discount > 0 && (
               <div className="discount-row">
@@ -164,7 +167,7 @@ export function RefuelPanel({ onClose }) {
                   {bestDiscount.npcName}):
                 </span>
                 <span className="discount-value">
-                  -{totalCost - finalTotalCost} ₡
+                  -{formatCredits(totalCost - finalTotalCost)}
                 </span>
               </div>
             )}

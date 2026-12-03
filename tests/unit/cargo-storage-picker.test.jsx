@@ -74,7 +74,7 @@ describe('CargoStoragePicker', () => {
     renderPicker('store');
     expect(screen.getByText('Qty: 2')).toBeInTheDocument();
     expect(
-      screen.getByText('Qty: 3 | Bought at: 10 ₡/unit')
+      screen.getByText('Qty: 3 | Bought at: ₡10/unit')
     ).toBeInTheDocument();
   });
 
@@ -85,10 +85,10 @@ describe('CargoStoragePicker', () => {
     ]);
     renderPicker('store');
     expect(
-      screen.getByText('Qty: 2 | Bought at: 10 ₡/unit')
+      screen.getByText('Qty: 2 | Bought at: ₡10/unit')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Qty: 2 | Bought at: 12 ₡/unit')
+      screen.getByText('Qty: 2 | Bought at: ₡12/unit')
     ).toBeInTheDocument();
     expect(more('Grain', 10)).not.toBe(more('Grain', 12));
   });
@@ -98,9 +98,7 @@ describe('CargoStoragePicker', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     game.updateCargo([{ good: 'grain', qty: 2 }]);
     renderPicker('store');
-    expect(
-      screen.getByText('Qty: 2 | Bought at: 0 ₡/unit')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Qty: 2 | Bought at: ₡0/unit')).toBeInTheDocument();
     expect(more('Grain', 0)).toBeInTheDocument();
   });
 

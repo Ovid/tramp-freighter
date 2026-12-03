@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/constants.js';
-import { capitalizeFirst, pluralizeUnit } from '@game/utils/string-utils.js';
+import {
+  capitalizeFirst,
+  formatCredits,
+  pluralizeUnit,
+} from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -170,7 +174,9 @@ export function MissionBoardPanel({ onClose }) {
                   ) : null;
                 })()}
                 <div className={mission.saturated ? 'reward-saturated' : ''}>
-                  Reward: ₡{mission.rewards.credits}
+                  Reward:{' '}
+                  {mission.rewards.credits !== undefined &&
+                    formatCredits(mission.rewards.credits)}
                   {mission.saturated && (
                     <span
                       className="saturation-hint"

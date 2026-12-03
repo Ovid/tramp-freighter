@@ -96,3 +96,16 @@ export function eventTimeLeft(event, currentDay) {
   if (daysLeft === 0) return 'Final day';
   return `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`;
 }
+
+/**
+ * A credit amount as the player sees it: ₡, then the amount grouped by the
+ * browser's locale, matching the HUD. A signed display puts its + or - before
+ * the call and passes the absolute amount, so the sign never lands between ₡
+ * and the digits.
+ *
+ * @param {number} amount
+ * @returns {string}
+ */
+export function formatCredits(amount) {
+  return `₡${amount.toLocaleString()}`;
+}
