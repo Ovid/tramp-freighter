@@ -282,9 +282,7 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                       {passengersAboard && (
                         <div className="delay-display">
                           <span className="delay-label">Passengers:</span>
-                          <span className="delay-value">
-                            Upset by the delay (lower fare)
-                          </span>
+                          <span className="delay-value">Lower fare</span>
                         </div>
                       )}
                       {!callForHelpCheck.valid && (

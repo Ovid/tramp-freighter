@@ -28,14 +28,12 @@ describe('DistressCallPanel delay previews', () => {
 
   it('warns on Respond and Loot, which both cost days, that passengers mind', () => {
     renderWith([{ id: 'p-1', title: 'Ride to Sirius', type: 'passenger' }]);
-    expect(screen.getAllByText('Upset by the delay (lower fare)')).toHaveLength(
-      2
-    );
+    expect(screen.getAllByText('Lower fare')).toHaveLength(2);
   });
 
   it('says nothing about passengers with none aboard', () => {
     renderWith([]);
-    expect(screen.queryByText('Upset by the delay (lower fare)')).toBeNull();
+    expect(screen.queryByText('Lower fare')).toBeNull();
   });
 });
 
@@ -58,9 +56,7 @@ describe('MechanicalFailurePanel call for help preview', () => {
       />,
       { wrapper: createWrapper(game) }
     );
-    expect(
-      screen.getByText('Upset by the delay (lower fare)')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Lower fare')).toBeInTheDocument();
   });
 });
 

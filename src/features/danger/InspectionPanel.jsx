@@ -388,9 +388,10 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    Pay {formatCredits(bribeFailureCredits())}, full inspection
-                    proceeds, {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY}{' '}
-                    authority reputation
+                    Pay {formatCredits(bribeFailureCredits())}, then a full
+                    inspection, with Cooperate&apos;s fines and confiscation,{' '}
+                    {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
+                    reputation
                   </span>
                 </div>
               </div>

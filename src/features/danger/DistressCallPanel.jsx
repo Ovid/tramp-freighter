@@ -53,7 +53,7 @@ export function DistressCallPanel({
   ) && (
     <div className="cost-item">
       <span className="cost-label">Passengers:</span>
-      <span className="cost-value">Upset by the delay (lower fare)</span>
+      <span className="cost-value">Lower fare</span>
     </div>
   );
 
