@@ -56,8 +56,20 @@ Replace `strictNullChecks` and `noImplicitAny` with `"strict": true`. Add
 | 3 | `catch` values are `unknown`: `dialogue-trees.js:105`, `save-load.js:35`, `main.jsx:156` | Narrow with `instanceof Error`. |
 | 1 | `QuickAccessButtons.jsx:43` doesn't return on every path | Make each path explicit. |
 
-If typing `EventCallback` by event name spreads beyond those four call
-sites, stop and bring it back for a decision rather than widen the type.
+The `EventCallback` fix types events by name in both directions:
+
+- Add a payload map with entries for `achievementUnlocked` and `docked`
+  only. Events not in the map stay `unknown`.
+- Make `subscribe`, `unsubscribe` and `emit` generic over the event name in
+  all three layers that declare them: `event-system.js`, both `subscribe`
+  types in `capabilities.js`, and `game-coordinator.js`. Typing `emit` is
+  what makes `tsc` reject an emitter whose payload no longer matches what
+  the subscribers read. Only `navigation.js` and `achievements.js` emit the
+  mapped events.
+
+Changing those signatures is expected. If any call site other than the four
+handlers needs a change, stop and bring it back for a decision rather than
+widen the type.
 
 ## 3. Vitest (`vitest.config.js`)
 
@@ -76,9 +88,14 @@ Delete these whole rule blocks. Their selectors match nothing in `src/` or
 
 ### Local value
 
-`.dev-preview-toolbar` changes from 10000 to `1`. Its parent
-`.dev-panel-preview-overlay` creates a stacking context, so the toolbar only
-has to sit above its siblings.
+`.dev-preview-toolbar` changes from 10000 to `1`, and
+`.dev-preview-container` gets `z-index: 0`. The parent
+`.dev-panel-preview-overlay` creates a stacking context. The previewed
+panel inside the container carries its own z-index (300, 1100, or a
+full-screen fixed layer on mobile), and the container is `position:
+relative`. Without `z-index: 0` it creates no stacking context, so the
+panel would stack above a toolbar at `1` and hide the panel switcher and
+the Close Preview button.
 
 ### Named variables
 
@@ -102,8 +119,11 @@ scope. These values keep the current stacking order.
 Add `scripts/lint-css-z-index.sh`, modeled on
 `scripts/lint-css-font-sizes.sh`. It:
 
-- scans every `*.css` file under both `css/` and `src/`
-- skips `css/variables.css`
+- scans every `*.css` file under both `css/` and `src/`, with no
+  exceptions. Unlike the font-size check, it needs no skip for
+  `css/variables.css`: the `--z-*:` definitions never match `z-index:`, and
+  the file's own rules (`.panel-base` and its mobile overrides) must stay
+  checked.
 - fails on any `z-index:` line that has no `var(--z-` and whose value isn't
   `0` or `1`
 
