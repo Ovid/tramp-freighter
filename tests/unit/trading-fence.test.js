@@ -33,4 +33,37 @@ describe('Fence quotes and sales', () => {
       ),
     });
   });
+
+  it('has no quote where the good is not restricted', () => {
+    game.updateCargo([
+      { good: 'grain', qty: 5, buyPrice: 10, buySystem: LUYTENS_STAR },
+    ]);
+    expect(game.tradingManager.getFenceQuote(0, 5)).toBeNull();
+  });
+
+  it('has no quote at 0 outlaw standing or below', () => {
+    game.state.player.factions.outlaws = 0;
+    expect(game.tradingManager.getFenceQuote(0, 1)).toBeNull();
+  });
+
+  it('has no quote for a stack bought at this station', () => {
+    // Prices are locked for the visit, so buy-here-fence-here would be free money
+    game.updateCargo([
+      { good: 'electronics', qty: 5, buyPrice: 10, buySystem: SOL },
+    ]);
+    expect(game.tradingManager.getFenceQuote(0, 5)).toBeNull();
+  });
+
+  it('has no quote for mission cargo', () => {
+    game.updateCargo([
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 0,
+        buySystem: LUYTENS_STAR,
+        missionId: 'm1',
+      },
+    ]);
+    expect(game.tradingManager.getFenceQuote(0, 5)).toBeNull();
+  });
 });
