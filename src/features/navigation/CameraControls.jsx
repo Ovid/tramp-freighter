@@ -152,6 +152,15 @@ export function CameraControls({
       className={isExpanded ? 'expanded' : 'collapsed'}
     >
       <button
+        className="achievements-toggle"
+        onClick={() => setShowAchievements(true)}
+        aria-label="Achievements"
+        title="Achievements"
+      >
+        🏆
+      </button>
+
+      <button
         className="camera-controls-toggle"
         onClick={toggleExpanded}
         aria-label="Toggle settings"
@@ -240,12 +249,6 @@ export function CameraControls({
               onClick={() => setShowInstructions(true)}
             >
               Instructions
-            </button>
-            <button
-              className="settings-action-btn"
-              onClick={() => setShowAchievements(true)}
-            >
-              Achievements
             </button>
             <a
               className="settings-action-btn"

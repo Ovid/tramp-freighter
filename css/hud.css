@@ -371,6 +371,7 @@
   gap: 10px;
 }
 
+.achievements-toggle,
 .camera-controls-toggle {
   width: 40px;
   height: 40px;
@@ -385,6 +386,7 @@
   white-space: nowrap;
 }
 
+.achievements-toggle:hover,
 .camera-controls-toggle:hover {
   background-color: #333333;
 }

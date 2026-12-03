@@ -114,7 +114,7 @@ describe('Property: Settings Panel', () => {
     const toggleRows = settingsPanel.querySelectorAll('.settings-toggle-row');
     const actionBtns = settingsPanel.querySelectorAll('.settings-action-btn');
     expect(toggleRows.length).toBe(4);
-    expect(actionBtns.length).toBe(5);
+    expect(actionBtns.length).toBe(4);
 
     // Click to collapse
     fireEvent.click(toggleButton);
@@ -331,14 +331,14 @@ describe('Property: Settings Panel', () => {
     expect(toggleRows.length).toBe(4);
 
     const actionBtns = container.querySelectorAll('.settings-action-btn');
-    expect(actionBtns.length).toBe(5);
+    expect(actionBtns.length).toBe(4);
 
     // Verify action button labels
     const actionTexts = Array.from(actionBtns).map((btn) =>
       btn.textContent.trim()
     );
     expect(actionTexts).toContain('GitHub');
-    expect(actionTexts).toContain('Achievements');
+    expect(actionTexts).not.toContain('Achievements');
     expect(actionTexts).toContain('Zoom In');
     expect(actionTexts).toContain('Zoom Out');
     expect(actionTexts).toContain('Instructions');
