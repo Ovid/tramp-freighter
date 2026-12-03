@@ -72,7 +72,7 @@ describe('Property: useGameEvent state updates', () => {
   it('should update state when event fires', { timeout: 15000 }, async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.integer({ min: 600, max: 100000 }),
+        fc.integer({ min: 6000, max: 1000000 }),
         async (newCredits) => {
           cleanup();
 
@@ -83,9 +83,9 @@ describe('Property: useGameEvent state updates', () => {
             wrapper: createWrapper(game),
           });
 
-          // Get initial value (should be 500 from new game)
+          // Get initial value (should be 5000 from new game)
           const initialCredits = result.current;
-          expect(initialCredits).toBe(500);
+          expect(initialCredits).toBe(5000);
 
           // Trigger event by updating credits
           game.updateCredits(newCredits);
@@ -167,7 +167,7 @@ describe('Property: Selective re-rendering on events', () => {
     async () => {
       await fc.assert(
         fc.asyncProperty(
-          fc.integer({ min: 600, max: 100000 }),
+          fc.integer({ min: 6000, max: 1000000 }),
           async (newCredits) => {
             cleanup();
 

@@ -257,7 +257,7 @@ describe('InfoBrokerManager', () => {
 
   describe('purchaseRumor', () => {
     it('charges the discounted rumor price and returns the rumor', () => {
-      gsm.state.player.credits = 100;
+      gsm.state.player.credits = 1000;
       const before = gsm.state.stats.rumorsPurchased || 0;
 
       const result = gsm.purchaseRumor(0.15);
@@ -265,7 +265,7 @@ describe('InfoBrokerManager', () => {
       expect(result.success).toBe(true);
       expect(typeof result.rumor).toBe('string');
       expect(gsm.state.player.credits).toBe(
-        100 - Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * 0.85)
+        1000 - Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * 0.85)
       );
       expect(gsm.state.stats.rumorsPurchased).toBe(before + 1);
     });

@@ -26,7 +26,7 @@ describe('Property 19: HUD credit updates', () => {
   it('should update credits display when credits change', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.integer({ min: 600, max: 100000 }),
+        fc.integer({ min: 6000, max: 1000000 }),
         async (newCredits) => {
           cleanup();
 
@@ -40,9 +40,9 @@ describe('Property 19: HUD credit updates', () => {
             </GameProvider>
           );
 
-          // Verify initial credits display (new game starts with 500)
+          // Verify initial credits display (new game starts with 5000)
           await waitFor(() => {
-            expect(screen.getByText('₡500')).toBeInTheDocument();
+            expect(screen.getByText(`₡${(5000).toLocaleString()}`)).toBeInTheDocument();
           });
 
           // Update credits

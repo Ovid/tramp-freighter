@@ -40,7 +40,7 @@ describe('Tanaka quest HUD progress', () => {
   });
 
   // After the Stage 4 claim the HUD still said "Return to Tanaka", but she
-  // only repeated that 15,000 credits were needed.
+  // only repeated that 150,000 credits were needed.
   describe('when the next stage is blocked', () => {
     function claimedStage4() {
       const game = gameAtStage(4, {
@@ -57,7 +57,7 @@ describe('Tanaka quest HUD progress', () => {
 
     it('names the missing credits', () => {
       expect(claimedStage4().getTanakaMissionDisplay().progress).toBe(
-        'Earn ₡15,000'
+        'Earn ₡150,000'
       );
     });
 

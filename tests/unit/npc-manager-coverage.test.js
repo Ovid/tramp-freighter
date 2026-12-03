@@ -346,8 +346,8 @@ describe('NPCManager coverage', () => {
 
     it('fails with insufficient credits', () => {
       const npcState = gsm.npcManager.getNPCState('chen_barnards');
-      npcState.loanAmount = 500;
-      gsm.state.player.credits = 100;
+      npcState.loanAmount = 5000;
+      gsm.state.player.credits = 1000;
       const result = gsm.npcManager.repayLoan('chen_barnards');
       expect(result.success).toBe(false);
       expect(result.reason).toBe('Insufficient credits');
@@ -355,14 +355,14 @@ describe('NPCManager coverage', () => {
 
     it('repays loan successfully', () => {
       const npcState = gsm.npcManager.getNPCState('chen_barnards');
-      npcState.loanAmount = 500;
+      npcState.loanAmount = 5000;
       npcState.loanDay = 1;
-      gsm.state.player.credits = 1000;
+      gsm.state.player.credits = 10000;
       const result = gsm.npcManager.repayLoan('chen_barnards');
       expect(result.success).toBe(true);
       expect(npcState.loanAmount).toBeNull();
       expect(npcState.loanDay).toBeNull();
-      expect(gsm.state.player.credits).toBe(500);
+      expect(gsm.state.player.credits).toBe(5000);
     });
   });
 

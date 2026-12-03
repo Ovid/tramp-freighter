@@ -642,7 +642,7 @@ describe('Tanaka quest end-to-end', () => {
     const startCredits = manager.state.player.credits;
     const result = manager.claimStageRewards('tanaka');
     expect(result.success).toBe(true);
-    expect(manager.state.player.credits).toBe(startCredits + 1000);
+    expect(manager.state.player.credits).toBe(startCredits + 10000);
   });
 });
 

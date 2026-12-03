@@ -27,24 +27,24 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
   });
 
   it('prices Repair All with one round-up over the discounted total', () => {
-    expect(manager.getRepairAllCost(0.1)).toBe(14);
-    expect(manager.getRepairAllCost()).toBe(15);
+    expect(manager.getRepairAllCost(0.15)).toBe(128);
+    expect(manager.getRepairAllCost()).toBe(150);
   });
 
   it('charges the Repair All price once and restores every system', () => {
-    const result = manager.repairAll(0.1);
+    const result = manager.repairAll(0.15);
 
     expect(result).toEqual({ success: true, reason: null });
-    expect(state.credits).toBe(986);
+    expect(state.credits).toBe(872);
     expect(capabilities.updateCredits).toHaveBeenCalledTimes(1);
     expect(state).toMatchObject({ hull: 100, engine: 100, lifeSupport: 100 });
     expect(capabilities.markDirty).toHaveBeenCalled();
   });
 
   it('refuses Repair All without charging when credits fall short', () => {
-    state.credits = 13;
+    state.credits = 127;
 
-    const result = manager.repairAll(0.1);
+    const result = manager.repairAll(0.15);
 
     expect(result.success).toBe(false);
     expect(result.reason).toBe('Insufficient credits for full repair');
@@ -64,44 +64,44 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
 
   describe('repair prices round up to whole credits', () => {
     it('rounds a fractional amount up', () => {
-      expect(manager.getRepairCost('hull', 20.7, 0)).toBe(104);
-      expect(manager.getRepairCost('hull', 10.1, 0)).toBe(51);
+      expect(manager.getRepairCost('hull', 2.07, 0)).toBe(104);
+      expect(manager.getRepairCost('hull', 1.01, 0)).toBe(51);
     });
 
     it('leaves a whole-number cost unchanged', () => {
-      expect(manager.getRepairCost('hull', 10, 0)).toBe(50);
+      expect(manager.getRepairCost('hull', 10, 0)).toBe(500);
     });
 
     it('rounds a discounted price up, not to nearest', () => {
-      // 13 * 5 = 65; 65 * 0.88 = 57.2
-      expect(manager.getRepairCost('hull', 13, 0, 0.12)).toBe(58);
+      // 1.3 * 50 = 65; 65 * 0.88 = 57.2
+      expect(manager.getRepairCost('hull', 1.3, 0, 0.12)).toBe(58);
     });
 
     it('rounds a discounted Repair All total up, not to nearest', () => {
-      // 14% missing * 5 = 70; 70 * 0.85 = 59.5
-      Object.assign(state, { hull: 93, engine: 93, lifeSupport: 100 });
+      // 1.4% missing * 50 = 70; 70 * 0.85 = 59.5
+      Object.assign(state, { hull: 99.3, engine: 99.3, lifeSupport: 100 });
       expect(manager.getRepairAllCost(0.15)).toBe(60);
     });
   });
 
   it('treats a standard repair as unaffordable when no offered repair amount fits the budget', () => {
-    // 1 point would cost ₡5, but the smallest repair the panel sells is +10 (₡50)
+    // 1 point would cost ₡50, but the smallest repair the panel sells is +10 (₡500)
     state.hull = 20;
-    state.credits = 30;
+    state.credits = 300;
     expect(manager.canAffordStandardRepair('hull')).toBe(false);
   });
 
   it('reports whether a standard repair to the patch target is affordable', () => {
-    // +10 only reaches 20%, so the cheapest way out of the red is +25 (₡125)
+    // +10 only reaches 20%, so the cheapest way out of the red is +25 (₡1,250)
     state.hull = 10;
-    state.credits = 125;
+    state.credits = 1250;
     expect(manager.canAffordStandardRepair('hull')).toBe(true);
 
-    state.credits = 124;
+    state.credits = 1249;
     expect(manager.canAffordStandardRepair('hull')).toBe(false);
 
-    // The discount the buttons apply lowers the bar too: 125 * 0.8 = 100
-    state.credits = 100;
+    // The discount the buttons apply lowers the bar too: 1250 * 0.8 = 1000
+    state.credits = 1000;
     expect(manager.canAffordStandardRepair('hull', 0.2)).toBe(true);
 
     state.hull = 50;

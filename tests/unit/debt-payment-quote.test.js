@@ -21,20 +21,20 @@ describe('Debt payment quotes', () => {
   });
 
   it('quoteDebtPayment reduces an early payment to fit credits, as the payment does', () => {
-    game.borrowFromCole(100);
-    game.updateCredits(1234);
+    game.borrowFromCole(1000);
+    game.updateCredits(12340);
 
-    const quote = game.quoteDebtPayment(1234);
+    const quote = game.quoteDebtPayment(12340);
     const credits0 = game.getState().player.credits;
     const debt0 = game.getState().player.debt;
-    const paid = game.makeDebtPayment(1234);
+    const paid = game.makeDebtPayment(12340);
 
     expect(quote).toEqual({
       success: true,
       amount: paid.amount,
       fee: paid.fee,
     });
-    expect(quote.amount).toBeLessThan(1234);
+    expect(quote.amount).toBeLessThan(12340);
     expect(debt0 - game.getState().player.debt).toBe(quote.amount);
     expect(credits0 - game.getState().player.credits).toBe(
       quote.amount + quote.fee

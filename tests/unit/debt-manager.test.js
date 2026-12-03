@@ -143,14 +143,14 @@ describe('Cole Debt System', () => {
 
     describe('getMaxDraw', () => {
       it('calculates max draw based on net worth', () => {
-        gsm.state.player.credits = 5000;
-        gsm.state.player.debt = 10000;
-        gsm.state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 50 }];
+        gsm.state.player.credits = 50000;
+        gsm.state.player.debt = 100000;
+        gsm.state.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 500 }];
 
         const maxDraw = debtManager.getMaxDraw();
-        // netWorth = 5000 + (10*50) - 10000 = -4500, negative
-        // max(200, round(-4500 * 0.08)) = max(200, -360) = 200
-        expect(maxDraw).toBe(200);
+        // netWorth = 50000 + (10*500) - 100000 = -45000, negative
+        // max(2000, round(-45000 * 0.08)) = max(2000, -3600) = 2000
+        expect(maxDraw).toBe(2000);
       });
 
       // A stack with no recorded buy price is worth nothing, not NaN
@@ -162,44 +162,44 @@ describe('Cole Debt System', () => {
         expect(Number.isNaN(debtManager.getMaxDraw())).toBe(false);
       });
 
-      it('returns minimum 200 even with negative net worth', () => {
+      it('returns minimum 2000 even with negative net worth', () => {
         gsm.state.player.credits = 0;
-        gsm.state.player.debt = 50000;
+        gsm.state.player.debt = 500000;
         gsm.state.ship.cargo = [];
 
-        expect(debtManager.getMaxDraw()).toBe(200);
+        expect(debtManager.getMaxDraw()).toBe(2000);
       });
     });
 
     describe('borrow', () => {
       it('increases debt and credits by draw amount', () => {
-        gsm.state.player.credits = 5000;
+        gsm.state.player.credits = 50000;
         gsm.state.player.debt = 0;
         const initialDebt = gsm.state.player.debt;
         const initialCredits = gsm.state.player.credits;
 
-        const result = debtManager.borrow(250);
+        const result = debtManager.borrow(2500);
 
         expect(result.success).toBe(true);
-        expect(gsm.state.player.debt).toBe(initialDebt + 250);
-        expect(gsm.state.player.credits).toBe(initialCredits + 250);
+        expect(gsm.state.player.debt).toBe(initialDebt + 2500);
+        expect(gsm.state.player.credits).toBe(initialCredits + 2500);
       });
 
-      it('increases heat by base + per-500 formula', () => {
+      it('increases heat by base + per-5000 formula', () => {
         gsm.state.player.finance.heat = 0;
 
-        debtManager.borrow(100);
-        // heat += 8 + floor(100/500)*2 = 8 + 0 = 8
+        debtManager.borrow(1000);
+        // heat += 8 + floor(1000/5000)*2 = 8 + 0 = 8
         expect(gsm.state.player.finance.heat).toBe(8);
       });
 
       it('increases heat more for larger draws', () => {
-        gsm.state.player.credits = 10000;
+        gsm.state.player.credits = 100000;
         gsm.state.player.debt = 0;
         gsm.state.player.finance.heat = 0;
 
-        debtManager.borrow(500);
-        // heat += 8 + floor(500/500)*2 = 8 + 2 = 10
+        debtManager.borrow(5000);
+        // heat += 8 + floor(5000/5000)*2 = 8 + 2 = 10
         expect(gsm.state.player.finance.heat).toBe(10);
       });
 
@@ -207,34 +207,34 @@ describe('Cole Debt System', () => {
         gsm.state.player.finance.nextCheckpoint = 60;
         gsm.state.player.daysElapsed = 10;
 
-        debtManager.borrow(100);
+        debtManager.borrow(1000);
 
         // min(60, 10 + 7) = 17
         expect(gsm.state.player.finance.nextCheckpoint).toBe(17);
       });
 
       it('tracks totalBorrowed', () => {
-        gsm.state.player.credits = 5000;
+        gsm.state.player.credits = 50000;
         gsm.state.player.debt = 0;
 
-        debtManager.borrow(250);
-        expect(gsm.state.player.finance.totalBorrowed).toBe(250);
+        debtManager.borrow(2500);
+        expect(gsm.state.player.finance.totalBorrowed).toBe(2500);
 
-        debtManager.borrow(100);
-        expect(gsm.state.player.finance.totalBorrowed).toBe(350);
+        debtManager.borrow(1000);
+        expect(gsm.state.player.finance.totalBorrowed).toBe(3500);
       });
 
       it('rejects draw amount exceeding maxDraw', () => {
         gsm.state.player.credits = 0;
-        gsm.state.player.debt = 50000;
+        gsm.state.player.debt = 500000;
         gsm.state.ship.cargo = [];
 
-        const result = debtManager.borrow(500);
+        const result = debtManager.borrow(5000);
         expect(result.success).toBe(false);
       });
 
       it('sets borrowedThisPeriod flag', () => {
-        debtManager.borrow(100);
+        debtManager.borrow(1000);
         expect(gsm.state.player.finance.borrowedThisPeriod).toBe(true);
       });
     });
@@ -252,11 +252,11 @@ describe('Cole Debt System', () => {
       });
 
       it('reduces heat in proportion to the amount paid', () => {
-        gsm.state.player.credits = 5000;
-        gsm.state.player.debt = 10000;
+        gsm.state.player.credits = 50000;
+        gsm.state.player.debt = 100000;
         gsm.state.player.finance.heat = 30;
 
-        debtManager.makePayment(1000);
+        debtManager.makePayment(10000);
 
         expect(gsm.state.player.finance.heat).toBe(26);
       });
@@ -330,22 +330,22 @@ describe('Cole Debt System', () => {
         expect(gsm.state.player.finance.totalRepaid).toBe(500);
       });
 
-      it('improves Cole rep by +1 per ₡500 of total repaid', () => {
-        gsm.state.player.credits = 15000;
-        gsm.state.player.debt = 15000;
+      it('improves Cole rep by +1 per ₡5,000 of total repaid', () => {
+        gsm.state.player.credits = 150000;
+        gsm.state.player.debt = 150000;
 
         expect(gsm.getNPCState('cole_sol').rep).toBe(-20);
 
-        debtManager.makePayment(500); // total 500
+        debtManager.makePayment(5000); // total 5000
         expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
 
-        debtManager.makePayment(100); // total 600: no new ₡500 step
+        debtManager.makePayment(1000); // total 6000: no new ₡5,000 step
         expect(gsm.getNPCState('cole_sol').rep).toBe(-19);
 
-        debtManager.makePayment(400); // total 1000
+        debtManager.makePayment(4000); // total 10000
         expect(gsm.getNPCState('cole_sol').rep).toBe(-18);
 
-        debtManager.makePayment(1000); // total 2000
+        debtManager.makePayment(10000); // total 20000
         expect(gsm.getNPCState('cole_sol').rep).toBe(-16);
       });
 
@@ -795,9 +795,9 @@ describe('Cole Debt System', () => {
   describe('Cole Reputation Constants', () => {
     it('exports all Cole reputation constants', () => {
       expect(COLE_DEBT_CONFIG.COLE_NPC_ID).toBe('cole_sol');
-      expect(COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR).toBe(500);
+      expect(COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR).toBe(5000);
       expect(COLE_DEBT_CONFIG.REP_MISSED_CHECKPOINT).toBe(-3);
-      expect(COLE_DEBT_CONFIG.REP_WITHHOLDING_THRESHOLD).toBe(500);
+      expect(COLE_DEBT_CONFIG.REP_WITHHOLDING_THRESHOLD).toBe(5000);
       expect(COLE_DEBT_CONFIG.REP_FAVOR_FAIL).toBe(-5);
     });
   });
@@ -885,39 +885,39 @@ describe('Cole Debt System', () => {
       debtManager = new DebtManager(buildDebtCapabilities(gsm));
     });
 
-    it('paying off 10K in voluntary payments moves Cole from COLD to NEUTRAL or better', () => {
-      gsm.state.player.credits = 20000;
-      gsm.state.player.debt = 10000;
+    it('paying off 100K in voluntary payments moves Cole from COLD to NEUTRAL or better', () => {
+      gsm.state.player.credits = 200000;
+      gsm.state.player.debt = 100000;
 
       expect(gsm.getNPCState('cole_sol').rep).toBe(-20);
 
-      // Pay 10 x ₡1000 payments
+      // Pay 10 x ₡10,000 payments
       for (let i = 0; i < 10; i++) {
-        debtManager.makePayment(1000);
+        debtManager.makePayment(10000);
       }
 
       const coleRep = gsm.getNPCState('cole_sol').rep;
-      // Each ₡1000 payment → floor(1000/500) = +2 rep → 10 * 2 = +20
+      // Each ₡10,000 payment → floor(10000/5000) = +2 rep → 10 * 2 = +20
       // Final payment clears debt → +15 bonus (REP_DEBT_CLEARED_BONUS)
       // -20 + 20 + 15 = 15 (WARM)
       expect(coleRep).toBe(15);
     });
 
     it('splitting a payment earns the same rep as paying it at once', () => {
-      gsm.state.player.credits = 20000;
-      gsm.state.player.debt = 10000;
+      gsm.state.player.credits = 200000;
+      gsm.state.player.debt = 100000;
       gsm.setNpcRep('cole_sol', 0);
 
       for (let i = 0; i < 10; i++) {
-        debtManager.makePayment(100);
+        debtManager.makePayment(1000);
       }
       const splitRep = gsm.getNPCState('cole_sol').rep;
 
       gsm.setNpcRep('cole_sol', 0);
       gsm.state.player.finance.totalRepaid = 0;
-      debtManager.makePayment(1000);
+      debtManager.makePayment(10000);
 
-      // ₡1000 is two ₡500 steps either way
+      // ₡10,000 is two ₡5,000 steps either way
       expect(splitRep).toBe(2);
       expect(gsm.getNPCState('cole_sol').rep).toBe(2);
     });
@@ -941,27 +941,27 @@ describe('Cole Debt System', () => {
       );
     });
 
-    it('borrow-and-repay loops earn only the ₡500-step rep', () => {
+    it('borrow-and-repay loops earn only the ₡5,000-step rep', () => {
       gsm.state.player.credits = 10000;
       gsm.state.player.debt = 0;
       gsm.state.player.finance.debtClearedBonusGiven = true;
       gsm.setNpcRep('cole_sol', 0);
 
       for (let i = 0; i < 5; i++) {
-        debtManager.borrow(100);
-        debtManager.makePayment(100);
+        debtManager.borrow(1000);
+        debtManager.makePayment(1000);
       }
 
-      // ₡500 repaid in total → one step
+      // ₡5,000 repaid in total → one step
       expect(gsm.getNPCState('cole_sol').rep).toBe(1);
     });
 
     it('borrowing earns no rep', () => {
-      gsm.state.player.credits = 10000;
+      gsm.state.player.credits = 100000;
       gsm.state.player.debt = 0;
       gsm.setNpcRep('cole_sol', 0);
 
-      expect(debtManager.borrow(500).success).toBe(true);
+      expect(debtManager.borrow(5000).success).toBe(true);
 
       expect(gsm.getNPCState('cole_sol').rep).toBe(0);
     });
@@ -977,16 +977,16 @@ describe('Cole Debt System', () => {
 
     it('should track lastBorrowDay when borrowing', () => {
       gsm.state.player.daysElapsed = 10;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
       const finance = debtManager.getFinance();
       expect(finance.lastBorrowDay).toBe(10);
     });
 
     it('should update lastBorrowDay on each borrow', () => {
       gsm.state.player.daysElapsed = 5;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
       gsm.state.player.daysElapsed = 15;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
       const finance = debtManager.getFinance();
       expect(finance.lastBorrowDay).toBe(15);
     });
@@ -997,53 +997,53 @@ describe('Cole Debt System', () => {
     });
 
     it('should charge 10% fee when repaying within 20 days of borrowing', () => {
-      gsm.state.player.credits = 5000;
+      gsm.state.player.credits = 50000;
       gsm.state.player.daysElapsed = 10;
-      const borrowResult = debtManager.borrow(200);
+      const borrowResult = debtManager.borrow(2000);
       expect(borrowResult.success).toBe(true);
 
       gsm.state.player.daysElapsed = 25;
       const creditsBefore = gsm.state.player.credits;
       const debtBefore = gsm.state.player.debt;
 
-      const result = debtManager.makePayment(200);
+      const result = debtManager.makePayment(2000);
       expect(result.success).toBe(true);
 
-      // Fee = ceil(200 * 0.10) = 20
-      expect(gsm.state.player.credits).toBe(creditsBefore - 220);
-      expect(gsm.state.player.debt).toBe(debtBefore - 200);
-      expect(result.fee).toBe(20);
+      // Fee = ceil(2000 * 0.10) = 200
+      expect(gsm.state.player.credits).toBe(creditsBefore - 2200);
+      expect(gsm.state.player.debt).toBe(debtBefore - 2000);
+      expect(result.fee).toBe(200);
     });
 
     it('should NOT charge fee when repaying after 20 days', () => {
-      gsm.state.player.credits = 5000;
+      gsm.state.player.credits = 50000;
       gsm.state.player.daysElapsed = 10;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
 
       gsm.state.player.daysElapsed = 31;
       const creditsBefore = gsm.state.player.credits;
 
-      const result = debtManager.makePayment(200);
+      const result = debtManager.makePayment(2000);
       expect(result.success).toBe(true);
 
-      expect(gsm.state.player.credits).toBe(creditsBefore - 200);
+      expect(gsm.state.player.credits).toBe(creditsBefore - 2000);
       expect(result.fee).toBe(0);
     });
 
     it('should NOT charge fee when lastBorrowDay is null (starting debt)', () => {
-      gsm.state.player.credits = 5000;
+      gsm.state.player.credits = 50000;
       gsm.state.player.daysElapsed = 5;
 
       const creditsBefore = gsm.state.player.credits;
-      const result = debtManager.makePayment(500);
+      const result = debtManager.makePayment(5000);
       expect(result.success).toBe(true);
-      expect(gsm.state.player.credits).toBe(creditsBefore - 500);
+      expect(gsm.state.player.credits).toBe(creditsBefore - 5000);
       expect(result.fee).toBe(0);
     });
 
     it('getDebtInfo should report earlyRepaymentFeeRate when within window', () => {
       gsm.state.player.daysElapsed = 10;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
       gsm.state.player.daysElapsed = 15;
       const info = debtManager.getDebtInfo();
       expect(info.earlyRepaymentFeeRate).toBe(0.1);
@@ -1051,7 +1051,7 @@ describe('Cole Debt System', () => {
 
     it('getDebtInfo should report zero earlyRepaymentFeeRate when outside window', () => {
       gsm.state.player.daysElapsed = 10;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
       gsm.state.player.daysElapsed = 31;
       const info = debtManager.getDebtInfo();
       expect(info.earlyRepaymentFeeRate).toBe(0);
@@ -1063,17 +1063,17 @@ describe('Cole Debt System', () => {
     });
 
     it('should reduce payment if credits insufficient for payment plus fee', () => {
-      gsm.state.player.credits = 5000;
+      gsm.state.player.credits = 50000;
       gsm.state.player.daysElapsed = 10;
-      debtManager.borrow(200);
+      debtManager.borrow(2000);
 
-      gsm.state.player.credits = 200;
+      gsm.state.player.credits = 2000;
       gsm.state.player.daysElapsed = 15;
 
-      const result = debtManager.makePayment(200);
+      const result = debtManager.makePayment(2000);
       expect(result.success).toBe(true);
-      // Max payment where payment + ceil(payment * 0.1) <= 200
-      // payment=181: 181 + ceil(18.1) = 181 + 19 = 200 ✓
+      // Max payment where payment + ceil(payment * 0.1) <= 2000
+      // payment=1818: 1818 + ceil(181.8) = 1818 + 182 = 2000 ✓
       expect(gsm.state.player.credits).toBe(0);
     });
   });

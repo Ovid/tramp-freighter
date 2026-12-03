@@ -138,7 +138,7 @@ describe('NegotiationManager', () => {
 
       expect(result.success).toBe(true);
       expect(result.costs.credits).toBe(expectedCredits);
-      expect(result.costs.credits).toBe(75);
+      expect(result.costs.credits).toBe(750);
     });
 
     it('returns failure with empty costs on RNG failure', () => {

@@ -213,7 +213,7 @@ describe('DistressManager', () => {
       expect(result.rewards.credits).toBe(
         DISTRESS_CONFIG.RESPOND.CREDITS_REWARD
       );
-      expect(result.rewards.credits).toBe(150);
+      expect(result.rewards.credits).toBe(1500);
     });
 
     it('includes correct karma reward', () => {

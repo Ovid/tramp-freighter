@@ -110,7 +110,7 @@ describe('Info Broker display for orbit-only entries', () => {
       5: { lastVisit: 3, prices: null, source: 'orbit' },
     };
     const cost = InformationBroker.getIntelligenceCost(5, priceKnowledge);
-    expect(cost).toBe(100);
+    expect(cost).toBe(1000);
   });
 
   it('orbit-only entries should age normally via staleness increment', () => {

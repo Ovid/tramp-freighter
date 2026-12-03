@@ -9,7 +9,7 @@ import { createTestGame } from '../test-utils.js';
 describe('Property 0: New Game Initialization', () => {
   /**
    * Property: For any new game initialization, the game state should contain exactly:
-   * - Player: 500 credits, 10000 debt, at system 0 (Sol), 0 days elapsed
+   * - Player: 5000 credits, 100000 debt, at system 0 (Sol), 0 days elapsed
    * - Ship: 100% fuel, 50 cargo capacity, one cargo stack of 20 grain units at Sol's grain price
    * - World: visitedSystems contains [0]
    * - Meta: version and timestamp
@@ -19,8 +19,8 @@ describe('Property 0: New Game Initialization', () => {
     const state = manager.getState();
 
     // Verify player state
-    expect(state.player.credits).toBe(500);
-    expect(state.player.debt).toBe(10000);
+    expect(state.player.credits).toBe(5000);
+    expect(state.player.debt).toBe(100000);
     expect(state.player.currentSystem).toBe(0); // Sol
     expect(state.player.daysElapsed).toBe(0);
 

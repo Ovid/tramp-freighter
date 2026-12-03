@@ -28,13 +28,13 @@ describe('RefuelPanel discount affects slider max', () => {
   it('slider max should be higher when NPC discount is available', () => {
     game = createRealGame();
 
-    // Sol, price = 2 cr/%, fuel at 20% (80% capacity remaining)
+    // Sol, price = 20 cr/%, fuel at 20% (80% capacity remaining)
     game.state.player.currentSystem = 0;
     game.state.ship.fuel = 20;
-    game.state.player.credits = 80;
+    game.state.player.credits = 800;
 
-    // Without discount: max affordable = floor(80/2) = 40
-    // With 20% discount: effective price = 1.6, max affordable = floor(80/1.6) = 50
+    // Without discount: max affordable = floor(800/20) = 40
+    // With 20% discount: effective price = 16, max affordable = floor(800/16) = 50
     // Capacity = 80, so credits are the bottleneck either way.
     // Expected slider max without discount: 40
     // Expected slider max with discount: 50
@@ -67,13 +67,13 @@ describe('RefuelPanel discount affects slider max', () => {
   it('slider max should use undiscounted price when no discount available', () => {
     game = createRealGame();
 
-    // Sol, price = 2 cr/%, fuel at 20%, 80 credits
+    // Sol, price = 20 cr/%, fuel at 20%, 800 credits
     game.state.player.currentSystem = 0;
     game.state.ship.fuel = 20;
-    game.state.player.credits = 80;
+    game.state.player.credits = 800;
 
     // No discount mock — default behavior (no refuel NPCs exist)
-    // max affordable = floor(80/2) = 40
+    // max affordable = floor(800/20) = 40
 
     const wrapper = createWrapper(game);
     render(<RefuelPanel onClose={() => {}} />, { wrapper });
