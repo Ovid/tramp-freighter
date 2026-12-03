@@ -10,4 +10,9 @@ describe('NPC advice facts', () => {
     expect(text).not.toMatch(/illegal cargo/i);
     expect(text).toMatch(/discreet deliver/i);
   });
+
+  it('Whisper names the one purchase that lowers pirate odds', () => {
+    // The Advanced Sensor Array's pirateEncounterChance effect
+    expect(WHISPER_DIALOGUE.threats_out_there.text).toMatch(/sensor/i);
+  });
 });
