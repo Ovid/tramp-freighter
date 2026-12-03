@@ -201,7 +201,7 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   price_crashes: {
-    text: `Easy - I don't sell into one! Dump too much cargo in one market and the price tanks. But markets heal: about ${toPercent(1 - ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR)}% of the damage fades every day. So sit on your cargo and let it recover, or haul it somewhere that's still hungry. Panic selling is for amateurs.`,
+    text: `Easy - I don't sell into one! Dump too much cargo in one market and the price tanks. But markets heal: about ${toPercent(1 - ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR)}% of the glut clears every day. Flood one hard enough, though, and the price sits at rock bottom for a while before it starts climbing. So sit on your cargo and let it recover, or haul it somewhere that's still hungry. Panic selling is for amateurs.`,
     choices: [
       {
         text: 'Wait it out or sell elsewhere. Smart.',

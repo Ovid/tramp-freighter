@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { WHISPER_DIALOGUE } from '@game/data/dialogue/whisper.js';
+import { ZARA_OSMAN_DIALOGUE } from '@game/data/dialogue/zara-osman.js';
 
 // NPC answers must match what the game does, not what sounds plausible
 describe('NPC advice facts', () => {
@@ -14,5 +15,14 @@ describe('NPC advice facts', () => {
   it('Whisper names the one purchase that lowers pirate odds', () => {
     // The Advanced Sensor Array's pirateEncounterChance effect
     expect(WHISPER_DIALOGUE.threats_out_there.text).toMatch(/sensor/i);
+  });
+
+  it('Zara warns that a flooded market stays at the price floor', () => {
+    // Recovery shrinks the surplus 5% a day, but getLocalModifier clamps
+    // the price at LOCAL_MODIFIER_MIN, so a big glut shows no recovery
+    // for days
+    const text = ZARA_OSMAN_DIALOGUE.price_crashes.text;
+    expect(text).not.toMatch(/of the damage fades/i);
+    expect(text).toMatch(/rock bottom/i);
   });
 });
