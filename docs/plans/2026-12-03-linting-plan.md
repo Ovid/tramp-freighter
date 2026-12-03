@@ -425,7 +425,7 @@ In `css/hud.css`:
 - Delete from `/* Game Menu Styling */` through the end of the `#game-menu.hidden { … }` block and the blank line after it. Stop at `/* Title Screen Styling (React Migration) */`.
 
 In `css/starmap-scene.css`:
-- Delete from `/* Ship indicator/reticle for player position */` through the end of the `.ship-reticle::after { … }` block and the blank line after it. Stop at `@keyframes pulse` and keep it: `css/panel/mechanical-failure.css` also defines `pulse`, and removing one would change which definition wins.
+- Delete from `/* Ship indicator/reticle for player position */` through the end of the `.ship-reticle::after { … }` block and the blank line after it. Stop at `@keyframes pulse` and keep it: `css/panel/mechanical-failure.css` also defines `pulse`, and removing one would change which definition wins. (Departure, commit d2b0d8b0: the starmap `pulse` was deleted after all. `src/main.jsx` imports `mechanical-failure.css` after `starmap-scene.css`, so its `pulse` already won and the starmap copy was dead; the reason above was wrong.)
 
 **Step 3: Verify**
 
