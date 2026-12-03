@@ -1,0 +1,26 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+
+function rule(file, selector) {
+  const css = readFileSync(resolve(file), 'utf-8');
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return css.match(new RegExp(`\\n${escaped}\\s*\\{([^}]*)\\}`))?.[1];
+}
+
+describe('labels keep their distance from their values', () => {
+  // "NPCs at Trusted or higher:" fills the row, and space-between alone left
+  // its value pressed against the colon.
+  it('epilogue stat rows have a gap', () => {
+    expect(rule('src/features/endgame/endgame.css', '.stat-row')).toMatch(
+      /gap:\s*\S+;/
+    );
+  });
+
+  // As a shrinking flex item, "Authorities:" collapsed under its "+3" badge.
+  it('outcome change labels do not shrink', () => {
+    expect(rule('css/panel/outcome.css', '.change-label')).toMatch(
+      /flex-shrink:\s*0;/
+    );
+  });
+});
