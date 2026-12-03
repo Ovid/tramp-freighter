@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+
+import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
+import { formatCredits } from '@game/utils/string-utils.js';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
+
+const SOL = 0;
+const LUYTENS_STAR = 34;
+
+const renderAtSol = (outlaws) => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  const game = createRealGame({ seed: 'fence-panel' });
+  game.state.player.debt = 0;
+  game.state.player.factions.outlaws = outlaws;
+  game.updateLocation(SOL);
+  game.updateCargo([
+    {
+      good: 'electronics',
+      qty: 10,
+      buyPrice: 10,
+      buySystem: LUYTENS_STAR,
+      buyDate: 0,
+    },
+  ]);
+  render(<TradePanel onClose={() => {}} />, { wrapper: createWrapper(game) });
+  return game;
+};
+
+describe('TradePanel fence buttons', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanup();
+  });
+
+  it('names the price and the authority cost of fencing the whole stack', () => {
+    const game = renderAtSol(50);
+    const quote = game.getFenceQuote(0, 10);
+    const total = formatCredits(10 * quote.pricePerUnit);
+
+    const button = screen.getByRole('button', { name: /^Fence All/ });
+
+    expect(button.textContent).toContain(total);
+    expect(button.textContent).toContain(`−${quote.authorityCost} Authorities`);
+    expect(button.getAttribute('aria-label')).toBe(
+      `Fence All (10) to a fence for ${total}, losing ${quote.authorityCost} authority standing`
+    );
+  });
+});
