@@ -1,4 +1,5 @@
 import {
+  INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
   KARMA_CONFIG,
   NEGOTIATION_CONFIG,
@@ -37,6 +38,18 @@ export function counterProposalCredits() {
   return Math.ceil(
     PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND *
       PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT
+  );
+}
+
+/**
+ * Credits a failed bribe costs: the bribe itself plus the inspector's fine.
+ *
+ * @returns {number}
+ */
+export function bribeFailureCredits() {
+  return (
+    INSPECTION_CONFIG.BRIBE.COST +
+    INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
   );
 }
 

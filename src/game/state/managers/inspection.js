@@ -3,6 +3,7 @@ import {
   INSPECTION_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
+import { bribeFailureCredits } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
@@ -205,14 +206,15 @@ export class InspectionManager extends BaseManager {
   resolveInspectionBribe(rng) {
     const success = rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE;
 
-    let totalCost = INSPECTION_CONFIG.BRIBE.COST;
+    const totalCost = success
+      ? INSPECTION_CONFIG.BRIBE.COST
+      : bribeFailureCredits();
     let description = 'Attempted to bribe customs inspector.';
 
     if (success) {
       description =
         'The inspector pockets your credits and waves you through. You doubt this stays off the books.';
     } else {
-      totalCost += INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE;
       description =
         'Bribery attempt failed. Inspector imposed additional penalties.';
     }

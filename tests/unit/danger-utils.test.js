@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   calculateKarmaModifier,
+  bribeFailureCredits,
   counterProposalCredits,
 } from '../../src/game/utils/danger-utils.js';
 import {
+  INSPECTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '../../src/game/constants.js';
@@ -35,6 +37,17 @@ describe('danger-utils', () => {
         PIRATE_CREDIT_DEMAND_CONFIG;
       expect(counterProposalCredits()).toBe(
         Math.ceil(MIN_CREDIT_DEMAND * COUNTER_PROPOSAL_DISCOUNT)
+      );
+    });
+  });
+
+  // The inspection panel previews this total and the inspection manager
+  // charges it, so both must read it from here.
+  describe('bribeFailureCredits', () => {
+    it('is the bribe plus the additional fine', () => {
+      expect(bribeFailureCredits()).toBe(
+        INSPECTION_CONFIG.BRIBE.COST +
+          INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
       );
     });
   });

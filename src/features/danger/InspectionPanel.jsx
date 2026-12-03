@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, INSPECTION_CONFIG } from '@game/constants.js';
+import { bribeFailureCredits } from '@game/utils/danger-utils.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import {
   formatCargoDisplayName,
@@ -344,14 +345,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    Pay{' '}
-                    {formatCredits(
-                      INSPECTION_CONFIG.BRIBE.COST +
-                        INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE
-                    )}
-                    , full inspection proceeds,{' '}
-                    {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
-                    reputation
+                    Pay {formatCredits(bribeFailureCredits())}, full inspection
+                    proceeds, {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY}{' '}
+                    authority reputation
                   </span>
                 </div>
               </div>
