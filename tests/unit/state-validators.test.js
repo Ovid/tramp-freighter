@@ -370,6 +370,28 @@ describe('State Validators Module', () => {
       expect(normalized.world.dangerFlags.inspectionsFled).toBe(0);
     });
 
+    it('fills preference keys missing from a partial preferences record', () => {
+      partialState.preferences = { jumpWarningsEnabled: false };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.preferences).toEqual({
+        jumpWarningsEnabled: false,
+        autoRotationSpeed: null,
+        restrictedExplained: false,
+      });
+    });
+
+    // The quest manager writes into data without a guard
+    it('fills fields missing from a partial quest record', () => {
+      partialState.quests = { tanaka: { stage: 2 } };
+      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
+      expect(normalized.quests.tanaka).toEqual({
+        stage: 2,
+        data: {},
+        startedDay: null,
+        completedDay: null,
+      });
+    });
+
     // Stands in for a dialogue key added after the save was written.
     it('fills dialogue keys missing from an older save', () => {
       partialState.dialogue = {

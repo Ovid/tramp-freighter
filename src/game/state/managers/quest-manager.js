@@ -4,6 +4,7 @@ import {
   SHIP_CONFIG,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
@@ -50,12 +51,7 @@ export class QuestManager extends BaseManager {
     if (!this.questDefinitions[questId]) return null;
     const quests = this.capabilities.getOwnState();
     if (!quests[questId]) {
-      quests[questId] = {
-        stage: 0,
-        data: {},
-        startedDay: null,
-        completedDay: null,
-      };
+      quests[questId] = createDefaultQuestState();
     }
     return quests[questId];
   }

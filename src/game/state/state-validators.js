@@ -282,6 +282,11 @@ export function createDefaultDialogueState() {
   };
 }
 
+/** @returns {import('@game/state/game-state').QuestState} */
+export function createDefaultQuestState() {
+  return { stage: 0, data: {}, startedDay: null, completedDay: null };
+}
+
 export function createDefaultFactions() {
   return Object.fromEntries(
     FACTION_CONFIG.FACTIONS.map((faction) => [faction, FACTION_CONFIG.INITIAL])
@@ -915,10 +920,14 @@ export function addStateDefaults(state, systemData) {
   // Initialize stats tracking if missing (pre-endgame saves)
   state.stats = { ...createDefaultStats(), ...state.stats };
 
-  // Initialize quest state if missing (pre-endgame saves)
-  if (!state.quests) {
-    state.quests = {};
-  }
+  // Initialize quest state if missing (pre-endgame saves). The validator
+  // accepts a quest with only a stage, so fill each record per field.
+  state.quests = Object.fromEntries(
+    Object.entries(state.quests ?? {}).map(([id, quest]) => [
+      id,
+      { ...createDefaultQuestState(), ...quest },
+    ])
+  );
 
   // Initialize achievements tracking if missing (pre-achievements saves)
   if (!state.achievements) {
@@ -931,9 +940,8 @@ export function addStateDefaults(state, systemData) {
     ...state.world.narrativeEvents,
   };
 
-  if (!state.preferences) {
-    state.preferences = { ...DEFAULT_PREFERENCES };
-  }
+  // The validator accepts a partial record, so fill per key
+  state.preferences = { ...DEFAULT_PREFERENCES, ...state.preferences };
 
   // Add lastBorrowDay to finance if missing (pre-early-repayment-fee saves)
   if (

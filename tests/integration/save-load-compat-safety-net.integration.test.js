@@ -213,7 +213,11 @@ describe('save loading compatibility', () => {
     const { game, loaded } = loadFromDisk(save);
 
     expect(game.getLoadError()).toBeNull();
-    expect(loaded.preferences).toEqual(save.preferences);
+    // Keys the save lacks are filled from the defaults
+    expect(loaded.preferences).toEqual({
+      ...save.preferences,
+      restrictedExplained: false,
+    });
     expect(game.getPreference('autoRotationSpeed')).toBe(ROTATION_SPEED);
   });
 
