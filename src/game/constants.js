@@ -1760,6 +1760,18 @@ export const RESTRICTED_GOODS_CONFIG = {
 };
 
 /**
+ * Black-market fence: sells goods restricted at the current station for more
+ * than market price. Outlaw standing sets the markup, and every sale costs
+ * authority standing, so leaning outlaw pays but wears down the standing that
+ * keeps customs and pirates away.
+ */
+export const BLACK_MARKET_CONFIG = {
+  FENCE_MIN_MULTIPLIER: 1.2, // Markup just above neutral outlaw standing
+  FENCE_MAX_MULTIPLIER: 2.0, // Markup at +100 outlaw standing
+  FENCE_UNITS_PER_AUTHORITY_POINT: 5, // Units fenced per point of authority lost
+};
+
+/**
  * Narrative Event System Configuration
  */
 export const NARRATIVE_EVENT_CONFIG = {
