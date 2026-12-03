@@ -1075,3 +1075,16 @@ or not there is cargo aboard.
 Possible fix: disable Dump Cargo when the hold has nothing it can jettison.
 
 Found during rethink on `docs/plans/2026-12-03-job-cargo-pirate-loss-design.md`.
+
+## Mobile implementation plan still lists the swapped z-index values
+
+`docs/plans/2026-04-09-mobile-responsive-implementation.md:36-39` gives
+`--z-hud-collapsed: 20` and `--z-panel-fullscreen: 30`. The design document
+(`docs/plans/2026-04-09-mobile-responsive-design.md:44-57`) and
+`css/variables.css` were corrected to 30 and 20 in 94d697cd, but the plan was
+not. Neither document covers the desktop scale (`--z-modal`, `--z-panel`,
+`--z-overlay`, `--z-hud`).
+
+Possible fix: correct the plan's table, or point it at the design document.
+
+Found during rethink on the z-index check in `scratch/linting-research.md`.

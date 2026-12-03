@@ -791,3 +791,33 @@ the brief unchecked, and it was wrong in three more places.
 - When a plan rewords a concept, such as "no trade cargo" becoming "too
   little trade cargo", grep comments and outcome descriptions as well as
   panel copy for the old wording.
+
+## 2026-12-03 — brainstorming on scratch/linting-research.md, z-index check options
+
+**Verdict:** Wrong reason (primary), Lucky (secondary).
+
+- Option 1 ("give every raw z-index a variable with its current value")
+  assumed all 11 raw values were live, global layers. Three are dead CSS:
+  `#game-menu`, `#notification-area` and `.ship-indicator`/`.ship-reticle`
+  match nothing in `src/` or `index.html`. One, `.dev-preview-toolbar`
+  (10000), only matters inside its parent's stacking context.
+- `hud.css:868` is `.title-screen`, not a second `#game-menu`.
+- The research said 16 raw values; there are 15 (11 plus four `z-index: 1`).
+- Unchecked: "no visual change" holds, but
+  `tests/unit/css-z-index-hierarchy.test.js:22` and
+  `tests/unit/camera-controls-css.test.js:27` parse numeric z-index values and
+  would fail.
+- Unchecked: a copy of `scripts/lint-css-font-sizes.sh` scans only `css/`, so
+  it would miss `src/features/endgame/endgame.css`, which uses
+  `calc(var(--z-modal) + 1)`.
+
+**Guidance for future sessions:**
+
+- Before proposing to rename or tokenize CSS values, grep `src/` for each
+  selector. Dead rules should be deleted, not named.
+- Label a CSS line by the selector whose block contains it, not by the nearest
+  rule above it that you happened to see.
+- Check whether an element's parent creates a stacking context before treating
+  its z-index as a global layer.
+- Before changing CSS values, grep `tests/` for regexes that parse them.
+- A CSS check must scan every directory that holds CSS (`css/` and `src/`).
