@@ -151,8 +151,9 @@ Each commit leaves `make all` passing.
 4. z-index variables, the two test updates and the check script. Run the
    script before the migration to see it fail on the raw values, and after
    to see it pass.
-5. Backlog entries for `noUncheckedIndexedAccess` and typechecking `tests/`,
-   with the counts above.
+5. Backlog entries for `noUncheckedIndexedAccess`, typechecking `tests/` and
+   the three moderate rules, with the counts above and the research's hit
+   counts for the rules (the research lives in the ignored `scratch/`).
 
 ## Testing
 
