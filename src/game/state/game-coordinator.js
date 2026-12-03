@@ -1689,6 +1689,16 @@ export class GameCoordinator {
     return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
+  /** @type {TradingManager['getFenceQuote']} */
+  getFenceQuote(stackIndex, quantity) {
+    return this.tradingManager.getFenceQuote(stackIndex, quantity);
+  }
+
+  /** @type {TradingManager['fenceGood']} */
+  fenceGood(stackIndex, quantity) {
+    return this.tradingManager.fenceGood(stackIndex, quantity);
+  }
+
   /** @type {TradingManager['getSalePrice']} */
   getSalePrice(stackIndex) {
     return this.tradingManager.getSalePrice(stackIndex);

@@ -37,6 +37,8 @@ function createMockGame() {
     getRumorCost: vi.fn(),
     buyGood: vi.fn(),
     sellGood: vi.fn(),
+    fenceGood: vi.fn(),
+    getFenceQuote: vi.fn(),
     getCurrentSystemPrices: vi.fn(),
     recordVisitedPrices: vi.fn(),
     calculateTradeWithholding: vi.fn(),
@@ -104,9 +106,11 @@ describe('Domain Action Hooks', () => {
       'buyGood',
       'calculateTradeWithholding',
       'dismissRestrictedHint',
+      'fenceGood',
       'getCargoRemaining',
       'getCargoUsed',
       'getCurrentSystemPrices',
+      'getFenceQuote',
       'getMaxBuyQuantity',
       'getStackSalePrice',
       'recordVisitedPrices',
@@ -144,6 +148,18 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useTradeActions(), { wrapper });
       result.current.sellGood(0, 3);
       expect(mockGame.sellGood).toHaveBeenCalledWith(0, 3);
+    });
+
+    it('delegates fenceGood to game.fenceGood', () => {
+      const { result } = renderHook(() => useTradeActions(), { wrapper });
+      result.current.fenceGood(0, 5);
+      expect(mockGame.fenceGood).toHaveBeenCalledWith(0, 5);
+    });
+
+    it('delegates getFenceQuote to game.getFenceQuote', () => {
+      const { result } = renderHook(() => useTradeActions(), { wrapper });
+      result.current.getFenceQuote(1, 4);
+      expect(mockGame.getFenceQuote).toHaveBeenCalledWith(1, 4);
     });
 
     it('delegates getCurrentSystemPrices to game', () => {
@@ -578,6 +594,7 @@ describe('Domain Action Hooks', () => {
         'dismissRestrictedHint',
         'dock',
         'executeJump',
+        'fenceGood',
         'getActiveMissions',
         'getBestServiceDiscount',
         'getCannibalizePlan',
@@ -589,6 +606,7 @@ describe('Domain Action Hooks', () => {
         'getDebtPaymentFee',
         'getEpilogueData',
         'getEpilogueStats',
+        'getFenceQuote',
         'getFreeRepair',
         'getFuelPrice',
         'getHiddenCargoCapacity',
