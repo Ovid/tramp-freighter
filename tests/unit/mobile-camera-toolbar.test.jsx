@@ -78,6 +78,23 @@ describe('MobileCameraToolbar', () => {
     expect(onRotationSpeedChange).toHaveBeenCalledWith(0);
   });
 
+  it('opens achievements from the toolbar, not the settings popover', () => {
+    const onShowAchievements = vi.fn();
+    render(
+      <MobileCameraToolbar
+        {...defaultProps}
+        onShowAchievements={onShowAchievements}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Achievements' }));
+    expect(onShowAchievements).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole('button', { name: /settings/i }));
+    expect(
+      screen.getAllByRole('button', { name: 'Achievements' })
+    ).toHaveLength(1);
+  });
+
   it('should show settings popover when pressed', () => {
     render(<MobileCameraToolbar {...defaultProps} />);
     fireEvent.click(screen.getByRole('button', { name: /settings/i }));

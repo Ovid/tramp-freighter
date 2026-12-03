@@ -60,6 +60,13 @@ describe('Settings Panel', () => {
     expect(screen.getByLabelText('Toggle settings')).toBeTruthy();
   });
 
+  it('opens achievements from a button beside the gear, without opening settings', () => {
+    render(<CameraControls {...defaultProps} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Achievements' }));
+    expect(screen.getByTestId('achievements-modal')).toBeTruthy();
+    expect(screen.queryByText('Settings')).toBeNull();
+  });
+
   it('shows settings panel with header when expanded', () => {
     render(<CameraControls {...defaultProps} />);
     fireEvent.click(screen.getByLabelText('Toggle settings'));
@@ -83,8 +90,9 @@ describe('Settings Panel', () => {
     expect(screen.getByText('Zoom In')).toBeTruthy();
     expect(screen.getByText('Zoom Out')).toBeTruthy();
     expect(screen.getByText('Instructions')).toBeTruthy();
-    expect(screen.getByText('Achievements')).toBeTruthy();
     expect(screen.getByText('GitHub')).toBeTruthy();
+    // Achievements has its own button beside the gear
+    expect(screen.queryByText('Achievements')).toBeNull();
   });
 
   it('toggle switches have correct initial state', () => {

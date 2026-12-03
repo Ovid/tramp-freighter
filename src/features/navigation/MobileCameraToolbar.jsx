@@ -67,6 +67,15 @@ export function MobileCameraToolbar({
           aria-label="Find star"
         />
       </div>
+      {onShowAchievements && (
+        <button
+          className="mobile-toolbar-btn"
+          onClick={onShowAchievements}
+          aria-label="Achievements"
+        >
+          🏆
+        </button>
+      )}
       <button
         className="mobile-toolbar-btn"
         onClick={() => setShowSettings(!showSettings)}
@@ -112,17 +121,6 @@ export function MobileCameraToolbar({
               }}
             >
               Instructions
-            </button>
-          )}
-          {onShowAchievements && (
-            <button
-              className="mobile-toolbar-action"
-              onClick={() => {
-                setShowSettings(false);
-                onShowAchievements();
-              }}
-            >
-              Achievements
             </button>
           )}
         </div>
