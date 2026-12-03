@@ -149,21 +149,53 @@ export function getShipEffectSources(key, quirks, upgrades) {
 }
 
 /**
- * The combined value of `key` across installed items, or the combine rule's
- * identity (1, 0 or false) when none has it.
+ * @param {string} key
+ * @param {string[]|undefined} quirks
+ * @param {string[]|undefined} upgrades
+ * @returns {{combine: CombineRule, value: number|boolean}}
+ */
+function foldShipEffect(key, quirks, upgrades) {
+  const entry = SHIP_EFFECTS[key];
+  if (!entry) throw new Error(`Unknown ship effect: ${key}`);
+  const value = getShipEffectSources(key, quirks, upgrades)
+    .map((s) => s.value)
+    .reduce(FOLD[entry.combine], IDENTITY[entry.combine]);
+  return { combine: entry.combine, value };
+}
+
+/**
+ * The combined value of a multiply or add `key` across installed items, or
+ * the rule's identity (1 or 0) when none has it.
  *
  * @param {string} key - A SHIP_EFFECTS key
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
- * @returns {any} A number for multiply and add keys, a boolean for flag
- *   keys; typed loosely so numeric callers need no cast
+ * @returns {number}
+ * @throws {Error} If `key` is a flag; read those with hasShipEffect
  */
 export function getShipEffect(key, quirks, upgrades) {
-  const entry = SHIP_EFFECTS[key];
-  if (!entry) throw new Error(`Unknown ship effect: ${key}`);
-  return getShipEffectSources(key, quirks, upgrades)
-    .map((s) => s.value)
-    .reduce(FOLD[entry.combine], IDENTITY[entry.combine]);
+  const { combine, value } = foldShipEffect(key, quirks, upgrades);
+  if (combine === 'flag') {
+    throw new Error(`Ship effect ${key} is a flag; use hasShipEffect`);
+  }
+  return Number(value);
+}
+
+/**
+ * Whether any installed item has the flag `key`.
+ *
+ * @param {string} key - A SHIP_EFFECTS key whose rule is flag
+ * @param {string[]} [quirks]
+ * @param {string[]} [upgrades]
+ * @returns {boolean}
+ * @throws {Error} If `key` is not a flag; read those with getShipEffect
+ */
+export function hasShipEffect(key, quirks, upgrades) {
+  const { combine, value } = foldShipEffect(key, quirks, upgrades);
+  if (combine !== 'flag') {
+    throw new Error(`Ship effect ${key} is not a flag; use getShipEffect`);
+  }
+  return Boolean(value);
 }
 
 /**

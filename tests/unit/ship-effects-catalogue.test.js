@@ -84,7 +84,9 @@ describe('ship effect catalogue', () => {
     const source = gameSource();
     for (const key of Object.keys(SHIP_EFFECTS)) {
       // Prettier may wrap the key onto the next line
-      const reader = new RegExp(`getShipEffect(?:Sources)?\\(\\s*'${key}'`);
+      const reader = new RegExp(
+        `(?:getShipEffect(?:Sources)?|hasShipEffect)\\(\\s*'${key}'`
+      );
       expect(reader.test(source), key).toBe(true);
     }
   });

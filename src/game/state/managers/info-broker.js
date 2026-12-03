@@ -1,6 +1,6 @@
 import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
-import { getShipEffect } from '@game/utils/ship-effects.js';
+import { hasShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -169,7 +169,7 @@ export class InfoBrokerManager extends BaseManager {
     const priceKnowledge = this.capabilities.getPriceKnowledge();
     const currentSystemId = this.capabilities.getCurrentSystem();
     const activeEvents = this.capabilities.getActiveEvents();
-    const hasAdvancedSensors = getShipEffect(
+    const hasAdvancedSensors = hasShipEffect(
       'eventVisibility',
       [],
       this.capabilities.getShipUpgrades()
