@@ -191,11 +191,21 @@ export const WEI_CHEN_DIALOGUE = {
     choices: [
       {
         text: "Sounds like there's a story there.",
-        next: 'greeting',
+        next: 'honest_work_story',
         repGain: 1,
       },
       {
         text: 'Wise words. Thanks for the chat.',
+        next: 'greeting',
+      },
+    ],
+  },
+
+  honest_work_story: {
+    text: 'Wei Chen gives you a long look. "Maybe there is. Ask me again when I know you better."',
+    choices: [
+      {
+        text: "Fair enough. I'll hold you to that.",
         next: 'greeting',
       },
     ],
@@ -235,13 +245,23 @@ export const WEI_CHEN_DIALOGUE = {
     choices: [
       {
         text: 'Any advice for me?',
-        next: 'greeting',
+        next: 'wei_advice',
         repGain: 2,
       },
       {
         text: 'Thanks for sharing that with me.',
         next: 'greeting',
         repGain: 2,
+      },
+    ],
+  },
+
+  wei_advice: {
+    text: "Two things. Know who you're dealing with before you shake on it - ask around, check their record. And never stake everything on one run. Keep enough back that a bad deal stings instead of sinks you. Wish someone had told me.",
+    choices: [
+      {
+        text: "I'll remember that.",
+        next: 'greeting',
       },
     ],
   },
@@ -336,6 +356,16 @@ export const WEI_CHEN_DIALOGUE = {
       },
       {
         text: '"What kind of drive systems?"',
+        next: 'drive_systems',
+      },
+    ],
+  },
+
+  drive_systems: {
+    text: '"Couldn\'t tell you." Wei Chen shrugs. "Heard her muttering about range once. Getting a ship further than it has any business going. Ask her yourself, if she\'ll talk to you."',
+    choices: [
+      {
+        text: '"Maybe I will."',
         next: 'greeting',
       },
     ],
