@@ -481,11 +481,9 @@ These are the facts, from `DangerManager.calculatePirateEncounterChance`
 - **Illegal cargo:** illegal job cargo raises the odds.
 - **Hull:** it does **not** change the odds. Don't add a line about it.
 - **Outlaw standing:** a positive outlaw reputation lowers the odds. Say so.
-- **Authority standing:** the code raises the odds for players the
-  authorities trust, but the comment on `AUTHORITY_PIRATE_INCREASE_SCALE`
-  says the reverse was intended. Which one is right is an open question in
-  `docs/backlog.md` ("Authority standing raises pirate odds"). Say nothing
-  about it, so the answer stays true whichever way that is decided.
+- **Authority standing:** a positive authority reputation lowers the odds
+  (`AUTHORITY_PIRATE_REDUCTION_SCALE`): patrols look out for captains the
+  authorities trust. Say so.
 - **Zones:** the same relative wording as Vasquez. No "truly safe", and no
   suggestion that contested lanes are quiet.
 
