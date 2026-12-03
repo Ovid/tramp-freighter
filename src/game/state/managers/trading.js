@@ -2,6 +2,7 @@ import {
   ALPHA_CENTAURI_SYSTEM_ID,
   ECONOMY_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
   RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
@@ -264,7 +265,11 @@ export class TradingManager extends BaseManager {
     }
     return {
       pricePerUnit: Math.floor(this.getStackSalePrice(stack) * multiplier),
-      authorityCost: fenceAuthorityCost(quantity),
+      // Standing clamps at the floor, so quote only what can actually be lost
+      authorityCost: Math.min(
+        fenceAuthorityCost(quantity),
+        this.capabilities.getFactionRep('authorities') - FACTION_CONFIG.MIN
+      ),
     };
   }
 

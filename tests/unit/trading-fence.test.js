@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BLACK_MARKET_CONFIG } from '@game/constants.js';
+import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
 import { fenceMultiplier } from '@game/utils/black-market.js';
 import { createRealGame } from '../test-utils.js';
 
@@ -88,6 +88,17 @@ describe('Fence quotes and sales', () => {
     expect(game.state.stats.creditsEarned).toBe(
       earned + 12 * quote.pricePerUnit
     );
+  });
+
+  it('quotes only the authority standing left above the floor', () => {
+    // 12 units would cost 3 points, but standing can only fall 1 more
+    game.state.player.factions.authorities = FACTION_CONFIG.MIN + 1;
+    expect(game.getFenceQuote(0, 12).authorityCost).toBe(1);
+
+    const result = game.fenceGood(0, 12);
+
+    expect(result.authorityCost).toBe(1);
+    expect(game.state.player.factions.authorities).toBe(FACTION_CONFIG.MIN);
   });
 
   it('fenceGood applies Cole withholding like a normal sale', () => {
