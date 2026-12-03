@@ -5,14 +5,11 @@ import { TEST_WORMHOLE_DATA } from '../test-data.js';
 import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
-  RESTRICTED_GOODS_CONFIG,
 } from '../../src/game/constants.js';
 
 /**
  * Tests for restricted goods trading methods in TradingManager:
  * - isGoodRestricted(goodType, systemId)
- * - calculateSellPrice(goodType, systemId, basePrice)
- * - canSellGood(goodType, systemId, hasBlackMarketContact)
  */
 
 // System IDs from TEST_STAR_DATA:
@@ -175,174 +172,6 @@ describe('Restricted goods trading', () => {
           gsm.tradingManager.isGoodRestricted('parts', SOL_SYSTEM_ID)
         ).toBe(true);
       });
-    });
-  });
-
-  // ==========================================================================
-  // calculateSellPrice
-  // ==========================================================================
-
-  describe('calculateSellPrice', () => {
-    const BASE_PRICE = 100;
-    const PREMIUM =
-      RESTRICTED_GOODS_CONFIG.PRICE_MULTIPLIERS.PREMIUM_MULTIPLIER;
-
-    it('returns base price when the good is restricted in this system', () => {
-      // electronics restricted in safe zone (Sol) — price stays at base
-      const price = gsm.tradingManager.calculateSellPrice(
-        'electronics',
-        SAFE_SYSTEM_SOL,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE);
-    });
-
-    it('applies premium multiplier when the good is restricted elsewhere but legal here', () => {
-      // electronics is restricted in safe zones, so selling in contested zone gets premium
-      const price = gsm.tradingManager.calculateSellPrice(
-        'electronics',
-        CONTESTED_SYSTEM_SIRIUS,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE * PREMIUM);
-    });
-
-    it('returns base price for a good that is not restricted anywhere', () => {
-      // food is not restricted in any zone or core system
-      const price = gsm.tradingManager.calculateSellPrice(
-        'food',
-        SAFE_SYSTEM_SOL,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE);
-    });
-
-    it('applies premium for parts sold outside core systems', () => {
-      // parts restricted at Sol/AC (core) — selling at Barnard's gets premium
-      const price = gsm.tradingManager.calculateSellPrice(
-        'parts',
-        SAFE_SYSTEM_BARNARD,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE * PREMIUM);
-    });
-
-    it('returns base price for parts sold at a core system', () => {
-      // parts restricted at Sol — price stays at base
-      const price = gsm.tradingManager.calculateSellPrice(
-        'parts',
-        SOL_SYSTEM_ID,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE);
-    });
-
-    it('applies premium for medicine sold in a safe zone', () => {
-      // medicine restricted in contested zones — selling in safe zone gets premium
-      const price = gsm.tradingManager.calculateSellPrice(
-        'medicine',
-        SAFE_SYSTEM_SOL,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE * PREMIUM);
-    });
-
-    it('returns base price for medicine sold in a contested zone', () => {
-      // medicine is restricted in contested zones — blocked from trade, base price
-      const price = gsm.tradingManager.calculateSellPrice(
-        'medicine',
-        CONTESTED_SYSTEM_SIRIUS,
-        BASE_PRICE
-      );
-      expect(price).toBe(BASE_PRICE);
-    });
-  });
-
-  // ==========================================================================
-  // canSellGood
-  // ==========================================================================
-
-  describe('canSellGood', () => {
-    it('blocks sale of restricted good without black market contact', () => {
-      // electronics restricted in safe zone (Sol)
-      const canSell = gsm.tradingManager.canSellGood(
-        'electronics',
-        SAFE_SYSTEM_SOL,
-        false
-      );
-      expect(canSell).toBe(false);
-    });
-
-    it('allows sale of restricted good with black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'electronics',
-        SAFE_SYSTEM_SOL,
-        true
-      );
-      expect(canSell).toBe(true);
-    });
-
-    it('allows sale of unrestricted good without black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'food',
-        SAFE_SYSTEM_SOL,
-        false
-      );
-      expect(canSell).toBe(true);
-    });
-
-    it('allows sale of unrestricted good with black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'food',
-        SAFE_SYSTEM_SOL,
-        true
-      );
-      expect(canSell).toBe(true);
-    });
-
-    it('blocks core-restricted parts at Sol without black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'parts',
-        SOL_SYSTEM_ID,
-        false
-      );
-      expect(canSell).toBe(false);
-    });
-
-    it('allows core-restricted parts at Sol with black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'parts',
-        SOL_SYSTEM_ID,
-        true
-      );
-      expect(canSell).toBe(true);
-    });
-
-    it('allows parts at non-core system regardless of black market', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'parts',
-        SAFE_SYSTEM_BARNARD,
-        false
-      );
-      expect(canSell).toBe(true);
-    });
-
-    it('blocks medicine in contested zone without black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'medicine',
-        CONTESTED_SYSTEM_SIRIUS,
-        false
-      );
-      expect(canSell).toBe(false);
-    });
-
-    it('allows medicine in contested zone with black market contact', () => {
-      const canSell = gsm.tradingManager.canSellGood(
-        'medicine',
-        CONTESTED_SYSTEM_SIRIUS,
-        true
-      );
-      expect(canSell).toBe(true);
     });
   });
 });

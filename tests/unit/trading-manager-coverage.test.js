@@ -4,7 +4,6 @@ import {
   COMMODITY_TYPES,
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
-  RESTRICTED_GOODS_CONFIG,
 } from '../../src/game/constants.js';
 
 describe('TradingManager coverage', () => {
@@ -77,28 +76,6 @@ describe('TradingManager coverage', () => {
       expect(() => gsm.tradingManager.hasVisitedSystem(0)).toThrow(
         'priceKnowledge missing'
       );
-    });
-  });
-
-  describe('isGoodRestrictedAnywhere', () => {
-    it('returns true for electronics (zone-restricted in safe zones)', () => {
-      expect(gsm.tradingManager.isGoodRestrictedAnywhere('electronics')).toBe(
-        true
-      );
-    });
-
-    it('returns true for medicine (zone-restricted in contested zones)', () => {
-      expect(gsm.tradingManager.isGoodRestrictedAnywhere('medicine')).toBe(
-        true
-      );
-    });
-
-    it('returns true for parts (core-system restricted)', () => {
-      expect(gsm.tradingManager.isGoodRestrictedAnywhere('parts')).toBe(true);
-    });
-
-    it('returns false for grain (unrestricted everywhere)', () => {
-      expect(gsm.tradingManager.isGoodRestrictedAnywhere('grain')).toBe(false);
     });
   });
 
@@ -555,54 +532,6 @@ describe('TradingManager coverage', () => {
     it('returns false for unrestricted goods', () => {
       gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
       expect(gsm.tradingManager.isGoodRestricted('grain', 5)).toBe(false);
-    });
-  });
-
-  describe('calculateSellPrice', () => {
-    it('returns base price for restricted goods in restricted zone', () => {
-      gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
-      // electronics is restricted in safe zones
-      expect(gsm.tradingManager.calculateSellPrice('electronics', 5, 100)).toBe(
-        100
-      );
-    });
-
-    it('applies premium multiplier for goods restricted elsewhere', () => {
-      gsm.tradingManager.capabilities.getDangerZone = () => 'contested';
-      // electronics is restricted in safe zones but not contested, so premium applies
-      const price = gsm.tradingManager.calculateSellPrice(
-        'electronics',
-        5,
-        100
-      );
-      expect(price).toBe(
-        100 * RESTRICTED_GOODS_CONFIG.PRICE_MULTIPLIERS.PREMIUM_MULTIPLIER
-      );
-    });
-
-    it('returns base price for completely unrestricted goods', () => {
-      gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
-      // grain is unrestricted everywhere
-      expect(gsm.tradingManager.calculateSellPrice('grain', 5, 100)).toBe(100);
-    });
-  });
-
-  describe('canSellGood', () => {
-    it('returns true for unrestricted goods without black market contact', () => {
-      gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
-      expect(gsm.tradingManager.canSellGood('grain', 5, false)).toBe(true);
-    });
-
-    it('returns false for restricted goods without black market contact', () => {
-      gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
-      expect(gsm.tradingManager.canSellGood('electronics', 5, false)).toBe(
-        false
-      );
-    });
-
-    it('returns true for restricted goods with black market contact', () => {
-      gsm.tradingManager.capabilities.getDangerZone = () => 'safe';
-      expect(gsm.tradingManager.canSellGood('electronics', 5, true)).toBe(true);
     });
   });
 });

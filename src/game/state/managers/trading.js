@@ -632,26 +632,6 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Check if a good is restricted anywhere in the galaxy
-   *
-   * @param {string} goodType - The type of good to check
-   * @returns {boolean} True if the good is restricted in any zone or core system
-   */
-  isGoodRestrictedAnywhere(goodType) {
-    // Check all zone restrictions
-    const zoneRestricted =
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.safe.includes(goodType) ||
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.contested.includes(goodType) ||
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.dangerous.includes(goodType);
-
-    // Check core system restrictions
-    const coreSystemRestricted =
-      RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(goodType);
-
-    return zoneRestricted || coreSystemRestricted;
-  }
-
-  /**
    * Check if a good is restricted in a specific system
    *
    * @param {string} goodType - The type of good to check
@@ -674,57 +654,5 @@ export class TradingManager extends BaseManager {
       RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(goodType);
 
     return zoneRestricted || coreSystemRestricted;
-  }
-
-  /**
-   * Calculate sell price for a good in a specific system
-   *
-   * @param {string} goodType - The type of good to price
-   * @param {number} systemId - The system ID to calculate price for
-   * @param {number} basePrice - The base price before modifiers
-   * @returns {number} The final sell price including any premium multipliers
-   */
-  calculateSellPrice(goodType, systemId, basePrice) {
-    // Check if this good is restricted in this system
-    const isRestricted = this.isGoodRestricted(goodType, systemId);
-
-    if (isRestricted) {
-      // In restricted zones, normal trade is blocked
-      // Price calculation is irrelevant as trade won't be allowed
-      return basePrice;
-    }
-
-    // Check if this good is restricted elsewhere (making it valuable here)
-    const isRestrictedElsewhere = this.isGoodRestrictedAnywhere(goodType);
-
-    if (isRestrictedElsewhere) {
-      // Apply premium multiplier when selling restricted goods in legal zones
-      return (
-        basePrice * RESTRICTED_GOODS_CONFIG.PRICE_MULTIPLIERS.PREMIUM_MULTIPLIER
-      );
-    }
-
-    // Normal pricing for non-restricted goods
-    return basePrice;
-  }
-
-  /**
-   * Check if a good can be sold in a specific system
-   *
-   * @param {string} goodType - The type of good to check
-   * @param {number} systemId - The system ID to check
-   * @param {boolean} hasBlackMarketContact - Whether player has black market contacts
-   * @returns {boolean} True if the good can be sold in this system
-   */
-  canSellGood(goodType, systemId, hasBlackMarketContact) {
-    const isRestricted = this.isGoodRestricted(goodType, systemId);
-
-    if (isRestricted) {
-      // In restricted zones, can only sell with black market contacts
-      return hasBlackMarketContact;
-    } else {
-      // In legal zones, can always sell
-      return true;
-    }
   }
 }

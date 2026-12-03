@@ -1728,23 +1728,12 @@ export const PIRATE_CREDIT_DEMAND_CONFIG = {
 /**
  * Restricted Goods Configuration
  *
- * Configuration for goods that are illegal or controlled in certain systems.
- * Restricted goods can only be sold legally in zones where they're NOT restricted.
- * In restricted zones, they can only be sold via black market contacts or hidden cargo.
- * All multipliers and risk factors are centralized for balance tuning.
+ * Goods that are controlled in certain zones and core systems. They sell at
+ * market price anywhere. Where restricted, customs inspections can fine the
+ * player and confiscate them, and a fence pays a markup for them (see
+ * BLACK_MARKET_CONFIG).
  */
 export const RESTRICTED_GOODS_CONFIG = {
-  // Price multipliers for restricted goods trading
-  PRICE_MULTIPLIERS: {
-    PREMIUM_MULTIPLIER: 1.5, // 1.5x price when selling restricted goods legally (in non-restricted zones)
-    BLACK_MARKET_MULTIPLIER: 2.0, // 2.0x price when selling via black market contacts in restricted zones
-  },
-
-  // Risk factors for illegal trading
-  RISK_FACTORS: {
-    CONFISCATION_RISK: 0.25, // 25% chance goods are confiscated if caught selling illegally
-  },
-
   // Zone-based restrictions using existing commodities
   ZONE_RESTRICTIONS: {
     safe: ['electronics'], // High-tech goods restricted in core systems (military tech concerns)
