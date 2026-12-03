@@ -269,6 +269,32 @@ export class TradingManager extends BaseManager {
   }
 
   /**
+   * Sells to a fence at the quoted price and charges the quoted authority
+   * standing. The price is computed here, never taken from a caller.
+   *
+   * @param {number} stackIndex - Index of the stack in the ship's cargo
+   * @param {number} quantity - Units to fence
+   * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number, authorityCost: number}}
+   */
+  fenceGood(stackIndex, quantity) {
+    const validation = this.validateSell(stackIndex, quantity);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+    const quote = this.getFenceQuote(stackIndex, quantity);
+    if (!quote) {
+      return { success: false, reason: 'No fence here will buy this' };
+    }
+    const sale = this._completeSale(stackIndex, quantity, quote.pricePerUnit);
+    this.capabilities.modifyFactionRep(
+      'authorities',
+      -quote.authorityCost,
+      'fence sale'
+    );
+    return { ...sale, authorityCost: quote.authorityCost };
+  }
+
+  /**
    * Pays `unitPrice` for `quantity` units of an already validated stack, with
    * withholding, stats, achievements and market surplus applied the same way
    * for every kind of sale.

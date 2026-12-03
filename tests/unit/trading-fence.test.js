@@ -66,4 +66,27 @@ describe('Fence quotes and sales', () => {
     ]);
     expect(game.tradingManager.getFenceQuote(0, 5)).toBeNull();
   });
+
+  it('fenceGood pays the quote and lowers authority standing by its cost', () => {
+    const quote = game.tradingManager.getFenceQuote(0, 12);
+    const credits = game.getPlayer().credits;
+    const earned = game.state.stats.creditsEarned;
+
+    const result = game.tradingManager.fenceGood(0, 12);
+
+    expect(result).toMatchObject({
+      success: true,
+      totalRevenue: 12 * quote.pricePerUnit,
+      authorityCost: quote.authorityCost,
+    });
+    expect(game.getPlayer().credits).toBe(credits + 12 * quote.pricePerUnit);
+    expect(game.state.player.factions.authorities).toBe(-quote.authorityCost);
+    expect(game.state.ship.cargo).toHaveLength(0);
+    // Fencing must not raise outlaw standing, or a better price buys more
+    // fencing, which buys a better price
+    expect(game.state.player.factions.outlaws).toBe(50);
+    expect(game.state.stats.creditsEarned).toBe(
+      earned + 12 * quote.pricePerUnit
+    );
+  });
 });
