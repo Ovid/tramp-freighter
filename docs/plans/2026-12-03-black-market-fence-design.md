@@ -40,6 +40,7 @@ Starting numbers, to be tuned in playtesting. All live in a new `BLACK_MARKET_CO
   - Outlaw standing is above 0.
   - The stack is not mission cargo.
   - The stack is in the regular hold, not the hidden compartment.
+  - The stack was brought in from another system. Use the same "imported" test as `getStackSalePrice`: `buySystem` is defined, differs from the current system, and the stack has no `missionId`. Without this, a player could buy a restricted good here and fence it here at once. Prices are locked for the visit, so that would be a risk-free loop paying 20–100%.
 - **Markup:** `MIN + (outlaws / 100) × (MAX − MIN)`. That's 1.2x just above 0, 1.6x at +50 and 2.0x at +100.
 - **Price per unit:** `Math.floor(normal sale price × markup)`. The normal sale price includes the existing trade-service discount on imported goods.
 - **Authority cost:** `Math.ceil(units / FENCE_UNITS_PER_AUTHORITY_POINT)`, applied immediately with no detection roll. Selling 1–5 units costs −1, and 50 units cost −10.
@@ -93,7 +94,7 @@ TDD, one failing test at a time.
   - `fenceAuthorityCost` is at least 1, never falls as units rise, and equals the round-up formula.
   - The fence price is at least the sale price whenever a quote exists.
 - **Unit tests:**
-  - `getFenceQuote` returns null when the good isn't restricted here, when outlaw standing is 0 or below, and for mission cargo.
+  - `getFenceQuote` returns null when the good isn't restricted here, when outlaw standing is 0 or below, for mission cargo, and for a stack bought at this station.
   - `fenceGood` pays the quote, applies withholding and lowers authority standing by the quoted cost.
   - The existing `sellGood` tests pass unchanged.
 - **Component test:** the Fence button shows and hides with outlaw standing, and its label and accessible name carry price and cost.
@@ -101,7 +102,7 @@ TDD, one failing test at a time.
 
 ## Docs to update
 
-`.kiro/specs/danger-system/{requirements,design,tasks}.md` describe the old 1.5x and 2x pricing. Update them to describe fence sales. Remove the "Black-market sale code is dead" entry from `docs/backlog.md`.
+`.kiro/specs/danger-system/{requirements,design,tasks}.md` describe the old 1.5x and 2x pricing. Update them to describe fence sales. Remove both backlog entries about this dead code from `docs/backlog.md`: "Black-market sale code is dead" and "Restricted-goods sale price and sale gating are never used".
 
 ## Out of scope
 

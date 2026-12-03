@@ -853,3 +853,19 @@ the brief unchecked, and it was wrong in three more places.
 - Before claiming a game value "does X", trace its readers in `src/game`, not just its producer. Encounter fields like `threatLevel` and `severity` are UI-only.
 - Before calling something "the profitable path", find the live call path for the price. Config and manager methods can be dead code reachable only from tests.
 - Before saying two stats are independent, enumerate every `modifyFactionRep` and `rewards.factionRep` producer, including mission-generator reward and penalty data.
+
+## 2026-12-03: black-market fence, same-station buy-and-fence loop (pushback finding 1)
+
+**Verdict:** Lucky. The finding holds, but the premises behind its severity and behind option 1 were not checked before I stated them. One small wording gap in option 1 was harmless.
+
+- I asserted prices stay fixed for the whole visit after reading only the getter. Verified later: only arrival, a new game and load write `currentSystemPrices`; trading changes only `marketConditions`.
+- I said a clean Cooperate refills authority after seeing only the constant. Verified later: +5 reaches `player.factions` through `OutcomeManager` and `modifyFactionRep`.
+- I recommended filtering on `buySystem` without checking whether stack merging or moves keep it. Verified later: every merge matches on `buySystem`, and nothing reassigns it.
+- Option 1 as I wrote it (`buySystem !== currentSystem`) passes stacks with an undefined `buySystem`. Only mission cargo has one, and the spec already excludes mission cargo, so this did no harm. It is still safer to reuse `getStackSalePrice`'s full "imported" predicate.
+- Option 2's cost was unchecked. Verified later: it breaks only the `getMaxBuyQuantity`/`validateBuy` agreement property unless both change.
+
+**Guidance for future sessions:**
+
+- Before calling a price "locked", grep every writer of the state it reads, not just the getter.
+- Before recommending a filter on a cargo field, read every stack creator and merger (`recordCargoPurchase`, `addToCargoArray`, `mergeSalvage`, mission cargo) to see whether that field survives.
+- When proposing to reuse an existing guard, copy the whole predicate (here: `buySystem` defined, different from here, not mission cargo), not the clause that's easy to remember.
