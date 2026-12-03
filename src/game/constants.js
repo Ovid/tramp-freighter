@@ -1753,7 +1753,7 @@ export const RESTRICTED_GOODS_CONFIG = {
   },
 
   RESTRICTED_TOOLTIP:
-    'Regulated in this zone. Risk of fines and confiscation during customs inspections.',
+    'Regulated in this zone. Risk of fines and confiscation during customs inspections. Fences here pay more if outlaws know you, and the authorities notice.',
 
   // Core systems (Sol, Alpha Centauri) have additional restrictions
   CORE_SYSTEM_RESTRICTED: ['parts'], // Manufactured parts restricted to protect local industry

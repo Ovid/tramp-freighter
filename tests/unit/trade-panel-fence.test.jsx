@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { formatCredits } from '@game/utils/string-utils.js';
@@ -45,6 +51,39 @@ describe('TradePanel fence buttons', () => {
     expect(button.textContent).toContain(`−${quote.authorityCost} Authorities`);
     expect(button.getAttribute('aria-label')).toBe(
       `Fence All (10) to a fence for ${total}, losing ${quote.authorityCost} authority standing`
+    );
+  });
+
+  it('appears and disappears as outlaw standing crosses 0, without reopening the panel', () => {
+    const game = renderAtSol(0);
+    expect(screen.queryByRole('button', { name: /^Fence/ })).toBeNull();
+
+    act(() => game.modifyFactionRep('outlaws', 10, 'test'));
+
+    expect(screen.getAllByRole('button', { name: /^Fence/ })).toHaveLength(2);
+
+    act(() => game.modifyFactionRep('outlaws', -10, 'test'));
+
+    expect(screen.queryByRole('button', { name: /^Fence/ })).toBeNull();
+  });
+
+  it('offers a 5-unit fence that costs one authority point', () => {
+    renderAtSol(50);
+    expect(
+      screen
+        .getByRole('button', { name: /^Fence 5 / })
+        .getAttribute('aria-label')
+    ).toMatch(/losing 1 authority standing$/);
+  });
+
+  it('reports the authority loss after a fence sale', () => {
+    const game = renderAtSol(50);
+    const { authorityCost } = game.getFenceQuote(0, 10);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Fence All/ }));
+
+    expect(screen.getByRole('status').textContent).toContain(
+      `−${authorityCost} Authorities`
     );
   });
 });

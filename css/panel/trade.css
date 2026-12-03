@@ -266,6 +266,7 @@
 
 .stack-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
@@ -290,6 +291,17 @@
 .sell-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* A fence sale costs standing, so it shouldn't look like a plain sale */
+.fence-btn {
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+
+.fence-btn:hover {
+  background-color: #ff6b6b;
+  color: #000000;
 }
 
 .transfer-btn {
