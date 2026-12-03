@@ -4,12 +4,11 @@ import { EVENT_NAMES } from '@game/constants.js';
  * Payloads of the events whose subscribers read a typed shape. Keying both
  * emit and subscribe on this map makes tsc reject an emitter whose payload
  * no longer matches what the subscribers read. Events missing from the map
- * carry unknown.
+ * carry unknown. The keys come from EVENT_NAMES, so renaming an event's
+ * string cannot silently drop it from the map.
  *
- * @typedef {{
- *   achievementUnlocked: import('@game/state/game-state').AchievementUnlockedEvent,
- *   docked: import('@game/state/game-state').DockedEvent,
- * }} EventPayloads
+ * @typedef {Record<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED, import('@game/state/game-state').AchievementUnlockedEvent>
+ *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>} EventPayloads
  */
 
 /**
