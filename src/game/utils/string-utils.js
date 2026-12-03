@@ -109,3 +109,15 @@ export function eventTimeLeft(event, currentDay) {
 export function formatCredits(amount) {
   return `₡${amount.toLocaleString()}`;
 }
+
+/**
+ * A fraction as the whole-number percentage the player sees. Rounded here,
+ * at the calculation layer, so `1 - 0.95` shows as 5 rather than
+ * 5.000000000000004.
+ *
+ * @param {number} fraction - 0.05 for 5%
+ * @returns {number}
+ */
+export function toPercent(fraction) {
+  return Math.round(fraction * 100);
+}
