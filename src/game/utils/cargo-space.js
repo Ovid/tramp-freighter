@@ -33,11 +33,18 @@ export function passengerCargoUsed(activeMissions) {
 }
 
 /**
- * @param {ReadonlyArray<{qty: number}>|null|undefined} cargo
- * @returns {boolean} Whether any trade goods are aboard to pay tribute with
+ * Whether the pirates' share of the trade goods comes to at least one
+ * unit. Job cargo never pays tribute, and a share rounded down to nothing
+ * pays nothing, so either case leaves the pirates demanding credits.
+ *
+ * @param {ReadonlyArray<{qty: number, missionId?: string}>|null|undefined} cargo
+ * @param {number} percent - The share of each stack the pirates would take
+ * @returns {boolean}
  */
-export function hasTradeCargo(cargo) {
-  return (cargo ?? []).some((stack) => stack.qty > 0);
+export function hasTradeCargo(cargo, percent) {
+  return (cargo ?? []).some(
+    (stack) => !stack.missionId && percentLossUnits(stack.qty, percent) > 0
+  );
 }
 
 /**

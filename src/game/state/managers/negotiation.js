@@ -128,7 +128,9 @@ export class NegotiationManager extends BaseManager {
     const success = rng < counterProposalChance(gameState.player.karma);
 
     if (success) {
-      if (this.hasTradeCargoForPirates()) {
+      if (
+        this.hasTradeCargoForPirates(COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT)
+      ) {
         return {
           success: true,
           costs: {
@@ -267,12 +269,11 @@ export class NegotiationManager extends BaseManager {
   }
 
   /**
-   * Check if ship has any trade cargo for pirate tribute
-   *
-   * @returns {boolean} True if ship has trade cargo with qty > 0
+   * @param {number} percent - The share of cargo this outcome would take
+   * @returns {boolean} Whether that share of the trade cargo is worth taking
    */
-  hasTradeCargoForPirates() {
-    return hasTradeCargo(this.capabilities.getShipCargo());
+  hasTradeCargoForPirates(percent) {
+    return hasTradeCargo(this.capabilities.getShipCargo(), percent);
   }
 
   /**
@@ -286,14 +287,13 @@ export class NegotiationManager extends BaseManager {
    * @returns {ResolvedOutcome}
    */
   resolveAcceptDemand(encounter) {
-    if (this.hasTradeCargoForPirates()) {
+    const demandPercent =
+      encounter?.demandPercent ??
+      PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+    if (this.hasTradeCargoForPirates(demandPercent)) {
       return {
         success: true,
-        costs: {
-          cargoPercent:
-            encounter?.demandPercent ??
-            PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT,
-        },
+        costs: { cargoPercent: demandPercent },
         rewards: {},
         description:
           'Paid the pirates their demanded tribute and continued safely.',

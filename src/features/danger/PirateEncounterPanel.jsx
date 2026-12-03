@@ -59,7 +59,9 @@ export function PirateEncounterPanel({
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
-  const hasTradeCargo = hasTradeCargoFor(cargo);
+  const demandPercent =
+    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+  const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
 
   // Local state for selected tactical option
   const [selectedOption, setSelectedOption] = useState(
@@ -141,7 +143,7 @@ export function PirateEncounterPanel({
               </div>
               <div className="pirate-description">
                 {hasTradeCargo
-                  ? `Pirates are demanding ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}% of your cargo as tribute.`
+                  ? `Pirates are demanding ${demandPercent}% of your cargo as tribute.`
                   : 'You have no trade cargo, so the pirates are demanding credits.'}
               </div>
             </div>
@@ -297,7 +299,7 @@ export function PirateEncounterPanel({
               <div className="option-consequences">
                 <div className="consequence success">
                   {hasTradeCargo
-                    ? `Success: Reduced payment (${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% cargo instead of ${encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}%)`
+                    ? `Success: Reduced payment (${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% cargo instead of ${demandPercent}%)`
                     : `Success: Reduced credit demand (${formatCredits(counterProposalCredits())})`}
                 </div>
                 <div className="consequence failure">
@@ -341,10 +343,7 @@ export function PirateEncounterPanel({
               <div className="option-consequences">
                 {hasTradeCargo ? (
                   <div className="consequence guaranteed">
-                    Guaranteed: Pay{' '}
-                    {encounter.demandPercent ??
-                      PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT}
-                    % of cargo, safe passage
+                    Guaranteed: Pay {demandPercent}% of cargo, safe passage
                   </div>
                 ) : (
                   <>

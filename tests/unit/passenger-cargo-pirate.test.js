@@ -138,17 +138,29 @@ describe('Pirate Credit Demand Fallback', () => {
 
   describe('hasTradeCargoForPirates', () => {
     it('should return true when ship has trade cargo', () => {
-      expect(manager.negotiationManager.hasTradeCargoForPirates()).toBe(true);
+      expect(
+        manager.negotiationManager.hasTradeCargoForPirates(
+          PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+        )
+      ).toBe(true);
     });
 
     it('should return false when cargo is empty', () => {
       manager.state.ship.cargo = [];
-      expect(manager.negotiationManager.hasTradeCargoForPirates()).toBe(false);
+      expect(
+        manager.negotiationManager.hasTradeCargoForPirates(
+          PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+        )
+      ).toBe(false);
     });
 
     it('should return false when all cargo has qty 0', () => {
       manager.state.ship.cargo = [{ good: 'grain', qty: 0, buyPrice: 10 }];
-      expect(manager.negotiationManager.hasTradeCargoForPirates()).toBe(false);
+      expect(
+        manager.negotiationManager.hasTradeCargoForPirates(
+          PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+        )
+      ).toBe(false);
     });
   });
 

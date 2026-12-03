@@ -63,7 +63,9 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   // Check for conditional options availability
   const hasMedicine = cargo?.some((item) => item.good === 'medicine') || false;
   const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
-  const hasTradeCargo = hasTradeCargoFor(cargo);
+  const demandPercent =
+    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+  const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
 
   /** @param {string} option */
   const handleOptionSelect = (option) => {
@@ -81,8 +83,6 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   };
 
   // Determine negotiation context for display
-  const demandPercent =
-    encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
   const demandText = hasTradeCargo
     ? `${demandPercent}% of cargo`
     : creditDemandRangeText();

@@ -661,6 +661,42 @@ describe('NegotiationManager', () => {
     });
   });
 
+  describe('job cargo and tribute', () => {
+    const jobStack = {
+      good: 'prohibited_tech',
+      qty: 50,
+      buyPrice: 0,
+      missionId: 'job_1',
+    };
+
+    it('demands credits from a hold with only job cargo', () => {
+      gsm.state.ship.cargo = [jobStack];
+      const result = gsm.negotiationManager.resolveAcceptDemand(mockEncounter);
+      expect(result.costs.cargoPercent).toBeUndefined();
+    });
+
+    it('demands credits when the trade stack is too small to lose a unit', () => {
+      gsm.state.ship.cargo = [
+        jobStack,
+        { good: 'grain', qty: 4, buyPrice: 10 },
+      ];
+      const result = gsm.negotiationManager.resolveAcceptDemand(mockEncounter);
+      expect(result.costs.cargoPercent).toBeUndefined();
+    });
+
+    it('takes credits on a won counter-offer when the stack is under 10 units', () => {
+      gsm.state.ship.cargo = [{ good: 'grain', qty: 9, buyPrice: 10 }];
+      const result = gsm.negotiationManager.resolveCounterProposal(
+        mockEncounter,
+        gsm.state,
+        0
+      );
+      expect(result.success).toBe(true);
+      expect(result.costs.cargoPercent).toBeUndefined();
+      expect(result.costs.credits).toBeGreaterThan(0);
+    });
+  });
+
   describe('hasTradeCargoForPirates', () => {
     it('returns true when cargo has items with qty > 0', () => {
       const state = gsm.state;
@@ -675,14 +711,22 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      expect(gsm.negotiationManager.hasTradeCargoForPirates()).toBe(true);
+      expect(
+        gsm.negotiationManager.hasTradeCargoForPirates(
+          PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+        )
+      ).toBe(true);
     });
 
     it('returns false when cargo is empty', () => {
       const state = gsm.state;
       state.ship.cargo = [];
 
-      expect(gsm.negotiationManager.hasTradeCargoForPirates()).toBe(false);
+      expect(
+        gsm.negotiationManager.hasTradeCargoForPirates(
+          PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+        )
+      ).toBe(false);
     });
 
     it('returns false when all cargo has qty of 0', () => {
@@ -698,7 +742,11 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      expect(gsm.negotiationManager.hasTradeCargoForPirates()).toBe(false);
+      expect(
+        gsm.negotiationManager.hasTradeCargoForPirates(
+          PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT
+        )
+      ).toBe(false);
     });
   });
 });

@@ -55,7 +55,7 @@ describe('cargo-space edge cases', () => {
     expect(cargoValue(undefined)).toBe(0);
     expect(tradeCargoUsed(null)).toBe(0);
     expect(passengerCargoUsed(undefined)).toBe(0);
-    expect(hasTradeCargo(undefined)).toBe(false);
+    expect(hasTradeCargo(undefined, 20)).toBe(false);
   });
 
   it('only passenger missions take hold space, as much as they ask for', () => {
@@ -70,7 +70,12 @@ describe('cargo-space edge cases', () => {
   });
 
   it('empty stacks are not trade cargo', () => {
-    expect(hasTradeCargo([{ good: 'ore', qty: 0, buyPrice: 5 }])).toBe(false);
-    expect(hasTradeCargo([{ good: 'ore', qty: 1, buyPrice: 5 }])).toBe(true);
+    expect(hasTradeCargo([{ good: 'ore', qty: 0, buyPrice: 5 }], 20)).toBe(
+      false
+    );
+    // One unit at 20% rounds down to nothing; five is the first that pays
+    expect(hasTradeCargo([{ good: 'ore', qty: 5, buyPrice: 5 }], 20)).toBe(
+      true
+    );
   });
 });
