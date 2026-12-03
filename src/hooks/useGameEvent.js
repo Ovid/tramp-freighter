@@ -6,6 +6,19 @@ import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
+/**
+ * Payloads of the events that carry their data directly instead of having
+ * an EVENT_STATE_MAP entry. The hook returns null until the first emit.
+ *
+ * @typedef {{
+ *   encounterTriggered: import('@game/state/game-state').EncounterData,
+ *   narrativeEventTriggered: import('@game/state/game-state').NarrativeEventDefinition,
+ *   saveFailed: {message: string},
+ *   savesSuspended: {message: string},
+ *   unexpectedError: {message: string},
+ * }} DirectEventPayloads
+ */
+
 // Event names arrive as plain strings, and direct-data events have no entry
 /** @type {Record<string, ((state: GameState) => unknown) | undefined>} */
 const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
@@ -26,7 +39,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  *
  * @template {string} K
  * @param {K} eventName - Event name from GameCoordinator.subscribers
- * @returns {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : any} Current state value from the event
+ * @returns {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} Current state value from the event
  *
  * @example
  * function ResourceBar() {
@@ -41,6 +54,8 @@ export function useGameEvent(eventName) {
     () => createEventStore(game, eventName),
     [game, eventName]
   );
+  // tsc cannot check a value against a conditional return type, so the
+  // per-event types above are asserted here, not inferred
   return /** @type {any} */ (
     useSyncExternalStore(store.subscribe, store.getSnapshot)
   );

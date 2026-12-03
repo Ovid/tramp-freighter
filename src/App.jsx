@@ -102,8 +102,16 @@ export default function App({ devMode = false }) {
   const [viewingSystemId, setViewingSystemId] = useState(
     /** @type {number|null} */ (null)
   );
-  const [activeNarrativeEvent, setActiveNarrativeEvent] = useState(null);
-  const [lastHandledNarrative, setLastHandledNarrative] = useState(null);
+  const [activeNarrativeEvent, setActiveNarrativeEvent] = useState(
+    /** @type {import('@game/state/game-state').NarrativeEventDefinition|null} */ (
+      null
+    )
+  );
+  const [lastHandledNarrative, setLastHandledNarrative] = useState(
+    /** @type {import('@game/state/game-state').NarrativeEventDefinition|null} */ (
+      null
+    )
+  );
   const [narrativeCount, setNarrativeCount] = useState(0);
   const [postCredits, setPostCredits] = useState(() => {
     try {
