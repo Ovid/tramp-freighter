@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { StatsSection } from '../../src/features/achievements/StatsSection';
-import { formatCredits } from '../../src/game/utils/string-utils.js';
+import { creditText } from '../credit-text.js';
 
 const CREDITS_EARNED = 1234567;
 
@@ -37,7 +37,7 @@ describe('StatsSection credits earned', () => {
     render(<StatsSection />);
     const label = screen.getByText('Credits Earned');
     expect(label.nextElementSibling).toHaveTextContent(
-      formatCredits(CREDITS_EARNED)
+      creditText(CREDITS_EARNED)
     );
   });
 });

@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
+// Accessible names keep a no-break space that text matching collapses, so
+// role lookups use the raw amount and text lookups use creditText.
+import { creditText } from '../credit-text.js';
+import { formatCredits } from '../../src/game/utils/string-utils.js';
 
 const mockGetDebtInfo = vi.fn();
 const mockBorrowFromCole = vi.fn();
@@ -207,11 +211,15 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const pay5000 = screen.getByRole('button', { name: /^Pay ₡5,000$/ });
+    const pay5000 = screen.getByRole('button', {
+      name: `Pay ${formatCredits(5000)}`,
+    });
     fireEvent.click(pay5000);
 
     expect(mockMakeDebtPayment).toHaveBeenCalledWith(5000);
-    expect(screen.getByText('Paid ₡5,000 toward debt')).toBeTruthy();
+    expect(
+      screen.getByText(`Paid ${creditText(5000)} toward debt`)
+    ).toBeTruthy();
   });
 
   it('shows error message on failed payment', () => {
@@ -222,7 +230,9 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const pay5000 = screen.getByRole('button', { name: /^Pay ₡5,000$/ });
+    const pay5000 = screen.getByRole('button', {
+      name: `Pay ${formatCredits(5000)}`,
+    });
     fireEvent.click(pay5000);
 
     expect(screen.getByText('Insufficient credits')).toBeTruthy();
@@ -233,11 +243,15 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡2,500$/ });
+    const borrowBtn = screen.getByRole('button', {
+      name: `Borrow ${formatCredits(2500)}`,
+    });
     fireEvent.click(borrowBtn);
 
     expect(mockBorrowFromCole).toHaveBeenCalledWith(2500);
-    expect(screen.getByText('Borrowed ₡2,500 from Cole')).toBeTruthy();
+    expect(
+      screen.getByText(`Borrowed ${creditText(2500)} from Cole`)
+    ).toBeTruthy();
   });
 
   it('shows error message on failed borrow', () => {
@@ -248,7 +262,9 @@ describe('FinancePanel', () => {
 
     render(<FinancePanel onClose={vi.fn()} />);
 
-    const borrowBtn = screen.getByRole('button', { name: /^Borrow ₡1,000$/ });
+    const borrowBtn = screen.getByRole('button', {
+      name: `Borrow ${formatCredits(1000)}`,
+    });
     fireEvent.click(borrowBtn);
 
     expect(screen.getByText('Maximum credit exceeded')).toBeTruthy();
@@ -261,7 +277,7 @@ describe('FinancePanel', () => {
     render(<FinancePanel onClose={vi.fn()} />);
 
     const payAllBtn = screen.getByRole('button', { name: /^Pay All/ });
-    expect(payAllBtn.textContent).toContain('20,000');
+    expect(payAllBtn).toHaveTextContent(creditText(20000));
 
     fireEvent.click(payAllBtn);
     expect(mockMakeDebtPayment).toHaveBeenCalledWith(20000);

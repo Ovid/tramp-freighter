@@ -12,8 +12,9 @@ const debt = (g) => g.getState().player.debt;
 
 // Reads "Pay ₡5,000 (+₡500 fee)" or "Pay All (₡10,000 +₡1,000 fee)" as numbers.
 const parseLabel = (text) => {
-  const nums = [...text.matchAll(/₡([\d,]+)/g)].map((m) =>
-    Number(m[1].replace(/,/g, ''))
+  // The separator follows the locale: ',', '.' or a space (ADR 0009)
+  const nums = [...text.matchAll(/₡(\d{1,3}(?:[.,\s]\d{3})*)/g)].map((m) =>
+    Number(m[1].replace(/\D/g, ''))
   );
   return { amount: nums[0], fee: nums[1] ?? 0 };
 };

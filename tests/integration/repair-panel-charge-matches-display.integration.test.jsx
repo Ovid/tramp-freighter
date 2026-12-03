@@ -14,7 +14,9 @@ const FRIENDLY_REP = 35;
 const PLENTY_OF_CREDITS = 10000;
 
 function priceOf(button) {
-  return Number(button.textContent.match(/₡([\d,]+)/)[1].replace(/,/g, ''));
+  // The separator follows the locale: ',', '.' or a space (ADR 0009)
+  const digits = button.textContent.match(/₡(\d{1,3}(?:[.,\s]\d{3})*)/)[1];
+  return Number(digits.replace(/\D/g, ''));
 }
 
 describe('RepairPanel charges the price it displays', () => {

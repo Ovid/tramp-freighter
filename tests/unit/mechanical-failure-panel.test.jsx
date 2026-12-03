@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MechanicalFailurePanel } from '../../src/features/danger/MechanicalFailurePanel.jsx';
 import { FAILURE_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
+import { creditText } from '../credit-text.js';
 
 // Suppress console warnings/errors during tests
 let consoleSpy;
@@ -249,7 +250,7 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('80%')).toBeTruthy();
     expect(screen.getByText('60%')).toBeTruthy();
     expect(screen.getByText('90%')).toBeTruthy();
-    expect(screen.getByText(/5,000/)).toBeTruthy();
+    expect(screen.getByText(creditText(5000), { exact: false })).toBeTruthy();
 
     // Check condition-based status messages
     // Hull at 80 >= HULL threshold (50), so "Hull stable"
@@ -356,7 +357,7 @@ describe('MechanicalFailurePanel', () => {
 
     // Verify call for help stats are shown (cost appears multiple times in outcomes)
     expect(
-      screen.getAllByText(new RegExp(`${helpCost.toLocaleString()}`)).length
+      screen.getAllByText(creditText(helpCost), { exact: false }).length
     ).toBeGreaterThan(0);
     expect(
       screen.getAllByText(new RegExp(`${helpDelay}\\s*days`)).length

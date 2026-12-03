@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { ENDGAME_CONFIG } from '@game/constants.js';
+import { formatCredits } from '../../src/game/utils/string-utils.js';
 
 // The HUD kept counting past the goal ("4/3 jumps · Ongoing") and never said
 // the next step was to go back to Tanaka.
@@ -57,7 +58,7 @@ describe('Tanaka quest HUD progress', () => {
 
     it('names the missing credits', () => {
       expect(claimedStage4().getTanakaMissionDisplay().progress).toBe(
-        'Earn ₡150,000'
+        `Earn ${formatCredits(150000)}`
       );
     });
 

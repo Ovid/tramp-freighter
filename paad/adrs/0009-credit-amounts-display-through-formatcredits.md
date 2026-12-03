@@ -36,4 +36,6 @@ a HUD showing `₡5,000`.
   Nothing in lint enforces this yet.
 - Grouping follows the player's locale, as the HUD already did, so the
   separator may be `,`, `.` or a space. Tests match grouping with a pattern,
-  not a fixed separator.
+  not a fixed separator. Tests that compare page text build the expected amount
+  with `creditText` (`tests/credit-text.js`), which also collapses the
+  no-break space some locales group with, as Testing Library does.
