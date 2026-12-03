@@ -17,13 +17,14 @@ IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about
 Scripts are in `package.json`; `DEVELOPMENT.md` explains each. The non-obvious ones:
 
 ```bash
-npm run all                                    # lint:fix + format + typecheck + test + knip + dup — run before committing
+make all                                       # lint (ESLint + CSS lints) + format + typecheck + build + test + knip + dup — run before committing
 npm test -- tests/unit/game-trading.test.js    # single file
 npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
 
 - `npm test` already runs `vitest --run`. Args need the `--` separator: `npm test --run` silently drops the flag instead of failing.
 - `npm run lint` fails on any warning (`--max-warnings 0`).
+- `npm run all` skips the CSS lints (`make lint-css`) and the build; only `make all` runs everything.
 
 ## Architecture
 
@@ -43,7 +44,7 @@ Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, 
 Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/game/constants.js`. The rule can't see object properties, so don't park a number in a local object literal.
 
 ### Types
-JS + JSDoc, checked by `tsc` with `strictNullChecks` and `noImplicitAny` on.
+JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthroughCasesInSwitch` on.
 - Don't type with `any`, bare `Object` or bare `Array`. Use a real shape; use `unknown` for untrusted input and narrow it.
 - Shared shapes live in `src/game/state/game-state.d.ts`. Raw save data is `RawSave`, never `GameState`, until validated.
 - When a type exposes a possible null, keep the existing behaviour; don't add a silent fallback.

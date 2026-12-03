@@ -10,6 +10,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // A stray .only would silently skip the rest of the suite
+    allowOnly: false,
     environment: 'node',
     environmentMatchGlobs: [
       ['**/*.test.jsx', 'jsdom'],

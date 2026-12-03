@@ -81,7 +81,7 @@ function initializeGame() {
  *
  * React Migration Spec: Requirements 23.5, 32.5, 36.4
  *
- * @param {Error} error - The error that occurred
+ * @param {unknown} error - The value initialization threw
  */
 function renderErrorUI(error) {
   console.error('Failed to initialize game:', error);
@@ -103,7 +103,7 @@ function renderErrorUI(error) {
         or a browser compatibility issue.
       </p>
       <p style={{ color: '#c00', fontFamily: 'monospace', fontSize: '14px' }}>
-        {error.message}
+        {error instanceof Error ? error.message : String(error)}
       </p>
       <button
         onClick={() => {

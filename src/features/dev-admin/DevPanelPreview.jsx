@@ -14,9 +14,9 @@ import { PREVIEW_PANELS } from './panelPreviewData';
 
 import '@css/panel/dev-panel-preview.css';
 
-// Indexed by the name each preview entry gives as a string, so the entries'
-// mock props are not checked against the panel they render
-/** @type {Record<string, import('react').ComponentType<Record<string, unknown>>>} */
+// Each panel takes its own props, so the table can only promise components
+// of unknown props; renderPanel narrows the one it renders
+/** @type {Record<string, import('react').ComponentType<never>>} */
 const PANEL_COMPONENTS = {
   PirateEncounterPanel,
   CombatPanel,
@@ -122,7 +122,12 @@ export function DevPanelPreview({ onClose }) {
 
     const panelConfig = PREVIEW_PANELS[selectedPanel];
 
-    const Component = PANEL_COMPONENTS[panelConfig.component];
+    // panelPreviewData checks each entry's props against its panel with
+    // @satisfies; the no-op callbacks below complete them
+    const Component =
+      /** @type {import('react').ComponentType<Record<string, unknown>> | undefined} */ (
+        PANEL_COMPONENTS[panelConfig.component]
+      );
     if (!Component) return null;
 
     // Build props with no-op callbacks

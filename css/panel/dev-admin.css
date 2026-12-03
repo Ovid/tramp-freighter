@@ -16,7 +16,7 @@
   font-size: var(--font-size-title);
   font-weight: bold;
   cursor: pointer;
-  z-index: 9999;
+  z-index: var(--z-dev-tools);
   display: flex;
   align-items: center;
   justify-content: center;

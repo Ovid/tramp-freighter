@@ -301,4 +301,18 @@ describe('dialogue-trees.js validateAllDialogueTrees error wrapping', () => {
       MARCUS_COLE_DIALOGUE.greeting = originalGreeting;
     }
   });
+
+  it('keeps the original validation error as the cause', () => {
+    const originalGreeting = MARCUS_COLE_DIALOGUE.greeting;
+    delete MARCUS_COLE_DIALOGUE.greeting;
+
+    try {
+      validateAllDialogueTrees();
+      expect.unreachable('validation should have thrown');
+    } catch (error) {
+      expect(error.cause).toBeInstanceOf(Error);
+    } finally {
+      MARCUS_COLE_DIALOGUE.greeting = originalGreeting;
+    }
+  });
 });

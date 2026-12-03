@@ -10,7 +10,7 @@ import { devLog } from '@game/utils/dev-logger.js';
  *
  * @param {import('@game/state/game-state').GameState|null} state - Complete game state to save
  * @returns {{success: true, newLastSaveTime: number}
- *   | {success: false, newLastSaveTime: null, error?: Error}}
+ *   | {success: false, newLastSaveTime: null, error?: unknown}}
  */
 export function saveGame(state) {
   if (!state) {

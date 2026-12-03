@@ -252,10 +252,7 @@ export class DangerManager extends BaseManager {
    * @param {import('@game/state/game-state').CargoStack[]} [cargo] - Cargo to check; defaults to the ship's cargo
    * @returns {boolean} True if illegal mission cargo is present
    */
-  hasIllegalMissionCargo(cargo) {
-    if (!cargo) {
-      cargo = this.capabilities.getShipCargo();
-    }
+  hasIllegalMissionCargo(cargo = this.capabilities.getShipCargo()) {
     return cargo.some(
       (item) =>
         item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good)

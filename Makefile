@@ -14,8 +14,9 @@ cover: ## Generate code coverage report (one-shot)
 lint: lint-css ## Run ESLint with autofix
 	npm run lint:fix
 
-lint-css: ## Forbid hardcoded pixel font-sizes in CSS
+lint-css: ## Forbid hardcoded pixel font-sizes and raw z-index values in CSS
 	@bash scripts/lint-css-font-sizes.sh
+	@bash scripts/lint-css-z-index.sh
 
 format: ## Run Prettier formatter
 	@output=$$(npm run format:write --silent 2>&1); \

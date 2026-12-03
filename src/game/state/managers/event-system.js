@@ -1,9 +1,36 @@
 import { EVENT_NAMES } from '@game/constants.js';
 
 /**
- * Each event carries its own payload shape, listed on subscribe()
- * @typedef {(data: unknown) => void} EventCallback
+ * Payloads of the events whose subscribers read a typed shape. Keying both
+ * emit and subscribe on this map makes tsc reject an emitter whose payload
+ * no longer matches what the subscribers read. Events missing from the map
+ * carry unknown. The keys come from EVENT_NAMES, so renaming an event's
+ * string cannot silently drop it from the map.
+ *
+ * @typedef {Record<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED, import('@game/state/game-state').AchievementUnlockedEvent>
+ *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>} EventPayloads
  */
+
+/**
+ * @template {string} K
+ * @typedef {K extends keyof EventPayloads ? EventPayloads[K] : unknown} EventPayload
+ */
+
+/**
+ * @template {string} K
+ * @typedef {(data: EventPayload<K>) => void} EventCallback
+ */
+
+// The payload stays optional, so tsc catches a mapped event sent with the
+// wrong shape but not one sent with none. Requiring it takes a rest-tuple
+// signature that the coordinator's (...args) wrappers don't accept.
+/** @typedef {<K extends string>(eventName: K, data?: EventPayload<K>) => void} EmitFn */
+/** @typedef {<K extends string>(eventName: K, callback: EventCallback<K>) => void} SubscribeFn */
+
+// The bus stores every event's callbacks in one table, so it forgets which
+// payload each takes; the generic subscribe and emit signatures keep each
+// name paired with its own payload.
+/** @typedef {(data: unknown) => void} StoredCallback */
 
 /**
  * EventSystemManager - Bridges imperative game state with React's declarative rendering
@@ -20,7 +47,7 @@ export class EventSystemManager {
   constructor() {
     // Supports multiple UI components subscribing to same state changes
     // Built dynamically from EVENT_NAMES so new events only need to be added in constants.js
-    /** @type {Record<string, EventCallback[]>} */
+    /** @type {Record<string, StoredCallback[]>} */
     this.subscribers = {};
     for (const eventName of Object.values(EVENT_NAMES)) {
       this.subscribers[eventName] = [];
@@ -30,7 +57,8 @@ export class EventSystemManager {
   /**
    * Subscribe to state change events for Bridge Pattern integration
    *
-   * @param {string} eventType - Event type to subscribe to:
+   * @template {string} K
+   * @param {K} eventType - Event type to subscribe to:
    *   - creditsChanged: (number) - Player's current credits
    *   - debtChanged: (number) - Player's current debt
    *   - fuelChanged: (number) - Ship fuel percentage (0-100)
@@ -52,7 +80,7 @@ export class EventSystemManager {
    *   - karmaChanged: (number) - Player karma value for reputation and encounter outcomes
    *   - intelligenceChanged: (Object) - Information broker intelligence database
    *   - currentSystemChanged: (number) - Current system ID (alias for locationChanged)
-   * @param {EventCallback} callback - Function to call when event occurs, receives event data as parameter
+   * @param {EventCallback<K>} callback - Function to call when event occurs, receives event data as parameter
    */
   subscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
@@ -60,21 +88,24 @@ export class EventSystemManager {
       return;
     }
 
-    this.subscribers[eventType].push(callback);
+    this.subscribers[eventType].push(/** @type {StoredCallback} */ (callback));
   }
 
   /**
    * Unsubscribe from state change events
    *
-   * @param {string} eventType - Event type to unsubscribe from
-   * @param {EventCallback} callback - Callback function to remove
+   * @template {string} K
+   * @param {K} eventType - Event type to unsubscribe from
+   * @param {EventCallback<K>} callback - Callback function to remove
    */
   unsubscribe(eventType, callback) {
     if (!this.subscribers[eventType]) {
       return;
     }
 
-    const index = this.subscribers[eventType].indexOf(callback);
+    const index = this.subscribers[eventType].indexOf(
+      /** @type {StoredCallback} */ (callback)
+    );
     if (index > -1) {
       this.subscribers[eventType].splice(index, 1);
     }
@@ -83,8 +114,9 @@ export class EventSystemManager {
   /**
    * Emit event to all registered subscribers
    *
-   * @param {string} eventType - Event type to emit
-   * @param {unknown} [data] - Event data to pass to subscribers
+   * @template {string} K
+   * @param {K} eventType - Event type to emit
+   * @param {EventPayload<K>} [data] - Event data to pass to subscribers
    */
   emit(eventType, data) {
     if (!this.subscribers[eventType]) {
@@ -106,7 +138,7 @@ export class EventSystemManager {
   /**
    * Get subscribers object for testing purposes
    *
-   * @returns {Record<string, EventCallback[]>} The subscribers object
+   * @returns {Record<string, StoredCallback[]>} The subscribers object
    */
   getSubscribers() {
     return this.subscribers;

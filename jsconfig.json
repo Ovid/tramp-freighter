@@ -2,8 +2,9 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
-    "strictNullChecks": true,
-    "noImplicitAny": true,
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "noEmit": true,
     "skipLibCheck": true,
     "maxNodeModuleJsDepth": 0,

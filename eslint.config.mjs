@@ -187,6 +187,25 @@ export default [
         'error',
         { nav: ['navigation'], ul: ['list'], ol: ['list'] },
       ],
+      // Bug-class locks: none of these has a violation in src/, so each
+      // only stops a new one. == stays allowed against null, which also
+      // matches undefined.
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'react/jsx-key': 'error',
+      'array-callback-return': 'error',
+      'no-constant-binary-expression': 'error',
+      'no-self-compare': 'error',
+      'no-unmodified-loop-condition': 'error',
+      'no-unreachable-loop': 'error',
+      'no-promise-executor-return': 'error',
+      'no-unused-expressions': 'error',
+      'default-case-last': 'error',
+      'prefer-object-has-own': 'error',
+      'react/no-unstable-nested-components': 'error',
+      'react/jsx-no-constructed-context-values': 'error',
+      // Reassigning a parameter hides the caller's value; mutating its
+      // properties stays allowed, because managers update state in place.
+      'no-param-reassign': ['error', { props: false }],
     },
   },
 
