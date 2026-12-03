@@ -152,7 +152,7 @@ export const LUCKY_LIU_DIALOGUE = {
     choices: [
       {
         text: 'When do you know the moment is right?',
-        next: 'greeting',
+        next: 'right_moment',
         repGain: 2,
       },
       {
@@ -164,6 +164,16 @@ export const LUCKY_LIU_DIALOGUE = {
         text: 'Sounds like a good way to go broke.',
         next: 'greeting',
         repGain: -1,
+      },
+    ],
+  },
+
+  right_moment: {
+    text: "Ha! Nobody rings a bell, kid. You read it. Count what you know, guess what they know, and watch who's sweating. When the odds are good and nobody else has noticed yet - that's your moment. If everybody's already talking about it, you're late to the table.",
+    choices: [
+      {
+        text: 'Be early, or stay out.',
+        next: 'greeting',
       },
     ],
   },
