@@ -121,6 +121,10 @@ export function useEncounterOrchestration(
           currentEncounter.encounter,
           'evasive'
         );
+        if ('refused' in outcome) {
+          notificationCtx?.showError(outcome.reason);
+          return;
+        }
         const applied = handleApplyOutcome(outcome);
         if (outcome.success) {
           const displayOutcome = transformOutcomeForDisplay(

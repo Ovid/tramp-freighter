@@ -39,6 +39,7 @@ export function RepairPanel({ onClose }) {
   // change has to re-render the panel
   useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // Subscribed only to re-render free repair tiers when rep changes
   useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const {
@@ -342,6 +343,9 @@ export function RepairPanel({ onClose }) {
             <p className="emergency-warning">
               Jury-rig repairs to minimum flight condition. Takes{' '}
               {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days per system.
+              {/* The delay lowers passenger satisfaction, and their fare */}
+              {missions?.active.some((job) => job.type === 'passenger') &&
+                ' Your passengers will be upset by the delay (lower fare).'}
             </p>
             {patchableSystems.map((sys) => (
               <button

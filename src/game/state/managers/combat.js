@@ -1,4 +1,5 @@
 import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import {
@@ -34,13 +35,40 @@ export class CombatManager extends BaseManager {
   _roller;
 
   /**
+   * Returns whether the player can take `choice`, and why not. A dump that
+   * jettisons nothing would be a guaranteed escape that costs only fuel.
+   *
+   * @param {string} choice - Combat choice
+   * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
+   */
+  validateCombatChoice(choice) {
+    const { CARGO_LOSS_PERCENT } = COMBAT_CONFIG.DUMP_CARGO;
+    const wouldJettison = this.capabilities
+      .getShipCargo()
+      .some((stack) => percentLossUnits(stack.qty, CARGO_LOSS_PERCENT) > 0);
+    if (choice === 'dump_cargo' && !wouldJettison) {
+      return { valid: false, reason: 'Nothing in the hold to jettison' };
+    }
+    return { valid: true, reason: null };
+  }
+
+  /**
    * Resolve a combat choice and return the outcome
    *
    * @param {PirateEncounter} encounter
    * @param {string} choice - Combat choice ('evasive', 'return_fire', 'dump_cargo', 'distress_call')
-   * @returns {ResolvedOutcome}
+   * @returns {ResolvedOutcome | import('@game/state/game-state').RefusedOutcome}
+   *   The outcome, or { refused: true, reason } when the check refuses
+   *   `choice`, with nothing changed
    */
   resolveCombatChoice(encounter, choice) {
+    const validation = this.validateCombatChoice(choice);
+    if (!validation.valid) {
+      return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
+        refused: true,
+        reason: validation.reason,
+      });
+    }
     const stateView = this._buildStateView();
 
     const rng = this._nextRoll();

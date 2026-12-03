@@ -31,6 +31,11 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
   const { hull, engine, lifeSupport } =
     useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  // The delay lowers passenger satisfaction, and with it their fare
+  const passengersAboard = missions?.active.some(
+    (job) => job.type === 'passenger'
+  );
   const game = useGame();
   /** @param {string} choice */
   const checkChoice = (choice) =>
@@ -274,6 +279,12 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
                           days
                         </span>
                       </div>
+                      {passengersAboard && (
+                        <div className="delay-display">
+                          <span className="delay-label">Passengers:</span>
+                          <span className="delay-value">Lower fare</span>
+                        </div>
+                      )}
                       {!callForHelpCheck.valid && (
                         <div className="insufficient-funds">
                           <span className="error-text">

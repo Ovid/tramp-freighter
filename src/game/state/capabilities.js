@@ -68,6 +68,7 @@
  * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getShipEngine
  * @property {function(): number} getKarma
+ * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *

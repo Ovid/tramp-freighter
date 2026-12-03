@@ -148,7 +148,7 @@ export class DangerManager extends BaseManager {
       ILLEGAL_CARGO_PIRATE_MULTIPLIER,
       FACTION_REPUTATION_SCALES: {
         OUTLAW_PIRATE_REDUCTION_SCALE,
-        AUTHORITY_PIRATE_INCREASE_SCALE,
+        AUTHORITY_PIRATE_REDUCTION_SCALE,
       },
     } = DANGER_CONFIG;
 
@@ -180,7 +180,7 @@ export class DangerManager extends BaseManager {
     probability *= outlawModifier;
 
     const authorityModifier =
-      1 + (authorityRep / 100) * AUTHORITY_PIRATE_INCREASE_SCALE;
+      1 + (authorityRep / 100) * AUTHORITY_PIRATE_REDUCTION_SCALE;
     probability *= authorityModifier;
 
     if (this.hasIllegalMissionCargo(gameState.ship.cargo)) {

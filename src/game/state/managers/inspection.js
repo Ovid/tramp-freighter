@@ -59,7 +59,8 @@ export class InspectionManager extends BaseManager {
       this.capabilities.getCurrentSystem(),
       'inspection'
     );
-    const seededRng = new SeededRandom(seed).next();
+    const rolls = new SeededRandom(seed);
+    const seededRng = rolls.next();
 
     let result;
     switch (choice) {
@@ -68,7 +69,7 @@ export class InspectionManager extends BaseManager {
         this.capabilities.incrementDangerFlag('inspectionsPassed');
         break;
       case 'bribe':
-        result = this.resolveInspectionBribe(seededRng);
+        result = this.resolveInspectionBribe(seededRng, rolls.next());
         this.capabilities.incrementDangerFlag('inspectionsBribed');
         break;
       case 'flee':
@@ -89,13 +90,17 @@ export class InspectionManager extends BaseManager {
    * and imposing fines. Hidden cargo may be discovered based on security level.
    *
    * @param {number} rng - Random number (0-1) for hidden cargo discovery
+   * @param {{cooperated?: boolean}} [options] - cooperated is false when the
+   *   inspection follows a failed bribe, which earns no goodwill
    * @returns Inspection outcome
    */
-  resolveInspectionCooperate(rng) {
+  resolveInspectionCooperate(rng, { cooperated = true } = {}) {
     let totalFine = 0;
     let restrictedGoodsConfiscated = false;
     let hiddenCargoConfiscated = false;
-    let authorityRepChange = INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN;
+    let authorityRepChange = cooperated
+      ? INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN
+      : 0;
     let outlawRepChange = 0;
 
     const currentSystem = this.capabilities.getCurrentSystem() || 0;
@@ -167,7 +172,8 @@ export class InspectionManager extends BaseManager {
 
     /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: Record<string, number>}, description: string}} */
     const outcome = {
-      success: true,
+      // A fine and confiscation are a bad result, whatever the choice
+      success: !(restrictedGoodsConfiscated || hiddenCargoConfiscated),
       costs: {
         credits: totalFine,
         isFine: totalFine > 0,
@@ -197,43 +203,48 @@ export class InspectionManager extends BaseManager {
    * Resolve bribery inspection choice
    *
    * Success rate: 60% base chance
-   * Success: Pay bribe cost, avoid confiscation
-   * Failure: Pay bribe cost + additional fine, confiscate goods
+   * Success: Pay bribe cost, avoid the inspection
+   * Failure: Pay bribe cost + additional fine, then the full inspection
+   *   proceeds, with its own fines and confiscation
    *
    * @param {number} rng - Random number (0-1) for bribery success
+   * @param {number} inspectionRoll - Random number (0-1) for hidden cargo
+   *   discovery when the bribe fails; a separate draw, since `rng` is
+   *   already known to be high
    * @returns Inspection outcome
    */
-  resolveInspectionBribe(rng) {
+  resolveInspectionBribe(rng, inspectionRoll) {
     const success = rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE;
-
-    const totalCost = success
-      ? INSPECTION_CONFIG.BRIBE.COST
-      : bribeFailureCredits();
-    let description = 'Attempted to bribe customs inspector.';
+    const bribeRep = INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY;
 
     if (success) {
-      description =
-        'The inspector pockets your credits and waves you through. You doubt this stays off the books.';
-    } else {
-      description =
-        'Bribery attempt failed. Inspector imposed additional penalties.';
+      return {
+        success,
+        costs: { credits: INSPECTION_CONFIG.BRIBE.COST },
+        rewards: { factionRep: { authorities: bribeRep } },
+        description:
+          'The inspector pockets your credits and waves you through. You doubt this stays off the books.',
+      };
     }
 
-    /** @type {{credits: number, isFine?: boolean}} */
-    const costs = { credits: totalCost };
-    if (!success) {
-      costs.isFine = true;
-    }
-
+    const inspection = this.resolveInspectionCooperate(inspectionRoll, {
+      cooperated: false,
+    });
     return {
       success,
-      costs,
+      costs: {
+        ...inspection.costs,
+        credits: bribeFailureCredits() + inspection.costs.credits,
+        isFine: true,
+      },
       rewards: {
         factionRep: {
-          authorities: INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY,
+          ...inspection.rewards.factionRep,
+          authorities: bribeRep + inspection.rewards.factionRep.authorities,
         },
       },
-      description,
+      // The clean-cargo text approves of a player who just tried a bribe
+      description: `The inspector refuses your credits, fines you for the attempt, and orders a full inspection. ${inspection.success ? 'It turns up nothing else.' : inspection.description}`,
     };
   }
 
@@ -247,7 +258,8 @@ export class InspectionManager extends BaseManager {
    */
   resolveInspectionFlee() {
     return {
-      success: false,
+      // The escape always works; its costs are what the preview promised
+      success: true,
       costs: {
         fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
         hull: INSPECTION_CONFIG.FLEE.HULL_COST,

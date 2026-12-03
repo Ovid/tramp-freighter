@@ -366,7 +366,7 @@ export const WHISPER_DIALOGUE = {
   },
 
   what_draws_them: {
-    text: `They read manifests: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And a discreet delivery in your hold... they always seem to know. A good sensor array helps; you see them before they see you. Of course, those who run with outlaws find the lanes friendlier.`,
+    text: `They read manifests: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And a discreet delivery in your hold... they always seem to know. A good sensor array helps; you see them before they see you. Run with outlaws and the lanes turn friendlier; earn the authorities' trust and their patrols stay close.`,
     choices: [
       {
         text: 'Then I know what to watch for.',

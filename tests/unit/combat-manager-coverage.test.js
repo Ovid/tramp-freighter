@@ -21,7 +21,7 @@ describe('CombatManager coverage', () => {
     ship: {
       quirks: [],
       upgrades: [],
-      cargo: [],
+      cargo: [{ good: 'grain', qty: 10, buyPrice: 100 }],
       ...overrides.ship,
     },
   });
@@ -37,6 +37,7 @@ describe('CombatManager coverage', () => {
       getShipUpgrades: () => state.ship.upgrades,
       getShipEngine: () => state.ship.engine,
       getKarma: () => state.player.karma,
+      getShipCargo: () => state.ship.cargo,
       incrementDangerFlag: vi.fn(),
       emit: vi.fn(),
       markDirty: vi.fn(),
@@ -46,6 +47,36 @@ describe('CombatManager coverage', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe('validateCombatChoice', () => {
+    it('refuses Dump Cargo with nothing in the hold', () => {
+      manager = new CombatManager({ ...capabilities, getShipCargo: () => [] });
+      expect(manager.validateCombatChoice('dump_cargo')).toEqual({
+        valid: false,
+        reason: 'Nothing in the hold to jettison',
+      });
+      expect(
+        manager.resolveCombatChoice({ strengthModifier: 0 }, 'dump_cargo')
+      ).toEqual({ refused: true, reason: 'Nothing in the hold to jettison' });
+      expect(capabilities.incrementDangerFlag).not.toHaveBeenCalled();
+    });
+
+    it('refuses Dump Cargo when the dump would take nothing', () => {
+      // Half of a single unit rounds down to nothing jettisoned
+      manager = new CombatManager({
+        ...capabilities,
+        getShipCargo: () => [{ good: 'grain', qty: 1, buyPrice: 100 }],
+      });
+      expect(manager.validateCombatChoice('dump_cargo').valid).toBe(false);
+    });
+
+    it('allows Dump Cargo with cargo aboard', () => {
+      expect(manager.validateCombatChoice('dump_cargo')).toEqual({
+        valid: true,
+        reason: null,
+      });
+    });
   });
 
   describe('resolveDumpCargo', () => {

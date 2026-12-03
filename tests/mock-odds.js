@@ -10,8 +10,11 @@ export function realOddsGetters({
   quirks = [],
   upgrades = [],
   karma = 0,
+  // Something in the hold, so Dump Cargo is on unless a test empties it
+  cargo = [{ good: 'grain', qty: 10, buyPrice: 100 }],
 } = {}) {
   const shared = {
+    getShipCargo: () => cargo,
     getKarma: () => karma,
     getShipQuirks: () => quirks,
     getShipUpgrades: () => upgrades,
@@ -22,6 +25,7 @@ export function realOddsGetters({
   return {
     getCombatOdds: (encounter) => combat.getCombatOdds(encounter),
     getCombatHullDamage: () => combat.getCombatHullDamage(),
+    validateCombatChoice: (choice) => combat.validateCombatChoice(choice),
     getNegotiationOdds: () => negotiation.getNegotiationOdds(),
   };
 }

@@ -96,7 +96,7 @@ describe('InspectionManager', () => {
   });
 
   describe('cooperate', () => {
-    it('returns success: true always', () => {
+    it('returns success: true with nothing to find', () => {
       const state = gsm.state;
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
@@ -106,7 +106,7 @@ describe('InspectionManager', () => {
       expect(outcome.success).toBe(true);
     });
 
-    it('returns success: true even with restricted goods', () => {
+    it('returns success: false when goods are fined and confiscated', () => {
       const state = gsm.state;
       // System 0 (Sol) is safe zone; 'electronics' is restricted in safe zones
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
@@ -114,7 +114,7 @@ describe('InspectionManager', () => {
 
       const outcome = gsm.resolveInspection('cooperate', state);
 
-      expect(outcome.success).toBe(true);
+      expect(outcome.success).toBe(false);
     });
 
     it('charges no fine when no restricted goods and no hidden cargo', () => {
@@ -362,6 +362,47 @@ describe('InspectionManager', () => {
       expect(outcome.costs.isFine).toBeUndefined();
     });
 
+    it('a failed bribe goes on to the full inspection the preview promises', () => {
+      const state = gsm.state;
+      // Electronics are restricted at Sol, a safe-zone core system
+      state.player.currentSystem = 0;
+      state.ship.cargo = [{ good: 'electronics', qty: 50, buyPrice: 100 }];
+      state.ship.hiddenCargo = [];
+      state.player.daysElapsed = findDayForRng(
+        0,
+        (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
+      );
+
+      const outcome = gsm.resolveInspection('bribe', state);
+
+      expect(outcome.success).toBe(false);
+      expect(outcome.costs.restrictedGoodsConfiscated).toBe(true);
+      expect(outcome.costs.credits).toBe(
+        INSPECTION_CONFIG.BRIBE.COST +
+          INSPECTION_CONFIG.BRIBE.FAILURE_ADDITIONAL_FINE +
+          INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
+      );
+      // No credit for cooperating: the player tried to bribe instead
+      expect(outcome.rewards.factionRep.authorities).toBe(
+        INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY +
+          INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
+      );
+    });
+
+    it('a failed bribe with clean cargo does not end on approval', () => {
+      const state = gsm.state;
+      state.ship.cargo = [];
+      state.ship.hiddenCargo = [];
+      state.player.daysElapsed = findDayForRng(
+        state.player.currentSystem,
+        (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
+      );
+
+      const outcome = gsm.resolveInspection('bribe', state);
+
+      expect(outcome.description).not.toMatch(/approvingly/);
+    });
+
     it('always penalizes authority rep by -10', () => {
       const state = gsm.state;
 
@@ -388,12 +429,12 @@ describe('InspectionManager', () => {
   });
 
   describe('flee', () => {
-    it('returns success: false', () => {
+    it('returns success: true, since fleeing always gets away', () => {
       const state = gsm.state;
 
       const outcome = gsm.resolveInspection('flee', state);
 
-      expect(outcome.success).toBe(false);
+      expect(outcome.success).toBe(true);
     });
 
     it('applies fuel and hull costs for emergency burn', () => {

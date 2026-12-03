@@ -17,6 +17,11 @@ describe('NPC advice facts', () => {
     expect(WHISPER_DIALOGUE.what_draws_them.text).toMatch(/sensor/i);
   });
 
+  it('Whisper says authority standing lowers pirate odds', () => {
+    // AUTHORITY_PIRATE_REDUCTION_SCALE: patrols look out for trusted captains
+    expect(WHISPER_DIALOGUE.what_draws_them.text).toMatch(/authorit/i);
+  });
+
   it('Zara warns that a flooded market stays at the price floor', () => {
     // Recovery shrinks the surplus 5% a day, but getLocalModifier clamps
     // the price at LOCAL_MODIFIER_MIN, so a big glut shows no recovery

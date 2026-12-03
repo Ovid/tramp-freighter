@@ -85,7 +85,7 @@ This implementation plan breaks down the Danger System into incremental tasks th
     - Apply cargo value modifiers (1.2x at ₡5,000, 1.5x at ₡10,000)
     - Apply engine condition modifier (1.1x below 50%)
     - Apply advanced sensors modifier (0.8x)
-    - Apply faction reputation modifier (outlaw rep reduces chance, authority rep increases chance)
+    - Apply faction reputation modifier (outlaw and authority rep both reduce chance)
     - Clamp final probability to [0, 1]
     - _Requirements: 2.7, 2.8, 2.9, 2.10, 8.8_
 

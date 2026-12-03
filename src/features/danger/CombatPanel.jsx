@@ -57,6 +57,8 @@ export function CombatPanel({
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  // Reads the hold, so the cargo subscription above keeps it current
+  const dumpCheck = game.validateCombatChoice('dump_cargo');
   const jobsLostToDump = jobsFailedByPercentLoss(
     cargo,
     missions?.active,
@@ -334,6 +336,7 @@ export function CombatPanel({
             {/* Dump Cargo Option */}
             <button
               className={`combat-option ${selectedOption === 'dump_cargo' ? 'selected' : ''}`}
+              disabled={!dumpCheck.valid}
               onClick={() => handleOptionSelect('dump_cargo')}
             >
               <div className="option-header">
@@ -376,6 +379,9 @@ export function CombatPanel({
                   </div>
                 )}
               </div>
+              {!dumpCheck.valid && (
+                <div className="option-disabled-reason">{dumpCheck.reason}</div>
+              )}
             </button>
 
             {/* Distress Call Option */}

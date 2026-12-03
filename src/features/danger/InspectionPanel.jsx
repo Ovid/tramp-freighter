@@ -16,7 +16,25 @@ import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { getReputationClass, getReputationTier } from './dangerDisplayUtils';
-import { calculateInspectionAnalysis } from './inspectionUtils.js';
+import {
+  calculateInspectionAnalysis,
+  isGoodRestrictedInZone,
+} from './inspectionUtils.js';
+
+/**
+ * Titles of the jobs whose cargo is among `stacks`, since losing it fails
+ * the job
+ *
+ * @param {import('@game/state/game-state').CargoStack[]} stacks
+ * @param {import('@game/state/game-state').Mission[]|undefined} activeJobs
+ * @returns {string[]}
+ */
+function jobsCarriedIn(stacks, activeJobs) {
+  const ids = new Set(stacks.map((stack) => stack.missionId).filter(Boolean));
+  return (activeJobs ?? [])
+    .filter((job) => ids.has(job.id))
+    .map((job) => job.title);
+}
 
 /**
  * InspectionPanel - React component for customs inspection resolution
@@ -44,6 +62,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone from the single source of truth
   const dangerZone = game.getDangerZone(currentSystem);
@@ -60,6 +79,26 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
       ),
     [cargo, currentSystem, dangerZone, quirks, upgrades]
   );
+
+  const jobsLostToConfiscation = jobsCarriedIn(
+    (cargo ?? []).filter((stack) =>
+      isGoodRestrictedInZone(stack.good, dangerZone, currentSystem, stack)
+    ),
+    missions?.active
+  );
+  const jobsLostIfHiddenFound = jobsCarriedIn(
+    hiddenCargo ?? [],
+    missions?.active
+  );
+
+  // Finding hidden cargo fails the inspection too, so it rules out a
+  // guaranteed success just as restricted goods do
+  let cooperateLabel = 'Guaranteed Success';
+  if (inspectionAnalysis.restrictedItems.length > 0) {
+    cooperateLabel = 'Compliance — fines apply for restricted goods';
+  } else if (hiddenCargo?.length) {
+    cooperateLabel = 'Compliance — hidden cargo may be found';
+  }
 
   // Determine inspection severity for display
   const severity = inspection.severity || 'routine';
@@ -223,11 +262,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="guaranteed-outcome">
                   <span className="outcome-label">Outcome:</span>
                   <span
-                    className={`outcome-value ${inspectionAnalysis.restrictedItems.length > 0 ? 'warning' : 'guaranteed'}`}
+                    className={`outcome-value ${cooperateLabel === 'Guaranteed Success' ? 'guaranteed' : 'warning'}`}
                   >
-                    {inspectionAnalysis.restrictedItems.length > 0
-                      ? 'Compliance — fines apply for restricted goods'
-                      : 'Guaranteed Success'}
+                    {cooperateLabel}
                   </span>
                 </div>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
@@ -271,7 +308,15 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                       {
                         INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
                       }{' '}
-                      authority reputation
+                      authority reputation, goods confiscated
+                    </span>
+                  </div>
+                )}
+                {jobsLostToConfiscation.length > 0 && (
+                  <div className="outcome penalty">
+                    <span className="outcome-label">Jobs failed:</span>
+                    <span className="outcome-text">
+                      {jobsLostToConfiscation.join(', ')}
                     </span>
                   </div>
                 )}
@@ -289,7 +334,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                         INSPECTION_CONFIG.REPUTATION_PENALTIES
                           .SMUGGLING_OUTLAW_BONUS
                       }{' '}
-                      outlaw reputation
+                      outlaw reputation, hidden cargo confiscated
+                      {jobsLostIfHiddenFound.length > 0 &&
+                        `, jobs failed: ${jobsLostIfHiddenFound.join(', ')}`}
                     </span>
                   </div>
                 )}
@@ -341,9 +388,10 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome failure">
                   <span className="outcome-label">Failure:</span>
                   <span className="outcome-text">
-                    Pay {formatCredits(bribeFailureCredits())}, full inspection
-                    proceeds, {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY}{' '}
-                    authority reputation
+                    Pay {formatCredits(bribeFailureCredits())}, then a full
+                    inspection, with Cooperate&apos;s fines and confiscation,{' '}
+                    {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
+                    reputation
                   </span>
                 </div>
               </div>

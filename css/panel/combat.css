@@ -303,6 +303,22 @@
   background-color: rgba(0, 0, 0, 0.4);
 }
 
+.combat-option:disabled,
+.combat-option:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Also used by the pirate encounter panel's Negotiate option */
+.option-disabled-reason {
+  margin-top: 10px;
+  color: #ff6b6b;
+  font-weight: bold;
+  text-align: center;
+}
+
 .combat-option.selected {
   border-color: #00ff88;
   background-color: rgba(0, 255, 136, 0.1);

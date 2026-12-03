@@ -46,6 +46,16 @@ export function DistressCallPanel({
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  // Any delay lowers passenger satisfaction, and with it their fare
+  const passengerDelayWarning = missions?.active.some(
+    (job) => job.type === 'passenger'
+  ) && (
+    <div className="cost-item">
+      <span className="cost-label">Passengers:</span>
+      <span className="cost-value">Lower fare</span>
+    </div>
+  );
 
   // Fuel and life support above drive the re-render this check needs
   const respondCheck = useGame().validateDistressChoice('respond');
@@ -243,6 +253,7 @@ export function DistressCallPanel({
                       +{DISTRESS_CONFIG.RESPOND.DAYS_COST} days
                     </span>
                   </div>
+                  {passengerDelayWarning}
                   <div className="cost-item">
                     <span className="cost-label">Fuel Consumption:</span>
                     <span className="cost-value">
@@ -346,6 +357,7 @@ export function DistressCallPanel({
                       +{DISTRESS_CONFIG.LOOT.DAYS_COST} day
                     </span>
                   </div>
+                  {passengerDelayWarning}
                   <div className="cost-item">
                     <span className="cost-label">Karma:</span>
                     <span className="cost-value negative">
