@@ -471,8 +471,8 @@ The key **cannot** be worked out from what `OutcomePanel` receives today
   player can't pay, `accept_demand` either seizes a passenger
   (`costs.kidnappedPassengerId`) or damages a ship system
   (`costs.hull | engine | lifeSupport`), and both have `success: false`. A
-  `cooperate` inspection is always `success: true`, whether or not there was a
-  fine (`costs.isFine`).
+  `cooperate` inspection is `success: false` when goods are confiscated, but
+  pick its image by the fine (`costs.isFine`), not by `success`.
 
 `transformOutcomeForDisplay` (`src/features/danger/transformOutcome.js`) has
 the raw outcome, so it computes an **`outcomeKey`** (or `null` for the
