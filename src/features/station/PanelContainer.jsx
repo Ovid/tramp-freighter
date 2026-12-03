@@ -73,7 +73,8 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
       case 'ship-status':
         return <ShipStatusPanel onClose={onClose} />;
       case 'dialogue':
-        return npcId ? <DialoguePanel npcId={npcId} onClose={onClose} /> : null;
+        if (!npcId) throw new Error('Dialogue panel opened with no NPC');
+        return <DialoguePanel npcId={npcId} onClose={onClose} />;
       case 'mission-board':
         return <MissionBoardPanel onClose={onClose} />;
       case 'finance':

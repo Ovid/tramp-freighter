@@ -693,7 +693,8 @@ export function DevAdminPanel({ onClose }) {
         {selectedNpcId &&
           (() => {
             const npc = ALL_NPCS.find((n) => n.id === selectedNpcId);
-            if (!npc) return null;
+            // The select lists only ALL_NPCS, so a miss is a bug
+            if (!npc) throw new Error(`Unknown NPC ${selectedNpcId}`);
             const rep = parseInt(npcRepInputs[selectedNpcId]) || 0;
             const tierName =
               Object.values(REPUTATION_TIERS).find(

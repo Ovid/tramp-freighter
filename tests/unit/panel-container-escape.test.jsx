@@ -98,3 +98,18 @@ function StationMenuStandIn({ onUndock }) {
     </div>
   );
 }
+
+describe('PanelContainer dialogue', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  // Every opener passes an NPC; rendering nothing would hide that bug
+  it('names the fault when opened with no NPC', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() =>
+      render(<PanelContainer activePanel="dialogue" onClose={vi.fn()} />)
+    ).toThrow('Dialogue panel opened with no NPC');
+  });
+});

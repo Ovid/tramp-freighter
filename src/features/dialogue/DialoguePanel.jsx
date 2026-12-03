@@ -110,7 +110,8 @@ export function DialoguePanel({ npcId, onClose }) {
   // The node can't change while the modal is open, so choiceIndex stays valid
   /** @param {ReturnType<typeof import('@features/cargo-storage/cargoStorageUtils.js').buildSelections>} selections */
   const handlePickerConfirm = (selections) => {
-    if (!picker) return;
+    // The picker, and so this handler, renders only while picker is set
+    if (!picker) throw new Error('Picker confirmed with no picker open');
     const result = selectChoice(npcId, picker.choiceIndex, {
       selections,
     });
@@ -119,8 +120,11 @@ export function DialoguePanel({ npcId, onClose }) {
       return;
     }
     // Picker operations always report a message; the result type is shared
-    // with plain choices, which have none, and blank renders as nothing
-    notificationCtx?.showSuccess(result.message ?? '');
+    // with plain choices, which have none
+    if (result.message === undefined) {
+      throw new Error(`Picker choice for ${npcId} reported no message`);
+    }
+    notificationCtx?.showSuccess(result.message);
     setPicker(null);
   };
 
