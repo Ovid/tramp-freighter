@@ -1088,3 +1088,50 @@ not. Neither document covers the desktop scale (`--z-modal`, `--z-panel`,
 Possible fix: correct the plan's table, or point it at the design document.
 
 Found during rethink on the z-index check in `scratch/linting-research.md`.
+
+## Turn on `noUncheckedIndexedAccess`
+
+`jsconfig.json` leaves `noUncheckedIndexedAccess` off. Turning it on gave
+177 errors on 2026-12-03. JS with JSDoc has no `!` operator, so each `arr[i]`
+in a counted loop needs a guard or a cast; the work is a branch of its own.
+
+Found during `docs/plans/2026-12-03-linting-design.md`.
+
+## Typecheck `tests/`
+
+`jsconfig.json` includes only `src`. Adding `tests/` under the current
+settings gave 12,246 errors in 569 of 645 files on 2026-12-03. With
+`noImplicitAny` and `strictNullChecks` off for tests there were still 1,722,
+mostly TS2345 and TS2339.
+
+Found during `docs/plans/2026-12-03-linting-design.md`.
+
+## Moderate ESLint rules not yet enabled
+
+Three rules were left off the linting branch. Hits counted on 2026-12-03,
+before that branch; line numbers may have moved since:
+
+- `no-implicit-coercion`: 8 (`App.jsx:118`, `App.jsx:284`,
+  `ActiveMissions.jsx:120`, `event-conditions.js:64`, `game-npcs.js:38`,
+  `achievements.js:98`, `negotiation.js:361`, `state-validators.js:45`)
+- `no-shadow`: 3 (`App.jsx:297`, `game-animation.js:685`,
+  `useFocusTrap.js:42`)
+- `consistent-return`: 14, mostly `useEffect` cleanups that return a
+  function on one path only. Noisy; probably skip.
+
+Found during `docs/plans/2026-12-03-linting-design.md`.
+
+## A mapped event can be emitted with no payload
+
+`EmitFn` (`src/game/state/managers/event-system.js`) keeps `data` optional, so
+`emit(EVENT_NAMES.DOCKED)` with no payload passes tsc while `EventCallback`
+tells subscribers the payload is there. `AchievementToast` would queue
+`undefined` and drop the toast. No caller does this today.
+
+Possible fix: type the arguments as
+`K extends keyof EventPayloads ? [data: EventPayloads[K]] : [data?: unknown]`.
+A prototype rejected payload-less mapped emits and kept the four payload-less
+unmapped ones, but broke the 13 `(...args) => this.emit(...args)` capability
+wrappers in `game-coordinator.js` and the call at `:915`.
+
+Found during pushback on `docs/plans/2026-12-03-linting-plan.md`.
