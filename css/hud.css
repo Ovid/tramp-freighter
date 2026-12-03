@@ -771,16 +771,6 @@
 }
 
 /* Notification Styling */
-#notification-area {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 400px;
-  z-index: 300;
-  pointer-events: none;
-}
-
 .notification {
   border-radius: 5px;
   padding: 15px 20px;
@@ -834,24 +824,6 @@
     opacity: 0;
     transform: translateY(-20px);
   }
-}
-
-/* Game Menu Styling */
-#game-menu {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.95);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-#game-menu.hidden {
-  display: none;
 }
 
 /* Title Screen Styling (React Migration) */
