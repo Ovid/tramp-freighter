@@ -1187,17 +1187,3 @@ failure thresholds. Possible fix: derive the warning thresholds from
 `FAILURE_CONFIG`, so they can't drift apart again.
 
 Found while planning `docs/plans/2026-12-03-dialogue-dead-ends-design.md`.
-
-## Wei Chen never says what the bad deal was
-
-In Wei Chen's backstory (Friendly), the player can ask "What kind of bad
-deal?". It goes to `backstory_2`, the same node as "I'm sorry that happened to
-you.", so she replies "Appreciate that. Point is, learned my lesson..." and
-never names the deal. The dead-end test in
-`tests/unit/dialogue-tree-structure.test.js` misses it because the choice
-doesn't return to `greeting`. The choice is in the `backstory` node of
-`src/game/data/dialogue/wei-chen.js` (around line 240). Possible fix: give
-it its own short reply that names the deal vaguely, keeping to her later
-backstory, and offer the same choices as `backstory_2`.
-
-Found during UAT of `ovid/narrative` on 2026-12-03.

@@ -30,9 +30,24 @@ import {
  *
  * Dialogue Flow:
  * - greeting → small_talk → (boring_response | honest_work) → greeting
- * - greeting → backstory (FRIENDLY_MIN tier) → backstory_2 → greeting
+ * - greeting → backstory (FRIENDLY_MIN tier) → (backstory_2 | bad_deal) → greeting
  * - honest_work → backstory at FRIENDLY_MIN tier, honest_work_story below it
  */
+// Both ways through the story end here. Sharing the texts means their
+// repGain is paid once, whichever way the player came
+const AFTER_THE_STORY_CHOICES = [
+  {
+    text: 'Any advice for me?',
+    next: 'wei_advice',
+    repGain: 2,
+  },
+  {
+    text: 'Thanks for sharing that with me.',
+    next: 'greeting',
+    repGain: 2,
+  },
+];
+
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
 export const WEI_CHEN_DIALOGUE = {
   greeting: {
@@ -226,7 +241,7 @@ export const WEI_CHEN_DIALOGUE = {
       if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
         return "Since you asked... used to captain my own ship. The 'Lucky Strike.' Thought I was smart, taking risks others wouldn't. One bad deal with the wrong people, and... well, now I work the docks. Ship's gone, crew scattered. But I'm still here.";
       } else {
-        return "Had my own ship once. Made some bad choices, trusted wrong people. Lost everything. But that's ancient history now. Docks are good to me.";
+        return "Had my own ship once. Took a bad deal, trusted the wrong people. Lost everything. But that's ancient history now. Docks are good to me.";
       }
     },
     flags: ['chen_backstory_1'],
@@ -238,7 +253,7 @@ export const WEI_CHEN_DIALOGUE = {
       },
       {
         text: 'What kind of bad deal?',
-        next: 'backstory_2',
+        next: 'bad_deal',
         repGain: 1,
       },
       {
@@ -252,18 +267,13 @@ export const WEI_CHEN_DIALOGUE = {
   backstory_2: {
     text: "Appreciate that. Point is, learned my lesson. These days I help other captains avoid the same mistakes. See a lot of young hotshots come through here, think they know everything. Try to give them good advice when they'll listen.",
     flags: ['chen_backstory_2'],
-    choices: [
-      {
-        text: 'Any advice for me?',
-        next: 'wei_advice',
-        repGain: 2,
-      },
-      {
-        text: 'Thanks for sharing that with me.',
-        next: 'greeting',
-        repGain: 2,
-      },
-    ],
+    choices: AFTER_THE_STORY_CHOICES,
+  },
+
+  bad_deal: {
+    text: "That deal? Cargo run for a broker who swore the papers were clean. They weren't. Customs impounded the ship, and the broker vanished with everything I'd put up. Point is, learned my lesson. These days I help other captains avoid the same mistakes.",
+    flags: ['chen_backstory_2'],
+    choices: AFTER_THE_STORY_CHOICES,
   },
 
   wei_advice: {

@@ -109,6 +109,30 @@ describe('Dialogue Tree Structure', () => {
       );
     });
 
+    it('mentions the deal the player then asks about, at every tier', () => {
+      for (const rep of [
+        REPUTATION_BOUNDS.FRIENDLY_MIN,
+        REPUTATION_BOUNDS.TRUSTED_MIN,
+      ]) {
+        expect(WEI_CHEN_DIALOGUE.backstory.text(rep)).toMatch(/deal/i);
+      }
+    });
+
+    it('answers "What kind of bad deal?" before carrying on the story', () => {
+      // Sharing a node with "I'm sorry that happened to you." meant the
+      // question got "Appreciate that." and no answer
+      const ask = WEI_CHEN_DIALOGUE.backstory.choices.find(
+        (c) => c.text === 'What kind of bad deal?'
+      );
+      expect(ask.next).not.toBe('backstory_2');
+
+      const answer = WEI_CHEN_DIALOGUE[ask.next];
+      expect(answer.text).toMatch(/deal/i);
+      expect(answer.choices.map((c) => c.text)).toEqual(
+        WEI_CHEN_DIALOGUE.backstory_2.choices.map((c) => c.text)
+      );
+    });
+
     it('should have all required dialogue nodes', () => {
       const requiredNodes = [
         'greeting',
