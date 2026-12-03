@@ -344,17 +344,15 @@ export class NegotiationManager extends BaseManager {
    * @param {SeededRandom} [rng] - Seeded RNG instance (created internally if not provided)
    * @returns {ResolvedOutcome} Kidnap or damage costs
    */
-  resolveCannotPayPirates(rng) {
-    if (!rng) {
-      rng = new SeededRandom(
-        buildEncounterSeed(
-          this.capabilities.getDaysElapsed(),
-          this.capabilities.getCurrentSystem(),
-          'negotiation_payment'
-        )
-      );
-    }
-
+  resolveCannotPayPirates(
+    rng = new SeededRandom(
+      buildEncounterSeed(
+        this.capabilities.getDaysElapsed(),
+        this.capabilities.getCurrentSystem(),
+        'negotiation_payment'
+      )
+    )
+  ) {
     const activeMissions = this.capabilities.getActiveMissions() || [];
     const passengerMissions = activeMissions.filter(
       /** @returns {m is import('@game/state/game-state').PassengerMission} */
