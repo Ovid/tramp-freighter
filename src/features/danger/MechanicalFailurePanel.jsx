@@ -54,7 +54,7 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
   };
 
   // Determine failure severity for display
-  const severity = getFailureSeverity(failure.type, failure.severity);
+  const severity = getFailureSeverity(failure.type);
   const severityColor = getFailureSeverityColor(severity);
 
   return (
@@ -459,15 +459,12 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
 }
 
 /**
- * Get failure severity based on type and severity value
+ * Get failure severity based on type
  *
  * @param {string} failureType - Type of failure
- * @param {number} severity - Severity value (if provided)
  * @returns {string} Severity level
  */
-function getFailureSeverity(failureType, severity) {
-  if (typeof severity === 'string') return severity;
-
+function getFailureSeverity(failureType) {
   switch (failureType) {
     case 'hull_breach':
       return 'serious';
