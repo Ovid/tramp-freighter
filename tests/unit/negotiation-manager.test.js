@@ -167,6 +167,19 @@ describe('NegotiationManager', () => {
   });
 
   describe('medicine_claim', () => {
+    it('demands credits on a failed claim when the medicine is too little to take', () => {
+      gsm.state.ship.cargo = [{ good: 'medicine', qty: 3, buyPrice: 30 }];
+
+      const result = gsm.negotiationManager.resolveMedicineClaim(
+        mockEncounter,
+        gsm.state,
+        0.99
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.costs.cargoPercent).toBeUndefined();
+    });
+
     it('returns failure with empty costs when no medicine in cargo', () => {
       const state = gsm.state;
       state.ship.cargo = [

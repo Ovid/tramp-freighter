@@ -200,13 +200,20 @@ export class NegotiationManager extends BaseManager {
           'Pirates showed sympathy for your medical mission and let you pass.',
       };
     } else {
+      const demandPercent =
+        encounter.demandPercent ??
+        PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
+      if (!this.hasTradeCargoForPirates(demandPercent)) {
+        const demand = this.resolveAcceptDemand(encounter);
+        return {
+          ...demand,
+          success: false,
+          description: `Pirates acknowledged your medicine but still demanded payment. ${demand.description}`,
+        };
+      }
       return {
         success: false,
-        costs: {
-          cargoPercent:
-            encounter.demandPercent ??
-            PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT,
-        },
+        costs: { cargoPercent: demandPercent },
         rewards: {},
         description:
           'Pirates acknowledged your medicine but still demanded payment.',
