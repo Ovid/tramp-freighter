@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_NAMES, INSPECTION_CONFIG } from '@game/constants.js';
+import {
+  EVENT_NAMES,
+  FACTION_CONFIG,
+  INSPECTION_CONFIG,
+} from '@game/constants.js';
 import { bribeFailureCredits } from '@game/utils/danger-utils.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import {
@@ -15,9 +19,14 @@ import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { getReputationClass, getReputationTier } from './dangerDisplayUtils';
+import {
+  getReputationClass,
+  getReputationTier,
+  previewStandingChange,
+} from './dangerDisplayUtils';
 import {
   calculateInspectionAnalysis,
+  cooperateRepPreview,
   isGoodRestrictedInZone,
 } from './inspectionUtils.js';
 
@@ -78,6 +87,24 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
         getShipEffect('hiddenCargoDiscovery', quirks, upgrades)
       ),
     [cargo, currentSystem, dangerZone, quirks, upgrades]
+  );
+
+  // Standing stops at ±100, so each line shows the change that would happen
+  const authorityRep = factions?.authorities || 0;
+  const cooperateRep = cooperateRepPreview(
+    authorityRep,
+    factions?.outlaws || 0,
+    inspectionAnalysis.restrictedItems.length > 0
+  );
+  const bribeRep = previewStandingChange(
+    authorityRep,
+    INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY,
+    FACTION_CONFIG
+  );
+  const fleeRep = previewStandingChange(
+    authorityRep,
+    INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY,
+    FACTION_CONFIG
   );
 
   const jobsLostToConfiscation = jobsCarriedIn(
@@ -293,8 +320,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome base">
                   <span className="outcome-label">Base Result:</span>
                   <span className="outcome-text">
-                    +{INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN} authority
-                    reputation for cooperation
+                    {cooperateRep.cooperation} authority reputation for
+                    cooperation
                   </span>
                 </div>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
@@ -305,10 +332,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                         INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
                       )}{' '}
                       fine,
-                      {
-                        INSPECTION_CONFIG.REPUTATION_PENALTIES.RESTRICTED_GOODS
-                      }{' '}
-                      authority reputation, goods confiscated
+                      {cooperateRep.restricted} authority reputation, goods
+                      confiscated
                     </span>
                   </div>
                 )}
@@ -328,13 +353,9 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                     <span className="outcome-text">
                       {formatCredits(INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE)}{' '}
                       fine,
-                      {INSPECTION_CONFIG.REPUTATION_PENALTIES.HIDDEN_CARGO}{' '}
-                      authority reputation, +
-                      {
-                        INSPECTION_CONFIG.REPUTATION_PENALTIES
-                          .SMUGGLING_OUTLAW_BONUS
-                      }{' '}
-                      outlaw reputation, hidden cargo confiscated
+                      {cooperateRep.hiddenAuthority} authority reputation,{' '}
+                      {cooperateRep.hiddenOutlaw} outlaw reputation, hidden
+                      cargo confiscated
                       {jobsLostIfHiddenFound.length > 0 &&
                         `, jobs failed: ${jobsLostIfHiddenFound.join(', ')}`}
                     </span>
@@ -380,9 +401,8 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
                     Avoid inspection, pay{' '}
-                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)},{' '}
-                    {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
-                    reputation
+                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}, {bribeRep}{' '}
+                    authority reputation
                   </span>
                 </div>
                 <div className="outcome failure">
@@ -390,8 +410,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   <span className="outcome-text">
                     Pay {formatCredits(bribeFailureCredits())}, then a full
                     inspection, with Cooperate&apos;s fines and confiscation,{' '}
-                    {INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY} authority
-                    reputation
+                    {bribeRep} authority reputation
                   </span>
                 </div>
               </div>
@@ -413,8 +432,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="outcome guaranteed">
                   <span className="outcome-label">Immediate Result:</span>
                   <span className="outcome-text">
-                    {INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY} authority
-                    reputation for resisting inspection
+                    {fleeRep} authority reputation for resisting inspection
                   </span>
                 </div>
                 <div className="outcome failure">

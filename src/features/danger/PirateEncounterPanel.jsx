@@ -4,6 +4,7 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION_DEFAULT,
@@ -23,6 +24,8 @@ import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
+
+import { previewStandingChange } from './dangerDisplayUtils';
 
 // Fight resolves as return fire and Flee as evasive maneuvers
 const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
@@ -58,6 +61,7 @@ export function PirateEncounterPanel({
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
   const demandPercent =
@@ -233,7 +237,7 @@ export function PirateEncounterPanel({
               </div>
               <div className="option-consequences">
                 <div className="consequence success">
-                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`}
+                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions?.outlaws || 0, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
                 </div>
                 <div className="consequence failure">
                   {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose all cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
