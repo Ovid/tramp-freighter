@@ -66,6 +66,10 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
   const hasTradeCargo = hasTradeCargoFor(cargo, demandPercent);
+  const counterTakesCargo = hasTradeCargoFor(
+    cargo,
+    NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
+  );
 
   /** @param {string} option */
   const handleOptionSelect = (option) => {
@@ -88,8 +92,8 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
     : creditDemandRangeText();
   const pirateDescription = hasTradeCargo
     ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
-    : 'You have no trade cargo, so the pirates are demanding credits.';
-  const counterSuccessText = hasTradeCargo
+    : 'You have too little trade cargo, so the pirates are demanding credits.';
+  const counterSuccessText = counterTakesCargo
     ? `Pay only ${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% of cargo instead of ${demandPercent}%`
     : `Reduced credit demand (${formatCredits(counterProposalCredits())})`;
 

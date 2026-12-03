@@ -1696,8 +1696,8 @@ export const FACTION_CONFIG = {
 /**
  * Pirate Credit Demand Configuration
  *
- * When pirates encounter a ship with no trade cargo, they demand flat credits
- * instead of a percentage of cargo. If the player can't pay, pirates may
+ * When their share of a ship's trade cargo comes to less than one unit,
+ * pirates demand flat credits instead of a percentage of cargo. If the player can't pay, pirates may
  * kidnap a passenger (weighted by passenger value) or damage the ship.
  */
 export const PIRATE_CREDIT_DEMAND_CONFIG = {

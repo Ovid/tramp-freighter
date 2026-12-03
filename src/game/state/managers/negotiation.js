@@ -279,9 +279,9 @@ export class NegotiationManager extends BaseManager {
   /**
    * Resolve accept demand negotiation choice
    *
-   * If the ship has trade cargo, pays the standard cargo percentage.
-   * If no trade cargo, demands flat credits instead. If player can't
-   * afford credits, routes to kidnap/damage resolution.
+   * Takes the demanded share of trade cargo when that share comes to at
+   * least one unit; otherwise demands flat credits. A player who can't pay
+   * the credits gets the kidnap/damage resolution.
    *
    * @param {PirateEncounter} [encounter] - Carries the cargo share demanded
    * @returns {ResolvedOutcome}
@@ -321,7 +321,7 @@ export class NegotiationManager extends BaseManager {
           credits: creditDemand,
         },
         rewards: {},
-        description: `No cargo to plunder. Pirates demanded ${formatCredits(creditDemand)} in credits instead.`,
+        description: `The pirates have no use for your cargo. They demanded ${formatCredits(creditDemand)} in credits instead.`,
       };
     }
 
