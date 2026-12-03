@@ -347,7 +347,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
               <div className="option-dialogue">
                 {hasTradeCargo
                   ? '"Alright, you\'ve got me. I\'ll pay your tribute. Just let me get on with my business."'
-                  : '"I don\'t have cargo, but I can pay in credits..."'}
+                  : '"Nothing aboard worth your while, but I can pay in credits..."'}
               </div>
               <div className="option-analysis">
                 <div

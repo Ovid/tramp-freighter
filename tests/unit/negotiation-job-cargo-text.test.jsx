@@ -48,4 +48,12 @@ describe('tribute text with a small hold', () => {
       'the pirates are demanding credits'
     );
   });
+
+  it('NegotiationPanel never has the player deny carrying job cargo', () => {
+    const { container } = renderWithCargo(NegotiationPanel, [
+      { good: 'prohibited_tech', qty: 50, buyPrice: 0, missionId: 'job_1' },
+    ]);
+    expect(container.textContent).not.toContain("I don't have cargo");
+    expect(container.textContent).toContain('I can pay in credits');
+  });
 });
