@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
+import { CombatPanel } from '@features/danger/CombatPanel.jsx';
 import { DistressCallPanel } from '@features/danger/DistressCallPanel.jsx';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { MechanicalFailurePanel } from '@features/danger/MechanicalFailurePanel.jsx';
@@ -76,6 +77,25 @@ describe('encounter panels follow the game checks', () => {
     );
 
     expect(buttonNamed('Respond to Distress Call')).toBeDisabled();
+    expect(screen.getByText('Refused by the game')).toBeInTheDocument();
+  });
+
+  it('CombatPanel turns dump cargo off, with the reason', () => {
+    const game = createRealGame({ navigation: true });
+    vi.spyOn(game, 'validateCombatChoice').mockImplementation((choice) =>
+      choice === 'dump_cargo' ? refusal : allowed
+    );
+
+    render(
+      <CombatPanel
+        combat={{ threatLevel: 'moderate', strengthModifier: 0 }}
+        onChoice={() => {}}
+        onClose={() => {}}
+      />,
+      { wrapper: createWrapper(game) }
+    );
+
+    expect(buttonNamed('Dump Cargo')).toBeDisabled();
     expect(screen.getByText('Refused by the game')).toBeInTheDocument();
   });
 });

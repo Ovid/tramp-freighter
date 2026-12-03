@@ -9,7 +9,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import {
-  COMBAT_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   INSPECTION_CONFIG,
   DISTRESS_CONFIG,
@@ -62,19 +61,16 @@ describe('Danger Edge Cases', () => {
   // ---------- Combat edge cases ----------
 
   describe('Combat edge cases', () => {
-    it('dump cargo with empty cargo array returns an outcome without crashing', () => {
+    it('dump cargo with an empty hold is refused, not a free escape', () => {
       const state = gsm.state;
       state.ship.cargo = [];
 
       const result = gsm.resolveCombatChoice(mockPirateEncounter, 'dump_cargo');
 
-      expect(result).toBeDefined();
-      expect(result.success).toBe(true);
-      expect(result.costs.cargoPercent).toBe(
-        COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT
-      );
-      expect(result.costs.fuel).toBe(COMBAT_CONFIG.DUMP_CARGO.FUEL_COST);
-      expect(result.description).toBeTypeOf('string');
+      expect(result).toEqual({
+        refused: true,
+        reason: 'Nothing in the hold to jettison',
+      });
     });
 
     it('combat choices with extreme negative karma (-100) do not error', () => {
@@ -239,7 +235,7 @@ describe('Danger Edge Cases', () => {
       state1.ship.cargo = [];
       state1.ship.hiddenCargo = [];
       const outcome1 = gsm.resolveInspection('flee', state1);
-      expect(outcome1.success).toBe(false);
+      expect(outcome1.success).toBe(true);
       expect(outcome1.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome1.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
       expect(outcome1).not.toHaveProperty('triggerPatrolCombat');
@@ -252,7 +248,7 @@ describe('Danger Edge Cases', () => {
       ];
       state2.ship.hiddenCargo = [{ good: 'tritium', qty: 3, buyPrice: 200 }];
       const outcome2 = gsm.resolveInspection('flee', state2);
-      expect(outcome2.success).toBe(false);
+      expect(outcome2.success).toBe(true);
       expect(outcome2.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome2.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
       expect(outcome2).not.toHaveProperty('triggerPatrolCombat');

@@ -39,7 +39,7 @@ describe('Outcome text honesty', () => {
       });
 
       // Force bribe success (rng well below BRIBE.BASE_CHANCE)
-      const result = manager.resolveInspectionBribe(0.01);
+      const result = manager.resolveInspectionBribe(0.01, 0.99);
 
       expect(result.success).toBe(true);
       expect(result.description.toLowerCase()).toMatch(

@@ -7,6 +7,7 @@ import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
 } from '../../src/game/constants.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 describe('DangerManager coverage', () => {
   let gsm;
@@ -30,6 +31,13 @@ describe('DangerManager coverage', () => {
     it('returns contested for contested system', () => {
       const contestedId = DANGER_CONFIG.ZONES.contested.systems[0];
       expect(gsm.dangerManager.getDangerZone(contestedId)).toBe('contested');
+    });
+
+    it('lists Sirius and Epsilon Eridani as the contested systems', () => {
+      const names = DANGER_CONFIG.ZONES.contested.systems.map(
+        (id) => STAR_DATA.find((s) => s.id === id)?.name
+      );
+      expect(names).toEqual(['Sirius', 'Epsilon Eridani']);
     });
 
     it('returns contested as default for unlisted system', () => {
@@ -256,6 +264,21 @@ describe('DangerManager coverage', () => {
         makeGameState({ ship: { cargo: [], engine: 20, upgrades: [] } })
       );
       expect(poorEngineChance).toBeGreaterThan(baseChance);
+    });
+
+    it('lower with good authority standing (patrols protect you)', () => {
+      const contestedId = DANGER_CONFIG.ZONES.contested.systems[0];
+      const neutral = gsm.dangerManager.calculatePirateEncounterChance(
+        contestedId,
+        makeGameState()
+      );
+      const trusted = gsm.dangerManager.calculatePirateEncounterChance(
+        contestedId,
+        makeGameState({
+          player: { factions: { outlaws: 0, authorities: 100 } },
+        })
+      );
+      expect(trusted).toBeLessThan(neutral);
     });
 
     it('lower with advanced_sensors upgrade', () => {

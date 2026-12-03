@@ -207,7 +207,7 @@ describe('Encounter Probability Modifiers Properties', () => {
             1 +
             (authorityRep / 100) *
               DANGER_CONFIG.FACTION_REPUTATION_SCALES
-                .AUTHORITY_PIRATE_INCREASE_SCALE;
+                .AUTHORITY_PIRATE_REDUCTION_SCALE;
 
           const expectedRate = Math.max(
             0,

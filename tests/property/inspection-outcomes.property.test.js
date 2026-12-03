@@ -135,8 +135,9 @@ describe('Inspection Resolution Outcomes Properties', () => {
 
           const outcome = game.resolveInspection('cooperate', testGameState);
 
-          // Should confiscate restricted goods and impose fine (Requirement 5.4)
-          expect(outcome).toHaveProperty('success', true);
+          // Should confiscate restricted goods and impose fine (Requirement 5.4),
+          // which the outcome reports as a failure
+          expect(outcome).toHaveProperty('success', false);
           expect(outcome.costs).toHaveProperty(
             'credits',
             INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE

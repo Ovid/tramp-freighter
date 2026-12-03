@@ -191,7 +191,7 @@ export const SHIP_CONFIG = {
   CONDITION_WARNING_THRESHOLDS: {
     HULL: 50,
     ENGINE: 30,
-    LIFE_SUPPORT: 20,
+    LIFE_SUPPORT: 30,
   },
   UI_CONDITION_DISPLAY_THRESHOLDS: {
     EXCELLENT: 75, // >= 75% shows as 'good'
@@ -1316,7 +1316,9 @@ export const DANGER_CONFIG = {
     contested: {
       pirateChance: 0.2, // 20% base pirate encounter rate in contested systems
       inspectionChance: 0.15, // 15% base inspection rate in contested systems
-      systems: [7, 10], // Sirius, Epsilon Eridani
+      // Unlisted systems within the dangerous threshold are contested anyway;
+      // listing these keeps them contested if that threshold ever moves
+      systems: [7, 13], // Sirius, Epsilon Eridani
     },
     dangerous: {
       pirateChance: 0.35, // 35% base pirate encounter rate in dangerous systems
@@ -1328,9 +1330,9 @@ export const DANGER_CONFIG = {
   // Cargo value modifiers for pirate encounter probability
   CARGO_VALUE_MODIFIERS: {
     LOW_VALUE_THRESHOLD: 15000, // Credits threshold for low-value cargo modifier (30+ units of expensive goods)
-    LOW_VALUE_MULTIPLIER: 1.2, // 1.2x pirate chance when cargo value > 15,000 credits
+    LOW_VALUE_MULTIPLIER: 1.2, // 1.2x pirate chance when cargo value >= 15,000 credits
     HIGH_VALUE_THRESHOLD: 20000, // Credits threshold for high-value cargo modifier (40+ units of expensive goods)
-    HIGH_VALUE_MULTIPLIER: 1.5, // 1.5x pirate chance when cargo value > 20,000 credits
+    HIGH_VALUE_MULTIPLIER: 1.5, // 1.5x pirate chance when cargo value >= 20,000 credits (replaces the 1.2x, doesn't stack)
   },
 
   // Illegal mission cargo modifier for pirate encounter probability
@@ -1356,8 +1358,8 @@ export const DANGER_CONFIG = {
     OUTLAW_PIRATE_REDUCTION_SCALE: -0.3, // +100 outlaw = 0.7x pirate chance, -100 = 1.3x
     // High authority reputation reduces inspection chance (they trust you)
     AUTHORITY_INSPECTION_REDUCTION_SCALE: -0.4, // +100 authority = 0.6x inspection, -100 = 1.4x
-    // Low authority reputation increases pirate encounters (less patrol protection)
-    AUTHORITY_PIRATE_INCREASE_SCALE: 0.2, // +100 authority = 0.8x pirate chance, -100 = 1.2x
+    // High authority reputation reduces pirate encounters (patrols look out for you)
+    AUTHORITY_PIRATE_REDUCTION_SCALE: -0.2, // +100 authority = 0.8x pirate chance, -100 = 1.2x
   },
 };
 

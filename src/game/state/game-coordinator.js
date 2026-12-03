@@ -416,6 +416,7 @@ export class GameCoordinator {
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getShipEngine: () => this.requireState().ship.engine,
       getKarma: () => this.requireState().player.karma,
+      getShipCargo: () => this.requireState().ship.cargo,
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
@@ -2011,6 +2012,11 @@ export class GameCoordinator {
     return this.inspectionManager.validateInspectionChoice(choice);
   }
 
+  /** @type {CombatManager['validateCombatChoice']} */
+  validateCombatChoice(choice) {
+    return this.combatManager.validateCombatChoice(choice);
+  }
+
   /** @type {DistressManager['validateDistressChoice']} */
   validateDistressChoice(choice) {
     return this.distressManager.validateDistressChoice(choice);
@@ -2080,7 +2086,7 @@ export class GameCoordinator {
    *
    * @param {import('@game/state/game-state').PirateEncounter} encounter
    * @param {string} choice - Player's choice (fight, flee, negotiate, surrender)
-   * @returns {import('@game/state/game-state').ResolvedOutcome}
+   * @returns {import('@game/state/game-state').ResolvedOutcome | import('@game/state/game-state').RefusedOutcome}
    */
   resolvePirateEncounter(encounter, choice) {
     switch (choice) {
