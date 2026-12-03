@@ -148,9 +148,9 @@ describe('DangerManager coverage', () => {
 
     it('modifyFactionRep returns the change it actually applied', () => {
       gsm.state.player.factions.authorities = 95;
-      expect(gsm.dangerManager.modifyFactionRep('authorities', 20, 'test')).toBe(
-        5
-      );
+      expect(
+        gsm.dangerManager.modifyFactionRep('authorities', 20, 'test')
+      ).toBe(5);
     });
 
     it('modifyFactionRep throws for invalid faction', () => {
