@@ -8,7 +8,10 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 
 import { BLACK_MARKET_CONFIG } from '@game/constants.js';
-import { fenceMultiplier } from '@game/utils/black-market.js';
+import {
+  fenceAuthorityCost,
+  fenceMultiplier,
+} from '@game/utils/black-market.js';
 
 const { FENCE_MIN_MULTIPLIER, FENCE_MAX_MULTIPLIER } = BLACK_MARKET_CONFIG;
 
@@ -39,5 +42,27 @@ describe('Fence markup', () => {
 
   it('reaches the maximum at +100', () => {
     expect(fenceMultiplier(100)).toBeCloseTo(FENCE_MAX_MULTIPLIER);
+  });
+});
+
+describe('Fence authority cost', () => {
+  // Feature: black-market-fence, Property 2: Fence authority cost
+  it('is at least 1, never falls as units rise, and rounds up', () => {
+    const per = BLACK_MARKET_CONFIG.FENCE_UNITS_PER_AUTHORITY_POINT;
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 1000 }),
+        fc.integer({ min: 0, max: 1000 }),
+        (units, extra) => {
+          const cost = fenceAuthorityCost(units);
+          expect(cost).toBeGreaterThanOrEqual(1);
+          expect(cost).toBe(Math.ceil(units / per));
+          expect(fenceAuthorityCost(units + extra)).toBeGreaterThanOrEqual(
+            cost
+          );
+        }
+      ),
+      { numRuns: 200 }
+    );
   });
 });
