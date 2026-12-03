@@ -13,6 +13,7 @@ import {
   eventTimeLeft,
   formatCargoDisplayName,
   formatCredits,
+  toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -319,7 +320,7 @@ export function TradePanel({ onClose }) {
           )}
           {tradeBonus.discount > 0 && (
             <div className="trade-bonus-note">
-              {`${tradeBonus.npcName} pays +${Math.round(tradeBonus.discount * 100)}% for imports`}
+              {`${tradeBonus.npcName} pays +${toPercent(tradeBonus.discount)}% for imports`}
             </div>
           )}
           <div id="cargo-stacks" className="cargo-list">

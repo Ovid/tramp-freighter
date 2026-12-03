@@ -91,6 +91,48 @@ describe('Dialogue Tree Structure', () => {
       expect(backstoryChoice.condition(50)).toBe(true); // Above threshold
     });
 
+    it('tells the story behind honest work once the player is Friendly', () => {
+      // Below Friendly she deflects; at Friendly her greeting already offers
+      // the backstory, so deflecting here would contradict it
+      const storyChoiceAt = (rep) =>
+        WEI_CHEN_DIALOGUE.honest_work.choices.find(
+          (c) =>
+            c.text === "Sounds like there's a story there." &&
+            (!c.condition || c.condition(rep, null))
+        );
+
+      expect(storyChoiceAt(REPUTATION_BOUNDS.FRIENDLY_MIN - 1).next).toBe(
+        'honest_work_story'
+      );
+      expect(storyChoiceAt(REPUTATION_BOUNDS.FRIENDLY_MIN).next).toBe(
+        'backstory'
+      );
+    });
+
+    it('mentions the deal the player then asks about, at every tier', () => {
+      for (const rep of [
+        REPUTATION_BOUNDS.FRIENDLY_MIN,
+        REPUTATION_BOUNDS.TRUSTED_MIN,
+      ]) {
+        expect(WEI_CHEN_DIALOGUE.backstory.text(rep)).toMatch(/deal/i);
+      }
+    });
+
+    it('answers "What kind of bad deal?" before carrying on the story', () => {
+      // Sharing a node with "I'm sorry that happened to you." meant the
+      // question got "Appreciate that." and no answer
+      const ask = WEI_CHEN_DIALOGUE.backstory.choices.find(
+        (c) => c.text === 'What kind of bad deal?'
+      );
+      expect(ask.next).not.toBe('backstory_2');
+
+      const answer = WEI_CHEN_DIALOGUE[ask.next];
+      expect(answer.text).toMatch(/deal/i);
+      expect(answer.choices.map((c) => c.text)).toEqual(
+        WEI_CHEN_DIALOGUE.backstory_2.choices.map((c) => c.text)
+      );
+    });
+
     it('should have all required dialogue nodes', () => {
       const requiredNodes = [
         'greeting',
@@ -1242,5 +1284,65 @@ describe('Dialogue Tree Structure', () => {
       );
       expect(agreeChoice.repGain).toBe(3);
     });
+  });
+});
+
+describe('Dialogue dead ends', () => {
+  // Tanaka's greeting gives the hint for the next mission stage, so going
+  // back to it is the answer to these two questions
+  const ANSWERED_BY_GREETING = new Set([
+    'tanaka_barnards:mission_1_complete',
+    'tanaka_barnards:mission_2_complete',
+  ]);
+  // A question, optionally closed by a straight or curly quote
+  const QUESTION = /\?["”]?$/;
+
+  it('answers every question a choice asks', () => {
+    const deadEnds = [];
+    for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
+      for (const [nodeId, node] of Object.entries(tree)) {
+        if (ANSWERED_BY_GREETING.has(`${npcId}:${nodeId}`)) continue;
+        for (const choice of node.choices) {
+          if (typeof choice.text !== 'string') continue;
+          if (!QUESTION.test(choice.text)) continue;
+          if (choice.next === 'greeting' || choice.next === null) {
+            deadEnds.push(`${npcId} ${nodeId}: ${choice.text}`);
+          }
+        }
+      }
+    }
+    expect(deadEnds).toEqual([]);
+  });
+
+  // The navigation property test only follows choices shown on greeting,
+  // and validateDialogueTree only checks that next is a string or null
+  it('links every choice to a node in its own tree', () => {
+    const broken = [];
+    for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
+      for (const [nodeId, node] of Object.entries(tree)) {
+        for (const choice of node.choices) {
+          if (choice.next !== null && !Object.hasOwn(tree, choice.next)) {
+            broken.push(`${npcId} ${nodeId} -> ${choice.next}`);
+          }
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  // A reply longer than the longest one that already fit pushes the choices
+  // below the fold, and the player has to scroll to find a way out
+  it('keeps every static reply short enough to show its choices', () => {
+    const MAX_REPLY_CHARS = 400;
+    const tooLong = [];
+    for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
+      for (const [nodeId, node] of Object.entries(tree)) {
+        if (typeof node.text !== 'string') continue;
+        if (node.text.length > MAX_REPLY_CHARS) {
+          tooLong.push(`${npcId} ${nodeId}: ${node.text.length}`);
+        }
+      }
+    }
+    expect(tooLong).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ import { getShipEffect } from '@game/utils/ship-effects.js';
 import {
   formatCargoDisplayName,
   formatCredits,
+  toPercent,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -168,10 +169,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="discovery-risk">
                   <span className="risk-label">Discovery Risk:</span>
                   <span className="risk-value">
-                    {Math.round(
-                      inspectionAnalysis.hiddenCargoDiscoveryChance * 100
-                    )}
-                    %
+                    {toPercent(inspectionAnalysis.hiddenCargoDiscoveryChance)}%
                   </span>
                 </div>
               </div>
@@ -248,9 +246,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   <div className="hidden-risk">
                     <span className="risk-label">Hidden Cargo Discovery:</span>
                     <span className="risk-value">
-                      {Math.round(
-                        inspectionAnalysis.hiddenCargoDiscoveryChance * 100
-                      )}
+                      {toPercent(inspectionAnalysis.hiddenCargoDiscoveryChance)}
                       % chance
                     </span>
                   </div>
@@ -317,7 +313,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                 <div className="probability-display">
                   <span className="prob-label">Success Chance:</span>
                   <span className="prob-value">
-                    {Math.round(INSPECTION_CONFIG.BRIBE.BASE_CHANCE * 100)}%
+                    {toPercent(INSPECTION_CONFIG.BRIBE.BASE_CHANCE)}%
                   </span>
                 </div>
                 <div className="cost-display">

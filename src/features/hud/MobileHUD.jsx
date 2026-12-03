@@ -1,7 +1,11 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
-import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
+import {
+  formatCredits,
+  getConditionClass,
+  toPercent,
+} from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { ActiveMissions } from './ActiveMissions.jsx';
@@ -18,9 +22,9 @@ import { ShipStatus } from './ShipStatus';
  */
 function getWorstResources(fuel, fuelCapacity, condition) {
   const safeFuelCap = fuelCapacity > 0 ? fuelCapacity : 100;
-  const fuelPct = ((fuel ?? safeFuelCap) / safeFuelCap) * 100;
+  const fuelPct = toPercent((fuel ?? safeFuelCap) / safeFuelCap);
   const resources = [
-    { name: 'Fuel', value: Math.round(fuelPct) },
+    { name: 'Fuel', value: fuelPct },
     { name: 'Hull', value: Math.round(condition?.hull ?? 100) },
     { name: 'Engine', value: Math.round(condition?.engine ?? 100) },
     { name: 'Life Sup', value: Math.round(condition?.lifeSupport ?? 100) },

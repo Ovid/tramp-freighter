@@ -1,4 +1,5 @@
 import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { toPercent } from '@game/utils/string-utils.js';
 
 /** @typedef {(value: number) => string} EffectLabel */
 /** @typedef {'multiply'|'add'|'flag'} CombineRule */
@@ -10,11 +11,11 @@ const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 // A multiplier of 0.85 reads as "-15%"
 /** @type {(label: string) => EffectLabel} */
 const percentChange = (label) => (value) =>
-  `${label}: ${signed(Math.round((value - 1) * 100))}%`;
+  `${label}: ${signed(toPercent(value - 1))}%`;
 // A chance added to a roll: 0.1 reads as "+10%"
 /** @type {(label: string) => EffectLabel} */
 const percentPoints = (label) => (value) =>
-  `${label}: ${signed(Math.round(value * 100))}%`;
+  `${label}: ${signed(toPercent(value))}%`;
 /** @type {(label: string) => EffectLabel} */
 const amount = (label) => (value) => `${label}: ${signed(value)}`;
 

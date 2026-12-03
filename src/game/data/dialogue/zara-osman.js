@@ -8,8 +8,14 @@
  * @module dialogue/zara-osman
  */
 
-import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
+import {
+  ECONOMY_CONFIG,
+  INTELLIGENCE_CONFIG,
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+} from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { toPercent } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -152,7 +158,7 @@ export const ZARA_OSMAN_DIALOGUE = {
     choices: [
       {
         text: 'Where do you get your market intel?',
-        next: 'greeting',
+        next: 'market_intel',
         repGain: 2,
       },
       {
@@ -168,7 +174,7 @@ export const ZARA_OSMAN_DIALOGUE = {
     choices: [
       {
         text: 'How do you deal with price crashes?',
-        next: 'greeting',
+        next: 'price_crashes',
         repGain: 2,
       },
       {
@@ -180,6 +186,26 @@ export const ZARA_OSMAN_DIALOGUE = {
         text: 'Every trader for themselves, I say.',
         next: 'greeting',
         repGain: -1,
+      },
+    ],
+  },
+
+  market_intel: {
+    text: `Two ways, friend. Fly there and read the price board yourself - nothing beats your own eyes. Or buy it from an information broker when you can't be everywhere at once. Either way, check the date. Prices more than ${INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE} days old aren't intel, they're history.`,
+    choices: [
+      {
+        text: "I'll keep my data fresh.",
+        next: 'greeting',
+      },
+    ],
+  },
+
+  price_crashes: {
+    text: `Easy - I don't sell into one! Dump too much cargo in one market and the price tanks. But markets heal: about ${toPercent(1 - ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR)}% of the glut clears every day. Flood one hard enough, though, and the price sits at rock bottom for a while before it starts climbing. So sit on your cargo and let it recover, or haul it somewhere that's still hungry. Panic selling is for amateurs.`,
+    choices: [
+      {
+        text: 'Wait it out or sell elsewhere. Smart.',
+        next: 'greeting',
       },
     ],
   },

@@ -243,13 +243,12 @@ export function DialoguePanel({ npcId, onClose }) {
         <div className="dialogue-choices">
           <h3>Your Response:</h3>
           <div className="choices-list">
-            {dialogueDisplay.choices.map((choice, index) => (
+            {dialogueDisplay.choices.map((choice) => (
               <button
                 key={choice.index}
                 className="choice-btn"
                 onClick={() => handleChoiceSelection(choice)}
               >
-                <span className="choice-number">{index + 1}.</span>
                 <span className="choice-text">{choice.text}</span>
               </button>
             ))}

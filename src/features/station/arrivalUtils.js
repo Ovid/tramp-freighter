@@ -1,4 +1,8 @@
-import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
+import {
+  formatCredits,
+  pluralizeUnit,
+  toPercent,
+} from '@game/utils/string-utils.js';
 
 /**
  * The notices for an arrival at a station. The gift gets its own notice, so
@@ -17,7 +21,7 @@ export function describeArrival(arrival) {
     // A discount that rounding swallowed saved nothing, so don't claim it
     const via =
       arrival.npcName && arrival.fee < arrival.baseFee
-        ? ` (${Math.round(arrival.discount * 100)}% off via ${arrival.npcName})`
+        ? ` (${toPercent(arrival.discount)}% off via ${arrival.npcName})`
         : '';
     parts.push(`Docking fee ${formatCredits(arrival.fee)}${via}.`);
   }

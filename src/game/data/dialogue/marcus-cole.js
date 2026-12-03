@@ -257,11 +257,21 @@ export const MARCUS_COLE_DIALOGUE = {
     choices: [
       {
         text: 'How do I earn that trust?',
-        next: 'greeting',
+        next: 'earning_trust',
         repGain: 2,
       },
       {
         text: "I'll keep that in mind.",
+        next: 'greeting',
+      },
+    ],
+  },
+
+  earning_trust: {
+    text: 'Simply. Meet every checkpoint. Pay down what you owe - I notice every credit, and I notice more when the balance reaches zero. Miss a checkpoint, or refuse a favour when I ask one, and I notice that too. Trust is a ledger, Captain. Keep yours in the black.',
+    choices: [
+      {
+        text: 'Understood. Pay on time, keep my word.',
         next: 'greeting',
       },
     ],

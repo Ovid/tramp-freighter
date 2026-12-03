@@ -67,6 +67,25 @@ describe('DialoguePanel Lifecycle', () => {
       expect(mockOnClose).not.toHaveBeenCalled();
     });
 
+    it('labels each choice with its text alone, without a number', async () => {
+      // No key picks a choice by number, so a "1." prefix only promises a
+      // shortcut that isn't there
+      render(
+        <GameProvider game={game}>
+          <DialoguePanel npcId="chen_barnards" onClose={mockOnClose} />
+        </GameProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Wei Chen')).toBeInTheDocument();
+      });
+      const choices = document.querySelectorAll('.choice-btn');
+      expect(choices.length).toBeGreaterThan(0);
+      for (const choice of choices) {
+        expect(choice.textContent).not.toMatch(/^\d+\./);
+      }
+    });
+
     it('opens over a dialogue left active by a save, under StrictMode', async () => {
       // A save can hold an active dialogue. StrictMode's simulated unmount
       // clears it, which must not read as this panel's dialogue ending.

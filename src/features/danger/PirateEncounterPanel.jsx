@@ -17,6 +17,7 @@ import {
   formatCargoDisplayName as formatModifierName,
   formatCredits,
   getConditionClass,
+  toPercent,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -226,7 +227,7 @@ export function PirateEncounterPanel({
                 <div className="probability-item">
                   <span className="prob-label">Return Fire Success:</span>
                   <span className="prob-value">
-                    {Math.round(probabilities.returnFire * 100)}%
+                    {toPercent(probabilities.returnFire)}%
                   </span>
                 </div>
               </div>
@@ -256,7 +257,7 @@ export function PirateEncounterPanel({
                 <div className="probability-item">
                   <span className="prob-label">Evasive Success:</span>
                   <span className="prob-value">
-                    {Math.round(probabilities.evasive * 100)}%
+                    {toPercent(probabilities.evasive)}%
                   </span>
                 </div>
               </div>
@@ -288,14 +289,14 @@ export function PirateEncounterPanel({
                 <div className="probability-item">
                   <span className="prob-label">Counter-Proposal:</span>
                   <span className="prob-value">
-                    {Math.round(probabilities.counterProposal * 100)}%
+                    {toPercent(probabilities.counterProposal)}%
                   </span>
                 </div>
                 {cargo?.some((item) => item.good === 'medicine') && (
                   <div className="probability-item">
                     <span className="prob-label">Medicine Sympathy:</span>
                     <span className="prob-value">
-                      {Math.round(probabilities.medicineClaim * 100)}%
+                      {toPercent(probabilities.medicineClaim)}%
                     </span>
                   </div>
                 )}
@@ -308,9 +309,9 @@ export function PirateEncounterPanel({
                 </div>
                 <div className="consequence failure">
                   Failure: Pirates become more aggressive (+
-                  {Math.round(
+                  {toPercent(
                     NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                      .FAILURE_STRENGTH_INCREASE * 100
+                      .FAILURE_STRENGTH_INCREASE
                   )}
                   % strength)
                 </div>

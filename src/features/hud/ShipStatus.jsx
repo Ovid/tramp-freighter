@@ -1,5 +1,6 @@
 import { EVENT_NAMES, NEW_GAME_DEFAULTS } from '@game/constants.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
+import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 /**
@@ -25,9 +26,7 @@ export function ShipStatus() {
 
   // Null safety: Handle corrupted save data gracefully by providing defaults
   const safeFuelCapacity = fuelCapacity > 0 ? fuelCapacity : 100;
-  const safeFuel = Math.round(
-    ((fuel ?? safeFuelCapacity) / safeFuelCapacity) * 100
-  );
+  const safeFuel = toPercent((fuel ?? safeFuelCapacity) / safeFuelCapacity);
   const safeCondition = {
     hull: condition?.hull ?? 100,
     engine: condition?.engine ?? 100,

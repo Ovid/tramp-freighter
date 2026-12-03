@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
@@ -87,8 +87,8 @@ export function FinancePanel({ onClose }) {
   const payAllFee = payAllQuote.success ? payAllQuote.fee : 0;
   const payAll = () => handlePayment(payAllAmount);
 
-  const lienPercent = Math.round(debtInfo.lienRate * 100);
-  const interestPercent = Math.round(debtInfo.interestRate * 100);
+  const lienPercent = toPercent(debtInfo.lienRate);
+  const interestPercent = toPercent(debtInfo.interestRate);
   const daysUntilInterest = Math.max(0, debtInfo.nextInterestDay - currentDay);
   const daysUntilCheckpoint = Math.max(0, debtInfo.nextCheckpoint - currentDay);
 
@@ -119,7 +119,7 @@ export function FinancePanel({ onClose }) {
                   {interestPercent}% every{' '}
                   {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
                   {debtInfo.interestDiscount > 0 &&
-                    ` (−${Math.round(debtInfo.interestDiscount * 100)}%, Cole's goodwill)`}
+                    ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
                 </span>
               </div>
               <div className="info-row">
@@ -164,9 +164,8 @@ export function FinancePanel({ onClose }) {
             <h3>Make Payment</h3>
             {debtInfo.earlyRepaymentFeeRate > 0 && (
               <p className="finance-warning">
-                Early repayment:{' '}
-                {Math.round(debtInfo.earlyRepaymentFeeRate * 100)}% processing
-                fee applies.
+                Early repayment: {toPercent(debtInfo.earlyRepaymentFeeRate)}%
+                processing fee applies.
               </p>
             )}
             <div className="finance-buttons">

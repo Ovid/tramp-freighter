@@ -5,6 +5,7 @@
  */
 
 import {
+  DANGER_CONFIG,
   ENDGAME_CONFIG,
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
@@ -13,6 +14,7 @@ import {
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
+import { SAFE_SYSTEM_NAMES } from './danger-facts.js';
 import {
   getKarmaFirstImpression,
   hasBadKarma,
@@ -287,7 +289,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
     choices: [
       {
         text: 'Any routes to avoid?',
-        next: 'greeting',
+        next: 'routes_to_avoid',
         repGain: 2,
       },
       {
@@ -303,7 +305,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
     choices: [
       {
         text: 'How do you calculate profitable routes?',
-        next: 'greeting',
+        next: 'profitable_routes',
         repGain: 2,
       },
       {
@@ -399,13 +401,43 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
     choices: [
       {
         text: 'What mistakes should I avoid?',
-        next: 'greeting',
+        next: 'mistakes_to_avoid',
         repGain: 3,
       },
       {
         text: "That's very generous of you.",
         next: 'greeting',
         repGain: 2,
+      },
+    ],
+  },
+
+  routes_to_avoid: {
+    text: `Avoid? Depends how brave you're feeling! ${SAFE_SYSTEM_NAMES} are about as safe as it gets - pirates rarely bother them. Everywhere else within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol is contested, and pirates there are common enough that you plan for them. Past ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years, that's pirate country. Good money out there, but go in with a full tank and a hold you can afford to lose.`,
+    choices: [
+      {
+        text: "I'll keep close to home for now.",
+        next: 'greeting',
+      },
+    ],
+  },
+
+  profitable_routes: {
+    text: "Simple math, really. Take what you'll make on the cargo, then subtract what the jumps cost you in fuel. Long hauls look juicy until you price the fuel. And don't run the same load into the same market over and over - every time you sell there, the price sags, and it takes a while to bounce back. Spread your trade around.",
+    choices: [
+      {
+        text: "I'll run the numbers before I jump.",
+        next: 'greeting',
+      },
+    ],
+  },
+
+  mistakes_to_avoid: {
+    text: `Three, mostly. Running your tanks low - I've seen good captains stranded with a full hold and no way home. Putting off repairs to save a few credits - a tired ship breaks down at the worst moment. And hauling a fortune past ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years from Sol. Pirates can smell a rich hold. Learn from my scars, not your own.`,
+    choices: [
+      {
+        text: "Fuel, repairs, and don't flaunt it. Got it.",
+        next: 'greeting',
       },
     ],
   },
