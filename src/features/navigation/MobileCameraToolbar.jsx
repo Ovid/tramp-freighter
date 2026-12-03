@@ -3,6 +3,8 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@hooks/useClickOutside';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { Portrait } from '@features/portraits/Portrait';
+import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 
@@ -73,7 +75,10 @@ export function MobileCameraToolbar({
           onClick={onShowAchievements}
           aria-label="Achievements"
         >
-          🏆
+          <Portrait
+            src={getPortraitUrl('icon', 'achievements')}
+            className="achievements-icon"
+          />
         </button>
       )}
       <button

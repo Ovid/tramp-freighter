@@ -62,7 +62,11 @@ describe('Settings Panel', () => {
 
   it('opens achievements from a button beside the gear, without opening settings', () => {
     render(<CameraControls {...defaultProps} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Achievements' }));
+    const button = screen.getByRole('button', { name: 'Achievements' });
+    expect(button.querySelector('img')?.getAttribute('src')).toMatch(
+      /portraits\/icon\/achievements\.webp$/
+    );
+    fireEvent.click(button);
     expect(screen.getByTestId('achievements-modal')).toBeTruthy();
     expect(screen.queryByText('Settings')).toBeNull();
   });

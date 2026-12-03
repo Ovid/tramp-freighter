@@ -14,6 +14,8 @@ import { useStarData } from '@hooks/useStarData';
 import { CustomSelect } from '@components/CustomSelect';
 import { AchievementsModal } from '@features/achievements/AchievementsModal';
 import { InstructionsModal } from '@features/instructions/InstructionsModal';
+import { Portrait } from '@features/portraits/Portrait';
+import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';
@@ -157,7 +159,10 @@ export function CameraControls({
         aria-label="Achievements"
         title="Achievements"
       >
-        🏆
+        <Portrait
+          src={getPortraitUrl('icon', 'achievements')}
+          className="achievements-icon"
+        />
       </button>
 
       <button

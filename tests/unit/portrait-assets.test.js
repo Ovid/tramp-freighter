@@ -124,6 +124,7 @@ describe('portrait assets', () => {
     ['scene', 'service_upgrades'],
     ['icon', 'rumor'],
     ['icon', 'job_failed'],
+    ['icon', 'achievements'],
   ])('has art for %s/%s', (category, key) => {
     expect(portraitExists(category, key)).toBe(true);
   });

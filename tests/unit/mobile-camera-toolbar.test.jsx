@@ -86,7 +86,11 @@ describe('MobileCameraToolbar', () => {
         onShowAchievements={onShowAchievements}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Achievements' }));
+    const button = screen.getByRole('button', { name: 'Achievements' });
+    expect(button.querySelector('img')?.getAttribute('src')).toMatch(
+      /portraits\/icon\/achievements\.webp$/
+    );
+    fireEvent.click(button);
     expect(onShowAchievements).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole('button', { name: /settings/i }));
