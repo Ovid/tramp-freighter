@@ -300,7 +300,7 @@ export const NARRATIVE_EVENTS = [
           text: '"Deal."',
           next: null,
           effects: {
-            costs: { credits: 50 },
+            costs: { credits: 500 },
             rewards: { fuelMinimum: CHEAP_FUEL_FILL_TO },
           },
         },
@@ -458,7 +458,7 @@ export const NARRATIVE_EVENTS = [
       system: null,
       condition: [
         { type: 'days_past', value: 30 },
-        { type: 'debt_above', value: 8000 },
+        { type: 'debt_above', value: 80000 },
       ],
       chance: 1.0,
     },
@@ -713,7 +713,7 @@ export const NARRATIVE_EVENTS = [
           text: 'Apologize and offer refreshments.',
           next: null,
           effects: {
-            costs: { credits: 20 },
+            costs: { credits: 200 },
             rewards: { passengerSatisfaction: 5 },
           },
         },
@@ -751,7 +751,7 @@ export const NARRATIVE_EVENTS = [
         {
           text: 'Accept graciously.',
           next: null,
-          effects: { costs: {}, rewards: { credits: 500 } },
+          effects: { costs: {}, rewards: { credits: 5000 } },
         },
         {
           text: 'Decline politely.',
@@ -788,7 +788,7 @@ export const NARRATIVE_EVENTS = [
           text: 'Give them some snacks.',
           next: null,
           effects: {
-            costs: { credits: 10 },
+            costs: { credits: 100 },
             rewards: { passengerSatisfaction: 18 },
           },
         },

@@ -1,6 +1,6 @@
 # Tramp Freighter Blues
 
-**You owe a loan shark 10,000 credits, your ship is falling apart, and all you want is to retire. Can you?**
+**You owe a loan shark 100,000 credits, your ship is falling apart, and all you want is to retire. Can you?**
 
 Tramp Freighter Blues is a space trading survival game set among the real stars near Earth. You're not a hero or an admiral. You're a broke captain with an old freighter, hauling whatever pays through a web of wormholes, trying to stay one jump ahead of your debts.
 

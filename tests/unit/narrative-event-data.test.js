@@ -270,7 +270,7 @@ describe('Narrative Event Data', () => {
         rewards: { passengerSatisfaction: 10 },
       });
       expect(choice('Give them some snacks.').effects).toEqual({
-        costs: { credits: 10 },
+        costs: { credits: 100 },
         rewards: { passengerSatisfaction: 18 },
       });
     });

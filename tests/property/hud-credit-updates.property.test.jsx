@@ -42,7 +42,9 @@ describe('Property 19: HUD credit updates', () => {
 
           // Verify initial credits display (new game starts with 5000)
           await waitFor(() => {
-            expect(screen.getByText(`₡${(5000).toLocaleString()}`)).toBeInTheDocument();
+            expect(
+              screen.getByText(`₡${(5000).toLocaleString()}`)
+            ).toBeInTheDocument();
           });
 
           // Update credits

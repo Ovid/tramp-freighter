@@ -604,7 +604,7 @@ export class NPCManager extends BaseManager {
   /**
    * Request emergency loan from NPC
    *
-   * Validates loan request with canRequestFavor, then grants 500 credits to player,
+   * Validates loan request with canRequestFavor, then grants EMERGENCY_LOAN_AMOUNT credits to player,
    * records loan details, increases NPC reputation by 5, and sets favor cooldown.
    *
    * @param {string} npcId - NPC identifier
@@ -624,12 +624,10 @@ export class NPCManager extends BaseManager {
     const npcState = this.getNPCState(npcId);
     const daysElapsed = this.capabilities.getDaysElapsed();
 
-    // Add 500 credits to player
     this.capabilities.updateCredits(
       this.capabilities.getCredits() + NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
     );
 
-    // Set loanAmount to 500, loanDay to current day
     npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
     npcState.loanDay = daysElapsed;
 
@@ -652,7 +650,7 @@ export class NPCManager extends BaseManager {
    * Repay outstanding loan to NPC
    *
    * Validates that player has sufficient credits and NPC has an outstanding loan,
-   * then deducts 500 credits from player and clears the loan record.
+   * then deducts EMERGENCY_LOAN_AMOUNT credits from player and clears the loan record.
    *
    * @param {string} npcId - NPC identifier
    * @returns {{ success: boolean, message?: string, reason?: string }}
@@ -682,7 +680,6 @@ export class NPCManager extends BaseManager {
       };
     }
 
-    // Deduct 500 credits from player
     this.capabilities.updateCredits(
       this.capabilities.getCredits() - NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
     );

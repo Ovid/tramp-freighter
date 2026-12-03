@@ -52,7 +52,7 @@ export class RepairManager extends BaseManager {
   /**
    * Calculate repair cost for a ship system
    *
-   * Cost is ₡5 per 1% restored, rounded up. If system is already at maximum
+   * Cost is ₡50 per 1% restored, rounded up. If system is already at maximum
    * condition, cost is 0.
    *
    * @param {ShipSystem} systemType
@@ -67,7 +67,7 @@ export class RepairManager extends BaseManager {
       return 0;
     }
 
-    // Calculate cost at ₡5 per 1%
+    // Calculate cost at ₡50 per 1%
     const baseCost = amount * REPAIR_CONFIG.COST_PER_PERCENT;
     return discount > 0
       ? Math.ceil(baseCost * (1 - discount))

@@ -605,7 +605,7 @@ export const LUCKY_LIU = {
   discountService: null, // Gambler, not service provider
   tierBenefits: {
     warm: { benefit: 'Risk-taking tips' },
-    friendly: { benefit: '₡500 stake mechanic' },
+    friendly: { benefit: '₡5,000 stake mechanic' },
     trusted: { benefit: 'Insider information' },
     family: { benefit: 'High-risk exclusive opportunities' },
   },
