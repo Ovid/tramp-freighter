@@ -238,14 +238,6 @@
   transform: scale(0.98);
 }
 
-.choice-number {
-  color: #00ff88;
-  font-weight: bold;
-  font-size: var(--font-size-large);
-  min-width: 20px;
-  flex-shrink: 0;
-}
-
 .choice-text {
   flex: 1;
   line-height: 1.4;
