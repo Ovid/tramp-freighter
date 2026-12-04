@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   text-align: center;
-  animation: slideIn 0.3s ease-out;
+  animation: toast-slide-in 0.3s ease-out;
   pointer-events: none;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .achievement-toast.fade-out {
-  animation: fadeOut 0.3s ease-out forwards;
+  animation: toast-fade-out 0.3s ease-out forwards;
 }
 
 /* Category badges are round patches; the border shows the highest tier
@@ -62,7 +62,7 @@
   box-shadow: 0 0 8px var(--color-primary);
 }
 
-@keyframes slideIn {
+@keyframes toast-slide-in {
   from {
     opacity: 0;
     transform: translateY(-20px);
@@ -73,7 +73,7 @@
   }
 }
 
-@keyframes fadeOut {
+@keyframes toast-fade-out {
   from {
     opacity: 1;
     transform: translateY(0);

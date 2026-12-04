@@ -332,4 +332,13 @@ describe.each(modules)('%s', (mod) => {
     );
     expect(unused).toEqual([]);
   });
+
+  // camelCase exports put .fade-out and @keyframes fadeOut under one key, and
+  // the keyframe wins: styles.fadeOut then names a class no rule matches.
+  it('has no keyframes that share a key with a class', () => {
+    const keyframes = [
+      ...readFileSync(mod, 'utf8').matchAll(/@keyframes\s+([\w-]+)/g),
+    ].map((m) => camel(m[1]));
+    expect(keyframes.filter((k) => classes.has(k))).toEqual([]);
+  });
 });
