@@ -23,6 +23,7 @@ import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
 
+import validationStyles from '@components/styles/validation.module.css';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
 import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
@@ -313,7 +314,10 @@ export function TradePanel({ onClose }) {
                   </div>
 
                   {!validation.valid && (
-                    <div className="validation-message error" role="alert">
+                    <div
+                      className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+                      role="alert"
+                    >
                       {validation.reason}
                     </div>
                   )}
@@ -336,7 +340,10 @@ export function TradePanel({ onClose }) {
             </span>
           </div>
           {tradeFeedback && (
-            <div className="validation-message warning" role="status">
+            <div
+              className={`${validationStyles.validationMessage} ${validationStyles.warning}`}
+              role="status"
+            >
               {tradeFeedback}
             </div>
           )}

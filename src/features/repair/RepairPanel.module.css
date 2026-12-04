@@ -1,8 +1,6 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Repair Panel Styling */
-#repair-panel {
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -20,18 +18,19 @@
   overflow-y: auto;
 }
 
-#repair-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
-#repair-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
 
-#repair-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -39,27 +38,18 @@
   padding-bottom: 5px;
 }
 
-#repair-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-primary);
   font-size: var(--font-size-large);
 }
 
-#repair-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#repair-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -77,33 +67,59 @@
   padding: var(--section-padding);
 }
 
-#repair-panel .condition-status {
+.panel .condition-status {
   display: flex;
   flex-direction: column;
   gap: var(--section-padding);
 }
 
-#repair-panel .condition-item {
+.panel .condition-item {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-#repair-panel .condition-header {
+.panel .condition-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-#repair-panel .condition-label {
+.panel .condition-label {
   color: var(--color-primary);
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
-#repair-panel .condition-value {
+.panel .condition-value {
   color: var(--color-white);
   font-size: var(--font-size-medium);
+}
+
+.condition-bar-container {
+  composes: condition-bar-container from '../../components/styles/condition-bar.module.css';
+  width: 100%;
+  border: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+}
+
+.condition-bar {
+  composes: condition-bar from '../../components/styles/condition-bar.module.css';
+}
+
+/* Each gradient starts from the HUD's colour for that gauge */
+.hull-bar {
+  composes: hull-bar from '../../components/styles/condition-bar.module.css';
+  background: linear-gradient(90deg, #4a9eff, #00bfff);
+}
+
+.engine-bar {
+  composes: engine-bar from '../../components/styles/condition-bar.module.css';
+  background: linear-gradient(90deg, var(--color-secondary), #ff8800);
+}
+
+.life-support-bar {
+  composes: life-support-bar from '../../components/styles/condition-bar.module.css';
+  background: linear-gradient(90deg, #ff4a9e, #e0338a);
 }
 
 .repair-options {
@@ -189,16 +205,6 @@
   border-top: 1px solid rgba(0, 255, 136, 0.3);
 }
 
-.repair-actions .station-btn.secondary {
-  background-color: transparent;
-  border-color: rgba(0, 255, 136, 0.5);
-}
-
-.repair-actions .station-btn.secondary:hover {
-  background-color: rgba(0, 255, 136, 0.2);
-  color: #ffffff;
-}
-
 /* Free Repair Section Styling */
 .free-repair-options {
   display: flex;
@@ -219,12 +225,6 @@
 
 .free-repair-info {
   flex: 1;
-}
-
-.free-repair-info h4 {
-  margin-bottom: 8px;
-  color: #00ff88;
-  font-size: var(--font-size-large);
 }
 
 .free-repair-details {
@@ -290,12 +290,6 @@
   background-color: rgba(255, 170, 0, 0.1);
   border: 1px solid rgba(255, 170, 0, 0.3);
   border-radius: 5px;
-}
-
-.validation-info h4 {
-  margin-bottom: 12px;
-  color: #ffaa00;
-  font-size: var(--font-size-large);
 }
 
 .npc-status-list {
@@ -392,11 +386,6 @@
   margin-bottom: var(--grid-gap-medium);
 }
 
-.cannibalize-target h4 {
-  color: var(--color-warning);
-  margin-bottom: var(--grid-gap-small);
-}
-
 .cannibalize-target > p {
   color: rgba(255, 255, 255, 0.7);
   font-size: var(--font-size-medium);
@@ -448,46 +437,9 @@
   color: var(--color-black) !important;
 }
 
-/* Validation Messages - Standardized Pattern */
-.validation-message {
-  padding: 10px;
-  margin-top: 10px;
-  border-radius: 3px;
-  font-size: var(--font-size-medium);
-  display: none;
-}
-
-.validation-message.error {
-  display: block;
-  background-color: rgba(255, 107, 107, 0.2);
-  border: 1px solid #ff6b6b;
-  color: #ff6b6b;
-}
-
-.validation-message.warning {
-  display: block;
-  background-color: rgba(255, 255, 0, 0.2);
-  border: 1px solid #ffff00;
-  color: #ffff00;
-}
-
-.validation-message.info {
-  display: block;
-  background-color: rgba(0, 255, 136, 0.2);
-  border: 1px solid #00ff88;
-  color: #00ff88;
-}
-
-.validation-message.success {
-  display: block;
-  background-color: rgba(0, 255, 136, 0.2);
-  border: 1px solid #00ff88;
-  color: #00ff88;
-}
-
 /* Mobile responsive adjustments */
 @media (max-width: 600px) {
-  #repair-panel h2 {
+  .panel h2 {
     word-break: break-word;
   }
 

@@ -38,9 +38,12 @@ describe('Panel titles keep clear of the close button', () => {
   });
 
   it('leaves no per-panel title padding that would override the shared rule', () => {
-    for (const file of ['css/panel/trade.css', 'css/panel/repair.css']) {
+    for (const file of [
+      'css/panel/trade.css',
+      'src/features/repair/RepairPanel.module.css',
+    ]) {
       const css = readFileSync(resolve(file), 'utf-8');
-      const h2Rules = [...css.matchAll(/#[\w-]+ h2\s*\{([^}]*)\}/g)];
+      const h2Rules = [...css.matchAll(/[#.][\w-]+ h2\s*\{([^}]*)\}/g)];
       h2Rules.forEach((m) => expect(m[1]).not.toMatch(/padding-right/));
     }
   });

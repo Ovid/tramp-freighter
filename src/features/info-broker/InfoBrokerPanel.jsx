@@ -11,6 +11,7 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import validationStyles from '@components/styles/validation.module.css';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -83,13 +84,13 @@ export function InfoBrokerPanel({ onClose }) {
     const rumorOutcome = purchaseRumor(bestDiscount.discount);
     if (!rumorOutcome.success) {
       setValidationMessage(rumorOutcome.reason);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
       return;
     }
     setRumor(rumorOutcome.rumor);
     // Persists until the next user action
     setValidationMessage('Rumor purchased successfully');
-    setValidationClass('info');
+    setValidationClass(validationStyles.info);
   };
 
   /** @param {number} systemId */
@@ -101,7 +102,7 @@ export function InfoBrokerPanel({ onClose }) {
 
     if (!intelligenceOutcome.success) {
       setValidationMessage(intelligenceOutcome.reason);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
       return;
     }
 
@@ -109,7 +110,7 @@ export function InfoBrokerPanel({ onClose }) {
     const systemName =
       starData.find((s) => s.id === systemId)?.name || 'Unknown System';
     setValidationMessage(`Intelligence purchased for ${systemName}`);
-    setValidationClass('info');
+    setValidationClass(validationStyles.info);
   };
 
   /**
@@ -357,7 +358,7 @@ export function InfoBrokerPanel({ onClose }) {
           {validationMessage && (
             <div
               id="info-broker-validation-message"
-              className={`validation-message ${validationClass}`}
+              className={`${validationStyles.validationMessage} ${validationClass}`}
             >
               {validationMessage}
             </div>

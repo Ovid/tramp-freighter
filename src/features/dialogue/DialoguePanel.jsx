@@ -4,6 +4,7 @@ import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useDialogue } from '@hooks/useDialogue';
 
 import { Modal } from '@components/Modal.jsx';
+import validationStyles from '@components/styles/validation.module.css';
 import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -266,7 +267,10 @@ export function DialoguePanel({ npcId, onClose }) {
         }
       >
         {pickerError && (
-          <div className="validation-message error" role="alert">
+          <div
+            className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+            role="alert"
+          >
             {pickerError}
           </div>
         )}

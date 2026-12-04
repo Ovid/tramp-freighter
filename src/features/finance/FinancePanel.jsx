@@ -5,6 +5,7 @@ import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import validationStyles from '@components/styles/validation.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -236,7 +237,9 @@ export function FinancePanel({ onClose }) {
         </div>
 
         {message && (
-          <div className={`validation-message ${message.type}`}>
+          <div
+            className={`${validationStyles.validationMessage} ${validationStyles[message.type]}`}
+          >
             {message.text}
           </div>
         )}

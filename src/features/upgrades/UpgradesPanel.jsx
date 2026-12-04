@@ -11,6 +11,7 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
+import validationStyles from '@components/styles/validation.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
@@ -152,7 +153,9 @@ export function UpgradesPanel({ onClose }) {
               </button>
             </div>
             {!validation.valid && (
-              <div className="validation-message error">
+              <div
+                className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+              >
                 {validation.reason}
               </div>
             )}
@@ -216,7 +219,10 @@ export function UpgradesPanel({ onClose }) {
         </div>
 
         {purchaseError && (
-          <div className="validation-message error" role="alert">
+          <div
+            className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+            role="alert"
+          >
             {purchaseError}
           </div>
         )}

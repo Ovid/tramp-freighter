@@ -15,6 +15,7 @@ import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
+import validationStyles from '@components/styles/validation.module.css';
 import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -348,7 +349,11 @@ function JumpSection({ validation, onJump }) {
       )}
 
       {!validation.valid && (
-        <div id={errorId} className="validation-message error" role="alert">
+        <div
+          id={errorId}
+          className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+          role="alert"
+        >
           {validation.reason}
         </div>
       )}
