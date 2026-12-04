@@ -31,6 +31,16 @@ export const define = {
 };
 
 /**
+ * CSS Modules config shared by Vite and Vitest: CSS keeps kebab-case class
+ * names, JS reads them as camelCase keys (styles.statusItem). Kebab-case
+ * keys stay too, because helpers build names like `tier-${x}` and look
+ * them up as styles[name].
+ */
+export const css = {
+  modules: { localsConvention: 'camelCase' },
+};
+
+/**
  * Shared configuration for Vite and Vitest.
  * Centralizes path aliases to avoid duplication between build and test configs.
  */

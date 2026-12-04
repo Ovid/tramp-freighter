@@ -1,0 +1,4 @@
+.status-item {
+  composes: shared-thing from './shared.module.css';
+  display: flex;
+}
