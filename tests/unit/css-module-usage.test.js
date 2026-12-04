@@ -346,6 +346,17 @@ export function B({ styles }) {
   });
 });
 
+// A DYNAMIC entry only exempts a class from the unused check, so a renamed
+// class or module would leave styles[expr] returning undefined unnoticed
+it('lists only modules and classes that exist', () => {
+  const missing = Object.entries(DYNAMIC).flatMap(([mod, names]) => {
+    if (!modules.includes(mod)) return [mod];
+    const classes = classesIn(readFileSync(mod, 'utf8'));
+    return names.filter((n) => !classes.has(n)).map((n) => `${mod}: ${n}`);
+  });
+  expect(missing).toEqual([]);
+});
+
 describe.each(modules)('%s', (mod) => {
   const classes = new Set([...classesIn(readFileSync(mod, 'utf8'))].map(camel));
 
