@@ -192,7 +192,7 @@ export function TradePanel({ onClose }) {
     reportTrade(
       outcome,
       outcome.success
-        ? `Fenced for ${formatCredits(outcome.totalRevenue)} · −${outcome.authorityCost} Authorities` +
+        ? `Fenced for ${formatCredits(outcome.totalRevenue)}${formatAuthorityLoss(outcome.authorityCost)}` +
             (outcome.withheld > 0 ? ` · ${formatWithholding(outcome)}` : '')
         : null
     );
@@ -578,6 +578,17 @@ function formatWithholding({ withheld, playerReceives }) {
 }
 
 /**
+ * At -100 there is no standing left to lose, so a fence sale costs nothing and
+ * a "−0 Authorities" would only confuse.
+ *
+ * @param {number} authorityCost
+ * @returns {string}
+ */
+function formatAuthorityLoss(authorityCost) {
+  return authorityCost > 0 ? ` · −${authorityCost} Authorities` : '';
+}
+
+/**
  * A fence sale button that names what the player earns and what it costs.
  *
  * @param {Object} props
@@ -588,13 +599,16 @@ function formatWithholding({ withheld, playerReceives }) {
  */
 function FenceButton({ label, total, authorityCost, onFence }) {
   const credits = formatCredits(total);
+  const lossDescription =
+    authorityCost > 0 ? `, losing ${authorityCost} authority standing` : '';
   return (
     <button
       className="sell-btn fence-btn"
       onClick={onFence}
-      aria-label={`${label} to a fence for ${credits}, losing ${authorityCost} authority standing`}
+      aria-label={`${label} to a fence for ${credits}${lossDescription}`}
     >
-      {label} · {credits} · −{authorityCost} Authorities
+      {label} · {credits}
+      {formatAuthorityLoss(authorityCost)}
     </button>
   );
 }

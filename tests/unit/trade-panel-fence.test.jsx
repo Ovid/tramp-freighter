@@ -76,6 +76,16 @@ describe('TradePanel fence buttons', () => {
     ).toMatch(/losing 1 authority standing$/);
   });
 
+  it('leaves out the authority cost when standing is already at -100', () => {
+    const game = renderAtSol(50);
+    act(() => game.modifyFactionRep('authorities', -200, 'test'));
+
+    const button = screen.getByRole('button', { name: /^Fence All/ });
+
+    expect(button.textContent).not.toContain('Authorities');
+    expect(button.getAttribute('aria-label')).not.toContain('losing');
+  });
+
   it('reports the authority loss after a fence sale', () => {
     const game = renderAtSol(50);
     const { authorityCost } = game.getFenceQuote(0, 10);
@@ -85,6 +95,15 @@ describe('TradePanel fence buttons', () => {
     expect(screen.getByRole('status').textContent).toContain(
       `−${authorityCost} Authorities`
     );
+  });
+
+  it('leaves the authority loss out of the receipt when nothing was lost', () => {
+    const game = renderAtSol(50);
+    act(() => game.modifyFactionRep('authorities', -200, 'test'));
+
+    fireEvent.click(screen.getByRole('button', { name: /^Fence All/ }));
+
+    expect(screen.getByRole('status').textContent).not.toContain('Authorities');
   });
 
   it("says Cole's cut does not reduce the debt, like a normal sale", () => {
