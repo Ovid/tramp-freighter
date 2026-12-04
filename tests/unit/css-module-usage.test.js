@@ -195,14 +195,17 @@ export function componentsGivenStyles(file, src, name) {
   /** @type {Map<string, {file: string, comp: string}>} */
   const out = new Map();
   for (const [, comp] of src.matchAll(
-    new RegExp(`<(\\w+)\\b[^<>]*?\\bstyles=\\{${name}\\}`, 'g')
+    // `=>` is allowed so an arrow-function prop before styles= still counts
+    new RegExp(`<(\\w+)\\b(?:[^<>]|=>)*?\\bstyles=\\{${name}\\}`, 'g')
   )) {
     const spec = src.match(
       new RegExp(
         `import\\s*\\{[^}]*\\b${comp}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`
       )
     )?.[1];
-    if (spec) out.set(comp, { file: resolveSpec(file, spec), comp });
+    // Not a named import: look in this file, where stylesKeysIn throws if
+    // the component isn't defined, rather than skipping it
+    out.set(comp, { file: spec ? resolveSpec(file, spec) : file, comp });
   }
   return [...out.values()];
 }
@@ -215,8 +218,11 @@ export function componentsGivenStyles(file, src, name) {
  * @param {string} comp
  */
 export function stylesKeysIn(src, comp) {
-  const body =
-    src.match(new RegExp(`function ${comp}\\b[\\s\\S]*?\\n}`))?.[0] ?? '';
+  const body = src.match(
+    new RegExp(`(?:function ${comp}\\b|const ${comp}\\s*=)[\\s\\S]*?\\n}`)
+  )?.[0];
+  // Reading nothing would silently skip the "defines every class" check
+  if (!body) throw new Error(`Can't find component ${comp}`);
   return [...body.matchAll(/\bstyles\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
 }
 
@@ -290,6 +296,31 @@ describe('guard helpers', () => {
     ).toEqual([
       { file: 'src/features/danger/OptionCard.jsx', comp: 'OutcomeLine' },
     ]);
+  });
+  it('finds a hand-off after an arrow-function attribute', () => {
+    const src = `import { OutcomeLine } from './OptionCard.jsx';
+      <OutcomeLine onClick={() => go()} styles={styles} />`;
+    expect(
+      componentsGivenStyles('src/features/danger/X.jsx', src, 'styles')
+    ).toEqual([
+      { file: 'src/features/danger/OptionCard.jsx', comp: 'OutcomeLine' },
+    ]);
+  });
+  it('looks for a component it cannot see imported in the same file', () => {
+    const src = `<Row styles={styles} />`;
+    expect(
+      componentsGivenStyles('src/features/danger/X.jsx', src, 'styles')
+    ).toEqual([{ file: 'src/features/danger/X.jsx', comp: 'Row' }]);
+  });
+  it('reads the styles keys of an arrow-function component', () => {
+    const src = `export const A = ({ styles }) => {
+  return <div className={styles.a} />;
+};
+`;
+    expect(stylesKeysIn(src, 'A')).toEqual(['a']);
+  });
+  it('fails when it cannot find the component it was handed', () => {
+    expect(() => stylesKeysIn('const x = 1;\n', 'A')).toThrow(/A/);
   });
   it("reads only the named component's styles keys", () => {
     const src = `export function A({ styles }) {
