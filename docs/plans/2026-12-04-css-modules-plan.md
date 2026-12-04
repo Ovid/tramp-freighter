@@ -1055,11 +1055,14 @@ describe('global stylesheets', () => {
 - `css/base.css`: delete the `button.combat-option, …` reset block (each module has it now), `.skip-link*` (moved in 4.45) and `.panel-container`. Keep `@import './variables.css'`, because that import is how the tokens load.
 - Check every full-screen panel module composes `fullscreen-mobile`: `grep -L "fullscreen-mobile" src/features/**/*Panel.module.css src/features/station/StationMenu.module.css src/features/dialogue/*.module.css` should list only the panels that weren't full-screen in `variables.css` before.
 
-**Step 4: Repoint the variables.css tests.** The consolidated-block tests (`encounter-fullscreen-mobile`, `station-panel-fullscreen-mobile`, `mobile-panel-consolidated`, `narrative-panel-mobile`) now check two things. First, `src/components/styles/panel.module.css` has the `.fullscreen-mobile` rule inside a 600px media query, with `top: var(--mobile-hud-height`, `z-index: var(--z-panel-fullscreen)` and `background-color`. Second, each listed panel's module composes `fullscreen-mobile`. Replace each `'#refuel-panel'`-style selector with that panel's module path:
+**Step 4: Repoint the variables.css tests.** The consolidated-block tests (`encounter-fullscreen-mobile`, `station-panel-fullscreen-mobile`, `mobile-panel-consolidated`, `narrative-panel-mobile`) now check two things. First, `src/components/styles/panel.module.css` has the `.fullscreen-mobile` rule inside a 600px media query, with `top: var(--mobile-hud-height`, `z-index: var(--z-panel-fullscreen)` and `background-color`. Second, each listed panel's module composes `fullscreen-mobile`. Replace each `'#refuel-panel'`-style selector with that panel's module path. A class entry in that list is deleted during Phase 4 once its class stops rendering, so its panel's module must be added here at the same time:
 
 ```js
 const PANEL_MODULES = {
   refuel: 'src/features/refuel/RefuelPanel.module.css',
+  // Its .ship-status-panel entry left variables.css in Task 4.6, when the
+  // class stopped rendering
+  shipStatus: 'src/features/ship-status/ShipStatusPanel.module.css',
   // …one entry per panel the old test listed
 };
 it.each(Object.entries(PANEL_MODULES))('%s goes full-screen on phones', (_, path) => {

@@ -1157,3 +1157,18 @@ The fix is to compose `fullscreen-mobile` and drop the 600px `height`, with
 
 Found during the CSS Modules migration (Inspection conversion; Distress Call
 added at its conversion).
+
+## CSS Modules plan: full-screen test expects the wrong z-index variable
+
+Task 5.1 Step 4 of `docs/plans/2026-12-04-css-modules-plan.md` says the
+repointed consolidated-block tests should check that `.fullscreen-mobile` in
+`src/components/styles/panel.module.css` sets
+`z-index: var(--z-panel-fullscreen)`. The module sets
+`z-index: var(--z-fullscreen-mobile)` (which `css/variables.css` defines as
+`var(--z-panel-fullscreen)`, and which Negotiation, Pirate Encounter and
+Danger Warning override). A test written as the plan says would fail.
+
+Possible fix: have the test expect `var(--z-fullscreen-mobile)`, and correct
+the plan's wording.
+
+Found during pushback on the CSS Modules migration handoff.
