@@ -101,8 +101,8 @@ describe('FinancePanel', () => {
   // Beside the portrait, the note squeezed into a narrow column and made the
   // panel taller than a laptop screen
   it('puts the check-in note below the portrait, not beside it', () => {
-    const { container } = render(<FinancePanel onClose={vi.fn()} />);
-    const note = container.querySelector('.finance-note');
+    render(<FinancePanel onClose={vi.fn()} />);
+    const note = screen.getByText(/Pay something before each check-in/);
     expect(note).not.toBeNull();
     expect(note.closest('.portrait-row')).toBeNull();
   });

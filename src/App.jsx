@@ -478,7 +478,7 @@ export default function App({ devMode = false }) {
 
   return (
     <ErrorBoundary>
-      <div className="app-container">
+      <div>
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <a href="#main-content" className={styles.skipLink}>

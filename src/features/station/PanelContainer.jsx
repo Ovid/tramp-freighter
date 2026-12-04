@@ -84,7 +84,7 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
   };
 
   return (
-    <div className="panel-container" ref={containerRef} data-panel>
+    <div ref={containerRef} data-panel>
       {renderPanel()}
     </div>
   );

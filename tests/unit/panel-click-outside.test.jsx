@@ -193,9 +193,7 @@ describe('useClickOutside hook', () => {
     render(
       <div>
         <TestPanel onClose={onClose} />
-        <div data-panel className="panel-container">
-          Sub Panel
-        </div>
+        <div data-panel>Sub Panel</div>
       </div>
     );
 

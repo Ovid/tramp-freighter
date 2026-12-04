@@ -159,7 +159,7 @@ export function FinancePanel({ onClose }) {
             </div>
           </div>
           {debtInfo.debt > 0 && (
-            <p className="finance-note">
+            <p>
               Pay something before each check-in. Missing a check-in raises
               Cole&apos;s attention, which raises withholding and interest.
               Larger payments calm him faster.

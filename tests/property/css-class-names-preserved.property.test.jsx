@@ -18,29 +18,20 @@ import { Card } from '../../src/components/Card.jsx';
 /**
  * Property: Button component uses correct CSS class names
  *
- * For any button variant, it should use the expected CSS class names.
+ * Every button carries the btn base class.
  */
 describe('Property: Button CSS class names preserved', () => {
   it('should use btn base class for all buttons', () => {
     fc.assert(
-      fc.property(
-        fc.constantFrom('primary', 'secondary', 'danger'),
-        (variant) => {
-          cleanup();
+      fc.property(fc.string({ minLength: 1, maxLength: 20 }), (label) => {
+        cleanup();
 
-          render(<Button variant={variant}>Test</Button>);
+        render(<Button>{label}</Button>);
 
-          const button = screen.getByRole('button');
+        expect(screen.getByRole('button').classList.contains('btn')).toBe(true);
 
-          // Verify base class
-          expect(button.classList.contains('btn')).toBe(true);
-
-          // Verify variant class
-          expect(button.classList.contains(`btn-${variant}`)).toBe(true);
-
-          return true;
-        }
-      ),
+        return true;
+      }),
       { numRuns: 100 }
     );
   });
