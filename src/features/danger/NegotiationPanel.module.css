@@ -1,13 +1,17 @@
-@import '../variables.css';
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
 
-/* Panel-specific overrides only — base positioning/sizing from .panel-base */
-#negotiation-panel {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-secondary);
   z-index: var(--z-modal);
+  /* Keeps the modal layer when full-screen on phones */
+  --z-fullscreen-mobile: var(--z-modal);
 }
 
-#negotiation-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-secondary);
   font-size: var(--font-size-title);
@@ -15,7 +19,7 @@
   text-shadow: var(--shadow-text-secondary);
 }
 
-#negotiation-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
@@ -23,17 +27,18 @@
   padding-bottom: 5px;
 }
 
-#negotiation-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-white);
   font-size: var(--font-size-large);
 }
 
-#negotiation-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-secondary);
 }
 
-#negotiation-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -51,7 +56,6 @@
   padding: 15px;
 }
 
-/* Context Section */
 .context-section {
   background-color: rgba(255, 170, 0, 0.1);
   border-color: rgba(255, 170, 0, 0.4);
@@ -103,21 +107,16 @@
   font-size: var(--font-size-large);
 }
 
-/* Status Section */
 .status-section {
   background-color: rgba(0, 255, 136, 0.05);
   border-color: rgba(0, 255, 136, 0.2);
-}
-
-.status-section h3 {
-  color: #00ff88;
-  border-bottom-color: rgba(0, 255, 136, 0.3);
 }
 
 .status-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
+  margin-bottom: 15px;
 }
 
 .status-item {
@@ -131,14 +130,14 @@
 }
 
 .status-label {
+  font-size: var(--font-size-normal);
   color: #00ff88;
   font-weight: bold;
-  font-size: var(--font-size-normal);
 }
 
 .status-value {
-  font-weight: bold;
   font-size: var(--font-size-medium);
+  font-weight: bold;
 }
 
 .status-value.very-good {
@@ -181,7 +180,6 @@
   color: var(--rep-hostile);
 }
 
-/* Options Section */
 .options-section {
   background-color: rgba(255, 255, 255, 0.02);
   border-color: rgba(255, 255, 255, 0.1);
@@ -190,10 +188,15 @@
 .options-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
 .negotiation-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
   padding: 15px;
   background-color: rgba(0, 0, 0, 0.3);
   border: 2px solid rgba(255, 255, 255, 0.2);
@@ -231,7 +234,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .option-name {
@@ -241,6 +244,7 @@
 }
 
 .option-type {
+  letter-spacing: 1px;
   color: #ffaa00;
   font-size: var(--font-size-normal);
   text-transform: uppercase;
@@ -271,8 +275,11 @@
   border-color: #00ff88;
 }
 
-/* Option Analysis */
 .option-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
   margin-bottom: 12px;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
@@ -296,15 +303,15 @@
 }
 
 .prob-label {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: var(--font-size-normal);
   font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
 }
 
 .prob-value {
+  color: #00ff88;
   font-weight: bold;
-  font-size: var(--font-size-large);
-  color: #ffaa00;
+  font-size: var(--font-size-medium);
 }
 
 .prob-value.guaranteed {
@@ -359,7 +366,7 @@
   margin-top: 8px;
 }
 
-#negotiation-panel .condition-label {
+.panel .condition-label {
   color: #00ff88;
   font-size: var(--font-size-small);
   font-weight: bold;
@@ -370,7 +377,6 @@
   font-size: var(--font-size-small);
 }
 
-/* Option Outcomes */
 .option-outcomes {
   display: flex;
   flex-direction: column;
@@ -378,6 +384,7 @@
 }
 
 .outcome {
+  flex-direction: column;
   display: flex;
   gap: 8px;
   padding: 6px 10px;
@@ -387,16 +394,22 @@
 }
 
 .outcome.success {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid var(--color-primary);
   background-color: rgba(0, 255, 136, 0.1);
   border-color: #00ff88;
 }
 
 .outcome.failure {
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid var(--color-danger);
   background-color: rgba(255, 107, 107, 0.1);
   border-color: #ff6b6b;
 }
 
 .outcome.guaranteed {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid var(--color-primary);
   background-color: rgba(255, 170, 0, 0.1);
   border-color: #ffaa00;
 }
@@ -408,17 +421,19 @@
 }
 
 .outcome-label {
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
   color: #ffffff;
   font-weight: bold;
   min-width: 70px;
 }
 
 .outcome-text {
+  font-size: var(--font-size-medium);
   color: rgba(255, 255, 255, 0.9);
   line-height: 1.3;
 }
 
-/* Action Buttons */
 .negotiation-actions {
   display: flex;
   justify-content: center;
@@ -465,16 +480,15 @@
 }
 
 .selection-prompt {
+  font-size: var(--font-size-large);
   color: rgba(255, 255, 255, 0.7);
   font-style: italic;
   text-align: center;
   padding: 10px;
-  font-size: var(--font-size-large);
 }
 
-/* Responsive Design */
 @media (max-width: 900px) {
-  #negotiation-panel {
+  .panel {
     width: 90vw;
     max-width: 750px;
   }
@@ -485,7 +499,6 @@
 
   .option-header {
     flex-direction: column;
-    align-items: flex-start;
     gap: 5px;
   }
 
@@ -495,8 +508,8 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #negotiation-panel {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
     width: 100%;
     max-width: none;
   }
@@ -515,14 +528,20 @@
     font-size: var(--font-size-medium);
   }
 
-  .option-name {
-    font-size: var(--font-size-large);
+  .probability-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 
-  .probability-display,
   .conditional-note {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
   }
 }
