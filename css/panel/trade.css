@@ -223,6 +223,9 @@
 
 .cargo-stack {
   display: flex;
+  /* Wide Fence buttons drop below the details instead of squeezing them */
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 10px;
@@ -233,6 +236,8 @@
 
 .stack-info {
   flex: 1;
+  /* min-width, not flex-basis: the mobile column would read a basis as height */
+  min-width: 260px;
 }
 
 .stack-name {
@@ -269,6 +274,8 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
 }
 
 .sell-btn {
