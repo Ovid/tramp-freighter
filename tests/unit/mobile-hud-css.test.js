@@ -3,7 +3,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 describe('Mobile HUD CSS', () => {
-  const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+  const css = readFileSync(
+    resolve('src/features/hud/MobileHUD.module.css'),
+    'utf-8'
+  );
 
   it('should define .mobile-hud-bar styles', () => {
     expect(css).toMatch(/\.mobile-hud-bar\s*\{/);

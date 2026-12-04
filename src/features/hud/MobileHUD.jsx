@@ -15,6 +15,8 @@ import { QuickAccessButtons } from './QuickAccessButtons';
 import { ResourceBar } from './ResourceBar';
 import { ShipStatus } from './ShipStatus';
 
+import styles from './MobileHUD.module.css';
+
 /**
  * @param {number|undefined} fuel
  * @param {number} fuelCapacity
@@ -76,7 +78,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
     <>
       <button
         data-mobile-hud
-        className={`mobile-hud-bar${!expanded && panelActive ? ' disabled' : ''}`}
+        className={`${styles.mobileHudBar}${!expanded && panelActive ? ` ${styles.disabled}` : ''}`}
         onClick={() => {
           if (!expanded && panelActive) return;
           const willExpand = !expanded;
@@ -86,15 +88,15 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
         aria-expanded={expanded}
         aria-disabled={!expanded && panelActive ? 'true' : undefined}
       >
-        <span className="mobile-hud-ship">{shipName}</span>
-        <span className="mobile-hud-credits">
+        <span className={styles.mobileHudShip}>{shipName}</span>
+        <span className={styles.mobileHudCredits}>
           {formatCredits(Number.isFinite(credits) ? credits : 0)}
         </span>
-        <span className="mobile-hud-resources">
+        <span className={styles.mobileHudResources}>
           {worst.map((r) => (
             <span
               key={r.name}
-              className={`mobile-hud-indicator ${getSeverityClass(r.value)}`}
+              className={`${styles.mobileHudIndicator} ${styles[getSeverityClass(r.value)]}`}
             >
               {r.name} {r.value}%
             </span>
@@ -105,14 +107,14 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
       {expanded && (
         <>
           <div
-            className="mobile-hud-backdrop"
+            className={styles.mobileHudBackdrop}
             data-mobile-hud
             data-testid="hud-backdrop"
             onClick={() => setExpanded(false)}
             aria-hidden="true"
           />
           <div
-            className="mobile-hud-expanded"
+            className={styles.mobileHudExpanded}
             data-mobile-hud
             role="region"
             aria-label="Ship status details"

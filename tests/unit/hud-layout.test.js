@@ -5,7 +5,7 @@ import { resolve } from 'path';
 const css = [
   'src/features/hud/HUD.module.css',
   'src/components/styles/hud-section.module.css',
-  'css/hud.css',
+  'src/features/hud/MobileHUD.module.css',
 ]
   .map((f) => '\n' + readFileSync(resolve(f), 'utf-8'))
   .join('');
