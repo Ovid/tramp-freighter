@@ -12,6 +12,10 @@ import { SHIP_CONFIG } from '@game/constants';
 import { sanitizeShipName } from '@game/utils/string-utils';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 
+import modalStyles from '@components/styles/modal.module.css';
+
+import styles from './ShipNamingDialog.module.css';
+
 /**
  * ShipNamingDialog component that allows the player to name their ship.
  *
@@ -42,24 +46,26 @@ export function ShipNamingDialog({ onSubmit }) {
   };
 
   return (
-    <div className="modal-overlay" data-modal-overlay>
+    <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={dialogRef}
-        className="modal-dialog"
+        className={modalStyles.modalDialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ship-naming-title"
       >
-        <div className="modal-content">
-          <h2 id="ship-naming-title" className="modal-title">
+        <div className={modalStyles.modalContent}>
+          <h2 id="ship-naming-title" className={modalStyles.modalTitle}>
             Name Your Ship
           </h2>
-          <p className="modal-description">What will you call your vessel?</p>
+          <p className={styles.modalDescription}>
+            What will you call your vessel?
+          </p>
 
-          <div className="ship-naming-input-group">
+          <div className={styles.shipNamingInputGroup}>
             <input
               type="text"
-              className="ship-name-input"
+              className={styles.shipNameInput}
               value={shipName}
               onChange={(e) => setShipName(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -72,13 +78,13 @@ export function ShipNamingDialog({ onSubmit }) {
             />
           </div>
 
-          <div className="ship-name-suggestions">
-            <p className="suggestions-label">Suggestions:</p>
-            <div className="suggestions-list">
+          <div className={styles.shipNameSuggestions}>
+            <p className={styles.suggestionsLabel}>Suggestions:</p>
+            <div className={styles.suggestionsList}>
               {SHIP_CONFIG.NAME_SUGGESTIONS.map((name) => (
                 <button
                   key={name}
-                  className="suggestion-btn"
+                  className={styles.suggestionBtn}
                   onClick={() => handleSuggestionClick(name)}
                 >
                   {name}
@@ -87,8 +93,8 @@ export function ShipNamingDialog({ onSubmit }) {
             </div>
           </div>
 
-          <div className="modal-actions">
-            <button className="modal-confirm" onClick={handleSubmit}>
+          <div className={modalStyles.modalActions}>
+            <button className={modalStyles.modalConfirm} onClick={handleSubmit}>
               Confirm
             </button>
           </div>
