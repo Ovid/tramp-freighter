@@ -1,5 +1,3 @@
-@import '../variables.css';
-
 .dev-panel-preview-overlay {
   position: fixed;
   top: 0;
@@ -69,12 +67,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* Override panel-base positioning inside preview — panels use absolute positioning
-   which needs a relative container to work properly */
-.dev-preview-container .panel-base {
-  display: block;
 }
 
 .dev-preview-error {
