@@ -75,23 +75,3 @@ button:focus:not(:focus-visible) {
 html.antimatter {
   filter: invert(1);
 }
-
-/* Reset button defaults for encounter option buttons */
-button.combat-option,
-button.tactical-option,
-button.negotiation-option,
-button.inspection-option,
-button.moral-choice,
-button.repair-option {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  width: 100%;
-  appearance: none;
-}
-
-/* Panel Container - minimal wrapper for React panels */
-.panel-container {
-  /* No positioning or styling - panels handle their own */
-  /* This is just a semantic wrapper for React component structure */
-}

@@ -6,7 +6,6 @@ import { join } from 'path';
 // set by id) beat the shared phone rule, so encounter panels sat flush left
 // with the starmap or System Info showing in a strip beside them.
 const stylesheets = [
-  ...readdirSync('css/panel').map((f) => join('css/panel', f)),
   ...readdirSync('src', { recursive: true })
     .map((f) => join('src', String(f)))
     .filter((f) => f.endsWith('.module.css')),

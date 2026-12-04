@@ -23,16 +23,3 @@ describe('Station menu mobile layering', () => {
     expect(mobileBlock[1]).toMatch(/background-color/);
   });
 });
-
-describe('Sub-panel mobile layering', () => {
-  const varsCss = readFileSync(resolve('css/variables.css'), 'utf-8');
-
-  it('should use an opaque background for sub-panels on mobile', () => {
-    // The consolidated mobile panel override in variables.css
-    const mobileBlock = varsCss.match(
-      /@media\s*\(max-width:\s*600px\)\s*\{[^}]*#trade-panel[^{]*\{([^}]*)\}/s
-    );
-    expect(mobileBlock).not.toBeNull();
-    expect(mobileBlock[1]).toMatch(/background-color/);
-  });
-});

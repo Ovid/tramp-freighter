@@ -14,7 +14,6 @@ import { initDevMode } from './game/utils/dev-mode.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
-import '@css/panel/portrait.css';
 
 /**
  * Initialize GameCoordinator with either saved game or new game.
