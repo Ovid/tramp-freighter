@@ -9,6 +9,8 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 
+import styles from './ActiveMissions.module.css';
+
 /**
  * @param {import('@game/state/game-state').Mission} mission
  * @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo
@@ -57,16 +59,18 @@ export function ActiveMissions() {
   };
 
   return (
-    <div className="active-missions-hud">
+    <div className={styles.activeMissionsHud}>
       <h2>Active Jobs</h2>
       {tanakaMission && (
-        <div className="mission-hud-item quest-mission">
-          <span className="mission-hud-quest-label">Quest</span>
-          <div className="mission-hud-title">{tanakaMission.title}</div>
+        <div className={styles.missionHudItem}>
+          <span className={styles.missionHudQuestLabel}>Quest</span>
+          <div className={styles.missionHudTitle}>{tanakaMission.title}</div>
           {tanakaMission.progress && (
-            <div className="mission-hud-cargo">{tanakaMission.progress}</div>
+            <div className={styles.missionHudCargo}>
+              {tanakaMission.progress}
+            </div>
           )}
-          <div className="mission-hud-deadline">Ongoing</div>
+          <div className={styles.missionHudDeadline}>Ongoing</div>
         </div>
       )}
       {missions?.active?.map((mission) => {
@@ -77,28 +81,28 @@ export function ActiveMissions() {
         return (
           <div
             key={mission.id}
-            className={`mission-hud-item ${isUrgent ? 'urgent' : ''}`}
+            className={`${styles.missionHudItem}${isUrgent ? ` ${styles.urgent}` : ''}`}
           >
-            <div className="mission-hud-title">{mission.title}</div>
+            <div className={styles.missionHudTitle}>{mission.title}</div>
             {mission.destination?.name && (
-              <div className="mission-hud-destination">
+              <div className={styles.missionHudDestination}>
                 → {mission.destination.name}
               </div>
             )}
             {mission.missionCargo?.isIllegal &&
               (cargo || []).some((c) => c.missionId === mission.id) && (
-                <div className="mission-hud-rumor">Rumors spreading</div>
+                <div className={styles.missionHudRumor}>Rumors spreading</div>
               )}
             {cargoProgress && (
               <div
-                className={`mission-hud-cargo ${cargoProgress.complete ? 'complete' : ''}`}
+                className={`${styles.missionHudCargo}${cargoProgress.complete ? ` ${styles.complete}` : ''}`}
               >
                 <GoodIcon good={cargoProgress.good} />
                 {cargoProgress.held}/{cargoProgress.needed} {cargoProgress.good}
                 {cargoProgress.complete ? ' \u2713' : ''}
               </div>
             )}
-            <div className="mission-hud-deadline">
+            <div className={styles.missionHudDeadline}>
               {daysRemaining > 0
                 ? `${daysRemaining}d remaining`
                 : daysRemaining === 0
@@ -107,7 +111,7 @@ export function ActiveMissions() {
             </div>
             {mission.abandonable !== false && (
               <button
-                className="mission-abandon-btn"
+                className={styles.missionAbandonBtn}
                 onClick={() => setMissionToAbandon(mission)}
               >
                 Abandon
