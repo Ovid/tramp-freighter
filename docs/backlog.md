@@ -1106,3 +1106,22 @@ outcome.
 Possible fix: use `countRestrictedGoods` for the zone and system.
 
 Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+
+## variables.css is @imported by every panel stylesheet
+
+26 files in `css/panel/` start with `@import '../variables.css'`, and
+`src/main.jsx` also loads it through `base.css`. Vite inlines each import, so
+the bundle probably carries many copies of the shared rules, interleaved with
+panel rules (a build would confirm this). The custom properties only need
+defining once. Drop the per-panel imports once something else guarantees the
+load order.
+
+Found during rethink of the CSS scoping approach, 2026-12-04.
+
+## endgame.css sits outside css/
+
+`src/features/endgame/endgame.css` is the only stylesheet outside `css/`.
+The CSS lint scripts default to `css src`, so they cover it. Any new
+`css/panel`-only check would not.
+
+Found during rethink of the CSS scoping approach, 2026-12-04.
