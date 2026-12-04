@@ -14,11 +14,9 @@ import { initDevMode } from './game/utils/dev-mode.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
-import '@css/hud.css';
 import '@css/starmap-scene.css';
 import '@css/panel/dev-admin.css';
 import '@css/panel/portrait.css';
-import '@css/notification.css';
 
 /**
  * Initialize GameCoordinator with either saved game or new game.

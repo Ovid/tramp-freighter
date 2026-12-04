@@ -50,6 +50,11 @@ const DYNAMIC = {
     'tier-trusted',
     'tier-family',
   ],
+  'src/components/NotificationContainer.module.css': [
+    'notification-info',
+    'notification-success',
+    'notification-error',
+  ],
   'src/features/navigation/SystemPanel.module.css': [
     'danger-safe',
     'danger-contested',

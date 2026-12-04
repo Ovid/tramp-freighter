@@ -1,5 +1,7 @@
 import { useNotificationContext } from '@context/NotificationContext';
 
+import styles from './NotificationContainer.module.css';
+
 // Keyed by Notification.type, which is a plain string
 /** @type {Record<string, string|undefined>} */
 const NOTIFICATION_PREFIXES = {
@@ -14,22 +16,28 @@ export function NotificationContainer() {
   if (!ctx || ctx.notifications.length === 0) return null;
 
   return (
-    <div className="notification-container" aria-live="polite">
+    <div className={styles.notificationContainer} aria-live="polite">
       {ctx.notifications.map((notification) => (
         <div
           key={notification.id}
-          className={`notification notification-${notification.type}${notification.fadeOut ? ' fade-out' : ''}`}
+          className={[
+            styles.notification,
+            styles[`notification-${notification.type}`],
+            notification.fadeOut && styles.fadeOut,
+          ]
+            .filter(Boolean)
+            .join(' ')}
           onMouseEnter={() => ctx.pauseNotification(notification.id)}
           onMouseLeave={() => ctx.resumeNotification(notification.id)}
           onFocus={() => ctx.pauseNotification(notification.id)}
           onBlur={() => ctx.resumeNotification(notification.id)}
         >
-          <span className="notification-message">
+          <span className={styles.notificationMessage}>
             {NOTIFICATION_PREFIXES[notification.type] || ''}
             {notification.message}
           </span>
           <button
-            className="notification-dismiss"
+            className={styles.notificationDismiss}
             onClick={() => ctx.dismissNotification(notification.id)}
             aria-label="Dismiss notification"
           >
