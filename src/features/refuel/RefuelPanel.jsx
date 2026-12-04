@@ -5,10 +5,15 @@ import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import buttonStyles from '@components/styles/button.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
+import validationStyles from '@components/styles/validation.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { calculateMaxRefuel } from './refuelUtils';
+
+import styles from './RefuelPanel.module.css';
 
 /**
  * RefuelPanel - React component for refueling the ship
@@ -94,43 +99,43 @@ export function RefuelPanel({ onClose }) {
   // Determine validation message
   /** @type {string|null} */
   let validationMessage = '';
-  let validationClass = 'validation-message';
+  let validationClass = validationStyles.validationMessage;
 
   if (amount <= 0) {
     validationMessage = 'Enter an amount to refuel';
-    validationClass = 'validation-message info';
+    validationClass = `${validationStyles.validationMessage} ${validationStyles.info}`;
   } else if (!finalValidation.valid) {
     validationMessage = finalValidation.reason;
-    validationClass = 'validation-message error';
+    validationClass = `${validationStyles.validationMessage} ${validationStyles.error}`;
   }
 
   return (
-    <div id="refuel-panel" className="visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div id="refuel-panel" className={`${styles.panel} ${styles.visible}`}>
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Refuel</h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_refuel')}
-        className="scene-banner"
+        className={portraitStyles.sceneBanner}
       />
 
-      <div className="refuel-content">
-        <div className="refuel-section refuel-status">
+      <div className={styles.refuelContent}>
+        <div className={`${styles.refuelSection} ${styles.refuelStatus}`}>
           <h3>Current Status</h3>
-          <div className="info-row">
-            <span className="label">Current Fuel:</span>
-            <span className="value">{Math.round(fuel)}%</span>
+          <div className={styles.infoRow}>
+            <span className={styles.label}>Current Fuel:</span>
+            <span className={styles.value}>{Math.round(fuel)}%</span>
           </div>
-          <div className="info-row">
-            <span className="label">Price per %:</span>
-            <span className="value">{formatCredits(fuelPrice)}</span>
+          <div className={styles.infoRow}>
+            <span className={styles.label}>Price per %:</span>
+            <span className={styles.value}>{formatCredits(fuelPrice)}</span>
           </div>
         </div>
 
-        <div className="refuel-section refuel-controls">
+        <div className={`${styles.refuelSection} ${styles.refuelControls}`}>
           <h3>Refuel Amount</h3>
-          <div className="refuel-input-group">
+          <div className={styles.refuelInputGroup}>
             <label htmlFor="refuel-amount">Amount:</label>
             <input
               id="refuel-amount"
@@ -140,35 +145,33 @@ export function RefuelPanel({ onClose }) {
               value={amount}
               onChange={handleAmountChange}
             />
-            <span className="value">{amount}%</span>
+            <span className={styles.value}>{amount}%</span>
           </div>
 
-          <div className="refuel-buttons">
+          <div className={styles.refuelButtons}>
             <button
               type="button"
-              className="refuel-preset-btn"
+              className={styles.refuelPresetBtn}
               onClick={handleMaxClick}
             >
               Max ({maxRefuel}%)
             </button>
           </div>
 
-          <div className="refuel-cost-display">
-            <div className="cost-row">
-              <span className="cost-label">Total Cost:</span>
-              <span className="cost-value">
+          <div className={styles.refuelCostDisplay}>
+            <div className={styles.costRow}>
+              <span className={styles.costLabel}>Total Cost:</span>
+              <span className={styles.costValue}>
                 {formatCredits(finalTotalCost)}
               </span>
             </div>
             {bestDiscount.discount > 0 && (
-              <div className="discount-row">
-                <span className="discount-label">
+              <div>
+                <span>
                   Discount ({toPercent(bestDiscount.discount)}% from{' '}
                   {bestDiscount.npcName}):
                 </span>
-                <span className="discount-value">
-                  -{formatCredits(totalCost - finalTotalCost)}
-                </span>
+                <span>-{formatCredits(totalCost - finalTotalCost)}</span>
               </div>
             )}
           </div>
@@ -180,15 +183,18 @@ export function RefuelPanel({ onClose }) {
           )}
         </div>
 
-        <div className="refuel-actions">
+        <div className={styles.refuelActions}>
           <button
-            className="station-btn"
+            className={buttonStyles.stationBtn}
             onClick={handleConfirm}
             disabled={!finalValidation.valid || amount <= 0}
           >
             Confirm Refuel
           </button>
-          <button className="station-btn secondary" onClick={onClose}>
+          <button
+            className={`${buttonStyles.stationBtn} ${buttonStyles.secondary}`}
+            onClick={onClose}
+          >
             Cancel
           </button>
         </div>

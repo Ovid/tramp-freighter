@@ -28,7 +28,6 @@ import '@css/panel/info-broker.css';
 import '@css/panel/instructions.css';
 import '@css/panel/portrait.css';
 import '@css/panel/mission-board.css';
-import '@css/panel/refuel.css';
 import '@css/panel/repair.css';
 import '@css/panel/ship-status.css';
 import '@css/panel/system-panel.css';
