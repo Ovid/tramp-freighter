@@ -1,6 +1,9 @@
 import { Modal } from '@components/Modal';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './InstructionsModal.module.css';
 
 /**
  * @param {Object} props
@@ -11,8 +14,8 @@ import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 export function InstructionsModal({ isOpen, onClose, shipName }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Captain's Briefing">
-      <div className="instructions-content">
-        <section className="instructions-section">
+      <div className={styles.instructionsContent}>
+        <section className={styles.instructionsSection}>
           <h3>Your Goal</h3>
           <p>
             You've spent years hauling cargo through the wormhole lanes of Sol
@@ -46,7 +49,7 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
           </p>
         </section>
 
-        <section className="instructions-section">
+        <section className={styles.instructionsSection}>
           <h3>Navigation</h3>
           <p>
             The starmap shows 117 real stars in 84 systems, connected by
@@ -57,9 +60,9 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
           </p>
         </section>
 
-        <section className="instructions-section">
+        <section className={styles.instructionsSection}>
           <h3>Your Ship</h3>
-          <div className="portrait-row">
+          <div className={portraitStyles.portraitRow}>
             <Portrait src={getPortraitUrl('ship', 'tanaka_mk3')} />
             <p>
               <em>{shipName || 'Your ship'}</em> is second-hand — a Tanaka Mark
@@ -70,7 +73,7 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
           </div>
         </section>
 
-        <section className="instructions-section">
+        <section className={styles.instructionsSection}>
           <h3>Stations</h3>
           <p>
             When you're in a system with a station, click the{' '}
@@ -95,7 +98,7 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
           </p>
         </section>
 
-        <section className="instructions-section">
+        <section className={styles.instructionsSection}>
           <h3>The Science</h3>
           <p>
             The stars in this game are real systems within 20 light-years of

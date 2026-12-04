@@ -19,7 +19,6 @@ import '@css/hud.css';
 import '@css/modals.css';
 import '@css/starmap-scene.css';
 import '@css/panel/dev-admin.css';
-import '@css/panel/instructions.css';
 import '@css/panel/portrait.css';
 import '@css/panel/achievements.css';
 import '@css/notification.css';
