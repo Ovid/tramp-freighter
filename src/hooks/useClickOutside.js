@@ -26,12 +26,7 @@ export function useClickOutside(ref, onClose, enabled = true) {
       // Click inside any other interactive zone — ignore
       if (target.closest('[data-panel]')) return;
       if (target.closest('#game-hud')) return;
-      if (
-        target.closest(
-          '.mobile-hud-bar, .mobile-hud-expanded, .mobile-hud-backdrop'
-        )
-      )
-        return;
+      if (target.closest('[data-mobile-hud]')) return;
       if (target.closest('#camera-controls')) return;
       if (target.closest('#dev-admin-btn')) return;
       if (target.closest('[data-modal-overlay]')) return;

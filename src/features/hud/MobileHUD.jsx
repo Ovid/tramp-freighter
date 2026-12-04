@@ -75,6 +75,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   return (
     <>
       <button
+        data-mobile-hud
         className={`mobile-hud-bar${!expanded && panelActive ? ' disabled' : ''}`}
         onClick={() => {
           if (!expanded && panelActive) return;
@@ -105,12 +106,14 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
         <>
           <div
             className="mobile-hud-backdrop"
+            data-mobile-hud
             data-testid="hud-backdrop"
             onClick={() => setExpanded(false)}
             aria-hidden="true"
           />
           <div
             className="mobile-hud-expanded"
+            data-mobile-hud
             role="region"
             aria-label="Ship status details"
           >

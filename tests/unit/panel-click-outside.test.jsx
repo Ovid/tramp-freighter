@@ -105,6 +105,21 @@ describe('useClickOutside hook', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('does not call onClose when mousedown lands in the mobile HUD', () => {
+    const onClose = vi.fn();
+    render(
+      <div>
+        <div data-mobile-hud data-testid="hud">
+          HUD
+        </div>
+        <TestPanel onClose={onClose} />
+      </div>
+    );
+
+    fireEvent.mouseDown(document.querySelector('[data-testid="hud"]'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('does not call onClose when mousedown fires inside a modal overlay', () => {
     const onClose = vi.fn();
     render(
