@@ -1,20 +1,18 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Panel-specific overrides only — base from .panel-base */
-#cargo-manifest-panel {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-medium);
   border-color: var(--border-primary);
 }
 
-#cargo-manifest-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
 
-#cargo-manifest-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -22,11 +20,12 @@
   padding-bottom: var(--grid-gap-small);
 }
 
-#cargo-manifest-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
 }
 
-#cargo-manifest-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -38,18 +37,25 @@
   margin-bottom: 20px;
 }
 
+/* This line used to pick up Trade's capacity rules as well, which won on
+   equal specificity. These are the merged values, so it looks the same. */
 .cargo-capacity-display {
-  background: rgba(0, 40, 80, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(0, 255, 136, 0.3);
-  border-radius: 4px;
-  padding: 12px;
+  border-radius: 3px;
+  margin-bottom: 12px;
   text-align: center;
-  font-size: var(--font-size-xlarge);
+  font-size: var(--font-size-large);
   color: #cccccc;
 }
 
 .cargo-capacity-display .capacity-label {
-  color: #aaaaaa;
+  color: #00ff88;
+  font-weight: bold;
   margin-right: 8px;
 }
 
@@ -85,7 +91,8 @@
   margin-bottom: 10px;
 }
 
-.cargo-manifest-name .portrait-thumb {
+.passenger-thumb {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
   vertical-align: middle;
 }
 
@@ -138,13 +145,37 @@
   font-weight: bold;
 }
 
-.cargo-manifest-actions {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
+.action-btn {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--bg-button);
+  color: #00ff88;
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+  font-size: var(--font-size-large);
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:hover:not(:disabled) {
+  background-color: #00ff88;
+  color: #000000;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn.secondary {
+  background-color: transparent;
+  border-color: rgba(0, 255, 136, 0.5);
+}
+
+.action-btn.secondary:hover:not(:disabled) {
+  background-color: rgba(0, 255, 136, 0.2);
+  color: #ffffff;
 }
 
 .cargo-manifest-item .action-btn {
