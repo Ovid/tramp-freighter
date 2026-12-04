@@ -5,11 +5,13 @@ import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
+import modalStyles from '@components/styles/modal.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { formatChoiceCosts } from '@features/narrative/narrativeUtils.js';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getArtUrl } from '@features/portraits/portrait-url.js';
 
-import '@css/panel/narrative-event.css';
+import styles from './NarrativeEventPanel.module.css';
 
 /**
  * NarrativeEventPanel — displays narrative events with text and choices.
@@ -109,39 +111,39 @@ export function NarrativeEventPanel({ event, onClose }) {
   // Backdrop blocks the starmap and station: the player must choose before
   // undocking or jumping. Deliberately not click-to-dismiss.
   return (
-    <div className="modal-overlay" data-modal-overlay>
+    <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={panelRef}
         id="narrative-event-panel"
-        className="centered-panel visible"
+        className={`${styles.panel} ${styles.visible}`}
         data-panel
         role="dialog"
         aria-modal="true"
         aria-label="Narrative event"
       >
         {content.speaker && (
-          <div className="event-speaker">{content.speaker}</div>
+          <div className={styles.eventSpeaker}>{content.speaker}</div>
         )}
-        <div className="portrait-row">
+        <div className={portraitStyles.portraitRow}>
           {art && <Portrait src={getArtUrl(art)} />}
-          <div className="event-text" ref={textRef} tabIndex={-1}>
+          <div className={styles.eventText} ref={textRef} tabIndex={-1}>
             {content.text.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
           </div>
         </div>
-        <div className="event-choices">
+        <div className={styles.eventChoices}>
           {content.choices.map((choice, i) => {
             const cost =
               formatChoiceCosts(choice.effects?.costs) || choice.costLabel;
             return (
               <button
                 key={i}
-                className="event-choice-btn"
+                className={styles.eventChoiceBtn}
                 onClick={() => handleChoice(choice)}
               >
                 <span>{choice.text}</span>
-                {cost && <span className="event-choice-cost">{cost}</span>}
+                {cost && <span className={styles.eventChoiceCost}>{cost}</span>}
               </button>
             );
           })}

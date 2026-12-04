@@ -1,6 +1,10 @@
-@import '../variables.css';
-
-#narrative-event-panel {
+/* Centred on desktop; the shared rule makes it full screen on phones */
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   width: var(--panel-width-large);
   max-height: var(--panel-max-height);
   padding: var(--panel-padding);
@@ -14,39 +18,40 @@
   overflow-y: auto;
 }
 
-#narrative-event-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
-#narrative-event-panel .event-text {
+.event-text {
   margin-bottom: var(--section-gap);
 }
 
 /* Focused only so a chained step is read out; it is not a control. */
-#narrative-event-panel .event-text:focus {
+.event-text:focus {
   outline: none;
 }
 
-#narrative-event-panel .event-text p {
+.event-text p {
   margin-bottom: var(--grid-gap-medium);
   line-height: 1.6;
 }
 
-#narrative-event-panel .event-speaker {
+.event-speaker {
   color: var(--color-secondary);
   font-weight: bold;
   margin-bottom: var(--grid-gap-medium);
   text-shadow: var(--shadow-glow-secondary);
 }
 
-#narrative-event-panel .event-choices {
+.event-choices {
   display: flex;
   flex-direction: column;
   gap: var(--grid-gap-medium);
   margin-top: var(--section-gap);
 }
 
-#narrative-event-panel .event-choice-btn {
+.event-choice-btn {
   background-color: var(--bg-overlay);
   border: 1px solid var(--color-secondary);
   border-radius: var(--panel-border-radius);
@@ -67,13 +72,13 @@
 
 /* margin-left: auto keeps the tag right-aligned, also when it wraps under
    the text on a narrow button. */
-#narrative-event-panel .event-choice-cost {
+.event-choice-cost {
   margin-left: auto;
   font-size: var(--font-size-small);
   opacity: 0.7;
 }
 
-#narrative-event-panel .event-choice-btn:hover {
+.event-choice-btn:hover {
   background-color: var(--bg-overlay-dark);
   border-color: var(--color-primary);
 }
