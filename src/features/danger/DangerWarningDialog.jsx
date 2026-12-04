@@ -39,7 +39,7 @@ export function DangerWarningDialog({
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef);
 
-  // Other panels stand down on Escape while a .modal-overlay is open, so this
+  // Other panels stand down on Escape while a modal overlay is open, so this
   // dialog has to handle it itself.
   useEffect(() => {
     /** @param {KeyboardEvent} e */
@@ -88,7 +88,7 @@ export function DangerWarningDialog({
   // Backdrop blocks the starmap so stars can't be clicked mid-decision.
   // Deliberately not click-to-dismiss: the player picks Proceed or Cancel.
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" data-modal-overlay>
       <div
         ref={dialogRef}
         id="danger-warning-dialog"

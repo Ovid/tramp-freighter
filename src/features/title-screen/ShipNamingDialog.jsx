@@ -42,7 +42,7 @@ export function ShipNamingDialog({ onSubmit }) {
   };
 
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" data-modal-overlay>
       <div
         ref={dialogRef}
         className="modal-dialog"

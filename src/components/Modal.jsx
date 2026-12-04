@@ -78,6 +78,7 @@ export function Modal({
     // Escape (above) gives keyboard users the same action
     <div
       className="modal-overlay"
+      data-modal-overlay
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

@@ -34,8 +34,8 @@ export function useClickOutside(ref, onClose, enabled = true) {
         return;
       if (target.closest('#camera-controls')) return;
       if (target.closest('#dev-admin-btn')) return;
-      if (target.closest('.modal-overlay')) return;
-      // aria-modal dialogs with no .modal-overlay or [data-panel] ancestor
+      if (target.closest('[data-modal-overlay]')) return;
+      // aria-modal dialogs with no modal overlay or [data-panel] ancestor
       // (encounter panels, dev panel preview) unmount if we close on
       // mousedown, swallowing their button's click (issue #49). The jump
       // warning now has an overlay, but keep this guard for those dialogs.
@@ -48,7 +48,7 @@ export function useClickOutside(ref, onClose, enabled = true) {
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (document.querySelector('.modal-overlay')) return;
+        if (document.querySelector('[data-modal-overlay]')) return;
         // Dialogs without an overlay (encounter panels) also own Escape
         if (document.querySelector('[aria-modal="true"]')) return;
         // If focus is inside this panel, always allow close

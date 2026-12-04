@@ -26,7 +26,7 @@ describe('PanelContainer Escape key', () => {
     const onClose = vi.fn();
     render(
       <>
-        <div className="modal-overlay" />
+        <div data-modal-overlay />
         <PanelContainer activePanel={EMPTY_PANEL} onClose={onClose} />
       </>
     );

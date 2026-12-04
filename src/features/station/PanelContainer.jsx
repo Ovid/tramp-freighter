@@ -33,9 +33,8 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
     const handleKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       // A modal over the panel (cargo storage picker, upgrade confirmation,
-      // narrative event) owns Escape. Two queries, not a selector list:
-      // jsdom's nwsapi mismatches lists that mix class and attribute
-      if (document.querySelector('.modal-overlay')) return;
+      // narrative event) owns Escape
+      if (document.querySelector('[data-modal-overlay]')) return;
       if (document.querySelector('[aria-modal="true"]')) return;
       // Focus in another panel (dev admin, camera controls) means Escape is
       // for it. The station menu is exempt: focus stays on the menu button

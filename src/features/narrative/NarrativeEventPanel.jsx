@@ -109,7 +109,7 @@ export function NarrativeEventPanel({ event, onClose }) {
   // Backdrop blocks the starmap and station: the player must choose before
   // undocking or jumping. Deliberately not click-to-dismiss.
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" data-modal-overlay>
       <div
         ref={panelRef}
         id="narrative-event-panel"
