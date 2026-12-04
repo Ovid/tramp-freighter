@@ -1,40 +1,3 @@
-/* Achievements & Stats Panel */
-
-#achievements-modal .stats-section {
-  margin-bottom: 20px;
-}
-
-.stats-group {
-  margin-bottom: 15px;
-}
-
-.stats-group-title {
-  color: var(--color-primary);
-  font-size: var(--font-size-large);
-  font-family: var(--font-family-mono);
-  margin-bottom: 8px;
-  border-bottom: 1px solid rgba(0, 255, 136, 0.3);
-  padding-bottom: 4px;
-}
-
-.stats-section .stat-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 3px 0;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-normal);
-}
-
-.stats-section .stat-label {
-  color: var(--color-secondary);
-}
-
-.stats-section .stat-value {
-  color: #ffffff;
-}
-
-/* Achievement List */
-
 .achievement-category {
   margin-bottom: 15px;
 }
@@ -106,44 +69,10 @@
   background: var(--color-secondary);
 }
 
-/* Achievement Toast */
-
-.achievement-toast {
-  position: fixed;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.95);
-  border: 2px solid var(--color-primary);
-  border-radius: 5px;
-  padding: 12px 20px;
-  z-index: var(--z-modal);
-  font-family: var(--font-family-mono);
-  display: flex;
-  align-items: center;
-  text-align: center;
-  animation: slideIn 0.3s ease-out;
-  pointer-events: none;
-}
-
-.achievement-toast-title {
-  color: var(--color-primary);
-  font-size: var(--font-size-large);
-  margin-bottom: 4px;
-}
-
-.achievement-toast-name {
-  color: #ffffff;
-  font-size: var(--font-size-normal);
-}
-
-.achievement-toast.fade-out {
-  animation: fadeOut 0.3s ease-out forwards;
-}
-
 /* Category badges are round patches; the border shows the highest tier
    reached, and a category with nothing unlocked is greyed out. */
 .badge {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
   border-radius: 50%;
   border-width: 2px;
 }

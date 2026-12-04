@@ -26,6 +26,20 @@ const DYNAMIC = {
     'moderate',
     'high',
   ],
+  'src/features/achievements/AchievementsList.module.css': [
+    'badge-tier-0',
+    'badge-tier-1',
+    'badge-tier-2',
+    'badge-tier-3',
+    'badge-tier-4',
+  ],
+  'src/features/achievements/AchievementToast.module.css': [
+    'badge-tier-0',
+    'badge-tier-1',
+    'badge-tier-2',
+    'badge-tier-3',
+    'badge-tier-4',
+  ],
   'src/features/navigation/SystemPanel.module.css': [
     'danger-safe',
     'danger-contested',

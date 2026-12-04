@@ -1172,3 +1172,20 @@ Possible fix: have the test expect `var(--z-fullscreen-mobile)`, and correct
 the plan's wording.
 
 Found during pushback on the CSS Modules migration handoff.
+
+## Achievements stats colours come from the epilogue's stat rows
+
+In the Achievements & Stats modal, `StatsSection` labels were meant to be
+`--color-secondary` and values white (the `.stats-section .stat-label` and
+`.stat-value` rules in the old `css/panel/achievements.css`). They never
+showed: `endgame.css`'s `.stat-row span:first-child` and `span:last-child`
+(specificity 0,2,1) outranked them, so labels showed grey
+(`rgba(255, 255, 255, 0.7)`) and values green and bold. The CSS Modules
+migration kept that look on purpose, copying the merged values into
+`src/features/achievements/StatsSection.module.css`. Endgame's rows also
+added a gap and a faint bottom border, kept too.
+
+Possible fix: decide which look the stats should have, and set
+`.stat-label` and `.stat-value` in that module.
+
+Found during the CSS Modules migration (Achievements conversion).

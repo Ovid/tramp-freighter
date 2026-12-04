@@ -168,6 +168,10 @@ describe('AchievementToast queue', () => {
 
     const badge = container.querySelector('img.badge');
     expect(badge.getAttribute('src')).toBe('/portraits/badge/trading.webp');
-    expect(badge.className).toBe('portrait-thumb badge badge-tier-3');
+    expect([...badge.classList].sort()).toEqual([
+      'badge',
+      'badge-tier-3',
+      'portrait-thumb',
+    ]);
   });
 });
