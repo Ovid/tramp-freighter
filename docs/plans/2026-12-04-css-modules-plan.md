@@ -4,7 +4,7 @@
 
 **Goal:** Move every component stylesheet to a CSS Module so one component's class names can't restyle another's, and fix the four layout bugs the leaks caused.
 
-**Architecture:** Only `css/variables.css` (tokens) and `css/base.css` (resets, element rules) stay global. Each component imports `./X.module.css`. Styles that several components share live in `src/components/styles/*.module.css`, inside `@layer shared`, so a component's own (unlayered) rules always win over them. JS stops selecting elements by class. Three Vitest guards keep it that way. Design: `docs/plans/2026-12-04-css-modules-design.md`. ADR: `paad/adrs/0011-css-modules-for-component-styles.md`.
+**Architecture:** Only `css/variables.css` (tokens) and `css/base.css` (resets, element rules) stay global. Each component imports `./X.module.css`. Styles that several components share live in `src/components/styles/*.module.css`, with every selector wrapped in `:where()`, so a component's own rules always win over them. JS stops selecting elements by class. Three Vitest guards keep it that way. Design: `docs/plans/2026-12-04-css-modules-design.md`. ADR: `paad/adrs/0011-css-modules-for-component-styles.md`.
 
 **Tech Stack:** Vite 5.4 (built-in postcss-modules), Vitest 1.6 (jsdom for `.test.jsx`), React 18, plain CSS. No new dependencies.
 
@@ -16,9 +16,9 @@
 
 Each one came out of checking the design against the code. They're listed here so a reviewer can push back on them.
 
-1. **Shared modules sit in `@layer shared`.** In a test build (`scratch/composes-test`), Vite emitted a `composes:` dependency *after* the module that composes it: `._a{padding:2px}._base{padding:1px}`. Unlayered, the shared rule beats the panel's own override. Importing the shared module first from the entry point didn't change that order. Inside `@layer shared`, the panel's unlayered rule wins whatever the order. (Vite does copy a layered dependency into each composing module. That's a little bloat, and the cascade doesn't care.)
-2. **base.css's `*` reset moves into `@layer base`, and `index.html` declares `@layer base, shared;`.** Unlayered rules beat layered ones, so `* { margin: 0; padding: 0 }` would otherwise beat every shared rule's padding and margin. The `*` rule has zero specificity, so layering it changes nothing for the stylesheets that are still global.
-3. **The mobile full-screen rule stays unlayered and is written `.fullscreen-mobile.fullscreen-mobile`.** On phones it has to beat each panel's own desktop and tablet width, which is a single unlayered class. A layered rule can't do that, and a single class only would by luck of source order.
+1. **Shared module selectors are wrapped in `:where()`.** In a test build (`scratch/composes-test`), Vite emitted a `composes:` dependency *after* the module that composes it: `._a{padding:2px}._base{padding:1px}`. At equal specificity, the shared rule beats the panel's own override. Importing the shared module first from the entry point didn't change that order. `:where(.panel-base)` has zero specificity, so the panel's `.panel` wins whatever the order. Don't use `@layer shared` instead: jsdom 23 can't parse an `@layer … { }` block, reports `Could not parse CSS stylesheet` to the console, and `tests/setup.js` fails every test that imports the module.
+2. **base.css's `*` reset moves into `@layer base`.** `main.jsx` imports `App` before `base.css`, so component CSS comes first in the bundle, and `* { margin: 0; padding: 0 }` would tie with every `:where()` rule and win on order. Unlayered rules beat layered ones, so the layered reset loses to all of them. The `*` rule already had zero specificity, so layering it changes nothing for the stylesheets that are still global. Vitest never processes `base.css`, so jsdom never sees the layer. With one layer, `index.html` needs no layer-order declaration.
+3. **The mobile full-screen rule is not wrapped in `:where()` and is written `.fullscreen-mobile.fullscreen-mobile`.** On phones it has to beat each panel's own desktop and tablet width, which is a single class. A zero-specificity rule can't do that, and a single class only would by luck of source order.
 4. **jscpd stops scanning CSS.** `make dup` runs `jscpd src`. Today the CSS lives in `css/`, which jscpd doesn't scan. The existing CSS is 14% duplicate lines (measured: 1648 lines in 188 clones), so moving it under `src/` fails the 1% threshold. The design also copies some rules into each module on purpose.
 5. **Shared modules are filled in lazily.** Guard #2 fails on an unused class, so a class moves into a shared module in the same commit as the first component that uses it. Its global copy stays where it is until clean-up, because components not yet converted still use the global name.
 6. **Styles are checked by diffing computed-style snapshots against a baseline, not by comparing screenshots by eye.** Many classes (`.option-name`, `.outcome`, `.prob-value`, …) are defined in four or five encounter stylesheets, and today each panel shows the merged result. A screenshot misses a lost `letter-spacing`; a snapshot diff doesn't. Screenshots are still taken, for the manual checks.
@@ -49,10 +49,10 @@ Everything in this task lives in `scratch/`, which is gitignored.
 - Create: `scratch/style-snapshots/baseline/*.json`, `scratch/style-snapshots/baseline/*.png`
 - Create: `scratch/css-migration-log.md`
 
-**Step 1: Write the snapshot snippet** (`scratch/style-snapshot.js`). It's pasted into the browser console, or run through the Chrome extension's `javascript_tool`. It keys each element by its DOM path from the nearest ancestor that has an `id`. Ids don't change during the migration, but class names do.
+**Step 1: Write the snapshot snippet** (`scratch/style-snapshot.js`). It's run through the Chrome extension's `javascript_tool` or pasted into the console. It keys each element by its DOM path from the nearest ancestor that has an `id`. Ids don't change during the migration, but class names do. Replace `'SCENE-WIDTH'` on the last line with `<scene>-<width>` before running it. The snippet downloads its JSON instead of returning it: a snapshot is hundreds of KB, and it must never pass through the agent's context. Then `mv ~/Downloads/<scene>-<width>.json` into `scratch/style-snapshots/baseline/` or `current/`. Chrome may ask once to allow multiple downloads.
 
 ```js
-(() => {
+((NAME) => {
   const PROPS = ['display', 'position', 'top', 'right', 'bottom', 'left',
     'width', 'height', 'min-width', 'max-width', 'min-height', 'max-height',
     'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
@@ -83,8 +83,12 @@ Everything in this task lives in `scratch/`, which is gitignored.
     for (const p of PROPS) style[p] = cs.getPropertyValue(p);
     out[keyOf(el)] = { text: (el.textContent || '').trim().slice(0, 40), style };
   }
-  return JSON.stringify(out);
-})();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)]));
+  a.download = NAME + '.json';
+  a.click();
+  return 'saved ' + a.download;
+})('SCENE-WIDTH');
 ```
 
 **Step 2: Write the diff script** (`scratch/diff-style-snapshots.mjs`):
@@ -115,15 +119,24 @@ process.exit(differences ? 1 : 0);
 
 Usage: `node scratch/diff-style-snapshots.mjs scratch/style-snapshots/baseline/X.json scratch/style-snapshots/current/X.json`
 
-**Step 3: Freeze a game state.** Run `npm run dev`, start a game, play until you have cargo, an active mission, a few NPCs at a station and some reputation. In the console, run `copy(JSON.stringify({...localStorage}))` and paste the result into `scratch/style-snapshots/save.json`. Restore it before every later capture with:
+**Step 3: Freeze a game state.** Run `npm run dev`, start a game, play until you have cargo, an active mission, a few NPCs at a station and some reputation. Save it the same way the snippet does (`copy()` is a DevTools-only helper and doesn't exist in `javascript_tool`):
+
+```js
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...localStorage })]));
+a.download = 'save.json';
+a.click();
+```
+
+Move it to `scratch/style-snapshots/save.json`. Restore it before every later capture with:
 
 ```js
 Object.entries(SAVE).forEach(([k, v]) => localStorage.setItem(k, v)); location.reload();
 ```
 
-(`SAVE` is the pasted object.)
+(`SAVE` is the file's contents. The save is small, so reading it is fine; the snapshots are not.)
 
-**Step 4: Capture the baseline**, once at desktop width (1440×900) and once at 570×900. For each scene, run the snippet, save the output as `scratch/style-snapshots/baseline/<scene>-<width>.json`, and take a screenshot as `<scene>-<width>.png`. Scenes:
+**Step 4: Capture the baseline**, once at desktop width (1440×900) and once at 570×900. For each scene, run the snippet with `<scene>-<width>`, move the download to `scratch/style-snapshots/baseline/<scene>-<width>.json`, and take a screenshot as `<scene>-<width>.png`. Scenes:
 
 - `title` (title screen), `ship-naming` (New Game dialog)
 - `orbit` (HUD, settings open, system panel open), `orbit-mobile-hud-expanded` (570 only)
@@ -169,9 +182,9 @@ After a conversion, capture the same scenes into `scratch/style-snapshots/curren
 
 **Step 1: Write the fixtures**
 
-`tests/fixtures/css-modules/shared.module.css`:
+`tests/fixtures/css-modules/shared.module.css`, in the `:where()` form every shared module uses, so this test also proves that `composes:` works against it and that jsdom parses it:
 ```css
-.shared-thing {
+:where(.shared-thing) {
   color: red;
 }
 ```
@@ -273,11 +286,11 @@ git add package.json
 git commit -m "build(dup): keep jscpd on JS as stylesheets move into src" -m "The existing CSS is 14% duplicate lines and CSS Modules copy some rules per component on purpose; jscpd never scanned css/ before." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
-### Task 1.3: Cascade layer order
+### Task 1.3: Reset in the base layer
 
 **Files:**
 - Create: `tests/unit/css-layer-order.test.js`
-- Modify: `index.html`, `css/base.css`
+- Modify: `css/base.css`
 
 **Step 1: Write the failing test**
 
@@ -285,38 +298,21 @@ git commit -m "build(dup): keep jscpd on JS as stylesheets move into src" -m "Th
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Shared module rules sit in @layer shared so a component's own unlayered
-// rules beat them whatever order Vite emits the CSS in. The reset has to sit
-// in a lower layer, or `* { padding: 0 }` would beat every shared rule.
-describe('cascade layer order', () => {
-  const html = readFileSync('index.html', 'utf8');
-  const base = readFileSync('css/base.css', 'utf8');
-
-  it('declares base below shared before any stylesheet loads', () => {
-    const declared = html.indexOf('@layer base, shared;');
-    expect(declared).toBeGreaterThan(-1);
-    expect(declared).toBeLessThan(html.indexOf('<script'));
-  });
-
-  it('puts the universal reset in the base layer', () => {
-    expect(base).toMatch(/@layer base\s*\{\s*\*\s*\{/);
+// Shared module rules have zero specificity (:where), and component CSS comes
+// before base.css in the bundle, so an unlayered `* { padding: 0 }` would tie
+// with them and win on order. In a layer, it loses to every unlayered rule.
+describe('universal reset', () => {
+  it('sits in the base layer', () => {
+    expect(readFileSync('css/base.css', 'utf8')).toMatch(
+      /@layer base\s*\{\s*\*\s*\{/
+    );
   });
 });
 ```
 
 **Step 2:** Run `npm test -- tests/unit/css-layer-order.test.js`. Expected: FAIL.
 
-**Step 3: Implement it.** In `index.html`, add this as the last child of `<head>`:
-
-```html
-    <style>
-      /* Resets lose to shared module styles, which lose to a component's own
-         (unlayered) module. Declared here so it precedes every stylesheet. */
-      @layer base, shared;
-    </style>
-```
-
-In `css/base.css`, wrap only the `*` rule:
+**Step 3: Implement it.** In `css/base.css`, wrap only the `*` rule:
 
 ```css
 @layer base {
@@ -337,8 +333,8 @@ In `css/base.css`, wrap only the `*` rule:
 **Step 6: Commit**
 
 ```bash
-git add index.html css/base.css tests/unit/css-layer-order.test.js
-git commit -m "build(css): declare cascade layers for shared module styles" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git add css/base.css tests/unit/css-layer-order.test.js
+git commit -m "build(css): put the universal reset in a cascade layer" -m "Shared module rules have zero specificity and load before base.css, so an unlayered reset would beat them." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ### Task 1.4: Modal overlays found by attribute, not class
@@ -645,7 +641,7 @@ const sheet = (name, module) =>
 
 ### Shared module decisions
 
-A class goes into a shared module only when it's **one style** that several components use. Each shared module wraps everything in `@layer shared { … }`, except `.fullscreen-mobile` (see "Where this plan departs"). Fill these in lazily (departure 5): when a converting component needs one of these classes, copy its rules from the listed source in that same commit.
+A class goes into a shared module only when it's **one style** that several components use. Every selector in a shared module is wrapped in `:where()`, except `.fullscreen-mobile` (see "Where this plan departs"). Wrap the whole compound or complex selector: `:where(.panel-base.visible)`, `:where(.close-btn + h2)`, `:where(.station-btn):hover`. Fill these in lazily (departure 5): when a converting component needs one of these classes, copy its rules from the listed source in that same commit.
 
 | Shared module (`src/components/styles/`) | Classes | Copied from | Users |
 |---|---|---|---|
@@ -667,48 +663,47 @@ A class goes into a shared module only when it's **one style** that several comp
 `src/components/styles/panel.module.css`, in its final form. Copy the bodies from `css/variables.css:189-209,233-243,292-319` and `245-264`/`266-289`.
 
 ```css
-/* Shared panel look. In the shared layer so a panel's own module, which is
-   unlayered, always overrides it: Vite emits a composes: dependency after
-   the module that composes it, so source order can't be relied on. */
-@layer shared {
-  .panel-base {
-    /* …variables.css:189-205… */
+/* Shared panel look. Zero specificity (:where) so a panel's own module
+   always overrides it: Vite emits a composes: dependency after the module
+   that composes it, so source order can't be relied on. Not @layer: jsdom
+   can't parse it, and every component test would fail. */
+:where(.panel-base) {
+  /* …variables.css:189-205… */
+}
+
+:where(.panel-base.visible) {
+  display: block;
+}
+
+:where(.close-btn) {
+  /* …variables.css:292-303… */
+}
+
+/* Panels put the pinned × just before their title; mirrored padding keeps
+   a long title clear of it and still centered */
+:where(.close-btn + h2) {
+  padding-inline: calc(
+    var(--close-button-size) + 2 * var(--close-button-padding)
+  );
+}
+
+/* Touch-friendly close buttons on mobile (44px minimum per WCAG 2.5.5) */
+@media (max-width: 600px) {
+  :where(.close-btn) {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .panel-base.visible {
-    display: block;
-  }
-
-  .close-btn {
-    /* …variables.css:292-303… */
-  }
-
-  /* Panels put the pinned × just before their title; mirrored padding keeps
-     a long title clear of it and still centered */
-  .close-btn + h2 {
-    padding-inline: calc(
-      var(--close-button-size) + 2 * var(--close-button-padding)
-    );
-  }
-
-  /* Touch-friendly close buttons on mobile (44px minimum per WCAG 2.5.5) */
-  @media (max-width: 600px) {
-    .close-btn {
-      min-width: 44px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .close-btn + h2 {
-      padding-inline: 44px;
-    }
+  :where(.close-btn + h2) {
+    padding-inline: 44px;
   }
 }
 
-/* Unlayered and doubled on purpose: on phones this must beat each panel's
-   own desktop and tablet size, which is a single unlayered class. */
+/* Not :where() and doubled on purpose: on phones this must beat each
+   panel's own desktop and tablet size, which is a single class. */
 /* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
 @media (max-width: 600px) {
   .fullscreen-mobile.fullscreen-mobile {
@@ -743,6 +738,8 @@ A panel's root rule then reads:
 ```
 
 with `className={`${styles.panel} ${panelStyles.visible}`}` on the root. A panel with no `.close-btn` override uses `panelStyles.closeBtn` directly.
+
+**`visible` comes from the module that sets `display: none`.** A panel that composes `panel-base` uses `panelStyles.visible` and drops its own `.visible` rule, which only repeated `display: block`. A panel that doesn't compose `panel-base` (Refuel, Trade, Repair, Finance, InfoBroker, MissionBoard, ShipStatus, Dialogue, HUD, StationMenu) keeps its local `.panel.visible` and uses `styles.visible`. Mixing them up leaves the panel `display: none` in the browser while every test passes, because Vitest renders both as plain `visible`.
 
 If a panel's own 600px rule needs to override a property that `.fullscreen-mobile` sets, write it as `.panel.panel` and comment why. The 570px snapshot diff will show you when that's needed.
 
@@ -784,7 +781,7 @@ Dead rules to drop while converting (no markup renders them): `#hud …`, `.jump
 - Create: `src/components/styles/portrait.module.css`
 - Modify: `src/features/portraits/Portrait.jsx`, `src/features/portraits/GoodIcon.jsx`
 
-**Step 1:** Create `portrait.module.css` with `@layer shared { … }` holding only the rules Portrait and GoodIcon need for now: `.portrait`, `.good-icon`, and the 600px `.portrait { width: 96px; height: 96px; }`. The `portrait-row`, `portrait-thumb` and `scene-banner` rules come over with their first converted user. `css/panel/portrait.css` stays as it is until clean-up.
+**Step 1:** Create `portrait.module.css` with `:where()`-wrapped selectors, holding only the rules Portrait and GoodIcon need for now: `.portrait`, `.good-icon`, and the 600px `.portrait { width: 96px; height: 96px; }`. The `portrait-row`, `portrait-thumb` and `scene-banner` rules come over with their first converted user. `css/panel/portrait.css` stays as it is until clean-up.
 
 **Step 2:** In `Portrait.jsx`, use `import portraitStyles from '@components/styles/portrait.module.css';` and default `className = portraitStyles.portrait`. In `GoodIcon.jsx`, use `portraitStyles.goodIcon`.
 
@@ -802,7 +799,7 @@ Every task in Phases 3 and 4 runs these steps for the files the task names.
 
 1. **Move:** `git mv <source.css> <target.module.css>`. When a task splits a sheet, create the target and cut the section over instead.
 2. **Strip:** delete `@import './variables.css';` / `@import '../variables.css';`.
-3. **Ids to classes:** `#x-panel` → `.panel`; `#x-panel.visible` → `.panel.visible`; `#x-panel .foo` → `.foo`. Keep the `id` attribute in the JSX.
+3. **Ids to classes:** `#x-panel` → `.panel`; `#x-panel.visible` → `.panel.visible`, or drop it if the panel composes `panel-base` (see "`visible` comes from the module that sets `display: none`"); `#x-panel .foo` → `.foo`. Keep the `id` attribute in the JSX.
 4. **Shared:** for `panel-base`, `close-btn` and full-screen, use `composes:` (see the panel template). Pull any other shared class from its module, adding it to the module first if it isn't there yet (Phase 2 table). The panel's old `#x-panel .close-btn` overrides become a local `.close-btn { composes: … }`.
 5. **Resets:** if the leak inventory lists a `base.css` button reset for this component, add it to the class's rule.
 6. **Load:** remove the global import from `src/main.jsx` (or the component's own `import '@css/…'`). Add `import styles from './X.module.css';` and any shared imports. Lint sorts them into the CSS group.
@@ -929,7 +926,7 @@ Run the CP once per task, one commit each. Inventory notes are in the leak table
 | 4.23–4.36 | `css/hud.css` split, see Task 4.23 below | | | |
 | 4.37 | `css/notification.css` + `hud.css:791-846` → `components/NotificationContainer.module.css` | NotificationContainer | — | dynamic `notification-*`; check whether AchievementToast renders `notification` (inventory says one class); give it its own copy if it does |
 | 4.38 | `css/starmap-scene.css` → `navigation/StarMapCanvas.module.css` | StarMapCanvas | — | `:global(canvas)` for the Three.js canvas, if a rule targets it |
-| 4.39 | `dev-admin.css` → `dev-admin/DevAdminPanel.module.css` | DevAdminPanel | panel (`close-btn`) | `#dev-admin-btn` rules go to App (4.44); dynamic `zone-*`; `<CustomSelect variant="dev-admin">`; `sticky-header-offset` (dev-admin half) |
+| 4.39 | `dev-admin.css` → `dev-admin/DevAdminPanel.module.css` | DevAdminPanel | panel (`close-btn`) | `#dev-admin-btn` rules go to App (4.45); dynamic `zone-*`; `<CustomSelect variant="dev-admin">`; `sticky-header-offset` (dev-admin half) |
 | 4.40 | `dev-panel-preview.css` → `dev-admin/DevPanelPreview.module.css` | DevPanelPreview | — | drop its `@css` import; delete `.dev-preview-container .panel-base { display: block; }`: it reaches into the previewed panels, which all render `visible` anyway, so it does nothing (confirm with the `preview-*` snapshot diff) |
 | 4.41 | `src/features/endgame/endgame.css` → `endgame/EndCredits.module.css` + `endgame.module.css` (shared: `endgame-panel`, `endgame-hero`) | EndCredits | portrait | `credits-cast-row-alignment`, `label-value-spacing-css` (endgame half) |
 | 4.42 | (endgame.css) → `endgame/Epilogue.module.css` | Epilogue | endgame | drop the no-rule `visible` |
@@ -990,7 +987,7 @@ One commit per component, in this order. Each commit cuts its section out of `hu
 
 | Task | Section(s) of hud.css | Module | Component | Notes; tests |
 |---|---|---|---|---|
-| 4.23 | `.hud-section/.hud-row/.hud-label/.hud-value` (28-58) | `components/styles/hud-section.module.css` (shared, layered) + `hud/HUD.module.css` (`#game-hud`, 5-27 → `.hud`) | HUD | `hud-layout`, `hud-scrollbar` (hud half), `css-z-index-hierarchy` (hud half), `mobile-css-variables` (its `#game-hud` part); drop the dead `#hud …`, `.jump-info`, `.hud-actions` rules here |
+| 4.23 | `.hud-section/.hud-row/.hud-label/.hud-value` (28-58) | `components/styles/hud-section.module.css` (shared, `:where()`) + `hud/HUD.module.css` (`#game-hud`, 5-27 → `.hud`) | HUD | `hud-layout`, `hud-scrollbar` (hud half), `css-z-index-hierarchy` (hud half), `mobile-css-variables` (its `#game-hud` part); drop the dead `#hud …`, `.jump-info`, `.hud-actions` rules here |
 | 4.24 | Ship Name (59-72), condition bars (113-203, HUD parts) | `hud/ShipStatus.module.css` | ShipStatus | condition-bar module already exists (4.5); `.hud-row .condition-bar-container` → local composes; `condition-bar-colors` |
 | 4.25 | — | `hud/ResourceBar.module.css` | ResourceBar | hud-section only; drop the no-rule `hud-finances` |
 | 4.26 | — | `hud/DateDisplay.module.css` (only if it has its own rules) | DateDisplay | hud-section only |

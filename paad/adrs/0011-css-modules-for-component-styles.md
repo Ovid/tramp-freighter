@@ -53,3 +53,9 @@ with differing definitions. Design:
   JS-selector guard is what catches that.
 - Rules that used to win through id specificity can lose to `base.css`
   element-plus-class resets. Those resets move into the module that owns them.
+- Shared module selectors are wrapped in `:where()`, so a component's own
+  rules beat them whatever order Vite emits the CSS in. `@layer shared` would
+  do the same in browsers, but jsdom 23 can't parse an `@layer` block and
+  reports it to the console, which fails every component test that imports
+  the module. Only `base.css`'s `*` reset sits in a layer (`@layer base`),
+  because Vitest never processes that file.

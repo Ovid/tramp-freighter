@@ -1125,3 +1125,17 @@ The CSS lint scripts default to `css src`, so they cover it. Any new
 `css/panel`-only check would not.
 
 Found during rethink of the CSS scoping approach, 2026-12-04.
+
+## Panels' `visible` class toggles nothing
+
+All 25 components that render `visible` apply it as a literal; none adds or
+removes it, because panels unmount when closed. Each root still pairs
+`display: none` with a `.visible { display: block }` rule (`.panel-base` in
+`css/variables.css`, and every `#x-panel.visible` in `css/panel/`). Dropping
+`display: none`, the `.visible` rules and the class would remove a class name
+from 25 files and one source of the CSS Modules `visible` confusion.
+`dialogue.css` hangs rules off `.dialogue-panel.visible` (including its mobile
+ones), and those would move to the root rule.
+
+Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
+of that migration to keep it a straight conversion.
