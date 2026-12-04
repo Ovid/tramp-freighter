@@ -77,7 +77,7 @@
   font-size: var(--font-size-medium);
 }
 
-.dev-admin-control button {
+.dev-admin-control > button {
   padding: 4px 12px;
   background: rgba(255, 100, 100, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -88,11 +88,11 @@
   transition: background 0.2s ease;
 }
 
-.dev-admin-control button:hover:not(:disabled) {
+.dev-admin-control > button:hover:not(:disabled) {
   background: rgba(255, 100, 100, 1);
 }
 
-.dev-admin-control button:disabled {
+.dev-admin-control > button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
