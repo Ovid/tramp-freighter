@@ -37,6 +37,7 @@ import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
+import styles from './App.module.css';
 import buttonStyles from './components/styles/button.module.css';
 
 // No numbers: exact values are in the Cargo Manifest and on Job Complete.
@@ -480,7 +481,7 @@ export default function App({ devMode = false }) {
       <div className="app-container">
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
-            <a href="#main-content" className="skip-link">
+            <a href="#main-content" className={styles.skipLink}>
               Skip to main content
             </a>
           )}
@@ -562,6 +563,7 @@ export default function App({ devMode = false }) {
                   {import.meta.env.DEV && devMode && (
                     <button
                       id="dev-admin-btn"
+                      className={styles.devAdminBtn}
                       onClick={handleOpenDevAdmin}
                       style={{ display: 'flex' }}
                       aria-label="Developer admin panel"
