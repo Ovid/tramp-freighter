@@ -157,7 +157,7 @@ Object.entries(SAVE).forEach(([k, v]) => localStorage.setItem(k, v)); location.r
 }).map(el => el.className + ': ' + el.innerText.replace(/\n/g, ' | '))
 ```
 
-**Step 6: Start `scratch/css-migration-log.md`** with two headings: `## Intended differences` (the four fixes) and `## Open transitional differences` (each entry is the component, the property, and which conversion caused it).
+**Step 6: Start `scratch/css-migration-log.md`** with two headings: `## Intended differences` (the five fixes) and `## Open transitional differences` (each entry is the component, the property, and which conversion caused it).
 
 ### The snapshot check (used by every conversion task)
 
@@ -722,7 +722,7 @@ A class goes into a shared module only when it's **one style** that several comp
     background-color: var(--bg-panel);
     padding-top: var(--panel-padding, 20px);
     overflow-y: auto;
-    z-index: var(--z-panel-fullscreen);
+    z-index: var(--z-fullscreen-mobile);
   }
 }
 ```
@@ -1055,7 +1055,7 @@ describe('global stylesheets', () => {
 - `css/base.css`: delete the `button.combat-option, …` reset block (each module has it now), `.skip-link*` (moved in 4.45) and `.panel-container`. Keep `@import './variables.css'`, because that import is how the tokens load.
 - Check every full-screen panel module composes `fullscreen-mobile`: `grep -L "fullscreen-mobile" src/features/**/*Panel.module.css src/features/station/StationMenu.module.css src/features/dialogue/*.module.css` should list only the panels that weren't full-screen in `variables.css` before.
 
-**Step 4: Repoint the variables.css tests.** The consolidated-block tests (`encounter-fullscreen-mobile`, `station-panel-fullscreen-mobile`, `mobile-panel-consolidated`, `narrative-panel-mobile`) now check two things. First, `src/components/styles/panel.module.css` has the `.fullscreen-mobile` rule inside a 600px media query, with `top: var(--mobile-hud-height`, `z-index: var(--z-panel-fullscreen)` and `background-color`. Second, each listed panel's module composes `fullscreen-mobile`. Replace each `'#refuel-panel'`-style selector with that panel's module path. A class entry in that list is deleted during Phase 4 once its class stops rendering, so its panel's module must be added here at the same time:
+**Step 4: Repoint the variables.css tests.** The consolidated-block tests (`encounter-fullscreen-mobile`, `station-panel-fullscreen-mobile`, `mobile-panel-consolidated`, `narrative-panel-mobile`) now check two things. First, `src/components/styles/panel.module.css` has the `.fullscreen-mobile` rule inside a 600px media query, with `top: var(--mobile-hud-height`, `z-index: var(--z-fullscreen-mobile)` and `background-color`. Second, each listed panel's module composes `fullscreen-mobile`. Replace each `'#refuel-panel'`-style selector with that panel's module path. A class entry in that list is deleted during Phase 4 once its class stops rendering, so its panel's module must be added here at the same time:
 
 ```js
 const PANEL_MODULES = {

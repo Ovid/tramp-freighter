@@ -13,6 +13,8 @@ component that uses the same class name. That caused four visible layout bugs:
 - Negotiation status boxes stack the same way.
 - Danger Warning stacks Proceed above Cancel Jump. This one is the panel's own
   CSS, not a leak.
+- A fifth turned up during the migration: Distress Call's cost rows were
+  oversized.
 
 About 130 class names are defined in more than one stylesheet. Most are
 names that each panel defines for itself (`.status-item`, `.option-name`,
@@ -52,8 +54,9 @@ Every other stylesheet becomes a CSS Module:
 - **Component styles** live next to the component as `X.module.css`.
   Components import them as `import styles from './X.module.css'` and use
   `className={styles.statusItem}`. Vite runs with
-  `css.modules.localsConvention: 'camelCaseOnly'`, so the CSS keeps
-  kebab-case.
+  `css.modules.localsConvention: 'camelCase'`, so the CSS keeps
+  kebab-case and modules export both forms: helpers look up built names
+  like ``styles[`tier-${x}`]``.
 - **Shared styles:** a class goes to a shared module under
   `src/components/styles/` (for example `panel.module.css` and
   `portrait.module.css`) only when it is one style that several components
@@ -109,7 +112,7 @@ which the HUD and the Repair panel both use, go to a shared module under
 ## Order
 
 1. **Config.** Vitest reads `vitest.config.js`, not `vite.config.js`, so:
-   - Put `css: { modules: { localsConvention: 'camelCaseOnly' } }` in
+   - Put `css: { modules: { localsConvention: 'camelCase' } }` in
      `shared-config.js` and spread it into both configs.
    - In `vitest.config.js`, set
      `test.css: { include: [/\.module\.css$/], modules: { classNameStrategy: 'non-scoped' } }`.
@@ -177,8 +180,9 @@ Three Vitest tests, with no new dependencies:
 
 `condition-class-scoping-css.test.js` and `outcome-css-scoping.test.js` get
 deleted, because modules make the collisions they guard against impossible.
-The five tests that require the mobile full-screen rule to be consolidated in
-`variables.css` are repointed at `panel.module.css`. Tests that read
+The tests that required the mobile full-screen rule to be consolidated in
+`variables.css` are merged into `panel-fullscreen-mobile.test.js`, which reads
+`panel.module.css`. Tests that read
 `css/hud.css` are repointed at whichever module ends up holding their rule.
 The other CSS-text tests are repointed too. The existing `make lint-css` scripts
 already scan `src`.
@@ -188,7 +192,7 @@ already scan `src`.
 - Before converting anything, screenshot every panel through Dev Admin →
   Preview All Panels at desktop width and at about 570px.
 - After each conversion, compare against those screenshots. The only
-  differences should be the four intended fixes. In the Preview All Panels
+  differences should be the intended fixes (five: see below). In the Preview All Panels
   view, run this in the console. It flags label/value pairs that stack where
   they would fit side by side. Check that Mechanical Failure's status boxes
   stay stacked.

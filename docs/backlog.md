@@ -1107,35 +1107,17 @@ Possible fix: use `countRestrictedGoods` for the zone and system.
 
 Found during rethink of the customs/pirate reputation balance, 2026-12-03.
 
-## variables.css is @imported by every panel stylesheet
-
-26 files in `css/panel/` start with `@import '../variables.css'`, and
-`src/main.jsx` also loads it through `base.css`. Vite inlines each import, so
-the bundle probably carries many copies of the shared rules, interleaved with
-panel rules (a build would confirm this). The custom properties only need
-defining once. Drop the per-panel imports once something else guarantees the
-load order.
-
-Found during rethink of the CSS scoping approach, 2026-12-04.
-
-## endgame.css sits outside css/
-
-`src/features/endgame/endgame.css` is the only stylesheet outside `css/`.
-The CSS lint scripts default to `css src`, so they cover it. Any new
-`css/panel`-only check would not.
-
-Found during rethink of the CSS scoping approach, 2026-12-04.
-
 ## Panels' `visible` class toggles nothing
 
-All 25 components that render `visible` apply it as a literal; none adds or
+Every panel that renders `visible` applies it unconditionally; none adds or
 removes it, because panels unmount when closed. Each root still pairs
-`display: none` with a `.visible { display: block }` rule (`.panel-base` in
-`css/variables.css`, and every `#x-panel.visible` in `css/panel/`). Dropping
-`display: none`, the `.visible` rules and the class would remove a class name
-from 25 files and one source of the CSS Modules `visible` confusion.
-`dialogue.css` hangs rules off `.dialogue-panel.visible` (including its mobile
-ones), and those would move to the root rule.
+`display: none` with a `visible` rule: `:where(.panel-base.visible)` in
+`src/components/styles/panel.module.css`, and `.panel.visible` in nine panel
+modules (Refuel, Trade, Repair, Finance, Info Broker, Mission Board, Ship
+Status, Narrative Event, Dialogue). Dropping `display: none`, the `visible`
+rules and the class would remove one class name from all of them.
+`DialoguePanel.module.css` hangs rules off `.panel.visible` (including its
+mobile ones), and those would move to the root rule.
 
 Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
 of that migration to keep it a straight conversion.
@@ -1157,21 +1139,6 @@ The fix is to compose `fullscreen-mobile` and drop the 600px `height`, with
 
 Found during the CSS Modules migration (Inspection conversion; Distress Call
 added at its conversion).
-
-## CSS Modules plan: full-screen test expects the wrong z-index variable
-
-Task 5.1 Step 4 of `docs/plans/2026-12-04-css-modules-plan.md` says the
-repointed consolidated-block tests should check that `.fullscreen-mobile` in
-`src/components/styles/panel.module.css` sets
-`z-index: var(--z-panel-fullscreen)`. The module sets
-`z-index: var(--z-fullscreen-mobile)` (which `css/variables.css` defines as
-`var(--z-panel-fullscreen)`, and which Negotiation, Pirate Encounter and
-Danger Warning override). A test written as the plan says would fail.
-
-Possible fix: have the test expect `var(--z-fullscreen-mobile)`, and correct
-the plan's wording.
-
-Found during pushback on the CSS Modules migration handoff.
 
 ## Achievements stats colours come from the epilogue's stat rows
 

@@ -54,7 +54,9 @@ with differing definitions. Design:
 - Rules that used to win through id specificity can lose to `base.css`
   element-plus-class resets. Those resets move into the module that owns them.
 - Shared module selectors are wrapped in `:where()`, so a component's own
-  rules beat them whatever order Vite emits the CSS in. `@layer shared` would
+  rules beat them whatever order Vite emits the CSS in. The one exception is
+  `.fullscreen-mobile.fullscreen-mobile` in `panel.module.css`: on phones it
+  must beat a panel's own single-class width, so it is doubled, not wrapped. `@layer shared` would
   do the same in browsers, but jsdom 23 can't parse an `@layer` block and
   reports it to the console, which fails every component test that imports
   the module. Only `base.css`'s `*` reset sits in a layer (`@layer base`),
