@@ -118,7 +118,7 @@ export function SystemPanel({
   // drop keyboard users to <body>. Leave canvas focus alone so arrow-key
   // rotation keeps working after a mouse pick.
   useEffect(() => {
-    if (document.activeElement?.closest('.starmap-container')) return;
+    if (document.activeElement?.closest('[data-starmap]')) return;
     headingRef.current?.focus();
   }, [viewingSystemId]);
 
