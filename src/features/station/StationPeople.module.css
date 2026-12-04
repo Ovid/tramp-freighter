@@ -1,0 +1,123 @@
+.station-people {
+  margin-bottom: 20px;
+}
+
+.station-people h3 {
+  color: #00ff88;
+  font-size: var(--font-size-large);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.npc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.npc-btn {
+  width: 100%;
+  min-height: 56px;
+  background-color: var(--bg-button);
+  color: #ffffff;
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+  font-family: 'Courier New', monospace;
+  font-size: var(--font-size-xlarge);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+/* Missing art renders nothing, so the auto column collapses to zero */
+.npc-portrait {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin-right: 0;
+}
+
+.npc-btn:hover {
+  background-color: #00ff88;
+  color: #000000;
+}
+
+.npc-btn:hover .npc-name,
+.npc-btn:hover .npc-role {
+  color: #000000;
+}
+
+.npc-btn:hover .npc-tier {
+  background-color: rgba(0, 0, 0, 0.3);
+  color: #000000;
+}
+
+.npc-btn:active {
+  transform: scale(0.98);
+}
+
+.npc-btn .npc-name {
+  grid-column: 2;
+  grid-row: 1;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: var(--font-size-large);
+}
+
+.npc-btn .npc-role {
+  grid-column: 2;
+  grid-row: 2;
+  color: #aaaaaa;
+  font-size: var(--font-size-normal);
+}
+
+.npc-tier {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: var(--font-size-small);
+  padding: 2px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.npc-tier.tier-hostile {
+  color: #ff4444;
+  background-color: rgba(255, 68, 68, 0.3);
+}
+
+.npc-tier.tier-cold {
+  color: #6699ff;
+  background-color: rgba(102, 153, 255, 0.3);
+}
+
+.npc-tier.tier-neutral {
+  color: #aaaaaa;
+  background-color: rgba(136, 136, 136, 0.3);
+}
+
+.npc-tier.tier-warm {
+  color: #ffcc00;
+  background-color: rgba(255, 204, 0, 0.3);
+}
+
+.npc-tier.tier-friendly {
+  color: #88ff00;
+  background-color: rgba(136, 255, 0, 0.3);
+}
+
+.npc-tier.tier-trusted {
+  color: #00ff88;
+  background-color: rgba(0, 255, 136, 0.3);
+}
+
+.npc-tier.tier-family {
+  color: #ff88ff;
+  background-color: rgba(255, 136, 255, 0.3);
+}
