@@ -96,6 +96,43 @@ export function resolveSpec(from, spec) {
   return join(dirname(from), spec);
 }
 
+/**
+ * Returns each component, with its file, that `file` passes its module `name`
+ * to as `styles={name}`, so the keys it reads count as that module's usage.
+ *
+ * @param {string} file
+ * @param {string} src - The text of `file`
+ * @param {string} name - What `file` imports the module as
+ */
+export function componentsGivenStyles(file, src, name) {
+  /** @type {Map<string, {file: string, comp: string}>} */
+  const out = new Map();
+  for (const [, comp] of src.matchAll(
+    new RegExp(`<(\\w+)\\b[^<>]*?\\bstyles=\\{${name}\\}`, 'g')
+  )) {
+    const spec = src.match(
+      new RegExp(
+        `import\\s*\\{[^}]*\\b${comp}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`
+      )
+    )?.[1];
+    if (spec) out.set(comp, { file: resolveSpec(file, spec), comp });
+  }
+  return [...out.values()];
+}
+
+/**
+ * Returns the `styles.key` names that component `comp` reads in `src`, its
+ * file. Reads up to the first unindented closing brace, as Prettier formats.
+ *
+ * @param {string} src
+ * @param {string} comp
+ */
+export function stylesKeysIn(src, comp) {
+  const body =
+    src.match(new RegExp(`function ${comp}\\b[\\s\\S]*?\\n}`))?.[0] ?? '';
+  return [...body.matchAll(/\bstyles\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+}
+
 /** @param {string} css */
 export function classesIn(css) {
   const out = new Set();
@@ -127,6 +164,16 @@ for (const file of sources) {
       used.get(mod)?.add(key);
       references.get(mod)?.push({ file, key });
     }
+    for (const { file: compFile, comp } of componentsGivenStyles(
+      file,
+      src,
+      name
+    )) {
+      for (const key of stylesKeysIn(readFileSync(compFile, 'utf8'), comp)) {
+        used.get(mod)?.add(key);
+        references.get(mod)?.push({ file: compFile, key });
+      }
+    }
   }
 }
 for (const mod of modules) {
@@ -146,6 +193,27 @@ describe('guard helpers', () => {
     expect([
       ...classesIn('.a-b > .c:hover { width: 0.5em; } @media (x) { .d {} }'),
     ]).toEqual(['a-b', 'c', 'd']);
+  });
+  it('finds the components a file hands its module to', () => {
+    const src = `import { OutcomeLine } from './OptionCard.jsx';
+      <OutcomeLine styles={styles} kind={styles.success} label="A">x</OutcomeLine>
+      <Other styles={panelStyles} />`;
+    expect(
+      componentsGivenStyles('src/features/danger/X.jsx', src, 'styles')
+    ).toEqual([
+      { file: 'src/features/danger/OptionCard.jsx', comp: 'OutcomeLine' },
+    ]);
+  });
+  it("reads only the named component's styles keys", () => {
+    const src = `export function A({ styles }) {
+  return <div className={styles.a} />;
+}
+
+export function B({ styles }) {
+  return <div className={styles.b} />;
+}
+`;
+    expect(stylesKeysIn(src, 'A')).toEqual(['a']);
   });
   it('resolves aliases and relative paths', () => {
     expect(

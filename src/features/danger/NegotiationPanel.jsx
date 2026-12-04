@@ -27,6 +27,7 @@ import {
   getReputationTier,
   previewStandingChange,
 } from './dangerDisplayUtils';
+import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './NegotiationPanel.module.css';
 
@@ -190,22 +191,19 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
               className={`${styles.negotiationOption}${selectedOption === 'counter_proposal' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('counter_proposal')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Counter-Proposal</span>
-                <span className={styles.optionType}>Bargaining</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Counter-Proposal"
+                type="Bargaining"
+              />
               <div className={styles.optionDialogue}>
                 "Look, I understand you need to make a living, but that's a
                 steep price. How about we settle for something more reasonable?"
               </div>
               <div className={styles.optionAnalysis}>
-                <div className={styles.probabilityDisplay}>
-                  <span className={styles.probLabel}>Success Chance:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(negotiationAnalysis.counterProposal.finalChance)}
-                    %
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Success Chance:">
+                  {toPercent(negotiationAnalysis.counterProposal.finalChance)}%
+                </ProbabilityRow>
                 {negotiationAnalysis.counterProposal.modifiers.map((mod) => (
                   <div
                     key={mod.name}
@@ -220,23 +218,25 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                 ))}
               </div>
               <div className={styles.optionOutcomes}>
-                <div className={`${styles.outcome} ${styles.success}`}>
-                  <span className={styles.outcomeLabel}>Success:</span>
-                  <span className={styles.outcomeText}>
-                    {counterSuccessText}
-                  </span>
-                </div>
-                <div className={`${styles.outcome} ${styles.failure}`}>
-                  <span className={styles.outcomeLabel}>Failure:</span>
-                  <span className={styles.outcomeText}>
-                    Pirates become more aggressive (+
-                    {toPercent(
-                      NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                        .FAILURE_STRENGTH_INCREASE
-                    )}
-                    % threat), combat likely
-                  </span>
-                </div>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.success}
+                  label="Success:"
+                >
+                  {counterSuccessText}
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label="Failure:"
+                >
+                  Pirates become more aggressive (+
+                  {toPercent(
+                    NEGOTIATION_CONFIG.COUNTER_PROPOSAL
+                      .FAILURE_STRENGTH_INCREASE
+                  )}
+                  % threat), combat likely
+                </OutcomeLine>
               </div>
             </button>
 
@@ -246,22 +246,19 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                 className={`${styles.negotiationOption} ${styles.conditional}${selectedOption === 'medicine_claim' ? ` ${styles.selected}` : ''}`}
                 onClick={() => handleOptionSelect('medicine_claim')}
               >
-                <div className={styles.optionHeader}>
-                  <span className={styles.optionName}>Medicine Claim</span>
-                  <span className={styles.optionType}>Humanitarian</span>
-                </div>
+                <OptionHeader
+                  styles={styles}
+                  name="Medicine Claim"
+                  type="Humanitarian"
+                />
                 <div className={styles.optionDialogue}>
                   "Wait! I'm carrying medical supplies for civilians in the
                   outer systems. People will die if these don't get through."
                 </div>
                 <div className={styles.optionAnalysis}>
-                  <div className={styles.probabilityDisplay}>
-                    <span className={styles.probLabel}>Sympathy Chance:</span>
-                    <span className={styles.probValue}>
-                      {toPercent(negotiationAnalysis.medicineClaim.finalChance)}
-                      %
-                    </span>
-                  </div>
+                  <ProbabilityRow styles={styles} label="Sympathy Chance:">
+                    {toPercent(negotiationAnalysis.medicineClaim.finalChance)}%
+                  </ProbabilityRow>
                   <div className={styles.conditionalNote}>
                     <span className={styles.conditionLabel}>Requires:</span>
                     <span className={styles.requirementText}>
@@ -270,18 +267,20 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   </div>
                 </div>
                 <div className={styles.optionOutcomes}>
-                  <div className={`${styles.outcome} ${styles.success}`}>
-                    <span className={styles.outcomeLabel}>Success:</span>
-                    <span className={styles.outcomeText}>
-                      Pirates show sympathy, allow free passage
-                    </span>
-                  </div>
-                  <div className={`${styles.outcome} ${styles.failure}`}>
-                    <span className={styles.outcomeLabel}>Failure:</span>
-                    <span className={styles.outcomeText}>
-                      Pirates don't believe you, demand original tribute
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.success}
+                    label="Success:"
+                  >
+                    Pirates show sympathy, allow free passage
+                  </OutcomeLine>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.failure}
+                    label="Failure:"
+                  >
+                    Pirates don't believe you, demand original tribute
+                  </OutcomeLine>
                 </div>
               </button>
             )}
@@ -292,21 +291,19 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                 className={`${styles.negotiationOption} ${styles.conditional}${selectedOption === 'intel_offer' ? ` ${styles.selected}` : ''}`}
                 onClick={() => handleOptionSelect('intel_offer')}
               >
-                <div className={styles.optionHeader}>
-                  <span className={styles.optionName}>Intelligence Offer</span>
-                  <span className={styles.optionType}>Information</span>
-                </div>
+                <OptionHeader
+                  styles={styles}
+                  name="Intelligence Offer"
+                  type="Information"
+                />
                 <div className={styles.optionDialogue}>
                   "I might have information about other ships in the area...
                   valuable cargo routes, if you're interested in a trade."
                 </div>
                 <div className={styles.optionAnalysis}>
-                  <div className={styles.probabilityDisplay}>
-                    <span className={styles.probLabel}>Acceptance Chance:</span>
-                    <span className={styles.probValue}>
-                      {toPercent(negotiationAnalysis.intelOffer.finalChance)}%
-                    </span>
-                  </div>
+                  <ProbabilityRow styles={styles} label="Acceptance Chance:">
+                    {toPercent(negotiationAnalysis.intelOffer.finalChance)}%
+                  </ProbabilityRow>
                   <div className={styles.conditionalNote}>
                     <span className={styles.conditionLabel}>Requires:</span>
                     <span className={styles.requirementText}>
@@ -315,37 +312,40 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   </div>
                 </div>
                 <div className={styles.optionOutcomes}>
-                  <div className={`${styles.outcome} ${styles.success}`}>
-                    <span className={styles.outcomeLabel}>Success:</span>
-                    <span className={styles.outcomeText}>
-                      Pirates accept intel, allow passage,{' '}
-                      {previewStandingChange(
-                        factions?.outlaws || 0,
-                        NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
-                        FACTION_CONFIG
-                      )}{' '}
-                      outlaw reputation
-                    </span>
-                  </div>
-                  <div className={`${styles.outcome} ${styles.failure}`}>
-                    <span className={styles.outcomeLabel}>Failure:</span>
-                    <span className={styles.outcomeText}>
-                      Pirates suspicious of intel quality, +
-                      {toPercent(
-                        NEGOTIATION_CONFIG.INTEL_OFFER
-                          .SUSPICIOUS_STRENGTH_INCREASE
-                      )}
-                      % threat
-                    </span>
-                  </div>
-                  <div className={`${styles.outcome} ${styles.warning}`}>
-                    <span className={styles.outcomeLabel}>Risk:</span>
-                    <span className={styles.outcomeText}>
-                      If discovered later:{' '}
-                      {NEGOTIATION_CONFIG.INTEL_OFFER.SUCCESS_REP_PENALTY}{' '}
-                      reputation with authorities
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.success}
+                    label="Success:"
+                  >
+                    Pirates accept intel, allow passage,{' '}
+                    {previewStandingChange(
+                      factions?.outlaws || 0,
+                      NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
+                      FACTION_CONFIG
+                    )}{' '}
+                    outlaw reputation
+                  </OutcomeLine>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.failure}
+                    label="Failure:"
+                  >
+                    Pirates suspicious of intel quality, +
+                    {toPercent(
+                      NEGOTIATION_CONFIG.INTEL_OFFER
+                        .SUSPICIOUS_STRENGTH_INCREASE
+                    )}
+                    % threat
+                  </OutcomeLine>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.warning}
+                    label="Risk:"
+                  >
+                    If discovered later:{' '}
+                    {NEGOTIATION_CONFIG.INTEL_OFFER.SUCCESS_REP_PENALTY}{' '}
+                    reputation with authorities
+                  </OutcomeLine>
                 </div>
               </button>
             )}
@@ -355,10 +355,11 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
               className={`${styles.negotiationOption}${selectedOption === 'accept_demand' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('accept_demand')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Accept Demand</span>
-                <span className={styles.optionType}>Compliance</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Accept Demand"
+                type="Compliance"
+              />
               <div className={styles.optionDialogue}>
                 {hasTradeCargo
                   ? '"Alright, you\'ve got me. I\'ll pay your tribute. Just let me get on with my business."'
@@ -378,28 +379,29 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
               </div>
               <div className={styles.optionOutcomes}>
                 {hasTradeCargo ? (
-                  <div className={`${styles.outcome} ${styles.guaranteed}`}>
-                    <span className={styles.outcomeLabel}>Guaranteed:</span>
-                    <span className={styles.outcomeText}>
-                      Pay {demandPercent}% of cargo, safe passage
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.guaranteed}
+                    label="Guaranteed:"
+                  >
+                    Pay {demandPercent}% of cargo, safe passage
+                  </OutcomeLine>
                 ) : (
                   <>
-                    <div className={`${styles.outcome} ${styles.guaranteed}`}>
-                      <span className={styles.outcomeLabel}>
-                        Credit demand:
-                      </span>
-                      <span className={styles.outcomeText}>
-                        {creditDemandRangeText()}
-                      </span>
-                    </div>
-                    <div className={`${styles.outcome} ${styles.failure}`}>
-                      <span className={styles.outcomeLabel}>If can't pay:</span>
-                      <span className={styles.outcomeText}>
-                        Pirates may kidnap a passenger or damage the ship
-                      </span>
-                    </div>
+                    <OutcomeLine
+                      styles={styles}
+                      kind={styles.guaranteed}
+                      label="Credit demand:"
+                    >
+                      {creditDemandRangeText()}
+                    </OutcomeLine>
+                    <OutcomeLine
+                      styles={styles}
+                      kind={styles.failure}
+                      label="If can't pay:"
+                    >
+                      Pirates may kidnap a passenger or damage the ship
+                    </OutcomeLine>
                   </>
                 )}
               </div>

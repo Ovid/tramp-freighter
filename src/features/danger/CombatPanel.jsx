@@ -25,6 +25,7 @@ import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { previewStandingChange } from './dangerDisplayUtils';
+import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
 
 import styles from './CombatPanel.module.css';
 
@@ -284,10 +285,11 @@ export function CombatPanel({
               className={`${styles.combatOption}${selectedOption === 'evasive' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('evasive')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Evasive Maneuvers</span>
-                <span className={styles.optionType}>Defensive</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Evasive Maneuvers"
+                type="Defensive"
+              />
               <div className={styles.optionDescription}>
                 Use your ship's agility and engine power to avoid enemy fire and
                 escape.
@@ -297,22 +299,24 @@ export function CombatPanel({
                 odds={combatAnalysis.evasive}
               />
               <div className={styles.optionOutcomes}>
-                <div className={`${styles.outcome} ${styles.success}`}>
-                  <span className={styles.outcomeLabel}>Success:</span>
-                  <span className={styles.outcomeText}>
-                    Escape combat, -{COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST}%
-                    fuel, -{COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST}% engine
-                    condition
-                  </span>
-                </div>
-                <div className={`${styles.outcome} ${styles.failure}`}>
-                  <span className={styles.outcomeLabel}>Failure:</span>
-                  <span className={styles.outcomeText}>
-                    Take hull damage (-
-                    {hullDamage.evasive.failure}
-                    %)
-                  </span>
-                </div>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.success}
+                  label="Success:"
+                >
+                  Escape combat, -{COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST}%
+                  fuel, -{COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST}% engine
+                  condition
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label="Failure:"
+                >
+                  Take hull damage (-
+                  {hullDamage.evasive.failure}
+                  %)
+                </OutcomeLine>
               </div>
             </button>
 
@@ -321,10 +325,11 @@ export function CombatPanel({
               className={`${styles.combatOption}${selectedOption === 'return_fire' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('return_fire')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Return Fire</span>
-                <span className={styles.optionType}>Offensive</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Return Fire"
+                type="Offensive"
+              />
               <div className={styles.optionDescription}>
                 Engage the enemy directly with your ship's weapons systems.
               </div>
@@ -333,28 +338,30 @@ export function CombatPanel({
                 odds={combatAnalysis.returnFire}
               />
               <div className={styles.optionOutcomes}>
-                <div className={`${styles.outcome} ${styles.success}`}>
-                  <span className={styles.outcomeLabel}>Success:</span>
-                  <span className={styles.outcomeText}>
-                    Drive off enemy, -{hullDamage.returnFire.success}% hull,{' '}
-                    {previewStandingChange(
-                      factions?.outlaws || 0,
-                      COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
-                      FACTION_CONFIG
-                    )}{' '}
-                    outlaw reputation
-                  </span>
-                </div>
-                <div className={`${styles.outcome} ${styles.failure}`}>
-                  <span className={styles.outcomeLabel}>Failure:</span>
-                  <span className={styles.outcomeText}>
-                    Heavy damage (-
-                    {hullDamage.returnFire.failure}% hull), lose cargo and{' '}
-                    {formatCredits(
-                      COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
-                    )}
-                  </span>
-                </div>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.success}
+                  label="Success:"
+                >
+                  Drive off enemy, -{hullDamage.returnFire.success}% hull,{' '}
+                  {previewStandingChange(
+                    factions?.outlaws || 0,
+                    COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
+                    FACTION_CONFIG
+                  )}{' '}
+                  outlaw reputation
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label="Failure:"
+                >
+                  Heavy damage (-
+                  {hullDamage.returnFire.failure}% hull), lose cargo and{' '}
+                  {formatCredits(
+                    COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
+                  )}
+                </OutcomeLine>
               </div>
             </button>
 
@@ -364,10 +371,11 @@ export function CombatPanel({
               disabled={!dumpCheck.valid}
               onClick={() => handleOptionSelect('dump_cargo')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Dump Cargo</span>
-                <span className={styles.optionType}>Sacrifice</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Dump Cargo"
+                type="Sacrifice"
+              />
               <div className={styles.optionDescription}>
                 Jettison cargo to distract the enemy and facilitate escape.
               </div>
@@ -391,21 +399,23 @@ export function CombatPanel({
                 </div>
               </div>
               <div className={styles.optionOutcomes}>
-                <div className={`${styles.outcome} ${styles.guaranteed}`}>
-                  <span className={styles.outcomeLabel}>Guaranteed:</span>
-                  <span className={styles.outcomeText}>
-                    Escape combat, lose{' '}
-                    {COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT}% of cargo, no
-                    hull damage
-                  </span>
-                </div>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.guaranteed}
+                  label="Guaranteed:"
+                >
+                  Escape combat, lose{' '}
+                  {COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT}% of cargo, no
+                  hull damage
+                </OutcomeLine>
                 {jobsLostToDump.length > 0 && (
-                  <div className={`${styles.outcome} ${styles.failure}`}>
-                    <span className={styles.outcomeLabel}>Jobs failed:</span>
-                    <span className={styles.outcomeText}>
-                      {jobsLostToDump.join(', ')}
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.failure}
+                    label="Jobs failed:"
+                  >
+                    {jobsLostToDump.join(', ')}
+                  </OutcomeLine>
                 )}
               </div>
               {!dumpCheck.valid && (
@@ -420,10 +430,11 @@ export function CombatPanel({
               className={`${styles.combatOption}${selectedOption === 'distress_call' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('distress_call')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Distress Call</span>
-                <span className={styles.optionType}>Emergency</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Distress Call"
+                type="Emergency"
+              />
               <div className={styles.optionDescription}>
                 Broadcast an emergency signal hoping for rescue or intervention.
               </div>
@@ -432,25 +443,27 @@ export function CombatPanel({
                 odds={combatAnalysis.distressCall}
               />
               <div className={styles.optionOutcomes}>
-                <div className={`${styles.outcome} ${styles.success}`}>
-                  <span className={styles.outcomeLabel}>Success:</span>
-                  <span className={styles.outcomeText}>
-                    Rescue arrives, escape combat,{' '}
-                    {previewStandingChange(
-                      factions?.authorities || 0,
-                      COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
-                      FACTION_CONFIG
-                    )}{' '}
-                    authority reputation
-                  </span>
-                </div>
-                <div className={`${styles.outcome} ${styles.failure}`}>
-                  <span className={styles.outcomeLabel}>Failure:</span>
-                  <span className={styles.outcomeText}>
-                    No response, take hull damage (-
-                    {hullDamage.distressCall.failure}%)
-                  </span>
-                </div>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.success}
+                  label="Success:"
+                >
+                  Rescue arrives, escape combat,{' '}
+                  {previewStandingChange(
+                    factions?.authorities || 0,
+                    COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
+                    FACTION_CONFIG
+                  )}{' '}
+                  authority reputation
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label="Failure:"
+                >
+                  No response, take hull damage (-
+                  {hullDamage.distressCall.failure}%)
+                </OutcomeLine>
               </div>
             </button>
           </div>

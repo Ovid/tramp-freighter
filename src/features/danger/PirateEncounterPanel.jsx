@@ -28,6 +28,7 @@ import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { previewStandingChange } from './dangerDisplayUtils';
+import { OptionHeader } from './OptionCard.jsx';
 
 import styles from './PirateEncounterPanel.module.css';
 
@@ -238,10 +239,7 @@ export function PirateEncounterPanel({
               className={`${styles.tacticalOption}${selectedOption === 'fight' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('fight')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Fight</span>
-                <span className={styles.optionType}>Combat</span>
-              </div>
+              <OptionHeader styles={styles} name="Fight" type="Combat" />
               <div className={styles.optionDescription}>
                 Engage the pirates in direct combat using your ship's weapons.
               </div>
@@ -268,10 +266,7 @@ export function PirateEncounterPanel({
               className={`${styles.tacticalOption}${selectedOption === 'flee' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('flee')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Flee</span>
-                <span className={styles.optionType}>Evasion</span>
-              </div>
+              <OptionHeader styles={styles} name="Flee" type="Evasion" />
               <div className={styles.optionDescription}>
                 Attempt to escape using evasive maneuvers and engine power.
               </div>
@@ -305,10 +300,7 @@ export function PirateEncounterPanel({
               disabled={escalated}
               onClick={() => handleOptionSelect('negotiate')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Negotiate</span>
-                <span className={styles.optionType}>Dialogue</span>
-              </div>
+              <OptionHeader styles={styles} name="Negotiate" type="Dialogue" />
               <div className={styles.optionDescription}>
                 Attempt to resolve the situation through conversation and
                 bargaining.
@@ -356,10 +348,11 @@ export function PirateEncounterPanel({
               className={`${styles.tacticalOption}${selectedOption === 'surrender' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('surrender')}
             >
-              <div className={styles.optionHeader}>
-                <span className={styles.optionName}>Surrender</span>
-                <span className={styles.optionType}>Compliance</span>
-              </div>
+              <OptionHeader
+                styles={styles}
+                name="Surrender"
+                type="Compliance"
+              />
               <div className={styles.optionDescription}>
                 {hasTradeCargo
                   ? "Accept the pirates' demands and pay their tribute for safe passage."
