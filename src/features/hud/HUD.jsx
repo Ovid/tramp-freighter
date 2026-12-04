@@ -8,6 +8,8 @@ import { QuickAccessButtons } from './QuickAccessButtons';
 import { ResourceBar } from './ResourceBar';
 import { ShipStatus } from './ShipStatus';
 
+import styles from './HUD.module.css';
+
 /**
  * HUD component composes all HUD sub-components.
  *
@@ -42,7 +44,7 @@ export function HUD({ onDock, onSystemInfo, panelActive }) {
   }
 
   return (
-    <div id="game-hud" className="visible">
+    <div id="game-hud" className={styles.hud}>
       <ResourceBar />
       <DateDisplay />
       <ShipStatus />

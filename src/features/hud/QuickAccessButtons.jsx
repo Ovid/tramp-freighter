@@ -5,6 +5,8 @@ import { useAnimationLock } from '@hooks/useAnimationLock';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import hudStyles from '@components/styles/hud-section.module.css';
+
 /**
  * QuickAccessButtons component displays quick access buttons for common actions.
  *
@@ -89,7 +91,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   };
 
   return (
-    <div className="hud-section hud-quick-access">
+    <div className={`${hudStyles.hudSection} hud-quick-access`}>
       <div className="hud-quick-access-label">Quick Access:</div>
       <div className="hud-quick-access-buttons">
         <button

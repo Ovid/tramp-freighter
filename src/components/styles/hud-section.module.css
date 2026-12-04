@@ -1,0 +1,33 @@
+/* The labelled rows every HUD block shares. :where() keeps these at zero
+   specificity, so a component's own rule always wins. */
+
+:where(.hud-section) {
+  margin-bottom: var(--section-padding);
+  padding-bottom: 10px;
+  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+}
+
+:where(.hud-section:last-child) {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+:where(.hud-row) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: var(--font-size-large);
+}
+
+:where(.hud-label) {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+:where(.hud-value) {
+  color: var(--color-white);
+  text-align: right;
+}

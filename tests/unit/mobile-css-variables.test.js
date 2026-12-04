@@ -4,10 +4,11 @@ import { resolve } from 'path';
 
 describe('CSS variable extraction for mobile', () => {
   it('HUD width should use var(--hud-width, 320px)', () => {
-    const css = readFileSync(resolve('css/hud.css'), 'utf-8');
-    expect(css).toMatch(
-      /#game-hud\s*\{[^}]*width:\s*var\(--hud-width,\s*320px\)/s
+    const css = readFileSync(
+      resolve('src/features/hud/HUD.module.css'),
+      'utf-8'
     );
+    expect(css).toMatch(/\.hud\s*\{[^}]*width:\s*var\(--hud-width,\s*320px\)/s);
   });
 
   it('station interface width should use var(--station-width, 400px)', () => {
