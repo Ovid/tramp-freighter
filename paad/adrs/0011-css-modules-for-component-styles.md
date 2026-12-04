@@ -8,16 +8,21 @@ Status: Accepted
 `src/main.jsx` loaded every component stylesheet globally, and most of them
 used bare class selectors. A rule written for one panel restyled every other
 component that used the same class name. That caused visible layout bugs, and
-about 40 class names were defined in more than one stylesheet. Design:
+about 130 class names were defined in more than one stylesheet, most of them
+with differing definitions. Design:
 `docs/plans/2026-12-04-css-modules-design.md`.
 
 ## Decision
 
 - Only `css/variables.css` (design tokens) and `css/base.css` (resets and
   element rules) stay global. Every other stylesheet becomes an
-  `X.module.css` next to its component. Classes used by more than one
-  component live in shared modules under `src/components/styles/` and are
-  reused through `composes:`.
+  `X.module.css` next to its component. A class goes to a shared module under
+  `src/components/styles/` (reused through `composes:`) only when several
+  components rely on one shared style. A name that several components each
+  define for themselves stays local to each.
+- No module styles another component's markup. A parent's override of a
+  child's internals becomes a variant in the child's module, selected by a
+  prop.
 - CSS doesn't style by id. Panels keep their ids for ARIA and tests.
 - JS never selects elements by class name. Runtime lookups use `data-*`
   attributes or ids, because production hashes module class names.

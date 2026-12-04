@@ -14,8 +14,11 @@ component that uses the same class name. That caused four visible layout bugs:
 - Danger Warning stacks Proceed above Cancel Jump. This one is the panel's own
   CSS, not a leak.
 
-About 40 other class names are defined in more than one stylesheet. Step 2
-of the Order finds them again by grepping.
+About 130 class names are defined in more than one stylesheet. Most are
+names that each panel defines for itself (`.status-item`, `.option-name`,
+`.label`, `.value`), and the definitions often disagree: `.status-item` stacks
+in `mechanical-failure.css` and sits side by side in `negotiation.css` and
+`pirate-encounter.css`. A shared name is not the same as a shared style.
 
 ## Decision
 
@@ -50,10 +53,21 @@ Every other stylesheet becomes a CSS Module:
   `className={styles.statusItem}`. Vite runs with
   `css.modules.localsConvention: 'camelCaseOnly'`, so the CSS keeps
   kebab-case.
-- **Shared styles:** any class used by more than one component moves to a
-  shared module under `src/components/styles/` (for example
-  `panel.module.css` and `portrait.module.css`). Each user imports it.
-  Panel-specific tweaks use `composes:`.
+- **Shared styles:** a class goes to a shared module under
+  `src/components/styles/` (for example `panel.module.css` and
+  `portrait.module.css`) only when it is one style that several components
+  rely on: `.panel-base`, the button classes, `.close-btn`, the condition
+  bars, `portrait-thumb`. Each user imports it, and panel-specific tweaks use
+  `composes:`. A name that several panels each define for themselves stays
+  local, with each panel's own definition copied into its own module.
+- **A component's styles live in its own module, including its variants.**
+  No module styles another component's markup. Where a parent restyles a
+  child's internals today, the rule moves into the child's module as a
+  variant, selected by a prop on the child. CustomSelect takes a `variant`
+  prop (`'toolbar'`, `'dev-admin'`). Its module holds the rules that are now
+  `.mobile-toolbar-find .custom-select-*` in `hud.css` (the dropdown opens
+  upward, and the filter stays at 16px so iOS doesn't zoom) and
+  `.dev-admin-control .custom-select*` in `custom-select.css`.
 - Panels keep their `id` attributes (ARIA and tests use them), but CSS stops
   styling by id. The root element gets `styles.panel`, and state classes
   become `styles.visible`, and so on.
@@ -107,10 +121,13 @@ which the HUD and the Repair panel both use, go to a shared module under
      `vite/client`.
    - Move the JS class lookups listed under Architecture to `data-*`
      attributes or ids.
-2. **Shared modules.** Extract every class used by more than one component
-   (found by grepping each class against `src`) and switch all users over.
-   This comes before the panels, so components that only had a style because
-   it leaked don't lose it.
+2. **Shared modules.** Find every class a component renders that its own
+   stylesheet doesn't define: it has that style only because another sheet
+   leaks it. Each one either goes to a shared module (if it is a single
+   shared style) or is copied into the component's own module. Then switch
+   all users over. This comes before the panels, so components that only
+   had a style because it leaked don't lose it. A class that each user
+   defines for itself isn't extracted.
 3. **Buggy panels.** Mechanical Failure, Outcome, Pirate Encounter,
    Negotiation, Danger Warning. Make Danger Warning's actions a row on
    desktop and keep the column on mobile.
@@ -124,7 +141,10 @@ which the HUD and the Repair panel both use, go to a shared module under
 2. Drop its `@import`. Rewrite id selectors: `#x-panel` becomes `.panel`,
    `#x-panel.visible` becomes `.panel.visible`, and `#x-panel .foo` becomes
    `.foo`.
-3. Delete rules for classes the component never renders.
+3. Delete rules for classes the component never renders. First check
+   whether a rule styles another component's markup (a descendant selector
+   reaching into a child). If it does, move it to that component's module as
+   a variant instead of deleting it.
 4. Update the JSX. Static classes become `styles.foo`. Dynamic ones use a
    template literal or `[...].filter(Boolean).join(' ')`. Don't add `clsx`.
 5. Repoint any CSS-text tests at the new path.
@@ -183,6 +203,9 @@ already scan `src`.
   open, and that encounter panels and the title menu take focus.
 - Open the portaled modals by hand: Upgrades, Dialogue, Station menu,
   Instructions, Achievements.
+- At about 570px, open the mobile toolbar's star finder: the dropdown opens
+  upward and focusing the filter doesn't zoom the page. Check the Dev Admin
+  selects too. Preview All Panels shows neither.
 - `make all` passes after every commit.
 
 ## Out of scope
