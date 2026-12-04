@@ -289,6 +289,16 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 
 **Testing:** `tests/setup.js` provides a `localStorage` mock so tests do not pollute the host environment. Integration tests that exercise save/load should reset the mock between cases.
 
+### Styling
+
+Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-styles.md`). Only `css/variables.css` (design tokens) and `css/base.css` (resets and element rules) are global; `tests/unit/css-global-stylesheets.test.js` fails on any other global stylesheet.
+
+- **Co-located modules.** A component's styles live in `X.module.css` next to `X.jsx`. A style several components share lives in `src/components/styles/` and is reused with `composes:`. No module styles another component's markup: add a prop-selected variant to the child's module instead.
+- **`:where()` in shared modules.** Shared selectors are wrapped in `:where()`, so a component's own rule beats them whatever order Vite emits the CSS in.
+- **camelCase and kebab-case keys.** `localsConvention: 'camelCase'` exports both, so `styles.fadeOut` and `styles['tier-' + x]` both work. A `@keyframes` name whose camelCase form equals a class name takes over that key; give keyframes a distinct name.
+- **No class lookups in JS.** Production hashes class names while Vitest doesn't, so `querySelector('.foo')` passes tests and breaks the build. Use `data-*` attributes or ids (`tests/unit/no-class-selectors-in-js.test.js`).
+- **No id selectors in CSS.** Panels keep their ids for ARIA and tests only.
+
 ### Mobile
 
 Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index layering all branch on viewport.
@@ -304,6 +314,7 @@ Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index lay
 | `--z-background` | 1 | Starmap canvas |
 | `--z-camera-toolbar` | 10 | Mobile camera/zoom toolbar |
 | `--z-panel-fullscreen` | 20 | Mobile full-screen panels (trade, repair, etc.) |
+| `--z-fullscreen-mobile` | `var(--z-panel-fullscreen)` | What the shared full-screen rule uses; modal panels (danger warning, negotiation, pirate encounter) set it to `--z-modal` so they stay above the System Panel |
 | `--z-hud-collapsed` | 30 | Collapsed mobile HUD |
 | `--z-hud-expanded` | 40 | Expanded mobile HUD with quick-access buttons |
 | `--z-system-panel` | 150 | Desktop system info panel |
@@ -429,9 +440,8 @@ project-root/
 │           ├── string-utils.js / star-visuals.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js
 │
-├── css/                          # Stylesheets
-│   ├── base.css / hud.css / modals.css / starmap-scene.css
-│   └── panel/                    # Panel-specific styles
+├── css/                          # The only global stylesheets
+│   └── base.css / variables.css  # Resets and element rules / design tokens
 │
 └── tests/
     ├── unit/                     # Unit tests
