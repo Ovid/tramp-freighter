@@ -37,6 +37,8 @@ import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
+import buttonStyles from './components/styles/button.module.css';
+
 // No numbers: exact values are in the Cargo Manifest and on Job Complete.
 const PASSENGER_MOOD_MESSAGES = {
   delay: 'Your passengers are unhappy about the delay.',
@@ -691,7 +693,10 @@ export default function App({ devMode = false }) {
           showCloseButton={false}
         >
           <p>{savesSuspended?.message}</p>
-          <button className="menu-btn" onClick={() => window.location.reload()}>
+          <button
+            className={buttonStyles.menuBtn}
+            onClick={() => window.location.reload()}
+          >
             Reload
           </button>
         </Modal>

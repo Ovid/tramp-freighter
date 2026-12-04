@@ -1,0 +1,114 @@
+.title-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: var(--z-title-screen);
+}
+
+/* The menu sits in the art's empty upper sky so it doesn't cover the ship */
+.title-screen:has(> .title-screen-art) {
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding-top: 3vh;
+}
+
+.title-screen:has(> .title-screen-art) .menu-content {
+  padding-block: 20px;
+}
+
+/* The ship sits right of centre; on a narrow portrait screen a centred
+   crop would cut it off */
+.title-screen-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+}
+
+.menu-content {
+  position: relative;
+  text-align: center;
+  padding: 40px;
+  background-color: rgba(0, 0, 0, 0.75);
+  border: 3px solid #00ff88;
+  border-radius: 10px;
+  min-width: 400px;
+}
+
+.menu-title {
+  color: #00ff88;
+  font-size: 36px;
+  margin-bottom: 10px;
+  font-family: 'Courier New', monospace;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.menu-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-size-large);
+  margin-bottom: 40px;
+  font-family: 'Courier New', monospace;
+}
+
+.menu-load-error {
+  max-width: 480px;
+  margin: 0 auto 24px;
+  padding: 12px 16px;
+  border: 1px solid #ff6b6b;
+  color: #ff6b6b;
+  font-family: 'Courier New', monospace;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.menu-footer {
+  padding-top: 20px;
+  border-top: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.menu-version {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: var(--font-size-normal);
+  font-family: 'Courier New', monospace;
+}
+
+/* Mobile title screen — breakpoint: 600px matches --breakpoint-mobile */
+@media (max-width: 600px) {
+  .menu-content {
+    min-width: 0;
+    padding: 20px;
+  }
+
+  .menu-title {
+    font-size: var(--font-size-title);
+    letter-spacing: 1px;
+  }
+
+  .menu-subtitle {
+    font-size: var(--font-size-normal);
+    margin-bottom: 24px;
+  }
+
+  .menu-buttons {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .menu-footer {
+    font-size: var(--font-size-small);
+  }
+}
