@@ -15,6 +15,36 @@
   z-index: var(--z-modal);
 }
 
+:where(.modal-dialog) {
+  position: relative;
+  background-color: #1a1a1a;
+  border: 2px solid var(--border-primary);
+  border-radius: var(--panel-border-radius);
+  padding: 30px;
+  max-width: var(--modal-max-width, 500px);
+  min-width: var(--modal-min-width, 400px);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-glow-primary);
+}
+
+:where(.modal-content) {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  min-height: 0;
+}
+
+:where(.modal-title) {
+  color: var(--color-primary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-title);
+  font-weight: bold;
+  margin: 0 0 10px 0;
+  text-align: center;
+}
+
 :where(.modal-actions) {
   display: flex;
   gap: var(--section-padding);
@@ -75,6 +105,11 @@
 
 /* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
 @media (max-width: 600px) {
+  :where(.modal-dialog) {
+    padding: 16px;
+    width: 100%;
+  }
+
   :where(.modal-actions) {
     flex-direction: column;
   }

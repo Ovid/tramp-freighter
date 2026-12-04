@@ -1,0 +1,48 @@
+/* The Modal component's own parts. The dialog, title and action buttons
+   it shares with other dialogs live in styles/modal.module.css. */
+
+.modal-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Room for the pinned ×, mirrored so the title stays centered */
+  padding-inline: calc(
+    var(--close-button-size) + 2 * var(--close-button-padding)
+  );
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--close-button-top);
+  right: var(--close-button-right);
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: var(--close-button-size);
+  cursor: pointer;
+  padding: var(--close-button-padding);
+  line-height: 1;
+  transition: var(--transition-fast);
+}
+
+.modal-close:hover {
+  color: #00dd77;
+}
+
+.modal-close:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.modal-message {
+  color: var(--color-white);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xlarge);
+  line-height: 1.5;
+  text-align: center;
+}

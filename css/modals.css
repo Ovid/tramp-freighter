@@ -15,10 +15,6 @@
   z-index: var(--z-modal);
 }
 
-.modal-overlay.hidden {
-  display: none;
-}
-
 .modal-dialog {
   position: relative;
   background-color: #1a1a1a;
@@ -38,52 +34,6 @@
   flex-direction: column;
   gap: 25px;
   min-height: 0;
-}
-
-.modal-body {
-  overflow-y: auto;
-  min-height: 0;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  /* Room for the pinned ×, mirrored so the title stays centered */
-  padding-inline: calc(
-    var(--close-button-size) + 2 * var(--close-button-padding)
-  );
-}
-
-.modal-close {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
-  color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
-}
-
-.modal-close:hover {
-  color: #00dd77;
-}
-
-.modal-close:focus {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.modal-message {
-  color: var(--color-white);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xlarge);
-  line-height: 1.5;
-  text-align: center;
 }
 
 /* Job Complete: keep the passenger's thumbnail off the title and rewards */
@@ -147,32 +97,6 @@
 .modal-confirm:focus {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-/* Event Notification Modal Styles */
-.event-modal-title {
-  color: var(--color-primary);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-title);
-  font-weight: bold;
-  margin: 0 0 var(--section-padding) 0;
-  text-align: center;
-}
-
-.event-modal-description {
-  color: var(--color-white);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-large);
-  margin: 0 0 10px 0;
-  line-height: 1.5;
-}
-
-.event-modal-duration {
-  color: #aaaaaa;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-small);
-  margin: 0;
-  font-style: italic;
 }
 
 /* Ship Naming Dialog Styles */
@@ -264,41 +188,6 @@
 .suggestion-btn:focus {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-/* Critical Damage Modal */
-.critical-damage-modal {
-  background-color: #1a1a1a;
-  border: var(--panel-border-width) solid var(--border-danger);
-  border-radius: var(--panel-border-radius);
-  padding: 30px;
-  max-width: 500px;
-  min-width: 350px;
-  box-shadow: var(--shadow-glow-danger);
-  font-family: var(--font-family-mono);
-}
-
-.critical-damage-modal h3 {
-  color: var(--color-danger);
-  font-size: var(--font-size-title);
-  font-weight: bold;
-  margin: 0 0 var(--section-gap) 0;
-  text-align: center;
-  text-shadow: var(--shadow-text-primary);
-}
-
-.critical-damage-modal p {
-  color: var(--color-white);
-  font-size: var(--font-size-large);
-  line-height: 1.5;
-  margin: 0 0 var(--grid-gap-medium) 0;
-  text-align: center;
-}
-
-.critical-damage-modal p:last-of-type {
-  color: #aaaaaa;
-  font-size: var(--font-size-medium);
-  font-style: italic;
 }
 
 /* Mobile modal styles — breakpoint: 600px matches --breakpoint-mobile */
