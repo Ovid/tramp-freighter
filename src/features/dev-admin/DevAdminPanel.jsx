@@ -675,6 +675,7 @@ export function DevAdminPanel({ onClose }) {
         <h3>NPC Reputation</h3>
         <div className="dev-admin-control">
           <CustomSelect
+            variant="dev-admin"
             value={selectedNpcId}
             onChange={(val) => setSelectedNpcId(val)}
             placeholder="Select NPC..."
@@ -751,6 +752,7 @@ export function DevAdminPanel({ onClose }) {
         <h3>Teleport</h3>
         <div className="dev-admin-control">
           <CustomSelect
+            variant="dev-admin"
             value={selectedTeleportSystem}
             onChange={(val) => setSelectedTeleportSystem(val)}
             placeholder="Select star..."
@@ -810,6 +812,7 @@ export function DevAdminPanel({ onClose }) {
         {availableQuirks.length > 0 && (
           <div className="dev-admin-control">
             <CustomSelect
+              variant="dev-admin"
               value={selectedQuirk}
               onChange={(val) => setSelectedQuirk(val)}
               placeholder="Select quirk..."
@@ -857,6 +860,7 @@ export function DevAdminPanel({ onClose }) {
         {availableUpgrades.length > 0 && (
           <div className="dev-admin-control">
             <CustomSelect
+              variant="dev-admin"
               value={selectedUpgrade}
               onChange={(val) => setSelectedUpgrade(val)}
               placeholder="Select upgrade..."
@@ -905,6 +909,7 @@ export function DevAdminPanel({ onClose }) {
         </div>
         <div className="dev-admin-control">
           <CustomSelect
+            variant="dev-admin"
             value={selectedCommodity}
             onChange={(val) => setSelectedCommodity(val)}
             aria-label="Commodity"

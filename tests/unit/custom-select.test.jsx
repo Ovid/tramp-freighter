@@ -15,6 +15,23 @@ describe('CustomSelect', () => {
     onChange = vi.fn();
   });
 
+  // A caller picks a look by name; the class itself is the module's business
+  it.each([
+    ['toolbar', 'toolbar'],
+    ['dev-admin', 'dev-admin'],
+  ])('variant %s adds its class to the root', (variant, cls) => {
+    const { container } = render(
+      <CustomSelect
+        variant={variant}
+        options={options}
+        value=""
+        onChange={onChange}
+        aria-label="x"
+      />
+    );
+    expect(container.firstElementChild?.classList.contains(cls)).toBe(true);
+  });
+
   it('renders with placeholder when no value selected', () => {
     render(
       <CustomSelect

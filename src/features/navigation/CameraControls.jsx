@@ -233,7 +233,6 @@ export function CameraControls({
             <div className="settings-star-finder">
               <span className="settings-label">Find Star</span>
               <CustomSelect
-                className="star-finder-select"
                 options={starOptions}
                 value=""
                 onChange={findStar}

@@ -14,7 +14,6 @@ import { initDevMode } from './game/utils/dev-mode.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
-import '@css/custom-select.css';
 import '@css/hud.css';
 import '@css/starmap-scene.css';
 import '@css/panel/dev-admin.css';

@@ -66,6 +66,7 @@ export function MobileCameraToolbar({
           onChange={onFindStar}
           placeholder="Find..."
           filterable
+          variant="toolbar"
           aria-label="Find star"
         />
       </div>

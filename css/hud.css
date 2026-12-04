@@ -1068,7 +1068,7 @@
   padding: 4px 0;
 }
 
-/* Star finder uses CustomSelect component; see css/custom-select.css */
+/* Star finder uses CustomSelect component; see src/components/CustomSelect.module.css */
 
 .mission-hud-quest-label {
   color: #ffd700;
