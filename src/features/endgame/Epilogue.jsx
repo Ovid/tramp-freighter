@@ -18,7 +18,8 @@ import { getArtUrl } from '@features/portraits/portrait-url.js';
 
 import { EndCredits } from './EndCredits.jsx';
 
-import './endgame.css';
+import endgameStyles from './endgame.module.css';
+import styles from './Epilogue.module.css';
 
 // Key art is the whole ending's picture, so it leads the panel rather than
 // sitting beside the section that chose it
@@ -70,7 +71,7 @@ export function Epilogue({ onCreditsComplete }) {
     return (
       <>
         <EndCredits onCreditsComplete={onCreditsComplete} />
-        {phase === 'credits' && <div className="credits-blackout-out" />}
+        {phase === 'credits' && <div className={styles.creditsBlackoutOut} />}
       </>
     );
   }
@@ -79,36 +80,36 @@ export function Epilogue({ onCreditsComplete }) {
     const isFading = phase === 'fading';
     return (
       <>
-        {isFading && <div className="credits-blackout" />}
-        <div id="epilogue" className="visible">
-          <div className="endgame-panel">
+        {isFading && <div className={styles.creditsBlackout} />}
+        <div id="epilogue" className={styles.epilogue}>
+          <div className={styles.epiloguePanel}>
             <h2>VOYAGE STATISTICS</h2>
-            <div className="stats-grid">
-              <div className="stat-row">
+            <div className={styles.statsGrid}>
+              <div className={styles.statRow}>
                 <span>Final date:</span>
                 <span>{gameDayToDate(stats.daysElapsed ?? 0)}</span>
               </div>
-              <div className="stat-row">
+              <div className={styles.statRow}>
                 <span>Systems visited:</span>
                 <span>{stats.systemsVisited}</span>
               </div>
-              <div className="stat-row">
+              <div className={styles.statRow}>
                 <span>Credits earned:</span>
                 <span>{formatCredits(stats.creditsEarned)}</span>
               </div>
-              <div className="stat-row">
+              <div className={styles.statRow}>
                 <span>Jobs completed:</span>
                 <span>{stats.missionsCompleted}</span>
               </div>
-              <div className="stat-row">
+              <div className={styles.statRow}>
                 <span>NPCs at Trusted or higher:</span>
                 <span>{stats.trustedNPCs}</span>
               </div>
-              <div className="stat-row">
+              <div className={styles.statRow}>
                 <span>Cargo hauled:</span>
                 <span>{stats.cargoHauled} units</span>
               </div>
-              <div className="stat-row">
+              <div className={styles.statRow}>
                 <span>Jumps made:</span>
                 <span>{stats.jumpsCompleted}</span>
               </div>
@@ -123,18 +124,24 @@ export function Epilogue({ onCreditsComplete }) {
   }
 
   return (
-    <div id="epilogue" className="visible">
-      <div className="endgame-panel">
+    <div id="epilogue" className={styles.epilogue}>
+      <div className={styles.epiloguePanel}>
         {hero && (
-          <Portrait src={getArtUrl(hero.art)} className="endgame-hero" />
+          <Portrait
+            src={getArtUrl(hero.art)}
+            className={endgameStyles.endgameHero}
+          />
         )}
         <h2>EPILOGUE</h2>
         {sections.map((section) => (
           <Fragment key={section.id}>
             {section.art && !isHero(section) && (
-              <Portrait src={getArtUrl(section.art)} />
+              <Portrait
+                src={getArtUrl(section.art)}
+                className={endgameStyles.endgamePortrait}
+              />
             )}
-            <p className="epilogue-text">{section.text}</p>
+            <p className={styles.epilogueText}>{section.text}</p>
           </Fragment>
         ))}
         <Button onClick={() => setPhase('stats')}>Continue</Button>

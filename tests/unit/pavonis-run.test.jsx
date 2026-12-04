@@ -2,8 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { PavonisRun } from '../../src/features/endgame/PavonisRun.jsx';
 
-vi.mock('../../src/features/endgame/endgame.css', () => ({}));
-
 const mockMarkDirty = vi.fn();
 
 vi.mock('../../src/context/GameContext.jsx', () => ({

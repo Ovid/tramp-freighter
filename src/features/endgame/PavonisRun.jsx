@@ -6,7 +6,8 @@ import { Button } from '@components/Button.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-import './endgame.css';
+import endgameStyles from './endgame.module.css';
+import styles from './PavonisRun.module.css';
 
 const TANAKA_PORTRAIT = getPortraitUrl('npc', 'tanaka_barnards');
 
@@ -22,7 +23,7 @@ const JUMP_SEQUENCE = [
   {
     text: 'Tanaka\'s voice crackles over the comm. "Coordinates locked. Delta Pavonis. 19.89 light-years. Initiating jump in three... two... one..."',
     art: TANAKA_PORTRAIT,
-    className: 'portrait',
+    className: endgameStyles.endgamePortrait,
   },
   {
     text: 'The stars stretch. Reality bends. Your ship screams through space in ways it was never meant to.',
@@ -64,10 +65,13 @@ export function PavonisRun({ onComplete, onCancel }) {
 
   if (phase === 'confirm') {
     return (
-      <div id="pavonis-run" className="visible">
-        <div className="endgame-panel">
+      <div id="pavonis-run" className={styles.pavonisRun}>
+        <div className={endgameStyles.endgamePanel}>
           <h2>POINT OF NO RETURN</h2>
-          <Portrait src={TANAKA_PORTRAIT} />
+          <Portrait
+            src={TANAKA_PORTRAIT}
+            className={endgameStyles.endgamePortrait}
+          />
           <p>Tanaka stands beside your ship, tools in hand.</p>
           <p>
             &quot;Once we do this, there&apos;s no coming back. The Range
@@ -77,7 +81,7 @@ export function PavonisRun({ onComplete, onCancel }) {
           </p>
           <p>She pauses.</p>
           <p>&quot;Are you sure?&quot;</p>
-          <div className="endgame-choices">
+          <div className={styles.endgameChoices}>
             <Button onClick={handleConfirm}>YES, I&apos;M READY</Button>
             <Button onClick={onCancel}>NOT YET</Button>
           </div>
@@ -87,13 +91,13 @@ export function PavonisRun({ onComplete, onCancel }) {
   }
 
   return (
-    <div id="pavonis-run" className="visible">
-      <div className="endgame-panel">
+    <div id="pavonis-run" className={styles.pavonisRun}>
+      <div className={endgameStyles.endgamePanel}>
         <Portrait
           src={beat.art}
-          className={beat.className ?? 'endgame-scene'}
+          className={beat.className ?? styles.endgameScene}
         />
-        <p className="jump-text">{beat.text}</p>
+        <p className={styles.jumpText}>{beat.text}</p>
         <Button onClick={handleContinue}>
           {textIndex < JUMP_SEQUENCE.length - 1
             ? 'Continue'

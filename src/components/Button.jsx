@@ -8,6 +8,8 @@
  */
 import React from 'react';
 
+import styles from './Button.module.css';
+
 /**
  * Button component with consistent styling and behavior.
  *
@@ -29,10 +31,15 @@ export function Button({
   type = 'button',
   ...rest
 }) {
-  const variantClass = `btn-${variant}`;
-  const disabledClass = disabled ? 'btn-disabled' : '';
-  const combinedClassName =
-    `btn ${variantClass} ${disabledClass} ${className}`.trim();
+  // btn-<variant> and btn-disabled have no rules; tests and callers read them
+  const combinedClassName = [
+    styles.btn,
+    `btn-${variant}`,
+    disabled && 'btn-disabled',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <button
