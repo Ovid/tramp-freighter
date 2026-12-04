@@ -1,0 +1,14 @@
+.starmap-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-background);
+  outline: none;
+}
+
+.starmap-container:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
