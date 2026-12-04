@@ -14,3 +14,73 @@
   justify-content: center;
   z-index: var(--z-modal);
 }
+
+:where(.modal-actions) {
+  display: flex;
+  gap: var(--section-padding);
+  justify-content: center;
+  margin-top: var(--section-padding);
+}
+
+:where(.modal-cancel),
+:where(.modal-confirm) {
+  flex: 1;
+  padding: var(--button-padding);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-large);
+  font-weight: bold;
+  border: var(--button-border-width) solid var(--border-primary);
+  border-radius: var(--button-border-radius);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  min-width: 120px;
+}
+
+:where(.modal-cancel) {
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+:where(.modal-cancel):hover {
+  background-color: rgba(0, 255, 136, 0.1);
+}
+
+:where(.modal-cancel):focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:where(.modal-confirm) {
+  background-color: var(--color-primary);
+  color: var(--color-black);
+}
+
+:where(.modal-confirm):hover {
+  background-color: #00dd77;
+  border-color: #00dd77;
+}
+
+/* After :hover so a disabled button doesn't light up under the cursor */
+:where(.modal-confirm):disabled {
+  background-color: var(--color-primary);
+  border-color: var(--border-primary);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:where(.modal-confirm):focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  :where(.modal-actions) {
+    flex-direction: column;
+  }
+
+  :where(.modal-actions button) {
+    width: 100%;
+    min-height: 44px;
+  }
+}

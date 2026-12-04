@@ -19,7 +19,6 @@ import '@css/hud.css';
 import '@css/modals.css';
 import '@css/starmap-scene.css';
 import '@css/system-event-info.css';
-import '@css/panel/cargo-storage.css';
 import '@css/panel/dev-admin.css';
 import '@css/panel/dialogue.css';
 import '@css/panel/instructions.css';
