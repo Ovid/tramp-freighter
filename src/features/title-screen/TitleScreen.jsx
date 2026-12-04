@@ -82,7 +82,7 @@ export function TitleScreen({ onStartGame }) {
           </div>
         )}
 
-        <div className="menu-buttons">
+        <div className="menu-buttons" data-title-menu>
           {hasSave && !loadError && (
             <button className="menu-btn" onClick={handleContinue}>
               Continue Game

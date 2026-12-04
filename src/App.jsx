@@ -161,7 +161,7 @@ export default function App({ devMode = false }) {
       switch (viewMode) {
         case VIEW_MODES.TITLE: {
           const btn = /** @type {HTMLElement | null} */ (
-            document.querySelector('.menu-btn')
+            document.querySelector('[data-title-menu] button')
           );
           if (btn) btn.focus();
           break;
@@ -181,7 +181,7 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ENCOUNTER: {
-          const panel = document.querySelector('.panel-base.visible');
+          const panel = document.querySelector('[aria-modal="true"]');
           if (panel) {
             const btn = panel.querySelector('button');
             if (btn) btn.focus();
