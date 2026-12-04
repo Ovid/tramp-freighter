@@ -1,8 +1,6 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Finance Panel Styling */
-#finance-panel {
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -21,18 +19,19 @@
   overflow-y: auto;
 }
 
-#finance-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
-#finance-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
 
-#finance-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -40,21 +39,12 @@
   padding-bottom: 5px;
 }
 
-#finance-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#finance-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -71,21 +61,21 @@
   padding: var(--section-padding);
 }
 
-.finance-section .info-row {
+.info-row {
   display: flex;
   justify-content: space-between;
   gap: var(--grid-gap-small);
   margin: var(--grid-gap-small) 0;
 }
 
-.finance-section .label {
+.label {
   color: var(--color-primary);
   font-weight: bold;
   /* Beside the portrait the column is narrow; wrap the value, not the label */
   white-space: nowrap;
 }
 
-.finance-section .value {
+.value {
   color: var(--color-white);
   text-align: right;
 }
@@ -97,7 +87,8 @@
   margin-top: 10px;
 }
 
-.finance-buttons .station-btn {
+.finance-btn {
+  composes: station-btn from '../../components/styles/button.module.css';
   flex: 1;
   /* A pixel minimum let a button shrink below "(₡2,116)", spilling the label
      past its border; min-content wraps the row instead */
