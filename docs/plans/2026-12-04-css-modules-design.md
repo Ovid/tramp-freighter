@@ -14,8 +14,8 @@ component that uses the same class name. That caused four visible layout bugs:
 - Danger Warning stacks Proceed above Cancel Jump. This one is the panel's own
   CSS, not a leak.
 
-About 40 other class names are defined in more than one stylesheet. See
-`scratch/css-fixes.md`.
+About 40 other class names are defined in more than one stylesheet. Step 2
+of the Order finds them again by grepping.
 
 ## Decision
 
@@ -59,22 +59,54 @@ Every other stylesheet becomes a CSS Module:
   become `styles.visible`, and so on.
 - `:global(...)` is allowed only for elements a module doesn't render, such
   as the Three.js canvas.
+- **JS never selects by class.** Production hashes module class names, and
+  Vitest doesn't, so a class-based `querySelector`/`closest` breaks in the
+  build while the tests stay green. Before converting a component, move every
+  class lookup in `src` to a `data-*` attribute or an id, as `[data-panel]`
+  and `[aria-modal]` already are. Today these include `.modal-overlay`
+  (`PanelContainer.jsx`, `useClickOutside.js`), `.panel-base.visible` and
+  `.menu-btn` (`App.jsx`), `.mobile-hud-*` (`useClickOutside.js`) and
+  `.starmap-container` (`SystemPanel.jsx`).
+- **Mobile full-screen lives once.** The `@media (max-width: 600px)`
+  full-screen block in `variables.css` moves to `panel.module.css` as one
+  shared class (for example `.fullscreen-mobile`), and each full-screen panel
+  takes it through `composes:`. The `#upgrades-panel` and
+  `#cargo-manifest-panel` entries existed only to beat id specificity, so
+  they go away.
 - The 26 `@import '../variables.css'` lines go. Custom properties only need
   loading once.
 - `css/panel/` and the component stylesheets in `css/` are deleted.
 
 This covers the 26 files in `css/panel/` and the component-owned top-level
-files: `hud.css`, `notification.css`, `custom-select.css`, `modals.css`,
+files: `hud.css` (split, see below), `notification.css`, `custom-select.css`, `modals.css`,
 `system-event-info.css`, `starmap-scene.css` and
 `src/features/endgame/endgame.css`.
 
+`hud.css` holds about ten components: the game HUD, settings panel, station
+interface, notifications, title screen, active missions, the mobile HUD and
+the mobile camera toolbar. Split it along its section comments, with one
+module per component and one commit per extraction. The condition bars,
+which the HUD and the Repair panel both use, go to a shared module under
+`src/components/styles/`.
+
 ## Order
 
-1. **Config.** Add `localsConvention: 'camelCaseOnly'` in Vite. In Vitest,
-   set `css.modules.classNameStrategy: 'non-scoped'` so class-based DOM
-   queries keep working. Check this against the installed Vitest version
-   with one throwaway module first. Check that `tsconfig` picks up the
-   `*.module.css` types from `vite/client`.
+1. **Config.** Vitest reads `vitest.config.js`, not `vite.config.js`, so:
+   - Put `css: { modules: { localsConvention: 'camelCaseOnly' } }` in
+     `shared-config.js` and spread it into both configs.
+   - In `vitest.config.js`, set
+     `test.css: { include: [/\.module\.css$/], modules: { classNameStrategy: 'non-scoped' } }`.
+     Vitest doesn't process CSS by default. An unprocessed module returns
+     the JS key as written, so `styles.statusItem` would render
+     `class="statusItem"` and break every kebab-case DOM query.
+   - Delete the dead `test:` block in `vite.config.js`.
+   - Check all of this with one throwaway module that has a hyphenated
+     class: render it and assert the `class` attribute is the kebab-case
+     name.
+   - Check that `tsconfig` picks up the `*.module.css` types from
+     `vite/client`.
+   - Move the JS class lookups listed under Architecture to `data-*`
+     attributes or ids.
 2. **Shared modules.** Extract every class used by more than one component
    (found by grepping each class against `src`) and switch all users over.
    This comes before the panels, so components that only had a style because
@@ -107,18 +139,25 @@ the panel they style.
 
 ## Guards
 
-Two Vitest tests, with no new dependencies:
+Three Vitest tests, with no new dependencies:
 
 1. **Only two global stylesheets.** Every `.css` file under `css/` and `src/`
    that isn't a `.module.css` must be `css/variables.css` or `css/base.css`.
 2. **Module classes match their usage.** For each `X.module.css`, every
    `styles.foo` in its importers must exist in the module, and every class in
-   the module must be used. Classes reached only through dynamic
+   the module must be used. A class counts as used when an importer refers to
+   it as `styles.foo`, or when another module has
+   `composes: foo from '<this module>'`. Classes reached only through dynamic
    `styles[expr]` lookups go on an explicit allow-list.
+3. **No class selectors in JS.** No `querySelector`, `querySelectorAll` or
+   `closest` call under `src/` takes a selector containing a `.class`.
 
 `condition-class-scoping-css.test.js` and `outcome-css-scoping.test.js` get
 deleted, because modules make the collisions they guard against impossible.
-The other CSS-text tests are repointed. The existing `make lint-css` scripts
+The five tests that require the mobile full-screen rule to be consolidated in
+`variables.css` are repointed at `panel.module.css`. Tests that read
+`css/hud.css` are repointed at whichever module ends up holding their rule.
+The other CSS-text tests are repointed too. The existing `make lint-css` scripts
 already scan `src`.
 
 ## Verification
@@ -126,9 +165,22 @@ already scan `src`.
 - Before converting anything, screenshot every panel through Dev Admin →
   Preview All Panels at desktop width and at about 570px.
 - After each conversion, compare against those screenshots. The only
-  differences should be the four intended fixes. Run the stacking-detector
-  snippet from `scratch/css-fixes.md`, and check that Mechanical Failure's
-  status boxes stay stacked.
+  differences should be the four intended fixes. In the Preview All Panels
+  view, run this in the console. It flags label/value pairs that stack where
+  they would fit side by side. Check that Mechanical Failure's status boxes
+  stay stacked.
+
+  ```js
+  [...document.querySelectorAll('[role=dialog] *')].filter(el => {
+    const k = [...el.children]; if (k.length !== 2) return false;
+    const [a, b] = k.map(c => c.getBoundingClientRect());
+    const t = k.map(c => c.innerText.trim());
+    return t.every(s => s && s.length < 30 && !s.includes('\n')) && b.top >= a.bottom - 2;
+  }).map(el => el.className + ': ' + el.innerText.replace(/\n/g, ' | '))
+  ```
+- In the production build (`npm run build && npm run preview`), check that
+  Escape and click-outside leave the station panel open while a modal is
+  open, and that encounter panels and the title menu take focus.
 - Open the portaled modals by hand: Upgrades, Dialogue, Station menu,
   Instructions, Achievements.
 - `make all` passes after every commit.
