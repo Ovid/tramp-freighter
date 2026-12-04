@@ -1,8 +1,6 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Information Broker Panel Styling */
-#info-broker-panel {
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -20,18 +18,19 @@
   overflow-y: auto;
 }
 
-#info-broker-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
-#info-broker-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
 
-#info-broker-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -39,21 +38,12 @@
   padding-bottom: 5px;
 }
 
-#info-broker-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#info-broker-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -64,29 +54,11 @@
   margin-bottom: var(--section-gap);
 }
 
-.info-broker-section {
-  background-color: var(--bg-section-primary);
-  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
-  border-radius: var(--section-border-radius);
-  padding: var(--section-padding);
-}
-
-.rumor-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .rumor-description {
   color: rgba(255, 255, 255, 0.8);
   font-size: var(--font-size-medium);
   line-height: 1.5;
   margin: 0;
-}
-
-.rumor-actions {
-  display: flex;
-  justify-content: center;
 }
 
 .rumor-text {
@@ -226,25 +198,7 @@
   background-color: rgba(0, 255, 136, 0.1);
 }
 
-.tab-content {
-  display: none;
-}
-
-.tab-content.active {
-  display: block;
-}
-
 /* Market Data Display */
-.market-data-description {
-  margin-bottom: 15px;
-}
-
-.market-data-description p {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: var(--font-size-medium);
-  line-height: 1.5;
-  margin: 0;
-}
 
 .market-data-list {
   display: flex;

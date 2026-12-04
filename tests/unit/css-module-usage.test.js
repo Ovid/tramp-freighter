@@ -26,6 +26,10 @@ const DYNAMIC = {
     'moderate',
     'high',
   ],
+  'src/features/info-broker/InfoBrokerPanel.module.css': [
+    'stale',
+    'very-stale',
+  ],
   'src/features/danger/DistressCallPanel.module.css': [
     'abundant',
     'adequate',

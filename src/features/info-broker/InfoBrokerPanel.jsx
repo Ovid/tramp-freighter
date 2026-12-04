@@ -11,6 +11,8 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import buttonStyles from '@components/styles/button.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
@@ -23,6 +25,8 @@ import {
   getKnownSystemsSortedByStaleness,
   sortIntelligenceByPriority,
 } from './infoBrokerUtils';
+
+import styles from './InfoBrokerPanel.module.css';
 
 /**
  * InfoBrokerPanel component for purchasing market intelligence.
@@ -151,25 +155,24 @@ export function InfoBrokerPanel({ onClose }) {
     const isCurrentSystem = option.lastVisit === 0;
 
     return (
-      <div key={option.systemId} className="intelligence-item">
-        <div className="intelligence-info">
-          <div className="intelligence-system-name">{option.systemName}</div>
-          <div className="intelligence-visit-info">
+      <div key={option.systemId} className={styles.intelligenceItem}>
+        <div className={styles.intelligenceInfo}>
+          <div className={styles.intelligenceSystemName}>
+            {option.systemName}
+          </div>
+          <div className={styles.intelligenceVisitInfo}>
             {formatVisitInfo(option.lastVisit, option.source)}
           </div>
         </div>
-        <div className="intelligence-actions">
-          <div className="intelligence-cost">
+        <div className={styles.intelligenceActions}>
+          <div className={styles.intelligenceCost}>
             {formatCredits(finalCost)}
             {bestDiscount.discount > 0 && baseCost !== finalCost && (
-              <span className="original-cost">
-                {' '}
-                (was {formatCredits(baseCost)})
-              </span>
+              <span> (was {formatCredits(baseCost)})</span>
             )}
           </div>
           <button
-            className="info-broker-btn"
+            className={styles.infoBrokerBtn}
             onClick={() => handlePurchaseIntelligence(option.systemId)}
             disabled={!validation.valid}
           >
@@ -188,7 +191,7 @@ export function InfoBrokerPanel({ onClose }) {
 
     if (knownSystems.length === 0) {
       return (
-        <div className="market-data-empty">
+        <div className={styles.marketDataEmpty}>
           No market data available. Purchase intelligence or visit systems to
           gather price information.
         </div>
@@ -196,28 +199,33 @@ export function InfoBrokerPanel({ onClose }) {
     }
 
     return knownSystems.map(({ system, knowledge }) => (
-      <div key={system.id} className="market-data-system">
-        <div className="market-data-header">
-          <div className="market-data-system-name">{system.name}</div>
-          <div className="market-data-meta">
-            <div className="market-data-source">
+      <div key={system.id} className={styles.marketDataSystem}>
+        <div className={styles.marketDataHeader}>
+          <div className={styles.marketDataSystemName}>{system.name}</div>
+          <div className={styles.marketDataMeta}>
+            <div className={styles.marketDataSource}>
               {formatSource(knowledge.source)}
             </div>
             <div
-              className={`market-data-staleness ${formatStaleness(knowledge.lastVisit).cssClass}`}
+              className={[
+                styles.marketDataStaleness,
+                styles[formatStaleness(knowledge.lastVisit).cssClass],
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               {formatStaleness(knowledge.lastVisit).text}
             </div>
           </div>
         </div>
-        <div className="market-data-prices">
+        <div className={styles.marketDataPrices}>
           {COMMODITY_TYPES.map((commodity) => (
-            <div key={commodity} className="market-data-price-item">
-              <span className="market-data-commodity">
+            <div key={commodity} className={styles.marketDataPriceItem}>
+              <span className={styles.marketDataCommodity}>
                 <GoodIcon good={commodity} />
                 {capitalizeFirst(commodity)}
               </span>
-              <span className="market-data-price">
+              <span className={styles.marketDataPrice}>
                 {knowledge.prices[commodity] != null
                   ? formatCredits(knowledge.prices[commodity])
                   : '—'}
@@ -241,8 +249,8 @@ export function InfoBrokerPanel({ onClose }) {
   }
 
   return (
-    <div id="info-broker-panel" className="visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div id="info-broker-panel" className={`${styles.panel} ${styles.visible}`}>
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>
@@ -250,12 +258,12 @@ export function InfoBrokerPanel({ onClose }) {
       </h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_info_broker')}
-        className="scene-banner"
+        className={portraitStyles.sceneBanner}
       />
 
       {/* Tab Navigation */}
       <div
-        className="info-broker-tabs"
+        className={styles.infoBrokerTabs}
         role="tablist"
         aria-label="Information broker sections"
       >
@@ -265,7 +273,7 @@ export function InfoBrokerPanel({ onClose }) {
           id="tab-purchase"
           aria-selected={activeTab === 'purchase'}
           aria-controls="tabpanel-purchase"
-          className={`info-broker-tab ${activeTab === 'purchase' ? 'active' : ''}`}
+          className={`${styles.infoBrokerTab}${activeTab === 'purchase' ? ` ${styles.active}` : ''}`}
           onClick={() => handleTabSwitch('purchase')}
           onKeyDown={handleTabKeyDown}
           tabIndex={activeTab === 'purchase' ? 0 : -1}
@@ -278,7 +286,7 @@ export function InfoBrokerPanel({ onClose }) {
           id="tab-marketData"
           aria-selected={activeTab === 'marketData'}
           aria-controls="tabpanel-marketData"
-          className={`info-broker-tab ${activeTab === 'marketData' ? 'active' : ''}`}
+          className={`${styles.infoBrokerTab}${activeTab === 'marketData' ? ` ${styles.active}` : ''}`}
           onClick={() => handleTabSwitch('marketData')}
           onKeyDown={handleTabKeyDown}
           tabIndex={activeTab === 'marketData' ? 0 : -1}
@@ -293,18 +301,18 @@ export function InfoBrokerPanel({ onClose }) {
           role="tabpanel"
           id="tabpanel-purchase"
           aria-labelledby="tab-purchase"
-          className="info-broker-content active"
+          className={styles.infoBrokerContent}
         >
           {/* Rumor Section */}
-          <div className="rumor-section">
+          <div>
             <h3>Market Rumors</h3>
-            <p className="rumor-description">
+            <p className={styles.rumorDescription}>
               Buy a rumor for hints about market conditions and opportunities.
             </p>
-            <div className="rumor-purchase">
+            <div>
               <button
                 id="buy-rumor-btn"
-                className="info-broker-btn"
+                className={styles.infoBrokerBtn}
                 onClick={handleBuyRumor}
                 disabled={!rumorValidation.valid}
               >
@@ -312,23 +320,24 @@ export function InfoBrokerPanel({ onClose }) {
               </button>
             </div>
             {rumor && (
-              <div id="rumor-text" className="rumor-text visible">
+              <div
+                id="rumor-text"
+                className={`${styles.rumorText} ${styles.visible}`}
+              >
                 {rumor}
               </div>
             )}
           </div>
 
           {/* Intelligence List */}
-          <div className="intelligence-section">
+          <div>
             <h3>System Intelligence</h3>
-            <p className="intelligence-description">
+            <p className={styles.intelligenceDescription}>
               Purchase current market prices for connected systems.
             </p>
-            <div id="intelligence-list" className="intelligence-list">
+            <div id="intelligence-list" className={styles.intelligenceList}>
               {sortedIntelligence.length === 0 ? (
-                <div className="intelligence-empty">
-                  No systems available for intelligence purchase.
-                </div>
+                <div>No systems available for intelligence purchase.</div>
               ) : (
                 sortedIntelligence.map(renderIntelligenceItem)
               )}
@@ -337,16 +346,16 @@ export function InfoBrokerPanel({ onClose }) {
 
           {/* NPC Discount Section */}
           {bestDiscount.discount > 0 && (
-            <div className="intelligence-section">
+            <div>
               <h3>NPC Discount Applied</h3>
-              <div className="discount-info">
-                <div className="discount-details">
+              <div>
+                <div>
                   <p>
                     <strong>{bestDiscount.npcName}</strong> is providing a{' '}
                     <strong>{toPercent(bestDiscount.discount)}%</strong>{' '}
                     discount on intelligence services.
                   </p>
-                  <p className="discount-note">
+                  <p>
                     <em>All prices shown above include this discount.</em>
                   </p>
                 </div>
@@ -372,19 +381,19 @@ export function InfoBrokerPanel({ onClose }) {
           role="tabpanel"
           id="tabpanel-marketData"
           aria-labelledby="tab-marketData"
-          className="info-broker-content active"
+          className={styles.infoBrokerContent}
         >
-          <div className="market-data-section">
+          <div>
             <h3>Known Market Prices</h3>
-            <div id="market-data-list" className="market-data-list">
+            <div id="market-data-list" className={styles.marketDataList}>
               {renderMarketData()}
             </div>
           </div>
         </div>
       )}
 
-      <div className="info-broker-actions">
-        <button className="station-btn secondary" onClick={onClose}>
+      <div className={styles.infoBrokerActions}>
+        <button className={buttonStyles.stationBtn} onClick={onClose}>
           Back to Station
         </button>
       </div>
