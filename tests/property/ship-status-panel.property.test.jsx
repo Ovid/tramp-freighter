@@ -42,7 +42,7 @@ describe('ShipStatusPanel Property Tests', () => {
         // Verify the component renders
         const panel = container.querySelector('#ship-status-panel');
         expect(panel).toBeTruthy();
-        expect(panel.classList.contains('ship-status-panel')).toBe(true);
+        expect(panel.classList.contains('panel')).toBe(true);
         expect(panel.classList.contains('visible')).toBe(true);
 
         // Verify all main sections exist
@@ -332,13 +332,13 @@ describe('ShipStatusPanel Property Tests', () => {
           wrapper,
         });
 
-        const conditionBars = container.querySelectorAll('.condition-bar');
-        expect(conditionBars.length).toBe(3);
+        const fills = container.querySelectorAll('.condition-fill');
+        expect(fills.length).toBe(3);
 
-        // Bars use per-system classes matching HUD colors
-        expect(conditionBars[0].classList.contains('hull')).toBe(true);
-        expect(conditionBars[1].classList.contains('engine')).toBe(true);
-        expect(conditionBars[2].classList.contains('life-support')).toBe(true);
+        // Fills use the HUD's own bar classes, so the colours can't drift
+        expect(fills[0].classList.contains('hull-bar')).toBe(true);
+        expect(fills[1].classList.contains('engine-bar')).toBe(true);
+        expect(fills[2].classList.contains('life-support-bar')).toBe(true);
       }),
       { numRuns: 100 }
     );

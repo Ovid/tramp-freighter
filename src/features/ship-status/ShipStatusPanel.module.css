@@ -1,8 +1,6 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Ship Status Panel Styling */
-.ship-status-panel {
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -20,11 +18,12 @@
   overflow-y: auto;
 }
 
-.ship-status-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
-.ship-status-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
@@ -33,7 +32,7 @@
   letter-spacing: 2px;
 }
 
-.ship-status-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -43,21 +42,12 @@
   letter-spacing: 1px;
 }
 
-.ship-status-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-.ship-status-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -81,15 +71,11 @@
   gap: 5px;
 }
 
-.ship-status-condition-item .condition-bar {
-  position: relative;
-  height: 20px;
-  background-color: var(--bg-overlay-darker);
-  border-radius: 3px;
-  overflow: hidden;
+.condition-bar {
+  composes: condition-bar-container from '../../components/styles/condition-bar.module.css';
 }
 
-.ship-status-condition-item .condition-fill {
+.condition-fill {
   height: 100%;
   display: flex;
   align-items: center;
@@ -99,41 +85,15 @@
   transition: var(--transition-fast);
 }
 
-.ship-status-condition-item .condition-bar.hull .condition-fill {
-  background-color: #4a9eff;
-}
-
-.ship-status-condition-item .condition-bar.engine .condition-fill {
-  background-color: var(--color-secondary);
-}
-
-.ship-status-condition-item .condition-bar.life-support .condition-fill {
-  background-color: #ff4a9e;
-}
-
-.ship-status-condition-item .condition-value {
+.condition-value {
   font-size: var(--font-size-small);
   font-weight: bold;
   color: var(--color-black);
 }
 
-.ship-status-info-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--grid-gap-small) 0;
-  margin-top: var(--grid-gap-small);
-  border-top: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
-}
-
 .info-label {
   color: var(--color-primary);
   font-weight: bold;
-  font-size: var(--font-size-large);
-}
-
-.info-value {
-  color: var(--color-white);
   font-size: var(--font-size-large);
 }
 
@@ -157,7 +117,8 @@
   margin-bottom: 8px;
 }
 
-.quirk-header > .portrait-thumb {
+.quirk-portrait {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
   margin-right: 0;
 }
 
@@ -192,21 +153,4 @@
   color: rgba(255, 255, 255, 0.5);
   padding: 20px;
   font-style: italic;
-}
-
-.ship-status-actions {
-  display: flex;
-  justify-content: center;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
-}
-
-.ship-status-actions .station-btn.secondary {
-  background-color: transparent;
-  border-color: rgba(0, 255, 136, 0.5);
-}
-
-.ship-status-actions .station-btn.secondary:hover {
-  background-color: rgba(0, 255, 136, 0.2);
-  color: #ffffff;
 }

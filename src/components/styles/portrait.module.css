@@ -24,6 +24,20 @@
   border: 1px solid var(--color-primary);
 }
 
+:where(.portrait-thumb) {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  margin-right: 12px;
+  object-fit: cover;
+  border: 1px solid var(--color-primary);
+}
+
+/* Sits inline in a panel heading, beside the ship's name */
+:where(h2 > .portrait-thumb) {
+  vertical-align: middle;
+}
+
 :where(.good-icon) {
   display: inline-block;
   width: 32px;

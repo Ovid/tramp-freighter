@@ -276,7 +276,6 @@
   #mission-board-panel,
   #narrative-event-panel,
   .dialogue-panel,
-  .ship-status-panel,
   .system-panel {
     position: fixed;
     top: var(--mobile-hud-height, 0px);
