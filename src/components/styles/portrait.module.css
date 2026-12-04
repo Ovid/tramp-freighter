@@ -1,0 +1,30 @@
+/* Shared portrait and icon looks. Zero specificity (:where) so a
+   component's own module always overrides them: Vite emits a composes:
+   dependency after the module that composes it, so source order can't be
+   relied on. Fixed sizes reserve space so lazy loading doesn't shift
+   layout. */
+:where(.portrait) {
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid var(--color-primary);
+}
+
+:where(.good-icon) {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  vertical-align: middle;
+  object-fit: cover;
+  border: 1px solid var(--color-primary);
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  :where(.portrait) {
+    width: 96px;
+    height: 96px;
+  }
+}
