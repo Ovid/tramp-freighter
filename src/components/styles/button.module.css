@@ -1,4 +1,4 @@
-/* Shared station button looks, wrapped in :where() for the reason
+/* Shared button looks, wrapped in :where() for the reason
    panel.module.css gives. */
 
 :where(.station-btn) {
@@ -38,4 +38,12 @@
   :where(.station-btn) {
     min-height: 48px;
   }
+}
+
+/* Painted art in a square toolbar button: centred, filling most of it */
+:where(.toolbar-icon) {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
