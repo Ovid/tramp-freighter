@@ -18,16 +18,22 @@ describe('CSS variable extraction for mobile', () => {
   });
 
   it('modal dialog should use variable for min-width', () => {
-    const css = readFileSync(resolve('css/modals.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/components/styles/modal.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(
-      /\.modal-dialog\s*\{[^}]*min-width:\s*var\(--modal-min-width,\s*400px\)/s
+      /:where\(\.modal-dialog\)\s*\{[^}]*min-width:\s*var\(--modal-min-width,\s*400px\)/s
     );
   });
 
   it('modal dialog should use variable for max-width', () => {
-    const css = readFileSync(resolve('css/modals.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/components/styles/modal.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(
-      /\.modal-dialog\s*\{[^}]*max-width:\s*var\(--modal-max-width,\s*500px\)/s
+      /:where\(\.modal-dialog\)\s*\{[^}]*max-width:\s*var\(--modal-max-width,\s*500px\)/s
     );
   });
 
