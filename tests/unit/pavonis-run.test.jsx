@@ -9,8 +9,8 @@ vi.mock('../../src/context/GameContext.jsx', () => ({
 }));
 
 vi.mock('../../src/components/Button.jsx', () => ({
-  Button: ({ children, onClick, ...rest }) => (
-    <button onClick={onClick} {...rest}>
+  Button: ({ children, onClick, compact, ...rest }) => (
+    <button onClick={onClick} data-compact={compact} {...rest}>
       {children}
     </button>
   ),
@@ -75,6 +75,12 @@ describe('PavonisRun', () => {
       '/portraits/scene/pavonis_arrival.webp',
       '/portraits/scene/pavonis_arrival.webp',
     ]);
+  });
+
+  it('sizes the YES / NOT YET buttons to their labels', () => {
+    render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
+    for (const label of ["YES, I'M READY", 'NOT YET'])
+      expect(screen.getByText(label).dataset.compact).toBe('true');
   });
 
   it('cancel button calls onCancel', () => {

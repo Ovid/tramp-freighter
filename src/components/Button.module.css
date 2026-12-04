@@ -19,6 +19,12 @@
   margin-top: 1.5rem;
 }
 
+.btn.compact {
+  width: auto;
+  min-width: var(--button-min-width);
+  padding: var(--button-padding);
+}
+
 .btn:hover {
   background-color: var(--color-primary);
   color: var(--color-black);

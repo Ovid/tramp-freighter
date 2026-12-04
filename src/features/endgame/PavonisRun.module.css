@@ -38,11 +38,3 @@
   justify-content: center;
   margin-top: 2rem;
 }
-
-/* Outranks Button's own width and padding */
-.endgame-choices button {
-  width: auto;
-  min-width: var(--button-min-width);
-  padding: var(--button-padding);
-  height: auto;
-}

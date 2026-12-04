@@ -82,8 +82,12 @@ export function PavonisRun({ onComplete, onCancel }) {
           <p>She pauses.</p>
           <p>&quot;Are you sure?&quot;</p>
           <div className={styles.endgameChoices}>
-            <Button onClick={handleConfirm}>YES, I&apos;M READY</Button>
-            <Button onClick={onCancel}>NOT YET</Button>
+            <Button compact onClick={handleConfirm}>
+              YES, I&apos;M READY
+            </Button>
+            <Button compact onClick={onCancel}>
+              NOT YET
+            </Button>
           </div>
         </div>
       </div>

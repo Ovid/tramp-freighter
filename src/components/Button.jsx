@@ -18,6 +18,7 @@ import styles from './Button.module.css';
  * @param {Callback} [props.onClick] - Click handler
  * @param {boolean} [props.disabled] - Whether button is disabled
  * @param {'button' | 'submit' | 'reset'} [props.type] - Button type
+ * @param {boolean} [props.compact] - Size to the label instead of filling the row
  * @returns {JSX.Element} Button component
  */
 export function Button({
@@ -25,12 +26,13 @@ export function Button({
   onClick,
   disabled = false,
   type = 'button',
+  compact = false,
   ...rest
 }) {
   return (
     <button
       type={type}
-      className={styles.btn}
+      className={compact ? `${styles.btn} ${styles.compact}` : styles.btn}
       onClick={onClick}
       disabled={disabled}
       {...rest}
