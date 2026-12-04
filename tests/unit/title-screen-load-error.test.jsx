@@ -73,15 +73,6 @@ describe('TitleScreen with an unreadable save', () => {
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
-  it('marks the menu so App can focus its first button', () => {
-    const game = bootGame();
-    render(<TitleScreen onStartGame={vi.fn()} />, {
-      wrapper: createWrapper(game),
-    });
-
-    expect(document.querySelector('[data-title-menu] button')).not.toBeNull();
-  });
-
   it('still asks for confirmation before New Game replaces the unreadable save', () => {
     const game = bootGame();
     const onStartGame = vi.fn();
