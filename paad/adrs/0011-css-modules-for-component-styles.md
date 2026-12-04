@@ -59,3 +59,7 @@ with differing definitions. Design:
   reports it to the console, which fails every component test that imports
   the module. Only `base.css`'s `*` reset sits in a layer (`@layer base`),
   because Vitest never processes that file.
+- Modules export kebab-case keys as well as camelCase
+  (`localsConvention: 'camelCase'`), because helpers build class names like
+  `` `tier-${x}` `` and look them up as `styles[name]`. With camelCase only,
+  that lookup returns `undefined` and the class silently disappears.

@@ -65,7 +65,7 @@ Everything in this task lives in `scratch/`, which is gitignored.
     'background-image', 'border-top', 'border-right', 'border-bottom',
     'border-left', 'border-radius', 'box-shadow', 'outline', 'opacity',
     'overflow-y', 'z-index', 'transform', 'cursor', 'object-fit',
-    'object-position', 'aspect-ratio', 'visibility', 'appearance'];
+    'object-position', 'aspect-ratio', 'visibility', 'appearance', 'animation-name'];
   const keyOf = (el) => {
     const parts = [];
     for (let n = el; n && n !== document.body; n = n.parentElement) {
@@ -166,6 +166,7 @@ After a conversion, capture the same scenes into `scratch/style-snapshots/curren
 - A difference in the component you just converted is a bug, unless it's one of the intended fixes. Restore it: add the missing declaration to that element's rule in the module. The diff gives you the baseline value.
 - A difference in a component that **isn't converted yet** is allowed only if it comes from a stylesheet you just removed. Add it to the log.
 - When you convert a component, its log entries must disappear. Delete them from the log.
+- An `animation-name` difference means the module uses a `@keyframes` defined in another sheet. Modules localise animation names, so copy the keyframes into the module.
 - Snapshots don't capture `:hover`, `:focus` or `:disabled`. For those, check the **leak inventory** below and copy any pseudo-class rule listed for the component.
 
 ---
@@ -215,8 +216,9 @@ describe('CSS Modules under Vitest', () => {
     );
   });
 
-  it('exposes camelCase keys only', () => {
-    expect(styles['status-item']).toBeUndefined();
+  // Helpers build kebab-case names (`tier-${x}`), so styles[name] must work
+  it('exposes kebab-case keys alongside camelCase', () => {
+    expect(styles['status-item']).toBe(styles.statusItem);
   });
 });
 ```
@@ -233,10 +235,12 @@ In `shared-config.js`, after `define`:
 ```js
 /**
  * CSS Modules config shared by Vite and Vitest: CSS keeps kebab-case class
- * names, JS reads them as camelCase keys (styles.statusItem).
+ * names, JS reads them as camelCase keys (styles.statusItem). Kebab-case
+ * keys stay too, because helpers build names like `tier-${x}` and look
+ * them up as styles[name].
  */
 export const css = {
-  modules: { localsConvention: 'camelCaseOnly' },
+  modules: { localsConvention: 'camelCase' },
 };
 ```
 
@@ -268,7 +272,7 @@ Expected: PASS.
 
 ```bash
 git add shared-config.js vite.config.js vitest.config.js tests/fixtures/css-modules tests/unit/css-modules-config.test.jsx
-git commit -m "build(css): enable CSS Modules in Vite and Vitest" -m "camelCaseOnly keys, non-scoped class names under Vitest so tests keep querying kebab-case. Drops the dead test block from vite.config.js." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -m "build(css): enable CSS Modules in Vite and Vitest" -m "camelCase and kebab-case keys, non-scoped class names under Vitest so tests keep querying kebab-case. Drops the dead test block from vite.config.js." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ### Task 1.2: Keep jscpd on JS only
@@ -803,7 +807,7 @@ Every task in Phases 3 and 4 runs these steps for the files the task names.
 4. **Shared:** for `panel-base`, `close-btn` and full-screen, use `composes:` (see the panel template). Pull any other shared class from its module, adding it to the module first if it isn't there yet (Phase 2 table). The panel's old `#x-panel .close-btn` overrides become a local `.close-btn { composes: … }`.
 5. **Resets:** if the leak inventory lists a `base.css` button reset for this component, add it to the class's rule.
 6. **Load:** remove the global import from `src/main.jsx` (or the component's own `import '@css/…'`). Add `import styles from './X.module.css';` and any shared imports. Lint sorts them into the CSS group.
-7. **JSX:** `className="foo bar"` becomes ``className={`${styles.foo} ${styles.bar}`}``. Conditional classes become ``${styles.foo}${cond ? ` ${styles.on}` : ''}`` or `[styles.foo, cond && styles.on].filter(Boolean).join(' ')`. Helpers that return a class-name suffix (`getConditionClass`, `getRiskLevel`, `` `tier-${x}` ``, …) become `styles[helper(x)]`. Add every class that lookup can produce to `DYNAMIC` in `tests/unit/css-module-usage.test.js`.
+7. **JSX:** `className="foo bar"` becomes ``className={`${styles.foo} ${styles.bar}`}``. Conditional classes become ``${styles.foo}${cond ? ` ${styles.on}` : ''}`` or `[styles.foo, cond && styles.on].filter(Boolean).join(' ')`. Helpers that return a class-name suffix (`getConditionClass`, `getRiskLevel`, `` `tier-${x}` ``, …) become `styles[helper(x)]`; kebab-case results work, because the config exports kebab-case keys too. Add every class that lookup can produce to `DYNAMIC` in `tests/unit/css-module-usage.test.js`.
 8. **No-rule classes:** apply the rule under the leak inventory.
 9. **Dead rules:** run `npm test -- tests/unit/css-module-usage.test.js`. Delete every rule it reports as unused, unless the rule styles another component's markup. Then move it into that component as a variant (see CustomSelect).
 10. **CSS-text tests:** run `npm test`. A test that reads the old path fails; that's your red step. Repoint it at the module, translating `#x-panel` to `.panel` in its expectations. A test moves in the same commit that removes the rule it reads.
@@ -918,7 +922,7 @@ Run the CP once per task, one commit each. Inventory notes are in the leak table
 | 4.15 | `system-panel.css` + `css/system-event-info.css` → `navigation/SystemPanel.module.css` (one module; concatenate) | SystemPanel | panel, portrait (`portrait-thumb`, `scene-banner`, `star-banner`), validation | copy `.connected-systems`, `.modal-btn*`; dynamic `danger-*`; `system-panel-css` |
 | 4.16 | `narrative-event.css` → `narrative/NarrativeEventPanel.module.css` | NarrativeEventPanel | panel (`fullscreen-mobile`), portrait, modal (`modal-overlay`) | copy `.centered-panel` (variables.css:211-231) into the module as part of `.panel`; drop the component's `@css` import; `narrative-panel-centered` |
 | 4.17 | `instructions.css` → `instructions/InstructionsModal.module.css` | InstructionsModal | portrait | — |
-| 4.18 | `achievements.css` → one module per component: `AchievementsList`, `StatsSection`, `AchievementToast`, `AchievementsModal` (if it renders any class) | 4 files | portrait (`portrait-thumb`) | no class overlaps between the four, so split the rules by user; dynamic `badge-tier-*`; StatsSection copies `.stat-row` |
+| 4.18 | `achievements.css` → one module per component: `AchievementsList`, `StatsSection`, `AchievementToast`, `AchievementsModal` (if it renders any class) | 4 files | portrait (`portrait-thumb`) | no class overlaps between the four, so split the rules by user; dynamic `badge-tier-*`; StatsSection copies `.stat-row`; AchievementToast copies `@keyframes slideIn` and `fadeOut` from `hud.css:825-846` (modules localise animation names, so a keyframe in another file no longer matches) |
 | 4.19 | `css/modals.css` → `components/Modal.module.css` (Modal-only: `modal-body`, `modal-header`, `modal-close*`, `modal-message`) | Modal | modal | the multi-user rules should already be in `modal.module.css`, so move whatever is left; `modal-actions-spacing`, `modal-close-position`, `modal-mobile` follow their rules |
 | 4.20 | (from modals.css) → `title-screen/ShipNamingDialog.module.css` | ShipNamingDialog | modal | `modal-description`, `ship-naming-*`, `ship-name-*`, `suggestion*` |
 | 4.21 | (from modals.css) → `missions/MissionCompleteNotifier.module.css` | MissionCompleteNotifier | modal, portrait | `passenger-delivery-info`. When 4.19–4.21 are done, `css/modals.css` is empty: delete it, with its `main.jsx` import, in 4.21 |
