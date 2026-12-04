@@ -1,16 +1,14 @@
-@import '../variables.css';
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
 
-/* Combat Panel Styling */
-#combat-panel {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-critical);
 }
 
-#combat-panel.visible {
-  display: block;
-}
-
-#combat-panel h2 {
+.panel h2 {
   margin-bottom: var(--grid-gap-xlarge);
   color: var(--color-critical);
   font-size: var(--font-size-title);
@@ -18,7 +16,7 @@
   text-shadow: var(--shadow-text-primary);
 }
 
-#combat-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-critical);
   font-size: var(--font-size-xlarge);
@@ -26,17 +24,18 @@
   padding-bottom: 5px;
 }
 
-#combat-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-secondary);
   font-size: var(--font-size-large);
 }
 
-#combat-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-critical);
 }
 
-#combat-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -47,7 +46,6 @@
   margin-bottom: var(--section-gap);
 }
 
-/* Flee failed alert */
 .flee-failed-alert {
   background-color: rgba(255, 0, 0, 0.2);
   border: 2px solid #ff0000;
@@ -100,7 +98,6 @@
   padding: var(--section-padding);
 }
 
-/* Combat Status Section */
 .combat-status {
   background-color: rgba(255, 0, 0, 0.1);
   border-color: rgba(255, 0, 0, 0.4);
@@ -133,24 +130,9 @@
   background-color: rgba(0, 0, 0, 0.3);
 }
 
-.intensity-value.light {
-  color: #00ff88;
-  border: 1px solid #00ff88;
-}
-
 .intensity-value.moderate {
   color: #ffaa00;
   border: 1px solid #ffaa00;
-}
-
-.intensity-value.heavy {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
-}
-
-.intensity-value.intense {
-  color: #ff0000;
-  border: 1px solid #ff0000;
 }
 
 .combat-description {
@@ -162,25 +144,19 @@
   border-radius: 3px;
 }
 
-/* Ship Condition Section */
 .ship-condition {
   background-color: rgba(255, 170, 0, 0.05);
   border-color: rgba(255, 170, 0, 0.2);
 }
 
-.ship-condition h3 {
-  color: #ffaa00;
-  border-bottom-color: rgba(255, 170, 0, 0.3);
-}
-
-#combat-panel .condition-grid {
+.panel .condition-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
   margin-bottom: 15px;
 }
 
-#combat-panel .condition-item {
+.panel .condition-item {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -191,13 +167,13 @@
   border-radius: 3px;
 }
 
-#combat-panel .condition-label {
+.panel .condition-label {
   color: #ffaa00;
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
-#combat-panel .condition-value {
+.panel .condition-value {
   font-weight: bold;
   text-align: center;
   padding: 2px 8px;
@@ -205,35 +181,34 @@
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-#combat-panel .condition-value.good {
+.panel .condition-value.good {
   color: #00ff88;
   border: 1px solid #00ff88;
 }
 
-#combat-panel .condition-value.fair {
+.panel .condition-value.fair {
   color: #ffaa00;
   border: 1px solid #ffaa00;
 }
 
-#combat-panel .condition-value.poor {
+.panel .condition-value.poor {
   color: #ff6b6b;
   border: 1px solid #ff6b6b;
 }
 
-#combat-panel .condition-value.critical {
+.panel .condition-value.critical {
   color: #ff0000;
   border: 1px solid #ff0000;
   text-shadow: 0 0 5px #ff0000;
 }
 
-#combat-panel .condition-impact {
+.panel .condition-impact {
   color: rgba(255, 255, 255, 0.7);
   font-size: var(--font-size-normal);
   font-style: italic;
   text-align: right;
 }
 
-/* Combat Modifiers */
 .combat-modifiers {
   margin-top: 15px;
   padding-top: 15px;
@@ -251,9 +226,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px 10px;
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 3px;
+  padding: 12px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 5px;
+  border: 1px solid var(--border-medium);
 }
 
 .modifier-item.upgrade {
@@ -269,7 +245,7 @@
 .modifier-name {
   color: #ffffff;
   font-weight: bold;
-  font-size: var(--font-size-normal);
+  font-size: var(--font-size-large);
 }
 
 .modifier-effects {
@@ -277,7 +253,6 @@
   font-size: var(--font-size-small);
 }
 
-/* Combat Options Section */
 .combat-options {
   background-color: rgba(255, 255, 255, 0.02);
   border-color: rgba(255, 255, 255, 0.1);
@@ -286,10 +261,15 @@
 .options-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
 .combat-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
   padding: 15px;
   background-color: rgba(0, 0, 0, 0.3);
   border: 2px solid rgba(255, 255, 255, 0.2);
@@ -311,7 +291,6 @@
   background-color: rgba(0, 0, 0, 0.3);
 }
 
-/* Also used by the pirate encounter panel's Negotiate option */
 .option-disabled-reason {
   margin-top: 10px;
   color: #ff6b6b;
@@ -339,6 +318,7 @@
 }
 
 .option-type {
+  letter-spacing: 1px;
   color: #ffaa00;
   font-size: var(--font-size-normal);
   text-transform: uppercase;
@@ -348,13 +328,17 @@
 }
 
 .option-description {
+  line-height: 1.4;
   color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-size: var(--font-size-medium);
 }
 
-/* Probability Analysis */
 .option-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
   margin-bottom: 12px;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
@@ -367,11 +351,16 @@
   gap: 6px;
 }
 
-.base-chance,
-.modifier-breakdown,
-.final-chance,
-.guaranteed-success,
-.cargo-cost {
+.base-chance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.modifier-breakdown {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -379,8 +368,35 @@
   border-radius: 2px;
 }
 
-.base-chance {
-  background-color: rgba(255, 255, 255, 0.05);
+.final-chance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  font-weight: bold;
+}
+
+.guaranteed-success {
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cargo-cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
 }
 
 .modifier-breakdown.bonus {
@@ -389,22 +405,6 @@
 
 .modifier-breakdown.penalty {
   background-color: rgba(255, 107, 107, 0.1);
-}
-
-.final-chance {
-  background-color: rgba(255, 170, 0, 0.1);
-  border: 1px solid rgba(255, 170, 0, 0.3);
-  font-weight: bold;
-}
-
-.guaranteed-success {
-  background-color: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.3);
-}
-
-.cargo-cost {
-  background-color: rgba(255, 107, 107, 0.1);
-  border: 1px solid rgba(255, 107, 107, 0.3);
 }
 
 .breakdown-label {
@@ -427,7 +427,6 @@
   font-size: var(--font-size-large);
 }
 
-/* Option Outcomes */
 .option-outcomes {
   display: flex;
   flex-direction: column;
@@ -435,6 +434,7 @@
 }
 
 .outcome {
+  flex-direction: column;
   display: flex;
   gap: 8px;
   padding: 6px 10px;
@@ -444,31 +444,40 @@
 }
 
 .outcome.success {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid var(--color-primary);
   background-color: rgba(0, 255, 136, 0.1);
   border-color: #00ff88;
 }
 
 .outcome.failure {
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid var(--color-danger);
   background-color: rgba(255, 107, 107, 0.1);
   border-color: #ff6b6b;
 }
 
 .outcome.guaranteed {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid var(--color-primary);
   background-color: rgba(255, 170, 0, 0.1);
   border-color: #ffaa00;
 }
 
 .outcome-label {
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
   color: #ffffff;
   font-weight: bold;
-  min-width: 60px;
+  min-width: 70px;
 }
 
 .outcome-text {
+  font-size: var(--font-size-medium);
   color: rgba(255, 255, 255, 0.9);
+  line-height: 1.3;
 }
 
-/* Action Buttons */
 .combat-actions {
   display: flex;
   justify-content: center;
@@ -513,29 +522,29 @@
 }
 
 .selection-prompt {
+  font-size: var(--font-size-large);
   color: rgba(255, 255, 255, 0.7);
   font-style: italic;
   text-align: center;
   padding: 10px;
 }
 
-/* Responsive Design */
 @media (max-width: 900px) {
-  #combat-panel {
+  .panel {
     width: 90vw;
     max-width: 750px;
   }
 
-  #combat-panel .condition-grid {
+  .panel .condition-grid {
     grid-template-columns: 1fr;
   }
 
-  #combat-panel .condition-item {
+  .panel .condition-item {
     grid-template-columns: 1fr auto;
     gap: 10px;
   }
 
-  #combat-panel .condition-impact {
+  .panel .condition-impact {
     grid-column: 1 / -1;
     text-align: left;
     margin-top: 5px;
@@ -544,11 +553,20 @@
   .modifiers-grid {
     grid-template-columns: 1fr;
   }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .option-type {
+    align-self: flex-end;
+  }
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #combat-panel {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
     width: 100%;
     max-width: none;
   }
@@ -564,9 +582,5 @@
 
   .probability-breakdown {
     font-size: var(--font-size-small);
-  }
-
-  .option-name {
-    font-size: var(--font-size-large);
   }
 }
