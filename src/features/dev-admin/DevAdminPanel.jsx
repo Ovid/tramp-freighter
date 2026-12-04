@@ -27,6 +27,8 @@ import { CustomSelect } from '@components/CustomSelect';
 
 import { DevPanelPreview } from './DevPanelPreview';
 
+import styles from './DevAdminPanel.module.css';
+
 /** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
 /** @typedef {import('@game/state/game-state').NPCState} NPCState */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
@@ -509,18 +511,27 @@ export function DevAdminPanel({ onClose }) {
   };
 
   return (
-    <div id="dev-admin-panel" className="visible" ref={ref} data-panel>
-      <div className="dev-admin-header">
+    <div
+      id="dev-admin-panel"
+      className={styles.devAdminPanel}
+      ref={ref}
+      data-panel
+    >
+      <div className={styles.devAdminHeader}>
         <h2>🔧 Dev Admin Panel</h2>
-        <button className="close-btn" onClick={onClose} aria-label="Close">
+        <button
+          className={styles.closeBtn}
+          onClick={onClose}
+          aria-label="Close"
+        >
           ×
         </button>
       </div>
 
       {/* Player Resources Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Player Resources</h3>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-credits">Credits:</label>
           <input
             id="dev-admin-credits"
@@ -531,7 +542,7 @@ export function DevAdminPanel({ onClose }) {
           />
           <button onClick={handleSetCredits}>Set</button>
         </div>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-debt">Debt:</label>
           <input
             id="dev-admin-debt"
@@ -545,9 +556,9 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Ship Condition Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Ship Condition</h3>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-hull">Hull (%):</label>
           <input
             id="dev-admin-hull"
@@ -559,7 +570,7 @@ export function DevAdminPanel({ onClose }) {
           />
           <button onClick={handleSetHull}>Set</button>
         </div>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-engine">Engine (%):</label>
           <input
             id="dev-admin-engine"
@@ -571,7 +582,7 @@ export function DevAdminPanel({ onClose }) {
           />
           <button onClick={handleSetEngine}>Set</button>
         </div>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-life-support">Life Support (%):</label>
           <input
             id="dev-admin-life-support"
@@ -583,7 +594,7 @@ export function DevAdminPanel({ onClose }) {
           />
           <button onClick={handleSetLifeSupport}>Set</button>
         </div>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-fuel">Fuel (%):</label>
           <input
             id="dev-admin-fuel"
@@ -595,15 +606,15 @@ export function DevAdminPanel({ onClose }) {
           />
           <button onClick={handleSetFuel}>Set</button>
         </div>
-        <button className="dev-admin-action-btn" onClick={handleRepairAll}>
+        <button className={styles.devAdminActionBtn} onClick={handleRepairAll}>
           Repair All Systems to 100%
         </button>
       </div>
 
       {/* Karma Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Karma</h3>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <label htmlFor="dev-admin-karma">Karma:</label>
           <input
             id="dev-admin-karma"
@@ -615,7 +626,7 @@ export function DevAdminPanel({ onClose }) {
           />
           <button onClick={handleSetKarma}>Set</button>
         </div>
-        <div className="dev-admin-quick-buttons">
+        <div className={styles.devAdminQuickButtons}>
           <button onClick={() => handleQuickKarma(KARMA_CONFIG.MIN)}>
             -100
           </button>
@@ -627,11 +638,11 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Faction Reputation Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Faction Reputation</h3>
         {FACTION_CONFIG.FACTIONS.map((faction) => (
-          <div key={faction} className="dev-admin-faction-row">
-            <div className="dev-admin-control">
+          <div key={faction} className={styles.devAdminFactionRow}>
+            <div className={styles.devAdminControl}>
               <label>{faction}:</label>
               <input
                 type="number"
@@ -647,7 +658,7 @@ export function DevAdminPanel({ onClose }) {
               />
               <button onClick={() => handleSetFactionRep(faction)}>Set</button>
             </div>
-            <div className="dev-admin-quick-buttons">
+            <div className={styles.devAdminQuickButtons}>
               <button
                 onClick={() =>
                   handleQuickFactionRep(faction, FACTION_CONFIG.MIN)
@@ -671,9 +682,9 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* NPC Reputation Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>NPC Reputation</h3>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <CustomSelect
             variant="dev-admin"
             value={selectedNpcId}
@@ -703,14 +714,14 @@ export function DevAdminPanel({ onClose }) {
                 (t) => rep >= t.min && rep <= t.max
               )?.name || 'Unknown';
             return (
-              <div className="dev-admin-faction-row">
-                <div className="dev-admin-npc-label">
+              <div className={styles.devAdminFactionRow}>
+                <div className={styles.devAdminNpcLabel}>
                   {npc.name}{' '}
-                  <span className="dev-admin-npc-tier">
+                  <span className={styles.devAdminNpcTier}>
                     {rep} ({tierName})
                   </span>
                 </div>
-                <div className="dev-admin-control">
+                <div className={styles.devAdminControl}>
                   <input
                     type="number"
                     value={npcRepInputs[selectedNpcId] || '0'}
@@ -727,7 +738,7 @@ export function DevAdminPanel({ onClose }) {
                     Set
                   </button>
                 </div>
-                <div className="dev-admin-quick-buttons npc">
+                <div className={`${styles.devAdminQuickButtons} ${styles.npc}`}>
                   {Object.entries(REPUTATION_TIERS).map(([tierKey, tier]) => (
                     <button
                       key={tierKey}
@@ -748,9 +759,9 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Teleport Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Teleport</h3>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <CustomSelect
             variant="dev-admin"
             value={selectedTeleportSystem}
@@ -784,13 +795,13 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Ship Quirks Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Ship Quirks</h3>
-        <div className="dev-admin-list">
+        <div className={styles.devAdminList}>
           {currentQuirks.map((quirkId) => {
             const quirk = game.getQuirkDefinition(quirkId);
             return (
-              <div key={quirkId} className="dev-admin-list-item">
+              <div key={quirkId} className={styles.devAdminListItem}>
                 <span
                   title={[
                     quirk?.description,
@@ -806,11 +817,11 @@ export function DevAdminPanel({ onClose }) {
             );
           })}
           {currentQuirks.length === 0 && (
-            <div className="dev-admin-empty">No quirks installed</div>
+            <div className={styles.devAdminEmpty}>No quirks installed</div>
           )}
         </div>
         {availableQuirks.length > 0 && (
-          <div className="dev-admin-control">
+          <div className={styles.devAdminControl}>
             <CustomSelect
               variant="dev-admin"
               value={selectedQuirk}
@@ -830,13 +841,13 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Ship Upgrades Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Ship Upgrades</h3>
-        <div className="dev-admin-list">
+        <div className={styles.devAdminList}>
           {currentUpgrades.map((upgradeId) => {
             const upgrade = getUpgradeDefinition(upgradeId);
             return (
-              <div key={upgradeId} className="dev-admin-list-item">
+              <div key={upgradeId} className={styles.devAdminListItem}>
                 <span
                   title={[
                     upgrade?.description,
@@ -854,11 +865,11 @@ export function DevAdminPanel({ onClose }) {
             );
           })}
           {currentUpgrades.length === 0 && (
-            <div className="dev-admin-empty">No upgrades installed</div>
+            <div className={styles.devAdminEmpty}>No upgrades installed</div>
           )}
         </div>
         {availableUpgrades.length > 0 && (
-          <div className="dev-admin-control">
+          <div className={styles.devAdminControl}>
             <CustomSelect
               variant="dev-admin"
               value={selectedUpgrade}
@@ -878,36 +889,39 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Cargo Management Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Cargo Management</h3>
-        <div className="dev-admin-cargo-display">
-          <div className="dev-admin-cargo-header">Regular Cargo:</div>
+        <div className={styles.devAdminCargoDisplay}>
+          <div className={styles.devAdminCargoHeader}>Regular Cargo:</div>
           {currentCargo.length > 0 ? (
             currentCargo.map((item, idx) => (
-              <div key={idx} className="dev-admin-cargo-item">
+              <div key={idx} className={styles.devAdminCargoItem}>
                 {item.good}: {item.qty} @ {formatCredits(item.buyPrice ?? 0)}
               </div>
             ))
           ) : (
-            <div className="dev-admin-empty">Empty</div>
+            <div className={styles.devAdminEmpty}>Empty</div>
           )}
           {hasSmugglersPanel && (
             <>
-              <div className="dev-admin-cargo-header">Hidden Cargo:</div>
+              <div className={styles.devAdminCargoHeader}>Hidden Cargo:</div>
               {hiddenCargo.length > 0 ? (
                 hiddenCargo.map((item, idx) => (
-                  <div key={idx} className="dev-admin-cargo-item hidden">
+                  <div
+                    key={idx}
+                    className={`${styles.devAdminCargoItem} ${styles.hidden}`}
+                  >
                     {item.good}: {item.qty} @{' '}
                     {formatCredits(item.buyPrice ?? 0)}
                   </div>
                 ))
               ) : (
-                <div className="dev-admin-empty">Empty</div>
+                <div className={styles.devAdminEmpty}>Empty</div>
               )}
             </>
           )}
         </div>
-        <div className="dev-admin-control">
+        <div className={styles.devAdminControl}>
           <CustomSelect
             variant="dev-admin"
             value={selectedCommodity}
@@ -932,7 +946,7 @@ export function DevAdminPanel({ onClose }) {
           </button>
         </div>
         {hasSmugglersPanel && (
-          <div className="dev-admin-checkbox">
+          <div className={styles.devAdminCheckbox}>
             <label>
               <input
                 type="checkbox"
@@ -944,7 +958,7 @@ export function DevAdminPanel({ onClose }) {
           </div>
         )}
         <button
-          className="dev-admin-action-btn danger"
+          className={`${styles.devAdminActionBtn} ${styles.danger}`}
           onClick={handleClearCargo}
         >
           Clear All Cargo
@@ -952,9 +966,9 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Encounter Triggers Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Trigger Encounters</h3>
-        <div className="dev-admin-encounter-buttons">
+        <div className={styles.devAdminEncounterButtons}>
           <button onClick={handleTriggerPirate}>🏴‍☠️ Pirate</button>
           <button onClick={handleTriggerInspection}>🔍 Inspection</button>
           <button onClick={handleTriggerMechanicalFailure}>
@@ -966,25 +980,25 @@ export function DevAdminPanel({ onClose }) {
 
       {/* Danger State Display Section */}
       {dangerState && (
-        <div className="dev-admin-section">
+        <div className={styles.devAdminSection}>
           <h3>Danger State</h3>
-          <div className="dev-admin-state-display">
-            <div className="dev-admin-state-row">
+          <div className={styles.devAdminStateDisplay}>
+            <div className={styles.devAdminStateRow}>
               <span>Danger Zone:</span>
-              <span className={`zone-${dangerState.dangerZone}`}>
+              <span className={styles[`zone-${dangerState.dangerZone}`]}>
                 {dangerState.dangerZone}
               </span>
             </div>
-            <div className="dev-admin-state-row">
+            <div className={styles.devAdminStateRow}>
               <span>Pirate Chance:</span>
               <span>{dangerState.pirateChance}%</span>
             </div>
-            <div className="dev-admin-state-row">
+            <div className={styles.devAdminStateRow}>
               <span>Inspection Chance:</span>
               <span>{dangerState.inspectionChance}%</span>
             </div>
             {Object.keys(dangerState.dangerFlags).length > 0 && (
-              <div className="dev-admin-flags">
+              <div className={styles.devAdminFlags}>
                 <span>Flags:</span>
                 <span>
                   {Object.entries(dangerState.dangerFlags)
@@ -998,9 +1012,9 @@ export function DevAdminPanel({ onClose }) {
       )}
 
       {/* Endgame Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Endgame</h3>
-        <div className="dev-admin-encounter-buttons">
+        <div className={styles.devAdminEncounterButtons}>
           <button
             onClick={() =>
               game.emit(EVENT_NAMES.EPILOGUE_PREVIEW_TRIGGERED, Date.now())
@@ -1012,16 +1026,16 @@ export function DevAdminPanel({ onClose }) {
       </div>
 
       {/* Panel Preview Section */}
-      <div className="dev-admin-section">
+      <div className={styles.devAdminSection}>
         <h3>Panel Preview</h3>
-        <div className="dev-admin-encounter-buttons">
+        <div className={styles.devAdminEncounterButtons}>
           <button onClick={() => setShowPreview(true)}>
             Preview All Panels
           </button>
         </div>
       </div>
 
-      <div className="dev-admin-warning">
+      <div className={styles.devAdminWarning}>
         ⚠ Dev Mode Only - Not visible in production
       </div>
 

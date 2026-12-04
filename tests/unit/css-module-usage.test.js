@@ -55,6 +55,11 @@ const DYNAMIC = {
     'notification-success',
     'notification-error',
   ],
+  'src/features/dev-admin/DevAdminPanel.module.css': [
+    'zone-safe',
+    'zone-contested',
+    'zone-dangerous',
+  ],
   'src/features/navigation/SystemPanel.module.css': [
     'danger-safe',
     'danger-contested',

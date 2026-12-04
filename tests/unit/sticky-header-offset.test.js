@@ -25,7 +25,10 @@ describe('sticky panel headers that bleed into the panel padding', () => {
   });
 
   it('dev admin header sticks at minus the panel padding', () => {
-    const body = rule('css/panel/dev-admin.css', '.dev-admin-header');
+    const body = rule(
+      'src/features/dev-admin/DevAdminPanel.module.css',
+      '.dev-admin-header'
+    );
     expect(body).toMatch(/margin:\s*calc\(-1 \* var\(--panel-padding\)\)/);
     expect(body).toMatch(/top:\s*calc\(-1 \* var\(--panel-padding\)\)/);
   });
