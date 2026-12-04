@@ -6,7 +6,10 @@ import { resolve } from 'path';
  * Camera controls must use the game's mono font, and sit above the HUD panel.
  */
 describe('Camera controls CSS', () => {
-  const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+  const css = readFileSync(
+    resolve('src/features/navigation/CameraControls.module.css'),
+    'utf-8'
+  );
   const variablesCss = readFileSync(resolve('css/variables.css'), 'utf-8');
 
   it('should use mono font-family on settings action buttons', () => {
@@ -22,7 +25,7 @@ describe('Camera controls CSS', () => {
   });
 
   it('should have camera controls z-index above the HUD', () => {
-    const cameraBlock = css.match(/#camera-controls\s*\{[^}]*\}/s)?.[0];
+    const cameraBlock = css.match(/\.camera-controls\s*\{[^}]*\}/s)?.[0];
     expect(cameraBlock).toBeDefined();
     const zVar = cameraBlock.match(/z-index:\s*var\((--z-[\w-]+)\)/);
     expect(zVar).not.toBeNull();

@@ -70,11 +70,6 @@ describe('Property: Settings Panel', () => {
       />
     );
 
-    // Should have collapsed class
-    const cameraControls = container.querySelector('#camera-controls');
-    expect(cameraControls.classList.contains('collapsed')).toBe(true);
-    expect(cameraControls.classList.contains('expanded')).toBe(false);
-
     // Settings panel should not be visible
     const settingsPanel = container.querySelector('.settings-panel');
     expect(settingsPanel).toBeFalsy();

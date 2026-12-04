@@ -12,6 +12,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
+import buttonStyles from '@components/styles/button.module.css';
 import { AchievementsModal } from '@features/achievements/AchievementsModal';
 import { InstructionsModal } from '@features/instructions/InstructionsModal';
 import { Portrait } from '@features/portraits/Portrait';
@@ -19,6 +20,8 @@ import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';
+
+import styles from './CameraControls.module.css';
 
 /**
  * @param {object} props
@@ -151,40 +154,40 @@ export function CameraControls({
       id="camera-controls"
       ref={controlsRef}
       data-panel
-      className={isExpanded ? 'expanded' : 'collapsed'}
+      className={styles.cameraControls}
     >
       <button
-        className="achievements-toggle"
+        className={styles.achievementsToggle}
         onClick={() => setShowAchievements(true)}
         aria-label="Achievements"
         title="Achievements"
       >
         <Portrait
           src={getPortraitUrl('icon', 'achievements')}
-          className="toolbar-icon"
+          className={buttonStyles.toolbarIcon}
         />
       </button>
 
       <button
-        className="camera-controls-toggle"
+        className={styles.cameraControlsToggle}
         onClick={toggleExpanded}
         aria-label="Toggle settings"
       >
         <Portrait
           src={getPortraitUrl('icon', 'settings')}
-          className="toolbar-icon"
+          className={buttonStyles.toolbarIcon}
         />
       </button>
 
       {isExpanded && (
-        <div className="settings-panel">
-          <div className="settings-header">Settings</div>
+        <div className={styles.settingsPanel}>
+          <div className={styles.settingsHeader}>Settings</div>
 
-          <div className="settings-list">
-            <label className="settings-toggle-row">
-              <span className="settings-label">Star Rotation</span>
+          <div className={styles.settingsList}>
+            <label className={styles.settingsToggleRow}>
+              <span className={styles.settingsLabel}>Star Rotation</span>
               <RotationSpeedSlider
-                className="settings-range-input"
+                className={styles.settingsRangeInput}
                 value={autoRotationSpeed}
                 onChange={setAutoRotationSpeed}
               />
@@ -192,46 +195,46 @@ export function CameraControls({
 
             {/* Toggle switches */}
 
-            <label className="settings-toggle-row">
-              <span className="settings-label">Boundary</span>
+            <label className={styles.settingsToggleRow}>
+              <span className={styles.settingsLabel}>Boundary</span>
               <input
                 type="checkbox"
-                className="settings-toggle-input"
+                className={styles.settingsToggleInput}
                 checked={cameraState.boundaryVisible}
                 onChange={onToggleBoundary}
                 aria-label="Boundary"
               />
-              <span className="settings-toggle-slider" />
+              <span className={styles.settingsToggleSlider} />
             </label>
 
-            <label className="settings-toggle-row">
-              <span className="settings-label">Antimatter</span>
+            <label className={styles.settingsToggleRow}>
+              <span className={styles.settingsLabel}>Antimatter</span>
               <input
                 type="checkbox"
-                className="settings-toggle-input"
+                className={styles.settingsToggleInput}
                 checked={antimatter}
                 onChange={toggleAntimatter}
                 aria-label="Antimatter"
               />
-              <span className="settings-toggle-slider" />
+              <span className={styles.settingsToggleSlider} />
             </label>
 
-            <label className="settings-toggle-row">
-              <span className="settings-label">Jump Warnings</span>
+            <label className={styles.settingsToggleRow}>
+              <span className={styles.settingsLabel}>Jump Warnings</span>
               <input
                 type="checkbox"
-                className="settings-toggle-input"
+                className={styles.settingsToggleInput}
                 checked={jumpWarningsEnabled}
                 onChange={toggleJumpWarnings}
                 aria-label="Jump Warnings"
               />
-              <span className="settings-toggle-slider" />
+              <span className={styles.settingsToggleSlider} />
             </label>
 
-            <div className="settings-divider" />
+            <div className={styles.settingsDivider} />
 
-            <div className="settings-star-finder">
-              <span className="settings-label">Find Star</span>
+            <div className={styles.settingsStarFinder}>
+              <span className={styles.settingsLabel}>Find Star</span>
               <CustomSelect
                 options={starOptions}
                 value=""
@@ -242,23 +245,23 @@ export function CameraControls({
               />
             </div>
 
-            <div className="settings-divider" />
+            <div className={styles.settingsDivider} />
 
             {/* Action buttons */}
-            <button className="settings-action-btn" onClick={onZoomIn}>
+            <button className={styles.settingsActionBtn} onClick={onZoomIn}>
               Zoom In
             </button>
-            <button className="settings-action-btn" onClick={onZoomOut}>
+            <button className={styles.settingsActionBtn} onClick={onZoomOut}>
               Zoom Out
             </button>
             <button
-              className="settings-action-btn"
+              className={styles.settingsActionBtn}
               onClick={() => setShowInstructions(true)}
             >
               Instructions
             </button>
             <a
-              className="settings-action-btn"
+              className={styles.settingsActionBtn}
               href="https://github.com/Ovid/tramp-freighter/"
               target="_blank"
               rel="noopener noreferrer"
