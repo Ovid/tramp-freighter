@@ -1,30 +1,17 @@
-/* Import CSS Variables */
-@import '../variables.css';
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
 
-/* Distress Call Panel Styling */
-#distress-call-panel {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Not full-screen on phones: its old id rule outranked the shared
+   full-screen rule, and this keeps that look. */
+.panel {
+  composes: panel-base from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
-  max-height: var(--panel-max-height);
-  padding: var(--panel-padding);
-  background-color: var(--bg-panel);
-  border: var(--panel-border-width) solid var(--color-secondary);
-  border-radius: var(--panel-border-radius);
-  color: var(--color-white);
-  font-size: var(--font-size-large);
-  display: none;
+  border-color: var(--color-secondary);
   z-index: var(--z-modal);
-  overflow-y: auto;
 }
 
-#distress-call-panel.visible {
-  display: block;
-}
-
-#distress-call-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-secondary);
   font-size: var(--font-size-title);
@@ -32,7 +19,7 @@
   text-shadow: var(--shadow-glow-secondary);
 }
 
-#distress-call-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
@@ -40,34 +27,25 @@
   padding-bottom: var(--grid-gap-small);
 }
 
-#distress-call-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-white);
   font-size: var(--font-size-large);
 }
 
-#distress-call-panel h5 {
+.panel h5 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-secondary);
   font-size: var(--font-size-medium);
   font-weight: bold;
 }
 
-#distress-call-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-secondary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#distress-call-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -85,7 +63,6 @@
   padding: var(--section-padding);
 }
 
-/* Call Information Section */
 .call-info {
   background-color: rgba(255, 170, 0, 0.1);
   border-color: rgba(255, 170, 0, 0.4);
@@ -104,18 +81,28 @@
   margin-bottom: var(--grid-gap-small);
 }
 
-.signal-strength,
+.signal-strength {
+  display: flex;
+  align-items: center;
+  gap: var(--grid-gap-small);
+}
+
 .call-type {
   display: flex;
   align-items: center;
   gap: var(--grid-gap-small);
 }
 
-.signal-label,
-.type-label {
+.signal-label {
   color: #ffffff;
   font-weight: bold;
   font-size: var(--font-size-medium);
+}
+
+.type-label {
+  font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: bold;
 }
 
 .signal-value {
@@ -128,26 +115,10 @@
   background-color: var(--bg-overlay);
 }
 
-.signal-value.routine {
-  color: var(--color-primary);
-}
-
-.signal-value.moderate {
-  color: var(--color-secondary);
-}
-
-.signal-value.urgent {
-  color: var(--color-danger);
-}
-
-.signal-value.critical {
-  color: var(--color-critical);
-}
-
 .type-value {
-  color: #ffffff;
+  color: var(--color-white);
   font-weight: bold;
-  font-size: var(--font-size-large);
+  font-size: 1.1em;
 }
 
 .distress-message {
@@ -202,15 +173,9 @@
   font-size: var(--font-size-medium);
 }
 
-/* Player Resources Section */
 .player-resources {
   background-color: rgba(0, 255, 136, 0.05);
   border-color: rgba(0, 255, 136, 0.2);
-}
-
-.player-resources h3 {
-  color: #00ff88;
-  border-bottom-color: rgba(0, 255, 136, 0.3);
 }
 
 .resources-grid {
@@ -342,7 +307,6 @@
   color: var(--rep-hostile);
 }
 
-/* Moral Choice Options Section */
 .choice-options {
   background-color: rgba(255, 255, 255, 0.02);
   border-color: rgba(255, 255, 255, 0.1);
@@ -355,6 +319,11 @@
 }
 
 .moral-choice {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
   padding: var(--section-padding);
   background-color: var(--bg-overlay);
   border: 2px solid rgba(255, 255, 255, 0.2);
@@ -363,7 +332,6 @@
   transition: var(--transition-fast);
 }
 
-/* :not(.selected) because this selector out-specifies .selected and would mask it */
 .moral-choice.available:hover:not(.selected) {
   border-color: rgba(255, 255, 255, 0.4);
   background-color: var(--bg-overlay-dark);
@@ -431,23 +399,28 @@
   margin-bottom: var(--grid-gap-small);
 }
 
-.costs-section,
-.rewards-section {
+.costs-section {
   padding: var(--grid-gap-small);
   border-radius: 3px;
-}
-
-.costs-section {
   background-color: rgba(255, 107, 107, 0.1);
   border: var(--section-border-width) solid rgba(255, 107, 107, 0.2);
 }
 
 .rewards-section {
+  padding: var(--grid-gap-small);
+  border-radius: 3px;
   background-color: rgba(0, 255, 136, 0.1);
   border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
 }
 
-.cost-item,
+.cost-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: var(--font-size-normal);
+}
+
 .reward-item {
   display: flex;
   justify-content: space-between;
@@ -456,12 +429,19 @@
   font-size: var(--font-size-normal);
 }
 
-.cost-label,
+.cost-label {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
 .reward-label {
   color: rgba(255, 255, 255, 0.8);
 }
 
 .cost-value {
+  color: #ffffff;
+  font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }
 
@@ -505,13 +485,12 @@
 }
 
 .warning-text {
-  color: var(--color-secondary);
-  font-size: var(--font-size-normal);
-  font-weight: bold;
   text-align: center;
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
 }
 
-/* Action Buttons */
 .distress-actions {
   display: flex;
   justify-content: center;
@@ -556,16 +535,15 @@
 }
 
 .selection-prompt {
+  font-size: var(--font-size-large);
   color: rgba(255, 255, 255, 0.7);
   font-style: italic;
   text-align: center;
-  padding: var(--grid-gap-small);
-  font-size: var(--font-size-large);
+  padding: 10px;
 }
 
-/* Responsive Design */
 @media (max-width: 900px) {
-  #distress-call-panel {
+  .panel {
     width: 90vw;
     max-width: 700px;
   }
@@ -588,10 +566,12 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #distress-call-panel {
+  /* Undo the 900px cap above. The height is all this panel ever took
+     from the shared full-screen rule; its own rule outranked the rest. */
+  .panel {
     width: 100%;
     max-width: none;
+    height: calc(100% - var(--mobile-hud-height, 0px));
   }
 
   .distress-actions {

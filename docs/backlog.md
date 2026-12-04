@@ -1140,17 +1140,35 @@ ones), and those would move to the root rule.
 Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
 of that migration to keep it a straight conversion.
 
-## Outcome and Inspection panels aren't full-screen on phones
+## Outcome, Inspection and Distress Call panels aren't full-screen on phones
 
-Every other encounter panel fills the screen below 600px. Outcome and
-Inspection float as centred boxes (650px tall at 570x900), because their old
-`#outcome-panel` and `#inspection-panel` rules repeated the panel's position,
+Every other encounter panel fills the screen below 600px. Outcome,
+Inspection and Distress Call float as centred boxes (650px tall at 570x900),
+because their old `#outcome-panel`, `#inspection-panel` and
+`#distress-call-panel` rules repeated the panel's position,
 transform and max-height at id specificity, which beat the shared
 `.panel-base` full-screen rule. inspection.css's own 600px comment shows the
 full-screen look was intended. The CSS Modules conversion kept the floating
 look on purpose (see the comment on `.panel` in
-`src/features/danger/OutcomePanel.module.css` and `InspectionPanel.module.css`).
+`src/features/danger/OutcomePanel.module.css`, `InspectionPanel.module.css`
+and `DistressCallPanel.module.css`).
 The fix is to compose `fullscreen-mobile` and drop the 600px `height`, with
 `--z-fullscreen-mobile: var(--z-modal);` to keep the modal layer.
 
-Found during the CSS Modules migration (Inspection conversion).
+Found during the CSS Modules migration (Inspection conversion; Distress Call
+added at its conversion).
+
+## Distress Call cost rows wear the Refuel panel's cost styles
+
+In the Distress Call choices, each cost label is green at
+`--font-size-xlarge` and each cost value white at `--font-size-xxlarge`,
+larger than the reward rows beside them.
+Those values came from refuel.css's global `.cost-label` and `.cost-value`,
+which loaded after distress-call.css and won. The CSS Modules conversion
+kept them on purpose, so the migration's snapshot diff stays clean (see
+`.cost-label` and `.cost-value` in
+`src/features/danger/DistressCallPanel.module.css`). The fix is to give the
+cost rows the same look as the reward rows: `.cost-label` at
+`rgba(255, 255, 255, 0.8)` and `.cost-value` without its own size and colour.
+
+Found during the CSS Modules migration (Distress Call conversion).
