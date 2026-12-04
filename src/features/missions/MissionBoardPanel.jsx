@@ -10,6 +10,8 @@ import {
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import buttonStyles from '@components/styles/button.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -18,6 +20,8 @@ import {
   formatRouteIndicator,
   getFeasibilityWarning,
 } from './missionRouteUtils.js';
+
+import styles from './MissionBoardPanel.module.css';
 
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 
@@ -86,51 +90,54 @@ export function MissionBoardPanel({ onClose }) {
   };
 
   return (
-    <div id="mission-board-panel" className="visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div
+      id="mission-board-panel"
+      className={`${styles.panel} ${styles.visible}`}
+    >
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         &times;
       </button>
       <h2>Job Board</h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_jobs')}
-        className="scene-banner"
+        className={portraitStyles.sceneBanner}
       />
-      {feedback && <div className="mission-feedback">{feedback}</div>}
-      <div className="mission-list">
+      {feedback && <div className={styles.missionFeedback}>{feedback}</div>}
+      <div className={styles.missionList}>
         {missions?.board?.map((mission) => {
           const check = validateAcceptMission(mission);
           const passengerJob =
             mission.type === 'passenger' ? requirePassengerJob(mission) : null;
           return (
-            <div key={mission.id} className="mission-card">
+            <div key={mission.id} className={styles.missionCard}>
               <h3>
                 {mission.title}
                 {mission.priority && (
-                  <span className="priority-badge">PRIORITY</span>
+                  <span className={styles.priorityBadge}>PRIORITY</span>
                 )}
               </h3>
               <p>{mission.description}</p>
               {routeIndicators[mission.id] && (
-                <div className="mission-route-info">
+                <div className={styles.missionRouteInfo}>
                   {formatRouteIndicator(routeIndicators[mission.id])}
                 </div>
               )}
-              <div className="mission-details">
+              <div className={styles.missionDetails}>
                 {passengerJob ? (
                   <>
-                    <div className="portrait-row">
+                    <div className={portraitStyles.portraitRow}>
                       <Portrait
                         src={getPortraitUrl(
                           'narrative',
                           `passenger_${passengerJob.passenger.type}`
                         )}
-                        className="portrait-thumb"
+                        className={portraitStyles.portraitThumb}
                       />
                       <div>
-                        <div className="passenger-type">
+                        <div>
                           {capitalizeFirst(passengerJob.passenger.type)}
                         </div>
-                        <div className="passenger-dialogue">
+                        <div>
                           &ldquo;{passengerJob.passenger.dialogue}&rdquo;
                         </div>
                       </div>
@@ -149,7 +156,9 @@ export function MissionBoardPanel({ onClose }) {
                         .replace(/\b\w/g, (c) => c.toUpperCase())}
                     </div>
                     {mission.missionCargo.isIllegal && (
-                      <div className="illegal-warning">Discreet Delivery</div>
+                      <div className={styles.illegalWarning}>
+                        Discreet Delivery
+                      </div>
                     )}
                   </>
                 ) : mission.requirements?.cargo ? (
@@ -167,19 +176,23 @@ export function MissionBoardPanel({ onClose }) {
                   );
                   return warning ? (
                     <div
-                      className={`feasibility-warning feasibility-${warning.level}`}
+                      className={`${styles.feasibilityWarning} ${styles[`feasibility-${warning.level}`]}`}
                     >
                       {warning.text}
                     </div>
                   ) : null;
                 })()}
-                <div className={mission.saturated ? 'reward-saturated' : ''}>
+                <div
+                  className={
+                    mission.saturated ? styles.rewardSaturated : undefined
+                  }
+                >
                   Reward:{' '}
                   {mission.rewards.credits !== undefined &&
                     formatCredits(mission.rewards.credits)}
                   {mission.saturated && (
                     <span
-                      className="saturation-hint"
+                      className={styles.saturationHint}
                       title="Haulers on this route are plentiful — reduced pay"
                       aria-label="Reduced pay: haulers on this route are plentiful"
                     >
@@ -190,16 +203,14 @@ export function MissionBoardPanel({ onClose }) {
                 </div>
               </div>
               <button
-                className="accept-btn"
+                className={styles.acceptBtn}
                 onClick={() => handleAccept(mission)}
                 disabled={!check.valid}
                 title={check.reason || ''}
               >
                 Accept
               </button>
-              {!check.valid && (
-                <div className="mission-disabled-reason">{check.reason}</div>
-              )}
+              {!check.valid && <div>{check.reason}</div>}
             </div>
           );
         })}
@@ -207,7 +218,7 @@ export function MissionBoardPanel({ onClose }) {
           <p>No contracts available. Check back tomorrow.</p>
         )}
       </div>
-      <button className="station-btn secondary" onClick={onClose}>
+      <button className={buttonStyles.stationBtn} onClick={onClose}>
         Back to Station
       </button>
     </div>

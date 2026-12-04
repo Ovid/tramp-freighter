@@ -33,6 +33,11 @@
   border: 1px solid var(--color-primary);
 }
 
+/* The row's gap already spaces it */
+:where(.portrait-row > .portrait-thumb) {
+  margin-right: 0;
+}
+
 /* Sits inline in a panel heading, beside the ship's name */
 :where(h2 > .portrait-thumb) {
   vertical-align: middle;

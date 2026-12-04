@@ -10,12 +10,17 @@ import { resolve } from 'path';
  */
 describe('Mission Board panel CSS', () => {
   it('should have a dedicated CSS file', () => {
-    const cssPath = resolve('css/panel/mission-board.css');
+    const cssPath = resolve(
+      'src/features/missions/MissionBoardPanel.module.css'
+    );
     expect(existsSync(cssPath)).toBe(true);
   });
 
   it('should have position and z-index for visibility', () => {
-    const css = readFileSync(resolve('css/panel/mission-board.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/features/missions/MissionBoardPanel.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(/position:\s*(absolute|fixed)/);
     expect(css).toMatch(/z-index/);
   });

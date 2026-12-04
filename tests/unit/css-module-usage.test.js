@@ -26,6 +26,10 @@ const DYNAMIC = {
     'moderate',
     'high',
   ],
+  'src/features/missions/MissionBoardPanel.module.css': [
+    'feasibility-tight',
+    'feasibility-impossible',
+  ],
   'src/features/info-broker/InfoBrokerPanel.module.css': [
     'stale',
     'very-stale',

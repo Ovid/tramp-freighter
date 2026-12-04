@@ -25,7 +25,6 @@ import '@css/panel/dev-admin.css';
 import '@css/panel/dialogue.css';
 import '@css/panel/instructions.css';
 import '@css/panel/portrait.css';
-import '@css/panel/mission-board.css';
 import '@css/panel/system-panel.css';
 import '@css/panel/trade.css';
 import '@css/panel/upgrades.css';
