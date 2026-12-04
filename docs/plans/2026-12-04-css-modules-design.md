@@ -39,7 +39,8 @@ Rejected:
 
 ## Architecture
 
-Only two global stylesheets remain, both loaded once from `src/main.jsx`:
+Only two global stylesheets remain. `src/main.jsx` imports `css/base.css`,
+which imports `css/variables.css`:
 
 - `css/variables.css`: design tokens (custom properties) only. Its element
   rules (`.close-btn`, the mobile full-screen rules for panel ids) move out.
