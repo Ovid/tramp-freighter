@@ -1189,3 +1189,16 @@ Possible fix: decide which look the stats should have, and set
 `.stat-label` and `.stat-value` in that module.
 
 Found during the CSS Modules migration (Achievements conversion).
+
+## Dev Admin control button rules also style the CustomSelect trigger
+
+`.dev-admin-control button` (lines 80-98 of
+`src/features/dev-admin/DevAdminPanel.module.css`) also matches the
+CustomSelect trigger rendered inside those controls. The trigger picks up
+4px 12px padding, a border-radius and a red hover background. The leak is the
+same on main. The `variant` prop was meant to close leaks like this.
+
+Possible fix: put a class on Dev Admin's own buttons and scope the rule to
+it, so the module stops styling CustomSelect markup (ADR 0011).
+
+Found by agentic-review on `ovid/css-fixes` (paad backlog id `88bbb1ce`).
