@@ -337,6 +337,8 @@
   border: 1px solid rgba(255, 170, 0, 0.3);
 }
 
+/* Orange like the section's border, so the hidden hold reads apart from
+   the regular one. It outranks .panel h3 by coming later in the file. */
 .hidden-cargo-section h3 {
   color: #ffaa00;
   border-bottom: none;
