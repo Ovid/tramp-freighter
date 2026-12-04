@@ -1139,3 +1139,14 @@ ones), and those would move to the root rule.
 
 Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
 of that migration to keep it a straight conversion.
+
+## Inspection encounter focus test flakes under full-suite load
+
+`tests/integration/app-non-pirate-encounters.integration.test.jsx`, "moves
+focus to the encounter dialog when the encounter starts" (Inspection
+encounter), failed once in a `make all` run: focus was still on
+`#main-content` instead of the dialog's close button. It passed alone three
+times and on the next full `make all`. Likely a `waitFor` timeout racing the
+focus effect when the suite is loaded.
+
+Found during the CSS Modules migration (Danger Warning conversion).

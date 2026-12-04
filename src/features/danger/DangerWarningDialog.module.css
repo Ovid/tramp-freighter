@@ -1,14 +1,17 @@
-/* Import CSS Variables */
-@import '../variables.css';
+/* The danger panels used to share global class names, so this dialog
+   showed Customs Inspection's .risk-label and .risk-value rules. Those
+   merged values are copied here, so it looks the same without them. */
 
-/* Panel-specific overrides only — base from .panel-base */
-#danger-warning-dialog {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-medium);
   border-color: var(--color-secondary);
   z-index: var(--z-modal);
+  /* Keeps the modal layer when full-screen on phones */
+  --z-fullscreen-mobile: var(--z-modal);
 }
 
-#danger-warning-dialog h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-secondary);
   font-size: var(--font-size-title);
@@ -16,7 +19,7 @@
   text-shadow: var(--shadow-text-secondary);
 }
 
-#danger-warning-dialog h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
@@ -24,17 +27,18 @@
   padding-bottom: 5px;
 }
 
-#danger-warning-dialog h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-white);
   font-size: var(--font-size-large);
 }
 
-#danger-warning-dialog .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-secondary);
 }
 
-#danger-warning-dialog .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -52,7 +56,6 @@
   padding: var(--section-padding);
 }
 
-/* Destination Info Section */
 .destination-info {
   background-color: rgba(255, 170, 0, 0.1);
   border-color: rgba(255, 170, 0, 0.4);
@@ -121,15 +124,9 @@
   border-radius: 3px;
 }
 
-/* Risk Assessment Section */
 .risk-assessment {
   background-color: rgba(255, 107, 107, 0.05);
   border-color: rgba(255, 107, 107, 0.2);
-}
-
-.risk-assessment h3 {
-  color: #ff6b6b;
-  border-bottom-color: rgba(255, 107, 107, 0.3);
 }
 
 .risk-grid {
@@ -154,17 +151,19 @@
 }
 
 .risk-label {
-  color: #ffffff;
+  color: #ff6b6b;
+  font-size: var(--font-size-small);
   font-weight: bold;
-  font-size: var(--font-size-medium);
+  text-transform: uppercase;
 }
 
 .risk-value {
-  font-weight: bold;
-  font-size: var(--font-size-xlarge);
   padding: 2px 6px;
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.5);
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
 }
 
 .risk-value.minimal {
@@ -192,7 +191,6 @@
   font-size: var(--font-size-normal);
 }
 
-/* Risk Factors */
 .risk-factors {
   margin-top: 15px;
   padding-top: 15px;
@@ -238,15 +236,9 @@
   font-size: var(--font-size-normal);
 }
 
-/* Safety Recommendations Section */
 .safety-recommendations {
   background-color: rgba(0, 255, 136, 0.05);
   border-color: rgba(0, 255, 136, 0.2);
-}
-
-.safety-recommendations h3 {
-  color: #00ff88;
-  border-bottom-color: rgba(0, 255, 136, 0.3);
 }
 
 .recommendations-list {
@@ -287,7 +279,6 @@
   font-size: var(--font-size-medium);
 }
 
-/* Action Buttons */
 .warning-actions {
   display: flex;
   flex-direction: column;
@@ -295,14 +286,6 @@
   gap: 15px;
   padding-top: 15px;
   border-top: 1px solid rgba(255, 170, 0, 0.3);
-}
-
-.confirmation-text {
-  color: #ff6b6b;
-  font-weight: bold;
-  text-align: center;
-  font-size: var(--font-size-xlarge);
-  margin-bottom: 10px;
 }
 
 .warning-actions .warning-btn {
@@ -329,18 +312,6 @@
   box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
 }
 
-.warning-btn.danger {
-  background-color: #ff6b6b;
-  color: #ffffff;
-  border-color: #ff6b6b;
-}
-
-.warning-btn.danger:hover {
-  background-color: #ff5252;
-  border-color: #ff5252;
-  box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
-}
-
 .warning-btn.secondary {
   background-color: transparent;
   color: #ffffff;
@@ -352,9 +323,8 @@
   border-color: #cccccc;
 }
 
-/* Responsive Design */
 @media (max-width: 900px) {
-  #danger-warning-dialog {
+  .panel {
     width: 90vw;
     max-width: 600px;
   }
@@ -365,8 +335,8 @@
 }
 
 @media (max-width: 600px) {
-  /* The tablet rule's id-level 90vw would otherwise beat .panel-base */
-  #danger-warning-dialog {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
     width: 100%;
     max-width: none;
   }

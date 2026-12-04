@@ -1,0 +1,16 @@
+/* Shared modal looks. Zero specificity (:where) so a component's own
+   module always overrides them: Vite emits a composes: dependency after the
+   module that composes it, so source order can't be relied on. */
+
+:where(.modal-overlay) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+}

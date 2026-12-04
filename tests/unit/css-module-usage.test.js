@@ -6,6 +6,15 @@ import { describe, expect, it } from 'vitest';
 // path; value: the kebab-case class names that lookup can produce.
 /** @type {Record<string, string[]>} */
 const DYNAMIC = {
+  'src/features/danger/DangerWarningDialog.module.css': [
+    'safe',
+    'contested',
+    'dangerous',
+    'minimal',
+    'low',
+    'moderate',
+    'high',
+  ],
   'src/features/danger/MechanicalFailurePanel.module.css': [
     'minor',
     'moderate',
