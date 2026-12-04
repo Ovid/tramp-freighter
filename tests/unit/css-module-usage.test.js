@@ -16,6 +16,18 @@ const DYNAMIC = {
     'fair',
     'poor',
   ],
+  'src/features/danger/OutcomePanel.module.css': [
+    'very-good',
+    'good',
+    'neutral',
+    'bad',
+    'very-bad',
+    'trusted',
+    'friendly',
+    'warm',
+    'cold',
+    'hostile',
+  ],
 };
 
 const ALIASES = [

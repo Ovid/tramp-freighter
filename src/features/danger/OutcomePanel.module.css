@@ -1,30 +1,13 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
-/* Outcome Panel Styling */
-#outcome-panel {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Outcome Panel Styling. Not full-screen on phones: its old id rule
+   outranked the shared full-screen rule, and this keeps that look. */
+.panel {
+  composes: panel-base from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
-  max-height: var(--panel-max-height);
-  padding: var(--panel-padding);
-  background-color: var(--bg-panel);
-  border: var(--panel-border-width) solid var(--color-secondary);
-  border-radius: var(--panel-border-radius);
-  color: var(--color-white);
-  font-size: var(--font-size-large);
-  display: none;
+  border-color: var(--color-secondary);
   z-index: var(--z-modal);
-  overflow-y: auto;
 }
 
-#outcome-panel.visible {
-  display: block;
-}
-
-#outcome-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-secondary);
   font-size: var(--font-size-title);
@@ -32,7 +15,7 @@
   text-shadow: var(--shadow-text-secondary);
 }
 
-#outcome-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
@@ -40,34 +23,25 @@
   padding-bottom: 5px;
 }
 
-#outcome-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-white);
   font-size: var(--font-size-large);
 }
 
-#outcome-panel h5 {
+.panel h5 {
   margin-bottom: var(--grid-gap-small);
   color: rgba(255, 255, 255, 0.8);
   font-size: var(--font-size-medium);
   font-weight: bold;
 }
 
-#outcome-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-secondary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#outcome-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -164,34 +138,10 @@
 }
 
 /* Unscoped, so the pirate and combat panels pick these up too */
-.modifiers-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.modifier-item {
-  padding: 12px;
-  background-color: rgba(0, 0, 0, 0.3);
-  border-radius: 5px;
-  border: 1px solid var(--border-medium);
-}
-
-.modifier-name {
-  color: #ffffff;
-  font-weight: bold;
-  font-size: var(--font-size-large);
-}
-
 /* Consequences Section */
 .consequences-section {
   background-color: rgba(255, 107, 107, 0.05);
   border-color: rgba(255, 107, 107, 0.2);
-}
-
-.consequences-section h3 {
-  color: #ff6b6b;
-  border-bottom-color: rgba(255, 107, 107, 0.3);
 }
 
 .consequences-grid {
@@ -208,9 +158,6 @@
 }
 
 .consequence-category h4 {
-  margin-bottom: 12px;
-  color: #ffffff;
-  font-size: var(--font-size-large);
   font-weight: bold;
   text-transform: uppercase;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
@@ -307,53 +254,53 @@
 }
 
 /* Karma and Reputation Value Colors (scoped to outcome panel) */
-#outcome-panel .very-good {
+.very-good {
   color: #00ff88;
   border: 1px solid #00ff88;
 }
 
-#outcome-panel .good {
+.good {
   color: #88ff00;
   border: 1px solid #88ff00;
 }
 
-#outcome-panel .neutral {
+.neutral {
   color: var(--rep-neutral);
   border: 1px solid var(--rep-neutral);
 }
 
-#outcome-panel .bad {
+.bad {
   color: #ffaa00;
   border: 1px solid #ffaa00;
 }
 
-#outcome-panel .very-bad {
+.very-bad {
   color: #ff6b6b;
   border: 1px solid #ff6b6b;
 }
 
 /* Reputation Tier Colors (scoped to outcome panel) */
-#outcome-panel .trusted {
+.trusted {
   color: var(--rep-trusted);
   border: 1px solid var(--rep-trusted);
 }
 
-#outcome-panel .friendly {
+.friendly {
   color: var(--rep-friendly);
   border: 1px solid var(--rep-friendly);
 }
 
-#outcome-panel .warm {
+.warm {
   color: var(--rep-warm);
   border: 1px solid var(--rep-warm);
 }
 
-#outcome-panel .cold {
+.cold {
   color: var(--rep-cold);
   border: 1px solid var(--rep-cold);
 }
 
-#outcome-panel .hostile {
+.hostile {
   color: var(--rep-hostile);
   border: 1px solid var(--rep-hostile);
 }
@@ -362,11 +309,6 @@
 .additional-effects {
   background-color: rgba(102, 204, 255, 0.05);
   border-color: rgba(102, 204, 255, 0.2);
-}
-
-.additional-effects h3 {
-  color: var(--color-info-accent);
-  border-bottom-color: rgba(102, 204, 255, 0.3);
 }
 
 .effects-list {
@@ -445,7 +387,7 @@
 
 /* Responsive Design */
 @media (max-width: 900px) {
-  #outcome-panel {
+  .panel {
     width: 90vw;
     max-width: 800px;
   }
@@ -456,10 +398,12 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #outcome-panel {
+  /* Undo the 900px cap above. The height is all this panel ever took
+     from the shared full-screen rule; its own rule outranked the rest. */
+  .panel {
     width: 100%;
     max-width: none;
+    height: calc(100% - var(--mobile-hud-height, 0px));
   }
 
   .result-header {

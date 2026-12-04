@@ -4,6 +4,8 @@ import { EVENT_NAMES, FACTION_CONFIG } from '@game/constants.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import panelStyles from '@components/styles/panel.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import {
   getPiratePortraitUrl,
@@ -11,6 +13,8 @@ import {
 } from '@features/portraits/portrait-url.js';
 
 import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
+
+import styles from './OutcomePanel.module.css';
 
 /**
  * OutcomePanel - React component for displaying encounter outcomes
@@ -67,43 +71,43 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   return (
     <div
       id="outcome-panel"
-      className="panel-base visible"
+      className={`${styles.panel} ${panelStyles.visible}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="outcome-panel-title"
     >
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2 id="outcome-panel-title">Encounter Outcome</h2>
 
-      <div className="outcome-content">
+      <div className={styles.outcomeContent}>
         {/* Outcome Summary Section */}
-        <div className="outcome-section outcome-summary">
+        <div className={`${styles.outcomeSection} ${styles.outcomeSummary}`}>
           <h3>Result</h3>
-          <div className="portrait-row">
+          <div className={portraitStyles.portraitRow}>
             {portraitSrc && <Portrait src={portraitSrc} />}
-            <div className="outcome-result">
-              <div className="result-header">
-                <span className="encounter-type">
+            <div className={styles.outcomeResult}>
+              <div className={styles.resultHeader}>
+                <span className={styles.encounterType}>
                   {formatEncounterType(outcomeAnalysis.encounterType)}
                 </span>
                 <span
-                  className={`result-status ${outcomeAnalysis.success ? 'success' : 'failure'}`}
+                  className={`${styles.resultStatus} ${outcomeAnalysis.success ? styles.success : styles.failure}`}
                 >
                   {outcomeAnalysis.success ? 'Success' : 'Failure'}
                 </span>
               </div>
               {/* The ship's luck undid the failure; the player chose nothing */}
               {outcomeAnalysis.choiceMade !== 'lucky' && (
-                <div className="choice-made">
-                  <span className="choice-label">Your Choice:</span>
-                  <span className="choice-value">
+                <div className={styles.choiceMade}>
+                  <span className={styles.choiceLabel}>Your Choice:</span>
+                  <span className={styles.choiceValue}>
                     {formatChoiceName(outcomeAnalysis.choiceMade)}
                   </span>
                 </div>
               )}
-              <div className="outcome-explanation">
+              <div className={styles.outcomeExplanation}>
                 {outcomeAnalysis.explanation}
               </div>
             </div>
@@ -114,22 +118,24 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
         {(Object.keys(outcomeAnalysis.resourceChanges).length > 0 ||
           outcomeAnalysis.karmaChanges.length > 0 ||
           outcomeAnalysis.reputationChanges.length > 0) && (
-          <div className="outcome-section consequences-section">
+          <div
+            className={`${styles.outcomeSection} ${styles.consequencesSection}`}
+          >
             <h3>Consequences</h3>
-            <div className="consequences-grid">
+            <div className={styles.consequencesGrid}>
               {/* Resource Changes */}
               {Object.keys(outcomeAnalysis.resourceChanges).length > 0 && (
-                <div className="consequence-category resource-changes">
+                <div className={styles.consequenceCategory}>
                   <h4>Ship & Resources</h4>
-                  <div className="changes-list">
+                  <div className={styles.changesList}>
                     {Object.entries(outcomeAnalysis.resourceChanges).map(
                       ([resource, change]) => (
-                        <div key={resource} className="change-item">
-                          <span className="change-label">
+                        <div key={resource} className={styles.changeItem}>
+                          <span className={styles.changeLabel}>
                             {formatResourceName(resource)}:
                           </span>
                           <span
-                            className={`change-value ${isGain(resource, change) ? 'positive' : 'negative'}`}
+                            className={`${styles.changeValue} ${isGain(resource, change) ? styles.positive : styles.negative}`}
                           >
                             {formatResourceChange(resource, change)}
                           </span>
@@ -142,24 +148,33 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 
               {/* Karma Changes */}
               {outcomeAnalysis.karmaChanges.length > 0 && (
-                <div className="consequence-category karma-changes">
+                <div className={styles.consequenceCategory}>
                   <h4>Moral Standing</h4>
-                  <div className="changes-list">
+                  <div className={styles.changesList}>
                     {outcomeAnalysis.karmaChanges.map((change, index) => (
-                      <div key={index} className="change-item karma">
-                        <span className="change-label">Karma:</span>
+                      <div
+                        key={index}
+                        className={`${styles.changeItem} ${styles.karma}`}
+                      >
+                        <span className={styles.changeLabel}>Karma:</span>
                         <span
-                          className={`change-value ${change.amount >= 0 ? 'positive' : 'negative'}`}
+                          className={`${styles.changeValue} ${change.amount >= 0 ? styles.positive : styles.negative}`}
                         >
                           {change.amount >= 0 ? '+' : ''}
                           {change.amount}
                         </span>
-                        <span className="change-reason">({change.reason})</span>
+                        <span className={styles.changeReason}>
+                          ({change.reason})
+                        </span>
                       </div>
                     ))}
-                    <div className="current-karma">
-                      <span className="current-label">Current Karma:</span>
-                      <span className={`current-value ${getKarmaClass(karma)}`}>
+                    <div className={styles.currentKarma}>
+                      <span className={styles.currentLabel}>
+                        Current Karma:
+                      </span>
+                      <span
+                        className={`${styles.currentValue} ${styles[getKarmaClass(karma)]}`}
+                      >
                         {karma}
                       </span>
                     </div>
@@ -169,35 +184,40 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 
               {/* Reputation Changes */}
               {outcomeAnalysis.reputationChanges.length > 0 && (
-                <div className="consequence-category reputation-changes">
+                <div className={styles.consequenceCategory}>
                   <h4>Faction Standing</h4>
-                  <div className="changes-list">
+                  <div className={styles.changesList}>
                     {outcomeAnalysis.reputationChanges.map((change, index) => (
-                      <div key={index} className="change-item reputation">
-                        <span className="change-label">
+                      <div
+                        key={index}
+                        className={`${styles.changeItem} ${styles.reputation}`}
+                      >
+                        <span className={styles.changeLabel}>
                           {formatFactionName(change.faction)}:
                         </span>
                         <span
-                          className={`change-value ${change.amount >= 0 ? 'positive' : 'negative'}`}
+                          className={`${styles.changeValue} ${change.amount >= 0 ? styles.positive : styles.negative}`}
                         >
                           {change.amount >= 0 ? '+' : ''}
                           {change.amount}
                         </span>
-                        <span className="change-reason">({change.reason})</span>
+                        <span className={styles.changeReason}>
+                          ({change.reason})
+                        </span>
                       </div>
                     ))}
                     {/* Current Faction Standings */}
-                    <div className="current-standings">
+                    <div className={styles.currentStandings}>
                       <h5>Current Standing:</h5>
                       {FACTION_CONFIG.FACTIONS.map((faction) => (
-                        <div key={faction} className="current-standing">
-                          <span className="faction-name">
+                        <div key={faction} className={styles.currentStanding}>
+                          <span className={styles.factionName}>
                             {formatFactionName(faction)}:
                           </span>
                           <span
-                            className={`faction-value ${getReputationClass(
-                              factions[faction]
-                            )}`}
+                            className={`${styles.factionValue} ${
+                              styles[getReputationClass(factions[faction])]
+                            }`}
                           >
                             {factions[faction] ?? 0}
                           </span>
@@ -213,16 +233,18 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 
         {/* Additional Consequences */}
         {outcomeAnalysis.consequences.additionalEffects && (
-          <div className="outcome-section additional-effects">
+          <div
+            className={`${styles.outcomeSection} ${styles.additionalEffects}`}
+          >
             <h3>Additional Effects</h3>
-            <div className="effects-list">
+            <div className={styles.effectsList}>
               {outcomeAnalysis.consequences.additionalEffects.map(
                 (effect, index) => (
-                  <div key={index} className="effect-item">
-                    <span className="effect-icon" aria-hidden="true">
+                  <div key={index} className={styles.effectItem}>
+                    <span className={styles.effectIcon} aria-hidden="true">
                       •
                     </span>
-                    <span className="effect-text">{effect}</span>
+                    <span className={styles.effectText}>{effect}</span>
                   </div>
                 )
               )}
@@ -231,12 +253,18 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
         )}
 
         {/* Action Buttons */}
-        <div className="outcome-actions">
-          <button className="outcome-btn primary" onClick={handleContinue}>
+        <div className={styles.outcomeActions}>
+          <button
+            className={`${styles.outcomeBtn} ${styles.primary}`}
+            onClick={handleContinue}
+          >
             Continue
           </button>
           {onClose && (
-            <button className="outcome-btn secondary" onClick={onClose}>
+            <button
+              className={`${styles.outcomeBtn} ${styles.secondary}`}
+              onClick={onClose}
+            >
               Close
             </button>
           )}

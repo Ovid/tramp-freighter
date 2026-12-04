@@ -19,8 +19,8 @@ describe('labels keep their distance from their values', () => {
 
   // As a shrinking flex item, "Authorities:" collapsed under its "+3" badge.
   it('outcome change labels do not shrink', () => {
-    expect(rule('css/panel/outcome.css', '.change-label')).toMatch(
-      /flex-shrink:\s*0;/
-    );
+    expect(
+      rule('src/features/danger/OutcomePanel.module.css', '.change-label')
+    ).toMatch(/flex-shrink:\s*0;/);
   });
 });
