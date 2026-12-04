@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { CREDITS_CONFIG, MS_PER_SECOND } from '@game/constants.js';
 
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { buildCastList, CREDITS_SECTIONS } from './credits-data.js';
 
-import './endgame.css';
+import styles from './EndCredits.module.css';
 
 /**
  * @param {Object} props
@@ -115,17 +116,17 @@ export function EndCredits({ onCreditsComplete }) {
     switch (section.type) {
       case 'title':
         return (
-          <div key={idx} className="credits-section credits-title">
+          <div key={idx} className={styles.creditsTitle}>
             {section.lines.map((line, i) => (
               <h1 key={i}>{line}</h1>
             ))}
           </div>
         );
       case 'separator':
-        return <div key={idx} className="credits-separator" />;
+        return <div key={idx} className={styles.creditsSeparator} />;
       case 'heading':
         return (
-          <div key={idx} className="credits-section credits-heading">
+          <div key={idx} className={styles.creditsHeading}>
             {section.lines.map((line, i) => (
               <div key={i}>{line}</div>
             ))}
@@ -133,26 +134,26 @@ export function EndCredits({ onCreditsComplete }) {
         );
       case 'role':
         return (
-          <div key={idx} className="credits-section credits-role">
-            <div className="credits-role-title">{section.lines[0]}</div>
-            <div className="credits-role-name">{section.lines[1]}</div>
+          <div key={idx} className={styles.creditsRole}>
+            <div className={styles.creditsRoleTitle}>{section.lines[0]}</div>
+            <div className={styles.creditsRoleName}>{section.lines[1]}</div>
           </div>
         );
       case 'credit-pair':
         return (
-          <div key={idx} className="credits-section credits-cast">
+          <div key={idx} className={styles.creditsCast}>
             {section.pairs.map(([label, value]) => (
-              <div key={label} className="credits-cast-row">
-                <span className="credits-cast-name">{label}</span>
-                <span className="credits-cast-dots" />
-                <span className="credits-cast-role">{value}</span>
+              <div key={label} className={styles.creditsCastRow}>
+                <span className={styles.creditsCastName}>{label}</span>
+                <span className={styles.creditsCastDots} />
+                <span className={styles.creditsCastRole}>{value}</span>
               </div>
             ))}
           </div>
         );
       case 'thankyou':
         return (
-          <div key={idx} className="credits-section credits-thankyou">
+          <div key={idx} className={styles.creditsThankyou}>
             {section.lines.map((line, i) => (
               <div key={i}>{line}</div>
             ))}
@@ -160,7 +161,7 @@ export function EndCredits({ onCreditsComplete }) {
         );
       case 'quote':
         return (
-          <div key={idx} className="credits-section credits-quote">
+          <div key={idx} className={styles.creditsQuote}>
             {section.lines.map((line, i) => (
               <div key={i}>{line}</div>
             ))}
@@ -168,7 +169,7 @@ export function EndCredits({ onCreditsComplete }) {
         );
       default:
         return (
-          <div key={idx} className="credits-section credits-body">
+          <div key={idx} className={styles.creditsBody}>
             {section.lines.map((line, i) => (
               <div key={i}>{line}</div>
             ))}
@@ -185,27 +186,30 @@ export function EndCredits({ onCreditsComplete }) {
   const afterCast = CREDITS_SECTIONS.slice(castHeadingIdx + 1);
 
   return (
-    <div id="end-credits">
-      <div className="credits-center">
-        <div className="credits-scroll" ref={scrollRef}>
+    <div id="end-credits" className={styles.endCredits}>
+      <div className={styles.creditsCenter}>
+        <div className={styles.creditsScroll} ref={scrollRef}>
           {beforeCast.map(renderSection)}
 
-          <div className="credits-section credits-cast">
+          <div className={styles.creditsCast}>
             {cast.map((npc) => (
-              <div key={npc.id} className="credits-cast-row">
+              <div key={npc.id} className={styles.creditsCastRow}>
                 <Portrait
                   src={getPortraitUrl('npc', npc.id)}
-                  className="portrait-thumb"
+                  className={portraitStyles.portraitThumb}
                 />
-                <span className="credits-cast-name">{npc.name}</span>
-                <span className="credits-cast-dots" />
-                <span className="credits-cast-role">{npc.role}</span>
+                <span className={styles.creditsCastName}>{npc.name}</span>
+                <span className={styles.creditsCastDots} />
+                <span className={styles.creditsCastRole}>{npc.role}</span>
               </div>
             ))}
-            <div className="credits-cast-ship">
-              <Portrait src={getPortraitUrl('ship', 'tanaka_mk3')} />
+            <div className={styles.creditsCastShip}>
+              <Portrait
+                src={getPortraitUrl('ship', 'tanaka_mk3')}
+                className={styles.shipPortrait}
+              />
               <div>And introducing</div>
-              <div className="credits-ship-name">{shipName}</div>
+              <div className={styles.creditsShipName}>{shipName}</div>
               <div>as itself</div>
             </div>
           </div>
@@ -217,16 +221,16 @@ export function EndCredits({ onCreditsComplete }) {
       </div>
 
       {!scrollFinished && (
-        <div className="credits-controls">
+        <div className={styles.creditsControls}>
           <button
-            className="credits-pause-btn"
+            className={styles.creditsPauseBtn}
             onClick={handleTogglePause}
             aria-label={paused ? 'Play credits' : 'Pause credits'}
           >
             {paused ? 'Play' : 'Pause'}
           </button>
           <button
-            className="credits-skip-btn"
+            className={styles.creditsSkipBtn}
             onClick={handleSkip}
             aria-label="Skip credits"
           >
