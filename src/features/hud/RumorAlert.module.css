@@ -1,0 +1,16 @@
+.rumor-alert {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-danger);
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border-danger);
+  padding: 8px 16px;
+  font-size: var(--font-size-small);
+  font-family: var(--font-family-mono);
+  z-index: var(--z-modal);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
