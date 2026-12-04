@@ -23,6 +23,11 @@ with differing definitions. Design:
 - No module styles another component's markup. A parent's override of a
   child's internals becomes a variant in the child's module, selected by a
   prop.
+- A markup-only helper can take its caller's module as a `styles` prop
+  (`src/features/danger/OptionCard.jsx`, shared by five encounter panels), so
+  each panel keeps its own look without a shared module. The usage guard
+  follows `styles={name}` into the helper and counts its `styles.key` reads
+  against the caller's module.
 - CSS doesn't style by id. Panels keep their ids for ARIA and tests.
 - JS never selects elements by class name. Runtime lookups use `data-*`
   attributes or ids, because production hashes module class names.
