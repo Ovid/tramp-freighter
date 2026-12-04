@@ -7,6 +7,8 @@
   width: var(--panel-width-large);
   border-color: var(--color-danger);
   z-index: var(--z-modal);
+  /* Keeps the modal layer when full-screen on phones */
+  --z-fullscreen-mobile: var(--z-modal);
 }
 
 .panel h2 {
@@ -420,12 +422,6 @@
   .panel {
     width: 100%;
     max-width: none;
-  }
-
-  /* Doubled to beat the full-screen rule: the panel kept its modal layer
-     on phones when an id rule set it. */
-  .panel.panel {
-    z-index: var(--z-modal);
   }
 
   .encounter-actions {

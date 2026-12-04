@@ -95,6 +95,10 @@
   /* Mobile z-index scale (used for mobile layout stacking order) */
   --z-camera-toolbar: 10;
   --z-panel-fullscreen: 20;
+  /* What .fullscreen-mobile uses. A modal panel sets it to --z-modal on
+     itself: a doubled selector would tie with that rule and lose on load
+     order. */
+  --z-fullscreen-mobile: var(--z-panel-fullscreen);
   --z-hud-collapsed: 30;
   --z-hud-expanded: 40;
 
