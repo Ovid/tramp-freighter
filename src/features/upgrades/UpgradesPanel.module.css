@@ -1,20 +1,18 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Panel-specific overrides only — base from .panel-base */
-#upgrades-panel {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-primary);
 }
 
-#upgrades-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
 
-#upgrades-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xxlarge);
@@ -22,11 +20,12 @@
   padding-bottom: var(--grid-gap-small);
 }
 
-#upgrades-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
 }
 
-#upgrades-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -42,17 +41,6 @@
   margin-bottom: var(--section-gap);
   text-align: center;
   font-size: var(--font-size-xxlarge);
-}
-
-.upgrades-credits .credits-label {
-  color: #aaaaaa;
-  margin-right: 10px;
-}
-
-.upgrades-credits .credits-value {
-  color: var(--color-primary);
-  font-weight: bold;
-  font-size: var(--font-size-title);
 }
 
 .upgrades-section {
@@ -236,9 +224,13 @@
   padding: 12px;
 }
 
+/* The cost rows used to pick up Refuel's cost-row, cost-label and
+   cost-value rules too; their surviving declarations are copied in, so the
+   rows look the same. */
 .upgrade-cost-display .cost-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 6px 0;
   color: #cccccc;
 }
@@ -252,11 +244,14 @@
 
 .upgrade-cost-display .cost-label {
   color: #aaaaaa;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
 }
 
 .upgrade-cost-display .cost-value {
   color: #00ff88;
   font-weight: bold;
+  font-size: var(--font-size-xxlarge);
 }
 
 .upgrade-warning {
