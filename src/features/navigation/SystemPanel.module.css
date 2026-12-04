@@ -1,9 +1,46 @@
-/* Import CSS Variables */
-@import '../variables.css';
+/* System Event Info Styles */
+
+.system-event-info {
+  margin: var(--section-padding) 0;
+  padding: var(--grid-gap-medium);
+  background: rgba(100, 150, 255, 0.15);
+  border: var(--section-border-width) solid rgba(100, 150, 255, 0.4);
+  border-radius: 4px;
+}
+
+.event-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--grid-gap-small);
+  margin-bottom: var(--grid-gap-small);
+}
+
+.event-name {
+  font-weight: bold;
+  color: #88ccff;
+  font-size: var(--font-size-large);
+}
+
+.event-description {
+  font-size: var(--font-size-small);
+  color: #aaccee;
+  line-height: 1.4;
+}
+
+.destination-event {
+  margin: var(--grid-gap-small) 0 0 0;
+}
+
+.event-time-remaining {
+  font-size: var(--font-size-small);
+  color: #ffcc66;
+  margin-top: var(--grid-gap-small);
+}
 
 /* System Panel Styles - Unified panel for system info and jump info */
 
 .system-panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 20px;
   right: 20px;
@@ -40,7 +77,8 @@
   margin: 0;
 }
 
-.system-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   position: static;
   background: none;
   border: none;
@@ -58,7 +96,7 @@
   justify-content: center;
 }
 
-.system-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -163,16 +201,11 @@
   line-height: 1.4;
 }
 
-/* Connected Systems - override hud.css max-height/overflow so entire panel scrolls */
-.system-panel .connected-systems {
+/* Connected Systems */
+.connected-systems {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: none;
-  overflow-y: visible;
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
 }
 
 .no-connections {
@@ -240,15 +273,14 @@
   color: #ff4444; /* Red for dangerous */
 }
 
-/* Validation Message */
-.system-panel .validation-message {
+/* Why the jump can't happen: the shared error message, in this panel's
+   own red and spacing */
+.jump-error {
+  composes: validation-message error from '../../components/styles/validation.module.css';
   margin: 10px 0;
   padding: 10px;
   border-radius: 5px;
   font-size: var(--font-size-medium);
-}
-
-.system-panel .validation-message.error {
   background-color: rgba(255, 0, 0, 0.2);
   border: 1px solid #ff0000;
   color: #ff6666;
@@ -290,4 +322,30 @@
 .connection-item .event-description,
 .connection-item .event-time-remaining {
   display: block;
+}
+
+.modal-btn {
+  display: block;
+  width: 100%;
+  margin-top: var(--section-padding);
+  padding: var(--button-padding);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-large);
+  font-weight: bold;
+  background-color: transparent;
+  color: var(--color-danger);
+  border: var(--button-border-width) solid var(--border-danger);
+  border-radius: var(--button-border-radius);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.modal-btn:hover {
+  background-color: rgba(255, 107, 107, 0.15);
+  box-shadow: var(--shadow-glow-danger);
+}
+
+.modal-btn:focus {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
 }

@@ -1065,6 +1065,8 @@ const PANEL_MODULES = {
   shipStatus: 'src/features/ship-status/ShipStatusPanel.module.css',
   // Likewise .dialogue-panel, in Task 4.14
   dialogue: 'src/features/dialogue/DialoguePanel.module.css',
+  // Likewise .system-panel, in Task 4.15
+  systemPanel: 'src/features/navigation/SystemPanel.module.css',
   // …one entry per panel the old test listed
 };
 it.each(Object.entries(PANEL_MODULES))('%s goes full-screen on phones', (_, path) => {

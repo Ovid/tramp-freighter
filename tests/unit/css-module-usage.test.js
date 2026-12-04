@@ -26,6 +26,11 @@ const DYNAMIC = {
     'moderate',
     'high',
   ],
+  'src/features/navigation/SystemPanel.module.css': [
+    'danger-safe',
+    'danger-contested',
+    'danger-dangerous',
+  ],
   'src/features/dialogue/DialoguePanel.module.css': [
     'tier-hostile',
     'tier-cold',

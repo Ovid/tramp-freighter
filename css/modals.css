@@ -301,32 +301,6 @@
   font-style: italic;
 }
 
-.modal-btn {
-  display: block;
-  width: 100%;
-  margin-top: var(--section-padding);
-  padding: var(--button-padding);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-large);
-  font-weight: bold;
-  background-color: transparent;
-  color: var(--color-danger);
-  border: var(--button-border-width) solid var(--border-danger);
-  border-radius: var(--button-border-radius);
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.modal-btn:hover {
-  background-color: rgba(255, 107, 107, 0.15);
-  box-shadow: var(--shadow-glow-danger);
-}
-
-.modal-btn:focus {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
-}
-
 /* Mobile modal styles — breakpoint: 600px matches --breakpoint-mobile */
 @media (max-width: 600px) {
   .modal-dialog {

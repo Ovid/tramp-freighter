@@ -15,10 +15,12 @@ import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
-import validationStyles from '@components/styles/validation.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './SystemPanel.module.css';
 
 /**
  * Lists every star in a multi-star system; renders nothing for a lone star.
@@ -31,9 +33,9 @@ function SystemStars({ star, starData }) {
   const companions = getCompanions(starData, star.id);
   if (companions.length === 0) return null;
   return (
-    <div className="system-property system-stars">
-      <span className="label">Stars:</span>
-      <ul className="value" role="list">
+    <div className={`${styles.systemProperty} ${styles.systemStars}`}>
+      <span className={styles.label}>Stars:</span>
+      <ul className={styles.value} role="list">
         {[star, ...companions].map((s) => (
           <li
             key={s.id}
@@ -206,7 +208,7 @@ export function SystemPanel({
           <p>{validation.reason}</p>
           <p>Dock at a station for repairs before attempting a jump.</p>
           <button
-            className="modal-btn"
+            className={styles.modalBtn}
             onClick={() => setShowCriticalDamageModal(false)}
           >
             Understood
@@ -216,7 +218,7 @@ export function SystemPanel({
       {/* Escape from any control inside closes the panel, like other panels */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <section
-        className="system-panel"
+        className={styles.systemPanel}
         data-panel
         aria-labelledby={headingId}
         onKeyDown={(e) => {
@@ -225,12 +227,12 @@ export function SystemPanel({
           if (e.key === 'Escape') onClose();
         }}
       >
-        <div className="system-panel-header">
+        <div className={styles.systemPanelHeader}>
           <h2 id={headingId} ref={headingRef} tabIndex={-1}>
             {viewingSystem.name}
           </h2>
           <button
-            className="close-btn"
+            className={styles.closeBtn}
             onClick={() => onClose()}
             aria-label={`Close ${viewingSystem.name} panel`}
           >
@@ -238,7 +240,7 @@ export function SystemPanel({
           </button>
         </div>
 
-        <div className="system-panel-content">
+        <div className={styles.systemPanelContent}>
           <SystemDetails
             system={viewingSystem}
             starData={starData}
@@ -270,40 +272,44 @@ export function SystemPanel({
  */
 function SystemDetails({ system, starData, dangerZone }) {
   return (
-    <div className="system-details">
+    <div className={styles.systemDetails}>
       <Portrait
         src={getPortraitUrl('star', system.type[0])}
-        className="scene-banner star-banner"
+        className={`${portraitStyles.sceneBanner} ${portraitStyles.starBanner}`}
       />
-      <div className="system-property">
-        <span className="label">Spectral Class:</span>
-        <span className="value">{`${system.type} (${starKind(system.type)})`}</span>
+      <div className={styles.systemProperty}>
+        <span className={styles.label}>Spectral Class:</span>
+        <span
+          className={styles.value}
+        >{`${system.type} (${starKind(system.type)})`}</span>
       </div>
       <SystemStars star={system} starData={starData} />
-      <div className="system-property">
-        <span className="label">Wormholes:</span>
-        <span className="value">{system.wh}</span>
+      <div className={styles.systemProperty}>
+        <span className={styles.label}>Wormholes:</span>
+        <span className={styles.value}>{system.wh}</span>
       </div>
-      <div className="system-property">
-        <span className="label">Distance from Sol:</span>
-        <span className="value">
+      <div className={styles.systemProperty}>
+        <span className={styles.label}>Distance from Sol:</span>
+        <span className={styles.value}>
           {calculateDistanceFromSol(system).toFixed(1)}{' '}
           <abbr title="light-years">LY</abbr>
         </span>
       </div>
-      <div className="system-property">
-        <span className="label">Security Level:</span>
-        <span className={`value danger-${dangerZone}`}>
+      <div className={styles.systemProperty}>
+        <span className={styles.label}>Security Level:</span>
+        <span className={`${styles.value} ${styles[`danger-${dangerZone}`]}`}>
           {dangerZone.charAt(0).toUpperCase() + dangerZone.slice(1)}
         </span>
       </div>
-      <div className="system-property">
-        <span className="label">Station:</span>
-        <span className="value">{system.st > 0 ? 'Available' : 'None'}</span>
+      <div className={styles.systemProperty}>
+        <span className={styles.label}>Station:</span>
+        <span className={styles.value}>
+          {system.st > 0 ? 'Available' : 'None'}
+        </span>
       </div>
-      <div className="system-property">
-        <span className="label">Network:</span>
-        <span className="value">
+      <div className={styles.systemProperty}>
+        <span className={styles.label}>Network:</span>
+        <span className={styles.value}>
           {system.r === 1
             ? 'On the wormhole network'
             : 'Off the wormhole network'}
@@ -322,25 +328,27 @@ function JumpSection({ validation, onJump }) {
   const errorId = useId();
   return (
     <>
-      <div className="system-divider"></div>
+      <div className={styles.systemDivider}></div>
 
       {/* Validation returns zero placeholders when unconnected; showing them reads as a free jump */}
       {validation.code !== 'no_connection' && (
-        <div className="jump-information">
-          <div className="jump-info-row">
-            <span className="label">Jump Distance:</span>
-            <span className="value">
+        <div className={styles.jumpInformation}>
+          <div className={styles.jumpInfoRow}>
+            <span className={styles.label}>Jump Distance:</span>
+            <span className={styles.value}>
               {validation.distance.toFixed(1)}{' '}
               <abbr title="light-years">LY</abbr>
             </span>
           </div>
-          <div className="jump-info-row">
-            <span className="label">Fuel Cost:</span>
-            <span className="value">{Math.round(validation.fuelCost)}%</span>
+          <div className={styles.jumpInfoRow}>
+            <span className={styles.label}>Fuel Cost:</span>
+            <span className={styles.value}>
+              {Math.round(validation.fuelCost)}%
+            </span>
           </div>
-          <div className="jump-info-row">
-            <span className="label">Jump Time:</span>
-            <span className="value">
+          <div className={styles.jumpInfoRow}>
+            <span className={styles.label}>Jump Time:</span>
+            <span className={styles.value}>
               {validation.jumpTime} day
               {validation.jumpTime !== 1 ? 's' : ''}
             </span>
@@ -349,17 +357,13 @@ function JumpSection({ validation, onJump }) {
       )}
 
       {!validation.valid && (
-        <div
-          id={errorId}
-          className={`${validationStyles.validationMessage} ${validationStyles.error}`}
-          role="alert"
-        >
+        <div id={errorId} className={styles.jumpError} role="alert">
           {validation.reason}
         </div>
       )}
 
       <button
-        className="jump-btn"
+        className={styles.jumpBtn}
         onClick={onJump}
         disabled={!validation.valid}
         aria-describedby={validation.valid ? undefined : errorId}
@@ -401,15 +405,15 @@ function ConnectedSystems({
     .sort((a, b) => a.distance - b.distance);
 
   return (
-    <div className="connected-systems">
-      <h3 id={`${idPrefix}-heading`} className="connections-heading">
+    <div className={styles.connectedSystems}>
+      <h3 id={`${idPrefix}-heading`} className={styles.connectionsHeading}>
         Wormhole Connections
       </h3>
       {connectedSystems.length === 0 ? (
-        <p className="no-connections">No wormhole connections</p>
+        <p className={styles.noConnections}>No wormhole connections</p>
       ) : (
         <ul
-          className="connections-list"
+          className={styles.connectionsList}
           aria-labelledby={`${idPrefix}-heading`}
         >
           {connectedSystems.map((system) => {
@@ -432,7 +436,7 @@ function ConnectedSystems({
             return (
               <li key={system.id}>
                 <button
-                  className="connection-item"
+                  className={styles.connectionItem}
                   aria-labelledby={`${ids}-name`}
                   aria-describedby={
                     hasEvent ? `${ids}-details ${ids}-event` : `${ids}-details`
@@ -443,10 +447,10 @@ function ConnectedSystems({
                     }
                   }}
                 >
-                  <span id={`${ids}-name`} className="connection-name">
+                  <span id={`${ids}-name`} className={styles.connectionName}>
                     {system.name}
                   </span>
-                  <span className="connection-details" aria-hidden="true">
+                  <span className={styles.connectionDetails} aria-hidden="true">
                     {system.distance.toFixed(1)} LY • {fuelPercent}% fuel •{' '}
                     {days}
                   </span>
@@ -456,24 +460,26 @@ function ConnectedSystems({
                   {hasEvent && (
                     <span
                       id={`${ids}-event`}
-                      className="system-event-info destination-event"
+                      className={`${styles.systemEventInfo} ${styles.destinationEvent}`}
                     >
-                      <span className="event-indicator">
+                      <span className={styles.eventIndicator}>
                         <Portrait
                           src={getPortraitUrl(
                             'scene',
                             `event_${destinationEvent.type}`
                           )}
-                          className="portrait-thumb"
+                          className={portraitStyles.portraitThumb}
                         />
-                        <span className="event-name">
+                        <span className={styles.eventName}>
                           {destinationEventType.name} at {system.name}
                         </span>
                       </span>
-                      <span className="event-description">
+                      <span className={styles.eventDescription}>
                         {destinationEventType.description}
                       </span>
-                      <span className="event-time-remaining">{timeLeft}</span>
+                      <span className={styles.eventTimeRemaining}>
+                        {timeLeft}
+                      </span>
                     </span>
                   )}
                 </button>

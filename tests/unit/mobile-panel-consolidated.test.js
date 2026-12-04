@@ -14,7 +14,6 @@ describe('Consolidated mobile panel override', () => {
     '#info-broker-panel',
     '#mission-board-panel',
     '#narrative-event-panel',
-    '.system-panel',
   ];
 
   it('should contain non-panel-base selectors in a 600px media query', () => {

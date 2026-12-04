@@ -12,7 +12,6 @@ describe('Station panels mobile override consolidated in variables.css', () => {
     '#finance-panel',
     '#info-broker-panel',
     '#mission-board-panel',
-    '.system-panel',
   ];
 
   it.each(STATION_SELECTORS)(

@@ -274,8 +274,7 @@
   #finance-panel,
   #info-broker-panel,
   #mission-board-panel,
-  #narrative-event-panel,
-  .system-panel {
+  #narrative-event-panel {
     position: fixed;
     top: var(--mobile-hud-height, 0px);
     left: 0;
