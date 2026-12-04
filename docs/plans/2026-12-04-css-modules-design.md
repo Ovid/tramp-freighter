@@ -87,8 +87,10 @@ Every other stylesheet becomes a CSS Module:
   takes it through `composes:`. The `#upgrades-panel` and
   `#cargo-manifest-panel` entries existed only to beat id specificity, so
   they go away.
-- The 26 `@import '../variables.css'` lines go. Custom properties only need
-  loading once.
+- The 30 `@import` lines that pull `variables.css` into component
+  stylesheets go. Custom properties only need loading once. `base.css`
+  keeps its `@import './variables.css'`, because that import is how the
+  tokens load: `main.jsx` doesn't import `variables.css` directly.
 - `css/panel/` and the component stylesheets in `css/` are deleted.
 
 This covers the 26 files in `css/panel/` and the component-owned top-level
