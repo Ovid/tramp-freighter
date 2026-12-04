@@ -5,7 +5,18 @@ import { describe, expect, it } from 'vitest';
 // Classes reached only through a dynamic lookup (styles[expr]). Key: module
 // path; value: the kebab-case class names that lookup can produce.
 /** @type {Record<string, string[]>} */
-const DYNAMIC = {};
+const DYNAMIC = {
+  'src/features/danger/MechanicalFailurePanel.module.css': [
+    'minor',
+    'moderate',
+    'serious',
+    'critical',
+    'emergency',
+    'good',
+    'fair',
+    'poor',
+  ],
+};
 
 const ALIASES = [
   ['@components/', 'src/components/'],

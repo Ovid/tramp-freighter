@@ -1,22 +1,14 @@
-@import '../variables.css';
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
 
-/**
- * Mechanical Failure Panel Styles
- *
- * Styles for the mechanical failure resolution panel component.
- * Provides clear visual hierarchy for failure information, repair options,
- * and success probabilities with appropriate color coding for severity levels.
- *
- * Base layout provided by .panel-base — this file contains overrides only.
- */
-
-/* Panel-specific overrides only — base from .panel-base */
-#mechanical-failure-panel {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-secondary);
 }
 
-#mechanical-failure-panel h2 {
+.panel h2 {
   color: var(--color-danger);
   text-align: center;
   margin-bottom: var(--section-gap);
@@ -26,7 +18,7 @@
   text-shadow: var(--shadow-glow-danger);
 }
 
-#mechanical-failure-panel h3 {
+.panel h3 {
   color: var(--color-secondary);
   border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
   padding-bottom: 5px;
@@ -34,13 +26,12 @@
   font-size: var(--font-size-xlarge);
 }
 
-#mechanical-failure-panel h4 {
+.panel h4 {
   color: rgba(255, 255, 255, 0.8);
   margin-bottom: var(--grid-gap-small);
   font-size: var(--font-size-large);
 }
 
-/* Failure Content Layout */
 .failure-content {
   display: flex;
   flex-direction: column;
@@ -54,21 +45,30 @@
   padding: var(--section-padding);
 }
 
-/* Failure Status Section */
 .failure-status .failure-info {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.failure-type,
+.failure-type {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .failure-severity {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.type-label,
+.type-label {
+  font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: bold;
+}
+
 .severity-label {
   color: rgba(255, 255, 255, 0.7);
   font-weight: bold;
@@ -81,6 +81,11 @@
 }
 
 .severity-value {
+  text-transform: uppercase;
+  text-shadow: 0 0 5px currentColor;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.3);
   font-weight: bold;
   font-size: 1.1em;
 }
@@ -137,34 +142,39 @@
   border-radius: 4px;
 }
 
-/* Ship Status Section */
 .status-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 15px;
 }
 
 .status-item {
-  display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 10px;
   background: rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 3px;
 }
 
 .status-label {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9em;
+  font-size: var(--font-size-normal);
+  color: #00ff88;
+  font-weight: bold;
 }
 
 .status-value {
+  font-size: var(--font-size-medium);
   font-weight: bold;
-  font-size: 1.1em;
 }
 
 .status-value.good {
-  color: var(--condition-good);
+  color: #00ff88;
 }
 
 .status-value.fair {
@@ -185,14 +195,18 @@
   font-style: italic;
 }
 
-/* Repair Options Section */
 .options-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
 .repair-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
   border: 2px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
@@ -222,7 +236,12 @@
   background: var(--bg-overlay);
 }
 
-.repair-option.hull-breach-info,
+.repair-option.hull-breach-info {
+  cursor: default;
+  border-color: var(--color-danger);
+  background: rgba(255, 107, 107, 0.1);
+}
+
 .repair-option.life-support-info {
   cursor: default;
   border-color: var(--color-danger);
@@ -233,65 +252,105 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .option-name {
-  color: var(--color-white);
+  color: #ffffff;
   font-weight: bold;
-  font-size: 1.1em;
+  font-size: var(--font-size-xlarge);
 }
 
 .option-type {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9em;
-  text-transform: uppercase;
   letter-spacing: 1px;
+  color: #ffaa00;
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  background-color: rgba(255, 170, 0, 0.2);
+  padding: 2px 6px;
+  border-radius: 3px;
 }
 
 .option-description {
-  color: rgba(255, 255, 255, 0.8);
   line-height: 1.4;
-  margin-bottom: 15px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 10px;
+  font-size: var(--font-size-medium);
 }
 
-/* Option Analysis */
 .option-analysis {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 15px;
-  padding: 10px;
   background: rgba(0, 0, 0, 0.3);
-  border-radius: 4px;
+  margin-bottom: 12px;
+  padding: 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
 }
 
-.probability-display,
-.cost-display,
-.delay-display,
-.guaranteed-success {
+.probability-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background-color: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.cost-display {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.prob-label,
-.cost-label,
+.delay-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.guaranteed-success {
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prob-label {
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.cost-label {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
 .delay-label {
   color: rgba(255, 255, 255, 0.7);
 }
 
 .prob-value {
-  color: var(--color-primary);
+  color: #00ff88;
   font-weight: bold;
+  font-size: var(--font-size-medium);
 }
 
 .prob-value.guaranteed {
-  color: var(--color-primary);
+  color: #00ff88;
 }
 
 .cost-value {
-  color: var(--color-secondary);
+  color: #ffffff;
+  font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }
 
@@ -311,34 +370,41 @@
   text-transform: uppercase;
 }
 
-/* Option Outcomes */
 .option-outcomes {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .outcome {
+  flex-direction: column;
   display: flex;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 4px;
-  font-size: 0.9em;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  font-size: var(--font-size-normal);
+  border: 1px solid;
 }
 
 .outcome.success {
   background: rgba(0, 255, 136, 0.1);
   border: 1px solid var(--color-primary);
+  background-color: rgba(0, 255, 136, 0.1);
+  border-color: #00ff88;
 }
 
 .outcome.failure {
   background: rgba(255, 107, 107, 0.1);
   border: 1px solid var(--color-danger);
+  background-color: rgba(255, 107, 107, 0.1);
+  border-color: #ff6b6b;
 }
 
 .outcome.guaranteed {
   background: rgba(0, 255, 136, 0.15);
   border: 1px solid var(--color-primary);
+  background-color: rgba(255, 170, 0, 0.1);
+  border-color: #ffaa00;
 }
 
 .outcome.damage {
@@ -356,23 +422,20 @@
   border: 1px solid var(--color-critical);
 }
 
-.outcome.risk {
-  background: rgba(255, 170, 0, 0.15);
-  border: 1px solid var(--color-secondary);
-}
-
 .outcome-label {
-  color: var(--color-white);
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  color: #ffffff;
   font-weight: bold;
-  min-width: 80px;
+  min-width: 70px;
 }
 
 .outcome-text {
-  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.9);
   line-height: 1.3;
 }
 
-/* Action Buttons */
 .failure-actions {
   display: flex;
   justify-content: center;
@@ -429,24 +492,35 @@
 }
 
 .selection-prompt {
+  font-size: var(--font-size-large);
   color: rgba(255, 255, 255, 0.7);
-  text-align: center;
   font-style: italic;
+  text-align: center;
   padding: 10px;
 }
 
-/* Close Button */
-#mechanical-failure-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-danger);
 }
 
-#mechanical-failure-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
-/* Responsive Design */
+.ship-status {
+  background-color: rgba(0, 255, 136, 0.05);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+.repair-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
 @media (max-width: 900px) {
-  #mechanical-failure-panel {
+  .panel {
     width: 90vw;
     max-width: 700px;
   }
@@ -454,11 +528,20 @@
   .status-grid {
     grid-template-columns: 1fr;
   }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .option-type {
+    align-self: flex-end;
+  }
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #mechanical-failure-panel {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
     width: 100%;
     max-width: none;
   }
@@ -471,5 +554,11 @@
   .failure-btn {
     width: 100%;
     max-width: 250px;
+  }
+
+  .probability-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }

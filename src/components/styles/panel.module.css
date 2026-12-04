@@ -1,0 +1,81 @@
+/* Shared panel look. Zero specificity (:where) so a panel's own module
+   always overrides it: Vite emits a composes: dependency after the module
+   that composes it, so source order can't be relied on. Not @layer: jsdom
+   can't parse it, and every component test would fail. */
+:where(.panel-base) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-height: var(--panel-max-height);
+  padding: var(--panel-padding);
+  background-color: var(--bg-panel);
+  border-width: var(--panel-border-width);
+  border-style: solid;
+  border-radius: var(--panel-border-radius);
+  color: var(--color-white);
+  font-size: var(--font-size-large);
+  display: none;
+  z-index: var(--z-panel);
+  overflow-y: auto;
+}
+
+:where(.panel-base.visible) {
+  display: block;
+}
+
+:where(.close-btn) {
+  position: absolute;
+  top: var(--close-button-top);
+  right: var(--close-button-right);
+  background: none;
+  border: none;
+  font-size: var(--close-button-size);
+  cursor: pointer;
+  padding: var(--close-button-padding);
+  line-height: 1;
+  transition: var(--transition-fast);
+}
+
+/* Panels put the pinned × just before their title; mirrored padding keeps
+   a long title clear of it and still centered */
+:where(.close-btn + h2) {
+  padding-inline: calc(
+    var(--close-button-size) + 2 * var(--close-button-padding)
+  );
+}
+
+/* Touch-friendly close buttons on mobile (44px minimum per WCAG 2.5.5) */
+@media (max-width: 600px) {
+  :where(.close-btn) {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :where(.close-btn + h2) {
+    padding-inline: 44px;
+  }
+}
+
+/* Not :where() and doubled on purpose: on phones this must beat each
+   panel's own desktop and tablet size, which is a single class. */
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  .fullscreen-mobile.fullscreen-mobile {
+    position: fixed;
+    top: var(--mobile-hud-height, 0px);
+    left: 0;
+    width: 100%;
+    height: calc(100% - var(--mobile-hud-height, 0px));
+    max-height: none;
+    transform: none;
+    border-radius: 0;
+    background-color: var(--bg-panel);
+    padding-top: var(--panel-padding, 20px);
+    overflow-y: auto;
+    z-index: var(--z-panel-fullscreen);
+  }
+}

@@ -3,6 +3,19 @@
    dependency after the module that composes it, so source order can't be
    relied on. Fixed sizes reserve space so lazy loading doesn't shift
    layout. */
+
+/* Portrait on the left, text on the right */
+:where(.portrait-row) {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+:where(.portrait-row > :last-child) {
+  flex: 1;
+  min-width: 0;
+}
+
 :where(.portrait) {
   width: 160px;
   height: 160px;
@@ -23,6 +36,19 @@
 
 /* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
 @media (max-width: 600px) {
+  /* Only full portraits stack; a thumbnail is small enough to stay beside
+     its text */
+  :where(.portrait-row:has(> .portrait)) {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Centre only the portrait; in a column, flex: 1 no longer sets width, so
+     without this short text blocks would shrink to content width. */
+  :where(.portrait-row > :last-child) {
+    align-self: stretch;
+  }
+
   :where(.portrait) {
     width: 96px;
     height: 96px;
