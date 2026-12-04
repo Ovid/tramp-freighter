@@ -15,6 +15,8 @@ import {
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import panelStyles from '@components/styles/panel.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -29,6 +31,9 @@ import {
   cooperateRepPreview,
   isGoodRestrictedInZone,
 } from './inspectionUtils.js';
+import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
+
+import styles from './InspectionPanel.module.css';
 
 /**
  * Titles of the jobs whose cargo is among `stacks`, since losing it fails
@@ -134,13 +139,13 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
   return (
     <div
       id="inspection-panel"
-      className="panel-base visible"
+      className={`${styles.panel} ${panelStyles.visible}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="inspection-panel-title"
     >
       <button
-        className="close-btn"
+        className={styles.closeBtn}
         onClick={() => onChoice('flee')}
         aria-label="Flee inspection"
       >
@@ -148,27 +153,29 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
       </button>
       <h2 id="inspection-panel-title">Customs Inspection</h2>
 
-      <div className="inspection-content">
+      <div className={styles.inspectionContent}>
         {/* Inspection Status Section */}
-        <div className="inspection-section inspection-status">
+        <div
+          className={`${styles.inspectionSection} ${styles.inspectionStatus}`}
+        >
           <h3>Inspection Status</h3>
-          <div className="portrait-row">
+          <div className={portraitStyles.portraitRow}>
             <Portrait src={getPortraitUrl('encounter', 'inspection')} />
-            <div className="inspection-info">
-              <div className="inspection-severity">
-                <span className="severity-label">Inspection Type:</span>
+            <div className={styles.inspectionInfo}>
+              <div className={styles.inspectionSeverity}>
+                <span className={styles.severityLabel}>Inspection Type:</span>
                 <span
-                  className={`severity-value ${severity}`}
+                  className={`${styles.severityValue} ${styles[severity]}`}
                   style={{ color: severityColor }}
                 >
                   {severity.charAt(0).toUpperCase() + severity.slice(1)}
                 </span>
               </div>
-              <div className="inspection-description">
+              <div className={styles.inspectionDescription}>
                 Customs officials are conducting a standard cargo inspection.
                 Cooperation is expected.
               </div>
-              <div className="inspector-dialogue">
+              <div className={styles.inspectorDialogue}>
                 "Please prepare your cargo manifest for inspection. Any
                 restricted items must be declared."
               </div>
@@ -177,38 +184,38 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
         </div>
 
         {/* Cargo Manifest Section */}
-        <div className="inspection-section cargo-manifest">
+        <div className={`${styles.inspectionSection} ${styles.cargoManifest}`}>
           <h3>Cargo Manifest</h3>
-          <div className="manifest-content">
+          <div className={styles.manifestContent}>
             {/* Regular Cargo Display */}
-            <div className="regular-cargo">
+            <div className={styles.regularCargo}>
               <h4>Declared Cargo</h4>
               {cargo && cargo.length > 0 ? (
-                <div className="cargo-list">
+                <div className={styles.cargoList}>
                   {cargo.map((item, index) => {
                     const isRestricted =
                       inspectionAnalysis.restrictedItems.includes(item.good);
                     return (
                       <div
                         key={`${item.good}-${item.qty}-${index}`}
-                        className={`cargo-item ${isRestricted ? 'restricted' : 'legal'}`}
+                        className={`${styles.cargoItem} ${isRestricted ? styles.restricted : styles.legal}`}
                       >
-                        <div className="item-info">
-                          <span className="item-name">
+                        <div className={styles.itemInfo}>
+                          <span className={styles.itemName}>
                             <GoodIcon good={item.good} />
                             {formatCargoDisplayName(item.good)}
                           </span>
-                          <span className="item-quantity">
+                          <span className={styles.itemQuantity}>
                             {item.qty} units
                           </span>
                         </div>
-                        <div className="item-status">
+                        <div className={styles.itemStatus}>
                           {isRestricted ? (
-                            <span className="status-restricted">
+                            <span className={styles.statusRestricted}>
                               RESTRICTED
                             </span>
                           ) : (
-                            <span className="status-legal">Legal</span>
+                            <span className={styles.statusLegal}>Legal</span>
                           )}
                         </div>
                       </div>
@@ -216,25 +223,27 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   })}
                 </div>
               ) : (
-                <div className="empty-cargo">
-                  <span className="empty-message">No declared cargo</span>
+                <div className={styles.emptyCargo}>
+                  <span className={styles.emptyMessage}>No declared cargo</span>
                 </div>
               )}
             </div>
 
             {/* Hidden Cargo Indicator (not shown to inspector) */}
             {hiddenCargo && hiddenCargo.length > 0 && (
-              <div className="hidden-cargo-indicator">
-                <div className="hidden-status">
-                  <span className="hidden-label">Hidden Compartments:</span>
-                  <span className="hidden-count">
+              <div className={styles.hiddenCargoIndicator}>
+                <div className={styles.hiddenStatus}>
+                  <span className={styles.hiddenLabel}>
+                    Hidden Compartments:
+                  </span>
+                  <span className={styles.hiddenCount}>
                     {hiddenCargo.length} concealed item
                     {hiddenCargo.length !== 1 ? 's' : ''}
                   </span>
                 </div>
-                <div className="discovery-risk">
-                  <span className="risk-label">Discovery Risk:</span>
-                  <span className="risk-value">
+                <div className={styles.discoveryRisk}>
+                  <span className={styles.riskLabel}>Discovery Risk:</span>
+                  <span className={styles.riskValue}>
                     {toPercent(inspectionAnalysis.hiddenCargoDiscoveryChance)}%
                   </span>
                 </div>
@@ -243,25 +252,25 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
           </div>
 
           {/* Inspection Summary */}
-          <div className="inspection-summary">
-            <div className="summary-item">
-              <span className="summary-label">Restricted Items:</span>
+          <div className={styles.inspectionSummary}>
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>Restricted Items:</span>
               <span
-                className={`summary-value ${inspectionAnalysis.restrictedItems.length > 0 ? 'warning' : 'clear'}`}
+                className={`${styles.summaryValue} ${inspectionAnalysis.restrictedItems.length > 0 ? styles.warning : styles.clear}`}
               >
                 {inspectionAnalysis.restrictedItems.length}
               </span>
             </div>
-            <div className="summary-item">
-              <span className="summary-label">Security Level:</span>
-              <span className="summary-value">
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>Security Level:</span>
+              <span className={styles.summaryValue}>
                 {getSecurityLevelName(inspectionAnalysis.securityLevel)}
               </span>
             </div>
-            <div className="summary-item">
-              <span className="summary-label">Authority Standing:</span>
+            <div className={styles.summaryItem}>
+              <span className={styles.summaryLabel}>Authority Standing:</span>
               <span
-                className={`summary-value ${getReputationClass(factions?.authorities)}`}
+                className={`${styles.summaryValue} ${styles[getReputationClass(factions?.authorities)]}`}
               >
                 {getReputationTier(factions?.authorities || 0, 'authority')}
               </span>
@@ -270,36 +279,39 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
         </div>
 
         {/* Inspection Options Section */}
-        <div className="inspection-section inspection-options">
+        <div
+          className={`${styles.inspectionSection} ${styles.inspectionOptions}`}
+        >
           <h3>Response Options</h3>
-          <div className="options-list">
+          <div className={styles.optionsList}>
             {/* Cooperate Option */}
             <button
-              className="inspection-option"
+              className={styles.inspectionOption}
               onClick={() => onChoice('cooperate')}
             >
-              <div className="option-header">
-                <span className="option-name">Cooperate</span>
-                <span className="option-type">Compliance</span>
-              </div>
-              <div className="option-description">
+              <OptionHeader
+                styles={styles}
+                name="Cooperate"
+                type="Compliance"
+              />
+              <div className={styles.optionDescription}>
                 Comply fully with the inspection and declare all cargo honestly.
               </div>
-              <div className="option-analysis">
-                <div className="guaranteed-outcome">
-                  <span className="outcome-label">Outcome:</span>
+              <div className={styles.optionAnalysis}>
+                <div className={styles.guaranteedOutcome}>
+                  <span className={styles.outcomeLabel}>Outcome:</span>
                   <span
-                    className={`outcome-value ${cooperateLabel === 'Guaranteed Success' ? 'guaranteed' : 'warning'}`}
+                    className={`${styles.outcomeValue} ${cooperateLabel === 'Guaranteed Success' ? styles.guaranteed : styles.warning}`}
                   >
                     {cooperateLabel}
                   </span>
                 </div>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
-                  <div className="violation-warning">
-                    <span className="warning-label">
+                  <div className={styles.violationWarning}>
+                    <span className={styles.warningLabel}>
                       Restricted Goods Detected:
                     </span>
-                    <span className="warning-text">
+                    <span className={styles.warningText}>
                       {inspectionAnalysis.restrictedItems
                         .map(formatCargoDisplayName)
                         .join(', ')}
@@ -307,141 +319,144 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   </div>
                 )}
                 {hiddenCargo && hiddenCargo.length > 0 && (
-                  <div className="hidden-risk">
-                    <span className="risk-label">Hidden Cargo Discovery:</span>
-                    <span className="risk-value">
+                  <div className={styles.hiddenRisk}>
+                    <span className={styles.riskLabel}>
+                      Hidden Cargo Discovery:
+                    </span>
+                    <span className={styles.riskValue}>
                       {toPercent(inspectionAnalysis.hiddenCargoDiscoveryChance)}
                       % chance
                     </span>
                   </div>
                 )}
               </div>
-              <div className="option-outcomes">
-                <div className="outcome base">
-                  <span className="outcome-label">Base Result:</span>
-                  <span className="outcome-text">
-                    {cooperateRep.cooperation} authority reputation for
-                    cooperation
-                  </span>
-                </div>
+              <div className={styles.optionOutcomes}>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.base}
+                  label="Base Result:"
+                >
+                  {cooperateRep.cooperation} authority reputation for
+                  cooperation
+                </OutcomeLine>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
-                  <div className="outcome penalty">
-                    <span className="outcome-label">Restricted Goods:</span>
-                    <span className="outcome-text">
-                      {formatCredits(
-                        INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
-                      )}{' '}
-                      fine,
-                      {cooperateRep.restricted} authority reputation, goods
-                      confiscated
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.penalty}
+                    label="Restricted Goods:"
+                  >
+                    {formatCredits(INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE)}{' '}
+                    fine,
+                    {cooperateRep.restricted} authority reputation, goods
+                    confiscated
+                  </OutcomeLine>
                 )}
                 {jobsLostToConfiscation.length > 0 && (
-                  <div className="outcome penalty">
-                    <span className="outcome-label">Jobs failed:</span>
-                    <span className="outcome-text">
-                      {jobsLostToConfiscation.join(', ')}
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.penalty}
+                    label="Jobs failed:"
+                  >
+                    {jobsLostToConfiscation.join(', ')}
+                  </OutcomeLine>
                 )}
                 {hiddenCargo && hiddenCargo.length > 0 && (
-                  <div className="outcome risk">
-                    <span className="outcome-label">
-                      If Hidden Cargo Found:
-                    </span>
-                    <span className="outcome-text">
-                      {formatCredits(INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE)}{' '}
-                      fine,
-                      {cooperateRep.hiddenAuthority} authority reputation,{' '}
-                      {cooperateRep.hiddenOutlaw} outlaw reputation, hidden
-                      cargo confiscated
-                      {jobsLostIfHiddenFound.length > 0 &&
-                        `, jobs failed: ${jobsLostIfHiddenFound.join(', ')}`}
-                    </span>
-                  </div>
+                  <OutcomeLine
+                    styles={styles}
+                    kind={styles.risk}
+                    label="If Hidden Cargo Found:"
+                  >
+                    {formatCredits(INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE)}{' '}
+                    fine,
+                    {cooperateRep.hiddenAuthority} authority reputation,{' '}
+                    {cooperateRep.hiddenOutlaw} outlaw reputation, hidden cargo
+                    confiscated
+                    {jobsLostIfHiddenFound.length > 0 &&
+                      `, jobs failed: ${jobsLostIfHiddenFound.join(', ')}`}
+                  </OutcomeLine>
                 )}
               </div>
             </button>
 
             {/* Bribe Option */}
             <button
-              className={`inspection-option ${bribeCheck.valid ? '' : 'disabled'}`}
+              className={`${styles.inspectionOption}${bribeCheck.valid ? '' : ` ${styles.disabled}`}`}
               disabled={!bribeCheck.valid}
               onClick={() => onChoice('bribe')}
             >
-              <div className="option-header">
-                <span className="option-name">Attempt Bribery</span>
-                <span className="option-type">Corruption</span>
-              </div>
-              <div className="option-description">
+              <OptionHeader
+                styles={styles}
+                name="Attempt Bribery"
+                type="Corruption"
+              />
+              <div className={styles.optionDescription}>
                 Offer credits to the inspector to avoid a thorough inspection.
               </div>
-              <div className="option-analysis">
-                <div className="probability-display">
-                  <span className="prob-label">Success Chance:</span>
-                  <span className="prob-value">
-                    {toPercent(INSPECTION_CONFIG.BRIBE.BASE_CHANCE)}%
-                  </span>
-                </div>
-                <div className="cost-display">
-                  <span className="cost-label">Attempt Cost:</span>
-                  <span className="cost-value">
+              <div className={styles.optionAnalysis}>
+                <ProbabilityRow styles={styles} label="Success Chance:">
+                  {toPercent(INSPECTION_CONFIG.BRIBE.BASE_CHANCE)}%
+                </ProbabilityRow>
+                <div className={styles.costDisplay}>
+                  <span className={styles.costLabel}>Attempt Cost:</span>
+                  <span className={styles.costValue}>
                     {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}
                   </span>
                 </div>
                 {!bribeCheck.valid && (
-                  <div className="insufficient-funds">
-                    <span className="error-text">{bribeCheck.reason}</span>
+                  <div className={styles.insufficientFunds}>
+                    <span className={styles.errorText}>
+                      {bribeCheck.reason}
+                    </span>
                   </div>
                 )}
               </div>
-              <div className="option-outcomes">
-                <div className="outcome success">
-                  <span className="outcome-label">Success:</span>
-                  <span className="outcome-text">
-                    Avoid inspection, pay{' '}
-                    {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}, {bribeRep}{' '}
-                    authority reputation
-                  </span>
-                </div>
-                <div className="outcome failure">
-                  <span className="outcome-label">Failure:</span>
-                  <span className="outcome-text">
-                    Pay {formatCredits(bribeFailureCredits())}, then a full
-                    inspection, with Cooperate&apos;s fines and confiscation,{' '}
-                    {bribeRep} authority reputation
-                  </span>
-                </div>
+              <div className={styles.optionOutcomes}>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.success}
+                  label="Success:"
+                >
+                  Avoid inspection, pay{' '}
+                  {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}, {bribeRep}{' '}
+                  authority reputation
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label="Failure:"
+                >
+                  Pay {formatCredits(bribeFailureCredits())}, then a full
+                  inspection, with Cooperate&apos;s fines and confiscation,{' '}
+                  {bribeRep} authority reputation
+                </OutcomeLine>
               </div>
             </button>
 
             {/* Flee Option */}
             <button
-              className="inspection-option"
+              className={styles.inspectionOption}
               onClick={() => onChoice('flee')}
             >
-              <div className="option-header">
-                <span className="option-name">Flee</span>
-                <span className="option-type">Evasion</span>
-              </div>
-              <div className="option-description">
+              <OptionHeader styles={styles} name="Flee" type="Evasion" />
+              <div className={styles.optionDescription}>
                 Attempt to escape the inspection by fleeing the area.
               </div>
-              <div className="option-outcomes">
-                <div className="outcome guaranteed">
-                  <span className="outcome-label">Immediate Result:</span>
-                  <span className="outcome-text">
-                    {fleeRep} authority reputation for resisting inspection
-                  </span>
-                </div>
-                <div className="outcome failure">
-                  <span className="outcome-label">Emergency Burn:</span>
-                  <span className="outcome-text">
-                    -{INSPECTION_CONFIG.FLEE.FUEL_COST}% fuel, -
-                    {INSPECTION_CONFIG.FLEE.HULL_COST}% hull
-                  </span>
-                </div>
+              <div className={styles.optionOutcomes}>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.guaranteed}
+                  label="Immediate Result:"
+                >
+                  {fleeRep} authority reputation for resisting inspection
+                </OutcomeLine>
+                <OutcomeLine
+                  styles={styles}
+                  kind={styles.failure}
+                  label="Emergency Burn:"
+                >
+                  -{INSPECTION_CONFIG.FLEE.FUEL_COST}% fuel, -
+                  {INSPECTION_CONFIG.FLEE.HULL_COST}% hull
+                </OutcomeLine>
               </div>
             </button>
           </div>

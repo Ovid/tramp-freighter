@@ -26,7 +26,6 @@ import '@css/panel/dialogue.css';
 import '@css/panel/distress-call.css';
 import '@css/panel/finance.css';
 import '@css/panel/info-broker.css';
-import '@css/panel/inspection.css';
 import '@css/panel/instructions.css';
 import '@css/panel/portrait.css';
 import '@css/panel/mission-board.css';

@@ -1139,3 +1139,18 @@ ones), and those would move to the root rule.
 
 Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
 of that migration to keep it a straight conversion.
+
+## Outcome and Inspection panels aren't full-screen on phones
+
+Every other encounter panel fills the screen below 600px. Outcome and
+Inspection float as centred boxes (650px tall at 570x900), because their old
+`#outcome-panel` and `#inspection-panel` rules repeated the panel's position,
+transform and max-height at id specificity, which beat the shared
+`.panel-base` full-screen rule. inspection.css's own 600px comment shows the
+full-screen look was intended. The CSS Modules conversion kept the floating
+look on purpose (see the comment on `.panel` in
+`src/features/danger/OutcomePanel.module.css` and `InspectionPanel.module.css`).
+The fix is to compose `fullscreen-mobile` and drop the 600px `height`, with
+`--z-fullscreen-mobile: var(--z-modal);` to keep the modal layer.
+
+Found during the CSS Modules migration (Inspection conversion).

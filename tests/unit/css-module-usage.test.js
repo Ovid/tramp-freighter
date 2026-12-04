@@ -26,6 +26,16 @@ const DYNAMIC = {
     'moderate',
     'high',
   ],
+  'src/features/danger/InspectionPanel.module.css': [
+    'routine',
+    'thorough',
+    'trusted',
+    'friendly',
+    'warm',
+    'neutral',
+    'cold',
+    'hostile',
+  ],
   'src/features/danger/MechanicalFailurePanel.module.css': [
     'minor',
     'moderate',

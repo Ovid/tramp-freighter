@@ -1,30 +1,17 @@
-/* Import CSS Variables */
-@import '../variables.css';
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
 
-/* Inspection Panel Styling */
-#inspection-panel {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Not full-screen on phones: its old id rule outranked the shared
+   full-screen rule, and this keeps that look. */
+.panel {
+  composes: panel-base from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
-  max-height: var(--panel-max-height);
-  padding: var(--panel-padding);
-  background-color: var(--bg-panel);
-  border: var(--panel-border-width) solid var(--color-secondary);
-  border-radius: var(--panel-border-radius);
-  color: var(--color-white);
-  font-size: var(--font-size-large);
-  display: none;
+  border-color: var(--color-secondary);
   z-index: var(--z-modal);
-  overflow-y: auto;
 }
 
-#inspection-panel.visible {
-  display: block;
-}
-
-#inspection-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-secondary);
   font-size: var(--font-size-title);
@@ -32,7 +19,7 @@
   text-shadow: var(--shadow-text-secondary);
 }
 
-#inspection-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
@@ -40,27 +27,18 @@
   padding-bottom: 5px;
 }
 
-#inspection-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-white);
   font-size: var(--font-size-large);
 }
 
-#inspection-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-secondary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#inspection-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -78,7 +56,6 @@
   padding: var(--section-padding);
 }
 
-/* Inspection Status Section */
 .inspection-status {
   background-color: rgba(255, 170, 0, 0.1);
   border-color: rgba(255, 170, 0, 0.4);
@@ -98,18 +75,18 @@
 }
 
 .severity-label {
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.7);
   font-weight: bold;
 }
 
 .severity-value {
-  font-weight: bold;
-  font-size: var(--font-size-xlarge);
   text-transform: uppercase;
   text-shadow: 0 0 5px currentColor;
   padding: 4px 8px;
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.3);
+  font-weight: bold;
+  font-size: 1.1em;
 }
 
 .severity-value.routine {
@@ -120,11 +97,6 @@
 .severity-value.thorough {
   color: #ffaa00;
   border: 1px solid #ffaa00;
-}
-
-.severity-value.intensive {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
 }
 
 .inspection-description {
@@ -146,15 +118,9 @@
   border: 1px solid rgba(255, 170, 0, 0.3);
 }
 
-/* Cargo Manifest Section */
 .cargo-manifest {
   background-color: rgba(0, 255, 136, 0.05);
   border-color: rgba(0, 255, 136, 0.2);
-}
-
-.cargo-manifest h3 {
-  color: #00ff88;
-  border-bottom-color: rgba(0, 255, 136, 0.3);
 }
 
 .manifest-content {
@@ -164,9 +130,6 @@
 }
 
 .regular-cargo h4 {
-  color: #ffffff;
-  margin-bottom: 10px;
-  font-size: var(--font-size-large);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -174,7 +137,7 @@
 .cargo-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .cargo-item {
@@ -251,7 +214,6 @@
   font-style: italic;
 }
 
-/* Hidden Cargo Indicator */
 .hidden-cargo-indicator {
   padding: 12px;
   background-color: rgba(255, 170, 0, 0.1);
@@ -288,18 +250,21 @@
 }
 
 .risk-label {
-  color: #ffaa00;
-  font-size: var(--font-size-normal);
+  color: #ff6b6b;
+  font-size: var(--font-size-small);
   font-weight: bold;
+  text-transform: uppercase;
 }
 
 .risk-value {
-  color: #ff6b6b;
-  font-size: var(--font-size-large);
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.5);
   font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
 }
 
-/* Inspection Summary */
 .inspection-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -360,24 +325,23 @@
   color: var(--rep-hostile);
 }
 
-/* Inspection Options Section */
 .inspection-options {
   background-color: rgba(255, 107, 107, 0.05);
   border-color: rgba(255, 107, 107, 0.2);
 }
 
-.inspection-options h3 {
-  color: #ff6b6b;
-  border-bottom-color: rgba(255, 107, 107, 0.3);
-}
-
 .options-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
 .inspection-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
   padding: 15px;
   background-color: rgba(0, 0, 0, 0.3);
   border: 2px solid rgba(255, 255, 255, 0.2);
@@ -389,12 +353,6 @@
 .inspection-option:hover {
   border-color: rgba(255, 170, 0, 0.5);
   background-color: rgba(255, 170, 0, 0.05);
-}
-
-.inspection-option.selected {
-  border-color: #ffaa00;
-  background-color: rgba(255, 170, 0, 0.1);
-  box-shadow: 0 0 10px rgba(255, 170, 0, 0.3);
 }
 
 .inspection-option.disabled {
@@ -422,67 +380,118 @@
 }
 
 .option-type {
+  letter-spacing: 1px;
   color: #ffaa00;
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  padding: 2px 6px;
   background-color: rgba(255, 170, 0, 0.2);
+  padding: 2px 6px;
   border-radius: 3px;
 }
 
 .option-description {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: var(--font-size-medium);
-  margin-bottom: 12px;
   line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 10px;
+  font-size: var(--font-size-medium);
 }
 
 .option-analysis {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
   margin-bottom: 12px;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 5px;
+  border-radius: 3px;
 }
 
-.guaranteed-outcome,
-.probability-display,
-.cost-display,
-.consequence-warning {
+.guaranteed-outcome {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.outcome-label,
-.prob-label,
-.cost-label,
-.warning-label {
-  color: rgba(255, 255, 255, 0.7);
+.probability-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background-color: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.cost-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.outcome-label {
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: bold;
+  min-width: 70px;
+}
+
+.prob-label {
+  font-weight: bold;
+  color: #ffffff;
   font-size: var(--font-size-normal);
 }
 
-.outcome-value.guaranteed,
-.prob-value,
-.cost-value {
-  color: #ffffff;
+.cost-label {
+  color: #00ff88;
   font-weight: bold;
-  font-size: var(--font-size-medium);
+  font-size: var(--font-size-xlarge);
+}
+
+.warning-label {
+  color: #ff6b6b;
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  text-transform: uppercase;
 }
 
 .outcome-value.guaranteed {
+  font-weight: bold;
+  font-size: var(--font-size-medium);
   color: #00ff88;
 }
 
-.warning-text {
-  color: #ff6b6b;
+.prob-value {
+  color: #00ff88;
   font-weight: bold;
   font-size: var(--font-size-medium);
 }
 
-.violation-warning,
+.cost-value {
+  color: #ffffff;
+  font-size: var(--font-size-xxlarge);
+  font-weight: bold;
+}
+
+.warning-text {
+  text-align: center;
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.violation-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background-color: rgba(255, 107, 107, 0.1);
+  border: 1px solid #ff6b6b;
+  border-radius: 3px;
+}
+
 .hidden-risk {
   display: flex;
   flex-direction: column;
@@ -493,45 +502,34 @@
   border-radius: 3px;
 }
 
-.warning-label,
-.risk-label {
-  color: #ff6b6b;
-  font-size: var(--font-size-small);
-  font-weight: bold;
-  text-transform: uppercase;
-}
-
-.warning-text,
-.risk-value {
-  color: #ffffff;
-  font-size: var(--font-size-normal);
-}
-
 .insufficient-funds {
   padding: 6px;
   background-color: rgba(255, 0, 0, 0.2);
   border-radius: 3px;
   text-align: center;
+  margin-top: 5px;
 }
 
 .error-text {
-  color: #ff0000;
-  font-weight: bold;
   font-size: var(--font-size-normal);
+  color: var(--color-critical);
+  font-weight: bold;
+  text-transform: uppercase;
 }
 
 .option-outcomes {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .outcome {
-  display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
-  border-radius: 5px;
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  font-size: var(--font-size-normal);
   border: 1px solid;
 }
 
@@ -541,13 +539,17 @@
 }
 
 .outcome.success {
-  border-color: #00ff88;
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid var(--color-primary);
   background-color: rgba(0, 255, 136, 0.1);
+  border-color: #00ff88;
 }
 
 .outcome.failure {
-  border-color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid var(--color-danger);
   background-color: rgba(255, 107, 107, 0.1);
+  border-color: #ff6b6b;
 }
 
 .outcome.penalty {
@@ -561,90 +563,20 @@
 }
 
 .outcome.guaranteed {
-  border-color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.outcome.combat {
-  border-color: #ff0000;
-  background-color: rgba(255, 0, 0, 0.1);
-}
-
-.outcome-label {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: var(--font-size-normal);
-  font-weight: bold;
-  text-transform: uppercase;
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid var(--color-primary);
+  background-color: rgba(255, 170, 0, 0.1);
+  border-color: #ffaa00;
 }
 
 .outcome-text {
-  color: #ffffff;
   font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.9);
   line-height: 1.3;
 }
 
-/* Action Buttons */
-.inspection-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-  padding-top: 15px;
-  border-top: 1px solid rgba(255, 170, 0, 0.3);
-}
-
-.selection-prompt {
-  color: rgba(255, 255, 255, 0.7);
-  font-style: italic;
-  text-align: center;
-  font-size: var(--font-size-large);
-}
-
-.inspection-actions .inspection-btn {
-  padding: 12px 24px;
-  border-radius: 5px;
-  font-size: var(--font-size-large);
-  font-weight: bold;
-  font-family: 'Courier New', monospace;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: 2px solid;
-  min-width: 200px;
-}
-
-.inspection-btn.primary {
-  background-color: #00ff88;
-  color: #000000;
-  border-color: #00ff88;
-}
-
-.inspection-btn.primary:hover:not(:disabled) {
-  background-color: #00cc6a;
-  border-color: #00cc6a;
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
-}
-
-.inspection-btn.primary:disabled {
-  background-color: #666666;
-  color: #999999;
-  border-color: #666666;
-  cursor: not-allowed;
-}
-
-.inspection-btn.secondary {
-  background-color: transparent;
-  color: #ffffff;
-  border-color: #ffffff;
-}
-
-.inspection-btn.secondary:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: #cccccc;
-}
-
-/* Responsive Design */
 @media (max-width: 900px) {
-  #inspection-panel {
+  .panel {
     width: 90vw;
     max-width: 800px;
   }
@@ -653,27 +585,24 @@
     grid-template-columns: 1fr;
     gap: 10px;
   }
-}
-
-@media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #inspection-panel {
-    width: 100%;
-    max-width: none;
-  }
-
-  .inspection-actions {
-    gap: 10px;
-  }
-
-  .inspection-btn {
-    width: 100%;
-  }
 
   .option-header {
     flex-direction: column;
-    align-items: flex-start;
     gap: 5px;
+  }
+
+  .option-type {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Undo the 900px cap above. The height is all this panel ever took
+     from the shared full-screen rule; its own rule outranked the rest. */
+  .panel {
+    width: 100%;
+    max-width: none;
+    height: calc(100% - var(--mobile-hud-height, 0px));
   }
 
   .hidden-cargo-indicator {
@@ -684,5 +613,11 @@
 
   .discovery-risk {
     text-align: left;
+  }
+
+  .probability-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
