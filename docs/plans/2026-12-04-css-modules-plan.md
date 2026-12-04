@@ -935,7 +935,7 @@ Run the CP once per task, one commit each. Inventory notes are in the leak table
 | 4.41 | `src/features/endgame/endgame.css` → `endgame/EndCredits.module.css` + `endgame.module.css` (shared: `endgame-panel`, `endgame-hero`) | EndCredits | portrait | `credits-cast-row-alignment`, `label-value-spacing-css` (endgame half) |
 | 4.42 | (endgame.css) → `endgame/Epilogue.module.css` | Epilogue | endgame | drop the no-rule `visible` |
 | 4.43 | (endgame.css) → `endgame/PavonisRun.module.css`; `.endgame-panel .btn*` → `components/Button.module.css` | PavonisRun, Button | endgame | Button: `styles.btn` replaces the literal `btn`; keep the unstyled `btn-${variant}` and `btn-disabled` literals (`css-class-names-preserved` asserts them). Add a `compact` prop for `.endgame-choices .btn`, used by PavonisRun's YES/NOT YET. `endgame-button-height`, `pavonis-run.test.jsx` |
-| 4.44 | (endgame.css rest) → `endgame/PostCreditsStation.module.css` | PostCreditsStation | endgame, button | copy `#station-interface`→`.panel`, `.station-info*`, `.station-actions` from hud.css. Delete the now-empty `endgame.css` and the four component imports of it |
+| 4.44 | (endgame.css rest) → `endgame/PostCreditsStation.module.css` | PostCreditsStation | endgame, button | its station look (`#station-interface`→`.station-interface`, `.station-info*`, `.station-actions`) was already copied into `PostCreditsStation.module.css` in Task 4.34, when hud.css lost those rules; add the endgame.css rest to that module. Delete the now-empty `endgame.css` and the four component imports of it |
 | 4.45 | `base.css` `.skip-link*`, `dev-admin.css` `#dev-admin-btn*` → `src/App.module.css` | App, PanelContainer | button (`menu-btn`) | App: `.dev-admin-btn` (keep `id`), `.skip-link`. PanelContainer: drop the empty `panel-container` class |
 
 ### Task 4.22: CustomSelect variants (TDD)
@@ -1067,6 +1067,10 @@ const PANEL_MODULES = {
   dialogue: 'src/features/dialogue/DialoguePanel.module.css',
   // Likewise .system-panel, in Task 4.15
   systemPanel: 'src/features/navigation/SystemPanel.module.css',
+  // #station-interface's phone rule lived in hud.css, not variables.css,
+  // but it now composes the same rule
+  stationMenu: 'src/features/station/StationMenu.module.css',
+  postCreditsStation: 'src/features/endgame/PostCreditsStation.module.css',
   // …one entry per panel the old test listed
 };
 it.each(Object.entries(PANEL_MODULES))('%s goes full-screen on phones', (_, path) => {

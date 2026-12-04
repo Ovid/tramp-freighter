@@ -4,7 +4,10 @@ import path from 'path';
 
 describe('Station header background', () => {
   it('must use a fully opaque background so content does not bleed through when sticky', () => {
-    const css = fs.readFileSync(path.resolve('css/hud.css'), 'utf-8');
+    const css = fs.readFileSync(
+      path.resolve('src/features/station/StationMenu.module.css'),
+      'utf-8'
+    );
 
     // Extract the .station-header rule block
     const headerMatch = css.match(/\.station-header\s*\{([^}]+)\}/);

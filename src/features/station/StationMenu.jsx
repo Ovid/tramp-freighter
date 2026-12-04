@@ -10,9 +10,13 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Modal } from '@components/Modal';
+import buttonStyles from '@components/styles/button.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 import { StationPeople } from '@features/station/StationPeople.jsx';
+
+import styles from './StationMenu.module.css';
 
 /**
  * Station menu component.
@@ -57,66 +61,90 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
 
   return (
-    <div id="station-interface" className="visible" ref={ref} data-panel>
-      <div className="station-header">
-        <button className="close-btn" onClick={onUndock} aria-label="Close">
+    <div
+      id="station-interface"
+      className={styles.stationInterface}
+      ref={ref}
+      data-panel
+    >
+      <div className={styles.stationHeader}>
+        <button
+          className={styles.closeBtn}
+          onClick={onUndock}
+          aria-label="Close"
+        >
           ×
         </button>
         <h2>{system.name} Station</h2>
       </div>
       <Portrait
         src={getPortraitUrl('scene', `station_${dangerZone}`)}
-        className="scene-banner"
+        className={portraitStyles.sceneBanner}
       />
-      <div className="station-info">
-        <div className="info-row">
-          <span className="label">System:</span>
+      <div className={styles.stationInfo}>
+        <div className={styles.infoRow}>
+          <span className={styles.label}>System:</span>
           <span>{system.name}</span>
         </div>
-        <div className="info-row">
-          <span className="label">Distance from Sol:</span>
+        <div className={styles.infoRow}>
+          <span className={styles.label}>Distance from Sol:</span>
           <span>{distance.toFixed(1)} LY</span>
         </div>
       </div>
 
       <StationPeople npcs={npcsAtSystem} onOpenPanel={onOpenPanel} />
 
-      <div className="station-actions">
+      <div className={styles.stationActions}>
         <button
-          className="station-btn"
+          className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('mission-board')}
         >
           Job Board
         </button>
-        <button className="station-btn" onClick={() => onOpenPanel('finance')}>
+        <button
+          className={buttonStyles.stationBtn}
+          onClick={() => onOpenPanel('finance')}
+        >
           Finance
         </button>
-        <button className="station-btn" onClick={() => onOpenPanel('trade')}>
+        <button
+          className={buttonStyles.stationBtn}
+          onClick={() => onOpenPanel('trade')}
+        >
           Trade
         </button>
-        <button className="station-btn" onClick={() => onOpenPanel('refuel')}>
+        <button
+          className={buttonStyles.stationBtn}
+          onClick={() => onOpenPanel('refuel')}
+        >
           Refuel
         </button>
-        <button className="station-btn" onClick={() => onOpenPanel('repair')}>
+        <button
+          className={buttonStyles.stationBtn}
+          onClick={() => onOpenPanel('repair')}
+        >
           Repairs
         </button>
         <button
-          className="station-btn"
+          className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('info-broker')}
         >
           Info Broker
         </button>
-        <button className="station-btn" onClick={() => onOpenPanel('upgrades')}>
+        <button
+          className={buttonStyles.stationBtn}
+          onClick={() => onOpenPanel('upgrades')}
+        >
           Upgrades
         </button>
         <button
-          className="station-btn"
+          className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('cargo-manifest')}
         >
           Cargo Manifest
         </button>
         <button
-          className="station-btn"
+          className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('ship-status')}
         >
           Ship Status
@@ -128,10 +156,10 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         title="Job Failed"
         showCloseButton={true}
       >
-        <div className="portrait-row">
+        <div className={portraitStyles.portraitRow}>
           <Portrait
             src={getPortraitUrl('icon', 'job_failed')}
-            className="portrait-thumb"
+            className={portraitStyles.portraitThumb}
           />
           <p>
             {currentNotice?.title}

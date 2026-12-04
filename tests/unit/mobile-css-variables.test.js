@@ -12,9 +12,12 @@ describe('CSS variable extraction for mobile', () => {
   });
 
   it('station interface width should use var(--station-width, 400px)', () => {
-    const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/features/station/StationMenu.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(
-      /#station-interface\s*\{[^}]*width:\s*var\(--station-width,\s*400px\)/s
+      /\.station-interface\s*\{[^}]*width:\s*var\(--station-width,\s*400px\)/s
     );
   });
 
