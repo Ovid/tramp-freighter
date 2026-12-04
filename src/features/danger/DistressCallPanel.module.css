@@ -430,9 +430,7 @@
 }
 
 .cost-label {
-  color: #00ff88;
-  font-weight: bold;
-  font-size: var(--font-size-xlarge);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .reward-label {
@@ -440,8 +438,6 @@
 }
 
 .cost-value {
-  color: #ffffff;
-  font-size: var(--font-size-xxlarge);
   font-weight: bold;
 }
 

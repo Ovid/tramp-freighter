@@ -1157,18 +1157,3 @@ The fix is to compose `fullscreen-mobile` and drop the 600px `height`, with
 
 Found during the CSS Modules migration (Inspection conversion; Distress Call
 added at its conversion).
-
-## Distress Call cost rows wear the Refuel panel's cost styles
-
-In the Distress Call choices, each cost label is green at
-`--font-size-xlarge` and each cost value white at `--font-size-xxlarge`,
-larger than the reward rows beside them.
-Those values came from refuel.css's global `.cost-label` and `.cost-value`,
-which loaded after distress-call.css and won. The CSS Modules conversion
-kept them on purpose, so the migration's snapshot diff stays clean (see
-`.cost-label` and `.cost-value` in
-`src/features/danger/DistressCallPanel.module.css`). The fix is to give the
-cost rows the same look as the reward rows: `.cost-label` at
-`rgba(255, 255, 255, 0.8)` and `.cost-value` without its own size and colour.
-
-Found during the CSS Modules migration (Distress Call conversion).

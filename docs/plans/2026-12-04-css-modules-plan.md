@@ -2,7 +2,7 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Move every component stylesheet to a CSS Module so one component's class names can't restyle another's, and fix the four layout bugs the leaks caused.
+**Goal:** Move every component stylesheet to a CSS Module so one component's class names can't restyle another's, and fix the five layout bugs the leaks caused (the fifth, Distress Call's oversized cost rows, was found during Task 4.3).
 
 **Architecture:** Only `css/variables.css` (tokens) and `css/base.css` (resets, element rules) stay global. Each component imports `./X.module.css`. Styles that several components share live in `src/components/styles/*.module.css`, with every selector wrapped in `:where()`, so a component's own rules always win over them. JS stops selecting elements by class. Three Vitest guards keep it that way. Design: `docs/plans/2026-12-04-css-modules-design.md`. ADR: `paad/adrs/0011-css-modules-for-component-styles.md`.
 
@@ -22,7 +22,7 @@ Each one came out of checking the design against the code. They're listed here s
 4. **jscpd stops scanning CSS.** `make dup` runs `jscpd src`. Today the CSS lives in `css/`, which jscpd doesn't scan. The existing CSS is 14% duplicate lines (measured: 1648 lines in 188 clones), so moving it under `src/` fails the 1% threshold. The design also copies some rules into each module on purpose.
 5. **Shared modules are filled in lazily.** Guard #2 fails on an unused class, so a class moves into a shared module in the same commit as the first component that uses it. Its global copy stays where it is until clean-up, because components not yet converted still use the global name.
 6. **Styles are checked by diffing computed-style snapshots against a baseline, not by comparing screenshots by eye.** Many classes (`.option-name`, `.outcome`, `.prob-value`, …) are defined in four or five encounter stylesheets, and today each panel shows the merged result. A screenshot misses a lost `letter-spacing`; a snapshot diff doesn't. Screenshots are still taken, for the manual checks.
-7. **Unconverted components may look different for a while.** Once component A is converted, its global stylesheet is gone, so an unconverted component B that borrowed a rule from it loses that rule. Such a difference is allowed only in components not yet converted. Log it, and it must be gone when B is converted. The final diff has to be clean apart from the four intended fixes.
+7. **Unconverted components may look different for a while.** Once component A is converted, its global stylesheet is gone, so an unconverted component B that borrowed a rule from it loses that rule. Such a difference is allowed only in components not yet converted. Log it, and it must be gone when B is converted. The final diff has to be clean apart from the five intended fixes.
 8. **Guards #2 and #3 land in Phase 1, not at clean-up.** They pass with zero modules and protect every conversion after that. Guard #1 can only pass at the end, so it stays in clean-up.
 
 ### Rules that apply to every task
@@ -1071,7 +1071,7 @@ it.each(Object.entries(PANEL_MODULES))('%s goes full-screen on phones', (_, path
 
 **Step 5:** Run `npm test` (all PASS, guard #1 included), then `make all`.
 
-**Step 6: Snapshot check, all scenes, both widths.** The only differences allowed are the four intended fixes. `## Open transitional differences` in the log must be empty.
+**Step 6: Snapshot check, all scenes, both widths.** The only differences allowed are the five intended fixes. `## Open transitional differences` in the log must be empty.
 
 **Step 7: Commit** with `-m "refactor(css): only variables.css and base.css stay global"`, `-m "Deletes css/panel and the component sheets in css/, moves the shared panel rules out of variables.css, and guards that no other global stylesheet comes back."` and the Co-Authored-By line.
 
