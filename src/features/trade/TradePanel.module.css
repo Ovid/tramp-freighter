@@ -1,8 +1,6 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Trade Panel Styling */
-#trade-panel {
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -20,18 +18,19 @@
   overflow-y: auto;
 }
 
-#trade-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
-#trade-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-primary);
   font-size: var(--font-size-title);
   text-align: center;
 }
 
-#trade-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
@@ -39,25 +38,16 @@
   padding-bottom: 5px;
 }
 
-#trade-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-#trade-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
-#trade-panel .trade-event {
+.trade-event {
   margin-bottom: var(--section-gap);
 }
 
@@ -182,19 +172,27 @@
   border-radius: 3px;
   margin-bottom: 12px;
   font-size: var(--font-size-large);
+  text-align: center;
+  color: #cccccc;
 }
 
 .cargo-capacity-display .capacity-label {
   color: #00ff88;
   font-weight: bold;
+  margin-right: 8px;
 }
 
-.cargo-capacity-display #trade-cargo-used {
+.cargo-capacity-display .capacity-units {
+  color: #aaaaaa;
+  margin-left: 4px;
+}
+
+.cargo-capacity-display .cargo-used {
   color: #ffffff;
   font-weight: bold;
 }
 
-.cargo-capacity-display #trade-cargo-capacity {
+.cargo-capacity-display .cargo-capacity {
   color: #ffffff;
 }
 
@@ -204,7 +202,7 @@
   margin-left: 8px;
 }
 
-.cargo-capacity-display #trade-cargo-remaining {
+.cargo-capacity-display .cargo-remaining {
   color: #00ff88;
 }
 
@@ -333,13 +331,6 @@
   cursor: not-allowed;
 }
 
-.trade-actions {
-  display: flex;
-  justify-content: center;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 255, 136, 0.3);
-}
-
 /* Hidden Cargo Section Styling */
 .hidden-cargo-section {
   background-color: rgba(255, 170, 0, 0.05);
@@ -399,13 +390,9 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
-.hidden-cargo-section.hidden {
-  display: none;
-}
-
 /* Mobile responsive adjustments */
 @media (max-width: 600px) {
-  #trade-panel h2 {
+  .panel h2 {
     word-break: break-word;
   }
 
@@ -415,11 +402,6 @@
 
   .good-actions {
     flex-wrap: wrap;
-  }
-
-  .validation-message {
-    flex-basis: 100%;
-    margin-top: 8px;
   }
 
   .cargo-stack {

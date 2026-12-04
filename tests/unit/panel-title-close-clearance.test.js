@@ -39,7 +39,7 @@ describe('Panel titles keep clear of the close button', () => {
 
   it('leaves no per-panel title padding that would override the shared rule', () => {
     for (const file of [
-      'css/panel/trade.css',
+      'src/features/trade/TradePanel.module.css',
       'src/features/repair/RepairPanel.module.css',
     ]) {
       const css = readFileSync(resolve(file), 'utf-8');
