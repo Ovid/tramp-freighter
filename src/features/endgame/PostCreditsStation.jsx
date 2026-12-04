@@ -7,7 +7,7 @@ import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 import { StationPeople } from '@features/station/StationPeople.jsx';
 
-import './endgame.css';
+import endgameStyles from './endgame.module.css';
 import styles from './PostCreditsStation.module.css';
 
 /**
@@ -26,7 +26,7 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
       <h2>{system?.name || 'Delta Pavonis'} Colony</h2>
       <Portrait
         src={getPortraitUrl('scene', 'delta_pavonis_colony')}
-        className="endgame-hero colony-banner"
+        className={`${endgameStyles.endgameHero} ${endgameStyles.colonyBanner}`}
       />
       <div className={styles.stationInfo}>
         <div className={styles.infoRow}>
