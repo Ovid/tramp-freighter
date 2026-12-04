@@ -1056,7 +1056,7 @@ Found during UAT of `ovid/backlog` on 2026-12-03.
 
 In `src/features/danger/InspectionPanel.jsx`, the Restricted Goods and If
 Hidden Cargo Found lines render "₡10,000 fine,-10 authority reputation":
-the JSX after `fine,` (~lines 305 and 325) has no `{' '}`. The Restricted
+the JSX after `fine,` (~lines 334 and 355) has no `{' '}`. The Restricted
 Goods Detected line (~line 276) joins `restrictedItems`, which has one entry
 per cargo stack (`src/features/danger/inspectionUtils.js`, ~line 63), so two
 medicine stacks read "Medicine, Medicine".
@@ -1064,7 +1064,9 @@ medicine stacks read "Medicine, Medicine".
 Possible fix: add the space, and dedupe the names (`[...new Set(...)]`)
 before formatting.
 
-Found during UAT of `ovid/backlog` on 2026-12-03.
+Found during UAT of `ovid/backlog` on 2026-12-03. Still present during UAT of
+`ovid/customs-pirate-balancing` on 2026-12-04 (now "fine,-5" at -100 authority
+standing, since the preview shows the change that will actually apply).
 
 ## Distress Call costs are styled by inspection.css
 
