@@ -1,5 +1,10 @@
 # Design Document: Dynamic Economy System
 
+> **Historical spec.** Its credit amounts and pricing formulas predate the
+> current economy: every credit amount was later multiplied by 10, and prices
+> are no longer computed this way. `src/game/constants.js` and the code are
+> authoritative.
+
 ## Overview
 
 The Dynamic Economy System transforms the fixed-price trading mechanics from Phase 1 into a living, breathing economy with daily price fluctuations, price discovery mechanics, economic events, information trading, and ship condition management. This phase adds strategic depth by making market intelligence valuable, creating maintenance costs, and introducing temporal dynamics where timing and information become critical to success.

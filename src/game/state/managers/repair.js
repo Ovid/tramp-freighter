@@ -5,6 +5,7 @@ import {
   SHIP_CONFIG,
   UI_CONFIG,
 } from '@game/constants.js';
+import { ceilCredits } from '@game/utils/credits.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -69,9 +70,7 @@ export class RepairManager extends BaseManager {
 
     // Calculate cost at ₡50 per 1%
     const baseCost = amount * REPAIR_CONFIG.COST_PER_PERCENT;
-    return discount > 0
-      ? Math.ceil(baseCost * (1 - discount))
-      : Math.ceil(baseCost);
+    return ceilCredits(baseCost * (1 - discount));
   }
 
   /**

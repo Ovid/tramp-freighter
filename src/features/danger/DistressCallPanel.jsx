@@ -4,6 +4,7 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   DISTRESS_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
   KARMA_CONFIG,
   SHIP_CONFIG,
 } from '@game/constants.js';
@@ -17,6 +18,7 @@ import {
   getKarmaClass,
   getReputationClass,
   getReputationTier,
+  previewStandingChange,
 } from './dangerDisplayUtils';
 
 /**
@@ -278,13 +280,21 @@ export function DistressCallPanel({
                   <div className="reward-item">
                     <span className="reward-label">Civilian Reputation:</span>
                     <span className="reward-value positive">
-                      +{DISTRESS_CONFIG.RESPOND.REP_REWARD}
+                      {previewStandingChange(
+                        factions?.civilians || 0,
+                        DISTRESS_CONFIG.RESPOND.REP_REWARD,
+                        FACTION_CONFIG
+                      )}
                     </span>
                   </div>
                   <div className="reward-item">
                     <span className="reward-label">Karma:</span>
                     <span className="reward-value positive">
-                      +{DISTRESS_CONFIG.RESPOND.KARMA_REWARD}
+                      {previewStandingChange(
+                        karma || 0,
+                        DISTRESS_CONFIG.RESPOND.KARMA_REWARD,
+                        KARMA_CONFIG
+                      )}
                     </span>
                   </div>
                 </div>
@@ -317,7 +327,11 @@ export function DistressCallPanel({
                   <div className="cost-item">
                     <span className="cost-label">Karma:</span>
                     <span className="cost-value negative">
-                      {DISTRESS_CONFIG.IGNORE.KARMA_PENALTY}
+                      {previewStandingChange(
+                        karma || 0,
+                        DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
+                        KARMA_CONFIG
+                      )}
                     </span>
                   </div>
                 </div>
@@ -361,13 +375,21 @@ export function DistressCallPanel({
                   <div className="cost-item">
                     <span className="cost-label">Karma:</span>
                     <span className="cost-value negative">
-                      {DISTRESS_CONFIG.LOOT.KARMA_PENALTY}
+                      {previewStandingChange(
+                        karma || 0,
+                        DISTRESS_CONFIG.LOOT.KARMA_PENALTY,
+                        KARMA_CONFIG
+                      )}
                     </span>
                   </div>
                   <div className="cost-item">
                     <span className="cost-label">Civilian Reputation:</span>
                     <span className="cost-value negative">
-                      {DISTRESS_CONFIG.LOOT.REP_PENALTY}
+                      {previewStandingChange(
+                        factions?.civilians || 0,
+                        DISTRESS_CONFIG.LOOT.REP_PENALTY,
+                        FACTION_CONFIG
+                      )}
                     </span>
                   </div>
                 </div>
@@ -380,7 +402,11 @@ export function DistressCallPanel({
                   <div className="reward-item">
                     <span className="reward-label">Outlaw Reputation:</span>
                     <span className="reward-value positive">
-                      +{DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN}
+                      {previewStandingChange(
+                        factions?.outlaws || 0,
+                        DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN,
+                        FACTION_CONFIG
+                      )}
                     </span>
                   </div>
                 </div>

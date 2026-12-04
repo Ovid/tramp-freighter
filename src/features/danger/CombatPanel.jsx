@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { COMBAT_CONFIG, EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import {
+  COMBAT_CONFIG,
+  EVENT_NAMES,
+  FACTION_CONFIG,
+  SHIP_CONFIG,
+} from '@game/constants.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
@@ -16,6 +21,8 @@ import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
+
+import { previewStandingChange } from './dangerDisplayUtils';
 
 // Effects that change how a fight goes; the rest belong to Ship Status
 const COMBAT_EFFECT_KEYS = [
@@ -55,6 +62,7 @@ export function CombatPanel({
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // Reads the hold, so the cargo subscription above keeps it current
@@ -315,9 +323,13 @@ export function CombatPanel({
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Drive off enemy, -{hullDamage.returnFire.success}% hull, +
-                    {COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw
-                    reputation
+                    Drive off enemy, -{hullDamage.returnFire.success}% hull,{' '}
+                    {previewStandingChange(
+                      factions?.outlaws || 0,
+                      COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
+                      FACTION_CONFIG
+                    )}{' '}
+                    outlaw reputation
                   </span>
                 </div>
                 <div className="outcome failure">
@@ -404,9 +416,13 @@ export function CombatPanel({
                 <div className="outcome success">
                   <span className="outcome-label">Success:</span>
                   <span className="outcome-text">
-                    Rescue arrives, escape combat, +
-                    {COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN} authority
-                    reputation
+                    Rescue arrives, escape combat,{' '}
+                    {previewStandingChange(
+                      factions?.authorities || 0,
+                      COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
+                      FACTION_CONFIG
+                    )}{' '}
+                    authority reputation
                   </span>
                 </div>
                 <div className="outcome failure">

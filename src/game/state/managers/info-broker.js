@@ -1,5 +1,6 @@
 import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
+import { ceilCredits } from '@game/utils/credits.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
@@ -103,7 +104,7 @@ export class InfoBrokerManager extends BaseManager {
    * @returns {number} Cost in credits
    */
   getRumorCost(discount = 0) {
-    return Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * (1 - discount));
+    return ceilCredits(INTELLIGENCE_CONFIG.PRICES.RUMOR * (1 - discount));
   }
 
   /**

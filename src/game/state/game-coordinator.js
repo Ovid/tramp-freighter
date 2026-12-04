@@ -182,6 +182,9 @@ export class GameCoordinator {
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
+      getFactionRep: (faction) => this.dangerManager.getFactionRep(faction),
+      modifyFactionRep: (faction, amount, reason) =>
+        this.dangerManager.modifyFactionRep(faction, amount, reason),
       getActiveEvents: () => this.requireState().world.activeEvents,
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
@@ -1686,6 +1689,16 @@ export class GameCoordinator {
     return this.tradingManager.sellGood(stackIndex, quantity);
   }
 
+  /** @type {TradingManager['getFenceQuote']} */
+  getFenceQuote(stackIndex, quantity) {
+    return this.tradingManager.getFenceQuote(stackIndex, quantity);
+  }
+
+  /** @type {TradingManager['fenceGood']} */
+  fenceGood(stackIndex, quantity) {
+    return this.tradingManager.fenceGood(stackIndex, quantity);
+  }
+
   /** @type {TradingManager['getSalePrice']} */
   getSalePrice(stackIndex) {
     return this.tradingManager.getSalePrice(stackIndex);
@@ -1948,7 +1961,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['modifyKarma']} */
   modifyKarma(amount, reason) {
-    this.dangerManager.modifyKarma(amount, reason);
+    return this.dangerManager.modifyKarma(amount, reason);
   }
 
   /** @type {DangerManager['getFactionRep']} */
@@ -1963,7 +1976,7 @@ export class GameCoordinator {
 
   /** @type {DangerManager['modifyFactionRep']} */
   modifyFactionRep(faction, amount, reason) {
-    this.dangerManager.modifyFactionRep(faction, amount, reason);
+    return this.dangerManager.modifyFactionRep(faction, amount, reason);
   }
 
   hasIllegalMissionCargo() {

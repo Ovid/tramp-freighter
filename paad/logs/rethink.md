@@ -837,3 +837,48 @@ the brief unchecked, and it was wrong in three more places.
 - A trailing comment in `constants.js` is a claim, not the system. Before quoting which systems a list holds, look the ids up in `star-data.js`.
 - Before stating a rule's comparison or how its multipliers combine, read the function that applies it, not the constant that feeds it.
 - Before telling a player that a stat "makes X tougher", trace which code reads that stat. If only the UI reads it, it is cosmetic.
+
+## 2026-12-03: faction reputation balance (customs vs pirates brainstorm)
+
+**Verdict:** Wrong reason, plus Lucky. Recommending a money payoff for outlaw standing still holds, but two stated facts were false and most of the premises were unchecked.
+
+- "Outlaw standing above +50 makes pirates tougher" was false. The threat tier is display-only, and this log already said so in the previous entry. I didn't read the log first.
+- "Only a discovered intel deal moves both reputations" was false. Intel success gives only +3 outlaws, and the option is unreachable anyway. The only event that moves both at once is hidden cargo being found (+5 outlaws, -20 authorities).
+- "Restricted goods are the high-profit path" was unchecked and false in live play. The black-market price code is dead, so contraband is pure risk. The only illegal premium is mission pay.
+- Unchecked but true: outlaw standing has no mechanical payoff beyond pirate odds, and authority's only other payoff is flavour dialogue. Zones exist and the multipliers already scale with zone base odds.
+
+**Guidance for future sessions:**
+
+- Read this log before making claims about the danger system. The same mistake recurs.
+- Before claiming a game value "does X", trace its readers in `src/game`, not just its producer. Encounter fields like `threatLevel` and `severity` are UI-only.
+- Before calling something "the profitable path", find the live call path for the price. Config and manager methods can be dead code reachable only from tests.
+- Before saying two stats are independent, enumerate every `modifyFactionRep` and `rewards.factionRep` producer, including mission-generator reward and penalty data.
+
+## 2026-12-03: black-market fence, same-station buy-and-fence loop (pushback finding 1)
+
+**Verdict:** Lucky. The finding holds, but the premises behind its severity and behind option 1 were not checked before I stated them. One small wording gap in option 1 was harmless.
+
+- I asserted prices stay fixed for the whole visit after reading only the getter. Verified later: only arrival, a new game and load write `currentSystemPrices`; trading changes only `marketConditions`.
+- I said a clean Cooperate refills authority after seeing only the constant. Verified later: +5 reaches `player.factions` through `OutcomeManager` and `modifyFactionRep`.
+- I recommended filtering on `buySystem` without checking whether stack merging or moves keep it. Verified later: every merge matches on `buySystem`, and nothing reassigns it.
+- Option 1 as I wrote it (`buySystem !== currentSystem`) passes stacks with an undefined `buySystem`. Only mission cargo has one, and the spec already excludes mission cargo, so this did no harm. It is still safer to reuse `getStackSalePrice`'s full "imported" predicate.
+- Option 2's cost was unchecked. Verified later: it breaks only the `getMaxBuyQuantity`/`validateBuy` agreement property unless both change.
+
+**Guidance for future sessions:**
+
+- Before calling a price "locked", grep every writer of the state it reads, not just the getter.
+- Before recommending a filter on a cargo field, read every stack creator and merger (`recordCargoPurchase`, `addToCargoArray`, `mergeSalvage`, mission cargo) to see whether that field survives.
+- When proposing to reuse an existing guard, copy the whole predicate (here: `buySystem` defined, different from here, not mission cargo), not the clause that's easy to remember.
+
+## 2026-12-03: black-market fence plan, "Fence 1" overcharge (plan pushback issue 1)
+
+**Verdict:** Lucky, with one ungrounded premise and a gap in the option set. The overcharge is real (ceil per sale, only 1/All buttons, no sell-quantity input, the rest of the stack stays fence-eligible). I had read the panel and `removeFromCargoStack` before deciding. But "the design doesn't intend a splitting penalty" was an inference, and the design's "follows the chosen quantity" is ambiguous.
+
+- I recommended dropping Fence 1 without listing its main cost: with no quantity input, the player can no longer fence part of a stack. They can only sell the rest at market first, or juggle the hidden compartment.
+- I treated the option set as complete while the design's "follows the chosen quantity" might mean a quantity chooser that the plan never built.
+
+**Guidance for future sessions:**
+
+- When recommending removing a UI control, first name what the player can no longer do, and check for other paths to the same result.
+- When the design's UI wording ("chosen quantity", "follows the selection") implies a control, grep for that control before treating a plan's fixed buttons as faithful.
+- A rounding rule applied per action and fixed-size buttons interact: check them together for splitting penalties or exploits.

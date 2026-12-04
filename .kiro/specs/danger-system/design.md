@@ -476,8 +476,6 @@ export const FACTION_CONFIG = {
 ```javascript
 export const RESTRICTED_GOODS_CONFIG = {
   // Zone-based restrictions using existing commodities
-  // Restricted goods can only be sold legally in zones where they're NOT restricted
-  // In restricted zones, they can only be sold via black market contacts or hidden cargo
   ZONE_RESTRICTIONS: {
     safe: ['electronics'],      // High-tech goods restricted in core systems (military tech concerns)
     contested: ['medicine'],    // Medical supplies restricted in contested zones (hoarding prevention)
@@ -486,17 +484,12 @@ export const RESTRICTED_GOODS_CONFIG = {
   
   // Core systems (Sol, Alpha Centauri) have additional restrictions
   CORE_SYSTEM_RESTRICTED: ['parts'],  // Manufactured parts restricted to protect local industry
-  
-  // Premium price multiplier when selling restricted goods legally (in non-restricted zones)
-  PREMIUM_MULTIPLIER: 1.5,
-  
-  // Black market price multiplier (selling restricted goods in restricted zones via contacts)
-  BLACK_MARKET_MULTIPLIER: 2.0,
-  
-  // Penalty multiplier for attempting to sell restricted goods without contacts
-  CONFISCATION_RISK: 0.25  // 25% chance goods are confiscated if caught selling illegally
 };
 ```
+
+Restricted goods sell at the normal market price everywhere. Fence sales and
+their markup are configured in `BLACK_MARKET_CONFIG`; see
+`docs/plans/2026-12-03-black-market-fence-design.md`.
 
 ## Correctness Properties
 
@@ -516,7 +509,7 @@ export const RESTRICTED_GOODS_CONFIG = {
 
 ### Property 3: Encounter Probability Modifiers
 
-*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡5,000, by 1.5 if cargo value exceeds ₡10,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; faction reputation SHALL modify probabilities according to FACTION_MODIFIERS scales (outlaw rep reduces pirate chance, authority rep reduces inspection chance); the final probability SHALL be clamped between 0 and 1.
+*For any* pirate encounter check, the probability SHALL be multiplied by 1.2 if cargo value exceeds ₡15,000, by 1.5 if cargo value exceeds ₡20,000, by 1.1 if engine condition is below 50%, and by 0.8 if advanced sensors are installed; faction reputation SHALL modify probabilities according to FACTION_MODIFIERS scales (outlaw rep reduces pirate chance, authority rep reduces inspection chance); the final probability SHALL be clamped between 0 and 1.
 
 **Validates: Requirements 2.7, 2.8, 2.9, 2.10, 8.8**
 
@@ -540,7 +533,7 @@ export const RESTRICTED_GOODS_CONFIG = {
 
 ### Property 7: Inspection Outcomes
 
-*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡1,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and costs ₡2,000 fine and -20 authority rep; bribery costs ₡500 with 60% success chance; bribery failure adds ₡1,500 penalty.
+*For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡10,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡20,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡5,000 with 60% success chance; bribery failure adds ₡15,000 penalty.
 
 **Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.11, 11.8**
 
@@ -558,13 +551,13 @@ export const RESTRICTED_GOODS_CONFIG = {
 
 ### Property 10: Engine Failure Repair Options
 
-*For any* engine failure, the repair options SHALL have correct mechanics: emergency restart has 50% success with -10% engine cost; call for help costs ₡1,000 and +2 days; jury-rig has 75% success with -5% engine cost.
+*For any* engine failure, the repair options SHALL have correct mechanics: emergency restart has 50% success with -10% engine cost; call for help costs ₡10,000 and +2 days; jury-rig has 75% success with -5% engine cost.
 
 **Validates: Requirements 6.7, 6.8, 6.9**
 
 ### Property 11: Distress Call Outcomes
 
-*For any* distress call choice, the outcomes SHALL match: help costs 2 days, 15% fuel, 5% life support and rewards ₡500, +10 reputation, +1 karma; ignore costs -1 karma; loot costs 1 day, -3 karma, -15 reputation.
+*For any* distress call choice, the outcomes SHALL match: help costs 2 days, 15% fuel, 5% life support and rewards ₡1,500, +10 reputation, +1 karma; ignore costs -1 karma; loot costs 1 day, -3 karma, -15 reputation.
 
 **Validates: Requirements 7.7, 7.8, 7.9, 7.10**
 
@@ -592,11 +585,11 @@ export const RESTRICTED_GOODS_CONFIG = {
 
 **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5**
 
-### Property 16: Restricted Goods Premium Pricing
+### Property 16: Restricted Goods Fence Sales
 
-*For any* restricted good sold in a zone where it is NOT restricted, the sell price SHALL be multiplied by the PREMIUM_MULTIPLIER (1.5x); and *for any* restricted good in a zone where it IS restricted, normal trade SHALL be blocked unless the player has black market contacts.
+*For any* good restricted at the current station and bought at another system, when the player's outlaw standing is above 0, a fence SHALL pay the normal sale price times a markup of 1.2x to 2.0x by outlaw standing, never less than the normal sale price, and each fence sale SHALL cost one authority standing per 5 units, rounded up, but never more than the standing left above the minimum. A normal sale at the market price SHALL remain available. The earlier 1.5x premium for selling restricted goods where they are legal was removed: it made contraband profitable without any outlaw standing.
 
-**Validates: Requirements 11.10, 11.11**
+**Validates: Requirements 11.10, 11.11, 11.12**
 
 ## Error Handling
 

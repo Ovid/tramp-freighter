@@ -4,6 +4,7 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   BASE_PRICES,
   EVENT_NAMES,
+  FACTION_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
@@ -22,6 +23,7 @@ import {
   getKarmaClass,
   getReputationClass,
   getReputationTier,
+  previewStandingChange,
 } from './dangerDisplayUtils';
 
 /**
@@ -300,9 +302,13 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   <div className="outcome success">
                     <span className="outcome-label">Success:</span>
                     <span className="outcome-text">
-                      Pirates accept intel, allow passage, +
-                      {NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN} outlaw
-                      reputation
+                      Pirates accept intel, allow passage,{' '}
+                      {previewStandingChange(
+                        factions?.outlaws || 0,
+                        NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
+                        FACTION_CONFIG
+                      )}{' '}
+                      outlaw reputation
                     </span>
                   </div>
                   <div className="outcome failure">

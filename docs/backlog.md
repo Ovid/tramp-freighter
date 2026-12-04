@@ -576,29 +576,6 @@ Possible fix: rename the keys to `WARM` and `COLD` (and their uses in
 
 Found during pushback on `docs/plans/2026-12-01-npc-services.md` on 2026-12-01.
 
-## Restricted-goods sale price and sale gating are never used
-
-`TradingManager.calculateSellPrice` (the premium for selling a good that is
-restricted elsewhere) and `TradingManager.canSellGood` (selling restricted
-goods only with a black market contact) in
-`src/game/state/managers/trading.js` are called only by tests
-(`trading-restricted-goods.test.js`, `trading-manager-coverage.test.js`,
-`restricted-goods-premium-pricing.property.test.js`). `sellGood` pays the plain
-market price and never checks restrictions, and the trade panel only shows a
-"Restricted" badge. So in play, restricted goods sell anywhere at the normal
-price, with no premium and no gate, while the tests make the rules look
-implemented.
-
-Possible fix: decide whether the premium and the gate are wanted. If they
-are, apply them inside `getSalePrice` / `validateSell` (from the NPC services
-work) so the panel and the sale agree. If not, delete the helpers and their
-tests.
-
-Found during pushback on `docs/plans/2026-12-01-npc-services.md`.
-
-Seen in play: sold 50 medicine at L 789-6 (restricted there) and electronics at Sol and Alpha Centauri (restricted
-there) at the full market price, and bought electronics at Sol while restricted, with no warning. Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## Notifications cover the station panel's title
 
 On a desktop viewport (about 1288px wide), a toast such as "Docking fee ₡23
@@ -1045,22 +1022,6 @@ wrappers in `game-coordinator.js` and the call at `:915`.
 
 Found during pushback on `docs/plans/2026-12-03-linting-plan.md`.
 
-## Cooperate preview implies hidden-cargo reputation adds up; it replaces
-
-In `resolveInspectionCooperate` (`src/game/state/managers/inspection.js`),
-finding hidden cargo sets `authorityRepChange = REPUTATION_PENALTIES.HIDDEN_CARGO`
-(`=`, not `+=`). That drops the cooperation gain and any restricted-goods
-penalty. The Cooperate preview in `InspectionPanel.jsx` lists the base,
-restricted-goods and hidden-cargo reputation lines as if they add up, so with
-both kinds of contraband aboard, the reputation change differs from what the
-preview implies.
-
-Possible fix: decide whether the hidden-cargo penalty replaces or adds, then
-make the preview say so.
-
-Found by the validation pass on the `ovid/backlog` encounter fixes, 2026-12-03.
-
-
 ## Encounter previews and outcomes leave out a failed job's reputation loss
 
 When an inspection confiscates mission cargo, `failMissionsDueToCargoLoss`
@@ -1095,7 +1056,7 @@ Found during UAT of `ovid/backlog` on 2026-12-03.
 
 In `src/features/danger/InspectionPanel.jsx`, the Restricted Goods and If
 Hidden Cargo Found lines render "₡10,000 fine,-10 authority reputation":
-the JSX after `fine,` (~lines 305 and 325) has no `{' '}`. The Restricted
+the JSX after `fine,` (~lines 334 and 355) has no `{' '}`. The Restricted
 Goods Detected line (~line 276) joins `restrictedItems`, which has one entry
 per cargo stack (`src/features/danger/inspectionUtils.js`, ~line 63), so two
 medicine stacks read "Medicine, Medicine".
@@ -1103,7 +1064,9 @@ medicine stacks read "Medicine, Medicine".
 Possible fix: add the space, and dedupe the names (`[...new Set(...)]`)
 before formatting.
 
-Found during UAT of `ovid/backlog` on 2026-12-03.
+Found during UAT of `ovid/backlog` on 2026-12-03. Still present during UAT of
+`ovid/customs-pirate-balancing` on 2026-12-04 (now "fine,-5" at -100 authority
+standing, since the preview shows the change that will actually apply).
 
 ## Distress Call costs are styled by inspection.css
 
@@ -1117,3 +1080,29 @@ Possible fix: scope the inspection rules under `.inspection-panel` (or
 whatever the panel's root class is).
 
 Found during UAT of `ovid/backlog` on 2026-12-03.
+
+## Intel Offer copy promises effects the resolver never applies
+
+Adds to "The pirate Intel Offer option can never appear". If the option is
+ever reached, `NegotiationPanel.jsx` (~lines 308-326) promises "+15% threat"
+on failure and "-10 authorities if discovered later". `resolveIntelOffer`
+(`negotiation.js` ~258-274) applies -10 authorities at once on failure,
+never applies `SUSPICIOUS_STRENGTH_INCREASE`, and returns no `escalate` flag,
+so a failed offer ends the encounter with no other cost. There is no
+later-discovery mechanism, and `SUCCESS_REP_PENALTY` is used on the failure
+branch, against its name and comment. Fix together with the reachability
+entry.
+
+Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+
+## Inspection severity treats any cargo as restricted
+
+`determineInspectionSeverity` (`src/game/utils/danger-utils.js` ~line 111)
+sets `hasRestrictedGoods = gameState.ship.cargo.length > 0`, so any cargo plus
+a hidden compartment shows a "thorough" inspection. Severity is display-only
+(`inspection.js` never reads it), so this mislabels the panel and changes no
+outcome.
+
+Possible fix: use `countRestrictedGoods` for the zone and system.
+
+Found during rethink of the customs/pirate reputation balance, 2026-12-03.

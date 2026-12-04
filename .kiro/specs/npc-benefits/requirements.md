@@ -13,7 +13,7 @@ This specification expands the NPC system with tangible gameplay benefits, addit
 - **Market Intel**: Information about price trends, supply/demand, or economic events shared by NPCs
 - **Special Favor**: A unique service or assistance that NPCs provide to trusted players, with cooldown periods
 - **Favor Cooldown**: A 30-day waiting period between requests for special favors from the same NPC
-- **Emergency Loan**: A special favor providing ₡500 in credits to trusted players in financial difficulty, tracked per-NPC with a 30-day repayment deadline
+- **Emergency Loan**: A special favor providing ₡5,000 in credits to trusted players in financial difficulty, tracked per-NPC with a 30-day repayment deadline
 - **Cargo Storage**: A special favor allowing temporary storage of up to 10 cargo units with friendly NPCs, retrievable anytime at the NPC's station
 - **Loan Repayment**: The act of returning borrowed credits to an NPC before the 30-day deadline to avoid relationship penalties
 - **Information Broker**: An NPC role specializing in selling market intelligence and rumors
@@ -60,7 +60,7 @@ This specification expands the NPC system with tangible gameplay benefits, addit
 
 #### Acceptance Criteria
 
-1. WHEN an NPC relationship is Trusted or Family THEN the system SHALL allow requests for emergency loans of ₡500
+1. WHEN an NPC relationship is Trusted or Family THEN the system SHALL allow requests for emergency loans of ₡5,000
 2. WHEN an NPC relationship is Friendly or higher THEN the system SHALL allow requests for temporary cargo storage of up to 10 units
 3. WHEN a special favor is granted THEN the system SHALL impose a 30-day cooldown before the same favor can be requested again
 4. WHEN a favor cooldown is active THEN the system SHALL display "Favor used recently (wait 30 days)" and show remaining days until available
@@ -73,7 +73,7 @@ This specification expands the NPC system with tangible gameplay benefits, addit
 11. WHEN the player visits an NPC with storedCargo THEN the system SHALL allow retrieval of stored cargo at any time
 12. WHEN the player retrieves stored cargo and has sufficient capacity THEN the system SHALL transfer all cargo back to the ship
 13. WHEN the player retrieves stored cargo and has insufficient capacity THEN the system SHALL transfer as much cargo as fits and leave the remainder stored with the NPC
-14. WHEN an emergency loan is outstanding THEN the system SHALL allow repayment by deducting ₡500 from player credits
+14. WHEN an emergency loan is outstanding THEN the system SHALL allow repayment by deducting ₡5,000 from player credits
 15. WHEN an emergency loan is repaid THEN the system SHALL clear the loan record for that NPC
 16. WHEN an emergency loan remains unpaid after 30 days THEN the system SHALL reduce the NPC relationship by 1 tier
 17. WHEN checking loan status THEN the system SHALL calculate days remaining as 30 minus daysSinceLoan

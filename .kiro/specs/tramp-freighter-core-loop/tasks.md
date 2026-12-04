@@ -1,5 +1,10 @@
 # Implementation Plan
 
+> **Historical spec.** Its credit amounts and pricing formulas predate the
+> current economy: every credit amount was later multiplied by 10, and prices
+> are no longer computed this way. `src/game/constants.js` and the code are
+> authoritative.
+
 - [x] 1. Set up game state management foundation
   - Create GameStateManager class with initialization, state queries, and mutation methods
   - Implement new game initialization with default values (500 credits, 10000 debt, Sol system, 100% fuel, 50 cargo capacity, 20 grain)

@@ -53,8 +53,8 @@ The Danger System adds tension and risk to space travel through pirate encounter
 4. WHEN the player chooses to flee, THE System SHALL calculate escape probability based on engine condition
 5. WHEN the player chooses to negotiate, THE System SHALL provide dialogue options with success probabilities
 6. WHEN the player surrenders, THE System SHALL transfer cargo or credits to pirates and allow safe passage
-7. WHEN cargo value exceeds ₡5,000, THE System SHALL multiply pirate encounter chance by 1.2
-8. WHEN cargo value exceeds ₡10,000, THE System SHALL multiply pirate encounter chance by 1.5
+7. WHEN cargo value exceeds ₡15,000, THE System SHALL multiply pirate encounter chance by 1.2
+8. WHEN cargo value exceeds ₡20,000, THE System SHALL multiply pirate encounter chance by 1.5
 9. WHEN engine condition is below 50%, THE System SHALL multiply pirate encounter chance by 1.1
 10. WHEN ship has advanced sensors upgrade, THE System SHALL multiply pirate encounter chance by 0.8
 11. WHEN displaying a pirate encounter, THE System SHALL show pirate threat level and player ship status
@@ -72,7 +72,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 4. WHEN evasive maneuvers fail, THE System SHALL apply hull damage (-20% hull) and continue combat
 5. WHEN the player chooses to return fire, THE System SHALL resolve combat based on ship equipment and condition (45% base chance)
 6. WHEN return fire succeeds, THE System SHALL drive off attackers with minor hull damage (-10% hull) and provide salvage rewards
-7. WHEN return fire fails, THE System SHALL apply heavy damage (-30% hull) and boarding consequences (lose all cargo and ₡500 credits)
+7. WHEN return fire fails, THE System SHALL apply heavy damage (-30% hull) and boarding consequences (lose all cargo and ₡5,000 credits)
 8. WHEN the player dumps cargo, THE System SHALL guarantee escape but impose cargo and fuel losses (-50% cargo, -10% fuel)
 9. WHEN the player broadcasts distress, THE System SHALL have a 30% chance for patrol response
 10. WHEN distress call succeeds, THE System SHALL cause pirates to flee and provide reputation gain (+5 reputation)
@@ -112,11 +112,11 @@ The Danger System adds tension and risk to space travel through pirate encounter
 1. WHEN arriving at a system, THE System SHALL check for customs inspections based on danger zone and cargo
 2. WHEN carrying restricted goods, THE System SHALL multiply inspection probability by (1 + restrictedCount * 0.1)
 3. WHEN an inspection occurs, THE System SHALL present options (cooperate, bribe, flee)
-4. WHEN the player cooperates and carries restricted goods, THE System SHALL confiscate restricted goods and impose ₡1,000 fine
-5. WHEN the player cooperates and inspection discovers hidden cargo, THE System SHALL confiscate hidden goods and impose ₡2,000 fine
-6. WHEN the player attempts bribery, THE System SHALL calculate success probability (60% base chance) and cost ₡500
+4. WHEN the player cooperates and carries restricted goods, THE System SHALL confiscate restricted goods and impose ₡10,000 fine
+5. WHEN the player cooperates and inspection discovers hidden cargo, THE System SHALL confiscate hidden goods and impose ₡20,000 fine
+6. WHEN the player attempts bribery, THE System SHALL calculate success probability (60% base chance) and cost ₡5,000
 7. WHEN bribery succeeds, THE System SHALL allow passage without confiscation
-8. WHEN bribery fails, THE System SHALL charge bribe cost (₡500), confiscate goods, and impose original fine plus ₡1,500 additional penalty
+8. WHEN bribery fails, THE System SHALL charge bribe cost (₡5,000), confiscate goods, and impose original fine plus ₡15,000 additional penalty
 9. WHEN the player flees, THE System SHALL trigger a patrol combat encounter
 10. WHEN inspecting cargo, THE System SHALL have a 10% base chance to discover hidden cargo compartments
 11. WHEN smuggling violations occur, THE System SHALL apply faction reputation penalties (-10 authorities for restricted goods, -20 for hidden cargo)
@@ -136,7 +136,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 5. WHEN hull breach occurs, THE System SHALL cause immediate cargo loss and reduce hull integrity by 5%
 6. WHEN engine failure occurs, THE System SHALL strand the player and present repair options
 7. WHEN the player chooses emergency restart for engine failure, THE System SHALL calculate 50% success chance with -10% engine condition cost
-8. WHEN the player chooses call for help for engine failure, THE System SHALL impose ₡1,000 cost and +2 days delay
+8. WHEN the player chooses call for help for engine failure, THE System SHALL impose ₡10,000 cost and +2 days delay
 9. WHEN the player chooses jury-rig repair for engine failure, THE System SHALL calculate 75% success chance with -5% engine condition cost
 10. WHEN a failure occurs, THE System SHALL apply immediate consequences (cargo loss, stranding, system damage)
 11. WHEN presenting repair options, THE System SHALL display clear success rates and costs for each option
@@ -154,7 +154,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 5. WHEN the player chooses to loot, THE System SHALL provide cargo rewards but impose severe karma and reputation penalties
 6. WHEN presenting distress call options, THE System SHALL display clear costs and potential consequences for each choice
 7. WHEN the player helps, THE System SHALL impose costs of 2 days delay, 15% fuel, and 5% life support
-8. WHEN the player helps, THE System SHALL provide rewards of ₡500 credits, +10 reputation, and +1 karma
+8. WHEN the player helps, THE System SHALL provide rewards of ₡1,500 credits, +10 reputation, and +1 karma
 9. WHEN the player ignores a distress call, THE System SHALL impose -1 karma penalty
 10. WHEN the player loots a distress call, THE System SHALL impose 1 day delay, -3 karma, and -15 reputation
 
@@ -218,10 +218,10 @@ The Danger System adds tension and risk to space travel through pirate encounter
 6. WHEN customs inspections occur, THE System SHALL only display regular cargo in the manifest
 7. WHEN inspecting for hidden cargo, THE System SHALL have a base 10% chance to discover hidden compartments
 8. WHEN system security level is higher, THE System SHALL increase hidden cargo discovery chance
-9. WHEN hidden cargo is discovered, THE System SHALL impose severe penalties (₡2,000 fine, -20 authority reputation)
-10. WHEN selling restricted goods in systems where they are legal, THE System SHALL allow premium prices
-11. WHEN attempting to sell restricted goods in systems where they are illegal, THE System SHALL prevent normal trade
-12. WHEN the player has black market contacts or special NPCs, THE System SHALL allow selling restricted goods in prohibited systems
+9. WHEN hidden cargo is discovered, THE System SHALL impose severe penalties (₡20,000 fine, -20 authority reputation), added to any other fine and reputation change from the same inspection
+10. WHEN selling restricted goods in systems where they are legal, THE System SHALL pay the normal market price
+11. WHEN selling restricted goods in systems where they are illegal, THE System SHALL still allow a normal sale at the market price, alongside any fence offer (11.12)
+12. WHEN the player has outlaw standing above 0 and sells a good restricted at the current station that was bought at another system, THE System SHALL offer a fence sale at a markup of 1.2x to 2.0x by outlaw standing, costing one authority standing per 5 units, rounded up, but never more than the standing left above the minimum
 
 ### Requirement 12: Risk Communication
 

@@ -183,6 +183,26 @@ describe('transformOutcomeForDisplay', () => {
     ]);
   });
 
+  it('shows the karma and reputation actually applied, not what was asked', () => {
+    const raw = {
+      success: true,
+      costs: {},
+      rewards: { karma: 5, factionRep: { authorities: -10, civilians: 3 } },
+      description: 'Fled.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'inspection', 'flee', {
+      karmaApplied: 2,
+      factionRepApplied: { authorities: 0, civilians: 3 },
+    });
+
+    expect(result.karmaChanges).toEqual([{ amount: 2, reason: 'inspection' }]);
+    // Already at the floor: a change of nothing is not reported
+    expect(result.reputationChanges).toEqual([
+      { faction: 'civilians', amount: 3, reason: 'inspection' },
+    ]);
+  });
+
   it('should return empty arrays/objects when no karma or factionRep', () => {
     const raw = {
       success: true,

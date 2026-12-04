@@ -2,12 +2,19 @@ import {
   ALPHA_CENTAURI_SYSTEM_ID,
   ECONOMY_CONFIG,
   EVENT_NAMES,
+  FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
   RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { TradingSystem } from '@game/game-trading.js';
+import {
+  fenceAuthorityCost,
+  fenceMultiplier,
+} from '@game/utils/black-market.js';
+import { floorCredits } from '@game/utils/credits.js';
+import { standingChange } from '@game/utils/danger-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -191,13 +198,26 @@ export class TradingManager extends BaseManager {
    */
   getStackSalePrice(stack) {
     const marketPrice = this.getCurrentSystemPrices()[stack.good];
-    const imported =
+    if (!this._isImportedStack(stack) || !Number.isFinite(marketPrice)) {
+      return marketPrice;
+    }
+    const { discount } = this.capabilities.getBestServiceDiscount('trade');
+    return floorCredits(marketPrice * (1 + discount));
+  }
+
+  /**
+   * Whether a stack was brought in from another system. Trade bonuses and
+   * fences pay only for these, so buying and reselling here can't loop.
+   *
+   * @param {import('@game/state/game-state').CargoStack} stack
+   * @returns {boolean}
+   */
+  _isImportedStack(stack) {
+    return (
       stack.buySystem !== undefined &&
       stack.buySystem !== this.capabilities.getCurrentSystem() &&
-      !stack.missionId;
-    if (!imported || !Number.isFinite(marketPrice)) return marketPrice;
-    const { discount } = this.capabilities.getBestServiceDiscount('trade');
-    return Math.floor(marketPrice * (1 + discount));
+      !stack.missionId
+    );
   }
 
   /**
@@ -217,13 +237,87 @@ export class TradingManager extends BaseManager {
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
+    return this._completeSale(
+      stackIndex,
+      quantity,
+      this.getSalePrice(stackIndex)
+    );
+  }
 
+  /**
+   * What a fence here would pay for `quantity` units of a stack, and the
+   * authority standing it costs, or null when no fence will deal.
+   *
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} quantity - Units to fence
+   * @returns {{pricePerUnit: number, authorityCost: number} | null}
+   */
+  getFenceQuote(stackIndex, quantity) {
+    if (!this.validateSell(stackIndex, quantity).valid) return null;
+    const stack = this.capabilities.getShipCargo()[stackIndex];
+    const multiplier = fenceMultiplier(
+      this.capabilities.getFactionRep('outlaws')
+    );
+    if (
+      multiplier === null ||
+      !this._isImportedStack(stack) ||
+      !this.isGoodRestricted(stack.good, this.capabilities.getCurrentSystem())
+    ) {
+      return null;
+    }
+    return {
+      pricePerUnit: floorCredits(this.getStackSalePrice(stack) * multiplier),
+      // Standing stops at the floor, so quote only what can actually be lost
+      authorityCost: -standingChange(
+        this.capabilities.getFactionRep('authorities'),
+        -fenceAuthorityCost(quantity),
+        FACTION_CONFIG
+      ),
+    };
+  }
+
+  /**
+   * Sells to a fence at the quoted price and charges the quoted authority
+   * standing. The price is computed here, never taken from a caller.
+   *
+   * @param {number} stackIndex - Index of the stack in the ship's cargo
+   * @param {number} quantity - Units to fence
+   * @returns {{success: false, reason: string|null} | {success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number, authorityCost: number}}
+   */
+  fenceGood(stackIndex, quantity) {
+    const validation = this.validateSell(stackIndex, quantity);
+    if (!validation.valid) {
+      return { success: false, reason: validation.reason };
+    }
+    const quote = this.getFenceQuote(stackIndex, quantity);
+    if (!quote) {
+      return { success: false, reason: 'No fence here will buy this' };
+    }
+    const sale = this._completeSale(stackIndex, quantity, quote.pricePerUnit);
+    this.capabilities.modifyFactionRep(
+      'authorities',
+      -quote.authorityCost,
+      'fence sale'
+    );
+    return { ...sale, authorityCost: quote.authorityCost };
+  }
+
+  /**
+   * Pays `unitPrice` for `quantity` units of an already validated stack, with
+   * withholding, stats, achievements and market surplus applied the same way
+   * for every kind of sale.
+   *
+   * @param {number} stackIndex - Index of the stack in the ship's cargo
+   * @param {number} quantity - Units to sell, already validated
+   * @param {number} unitPrice - Credits per unit, computed by this manager
+   * @returns {{success: true, profitMargin: number, totalRevenue: number, playerReceives: number, withheld: number}}
+   */
+  _completeSale(stackIndex, quantity, unitPrice) {
     const cargo = this.capabilities.getShipCargo();
     const stack = cargo[stackIndex];
-    const salePrice = this.getSalePrice(stackIndex);
 
-    const totalRevenue = quantity * salePrice;
-    const profitMargin = salePrice - stack.buyPrice;
+    const totalRevenue = quantity * unitPrice;
+    const profitMargin = unitPrice - stack.buyPrice;
 
     // Apply Cole's lien withholding before crediting player
     const { withheld } = this.capabilities.applyTradeWithholding(totalRevenue);
@@ -546,26 +640,6 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Check if a good is restricted anywhere in the galaxy
-   *
-   * @param {string} goodType - The type of good to check
-   * @returns {boolean} True if the good is restricted in any zone or core system
-   */
-  isGoodRestrictedAnywhere(goodType) {
-    // Check all zone restrictions
-    const zoneRestricted =
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.safe.includes(goodType) ||
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.contested.includes(goodType) ||
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS.dangerous.includes(goodType);
-
-    // Check core system restrictions
-    const coreSystemRestricted =
-      RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(goodType);
-
-    return zoneRestricted || coreSystemRestricted;
-  }
-
-  /**
    * Check if a good is restricted in a specific system
    *
    * @param {string} goodType - The type of good to check
@@ -588,57 +662,5 @@ export class TradingManager extends BaseManager {
       RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(goodType);
 
     return zoneRestricted || coreSystemRestricted;
-  }
-
-  /**
-   * Calculate sell price for a good in a specific system
-   *
-   * @param {string} goodType - The type of good to price
-   * @param {number} systemId - The system ID to calculate price for
-   * @param {number} basePrice - The base price before modifiers
-   * @returns {number} The final sell price including any premium multipliers
-   */
-  calculateSellPrice(goodType, systemId, basePrice) {
-    // Check if this good is restricted in this system
-    const isRestricted = this.isGoodRestricted(goodType, systemId);
-
-    if (isRestricted) {
-      // In restricted zones, normal trade is blocked
-      // Price calculation is irrelevant as trade won't be allowed
-      return basePrice;
-    }
-
-    // Check if this good is restricted elsewhere (making it valuable here)
-    const isRestrictedElsewhere = this.isGoodRestrictedAnywhere(goodType);
-
-    if (isRestrictedElsewhere) {
-      // Apply premium multiplier when selling restricted goods in legal zones
-      return (
-        basePrice * RESTRICTED_GOODS_CONFIG.PRICE_MULTIPLIERS.PREMIUM_MULTIPLIER
-      );
-    }
-
-    // Normal pricing for non-restricted goods
-    return basePrice;
-  }
-
-  /**
-   * Check if a good can be sold in a specific system
-   *
-   * @param {string} goodType - The type of good to check
-   * @param {number} systemId - The system ID to check
-   * @param {boolean} hasBlackMarketContact - Whether player has black market contacts
-   * @returns {boolean} True if the good can be sold in this system
-   */
-  canSellGood(goodType, systemId, hasBlackMarketContact) {
-    const isRestricted = this.isGoodRestricted(goodType, systemId);
-
-    if (isRestricted) {
-      // In restricted zones, can only sell with black market contacts
-      return hasBlackMarketContact;
-    } else {
-      // In legal zones, can always sell
-      return true;
-    }
   }
 }

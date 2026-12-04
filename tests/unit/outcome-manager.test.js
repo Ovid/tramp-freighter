@@ -82,7 +82,21 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       fineAddedToDebt: 0,
       failedJobs: [],
       favorRefusal: null,
+      karmaApplied: 0,
+      factionRepApplied: {},
     });
+  });
+
+  it('returns the karma and reputation it actually changed, short of the bounds', () => {
+    game.state.player.karma = 98;
+    game.state.player.factions.authorities = -95;
+
+    const result = game.applyEncounterOutcome({
+      rewards: { karma: 5, factionRep: { authorities: -10, civilians: 3 } },
+    });
+
+    expect(result.karmaApplied).toBe(2);
+    expect(result.factionRepApplied).toEqual({ authorities: -5, civilians: 3 });
   });
 
   it('salvage merged into a stack replaces it instead of mutating the stack in the hold', () => {

@@ -1,4 +1,26 @@
 import { KARMA_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
+import { standingChange } from '@game/utils/danger-utils.js';
+
+/**
+ * Signed text for the change `amount` would make to a standing now at
+ * `current`: "+2", "-10", or "0" when it is already at that bound.
+ *
+ * @param {number} current - Karma or a faction's reputation now
+ * @param {number} amount - The change the choice asks for
+ * @param {{MIN: number, MAX: number}} bounds - KARMA_CONFIG or FACTION_CONFIG
+ * @returns {string}
+ */
+export function previewStandingChange(current, amount, bounds) {
+  return formatStandingChange(standingChange(current, amount, bounds));
+}
+
+/**
+ * @param {number} change - A standing change already worked out
+ * @returns {string} "+2", "-10" or "0"
+ */
+export function formatStandingChange(change) {
+  return change > 0 ? `+${change}` : `${change}`;
+}
 
 /**
  * Get CSS class for karma value display.

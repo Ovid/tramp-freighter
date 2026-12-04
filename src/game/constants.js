@@ -383,6 +383,9 @@ export const SHIP_CONFIG = {
  * This replaces the random price fluctuation model with a predictable, simulation-based economy.
  */
 export const ECONOMY_CONFIG = {
+  // Far wider than float error on any credit amount, far narrower than 1 credit
+  CREDIT_ROUNDING_EPSILON: 1e-6,
+
   MAX_COORD_DISTANCE: 21, // Calibrated for Sol Sector map (<21 LY radius)
 
   MAX_TECH_LEVEL: 10.0, // Sol and core systems
@@ -1728,23 +1731,12 @@ export const PIRATE_CREDIT_DEMAND_CONFIG = {
 /**
  * Restricted Goods Configuration
  *
- * Configuration for goods that are illegal or controlled in certain systems.
- * Restricted goods can only be sold legally in zones where they're NOT restricted.
- * In restricted zones, they can only be sold via black market contacts or hidden cargo.
- * All multipliers and risk factors are centralized for balance tuning.
+ * Goods that are controlled in certain zones and core systems. They sell at
+ * market price anywhere. Where restricted, customs inspections can fine the
+ * player and confiscate them, and a fence pays a markup for them (see
+ * BLACK_MARKET_CONFIG).
  */
 export const RESTRICTED_GOODS_CONFIG = {
-  // Price multipliers for restricted goods trading
-  PRICE_MULTIPLIERS: {
-    PREMIUM_MULTIPLIER: 1.5, // 1.5x price when selling restricted goods legally (in non-restricted zones)
-    BLACK_MARKET_MULTIPLIER: 2.0, // 2.0x price when selling via black market contacts in restricted zones
-  },
-
-  // Risk factors for illegal trading
-  RISK_FACTORS: {
-    CONFISCATION_RISK: 0.25, // 25% chance goods are confiscated if caught selling illegally
-  },
-
   // Zone-based restrictions using existing commodities
   ZONE_RESTRICTIONS: {
     safe: ['electronics'], // High-tech goods restricted in core systems (military tech concerns)
@@ -1753,10 +1745,22 @@ export const RESTRICTED_GOODS_CONFIG = {
   },
 
   RESTRICTED_TOOLTIP:
-    'Regulated in this zone. Risk of fines and confiscation during customs inspections.',
+    'Regulated in this zone. Risk of fines and confiscation during customs inspections. Fences here pay more if outlaws know you, and the authorities notice.',
 
   // Core systems (Sol, Alpha Centauri) have additional restrictions
   CORE_SYSTEM_RESTRICTED: ['parts'], // Manufactured parts restricted to protect local industry
+};
+
+/**
+ * Black-market fence: sells goods restricted at the current station for more
+ * than market price. Outlaw standing sets the markup, and every sale costs
+ * authority standing, so leaning outlaw pays but wears down the standing that
+ * keeps customs and pirates away.
+ */
+export const BLACK_MARKET_CONFIG = {
+  FENCE_MIN_MULTIPLIER: 1.2, // Markup just above neutral outlaw standing
+  FENCE_MAX_MULTIPLIER: 2.0, // Markup at +100 outlaw standing
+  FENCE_UNITS_PER_AUTHORITY_POINT: 5, // Units fenced per point of authority lost
 };
 
 /**

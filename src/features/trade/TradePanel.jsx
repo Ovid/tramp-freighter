@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
+  BLACK_MARKET_CONFIG,
   COMMODITY_TYPES,
   EVENT_NAMES,
   NEW_GAME_DEFAULTS,
@@ -34,6 +35,8 @@ import {
   formatProfitText,
 } from './tradeUtils';
 
+const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
+
 /**
  * TradePanel - React component for trading goods at stations
  *
@@ -52,9 +55,11 @@ export function TradePanel({ onClose }) {
   // Subscribe to relevant game events
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   // Unread below, but the trade checks depend on credits and on passenger
-  // space, so these changes have to re-render the panel
+  // space, and outlaw standing decides whether Fence shows, so these changes
+  // have to re-render the panel
   useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
@@ -70,6 +75,8 @@ export function TradePanel({ onClose }) {
     validateBuy,
     getMaxBuyQuantity,
     sellGood,
+    fenceGood,
+    getFenceQuote,
     validateSell,
     getCargoUsed,
     getCargoRemaining,
@@ -171,7 +178,22 @@ export function TradePanel({ onClose }) {
     reportTrade(
       saleOutcome,
       saleOutcome.success && saleOutcome.withheld > 0
-        ? `Revenue: ${formatCredits(saleOutcome.totalRevenue)} · Cole's cut: -${formatCredits(saleOutcome.withheld)} · You receive: ${formatCredits(saleOutcome.playerReceives)} (does not reduce your debt)`
+        ? `Revenue: ${formatCredits(saleOutcome.totalRevenue)} · ${formatWithholding(saleOutcome)}`
+        : null
+    );
+  };
+
+  /**
+   * @param {number} stackIndex
+   * @param {number} quantity
+   */
+  const handleFenceStack = (stackIndex, quantity) => {
+    const outcome = fenceGood(stackIndex, quantity);
+    reportTrade(
+      outcome,
+      outcome.success
+        ? `Fenced for ${formatCredits(outcome.totalRevenue)}${formatAuthorityLoss(outcome.authorityCost)}` +
+            (outcome.withheld > 0 ? ` · ${formatWithholding(outcome)}` : '')
         : null
     );
   };
@@ -361,6 +383,38 @@ export function TradePanel({ onClose }) {
                             >
                               Sell All ({stack.qty})
                             </button>
+                            {[
+                              // One authority point buys this many units, so a
+                              // partial fence pays the same rate as a full one;
+                              // a 1-unit button would cost five times as much
+                              ...(stack.qty > FENCE_UNITS_PER_AUTHORITY_POINT
+                                ? [
+                                    {
+                                      label: `Fence ${FENCE_UNITS_PER_AUTHORITY_POINT}`,
+                                      quantity: FENCE_UNITS_PER_AUTHORITY_POINT,
+                                    },
+                                  ]
+                                : []),
+                              {
+                                label: `Fence All (${stack.qty})`,
+                                quantity: stack.qty,
+                              },
+                            ].map(({ label, quantity }) => {
+                              const quote = getFenceQuote(index, quantity);
+                              return (
+                                quote && (
+                                  <FenceButton
+                                    key={label}
+                                    label={label}
+                                    total={quantity * quote.pricePerUnit}
+                                    authorityCost={quote.authorityCost}
+                                    onFence={() =>
+                                      handleFenceStack(index, quantity)
+                                    }
+                                  />
+                                )
+                              );
+                            })}
                           </>
                         )
                       )}
@@ -509,5 +563,52 @@ function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Cole's cut of a sale. Players expect the cut to pay down the debt, so the
+ * receipt says it doesn't.
+ *
+ * @param {{withheld: number, playerReceives: number}} sale
+ * @returns {string}
+ */
+function formatWithholding({ withheld, playerReceives }) {
+  return `Cole's cut: -${formatCredits(withheld)} · You receive: ${formatCredits(playerReceives)} (does not reduce your debt)`;
+}
+
+/**
+ * At -100 there is no standing left to lose, so a fence sale costs nothing and
+ * a "−0 Authorities" would only confuse.
+ *
+ * @param {number} authorityCost
+ * @returns {string}
+ */
+function formatAuthorityLoss(authorityCost) {
+  return authorityCost > 0 ? ` · −${authorityCost} Authorities` : '';
+}
+
+/**
+ * A fence sale button that names what the player earns and what it costs.
+ *
+ * @param {Object} props
+ * @param {string} props.label - "Fence 5" or "Fence All (n)"
+ * @param {number} props.total - Credits the fence pays in all
+ * @param {number} props.authorityCost - Authority standing lost
+ * @param {() => void} props.onFence
+ */
+function FenceButton({ label, total, authorityCost, onFence }) {
+  const credits = formatCredits(total);
+  const lossDescription =
+    authorityCost > 0 ? `, losing ${authorityCost} authority standing` : '';
+  return (
+    <button
+      className="sell-btn fence-btn"
+      onClick={onFence}
+      aria-label={`${label} to a fence for ${credits}${lossDescription}`}
+    >
+      {label} · {credits}
+      {formatAuthorityLoss(authorityCost)}
+    </button>
   );
 }

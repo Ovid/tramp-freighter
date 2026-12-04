@@ -1,4 +1,5 @@
 import { NAVIGATION_CONFIG } from '@game/constants.js';
+import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
 
 import { BaseManager } from './base-manager.js';
@@ -45,7 +46,7 @@ export class RefuelManager extends BaseManager {
    * @returns {{ valid: boolean, reason: string|null, cost: number }}
    */
   validateRefuel(currentFuel, amount, credits, pricePerPercent) {
-    const totalCost = Math.ceil(amount * pricePerPercent);
+    const totalCost = ceilCredits(amount * pricePerPercent);
     const maxFuel = this.capabilities.getFuelCapacity();
 
     if (amount <= 0) {

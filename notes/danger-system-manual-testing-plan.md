@@ -29,9 +29,9 @@
 **Objective**: Test pirate encounter triggers and combat resolution
 
 **Test Steps**:
-1. Load cargo worth >₡1,500 (1.2x pirate chance) or >₡2,000 (1.5x pirate chance)
-   - ₡1,500 threshold: ~30 units of tritium (50 cr/unit) or ~43 units of electronics (35 cr/unit)
-   - ₡2,000 threshold: ~40 units of tritium or full cargo hold of expensive goods
+1. Load cargo worth >₡15,000 (1.2x pirate chance) or >₡20,000 (1.5x pirate chance)
+   - ₡15,000 threshold: ~30 units of tritium (500 cr/unit) or ~43 units of electronics (350 cr/unit)
+   - ₡20,000 threshold: ~40 units of tritium or full cargo hold of expensive goods
 2. Damage engine below 50% condition (1.1x pirate chance)
 3. Install advanced_sensors upgrade (0.8x pirate chance reduction)
 4. Jump between systems multiple times in dangerous zones (35% base rate)
@@ -59,7 +59,7 @@
      - Failure: -20% hull damage, combat continues
    - **Return Fire**: 45% base chance
      - Success: -10% hull damage, +5 outlaw rep, salvage rewards
-     - Failure: -30% hull damage, lose all cargo + ₡500 credits (boarding)
+     - Failure: -30% hull damage, lose all cargo + ₡5,000 credits (boarding)
    - **Dump Cargo**: 100% success (guaranteed)
      - Cost: -50% cargo, -10% fuel
    - **Distress Call**: 30% base chance
@@ -127,12 +127,12 @@
    - **Expected**: Three options: Cooperate, Bribe, Flee
 6. Test inspection choices:
    - **Cooperate**: 
-     - Restricted goods: Confiscated + ₡1,000 fine + -10 authority rep
+     - Restricted goods: Confiscated + ₡10,000 fine + -10 authority rep
      - +5 authority rep for cooperation
    - **Bribe**: 
-     - Cost: ₡500 upfront
+     - Cost: ₡5,000 upfront
      - 60% success: Pass without confiscation
-     - Failure: ₡500 + original fine + ₡1,500 additional penalty
+     - Failure: ₡5,000 + original fine + ₡15,000 additional penalty
      - -10 authority rep for attempt
    - **Flee**: 
      - Triggers patrol combat encounter
@@ -142,7 +142,7 @@
 **Objective**: Test hidden cargo compartments
 
 **Test Steps**:
-1. Install `smuggler_panels` upgrade (₡4,500, adds 10 hidden cargo capacity)
+1. Install `smuggler_panels` upgrade (₡45,000, adds 10 hidden cargo capacity)
 2. Buy restricted goods in a legal zone
 3. Move goods to hidden cargo (should have UI option or method)
 4. Jump to restricted zone and trigger inspection
@@ -153,8 +153,8 @@
    - Contested zones: 1.0x = 10% discovery
    - Dangerous zones: 0.5x = 5% discovery
 7. If hidden cargo discovered:
-   - **Expected**: ₡2,000 fine
-   - **Expected**: -20 authority rep
+   - **Expected**: ₡20,000 fine, added to any restricted-goods fine
+   - **Expected**: -20 authority rep, added to the other changes (e.g. Cooperate's +5 and a restricted-goods -10 give -25)
    - **Expected**: +5 outlaw rep (smuggling activity)
 
 ### 8. Mechanical Failures (MechanicalFailurePanel)
@@ -176,7 +176,7 @@
      - Emergency options presented
 4. Test engine failure repair options:
    - **Emergency restart**: 50% success, -10% engine condition on attempt
-   - **Call for help**: 100% success, costs ₡1,000 + 2 days delay
+   - **Call for help**: 100% success, costs ₡10,000 + 2 days delay
    - **Jury-rig**: 75% success, -5% engine condition on attempt
 5. **Expected**: Clear success rates and costs displayed for each option
 
@@ -192,7 +192,7 @@
 3. Test distress choices:
    - **Respond (Help)**: 
      - Costs: 2 days delay, -15% fuel, -5% life support condition
-     - Rewards: +₡500 credits, +10 civilian rep, +1 karma
+     - Rewards: +₡1,500 credits, +10 civilian rep, +1 karma
    - **Ignore**: 
      - Costs: -1 karma only
      - No other penalties
@@ -250,7 +250,7 @@
 6. Test faction effects on NPC dialogue options and attitudes
 
 ### 12. Restricted Goods Trading
-**Objective**: Test smuggling mechanics and premium pricing
+**Objective**: Test smuggling mechanics and fence sales
 
 **Test Steps**:
 1. Understand zone restrictions:
@@ -263,15 +263,24 @@
    - Buy medicine in safe/dangerous zones
    - Buy tritium in safe/contested zones
 3. Sell in legal zones (where NOT restricted):
-   - **Expected**: 1.5x premium price multiplier
-4. Try to sell restricted goods in restricted zones:
-   - **Expected**: Normal trade blocked without black market contacts
-   - **Expected**: Trade allowed if NPC provides black market contact benefit (2.0x price)
-5. Test hidden cargo for smuggling:
+   - **Expected**: Normal market price, no premium
+4. Sell restricted goods in a zone where they are restricted:
+   - **Expected**: Normal Sell buttons work at the normal market price
+   - With outlaw standing 0 or below: **Expected**: no Fence buttons
+   - Raise outlaw standing above 0: **Expected**: "Fence 5" and "Fence All (n)" appear without reopening the panel
+   - **Expected**: Fence price is the normal sale price × 1.2 (just above 0 outlaw) to 2.0 (+100 outlaw), rounded down
+   - **Expected**: Each button names its total and its authority cost: 1 per 5 units, rounded up (Fence 5 costs 1)
+   - Near -100 authority standing: **Expected**: the cost shown never exceeds the standing left above -100
+   - Fence a stack: **Expected**: receipt shows "Fenced for ₡X · −N Authorities"; with debt, it also shows Cole's cut and "(does not reduce your debt)"
+   - **Expected**: Outlaw standing does not change; lower authority standing raises the next jump's inspection odds
+5. Stacks with no fence offer:
+   - Goods bought at this station: **Expected**: no Fence buttons
+   - Mission cargo: **Expected**: no Fence buttons
+6. Test hidden cargo for smuggling:
    - Install smuggler_panels upgrade
    - Move restricted goods to hidden storage
    - **Expected**: Goods hidden from normal inspections
-   - **Expected**: Can sell via black market if contacts available
+   - **Expected**: Fences buy only regular cargo; move goods out of hidden storage to fence them
 
 ### 13. State Persistence
 **Objective**: Verify danger state saves/loads correctly
@@ -344,8 +353,8 @@
 ### Pirate Encounter Modifiers:
 | Condition | Multiplier |
 |-----------|------------|
-| Cargo >₡5,000 | 1.2x |
-| Cargo >₡10,000 | 1.5x |
+| Cargo >₡15,000 | 1.2x |
+| Cargo >₡20,000 | 1.5x |
 | Engine <50% | 1.1x |
 | Advanced sensors | 0.8x |
 | High outlaw rep (+100) | 0.7x |
@@ -378,10 +387,10 @@
 | Choice | Cost | Rep Change |
 |--------|------|------------|
 | Cooperate (clean) | None | +5 authority |
-| Cooperate (restricted) | ₡1,000 fine | -10 authority |
-| Cooperate (hidden found) | ₡2,000 fine | -20 authority, +5 outlaw |
-| Bribe (success) | ₡500 | -10 authority |
-| Bribe (failure) | ₡500 + ₡1,000 + ₡1,500 | -10 authority |
+| Cooperate (restricted) | ₡10,000 fine | -10 authority |
+| Cooperate (hidden found) | ₡20,000 fine | -20 authority, +5 outlaw |
+| Bribe (success) | ₡5,000 | -10 authority |
+| Bribe (failure) | ₡5,000 + ₡10,000 + ₡15,000 | -10 authority |
 | Flee | Patrol combat | -15 authority |
 
 ### Hidden Cargo Discovery Rates:
@@ -403,13 +412,13 @@
 | Option | Success | Cost |
 |--------|---------|------|
 | Emergency restart | 50% | -10% engine |
-| Call for help | 100% | ₡1,000 + 2 days |
+| Call for help | 100% | ₡10,000 + 2 days |
 | Jury-rig | 75% | -5% engine |
 
 ### Distress Call Outcomes:
 | Choice | Time | Resources | Karma | Rep |
 |--------|------|-----------|-------|-----|
-| Respond | +2 days | -15% fuel, -5% life support, +₡500 | +1 | +10 civilian |
+| Respond | +2 days | -15% fuel, -5% life support, +₡1,500 | +1 | +10 civilian |
 | Ignore | None | None | -1 | None |
 | Loot | +1 day | +cargo | -3 | -15 civilian, +5 outlaw |
 
@@ -449,8 +458,8 @@ This section maps each requirement to the test section that covers it.
 | 2.4 | Flee probability based on engine | §3 |
 | 2.5 | Negotiate provides dialogue options | §5 |
 | 2.6 | Surrender transfers cargo/credits | §2 |
-| 2.7 | Cargo >₡5,000 = 1.2x pirate chance | §2 |
-| 2.8 | Cargo >₡10,000 = 1.5x pirate chance | §2 |
+| 2.7 | Cargo >₡15,000 = 1.2x pirate chance | §2 |
+| 2.8 | Cargo >₡20,000 = 1.5x pirate chance | §2 |
 | 2.9 | Engine <50% = 1.1x pirate chance | §2 |
 | 2.10 | Advanced sensors = 0.8x pirate chance | §2 |
 | 2.11 | Show pirate threat level and ship status | §2 |
@@ -465,7 +474,7 @@ This section maps each requirement to the test section that covers it.
 | 3.4 | Evasive failure: -20% hull | §3 |
 | 3.5 | Return fire: 45% base chance | §3 |
 | 3.6 | Return fire success: -10% hull, salvage | §3 |
-| 3.7 | Return fire failure: -30% hull, lose cargo + ₡500 | §3 |
+| 3.7 | Return fire failure: -30% hull, lose cargo + ₡5,000 | §3 |
 | 3.8 | Dump cargo: guaranteed escape, -50% cargo, -10% fuel | §3 |
 | 3.9 | Distress: 30% base chance | §3 |
 | 3.10 | Distress success: +5 rep | §3 |
@@ -499,11 +508,11 @@ This section maps each requirement to the test section that covers it.
 | 5.1 | Check for inspections on arrival | §6, §15 |
 | 5.2 | Restricted goods: ×(1 + count × 0.1) | §6 |
 | 5.3 | Present options (cooperate/bribe/flee) | §6 |
-| 5.4 | Cooperate + restricted: confiscate + ₡1,000 | §6 |
-| 5.5 | Cooperate + hidden found: confiscate + ₡2,000 | §7 |
-| 5.6 | Bribery: 60% success, ₡500 cost | §6 |
+| 5.4 | Cooperate + restricted: confiscate + ₡10,000 | §6 |
+| 5.5 | Cooperate + hidden found: confiscate + ₡20,000 | §7 |
+| 5.6 | Bribery: 60% success, ₡5,000 cost | §6 |
 | 5.7 | Bribery success: pass without confiscation | §6 |
-| 5.8 | Bribery failure: ₡500 + fine + ₡1,500 | §6 |
+| 5.8 | Bribery failure: ₡5,000 + fine + ₡15,000 | §6 |
 | 5.9 | Flee: trigger patrol combat | §6 |
 | 5.10 | 10% base hidden cargo discovery | §7 |
 | 5.11 | Smuggling: -10 authority (restricted), -20 (hidden) | §6, §7 |
@@ -520,7 +529,7 @@ This section maps each requirement to the test section that covers it.
 | 6.5 | Hull breach: cargo loss + -5% hull | §8 |
 | 6.6 | Engine failure: strand + repair options | §8 |
 | 6.7 | Emergency restart: 50% success, -10% engine | §8 |
-| 6.8 | Call for help: ₡1,000 + 2 days | §8 |
+| 6.8 | Call for help: ₡10,000 + 2 days | §8 |
 | 6.9 | Jury-rig: 75% success, -5% engine | §8 |
 | 6.10 | Apply immediate consequences | §8 |
 | 6.11 | Display success rates and costs | §8, §14 |
@@ -535,7 +544,7 @@ This section maps each requirement to the test section that covers it.
 | 7.5 | Loot: cargo + severe penalties | §9 |
 | 7.6 | Display costs and consequences | §9, §14 |
 | 7.7 | Help: 2 days, 15% fuel, 5% life support | §9 |
-| 7.8 | Help: +₡500, +10 rep, +1 karma | §9 |
+| 7.8 | Help: +₡1,500, +10 rep, +1 karma | §9 |
 | 7.9 | Ignore: -1 karma | §9 |
 | 7.10 | Loot: 1 day, -3 karma, -15 rep | §9 |
 
@@ -587,10 +596,10 @@ This section maps each requirement to the test section that covers it.
 | 11.6 | Inspections show only regular cargo | §6, §7 |
 | 11.7 | 10% base hidden discovery chance | §7 |
 | 11.8 | Higher security = higher discovery | §7 |
-| 11.9 | Hidden discovery: ₡2,000 + -20 authority | §7 |
-| 11.10 | Premium prices in legal zones | §12 |
-| 11.11 | Block trade in restricted zones | §12 |
-| 11.12 | Black market contacts bypass | §12 |
+| 11.9 | Hidden discovery adds ₡20,000 and -20 authority | §7 |
+| 11.10 | Normal price in legal zones | §12 |
+| 11.11 | Normal sale still allowed in restricted zones | §12 |
+| 11.12 | Fence sales by outlaw standing | §12 |
 
 ### Requirement 12: Risk Communication
 | Req | Description | Test Section |

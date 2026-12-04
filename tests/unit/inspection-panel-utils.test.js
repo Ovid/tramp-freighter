@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isGoodRestrictedInZone,
   calculateInspectionAnalysis,
+  cooperateRepPreview,
 } from '../../src/features/danger/inspectionUtils.js';
 import { MISSION_CARGO_TYPES } from '@game/constants.js';
 
@@ -134,5 +135,27 @@ describe('calculateInspectionAnalysis', () => {
     expect(analysis.restrictedItems).toContain('electronics');
     expect(analysis.restrictedItems).toContain('prohibited_tech');
     expect(analysis.restrictedItems).not.toContain('food');
+  });
+});
+
+describe('cooperateRepPreview', () => {
+  it('shows each line as its share of the change that actually happens', () => {
+    // At 98 the game applies +5, -10 and -20 together and stops at +100:
+    // cooperating alone is +2, with the fine 93 (-5), with hidden cargo 73 (-25)
+    expect(cooperateRepPreview(98, 0, true)).toEqual({
+      cooperation: '+2',
+      restricted: '-7',
+      hiddenAuthority: '-20',
+      hiddenOutlaw: '+5',
+    });
+  });
+
+  it('shows nothing left to lose at the floor', () => {
+    expect(cooperateRepPreview(-95, 98, true)).toEqual({
+      cooperation: '+5',
+      restricted: '-10',
+      hiddenAuthority: '0',
+      hiddenOutlaw: '+2',
+    });
   });
 });

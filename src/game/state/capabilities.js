@@ -192,7 +192,7 @@
  *   Sets player credits to exact value
  * @property {function(string, number, string): void} modifyRepRaw
  *   Modifies NPC reputation (bypasses trust modifier)
- * @property {function(number, string): void} modifyKarma
+ * @property {function(number, string): number} modifyKarma
  * @property {function(string, number): void} removeCargoForMission
  * @property {function(number): void} setShipEngine
  *   Sets ship engine condition to exact value (for engine restore rewards)
@@ -378,6 +378,8 @@
  *   Best discount from an NPC at the current system
  * @property {function(): number} getDaysElapsed
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ * @property {function(string): number} getFactionRep
+ * @property {function(string, number, string): number} modifyFactionRep
  * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *
  * @property {function(number): void} updateCredits
@@ -407,10 +409,10 @@
  *
  * @property {function(number): void} updateCredits
  * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
- * @property {function(string, number, string): void} modifyFactionRep
+ * @property {function(string, number, string): number} modifyFactionRep
  * @property {function(string, number, string): void} modifyRep
  *   NPC reputation (trust-modified)
- * @property {function(number, string): void} modifyKarma
+ * @property {function(number, string): number} modifyKarma
  * @property {function(number): void} modifyColeRep
  *   Direct Cole reputation delta (bypasses trust modifier)
  * @property {function(boolean): void} applyColeFavorFailure
@@ -610,8 +612,8 @@
  * @property {function(number): void} updateTime
  * @property {function(string, string): void} failMissionById
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor
- * @property {function(string, number, string): void} modifyFactionRep
- * @property {function(number, string): void} modifyKarma
+ * @property {function(string, number, string): number} modifyFactionRep
+ * @property {function(number, string): number} modifyKarma
  * @property {function(number): void} modifyAllPassengerSatisfaction
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  * @property {function(): void} markDirty

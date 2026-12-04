@@ -35,17 +35,24 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
- * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[]}} [applied] -
+ * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[], karmaApplied?: number, factionRepApplied?: Record<string, number>}} [applied] -
  *   What applying the outcome actually did. creditsPaid is less than the
  *   cost when the player couldn't cover it; fineAddedToDebt is the part of a
- *   fine that went onto the debt; failedJobs lost their cargo.
+ *   fine that went onto the debt; failedJobs lost their cargo; karmaApplied
+ *   and factionRepApplied fall short of the rewards at a standing's bound.
  * @returns {DisplayOutcome} Transformed outcome for OutcomePanel
  */
 export function transformOutcomeForDisplay(
   rawOutcome,
   encounterType,
   choice,
-  { creditsPaid, fineAddedToDebt = 0, failedJobs = [] } = {}
+  {
+    creditsPaid,
+    fineAddedToDebt = 0,
+    failedJobs = [],
+    karmaApplied,
+    factionRepApplied,
+  } = {}
 ) {
   /** @type {Record<string, number>} */
   const resourceChanges = {};
@@ -85,18 +92,23 @@ export function transformOutcomeForDisplay(
   // Extract karma changes
   /** @type {DisplayOutcome['karmaChanges']} */
   const karmaChanges = [];
-  if (rewards.karma) {
-    karmaChanges.push({ amount: rewards.karma, reason: encounterType });
+  // Without an applied result (the outcome was only previewed), assume the
+  // full change was made
+  const karma = karmaApplied ?? rewards.karma;
+  if (karma) {
+    karmaChanges.push({ amount: karma, reason: encounterType });
   }
 
   // Extract faction reputation changes
   /** @type {DisplayOutcome['reputationChanges']} */
   const reputationChanges = [];
-  if (rewards.factionRep) {
-    Object.entries(rewards.factionRep).forEach(([faction, amount]) => {
-      reputationChanges.push({ faction, amount, reason: encounterType });
-    });
-  }
+  Object.entries(factionRepApplied ?? rewards.factionRep ?? {}).forEach(
+    ([faction, amount]) => {
+      if (amount) {
+        reputationChanges.push({ faction, amount, reason: encounterType });
+      }
+    }
+  );
 
   // Build consequences with additional effects
   /** @type {DisplayOutcome['consequences']} */

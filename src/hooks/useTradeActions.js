@@ -13,6 +13,8 @@ import { useGame } from '@context/GameContext.jsx';
  * @property {GameCoordinator['validateBuy']} validateBuy
  * @property {GameCoordinator['getMaxBuyQuantity']} getMaxBuyQuantity
  * @property {GameCoordinator['sellGood']} sellGood
+ * @property {GameCoordinator['fenceGood']} fenceGood
+ * @property {GameCoordinator['getFenceQuote']} getFenceQuote
  * @property {GameCoordinator['getStackSalePrice']} getStackSalePrice
  * @property {GameCoordinator['validateSell']} validateSell
  * @property {GameCoordinator['getCargoUsed']} getCargoUsed
@@ -37,6 +39,9 @@ export function useTradeActions() {
       validateBuy: (goodType, quantity) => game.validateBuy(goodType, quantity),
       getMaxBuyQuantity: (goodType) => game.getMaxBuyQuantity(goodType),
       sellGood: (stackIndex, quantity) => game.sellGood(stackIndex, quantity),
+      fenceGood: (stackIndex, quantity) => game.fenceGood(stackIndex, quantity),
+      getFenceQuote: (stackIndex, quantity) =>
+        game.getFenceQuote(stackIndex, quantity),
       getStackSalePrice: (stack) => game.getStackSalePrice(stack),
       validateSell: (stackIndex, quantity) =>
         game.validateSell(stackIndex, quantity),
