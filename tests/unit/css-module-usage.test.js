@@ -28,6 +28,16 @@ const DYNAMIC = {
     'cold',
     'hostile',
   ],
+  'src/features/danger/PirateEncounterPanel.module.css': [
+    'weak',
+    'moderate',
+    'strong',
+    'dangerous',
+    'good',
+    'fair',
+    'poor',
+    'critical',
+  ],
 };
 
 const ALIASES = [

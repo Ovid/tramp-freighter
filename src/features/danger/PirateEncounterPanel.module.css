@@ -1,14 +1,15 @@
-/* Import CSS Variables */
-@import '../variables.css';
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
 
-/* Panel-specific overrides only — base from .panel-base */
-#pirate-encounter-panel {
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-danger);
   z-index: var(--z-modal);
 }
 
-#pirate-encounter-panel h2 {
+.panel h2 {
   margin-bottom: var(--section-gap);
   color: var(--color-danger);
   font-size: var(--font-size-title);
@@ -16,7 +17,7 @@
   text-shadow: var(--shadow-glow-danger);
 }
 
-#pirate-encounter-panel h3 {
+.panel h3 {
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-danger);
   font-size: var(--font-size-xlarge);
@@ -24,17 +25,18 @@
   padding-bottom: 5px;
 }
 
-#pirate-encounter-panel h4 {
+.panel h4 {
   margin-bottom: var(--grid-gap-small);
   color: var(--color-secondary);
   font-size: var(--font-size-large);
 }
 
-#pirate-encounter-panel .close-btn {
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-danger);
 }
 
-#pirate-encounter-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -52,7 +54,6 @@
   padding: var(--section-padding);
 }
 
-/* Threat Assessment Section */
 .threat-assessment {
   background-color: rgba(255, 107, 107, 0.1);
   border-color: rgba(255, 107, 107, 0.4);
@@ -107,15 +108,9 @@
   border-radius: 3px;
 }
 
-/* Ship Status Section */
 .ship-status {
   background-color: rgba(0, 255, 136, 0.05);
   border-color: rgba(0, 255, 136, 0.2);
-}
-
-.ship-status h3 {
-  color: #00ff88;
-  border-bottom-color: rgba(0, 255, 136, 0.3);
 }
 
 .status-grid {
@@ -136,11 +131,13 @@
 }
 
 .status-label {
+  font-size: var(--font-size-normal);
   color: #00ff88;
   font-weight: bold;
 }
 
 .status-value {
+  font-size: var(--font-size-medium);
   font-weight: bold;
 }
 
@@ -191,7 +188,6 @@
   border: 1px solid #ffaa00;
 }
 
-/* Tactical Options Section */
 .tactical-options {
   background-color: rgba(255, 255, 255, 0.02);
   border-color: rgba(255, 255, 255, 0.1);
@@ -204,6 +200,11 @@
 }
 
 .tactical-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
   padding: 15px;
   background-color: rgba(0, 0, 0, 0.3);
   border: 2px solid rgba(255, 255, 255, 0.2);
@@ -217,14 +218,23 @@
   background-color: rgba(0, 0, 0, 0.4);
 }
 
-.tactical-option.disabled,
+.tactical-option.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
 .tactical-option:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.tactical-option.disabled:hover,
+.tactical-option.disabled:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
 .tactical-option:disabled:hover {
   border-color: rgba(255, 255, 255, 0.1);
   background-color: rgba(0, 0, 0, 0.3);
@@ -250,6 +260,7 @@
 }
 
 .option-type {
+  letter-spacing: 1px;
   color: #ffaa00;
   font-size: var(--font-size-normal);
   text-transform: uppercase;
@@ -259,6 +270,7 @@
 }
 
 .option-description {
+  line-height: 1.4;
   color: rgba(255, 255, 255, 0.8);
   margin-bottom: 10px;
   font-size: var(--font-size-medium);
@@ -278,6 +290,7 @@
 }
 
 .prob-label {
+  font-weight: bold;
   color: #ffffff;
   font-size: var(--font-size-normal);
 }
@@ -319,7 +332,6 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
-/* Action Buttons */
 .encounter-actions {
   display: flex;
   justify-content: center;
@@ -363,16 +375,23 @@
   border-color: #cccccc;
 }
 
+.option-disabled-reason {
+  margin-top: 10px;
+  color: #ff6b6b;
+  font-weight: bold;
+  text-align: center;
+}
+
 .selection-prompt {
+  font-size: var(--font-size-large);
   color: rgba(255, 255, 255, 0.7);
   font-style: italic;
   text-align: center;
   padding: 10px;
 }
 
-/* Responsive Design */
 @media (max-width: 900px) {
-  #pirate-encounter-panel {
+  .panel {
     width: 90vw;
     max-width: 700px;
   }
@@ -385,13 +404,28 @@
     flex-direction: column;
     gap: 8px;
   }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .option-type {
+    align-self: flex-end;
+  }
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above so the variables.css full-screen override holds */
-  #pirate-encounter-panel {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
     width: 100%;
     max-width: none;
+  }
+
+  /* Doubled to beat the full-screen rule: the panel kept its modal layer
+     on phones when an id rule set it. */
+  .panel.panel {
+    z-index: var(--z-modal);
   }
 
   .encounter-actions {
@@ -401,5 +435,10 @@
 
   .encounter-btn {
     width: 100%;
+  }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
   }
 }

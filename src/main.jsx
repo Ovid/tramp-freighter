@@ -31,7 +31,6 @@ import '@css/panel/info-broker.css';
 import '@css/panel/inspection.css';
 import '@css/panel/instructions.css';
 import '@css/panel/negotiation.css';
-import '@css/panel/pirate-encounter.css';
 import '@css/panel/portrait.css';
 import '@css/panel/mission-board.css';
 import '@css/panel/refuel.css';
