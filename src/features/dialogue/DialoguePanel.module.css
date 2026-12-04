@@ -1,8 +1,6 @@
-/* Import CSS Variables */
-@import '../variables.css';
-
 /* Dialogue Panel Styling */
-.dialogue-panel {
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -20,26 +18,18 @@
   overflow-y: auto;
 }
 
-.dialogue-panel.visible {
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
   display: block;
 }
 
 /* Close Button */
-.dialogue-panel .close-btn {
-  position: absolute;
-  top: var(--close-button-top);
-  right: var(--close-button-right);
-  background: none;
-  border: none;
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
   color: var(--color-primary);
-  font-size: var(--close-button-size);
-  cursor: pointer;
-  padding: var(--close-button-padding);
-  line-height: 1;
-  transition: var(--transition-fast);
 }
 
-.dialogue-panel .close-btn:hover {
+.close-btn:hover {
   color: var(--color-white);
 }
 
@@ -68,6 +58,7 @@
 
 .dialogue-header .npc-info {
   display: flex;
+  color: #ffffff;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
@@ -203,11 +194,12 @@
   padding-bottom: 5px;
 }
 
-/* Numbered Choice List */
+/* Numbered Choice List. The gap is the one distress-call.css's
+   .choices-list used to give this list, which won over a 10px gap here. */
 .choices-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--grid-gap-large);
 }
 
 .choice-btn {
@@ -245,7 +237,7 @@
 
 /* Responsive Design for Smaller Screens */
 @media (max-width: 900px) {
-  .dialogue-panel {
+  .panel {
     width: 90vw;
     max-width: 500px;
     padding: 15px;
@@ -273,13 +265,13 @@
   outline-offset: 2px;
 }
 
-.dialogue-panel .close-btn:focus {
+.close-btn:focus {
   outline: 2px solid #00ff88;
   outline-offset: 2px;
 }
 
 /* Animation for Panel Appearance */
-.dialogue-panel.visible {
+.panel.visible {
   animation: dialogueFadeIn 0.3s ease-out;
 }
 
@@ -299,12 +291,12 @@
    half off screen, so fade only */
 @media (max-width: 600px) {
   /* Undo the 900px cap above so the variables.css full-screen override holds */
-  .dialogue-panel {
+  .panel {
     width: 100%;
     max-width: none;
   }
 
-  .dialogue-panel.visible {
+  .panel.visible {
     animation-name: dialogueFadeInMobile;
   }
 }

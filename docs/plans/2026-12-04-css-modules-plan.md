@@ -1063,6 +1063,8 @@ const PANEL_MODULES = {
   // Its .ship-status-panel entry left variables.css in Task 4.6, when the
   // class stopped rendering
   shipStatus: 'src/features/ship-status/ShipStatusPanel.module.css',
+  // Likewise .dialogue-panel, in Task 4.14
+  dialogue: 'src/features/dialogue/DialoguePanel.module.css',
   // …one entry per panel the old test listed
 };
 it.each(Object.entries(PANEL_MODULES))('%s goes full-screen on phones', (_, path) => {

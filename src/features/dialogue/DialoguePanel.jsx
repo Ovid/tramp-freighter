@@ -4,10 +4,13 @@ import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useDialogue } from '@hooks/useDialogue';
 
 import { Modal } from '@components/Modal.jsx';
+import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './DialoguePanel.module.css';
 
 // selectChoice returns no reason when the call throws
 const PICKER_FALLBACK_ERROR = 'Something went wrong. Please try again.';
@@ -162,11 +165,15 @@ export function DialoguePanel({ npcId, onClose }) {
   // a positional jump from the small loading content to the taller dialogue.
   if (!dialogueState.isActive || !dialogueState.display) {
     return (
-      <div className="dialogue-panel">
-        <button className="close-btn" onClick={handleClose} aria-label="Close">
+      <div className={styles.panel}>
+        <button
+          className={styles.closeBtn}
+          onClick={handleClose}
+          aria-label="Close"
+        >
           ×
         </button>
-        <div className="dialogue-loading">Loading dialogue...</div>
+        <div className={styles.dialogueLoading}>Loading dialogue...</div>
       </div>
     );
   }
@@ -174,19 +181,25 @@ export function DialoguePanel({ npcId, onClose }) {
   const dialogueDisplay = dialogueState.display;
 
   return (
-    <div className="dialogue-panel visible">
-      <button className="close-btn" onClick={handleClose} aria-label="Close">
+    <div className={`${styles.panel} ${styles.visible}`}>
+      <button
+        className={styles.closeBtn}
+        onClick={handleClose}
+        aria-label="Close"
+      >
         ×
       </button>
 
       {/* NPC Header with name, role, station, and reputation tier */}
-      <div className="dialogue-header">
-        <h2 className="npc-name">{dialogueDisplay.npcName}</h2>
-        <div className="npc-info">
-          <span className="npc-role">{dialogueDisplay.npcRole}</span>
-          <span className="npc-station">{dialogueDisplay.npcStation}</span>
+      <div className={styles.dialogueHeader}>
+        <h2 className={styles.npcName}>{dialogueDisplay.npcName}</h2>
+        <div className={styles.npcInfo}>
+          <span className={styles.npcRole}>{dialogueDisplay.npcRole}</span>
+          <span className={styles.npcStation}>
+            {dialogueDisplay.npcStation}
+          </span>
           <span
-            className={`reputation-tier tier-${dialogueDisplay.reputationTier.name.toLowerCase()}`}
+            className={`${styles.reputationTier} ${styles[`tier-${dialogueDisplay.reputationTier.name.toLowerCase()}`]}`}
           >
             {dialogueDisplay.reputationTier.name}
           </span>
@@ -195,11 +208,11 @@ export function DialoguePanel({ npcId, onClose }) {
 
       {/* Quest Progress (Tanaka and other quest NPCs) */}
       {dialogueDisplay.questProgress && (
-        <div className="quest-progress">
-          <div className="quest-progress-label">
+        <div className={styles.questProgress}>
+          <div className={styles.questProgressLabel}>
             Trust: {dialogueDisplay.questProgress.currentRep} / 100
             {dialogueDisplay.questProgress.nextRepThreshold !== null && (
-              <span className="quest-stage-name">
+              <span className={styles.questStageName}>
                 {dialogueDisplay.questProgress.currentRep >=
                 dialogueDisplay.questProgress.nextRepThreshold
                   ? dialogueDisplay.questProgress.allRequirementsMet
@@ -210,7 +223,7 @@ export function DialoguePanel({ npcId, onClose }) {
             )}
           </div>
           <div
-            className="quest-progress-bar"
+            className={styles.questProgressBar}
             role="progressbar"
             aria-valuenow={Math.max(
               0,
@@ -221,7 +234,7 @@ export function DialoguePanel({ npcId, onClose }) {
             aria-label="Quest progress"
           >
             <div
-              className="quest-progress-fill"
+              className={styles.questProgressFill}
               style={{
                 width: `${Math.max(0, Math.min(100, dialogueDisplay.questProgress.currentRep))}%`,
               }}
@@ -231,26 +244,26 @@ export function DialoguePanel({ npcId, onClose }) {
       )}
 
       {/* Dialogue Content */}
-      <div className="dialogue-content">
+      <div className={styles.dialogueContent}>
         {/* NPC Dialogue Text */}
-        <div className="portrait-row">
+        <div className={portraitStyles.portraitRow}>
           <Portrait src={getPortraitUrl('npc', npcId)} />
-          <div className="dialogue-text">
+          <div className={styles.dialogueText}>
             <p>{dialogueDisplay.text}</p>
           </div>
         </div>
 
         {/* Player Response Choices */}
-        <div className="dialogue-choices">
+        <div className={styles.dialogueChoices}>
           <h3>Your Response:</h3>
-          <div className="choices-list">
+          <div className={styles.choicesList}>
             {dialogueDisplay.choices.map((choice) => (
               <button
                 key={choice.index}
-                className="choice-btn"
+                className={styles.choiceBtn}
                 onClick={() => handleChoiceSelection(choice)}
               >
-                <span className="choice-text">{choice.text}</span>
+                <span className={styles.choiceText}>{choice.text}</span>
               </button>
             ))}
           </div>

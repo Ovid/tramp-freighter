@@ -17,16 +17,15 @@ describe('Encounter panels mobile override consolidated in variables.css', () =>
     '#pirate-encounter-panel',
   ];
 
-  // Panels NOT using .panel-base need explicit rules in the consolidated block
-  const CONSOLIDATED_SELECTORS = ['.dialogue-panel'];
-
-  it.each(CONSOLIDATED_SELECTORS)(
-    '%s should be in the consolidated mobile override in variables.css',
-    (sel) => {
-      const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      expect(css).toMatch(new RegExp(escaped));
-    }
-  );
+  // Dialogue doesn't use .panel-base. Its module composes the shared
+  // full-screen rule instead of being listed in variables.css.
+  it('Dialogue composes the mobile full-screen rule', () => {
+    const dialogue = readFileSync(
+      resolve('src/features/dialogue/DialoguePanel.module.css'),
+      'utf-8'
+    );
+    expect(dialogue).toMatch(/composes:[^;]*fullscreen-mobile/);
+  });
 
   it('.panel-base should have mobile fullscreen override', () => {
     expect(css).toMatch(

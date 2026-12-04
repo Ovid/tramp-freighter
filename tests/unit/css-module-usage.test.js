@@ -26,6 +26,15 @@ const DYNAMIC = {
     'moderate',
     'high',
   ],
+  'src/features/dialogue/DialoguePanel.module.css': [
+    'tier-hostile',
+    'tier-cold',
+    'tier-neutral',
+    'tier-warm',
+    'tier-friendly',
+    'tier-trusted',
+    'tier-family',
+  ],
   'src/features/trade/TradePanel.module.css': [
     'positive',
     'negative',

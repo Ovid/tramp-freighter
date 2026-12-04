@@ -14,7 +14,6 @@ describe('Consolidated mobile panel override', () => {
     '#info-broker-panel',
     '#mission-board-panel',
     '#narrative-event-panel',
-    '.dialogue-panel',
     '.system-panel',
   ];
 
