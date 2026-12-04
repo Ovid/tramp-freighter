@@ -1,46 +1,6 @@
 /* Import CSS Variables */
 @import './variables.css';
 
-/* Quick Access Buttons */
-.hud-quick-access {
-  margin-top: 10px;
-}
-
-.hud-quick-access-label {
-  color: var(--color-primary);
-  font-weight: bold;
-  font-size: var(--font-size-medium);
-  margin-bottom: var(--grid-gap-small);
-}
-
-.hud-quick-access-buttons {
-  display: flex;
-  gap: var(--grid-gap-small);
-}
-
-.quick-access-btn {
-  flex: 1;
-  padding: var(--grid-gap-small) var(--grid-gap-medium);
-  background-color: var(--bg-button);
-  color: var(--color-primary);
-  border: var(--section-border-width) solid var(--border-primary);
-  border-radius: 3px;
-  font-size: var(--font-size-small);
-  font-family: var(--font-family-mono);
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.quick-access-btn:hover:not(:disabled) {
-  background-color: var(--color-primary);
-  color: var(--color-black);
-}
-
-.quick-access-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Settings Panel (gear icon + card) */
 #camera-controls {
   position: absolute;
