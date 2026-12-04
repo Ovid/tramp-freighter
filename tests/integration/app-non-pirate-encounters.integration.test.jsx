@@ -164,8 +164,10 @@ describe('Non-Pirate Encounter Integration', () => {
       game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
 
       await waitFor(() => {
+        // getByRole computes styles across the whole App on every poll,
+        // which outlasts waitFor's timeout under full-suite load
         expect(document.activeElement).toBe(
-          screen.getByRole('button', { name: 'Flee inspection' })
+          screen.getByLabelText('Flee inspection')
         );
       });
     });
