@@ -1,53 +1,6 @@
 /* Import CSS Variables */
 @import './variables.css';
 
-/* ShipStatus still renders these as plain class names; everything else
-   takes them from src/components/styles/hud-section.module.css */
-.hud-section {
-  margin-bottom: var(--section-padding);
-  padding-bottom: 10px;
-  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
-}
-
-.hud-section:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.hud-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin: 5px 0;
-  font-size: var(--font-size-large);
-}
-
-.hud-label {
-  color: var(--color-primary);
-  font-weight: bold;
-}
-
-.hud-value {
-  color: var(--color-white);
-  text-align: right;
-}
-
-/* Ship Name Display */
-.hud-ship-name-row {
-  justify-content: center;
-  margin-bottom: 10px;
-}
-
-.hud-ship-name {
-  color: var(--color-primary);
-  font-weight: bold;
-  font-size: var(--font-size-xlarge);
-  text-align: center;
-  width: 100%;
-}
-
 /* Quick Access Buttons */
 .hud-quick-access {
   margin-top: 10px;
@@ -86,75 +39,6 @@
 .quick-access-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-/* Condition Bar Styling (Fuel, Hull, Engine, Life Support) */
-.condition-bar-container {
-  position: relative;
-  height: 20px;
-  background-color: var(--bg-overlay-darker);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-/* HUD-specific: fixed width */
-.hud-row .condition-bar-container {
-  width: 150px;
-}
-
-.condition-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  transition: var(--transition-fast);
-}
-
-.condition-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--color-white);
-  font-size: var(--font-size-small);
-  font-weight: bold;
-  text-shadow:
-    0 0 4px rgba(0, 0, 0, 0.9),
-    1px 1px 2px rgba(0, 0, 0, 0.8);
-  z-index: 1;
-}
-
-/* Distinct visual styling for each condition type in HUD */
-.fuel-bar-container {
-  border: var(--section-border-width) solid var(--color-primary);
-}
-
-.fuel-bar {
-  background-color: var(--color-primary);
-}
-
-.hull-bar-container {
-  border: var(--section-border-width) solid #4a9eff;
-}
-
-.hull-bar {
-  background-color: #4a9eff;
-}
-
-.engine-bar-container {
-  border: var(--section-border-width) solid var(--color-secondary);
-}
-
-.engine-bar {
-  background-color: var(--color-secondary);
-}
-
-.life-support-bar-container {
-  border: var(--section-border-width) solid #ff4a9e;
-}
-
-.life-support-bar {
-  background-color: #ff4a9e;
 }
 
 /* Settings Panel (gear icon + card) */
