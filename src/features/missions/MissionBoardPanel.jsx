@@ -56,6 +56,7 @@ export function MissionBoardPanel({ onClose }) {
   const { acceptMission, refreshMissionBoard, validateAcceptMission } =
     useGameAction();
   const game = useGame();
+  const banDays = game.getBoardBanDaysRemaining();
   const [feedback, setFeedback] = useState(/** @type {string|null} */ (null));
 
   useEffect(() => {
@@ -102,7 +103,9 @@ export function MissionBoardPanel({ onClose }) {
         src={getPortraitUrl('scene', 'service_jobs')}
         className={portraitStyles.sceneBanner}
       />
-      {feedback && <div className={styles.missionFeedback}>{feedback}</div>}
+      {feedback && banDays === 0 && (
+        <div className={styles.missionFeedback}>{feedback}</div>
+      )}
       <div className={styles.missionList}>
         {missions?.board?.map((mission) => {
           const check = validateAcceptMission(mission);
@@ -187,7 +190,7 @@ export function MissionBoardPanel({ onClose }) {
                     mission.saturated ? styles.rewardSaturated : undefined
                   }
                 >
-                  Reward:{' '}
+                  Pays:{' '}
                   {mission.rewards.credits !== undefined &&
                     formatCredits(mission.rewards.credits)}
                   {mission.saturated && (
@@ -214,9 +217,16 @@ export function MissionBoardPanel({ onClose }) {
             </div>
           );
         })}
-        {(!missions?.board || missions.board.length === 0) && (
-          <p>No contracts available. Check back tomorrow.</p>
-        )}
+        {(!missions?.board || missions.board.length === 0) &&
+          (banDays > 0 ? (
+            <p>
+              The station master remembers the contract you didn&apos;t finish.
+              No work for you here for another {banDays}{' '}
+              {banDays === 1 ? 'day' : 'days'}.
+            </p>
+          ) : (
+            <p>No contracts available. Check back tomorrow.</p>
+          ))}
       </div>
       <button className={buttonStyles.stationBtn} onClick={onClose}>
         Back to Station

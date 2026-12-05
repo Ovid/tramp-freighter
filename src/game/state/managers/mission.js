@@ -4,6 +4,7 @@ import {
   PASSENGER_CONFIG,
 } from '@game/constants.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
+import { calculateAbandonFee } from '@game/utils/credits.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
@@ -374,6 +375,9 @@ export class MissionManager extends BaseManager {
     }
 
     this.failMission(mission, 'mission_abandon');
+    const credits = this.capabilities.getCredits();
+    const fee = calculateAbandonFee(mission.rewards?.credits ?? 0, credits);
+    if (fee > 0) this.capabilities.updateCredits(credits - fee);
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
@@ -382,13 +386,14 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Fails an active job: removes it and its cargo and applies every failure
-   * penalty. Every way a job fails comes here, abandoning included, so a
+   * Fails an active job: removes it and its cargo, applies every failure
+   * penalty, and bans the giving station's board. Every way a job fails comes here, abandoning included, so a
    * penalty added once applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
    * a batch emits once.
    *
    * @param {Mission} mission - Active mission
    * @param {string} reason - Logged with each reputation change
+   * @returns {number|null} The system whose board is now banned, if any
    */
   failMission(mission, reason) {
     const missions = this.capabilities.getOwnState();
@@ -407,6 +412,20 @@ export class MissionManager extends BaseManager {
     if (mission.source === 'cole') {
       this.capabilities.applyColeFavorFailure(Boolean(mission.mandatory));
     }
+    // Cole's jobs carry a giverSystem too, but missing his deadline is his
+    // business, not the station's
+    if (mission.source !== 'cole' && mission.giverSystem !== undefined) {
+      const today = Math.floor(this.capabilities.getDaysElapsed());
+      missions.boardBans[mission.giverSystem] =
+        today + MISSION_CONFIG.BOARD_BAN_DAYS;
+      // The board panel may be open: every caller emits MISSIONS_CHANGED, so
+      // clearing it here takes the Accept buttons away at once
+      if (mission.giverSystem === this.capabilities.getCurrentSystem()) {
+        missions.board = [];
+      }
+      return mission.giverSystem;
+    }
+    return null;
   }
 
   /**
@@ -435,23 +454,46 @@ export class MissionManager extends BaseManager {
     missions.active = remaining;
 
     for (const mission of expired) {
+      const bannedFrom = this.failMission(mission, 'mission_fail');
       // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
         title: mission.title,
         destination: mission.destination ? mission.destination.name : null,
+        bannedFrom,
       });
-      this.failMission(mission, 'mission_fail');
     }
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
   }
 
+  /** @returns {number} Days until this station's board opens; 0 if open */
+  getBoardBanDaysRemaining() {
+    const liftsOn =
+      this.capabilities.getOwnState().boardBans[
+        this.capabilities.getCurrentSystem()
+      ];
+    const today = Math.floor(this.capabilities.getDaysElapsed());
+    return liftsOn === undefined ? 0 : Math.max(0, liftsOn - today);
+  }
+
   refreshMissionBoard() {
     const missions = this.capabilities.getOwnState();
     const currentDay = Math.floor(this.capabilities.getDaysElapsed());
     const currentSystem = this.capabilities.getCurrentSystem();
+
+    // Before the same-day early return, so jobs generated before the failure
+    // vanish. The panel draws missions.board from state, so clearing only the
+    // return value would leave Accept buttons on a banned board.
+    if (missions.boardBans[currentSystem] > currentDay) {
+      missions.board = [];
+      this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+      return missions.board;
+    }
+    for (const [systemId, liftsOn] of Object.entries(missions.boardBans)) {
+      if (liftsOn <= currentDay) delete missions.boardBans[Number(systemId)];
+    }
 
     if (missions.board.length > 0 && missions.boardLastRefresh === currentDay) {
       return missions.board;

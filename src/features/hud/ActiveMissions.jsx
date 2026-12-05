@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { calculateAbandonFee } from '@game/utils/credits.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
 
 import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
@@ -36,16 +39,17 @@ export function ActiveMissions() {
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const { abandonMission } = useGameAction();
   const [missionToAbandon, setMissionToAbandon] = useState(
-    /** @type {{id: string, title: string}|null} */ (null)
+    /** @type {import('@game/state/game-state').Mission|null} */ (null)
   );
   const game = useGame();
+  const starData = useStarData();
 
   // The Tanaka hint reads quest stage plus the ship, debt, credit and trust
   // requirements of the next stage, so any of those changing must re-render.
   useGameEvent(EVENT_NAMES.QUEST_CHANGED);
   useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   useGameEvent(EVENT_NAMES.DEBT_CHANGED);
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const tanakaMission = game.getTanakaMissionDisplay();
 
@@ -57,6 +61,29 @@ export function ActiveMissions() {
       setMissionToAbandon(null);
     }
   };
+
+  const abandonMessage = (() => {
+    if (!missionToAbandon) return '';
+    const fee = calculateAbandonFee(
+      missionToAbandon.rewards?.credits ?? 0,
+      credits
+    );
+    const giver = starData.find(
+      (s) => s.id === missionToAbandon.giverSystem
+    )?.name;
+    const terms = [];
+    if (fee > 0) {
+      terms.push(`You'll pay a ${formatCredits(fee)} contract-breaking fee`);
+    }
+    // failMission bans only a known giving station
+    if (giver) {
+      terms.push(
+        `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
+      );
+    }
+    const question = `Abandon "${missionToAbandon.title}"?`;
+    return terms.length ? `${question} ${terms.join(', and ')}.` : question;
+  })();
 
   return (
     <div className={styles.activeMissionsHud}>
@@ -125,11 +152,7 @@ export function ActiveMissions() {
         onConfirm={handleAbandonConfirm}
         onCancel={() => setMissionToAbandon(null)}
         title="Abandon Job?"
-        message={
-          missionToAbandon
-            ? `Abandon "${missionToAbandon.title}"? This will mark the job as failed and apply any penalties.`
-            : ''
-        }
+        message={abandonMessage}
         confirmText="Abandon"
         cancelText="Keep Job"
       />

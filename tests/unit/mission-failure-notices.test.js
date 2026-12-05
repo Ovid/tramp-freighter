@@ -87,4 +87,20 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     expect(notices).toHaveLength(1);
     expect(notices[0].destination).toBeNull();
   });
+
+  // The notice is where the player learns which board is now closed
+  it('names the giving station whose board the failure banned', () => {
+    gsm.acceptMission({
+      id: 'banned_mission',
+      type: 'delivery',
+      title: 'Cargo Run: Tau Ceti',
+      giverSystem: 1,
+      requirements: { destination: 4, deadline: 2 },
+      rewards: { credits: 200 },
+      penalties: {},
+    });
+    gsm.updateTime(3);
+
+    expect(gsm.state.missions.pendingFailureNotices[0].bannedFrom).toBe(1);
+  });
 });

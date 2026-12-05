@@ -1144,3 +1144,23 @@ outcome contradicts them. Possible fix: pass the old and new tier with the
 escalation, and only add the line when the tier changed.
 
 Found while implementing `docs/plans/2026-12-05-pirate-threat-tiers.md`.
+
+## `MISSION_CONFIG.BOARD_REFRESH_DAYS` is dead
+
+`BOARD_REFRESH_DAYS` (`src/game/constants.js`) is read only by
+`tests/unit/mission-constants.test.js`. `refreshMissionBoard` in
+`src/game/state/managers/mission.js` regenerates whenever the day changes and
+never reads it. Delete it, or make the refresh use it.
+
+Found during rethink on the job-abandon penalty brainstorm.
+
+## Emptied job board may regenerate jobs already accepted (unverified)
+
+`refreshMissionBoard` keeps the board only when it is non-empty and
+`boardLastRefresh === currentDay`. If the player accepts every job, the empty
+board regenerates on the same day with the same seed
+(`mission-board-${day}-${system}`), which would likely re-offer the jobs just
+accepted. To confirm, accept every job, then call `refreshMissionBoard` again
+on the same day and compare the IDs.
+
+Found during rethink on the job-abandon penalty brainstorm.

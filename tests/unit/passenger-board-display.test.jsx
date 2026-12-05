@@ -15,6 +15,7 @@ const mockGetRouteIndicator = vi.fn(() => ({ hops: 2, totalDays: 6 }));
 vi.mock('../../src/context/GameContext', () => ({
   useGame: vi.fn(() => ({
     getRouteIndicator: mockGetRouteIndicator,
+    getBoardBanDaysRemaining: () => 0,
   })),
 }));
 

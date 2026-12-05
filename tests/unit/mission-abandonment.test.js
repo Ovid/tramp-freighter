@@ -75,4 +75,116 @@ describe('Mission Abandonment', () => {
     manager.abandonMission(testMission.id);
     expect(emittedActive).not.toBe(activeBefore);
   });
+
+  it('bans the giving board until 30 days from now', () => {
+    manager.state.player.daysElapsed = 12;
+    manager.acceptMission(testMission);
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().missions.boardBans[0]).toBe(42);
+  });
+
+  it('a second failure at the same station restarts the ban', () => {
+    manager.acceptMission(testMission);
+    manager.abandonMission(testMission.id);
+    manager.state.player.daysElapsed = 20;
+    manager.acceptMission({ ...testMission, id: 'test_delivery_002' });
+    manager.abandonMission('test_delivery_002');
+
+    expect(manager.getState().missions.boardBans[0]).toBe(50);
+  });
+
+  it('a missed deadline bans the board', () => {
+    manager.acceptMission(testMission);
+    manager.updateTime(8);
+
+    expect(manager.getState().missions.boardBans[0]).toBe(38);
+  });
+
+  it('seized cargo bans the board', () => {
+    manager.state.missions.active = [
+      {
+        ...testMission,
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
+        deadlineDay: 10,
+      },
+    ];
+    manager.state.ship.cargo = [];
+    manager.state.ship.hiddenCargo = [];
+    manager.failMissionsDueToCargoLoss();
+
+    expect(manager.getState().missions.boardBans[0]).toBe(30);
+  });
+
+  it('a kidnapped passenger bans the board', () => {
+    manager.acceptMission(testMission);
+    manager.failMissionById(testMission.id, 'passenger_kidnapped');
+
+    expect(manager.getState().missions.boardBans[0]).toBe(30);
+  });
+
+  it('a Cole job that misses its deadline bans nothing', () => {
+    manager.acceptMission({ ...testMission, source: 'cole' });
+    manager.updateTime(8);
+
+    expect(manager.getState().missions.boardBans).toEqual({});
+  });
+
+  it('empties the board when a job fails at the station that gave it', () => {
+    manager.state.player.currentSystem = 0;
+    manager.refreshMissionBoard();
+    expect(manager.getState().missions.board.length).toBeGreaterThan(0);
+
+    manager.acceptMission(testMission);
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().missions.board).toEqual([]);
+  });
+
+  it('charges 10% of the listed pay, rounded up', () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission({ ...testMission, rewards: { credits: 3205 } });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(679);
+  });
+
+  it('takes what the player has when the fee is more, and adds no debt', () => {
+    manager.state.player.credits = 100;
+    const debtBefore = manager.getState().player.debt;
+    manager.acceptMission({ ...testMission, rewards: { credits: 3205 } });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(0);
+    expect(manager.getState().player.debt).toBe(debtBefore);
+  });
+
+  it('charges nothing for a job that pays no credits', () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission({ ...testMission, rewards: {} });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(1000);
+  });
+
+  it("charges a passenger job's fee on its listed pay, not its satisfaction pay", () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission({
+      ...testMission,
+      type: 'passenger',
+      rewards: { credits: 2000 },
+      passenger: { name: 'Ada', type: 'business', satisfaction: 100 },
+    });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(800);
+  });
+
+  it('a missed deadline charges no fee', () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission(testMission);
+    manager.updateTime(8);
+
+    expect(manager.getState().player.credits).toBe(1000);
+  });
 });
