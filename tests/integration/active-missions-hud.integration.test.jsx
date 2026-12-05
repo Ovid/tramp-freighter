@@ -11,6 +11,7 @@ vi.mock('../../src/hooks/useGameEvent', () => ({
             id: 'delivery_001',
             type: 'delivery',
             title: 'Cargo Run: parts to Sirius A',
+            giverSystem: 0,
             deadlineDay: 27,
             requirements: {
               cargo: 'parts',
@@ -80,6 +81,7 @@ vi.mock('../../src/hooks/useGameAction', () => ({
 vi.mock('../../src/context/GameContext', () => ({
   useGame: () => ({
     getTanakaMissionDisplay: () => null,
+    starData: [{ id: 0, name: 'Sol' }],
   }),
 }));
 
@@ -126,7 +128,9 @@ describe('ActiveMissions HUD - Abandon Mission', () => {
     const abandonButtons = screen.getAllByText('Abandon');
     fireEvent.click(abandonButtons[0]);
     expect(screen.getByText('Abandon Job?')).toBeInTheDocument();
-    expect(screen.getByText(/mark the job as failed/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Sol won't offer you work for 30 days\./)
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Keep Job' })).toBeTruthy();
     // Modal message contains the mission title in quotes
     expect(
