@@ -30,7 +30,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     vi.restoreAllMocks();
   });
 
-  it('uses unambiguous button labels for Claim Reward vs Later', () => {
+  it('uses unambiguous button labels for Collect Payment vs Later', () => {
     getCompletableMissions.mockReturnValue([
       { id: 'm1', title: 'Deliver Ore', grossCredits: 500 },
     ]);
@@ -46,7 +46,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     render(<MissionCompleteNotifier />);
 
     expect(
-      screen.getByRole('button', { name: /claim reward/i })
+      screen.getByRole('button', { name: /collect payment/i })
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /later/i })).toBeInTheDocument();
     // Old ambiguous labels should not exist
@@ -135,7 +135,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
 
     it('after claiming, shows what is still completable once missions change', () => {
       const { rerender } = render(<MissionCompleteNotifier />);
-      fireEvent.click(screen.getByRole('button', { name: /claim reward/i }));
+      fireEvent.click(screen.getByRole('button', { name: /collect payment/i }));
       expect(completeMission).toHaveBeenCalledWith('m1');
 
       getCompletableMissions.mockReturnValue([m2]);

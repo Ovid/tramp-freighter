@@ -51,7 +51,7 @@ describe('MissionCompleteNotifier', () => {
 
   it('should call completeMission when player confirms', () => {
     render(<MissionCompleteNotifier />);
-    const completeBtn = screen.getByText('Claim Reward');
+    const completeBtn = screen.getByText('Collect Payment');
     fireEvent.click(completeBtn);
     expect(mockCompleteMission).toHaveBeenCalledWith('delivery_001');
   });

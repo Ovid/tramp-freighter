@@ -31,6 +31,17 @@ describe('MissionBoardPanel follows the game check', () => {
       buttons.length
     );
   });
+
+  it('labels what a job pays as "Pays:"', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.player.currentSystem = 0;
+
+    render(<MissionBoardPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(screen.getAllByText(/^Pays:/).length).toBeGreaterThan(0);
+  });
 });
 
 describe('MissionBoardPanel at a banned station', () => {

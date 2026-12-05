@@ -188,7 +188,7 @@ export function MissionBoardPanel({ onClose }) {
                     mission.saturated ? styles.rewardSaturated : undefined
                   }
                 >
-                  Reward:{' '}
+                  Pays:{' '}
                   {mission.rewards.credits !== undefined &&
                     formatCredits(mission.rewards.credits)}
                   {mission.saturated && (

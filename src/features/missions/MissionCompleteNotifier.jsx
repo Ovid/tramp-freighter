@@ -110,7 +110,7 @@ export function MissionCompleteNotifier() {
         )}
         {current.coleRepReward !== undefined && current.coleRepReward > 0 && (
           <div>
-            <h4>Rewards:</h4>
+            <h4>Payment:</h4>
             <div>{`Unpaid. Cole rep +${current.coleRepReward}`}</div>
           </div>
         )}
@@ -121,7 +121,7 @@ export function MissionCompleteNotifier() {
               calculateTradeWithholding(gross);
             return (
               <div>
-                <h4>Rewards:</h4>
+                <h4>Payment:</h4>
                 <div>{formatCredits(gross)}</div>
                 {withheld > 0 && (
                   <>
@@ -141,7 +141,7 @@ export function MissionCompleteNotifier() {
           Later
         </button>
         <button className={modalStyles.modalConfirm} onClick={handleComplete}>
-          Claim Reward
+          Collect Payment
         </button>
       </div>
     </Modal>
