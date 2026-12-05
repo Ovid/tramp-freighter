@@ -1,0 +1,119 @@
+# Job Abandon Penalty — Design
+
+Date: 2026-12-05
+
+## Goal
+
+Walking out on a contract should hurt, for realism and flavor rather than to
+close an exploit. Today abandoning a job costs only the failure rep hit that a
+missed deadline also costs (−2 traders, −2 outlaws on illegal runs, −3
+civilians on passenger jobs).
+
+Also: jobs say "Pays" or "Payment" instead of "Reward."
+
+## Decisions
+
+- **The giving station bans you for 30 days.** The station where you took the
+  job offers no work for 30 days.
+- **You pay a 10% fee.** The fee is 10% of the job's pay, rounded up.
+- **The rep hit still applies.** Abandoning still goes through `failMission`.
+- **Only abandoning triggers this.** Missing a deadline keeps today's
+  rep-only penalty.
+
+### Why 30 days, not 4
+
+Time only passes when you jump (`navigation.js:86`). There is no wait action.
+A jump takes at least 2 days and 4.6 on average. The fastest out-and-back is 4
+days, possible at only 13 of 73 systems. Average round trips: 9 days for a
+1-hop job, 18 for 2 hops, 28 for 3 hops. You can abandon from anywhere, so the
+player is usually already away when they abandon. A 4-day ban would almost
+never bite. At 30 days, nearly every player who comes back meets the ban. 30
+also matches the route-saturation window and the debt-interest period.
+
+### Fee when the player can't pay
+
+This follows the rule for non-fine costs in `outcome.js:131-141`. The fee takes
+what the player has and waives the rest. It never adds to debt and never pushes
+credits below zero. A job that pays no credits charges no fee.
+
+## Game logic
+
+- **State:** `missions.boardBans: Record<number, number>` maps a system ID to
+  the day its ban lifts.
+  - Add it to `createDefaultMissionState()`. Old saves get it through the spread
+    at `state-validators.js:936`, so there is no save version bump.
+  - `isValidMissions` checks that it is an object whose values are numbers.
+  - `MISSION_LISTS` must exclude it, because it is not an array.
+  - Add the field to `MissionState` in `game-state.d.ts`.
+- **Constants** in `MISSION_CONFIG`: `ABANDON_BAN_DAYS: 30` and
+  `ABANDON_FEE_RATE: 0.1`.
+- **`calculateAbandonFee(credits)`:** one pure function,
+  `Math.ceil(credits * ABANDON_FEE_RATE)`. The manager and the UI both use it.
+- **`abandonMission`** (`mission.js`), after the existing `failMission` call:
+  - It charges `min(fee, player credits)`.
+  - It sets `boardBans[giverSystem] = currentDay + ABANDON_BAN_DAYS` when
+    `source !== 'cole'`. Cole's jobs also record a `giverSystem`
+    (`debt.js:576`).
+  - A second abandon resets the date. Bans don't stack.
+  - It returns `{ success: true, fee }`.
+- **`refreshMissionBoard`:** if `boardBans[currentSystem] > currentDay`, it
+  returns an empty board.
+  - The check comes **before** the early return for a board already generated
+    today, so a board generated before the abandon doesn't survive.
+  - It prunes expired entries.
+- **`getBoardBanDaysRemaining()`** on `GameCoordinator` returns the days left
+  for the current system, or 0. The board panel calls it once per render.
+
+## UI
+
+- **Abandon confirmation** (`ActiveMissions.jsx`) states the cost up front:
+  > Abandon "Cargo Run: Ore to Wolf 359"? You'll pay a ₡320 contract-breaking
+  > fee, and Barnard's Star won't offer you work for 30 days.
+
+  It leaves out the fee clause when the job pays no credits. There is no notice
+  after the abandon.
+- **Banned job board** (`MissionBoardPanel.jsx`) replaces "No contracts
+  available":
+  > The station master remembers you walked out on a contract. No work for
+  > you here for another 23 days.
+- **Wording:**
+
+  | Where | Before | After |
+  |---|---|---|
+  | Job board line | `Reward:` | `Pays:` |
+  | Job complete window, both headings | `Rewards:` | `Payment:` |
+  | Job complete button | `Claim Reward` | `Collect Payment` |
+
+  The distress call panel keeps "reward," because a rescue is not a contract.
+  The internal `rewards` fields are not renamed.
+
+## Testing
+
+TDD, one failing test at a time, in the existing files.
+
+- `tests/unit/mission-abandonment.test.js`:
+  - The fee rounds up (₡3,205 gives ₡321).
+  - A partial fee is taken when credits are short. Credits stay at or above
+    zero and debt doesn't change.
+  - A job that pays no credits charges no fee.
+  - The ban is set to the current day + 30, and a second abandon resets it.
+  - The rep hit still applies.
+  - A missed deadline charges no fee and sets no ban.
+- `tests/unit/mission-board-refresh.test.js`:
+  - A banned station gets an empty board even when today's board was already
+    generated.
+  - The board returns on the day the ban lifts, and the expired entry is
+    pruned.
+  - Other stations are not affected.
+- `tests/unit/state-validators.test.js`:
+  - A save without `boardBans` gets `{}`.
+  - A malformed `boardBans` is rejected.
+- UI:
+  - The abandon dialog text, with and without the fee clause.
+  - The banned board's message.
+  - `Pays:` on the board.
+  - Update the `Claim Reward` assertions in `MissionCompleteNotifier.test.jsx`
+    and `mission-completion-dialog.integration.test.jsx`.
+
+No property tests. The fee is one `Math.ceil` with a cap, and the examples
+above cover its edge cases.
