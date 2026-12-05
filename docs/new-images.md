@@ -871,7 +871,8 @@ These came up while writing this brief. None are fixed here.
    Emergency" type label is already noted in `npcs.md`.)
 2. **Combat intensity is never set.** `CombatPanel.jsx` styles a "Combat
    Intensity" of `light | moderate | heavy | intense`, but only the dev
-   preview data sets it. In play it always reads `moderate`.
+   preview data sets it. In play it always reads `moderate`. (Fixed: the
+   row is now "Threat Level" and shows the crew's tier.)
 3. **The station header ignores the station's name.** NPCs live at named
    stations ("Bore Station 7", "Sol Central", "Eridani Hub" and so on, in
    `npc-data.js`), but `StationMenu.jsx:75` always shows "{system.name}

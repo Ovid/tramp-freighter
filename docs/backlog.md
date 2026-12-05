@@ -530,17 +530,6 @@ encounter, or remove the rows from the panel.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
-## Combat intensity is always "Moderate"
-
-`CombatPanel.jsx` shows a "Combat Intensity" row, with a colour per level
-from `getCombatIntensityColor`, but the value is hard-coded:
-`const intensity = 'moderate'` (around line 110). Commit 9c322708
-(`ovid/improved-typing`) dropped `combat.intensity`, which only the dev
-preview data ever set. Either derive it (for example from `threatLevel`) or
-remove the row and the colour helper.
-
-Found while writing `docs/new-images.md` on 2026-11-30.
-
 ## Station header ignores the station's name
 
 NPCs live at named stations ("Bore Station 7", "Sol Central", "Eridani Hub"
@@ -754,25 +743,6 @@ problem, because they read through `useGameEvent`. Dev-only.
 
 Possible fix: mirror them from `KARMA_CHANGED` and `FACTION_REP_CHANGED`, the
 way the credits input does.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## Pirates are almost always Moderate on the starting ship
-
-Over 13 pirate encounters across 230 days, every one was "Threat Level:
-MODERATE". `determineThreatLevel` (`src/game/utils/danger-utils.js:34`) checks,
-in order: hold value over ₡10,000 (Dangerous), over ₡5,000 (Strong), hull
-under 30% (Strong), hull under 60% (Moderate), outlaw rep over +50 (Strong),
-under −50 (Weak); otherwise Moderate. Hold value is `qty × buyPrice`, so a full
-50-unit hold of the dearest good (tritium at about ₡98) is about ₡4,900,
-just under the Strong line, and mission cargo counts as ₡0 because its
-buyPrice is 0. On the starting ship the cargo tiers can't be reached, and only
-a near-wrecked hull or an extreme outlaw reputation changes the tier. The
-Weak, Strong and Dangerous art and colours are almost never seen.
-
-Possible fix: scale the cargo thresholds to the ship's capacity (or use the
-local market value, counting mission cargo at its reward), so a valuable load
-on a small ship can draw a stronger crew.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
@@ -1194,3 +1164,25 @@ nothing beyond the failed claim. Either apply it (as a tier escalation, now
 that `strengthModifier` is gone) or delete the constant.
 
 Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
+
+## Negotiation panel values cargo its own way
+
+`NegotiationPanel.jsx` shows a "Cargo value" from its own
+`calculateCargoValue`, estimated from `BASE_PRICES`. Pirates now judge the
+hold with `pirateCargoValue` (`src/game/utils/danger-utils.js`): buy price
+for trade goods, the job's pay for job cargo. The panel can show a value that
+doesn't match the crew's tier. React already gets the active jobs through
+`MISSIONS_CHANGED`, so the panel can call `pirateCargoValue` instead.
+
+Found while designing `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
+
+## Failed counter-proposal against a Dangerous crew says the threat rose
+
+After a failed counter-proposal, `transformOutcome.js` (around line 118) adds
+"Pirates become more aggressive (threat level increased)" whenever the
+outcome escalates. A Dangerous crew can't escalate, and the negotiation
+panels now say failing there means "combat, no change in odds", so the
+outcome contradicts them. Possible fix: pass the old and new tier with the
+escalation, and only add the line when the tier changed.
+
+Found while implementing `docs/plans/2026-12-05-pirate-threat-tiers.md`.
