@@ -1,0 +1,42 @@
+.stats-section {
+  margin-bottom: 20px;
+}
+
+.stats-group {
+  margin-bottom: 15px;
+}
+
+.stats-group-title {
+  color: var(--color-primary);
+  font-size: var(--font-size-large);
+  font-family: var(--font-family-mono);
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+  padding-bottom: 4px;
+}
+
+/* endgame.css's .stat-row rules used to reach these rows too, and their
+   span:first-child and span:last-child colours outranked the label and value
+   colours here. These are the merged values, so the rows look the same. */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-normal);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.stat-value {
+  color: var(--color-primary);
+  font-weight: bold;
+}

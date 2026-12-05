@@ -2,19 +2,22 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-describe('NarrativeEventPanel uses .centered-panel', () => {
-  it('NarrativeEventPanel.jsx should include centered-panel class', () => {
-    const jsx = readFileSync(
-      resolve('src/features/narrative/NarrativeEventPanel.jsx'),
-      'utf-8'
-    );
-    expect(jsx).toContain('centered-panel');
+// The panel used to borrow its centring from variables.css's .centered-panel.
+// Its module now holds the centring, and phones still get the full-screen
+// rule.
+describe('Narrative event panel position', () => {
+  const css = readFileSync(
+    resolve('src/features/narrative/NarrativeEventPanel.module.css'),
+    'utf-8'
+  );
+  const panel = css.match(/\n\.panel\s*\{([^}]*)\}/)?.[1] ?? '';
+
+  it('centres itself on desktop', () => {
+    expect(panel).toMatch(/position:\s*absolute/);
+    expect(panel).toMatch(/transform:\s*translate\(-50%,\s*-50%\)/);
   });
 
-  it('narrative-event.css should not duplicate center-positioning', () => {
-    const css = readFileSync(resolve('css/panel/narrative-event.css'), 'utf-8');
-    expect(css).not.toMatch(
-      /#narrative-event-panel\s*\{[^}]*transform:\s*translate\(-50%,\s*-50%\)/s
-    );
+  it('goes full screen on phones', () => {
+    expect(panel).toMatch(/composes:[^;]*fullscreen-mobile/);
   });
 });

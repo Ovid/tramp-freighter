@@ -5,8 +5,12 @@ import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import portraitStyles from '@components/styles/portrait.module.css';
+import validationStyles from '@components/styles/validation.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './FinancePanel.module.css';
 
 const HEAT_TIER_LABELS = {
   low: 'Low',
@@ -93,53 +97,57 @@ export function FinancePanel({ onClose }) {
   const daysUntilCheckpoint = Math.max(0, debtInfo.nextCheckpoint - currentDay);
 
   return (
-    <div id="finance-panel" className="visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div id="finance-panel" className={`${styles.panel} ${styles.visible}`}>
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>Cole Credit Line</h2>
 
-      <div className="finance-content">
-        <div className="finance-section">
+      <div className={styles.financeContent}>
+        <div className={styles.financeSection}>
           <h3>Debt Overview</h3>
-          <div className="portrait-row">
+          <div className={portraitStyles.portraitRow}>
             <Portrait src={getPortraitUrl('npc', 'cole_sol')} />
             <div>
-              <div className="info-row">
-                <span className="label">Outstanding:</span>
-                <span className="value">{formatCredits(debtInfo.debt)}</span>
+              <div className={styles.infoRow}>
+                <span className={styles.label}>Outstanding:</span>
+                <span className={styles.value}>
+                  {formatCredits(debtInfo.debt)}
+                </span>
               </div>
-              <div className="info-row">
-                <span className="label">Withholding:</span>
-                <span className="value">{lienPercent}% of trade sales</span>
+              <div className={styles.infoRow}>
+                <span className={styles.label}>Withholding:</span>
+                <span className={styles.value}>
+                  {lienPercent}% of trade sales
+                </span>
               </div>
-              <div className="info-row">
-                <span className="label">Interest:</span>
-                <span className="value">
+              <div className={styles.infoRow}>
+                <span className={styles.label}>Interest:</span>
+                <span className={styles.value}>
                   {interestPercent}% every{' '}
                   {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
                   {debtInfo.interestDiscount > 0 &&
                     ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
                 </span>
               </div>
-              <div className="info-row">
-                <span className="label">Next interest:</span>
-                <span className="value">
+              <div className={styles.infoRow}>
+                <span className={styles.label}>Next interest:</span>
+                <span className={styles.value}>
                   {debtInfo.debt > 0 ? `${daysUntilInterest} days` : 'N/A'}
                 </span>
               </div>
               {debtInfo.debt > 0 && (
                 <>
-                  <div className="info-row">
-                    <span className="label">Cole&apos;s attention:</span>
-                    <span className="value">
+                  <div className={styles.infoRow}>
+                    <span className={styles.label}>Cole&apos;s attention:</span>
+                    <span className={styles.value}>
                       {HEAT_TIER_LABELS[debtInfo.heatTier]} ({debtInfo.heat}/
                       {COLE_DEBT_CONFIG.HEAT_MAX})
                     </span>
                   </div>
-                  <div className="info-row">
-                    <span className="label">Next check-in:</span>
-                    <span className="value">
+                  <div className={styles.infoRow}>
+                    <span className={styles.label}>Next check-in:</span>
+                    <span className={styles.value}>
                       {daysUntilCheckpoint} days ·{' '}
                       {debtInfo.paidSinceCheckpoint
                         ? 'payment made'
@@ -151,7 +159,7 @@ export function FinancePanel({ onClose }) {
             </div>
           </div>
           {debtInfo.debt > 0 && (
-            <p className="finance-note">
+            <p>
               Pay something before each check-in. Missing a check-in raises
               Cole&apos;s attention, which raises withholding and interest.
               Larger payments calm him faster.
@@ -160,22 +168,22 @@ export function FinancePanel({ onClose }) {
         </div>
 
         {debtInfo.debt > 0 && (
-          <div className="finance-section">
+          <div className={styles.financeSection}>
             <h3>Make Payment</h3>
             {debtInfo.earlyRepaymentFeeRate > 0 && (
-              <p className="finance-warning">
+              <p className={styles.financeWarning}>
                 Early repayment: {toPercent(debtInfo.earlyRepaymentFeeRate)}%
                 processing fee applies.
               </p>
             )}
-            <div className="finance-buttons">
+            <div className={styles.financeButtons}>
               {COLE_DEBT_CONFIG.PAYMENT_TIERS.map((amount) => {
                 const payAmount = Math.min(amount, debtInfo.debt);
                 const fee = getDebtPaymentFee(payAmount);
                 return (
                   <button
                     key={amount}
-                    className="station-btn"
+                    className={styles.financeBtn}
                     disabled={!validateDebtPayment(payAmount).valid}
                     onClick={() => handlePayment(payAmount)}
                   >
@@ -183,7 +191,7 @@ export function FinancePanel({ onClose }) {
                     {fee > 0 && (
                       <>
                         {' '}
-                        <span className="finance-fee">
+                        <span className={styles.financeFee}>
                           (+{formatCredits(fee)} fee)
                         </span>
                       </>
@@ -192,7 +200,7 @@ export function FinancePanel({ onClose }) {
                 );
               })}
               <button
-                className="station-btn"
+                className={styles.financeBtn}
                 disabled={payAllAmount <= 0 || debtInfo.debt === 0}
                 onClick={payAll}
               >
@@ -200,7 +208,7 @@ export function FinancePanel({ onClose }) {
                 {payAllFee > 0 && (
                   <>
                     {' '}
-                    <span className="finance-fee">
+                    <span className={styles.financeFee}>
                       +{formatCredits(payAllFee)} fee
                     </span>
                   </>
@@ -211,22 +219,22 @@ export function FinancePanel({ onClose }) {
           </div>
         )}
 
-        <div className="finance-section">
+        <div className={styles.financeSection}>
           <h3>Emergency Credit</h3>
-          <p className="finance-warning">
+          <p className={styles.financeWarning}>
             Borrowing increases withholding and draws Cole&apos;s attention.
           </p>
-          <div className="info-row">
-            <span className="label">Available:</span>
-            <span className="value">
+          <div className={styles.infoRow}>
+            <span className={styles.label}>Available:</span>
+            <span className={styles.value}>
               up to {formatCredits(debtInfo.maxDraw)}
             </span>
           </div>
-          <div className="finance-buttons">
+          <div className={styles.financeButtons}>
             {debtInfo.availableDrawTiers.map((amount) => (
               <button
                 key={amount}
-                className="station-btn borrow-btn"
+                className={`${styles.financeBtn} ${styles.borrowBtn}`}
                 onClick={() => handleBorrow(amount)}
               >
                 Borrow {formatCredits(amount)}
@@ -236,7 +244,9 @@ export function FinancePanel({ onClose }) {
         </div>
 
         {message && (
-          <div className={`validation-message ${message.type}`}>
+          <div
+            className={`${validationStyles.validationMessage} ${validationStyles[message.type]}`}
+          >
             {message.text}
           </div>
         )}

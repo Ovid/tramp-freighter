@@ -1,0 +1,365 @@
+.dev-admin-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 480px;
+  max-height: 85vh;
+  background: var(--bg-panel);
+  border: 2px solid rgba(255, 0, 0, 0.5);
+  border-radius: var(--panel-border-radius);
+  padding: var(--panel-padding);
+  color: var(--color-white);
+  z-index: var(--z-modal);
+  overflow-y: auto;
+}
+
+.dev-admin-header {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  position: sticky;
+  /* Sticky offsets start inside the panel padding; match the negative margin */
+  top: calc(-1 * var(--panel-padding));
+  z-index: 1;
+  background: var(--bg-panel);
+  margin: calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding)) 0;
+  padding: var(--panel-padding) var(--panel-padding) 10px;
+  border-bottom: var(--section-border-width) solid rgba(255, 255, 255, 0.2);
+}
+
+.dev-admin-panel h2 {
+  margin: 0;
+  color: #ff4444;
+  font-size: var(--font-size-title);
+  text-align: center;
+}
+
+.dev-admin-section {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.dev-admin-section h3 {
+  margin: 0 0 10px 0;
+  color: #ffaa44;
+  font-size: var(--font-size-large);
+  border-bottom: 1px solid rgba(255, 170, 68, 0.3);
+  padding-bottom: 6px;
+}
+
+.dev-admin-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dev-admin-control:last-child {
+  margin-bottom: 0;
+}
+
+.dev-admin-control label {
+  flex: 0 0 100px;
+  font-size: var(--font-size-medium);
+  text-transform: capitalize;
+}
+
+.dev-admin-control input[type='number'] {
+  width: 80px;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: white;
+  font-size: var(--font-size-medium);
+}
+
+.dev-admin-control > button {
+  padding: 4px 12px;
+  background: rgba(255, 100, 100, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: white;
+  font-size: var(--font-size-medium);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dev-admin-control > button:hover:not(:disabled) {
+  background: rgba(255, 100, 100, 1);
+}
+
+.dev-admin-control > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Quick buttons for karma and faction rep */
+.dev-admin-quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  margin-left: 108px;
+}
+
+.dev-admin-quick-buttons button {
+  padding: 3px 10px;
+  background: rgba(100, 100, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  color: white;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.dev-admin-quick-buttons button:hover {
+  background: rgba(100, 100, 255, 0.9);
+}
+
+/* Faction row styling */
+.dev-admin-faction-row {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dev-admin-faction-row:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* NPC reputation row styling */
+.dev-admin-npc-label {
+  font-size: var(--font-size-medium);
+  margin-bottom: 6px;
+}
+
+.dev-admin-npc-tier {
+  color: #aaa;
+  font-size: var(--font-size-normal);
+}
+
+.dev-admin-quick-buttons.npc {
+  margin-left: 0;
+}
+
+/* List styling for quirks and upgrades */
+.dev-admin-list {
+  margin-bottom: 10px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.dev-admin-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  margin-bottom: 4px;
+  font-size: var(--font-size-normal);
+}
+
+.dev-admin-list-item span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dev-admin-list-item button {
+  padding: 2px 8px;
+  background: rgba(255, 80, 80, 0.7);
+  border: none;
+  border-radius: 3px;
+  color: white;
+  font-size: var(--font-size-normal);
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.dev-admin-list-item button:hover {
+  background: rgba(255, 80, 80, 1);
+}
+
+.dev-admin-empty {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: var(--font-size-normal);
+  font-style: italic;
+  padding: 4px 8px;
+}
+
+/* Cargo display */
+.dev-admin-cargo-display {
+  margin-bottom: 10px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.dev-admin-cargo-header {
+  font-size: var(--font-size-normal);
+  color: #aaa;
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+.dev-admin-cargo-header:first-child {
+  margin-top: 0;
+}
+
+.dev-admin-cargo-item {
+  padding: 3px 8px;
+  background: rgba(0, 100, 0, 0.3);
+  border-radius: 3px;
+  margin-bottom: 3px;
+  font-size: var(--font-size-normal);
+}
+
+.dev-admin-cargo-item.hidden {
+  background: rgba(100, 0, 100, 0.3);
+  border: 1px solid #a0a;
+}
+
+/* Checkbox styling */
+.dev-admin-checkbox {
+  margin: 8px 0;
+  font-size: var(--font-size-normal);
+}
+
+.dev-admin-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.dev-admin-checkbox input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+}
+
+/* Action buttons */
+.dev-admin-action-btn {
+  width: 100%;
+  padding: 8px;
+  background: rgba(100, 100, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: white;
+  font-size: var(--font-size-medium);
+  cursor: pointer;
+  transition: background 0.2s ease;
+  margin-top: 8px;
+}
+
+.dev-admin-action-btn:hover {
+  background: rgba(100, 100, 255, 1);
+}
+
+.dev-admin-action-btn.danger {
+  background: rgba(200, 50, 50, 0.8);
+}
+
+.dev-admin-action-btn.danger:hover {
+  background: rgba(200, 50, 50, 1);
+}
+
+/* Encounter trigger buttons */
+.dev-admin-encounter-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.dev-admin-encounter-buttons button {
+  padding: 10px 8px;
+  background: rgba(150, 100, 50, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: white;
+  font-size: var(--font-size-medium);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dev-admin-encounter-buttons button:hover {
+  background: rgba(150, 100, 50, 1);
+}
+
+/* Danger state display */
+.dev-admin-state-display {
+  font-size: var(--font-size-normal);
+}
+
+.dev-admin-state-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dev-admin-state-row:last-child {
+  border-bottom: none;
+}
+
+.dev-admin-state-row .zone-safe {
+  color: #00ff88;
+}
+
+.dev-admin-state-row .zone-contested {
+  color: #ffaa00;
+}
+
+.dev-admin-state-row .zone-dangerous {
+  color: #ff4444;
+}
+
+.dev-admin-flags {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: var(--font-size-small);
+  color: #aaa;
+}
+
+/* Warning banner */
+.dev-admin-warning {
+  margin-top: 16px;
+  padding: 8px;
+  background: rgba(255, 200, 0, 0.2);
+  border: 1px solid rgba(255, 200, 0, 0.5);
+  border-radius: 4px;
+  font-size: var(--font-size-small);
+  text-align: center;
+  color: #ffcc00;
+}
+
+/* The shared rule adds the phone touch target */
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: var(--font-size-xxlarge);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  background: rgba(255, 0, 0, 0.9);
+}

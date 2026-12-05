@@ -8,6 +8,7 @@ import {
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
+import modalStyles from '@components/styles/modal.module.css';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 
@@ -19,6 +20,8 @@ import {
   setRowQty,
   totalUnits,
 } from './cargoStorageUtils.js';
+
+import styles from './CargoStoragePicker.module.css';
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 
@@ -78,11 +81,11 @@ export function CargoStoragePicker({
     );
 
   return (
-    <div className="cargo-storage-picker">
+    <div className={styles.cargoStoragePicker}>
       {emptyMessage ? (
-        <p className="cargo-empty">{emptyMessage}</p>
+        <p className={styles.cargoEmpty}>{emptyMessage}</p>
       ) : (
-        <div className="cargo-list">
+        <div className={styles.cargoList}>
           {stacks.map((stack, index) => {
             const name = formatCargoDisplayName(stack.good);
             const price = stack.buyPrice ?? 0;
@@ -90,18 +93,20 @@ export function CargoStoragePicker({
             const qty = quantities[index] ?? 0;
             const max = rowMax(stack, index, quantities, limit);
             return (
-              <div key={index} className="cargo-stack">
-                <div className="stack-info">
-                  <div className="stack-name">
+              <div key={index} className={styles.cargoStack}>
+                <div className={styles.stackInfo}>
+                  <div className={styles.stackName}>
                     <GoodIcon good={stack.good} />
                     {name}
                   </div>
-                  <div className="stack-details">
+                  <div className={styles.stackDetails}>
                     {formatStackQtyAndPrice(stack)}
                   </div>
                 </div>
                 {canMove(stack) ? (
-                  <div className="stack-actions picker-controls">
+                  <div
+                    className={`${styles.stackActions} ${styles.pickerControls}`}
+                  >
                     <button
                       type="button"
                       aria-label={`${verb} one less ${label}`}
@@ -110,7 +115,7 @@ export function CargoStoragePicker({
                     >
                       −
                     </button>
-                    <span className="picker-qty">{qty}</span>
+                    <span className={styles.pickerQty}>{qty}</span>
                     <button
                       type="button"
                       aria-label={`${verb} one more ${label}`}
@@ -129,9 +134,7 @@ export function CargoStoragePicker({
                     </button>
                   </div>
                 ) : (
-                  <span className="mission-cargo-label">
-                    Job Cargo (cannot be stored)
-                  </span>
+                  <span>Job Cargo (cannot be stored)</span>
                 )}
               </div>
             );
@@ -139,24 +142,28 @@ export function CargoStoragePicker({
         </div>
       )}
 
-      <div className="cargo-storage-footer">
+      <div className={styles.cargoStorageFooter}>
         <p aria-live="polite">
           {isStore
             ? `Selected: ${selected} / ${limit} (${storedUnits} already stored)`
             : `Selected: ${selected} / ${limit} (hold space)`}
         </p>
         {isStore && (
-          <p className="cargo-storage-warning">
+          <p className={styles.cargoStorageWarning}>
             {`Storing uses ${npcName}'s favor: no more storage or loans from them for ${NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS} days.`}
           </p>
         )}
-        <div className="modal-actions">
-          <button type="button" className="modal-cancel" onClick={onCancel}>
+        <div className={modalStyles.modalActions}>
+          <button
+            type="button"
+            className={modalStyles.modalCancel}
+            onClick={onCancel}
+          >
             Cancel
           </button>
           <button
             type="button"
-            className="modal-confirm"
+            className={modalStyles.modalConfirm}
             disabled={selected === 0}
             onClick={() => onConfirm(buildSelections(quantities))}
           >

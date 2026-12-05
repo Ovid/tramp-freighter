@@ -10,6 +10,8 @@ import {
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+import styles from './AchievementToast.module.css';
+
 /**
  * Toast notification that appears when an achievement is unlocked.
  *
@@ -84,17 +86,19 @@ export function AchievementToast() {
 
   return (
     <div
-      className={`achievement-toast ${fadeOut ? 'fade-out' : ''}`}
+      className={`${styles.achievementToast}${fadeOut ? ` ${styles.fadeOut}` : ''}`}
       role="status"
       aria-live="polite"
     >
       <Portrait
         src={getPortraitUrl('badge', toast.category)}
-        className={`portrait-thumb badge badge-tier-${toast.tier}`}
+        className={`${styles.badge} ${styles[`badge-tier-${toast.tier}`]}`}
       />
       <div>
-        <div className="achievement-toast-title">Achievement Unlocked!</div>
-        <div className="achievement-toast-name">{toast.name}</div>
+        <div className={styles.achievementToastTitle}>
+          Achievement Unlocked!
+        </div>
+        <div className={styles.achievementToastName}>{toast.name}</div>
       </div>
     </div>
   );

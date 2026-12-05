@@ -23,6 +23,8 @@ import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
 
+import portraitStyles from '@components/styles/portrait.module.css';
+import validationStyles from '@components/styles/validation.module.css';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
 import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
@@ -34,6 +36,8 @@ import {
   formatCargoAge,
   formatProfitText,
 } from './tradeUtils';
+
+import styles from './TradePanel.module.css';
 
 const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
 
@@ -206,8 +210,8 @@ export function TradePanel({ onClose }) {
       );
 
   return (
-    <div id="trade-panel" className="visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div id="trade-panel" className={`${styles.panel} ${styles.visible}`}>
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>
@@ -218,20 +222,20 @@ export function TradePanel({ onClose }) {
           'scene',
           showEvent ? `event_${event.type}` : 'service_trade'
         )}
-        className="scene-banner"
+        className={portraitStyles.sceneBanner}
       />
       {showEvent && (
-        <p className="trade-event">
+        <p className={styles.tradeEvent}>
           <strong>{eventType.name}:</strong> {eventType.description} ({timeLeft}
           )
         </p>
       )}
 
-      <div className="trade-content">
+      <div className={styles.tradeContent}>
         {/* Market Goods Section */}
-        <div className="trade-section">
+        <div className={styles.tradeSection}>
           <h3>Market Goods</h3>
-          <div id="market-goods" className="goods-list">
+          <div id="market-goods" className={styles.goodsList}>
             {COMMODITY_TYPES.map((goodType) => {
               const price = currentSystemPrices[goodType];
 
@@ -245,28 +249,28 @@ export function TradePanel({ onClose }) {
               const showHint = goodType === hintedGood;
 
               return (
-                <div key={goodType} className="good-item">
-                  <div className="good-info">
-                    <div className="good-name">
+                <div key={goodType} className={styles.goodItem}>
+                  <div className={styles.goodInfo}>
+                    <div className={styles.goodName}>
                       <GoodIcon good={goodType} />
                       {capitalizeFirst(goodType)}
                     </div>
-                    <div className="good-price">
+                    <div className={styles.goodPrice}>
                       {formatCredits(price)}/unit
                       {isRestricted && (
-                        <span className="restricted-badge-wrapper">
+                        <span className={styles.restrictedBadgeWrapper}>
                           <span
-                            className="restricted-badge"
+                            className={styles.restrictedBadge}
                             title={RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP}
                             aria-label={`Restricted: ${RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP}`}
                           >
                             RESTRICTED
                           </span>
                           {showHint && (
-                            <span className="restricted-hint">
+                            <span className={styles.restrictedHint}>
                               {RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP}
                               <button
-                                className="restricted-hint-dismiss"
+                                className={styles.restrictedHintDismiss}
                                 onClick={dismissRestrictedHint}
                                 aria-label="Dismiss restricted goods explanation"
                               >
@@ -279,16 +283,16 @@ export function TradePanel({ onClose }) {
                     </div>
                   </div>
 
-                  <div className="good-actions">
+                  <div className={styles.goodActions}>
                     <button
-                      className="buy-btn"
+                      className={styles.buyBtn}
                       disabled={!validation.valid}
                       onClick={() => reportTrade(buyGood(goodType, 1))}
                     >
                       Buy 1
                     </button>
                     <button
-                      className="buy-btn"
+                      className={styles.buyBtn}
                       disabled={
                         !validateBuy(goodType, TRADE_CONFIG.QUICK_BUY_QUANTITY)
                           .valid
@@ -302,7 +306,7 @@ export function TradePanel({ onClose }) {
                       Buy {TRADE_CONFIG.QUICK_BUY_QUANTITY}
                     </button>
                     <button
-                      className="buy-btn"
+                      className={styles.buyBtn}
                       disabled={!validateBuy(goodType, maxQuantity).valid}
                       onClick={() =>
                         reportTrade(buyGood(goodType, maxQuantity))
@@ -313,7 +317,10 @@ export function TradePanel({ onClose }) {
                   </div>
 
                   {!validation.valid && (
-                    <div className="validation-message error" role="alert">
+                    <div
+                      className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+                      role="alert"
+                    >
                       {validation.reason}
                     </div>
                   )}
@@ -324,30 +331,44 @@ export function TradePanel({ onClose }) {
         </div>
 
         {/* Cargo Section */}
-        <div className="trade-section">
+        <div className={styles.tradeSection}>
           <h3>Your Cargo</h3>
-          <div className="cargo-capacity-display">
-            <span className="capacity-label">Capacity:</span>
-            <span id="trade-cargo-used">{cargoUsed}</span> /
-            <span id="trade-cargo-capacity">{safeCargoCapacity}</span>
-            <span className="capacity-remaining">
-              (<span id="trade-cargo-remaining">{cargoRemaining}</span>{' '}
+          <div className={styles.cargoCapacityDisplay}>
+            <span className={styles.capacityLabel}>Capacity:</span>
+            <span id="trade-cargo-used" className={styles.cargoUsed}>
+              {cargoUsed}
+            </span>{' '}
+            /
+            <span id="trade-cargo-capacity" className={styles.cargoCapacity}>
+              {safeCargoCapacity}
+            </span>
+            <span className={styles.capacityRemaining}>
+              (
+              <span
+                id="trade-cargo-remaining"
+                className={styles.cargoRemaining}
+              >
+                {cargoRemaining}
+              </span>{' '}
               remaining)
             </span>
           </div>
           {tradeFeedback && (
-            <div className="validation-message warning" role="status">
+            <div
+              className={`${validationStyles.validationMessage} ${validationStyles.warning}`}
+              role="status"
+            >
               {tradeFeedback}
             </div>
           )}
           {tradeBonus.discount > 0 && (
-            <div className="trade-bonus-note">
+            <div>
               {`${tradeBonus.npcName} pays +${toPercent(tradeBonus.discount)}% for imports`}
             </div>
           )}
-          <div id="cargo-stacks" className="cargo-list">
+          <div id="cargo-stacks" className={styles.cargoList}>
             {safeCargo.length === 0 ? (
-              <div className="cargo-empty">No cargo</div>
+              <div className={styles.cargoEmpty}>No cargo</div>
             ) : (
               safeCargo.map((stack, index) => {
                 const currentPrice = getStackSalePrice(stack);
@@ -355,7 +376,7 @@ export function TradePanel({ onClose }) {
                 const hasMarket = Number.isFinite(currentPrice);
 
                 return (
-                  <div key={index} className="cargo-stack">
+                  <div key={index} className={styles.cargoStack}>
                     <CargoStackInfo
                       stack={stack}
                       currentPrice={currentPrice}
@@ -363,21 +384,21 @@ export function TradePanel({ onClose }) {
                       currentDay={currentDay}
                     />
 
-                    <div className="stack-actions">
+                    <div className={styles.stackActions}>
                       {stack.missionId ? (
-                        <span className="mission-cargo-label">Job Cargo</span>
+                        <span>Job Cargo</span>
                       ) : (
                         hasMarket && (
                           <>
                             <button
-                              className="sell-btn"
+                              className={styles.sellBtn}
                               disabled={!validateSell(index, 1).valid}
                               onClick={() => handleSellStack(index, 1)}
                             >
                               Sell 1
                             </button>
                             <button
-                              className="sell-btn"
+                              className={styles.sellBtn}
                               disabled={!validateSell(index, stack.qty).valid}
                               onClick={() => handleSellStack(index, stack.qty)}
                             >
@@ -421,7 +442,7 @@ export function TradePanel({ onClose }) {
                       {/* Mission cargo too: smuggling contracts is the point */}
                       {hasSmugglersPanel && (
                         <button
-                          className="transfer-btn"
+                          className={styles.transferBtn}
                           disabled={
                             !validateMoveToHidden(
                               index,
@@ -453,13 +474,13 @@ export function TradePanel({ onClose }) {
         {hasSmugglersPanel && (
           <div
             id="hidden-cargo-section"
-            className="trade-section hidden-cargo-section"
+            className={`${styles.tradeSection} ${styles.hiddenCargoSection}`}
           >
-            <div className="hidden-cargo-header">
+            <div className={styles.hiddenCargoHeader}>
               <h3>Hidden Cargo</h3>
               <button
                 id="toggle-hidden-cargo-btn"
-                className="toggle-hidden-cargo-btn"
+                className={styles.toggleHiddenCargoBtn}
                 onClick={() => setHiddenCargoCollapsed(!hiddenCargoCollapsed)}
                 aria-expanded={!hiddenCargoCollapsed}
                 aria-controls="hidden-cargo-content"
@@ -469,22 +490,22 @@ export function TradePanel({ onClose }) {
             </div>
             <div
               id="hidden-cargo-content"
-              className={`hidden-cargo-content ${
-                hiddenCargoCollapsed ? 'collapsed' : ''
+              className={`${styles.hiddenCargoContent}${
+                hiddenCargoCollapsed ? ` ${styles.collapsed}` : ''
               }`}
             >
-              <div className="cargo-capacity-display">
-                <span className="capacity-label">Hidden Capacity:</span>
+              <div className={styles.cargoCapacityDisplay}>
+                <span className={styles.capacityLabel}>Hidden Capacity:</span>
                 <span id="hidden-cargo-used">{hiddenCargoUsed}</span> /
                 <span id="hidden-cargo-capacity">{hiddenCargoCapacity}</span>
-                <span className="capacity-units">units</span>
+                <span className={styles.capacityUnits}>units</span>
               </div>
-              <div id="hidden-cargo-stacks" className="cargo-list">
+              <div id="hidden-cargo-stacks" className={styles.cargoList}>
                 {safeHiddenCargo.length === 0 ? (
-                  <div className="cargo-empty">No hidden cargo</div>
+                  <div className={styles.cargoEmpty}>No hidden cargo</div>
                 ) : (
                   safeHiddenCargo.map((stack, index) => (
-                    <div key={index} className="cargo-stack">
+                    <div key={index} className={styles.cargoStack}>
                       <CargoStackInfo
                         stack={stack}
                         currentPrice={getStackSalePrice(stack)}
@@ -492,9 +513,9 @@ export function TradePanel({ onClose }) {
                         currentDay={currentDay}
                       />
 
-                      <div className="stack-actions">
+                      <div className={styles.stackActions}>
                         <button
-                          className="transfer-btn"
+                          className={styles.transferBtn}
                           disabled={
                             !validateMoveToRegular(
                               index,
@@ -551,14 +572,14 @@ function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
   const profit = calculateProfit(stack, currentPrice);
 
   return (
-    <div className="stack-info">
-      <div className="stack-name">
+    <div className={styles.stackInfo}>
+      <div className={styles.stackName}>
         <GoodIcon good={stack.good} />
         {formatCargoDisplayName(stack.good)}
       </div>
-      <div className="stack-details">{detailsText}</div>
+      <div className={styles.stackDetails}>{detailsText}</div>
       {!stack.missionId && (
-        <div className={`stack-profit ${profit.direction}`}>
+        <div className={`${styles.stackProfit} ${styles[profit.direction]}`}>
           {formatProfitText(currentPrice, profit)}
         </div>
       )}
@@ -603,7 +624,7 @@ function FenceButton({ label, total, authorityCost, onFence }) {
     authorityCost > 0 ? `, losing ${authorityCost} authority standing` : '';
   return (
     <button
-      className="sell-btn fence-btn"
+      className={`${styles.sellBtn} ${styles.fenceBtn}`}
       onClick={onFence}
       aria-label={`${label} to a fence for ${credits}${lossDescription}`}
     >

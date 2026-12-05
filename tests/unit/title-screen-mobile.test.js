@@ -3,7 +3,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 describe('Title screen mobile styles', () => {
-  const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+  const css = readFileSync(
+    resolve('src/features/title-screen/TitleScreen.module.css'),
+    'utf-8'
+  );
 
   it('should have a mobile media query for .menu-content', () => {
     expect(css).toMatch(

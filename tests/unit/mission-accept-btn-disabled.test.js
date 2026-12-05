@@ -3,7 +3,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 describe('Mission accept button disabled styling', () => {
-  const css = readFileSync(resolve('css/panel/mission-board.css'), 'utf-8');
+  const css = readFileSync(
+    resolve('src/features/missions/MissionBoardPanel.module.css'),
+    'utf-8'
+  );
 
   it('should define .accept-btn:disabled with visual distinction', () => {
     expect(css).toMatch(/\.accept-btn:disabled\s*\{/);

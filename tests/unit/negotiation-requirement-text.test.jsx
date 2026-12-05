@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx';
 
-// css/hud.css styles .condition-text as an absolutely centred bar label, so a
+// The HUD styled .condition-text as an absolutely centred bar label, so a
 // "Requires:" note using that class escaped its option card and floated over
 // the Situation box.
 vi.mock('../../src/hooks/useGameEvent', () => ({

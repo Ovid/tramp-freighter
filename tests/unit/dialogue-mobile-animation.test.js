@@ -8,12 +8,12 @@ describe('Dialogue panel mobile open animation', () => {
     // keyframe transform overrides that while it runs, so the desktop
     // centring translate shoved the panel half off screen for 0.3s.
     const css = fs.readFileSync(
-      path.resolve('css/panel/dialogue.css'),
+      path.resolve('src/features/dialogue/DialoguePanel.module.css'),
       'utf-8'
     );
 
     const mobileRule = css.match(
-      /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.dialogue-panel\.visible\s*\{[^}]*animation-name:\s*([\w-]+)/
+      /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.panel\.visible\s*\{[^}]*animation-name:\s*([\w-]+)/
     );
     expect(mobileRule).not.toBeNull();
 

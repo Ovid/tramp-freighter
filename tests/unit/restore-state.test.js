@@ -21,10 +21,7 @@ describe('GameCoordinator.restoreState', () => {
     const previous = manager.getState();
     const incoming = JSON.parse(JSON.stringify(previous));
     incoming.player.credits = previous.player.credits + 1234;
-    vi.spyOn(
-      manager.achievementsManager,
-      'checkAchievements'
-    ).mockImplementation(() => {
+    vi.spyOn(manager, '_registerEventEngine').mockImplementation(() => {
       throw new Error('boom');
     });
     const credits = [];

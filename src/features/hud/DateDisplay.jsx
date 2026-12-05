@@ -2,6 +2,8 @@ import { EVENT_NAMES } from '@game/constants.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import hudStyles from '@components/styles/hud-section.module.css';
+
 /**
  * DateDisplay component displays the current game time.
  *
@@ -14,10 +16,12 @@ export function DateDisplay() {
   const daysElapsed = useGameEvent(EVENT_NAMES.TIME_CHANGED);
 
   return (
-    <div className="hud-section hud-time">
-      <div className="hud-row">
-        <span className="hud-label">Date:</span>
-        <span className="hud-value">{gameDayToDate(daysElapsed ?? 0)}</span>
+    <div className={hudStyles.hudSection}>
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Date:</span>
+        <span className={hudStyles.hudValue}>
+          {gameDayToDate(daysElapsed ?? 0)}
+        </span>
       </div>
     </div>
   );

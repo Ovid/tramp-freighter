@@ -9,7 +9,10 @@ import { resolve } from 'path';
  * the game's sci-fi aesthetic rather than using default browser styles.
  */
 describe('ActiveMissions HUD CSS', () => {
-  const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+  const css = readFileSync(
+    resolve('src/features/hud/ActiveMissions.module.css'),
+    'utf-8'
+  );
   const jsx = readFileSync(
     resolve('src/features/hud/ActiveMissions.jsx'),
     'utf-8'

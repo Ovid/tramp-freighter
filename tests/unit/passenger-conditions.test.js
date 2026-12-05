@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { evaluateCondition } from '../../src/game/event-conditions.js';
 import { CONDITION_TYPES } from '../../src/game/constants.js';
+import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 
 function makeState(activeMissions = []) {
   return {
@@ -77,6 +78,27 @@ describe('Passenger Condition Evaluators', () => {
         state
       );
       expect(result).toBe(false);
+    });
+  });
+
+  describe('passenger_wealthy_tip trigger', () => {
+    const tipCondition = NARRATIVE_EVENTS.find(
+      (e) => e.id === 'passenger_wealthy_tip'
+    ).trigger.condition;
+    const wealthyAt = (satisfaction) =>
+      makeState([
+        {
+          ...makePassengerMission('wealthy'),
+          passenger: { type: 'wealthy', satisfaction },
+        },
+      ]);
+
+    it('does not fire for a wealthy passenger below starting satisfaction', () => {
+      expect(evaluateCondition(tipCondition, wealthyAt(40))).toBe(false);
+    });
+
+    it('fires for a wealthy passenger at starting satisfaction', () => {
+      expect(evaluateCondition(tipCondition, wealthyAt(50))).toBe(true);
     });
   });
 

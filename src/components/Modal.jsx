@@ -14,6 +14,10 @@ import { createPortal } from 'react-dom';
 
 import { useFocusTrap } from '@hooks/useFocusTrap';
 
+import modalStyles from '@components/styles/modal.module.css';
+
+import styles from './Modal.module.css';
+
 /**
  * Modal component that renders content in a portal.
  *
@@ -77,7 +81,8 @@ export function Modal({
     // The backdrop is presentational: a click on it closes the modal, and
     // Escape (above) gives keyboard users the same action
     <div
-      className="modal-overlay"
+      className={modalStyles.modalOverlay}
+      data-modal-overlay
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -85,29 +90,29 @@ export function Modal({
     >
       <div
         ref={dialogRef}
-        className="modal-dialog"
+        className={modalStyles.modalDialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
       >
-        <div className="modal-content">
+        <div className={modalStyles.modalContent}>
           {title && (
-            <div className="modal-header">
-              <h2 id={titleId} className="modal-title">
+            <div className={styles.modalHeader}>
+              <h2 id={titleId} className={modalStyles.modalTitle}>
                 {title}
               </h2>
             </div>
           )}
           {showCloseButton && (
             <button
-              className="modal-close"
+              className={styles.modalClose}
               onClick={onClose}
               aria-label="Close modal"
             >
               ×
             </button>
           )}
-          <div className="modal-body">{children}</div>
+          <div className={styles.modalBody}>{children}</div>
         </div>
       </div>
     </div>
@@ -146,12 +151,12 @@ export function ConfirmModal({
       title={title}
       showCloseButton={false}
     >
-      <p className="modal-message">{message}</p>
-      <div className="modal-actions">
-        <button className="modal-cancel" onClick={onCancel}>
+      <p className={styles.modalMessage}>{message}</p>
+      <div className={modalStyles.modalActions}>
+        <button className={modalStyles.modalCancel} onClick={onCancel}>
           {cancelText}
         </button>
-        <button className="modal-confirm" onClick={onConfirm}>
+        <button className={modalStyles.modalConfirm} onClick={onConfirm}>
           {confirmText}
         </button>
       </div>

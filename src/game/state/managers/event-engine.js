@@ -110,6 +110,8 @@ export class EventEngineManager extends BaseManager {
       let chance = event.trigger.chance;
       if (typeof chance === 'string') {
         chance = context.chances?.[chance] ?? 0;
+      } else if (typeof chance === 'function') {
+        chance = chance(state);
       }
       if (rollFn() >= chance) return false;
 

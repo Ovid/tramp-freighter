@@ -1,0 +1,30 @@
+/* Shared ship condition bar looks, wrapped in :where() for the reason
+   panel.module.css gives. The width of the fill is set inline. */
+
+:where(.condition-bar-container) {
+  position: relative;
+  height: 20px;
+  background-color: var(--bg-overlay-darker);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+:where(.condition-bar) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transition: var(--transition-fast);
+}
+
+:where(.hull-bar) {
+  background-color: #4a9eff;
+}
+
+:where(.engine-bar) {
+  background-color: var(--color-secondary);
+}
+
+:where(.life-support-bar) {
+  background-color: #ff4a9e;
+}

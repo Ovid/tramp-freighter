@@ -1,0 +1,86 @@
+/* Shared button looks, wrapped in :where() for the reason
+   panel.module.css gives. */
+
+:where(.station-btn) {
+  width: 100%;
+  height: 40px;
+  background-color: var(--bg-button);
+  color: #ffffff;
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+  font-size: var(--font-size-xlarge);
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+:where(.station-btn):hover {
+  background-color: #00ff88;
+  color: #000000;
+}
+
+:where(.station-btn):active {
+  transform: scale(0.98);
+}
+
+:where(.station-btn.secondary) {
+  background-color: transparent;
+  border-color: rgba(0, 255, 136, 0.5);
+}
+
+:where(.station-btn.secondary):hover {
+  background-color: rgba(0, 255, 136, 0.2);
+  color: #ffffff;
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  :where(.station-btn) {
+    min-height: 48px;
+  }
+}
+
+/* Painted art in a square toolbar button: centred, filling most of it */
+:where(.toolbar-icon) {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* The title menu's large buttons; the crash screen's Reload uses one too */
+:where(.menu-btn) {
+  width: 100%;
+  height: 60px;
+  background-color: var(--bg-button);
+  color: #ffffff;
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+  font-size: var(--font-size-xxlarge);
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+:where(.menu-btn):hover {
+  background-color: #00ff88;
+  color: #000000;
+  transform: scale(1.02);
+}
+
+:where(.menu-btn):active {
+  transform: scale(0.98);
+}
+
+:where(.menu-btn):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:where(.menu-btn):disabled:hover {
+  background-color: var(--bg-button);
+  color: #ffffff;
+}

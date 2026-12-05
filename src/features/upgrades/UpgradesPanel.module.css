@@ -1,0 +1,266 @@
+/* Panel-specific overrides only — base from .panel-base */
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
+  width: var(--panel-width-large);
+  border-color: var(--color-primary);
+}
+
+.panel h2 {
+  margin-bottom: var(--section-gap);
+  color: var(--color-primary);
+  font-size: var(--font-size-title);
+  text-align: center;
+}
+
+.panel h3 {
+  margin-bottom: var(--grid-gap-medium);
+  color: var(--color-primary);
+  font-size: var(--font-size-xxlarge);
+  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  padding-bottom: var(--grid-gap-small);
+}
+
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  color: var(--color-primary);
+}
+
+.close-btn:hover {
+  color: var(--color-white);
+}
+
+.upgrades-content {
+  margin-bottom: var(--section-gap);
+}
+
+.upgrades-credits {
+  background: var(--bg-section-primary);
+  border: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  border-radius: 4px;
+  padding: var(--grid-gap-medium);
+  margin-bottom: var(--section-gap);
+  text-align: center;
+  font-size: var(--font-size-xxlarge);
+}
+
+.upgrades-section {
+  margin-bottom: 30px;
+}
+
+.upgrades-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.upgrades-empty {
+  text-align: center;
+  color: #888888;
+  padding: 20px;
+  font-style: italic;
+}
+
+.upgrade-card {
+  background: rgba(0, 40, 80, 0.6);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 6px;
+  padding: 15px;
+  transition: border-color 0.2s;
+}
+
+.upgrade-card:hover {
+  border-color: rgba(0, 255, 136, 0.6);
+}
+
+.upgrade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.upgrade-name-container {
+  display: flex;
+  align-items: center;
+}
+
+.upgrade-name {
+  color: #00ff88;
+  font-size: var(--font-size-xlarge);
+  font-weight: bold;
+}
+
+.upgrade-warning-symbol {
+  color: #ffaa00;
+  font-size: var(--font-size-xlarge);
+  margin-left: 5px;
+}
+
+.upgrade-cost {
+  color: #ffffff;
+  font-size: var(--font-size-xlarge);
+  font-weight: bold;
+}
+
+.upgrade-description {
+  color: #cccccc;
+  margin-bottom: 12px;
+  font-size: var(--font-size-large);
+  line-height: 1.4;
+}
+
+.upgrade-effects {
+  margin-bottom: 12px;
+}
+
+.upgrade-effects-label {
+  color: #aaaaaa;
+  font-size: var(--font-size-medium);
+  margin-bottom: 6px;
+}
+
+.upgrade-effects-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.upgrade-effects-list li {
+  color: #00ccff;
+  font-size: var(--font-size-medium);
+  padding: 3px 0;
+  padding-left: 15px;
+  position: relative;
+}
+
+.upgrade-effects-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #00ff88;
+}
+
+.upgrade-tradeoff {
+  background: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  border-radius: 4px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+.upgrade-tradeoff-label {
+  color: #ffaa00;
+  font-size: var(--font-size-medium);
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.upgrade-tradeoff-text {
+  color: #ffcc66;
+  font-size: var(--font-size-medium);
+}
+
+.upgrade-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.upgrade-purchase-btn {
+  background: rgba(0, 255, 136, 0.2);
+  border: 1px solid #00ff88;
+  color: #00ff88;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: var(--font-size-large);
+  transition: all 0.2s;
+}
+
+.upgrade-purchase-btn:hover:not(:disabled) {
+  background: rgba(0, 255, 136, 0.3);
+  border-color: #00ffaa;
+}
+
+.upgrade-purchase-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #666666;
+  color: #666666;
+}
+
+.upgrades-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.upgrade-confirmation-section {
+  margin-bottom: 20px;
+}
+
+.upgrade-effect-item {
+  color: #00ccff;
+  font-size: var(--font-size-large);
+  padding: 4px 0;
+}
+
+.upgrade-tradeoff-item {
+  color: #ffcc66;
+  background: rgba(255, 170, 0, 0.1);
+  border: 1px solid #ffaa00;
+  padding: 8px;
+  margin-top: 8px;
+}
+
+.upgrade-cost-display {
+  background: rgba(0, 40, 80, 0.6);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 4px;
+  padding: 12px;
+}
+
+/* The cost rows used to pick up Refuel's cost-row, cost-label and
+   cost-value rules too; their surviving declarations are copied in, so the
+   rows look the same. */
+.upgrade-cost-display .cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  color: #cccccc;
+}
+
+.upgrade-cost-display .cost-row.total-row {
+  border-top: 1px solid rgba(0, 255, 136, 0.3);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-weight: bold;
+}
+
+.upgrade-cost-display .cost-label {
+  color: #aaaaaa;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
+.upgrade-cost-display .cost-value {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-xxlarge);
+}
+
+.upgrade-warning {
+  background: rgba(255, 170, 0, 0.15);
+  border: 1px solid rgba(255, 170, 0, 0.4);
+  border-radius: 4px;
+  padding: 12px;
+  text-align: center;
+  color: #ffaa00;
+  font-size: var(--font-size-large);
+  font-weight: bold;
+}

@@ -1,0 +1,47 @@
+/* Shared validation message looks, wrapped in :where() for the reason
+   panel.module.css gives. Hidden until a severity class is added. */
+
+:where(.validation-message) {
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 3px;
+  font-size: var(--font-size-medium);
+  text-align: center;
+  display: none;
+}
+
+:where(.validation-message.error) {
+  display: block;
+  background-color: rgba(255, 107, 107, 0.2);
+  border: 1px solid #ff6b6b;
+  color: #ff6b6b;
+}
+
+:where(.validation-message.info) {
+  display: block;
+  background-color: rgba(0, 255, 136, 0.2);
+  border: 1px solid #00ff88;
+  color: #00ff88;
+}
+
+:where(.validation-message.warning) {
+  display: block;
+  background-color: rgba(255, 255, 0, 0.2);
+  border: 1px solid #ffff00;
+  color: #ffff00;
+}
+
+:where(.validation-message.success) {
+  display: block;
+  background-color: rgba(0, 255, 136, 0.2);
+  border: 1px solid #00ff88;
+  color: #00ff88;
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  :where(.validation-message) {
+    flex-basis: 100%;
+    margin-top: 8px;
+  }
+}

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import styles from './CustomSelect.module.css';
+
+const VARIANT_CLASS = {
+  toolbar: styles.toolbar,
+  'dev-admin': styles.devAdmin,
+};
+
 /**
  * Custom styled select dropdown that replaces the native <select> element.
  * Native selects on macOS render an OS-level frosted glass dropdown that
@@ -15,7 +22,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
  *   value: string,
  *   onChange: (value: string) => void,
  *   placeholder?: string,
- *   className?: string,
+ *   variant?: 'toolbar' | 'dev-admin',
  *   'aria-label'?: string,
  *   filterable?: boolean,
  * }} props - onChange receives the chosen option value
@@ -25,7 +32,7 @@ export function CustomSelect({
   value,
   onChange,
   placeholder = '-- Select --',
-  className = '',
+  variant,
   'aria-label': ariaLabel,
   filterable = false,
 }) {
@@ -155,10 +162,15 @@ export function CustomSelect({
   };
 
   return (
-    <div className={`custom-select ${className}`} ref={containerRef}>
+    <div
+      className={[styles.customSelect, variant && VARIANT_CLASS[variant]]
+        .filter(Boolean)
+        .join(' ')}
+      ref={containerRef}
+    >
       <button
         ref={triggerRef}
-        className="custom-select-trigger"
+        className={styles.customSelectTrigger}
         onClick={() => setIsOpen(!isOpen)}
         // Focus stays here while the list is open (aria-activedescendant)
         onKeyDown={handleKeyDown}
@@ -170,15 +182,15 @@ export function CustomSelect({
         aria-activedescendant={activeId}
         type="button"
       >
-        <span className="custom-select-text">{displayText}</span>
-        <span className="custom-select-arrow">{isOpen ? '▴' : '▾'}</span>
+        <span className={styles.customSelectText}>{displayText}</span>
+        <span className={styles.customSelectArrow}>{isOpen ? '▴' : '▾'}</span>
       </button>
       {isOpen && (
-        <div className="custom-select-dropdown">
+        <div className={styles.customSelectDropdown}>
           {filterable && (
             <input
               ref={filterRef}
-              className="custom-select-filter"
+              className={styles.customSelectFilter}
               type="text"
               aria-label="Filter"
               value={query}
@@ -201,7 +213,7 @@ export function CustomSelect({
             />
           )}
           <ul
-            className="custom-select-list"
+            className={styles.customSelectList}
             id={listId}
             role="listbox"
             ref={listRef}
@@ -213,7 +225,13 @@ export function CustomSelect({
               <li
                 key={opt.value}
                 id={`cs-opt-${instanceId}-${idx}`}
-                className={`custom-select-option${opt.value === value ? ' selected' : ''}${idx === focusedIndex ? ' focused' : ''}`}
+                className={[
+                  styles.customSelectOption,
+                  opt.value === value && styles.selected,
+                  idx === focusedIndex && styles.focused,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 role="option"
                 aria-selected={opt.value === value}
                 data-selected={opt.value === value ? 'true' : undefined}
@@ -224,7 +242,7 @@ export function CustomSelect({
             ))}
           </ul>
           {shown.length === 0 && (
-            <p className="custom-select-empty" role="status">
+            <p className={styles.customSelectEmpty} role="status">
               No matches
             </p>
           )}

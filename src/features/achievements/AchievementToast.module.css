@@ -1,0 +1,85 @@
+.achievement-toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.95);
+  border: 2px solid var(--color-primary);
+  border-radius: 5px;
+  padding: 12px 20px;
+  z-index: var(--z-modal);
+  font-family: var(--font-family-mono);
+  display: flex;
+  align-items: center;
+  text-align: center;
+  animation: toast-slide-in 0.3s ease-out;
+  pointer-events: none;
+}
+
+.achievement-toast-title {
+  color: var(--color-primary);
+  font-size: var(--font-size-large);
+  margin-bottom: 4px;
+}
+
+.achievement-toast-name {
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.achievement-toast.fade-out {
+  animation: toast-fade-out 0.3s ease-out forwards;
+}
+
+/* Category badges are round patches; the border shows the highest tier
+   reached, and a category with nothing unlocked is greyed out. */
+.badge {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
+  border-radius: 50%;
+  border-width: 2px;
+}
+
+.badge-tier-0 {
+  border-color: rgba(255, 255, 255, 0.2);
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.badge-tier-1 {
+  border-color: #cd7f32;
+}
+
+.badge-tier-2 {
+  border-color: #c0c0c0;
+}
+
+.badge-tier-3 {
+  border-color: #ffd700;
+}
+
+.badge-tier-4 {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes toast-fade-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+}

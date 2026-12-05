@@ -35,6 +35,8 @@ import { useStarData } from '@hooks/useStarData';
 
 import { CameraControls } from './CameraControls';
 
+import styles from './StarMapCanvas.module.css';
+
 // Reusable Three.js objects for keyboard rotation (avoid per-keypress allocation)
 const _keyboardOffset = new THREE.Vector3();
 const _keyboardSpherical = new THREE.Spherical();
@@ -556,7 +558,8 @@ export const StarMapCanvas = forwardRef(
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <div
           ref={containerRef}
-          className="starmap-container"
+          className={styles.starmapContainer}
+          data-starmap
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="application"

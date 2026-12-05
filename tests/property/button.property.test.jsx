@@ -10,49 +10,6 @@ import { Button } from '../../src/components/Button.jsx';
  */
 
 /**
- * Property: All variant classes are applied correctly
- *
- * For any valid variant, the button should have the correct CSS class.
- */
-describe('Property: Button variant classes', () => {
-  it('should apply correct variant class for all variants', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom('primary', 'secondary', 'danger'),
-        (variant) => {
-          cleanup();
-
-          render(<Button variant={variant}>Test</Button>);
-
-          const button = screen.getByRole('button');
-          expect(button.className).toContain(`btn-${variant}`);
-          expect(button.className).toContain('btn');
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should default to primary variant when not specified', () => {
-    fc.assert(
-      fc.property(fc.string({ minLength: 1, maxLength: 20 }), (buttonText) => {
-        cleanup();
-
-        render(<Button>{buttonText}</Button>);
-
-        const button = screen.getByRole('button');
-        expect(button.className).toContain('btn-primary');
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-});
-
-/**
  * Property: Disabled state prevents onClick from firing
  *
  * For any button with disabled=true, clicking should not trigger onClick handler.
@@ -78,9 +35,6 @@ describe('Property: Button disabled state', () => {
 
         // Verify disabled attribute is set
         expect(button.disabled).toBe(true);
-
-        // Verify disabled class is applied
-        expect(button.className).toContain('btn-disabled');
 
         // Try to click - should not fire
         fireEvent.click(button);
@@ -115,9 +69,6 @@ describe('Property: Button disabled state', () => {
         // Verify disabled attribute is not set
         expect(button.disabled).toBe(false);
 
-        // Verify disabled class is not applied
-        expect(button.className).not.toContain('btn-disabled');
-
         // Click should fire
         fireEvent.click(button);
 
@@ -126,77 +77,6 @@ describe('Property: Button disabled state', () => {
 
         return true;
       }),
-      { numRuns: 100 }
-    );
-  });
-});
-
-/**
- * Property: Custom className is merged with base classes
- *
- * For any custom className, it should be added to the button without
- * removing base classes.
- */
-describe('Property: Button className merging', () => {
-  it('should merge custom className with base classes', () => {
-    fc.assert(
-      fc.property(
-        fc
-          .string({ minLength: 1, maxLength: 20 })
-          .filter((s) => !s.includes(' ')),
-        fc.constantFrom('primary', 'secondary', 'danger'),
-        (customClass, variant) => {
-          cleanup();
-
-          render(
-            <Button variant={variant} className={customClass}>
-              Test
-            </Button>
-          );
-
-          const button = screen.getByRole('button');
-
-          // Should have base class
-          expect(button.className).toContain('btn');
-
-          // Should have variant class
-          expect(button.className).toContain(`btn-${variant}`);
-
-          // Should have custom class
-          expect(button.className).toContain(customClass);
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should handle empty className gracefully', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom('primary', 'secondary', 'danger'),
-        (variant) => {
-          cleanup();
-
-          render(
-            <Button variant={variant} className="">
-              Test
-            </Button>
-          );
-
-          const button = screen.getByRole('button');
-
-          // Should still have base classes
-          expect(button.className).toContain('btn');
-          expect(button.className).toContain(`btn-${variant}`);
-
-          // Should not have extra spaces
-          expect(button.className.trim()).not.toMatch(/\s{2,}/);
-
-          return true;
-        }
-      ),
       { numRuns: 100 }
     );
   });

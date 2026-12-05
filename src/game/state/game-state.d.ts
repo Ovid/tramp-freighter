@@ -350,10 +350,14 @@ export type TriggerCondition =
         | 'first_visit'
         | 'first_dock'
         | 'has_passenger'
-        | 'has_wealthy_passenger'
         | 'has_family_passenger'
         | 'debt_zero'
         | 'cole_favor_offerable';
+    }
+  | {
+      type: 'has_wealthy_passenger';
+      /** Lowest satisfaction that counts; any wealthy passenger if absent */
+      value?: number;
     }
   | {
       type:
@@ -417,8 +421,11 @@ interface EventDefinitionBase {
   trigger: {
     system?: number | null;
     condition?: TriggerCondition | TriggerCondition[] | null;
-    /** A probability, or the name of one in the trigger context's chances */
-    chance: number | string;
+    /**
+     * A probability, the name of one in the trigger context's chances, or a
+     * function of state, called only once the condition holds
+     */
+    chance: number | string | ((state: GameState) => number);
   };
 }
 

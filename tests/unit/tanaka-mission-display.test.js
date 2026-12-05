@@ -82,6 +82,27 @@ describe('Tanaka quest HUD progress', () => {
     });
   });
 
+  // After the Stage 5 claim the quest left the HUD, with nothing pointing
+  // the player back to Tanaka for the Pavonis Run.
+  it('points to the Pavonis Run after the final preparations are claimed', () => {
+    const game = gameAtStage(5, {
+      _rewardsClaimedStage: ENDGAME_CONFIG.VICTORY_STAGE - 1,
+    });
+    expect(game.getTanakaMissionDisplay()).toEqual({
+      title: 'Tanaka: Pavonis Run',
+      progress: "Talk to Tanaka at Barnard's Star",
+      stage: 5,
+    });
+  });
+
+  it('leaves the HUD once the Pavonis Run is won', () => {
+    const game = gameAtStage(5, {
+      _rewardsClaimedStage: ENDGAME_CONFIG.VICTORY_STAGE - 1,
+    });
+    game.state.meta.victory = true;
+    expect(game.getTanakaMissionDisplay()).toBeNull();
+  });
+
   it('still counts jumps while the field test is under way', () => {
     const game = gameAtStage(1, { jumpsCompleted: 2 });
     expect(game.getTanakaMissionDisplay().progress).toBe('2/3 jumps');

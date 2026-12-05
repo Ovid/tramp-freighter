@@ -882,3 +882,30 @@ the brief unchecked, and it was wrong in three more places.
 - When recommending removing a UI control, first name what the player can no longer do, and check for other paths to the same result.
 - When the design's UI wording ("chosen quantity", "follows the selection") implies a control, grep for that control before treating a plan's fixed buttons as faithful.
 - A rounding rule applied per action and fixed-size buttons interact: check them together for splitting penalties or exploits.
+
+## 2026-12-04: CSS panel scoping (wrap each panel file in `#panel-id { }` nesting + "every rule scoped" lint)
+
+**Verdict:** Premise false on the method, wrong reason on the goal. Scoping plus a lint is still right. But "wrap the whole file under `#id`" was not mechanical and not best practice:
+- bare ID scoping raises specificity, while MDN recommends `:where(#id)` for zero-weight scoping
+- `@keyframes` nested in a rule is silently dropped (esbuild doesn't warn), and `@import` can't be nested
+- existing `#combat-panel.visible` selectors turn into descendant selectors under nesting and stop matching
+- Modal content is portaled to `document.body`, outside the panel root
+- shared classes (`.validation-message`, `.portrait-row`) only reach some panels by leaking
+
+**Guidance for future sessions:**
+
+- Before proposing a CSS scoping wrapper, grep for `createPortal`, `@keyframes`, `@import`, and selectors that already name the root.
+- Prefer `:where(#root)` over `#root` when scoping, so scoping doesn't change which rule wins.
+- Check which components use a class (`grep className`) before assuming a stylesheet's classes belong to one panel. A "collision" can be a shared style that works only because it leaks.
+- Before inventing a lint, look for existing tests that already check CSS text (`tests/unit/*css*.test.js`). Extend that pattern rather than adding a parallel mechanism.
+
+## 2026-12-04: handoff pushback issue 2, why `info` is in `validation.module.css`
+
+**Verdict:** Sound on the main premise, Lucky on two supporting ones. The correction (option 1) is accurate. Repair never renders `info`: I had read its `setValidationClass` calls before deciding. Refuel does render it, and the two sheets' `info` rules differ only in border. But "repair.css loads after refuel.css" came from the ORDER list in `scratch/merge_leaks.py`, not from `src/main.jsx`. And "the guard fails on an unused class in a shared module" came from memory. Both hold: `main.jsx` imports refuel at line 31 and repair at line 32, and `tests/unit/css-module-usage.test.js` runs on every `*.module.css` under `src`. Neither was checked before the call. The original error was a reason written from memory ("Refuel and Repair both use it"), when one grep of `RepairPanel.jsx` would have refuted it.
+
+**Guidance for future sessions:**
+
+- Before writing *why* a shared-module class exists, grep each named user for the class. A justification is a checkable claim, just like a path or a line number.
+- Settle cascade order from `src/main.jsx` (and the component-level `@css` imports), not from a scratch script's copy of it.
+- When the guard's scope matters to a decision, read `tests/unit/css-module-usage.test.js` (its `modules` filter and `DYNAMIC`) rather than recalling it.
+- At skill start, list `paad/config/` and read every file whose name matches the running skill, not just `paad.md`. `pushback.md` was missed in this run.

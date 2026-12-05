@@ -3,10 +3,13 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@hooks/useClickOutside';
 
 import { CustomSelect } from '@components/CustomSelect';
+import buttonStyles from '@components/styles/button.module.css';
 import { Portrait } from '@features/portraits/Portrait';
 import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { RotationSpeedSlider } from './RotationSpeedSlider';
+
+import styles from './MobileCameraToolbar.module.css';
 
 /**
  * @param {object} props
@@ -40,63 +43,64 @@ export function MobileCameraToolbar({
 
   return (
     <div
-      className="mobile-camera-toolbar"
+      className={styles.mobileCameraToolbar}
       ref={toolbarRef}
       role="toolbar"
       aria-label="Starmap controls"
     >
       <button
-        className="mobile-toolbar-btn"
+        className={styles.mobileToolbarBtn}
         onClick={onZoomOut}
         aria-label="Zoom out"
       >
         −
       </button>
       <button
-        className="mobile-toolbar-btn"
+        className={styles.mobileToolbarBtn}
         onClick={onZoomIn}
         aria-label="Zoom in"
       >
         +
       </button>
-      <div className="mobile-toolbar-find">
+      <div className={styles.mobileToolbarFind}>
         <CustomSelect
           options={starOptions}
           value=""
           onChange={onFindStar}
           placeholder="Find..."
           filterable
+          variant="toolbar"
           aria-label="Find star"
         />
       </div>
       {onShowAchievements && (
         <button
-          className="mobile-toolbar-btn"
+          className={styles.mobileToolbarBtn}
           onClick={onShowAchievements}
           aria-label="Achievements"
         >
           <Portrait
             src={getPortraitUrl('icon', 'achievements')}
-            className="toolbar-icon"
+            className={buttonStyles.toolbarIcon}
           />
         </button>
       )}
       <button
-        className="mobile-toolbar-btn"
+        className={styles.mobileToolbarBtn}
         onClick={() => setShowSettings(!showSettings)}
         aria-label="Settings"
         aria-expanded={showSettings}
       >
         <Portrait
           src={getPortraitUrl('icon', 'settings')}
-          className="toolbar-icon"
+          className={buttonStyles.toolbarIcon}
         />
       </button>
 
       {showSettings && (
-        <div className="mobile-toolbar-popover">
+        <div className={styles.mobileToolbarPopover}>
           {onRotationSpeedChange && (
-            <label className="mobile-toolbar-toggle">
+            <label className={styles.mobileToolbarToggle}>
               Star Rotation
               <RotationSpeedSlider
                 value={rotationSpeed}
@@ -110,7 +114,7 @@ export function MobileCameraToolbar({
               .replace(/([A-Z])/g, ' $1')
               .trim();
             return (
-              <label key={key} className="mobile-toolbar-toggle">
+              <label key={key} className={styles.mobileToolbarToggle}>
                 <input
                   type="checkbox"
                   checked={value}
@@ -122,7 +126,7 @@ export function MobileCameraToolbar({
           })}
           {onShowInstructions && (
             <button
-              className="mobile-toolbar-action"
+              className={styles.mobileToolbarAction}
               onClick={() => {
                 setShowSettings(false);
                 onShowInstructions();

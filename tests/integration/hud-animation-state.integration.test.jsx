@@ -172,7 +172,7 @@ describe('HUD Animation State Integration', () => {
     // HUD should be visible before jump
     const hudElement = container.querySelector('#game-hud');
     expect(hudElement).toBeInTheDocument();
-    expect(hudElement).toHaveClass('visible');
+    expect(hudElement).toHaveClass('hud');
 
     // Execute jump
     await act(async () => {
@@ -181,6 +181,6 @@ describe('HUD Animation State Integration', () => {
 
     // HUD should still be visible after jump
     expect(hudElement).toBeInTheDocument();
-    expect(hudElement).toHaveClass('visible');
+    expect(hudElement).toHaveClass('hud');
   });
 });

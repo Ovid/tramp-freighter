@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
+import { EventEngineManager } from '../../src/game/state/managers/event-engine.js';
 
 describe('Passenger Narrative Events', () => {
   const passengerEvents = NARRATIVE_EVENTS.filter((e) =>
@@ -26,6 +27,59 @@ describe('Passenger Narrative Events', () => {
     expect(event.type).toBe('dock');
     expect(event.trigger.condition.type).toBe('has_wealthy_passenger');
     expect(event.content.choices.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('scales the wealthy tip with the fare and the passenger satisfaction', () => {
+    const event = NARRATIVE_EVENTS.find(
+      (e) => e.id === 'passenger_wealthy_tip'
+    );
+    const tipAt = (satisfaction) => {
+      const content = event.generateContent({
+        missions: {
+          active: [
+            {
+              type: 'passenger',
+              rewards: { credits: 1488 },
+              passenger: { type: 'wealthy', satisfaction },
+            },
+          ],
+        },
+      });
+      return content.choices[0].effects.rewards.credits;
+    };
+    // Half the fare at full satisfaction, scaled down from there.
+    expect(tipAt(50)).toBe(372);
+    expect(tipAt(100)).toBe(744);
+  });
+
+  it('makes a wealthy tip less likely as satisfaction falls', () => {
+    const tipFires = (satisfaction, roll) => {
+      const state = {
+        player: { daysElapsed: 10 },
+        missions: {
+          active: [
+            {
+              type: 'passenger',
+              rewards: { credits: 1488 },
+              passenger: { type: 'wealthy', satisfaction },
+            },
+          ],
+        },
+        world: { narrativeEvents: { fired: [], cooldowns: {}, flags: {} } },
+      };
+      const engine = new EventEngineManager({
+        getState: () => state,
+        getOwnState: () => state.world.narrativeEvents,
+      });
+      engine.registerEvent(
+        NARRATIVE_EVENTS.find((e) => e.id === 'passenger_wealthy_tip')
+      );
+      return engine.checkEvents('dock', {}, () => roll) !== null;
+    };
+    // 50% at full satisfaction, 25% at the starting satisfaction.
+    expect(tipFires(100, 0.3)).toBe(true);
+    expect(tipFires(50, 0.3)).toBe(false);
+    expect(tipFires(50, 0.2)).toBe(true);
   });
 
   it('should define family children event', () => {

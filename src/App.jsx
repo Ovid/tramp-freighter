@@ -37,6 +37,9 @@ import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
+import styles from './App.module.css';
+import buttonStyles from './components/styles/button.module.css';
+
 // No numbers: exact values are in the Cargo Manifest and on Job Complete.
 const PASSENGER_MOOD_MESSAGES = {
   delay: 'Your passengers are unhappy about the delay.',
@@ -161,7 +164,7 @@ export default function App({ devMode = false }) {
       switch (viewMode) {
         case VIEW_MODES.TITLE: {
           const btn = /** @type {HTMLElement | null} */ (
-            document.querySelector('.menu-btn')
+            document.querySelector('[data-title-menu] button')
           );
           if (btn) btn.focus();
           break;
@@ -181,7 +184,7 @@ export default function App({ devMode = false }) {
           break;
         }
         case VIEW_MODES.ENCOUNTER: {
-          const panel = document.querySelector('.panel-base.visible');
+          const panel = document.querySelector('[aria-modal="true"]');
           if (panel) {
             const btn = panel.querySelector('button');
             if (btn) btn.focus();
@@ -288,6 +291,10 @@ export default function App({ devMode = false }) {
         game.resetNPCInteractions('yumi_delta_pavonis');
       }
       setPostCredits(isPostCredits);
+      // Catch up achievements a save already meets (saves from before an
+      // achievement existed) here, not in loadGame: the boot-time load runs
+      // before anything can show a toast, and would save the unlock unseen.
+      game.checkAchievements();
       // Transition to game
       setViewMode(VIEW_MODES.ORBIT);
     }
@@ -475,16 +482,18 @@ export default function App({ devMode = false }) {
 
   return (
     <ErrorBoundary>
-      <div className="app-container">
+      <div>
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
-            <a href="#main-content" className="skip-link">
+            <a href="#main-content" className={styles.skipLink}>
               Skip to main content
             </a>
           )}
 
         {/* Outside the game-only tree so errors on the title screen are shown too */}
         <NotificationContainer />
+        {/* Loading a save unlocks achievements before the game view mounts */}
+        <AchievementToast />
 
         {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
@@ -526,7 +535,6 @@ export default function App({ devMode = false }) {
                   />
                 </nav>
                 <RumorAlert />
-                <AchievementToast />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {/* Station menu displayed when docked */}
@@ -560,6 +568,7 @@ export default function App({ devMode = false }) {
                   {import.meta.env.DEV && devMode && (
                     <button
                       id="dev-admin-btn"
+                      className={styles.devAdminBtn}
                       onClick={handleOpenDevAdmin}
                       style={{ display: 'flex' }}
                       aria-label="Developer admin panel"
@@ -691,7 +700,10 @@ export default function App({ devMode = false }) {
           showCloseButton={false}
         >
           <p>{savesSuspended?.message}</p>
-          <button className="menu-btn" onClick={() => window.location.reload()}>
+          <button
+            className={buttonStyles.menuBtn}
+            onClick={() => window.location.reload()}
+          >
             Reload
           </button>
         </Modal>

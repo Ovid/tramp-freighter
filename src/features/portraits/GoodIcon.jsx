@@ -1,3 +1,5 @@
+import portraitStyles from '@components/styles/portrait.module.css';
+
 import { Portrait } from './Portrait.jsx';
 import { getGoodIconUrl } from './portrait-url.js';
 
@@ -11,5 +13,5 @@ import { getGoodIconUrl } from './portrait-url.js';
 export function GoodIcon({ good }) {
   const src = getGoodIconUrl(good);
   if (!src) return null;
-  return <Portrait src={src} className="good-icon" />;
+  return <Portrait src={src} className={portraitStyles.goodIcon} />;
 }

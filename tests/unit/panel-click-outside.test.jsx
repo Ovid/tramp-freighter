@@ -105,11 +105,26 @@ describe('useClickOutside hook', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('does not call onClose when mousedown fires inside .modal-overlay', () => {
+  it('does not call onClose when mousedown lands in the mobile HUD', () => {
     const onClose = vi.fn();
     render(
       <div>
-        <div className="modal-overlay" data-testid="modal">
+        <div data-mobile-hud data-testid="hud">
+          HUD
+        </div>
+        <TestPanel onClose={onClose} />
+      </div>
+    );
+
+    fireEvent.mouseDown(document.querySelector('[data-testid="hud"]'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('does not call onClose when mousedown fires inside a modal overlay', () => {
+    const onClose = vi.fn();
+    render(
+      <div>
+        <div data-modal-overlay data-testid="modal">
           Modal
         </div>
         <TestPanel onClose={onClose} />
@@ -149,7 +164,7 @@ describe('useClickOutside hook', () => {
     const onClose = vi.fn();
     render(
       <div>
-        <div className="modal-overlay">Modal</div>
+        <div data-modal-overlay>Modal</div>
         <TestPanel onClose={onClose} />
       </div>
     );
@@ -159,7 +174,7 @@ describe('useClickOutside hook', () => {
   });
 
   it('does not call onClose on Escape when an aria-modal dialog is open', () => {
-    // e.g. the Upgrades purchase confirmation, which has no .modal-overlay
+    // e.g. the Upgrades purchase confirmation, which has no modal overlay
     const onClose = vi.fn();
     const { getByTestId } = render(
       <div>
@@ -178,9 +193,7 @@ describe('useClickOutside hook', () => {
     render(
       <div>
         <TestPanel onClose={onClose} />
-        <div data-panel className="panel-container">
-          Sub Panel
-        </div>
+        <div data-panel>Sub Panel</div>
       </div>
     );
 
@@ -219,7 +232,7 @@ describe('useClickOutside hook', () => {
 
   // Regression: issue #49 — pressing Proceed on the Jump Warning while docked
   // undocked the player on mousedown, unmounting the dialog before click fired.
-  // The jump warning now sits in a .modal-overlay; this covers the aria-modal
+  // The jump warning now sits in a modal overlay; this covers the aria-modal
   // dialogs that still have no overlay (encounter panels, dev panel preview).
   it('does not call onClose when mousedown fires inside an aria-modal dialog', () => {
     const onClose = vi.fn();

@@ -8,6 +8,8 @@ import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import styles from './StatsSection.module.css';
+
 /**
  * Get karma label from numeric value.
  *
@@ -87,21 +89,21 @@ export function StatsSection() {
   const snapshot = game.getStatsSnapshot();
 
   return (
-    <div className="stats-section">
-      <div className="stats-group">
-        <h3 className="stats-group-title">Reputation &amp; Standing</h3>
-        <div className="stat-row">
-          <span className="stat-label">Karma</span>
-          <span className="stat-value">
+    <div className={styles.statsSection}>
+      <div className={styles.statsGroup}>
+        <h3 className={styles.statsGroupTitle}>Reputation &amp; Standing</h3>
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Karma</span>
+          <span className={styles.statValue}>
             {karma} ({getKarmaLabel(karma)})
           </span>
         </div>
         {FACTION_CONFIG.FACTIONS.map((faction) => {
           const rep = factions[faction] ?? 0;
           return (
-            <div className="stat-row" key={faction}>
-              <span className="stat-label">{capitalize(faction)}</span>
-              <span className="stat-value">
+            <div className={styles.statRow} key={faction}>
+              <span className={styles.statLabel}>{capitalize(faction)}</span>
+              <span className={styles.statValue}>
                 {rep} ({getFactionLabel(rep)})
               </span>
             </div>
@@ -109,47 +111,49 @@ export function StatsSection() {
         })}
       </div>
 
-      <div className="stats-group">
-        <h3 className="stats-group-title">Ship's Log</h3>
-        <div className="stat-row">
-          <span className="stat-label">Systems Visited</span>
-          <span className="stat-value">
+      <div className={styles.statsGroup}>
+        <h3 className={styles.statsGroupTitle}>Ship's Log</h3>
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Systems Visited</span>
+          <span className={styles.statValue}>
             {snapshot.visitedCount} /{' '}
             {ACHIEVEMENTS_CONFIG.THRESHOLDS.EXPLORATION_TIER_4}
           </span>
         </div>
-        <div className="stat-row">
-          <span className="stat-label">Jumps Completed</span>
-          <span className="stat-value">{snapshot.jumpsCompleted}</span>
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Jumps Completed</span>
+          <span className={styles.statValue}>{snapshot.jumpsCompleted}</span>
         </div>
-        <div className="stat-row">
-          <span className="stat-label">Current Date</span>
-          <span className="stat-value">
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Current Date</span>
+          <span className={styles.statValue}>
             {gameDayToDate(snapshot.daysElapsed ?? 0)}
           </span>
         </div>
-        <div className="stat-row">
-          <span className="stat-label">Credits Earned</span>
-          <span className="stat-value">
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Credits Earned</span>
+          <span className={styles.statValue}>
             {formatCredits(snapshot.creditsEarned)}
           </span>
         </div>
-        <div className="stat-row">
-          <span className="stat-label">Cargo Hauled</span>
-          <span className="stat-value">{snapshot.cargoHauled}</span>
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Cargo Hauled</span>
+          <span className={styles.statValue}>{snapshot.cargoHauled}</span>
         </div>
-        <div className="stat-row">
-          <span className="stat-label">Charitable Acts</span>
-          <span className="stat-value">{snapshot.charitableActs}</span>
+        <div className={styles.statRow}>
+          <span className={styles.statLabel}>Charitable Acts</span>
+          <span className={styles.statValue}>{snapshot.charitableActs}</span>
         </div>
       </div>
 
-      <div className="stats-group">
-        <h3 className="stats-group-title">Danger History</h3>
+      <div className={styles.statsGroup}>
+        <h3 className={styles.statsGroupTitle}>Danger History</h3>
         {DANGER_FLAG_LABELS.map(([key, label]) => (
-          <div className="stat-row" key={key}>
-            <span className="stat-label">{label}</span>
-            <span className="stat-value">{snapshot.dangerFlags[key] ?? 0}</span>
+          <div className={styles.statRow} key={key}>
+            <span className={styles.statLabel}>{label}</span>
+            <span className={styles.statValue}>
+              {snapshot.dangerFlags[key] ?? 0}
+            </span>
           </div>
         ))}
       </div>

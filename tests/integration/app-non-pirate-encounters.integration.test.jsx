@@ -152,6 +152,26 @@ describe('Non-Pirate Encounter Integration', () => {
       expect(screen.getByText('Flee')).toBeInTheDocument();
     });
 
+    it('moves focus to the encounter dialog when the encounter starts', async () => {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+
+      await navigateToOrbit();
+
+      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+
+      await waitFor(() => {
+        // getByRole computes styles across the whole App on every poll,
+        // which outlasts waitFor's timeout under full-suite load
+        expect(document.activeElement).toBe(
+          screen.getByLabelText('Flee inspection')
+        );
+      });
+    });
+
     it('should return to orbit after resolving inspection encounter', async () => {
       render(
         <GameProvider game={game}>

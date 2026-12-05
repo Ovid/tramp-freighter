@@ -6,8 +6,11 @@ import { resolve } from 'path';
 // in a quarter-width finance button and spilled out of the bottom.
 describe('finance payment buttons', () => {
   it('grow to fit a wrapped label', () => {
-    const css = readFileSync(resolve('css/panel/finance.css'), 'utf-8');
-    const rule = css.match(/\.finance-buttons \.station-btn\s*\{([^}]*)\}/);
+    const css = readFileSync(
+      resolve('src/features/finance/FinancePanel.module.css'),
+      'utf-8'
+    );
+    const rule = css.match(/\.finance-btn\s*\{([^}]*)\}/);
     expect(rule).not.toBeNull();
     expect(rule[1]).toMatch(/height:\s*auto/);
     expect(rule[1]).toMatch(/min-height:\s*40px/);

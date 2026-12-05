@@ -184,13 +184,13 @@ describe('AchievementsList', () => {
     const { container } = render(<AchievementsList />);
 
     const badges = [...container.querySelectorAll('img.badge')];
-    expect(badges.map((b) => [b.getAttribute('src'), b.className])).toEqual([
-      [
-        '/portraits/badge/exploration.webp',
-        'portrait-thumb badge badge-tier-2',
-      ],
-      ['/portraits/badge/trading.webp', 'portrait-thumb badge badge-tier-0'],
-      ['/portraits/badge/survival.webp', 'portrait-thumb badge badge-tier-0'],
+    // The badge class composes portrait-thumb, so class order isn't fixed
+    const tier = (b) => [...b.classList].find((c) => c.startsWith('badge-'));
+    expect(badges.map((b) => [b.getAttribute('src'), tier(b)])).toEqual([
+      ['/portraits/badge/exploration.webp', 'badge-tier-2'],
+      ['/portraits/badge/trading.webp', 'badge-tier-0'],
+      ['/portraits/badge/survival.webp', 'badge-tier-0'],
     ]);
+    badges.forEach((b) => expect(b.classList).toContain('portrait-thumb'));
   });
 });

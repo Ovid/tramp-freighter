@@ -7,7 +7,10 @@ import { resolve } from 'path';
  * so the green selected border is hidden while the cursor is still over the option.
  */
 describe('Distress call choice selected state under hover', () => {
-  const css = readFileSync(resolve('css/panel/distress-call.css'), 'utf-8');
+  const css = readFileSync(
+    resolve('src/features/danger/DistressCallPanel.module.css'),
+    'utf-8'
+  );
 
   it('hover rule must not apply to the selected choice', () => {
     const hoverRule = css.match(/^[^{}]*\.moral-choice[^{}]*:hover[^{}]*\{/m);

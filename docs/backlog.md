@@ -325,6 +325,10 @@ every dock with a wealthy passenger aboard, with only a 5-day cooldown, and
 pays ₡500. One ₡171 fare tipped ₡500 at an intermediate stop and again at the
 destination. Four tips in about 30 days. Consider once per passenger.
 
+Update 2026-12-05: the amount and chance now follow satisfaction (fare ×
+satisfaction × 0.5, at 50% × satisfaction per dock, none below the starting
+50%), so a tip is at most half the fare. It can still repeat on one ride.
+
 Found during UAT on 2026-11-30 (uat/2026-11-30-uat-retirement-notes.md).
 
 ## Reloading the page escapes an open encounter
@@ -419,6 +423,10 @@ Pavonis Run, but nothing deducts it: the player ends with the full amount. Eithe
 charge it at "YES, I'M READY" or reword it as proof of solvency.
 
 Found during UAT on 2026-11-30.
+
+Update: confirmed in an honest run on 2026-12-05. ₡153,116 before Stage 5,
+after "Together.", and in the HUD at the colony. (The heading's ₡15,000 means
+the ₡150,000 threshold.)
 
 ## Delta Pavonis is 19.89 LY in the text and 20.0 in the HUD
 
@@ -562,6 +570,9 @@ when `.dev` is present, but it slows UAT of the credits. Moving the credits
 controls left, or hiding the gear during the credits, would fix it.
 
 Found during portrait UAT on 2026-12-01.
+
+Update: still there on 2026-12-05 (`ovid/css-fixes`); the gear hides the
+right half of "Skip". Space and Escape both work, so keyboard players are fine.
 
 ## Initial-reputation constants are named after the wrong tiers
 
@@ -936,6 +947,8 @@ title) directly.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
+Update: same on 2026-12-05 (`ovid/css-fixes`, honest run).
+
 ## useGameEvent's mapped events never report null
 
 `useGameEvent` (`src/hooks/useGameEvent.js`) types a mapped event's value as
@@ -1106,3 +1119,67 @@ outcome.
 Possible fix: use `countRestrictedGoods` for the zone and system.
 
 Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+
+## Panels' `visible` class toggles nothing
+
+Every panel that renders `visible` applies it unconditionally; none adds or
+removes it, because panels unmount when closed. Each root still pairs
+`display: none` with a `visible` rule: `:where(.panel-base.visible)` in
+`src/components/styles/panel.module.css`, and `.panel.visible` in nine panel
+modules (Refuel, Trade, Repair, Finance, Info Broker, Mission Board, Ship
+Status, Narrative Event, Dialogue). Dropping `display: none`, the `visible`
+rules and the class would remove one class name from all of them.
+`DialoguePanel.module.css` hangs rules off `.panel.visible` (including its
+mobile ones), and those would move to the root rule.
+
+Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
+of that migration to keep it a straight conversion.
+
+## Outcome, Inspection and Distress Call panels aren't full-screen on phones
+
+Every other encounter panel fills the screen below 600px. Outcome,
+Inspection and Distress Call float as centred boxes (650px tall at 570x900),
+because their old `#outcome-panel`, `#inspection-panel` and
+`#distress-call-panel` rules repeated the panel's position,
+transform and max-height at id specificity, which beat the shared
+`.panel-base` full-screen rule. inspection.css's own 600px comment shows the
+full-screen look was intended. The CSS Modules conversion kept the floating
+look on purpose (see the comment on `.panel` in
+`src/features/danger/OutcomePanel.module.css`, `InspectionPanel.module.css`
+and `DistressCallPanel.module.css`).
+The fix is to compose `fullscreen-mobile` and drop the 600px `height`, with
+`--z-fullscreen-mobile: var(--z-modal);` to keep the modal layer.
+
+Found during the CSS Modules migration (Inspection conversion; Distress Call
+added at its conversion).
+
+## Achievements stats colours come from the epilogue's stat rows
+
+In the Achievements & Stats modal, `StatsSection` labels were meant to be
+`--color-secondary` and values white (the `.stats-section .stat-label` and
+`.stat-value` rules in the old `css/panel/achievements.css`). They never
+showed: `endgame.css`'s `.stat-row span:first-child` and `span:last-child`
+(specificity 0,2,1) outranked them, so labels showed grey
+(`rgba(255, 255, 255, 0.7)`) and values green and bold. The CSS Modules
+migration kept that look on purpose, copying the merged values into
+`src/features/achievements/StatsSection.module.css`. Endgame's rows also
+added a gap and a faint bottom border, kept too.
+
+Possible fix: decide which look the stats should have, and set
+`.stat-label` and `.stat-value` in that module.
+
+Found during the CSS Modules migration (Achievements conversion).
+
+## Job Complete modal opens on top of a dock narrative
+
+Docking at Barnard's with a delivery due there and Tanaka's intro ready
+opened both at once: the Job Complete modal sat on top of the `tanaka_intro`
+narrative, so the player claims a reward before meeting Tanaka, over her
+first lines. `MissionCompleteNotifier`
+(`src/features/missions/MissionCompleteNotifier.jsx`) shows its Modal whenever
+a completion is pending, whatever else is open.
+
+Possible fix: hold the completion until no narrative or dialogue is open, or
+queue the narrative behind it.
+
+Found during UAT of `ovid/css-fixes` on 2026-12-05.

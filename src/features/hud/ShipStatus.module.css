@@ -1,0 +1,59 @@
+.hud-ship-name-row {
+  composes: hud-row from '../../components/styles/hud-section.module.css';
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.hud-ship-name {
+  color: var(--color-primary);
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+  text-align: center;
+  width: 100%;
+}
+
+/* Fixed width so the four gauges line up down the HUD */
+.gauge {
+  composes: condition-bar-container from '../../components/styles/condition-bar.module.css';
+  width: 150px;
+}
+
+.fuel-bar-container {
+  composes: gauge;
+  border: var(--section-border-width) solid var(--color-primary);
+}
+
+.hull-bar-container {
+  composes: gauge;
+  border: var(--section-border-width) solid #4a9eff;
+}
+
+.engine-bar-container {
+  composes: gauge;
+  border: var(--section-border-width) solid var(--color-secondary);
+}
+
+.life-support-bar-container {
+  composes: gauge;
+  border: var(--section-border-width) solid #ff4a9e;
+}
+
+/* Hull, engine and life support take their colours from the shared module */
+.fuel-bar {
+  composes: condition-bar from '../../components/styles/condition-bar.module.css';
+  background-color: var(--color-primary);
+}
+
+.condition-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-white);
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.9),
+    1px 1px 2px rgba(0, 0, 0, 0.8);
+  z-index: 1;
+}

@@ -17,11 +17,15 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
+import panelStyles from '@components/styles/panel.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { formatCargoAge } from './cargoUtils';
+
+import styles from './CargoManifestPanel.module.css';
 
 // A form, so Enter in the quantity field confirms. Each row's controls are
 // named after its good and hold, so a screen reader's button list can tell
@@ -75,7 +79,7 @@ function JettisonControl({
       <button
         ref={buttonRef}
         type="button"
-        className="action-btn secondary jettison-btn"
+        className={`${styles.actionBtn} ${styles.secondary} ${styles.jettisonBtn}`}
         aria-label={label}
         onClick={() => {
           setQty(1);
@@ -102,7 +106,11 @@ function JettisonControl({
   };
 
   return (
-    <form className="jettison-confirm" aria-label={label} onSubmit={confirm}>
+    <form
+      className={styles.jettisonConfirm}
+      aria-label={label}
+      onSubmit={confirm}
+    >
       <label>
         Units to jettison
         <input
@@ -114,10 +122,14 @@ function JettisonControl({
           onChange={(e) => setQty(Number(e.target.value))}
         />
       </label>
-      <button type="submit" className="action-btn">
+      <button type="submit" className={styles.actionBtn}>
         Confirm jettison
       </button>
-      <button type="button" className="action-btn secondary" onClick={close}>
+      <button
+        type="button"
+        className={`${styles.actionBtn} ${styles.secondary}`}
+        onClick={close}
+      >
         Cancel
       </button>
       {error && <div role="alert">{error}</div>}
@@ -190,39 +202,41 @@ export function CargoManifestPanel({ onClose }) {
     return (
       <div
         key={`${hidden ? 'h' : 'c'}-${index}`}
-        className="cargo-manifest-item"
+        className={styles.cargoManifestItem}
       >
-        <div className="cargo-manifest-name">
+        <div className={styles.cargoManifestName}>
           <GoodIcon good={cargoEntry.good} />
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
-        <div className="cargo-manifest-details">
-          <div className="cargo-manifest-detail">
-            <span className="detail-label">Quantity:</span>
-            <span className="detail-value">
+        <div className={styles.cargoManifestDetails}>
+          <div className={styles.cargoManifestDetail}>
+            <span className={styles.detailLabel}>Quantity:</span>
+            <span className={styles.detailValue}>
               {pluralizeUnit(cargoEntry.qty)}
             </span>
           </div>
           {/* Job cargo was never bought, so it has no price, date or value */}
           {!cargoEntry.missionId && (
             <>
-              <div className="cargo-manifest-detail">
-                <span className="detail-label">Purchased at:</span>
-                <span className="detail-value">{locationName}</span>
+              <div className={styles.cargoManifestDetail}>
+                <span className={styles.detailLabel}>Purchased at:</span>
+                <span className={styles.detailValue}>{locationName}</span>
               </div>
-              <div className="cargo-manifest-detail">
-                <span className="detail-label">Purchase price:</span>
-                <span className="detail-value">
+              <div className={styles.cargoManifestDetail}>
+                <span className={styles.detailLabel}>Purchase price:</span>
+                <span className={styles.detailValue}>
                   {formatCredits(cargoEntry.buyPrice ?? 0)}/unit
                 </span>
               </div>
-              <div className="cargo-manifest-detail">
-                <span className="detail-label">Purchased:</span>
-                <span className="detail-value">{ageText}</span>
+              <div className={styles.cargoManifestDetail}>
+                <span className={styles.detailLabel}>Purchased:</span>
+                <span className={styles.detailValue}>{ageText}</span>
               </div>
-              <div className="cargo-manifest-detail cargo-manifest-value">
-                <span className="detail-label">Current value:</span>
-                <span className="detail-value">
+              <div
+                className={`${styles.cargoManifestDetail} ${styles.cargoManifestValue}`}
+              >
+                <span className={styles.detailLabel}>Current value:</span>
+                <span className={styles.detailValue}>
                   {formatCredits(stackValue)}
                 </span>
               </div>
@@ -251,29 +265,32 @@ export function CargoManifestPanel({ onClose }) {
   };
 
   return (
-    <div id="cargo-manifest-panel" className="panel-base visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div
+      id="cargo-manifest-panel"
+      className={`${styles.panel} ${panelStyles.visible}`}
+    >
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2 ref={headingRef} tabIndex={-1}>
         <Portrait
           src={getPortraitUrl('ship', 'tanaka_mk3')}
-          className="portrait-thumb"
+          className={portraitStyles.portraitThumb}
         />
         CARGO MANIFEST — <span id="cargo-manifest-ship-name">{shipName}</span>
       </h2>
 
-      <div className="cargo-manifest-content">
+      <div className={styles.cargoManifestContent}>
         {/* Capacity Display */}
-        <div className="cargo-manifest-section">
-          <div className="cargo-capacity-display">
-            <span className="capacity-label">Capacity:</span>
+        <div className={styles.cargoManifestSection}>
+          <div className={styles.cargoCapacityDisplay}>
+            <span className={styles.capacityLabel}>Capacity:</span>
             <span id="cargo-manifest-used">{cargoUsed}</span>
             <span> / </span>
             <span id="cargo-manifest-capacity">{cargoCapacity}</span>
-            <span className="capacity-units"> units</span>
+            <span className={styles.capacityUnits}> units</span>
             {passengerTotal > 0 && (
-              <span className="capacity-breakdown">
+              <span>
                 {' '}
                 ({tradeCargo} cargo + {passengerTotal} passengers)
               </span>
@@ -283,9 +300,9 @@ export function CargoManifestPanel({ onClose }) {
 
         {/* Passenger Manifest */}
         {passengerMissions.length > 0 && (
-          <div className="cargo-manifest-section">
+          <div className={styles.cargoManifestSection}>
             <h3>Passengers</h3>
-            <div className="cargo-manifest-list">
+            <div className={styles.cargoManifestList}>
               {passengerMissions.map((mission) => {
                 const destName =
                   mission.destination?.name ||
@@ -294,8 +311,8 @@ export function CargoManifestPanel({ onClose }) {
                   )?.name ||
                   'Unknown';
                 return (
-                  <div key={mission.id} className="cargo-manifest-item">
-                    <div className="cargo-manifest-name">
+                  <div key={mission.id} className={styles.cargoManifestItem}>
+                    <div className={styles.cargoManifestName}>
                       {/* Cole's associate has no passenger profile */}
                       {mission.passenger?.type && (
                         <Portrait
@@ -303,33 +320,35 @@ export function CargoManifestPanel({ onClose }) {
                             'narrative',
                             `passenger_${mission.passenger.type}`
                           )}
-                          className="portrait-thumb"
+                          className={styles.passengerThumb}
                         />
                       )}
                       {mission.passenger?.name || 'Unknown Passenger'}
                     </div>
-                    <div className="cargo-manifest-details">
-                      <div className="cargo-manifest-detail">
-                        <span className="detail-label">Type:</span>
-                        <span className="detail-value">
+                    <div className={styles.cargoManifestDetails}>
+                      <div className={styles.cargoManifestDetail}>
+                        <span className={styles.detailLabel}>Type:</span>
+                        <span className={styles.detailValue}>
                           {capitalizeFirst(
                             mission.passenger?.type || 'unknown'
                           )}
                         </span>
                       </div>
-                      <div className="cargo-manifest-detail">
-                        <span className="detail-label">Cargo space:</span>
-                        <span className="detail-value">
+                      <div className={styles.cargoManifestDetail}>
+                        <span className={styles.detailLabel}>Cargo space:</span>
+                        <span className={styles.detailValue}>
                           {pluralizeUnit(passengerSpace(mission))}
                         </span>
                       </div>
-                      <div className="cargo-manifest-detail">
-                        <span className="detail-label">Destination:</span>
-                        <span className="detail-value">{destName}</span>
+                      <div className={styles.cargoManifestDetail}>
+                        <span className={styles.detailLabel}>Destination:</span>
+                        <span className={styles.detailValue}>{destName}</span>
                       </div>
-                      <div className="cargo-manifest-detail">
-                        <span className="detail-label">Satisfaction:</span>
-                        <span className="detail-value">
+                      <div className={styles.cargoManifestDetail}>
+                        <span className={styles.detailLabel}>
+                          Satisfaction:
+                        </span>
+                        <span className={styles.detailValue}>
                           {Math.round(
                             mission.passenger?.satisfaction ??
                               PASSENGER_CONFIG.INITIAL_SATISFACTION
@@ -346,11 +365,11 @@ export function CargoManifestPanel({ onClose }) {
         )}
 
         {/* Cargo List */}
-        <div className="cargo-manifest-section">
+        <div className={styles.cargoManifestSection}>
           <h3>Cargo</h3>
-          <div id="cargo-manifest-list" className="cargo-manifest-list">
+          <div id="cargo-manifest-list" className={styles.cargoManifestList}>
             {cargo.length === 0 ? (
-              <div className="cargo-manifest-empty">No cargo</div>
+              <div className={styles.cargoManifestEmpty}>No cargo</div>
             ) : (
               cargo.map((cargoEntry, index) =>
                 renderCargoItem(cargoEntry, index)
@@ -360,9 +379,9 @@ export function CargoManifestPanel({ onClose }) {
         </div>
 
         {hiddenCargo.length > 0 && (
-          <div className="cargo-manifest-section">
+          <div className={styles.cargoManifestSection}>
             <h3>Hidden compartment</h3>
-            <div className="cargo-manifest-list">
+            <div className={styles.cargoManifestList}>
               {hiddenCargo.map((entry, index) =>
                 renderCargoItem(entry, index, true)
               )}
@@ -371,10 +390,10 @@ export function CargoManifestPanel({ onClose }) {
         )}
 
         {/* Total Value */}
-        <div className="cargo-manifest-section">
-          <div className="cargo-manifest-total">
-            <span className="total-label">Total Value:</span>
-            <span id="cargo-manifest-total-value" className="total-value">
+        <div className={styles.cargoManifestSection}>
+          <div className={styles.cargoManifestTotal}>
+            <span className={styles.totalLabel}>Total Value:</span>
+            <span id="cargo-manifest-total-value" className={styles.totalValue}>
               {formatCredits(totalValue)}
             </span>
           </div>

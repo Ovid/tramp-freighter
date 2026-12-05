@@ -1,10 +1,11 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { aliases, define } from './shared-config.js';
+import { aliases, css, define } from './shared-config.js';
 
 export default defineConfig({
   plugins: [react()],
   define,
+  css,
   resolve: {
     alias: aliases,
   },
@@ -19,6 +20,13 @@ export default defineConfig({
       ['tests/unit/modal-dialog.test.js', 'jsdom'],
     ],
     setupFiles: './tests/setup.js',
+    // Vitest skips CSS by default, and an unprocessed module returns the key
+    // as written (class="statusItem"). Non-scoped keeps the kebab-case name
+    // tests query by.
+    css: {
+      include: [/\.module\.css$/],
+      modules: { classNameStrategy: 'non-scoped' },
+    },
     exclude: [...configDefaults.exclude, '**/.worktrees/**'],
     coverage: {
       provider: 'v8',

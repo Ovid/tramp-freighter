@@ -2,11 +2,13 @@ import { ENDGAME_CONFIG } from '@game/constants';
 import { STAR_DATA } from '@game/data/star-data';
 import { getNPCsAtSystem } from '@game/game-npcs';
 
+import buttonStyles from '@components/styles/button.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 import { StationPeople } from '@features/station/StationPeople.jsx';
 
-import './endgame.css';
+import endgameStyles from './endgame.module.css';
+import styles from './PostCreditsStation.module.css';
 
 /**
  * @param {Object} props
@@ -20,23 +22,23 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const npcsAtSystem = getNPCsAtSystem(systemId, { post_credits: true });
 
   return (
-    <div id="station-interface" className="visible" data-panel>
+    <div id="station-interface" className={styles.stationInterface} data-panel>
       <h2>{system?.name || 'Delta Pavonis'} Colony</h2>
       <Portrait
         src={getPortraitUrl('scene', 'delta_pavonis_colony')}
-        className="endgame-hero colony-banner"
+        className={`${endgameStyles.endgameHero} ${endgameStyles.colonyBanner}`}
       />
-      <div className="station-info">
-        <div className="info-row">
-          <span className="label">System:</span>
+      <div className={styles.stationInfo}>
+        <div className={styles.infoRow}>
+          <span className={styles.label}>System:</span>
           <span>{system?.name || 'Delta Pavonis'}</span>
         </div>
       </div>
 
       <StationPeople npcs={npcsAtSystem} onOpenPanel={onOpenPanel} />
 
-      <div className="station-actions">
-        <button className="station-btn" onClick={onReturnToTitle}>
+      <div className={styles.stationActions}>
+        <button className={buttonStyles.stationBtn} onClick={onReturnToTitle}>
           Return to Title
         </button>
       </div>

@@ -1,0 +1,93 @@
+.notification-container {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-notification);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.notification {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  font-size: var(--font-size-medium);
+  font-family: 'Courier New', monospace;
+  text-align: center;
+  animation: notificationSlideIn 0.3s ease-out;
+  pointer-events: auto;
+  /* hud.css's older .notification rule also reached these; its margin,
+     text colour and shadow were never overridden, so they stay */
+  margin-bottom: 10px;
+  color: #ffffff;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+
+.notification-message {
+  flex: 1;
+}
+
+.notification-dismiss {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.2em;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.notification-dismiss:hover,
+.notification-dismiss:focus {
+  opacity: 1;
+}
+
+.notification-info {
+  background-color: var(--color-secondary);
+  color: var(--color-black);
+  border: 1px solid var(--border-secondary);
+}
+
+.notification-success {
+  background-color: rgba(0, 255, 136, 0.9);
+  color: #000;
+  border: 1px solid #00ff88;
+}
+
+.notification-error {
+  background-color: rgba(255, 107, 107, 0.9);
+  color: #000;
+  border: 1px solid #ff6b6b;
+}
+
+.notification.fade-out {
+  animation: notificationFadeOut 0.3s ease-in forwards;
+}
+
+@keyframes notificationSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes notificationFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}

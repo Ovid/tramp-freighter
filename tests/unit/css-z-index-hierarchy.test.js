@@ -12,7 +12,10 @@ import { resolve } from 'path';
 describe('CSS z-index hierarchy', () => {
   it('modal overlay z-index should be higher than title screen z-index', () => {
     const variablesCss = readFileSync(resolve('css/variables.css'), 'utf-8');
-    const hudCss = readFileSync(resolve('css/hud.css'), 'utf-8');
+    const hudCss = readFileSync(
+      resolve('src/features/title-screen/TitleScreen.module.css'),
+      'utf-8'
+    );
 
     const modalZMatch = variablesCss.match(/--z-modal:\s*(\d+)/);
     expect(modalZMatch).not.toBeNull();

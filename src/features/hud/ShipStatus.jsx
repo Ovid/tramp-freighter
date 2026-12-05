@@ -3,6 +3,11 @@ import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import barStyles from '@components/styles/condition-bar.module.css';
+import hudStyles from '@components/styles/hud-section.module.css';
+
+import styles from './ShipStatus.module.css';
+
 /**
  * ShipStatus component displays ship name, fuel, condition bars, and cargo.
  *
@@ -43,33 +48,30 @@ export function ShipStatus() {
     tradeCargoUsed(safeCargo) + passengerCargoUsed(missions?.active);
 
   return (
-    <div className="hud-section hud-ship">
-      <div className="hud-row hud-ship-name-row">
-        <span id="hud-ship-name" className="hud-ship-name">
+    <div className={hudStyles.hudSection}>
+      <div className={styles.hudShipNameRow}>
+        <span id="hud-ship-name" className={styles.hudShipName}>
           {shipName}
         </span>
       </div>
-      <div className="hud-row">
-        <span className="hud-label">Fuel:</span>
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Fuel:</span>
         <div
-          className="fuel-bar-container condition-bar-container"
+          className={styles.fuelBarContainer}
           role="meter"
           aria-label="Fuel"
           aria-valuenow={Math.round(safeFuel)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div
-            className="fuel-bar condition-bar"
-            style={{ width: `${safeFuel}%` }}
-          />
-          <span className="condition-text">{Math.round(safeFuel)}%</span>
+          <div className={styles.fuelBar} style={{ width: `${safeFuel}%` }} />
+          <span className={styles.conditionText}>{Math.round(safeFuel)}%</span>
         </div>
       </div>
-      <div className="hud-row">
-        <span className="hud-label">Hull:</span>
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Hull:</span>
         <div
-          className="hull-bar-container condition-bar-container"
+          className={styles.hullBarContainer}
           role="meter"
           aria-label="Hull"
           aria-valuenow={Math.round(safeCondition.hull)}
@@ -77,18 +79,18 @@ export function ShipStatus() {
           aria-valuemax={100}
         >
           <div
-            className="hull-bar condition-bar"
+            className={`${barStyles.conditionBar} ${barStyles.hullBar}`}
             style={{ width: `${safeCondition.hull}%` }}
           />
-          <span className="condition-text">
+          <span className={styles.conditionText}>
             {Math.round(safeCondition.hull)}%
           </span>
         </div>
       </div>
-      <div className="hud-row">
-        <span className="hud-label">Engine:</span>
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Engine:</span>
         <div
-          className="engine-bar-container condition-bar-container"
+          className={styles.engineBarContainer}
           role="meter"
           aria-label="Engine"
           aria-valuenow={Math.round(safeCondition.engine)}
@@ -96,18 +98,18 @@ export function ShipStatus() {
           aria-valuemax={100}
         >
           <div
-            className="engine-bar condition-bar"
+            className={`${barStyles.conditionBar} ${barStyles.engineBar}`}
             style={{ width: `${safeCondition.engine}%` }}
           />
-          <span className="condition-text">
+          <span className={styles.conditionText}>
             {Math.round(safeCondition.engine)}%
           </span>
         </div>
       </div>
-      <div className="hud-row">
-        <span className="hud-label">Life Sup:</span>
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Life Sup:</span>
         <div
-          className="life-support-bar-container condition-bar-container"
+          className={styles.lifeSupportBarContainer}
           role="meter"
           aria-label="Life support"
           aria-valuenow={Math.round(safeCondition.lifeSupport)}
@@ -115,17 +117,17 @@ export function ShipStatus() {
           aria-valuemax={100}
         >
           <div
-            className="life-support-bar condition-bar"
+            className={`${barStyles.conditionBar} ${barStyles.lifeSupportBar}`}
             style={{ width: `${safeCondition.lifeSupport}%` }}
           />
-          <span className="condition-text">
+          <span className={styles.conditionText}>
             {Math.round(safeCondition.lifeSupport)}%
           </span>
         </div>
       </div>
-      <div className="hud-row">
-        <span className="hud-label">Cargo:</span>
-        <span id="hud-cargo" className="hud-value">
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Cargo:</span>
+        <span id="hud-cargo" className={hudStyles.hudValue}>
           {cargoUsed}/{safeCargoCapacity}
         </span>
       </div>

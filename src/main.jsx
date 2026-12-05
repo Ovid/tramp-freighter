@@ -14,36 +14,6 @@ import { initDevMode } from './game/utils/dev-mode.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
-import '@css/custom-select.css';
-import '@css/hud.css';
-import '@css/modals.css';
-import '@css/starmap-scene.css';
-import '@css/system-event-info.css';
-import '@css/panel/cargo-manifest.css';
-import '@css/panel/cargo-storage.css';
-import '@css/panel/combat.css';
-import '@css/panel/danger-warning.css';
-import '@css/panel/dev-admin.css';
-import '@css/panel/dialogue.css';
-import '@css/panel/distress-call.css';
-import '@css/panel/finance.css';
-import '@css/panel/info-broker.css';
-import '@css/panel/inspection.css';
-import '@css/panel/instructions.css';
-import '@css/panel/mechanical-failure.css';
-import '@css/panel/negotiation.css';
-import '@css/panel/outcome.css';
-import '@css/panel/pirate-encounter.css';
-import '@css/panel/portrait.css';
-import '@css/panel/mission-board.css';
-import '@css/panel/refuel.css';
-import '@css/panel/repair.css';
-import '@css/panel/ship-status.css';
-import '@css/panel/system-panel.css';
-import '@css/panel/trade.css';
-import '@css/panel/upgrades.css';
-import '@css/panel/achievements.css';
-import '@css/notification.css';
 
 /**
  * Initialize GameCoordinator with either saved game or new game.

@@ -1,0 +1,362 @@
+/* The danger panels used to share global class names, so this dialog
+   showed Customs Inspection's .risk-label and .risk-value rules. Those
+   merged values are copied here, so it looks the same without them. */
+
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
+  width: var(--panel-width-medium);
+  border-color: var(--color-secondary);
+  z-index: var(--z-modal);
+  /* Keeps the modal layer when full-screen on phones */
+  --z-fullscreen-mobile: var(--z-modal);
+}
+
+.panel h2 {
+  margin-bottom: var(--section-gap);
+  color: var(--color-secondary);
+  font-size: var(--font-size-title);
+  text-align: center;
+  text-shadow: var(--shadow-text-secondary);
+}
+
+.panel h3 {
+  margin-bottom: var(--grid-gap-medium);
+  color: var(--color-secondary);
+  font-size: var(--font-size-xlarge);
+  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  padding-bottom: 5px;
+}
+
+.panel h4 {
+  margin-bottom: var(--grid-gap-small);
+  color: var(--color-white);
+  font-size: var(--font-size-large);
+}
+
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  color: var(--color-secondary);
+}
+
+.close-btn:hover {
+  color: var(--color-white);
+}
+
+.warning-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  margin-bottom: var(--section-gap);
+}
+
+.warning-section {
+  background-color: var(--bg-section-secondary);
+  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border-radius: var(--section-border-radius);
+  padding: var(--section-padding);
+}
+
+.destination-info {
+  background-color: rgba(255, 170, 0, 0.1);
+  border-color: rgba(255, 170, 0, 0.4);
+}
+
+.destination-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.destination-name {
+  font-size: var(--font-size-xxlarge);
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  padding: 8px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+.danger-classification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.classification-label {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.classification-value {
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+  text-transform: uppercase;
+  text-shadow: 0 0 5px currentColor;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.classification-value.safe {
+  color: #00ff88;
+  border: 1px solid #00ff88;
+}
+
+.classification-value.contested {
+  color: #ffaa00;
+  border: 1px solid #ffaa00;
+}
+
+.classification-value.dangerous {
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+.zone-description {
+  color: rgba(255, 255, 255, 0.8);
+  font-style: italic;
+  text-align: center;
+  padding: 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid #ffaa00;
+  border-radius: 3px;
+}
+
+.risk-assessment {
+  background-color: rgba(255, 107, 107, 0.05);
+  border-color: rgba(255, 107, 107, 0.2);
+}
+
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.risk-item {
+  padding: 12px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 5px;
+}
+
+.risk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.risk-label {
+  color: #ff6b6b;
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.risk-value {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.5);
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.risk-value.minimal {
+  color: #00ff88;
+  border: 1px solid #00ff88;
+}
+
+.risk-value.low {
+  color: #88ff00;
+  border: 1px solid #88ff00;
+}
+
+.risk-value.moderate {
+  color: #ffaa00;
+  border: 1px solid #ffaa00;
+}
+
+.risk-value.high {
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+}
+
+.risk-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-size-normal);
+}
+
+.risk-factors {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 107, 107, 0.2);
+}
+
+.factors-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.factor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+  border: 1px solid var(--border-medium);
+}
+
+.factor.warning {
+  border-color: #ffaa00;
+  background-color: rgba(255, 170, 0, 0.1);
+}
+
+.factor.positive {
+  border-color: #00ff88;
+  background-color: rgba(0, 255, 136, 0.1);
+}
+
+.factor-icon {
+  font-size: var(--font-size-xlarge);
+  width: 1.25em;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.factor-text {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--font-size-normal);
+}
+
+.safety-recommendations {
+  background-color: rgba(0, 255, 136, 0.05);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recommendation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+  border: 1px solid #00ff88;
+}
+
+.recommendation.warning {
+  border-color: #ffaa00;
+  background-color: rgba(255, 170, 0, 0.1);
+}
+
+.recommendation.critical {
+  border-color: #ff6b6b;
+  background-color: rgba(255, 107, 107, 0.1);
+}
+
+.rec-icon {
+  font-size: var(--font-size-xlarge);
+  width: 1.25em;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.rec-text {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--font-size-medium);
+}
+
+.warning-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 170, 0, 0.3);
+}
+
+.warning-actions .warning-btn {
+  padding: 12px 24px;
+  border-radius: 5px;
+  font-size: var(--font-size-large);
+  font-weight: bold;
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid;
+  min-width: 180px;
+}
+
+.warning-btn.primary {
+  background-color: #00ff88;
+  color: #000000;
+  border-color: #00ff88;
+}
+
+.warning-btn.primary:hover {
+  background-color: #00cc6a;
+  border-color: #00cc6a;
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.warning-btn.secondary {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.warning-btn.secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: #cccccc;
+}
+
+@media (max-width: 900px) {
+  .panel {
+    width: 90vw;
+    max-width: 600px;
+  }
+
+  .risk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
+    width: 100%;
+    max-width: none;
+  }
+
+  .warning-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .warning-btn {
+    width: 100%;
+  }
+
+  .destination-name {
+    font-size: var(--font-size-xlarge);
+  }
+
+  .classification-value {
+    font-size: var(--font-size-large);
+  }
+}

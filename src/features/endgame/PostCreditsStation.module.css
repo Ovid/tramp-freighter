@@ -1,0 +1,60 @@
+/* The colony reuses the station menu's look */
+
+.station-interface {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--station-width, 400px);
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.95);
+  border: var(--panel-border-width) solid var(--border-primary);
+  border-radius: var(--panel-border-radius);
+  color: #ffffff;
+  font-size: var(--font-size-large);
+  z-index: var(--z-panel);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile. Full-screen comes from
+   fullscreen-mobile; the bottom padding keeps the last button clear of
+   the phone's home indicator. */
+@media (max-width: 600px) {
+  .station-interface {
+    padding-bottom: calc(20px + var(--safe-bottom, 0px));
+  }
+}
+
+.station-interface h2 {
+  margin: 0;
+  color: #00ff88;
+  font-size: var(--font-size-title);
+  text-align: center;
+}
+
+.station-info {
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 5px;
+}
+
+.station-info .info-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.station-info .label {
+  color: #00ff88;
+  font-weight: bold;
+}
+
+.station-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

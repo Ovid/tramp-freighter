@@ -97,7 +97,7 @@ describe('Panel Animation Hide Integration', () => {
     );
 
     // Verify app is rendered
-    expect(container.querySelector('.app-container')).toBeInTheDocument();
+    expect(screen.getByText('New Game')).toBeInTheDocument();
 
     // Start a new game to transition from title screen
     const newGameButton = screen.getByText('New Game');
@@ -123,7 +123,7 @@ describe('Panel Animation Hide Integration', () => {
     });
 
     // Verify app is still rendered
-    expect(container.querySelector('.app-container')).toBeInTheDocument();
+    expect(container.querySelector('#game-hud')).toBeInTheDocument();
   });
 
   it('should work correctly when no animation system is provided', async () => {

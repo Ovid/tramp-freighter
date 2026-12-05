@@ -144,7 +144,7 @@ describe('Property: ORBIT mode displays starmap and HUD', () => {
         expect(stationMenu).toBeFalsy();
 
         // Verify panel container is NOT present
-        const panelContainer = container.querySelector('.panel-container');
+        const panelContainer = container.querySelector('#trade-panel');
         expect(panelContainer).toBeFalsy();
 
         return starmapContainer && hud && !stationMenu && !panelContainer;
@@ -205,7 +205,7 @@ describe('Property: STATION mode displays station menu', () => {
         expect(hud).toBeTruthy();
 
         // Verify panel container is NOT present
-        const panelContainer = container.querySelector('.panel-container');
+        const panelContainer = container.querySelector('#trade-panel');
         expect(panelContainer).toBeFalsy();
 
         return true;
@@ -260,7 +260,7 @@ describe('Property: Active panel displays alongside station menu', () => {
         fireEvent.click(openPanelButton);
 
         // Verify panel container is now present
-        const panelContainer = container.querySelector('.panel-container');
+        const panelContainer = container.querySelector('#trade-panel');
         expect(panelContainer).toBeTruthy();
 
         // Verify panel displays the trade panel (check for trade-specific content)
@@ -322,7 +322,7 @@ describe('Property: View mode changes update visibility', () => {
 
         // Initial state: ORBIT mode
         let stationMenu = container.querySelector('#station-interface');
-        let panelContainer = container.querySelector('.panel-container');
+        let panelContainer = container.querySelector('#trade-panel');
         expect(stationMenu).toBeFalsy();
         expect(panelContainer).toBeFalsy();
 
@@ -331,7 +331,7 @@ describe('Property: View mode changes update visibility', () => {
         fireEvent.click(dockButton);
 
         stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('.panel-container');
+        panelContainer = container.querySelector('#trade-panel');
         expect(stationMenu).toBeTruthy();
         expect(panelContainer).toBeFalsy();
 
@@ -340,20 +340,20 @@ describe('Property: View mode changes update visibility', () => {
         fireEvent.click(openPanelButton);
 
         stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('.panel-container');
+        panelContainer = container.querySelector('#trade-panel');
         expect(stationMenu).toBeTruthy();
         expect(panelContainer).toBeTruthy();
 
         // Close the panel — station menu stays, panel goes away
         const closePanelButtons = screen.getAllByText('×');
-        // Find the close button in the panel container (not the station menu)
+        // Find the close button in the trade panel (not the station menu)
         const closePanelButton = closePanelButtons.find((btn) =>
-          btn.closest('.panel-container')
+          btn.closest('#trade-panel')
         );
         fireEvent.click(closePanelButton);
 
         stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('.panel-container');
+        panelContainer = container.querySelector('#trade-panel');
         expect(stationMenu).toBeTruthy();
         expect(panelContainer).toBeFalsy();
 
@@ -364,7 +364,7 @@ describe('Property: View mode changes update visibility', () => {
         fireEvent.click(stationCloseBtn);
 
         stationMenu = container.querySelector('#station-interface');
-        panelContainer = container.querySelector('.panel-container');
+        panelContainer = container.querySelector('#trade-panel');
         expect(stationMenu).toBeFalsy();
         expect(panelContainer).toBeFalsy();
 

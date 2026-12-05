@@ -1,0 +1,623 @@
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
+
+/* Not full-screen on phones: its old id rule outranked the shared
+   full-screen rule, and this keeps that look. */
+.panel {
+  composes: panel-base from '../../components/styles/panel.module.css';
+  width: var(--panel-width-large);
+  border-color: var(--color-secondary);
+  z-index: var(--z-modal);
+}
+
+.panel h2 {
+  margin-bottom: var(--section-gap);
+  color: var(--color-secondary);
+  font-size: var(--font-size-title);
+  text-align: center;
+  text-shadow: var(--shadow-text-secondary);
+}
+
+.panel h3 {
+  margin-bottom: var(--grid-gap-medium);
+  color: var(--color-secondary);
+  font-size: var(--font-size-xlarge);
+  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  padding-bottom: 5px;
+}
+
+.panel h4 {
+  margin-bottom: var(--grid-gap-small);
+  color: var(--color-white);
+  font-size: var(--font-size-large);
+}
+
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  color: var(--color-secondary);
+}
+
+.close-btn:hover {
+  color: var(--color-white);
+}
+
+.inspection-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  margin-bottom: var(--section-gap);
+}
+
+.inspection-section {
+  background-color: var(--bg-section-secondary);
+  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border-radius: var(--section-border-radius);
+  padding: var(--section-padding);
+}
+
+.inspection-status {
+  background-color: rgba(255, 170, 0, 0.1);
+  border-color: rgba(255, 170, 0, 0.4);
+}
+
+.inspection-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspection-severity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.severity-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: bold;
+}
+
+.severity-value {
+  text-transform: uppercase;
+  text-shadow: 0 0 5px currentColor;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.3);
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.severity-value.routine {
+  color: #00ff88;
+  border: 1px solid #00ff88;
+}
+
+.severity-value.thorough {
+  color: #ffaa00;
+  border: 1px solid #ffaa00;
+}
+
+.inspection-description {
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  padding: 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid #ffaa00;
+  border-radius: 3px;
+}
+
+.inspector-dialogue {
+  color: rgba(255, 255, 255, 0.9);
+  font-style: italic;
+  text-align: center;
+  padding: 8px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  border: 1px solid rgba(255, 170, 0, 0.3);
+}
+
+.cargo-manifest {
+  background-color: rgba(0, 255, 136, 0.05);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+.manifest-content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.regular-cargo h4 {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cargo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cargo-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 5px;
+  border: 1px solid;
+}
+
+.cargo-item.legal {
+  border-color: #00ff88;
+  background-color: rgba(0, 255, 136, 0.1);
+}
+
+.cargo-item.restricted {
+  border-color: #ff6b6b;
+  background-color: rgba(255, 107, 107, 0.1);
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-name {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: var(--font-size-large);
+}
+
+.item-quantity {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-size-normal);
+}
+
+.item-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-legal {
+  color: #00ff88;
+  font-size: var(--font-size-normal);
+  font-weight: bold;
+  padding: 2px 6px;
+  background-color: rgba(0, 255, 136, 0.2);
+  border-radius: 3px;
+}
+
+.status-restricted {
+  color: #ff6b6b;
+  font-size: var(--font-size-normal);
+  font-weight: bold;
+  padding: 2px 6px;
+  background-color: rgba(255, 107, 107, 0.2);
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.empty-cargo {
+  padding: 20px;
+  text-align: center;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+}
+
+.empty-message {
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+.hidden-cargo-indicator {
+  padding: 12px;
+  background-color: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hidden-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hidden-label {
+  color: #ffaa00;
+  font-size: var(--font-size-normal);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.hidden-count {
+  color: #ffffff;
+  font-size: var(--font-size-large);
+}
+
+.discovery-risk {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+}
+
+.risk-label {
+  color: #ff6b6b;
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.risk-value {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.5);
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.inspection-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.summary-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+}
+
+.summary-value {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: var(--font-size-large);
+}
+
+.summary-value.warning {
+  color: #ff6b6b;
+}
+
+.summary-value.clear {
+  color: #00ff88;
+}
+
+.summary-value.trusted {
+  color: var(--rep-trusted);
+}
+
+.summary-value.friendly {
+  color: var(--rep-friendly);
+}
+
+.summary-value.warm {
+  color: var(--rep-warm);
+}
+
+.summary-value.neutral {
+  color: var(--rep-neutral);
+}
+
+.summary-value.cold {
+  color: var(--rep-cold);
+}
+
+.summary-value.hostile {
+  color: var(--rep-hostile);
+}
+
+.inspection-options {
+  background-color: rgba(255, 107, 107, 0.05);
+  border-color: rgba(255, 107, 107, 0.2);
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspection-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
+  padding: 15px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--section-border-radius);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.inspection-option:hover {
+  border-color: rgba(255, 170, 0, 0.5);
+  background-color: rgba(255, 170, 0, 0.05);
+}
+
+.inspection-option.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.inspection-option.disabled:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.option-name {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
+.option-type {
+  letter-spacing: 1px;
+  color: #ffaa00;
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  background-color: rgba(255, 170, 0, 0.2);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.option-description {
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 10px;
+  font-size: var(--font-size-medium);
+}
+
+.option-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  margin-bottom: 12px;
+  padding: 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.guaranteed-outcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.probability-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background-color: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.cost-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.outcome-label {
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: bold;
+  min-width: 70px;
+}
+
+.prob-label {
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.cost-label {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
+.warning-label {
+  color: #ff6b6b;
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.outcome-value.guaranteed {
+  font-weight: bold;
+  font-size: var(--font-size-medium);
+  color: #00ff88;
+}
+
+.prob-value {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-medium);
+}
+
+.cost-value {
+  color: #ffffff;
+  font-size: var(--font-size-xxlarge);
+  font-weight: bold;
+}
+
+.warning-text {
+  text-align: center;
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.violation-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background-color: rgba(255, 107, 107, 0.1);
+  border: 1px solid #ff6b6b;
+  border-radius: 3px;
+}
+
+.hidden-risk {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background-color: rgba(255, 107, 107, 0.1);
+  border: 1px solid #ff6b6b;
+  border-radius: 3px;
+}
+
+.insufficient-funds {
+  padding: 6px;
+  background-color: rgba(255, 0, 0, 0.2);
+  border-radius: 3px;
+  text-align: center;
+  margin-top: 5px;
+}
+
+.error-text {
+  font-size: var(--font-size-normal);
+  color: var(--color-critical);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.option-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.outcome {
+  flex-direction: column;
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  font-size: var(--font-size-normal);
+  border: 1px solid;
+}
+
+.outcome.base {
+  border-color: #00ff88;
+  background-color: rgba(0, 255, 136, 0.1);
+}
+
+.outcome.success {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid var(--color-primary);
+  background-color: rgba(0, 255, 136, 0.1);
+  border-color: #00ff88;
+}
+
+.outcome.failure {
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid var(--color-danger);
+  background-color: rgba(255, 107, 107, 0.1);
+  border-color: #ff6b6b;
+}
+
+.outcome.penalty {
+  border-color: #ff6b6b;
+  background-color: rgba(255, 107, 107, 0.1);
+}
+
+.outcome.risk {
+  border-color: #ffaa00;
+  background-color: rgba(255, 170, 0, 0.1);
+}
+
+.outcome.guaranteed {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid var(--color-primary);
+  background-color: rgba(255, 170, 0, 0.1);
+  border-color: #ffaa00;
+}
+
+.outcome-text {
+  font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.3;
+}
+
+@media (max-width: 900px) {
+  .panel {
+    width: 90vw;
+    max-width: 800px;
+  }
+
+  .inspection-summary {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .option-type {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Undo the 900px cap above. The height is all this panel ever took
+     from the shared full-screen rule; its own rule outranked the rest. */
+  .panel {
+    width: 100%;
+    max-width: none;
+    height: calc(100% - var(--mobile-hud-height, 0px));
+  }
+
+  .hidden-cargo-indicator {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .discovery-risk {
+    text-align: left;
+  }
+
+  .probability-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

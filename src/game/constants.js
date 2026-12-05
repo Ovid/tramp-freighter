@@ -679,6 +679,11 @@ export const MISSION_CARGO_TYPES = {
  */
 export const PASSENGER_CONFIG = {
   INITIAL_SATISFACTION: 50,
+  // A wealthy tip is this share of the fare at 100% satisfaction, scaled down
+  // linearly with satisfaction.
+  WEALTHY_TIP_FARE_SHARE: 0.5,
+  // Chance per dock of a wealthy tip at 100% satisfaction, likewise scaled.
+  WEALTHY_TIP_MAX_CHANCE: 0.5,
 
   TYPES: {
     refugee: {

@@ -1,0 +1,173 @@
+/* Custom Select Component - replaces native <select> for consistent
+   dark-themed dropdown styling across macOS/Windows/Linux */
+
+.custom-select {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease;
+}
+
+.custom-select-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.custom-select-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.custom-select-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.custom-select-arrow {
+  margin-left: 8px;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+
+.custom-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a2e;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  max-height: 200px;
+  z-index: var(--z-modal);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.custom-select-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.custom-select-filter {
+  flex-shrink: 0;
+  margin: 4px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--color-white);
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.custom-select-filter:focus {
+  outline: 1px solid var(--color-primary);
+}
+
+.custom-select-empty {
+  margin: 0;
+  padding: 6px 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+}
+
+.custom-select-option {
+  padding: 6px 10px;
+  color: #e0e0e0;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.1s ease;
+}
+
+.custom-select-option:hover,
+.custom-select-option.focused {
+  background: rgba(0, 255, 136, 0.15);
+  color: var(--color-white);
+}
+
+.custom-select-option.selected {
+  background: rgba(0, 255, 136, 0.25);
+  color: var(--color-primary);
+}
+
+/* Scrollbar styling for the dropdown */
+.custom-select-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-select-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+.custom-select-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.custom-select-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Dev admin panel variant - slightly different trigger style to fit
+   alongside input+button rows */
+.dev-admin {
+  flex: 1;
+}
+
+.dev-admin .custom-select-trigger {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: var(--font-size-medium);
+  color: white;
+}
+
+/* The mobile toolbar sits at the bottom of the screen, so its list opens
+   upward instead of below the viewport. */
+.toolbar .custom-select-trigger {
+  min-height: 44px;
+  background-color: transparent;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--button-border-radius);
+  color: var(--color-primary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-medium);
+  padding: 0 8px;
+}
+
+.toolbar .custom-select-dropdown {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 2px;
+  max-height: 50vh;
+}
+
+/* iOS Safari zooms the page when an input under 16px gets focus; the
+   mobile value of --font-size-normal is 16px. */
+.toolbar .custom-select-filter {
+  font-size: var(--font-size-normal);
+}

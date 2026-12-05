@@ -34,6 +34,15 @@ describe('Modal Component', () => {
     expect(modalMessage).toBeInTheDocument();
   });
 
+  it('marks its overlay for the click-outside and Escape guards', () => {
+    render(
+      <Modal isOpen={true} onClose={() => {}} title="T">
+        x
+      </Modal>
+    );
+    expect(document.querySelector('[data-modal-overlay]')).not.toBeNull();
+  });
+
   it('should call onClose when overlay is clicked', () => {
     let closeCalled = false;
 

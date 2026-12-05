@@ -7,10 +7,13 @@ import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import modalStyles from '@components/styles/modal.module.css';
+import panelStyles from '@components/styles/panel.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
-import '@css/panel/danger-warning.css';
+import styles from './DangerWarningDialog.module.css';
 
 const POOR_ENGINE_THRESHOLD =
   DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD;
@@ -39,7 +42,7 @@ export function DangerWarningDialog({
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef);
 
-  // Other panels stand down on Escape while a .modal-overlay is open, so this
+  // Other panels stand down on Escape while a modal overlay is open, so this
   // dialog has to handle it itself.
   useEffect(() => {
     /** @param {KeyboardEvent} e */
@@ -88,70 +91,82 @@ export function DangerWarningDialog({
   // Backdrop blocks the starmap so stars can't be clicked mid-decision.
   // Deliberately not click-to-dismiss: the player picks Proceed or Cancel.
   return (
-    <div className="modal-overlay">
+    <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={dialogRef}
         id="danger-warning-dialog"
-        className="panel-base visible"
+        className={`${styles.panel} ${panelStyles.visible}`}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="danger-warning-title"
       >
-        <button className="close-btn" onClick={onCancel} aria-label="Close">
+        <button
+          className={styles.closeBtn}
+          onClick={onCancel}
+          aria-label="Close"
+        >
           ×
         </button>
         <h2 id="danger-warning-title">Jump Warning</h2>
 
-        <div className="warning-content">
+        <div className={styles.warningContent}>
           {/* Destination Info Section */}
-          <div className="warning-section destination-info">
+          <div className={`${styles.warningSection} ${styles.destinationInfo}`}>
             <h3>Destination</h3>
-            <div className="portrait-row">
+            <div className={portraitStyles.portraitRow}>
               <Portrait
                 src={getPortraitUrl('scene', `warning_${dangerZone}`)}
               />
-              <div className="destination-details">
-                <div className="destination-name">{destinationSystemName}</div>
-                <div className="danger-classification">
-                  <span className="classification-label">Security Level:</span>
+              <div className={styles.destinationDetails}>
+                <div className={styles.destinationName}>
+                  {destinationSystemName}
+                </div>
+                <div className={styles.dangerClassification}>
+                  <span className={styles.classificationLabel}>
+                    Security Level:
+                  </span>
                   <span
-                    className={`classification-value ${dangerZone}`}
+                    className={`${styles.classificationValue} ${styles[dangerZone]}`}
                     style={{ color: zoneInfo.color }}
                   >
                     {zoneInfo.name}
                   </span>
                 </div>
-                <div className="zone-description">{zoneInfo.description}</div>
+                <div className={styles.zoneDescription}>
+                  {zoneInfo.description}
+                </div>
               </div>
             </div>
           </div>
 
           {/* Risk Assessment Section */}
-          <div className="warning-section risk-assessment">
+          <div className={`${styles.warningSection} ${styles.riskAssessment}`}>
             <h3>Risk Assessment</h3>
-            <div className="risk-grid">
-              <div className="risk-item">
-                <div className="risk-header">
-                  <span className="risk-label">Pirate Encounters</span>
-                  <span className={`risk-value ${getRiskLevel(pirateChance)}`}>
+            <div className={styles.riskGrid}>
+              <div className={styles.riskItem}>
+                <div className={styles.riskHeader}>
+                  <span className={styles.riskLabel}>Pirate Encounters</span>
+                  <span
+                    className={`${styles.riskValue} ${styles[getRiskLevel(pirateChance)]}`}
+                  >
                     {toPercent(pirateChance)}%
                   </span>
                 </div>
-                <div className="risk-description">
+                <div className={styles.riskDescription}>
                   Probability of hostile pirate encounters during jump
                 </div>
               </div>
 
-              <div className="risk-item">
-                <div className="risk-header">
-                  <span className="risk-label">Customs Inspections</span>
+              <div className={styles.riskItem}>
+                <div className={styles.riskHeader}>
+                  <span className={styles.riskLabel}>Customs Inspections</span>
                   <span
-                    className={`risk-value ${getRiskLevel(inspectionChance)}`}
+                    className={`${styles.riskValue} ${styles[getRiskLevel(inspectionChance)]}`}
                   >
                     {toPercent(inspectionChance)}%
                   </span>
                 </div>
-                <div className="risk-description">
+                <div className={styles.riskDescription}>
                   Probability of customs inspection upon arrival
                 </div>
               </div>
@@ -164,76 +179,76 @@ export function DangerWarningDialog({
               upgrades?.includes('advanced_sensors') ||
               (factions?.authorities && factions.authorities !== 0) ||
               (factions?.outlaws && factions.outlaws !== 0)) && (
-              <div className="risk-factors">
+              <div className={styles.riskFactors}>
                 <h4>Risk Modifiers</h4>
-                <div className="factors-list">
+                <div className={styles.factorsList}>
                   {cargo?.length > 0 && (
-                    <div className="factor">
-                      <span className="factor-icon" aria-hidden="true">
+                    <div className={styles.factor}>
+                      <span className={styles.factorIcon} aria-hidden="true">
                         📦
                       </span>
-                      <span className="factor-text">
+                      <span className={styles.factorText}>
                         Cargo value affects pirate encounter chance
                       </span>
                     </div>
                   )}
                   {shipCondition?.engine != null &&
                     shipCondition.engine < POOR_ENGINE_THRESHOLD && (
-                      <div className="factor warning">
-                        <span className="factor-icon" aria-hidden="true">
+                      <div className={`${styles.factor} ${styles.warning}`}>
+                        <span className={styles.factorIcon} aria-hidden="true">
                           ⚠️
                         </span>
-                        <span className="factor-text">
+                        <span className={styles.factorText}>
                           Poor engine condition increases pirate risk
                         </span>
                       </div>
                     )}
                   {upgrades?.includes('advanced_sensors') && (
-                    <div className="factor positive">
-                      <span className="factor-icon" aria-hidden="true">
+                    <div className={`${styles.factor} ${styles.positive}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
                         📡
                       </span>
-                      <span className="factor-text">
+                      <span className={styles.factorText}>
                         Advanced sensors reduce pirate detection
                       </span>
                     </div>
                   )}
                   {factions?.authorities > 0 && (
-                    <div className="factor positive">
-                      <span className="factor-icon" aria-hidden="true">
+                    <div className={`${styles.factor} ${styles.positive}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
                         🛡️
                       </span>
-                      <span className="factor-text">
+                      <span className={styles.factorText}>
                         Good authority standing reduces inspection risk
                       </span>
                     </div>
                   )}
                   {factions?.authorities < 0 && (
-                    <div className="factor warning">
-                      <span className="factor-icon" aria-hidden="true">
+                    <div className={`${styles.factor} ${styles.warning}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
                         🛡️
                       </span>
-                      <span className="factor-text">
+                      <span className={styles.factorText}>
                         Poor authority standing increases inspection risk
                       </span>
                     </div>
                   )}
                   {factions?.outlaws > 0 && (
-                    <div className="factor positive">
-                      <span className="factor-icon" aria-hidden="true">
+                    <div className={`${styles.factor} ${styles.positive}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
                         🏴‍☠️
                       </span>
-                      <span className="factor-text">
+                      <span className={styles.factorText}>
                         Outlaw reputation may deter some pirates
                       </span>
                     </div>
                   )}
                   {factions?.outlaws < 0 && (
-                    <div className="factor warning">
-                      <span className="factor-icon" aria-hidden="true">
+                    <div className={`${styles.factor} ${styles.warning}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
                         🏴‍☠️
                       </span>
-                      <span className="factor-text">
+                      <span className={styles.factorText}>
                         Poor outlaw standing increases pirate aggression
                       </span>
                     </div>
@@ -245,52 +260,56 @@ export function DangerWarningDialog({
 
           {/* Safety Recommendations */}
           {dangerZone !== 'safe' && (
-            <div className="warning-section safety-recommendations">
+            <div
+              className={`${styles.warningSection} ${styles.safetyRecommendations}`}
+            >
               <h3>Safety Recommendations</h3>
-              <div className="recommendations-list">
+              <div className={styles.recommendationsList}>
                 {dangerZone === 'dangerous' && (
                   <>
-                    <div className="recommendation critical">
-                      <span className="rec-icon" aria-hidden="true">
+                    <div
+                      className={`${styles.recommendation} ${styles.critical}`}
+                    >
+                      <span className={styles.recIcon} aria-hidden="true">
                         ⚠️
                       </span>
-                      <span className="rec-text">
+                      <span className={styles.recText}>
                         Dangerous zone - high pirate activity expected
                       </span>
                     </div>
-                    <div className="recommendation">
-                      <span className="rec-icon" aria-hidden="true">
+                    <div className={styles.recommendation}>
+                      <span className={styles.recIcon} aria-hidden="true">
                         🔧
                       </span>
-                      <span className="rec-text">
+                      <span className={styles.recText}>
                         Ensure ship systems are in good condition
                       </span>
                     </div>
                   </>
                 )}
                 {dangerZone === 'contested' && (
-                  <div className="recommendation warning">
-                    <span className="rec-icon" aria-hidden="true">
+                  <div className={`${styles.recommendation} ${styles.warning}`}>
+                    <span className={styles.recIcon} aria-hidden="true">
                       ⚠️
                     </span>
-                    <span className="rec-text">
+                    <span className={styles.recText}>
                       Contested zone - moderate risk of encounters
                     </span>
                   </div>
                 )}
-                <div className="recommendation">
-                  <span className="rec-icon" aria-hidden="true">
+                <div className={styles.recommendation}>
+                  <span className={styles.recIcon} aria-hidden="true">
                     💰
                   </span>
-                  <span className="rec-text">
+                  <span className={styles.recText}>
                     Consider cargo value vs. risk tolerance
                   </span>
                 </div>
-                <div className="recommendation">
-                  <span className="rec-icon" aria-hidden="true">
+                <div className={styles.recommendation}>
+                  <span className={styles.recIcon} aria-hidden="true">
                     🛣️
                   </span>
-                  <span className="rec-text">
+                  <span className={styles.recText}>
                     For a safer route, open System Info and compare your
                     wormhole connections
                   </span>
@@ -301,11 +320,17 @@ export function DangerWarningDialog({
         </div>
 
         {/* Action Buttons */}
-        <div className="warning-actions">
-          <button className="warning-btn primary" onClick={handleProceedClick}>
+        <div className={styles.warningActions}>
+          <button
+            className={`${styles.warningBtn} ${styles.primary}`}
+            onClick={handleProceedClick}
+          >
             {dangerZone === 'dangerous' ? 'Accept Risk & Proceed' : 'Proceed'}
           </button>
-          <button className="warning-btn secondary" onClick={onCancel}>
+          <button
+            className={`${styles.warningBtn} ${styles.secondary}`}
+            onClick={onCancel}
+          >
             Cancel Jump
           </button>
         </div>

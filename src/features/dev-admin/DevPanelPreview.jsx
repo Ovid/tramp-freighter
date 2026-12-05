@@ -12,7 +12,7 @@ import { PirateEncounterPanel } from '@features/danger/PirateEncounterPanel';
 
 import { PREVIEW_PANELS } from './panelPreviewData';
 
-import '@css/panel/dev-panel-preview.css';
+import styles from './DevPanelPreview.module.css';
 
 // Each panel takes its own props, so the table can only promise components
 // of unknown props; renderPanel narrows the one it renders
@@ -66,7 +66,7 @@ class PanelErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="dev-preview-error">
+        <div className={styles.devPreviewError}>
           <h3>Panel Render Error</h3>
           <p>
             <strong>{this.props.panelName}</strong> crashed during render.
@@ -76,7 +76,9 @@ class PanelErrorBoundary extends React.Component {
             preview context.
           </p>
           {this.state.error && (
-            <div className="error-details">{this.state.error.toString()}</div>
+            <div className={styles.errorDetails}>
+              {this.state.error.toString()}
+            </div>
           )}
         </div>
       );
@@ -158,27 +160,27 @@ export function DevPanelPreview({ onClose }) {
     // aria-modal on its backdrop. Escape (above) matches the backdrop click.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <div
-      className="dev-panel-preview-overlay"
+      className={styles.devPanelPreviewOverlay}
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
       aria-label="Panel Preview"
     >
-      <div className="dev-preview-toolbar">
+      <div className={styles.devPreviewToolbar}>
         {PANEL_KEYS.map((key) => (
           <button
             key={key}
-            className={selectedPanel === key ? 'active' : ''}
+            className={selectedPanel === key ? styles.active : undefined}
             onClick={() => setSelectedPanel(key)}
           >
             {PREVIEW_PANELS[key].label}
           </button>
         ))}
-        <button className="close-preview-btn" onClick={onClose}>
+        <button className={styles.closePreviewBtn} onClick={onClose}>
           Close Preview
         </button>
       </div>
-      <div className="dev-preview-container">{renderPanel()}</div>
+      <div className={styles.devPreviewContainer}>{renderPanel()}</div>
     </div>,
     document.body
   );

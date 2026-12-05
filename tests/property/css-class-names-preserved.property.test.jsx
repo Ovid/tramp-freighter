@@ -3,7 +3,6 @@ import { render, screen, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { Button } from '../../src/components/Button.jsx';
 import { Modal } from '../../src/components/Modal.jsx';
-import { Card } from '../../src/components/Card.jsx';
 
 /**
  * Property-based tests for CSS class name preservation.
@@ -18,29 +17,20 @@ import { Card } from '../../src/components/Card.jsx';
 /**
  * Property: Button component uses correct CSS class names
  *
- * For any button variant, it should use the expected CSS class names.
+ * Every button carries the btn base class.
  */
 describe('Property: Button CSS class names preserved', () => {
   it('should use btn base class for all buttons', () => {
     fc.assert(
-      fc.property(
-        fc.constantFrom('primary', 'secondary', 'danger'),
-        (variant) => {
-          cleanup();
+      fc.property(fc.string({ minLength: 1, maxLength: 20 }), (label) => {
+        cleanup();
 
-          render(<Button variant={variant}>Test</Button>);
+        render(<Button>{label}</Button>);
 
-          const button = screen.getByRole('button');
+        expect(screen.getByRole('button').classList.contains('btn')).toBe(true);
 
-          // Verify base class
-          expect(button.classList.contains('btn')).toBe(true);
-
-          // Verify variant class
-          expect(button.classList.contains(`btn-${variant}`)).toBe(true);
-
-          return true;
-        }
-      ),
+        return true;
+      }),
       { numRuns: 100 }
     );
   });
@@ -77,51 +67,6 @@ describe('Property: Modal CSS class names preserved', () => {
 
         return true;
       }),
-      { numRuns: 100 }
-    );
-  });
-});
-
-/**
- * Property: Card component uses correct CSS class names
- *
- * For any card, it should use the expected CSS class names.
- */
-describe('Property: Card CSS class names preserved', () => {
-  it('should use card base class', () => {
-    fc.assert(
-      fc.property(fc.string({ minLength: 1, maxLength: 100 }), (content) => {
-        cleanup();
-
-        const { container } = render(<Card>{content}</Card>);
-
-        // Verify card class
-        const card = container.querySelector('.card');
-        expect(card).not.toBeNull();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should use card-header class when title provided', () => {
-    fc.assert(
-      fc.property(
-        fc.string({ minLength: 1, maxLength: 50 }),
-        fc.string({ minLength: 1, maxLength: 100 }),
-        (title, content) => {
-          cleanup();
-
-          const { container } = render(<Card title={title}>{content}</Card>);
-
-          // Verify card-header class
-          const header = container.querySelector('.card-header');
-          expect(header).not.toBeNull();
-
-          return true;
-        }
-      ),
       { numRuns: 100 }
     );
   });

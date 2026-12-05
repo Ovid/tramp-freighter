@@ -13,10 +13,15 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import buttonStyles from '@components/styles/button.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
+import validationStyles from '@components/styles/validation.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { getSystemCondition, getSystemName } from './repairUtils';
+
+import styles from './RepairPanel.module.css';
 
 /** @typedef {import('@game/state/game-state').ShipSystem} ShipSystem */
 
@@ -106,7 +111,7 @@ export function RepairPanel({ onClose }) {
 
     if (!repairOutcome.success) {
       setValidationMessage(`Repair failed: ${repairOutcome.reason}`);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
     } else {
       setValidationMessage('');
       setValidationClass('');
@@ -125,10 +130,10 @@ export function RepairPanel({ onClose }) {
 
     if (repairOutcome.success) {
       setValidationMessage(`Free repair completed: ${repairOutcome.message}`);
-      setValidationClass('success');
+      setValidationClass(validationStyles.success);
     } else {
       setValidationMessage(`Free repair failed: ${repairOutcome.reason}`);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
     }
   };
 
@@ -139,10 +144,10 @@ export function RepairPanel({ onClose }) {
       setValidationMessage(
         `Emergency patch applied to ${getSystemName(systemType)}. +${REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days.`
       );
-      setValidationClass('warning');
+      setValidationClass(validationStyles.warning);
     } else {
       setValidationMessage(`Emergency patch failed: ${result.reason}`);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
     }
   };
 
@@ -156,11 +161,11 @@ export function RepairPanel({ onClose }) {
       setValidationMessage(
         `Cannibalized systems to patch ${getSystemName(targetType)}.`
       );
-      setValidationClass('warning');
+      setValidationClass(validationStyles.warning);
       setCannibalizeAllocation({});
     } else {
       setValidationMessage(`Cannibalization failed: ${result.reason}`);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
     }
   };
 
@@ -171,7 +176,7 @@ export function RepairPanel({ onClose }) {
       setValidationClass('');
     } else {
       setValidationMessage(repairOutcome.reason);
-      setValidationClass('error');
+      setValidationClass(validationStyles.error);
     }
   };
 
@@ -184,16 +189,16 @@ export function RepairPanel({ onClose }) {
     const currentCondition = getSystemCondition(condition, systemType);
 
     return (
-      <div className="condition-item">
-        <div className="condition-header">
-          <span className="condition-label">{label}:</span>
-          <span className="condition-value">
+      <div className={styles.conditionItem}>
+        <div className={styles.conditionHeader}>
+          <span className={styles.conditionLabel}>{label}:</span>
+          <span className={styles.conditionValue}>
             {Math.round(currentCondition)}%
           </span>
         </div>
-        <div className="condition-bar-container">
+        <div className={styles.conditionBarContainer}>
           <div
-            className={`condition-bar ${barClass}`}
+            className={`${styles.conditionBar} ${barClass}`}
             style={{ width: `${currentCondition}%` }}
           />
         </div>
@@ -210,9 +215,9 @@ export function RepairPanel({ onClose }) {
     const repairAmounts = UI_CONFIG.REPAIR_AMOUNTS;
 
     return (
-      <div className="repair-system-group">
+      <div className={styles.repairSystemGroup}>
         <h4>{label}</h4>
-        <div className="repair-buttons">
+        <div className={styles.repairButtons}>
           {repairAmounts.map((amountStr) => {
             const isFull = amountStr === 'full';
             const amount = isFull
@@ -237,7 +242,7 @@ export function RepairPanel({ onClose }) {
             return (
               <button
                 key={amountStr}
-                className="repair-btn"
+                className={styles.repairBtn}
                 onClick={() => handleRepairSystem(systemType, amountStr)}
                 disabled={disabled}
               >
@@ -265,19 +270,28 @@ export function RepairPanel({ onClose }) {
 
   if (!currentSystem) {
     return (
-      <div id="repair-panel" className="visible">
-        <button className="close-btn" onClick={onClose} aria-label="Close">
+      <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
+        <button
+          className={styles.closeBtn}
+          onClick={onClose}
+          aria-label="Close"
+        >
           ×
         </button>
         <h2>Repairs - Error</h2>
-        <div className="repair-content">
-          <div className="validation-message error">
+        <div className={styles.repairContent}>
+          <div
+            className={`${validationStyles.validationMessage} ${validationStyles.error}`}
+          >
             System data error: Unable to load repair panel. Please restart the
             game.
           </div>
         </div>
-        <div className="repair-actions">
-          <button className="station-btn secondary" onClick={onClose}>
+        <div className={styles.repairActions}>
+          <button
+            className={`${buttonStyles.stationBtn} ${buttonStyles.secondary}`}
+            onClick={onClose}
+          >
             Back to Station
           </button>
         </div>
@@ -288,8 +302,8 @@ export function RepairPanel({ onClose }) {
   const currentSystemName = currentSystem.name;
 
   return (
-    <div id="repair-panel" className="visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>
@@ -297,36 +311,36 @@ export function RepairPanel({ onClose }) {
       </h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_repair')}
-        className="scene-banner"
+        className={portraitStyles.sceneBanner}
       />
 
-      <div className="repair-content">
+      <div className={styles.repairContent}>
         {/* Ship Condition Status Section */}
-        <div className="repair-section">
+        <div className={styles.repairSection}>
           <h3>Ship Condition</h3>
-          <div className="condition-status">
-            {renderConditionItem('hull', 'Hull Integrity', 'hull-bar')}
-            {renderConditionItem('engine', 'Engine', 'engine-bar')}
+          <div className={styles.conditionStatus}>
+            {renderConditionItem('hull', 'Hull Integrity', styles.hullBar)}
+            {renderConditionItem('engine', 'Engine', styles.engineBar)}
             {renderConditionItem(
               'lifeSupport',
               'Life Support',
-              'life-support-bar'
+              styles.lifeSupportBar
             )}
           </div>
         </div>
 
         {/* Repair Options Section */}
-        <div className="repair-section">
+        <div className={styles.repairSection}>
           <h3>Repair Options</h3>
-          <div className="repair-options">
+          <div className={styles.repairOptions}>
             {renderSystemRepair('hull', 'Hull Integrity')}
             {renderSystemRepair('engine', 'Engine')}
             {renderSystemRepair('lifeSupport', 'Life Support')}
 
             {/* Repair All Option */}
-            <div className="repair-all-section">
+            <div className={styles.repairAllSection}>
               <button
-                className="repair-all-btn"
+                className={styles.repairAllBtn}
                 onClick={handleRepairAll}
                 disabled={repairAllDisabled}
               >
@@ -338,9 +352,9 @@ export function RepairPanel({ onClose }) {
 
         {/* Emergency Patch Section */}
         {patchableSystems.length > 0 && (
-          <div className="repair-section emergency-section">
+          <div className={`${styles.repairSection} ${styles.emergencySection}`}>
             <h3>Emergency Patch</h3>
-            <p className="emergency-warning">
+            <p className={styles.emergencyWarning}>
               Jury-rig repairs to minimum flight condition. Takes{' '}
               {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days per system.
               {/* The delay lowers passenger satisfaction, and their fare */}
@@ -350,7 +364,7 @@ export function RepairPanel({ onClose }) {
             {patchableSystems.map((sys) => (
               <button
                 key={sys}
-                className="repair-btn emergency-btn"
+                className={`${styles.repairBtn} ${styles.emergencyBtn}`}
                 onClick={() => handleEmergencyPatch(sys)}
               >
                 Emergency Patch {getSystemName(sys)} (+
@@ -362,9 +376,9 @@ export function RepairPanel({ onClose }) {
 
         {/* Cannibalize Section */}
         {cannibalizePlans.length > 0 && (
-          <div className="repair-section cannibalize-section">
+          <div className={styles.repairSection}>
             <h3>Cannibalize Systems</h3>
-            <p className="cannibalize-warning">
+            <p className={styles.cannibalizeWarning}>
               Sacrifice parts from other systems. 50% waste penalty (1.5x cost).
             </p>
             {cannibalizePlans.map(({ target, required, donors }) => {
@@ -381,7 +395,7 @@ export function RepairPanel({ onClose }) {
               );
 
               return (
-                <div key={target} className="cannibalize-target">
+                <div key={target} className={styles.cannibalizeTarget}>
                   <h4>
                     Repair {getSystemName(target)} ({Math.round(targetCond)}% →{' '}
                     {REPAIR_CONFIG.EMERGENCY_PATCH_TARGET}%)
@@ -392,12 +406,12 @@ export function RepairPanel({ onClose }) {
                     const currentAlloc = cannibalizeAllocation[donorSys] || 0;
 
                     return (
-                      <div key={donorSys} className="donor-row">
+                      <div key={donorSys} className={styles.donorRow}>
                         <label>
                           {getSystemName(donorSys)} ({Math.round(donorCond)}%,
                           max {maxDonation}%)
                         </label>
-                        <div className="donor-slider-group">
+                        <div className={styles.donorSliderGroup}>
                           <input
                             type="range"
                             min={0}
@@ -417,7 +431,7 @@ export function RepairPanel({ onClose }) {
                     );
                   })}
                   <button
-                    className="repair-btn cannibalize-btn"
+                    className={`${styles.repairBtn} ${styles.cannibalizeBtn}`}
                     onClick={() => handleCannibalize(target, donations)}
                     disabled={!validateCannibalize(target, donations).valid}
                   >
@@ -431,16 +445,16 @@ export function RepairPanel({ onClose }) {
 
         {/* NPC Discount Section */}
         {bestDiscount.discount > 0 && (
-          <div className="repair-section">
+          <div className={styles.repairSection}>
             <h3>NPC Discount Applied</h3>
-            <div className="discount-info">
-              <div className="discount-details">
+            <div>
+              <div>
                 <p>
                   <strong>{bestDiscount.npcName}</strong> is providing a{' '}
                   <strong>{toPercent(bestDiscount.discount)}%</strong> discount
                   on repair services.
                 </p>
-                <p className="discount-note">
+                <p>
                   <em>All repair prices shown above include this discount.</em>
                 </p>
               </div>
@@ -449,10 +463,10 @@ export function RepairPanel({ onClose }) {
         )}
 
         {/* Free Repair Section */}
-        <div className="repair-section">
+        <div className={styles.repairSection}>
           <h3>Free Repair</h3>
           {freeRepairOptions.length > 0 ? (
-            <div className="free-repair-options">
+            <div className={styles.freeRepairOptions}>
               {freeRepairOptions.map(({ npc, availability }) => {
                 const currentHull = condition.hull;
                 const maxHull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
@@ -469,31 +483,33 @@ export function RepairPanel({ onClose }) {
                     : 'Trusted';
 
                 return (
-                  <div key={npc.id} className="free-repair-option">
-                    <div className="free-repair-info">
+                  <div key={npc.id} className={styles.freeRepairOption}>
+                    <div className={styles.freeRepairInfo}>
                       <h4>
                         {npc.name} ({npc.role})
                       </h4>
-                      <div className="free-repair-details">
-                        <p className="tier-info">
+                      <div className={styles.freeRepairDetails}>
+                        <p className={styles.tierInfo}>
                           <strong>{tierName} Tier:</strong> Up to{' '}
                           {availability.maxHullPercent}% hull damage repair
                         </p>
-                        <p className="limitation-info">
+                        <p className={styles.limitationInfo}>
                           <em>Once per visit limitation</em>
                         </p>
                         {actualRepairPercent > 0 ? (
-                          <p className="repair-amount">
+                          <p className={styles.repairAmount}>
                             Will repair: <strong>{actualRepairPercent}%</strong>{' '}
                             hull damage
                           </p>
                         ) : (
-                          <p className="no-damage">No hull damage to repair</p>
+                          <p className={styles.noDamage}>
+                            No hull damage to repair
+                          </p>
                         )}
                       </div>
                     </div>
                     <button
-                      className="free-repair-btn"
+                      className={styles.freeRepairBtn}
                       onClick={() => handleFreeRepair(npc.id)}
                       disabled={actualRepairPercent <= 0}
                     >
@@ -504,26 +520,26 @@ export function RepairPanel({ onClose }) {
               })}
             </div>
           ) : (
-            <div className="free-repair-unavailable">
+            <div className={styles.freeRepairUnavailable}>
               {npcsAtSystem.length > 0 ? (
-                <div className="validation-info">
+                <div>
                   <h4>Free Repair Requirements</h4>
-                  <div className="npc-status-list">
+                  <div className={styles.npcStatusList}>
                     {npcsAtSystem.map((npc) => {
                       const availability = canGetFreeRepair(npc.id);
                       return (
-                        <div key={npc.id} className="npc-status-item">
-                          <div className="npc-info">
+                        <div key={npc.id} className={styles.npcStatusItem}>
+                          <div className={styles.npcInfo}>
                             <strong>{npc.name}</strong> ({npc.role})
                           </div>
-                          <div className="status-message">
+                          <div className={styles.statusMessage}>
                             {availability.reason || 'Requirements not met'}
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="tier-requirements">
+                  <div className={styles.tierRequirements}>
                     <p>
                       <strong>Tier Requirements:</strong>
                     </p>
@@ -540,7 +556,7 @@ export function RepairPanel({ onClose }) {
                   </div>
                 </div>
               ) : (
-                <p className="no-npcs">
+                <p className={styles.noNpcs}>
                   No NPCs available at this station for free repairs.
                 </p>
               )}
@@ -550,14 +566,20 @@ export function RepairPanel({ onClose }) {
 
         {/* Validation Message */}
         {validationMessage && (
-          <div className={`validation-message ${validationClass}`} role="alert">
+          <div
+            className={`${validationStyles.validationMessage} ${validationClass}`}
+            role="alert"
+          >
             {validationMessage}
           </div>
         )}
       </div>
 
-      <div className="repair-actions">
-        <button className="station-btn secondary" onClick={onClose}>
+      <div className={styles.repairActions}>
+        <button
+          className={`${buttonStyles.stationBtn} ${buttonStyles.secondary}`}
+          onClick={onClose}
+        >
           Back to Station
         </button>
       </div>

@@ -7,8 +7,11 @@ import {
 } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './RumorAlert.module.css';
 
 /** @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo */
 function hasIllegalCargo(cargo) {
@@ -45,10 +48,10 @@ export function RumorAlert() {
   if (!visible) return null;
 
   return (
-    <div className="rumor-alert" role="alert">
+    <div className={styles.rumorAlert} role="alert">
       <Portrait
         src={getPortraitUrl('icon', 'rumor')}
-        className="portrait-thumb"
+        className={portraitStyles.portraitThumb}
       />
       Word of your illicit cargo is spreading...
     </div>

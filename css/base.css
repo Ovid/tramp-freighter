@@ -1,12 +1,14 @@
 /* Import CSS Variables */
 @import './variables.css';
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-primary) rgba(0, 255, 136, 0.1);
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) rgba(0, 255, 136, 0.1);
+  }
 }
 
 /* Webkit (Chrome/Safari) scrollbar styling */
@@ -48,25 +50,6 @@ canvas {
   height: 100%;
 }
 
-/* Skip link — visible only on focus for keyboard navigation */
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: 0;
-  z-index: var(--z-skip-link);
-  padding: 8px 16px;
-  background: var(--bg-panel);
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-normal);
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  top: 0;
-}
-
 /* Replace default browser focus ring with game-themed outline */
 button:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -91,24 +74,4 @@ button:focus:not(:focus-visible) {
 /* Antimatter Mode - inverts all colors */
 html.antimatter {
   filter: invert(1);
-}
-
-/* Reset button defaults for encounter option buttons */
-button.combat-option,
-button.tactical-option,
-button.negotiation-option,
-button.inspection-option,
-button.moral-choice,
-button.repair-option {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  width: 100%;
-  appearance: none;
-}
-
-/* Panel Container - minimal wrapper for React panels */
-.panel-container {
-  /* No positioning or styling - panels handle their own */
-  /* This is just a semantic wrapper for React component structure */
 }

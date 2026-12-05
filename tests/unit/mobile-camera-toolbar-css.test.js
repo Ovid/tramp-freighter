@@ -5,9 +5,7 @@ import { resolve } from 'path';
 describe('Mobile camera toolbar CSS', () => {
   // Find the CSS file containing toolbar styles
   const possiblePaths = [
-    'css/panel/camera-controls.css',
-    'css/camera-controls.css',
-    'css/hud.css',
+    'src/features/navigation/MobileCameraToolbar.module.css',
   ];
   const cssPath = possiblePaths.find((p) => {
     try {

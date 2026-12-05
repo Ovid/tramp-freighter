@@ -61,7 +61,15 @@ const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
 export default [
   // 1. Global Ignores
   {
-    ignores: ['dist', 'coverage', 'node_modules', 'vendor', '.worktrees'],
+    ignores: [
+      'dist',
+      'coverage',
+      'node_modules',
+      'vendor',
+      '.worktrees',
+      // Gitignored throwaway experiments, never shipped
+      'scratch',
+    ],
   },
 
   // 2. Base Javascript Recommended Rules

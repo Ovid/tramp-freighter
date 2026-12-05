@@ -43,7 +43,7 @@ describe('NotificationContainer', () => {
       notifications: [
         { id: '1', type: 'info', message: 'Info msg', fadeOut: false },
         { id: '2', type: 'error', message: 'Error msg', fadeOut: false },
-        { id: '3', type: 'warning', message: 'Warning msg', fadeOut: false },
+        { id: '3', type: 'success', message: 'Success msg', fadeOut: false },
       ],
     });
     const { container } = render(<NotificationContainer />);
@@ -51,7 +51,7 @@ describe('NotificationContainer', () => {
     const items = container.querySelectorAll('.notification');
     expect(items[0].className).toContain('notification-info');
     expect(items[1].className).toContain('notification-error');
-    expect(items[2].className).toContain('notification-warning');
+    expect(items[2].className).toContain('notification-success');
   });
 
   it('applies fade-out class when notification.fadeOut is true', () => {

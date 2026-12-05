@@ -137,7 +137,7 @@ describe('Integration: SystemPanel accessibility', () => {
 
   it('does not steal focus from the star map canvas', () => {
     const canvas = document.createElement('div');
-    canvas.className = 'starmap-container';
+    canvas.dataset.starmap = '';
     canvas.tabIndex = 0;
     document.body.appendChild(canvas);
     canvas.focus();

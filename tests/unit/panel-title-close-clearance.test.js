@@ -7,11 +7,14 @@ import { resolve } from 'path';
 // mobile the × looked like part of the wrapped title. Trade and Repair had
 // each patched this with their own padding-right.
 describe('Panel titles keep clear of the close button', () => {
-  const variables = readFileSync(resolve('css/variables.css'), 'utf-8');
+  const variables = readFileSync(
+    resolve('src/components/styles/panel.module.css'),
+    'utf-8'
+  );
 
   it('reserves room for the × on both sides of a panel title', () => {
     const rules = [
-      ...variables.matchAll(/\.close-btn \+ h2\s*\{([^}]*)\}/g),
+      ...variables.matchAll(/\.close-btn \+ h2\)\s*\{([^}]*)\}/g),
     ].map((m) => m[1]);
     expect(
       rules.some((r) =>
@@ -24,10 +27,10 @@ describe('Panel titles keep clear of the close button', () => {
   // the base rule or the base 34px wins on phones too.
   it('widens the reserve to the 44px touch target on mobile', () => {
     const base = variables.search(
-      /\.close-btn \+ h2\s*\{[^}]*padding-inline:\s*calc/
+      /\.close-btn \+ h2\)\s*\{[^}]*padding-inline:\s*calc/
     );
     const mobile = variables.search(
-      /\.close-btn \+ h2\s*\{[^}]*padding-inline:\s*44px/
+      /\.close-btn \+ h2\)\s*\{[^}]*padding-inline:\s*44px/
     );
     expect(base).toBeGreaterThan(-1);
     expect(mobile).toBeGreaterThan(base);
@@ -38,9 +41,12 @@ describe('Panel titles keep clear of the close button', () => {
   });
 
   it('leaves no per-panel title padding that would override the shared rule', () => {
-    for (const file of ['css/panel/trade.css', 'css/panel/repair.css']) {
+    for (const file of [
+      'src/features/trade/TradePanel.module.css',
+      'src/features/repair/RepairPanel.module.css',
+    ]) {
       const css = readFileSync(resolve(file), 'utf-8');
-      const h2Rules = [...css.matchAll(/#[\w-]+ h2\s*\{([^}]*)\}/g)];
+      const h2Rules = [...css.matchAll(/[#.][\w-]+ h2\s*\{([^}]*)\}/g)];
       h2Rules.forEach((m) => expect(m[1]).not.toMatch(/padding-right/));
     }
   });

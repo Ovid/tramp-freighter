@@ -16,13 +16,19 @@ const rule = (file, selector) => {
 
 describe('sticky panel headers that bleed into the panel padding', () => {
   it('station header sticks at minus the station padding', () => {
-    const body = rule('css/hud.css', '.station-header');
+    const body = rule(
+      'src/features/station/StationMenu.module.css',
+      '.station-header'
+    );
     expect(body).toMatch(/margin:\s*-20px/);
     expect(body).toMatch(/top:\s*-20px/);
   });
 
   it('dev admin header sticks at minus the panel padding', () => {
-    const body = rule('css/panel/dev-admin.css', '.dev-admin-header');
+    const body = rule(
+      'src/features/dev-admin/DevAdminPanel.module.css',
+      '.dev-admin-header'
+    );
     expect(body).toMatch(/margin:\s*calc\(-1 \* var\(--panel-padding\)\)/);
     expect(body).toMatch(/top:\s*calc\(-1 \* var\(--panel-padding\)\)/);
   });

@@ -1,0 +1,37 @@
+/* Only the endgame screens use Button */
+.btn {
+  width: 100%;
+  max-width: 300px;
+  /* "Arrive at Delta Pavonis" wraps; a fixed height pinned it to the border */
+  min-height: 50px;
+  height: auto;
+  padding: 6px 12px;
+  background-color: var(--bg-button);
+  color: var(--color-white);
+  border: var(--button-border-width) solid var(--color-primary);
+  border-radius: var(--button-border-radius);
+  font-size: var(--font-size-xxlarge);
+  font-family: var(--font-family-mono);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 1.5rem;
+}
+
+.btn.compact {
+  width: auto;
+  min-width: var(--button-min-width);
+  padding: var(--button-padding);
+}
+
+.btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-black);
+  box-shadow: var(--shadow-glow-primary);
+  transform: scale(1.02);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}

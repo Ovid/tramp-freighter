@@ -12,8 +12,11 @@ import { useEffect, useState } from 'react';
 import { useGame } from '@context/GameContext';
 
 import { ConfirmModal } from '@components/Modal';
+import buttonStyles from '@components/styles/button.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './TitleScreen.module.css';
 
 /**
  * TitleScreen component that displays the game title and menu options.
@@ -66,35 +69,35 @@ export function TitleScreen({ onStartGame }) {
   };
 
   return (
-    <div className="title-screen">
+    <div className={styles.titleScreen}>
       <Portrait
         src={getPortraitUrl('keyart', 'title')}
-        className="title-screen-art"
+        className={styles.titleScreenArt}
       />
-      <div className="menu-content">
-        <h1 className="menu-title">Tramp Freighter Blues</h1>
-        <div className="menu-subtitle">Sol Sector Trading Simulation</div>
+      <div className={styles.menuContent}>
+        <h1 className={styles.menuTitle}>Tramp Freighter Blues</h1>
+        <div className={styles.menuSubtitle}>Sol Sector Trading Simulation</div>
 
         {loadError && (
-          <div className="menu-load-error" role="alert">
+          <div className={styles.menuLoadError} role="alert">
             Your saved game could not be loaded: {loadError}. Starting a new
             game will replace it.
           </div>
         )}
 
-        <div className="menu-buttons">
+        <div className={styles.menuButtons} data-title-menu>
           {hasSave && !loadError && (
-            <button className="menu-btn" onClick={handleContinue}>
+            <button className={buttonStyles.menuBtn} onClick={handleContinue}>
               Continue Game
             </button>
           )}
-          <button className="menu-btn" onClick={handleNewGame}>
+          <button className={buttonStyles.menuBtn} onClick={handleNewGame}>
             New Game
           </button>
         </div>
 
-        <div className="menu-footer">
-          <div className="menu-version">v{__APP_VERSION__}</div>
+        <div className={styles.menuFooter}>
+          <div className={styles.menuVersion}>v{__APP_VERSION__}</div>
         </div>
       </div>
 

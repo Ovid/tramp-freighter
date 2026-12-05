@@ -1,0 +1,568 @@
+/* The encounter panels used to share global class names, so this panel
+   showed rules merged from several of their stylesheets. Those merged
+   values are copied here, so it looks the same without them. */
+
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
+  width: var(--panel-width-large);
+  border-color: var(--color-secondary);
+}
+
+.panel h2 {
+  color: var(--color-danger);
+  text-align: center;
+  margin-bottom: var(--section-gap);
+  font-size: var(--font-size-title);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: var(--shadow-glow-danger);
+}
+
+.panel h3 {
+  color: var(--color-secondary);
+  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  padding-bottom: 5px;
+  margin-bottom: var(--grid-gap-large);
+  font-size: var(--font-size-xlarge);
+}
+
+.panel h4 {
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: var(--grid-gap-small);
+  font-size: var(--font-size-large);
+}
+
+.failure-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.failure-section {
+  background-color: var(--bg-section-secondary);
+  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border-radius: var(--section-border-radius);
+  padding: var(--section-padding);
+}
+
+.failure-status .failure-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.failure-type {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.failure-severity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.type-label {
+  font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: bold;
+}
+
+.severity-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: bold;
+}
+
+.type-value {
+  color: var(--color-white);
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.severity-value {
+  text-transform: uppercase;
+  text-shadow: 0 0 5px currentColor;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.3);
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.severity-value.minor {
+  color: var(--color-secondary);
+}
+
+.severity-value.moderate {
+  color: var(--color-danger);
+}
+
+.severity-value.serious {
+  color: var(--color-danger);
+}
+
+.severity-value.critical {
+  color: var(--color-critical);
+}
+
+.severity-value.emergency {
+  color: var(--color-critical);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.failure-description {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.4;
+  margin-top: 10px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.system-alert {
+  color: var(--color-danger);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(255, 0, 0, 0.1);
+  border: 1px solid var(--color-danger);
+  border-radius: 4px;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.status-item {
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 3px;
+}
+
+.status-label {
+  font-size: var(--font-size-normal);
+  color: #00ff88;
+  font-weight: bold;
+}
+
+.status-value {
+  font-size: var(--font-size-medium);
+  font-weight: bold;
+}
+
+.status-value.good {
+  color: #00ff88;
+}
+
+.status-value.fair {
+  color: var(--condition-fair);
+}
+
+.status-value.poor {
+  color: var(--condition-poor);
+}
+
+.status-value.critical {
+  color: var(--condition-critical);
+}
+
+.status-impact {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8em;
+  font-style: italic;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.repair-option {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  appearance: none;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--section-border-radius);
+  padding: var(--section-padding);
+  background: var(--bg-overlay);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.repair-option:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: var(--bg-overlay-dark);
+}
+
+.repair-option.selected {
+  border-color: var(--color-primary);
+  background: rgba(0, 255, 136, 0.1);
+}
+
+.repair-option.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.repair-option.disabled:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--bg-overlay);
+}
+
+.repair-option.hull-breach-info {
+  cursor: default;
+  border-color: var(--color-danger);
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.repair-option.life-support-info {
+  cursor: default;
+  border-color: var(--color-danger);
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.option-name {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
+.option-type {
+  letter-spacing: 1px;
+  color: #ffaa00;
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  background-color: rgba(255, 170, 0, 0.2);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.option-description {
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 10px;
+  font-size: var(--font-size-medium);
+}
+
+.option-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  margin-bottom: 12px;
+  padding: 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.probability-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background-color: rgba(255, 170, 0, 0.1);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.cost-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.delay-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.guaranteed-success {
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prob-label {
+  font-weight: bold;
+  color: #ffffff;
+  font-size: var(--font-size-normal);
+}
+
+.cost-label {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
+.delay-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.prob-value {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-medium);
+}
+
+.prob-value.guaranteed {
+  color: #00ff88;
+}
+
+.cost-value {
+  color: #ffffff;
+  font-size: var(--font-size-xxlarge);
+  font-weight: bold;
+}
+
+.delay-value {
+  color: var(--color-danger);
+  font-weight: bold;
+}
+
+.insufficient-funds {
+  padding: 6px;
+  background-color: rgba(255, 0, 0, 0.2);
+  border-radius: 3px;
+  text-align: center;
+  margin-top: 5px;
+}
+
+.error-text {
+  font-size: var(--font-size-normal);
+  color: var(--color-critical);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.option-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.outcome {
+  flex-direction: column;
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  font-size: var(--font-size-normal);
+  border: 1px solid;
+}
+
+.outcome.success {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid var(--color-primary);
+  background-color: rgba(0, 255, 136, 0.1);
+  border-color: #00ff88;
+}
+
+.outcome.failure {
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid var(--color-danger);
+  background-color: rgba(255, 107, 107, 0.1);
+  border-color: #ff6b6b;
+}
+
+.outcome.guaranteed {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid var(--color-primary);
+  background-color: rgba(255, 170, 0, 0.1);
+  border-color: #ffaa00;
+}
+
+.outcome.damage {
+  background: rgba(255, 107, 107, 0.15);
+  border: 1px solid var(--color-danger);
+}
+
+.outcome.warning {
+  background: rgba(255, 170, 0, 0.1);
+  border: 1px solid var(--color-secondary);
+}
+
+.outcome.critical {
+  background: rgba(255, 0, 0, 0.15);
+  border: 1px solid var(--color-critical);
+}
+
+.outcome-label {
+  font-size: var(--font-size-normal);
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: bold;
+  min-width: 70px;
+}
+
+.outcome-text {
+  font-size: var(--font-size-medium);
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.3;
+}
+
+.failure-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--grid-gap-large);
+  margin-top: var(--section-gap);
+  padding-top: var(--section-gap);
+  border-top: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+}
+
+.failure-btn {
+  padding: var(--button-padding);
+  border: var(--button-border-width) solid;
+  border-radius: var(--button-border-radius);
+  background: transparent;
+  color: var(--color-white);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-large);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  min-width: var(--button-min-width);
+}
+
+.failure-btn.primary {
+  background-color: var(--color-primary);
+  color: var(--color-black);
+  border-color: var(--color-primary);
+}
+
+.failure-btn.primary:hover:not(:disabled) {
+  background-color: #00cc6a;
+  border-color: #00cc6a;
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.failure-btn.primary:disabled {
+  background-color: #666666;
+  color: #999999;
+  border-color: #666666;
+  cursor: not-allowed;
+}
+
+.failure-btn.secondary {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+.failure-btn.secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: #cccccc;
+}
+
+.selection-prompt {
+  font-size: var(--font-size-large);
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+  text-align: center;
+  padding: 10px;
+}
+
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  color: var(--color-danger);
+}
+
+.close-btn:hover {
+  color: var(--color-white);
+}
+
+.ship-status {
+  background-color: rgba(0, 255, 136, 0.05);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+.repair-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+@media (max-width: 900px) {
+  .panel {
+    width: 90vw;
+    max-width: 700px;
+  }
+
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .option-header {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .option-type {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Undo the 900px cap so the full-screen size holds */
+  .panel {
+    width: 100%;
+    max-width: none;
+  }
+
+  .failure-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .failure-btn {
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .probability-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

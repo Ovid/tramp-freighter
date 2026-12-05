@@ -1,0 +1,212 @@
+/* Panel-specific overrides only — base from .panel-base */
+.panel {
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
+  width: var(--panel-width-medium);
+  border-color: var(--border-primary);
+}
+
+.panel h2 {
+  margin-bottom: var(--section-gap);
+  color: var(--color-primary);
+  font-size: var(--font-size-title);
+  text-align: center;
+}
+
+.panel h3 {
+  margin-bottom: var(--grid-gap-medium);
+  color: var(--color-primary);
+  font-size: var(--font-size-xlarge);
+  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  padding-bottom: var(--grid-gap-small);
+}
+
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  color: var(--color-primary);
+}
+
+.close-btn:hover {
+  color: var(--color-white);
+}
+
+.cargo-manifest-content {
+  margin-bottom: 20px;
+}
+
+.cargo-manifest-section {
+  margin-bottom: 20px;
+}
+
+/* This line used to pick up Trade's capacity rules as well, which won on
+   equal specificity. These are the merged values, so it looks the same. */
+.cargo-capacity-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 3px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: var(--font-size-large);
+  color: #cccccc;
+}
+
+.cargo-capacity-display .capacity-label {
+  color: #00ff88;
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.cargo-capacity-display .capacity-units {
+  color: #aaaaaa;
+  margin-left: 4px;
+}
+
+.cargo-manifest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cargo-manifest-empty {
+  text-align: center;
+  color: #666666;
+  padding: 30px;
+  font-style: italic;
+}
+
+.cargo-manifest-item {
+  background: rgba(0, 40, 80, 0.6);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 4px;
+  padding: 15px;
+}
+
+.cargo-manifest-name {
+  color: #00ff88;
+  font-size: var(--font-size-xlarge);
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.passenger-thumb {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
+  vertical-align: middle;
+}
+
+.cargo-manifest-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cargo-manifest-detail {
+  display: flex;
+  justify-content: space-between;
+  color: #cccccc;
+  font-size: var(--font-size-large);
+}
+
+.cargo-manifest-detail .detail-label {
+  color: #aaaaaa;
+}
+
+.cargo-manifest-detail .detail-value {
+  color: #00ccff;
+  font-weight: bold;
+}
+
+.cargo-manifest-value .detail-value {
+  color: #00ff88;
+  font-size: var(--font-size-large);
+}
+
+.cargo-manifest-total {
+  background: rgba(0, 40, 80, 0.8);
+  border: 2px solid rgba(0, 255, 136, 0.5);
+  border-radius: 4px;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cargo-manifest-total .total-label {
+  color: #00ff88;
+  font-size: var(--font-size-xlarge);
+  font-weight: bold;
+}
+
+.cargo-manifest-total .total-value {
+  color: #00ff88;
+  font-size: var(--font-size-xxlarge);
+  font-weight: bold;
+}
+
+.action-btn {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--bg-button);
+  color: #00ff88;
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+  font-size: var(--font-size-large);
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:hover:not(:disabled) {
+  background-color: #00ff88;
+  color: #000000;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn.secondary {
+  background-color: transparent;
+  border-color: rgba(0, 255, 136, 0.5);
+}
+
+.action-btn.secondary:hover:not(:disabled) {
+  background-color: rgba(0, 255, 136, 0.2);
+  color: #ffffff;
+}
+
+.cargo-manifest-item .action-btn {
+  width: auto;
+  padding: 4px 12px;
+}
+
+.cargo-manifest-item .jettison-btn {
+  margin-top: 10px;
+}
+
+.jettison-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: #cccccc;
+}
+
+.jettison-confirm input {
+  width: 5em;
+  margin-left: 6px;
+  padding: 4px;
+  background: var(--bg-button);
+  color: #00ff88;
+  border: 1px solid rgba(0, 255, 136, 0.5);
+  font-family: 'Courier New', monospace;
+}
+
+.jettison-confirm [role='alert'] {
+  flex-basis: 100%;
+  color: #ff6666;
+}

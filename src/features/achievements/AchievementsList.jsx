@@ -7,6 +7,8 @@ import { useGameEvent } from '@hooks/useGameEvent.js';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+import styles from './AchievementsList.module.css';
+
 /** @type {Record<string, string>} */
 const CATEGORY_DISPLAY_NAMES = {
   exploration: 'Exploration',
@@ -27,7 +29,7 @@ export function AchievementsList() {
   const progress = game.getAchievementProgress();
 
   return (
-    <div className="achievements-list">
+    <div>
       {ACHIEVEMENT_CATEGORIES.map((category) => {
         const categoryAchievements = progress
           .filter((a) => a.category === category)
@@ -39,11 +41,11 @@ export function AchievementsList() {
         );
 
         return (
-          <div className="achievement-category" key={category}>
-            <h3 className="achievement-category-title">
+          <div className={styles.achievementCategory} key={category}>
+            <h3 className={styles.achievementCategoryTitle}>
               <Portrait
                 src={getPortraitUrl('badge', category)}
-                className={`portrait-thumb badge badge-tier-${topTier}`}
+                className={`${styles.badge} ${styles[`badge-tier-${topTier}`]}`}
               />
               {CATEGORY_DISPLAY_NAMES[category]}
             </h3>
@@ -53,24 +55,24 @@ export function AchievementsList() {
                 toPercent(achievement.current / achievement.target)
               );
               return (
-                <div className="achievement-item" key={achievement.id}>
-                  <div className="achievement-header">
+                <div className={styles.achievementItem} key={achievement.id}>
+                  <div className={styles.achievementHeader}>
                     <span
-                      className={`achievement-name ${achievement.unlocked ? 'unlocked' : ''}`}
+                      className={`${styles.achievementName}${achievement.unlocked ? ` ${styles.unlocked}` : ''}`}
                     >
                       {achievement.unlocked ? '\u2713 ' : ''}
                       {achievement.name}
                     </span>
-                    <span className="achievement-progress-text">
+                    <span className={styles.achievementProgressText}>
                       {achievement.current.toLocaleString()}/
                       {achievement.target.toLocaleString()}
                     </span>
                   </div>
-                  <div className="achievement-description">
+                  <div className={styles.achievementDescription}>
                     {achievement.description}
                   </div>
                   <div
-                    className="achievement-progress-bar"
+                    className={styles.achievementProgressBar}
                     role="progressbar"
                     aria-label={achievement.name}
                     aria-valuenow={achievement.current}
@@ -78,7 +80,7 @@ export function AchievementsList() {
                     aria-valuemax={achievement.target}
                   >
                     <div
-                      className={`achievement-progress-fill ${achievement.unlocked ? 'complete' : ''}`}
+                      className={`${styles.achievementProgressFill}${achievement.unlocked ? ` ${styles.complete}` : ''}`}
                       style={{ width: `${percent}%` }}
                     />
                   </div>

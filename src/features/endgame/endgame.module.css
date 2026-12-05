@@ -1,0 +1,56 @@
+/* The look the endgame screens share */
+
+.endgame-panel {
+  max-width: var(--panel-width-small);
+  text-align: center;
+  padding: 40px;
+  background-color: var(--bg-panel);
+  border: var(--panel-border-width) solid var(--color-primary);
+  border-radius: var(--panel-border-radius);
+  font-family: var(--font-family-mono);
+}
+
+.endgame-panel h2 {
+  color: var(--color-primary);
+  font-size: 28px;
+  margin-bottom: var(--section-gap);
+  font-family: var(--font-family-mono);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+}
+
+.endgame-panel p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--font-size-large);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+/* A portrait inside the panel: Portrait's own class plus centring */
+.endgame-portrait {
+  composes: portrait from '../../components/styles/portrait.module.css';
+}
+
+/* Centred above the text, to match the panel's centred layout */
+.endgame-panel .endgame-portrait {
+  display: block;
+  margin: 0 auto var(--section-gap);
+}
+
+/* Aspect ratios reserve space so lazy loading doesn't shift the text. Also
+   the colony banner, whose square art crops to 16:9. */
+.endgame-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: var(--section-gap);
+  border: 1px solid var(--color-primary);
+}
+
+/* The colony's sun and moon sit near the top of the square art, which a
+   centred crop would cut off */
+.colony-banner {
+  object-position: 50% 10%;
+}

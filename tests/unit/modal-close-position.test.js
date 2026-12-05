@@ -5,7 +5,14 @@ import { resolve } from 'path';
 // Every other panel pins its × to the top-right corner (.close-btn). The
 // shared Modal rendered its × as a flex row of its own under the title.
 describe('Modal close button placement', () => {
-  const css = readFileSync(resolve('css/modals.css'), 'utf-8');
+  // The dialog rule is shared with other dialogs; the × and header are the
+  // Modal component's own
+  const css = [
+    'src/components/styles/modal.module.css',
+    'src/components/Modal.module.css',
+  ]
+    .map((f) => readFileSync(resolve(f), 'utf-8'))
+    .join('\n');
   const rule = (selector) => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const match = css.match(new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`));
@@ -13,7 +20,7 @@ describe('Modal close button placement', () => {
   };
 
   it('pins the × to the dialog top-right like .close-btn', () => {
-    expect(rule('.modal-dialog')).toMatch(/position:\s*relative/);
+    expect(rule(':where(.modal-dialog)')).toMatch(/position:\s*relative/);
     const close = rule('.modal-close');
     expect(close).toMatch(/position:\s*absolute/);
     expect(close).toMatch(/top:\s*var\(--close-button-top\)/);

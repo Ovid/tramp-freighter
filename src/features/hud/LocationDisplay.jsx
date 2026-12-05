@@ -3,6 +3,8 @@ import { STAR_DATA } from '@game/data/star-data';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import hudStyles from '@components/styles/hud-section.module.css';
+
 /**
  * LocationDisplay component displays current system and distance from Sol.
  *
@@ -27,16 +29,16 @@ export function LocationDisplay() {
   const distance = calculateDistanceFromSol(system);
 
   return (
-    <div className="hud-section hud-location">
-      <div className="hud-row">
-        <span className="hud-label">System:</span>
-        <span id="hud-system" className="hud-value">
+    <div className={hudStyles.hudSection}>
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>System:</span>
+        <span id="hud-system" className={hudStyles.hudValue}>
           {system.name}
         </span>
       </div>
-      <div className="hud-row">
-        <span className="hud-label">Distance from Sol:</span>
-        <span id="hud-distance" className="hud-value">
+      <div className={hudStyles.hudRow}>
+        <span className={hudStyles.hudLabel}>Distance from Sol:</span>
+        <span id="hud-distance" className={hudStyles.hudValue}>
           {distance.toFixed(1)} LY
         </span>
       </div>

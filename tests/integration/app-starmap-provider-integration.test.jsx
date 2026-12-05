@@ -80,7 +80,7 @@ describe('Integration: App StarmapProvider Integration', () => {
     // App should render without errors
     // The StarmapProvider should be available to all components within the game UI
     // This test verifies that the context hierarchy is correct
-    expect(document.querySelector('.app-container')).toBeInTheDocument();
+    expect(screen.getByText(/Tramp Freighter Blues/i)).toBeInTheDocument();
   });
 
   it('should not provide StarmapProvider context during title screen', () => {

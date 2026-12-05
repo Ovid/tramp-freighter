@@ -6,8 +6,12 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Modal } from '@components/Modal';
+import modalStyles from '@components/styles/modal.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './MissionCompleteNotifier.module.css';
 
 const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
 // Differs from every missions value, so the first render reads the set
@@ -82,16 +86,18 @@ export function MissionCompleteNotifier() {
       title="Job Complete!"
       showCloseButton={false}
     >
-      <div className="mission-complete-body">
-        <p className="mission-complete-title">{current.title}</p>
+      <div>
+        <p>{current.title}</p>
         {current.type === 'passenger' && current.passenger && (
-          <div className="passenger-delivery-info portrait-row">
+          <div
+            className={`${styles.passengerDeliveryInfo} ${portraitStyles.portraitRow}`}
+          >
             <Portrait
               src={getPortraitUrl(
                 'narrative',
                 `passenger_${current.passenger.type}`
               )}
-              className="portrait-thumb"
+              className={portraitStyles.portraitThumb}
             />
             <div>
               <p>{current.passenger.name} disembarks.</p>
@@ -103,7 +109,7 @@ export function MissionCompleteNotifier() {
           </div>
         )}
         {current.coleRepReward !== undefined && current.coleRepReward > 0 && (
-          <div className="mission-complete-rewards">
+          <div>
             <h4>Rewards:</h4>
             <div>{`Unpaid. Cole rep +${current.coleRepReward}`}</div>
           </div>
@@ -114,12 +120,12 @@ export function MissionCompleteNotifier() {
             const { withheld, playerReceives } =
               calculateTradeWithholding(gross);
             return (
-              <div className="mission-complete-rewards">
+              <div>
                 <h4>Rewards:</h4>
                 <div>{formatCredits(gross)}</div>
                 {withheld > 0 && (
                   <>
-                    <div className="withholding-line">
+                    <div>
                       Cole&apos;s cut: -{formatCredits(withheld)} (does not
                       reduce your debt)
                     </div>
@@ -130,11 +136,11 @@ export function MissionCompleteNotifier() {
             );
           })()}
       </div>
-      <div className="modal-actions">
-        <button className="modal-cancel" onClick={handleDismiss}>
+      <div className={modalStyles.modalActions}>
+        <button className={modalStyles.modalCancel} onClick={handleDismiss}>
           Later
         </button>
-        <button className="modal-confirm" onClick={handleComplete}>
+        <button className={modalStyles.modalConfirm} onClick={handleComplete}>
           Claim Reward
         </button>
       </div>

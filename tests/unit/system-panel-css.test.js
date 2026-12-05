@@ -2,7 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-const css = readFileSync(resolve('css/panel/system-panel.css'), 'utf-8');
+const css = readFileSync(
+  resolve('src/features/navigation/SystemPanel.module.css'),
+  'utf-8'
+);
 
 function rule(selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -12,7 +15,7 @@ function rule(selector) {
 
 describe('System panel CSS accessibility', () => {
   it('close button is a 44px target on every screen size', () => {
-    const close = rule('.system-panel .close-btn');
+    const close = rule('.close-btn');
     expect(close).toMatch(/min-width:\s*44px/);
     expect(close).toMatch(/min-height:\s*44px/);
   });

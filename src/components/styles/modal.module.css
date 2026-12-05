@@ -1,0 +1,121 @@
+/* Shared modal looks. Zero specificity (:where) so a component's own
+   module always overrides them: Vite emits a composes: dependency after the
+   module that composes it, so source order can't be relied on. */
+
+:where(.modal-overlay) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+}
+
+:where(.modal-dialog) {
+  position: relative;
+  background-color: #1a1a1a;
+  border: 2px solid var(--border-primary);
+  border-radius: var(--panel-border-radius);
+  padding: 30px;
+  max-width: var(--modal-max-width, 500px);
+  min-width: var(--modal-min-width, 400px);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-glow-primary);
+}
+
+:where(.modal-content) {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  min-height: 0;
+}
+
+:where(.modal-title) {
+  color: var(--color-primary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-title);
+  font-weight: bold;
+  margin: 0 0 10px 0;
+  text-align: center;
+}
+
+:where(.modal-actions) {
+  display: flex;
+  gap: var(--section-padding);
+  justify-content: center;
+  margin-top: var(--section-padding);
+}
+
+:where(.modal-cancel),
+:where(.modal-confirm) {
+  flex: 1;
+  padding: var(--button-padding);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-large);
+  font-weight: bold;
+  border: var(--button-border-width) solid var(--border-primary);
+  border-radius: var(--button-border-radius);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  min-width: 120px;
+}
+
+:where(.modal-cancel) {
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+:where(.modal-cancel):hover {
+  background-color: rgba(0, 255, 136, 0.1);
+}
+
+:where(.modal-cancel):focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:where(.modal-confirm) {
+  background-color: var(--color-primary);
+  color: var(--color-black);
+}
+
+:where(.modal-confirm):hover {
+  background-color: #00dd77;
+  border-color: #00dd77;
+}
+
+/* After :hover so a disabled button doesn't light up under the cursor */
+:where(.modal-confirm):disabled {
+  background-color: var(--color-primary);
+  border-color: var(--border-primary);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:where(.modal-confirm):focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
+@media (max-width: 600px) {
+  :where(.modal-dialog) {
+    padding: 16px;
+    width: 100%;
+  }
+
+  :where(.modal-actions) {
+    flex-direction: column;
+  }
+
+  :where(.modal-actions button) {
+    width: 100%;
+    min-height: 44px;
+  }
+}

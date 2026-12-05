@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { aliases, define } from './shared-config.js';
+import { aliases, css, define } from './shared-config.js';
 
 // https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react()],
   define,
+  css,
   resolve: {
     alias: aliases,
   },
@@ -31,16 +32,6 @@ export default defineConfig({
           three: ['three'],
         },
       },
-    },
-  },
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: './tests/setup.js',
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
-      exclude: ['node_modules/', 'tests/', '*.config.js'],
     },
   },
 });

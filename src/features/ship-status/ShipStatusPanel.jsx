@@ -3,13 +3,17 @@ import { EVENT_NAMES } from '@game/constants.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import conditionBarStyles from '@components/styles/condition-bar.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+
+import styles from './ShipStatusPanel.module.css';
 
 /** @param {import('@game/state/game-state').ShipEffects|undefined} effects */
 const renderEffects = (effects) =>
   formatShipEffects(effects).map((line) => (
-    <div className="quirk-effect" key={line}>
+    <div className={styles.quirkEffect} key={line}>
       {line}
     </div>
   ));
@@ -41,16 +45,19 @@ export function ShipStatusPanel({ onClose }) {
    *
    * @param {string} label - Condition label (Hull, Engine, Life Support)
    * @param {number} value - Condition value (0-100)
-   * @param {string} systemClass
+   * @param {string} fillClass
    * @returns {JSX.Element} Condition bar element
    */
-  const renderConditionBar = (label, value, systemClass) => {
+  const renderConditionBar = (label, value, fillClass) => {
     return (
-      <div className="ship-status-condition-item" key={label}>
-        <div className="info-label">{label}</div>
-        <div className={`condition-bar ${systemClass}`}>
-          <div className="condition-fill" style={{ width: `${value}%` }}>
-            <span className="condition-value">{value.toFixed(0)}%</span>
+      <div className={styles.shipStatusConditionItem} key={label}>
+        <div className={styles.infoLabel}>{label}</div>
+        <div className={styles.conditionBar}>
+          <div
+            className={`${styles.conditionFill} ${fillClass}`}
+            style={{ width: `${value}%` }}
+          >
+            <span className={styles.conditionValue}>{value.toFixed(0)}%</span>
           </div>
         </div>
       </div>
@@ -71,17 +78,17 @@ export function ShipStatusPanel({ onClose }) {
     }
 
     return (
-      <div className="quirk-item" key={quirkId}>
-        <div className="quirk-header">
+      <div className={styles.quirkItem} key={quirkId}>
+        <div className={styles.quirkHeader}>
           <Portrait
             src={getPortraitUrl('icon', `quirk_${quirkId}`)}
-            className="portrait-thumb"
+            className={styles.quirkPortrait}
           />
-          <span className="quirk-name">{quirk.name}</span>
+          <span className={styles.quirkName}>{quirk.name}</span>
         </div>
-        <div className="quirk-description">{quirk.description}</div>
+        <div className={styles.quirkDescription}>{quirk.description}</div>
         {renderEffects(quirk.effects)}
-        <div className="quirk-flavor">{quirk.flavor}</div>
+        <div className={styles.quirkFlavor}>{quirk.flavor}</div>
       </div>
     );
   };
@@ -100,56 +107,64 @@ export function ShipStatusPanel({ onClose }) {
     }
 
     return (
-      <div className="quirk-item" key={upgradeId}>
-        <div className="quirk-header">
+      <div className={styles.quirkItem} key={upgradeId}>
+        <div className={styles.quirkHeader}>
           <Portrait
             src={getPortraitUrl('icon', `upgrade_${upgradeId}`)}
-            className="portrait-thumb"
+            className={styles.quirkPortrait}
           />
-          <span className="quirk-name">{upgrade.name}</span>
+          <span className={styles.quirkName}>{upgrade.name}</span>
         </div>
-        <div className="quirk-description">{upgrade.description}</div>
+        <div className={styles.quirkDescription}>{upgrade.description}</div>
         {renderEffects(upgrade.effects)}
         {upgrade.tradeoff && (
-          <div className="quirk-flavor">Tradeoff: {upgrade.tradeoff}</div>
+          <div className={styles.quirkFlavor}>Tradeoff: {upgrade.tradeoff}</div>
         )}
       </div>
     );
   };
 
   return (
-    <div id="ship-status-panel" className="ship-status-panel visible">
-      <button className="close-btn" onClick={onClose} aria-label="Close">
+    <div id="ship-status-panel" className={`${styles.panel} ${styles.visible}`}>
+      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         ×
       </button>
       <h2>
         <Portrait
           src={getPortraitUrl('ship', 'tanaka_mk3')}
-          className="portrait-thumb"
+          className={portraitStyles.portraitThumb}
         />
         SHIP STATUS — {shipName}
       </h2>
 
       {/* Ship Condition Section */}
-      <div className="ship-status-section">
+      <div className={styles.shipStatusSection}>
         <h3>Condition</h3>
-        <div className="ship-status-conditions">
-          {renderConditionBar('Hull', shipCondition.hull, 'hull')}
-          {renderConditionBar('Engine', shipCondition.engine, 'engine')}
+        <div className={styles.shipStatusConditions}>
+          {renderConditionBar(
+            'Hull',
+            shipCondition.hull,
+            conditionBarStyles.hullBar
+          )}
+          {renderConditionBar(
+            'Engine',
+            shipCondition.engine,
+            conditionBarStyles.engineBar
+          )}
           {renderConditionBar(
             'Life Support',
             shipCondition.lifeSupport,
-            'life-support'
+            conditionBarStyles.lifeSupportBar
           )}
         </div>
       </div>
 
       {/* Upgrades Section */}
-      <div className="ship-status-section">
+      <div className={styles.shipStatusSection}>
         <h3>Upgrades</h3>
-        <div className="ship-quirks-list">
+        <div className={styles.shipQuirksList}>
           {upgrades.length === 0 ? (
-            <div className="ship-quirks-empty">No upgrades installed</div>
+            <div className={styles.shipQuirksEmpty}>No upgrades installed</div>
           ) : (
             upgrades.map((upgradeId) => renderUpgrade(upgradeId))
           )}
@@ -157,11 +172,11 @@ export function ShipStatusPanel({ onClose }) {
       </div>
 
       {/* Quirks Section */}
-      <div className="ship-status-section">
+      <div className={styles.shipStatusSection}>
         <h3>Ship Quirks</h3>
-        <div className="ship-quirks-list">
+        <div className={styles.shipQuirksList}>
           {quirks.length === 0 ? (
-            <div className="ship-quirks-empty">No quirks</div>
+            <div className={styles.shipQuirksEmpty}>No quirks</div>
           ) : (
             quirks.map((quirkId) => renderQuirk(quirkId))
           )}

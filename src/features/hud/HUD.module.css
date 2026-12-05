@@ -1,0 +1,17 @@
+.hud {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  /* Room for "Distance from Sol:" beside a two-digit distance */
+  width: var(--hud-width, 320px);
+  /* Stop above the camera settings gear in the bottom-left corner */
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background-color: var(--bg-overlay-darker);
+  border: var(--panel-border-width) solid var(--border-primary);
+  border-radius: var(--panel-border-radius);
+  padding: var(--section-padding);
+  font-family: var(--font-family-mono);
+  color: var(--color-primary);
+  z-index: var(--z-hud);
+}

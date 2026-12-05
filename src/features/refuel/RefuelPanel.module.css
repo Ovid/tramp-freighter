@@ -1,0 +1,171 @@
+/* Refuel Panel Styling */
+.panel {
+  composes: fullscreen-mobile from '../../components/styles/panel.module.css';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--panel-width-small);
+  padding: var(--panel-padding);
+  background-color: var(--bg-panel);
+  border: var(--panel-border-width) solid var(--border-primary);
+  border-radius: var(--panel-border-radius);
+  color: var(--color-white);
+  font-size: var(--font-size-large);
+  display: none;
+  z-index: var(--z-panel);
+}
+
+/* Not composed from panel-base, so this panel owns its visibility */
+.panel.visible {
+  display: block;
+}
+
+.panel h2 {
+  margin-bottom: var(--section-gap);
+  color: var(--color-primary);
+  font-size: var(--font-size-title);
+  text-align: center;
+}
+
+.panel h3 {
+  margin-bottom: var(--grid-gap-medium);
+  color: var(--color-primary);
+  font-size: var(--font-size-xlarge);
+  border-bottom: var(--section-border-width) solid rgba(0, 255, 136, 0.3);
+  padding-bottom: 5px;
+}
+
+.close-btn {
+  composes: close-btn from '../../components/styles/panel.module.css';
+  color: var(--color-primary);
+}
+
+.close-btn:hover {
+  color: var(--color-white);
+}
+
+.refuel-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  margin-bottom: var(--section-gap);
+}
+
+.refuel-section {
+  background-color: var(--bg-section-primary);
+  border: var(--section-border-width) solid rgba(0, 255, 136, 0.2);
+  border-radius: var(--section-border-radius);
+  padding: var(--section-padding);
+}
+
+.refuel-status .info-row {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--grid-gap-small) 0;
+}
+
+.refuel-status .label {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.refuel-status .value {
+  color: var(--color-white);
+}
+
+.refuel-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.refuel-input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.refuel-input-group label {
+  color: #00ff88;
+  font-weight: bold;
+  min-width: 100px;
+}
+
+.refuel-input-group input {
+  flex: 1;
+  padding: 8px;
+  background-color: rgba(0, 0, 0, 0.5);
+  border: 1px solid #00ff88;
+  border-radius: 3px;
+  color: #ffffff;
+  font-family: 'Courier New', monospace;
+  font-size: var(--font-size-large);
+}
+
+.refuel-input-group input:focus {
+  outline: 2px solid transparent;
+  border-color: #ffffff;
+}
+
+.refuel-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.refuel-preset-btn {
+  flex: 1;
+  padding: 10px;
+  background-color: var(--bg-button);
+  color: #00ff88;
+  border: 1px solid #00ff88;
+  border-radius: 3px;
+  font-size: var(--font-size-large);
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.refuel-preset-btn:hover {
+  background-color: #00ff88;
+  color: #000000;
+}
+
+.refuel-preset-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.refuel-cost-display {
+  background-color: rgba(0, 255, 136, 0.1);
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+  padding: 15px;
+}
+
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cost-label {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: var(--font-size-xlarge);
+}
+
+.cost-value {
+  color: #ffffff;
+  font-size: var(--font-size-xxlarge);
+  font-weight: bold;
+}
+
+.refuel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 255, 136, 0.3);
+}

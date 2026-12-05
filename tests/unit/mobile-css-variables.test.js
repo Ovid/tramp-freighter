@@ -4,30 +4,40 @@ import { resolve } from 'path';
 
 describe('CSS variable extraction for mobile', () => {
   it('HUD width should use var(--hud-width, 320px)', () => {
-    const css = readFileSync(resolve('css/hud.css'), 'utf-8');
-    expect(css).toMatch(
-      /#game-hud\s*\{[^}]*width:\s*var\(--hud-width,\s*320px\)/s
+    const css = readFileSync(
+      resolve('src/features/hud/HUD.module.css'),
+      'utf-8'
     );
+    expect(css).toMatch(/\.hud\s*\{[^}]*width:\s*var\(--hud-width,\s*320px\)/s);
   });
 
   it('station interface width should use var(--station-width, 400px)', () => {
-    const css = readFileSync(resolve('css/hud.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/features/station/StationMenu.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(
-      /#station-interface\s*\{[^}]*width:\s*var\(--station-width,\s*400px\)/s
+      /\.station-interface\s*\{[^}]*width:\s*var\(--station-width,\s*400px\)/s
     );
   });
 
   it('modal dialog should use variable for min-width', () => {
-    const css = readFileSync(resolve('css/modals.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/components/styles/modal.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(
-      /\.modal-dialog\s*\{[^}]*min-width:\s*var\(--modal-min-width,\s*400px\)/s
+      /:where\(\.modal-dialog\)\s*\{[^}]*min-width:\s*var\(--modal-min-width,\s*400px\)/s
     );
   });
 
   it('modal dialog should use variable for max-width', () => {
-    const css = readFileSync(resolve('css/modals.css'), 'utf-8');
+    const css = readFileSync(
+      resolve('src/components/styles/modal.module.css'),
+      'utf-8'
+    );
     expect(css).toMatch(
-      /\.modal-dialog\s*\{[^}]*max-width:\s*var\(--modal-max-width,\s*500px\)/s
+      /:where\(\.modal-dialog\)\s*\{[^}]*max-width:\s*var\(--modal-max-width,\s*500px\)/s
     );
   });
 

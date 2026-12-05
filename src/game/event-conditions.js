@@ -71,7 +71,10 @@ export function evaluateCondition(condition, gameState, context = {}) {
 
     case CONDITION_TYPES.HAS_WEALTHY_PASSENGER:
       return gameState.missions.active.some(
-        (m) => m.type === 'passenger' && m.passenger?.type === 'wealthy'
+        (m) =>
+          m.type === 'passenger' &&
+          m.passenger?.type === 'wealthy' &&
+          m.passenger.satisfaction >= (condition.value ?? 0)
       );
 
     case CONDITION_TYPES.HAS_FAMILY_PASSENGER:

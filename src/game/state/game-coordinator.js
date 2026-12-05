@@ -809,10 +809,6 @@ export class GameCoordinator {
     try {
       this._registerEventEngine();
 
-      // Catch up achievements that already meet thresholds (e.g. saves from
-      // before the achievements system, or new achievements added in updates).
-      this.achievementsManager.checkAchievements();
-
       emitted = true;
       this._emitAllStateEvents(restoredState);
     } catch (error) {
@@ -1367,10 +1363,30 @@ export class GameCoordinator {
   }
 
   getTanakaMissionDisplay() {
-    if (!this.isTanakaQuestActive()) return null;
     const questState = this.questManager.getQuestState('tanaka');
     const questDef = this.questManager.getQuestDefinition('tanaka');
     if (!questState || !questDef) return null;
+    const tanakaSystem = this.starData?.find(
+      (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
+    );
+
+    // The quest stops taking a job slot once Stage 5 is claimed, but the
+    // player still has to go back to Tanaka to start the run.
+    if (
+      (questState.data._rewardsClaimedStage || 0) >=
+        ENDGAME_CONFIG.VICTORY_STAGE - 1 &&
+      !this.state?.meta?.victory
+    ) {
+      return {
+        title: 'Tanaka: Pavonis Run',
+        progress: tanakaSystem
+          ? `Talk to Tanaka at ${tanakaSystem.name}`
+          : null,
+        stage: questState.stage,
+      };
+    }
+
+    if (!this.isTanakaQuestActive()) return null;
 
     const stageDef = questDef.stages.find((s) => s.stage === questState.stage);
     const stageName = stageDef ? stageDef.name : 'Unknown';
@@ -1384,9 +1400,6 @@ export class GameCoordinator {
       const [blocker] = this.questManager.hasClaimedStageRewards('tanaka')
         ? this.questManager.getUnmetRequirements('tanaka', nextStage)
         : [];
-      const tanakaSystem = this.starData?.find(
-        (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
-      );
       if (blocker) {
         // getUnmetRequirements names blockers only for a stage that exists
         const nextStageDef = questDef.stages.find((s) => s.stage === nextStage);

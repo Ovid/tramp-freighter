@@ -1,0 +1,101 @@
+.achievement-category {
+  margin-bottom: 15px;
+}
+
+.achievement-category-title {
+  display: flex;
+  align-items: center;
+  color: var(--color-primary);
+  font-size: var(--font-size-large);
+  font-family: var(--font-family-mono);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.achievement-item {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.achievement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.achievement-name {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-normal);
+  color: #ffffff;
+}
+
+.achievement-name.unlocked {
+  color: var(--color-primary);
+}
+
+.achievement-progress-text {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-normal);
+  color: var(--color-secondary);
+}
+
+.achievement-description {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-small);
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2px;
+}
+
+.achievement-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.achievement-progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.achievement-progress-fill.complete {
+  background: var(--color-secondary);
+}
+
+/* Category badges are round patches; the border shows the highest tier
+   reached, and a category with nothing unlocked is greyed out. */
+.badge {
+  composes: portrait-thumb from '../../components/styles/portrait.module.css';
+  border-radius: 50%;
+  border-width: 2px;
+}
+
+.badge-tier-0 {
+  border-color: rgba(255, 255, 255, 0.2);
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.badge-tier-1 {
+  border-color: #cd7f32;
+}
+
+.badge-tier-2 {
+  border-color: #c0c0c0;
+}
+
+.badge-tier-3 {
+  border-color: #ffd700;
+}
+
+.badge-tier-4 {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
+}
