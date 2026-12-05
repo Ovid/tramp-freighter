@@ -473,10 +473,12 @@ Found during /agentic-dedup on 2026-11-30.
 `NegotiationPanel.jsx` tells the player a failed intel offer means
 "+15% threat" (`NEGOTIATION_CONFIG.INTEL_OFFER.SUSPICIOUS_STRENGTH_INCREASE`),
 but `resolveIntelOffer`'s failure outcome has no `escalate`, so nothing
-changes. Only a failed counter-proposal escalates, and `escalateEncounter`
-always applies `COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE` (10%).
-`MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (20%) is read nowhere. Decide the
-rule (escalate per choice, or fix the text) before changing either.
+changes. Only a failed counter-proposal escalates: `escalateEncounter`
+raises the crew one tier, and the tier's `THREAT_STRENGTH` sets the odds
+(10 points per step, nothing against a Dangerous crew). A flat percentage
+like "+15%" no longer fits that model. `MEDICINE_CLAIM.LIE_STRENGTH_INCREASE`
+(20%) is read nowhere. Decide the rule (escalate per choice, or fix the
+text) before changing either.
 
 Found while fixing dedup finding I9 on 2026-11-30.
 
