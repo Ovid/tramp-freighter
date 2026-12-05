@@ -1195,3 +1195,16 @@ outcome contradicts them. Possible fix: pass the old and new tier with the
 escalation, and only add the line when the tier changed.
 
 Found while implementing `docs/plans/2026-12-05-pirate-threat-tiers.md`.
+
+## Dev Admin "Set Fuel" ignores values above 100 on an Extended Tank ship
+
+`handleSetFuel` in `src/features/dev-admin/DevAdminPanel.jsx` only calls
+`game.setFuel` when the amount is 0–100, and the input has `max="100"`. With
+the Extended Fuel Tank (capacity 150), entering 101–150 does nothing and shows
+no message, though `StateManager.updateFuel` accepts up to capacity. Sibling of
+the "Repair All lowers fuel" entry above.
+
+Possible fix: read capacity through `EVENT_NAMES.FUEL_CAPACITY_CHANGED` and use
+it for the guard, the input's `max` and `handleRepairAll`.
+
+Found by `/agentic-review` on `ovid/fuel-units` (paad backlog id `ee8e21a7`).
