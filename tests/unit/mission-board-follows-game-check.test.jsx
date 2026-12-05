@@ -1,5 +1,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  act,
+} from '@testing-library/react';
 import { MissionBoardPanel } from '@features/missions/MissionBoardPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -65,5 +71,25 @@ describe('MissionBoardPanel at a banned station', () => {
       )
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+  });
+
+  // The HUD's Abandon works while the board is open, so the acceptance
+  // notice must not outlive the job it announced
+  it('drops the "Accepted" notice when the job is abandoned with the board open', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.player.currentSystem = 0;
+
+    render(<MissionBoardPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Accept' })[0]);
+    expect(screen.getByText(/^Accepted:/)).toBeInTheDocument();
+
+    act(() => {
+      game.abandonMission(game.state.missions.active[0].id);
+    });
+
+    expect(screen.queryByText(/^Accepted:/)).toBeNull();
   });
 });

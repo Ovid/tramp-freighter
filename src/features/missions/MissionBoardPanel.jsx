@@ -103,7 +103,9 @@ export function MissionBoardPanel({ onClose }) {
         src={getPortraitUrl('scene', 'service_jobs')}
         className={portraitStyles.sceneBanner}
       />
-      {feedback && <div className={styles.missionFeedback}>{feedback}</div>}
+      {feedback && banDays === 0 && (
+        <div className={styles.missionFeedback}>{feedback}</div>
+      )}
       <div className={styles.missionList}>
         {missions?.board?.map((mission) => {
           const check = validateAcceptMission(mission);
