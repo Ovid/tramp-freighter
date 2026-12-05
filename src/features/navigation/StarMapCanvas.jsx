@@ -342,7 +342,7 @@ export const StarMapCanvas = forwardRef(
         // Set up starmap interaction methods for context
         /** @param {number} systemId */
         const selectStarById = (systemId) => {
-          if (disposed) return;
+          if (disposed || isInputLocked()) return;
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
             selection.selectStar(star, scene, camera);

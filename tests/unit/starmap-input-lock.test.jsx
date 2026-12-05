@@ -136,4 +136,13 @@ describe('StarMapCanvas while input is locked', () => {
     expect(props.onSystemSelected).not.toHaveBeenCalled();
     expect(props.onSystemDeselected).not.toHaveBeenCalled();
   });
+
+  it('selecting by id does nothing', async () => {
+    const { props, lockInput, methods } = await renderCanvas();
+    lockInput();
+
+    methods().selectStarById(1);
+
+    expect(props.onSystemSelected).not.toHaveBeenCalled();
+  });
 });
