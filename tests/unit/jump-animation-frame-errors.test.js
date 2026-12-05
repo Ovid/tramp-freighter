@@ -51,4 +51,20 @@ describe('JumpAnimationSystem frame errors', () => {
     expect(system.isAnimating).toBe(false);
     expect(system.inputLockManager.isInputLocked()).toBe(false);
   });
+
+  it('a ship travel frame that throws rejects its phase', async () => {
+    const system = makeSystem();
+    system.shipReticle.lookAt = () => {
+      throw new Error('frame broke');
+    };
+
+    await expect(
+      system.animateShipTravel(
+        new THREE.Vector3(),
+        new THREE.Vector3(1, 0, 0),
+        1,
+        null
+      )
+    ).rejects.toThrow('frame broke');
+  });
 });

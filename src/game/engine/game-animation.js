@@ -488,7 +488,7 @@ export class JumpAnimationSystem {
     if (!indicator || !reticle) {
       throw new Error('animateShipTravel called after dispose');
     }
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       // Calculate travel duration based on distance with bounds
       const duration =
         AnimationTimingCalculator.calculateTravelDuration(distance);
@@ -512,36 +512,41 @@ export class JumpAnimationSystem {
       const startTime = performance.now();
 
       const animateShipFrame = () => {
-        const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
-        const progress = Math.min(elapsed / duration, 1.0);
+        try {
+          const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
+          const progress = Math.min(elapsed / duration, 1.0);
 
-        // Fire near-end callback once when travel reaches encounter reveal threshold
-        if (
-          !nearEndFired &&
-          onNearEnd &&
-          progress >= ANIMATION_CONFIG.ENCOUNTER_REVEAL_PROGRESS
-        ) {
-          nearEndFired = true;
-          onNearEnd();
-        }
+          // Fire near-end callback once when travel reaches encounter reveal threshold
+          if (
+            !nearEndFired &&
+            onNearEnd &&
+            progress >= ANIMATION_CONFIG.ENCOUNTER_REVEAL_PROGRESS
+          ) {
+            nearEndFired = true;
+            onNearEnd();
+          }
 
-        // Apply linear interpolation for constant velocity ship movement
-        // No easing function - ship travels at constant speed
-        currentPosition.copy(originPos).lerp(destPos, progress);
-        indicator.position.copy(currentPosition);
-        reticle.position.copy(currentPosition);
+          // Apply linear interpolation for constant velocity ship movement
+          // No easing function - ship travels at constant speed
+          currentPosition.copy(originPos).lerp(destPos, progress);
+          indicator.position.copy(currentPosition);
+          reticle.position.copy(currentPosition);
 
-        // Orient reticle to face camera for consistent appearance
-        reticle.lookAt(this.camera.position);
+          // Orient reticle to face camera for consistent appearance
+          reticle.lookAt(this.camera.position);
 
-        // Continue animation or resolve
-        if (progress < 1.0) {
-          requestAnimationFrame(animateShipFrame);
-        } else {
-          // Hide ship indicator and reticle when travel completes
-          indicator.visible = false;
-          reticle.visible = false;
-          resolve();
+          // Continue animation or resolve
+          if (progress < 1.0) {
+            requestAnimationFrame(animateShipFrame);
+          } else {
+            // Hide ship indicator and reticle when travel completes
+            indicator.visible = false;
+            reticle.visible = false;
+            resolve();
+          }
+        } catch (error) {
+          // Without this a throw leaves the phase pending and finally never runs
+          reject(error);
         }
       };
 
