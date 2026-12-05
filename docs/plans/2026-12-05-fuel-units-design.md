@@ -10,9 +10,10 @@ by "%". On the base ship (100 units) the two match. The Extended Fuel Tank
 panels read "Fuel Reserves: 150%", a jump that costs "15%" takes 10% of the
 tank, and the refuel screen talks about "150% capacity".
 
-Closes `docs/backlog.md` "Fuel costs read as percent but are units" and
-`paad/code-reviews/backlog.md` entry `0f59a4ec`. Replaces the "+50%" stopgap
-proposed on `ovid/effects`.
+Closes `docs/backlog.md` "Fuel costs read as percent but are units", which
+absorbed `paad/code-reviews/backlog.md` entry `0f59a4ec`, and "Refuel shows
+current plus maximum over 100%". Replaces the "+50%" stopgap proposed on
+`ovid/effects`.
 
 ## Decisions
 
@@ -100,8 +101,9 @@ New tests, one red-green cycle each:
 3. Refuel one unit past capacity is rejected.
 4. With capacity 150 and fuel 120, the HUD shows "120 / 150" and the combat
    panel "Fuel Reserves: 120".
-5. Mobile chip at capacity 150: fuel 120 reads "Fuel 120" and is "good";
-   fuel 20 ranks below hull 30 and is "critical".
+5. Mobile chip at capacity 150: fuel 60 reads "Fuel 60" and is "ok"; fuel
+   20 ranks below hull 30 and is "critical". The chip shows only the lowest
+   resource, and the others top out at 100, so fuel above 100 never shows.
 
 Done means `make all` passes and a UAT run with the Extended Tank fitted
 (jump, combat encounter, refuel) shows every fuel number agreeing with the
