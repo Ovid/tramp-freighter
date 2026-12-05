@@ -27,7 +27,10 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { previewStandingChange } from './dangerDisplayUtils';
+import {
+  counterProposalFailureText,
+  previewStandingChange,
+} from './dangerDisplayUtils';
 import { OptionHeader } from './OptionCard.jsx';
 
 import styles from './PirateEncounterPanel.module.css';
@@ -333,12 +336,7 @@ export function PirateEncounterPanel({
                     : `Success: Reduced credit demand (${formatCredits(counterProposalCredits())})`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  Failure: Pirates become more aggressive (+
-                  {toPercent(
-                    NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                      .FAILURE_STRENGTH_INCREASE
-                  )}
-                  % strength)
+                  {`Failure: ${counterProposalFailureText(threatLevel)}`}
                 </div>
               </div>
               {escalated && (

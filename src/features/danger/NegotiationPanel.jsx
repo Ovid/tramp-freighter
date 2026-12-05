@@ -22,6 +22,7 @@ import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
+  counterProposalFailureText,
   getKarmaClass,
   getReputationClass,
   getReputationTier,
@@ -230,12 +231,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   kind={styles.failure}
                   label="Failure:"
                 >
-                  Pirates become more aggressive (+
-                  {toPercent(
-                    NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                      .FAILURE_STRENGTH_INCREASE
-                  )}
-                  % threat), combat likely
+                  {counterProposalFailureText(encounter.threatLevel)}
                 </OutcomeLine>
               </div>
             </button>
