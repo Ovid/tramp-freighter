@@ -82,6 +82,7 @@ describe('Illegal Cargo Rumors - Pirate Probability', () => {
     const gameState = {
       ship: { cargo: [], engine: 100, upgrades: [] },
       player: { factions: { outlaws: 0, authorities: 0 } },
+      missions: { active: [] },
     };
     const baseChance = manager.calculatePirateEncounterChance(
       state.player.currentSystem,
@@ -104,6 +105,7 @@ describe('Illegal Cargo Rumors - Pirate Probability', () => {
     const gameState = {
       ship: { cargo: [], engine: 100, upgrades: [] },
       player: { factions: { outlaws: 0, authorities: 0 } },
+      missions: { active: [] },
     };
     const baseChance = manager.calculatePirateEncounterChance(
       state.player.currentSystem,

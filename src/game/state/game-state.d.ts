@@ -521,6 +521,8 @@ export interface EncounterOddsState {
     quirks?: string[];
     upgrades?: string[];
   };
+  /** Job cargo counts at its pay, so the odds need the active jobs */
+  missions: { active: Mission[] };
 }
 
 /** A ship system that has a condition and can be repaired */

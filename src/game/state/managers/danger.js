@@ -8,8 +8,7 @@ import {
   RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
-import { cargoValue } from '@game/utils/cargo-space.js';
-import { standingChange } from '@game/utils/danger-utils.js';
+import { pirateCargoValue, standingChange } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
@@ -155,7 +154,10 @@ export class DangerManager extends BaseManager {
 
     let probability = ZONES[zone].pirateChance;
 
-    const holdValue = this.calculateCargoValue(gameState.ship.cargo);
+    const holdValue = pirateCargoValue(
+      gameState.ship.cargo,
+      gameState.missions.active
+    );
 
     if (holdValue >= HIGH_VALUE_THRESHOLD) {
       probability *= HIGH_VALUE_MULTIPLIER;
@@ -189,16 +191,6 @@ export class DangerManager extends BaseManager {
     }
 
     return Math.max(0, Math.min(1, probability));
-  }
-
-  /**
-   * Calculate the total value of cargo in the ship's hold
-   *
-   * @param {import('@game/state/game-state').CargoStack[]} cargo
-   * @returns {number} Total cargo value in credits
-   */
-  calculateCargoValue(cargo) {
-    return cargoValue(cargo);
   }
 
   // ========================================================================

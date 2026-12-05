@@ -118,6 +118,35 @@ describe('DangerWarningDialog', () => {
   });
 
   describe('Risk Assessment Display', () => {
+    it('shows the same pirate chance the jump rolls when a job is aboard', () => {
+      const state = game.state;
+      state.ship.cargo = [
+        { good: 'tritium', qty: 26, buyPrice: 500, buySystem: 0, buyDate: 0 },
+        {
+          good: 'registered_freight',
+          qty: 1,
+          buyPrice: 0,
+          missionId: 'job1',
+        },
+      ];
+      state.missions.active = [
+        {
+          id: 'job1',
+          type: 'delivery',
+          title: 'Job',
+          requirements: { destination: 1 },
+          rewards: { credits: 2500 },
+        },
+      ];
+      const expected = Math.round(
+        game.calculatePirateEncounterChance(73) * 100
+      );
+
+      renderDangerWarningDialog();
+
+      expect(screen.getByText(`${expected}%`)).toBeInTheDocument();
+    });
+
     it('should display pirate encounter probability as percentage', () => {
       renderDangerWarningDialog();
 

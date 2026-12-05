@@ -58,6 +58,7 @@ export function DangerWarningDialog({
   const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone classification using Bridge Pattern
   const dangerZone = useDangerZone(destinationSystemId);
@@ -73,6 +74,7 @@ export function DangerWarningDialog({
       engine: shipCondition?.engine ?? 100,
       upgrades: upgrades || [],
     },
+    missions: { active: missions?.active ?? [] },
   };
 
   // Calculate encounter probabilities using Bridge Pattern
