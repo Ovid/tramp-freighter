@@ -487,6 +487,7 @@
  * @property {function(number): void} updateCredits
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
+ * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData

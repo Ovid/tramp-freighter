@@ -137,6 +137,12 @@ export function StatsSection() {
           </span>
         </div>
         <div className={styles.statRow}>
+          <span className={styles.statLabel}>Withheld by Cole</span>
+          <span className={styles.statValue}>
+            {formatCredits(snapshot.creditsWithheld)}
+          </span>
+        </div>
+        <div className={styles.statRow}>
           <span className={styles.statLabel}>Cargo Hauled</span>
           <span className={styles.statValue}>{snapshot.cargoHauled}</span>
         </div>

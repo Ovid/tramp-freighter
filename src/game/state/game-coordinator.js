@@ -623,6 +623,7 @@ export class GameCoordinator {
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
+      updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       setNarrativeFlag: (flag) => this.setNarrativeFlag(flag),
@@ -1525,6 +1526,7 @@ export class GameCoordinator {
     return {
       jumpsCompleted: stats?.jumpsCompleted ?? 0,
       creditsEarned: stats?.creditsEarned ?? 0,
+      creditsWithheld: stats?.creditsWithheld ?? 0,
       cargoHauled: stats?.cargoHauled ?? 0,
       charitableActs: stats?.charitableActs ?? 0,
       daysElapsed: Math.round(state?.player?.daysElapsed ?? 0),

@@ -246,6 +246,8 @@ export interface MissionState {
 
 export interface Stats {
   creditsEarned: number;
+  /** Cole's lien cut of trade and mission income; added after release, so older saves lack it */
+  creditsWithheld?: number;
   jumpsCompleted: number;
   cargoHauled: number;
   charitableActs: number;

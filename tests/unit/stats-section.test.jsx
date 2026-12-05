@@ -4,6 +4,7 @@ import { StatsSection } from '../../src/features/achievements/StatsSection';
 import { creditText } from '../credit-text.js';
 
 const CREDITS_EARNED = 1234567;
+const CREDITS_WITHHELD = 98765;
 
 vi.mock('../../src/context/GameContext.jsx', () => ({
   useGame: () => ({
@@ -12,6 +13,7 @@ vi.mock('../../src/context/GameContext.jsx', () => ({
       jumpsCompleted: 0,
       daysElapsed: 0,
       creditsEarned: CREDITS_EARNED,
+      creditsWithheld: CREDITS_WITHHELD,
       cargoHauled: 0,
       charitableActs: 0,
       dangerFlags: {},
@@ -38,6 +40,17 @@ describe('StatsSection credits earned', () => {
     const label = screen.getByText('Credits Earned');
     expect(label.nextElementSibling).toHaveTextContent(
       creditText(CREDITS_EARNED)
+    );
+  });
+});
+
+// Cole's lien cut never reduces the debt, so players can't see it anywhere else.
+describe('StatsSection credits withheld', () => {
+  it("shows Cole's cut as credits", () => {
+    render(<StatsSection />);
+    const label = screen.getByText('Withheld by Cole');
+    expect(label.nextElementSibling).toHaveTextContent(
+      creditText(CREDITS_WITHHELD)
     );
   });
 });
