@@ -131,7 +131,13 @@ hard-coded), duplicating the shapes built by
 will drift from the real encounter shapes. Possible fix: have the panel ask the
 same generator the trigger pipeline uses.
 
-Found during rethink on the F-2 architecture fix (2026-11-27 report).
+Now that the pirate tier follows the hold and hull, the drift shows: the
+admin "Pirate" trigger always shows a Moderate crew and never "They've seen
+your damaged hull.", so it can't be used to check tiers. A starting hold
+(₡2,480, Weak in play) shows Moderate.
+
+Found during rethink on the F-2 architecture fix (2026-11-27 report). Updated
+during UAT of `ovid/moderate-not-moderate` on 2026-12-05.
 
 ## Coordinator facade methods left with only test callers
 
