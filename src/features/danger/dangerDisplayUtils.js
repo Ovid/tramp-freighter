@@ -122,3 +122,25 @@ export function getReputationClass(reputation = 0) {
   if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
   return 'hostile';
 }
+
+/**
+ * Get color for threat level display based on pirate encounter strength.
+ * Colors follow the game's danger hierarchy to provide immediate visual feedback.
+ *
+ * @param {string} threatLevel - The threat level (weak, moderate, strong, dangerous)
+ * @returns {string} CSS color value for the threat level
+ */
+export function getThreatLevelColor(threatLevel) {
+  switch (threatLevel) {
+    case 'weak':
+      return '#00ff88'; // Green - easy encounter
+    case 'moderate':
+      return '#ffaa00'; // Orange - standard threat
+    case 'strong':
+      return '#ff6b6b'; // Red - serious danger
+    case 'dangerous':
+      return '#ff0000'; // Bright red - extreme threat
+    default:
+      return '#ffffff'; // White - unknown threat
+  }
+}

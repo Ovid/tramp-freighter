@@ -103,10 +103,19 @@ describe('CombatPanel', () => {
     );
   });
 
-  it('should display combat intensity', () => {
-    renderWithContext();
+  it('shows the threat level of the crew being fought', () => {
+    renderWithContext({
+      combat: { ...defaultProps.combat, threatLevel: 'strong' },
+    });
+    expect(screen.getByText('Threat Level:')).toBeInTheDocument();
+    expect(screen.getByText('Strong')).toBeInTheDocument();
+  });
+
+  it('shows a tierless crew as Moderate', () => {
+    renderWithContext({
+      combat: { ...defaultProps.combat, threatLevel: undefined },
+    });
     expect(screen.getByText('Moderate')).toBeInTheDocument();
-    expect(screen.getByText('Combat Intensity:')).toBeInTheDocument();
   });
 
   it('should display combat description', () => {
