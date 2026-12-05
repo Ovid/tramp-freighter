@@ -44,28 +44,43 @@ split across stacks. A mission stack with no active mission counts ₡0.
 
 | Check | Tier |
 |---|---|
-| value > ₡25,000 | dangerous |
+| value > ₡20,000 | dangerous |
 | value > ₡15,000 | strong |
 | hull < 30% | strong |
 | outlaw rep > +50 | strong |
 | outlaw rep < −50 | weak |
-| value < ₡2,000 | weak |
+| value < ₡4,000 | weak |
 | otherwise | moderate |
 
 - "hull < 60% → moderate" is removed. It only ever returned the default and
   blocked the checks after it.
-- `THREAT_LEVEL_CONFIG`: `CARGO_VALUE_DANGEROUS: 25000`,
-  `CARGO_VALUE_STRONG: 15000`, new `CARGO_VALUE_WEAK: 2000`,
+- `THREAT_LEVEL_CONFIG`: `CARGO_VALUE_DANGEROUS: 20000`,
+  `CARGO_VALUE_STRONG: 15000`, new `CARGO_VALUE_WEAK: 4000`,
   `HULL_WARNING` removed. Strong matches
-  `DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD`, so "pirates notice
-  you" and "pirates send a stronger crew" start at the same value.
+  `DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD` and Dangerous
+  matches `HIGH_VALUE_THRESHOLD`, so "pirates notice you" pairs with a
+  stronger crew and "pirates hunt you" with a dangerous one.
 - Hostile outlaws (rep < −50) still get Weak. This is current behaviour and
   outside this change.
 
-What players should see: an empty hold or a grain run draws Weak, mixed cargo
-draws Moderate, a full hold of tritium or medicine draws Strong, and an
-upgraded hold of expensive goods draws Dangerous. Weak may become the most
-common tier early in the game; check this in UAT.
+What players should see, on the starting 50-unit hold:
+
+| Hold | Value | Tier |
+|---|---|---|
+| Starting cargo (20 grain bought at Sol) | about ₡2,800 | weak |
+| Full hold of cheap grain (₡72) | ₡3,600 | weak |
+| Full hold of grain at the top price (₡140) | ₡7,000 | moderate |
+| Full hold of medicine at the cheapest (₡325) | ₡16,250 | strong |
+| Full hold of tritium at the cheapest (₡392) | ₡19,600 | strong |
+| Full hold of tritium at ₡500 | ₡25,000 | dangerous |
+| 40 tritium at ₡400 plus a ₡5,000 job | ₡21,000 | dangerous |
+
+All four tiers are reachable without the Expanded Hold. The player starts
+with ₡5,000, so Strong and Dangerous come once they can afford a hold of
+medicine or tritium. One job pays at most about ₡10,900 (illegal base
+₡4,000 × 1.75 for 3 hops × 1.3 for a dangerous destination × 1.2 priority),
+so a job adds to cargo value but can't reach Strong on its own. Weak may
+become the most common tier early in the game; check this in UAT.
 
 ## 2. Combat odds, escalation and the combat screen
 
@@ -102,7 +117,11 @@ match.
 ## 3. Wiring, tests and docs
 
 - `EncounterOddsState` and the inline type on `determineThreatLevel` gain
-  `missions: { active: Mission[] }`. Both callers already pass full state.
+  `missions: { active: Mission[] }`, required, so `tsc` catches any caller
+  that builds a partial state. `encounter-trigger.js` already passes full
+  state. `DangerWarningDialog.jsx` builds its own object: it subscribes to
+  `EVENT_NAMES.MISSIONS_CHANGED` and passes `missions`, so the pre-jump
+  warning shows the same pirate chance the jump rolls.
 - `DangerManager.calculateCargoValue` uses `pirateCargoValue`.
 
 Tests, written one failing test at a time:
@@ -110,10 +129,13 @@ Tests, written one failing test at a time:
 - `pirateCargoValue`: trade cargo only; a mission stack at its reward; a
   mission split across two stacks counted once; a stack whose mission is no
   longer active counts ₡0.
-- `determineThreatLevel`: one case per table row, including a full 50-unit
-  tritium hold (about ₡20k) giving `strong`.
-- Encounter chance: an empty hold carrying a ₡16k mission triggers the 1.2×
-  multiplier.
+- `determineThreatLevel`: one case per table row, plus a full 50-unit
+  tritium hold at ₡392 (₡19,600) giving `strong` and at ₡500 (₡25,000)
+  giving `dangerous`.
+- Encounter chance: ₡13,000 of trade cargo plus a ₡2,500 job triggers the
+  1.2× multiplier, which trade cargo alone would not.
+- `DangerWarningDialog`: with a job aboard, the pirate chance it shows
+  matches `calculatePirateEncounterChance` on full state.
 - `finishOdds`: strength and label per tier; escalation from moderate to
   strong still costs 10 points.
 - `CombatPanel`: renders "Threat Level: Strong" from `combat.threatLevel`.
@@ -131,11 +153,15 @@ Add a backlog entry for the item below.
 
 `NegotiationPanel` shows its own "Cargo value", estimated from `BASE_PRICES`
 (`calculateCargoValue` in `NegotiationPanel.jsx`). That is a third valuation.
-Making it match `pirateCargoValue` needs the active missions in React, so it
-goes in the backlog.
+Making it match `pirateCargoValue` is small: React already gets the active
+missions through `MISSIONS_CHANGED`. It's left out to keep this change to the
+tier and the odds, so it goes in the backlog.
 
 ## UAT
 
-Run about 10 pirate encounters across four setups: an empty hold, a grain run,
-a full tritium hold, and a mission. All four tiers should appear, and the
-combat screen's tier should match the encounter screen's.
+Run about 10 pirate encounters across four setups: an empty hold or cheap
+grain (Weak), mixed cargo (Moderate), a full hold of cheap medicine (Strong),
+and a full hold of tritium at ₡500 or more, or tritium plus a job (Dangerous).
+All four tiers should appear, and the combat screen's tier should match the
+encounter screen's. With a job aboard, the pre-jump warning's pirate chance
+should match the 1.2× or 1.5× the cargo value implies.
