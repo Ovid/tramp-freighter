@@ -342,9 +342,7 @@ function JumpSection({ validation, onJump }) {
           </div>
           <div className={styles.jumpInfoRow}>
             <span className={styles.label}>Fuel Cost:</span>
-            <span className={styles.value}>
-              {Math.round(validation.fuelCost)}%
-            </span>
+            <span className={styles.value}>{validation.fuelCost}</span>
           </div>
           <div className={styles.jumpInfoRow}>
             <span className={styles.label}>Jump Time:</span>
@@ -426,7 +424,6 @@ function ConnectedSystems({
             const timeLeft = eventTimeLeft(destinationEvent, currentDay);
 
             const days = `${system.jumpTime} day${system.jumpTime !== 1 ? 's' : ''}`;
-            const fuelPercent = Math.round(system.fuelCost);
             const hasEvent =
               destinationEvent && destinationEventType && timeLeft;
             const ids = `${idPrefix}-${system.id}`;
@@ -451,11 +448,11 @@ function ConnectedSystems({
                     {system.name}
                   </span>
                   <span className={styles.connectionDetails} aria-hidden="true">
-                    {system.distance.toFixed(1)} LY • {fuelPercent}% fuel •{' '}
+                    {system.distance.toFixed(1)} LY • {system.fuelCost} fuel •{' '}
                     {days}
                   </span>
                   <span id={`${ids}-details`} hidden>
-                    {`${system.distance.toFixed(1)} light-years, ${fuelPercent}% fuel, ${days}`}
+                    {`${system.distance.toFixed(1)} light-years, ${system.fuelCost} fuel, ${days}`}
                   </span>
                   {hasEvent && (
                     <span

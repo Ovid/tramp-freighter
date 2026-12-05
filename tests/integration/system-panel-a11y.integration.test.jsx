@@ -96,7 +96,8 @@ describe('Integration: SystemPanel accessibility', () => {
       game.calculateShipCapabilities().fuelConsumption
     );
     const details = button.querySelector('.connection-details').textContent;
-    expect(details).toContain(`${Math.round(v.fuelCost)}% fuel`);
+    expect(details).toContain(` ${v.fuelCost} fuel`);
+    expect(details).not.toMatch(/% fuel/);
     expect(details).toContain(`${v.jumpTime} day`);
   });
 
@@ -109,9 +110,7 @@ describe('Integration: SystemPanel accessibility', () => {
     const describedBy = document.getElementById(
       button.getAttribute('aria-describedby')
     );
-    expect(describedBy.textContent).toMatch(
-      /light-years, \d+% fuel, \d+ days?/
-    );
+    expect(describedBy.textContent).toMatch(/light-years, \d+ fuel, \d+ days?/);
     expect(button.querySelector('div')).toBeNull();
   });
 
