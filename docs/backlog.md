@@ -424,6 +424,10 @@ charge it at "YES, I'M READY" or reword it as proof of solvency.
 
 Found during UAT on 2026-11-30.
 
+Update: confirmed in an honest run on 2026-12-05. ₡153,116 before Stage 5,
+after "Together.", and in the HUD at the colony. (The heading's ₡15,000 means
+the ₡150,000 threshold.)
+
 ## Delta Pavonis is 19.89 LY in the text and 20.0 in the HUD
 
 Tanaka (twice), the jump sequence and the credits say 19.89 light-years (the
@@ -566,6 +570,9 @@ when `.dev` is present, but it slows UAT of the credits. Moving the credits
 controls left, or hiding the gear during the credits, would fix it.
 
 Found during portrait UAT on 2026-12-01.
+
+Update: still there on 2026-12-05 (`ovid/css-fixes`); the gear hides the
+right half of "Skip". Space and Escape both work, so keyboard players are fine.
 
 ## Initial-reputation constants are named after the wrong tiers
 
@@ -940,6 +947,8 @@ title) directly.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
+Update: same on 2026-12-05 (`ovid/css-fixes`, honest run).
+
 ## useGameEvent's mapped events never report null
 
 `useGameEvent` (`src/hooks/useGameEvent.js`) types a mapped event's value as
@@ -1160,3 +1169,31 @@ Possible fix: decide which look the stats should have, and set
 `.stat-label` and `.stat-value` in that module.
 
 Found during the CSS Modules migration (Achievements conversion).
+
+## Job Complete modal opens on top of a dock narrative
+
+Docking at Barnard's with a delivery due there and Tanaka's intro ready
+opened both at once: the Job Complete modal sat on top of the `tanaka_intro`
+narrative, so the player claims a reward before meeting Tanaka, over her
+first lines. `MissionCompleteNotifier`
+(`src/features/missions/MissionCompleteNotifier.jsx`) shows its Modal whenever
+a completion is pending, whatever else is open.
+
+Possible fix: hold the completion until no narrative or dialogue is open, or
+queue the narrative behind it.
+
+Found during UAT of `ovid/css-fixes` on 2026-12-05.
+
+## The HUD drops the Tanaka quest before the Pavonis Run
+
+After "Together." at the end of Stage 5, the HUD's QUEST line disappears:
+`isTanakaQuestActive` (`src/game/state/managers/quest-manager.js`, ~line 330)
+returns false once the Stage 5 reward is claimed, so `getTanakaMissionDisplay`
+returns null. Nothing on screen says the next step is to talk to Tanaka again
+for "I'm ready for the Pavonis Run." A player who closes the dialogue has no
+pointer to the ending.
+
+Possible fix: keep the quest on the HUD after the Stage 5 claim with
+"Pavonis Run — talk to Tanaka at Barnard's Star" until victory.
+
+Found during UAT of `ovid/css-fixes` on 2026-12-05.
