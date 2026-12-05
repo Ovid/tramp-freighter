@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   determineThreatLevel,
   determineInspectionSeverity,
+  hullDrawsCrew,
 } from '../../src/game/utils/danger-utils.js';
 import {
   THREAT_LEVEL_CONFIG,
@@ -149,6 +150,28 @@ describe('determineThreatLevel', () => {
       );
     }
   );
+});
+
+describe('hullDrawsCrew', () => {
+  it('is true for a near-wrecked hull with a cheap hold', () => {
+    const state = makeGameState({
+      cargo: [],
+      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
+    });
+    expect(hullDrawsCrew(state)).toBe(true);
+  });
+
+  it('is false at full hull', () => {
+    expect(hullDrawsCrew(makeGameState({ cargo: [] }))).toBe(false);
+  });
+
+  it('is false when the hold already makes the crew strong', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG }],
+      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
+    });
+    expect(hullDrawsCrew(state)).toBe(false);
+  });
 });
 
 describe('determineInspectionSeverity', () => {

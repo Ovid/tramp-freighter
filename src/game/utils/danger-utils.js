@@ -95,6 +95,22 @@ export function creditDemandRangeText() {
 }
 
 /**
+ * Pirates go after a damaged ship: below HULL_CRITICAL the crew is Strong
+ * unless the hold already makes it Strong or Dangerous. The encounter screen
+ * names this cause, so the tier and the explanation come from one rule.
+ *
+ * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
+ * @returns {boolean}
+ */
+export function hullDrawsCrew(gameState) {
+  return (
+    gameState.ship.hull < THREAT_LEVEL_CONFIG.HULL_CRITICAL &&
+    pirateCargoValue(gameState.ship.cargo, gameState.missions.active) <
+      THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG
+  );
+}
+
+/**
  * Determine pirate threat level from what the hold is worth and the hull.
  * Outlaw reputation changes how often pirates come, not how strong they are.
  *
@@ -112,7 +128,7 @@ export function determineThreatLevel(gameState) {
   if (holdValue >= THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS)
     return 'dangerous';
   if (holdValue >= THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
-  if (gameState.ship.hull < THREAT_LEVEL_CONFIG.HULL_CRITICAL) return 'strong';
+  if (hullDrawsCrew(gameState)) return 'strong';
   if (holdValue < THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK) return 'weak';
   return 'moderate';
 }

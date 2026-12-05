@@ -612,6 +612,8 @@ export interface PirateEncounter {
   demandPercent?: number;
   /** Lowers every combat chance after a failed negotiation */
   strengthModifier?: number;
+  /** Set when a damaged hull, not the hold, made the crew Strong */
+  threatCause?: 'hull';
 }
 
 export interface InspectionEncounter {

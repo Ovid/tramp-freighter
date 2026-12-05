@@ -157,6 +157,11 @@ export function PirateEncounterPanel({
                   {threatLevel.charAt(0).toUpperCase() + threatLevel.slice(1)}
                 </span>
               </div>
+              {encounter.threatCause === 'hull' && (
+                <div className={styles.pirateDescription}>
+                  They&apos;ve seen your damaged hull.
+                </div>
+              )}
               <div className={styles.pirateDescription}>
                 {hasTradeCargo
                   ? `Pirates are demanding ${demandPercent}% of your cargo as tribute.`
