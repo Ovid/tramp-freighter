@@ -149,6 +149,7 @@ export function DevAdminPanel({ onClose }) {
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const debt = useGameEvent(EVENT_NAMES.DEBT_CHANGED);
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
   const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -239,7 +240,7 @@ export function DevAdminPanel({ onClose }) {
 
   const handleSetFuel = () => {
     const amount = parseInt(fuelInput);
-    if (!isNaN(amount) && amount >= 0 && amount <= 100) {
+    if (!isNaN(amount) && amount >= 0 && amount <= fuelCapacity) {
       game.setFuel(amount);
     }
   };
@@ -271,7 +272,7 @@ export function DevAdminPanel({ onClose }) {
 
   const handleRepairAll = () => {
     game.updateShipCondition(100, 100, 100);
-    game.setFuel(100);
+    game.setFuel(fuelCapacity);
   };
 
   // Handlers for karma
@@ -602,7 +603,7 @@ export function DevAdminPanel({ onClose }) {
             value={fuelInput}
             onChange={(e) => setFuelInput(e.target.value)}
             min="0"
-            max="100"
+            max={fuelCapacity}
           />
           <button onClick={handleSetFuel}>Set</button>
         </div>
