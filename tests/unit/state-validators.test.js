@@ -133,6 +133,11 @@ describe('State Validators Module', () => {
       expect(validateStateStructure(validState)).toBe(false);
     });
 
+    it('rejects a board ban that is not a day number', () => {
+      validState.missions = { boardBans: { 3: 'soon' } };
+      expect(validateStateStructure(validState)).toBe(false);
+    });
+
     it('accepts an active job with a deadline day', () => {
       validState.missions = {
         active: [{ id: 'job_1', type: 'delivery', deadlineDay: 12 }],
@@ -365,6 +370,14 @@ describe('State Validators Module', () => {
         expect(loadWithFuel(149.6).fuel).toBe(SHIP_CONFIG.FUEL_CAPACITY);
         expect(loadWithFuel(149.6, ['extended_tank']).fuel).toBe(150);
       });
+    });
+
+    it('gives a save from before board bans an empty ban list', () => {
+      const state = JSON.parse(JSON.stringify(createTestGame().state));
+      delete state.missions.boardBans;
+      expect(
+        addStateDefaults(state, TEST_STAR_DATA).missions.boardBans
+      ).toEqual({});
     });
 
     describe('short jobs in old saves', () => {

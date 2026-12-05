@@ -242,6 +242,8 @@ export interface MissionState {
     title: string;
     destination: string | null;
   }>;
+  /** System ID → day its job board opens again after a failed job */
+  boardBans: Record<number, number>;
 }
 
 export interface Stats {

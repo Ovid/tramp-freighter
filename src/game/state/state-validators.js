@@ -268,6 +268,7 @@ export function createDefaultMissionState() {
     boardLastRefresh: 0,
     completionHistory: [],
     pendingFailureNotices: [],
+    boardBans: {},
   };
 }
 
@@ -600,7 +601,7 @@ const isAbsentOr = (value, check) =>
 const isNumber = (value) => typeof value === 'number';
 
 const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
-  (key) => key !== 'boardLastRefresh'
+  (key) => key !== 'boardLastRefresh' && key !== 'boardBans'
 );
 
 /** @param {unknown} missions */
@@ -609,6 +610,12 @@ function isValidMissions(missions) {
     isPlainObject(missions) &&
     MISSION_LISTS.every((key) => isOptional(missions[key], Array.isArray)) &&
     isOptional(missions.boardLastRefresh, isNumber) &&
+    isOptional(
+      missions.boardBans,
+      (bans) =>
+        isPlainObject(bans) &&
+        Object.values(/** @type {object} */ (bans)).every(isNumber)
+    ) &&
     // Accepting a job sets its deadline day, and the HUD reads it every render
     isOptional(missions.active, (active) =>
       /** @type {unknown[]} */ (active).every(
