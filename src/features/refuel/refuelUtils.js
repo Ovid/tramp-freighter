@@ -11,14 +11,14 @@
  * Calculate the maximum amount that can be refueled based on credits
  *
  * @param {number} credits - Player's current credits
- * @param {number} pricePerPercent - Fuel price per percentage point
- * @returns {number} Maximum affordable amount (percentage points)
+ * @param {number} pricePerUnit - Fuel price per unit of fuel
+ * @returns {number} Maximum affordable units of fuel
  */
-export function calculateMaxAffordable(credits, pricePerPercent) {
-  if (pricePerPercent <= 0) {
+export function calculateMaxAffordable(credits, pricePerUnit) {
+  if (pricePerUnit <= 0) {
     return 0;
   }
-  return Math.floor(credits / pricePerPercent);
+  return Math.floor(credits / pricePerUnit);
 }
 
 /**
@@ -38,19 +38,19 @@ export function calculateMaxCapacity(currentFuel, maxFuel) {
 /**
  * Calculate the maximum amount that can be refueled (considering both credits and capacity)
  *
- * @param {number} currentFuel - Current fuel percentage
+ * @param {number} currentFuel - Current fuel in units
  * @param {number} credits - Player's current credits
- * @param {number} pricePerPercent - Fuel price per percentage point
+ * @param {number} pricePerUnit - Fuel price per unit of fuel
  * @param {number} maxFuel - The ship's fuel capacity, from the game
- * @returns {number} Maximum refuel amount (percentage points)
+ * @returns {number} Maximum units of fuel to add
  */
 export function calculateMaxRefuel(
   currentFuel,
   credits,
-  pricePerPercent,
+  pricePerUnit,
   maxFuel
 ) {
-  const maxAffordable = calculateMaxAffordable(credits, pricePerPercent);
+  const maxAffordable = calculateMaxAffordable(credits, pricePerUnit);
   const maxCapacity = calculateMaxCapacity(currentFuel, maxFuel);
   return Math.max(0, Math.min(maxAffordable, maxCapacity));
 }

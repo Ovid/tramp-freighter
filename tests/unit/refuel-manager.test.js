@@ -17,33 +17,31 @@ describe('RefuelManager', () => {
   describe('getFuelPrice', () => {
     it('returns core system price for Sol (id 0)', () => {
       const price = gsm.getFuelPrice(0);
-      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(20);
     });
 
     it('returns core system price for Alpha Centauri (id 1)', () => {
       const price = gsm.getFuelPrice(1);
-      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(20);
     });
 
     it('returns mid-range price for Barnards Star (~5.9 LY from Sol)', () => {
       const price = gsm.getFuelPrice(4);
-      expect(price).toBe(
-        FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_PERCENT
-      );
+      expect(price).toBe(FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(30);
     });
 
     it('returns outer system price for Epsilon Eridani (~10.5 LY from Sol)', () => {
       const price = gsm.getFuelPrice(13);
-      expect(price).toBe(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(50);
     });
 
     it('returns inner system price as fallback for unknown system ID', () => {
       const price = gsm.getFuelPrice(9999);
-      expect(price).toBe(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(30);
     });
   });
@@ -106,7 +104,7 @@ describe('RefuelManager', () => {
       expect(result.cost).toBe(60);
     });
 
-    it('calculates cost correctly as amount times price per percent', () => {
+    it('calculates cost correctly as amount times price per unit', () => {
       const result = gsm.validateRefuel(0, 40, 5000, 5);
       expect(result.cost).toBe(200);
       expect(result.valid).toBe(true);
@@ -129,7 +127,7 @@ describe('RefuelManager', () => {
 
   describe('refuel', () => {
     it('deducts credits and increases fuel on successful refuel', () => {
-      // Start at Sol (id 0), price = 20 credits/percent
+      // Start at Sol (id 0), price = 20 credits/unit
       const state = gsm.state;
       state.ship.fuel = 50;
       state.player.credits = 5000;

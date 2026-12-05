@@ -75,7 +75,7 @@ describe('Narrative Event Data', () => {
     });
 
     it('Deal costs half the local station price for the top-up', () => {
-      // Ross 154 is a mid-range system: 30 credits per percent at the station.
+      // Ross 154 is a mid-range system: 30 credits per unit of fuel at the station.
       const ross154 = STAR_DATA.find((s) => s.name === 'Ross 154');
       const state = {
         player: { currentSystem: ross154.id },

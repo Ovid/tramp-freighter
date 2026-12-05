@@ -1,5 +1,5 @@
 import { ceilCredits } from '@game/utils/credits.js';
-import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
+import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -27,7 +27,7 @@ export class RefuelManager extends BaseManager {
    * @returns {number} Fuel price per unit of fuel
    */
   getFuelPrice(systemId) {
-    return getFuelPricePerPercent(systemId, this.capabilities.starData);
+    return getFuelPricePerUnit(systemId, this.capabilities.starData);
   }
 
   /**
@@ -41,11 +41,11 @@ export class RefuelManager extends BaseManager {
    * @param {number} currentFuel - Current fuel in units
    * @param {number} amount - Units of fuel to add
    * @param {number} credits - Player's current credits
-   * @param {number} pricePerPercent - Fuel price per unit of fuel
+   * @param {number} pricePerUnit - Fuel price per unit of fuel
    * @returns {{ valid: boolean, reason: string|null, cost: number }}
    */
-  validateRefuel(currentFuel, amount, credits, pricePerPercent) {
-    const totalCost = ceilCredits(amount * pricePerPercent);
+  validateRefuel(currentFuel, amount, credits, pricePerUnit) {
+    const totalCost = ceilCredits(amount * pricePerUnit);
     const maxFuel = this.capabilities.getFuelCapacity();
 
     if (amount <= 0) {
@@ -94,9 +94,9 @@ export class RefuelManager extends BaseManager {
     const currentFuel = this.capabilities.getShipFuel();
     const credits = this.capabilities.getCredits();
     const systemId = this.capabilities.getCurrentSystem();
-    const pricePerPercent = this.getFuelPrice(systemId);
+    const pricePerUnit = this.getFuelPrice(systemId);
     const effectivePrice =
-      discount > 0 ? pricePerPercent * (1 - discount) : pricePerPercent;
+      discount > 0 ? pricePerUnit * (1 - discount) : pricePerUnit;
 
     const validation = this.validateRefuel(
       currentFuel,
