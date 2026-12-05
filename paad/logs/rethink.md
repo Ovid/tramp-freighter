@@ -949,3 +949,13 @@ the brief unchecked, and it was wrong in three more places.
 - Before proposing any duration in game days, look up how days pass (jumps only, at least 2 days each) and the round-trip times. In this game, "N days" means "N/4.6 jumps".
 - Check where an action can happen (here: abandon from anywhere) before assuming where the player is when a penalty starts.
 - `giverSystem` is also set on Cole's jobs (debt.js:576). Filter by `source` before keying anything on it.
+
+## 2026-12-06: jump-animation watchdog, delete it and rely on try/finally?
+
+**Verdict:** Wrong reason, plus Lucky. Deleting the 10s watchdog still holds, but only with one added change. The recommendation said the phases "only stall when the tab is hidden" and "finish instantly on return", and neither is true. Each frame callback in `game-animation.js` (`animateCameraFrame`, `animateShipFrame`) only gets `resolve`. A throw inside one leaves the promise pending forever, so `finally` never runs, input stays locked and every later jump animation is skipped. The watchdog is currently the only way out of that. On return, only the phase that was running finishes instantly. Later phases restart their clocks and run their full 1-3s. The premises that held were checked only after the recommendation: rAF pauses in background tabs while throttled timers still fire (MDN), and no test depends on the watchdog. The check also found something nobody had raised. The watchdog's `_cleanup` nulls `originalCameraState`, so a resumed run skips the zoom-out and leaves the camera at the side view. Jumps are also not gated by the animation at all: `executeJump` commits state, and `SystemPanel` and star picks ignore the lock.
+
+**Guidance for future sessions:**
+
+- Before calling a timeout "redundant", trace every way the thing it guards can fail to settle. A `new Promise(resolve => rAF(...))` with no `reject` hangs forever on any throw inside the frame callback.
+- "Progress comes from elapsed time" only holds within one phase. Every sequential phase that takes a fresh `startTime` runs its full duration after a pause.
+- When an animation guards something, check whether the action itself is gated, not just the animation. Here the game state commits before the animation starts.
