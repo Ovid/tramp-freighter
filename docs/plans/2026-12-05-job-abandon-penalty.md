@@ -336,6 +336,37 @@ the job (`partitionExpiredMissions` fails it when `day > deadlineDay`). If the
 Cole test throws in `applyColeFavorFailure`, look at the Cole tests in
 `tests/unit/debt-manager.test.js` and copy the setup they use for a favor job.
 
+**Step 5b: A failure at the giving station empties the board now**
+
+On desktop the HUD's Abandon button stays live while the job board is open
+(`App.jsx` always renders the HUD). The panel only calls
+`refreshMissionBoard` on mount, so without this the open board keeps its
+Accept buttons after the ban is set. This test fails until the code below is
+in:
+
+```js
+  it('empties the board when a job fails at the station that gave it', () => {
+    manager.state.player.currentSystem = 0;
+    manager.refreshMissionBoard();
+    expect(manager.getState().missions.board.length).toBeGreaterThan(0);
+
+    manager.acceptMission(testMission);
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().missions.board).toEqual([]);
+  });
+```
+
+Inside the ban block in `failMission`, after setting the ban:
+
+```js
+      // The board panel may be open: every caller emits MISSIONS_CHANGED, so
+      // clearing it here takes the Accept buttons away at once
+      if (mission.giverSystem === this.capabilities.getCurrentSystem()) {
+        missions.board = [];
+      }
+```
+
 **Step 6: Run the whole suite**
 
 Run: `npm test`
@@ -641,13 +672,16 @@ describe('MissionBoardPanel at a banned station', () => {
 
     expect(
       screen.getByText(
-        'The station master remembers you walked out on a contract. No work for you here for another 23 days.'
+        'The station master remembers the contract you didn\'t finish. No work for you here for another 23 days.'
       )
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
   });
 });
 ```
+
+The wording fits every failure, not just abandoning: a missed deadline, seized
+cargo or a kidnapped passenger bans the board too (ADR 0013).
 
 **Step 2: Run it and watch it fail**
 
@@ -668,8 +702,8 @@ Replace the empty-board paragraph:
         {(!missions?.board || missions.board.length === 0) &&
           (banDays > 0 ? (
             <p>
-              The station master remembers you walked out on a contract. No
-              work for you here for another {banDays}{' '}
+              The station master remembers the contract you didn&apos;t
+              finish. No work for you here for another {banDays}{' '}
               {banDays === 1 ? 'day' : 'days'}.
             </p>
           ) : (

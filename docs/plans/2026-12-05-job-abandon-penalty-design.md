@@ -63,6 +63,9 @@ credits below zero. A job that pays no credits charges no fee.
     (`debt.js:576`). They can't be abandoned, but they can miss their
     deadline, and that must not ban the board.
   - A second failure at the same station resets the date. Bans don't stack.
+  - When the job fails at the station that gave it, it also empties
+    `missions.board`. On desktop the HUD's Abandon button works while the
+    board is open, and the panel only refreshes the board when it opens.
 - **`abandonMission`** (`mission.js`), after the existing `failMission` call:
   - It charges `min(fee, player credits)`.
   - It returns `{ success: true, fee }`.
@@ -87,8 +90,11 @@ credits below zero. A job that pays no credits charges no fee.
   after the abandon.
 - **Banned job board** (`MissionBoardPanel.jsx`) replaces "No contracts
   available":
-  > The station master remembers you walked out on a contract. No work for
+  > The station master remembers the contract you didn't finish. No work for
   > you here for another 23 days.
+
+  It doesn't say "walked out," because a missed deadline, seized cargo or a
+  kidnapped passenger bans the board too.
 - **Wording:**
 
   | Where | Before | After |
