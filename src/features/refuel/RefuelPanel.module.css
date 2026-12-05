@@ -92,20 +92,9 @@
   min-width: 100px;
 }
 
+/* No padding: on a range input it insets the thumb so it can't reach either end. */
 .refuel-input-group input {
   flex: 1;
-  padding: 8px;
-  background-color: rgba(0, 0, 0, 0.5);
-  border: 1px solid #00ff88;
-  border-radius: 3px;
-  color: #ffffff;
-  font-family: 'Courier New', monospace;
-  font-size: var(--font-size-large);
-}
-
-.refuel-input-group input:focus {
-  outline: 2px solid transparent;
-  border-color: #ffffff;
 }
 
 .refuel-buttons {
