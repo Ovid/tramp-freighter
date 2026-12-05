@@ -2201,6 +2201,11 @@ export class GameCoordinator {
     return this.missionManager.refreshMissionBoard();
   }
 
+  /** @type {MissionManager['getBoardBanDaysRemaining']} */
+  getBoardBanDaysRemaining() {
+    return this.missionManager.getBoardBanDaysRemaining();
+  }
+
   /** @type {MissionManager['getCompletableMissions']} */
   getCompletableMissions() {
     return readOnlyView(this.missionManager.getCompletableMissions());

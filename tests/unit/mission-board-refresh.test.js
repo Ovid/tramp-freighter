@@ -51,4 +51,13 @@ describe('MissionManager.refreshMissionBoard – passes dangerZone', () => {
     expect(game.state.missions.board.length).toBeGreaterThan(0);
     expect(game.state.missions.boardBans).toEqual({ 1: 40 });
   });
+
+  it('counts the days left on the current station ban', () => {
+    game.state.missions.boardBans[0] = 28;
+    expect(game.getBoardBanDaysRemaining()).toBe(23);
+  });
+
+  it('is 0 at a station with no ban', () => {
+    expect(game.getBoardBanDaysRemaining()).toBe(0);
+  });
 });

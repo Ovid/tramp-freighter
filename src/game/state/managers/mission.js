@@ -469,6 +469,16 @@ export class MissionManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
+  /** @returns {number} Days until this station's board opens; 0 if open */
+  getBoardBanDaysRemaining() {
+    const liftsOn =
+      this.capabilities.getOwnState().boardBans[
+        this.capabilities.getCurrentSystem()
+      ];
+    const today = Math.floor(this.capabilities.getDaysElapsed());
+    return liftsOn === undefined ? 0 : Math.max(0, liftsOn - today);
+  }
+
   refreshMissionBoard() {
     const missions = this.capabilities.getOwnState();
     const currentDay = Math.floor(this.capabilities.getDaysElapsed());
