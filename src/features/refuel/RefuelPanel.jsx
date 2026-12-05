@@ -125,10 +125,12 @@ export function RefuelPanel({ onClose }) {
           <h3>Current Status</h3>
           <div className={styles.infoRow}>
             <span className={styles.label}>Current Fuel:</span>
-            <span className={styles.value}>{Math.round(fuel)}%</span>
+            <span className={styles.value}>
+              {fuel} / {fuelCapacity}
+            </span>
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.label}>Price per %:</span>
+            <span className={styles.label}>Price per fuel:</span>
             <span className={styles.value}>{formatCredits(fuelPrice)}</span>
           </div>
         </div>
@@ -145,7 +147,7 @@ export function RefuelPanel({ onClose }) {
               value={amount}
               onChange={handleAmountChange}
             />
-            <span className={styles.value}>{amount}%</span>
+            <span className={styles.value}>{amount} fuel</span>
           </div>
 
           <div className={styles.refuelButtons}>
@@ -154,7 +156,7 @@ export function RefuelPanel({ onClose }) {
               className={styles.refuelPresetBtn}
               onClick={handleMaxClick}
             >
-              Max ({maxRefuel}%)
+              Max ({maxRefuel} fuel)
             </button>
           </div>
 
