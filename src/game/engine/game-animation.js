@@ -559,7 +559,7 @@ export class JumpAnimationSystem {
    * Clean up animation state and restore controls
    *
    * Restores camera position, hides ship indicator, and unlocks controls.
-   * Called on error or timeout to ensure the game remains in a valid state.
+   * Called on error to ensure the game remains in a valid state.
    */
   _cleanup() {
     // Restore camera to original position
@@ -589,7 +589,6 @@ export class JumpAnimationSystem {
    * zoom back to original view → unlock input. Ensures controls are always restored even
    * if errors occur during animation.
    *
-   * Includes timeout mechanism to force completion if animation hangs.
    * Handles edge cases like very close stars (< 1 LY) and very distant stars (> 15 LY).
    *
    * Game state (fuel, location, time) should already be updated before calling this method.
@@ -620,16 +619,6 @@ export class JumpAnimationSystem {
     }
 
     this.isAnimating = true;
-
-    // Set up timeout to force completion if animation hangs
-    const timeoutId = setTimeout(() => {
-      console.error(
-        'Animation timeout: forcing completion after',
-        ANIMATION_CONFIG.ANIMATION_TIMEOUT,
-        'ms'
-      );
-      this._cleanup();
-    }, ANIMATION_CONFIG.ANIMATION_TIMEOUT);
 
     // Named in the one log line below, so a failure says where it happened
     let phase = 'setup';
@@ -704,24 +693,15 @@ export class JumpAnimationSystem {
 
       // Restore camera state
       this._restoreCameraState();
-
-      // Clear timeout since animation completed successfully
-      clearTimeout(timeoutId);
     } catch (error) {
       console.error(`Jump animation error during ${phase}:`, error);
 
       // Clean up animation state
       this._cleanup();
-
-      // Clear timeout
-      clearTimeout(timeoutId);
     } finally {
       // Always unlock controls and reset state, even if animation fails
       this.inputLockManager.unlock();
       this.isAnimating = false;
-
-      // Clear timeout in case it wasn't cleared above
-      clearTimeout(timeoutId);
     }
   }
 

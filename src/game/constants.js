@@ -1054,9 +1054,6 @@ export const ANIMATION_CONFIG = {
   // Floating-point comparison epsilon
   VECTOR_EPSILON: 0.0001, // Threshold for detecting parallel vectors in cross product
 
-  // Animation timeout for error recovery
-  ANIMATION_TIMEOUT: 10000, // milliseconds - force completion if animation hangs
-
   // Encounter reveal timing during jump animation
   ENCOUNTER_REVEAL_PROGRESS: 0.75, // fraction of ship travel before encounter panel appears
 };
