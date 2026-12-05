@@ -132,10 +132,7 @@ describe('StarMapCanvas drag versus click', () => {
     const { pickStar } = await import('../../src/game/engine/starmap-math');
     vi.mocked(pickStar).mockClear();
   });
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-  });
+  afterEach(cleanup);
 
   it('ignores a click that ends past the drag threshold', async () => {
     const { canvas, onSystemSelected, onSystemDeselected } =

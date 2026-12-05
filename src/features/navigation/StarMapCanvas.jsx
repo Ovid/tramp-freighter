@@ -168,6 +168,11 @@ export const StarMapCanvas = forwardRef(
       let handleResize = null;
       // App keeps the star methods published below after the map is gone
       let disposed = false;
+      // Locked while a jump animates; the scene isn't stored until later in
+      // this effect, but handlers only run after it has been
+      const isInputLocked = () =>
+        sceneRef.current?.animationSystem.inputLockManager.isInputLocked() ??
+        false;
 
       const teardown = () => {
         disposed = true;
@@ -273,6 +278,7 @@ export const StarMapCanvas = forwardRef(
 
           // Handle star clicks
           handleCanvasClick = (event) => {
+            if (isInputLocked()) return;
             if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) {
               return;
             }
