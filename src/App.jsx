@@ -488,6 +488,8 @@ export default function App({ devMode = false }) {
 
         {/* Outside the game-only tree so errors on the title screen are shown too */}
         <NotificationContainer />
+        {/* Loading a save unlocks achievements before the game view mounts */}
+        <AchievementToast />
 
         {/* Title screen displayed on initial load */}
         {viewMode === VIEW_MODES.TITLE && (
@@ -529,7 +531,6 @@ export default function App({ devMode = false }) {
                   />
                 </nav>
                 <RumorAlert />
-                <AchievementToast />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {/* Station menu displayed when docked */}
