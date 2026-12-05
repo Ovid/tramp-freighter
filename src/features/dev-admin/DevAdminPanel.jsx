@@ -595,7 +595,7 @@ export function DevAdminPanel({ onClose }) {
           <button onClick={handleSetLifeSupport}>Set</button>
         </div>
         <div className={styles.devAdminControl}>
-          <label htmlFor="dev-admin-fuel">Fuel (%):</label>
+          <label htmlFor="dev-admin-fuel">Fuel:</label>
           <input
             id="dev-admin-fuel"
             type="number"

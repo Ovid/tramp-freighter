@@ -42,7 +42,7 @@ describe('DevAdminPanel input sync', () => {
 
     expect(inputFor('Credits:').value).toBe('1234');
     expect(inputFor('Debt:').value).toBe('567');
-    expect(inputFor('Fuel (%):').value).toBe('43');
+    expect(inputFor('Fuel:').value).toBe('43');
     expect(inputFor('Hull (%):').value).toBe('50');
     expect(inputFor('Engine (%):').value).toBe('61');
     expect(inputFor('Life Support (%):').value).toBe('70');
@@ -60,7 +60,7 @@ describe('DevAdminPanel input sync', () => {
 
     expect(inputFor('Credits:').value).toBe('999');
     expect(inputFor('Debt:').value).toBe('11');
-    expect(inputFor('Fuel (%):').value).toBe('12');
+    expect(inputFor('Fuel:').value).toBe('12');
     expect(inputFor('Hull (%):').value).toBe('20');
     expect(inputFor('Engine (%):').value).toBe('30');
     expect(inputFor('Life Support (%):').value).toBe('40');

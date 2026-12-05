@@ -175,7 +175,7 @@ describe('OutcomePanel', () => {
     renderWithContext();
     expect(screen.getByText('Ship & Resources')).toBeInTheDocument();
     expect(screen.getByText('Fuel:')).toBeInTheDocument();
-    expect(screen.getByText('-10%')).toBeInTheDocument();
+    expect(screen.getByText('-10 fuel')).toBeInTheDocument();
     expect(screen.getByText('Credits:')).toBeInTheDocument();
     expect(screen.getByText('-₡100')).toBeInTheDocument();
   });
@@ -282,8 +282,16 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('Engine Condition:')).toBeInTheDocument();
     expect(screen.getByText('Life Support:')).toBeInTheDocument();
     expect(screen.getByText('+₡500')).toBeInTheDocument();
+    expect(screen.getByText('-15 fuel')).toBeInTheDocument();
     expect(screen.getByText('-2% cargo')).toBeInTheDocument();
     expect(screen.getByText('+3 days')).toBeInTheDocument();
+  });
+
+  it('shows a fuel gain in units', () => {
+    renderWithContext({
+      outcome: { ...defaultOutcome, resourceChanges: { fuel: 10 } },
+    });
+    expect(screen.getByText('+10 fuel')).toBeInTheDocument();
   });
 
   it('shows the part of a fine that went onto the debt as credits', () => {
