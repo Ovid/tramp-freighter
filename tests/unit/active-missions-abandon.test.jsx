@@ -62,6 +62,35 @@ describe('ActiveMissions abandon button', () => {
     ).toBeInTheDocument();
   });
 
+  it('quotes only what the player can pay when the fee is more', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'hud-abandon' });
+    const today = game.state.player.daysElapsed;
+    game.state.player.credits = 100;
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Cargo Run: Ore to Wolf 359',
+        giverSystem: 0,
+        rewards: { credits: 3200 },
+        deadlineDay: today + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }));
+
+    expect(
+      screen.getByText(
+        'Abandon "Cargo Run: Ore to Wolf 359"? You\'ll pay a ₡100 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
+      )
+    ).toBeInTheDocument();
+  });
+
   it('leaves out the fee for a job that pays no credits', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createRealGame({ seed: 'hud-abandon' });

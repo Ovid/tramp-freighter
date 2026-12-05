@@ -27,10 +27,13 @@ export const floorCredits = (amount) => Math.floor(snapToWhole(amount));
 export const ceilCredits = (amount) => Math.ceil(snapToWhole(amount));
 
 /**
- * The fee for abandoning a job, from its listed pay.
+ * The fee for abandoning a job: a share of its listed pay, but never more
+ * than the player holds. The rest is waived, like every non-fine cost
+ * (OutcomeManager), so walking out never adds to debt.
  *
  * @param {number} pay - The job's `rewards.credits`
+ * @param {number} credits - What the player holds now
  * @returns {number}
  */
-export const calculateAbandonFee = (pay) =>
-  ceilCredits(pay * MISSION_CONFIG.ABANDON_FEE_RATE);
+export const calculateAbandonFee = (pay, credits) =>
+  Math.min(ceilCredits(pay * MISSION_CONFIG.ABANDON_FEE_RATE), credits);

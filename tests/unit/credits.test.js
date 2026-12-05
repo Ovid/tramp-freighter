@@ -42,10 +42,14 @@ describe('Credit rounding', () => {
 
 describe('calculateAbandonFee', () => {
   it('is 10% of the pay, rounded up', () => {
-    expect(calculateAbandonFee(3205)).toBe(321);
+    expect(calculateAbandonFee(3205, 1000)).toBe(321);
   });
 
   it('is nothing for a job that pays nothing', () => {
-    expect(calculateAbandonFee(0)).toBe(0);
+    expect(calculateAbandonFee(0, 1000)).toBe(0);
+  });
+
+  it('is never more than the player holds', () => {
+    expect(calculateAbandonFee(3200, 100)).toBe(100);
   });
 });

@@ -375,13 +375,8 @@ export class MissionManager extends BaseManager {
     }
 
     this.failMission(mission, 'mission_abandon');
-    // Takes what the player has and waives the rest, like every non-fine cost
-    // (OutcomeManager); walking out never adds to debt
     const credits = this.capabilities.getCredits();
-    const fee = Math.min(
-      calculateAbandonFee(mission.rewards?.credits ?? 0),
-      credits
-    );
+    const fee = calculateAbandonFee(mission.rewards?.credits ?? 0, credits);
     if (fee > 0) this.capabilities.updateCredits(credits - fee);
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });

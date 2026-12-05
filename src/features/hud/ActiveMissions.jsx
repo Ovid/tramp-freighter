@@ -49,7 +49,7 @@ export function ActiveMissions() {
   useGameEvent(EVENT_NAMES.QUEST_CHANGED);
   useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   useGameEvent(EVENT_NAMES.DEBT_CHANGED);
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const tanakaMission = game.getTanakaMissionDisplay();
 
@@ -64,7 +64,10 @@ export function ActiveMissions() {
 
   const abandonMessage = (() => {
     if (!missionToAbandon) return '';
-    const fee = calculateAbandonFee(missionToAbandon.rewards?.credits ?? 0);
+    const fee = calculateAbandonFee(
+      missionToAbandon.rewards?.credits ?? 0,
+      credits
+    );
     const giver = starData.find(
       (s) => s.id === missionToAbandon.giverSystem
     )?.name;
