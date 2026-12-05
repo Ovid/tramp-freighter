@@ -325,6 +325,10 @@ every dock with a wealthy passenger aboard, with only a 5-day cooldown, and
 pays ₡500. One ₡171 fare tipped ₡500 at an intermediate stop and again at the
 destination. Four tips in about 30 days. Consider once per passenger.
 
+Update 2026-12-05: the amount and chance now follow satisfaction (fare ×
+satisfaction × 0.5, at 50% × satisfaction per dock, none below the starting
+50%), so a tip is at most half the fare. It can still repeat on one ride.
+
 Found during UAT on 2026-11-30 (uat/2026-11-30-uat-retirement-notes.md).
 
 ## Reloading the page escapes an open encounter

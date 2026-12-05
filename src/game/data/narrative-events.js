@@ -2,6 +2,7 @@ import {
   CONDITION_TYPES,
   ENDGAME_CONFIG,
   NARRATIVE_EVENT_CONFIG,
+  PASSENGER_CONFIG,
 } from '@game/constants.js';
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
@@ -19,6 +20,28 @@ const {
   CHEAP_FUEL_FILL_TO,
   CHEAP_FUEL_PRICE_MULTIPLIER,
 } = NARRATIVE_EVENT_CONFIG;
+
+/**
+ * The wealthy passenger with the highest satisfaction; the tip event's
+ * condition guarantees there is one.
+ * @param {import('@game/state/game-state').GameState} state
+ * @returns {import('@game/state/game-state').PassengerMission}
+ */
+function happiestWealthyPassenger(state) {
+  const wealthy =
+    /** @type {import('@game/state/game-state').PassengerMission[]} */ (
+      state.missions.active.filter(
+        (m) => m.type === 'passenger' && m.passenger?.type === 'wealthy'
+      )
+    );
+  const tipper = wealthy.sort(
+    (a, b) => b.passenger.satisfaction - a.passenger.satisfaction
+  )[0];
+  if (!tipper) {
+    throw new Error('passenger_wealthy_tip with no wealthy passenger');
+  }
+  return tipper;
+}
 
 /**
  * Narrative event definitions.
@@ -735,10 +758,50 @@ export const NARRATIVE_EVENTS = [
     id: 'passenger_wealthy_tip',
     type: 'dock',
     category: 'narrative',
-    trigger: { condition: { type: 'has_wealthy_passenger' }, chance: 0.5 },
+    // Only a passenger no less pleased than when they boarded tips.
+    trigger: {
+      condition: {
+        type: 'has_wealthy_passenger',
+        value: PASSENGER_CONFIG.INITIAL_SATISFACTION,
+      },
+      // Less likely the less pleased the passenger is.
+      chance: (state) =>
+        (PASSENGER_CONFIG.WEALTHY_TIP_MAX_CHANCE *
+          happiestWealthyPassenger(state).passenger.satisfaction) /
+        100,
+    },
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,
+    // The happiest wealthy passenger tips, in proportion to their fare.
+    generateContent(state) {
+      const tipper = happiestWealthyPassenger(state);
+      const fare = tipper.rewards.credits;
+      if (fare === undefined) {
+        throw new Error(`Passenger job ${tipper.id} has no fare`);
+      }
+      const tip = Math.round(
+        (fare *
+          PASSENGER_CONFIG.WEALTHY_TIP_FARE_SHARE *
+          tipper.passenger.satisfaction) /
+          100
+      );
+      return {
+        choices: [
+          {
+            text: 'Accept graciously.',
+            next: null,
+            effects: { costs: {}, rewards: { credits: tip } },
+          },
+          {
+            text: 'Decline politely.',
+            next: null,
+            effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
+          },
+        ],
+      };
+    },
+    // Shown only if generation is skipped; the data tests require content.
     content: {
       text: [
         'Your wealthy passenger is impressed with your service.',
@@ -751,7 +814,7 @@ export const NARRATIVE_EVENTS = [
         {
           text: 'Accept graciously.',
           next: null,
-          effects: { costs: {}, rewards: { credits: 5000 } },
+          effects: { costs: {}, rewards: {} },
         },
         {
           text: 'Decline politely.',

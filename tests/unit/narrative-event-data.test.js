@@ -34,6 +34,8 @@ describe('Narrative Event Data', () => {
           expect(event.trigger.chance).toMatch(/_chance$/);
           return;
         }
+        // A computed chance depends on state; its own event tests cover it
+        if (typeof event.trigger?.chance === 'function') return;
         expect(event.trigger).toEqual(
           expect.objectContaining({ chance: expect.any(Number) })
         );
