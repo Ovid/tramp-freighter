@@ -32,3 +32,27 @@ describe('MissionBoardPanel follows the game check', () => {
     );
   });
 });
+
+describe('MissionBoardPanel at a banned station', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('says why there is no work, and for how long', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.player.currentSystem = 0;
+    game.state.missions.boardBans[0] = game.state.player.daysElapsed + 23;
+
+    render(<MissionBoardPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(
+      screen.getByText(
+        "The station master remembers the contract you didn't finish. No work for you here for another 23 days."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+  });
+});
