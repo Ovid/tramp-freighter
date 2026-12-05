@@ -476,9 +476,6 @@ const sourceModifier = (s) => {
   );
 };
 
-/** @type {Record<string, number>} */
-const STRENGTH = THREAT_STRENGTH;
-
 /**
  * Apply the modifiers every combat option shares (karma, the crew's threat
  * tier) and clamp to a probability.
@@ -493,7 +490,7 @@ function finishOdds(baseChance, modifiers, encounter, gameState) {
   const karma = gameState.player.karma;
   const karmaModifier = calculateKarmaModifier(karma);
   const tier = encounter?.threatLevel || THREAT_ESCALATION_DEFAULT;
-  const crew = STRENGTH[tier];
+  const crew = THREAT_STRENGTH[tier];
   const total =
     baseChance +
     modifiers.reduce((sum, m) => sum + m.value, 0) +

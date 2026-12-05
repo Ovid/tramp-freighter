@@ -14,7 +14,7 @@ import { formatCredits } from '@game/utils/string-utils.js';
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 
 // Unknown threat levels escalate from the default
-/** @type {Record<string, string|undefined>} */
+/** @type {Record<string, import('@game/state/game-state').ThreatTier|undefined>} */
 const ESCALATION = THREAT_ESCALATION;
 
 /**
@@ -114,7 +114,7 @@ export function hullDrawsCrew(gameState) {
  * Outlaw reputation changes how often pirates come, not how strong they are.
  *
  * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
- * @returns {string} 'dangerous' | 'strong' | 'moderate' | 'weak'
+ * @returns {import('@game/state/game-state').ThreatTier}
  */
 export function determineThreatLevel(gameState) {
   const holdValue = pirateCargoValue(
@@ -138,7 +138,7 @@ export function determineThreatLevel(gameState) {
  *
  * @template {{threatLevel?: string}} E
  * @param {E} encounter - Pirate encounter with optional threatLevel
- * @returns {E & {threatLevel: string}}
+ * @returns {E & {threatLevel: import('@game/state/game-state').ThreatTier}}
  */
 export function escalateEncounter(encounter) {
   const current = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
