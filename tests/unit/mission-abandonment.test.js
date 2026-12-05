@@ -140,4 +140,51 @@ describe('Mission Abandonment', () => {
 
     expect(manager.getState().missions.board).toEqual([]);
   });
+
+  it('charges 10% of the listed pay, rounded up', () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission({ ...testMission, rewards: { credits: 3205 } });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(679);
+  });
+
+  it('takes what the player has when the fee is more, and adds no debt', () => {
+    manager.state.player.credits = 100;
+    const debtBefore = manager.getState().player.debt;
+    manager.acceptMission({ ...testMission, rewards: { credits: 3205 } });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(0);
+    expect(manager.getState().player.debt).toBe(debtBefore);
+  });
+
+  it('charges nothing for a job that pays no credits', () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission({ ...testMission, rewards: {} });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(1000);
+  });
+
+  it("charges a passenger job's fee on its listed pay, not its satisfaction pay", () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission({
+      ...testMission,
+      type: 'passenger',
+      rewards: { credits: 2000 },
+      passenger: { name: 'Ada', type: 'business', satisfaction: 100 },
+    });
+    manager.abandonMission(testMission.id);
+
+    expect(manager.getState().player.credits).toBe(800);
+  });
+
+  it('a missed deadline charges no fee', () => {
+    manager.state.player.credits = 1000;
+    manager.acceptMission(testMission);
+    manager.updateTime(8);
+
+    expect(manager.getState().player.credits).toBe(1000);
+  });
 });
