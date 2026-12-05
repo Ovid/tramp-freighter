@@ -809,10 +809,6 @@ export class GameCoordinator {
     try {
       this._registerEventEngine();
 
-      // Catch up achievements that already meet thresholds (e.g. saves from
-      // before the achievements system, or new achievements added in updates).
-      this.achievementsManager.checkAchievements();
-
       emitted = true;
       this._emitAllStateEvents(restoredState);
     } catch (error) {

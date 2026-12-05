@@ -291,6 +291,10 @@ export default function App({ devMode = false }) {
         game.resetNPCInteractions('yumi_delta_pavonis');
       }
       setPostCredits(isPostCredits);
+      // Catch up achievements a save already meets (saves from before an
+      // achievement existed) here, not in loadGame: the boot-time load runs
+      // before anything can show a toast, and would save the unlock unseen.
+      game.checkAchievements();
       // Transition to game
       setViewMode(VIEW_MODES.ORBIT);
     }

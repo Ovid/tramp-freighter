@@ -339,7 +339,9 @@ describe('Save Compatibility', () => {
     expect(migrated.achievements).toEqual({});
   });
 
-  it('should unlock already-qualified achievements on restoreState', () => {
+  // The boot-time load runs before any toast can show, so restoring leaves
+  // already-qualified achievements locked; Continue Game catches them up.
+  it('leaves already-qualified achievements for checkAchievements after restoreState', () => {
     const manager = createRealGame();
 
     // Build a save with stats that meet thresholds but no unlocked achievements
@@ -349,7 +351,9 @@ describe('Save Compatibility', () => {
 
     const result = manager.restoreState(saveState);
     expect(result.success).toBe(true);
-    expect(manager.state.achievements['survival_1']).toBeDefined();
+    expect(manager.state.achievements['survival_1']).toBeUndefined();
+
+    manager.checkAchievements();
     expect(manager.state.achievements['survival_1'].unlocked).toBe(true);
   });
 
