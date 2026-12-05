@@ -25,4 +25,30 @@ describe('MissionManager.refreshMissionBoard – passes dangerZone', () => {
     const board = manager.refreshMissionBoard();
     expect(board).toEqual(expect.any(Array));
   });
+
+  it("empties a banned station's board in state, even one generated today", () => {
+    manager.refreshMissionBoard();
+    expect(game.state.missions.board.length).toBeGreaterThan(0);
+
+    game.state.missions.boardBans[0] = 35;
+    manager.refreshMissionBoard();
+
+    expect(game.state.missions.board).toEqual([]);
+  });
+
+  it('opens the board again on the day the ban lifts, and forgets the ban', () => {
+    game.state.missions.boardBans[0] = 5;
+    manager.refreshMissionBoard();
+
+    expect(game.state.missions.board.length).toBeGreaterThan(0);
+    expect(game.state.missions.boardBans).toEqual({});
+  });
+
+  it("leaves other stations' boards alone", () => {
+    game.state.missions.boardBans[1] = 40;
+    manager.refreshMissionBoard();
+
+    expect(game.state.missions.board.length).toBeGreaterThan(0);
+    expect(game.state.missions.boardBans).toEqual({ 1: 40 });
+  });
 });

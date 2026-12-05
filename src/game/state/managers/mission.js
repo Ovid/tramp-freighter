@@ -474,6 +474,18 @@ export class MissionManager extends BaseManager {
     const currentDay = Math.floor(this.capabilities.getDaysElapsed());
     const currentSystem = this.capabilities.getCurrentSystem();
 
+    // Before the same-day early return, so jobs generated before the failure
+    // vanish. The panel draws missions.board from state, so clearing only the
+    // return value would leave Accept buttons on a banned board.
+    if (missions.boardBans[currentSystem] > currentDay) {
+      missions.board = [];
+      this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+      return missions.board;
+    }
+    for (const [systemId, liftsOn] of Object.entries(missions.boardBans)) {
+      if (liftsOn <= currentDay) delete missions.boardBans[Number(systemId)];
+    }
+
     if (missions.board.length > 0 && missions.boardLastRefresh === currentDay) {
       return missions.board;
     }
