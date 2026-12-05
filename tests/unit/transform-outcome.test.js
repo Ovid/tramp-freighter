@@ -256,7 +256,9 @@ describe('transformOutcomeForDisplay', () => {
     expect(result.resourceChanges.days).toBe(2);
   });
 
-  it('should populate additionalEffects when escalate is true', () => {
+  // The outcome must repeat what the counter-proposal's Failure line
+  // promised, so it is worked out from the crew's tier
+  it('states the escalation the counter-proposal promised', () => {
     const raw = {
       success: false,
       escalate: true,
@@ -268,12 +270,34 @@ describe('transformOutcomeForDisplay', () => {
     const result = transformOutcomeForDisplay(
       raw,
       'negotiation',
-      'counter_proposal'
+      'counter_proposal',
+      { threatLevel: 'moderate' }
     );
 
-    expect(result.consequences.additionalEffects).toBeDefined();
-    expect(result.consequences.additionalEffects.length).toBeGreaterThan(0);
-    expect(result.consequences.additionalEffects[0]).toMatch(/aggressive/i);
+    expect(result.consequences.additionalEffects).toEqual([
+      'Crew escalates to Strong (−10% combat odds)',
+    ]);
+  });
+
+  it('does not claim a Dangerous crew grew more aggressive', () => {
+    const raw = {
+      success: false,
+      escalate: true,
+      costs: {},
+      rewards: {},
+      description: "The pirates don't take kindly to your offer.",
+    };
+
+    const result = transformOutcomeForDisplay(
+      raw,
+      'negotiation',
+      'counter_proposal',
+      { threatLevel: 'dangerous' }
+    );
+
+    expect(result.consequences.additionalEffects).toEqual([
+      'Combat, no change in odds',
+    ]);
   });
 
   it('should show restricted goods confiscated in additionalEffects', () => {

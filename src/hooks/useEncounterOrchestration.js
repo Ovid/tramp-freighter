@@ -203,7 +203,10 @@ export function useEncounterOrchestration(
         const displayOutcome = transformOutcomeForDisplay(
           outcome,
           currentEncounter.type,
-          choice
+          choice,
+          currentEncounter.type === 'pirate'
+            ? { threatLevel: currentEncounter.encounter.threatLevel }
+            : {}
         );
         setEncounterOutcome(displayOutcome);
         setEncounterPhase('escalated_combat');

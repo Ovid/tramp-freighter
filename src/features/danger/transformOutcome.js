@@ -1,4 +1,7 @@
 import { FAILURE_CONFIG } from '@game/constants.js';
+import { capitalizeFirst } from '@game/utils/string-utils.js';
+
+import { counterProposalFailureText } from '@features/danger/dangerDisplayUtils.js';
 
 /**
  * A resolver's result, once a refused choice has been filtered out
@@ -35,11 +38,13 @@ import { FAILURE_CONFIG } from '@game/constants.js';
  * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
- * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[], karmaApplied?: number, factionRepApplied?: Record<string, number>}} [applied] -
+ * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[], karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
  *   What applying the outcome actually did. creditsPaid is less than the
  *   cost when the player couldn't cover it; fineAddedToDebt is the part of a
  *   fine that went onto the debt; failedJobs lost their cargo; karmaApplied
  *   and factionRepApplied fall short of the rewards at a standing's bound.
+ *   threatLevel is the crew's tier before an escalation, so the outcome
+ *   repeats the cost the counter-proposal's Failure line promised.
  * @returns {DisplayOutcome} Transformed outcome for OutcomePanel
  */
 export function transformOutcomeForDisplay(
@@ -52,6 +57,7 @@ export function transformOutcomeForDisplay(
     failedJobs = [],
     karmaApplied,
     factionRepApplied,
+    threatLevel,
   } = {}
 ) {
   /** @type {Record<string, number>} */
@@ -117,7 +123,7 @@ export function transformOutcomeForDisplay(
 
   if (rawOutcome.escalate) {
     additionalEffects.push(
-      'Pirates become more aggressive (threat level increased)'
+      capitalizeFirst(counterProposalFailureText(threatLevel))
     );
   }
 
