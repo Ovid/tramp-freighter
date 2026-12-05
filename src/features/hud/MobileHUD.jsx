@@ -1,11 +1,7 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
-import {
-  formatCredits,
-  getConditionClass,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { ActiveMissions } from './ActiveMissions.jsx';
@@ -18,18 +14,25 @@ import { ShipStatus } from './ShipStatus';
 import styles from './MobileHUD.module.css';
 
 /**
- * @param {number|undefined} fuel
+ * Returns the lowest resource, or the two lowest when both are below the
+ * poor threshold. Fuel is ranked by units, the rest by percent.
+ *
+ * @param {number|undefined} fuel - Fuel in units; missing means a full tank
  * @param {number} fuelCapacity
  * @param {import('@game/state/game-state').ShipCondition|undefined} condition
+ * @returns {{ name: string, value: number, unit: string }[]}
  */
 function getWorstResources(fuel, fuelCapacity, condition) {
   const safeFuelCap = fuelCapacity > 0 ? fuelCapacity : 100;
-  const fuelPct = toPercent((fuel ?? safeFuelCap) / safeFuelCap);
   const resources = [
-    { name: 'Fuel', value: fuelPct },
-    { name: 'Hull', value: Math.round(condition?.hull ?? 100) },
-    { name: 'Engine', value: Math.round(condition?.engine ?? 100) },
-    { name: 'Life Sup', value: Math.round(condition?.lifeSupport ?? 100) },
+    { name: 'Fuel', value: fuel ?? safeFuelCap, unit: '' },
+    { name: 'Hull', value: Math.round(condition?.hull ?? 100), unit: '%' },
+    { name: 'Engine', value: Math.round(condition?.engine ?? 100), unit: '%' },
+    {
+      name: 'Life Sup',
+      value: Math.round(condition?.lifeSupport ?? 100),
+      unit: '%',
+    },
   ];
   resources.sort((a, b) => a.value - b.value);
 
@@ -98,7 +101,8 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
               key={r.name}
               className={`${styles.mobileHudIndicator} ${styles[getSeverityClass(r.value)]}`}
             >
-              {r.name} {r.value}%
+              {r.name} {r.value}
+              {r.unit}
             </span>
           ))}
         </span>
