@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data';
 import { getNPCsAtSystem } from '@game/game-npcs';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
@@ -44,6 +44,9 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const pendingNotices = missions?.pendingFailureNotices ?? [];
   const currentNotice = pendingNotices[0] ?? null;
+  const bannedStation = STAR_DATA.find(
+    (s) => s.id === currentNotice?.bannedFrom
+  )?.name;
 
   // Get current system data
   const system = STAR_DATA.find((s) => s.id === currentSystemId);
@@ -168,7 +171,12 @@ export function StationMenu({ onOpenPanel, onUndock }) {
               : ' — the deadline has passed.'}
           </p>
         </div>
-        <p>The contact won&apos;t be working with you again.</p>
+        {bannedStation && (
+          <p>
+            {bannedStation} won&apos;t offer you work for{' '}
+            {MISSION_CONFIG.BOARD_BAN_DAYS} days.
+          </p>
+        )}
       </Modal>
     </div>
   );

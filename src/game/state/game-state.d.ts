@@ -241,6 +241,8 @@ export interface MissionState {
     id: string;
     title: string;
     destination: string | null;
+    /** System whose board the failure banned; absent in older saves */
+    bannedFrom?: number | null;
   }>;
   /** System ID → day its job board opens again after a failed job */
   boardBans: Record<number, number>;

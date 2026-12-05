@@ -393,6 +393,7 @@ export class MissionManager extends BaseManager {
    *
    * @param {Mission} mission - Active mission
    * @param {string} reason - Logged with each reputation change
+   * @returns {number|null} The system whose board is now banned, if any
    */
   failMission(mission, reason) {
     const missions = this.capabilities.getOwnState();
@@ -422,7 +423,9 @@ export class MissionManager extends BaseManager {
       if (mission.giverSystem === this.capabilities.getCurrentSystem()) {
         missions.board = [];
       }
+      return mission.giverSystem;
     }
+    return null;
   }
 
   /**
@@ -451,13 +454,14 @@ export class MissionManager extends BaseManager {
     missions.active = remaining;
 
     for (const mission of expired) {
+      const bannedFrom = this.failMission(mission, 'mission_fail');
       // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
         title: mission.title,
         destination: mission.destination ? mission.destination.name : null,
+        bannedFrom,
       });
-      this.failMission(mission, 'mission_fail');
     }
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
