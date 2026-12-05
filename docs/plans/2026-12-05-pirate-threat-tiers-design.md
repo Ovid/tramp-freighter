@@ -82,6 +82,32 @@ medicine or tritium. One job pays at most about ₡10,900 (illegal base
 so a job adds to cargo value but can't reach Strong on its own. Weak may
 become the most common tier early in the game; check this in UAT.
 
+Tritium sells for ₡401 or more in 95% of markets, so a full 50-unit hold of
+tritium is almost always Dangerous; the ₡392 Strong row is the rare cheap
+case.
+
+The thresholds are fixed amounts, sized for the 50-unit hold. With the
+Expanded Hold (75 units) a full hold of anything but grain or ore is
+Dangerous. This is intended: a bigger hold draws bigger pirates, the same
+way it already draws more of them through the encounter-chance thresholds.
+Strong stays reachable late in the game through a part-full hold, hull below
+30% or outlaw rep above +50.
+
+Share of markets (all stars, days 0–59) giving each tier for a full hold:
+
+| Full hold | Weak | Moderate | Strong | Dangerous |
+|---|---|---|---|---|
+| 50 grain | 15% | 85% | – | – |
+| 50 ore | – | 100% | – | – |
+| 50 electronics | – | 9% | 51% | 40% |
+| 50 parts | – | 40% | 60% | – |
+| 50 medicine | – | 1% | 31% | 67% |
+| 50 tritium | – | – | 5% | 95% |
+| 75 grain or ore | – | ~100% | – | – |
+| 75 electronics | – | – | 3% | 97% |
+| 75 parts | – | – | 11% | 89% |
+| 75 medicine or tritium | – | – | – | 100% |
+
 ## 2. Combat odds, escalation and the combat screen
 
 A new constant `THREAT_STRENGTH = { weak: -0.1, moderate: 0, strong: 0.1,
@@ -106,6 +132,15 @@ encounters aren't saved, so nothing needs migrating.
 | Escalated, dangerous → dangerous | −10 | −20 |
 
 Negotiation odds don't change.
+
+The counter-proposal's failure line in `NegotiationPanel.jsx` and
+`PirateEncounterPanel.jsx` used `FAILURE_STRENGTH_INCREASE` to say "+10%".
+It now comes from the tiers: the cost is `THREAT_STRENGTH[current] −
+THREAT_STRENGTH[escalated]`, so the line reads, for example, "Failure: crew
+escalates to Strong (−10% combat odds)". A Dangerous crew can't escalate, so
+failing costs no odds there and the line says so: "Failure: combat, no change
+in odds". One helper beside `getThreatLevelColor` builds the line for both
+panels.
 
 Combat screen: the "Combat Intensity" row becomes "Threat Level" and shows
 `combat.threatLevel`. `getThreatLevelColor` moves from
@@ -139,6 +174,9 @@ Tests, written one failing test at a time:
 - `finishOdds`: strength and label per tier; escalation from moderate to
   strong still costs 10 points.
 - `CombatPanel`: renders "Threat Level: Strong" from `combat.threatLevel`.
+- Counter-proposal failure line: 10 points and the next tier's name for weak,
+  moderate and strong; "no change in odds" for dangerous; both panels show
+  the same line.
 - Rewrite the tests that pass `strengthModifier`: `combat-odds`,
   `combat-lucky-negation` (it used `strengthModifier: 1.0` to force 0% odds;
   force the outcome another way), `escalate-encounter` and
@@ -163,5 +201,8 @@ Run about 10 pirate encounters across four setups: an empty hold or cheap
 grain (Weak), mixed cargo (Moderate), a full hold of cheap medicine (Strong),
 and a full hold of tritium at ₡500 or more, or tritium plus a job (Dangerous).
 All four tiers should appear, and the combat screen's tier should match the
-encounter screen's. With a job aboard, the pre-jump warning's pirate chance
+encounter screen's. With the Expanded Hold, a full hold of electronics,
+parts, medicine or tritium should give Dangerous. Fail a counter-proposal
+against a Dangerous crew: the failure line should say the odds don't change,
+and the combat odds should match it. With a job aboard, the pre-jump warning's pirate chance
 should match the 1.2× or 1.5× the cargo value implies.

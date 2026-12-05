@@ -1183,3 +1183,14 @@ Possible fix: hold the completion until no narrative or dialogue is open, or
 queue the narrative behind it.
 
 Found during UAT of `ovid/css-fixes` on 2026-12-05.
+
+## Medicine-lie strength penalty is never applied
+
+`NEGOTIATION_CONFIG.MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (0.2, "enemy
+strength increase when caught lying about medicine") is read nowhere.
+`resolveMedicineClaim` in `src/game/state/managers/negotiation.js` returns a
+plain failure when the player has no medicine, so being caught lying costs
+nothing beyond the failed claim. Either apply it (as a tier escalation, now
+that `strengthModifier` is gone) or delete the constant.
+
+Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
