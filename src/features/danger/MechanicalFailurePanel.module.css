@@ -360,11 +360,15 @@
 }
 
 .insufficient-funds {
+  padding: 6px;
+  background-color: rgba(255, 0, 0, 0.2);
+  border-radius: 3px;
   text-align: center;
   margin-top: 5px;
 }
 
 .error-text {
+  font-size: var(--font-size-normal);
   color: var(--color-critical);
   font-weight: bold;
   text-transform: uppercase;
