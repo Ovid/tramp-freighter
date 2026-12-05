@@ -22,18 +22,17 @@ export function calculateMaxAffordable(credits, pricePerPercent) {
 }
 
 /**
- * Calculate the maximum amount that can be refueled based on capacity
+ * Returns the whole units of fuel that fit in the tank.
  *
- * Uses Math.ceil to round up fractional remaining capacity, allowing players
- * to fill the tank exactly even when current fuel has fractional values.
- * The validation epsilon in GameCoordinator handles the slight overage.
+ * Rounds down, so the amount never exceeds what the refuel validator, which
+ * checks capacity exactly, accepts.
  *
- * @param {number} currentFuel - Current fuel percentage
+ * @param {number} currentFuel - Current fuel in units
  * @param {number} maxFuel - The ship's fuel capacity, from the game
- * @returns {number} Maximum capacity amount (percentage points)
+ * @returns {number}
  */
 export function calculateMaxCapacity(currentFuel, maxFuel) {
-  return Math.ceil(maxFuel - currentFuel);
+  return Math.floor(maxFuel - currentFuel);
 }
 
 /**

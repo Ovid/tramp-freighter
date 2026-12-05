@@ -140,13 +140,6 @@ export const NAVIGATION_CONFIG = {
   // Therefore: 1 map unit ≈ 20 / 279.319 ≈ 0.0716027 light-years
   LY_PER_UNIT: 20 / 279.3190870671033,
 
-  // Floating-point epsilon for fuel capacity checks
-  // Allows for minor floating-point arithmetic errors and integer rounding
-  // when validating refuel amounts against the 100% capacity limit.
-  // Set to 1.0 to allow refueling in 1% increments even when current fuel
-  // has fractional values (e.g., 99.5% + 1% = 100.5% is acceptable).
-  FUEL_CAPACITY_EPSILON: 1.0,
-
   // Jump time formula: max(MIN_JUMP_DAYS, ceil(distanceLY * DAYS_PER_LY))
   DAYS_PER_LY: 0.5,
   MIN_JUMP_DAYS: 1,

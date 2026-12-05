@@ -7,18 +7,17 @@ import {
 
 describe('Refuel Capacity Calculations', () => {
   describe('calculateMaxCapacity', () => {
-    it('should allow refueling to exactly 100% from integer fuel levels', () => {
+    it('should allow filling the tank from whole fuel levels', () => {
       expect(calculateMaxCapacity(0, 100)).toBe(100);
       expect(calculateMaxCapacity(50, 100)).toBe(50);
       expect(calculateMaxCapacity(99, 100)).toBe(1);
     });
 
-    it('should handle floating point fuel levels correctly', () => {
-      // This is the key test - floating point values near 100%
-      expect(calculateMaxCapacity(99.5, 100)).toBe(1);
-      expect(calculateMaxCapacity(99.9, 100)).toBe(1);
-      expect(calculateMaxCapacity(99.99, 100)).toBe(1);
-      expect(calculateMaxCapacity(99.1, 100)).toBe(1);
+    it('should round fractional room down so Max never overshoots the tank', () => {
+      expect(calculateMaxCapacity(99.5, 100)).toBe(0);
+      expect(calculateMaxCapacity(99.9, 100)).toBe(0);
+      expect(calculateMaxCapacity(99.99, 100)).toBe(0);
+      expect(calculateMaxCapacity(99.1, 100)).toBe(0);
     });
 
     it('should return 0 when already at max capacity', () => {
@@ -26,14 +25,14 @@ describe('Refuel Capacity Calculations', () => {
     });
 
     it('should handle fractional differences correctly', () => {
-      expect(calculateMaxCapacity(50.5, 100)).toBe(50);
-      expect(calculateMaxCapacity(75.3, 100)).toBe(25);
-      expect(calculateMaxCapacity(25.7, 100)).toBe(75);
+      expect(calculateMaxCapacity(50.5, 100)).toBe(49);
+      expect(calculateMaxCapacity(75.3, 100)).toBe(24);
+      expect(calculateMaxCapacity(25.7, 100)).toBe(74);
     });
 
     it('should work with custom max fuel values', () => {
       expect(calculateMaxCapacity(75, 150)).toBe(75);
-      expect(calculateMaxCapacity(149.5, 150)).toBe(1);
+      expect(calculateMaxCapacity(149.5, 150)).toBe(0);
     });
   });
 
@@ -68,13 +67,12 @@ describe('Refuel Capacity Calculations', () => {
 
     it('should be limited by credits when capacity is abundant', () => {
       const result = calculateMaxRefuel(10, 100, 5, 100);
-      expect(result).toBe(20); // 100 credits / 5 per percent = 20
+      expect(result).toBe(20); // 100 credits / 5 per unit = 20
     });
 
-    it('should handle the edge case of refueling to exactly 100%', () => {
-      // Player has 99.5% fuel, plenty of credits
+    it('should offer nothing when less than a whole unit fits', () => {
       const result = calculateMaxRefuel(99.5, 1000, 2, 100);
-      expect(result).toBe(1); // Should allow refueling 1% to reach 100%
+      expect(result).toBe(0);
     });
 
     it('should return 0 when already at max capacity', () => {
@@ -87,33 +85,32 @@ describe('Refuel Capacity Calculations', () => {
       expect(result).toBe(0);
     });
 
-    it('should handle floating point fuel levels near 100%', () => {
-      expect(calculateMaxRefuel(99.9, 1000, 2, 100)).toBe(1);
-      expect(calculateMaxRefuel(99.1, 1000, 2, 100)).toBe(1);
-      expect(calculateMaxRefuel(99.99, 1000, 2, 100)).toBe(1);
+    it('should round fractional room down near a full tank', () => {
+      expect(calculateMaxRefuel(99.9, 1000, 2, 100)).toBe(0);
+      expect(calculateMaxRefuel(99.1, 1000, 2, 100)).toBe(0);
+      expect(calculateMaxRefuel(99.99, 1000, 2, 100)).toBe(0);
     });
 
     it('should work with custom max fuel capacity', () => {
       const result = calculateMaxRefuel(100, 1000, 2, 150);
-      expect(result).toBe(50); // Can refuel 50% more with extended tank
+      expect(result).toBe(50); // Can refuel 50 more units with extended tank
     });
   });
 
-  describe('Integration: Refueling to 100%', () => {
-    it('should allow complete refuel from various starting points', () => {
+  describe('Integration: refuelling with Max', () => {
+    it('fills the tank from whole fuel and never overshoots from fractional fuel', () => {
       const testCases = [
         { fuel: 0, credits: 1000, price: 2, expected: 100 },
         { fuel: 50, credits: 1000, price: 2, expected: 50 },
         { fuel: 99, credits: 1000, price: 2, expected: 1 },
-        { fuel: 99.5, credits: 1000, price: 2, expected: 1 },
-        { fuel: 99.9, credits: 1000, price: 2, expected: 1 },
+        { fuel: 99.5, credits: 1000, price: 2, expected: 0 },
+        { fuel: 99.9, credits: 1000, price: 2, expected: 0 },
       ];
 
       testCases.forEach(({ fuel, credits, price, expected }) => {
         const maxRefuel = calculateMaxRefuel(fuel, credits, price, 100);
         expect(maxRefuel).toBe(expected);
-        // Verify that refueling this amount would reach or approach 100%
-        expect(fuel + maxRefuel).toBeGreaterThanOrEqual(99.99);
+        expect(fuel + maxRefuel).toBeLessThanOrEqual(100);
       });
     });
   });

@@ -5,7 +5,6 @@ import {
   SHIP_CONFIG,
   REPAIR_CONFIG,
   COLE_DEBT_CONFIG,
-  NAVIGATION_CONFIG,
 } from '@game/constants.js';
 import { DebtManager } from '@game/state/managers/debt.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
@@ -135,36 +134,20 @@ describe('Finance Boundary Tests', () => {
   // ==========================================================================
 
   describe('Refuel Boundaries', () => {
-    it('refuel with fuel at exactly max capacity should fail when amount exceeds epsilon', () => {
+    it('refuel of 1 at max capacity fails', () => {
       const state = gsm.state;
       state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
       state.player.credits = 1000;
       state.player.currentSystem = 0;
 
-      // Amount must exceed FUEL_CAPACITY_EPSILON (1.0) to be rejected
-      // 100 + 2 = 102 > 100 + 1.0 = 101, so this should fail
-      const amountBeyondEpsilon = NAVIGATION_CONFIG.FUEL_CAPACITY_EPSILON + 1;
-      const result = gsm.refuel(amountBeyondEpsilon);
+      const result = gsm.refuel(1);
 
       expect(result.success).toBe(false);
       expect(result.reason).toMatch(/capacity/i);
-    });
-
-    it('refuel at max capacity within epsilon succeeds but fuel is clamped', () => {
-      const state = gsm.state;
-      state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
-      state.player.credits = 1000;
-      state.player.currentSystem = 0;
-
-      // 100 + 1 = 101 <= 100 + 1.0 = 101, passes epsilon check
-      const result = gsm.refuel(1);
-
-      expect(result.success).toBe(true);
-      // Fuel is clamped to max capacity (no actual gain)
       expect(state.ship.fuel).toBe(SHIP_CONFIG.FUEL_CAPACITY);
     });
 
-    it('refuel with fuel at 99.5% and amount 1% should succeed (within epsilon)', () => {
+    it('refuel with fuel at 99.5 and amount 1 fails', () => {
       const state = gsm.state;
       state.ship.fuel = 99.5;
       state.player.credits = 1000;
@@ -172,9 +155,8 @@ describe('Finance Boundary Tests', () => {
 
       const result = gsm.refuel(1);
 
-      expect(result.success).toBe(true);
-      // Fuel should be clamped to max capacity
-      expect(state.ship.fuel).toBe(SHIP_CONFIG.FUEL_CAPACITY);
+      expect(result.success).toBe(false);
+      expect(state.ship.fuel).toBe(99.5);
     });
 
     it('refuel with 0 credits should fail', () => {

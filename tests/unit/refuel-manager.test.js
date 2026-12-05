@@ -70,19 +70,33 @@ describe('RefuelManager', () => {
       expect(result.reason).toMatch(/positive/i);
     });
 
-    it('rejects refuel that exceeds capacity beyond epsilon tolerance', () => {
-      // 90 + 20 = 110 > maxFuel(100) + epsilon(1.0) = 101
+    it('rejects refuel that exceeds capacity', () => {
       const result = gsm.validateRefuel(90, 20, 1000, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/capacity/i);
     });
 
-    it('accepts refuel within epsilon tolerance of max capacity', () => {
-      // 99.5 + 1 = 100.5 <= maxFuel(100) + epsilon(1.0) = 101
-      const result = gsm.validateRefuel(99.5, 1, 1000, 3);
+    it('accepts refuel that exactly fills the tank', () => {
+      const result = gsm.validateRefuel(99, 1, 1000, 3);
       expect(result.valid).toBe(true);
       expect(result.reason).toBeNull();
       expect(result.cost).toBe(3);
+    });
+
+    it('rejects a fractional overage of capacity', () => {
+      const result = gsm.validateRefuel(99.5, 1, 1000, 3);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toMatch(/capacity/i);
+    });
+
+    it('rejects refuelling one unit past capacity', () => {
+      gsm.state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
+      gsm.state.player.credits = 100000;
+      const result = gsm.refuel(1);
+      expect(result.success).toBe(false);
+      expect(result.reason).toBe(
+        `Cannot refuel beyond ${SHIP_CONFIG.FUEL_CAPACITY} fuel capacity`
+      );
     });
 
     it('rejects refuel when credits are insufficient', () => {
@@ -130,17 +144,17 @@ describe('RefuelManager', () => {
       expect(state.player.credits).toBe(4600);
     });
 
-    it('clamps fuel to max capacity when refuel would exceed it', () => {
+    it('leaves fuel and credits unchanged when refuel would exceed capacity', () => {
       const state = gsm.state;
-      state.ship.fuel = 99.5;
+      state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
       state.player.credits = 500;
       state.player.currentSystem = 0;
 
       const result = gsm.refuel(1);
 
-      expect(result.success).toBe(true);
-      // 99.5 + 1 = 100.5, clamped to maxFuel (100)
+      expect(result.success).toBe(false);
       expect(state.ship.fuel).toBe(SHIP_CONFIG.FUEL_CAPACITY);
+      expect(state.player.credits).toBe(500);
     });
 
     it('returns success:false when validation fails', () => {
@@ -208,14 +222,13 @@ describe('RefuelManager', () => {
       state.player.credits = 1000;
       state.player.currentSystem = 0;
 
-      // Amount of 1 is positive, 150 + 1 = 151 > 100 + 1 = 101 epsilon,
-      // so validation will reject. We need to bypass validation.
+      // 150 + 1 > 100, so validation will reject. We need to bypass validation.
       // Instead, directly test refuelManager with a scenario where
       // maxFuel < currentFuel by temporarily altering fuel capacity.
       vi.spyOn(gsm, 'getFuelCapacity').mockReturnValue(50);
 
       // With maxFuel=50, fuel=150, amount=1:
-      // validation: 150 + 1 = 151 > 50 + 1 = 51, so rejected
+      // validation: 150 + 1 > 50, so rejected
       // We need to also mock validateRefuel to force it through
       vi.spyOn(gsm.refuelManager, 'validateRefuel').mockReturnValue({
         valid: true,
