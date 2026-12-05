@@ -72,7 +72,7 @@ function createMockNotificationCtx() {
 function makePirateEncounter(threatLevel = 'moderate') {
   return {
     type: 'pirate',
-    encounter: { threatLevel, strengthModifier: 0 },
+    encounter: { threatLevel },
   };
 }
 
@@ -348,9 +348,6 @@ describe('useEncounterOrchestration', () => {
       expect(result.current.combatContext).toEqual({ escalated: true });
       expect(result.current.currentEncounter.encounter.threatLevel).toBe(
         'strong'
-      );
-      expect(result.current.currentEncounter.encounter.strengthModifier).toBe(
-        0.1
       );
     });
 

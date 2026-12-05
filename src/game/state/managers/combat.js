@@ -494,13 +494,11 @@ function finishOdds(baseChance, modifiers, encounter, gameState) {
   const karmaModifier = calculateKarmaModifier(karma);
   const tier = encounter?.threatLevel || THREAT_ESCALATION_DEFAULT;
   const crew = STRENGTH[tier];
-  const strength = encounter?.strengthModifier || 0;
   const total =
     baseChance +
     modifiers.reduce((sum, m) => sum + m.value, 0) +
     karmaModifier -
-    crew -
-    strength;
+    crew;
 
   // Karma always applies; it is only listed once it moves the odds visibly
   if (Math.abs(karmaModifier) > COMBAT_CONFIG.MIN_DISPLAYED_MODIFIER) {
@@ -513,9 +511,6 @@ function finishOdds(baseChance, modifiers, encounter, gameState) {
   if (crew) {
     const name = `${capitalizeFirst(tier)} Crew`;
     modifiers.push(crew < 0 ? bonus(name, -crew) : penalty(name, -crew));
-  }
-  if (strength) {
-    modifiers.push(penalty('Escalated Threat', -strength));
   }
   return { finalChance: Math.max(0, Math.min(1, total)), modifiers };
 }

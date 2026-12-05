@@ -610,8 +610,6 @@ export interface PirateEncounter {
   threatLevel: string;
   /** Cargo share the pirates demand */
   demandPercent?: number;
-  /** Lowers every combat chance after a failed negotiation */
-  strengthModifier?: number;
   /** Set when a damaged hull, not the hold, made the crew Strong */
   threatCause?: 'hull';
 }

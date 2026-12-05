@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useEncounterOrchestration } from '../../src/hooks/useEncounterOrchestration.js';
-import { NEGOTIATION_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -83,9 +82,6 @@ describe('Encounter escalation safety net', () => {
       });
 
       expect(result.current.currentEncounter.encounter.threatLevel).toBe(to);
-      expect(result.current.currentEncounter.encounter.strengthModifier).toBe(
-        NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE
-      );
     });
   }
 });

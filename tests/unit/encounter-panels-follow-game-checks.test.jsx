@@ -88,7 +88,7 @@ describe('encounter panels follow the game checks', () => {
 
     render(
       <CombatPanel
-        combat={{ threatLevel: 'moderate', strengthModifier: 0 }}
+        combat={{ threatLevel: 'moderate' }}
         onChoice={() => {}}
         onClose={() => {}}
       />,

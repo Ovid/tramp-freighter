@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { escalateEncounter } from '../../src/game/utils/danger-utils.js';
-import { NEGOTIATION_CONFIG } from '../../src/game/constants.js';
 
 /**
  * Feature: danger-system, negotiation escalation
@@ -15,8 +14,6 @@ describe('escalateEncounter', () => {
       id: 'p',
       type: 'pirate',
       threatLevel: 'moderate',
-      strengthModifier:
-        NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE,
     });
     expect(original).toEqual({ id: 'p', type: 'pirate', threatLevel: 'weak' });
   });

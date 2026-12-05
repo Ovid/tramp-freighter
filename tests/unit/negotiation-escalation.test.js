@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { NEGOTIATION_CONFIG, COMBAT_CONFIG } from '../../src/game/constants.js';
+import { COMBAT_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Negotiation Escalation (#68/73)', () => {
@@ -35,14 +35,8 @@ describe('Negotiation Escalation (#68/73)', () => {
     expect(result.escalate).toBeUndefined();
   });
 
-  it('should include threatLevel increase constant for escalated combat', () => {
-    expect(NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE).toBe(
-      0.1
-    );
-  });
-
-  it('should reduce combat success chance when strengthModifier is set', () => {
-    // Clear quirks/upgrades to isolate the strengthModifier effect
+  it('an escalated crew lowers the combat chance', () => {
+    // Clear quirks/upgrades to isolate the tier's effect
     const state = gsm.state;
     state.ship.quirks = [];
     state.ship.upgrades = [];
@@ -52,8 +46,6 @@ describe('Negotiation Escalation (#68/73)', () => {
     const escalatedEncounter = {
       demandPercent: 20,
       threatLevel: 'strong',
-      strengthModifier:
-        NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE,
     };
 
     // Use an rng value between escalated chance and base chance

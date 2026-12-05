@@ -1477,7 +1477,6 @@ export const NEGOTIATION_CONFIG = {
   COUNTER_PROPOSAL: {
     BASE_CHANCE: 0.6, // 60% base success chance
     SUCCESS_CARGO_PERCENT: 10, // Cargo percentage paid on success
-    FAILURE_STRENGTH_INCREASE: 0.1, // Enemy strength increase on a failed negotiation (+10%)
   },
 
   // Medicine claim - claim to carry medicine for sympathy

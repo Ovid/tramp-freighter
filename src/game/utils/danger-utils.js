@@ -2,7 +2,6 @@ import {
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
   KARMA_CONFIG,
-  NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION,
   THREAT_ESCALATION_DEFAULT,
@@ -134,12 +133,12 @@ export function determineThreatLevel(gameState) {
 }
 
 /**
- * Returns a copy of a pirate encounter one threat tier stronger, carrying the
- * failed-negotiation strength modifier. The original is not modified.
+ * Returns a copy of a pirate encounter one threat tier stronger. The tier
+ * alone sets the combat odds. The original is not modified.
  *
  * @template {{threatLevel?: string}} E
  * @param {E} encounter - Pirate encounter with optional threatLevel
- * @returns {E & {threatLevel: string, strengthModifier: number}}
+ * @returns {E & {threatLevel: string}}
  */
 export function escalateEncounter(encounter) {
   const current = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
@@ -147,8 +146,6 @@ export function escalateEncounter(encounter) {
     ...encounter,
     threatLevel:
       ESCALATION[current] ?? THREAT_ESCALATION[THREAT_ESCALATION_DEFAULT],
-    strengthModifier:
-      NEGOTIATION_CONFIG.COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE,
   };
 }
 

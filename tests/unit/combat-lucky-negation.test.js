@@ -45,13 +45,12 @@ describe('CombatManager lucky_ship negation paths', () => {
   describe('evasive maneuvers lucky negation', () => {
     it('succeeds via lucky_ship when main evasive check fails', () => {
       const gameState = makeGameState();
-      // strengthModifier = 1.0 makes successChance = max(0, 0.7 - 1.0) = 0
-      // rng = 0.01 fails evasive (0.01 >= 0 is true, wait: 0.01 < 0 is false)
-      // So evasive fails, then lucky check: 0.01 < 0.05 = true → negation!
-      const encounter = { strengthModifier: 1.0 };
+      // The roll fails; the separate luck roll is under the lucky_ship chance
+      const encounter = { threatLevel: 'moderate' };
       const result = manager.resolveEvasiveManeuvers(
         encounter,
         gameState,
+        0.99,
         0.01
       );
 
@@ -67,10 +66,14 @@ describe('CombatManager lucky_ship negation paths', () => {
   describe('return fire lucky negation', () => {
     it('succeeds via lucky_ship when main return fire check fails', () => {
       const gameState = makeGameState();
-      // strengthModifier = 1.0 makes successChance = max(0, 0.45 - 1.0) = 0
-      // rng = 0.01 fails return fire, then lucky check: 0.01 < 0.05 = true
-      const encounter = { strengthModifier: 1.0 };
-      const result = manager.resolveReturnFire(encounter, gameState, 0.01);
+      // The roll fails; the separate luck roll is under the lucky_ship chance
+      const encounter = { threatLevel: 'moderate' };
+      const result = manager.resolveReturnFire(
+        encounter,
+        gameState,
+        0.99,
+        0.01
+      );
 
       expect(result.success).toBe(true);
       expect(result.description).toMatch(/lucky/i);
@@ -84,10 +87,14 @@ describe('CombatManager lucky_ship negation paths', () => {
   describe('distress call lucky negation', () => {
     it('succeeds via lucky_ship when main distress call check fails', () => {
       const gameState = makeGameState();
-      // strengthModifier = 1.0 makes successChance = max(0, 0.3 - 1.0) = 0
-      // rng = 0.01 fails distress, then lucky check: 0.01 < 0.05 = true
-      const encounter = { strengthModifier: 1.0 };
-      const result = manager.resolveDistressCall(encounter, gameState, 0.01);
+      // The roll fails; the separate luck roll is under the lucky_ship chance
+      const encounter = { threatLevel: 'moderate' };
+      const result = manager.resolveDistressCall(
+        encounter,
+        gameState,
+        0.99,
+        0.01
+      );
 
       expect(result.success).toBe(true);
       expect(result.description).toMatch(/lucky/i);
