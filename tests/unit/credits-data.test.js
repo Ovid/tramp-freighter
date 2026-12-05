@@ -56,6 +56,13 @@ describe('Credits data', () => {
     expect(starPair[1]).toBe('All 132 known within 20 ly, plus 3 just beyond');
   });
 
+  it('special thanks no longer apologise for stars left out', () => {
+    const thanks = CREDITS_SECTIONS.filter((s) => s.type === 'thanks')
+      .flatMap((s) => s.lines)
+      .join(' ');
+    expect(thanks).not.toMatch(/left out/);
+  });
+
   it('CREDITS_CONFIG.SCROLL_SPEED_PX_PER_SEC is a positive number', () => {
     expect(CREDITS_CONFIG.SCROLL_SPEED_PX_PER_SEC).toBeGreaterThan(0);
     expect(typeof CREDITS_CONFIG.SCROLL_SPEED_PX_PER_SEC).toBe('number');

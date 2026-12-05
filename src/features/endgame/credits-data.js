@@ -131,7 +131,7 @@ export const CREDITS_SECTIONS = [
     lines: [
       'The real stars within 20 light-years of Sol,',
       'for existing in convenient locations.',
-      '(Apologies to the 14 we left out. Budget constraints.)',
+      '(And to the brown dwarfs, for showing up.)',
     ],
   },
   {
