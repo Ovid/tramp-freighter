@@ -454,7 +454,7 @@ export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
                   kind={styles.failure}
                   label="Emergency Burn:"
                 >
-                  -{INSPECTION_CONFIG.FLEE.FUEL_COST}% fuel, -
+                  -{INSPECTION_CONFIG.FLEE.FUEL_COST} fuel, -
                   {INSPECTION_CONFIG.FLEE.HULL_COST}% hull
                 </OutcomeLine>
               </div>

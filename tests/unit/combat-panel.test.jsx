@@ -5,6 +5,7 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { realOddsGetters } from '../mock-odds.js';
 import { COMBAT_CONFIG } from '../../src/game/constants.js';
 import { creditText } from '../credit-text.js';
+import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 
 // Mock the GameCoordinator
 const mockGameCoordinator = {
@@ -79,6 +80,20 @@ describe('CombatPanel', () => {
       </GameProvider>
     );
   };
+
+  it('shows fuel reserves as units, past 100 with the Extended Tank', () => {
+    const base = useGameEvent.getMockImplementation();
+    vi.mocked(useGameEvent).mockImplementation((name) =>
+      name === 'fuelChanged' ? 120 : base(name)
+    );
+    try {
+      renderWithContext();
+      const label = screen.getByText('Fuel Reserves:');
+      expect(label.nextElementSibling.textContent).toBe('120');
+    } finally {
+      vi.mocked(useGameEvent).mockImplementation(base);
+    }
+  });
 
   it('should display combat panel title', () => {
     renderWithContext();
@@ -246,7 +261,7 @@ describe('CombatPanel', () => {
 
     // Check for success/failure outcomes
     expect(
-      screen.getByText(/Escape combat, -15% fuel, -5% engine condition/)
+      screen.getByText(/Escape combat, -15 fuel, -5% engine condition/)
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Drive off enemy, -10% hull, \+5 outlaw reputation/)

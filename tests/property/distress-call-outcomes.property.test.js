@@ -23,7 +23,7 @@ describe('Distress Call Outcomes Property Tests', () => {
    * Property 11: Distress Call Outcomes
    *
    * For any distress call choice, the outcomes should match: help costs 2 days,
-   * 15% fuel, 5% life support and rewards ₡500, +10 reputation, +1 karma;
+   * 15 fuel, 5% life support and rewards ₡500, +10 reputation, +1 karma;
    * ignore costs -1 karma; loot costs 1 day, -3 karma, -15 reputation.
    */
   it('should produce valid distress call outcomes for all choices', () => {
@@ -54,7 +54,7 @@ describe('Distress Call Outcomes Property Tests', () => {
           // Verify choice-specific outcome properties
           switch (choice) {
             case 'respond':
-              // Respond: 2 days, 15% fuel, 5% life support, +₡500, +10 civilian rep, +1 karma
+              // Respond: 2 days, 15 fuel, 5% life support, +₡500, +10 civilian rep, +1 karma
               expect(outcome.success).toBe(true);
               expect(outcome.costs).toHaveProperty(
                 'days',

@@ -192,7 +192,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       // Reduce fuel to insufficient level
       game.updateFuel(5);
 
-      // Attempt to jump (requires more than 5% fuel)
+      // Attempt to jump (requires more than 5 fuel)
       const jumpResult = await game.executeJump(1);
 
       expect(jumpResult.success).toBe(false);

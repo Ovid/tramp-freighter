@@ -200,7 +200,7 @@ export function PirateEncounterPanel({
               <span
                 className={`${styles.statusValue} ${styles[getConditionClass(fuel)]}`}
               >
-                {Math.round(fuel ?? 100)}%
+                {fuel ?? 100}
               </span>
             </div>
             <div className={styles.statusItem}>
@@ -289,7 +289,7 @@ export function PirateEncounterPanel({
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
-                  {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST}% fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
+                  {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST} fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
                   {`Failure: Hull damage (-${hullDamage.evasive.failure}%)`}

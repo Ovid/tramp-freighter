@@ -170,7 +170,7 @@ export function DistressCallPanel({
               <span
                 className={`${styles.resourceValue} ${styles[getResourceClass(fuel ?? 100)]}`}
               >
-                {Math.round(fuel ?? 100)}%
+                {fuel ?? 100}
               </span>
               <span className={styles.resourceImpact}>
                 {(fuel ?? 100) >= DISTRESS_CONFIG.RESPOND.FUEL_COST
@@ -281,7 +281,7 @@ export function DistressCallPanel({
                   <div className={styles.costItem}>
                     <span className={styles.costLabel}>Fuel Consumption:</span>
                     <span className={styles.costValue}>
-                      -{DISTRESS_CONFIG.RESPOND.FUEL_COST}%
+                      -{DISTRESS_CONFIG.RESPOND.FUEL_COST} fuel
                     </span>
                   </div>
                   <div className={styles.costItem}>

@@ -235,7 +235,7 @@ export function CombatPanel({
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(fuel)]}`}
               >
-                {Math.round(fuel ?? 100)}%
+                {fuel ?? 100}
               </span>
               <span className={styles.conditionImpact}>
                 {fuel < COMBAT_CONFIG.DISPLAY_THRESHOLDS.LOW_FUEL
@@ -307,7 +307,7 @@ export function CombatPanel({
                   kind={styles.success}
                   label="Success:"
                 >
-                  Escape combat, -{COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST}%
+                  Escape combat, -{COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST}{' '}
                   fuel, -{COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST}% engine
                   condition
                 </OutcomeLine>
@@ -396,7 +396,7 @@ export function CombatPanel({
                     <span className={styles.breakdownLabel}>Cargo Lost:</span>
                     <span className={styles.breakdownValue}>
                       {COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT}% of cargo,{' '}
-                      {combatAnalysis.dumpCargo.fuelCost}% fuel
+                      {combatAnalysis.dumpCargo.fuelCost} fuel
                     </span>
                   </div>
                 </div>
