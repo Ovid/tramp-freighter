@@ -17,33 +17,31 @@ describe('RefuelManager', () => {
   describe('getFuelPrice', () => {
     it('returns core system price for Sol (id 0)', () => {
       const price = gsm.getFuelPrice(0);
-      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(20);
     });
 
     it('returns core system price for Alpha Centauri (id 1)', () => {
       const price = gsm.getFuelPrice(1);
-      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(20);
     });
 
     it('returns mid-range price for Barnards Star (~5.9 LY from Sol)', () => {
       const price = gsm.getFuelPrice(4);
-      expect(price).toBe(
-        FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_PERCENT
-      );
+      expect(price).toBe(FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(30);
     });
 
     it('returns outer system price for Epsilon Eridani (~10.5 LY from Sol)', () => {
       const price = gsm.getFuelPrice(13);
-      expect(price).toBe(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(50);
     });
 
     it('returns inner system price as fallback for unknown system ID', () => {
       const price = gsm.getFuelPrice(9999);
-      expect(price).toBe(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT);
+      expect(price).toBe(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_UNIT);
       expect(price).toBe(30);
     });
   });
@@ -70,19 +68,33 @@ describe('RefuelManager', () => {
       expect(result.reason).toMatch(/positive/i);
     });
 
-    it('rejects refuel that exceeds capacity beyond epsilon tolerance', () => {
-      // 90 + 20 = 110 > maxFuel(100) + epsilon(1.0) = 101
+    it('rejects refuel that exceeds capacity', () => {
       const result = gsm.validateRefuel(90, 20, 1000, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/capacity/i);
     });
 
-    it('accepts refuel within epsilon tolerance of max capacity', () => {
-      // 99.5 + 1 = 100.5 <= maxFuel(100) + epsilon(1.0) = 101
-      const result = gsm.validateRefuel(99.5, 1, 1000, 3);
+    it('accepts refuel that exactly fills the tank', () => {
+      const result = gsm.validateRefuel(99, 1, 1000, 3);
       expect(result.valid).toBe(true);
       expect(result.reason).toBeNull();
       expect(result.cost).toBe(3);
+    });
+
+    it('rejects a fractional overage of capacity', () => {
+      const result = gsm.validateRefuel(99.5, 1, 1000, 3);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toMatch(/capacity/i);
+    });
+
+    it('rejects refuelling one unit past capacity', () => {
+      gsm.state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
+      gsm.state.player.credits = 100000;
+      const result = gsm.refuel(1);
+      expect(result.success).toBe(false);
+      expect(result.reason).toBe(
+        `Cannot refuel beyond ${SHIP_CONFIG.FUEL_CAPACITY} fuel capacity`
+      );
     });
 
     it('rejects refuel when credits are insufficient', () => {
@@ -92,7 +104,7 @@ describe('RefuelManager', () => {
       expect(result.cost).toBe(60);
     });
 
-    it('calculates cost correctly as amount times price per percent', () => {
+    it('calculates cost correctly as amount times price per unit', () => {
       const result = gsm.validateRefuel(0, 40, 5000, 5);
       expect(result.cost).toBe(200);
       expect(result.valid).toBe(true);
@@ -115,7 +127,7 @@ describe('RefuelManager', () => {
 
   describe('refuel', () => {
     it('deducts credits and increases fuel on successful refuel', () => {
-      // Start at Sol (id 0), price = 20 credits/percent
+      // Start at Sol (id 0), price = 20 credits/unit
       const state = gsm.state;
       state.ship.fuel = 50;
       state.player.credits = 5000;
@@ -130,17 +142,17 @@ describe('RefuelManager', () => {
       expect(state.player.credits).toBe(4600);
     });
 
-    it('clamps fuel to max capacity when refuel would exceed it', () => {
+    it('leaves fuel and credits unchanged when refuel would exceed capacity', () => {
       const state = gsm.state;
-      state.ship.fuel = 99.5;
+      state.ship.fuel = SHIP_CONFIG.FUEL_CAPACITY;
       state.player.credits = 500;
       state.player.currentSystem = 0;
 
       const result = gsm.refuel(1);
 
-      expect(result.success).toBe(true);
-      // 99.5 + 1 = 100.5, clamped to maxFuel (100)
+      expect(result.success).toBe(false);
       expect(state.ship.fuel).toBe(SHIP_CONFIG.FUEL_CAPACITY);
+      expect(state.player.credits).toBe(500);
     });
 
     it('returns success:false when validation fails', () => {
@@ -208,14 +220,13 @@ describe('RefuelManager', () => {
       state.player.credits = 1000;
       state.player.currentSystem = 0;
 
-      // Amount of 1 is positive, 150 + 1 = 151 > 100 + 1 = 101 epsilon,
-      // so validation will reject. We need to bypass validation.
+      // 150 + 1 > 100, so validation will reject. We need to bypass validation.
       // Instead, directly test refuelManager with a scenario where
       // maxFuel < currentFuel by temporarily altering fuel capacity.
       vi.spyOn(gsm, 'getFuelCapacity').mockReturnValue(50);
 
       // With maxFuel=50, fuel=150, amount=1:
-      // validation: 150 + 1 = 151 > 50 + 1 = 51, so rejected
+      // validation: 150 + 1 > 50, so rejected
       // We need to also mock validateRefuel to force it through
       vi.spyOn(gsm.refuelManager, 'validateRefuel').mockReturnValue({
         valid: true,

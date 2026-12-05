@@ -111,18 +111,18 @@ export const INTELLIGENCE_CONFIG = {
 export const FUEL_PRICING_CONFIG = {
   CORE_SYSTEMS: {
     IDS: [SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID],
-    PRICE_PER_PERCENT: 20,
+    PRICE_PER_UNIT: 20,
   },
   INNER_SYSTEMS: {
     DISTANCE_THRESHOLD: 4.5, // Systems < 4.5 LY (excluding core)
-    PRICE_PER_PERCENT: 30,
+    PRICE_PER_UNIT: 30,
   },
   MID_RANGE_SYSTEMS: {
     DISTANCE_THRESHOLD: 10.0, // Systems >= 4.5 and < 10 LY
-    PRICE_PER_PERCENT: 30,
+    PRICE_PER_UNIT: 30,
   },
   OUTER_SYSTEMS: {
-    PRICE_PER_PERCENT: 50,
+    PRICE_PER_UNIT: 50,
   },
 };
 
@@ -139,13 +139,6 @@ export const NAVIGATION_CONFIG = {
   // The farthest star (Wolf 1481) has a radius of ~279.319 map units.
   // Therefore: 1 map unit ≈ 20 / 279.319 ≈ 0.0716027 light-years
   LY_PER_UNIT: 20 / 279.3190870671033,
-
-  // Floating-point epsilon for fuel capacity checks
-  // Allows for minor floating-point arithmetic errors and integer rounding
-  // when validating refuel amounts against the 100% capacity limit.
-  // Set to 1.0 to allow refueling in 1% increments even when current fuel
-  // has fractional values (e.g., 99.5% + 1% = 100.5% is acceptable).
-  FUEL_CAPACITY_EPSILON: 1.0,
 
   // Jump time formula: max(MIN_JUMP_DAYS, ceil(distanceLY * DAYS_PER_LY))
   DAYS_PER_LY: 0.5,
@@ -1622,7 +1615,7 @@ export const DISTRESS_CONFIG = {
   // Respond - help the distressed vessel
   RESPOND: {
     DAYS_COST: 2, // Days delay for responding to distress call
-    FUEL_COST: 15, // Fuel percentage consumed when responding
+    FUEL_COST: 15, // Fuel consumed when responding
     LIFE_SUPPORT_COST: 5, // Life support condition cost when responding
     CREDITS_REWARD: 1500, // Credits reward for responding to distress call
     REP_REWARD: 10, // Civilian reputation reward for helping
@@ -1805,7 +1798,7 @@ export const NARRATIVE_EVENT_CONFIG = {
   // time_news_broadcast: snippets per broadcast before the signal drops out.
   NEWS_BROADCAST_LENGTH: 3,
 
-  // dock_cheap_fuel: the mechanic tops the tank up to this percentage at a
+  // dock_cheap_fuel: the mechanic tops the tank up to this much fuel at a
   // fraction of the local station price.
   CHEAP_FUEL_FILL_TO: 30,
   CHEAP_FUEL_PRICE_MULTIPLIER: 0.5,

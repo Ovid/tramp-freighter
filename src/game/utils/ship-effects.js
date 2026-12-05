@@ -93,8 +93,7 @@ export const SHIP_EFFECTS = {
   },
   dumpCargoFuel: {
     combine: 'add',
-    // Dump Cargo's fuel cost is shown as a percent of the tank in combat
-    label: (value) => `${amount('Dump Cargo fuel cost')(value)}%`,
+    label: amount('Dump Cargo fuel cost'),
   },
 };
 

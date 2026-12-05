@@ -1,6 +1,5 @@
-import { NAVIGATION_CONFIG } from '@game/constants.js';
 import { ceilCredits } from '@game/utils/credits.js';
-import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
+import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -25,10 +24,10 @@ export class RefuelManager extends BaseManager {
    * - Outer systems (≥10 LY): Most expensive fuel
    *
    * @param {number} systemId - System ID to check
-   * @returns {number} Fuel price per percentage point
+   * @returns {number} Fuel price per unit of fuel
    */
   getFuelPrice(systemId) {
-    return getFuelPricePerPercent(systemId, this.capabilities.starData);
+    return getFuelPricePerUnit(systemId, this.capabilities.starData);
   }
 
   /**
@@ -36,17 +35,17 @@ export class RefuelManager extends BaseManager {
    *
    * Checks:
    * - Amount is positive
-   * - Refuel won't exceed fuel capacity (with epsilon tolerance)
+   * - Refuel won't exceed fuel capacity
    * - Player has sufficient credits
    *
-   * @param {number} currentFuel - Current fuel percentage
-   * @param {number} amount - Amount to refuel (percentage points)
+   * @param {number} currentFuel - Current fuel in units
+   * @param {number} amount - Units of fuel to add
    * @param {number} credits - Player's current credits
-   * @param {number} pricePerPercent - Fuel price per percentage point
+   * @param {number} pricePerUnit - Fuel price per unit of fuel
    * @returns {{ valid: boolean, reason: string|null, cost: number }}
    */
-  validateRefuel(currentFuel, amount, credits, pricePerPercent) {
-    const totalCost = ceilCredits(amount * pricePerPercent);
+  validateRefuel(currentFuel, amount, credits, pricePerUnit) {
+    const totalCost = ceilCredits(amount * pricePerUnit);
     const maxFuel = this.capabilities.getFuelCapacity();
 
     if (amount <= 0) {
@@ -57,14 +56,10 @@ export class RefuelManager extends BaseManager {
       };
     }
 
-    // Use epsilon for floating point comparison
-    if (
-      currentFuel + amount >
-      maxFuel + NAVIGATION_CONFIG.FUEL_CAPACITY_EPSILON
-    ) {
+    if (currentFuel + amount > maxFuel) {
       return {
         valid: false,
-        reason: `Cannot refuel beyond ${maxFuel}% capacity`,
+        reason: `Cannot refuel beyond ${maxFuel} fuel capacity`,
         cost: totalCost,
       };
     }
@@ -90,7 +85,7 @@ export class RefuelManager extends BaseManager {
    * Validates the transaction, updates credits and fuel, and saves the game.
    * Includes safety checks to prevent fuel reduction bugs.
    *
-   * @param {number} amount - Amount to refuel (percentage points)
+   * @param {number} amount - Units of fuel to add
    * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off. Cost is ceiled after discount.
    * @returns {{ success: boolean, reason: string|null }}
    * @throws {Error} If refuel would reduce fuel (critical bug detection)
@@ -99,9 +94,9 @@ export class RefuelManager extends BaseManager {
     const currentFuel = this.capabilities.getShipFuel();
     const credits = this.capabilities.getCredits();
     const systemId = this.capabilities.getCurrentSystem();
-    const pricePerPercent = this.getFuelPrice(systemId);
+    const pricePerUnit = this.getFuelPrice(systemId);
     const effectivePrice =
-      discount > 0 ? pricePerPercent * (1 - discount) : pricePerPercent;
+      discount > 0 ? pricePerUnit * (1 - discount) : pricePerUnit;
 
     const validation = this.validateRefuel(
       currentFuel,
@@ -114,18 +109,17 @@ export class RefuelManager extends BaseManager {
       return { success: false, reason: validation.reason };
     }
 
-    // Clamp fuel to max capacity to handle floating point rounding
-    // (validation allows slight overage with epsilon, but actual fuel must not exceed max)
+    // Guard only: validation already rejects any overage
     const maxFuel = this.capabilities.getFuelCapacity();
     const newFuel = Math.min(currentFuel + amount, maxFuel);
 
     // SAFETY CHECK: Prevent fuel reduction bug
-    // We experienced a non-reproducible bug where refueling at 100% fuel could reduce fuel.
+    // We experienced a non-reproducible bug where refueling a full tank could reduce fuel.
     // This safety check remains in place until the root cause is identified and fixed.
     // The validation logic should prevent this, but this check provides a fail-safe.
     if (newFuel < currentFuel) {
       throw new Error(
-        `CRITICAL BUG: Refuel would reduce fuel from ${currentFuel}% to ${newFuel}%. ` +
+        `CRITICAL BUG: Refuel would reduce fuel from ${currentFuel} to ${newFuel}. ` +
           `Amount: ${amount}, MaxFuel: ${maxFuel}. This should never happen.`
       );
     }

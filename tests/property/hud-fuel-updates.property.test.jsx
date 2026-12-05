@@ -25,41 +25,38 @@ afterEach(() => {
 describe('Property 20: HUD fuel updates', () => {
   it('should update fuel display when fuel changes', async () => {
     await fc.assert(
-      fc.asyncProperty(
-        fc.float({ min: 0, max: 100, noNaN: true }),
-        async (newFuel) => {
-          cleanup();
+      fc.asyncProperty(fc.integer({ min: 0, max: 100 }), async (newFuel) => {
+        cleanup();
 
-          // Create game state manager
-          const game = createRealGame();
+        // Create game state manager
+        const game = createRealGame();
 
-          // Render ShipStatus (which contains fuel display)
-          render(
-            <GameProvider game={game}>
-              <ShipStatus />
-            </GameProvider>
-          );
+        // Render ShipStatus (which contains fuel display)
+        render(
+          <GameProvider game={game}>
+            <ShipStatus />
+          </GameProvider>
+        );
 
-          // Verify initial fuel display (new game starts with 100%)
-          await waitFor(() => {
-            const fuelBar = document.querySelector('.fuel-bar-container');
-            expect(fuelBar).toBeTruthy();
-            expect(fuelBar.textContent).toContain('100%');
-          });
+        // Verify initial fuel display (new game starts with a full tank)
+        await waitFor(() => {
+          const fuelBar = document.querySelector('.fuel-bar-container');
+          expect(fuelBar).toBeTruthy();
+          expect(fuelBar.textContent).toContain('100 / 100');
+        });
 
-          // Update fuel
-          game.updateFuel(newFuel);
+        // Update fuel
+        game.updateFuel(newFuel);
 
-          // Verify fuel display updated
-          await waitFor(() => {
-            const fuelBar = document.querySelector('.fuel-bar-container');
-            expect(fuelBar).toBeTruthy();
-            expect(fuelBar.textContent).toContain(`${Math.round(newFuel)}%`);
-          });
+        // Verify fuel display updated
+        await waitFor(() => {
+          const fuelBar = document.querySelector('.fuel-bar-container');
+          expect(fuelBar).toBeTruthy();
+          expect(fuelBar.textContent).toContain(`${newFuel} / 100`);
+        });
 
-          return true;
-        }
-      ),
+        return true;
+      }),
       { numRuns: 100 }
     );
   });

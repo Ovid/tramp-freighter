@@ -610,35 +610,6 @@ about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
 
-## Fuel costs read as percent but are units
-
-Fuel is stored in units, and capacity is 150 with the Extended Fuel Tank.
-`outcome.js:95-96` subtracts `costs.fuel` as units, but `CombatPanel.jsx:330`
-("10% fuel") and `narrativeUtils.js:13` show it as a percent. On a ship with the
-tank, Dump Cargo's "10% fuel" is about 6.7% of the tank.
-
-The same mix-up is game-wide, not just in costs. Places that show fuel units
-with a percent sign:
-
-- Gauges: `CombatPanel.jsx`, `PirateEncounterPanel.jsx`,
-  `DistressCallPanel.jsx` ("Fuel Reserves: 150%" on a full Extended Tank) and
-  `RefuelPanel.jsx` (current fuel, "Price per %", "Max (N%)"). The HUD
-  (`ShipStatus.jsx`, `MobileHUD.jsx`) divides by capacity, so it disagrees
-  with them.
-- Costs: Dump Cargo and evasive success in `CombatPanel.jsx` and
-  `PirateEncounterPanel.jsx`, flee in `InspectionPanel.jsx`, respond in
-  `DistressCallPanel.jsx`, jump cost in `SystemPanel.jsx`, narrative choice
-  costs in `narrativeUtils.js`, and the `dumpCargoFuel` ship effect label in
-  `ship-effects.js` ("+5%").
-
-Possible fix: decide one unit for the player (percent of capacity, or plain
-fuel units) and apply it at the calculation layer for every site above in one
-change. Mixing the two, screen by screen, is what this entry is about.
-
-Found during pushback on `docs/plans/2026-12-02-ship-effects.md`. Widened
-during review of the `ovid/effects` branch, which kept the `dumpCargoFuel`
-label's "%" so it matches the combat panel until this is fixed.
-
 ## Hidden cargo discovery chance is calculated twice
 
 The chance that an inspection finds hidden cargo is calculated in two places:
@@ -768,16 +739,6 @@ player's view of the result.
 Update 2026-12-03: Cooperate now shows Failure when goods are fined and
 confiscated, and customs Flee shows Success. Distress-call Ignore still shows
 FAILURE; it needs a neutral badge, which `OutcomePanel` can't show yet.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## Refuel shows current plus maximum over 100%
-
-`calculateMaxCapacity` (`src/features/refuel/refuelUtils.js:35`) rounds the
-gap up while the panel rounds current fuel to nearest, so "Current 45%" with
-"Max (56%)" adds to 101%, and the player is charged for the extra percent.
-
-Possible fix: compute the max from the same rounded value the panel shows.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 

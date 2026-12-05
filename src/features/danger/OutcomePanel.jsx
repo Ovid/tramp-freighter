@@ -369,7 +369,11 @@ function formatResourceChange(resource, change) {
     return `-${percent}% cargo`;
   }
 
-  // For percentage-based resources (hull, engine, fuel, lifeSupport)
+  if (resource === 'fuel') {
+    return `${change >= 0 ? '+' : ''}${change} fuel`;
+  }
+
+  // Percentages of a whole: hull, engine, life support
   return `${change >= 0 ? '+' : ''}${change}%`;
 }
 

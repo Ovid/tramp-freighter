@@ -102,7 +102,6 @@ describe('Configuration Object Structure', () => {
       expect(NAVIGATION_CONFIG).toBeDefined();
       expect(NAVIGATION_CONFIG.LY_PER_UNIT).toBeDefined();
       expect(typeof NAVIGATION_CONFIG.LY_PER_UNIT).toBe('number');
-      expect(NAVIGATION_CONFIG.FUEL_CAPACITY_EPSILON).toBe(1.0);
     });
 
     it('should have REPAIR_CONFIG with expected properties', () => {
@@ -137,14 +136,14 @@ describe('Configuration Object Structure', () => {
 
       expect(FUEL_PRICING_CONFIG.CORE_SYSTEMS).toBeDefined();
       expect(Array.isArray(FUEL_PRICING_CONFIG.CORE_SYSTEMS.IDS)).toBe(true);
-      expect(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT).toBe(20);
+      expect(FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_UNIT).toBe(20);
 
       expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS).toBeDefined();
       expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS.DISTANCE_THRESHOLD).toBe(4.5);
-      expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT).toBe(30);
+      expect(FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_UNIT).toBe(30);
 
       expect(FUEL_PRICING_CONFIG.OUTER_SYSTEMS).toBeDefined();
-      expect(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT).toBe(50);
+      expect(FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_UNIT).toBe(50);
     });
   });
 });

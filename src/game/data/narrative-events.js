@@ -6,7 +6,7 @@ import {
 } from '@game/constants.js';
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
-import { getFuelPricePerPercent } from '@game/utils/navigation-formulas.js';
+import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
 
@@ -289,7 +289,7 @@ export const NARRATIVE_EVENTS = [
     generateContent(state, starData) {
       const price = Math.ceil(
         (CHEAP_FUEL_FILL_TO - state.ship.fuel) *
-          getFuelPricePerPercent(state.player.currentSystem, starData) *
+          getFuelPricePerUnit(state.player.currentSystem, starData) *
           CHEAP_FUEL_PRICE_MULTIPLIER
       );
       return {

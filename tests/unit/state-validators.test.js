@@ -349,6 +349,24 @@ describe('State Validators Module', () => {
   });
 
   describe('addStateDefaults', () => {
+    describe('fuel', () => {
+      const loadWithFuel = (fuel, upgrades = []) => {
+        const state = JSON.parse(JSON.stringify(createTestGame().state));
+        state.ship.fuel = fuel;
+        state.ship.upgrades = upgrades;
+        return addStateDefaults(state, TEST_STAR_DATA).ship;
+      };
+
+      it('rounds fractional fuel from an older save to a whole unit', () => {
+        expect(loadWithFuel(75.6).fuel).toBe(76);
+      });
+
+      it('still clamps fuel to the recomputed capacity', () => {
+        expect(loadWithFuel(149.6).fuel).toBe(SHIP_CONFIG.FUEL_CAPACITY);
+        expect(loadWithFuel(149.6, ['extended_tank']).fuel).toBe(150);
+      });
+    });
+
     describe('short jobs in old saves', () => {
       const loadWith = ({ cargo, hiddenCargo = [], quantity = 7 }) => {
         const state = JSON.parse(JSON.stringify(createTestGame().state));

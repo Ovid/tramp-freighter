@@ -65,7 +65,7 @@ describe('UI game reads safety net', () => {
         return {
           name: to.name,
           distance,
-          details: `${distance.toFixed(1)} light-years, ${Math.round(fuel)}% fuel, ${days} day${days !== 1 ? 's' : ''}`,
+          details: `${distance.toFixed(1)} light-years, ${fuel} fuel, ${days} day${days !== 1 ? 's' : ''}`,
         };
       })
       .sort((a, b) => a.distance - b.distance);

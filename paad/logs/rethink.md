@@ -929,3 +929,13 @@ the brief unchecked, and it was wrong in three more places.
 - When a rule's direction looks odd, run `git log -S'<literal>'` back to its first commit and read the comments it was born with. Moves and refactors drop the rationale.
 - Don't confirm or deny a user's memory of "we did this in the X work" from recall. Diff the merge commit of that branch against the files in question.
 - When pitching a rule as "cosmetic, so leave it", say whether a later change will give it teeth. Rationale that was harmless while cosmetic needs re-reading once the rule moves the odds.
+
+## 2026-12-05: fuel units brainstorm, how the collapsed mobile HUD chip shows fuel
+
+**Verdict:** Lucky. All seven premises hold, but only two were checked before the recommendation (option A: units, coloured and ranked by units). Those two were that the mobile chip uses share of tank (`MobileHUD.jsx:25`) and that the encounter panels colour raw units (one grep). The rest came from reasoning, not reading: jump cost ignores capacity (`game-navigation.js:68-117`), every game-logic fuel threshold is raw units (`event-conditions.js:48`, `distress.js:56`, `wormholes.js:31-35`), thresholds above 100 classify cleanly (`string-utils.js:77-82`), and "the base ship behaves exactly as today". The last one is off by 1 at four values (14.5, 28.5, 56.5, 57.5) because `toPercent` rounds `fuel/100*100` with float error. The check also found a supporting fact nobody had cited: the starmap's wormhole colours already judge fuel in raw units.
+
+**Guidance for future sessions:**
+
+- Before saying "X should mean units, not share", grep every *consumer* of the value (display colouring, event conditions, starmap, validation), not just the panels in view. The strongest evidence here (`wormholes.js`) was outside the files being discussed.
+- Say "the same within rounding" rather than "exactly as today" unless the two formulas are algebraically identical in floating point. `Math.round(x/100*100)` is not `Math.round(x)`.
+- At skill start, read `paad/config/` before dispatching any subagent, so config reaches the subagent. This run read it after the dispatch.

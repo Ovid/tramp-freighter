@@ -24,9 +24,9 @@ describe('Combat Resolution Outcomes Property Tests', () => {
    * Property 4: Combat Resolution Outcomes
    *
    * For any combat encounter and choice, the outcome should match the configured
-   * values: evasive maneuvers (70% base, -15% fuel/-5% engine on success, -20% hull on failure),
+   * values: evasive maneuvers (70% base, -15 fuel/-5% engine on success, -20% hull on failure),
    * return fire (45% base, -10% hull on success, -30% hull plus cargo/credit loss on failure),
-   * dump cargo (guaranteed escape, -50% cargo/-10% fuel), distress call (30% base,
+   * dump cargo (guaranteed escape, -50% cargo/-10 fuel), distress call (30% base,
    * +5 reputation on success, -25% hull on failure).
    */
   it('should produce valid combat outcomes for all choices', () => {
@@ -69,7 +69,7 @@ describe('Combat Resolution Outcomes Property Tests', () => {
             case 'evasive':
               // Evasive maneuvers: 70% base chance + modifiers
               if (outcome.success) {
-                // Success: -15% fuel, -5% engine
+                // Success: -15 fuel, -5% engine
                 expect(outcome.costs).toHaveProperty(
                   'fuel',
                   COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST

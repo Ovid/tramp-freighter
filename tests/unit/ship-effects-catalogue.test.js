@@ -58,9 +58,9 @@ describe('ship effect catalogue', () => {
     ]);
   });
 
-  it('shows Dump Cargo fuel in the same percent units as the combat panel', () => {
+  it('shows Dump Cargo fuel in the same units as the combat panel', () => {
     expect(formatShipEffects({ dumpCargoFuel: 5 })).toEqual([
-      'Dump Cargo fuel cost: +5%',
+      'Dump Cargo fuel cost: +5',
     ]);
   });
 

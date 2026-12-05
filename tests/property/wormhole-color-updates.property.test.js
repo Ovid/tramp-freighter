@@ -89,7 +89,7 @@ describe('Property: Wormhole Color Updates', () => {
     );
   });
 
-  it('should return "warning" when the jump leaves 20% fuel or less', () => {
+  it('should return "warning" when the jump leaves 20 fuel or less', () => {
     fc.assert(
       fc.property(
         fc.float({ min: 20, max: 100 }),

@@ -24,7 +24,7 @@ const wormholeConnections = [];
  * Determine connection color state based on fuel availability
  * Pure function for testability
  *
- * @param {number} currentFuel - Current fuel percentage (0-100)
+ * @param {number} currentFuel - Current fuel in units
  * @param {number} fuelCost - Fuel cost for the jump
  * @returns {'insufficient'|'warning'|'sufficient'} Color state
  */
@@ -138,7 +138,7 @@ export function createWormholeLines(scene, connections, starObjects) {
  *
  * Color coding provides visual feedback for jump feasibility:
  * - Green: sufficient fuel with comfortable margin
- * - Yellow: 20% or less remaining after the jump (player should refuel soon)
+ * - Yellow: 20 fuel or less remaining after the jump (player should refuel soon)
  * - Red: the game would refuse the jump (not enough fuel, or a critically
  *   damaged ship)
  *

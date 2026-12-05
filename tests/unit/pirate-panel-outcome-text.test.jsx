@@ -67,7 +67,7 @@ describe('PirateEncounterPanel outcome text', () => {
       'Failure: Heavy hull damage (-31%), lose all cargo and ₡501'
     );
     expect(text).toContain(
-      'Success: Escape safely, -16% fuel, -6% engine condition'
+      'Success: Escape safely, -16 fuel, -6% engine condition'
     );
     // A failed evasion ends the encounter; there is no further combat
     expect(text).toContain('Failure: Hull damage (-21%)');

@@ -769,6 +769,10 @@ export function addStateDefaults(state, systemData) {
     state.ship.fuelCapacity = caps.fuelCapacity;
     state.ship.cargoCapacity = caps.cargoCapacity;
     state.ship.hiddenCargoCapacity = caps.hiddenCargoCapacity;
+    // Saves from before fuel was whole can hold fractional fuel
+    if (typeof state.ship.fuel === 'number') {
+      state.ship.fuel = Math.round(state.ship.fuel);
+    }
     // Clamp fuel to the recalculated max so we never persist fuel > capacity
     if (state.ship.fuel > caps.fuelCapacity) {
       state.ship.fuel = caps.fuelCapacity;

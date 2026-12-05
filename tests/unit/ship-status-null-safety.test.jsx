@@ -130,11 +130,13 @@ describe('ShipStatus Null Safety', () => {
     // Act
     const { container } = renderShipStatus();
 
-    // Assert: Should display default 100% values
+    // Assert: Should display a full tank and 100% condition
     const conditionTexts = container.querySelectorAll('.condition-text');
     expect(conditionTexts).toHaveLength(4); // fuel, hull, engine, lifeSupport
 
-    conditionTexts.forEach((element) => {
+    const [fuelText, ...conditionOnly] = conditionTexts;
+    expect(fuelText.textContent).toBe('100 / 100');
+    conditionOnly.forEach((element) => {
       expect(element.textContent).toBe('100%');
     });
   });
@@ -152,7 +154,7 @@ describe('ShipStatus Null Safety', () => {
 
   it('should handle mixed null and valid values', () => {
     // Arrange: Some values are null, others are valid
-    mockState.ship.fuel = 75.5;
+    mockState.ship.fuel = 76;
     mockState.ship.hull = null;
     mockState.ship.engine = 50.0;
     mockState.ship.lifeSupport = null;
@@ -162,7 +164,7 @@ describe('ShipStatus Null Safety', () => {
 
     // Assert: Should display mixed values correctly
     const conditionTexts = container.querySelectorAll('.condition-text');
-    expect(conditionTexts[0].textContent).toBe('76%'); // fuel (Math.round(75.5) = 76)
+    expect(conditionTexts[0].textContent).toBe('76 / 100'); // fuel
     expect(conditionTexts[1].textContent).toBe('100%'); // hull (default)
     expect(conditionTexts[2].textContent).toBe('50%'); // engine
     expect(conditionTexts[3].textContent).toBe('100%'); // lifeSupport (default)
@@ -209,8 +211,10 @@ describe('ShipStatus Null Safety', () => {
     const { container } = renderShipStatus();
     const conditionTexts = container.querySelectorAll('.condition-text');
 
-    // All condition bars should show default 100% values
-    conditionTexts.forEach((element) => {
+    // Fuel defaults to a full tank and condition bars to 100%
+    const [fuelText, ...conditionOnly] = conditionTexts;
+    expect(fuelText.textContent).toBe('100 / 100');
+    conditionOnly.forEach((element) => {
       expect(element.textContent).toBe('100%');
     });
   });

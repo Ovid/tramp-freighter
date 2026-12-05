@@ -10,7 +10,7 @@ describe('Property 0: New Game Initialization', () => {
   /**
    * Property: For any new game initialization, the game state should contain exactly:
    * - Player: 5000 credits, 100000 debt, at system 0 (Sol), 0 days elapsed
-   * - Ship: 100% fuel, 50 cargo capacity, one cargo stack of 20 grain units at Sol's grain price
+   * - Ship: 100 fuel, 50 cargo capacity, one cargo stack of 20 grain units at Sol's grain price
    * - World: visitedSystems contains [0]
    * - Meta: version and timestamp
    */

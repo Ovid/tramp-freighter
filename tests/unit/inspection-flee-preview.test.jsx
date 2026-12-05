@@ -23,7 +23,7 @@ describe('InspectionPanel flee option', () => {
     );
 
     expect(screen.queryByText(/patrol/i)).toBeNull();
-    expect(screen.getByText('-5% fuel, -5% hull')).toBeInTheDocument();
+    expect(screen.getByText('-5 fuel, -5% hull')).toBeInTheDocument();
   });
 
   it('previews no authority loss when standing is already at the floor', () => {

@@ -437,8 +437,8 @@ describe('Property: System Panel', () => {
       );
 
       expect(
-        screen.getByText(new RegExp(`${Math.round(validation.fuelCost)}%`))
-      ).toBeInTheDocument();
+        screen.getByText('Fuel Cost:').nextElementSibling
+      ).toHaveTextContent(new RegExp(`^${validation.fuelCost}$`));
       expect(
         screen.getByText(
           new RegExp(

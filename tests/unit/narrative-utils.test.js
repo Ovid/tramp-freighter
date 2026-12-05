@@ -6,7 +6,7 @@ describe('formatChoiceCosts', () => {
     expect(formatChoiceCosts({ credits: 10 })).toBe('₡10');
   });
   it('shows fuel', () => {
-    expect(formatChoiceCosts({ fuel: 2 })).toBe('2% fuel');
+    expect(formatChoiceCosts({ fuel: 2 })).toBe('2 fuel');
   });
   it('shows days, singular for one', () => {
     expect(formatChoiceCosts({ days: 2 })).toBe('2 days');

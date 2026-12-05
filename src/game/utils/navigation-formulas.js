@@ -28,36 +28,36 @@ export function calculateDistanceBetween(a, b) {
 }
 
 /**
- * Station fuel price per percentage point: core systems are cheapest, and
+ * Station fuel price per unit of fuel: core systems are cheapest, and
  * fuel gets dearer the further a system is from Sol.
  *
  * @param {number} systemId
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @returns {number}
  */
-export function getFuelPricePerPercent(systemId, starData) {
+export function getFuelPricePerUnit(systemId, starData) {
   if (FUEL_PRICING_CONFIG.CORE_SYSTEMS.IDS.includes(systemId)) {
-    return FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_PERCENT;
+    return FUEL_PRICING_CONFIG.CORE_SYSTEMS.PRICE_PER_UNIT;
   }
 
   const system = starData.find((s) => s.id === systemId);
   if (!system) {
-    return FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT;
+    return FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_UNIT;
   }
 
   const distanceFromSol = calculateDistanceFromSol(system);
 
   if (distanceFromSol < FUEL_PRICING_CONFIG.INNER_SYSTEMS.DISTANCE_THRESHOLD) {
-    return FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_PERCENT;
+    return FUEL_PRICING_CONFIG.INNER_SYSTEMS.PRICE_PER_UNIT;
   }
 
   if (
     distanceFromSol < FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.DISTANCE_THRESHOLD
   ) {
-    return FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_PERCENT;
+    return FUEL_PRICING_CONFIG.MID_RANGE_SYSTEMS.PRICE_PER_UNIT;
   }
 
-  return FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_PERCENT;
+  return FUEL_PRICING_CONFIG.OUTER_SYSTEMS.PRICE_PER_UNIT;
 }
 
 /**

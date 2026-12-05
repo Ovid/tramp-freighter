@@ -192,7 +192,7 @@ describe('Complete Game Flow Integration Tests (React)', () => {
       // Reduce fuel to insufficient level
       game.updateFuel(5);
 
-      // Attempt to jump (requires more than 5% fuel)
+      // Attempt to jump (requires more than 5 fuel)
       const jumpResult = await game.executeJump(1);
 
       expect(jumpResult.success).toBe(false);
@@ -263,12 +263,12 @@ describe('Complete Game Flow Integration Tests (React)', () => {
     it('should handle refuel beyond capacity', () => {
       game.initNewGame();
 
-      // Fuel is at 100%, attempt to refuel
+      // Fuel is full, attempt to refuel
       const refuelResult = game.refuel(10);
 
       expect(refuelResult.success).toBe(false);
       expect(refuelResult.reason).toContain(
-        'Cannot refuel beyond 100% capacity'
+        'Cannot refuel beyond 100 fuel capacity'
       );
 
       // Verify state unchanged

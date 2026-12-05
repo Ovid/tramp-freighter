@@ -105,7 +105,7 @@ export class DistressManager extends BaseManager {
   /**
    * Resolve respond distress call choice
    *
-   * Costs: 2 days, 15% fuel, 5% life support
+   * Costs: 2 days, 15 fuel, 5% life support
    * Rewards: ₡1,500, +10 civilian reputation, +1 karma
    *
    * @returns Distress call outcome

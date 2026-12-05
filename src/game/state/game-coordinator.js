@@ -1732,12 +1732,12 @@ export class GameCoordinator {
   }
 
   /** @type {RefuelManager['validateRefuel']} */
-  validateRefuel(currentFuel, amount, credits, pricePerPercent) {
+  validateRefuel(currentFuel, amount, credits, pricePerUnit) {
     return this.refuelManager.validateRefuel(
       currentFuel,
       amount,
       credits,
-      pricePerPercent
+      pricePerUnit
     );
   }
 
