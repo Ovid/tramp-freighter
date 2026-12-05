@@ -49,16 +49,16 @@ credits below zero. A job that pays no credits charges no fee.
   - `isValidMissions` checks that it is an object whose values are numbers.
   - `MISSION_LISTS` must exclude it, because it is not an array.
   - Add the field to `MissionState` in `game-state.d.ts`.
-- **Constants** in `MISSION_CONFIG`: `ABANDON_BAN_DAYS: 30` and
+- **Constants** in `MISSION_CONFIG`: `BOARD_BAN_DAYS: 30` and
   `ABANDON_FEE_RATE: 0.1`.
 - **`calculateAbandonFee(credits)`:** one pure function,
-  `Math.ceil(credits * ABANDON_FEE_RATE)`. The manager and the UI both call it
+  `ceilCredits(credits * ABANDON_FEE_RATE)` in `utils/credits.js`. The manager and the UI both call it
   as `calculateAbandonFee(mission.rewards?.credits ?? 0)`. For a passenger
   job that is the listed base pay, not `calculatePassengerPayment`, so the
   dialog shows the fee the player is charged.
 - **`failMission`** (`mission.js`) sets the ban, so every failure path gets
   it (ADR 0007, ADR 0013):
-  - It sets `boardBans[giverSystem] = currentDay + ABANDON_BAN_DAYS` when
+  - It sets `boardBans[giverSystem] = currentDay + BOARD_BAN_DAYS` when
     `source !== 'cole'`. Cole's jobs record a `giverSystem` too
     (`debt.js:576`). They can't be abandoned, but they can miss their
     deadline, and that must not ban the board.
@@ -68,7 +68,7 @@ credits below zero. A job that pays no credits charges no fee.
     board is open, and the panel only refreshes the board when it opens.
 - **`abandonMission`** (`mission.js`), after the existing `failMission` call:
   - It charges `min(fee, player credits)`.
-  - It returns `{ success: true, fee }`.
+  - It still returns `{ success: true }`; nothing reads the fee.
 - **`refreshMissionBoard`:** if `boardBans[currentSystem] > currentDay`, it
   sets `missions.board = []`, emits `MISSIONS_CHANGED` and returns the empty
   board. The panel draws `missions.board` from state and ignores the return

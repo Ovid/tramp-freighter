@@ -1,4 +1,4 @@
-import { ECONOMY_CONFIG } from '@game/constants.js';
+import { ECONOMY_CONFIG, MISSION_CONFIG } from '@game/constants.js';
 
 // Float products like 25 × 1.3199999999999998 land a hair off a whole number,
 // and floor or ceil then moves them a full credit the wrong way
@@ -25,3 +25,12 @@ export const floorCredits = (amount) => Math.floor(snapToWhole(amount));
  * @returns {number}
  */
 export const ceilCredits = (amount) => Math.ceil(snapToWhole(amount));
+
+/**
+ * The fee for abandoning a job, from its listed pay.
+ *
+ * @param {number} pay - The job's `rewards.credits`
+ * @returns {number}
+ */
+export const calculateAbandonFee = (pay) =>
+  ceilCredits(pay * MISSION_CONFIG.ABANDON_FEE_RATE);

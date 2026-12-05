@@ -602,6 +602,11 @@ export const MISSION_CONFIG = {
   SATURATION_PENALTY_PER_RUN: 0.25,
   SATURATION_FLOOR: 0.25,
   SATURATION_MAX_HISTORY: 50,
+  // A failed job keeps the giving station's board closed this long. Days pass
+  // only on jumps (4.6 on average), so a shorter ban would rarely be met.
+  BOARD_BAN_DAYS: 30,
+  // Share of a job's listed pay charged for abandoning it
+  ABANDON_FEE_RATE: 0.1,
   PASSENGER_BASE_FEE: 1000,
   PASSENGER_PREMIUM: 1.25,
   PASSENGER_MARGIN_FLOOR: 50,

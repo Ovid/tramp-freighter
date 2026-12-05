@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { BLACK_MARKET_CONFIG, FACTION_CONFIG } from '@game/constants.js';
 import { fenceMultiplier } from '@game/utils/black-market.js';
-import { ceilCredits, floorCredits } from '@game/utils/credits.js';
+import {
+  calculateAbandonFee,
+  ceilCredits,
+  floorCredits,
+} from '@game/utils/credits.js';
 
 describe('Credit rounding', () => {
   it('floors a whole-number product that floats just below it', () => {
@@ -33,5 +37,15 @@ describe('Credit rounding', () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+});
+
+describe('calculateAbandonFee', () => {
+  it('is 10% of the pay, rounded up', () => {
+    expect(calculateAbandonFee(3205)).toBe(321);
+  });
+
+  it('is nothing for a job that pays nothing', () => {
+    expect(calculateAbandonFee(0)).toBe(0);
   });
 });
