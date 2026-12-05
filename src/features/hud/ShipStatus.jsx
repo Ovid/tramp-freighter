@@ -31,7 +31,8 @@ export function ShipStatus() {
 
   // Null safety: Handle corrupted save data gracefully by providing defaults
   const safeFuelCapacity = fuelCapacity > 0 ? fuelCapacity : 100;
-  const safeFuel = toPercent((fuel ?? safeFuelCapacity) / safeFuelCapacity);
+  const safeFuel = fuel ?? safeFuelCapacity;
+  const fuelBarPercent = toPercent(safeFuel / safeFuelCapacity);
   const safeCondition = {
     hull: condition?.hull ?? 100,
     engine: condition?.engine ?? 100,
@@ -60,12 +61,18 @@ export function ShipStatus() {
           className={styles.fuelBarContainer}
           role="meter"
           aria-label="Fuel"
-          aria-valuenow={Math.round(safeFuel)}
+          aria-valuenow={safeFuel}
           aria-valuemin={0}
-          aria-valuemax={100}
+          aria-valuemax={safeFuelCapacity}
+          aria-valuetext={`${safeFuel} of ${safeFuelCapacity} fuel`}
         >
-          <div className={styles.fuelBar} style={{ width: `${safeFuel}%` }} />
-          <span className={styles.conditionText}>{Math.round(safeFuel)}%</span>
+          <div
+            className={styles.fuelBar}
+            style={{ width: `${fuelBarPercent}%` }}
+          />
+          <span className={styles.conditionText}>
+            {safeFuel} / {safeFuelCapacity}
+          </span>
         </div>
       </div>
       <div className={hudStyles.hudRow}>

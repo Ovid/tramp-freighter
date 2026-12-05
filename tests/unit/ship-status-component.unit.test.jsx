@@ -33,7 +33,7 @@ describe('ShipStatus Component', () => {
     expect(screen.getByText(state.ship.name)).toBeInTheDocument();
   });
 
-  it('should display fuel percentage', () => {
+  it('should display fuel as units of capacity', () => {
     render(
       <GameProvider game={game}>
         <ShipStatus />
@@ -44,7 +44,9 @@ describe('ShipStatus Component', () => {
     const fuelBar = document.querySelector(
       '.fuel-bar-container .condition-text'
     );
-    expect(fuelBar.textContent).toBe(`${Math.round(state.ship.fuel)}%`);
+    expect(fuelBar.textContent).toBe(
+      `${state.ship.fuel} / ${state.ship.fuelCapacity}`
+    );
   });
 
   it('should display hull condition percentage', () => {
@@ -327,5 +329,26 @@ describe('ShipStatus Component', () => {
     expect(document.getElementById('hud-cargo').textContent).toBe(
       `${before + 2}/${game.getShip().cargoCapacity}`
     );
+  });
+
+  it('shows fuel as units of capacity with the Extended Fuel Tank', () => {
+    game.state.player.credits = 1000000;
+    act(() => {
+      game.purchaseUpgrade('extended_tank');
+      game.updateFuel(120);
+    });
+    render(
+      <GameProvider game={game}>
+        <ShipStatus />
+      </GameProvider>
+    );
+
+    const meter = screen.getByRole('meter', { name: 'Fuel' });
+    expect(meter.querySelector('.condition-text').textContent).toBe(
+      '120 / 150'
+    );
+    expect(meter).toHaveAttribute('aria-valuenow', '120');
+    expect(meter).toHaveAttribute('aria-valuemax', '150');
+    expect(meter).toHaveAttribute('aria-valuetext', '120 of 150 fuel');
   });
 });
