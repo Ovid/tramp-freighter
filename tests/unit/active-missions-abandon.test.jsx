@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -32,5 +32,61 @@ describe('ActiveMissions abandon button', () => {
       </GameProvider>
     );
     expect(screen.getAllByRole('button', { name: 'Abandon' })).toHaveLength(1);
+  });
+
+  it('states the fee and the ban before you abandon', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'hud-abandon' });
+    const today = game.state.player.daysElapsed;
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Cargo Run: Ore to Wolf 359',
+        giverSystem: 0,
+        rewards: { credits: 3200 },
+        deadlineDay: today + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }));
+
+    expect(
+      screen.getByText(
+        'Abandon "Cargo Run: Ore to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('leaves out the fee for a job that pays no credits', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'hud-abandon' });
+    const today = game.state.player.daysElapsed;
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Cargo Run: Ore to Wolf 359',
+        giverSystem: 0,
+        rewards: {},
+        deadlineDay: today + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }));
+
+    expect(
+      screen.getByText(
+        'Abandon "Cargo Run: Ore to Wolf 359"? Sol won\'t offer you work for 30 days.'
+      )
+    ).toBeInTheDocument();
   });
 });
