@@ -146,3 +146,20 @@ describe('StarMapCanvas while input is locked', () => {
     expect(props.onSystemSelected).not.toHaveBeenCalled();
   });
 });
+
+// The scene is built once on mount, so its handlers must read callbacks
+// through a ref or they call the first render's forever
+describe('StarMapCanvas callbacks', () => {
+  afterEach(cleanup);
+
+  it('a click calls the latest onSystemDeselected', async () => {
+    const { props, click, rerender } = await renderCanvas();
+    const latest = { ...props, onSystemDeselected: vi.fn() };
+    rerender(latest);
+
+    click();
+
+    expect(latest.onSystemDeselected).toHaveBeenCalledTimes(1);
+    expect(props.onSystemDeselected).not.toHaveBeenCalled();
+  });
+});

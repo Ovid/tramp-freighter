@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -69,6 +70,11 @@ export const StarMapCanvas = forwardRef(
   function StarMapCanvas(/** @type {StarMapCanvasProps} */ props, ref) {
     const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
     const sceneRef = useRef(/** @type {StarmapScene|null} */ (null));
+    // The scene is built once, so its handlers read callbacks through this
+    const propsRef = useRef(props);
+    useLayoutEffect(() => {
+      propsRef.current = props;
+    });
     const game = useGame();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
@@ -297,11 +303,11 @@ export const StarMapCanvas = forwardRef(
 
             if (clickedStar) {
               selection.selectStar(clickedStar, scene, camera);
-              props.onSystemSelected?.(clickedStar.data.id);
+              propsRef.current.onSystemSelected?.(clickedStar.data.id);
             } else {
               // Clicked empty space - deselect and close the system panel
               selection.deselectStar();
-              props.onSystemDeselected?.();
+              propsRef.current.onSystemDeselected?.();
             }
           };
 
@@ -346,8 +352,8 @@ export const StarMapCanvas = forwardRef(
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
             selection.selectStar(star, scene, camera);
-            if (props.onSystemSelected) {
-              props.onSystemSelected(systemId);
+            if (propsRef.current.onSystemSelected) {
+              propsRef.current.onSystemSelected(systemId);
             }
           }
         };
@@ -355,8 +361,8 @@ export const StarMapCanvas = forwardRef(
         const deselectStarMethod = () => {
           if (disposed) return;
           selection.deselectStar();
-          if (props.onSystemDeselected) {
-            props.onSystemDeselected();
+          if (propsRef.current.onSystemDeselected) {
+            propsRef.current.onSystemDeselected();
           }
         };
 
@@ -367,8 +373,8 @@ export const StarMapCanvas = forwardRef(
         };
 
         // Notify parent that starmap methods are ready
-        if (props.onStarmapMethodsReady) {
-          props.onStarmapMethodsReady({
+        if (propsRef.current.onStarmapMethodsReady) {
+          propsRef.current.onStarmapMethodsReady({
             selectStarById,
             deselectStar: deselectStarMethod,
           });
