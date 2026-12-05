@@ -13,12 +13,16 @@ Also: jobs say "Pays" or "Payment" instead of "Reward."
 
 ## Decisions
 
-- **The giving station bans you for 30 days.** The station where you took the
-  job offers no work for 30 days.
-- **You pay a 10% fee.** The fee is 10% of the job's pay, rounded up.
-- **The rep hit still applies.** Abandoning still goes through `failMission`.
-- **Only abandoning triggers this.** Missing a deadline keeps today's
-  rep-only penalty.
+- **A failed job bans you from the giving station for 30 days.** The station
+  where you took the job offers no work for 30 days. Any failure counts:
+  abandoning, a missed deadline, seized cargo, a kidnapped passenger. The
+  station doesn't care why the job wasn't done. Cole's jobs are the
+  exception and set no ban.
+- **Abandoning also costs a 10% fee.** The fee is 10% of the job's listed
+  pay (`rewards.credits`), rounded up. Only abandoning charges it; the other
+  failures cost the ban and the rep hit.
+- **The rep hit still applies.** Every failure still goes through
+  `failMission`.
 
 ### Why 30 days, not 4
 
@@ -48,18 +52,27 @@ credits below zero. A job that pays no credits charges no fee.
 - **Constants** in `MISSION_CONFIG`: `ABANDON_BAN_DAYS: 30` and
   `ABANDON_FEE_RATE: 0.1`.
 - **`calculateAbandonFee(credits)`:** one pure function,
-  `Math.ceil(credits * ABANDON_FEE_RATE)`. The manager and the UI both use it.
+  `Math.ceil(credits * ABANDON_FEE_RATE)`. The manager and the UI both call it
+  as `calculateAbandonFee(mission.rewards?.credits ?? 0)`. For a passenger
+  job that is the listed base pay, not `calculatePassengerPayment`, so the
+  dialog shows the fee the player is charged.
+- **`failMission`** (`mission.js`) sets the ban, so every failure path gets
+  it (ADR 0007, ADR 0013):
+  - It sets `boardBans[giverSystem] = currentDay + ABANDON_BAN_DAYS` when
+    `source !== 'cole'`. Cole's jobs record a `giverSystem` too
+    (`debt.js:576`). They can't be abandoned, but they can miss their
+    deadline, and that must not ban the board.
+  - A second failure at the same station resets the date. Bans don't stack.
 - **`abandonMission`** (`mission.js`), after the existing `failMission` call:
   - It charges `min(fee, player credits)`.
-  - It sets `boardBans[giverSystem] = currentDay + ABANDON_BAN_DAYS` when
-    `source !== 'cole'`. Cole's jobs also record a `giverSystem`
-    (`debt.js:576`).
-  - A second abandon resets the date. Bans don't stack.
   - It returns `{ success: true, fee }`.
 - **`refreshMissionBoard`:** if `boardBans[currentSystem] > currentDay`, it
-  returns an empty board.
+  sets `missions.board = []`, emits `MISSIONS_CHANGED` and returns the empty
+  board. The panel draws `missions.board` from state and ignores the return
+  value (`MissionBoardPanel.jsx:61-63`, `:107`). Returning `[]` alone would
+  leave the stale board on screen, with Accept buttons.
   - The check comes **before** the early return for a board already generated
-    today, so a board generated before the abandon doesn't survive.
+    today, so a board generated before the failure doesn't survive.
   - It prunes expired entries.
 - **`getBoardBanDaysRemaining()`** on `GameCoordinator` returns the days left
   for the current system, or 0. The board panel calls it once per render.
@@ -96,12 +109,16 @@ TDD, one failing test at a time, in the existing files.
   - A partial fee is taken when credits are short. Credits stay at or above
     zero and debt doesn't change.
   - A job that pays no credits charges no fee.
+  - A passenger job's fee comes from `rewards.credits`, not the
+    satisfaction-adjusted payment.
   - The ban is set to the current day + 30, and a second abandon resets it.
   - The rep hit still applies.
-  - A missed deadline charges no fee and sets no ban.
+  - A missed deadline sets the ban and charges no fee.
+  - Seized cargo and a kidnapped passenger set the ban.
+  - A Cole job that misses its deadline sets no ban.
 - `tests/unit/mission-board-refresh.test.js`:
-  - A banned station gets an empty board even when today's board was already
-    generated.
+  - A banned station's `missions.board` in state is empty, even when today's
+    board was already generated. Assert on state, not the return value.
   - The board returns on the day the ban lifts, and the expired entry is
     pruned.
   - Other stations are not affected.
