@@ -57,7 +57,7 @@ describe('CombatManager coverage', () => {
         reason: 'Nothing in the hold to jettison',
       });
       expect(
-        manager.resolveCombatChoice({ strengthModifier: 0 }, 'dump_cargo')
+        manager.resolveCombatChoice({ threatLevel: 'moderate' }, 'dump_cargo')
       ).toEqual({ refused: true, reason: 'Nothing in the hold to jettison' });
       expect(capabilities.incrementDangerFlag).not.toHaveBeenCalled();
     });
@@ -104,7 +104,7 @@ describe('CombatManager coverage', () => {
   });
 
   describe('resolveEvasiveManeuvers', () => {
-    const encounter = { strengthModifier: 0 };
+    const encounter = { threatLevel: 'moderate' };
 
     it('succeeds with low rng', () => {
       const gameState = makeGameState();
@@ -153,33 +153,20 @@ describe('CombatManager coverage', () => {
       expect(result.success).toBe(false);
     });
 
-    it('applies encounter strength modifier', () => {
-      const strongEncounter = { strengthModifier: 0.3 };
+    it('applies the crew threat tier', () => {
       const gameState = makeGameState();
-      // Base 0.7 - 0.3 = 0.4
+      // Base 0.7 - 0.2 for a dangerous crew = 0.5
       const result = manager.resolveEvasiveManeuvers(
-        strongEncounter,
+        { threatLevel: 'dangerous' },
         gameState,
-        0.5
-      );
-      expect(result.success).toBe(false);
-    });
-
-    it('clamps success chance to [0, 1]', () => {
-      const veryStrongEncounter = { strengthModifier: 2.0 };
-      const gameState = makeGameState();
-      // Would go negative, clamped to 0
-      const result = manager.resolveEvasiveManeuvers(
-        veryStrongEncounter,
-        gameState,
-        0.01
+        0.55
       );
       expect(result.success).toBe(false);
     });
   });
 
   describe('resolveReturnFire', () => {
-    const encounter = { strengthModifier: 0 };
+    const encounter = { threatLevel: 'moderate' };
 
     it('succeeds with low rng', () => {
       const gameState = makeGameState();
@@ -211,7 +198,7 @@ describe('CombatManager coverage', () => {
   });
 
   describe('resolveDistressCall', () => {
-    const encounter = { strengthModifier: 0 };
+    const encounter = { threatLevel: 'moderate' };
 
     it('succeeds with low rng', () => {
       const gameState = makeGameState();
@@ -337,7 +324,7 @@ describe('CombatManager coverage', () => {
         rewards: {},
       });
       const result = manager.resolveCombatChoice(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         'return_fire'
       );
       expect(result.combat).toBe(true);
@@ -345,7 +332,7 @@ describe('CombatManager coverage', () => {
 
     it('does not mark dumping cargo as combat', () => {
       const result = manager.resolveCombatChoice(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         'dump_cargo'
       );
       expect(result.combat).toBeUndefined();
@@ -353,12 +340,12 @@ describe('CombatManager coverage', () => {
 
     it('throws for unknown choice', () => {
       expect(() =>
-        manager.resolveCombatChoice({ strengthModifier: 0 }, 'bribe')
+        manager.resolveCombatChoice({ threatLevel: 'moderate' }, 'bribe')
       ).toThrow('Unknown combat choice: bribe');
     });
 
     it('increments piratesFought flag', () => {
-      manager.resolveCombatChoice({ strengthModifier: 0 }, 'dump_cargo');
+      manager.resolveCombatChoice({ threatLevel: 'moderate' }, 'dump_cargo');
       expect(capabilities.incrementDangerFlag).toHaveBeenCalledWith(
         'piratesFought'
       );
@@ -366,7 +353,7 @@ describe('CombatManager coverage', () => {
 
     it('resolves evasive choice', () => {
       const result = manager.resolveCombatChoice(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         'evasive'
       );
       expect(result).toHaveProperty('success');
@@ -375,7 +362,7 @@ describe('CombatManager coverage', () => {
 
     it('resolves return_fire choice', () => {
       const result = manager.resolveCombatChoice(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         'return_fire'
       );
       expect(result).toHaveProperty('success');
@@ -383,7 +370,7 @@ describe('CombatManager coverage', () => {
 
     it('resolves distress_call choice', () => {
       const result = manager.resolveCombatChoice(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         'distress_call'
       );
       expect(result).toHaveProperty('success');
@@ -391,7 +378,7 @@ describe('CombatManager coverage', () => {
 
     it('resolves dump_cargo choice', () => {
       const result = manager.resolveCombatChoice(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         'dump_cargo'
       );
       expect(result.success).toBe(true);
@@ -413,10 +400,14 @@ describe('CombatManager coverage', () => {
       let followUpSuccesses = 0;
       for (let day = 0; day < 200; day++) {
         const m = managerOnDay(day);
-        const flee = m.resolveCombatChoice({ strengthModifier: 0 }, 'evasive');
+        const flee = m.resolveCombatChoice(
+          { threatLevel: 'moderate' },
+          'evasive'
+        );
         if (flee.success) continue;
         if (
-          m.resolveCombatChoice({ strengthModifier: 0 }, 'return_fire').success
+          m.resolveCombatChoice({ threatLevel: 'moderate' }, 'return_fire')
+            .success
         )
           followUpSuccesses++;
       }
@@ -429,7 +420,7 @@ describe('CombatManager coverage', () => {
       let rescues = 0;
       for (let day = 0; day < 500; day++) {
         const result = managerOnDay(day, ['lucky_ship']).resolveCombatChoice(
-          { strengthModifier: 0 },
+          { threatLevel: 'moderate' },
           'return_fire'
         );
         if (result.description.startsWith('Lucky')) rescues++;
@@ -445,7 +436,7 @@ describe('CombatManager coverage', () => {
         ship: { quirks: ['lucky_ship'], upgrades: [] },
       });
       const result = manager.resolveEvasiveManeuvers(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         gameState,
         0.99,
         0.01
@@ -458,7 +449,7 @@ describe('CombatManager coverage', () => {
         ship: { quirks: ['lucky_ship'], upgrades: [] },
       });
       const result = manager.resolveReturnFire(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         gameState,
         0.99,
         0.01
@@ -471,7 +462,7 @@ describe('CombatManager coverage', () => {
         ship: { quirks: ['lucky_ship'], upgrades: [] },
       });
       const result = manager.resolveDistressCall(
-        { strengthModifier: 0 },
+        { threatLevel: 'moderate' },
         gameState,
         0.99,
         0.01

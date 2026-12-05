@@ -37,10 +37,13 @@ const OUTCOME_KEYS = [
 const portraitExists = (category, key) =>
   existsSync(`public/portraits/${category}/${key}.webp`);
 
-function makeGameState({ cargoValue = 0, hull = 100, outlawRep = 0 } = {}) {
+function makeGameState({
+  cargoValue = THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK,
+  hull = 100,
+} = {}) {
   return {
     ship: { cargo: [{ qty: 1, buyPrice: cargoValue }], hull },
-    player: { factions: { outlaws: outlawRep } },
+    missions: { active: [] },
   };
 }
 
@@ -50,7 +53,7 @@ const THREAT_STATES = [
   makeGameState({ cargoValue: THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS + 1 }),
   makeGameState({ cargoValue: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG + 1 }),
   makeGameState(),
-  makeGameState({ outlawRep: -THREAT_LEVEL_CONFIG.OUTLAW_REP_WEAK - 1 }),
+  makeGameState({ cargoValue: 0 }),
 ];
 
 describe('portrait assets', () => {

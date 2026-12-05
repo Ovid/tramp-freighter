@@ -1,5 +1,27 @@
-import { KARMA_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
-import { standingChange } from '@game/utils/danger-utils.js';
+import {
+  KARMA_CONFIG,
+  REPUTATION_BOUNDS,
+  THREAT_ESCALATION_DEFAULT,
+  THREAT_STRENGTH,
+} from '@game/constants';
+import { escalateEncounter, standingChange } from '@game/utils/danger-utils.js';
+import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
+
+/**
+ * What a failed counter-proposal costs, worked out from the tier the crew
+ * escalates to. A Dangerous crew can't escalate, so failing there costs no
+ * odds and the line says so.
+ *
+ * @param {import('@game/state/game-state').ThreatTier} [threatLevel]
+ * @returns {string} The text after "Failure:"
+ */
+export function counterProposalFailureText(threatLevel) {
+  const current = threatLevel || THREAT_ESCALATION_DEFAULT;
+  const next = escalateEncounter({ threatLevel: current }).threatLevel;
+  const cost = THREAT_STRENGTH[next] - THREAT_STRENGTH[current];
+  if (cost <= 0) return 'combat, no change in odds';
+  return `crew escalates to ${capitalizeFirst(next)} (−${toPercent(cost)}% combat odds)`;
+}
 
 /**
  * Signed text for the change `amount` would make to a standing now at
@@ -96,4 +118,26 @@ export function getReputationClass(reputation = 0) {
   if (reputation >= REPUTATION_BOUNDS.NEUTRAL_MIN) return 'neutral';
   if (reputation >= REPUTATION_BOUNDS.COLD_MIN) return 'cold';
   return 'hostile';
+}
+
+/**
+ * Get color for threat level display based on pirate encounter strength.
+ * Colors follow the game's danger hierarchy to provide immediate visual feedback.
+ *
+ * @param {string} threatLevel - The threat level (weak, moderate, strong, dangerous)
+ * @returns {string} CSS color value for the threat level
+ */
+export function getThreatLevelColor(threatLevel) {
+  switch (threatLevel) {
+    case 'weak':
+      return '#00ff88'; // Green - easy encounter
+    case 'moderate':
+      return '#ffaa00'; // Orange - standard threat
+    case 'strong':
+      return '#ff6b6b'; // Red - serious danger
+    case 'dangerous':
+      return '#ff0000'; // Bright red - extreme threat
+    default:
+      return '#ffffff'; // White - unknown threat
+  }
 }

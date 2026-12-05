@@ -27,7 +27,11 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { previewStandingChange } from './dangerDisplayUtils';
+import {
+  counterProposalFailureText,
+  getThreatLevelColor,
+  previewStandingChange,
+} from './dangerDisplayUtils';
 import { OptionHeader } from './OptionCard.jsx';
 
 import styles from './PirateEncounterPanel.module.css';
@@ -157,6 +161,11 @@ export function PirateEncounterPanel({
                   {threatLevel.charAt(0).toUpperCase() + threatLevel.slice(1)}
                 </span>
               </div>
+              {encounter.threatCause === 'hull' && (
+                <div className={styles.pirateDescription}>
+                  They&apos;ve seen your damaged hull.
+                </div>
+              )}
               <div className={styles.pirateDescription}>
                 {hasTradeCargo
                   ? `Pirates are demanding ${demandPercent}% of your cargo as tribute.`
@@ -328,12 +337,7 @@ export function PirateEncounterPanel({
                     : `Success: Reduced credit demand (${formatCredits(counterProposalCredits())})`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  Failure: Pirates become more aggressive (+
-                  {toPercent(
-                    NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                      .FAILURE_STRENGTH_INCREASE
-                  )}
-                  % strength)
+                  {`Failure: ${counterProposalFailureText(threatLevel)}`}
                 </div>
               </div>
               {escalated && (
@@ -418,26 +422,4 @@ export function PirateEncounterPanel({
       </div>
     </div>
   );
-}
-
-/**
- * Get color for threat level display based on pirate encounter strength.
- * Colors follow the game's danger hierarchy to provide immediate visual feedback.
- *
- * @param {string} threatLevel - The threat level (weak, moderate, strong, dangerous)
- * @returns {string} CSS color value for the threat level
- */
-function getThreatLevelColor(threatLevel) {
-  switch (threatLevel) {
-    case 'weak':
-      return '#00ff88'; // Green - easy encounter
-    case 'moderate':
-      return '#ffaa00'; // Orange - standard threat
-    case 'strong':
-      return '#ff6b6b'; // Red - serious danger
-    case 'dangerous':
-      return '#ff0000'; // Bright red - extreme threat
-    default:
-      return '#ffffff'; // White - unknown threat
-  }
 }

@@ -131,7 +131,13 @@ hard-coded), duplicating the shapes built by
 will drift from the real encounter shapes. Possible fix: have the panel ask the
 same generator the trigger pipeline uses.
 
-Found during rethink on the F-2 architecture fix (2026-11-27 report).
+Now that the pirate tier follows the hold and hull, the drift shows: the
+admin "Pirate" trigger always shows a Moderate crew and never "They've seen
+your damaged hull.", so it can't be used to check tiers. A starting hold
+(₡2,480, Weak in play) shows Moderate.
+
+Found during rethink on the F-2 architecture fix (2026-11-27 report). Updated
+during UAT of `ovid/moderate-not-moderate` on 2026-12-05.
 
 ## Coordinator facade methods left with only test callers
 
@@ -473,10 +479,12 @@ Found during /agentic-dedup on 2026-11-30.
 `NegotiationPanel.jsx` tells the player a failed intel offer means
 "+15% threat" (`NEGOTIATION_CONFIG.INTEL_OFFER.SUSPICIOUS_STRENGTH_INCREASE`),
 but `resolveIntelOffer`'s failure outcome has no `escalate`, so nothing
-changes. Only a failed counter-proposal escalates, and `escalateEncounter`
-always applies `COUNTER_PROPOSAL.FAILURE_STRENGTH_INCREASE` (10%).
-`MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (20%) is read nowhere. Decide the
-rule (escalate per choice, or fix the text) before changing either.
+changes. Only a failed counter-proposal escalates: `escalateEncounter`
+raises the crew one tier, and the tier's `THREAT_STRENGTH` sets the odds
+(10 points per step, nothing against a Dangerous crew). A flat percentage
+like "+15%" no longer fits that model. `MEDICINE_CLAIM.LIE_STRENGTH_INCREASE`
+(20%) is read nowhere. Decide the rule (escalate per choice, or fix the
+text) before changing either.
 
 Found while fixing dedup finding I9 on 2026-11-30.
 
@@ -527,17 +535,6 @@ them from the call's type and hard-coded the old fallbacks as text. (The
 "Unknown Emergency" type label, from `type: 'civilian_distress'`, is a separate
 known issue noted in `docs/npcs.md`.) Either generate the details, seeded per
 encounter, or remove the rows from the panel.
-
-Found while writing `docs/new-images.md` on 2026-11-30.
-
-## Combat intensity is always "Moderate"
-
-`CombatPanel.jsx` shows a "Combat Intensity" row, with a colour per level
-from `getCombatIntensityColor`, but the value is hard-coded:
-`const intensity = 'moderate'` (around line 110). Commit 9c322708
-(`ovid/improved-typing`) dropped `combat.intensity`, which only the dev
-preview data ever set. Either derive it (for example from `threatLevel`) or
-remove the row and the colour helper.
 
 Found while writing `docs/new-images.md` on 2026-11-30.
 
@@ -754,25 +751,6 @@ problem, because they read through `useGameEvent`. Dev-only.
 
 Possible fix: mirror them from `KARMA_CHANGED` and `FACTION_REP_CHANGED`, the
 way the credits input does.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## Pirates are almost always Moderate on the starting ship
-
-Over 13 pirate encounters across 230 days, every one was "Threat Level:
-MODERATE". `determineThreatLevel` (`src/game/utils/danger-utils.js:34`) checks,
-in order: hold value over ₡10,000 (Dangerous), over ₡5,000 (Strong), hull
-under 30% (Strong), hull under 60% (Moderate), outlaw rep over +50 (Strong),
-under −50 (Weak); otherwise Moderate. Hold value is `qty × buyPrice`, so a full
-50-unit hold of the dearest good (tritium at about ₡98) is about ₡4,900,
-just under the Strong line, and mission cargo counts as ₡0 because its
-buyPrice is 0. On the starting ship the cargo tiers can't be reached, and only
-a near-wrecked hull or an extreme outlaw reputation changes the tier. The
-Weak, Strong and Dangerous art and colours are almost never seen.
-
-Possible fix: scale the cargo thresholds to the ship's capacity (or use the
-local market value, counting mission cargo at its reward), so a valuable load
-on a small ship can draw a stronger crew.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
@@ -1183,3 +1161,25 @@ Possible fix: hold the completion until no narrative or dialogue is open, or
 queue the narrative behind it.
 
 Found during UAT of `ovid/css-fixes` on 2026-12-05.
+
+## Medicine-lie strength penalty is never applied
+
+`NEGOTIATION_CONFIG.MEDICINE_CLAIM.LIE_STRENGTH_INCREASE` (0.2, "enemy
+strength increase when caught lying about medicine") is read nowhere.
+`resolveMedicineClaim` in `src/game/state/managers/negotiation.js` returns a
+plain failure when the player has no medicine, so being caught lying costs
+nothing beyond the failed claim. Either apply it (as a tier escalation, now
+that `strengthModifier` is gone) or delete the constant.
+
+Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
+
+## Failed counter-proposal against a Dangerous crew says the threat rose
+
+After a failed counter-proposal, `transformOutcome.js` (around line 118) adds
+"Pirates become more aggressive (threat level increased)" whenever the
+outcome escalates. A Dangerous crew can't escalate, and the negotiation
+panels now say failing there means "combat, no change in odds", so the
+outcome contradicts them. Possible fix: pass the old and new tier with the
+escalation, and only add the line when the tier changed.
+
+Found while implementing `docs/plans/2026-12-05-pirate-threat-tiers.md`.

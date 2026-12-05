@@ -109,18 +109,18 @@
   gap: 12px;
 }
 
-.combat-intensity {
+.combat-threat {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.intensity-label {
+.threat-label {
   color: #ffffff;
   font-weight: bold;
 }
 
-.intensity-value {
+.threat-value {
   font-weight: bold;
   font-size: var(--font-size-xlarge);
   text-transform: uppercase;
@@ -128,11 +128,7 @@
   padding: 4px 8px;
   border-radius: 3px;
   background-color: rgba(0, 0, 0, 0.3);
-}
-
-.intensity-value.moderate {
-  color: #ffaa00;
-  border: 1px solid #ffaa00;
+  border: 1px solid currentColor;
 }
 
 .combat-description {

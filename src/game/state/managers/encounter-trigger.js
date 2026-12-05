@@ -6,6 +6,7 @@ import {
 import {
   determineInspectionSeverity,
   determineThreatLevel,
+  hullDrawsCrew,
 } from '@game/utils/danger-utils.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
@@ -261,6 +262,7 @@ export class EncounterTriggerManager extends BaseManager {
             type: 'pirate',
             systemId,
             threatLevel: determineThreatLevel(state),
+            ...(hullDrawsCrew(state) && { threatCause: 'hull' }),
             demandPercent: PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT,
           },
         };

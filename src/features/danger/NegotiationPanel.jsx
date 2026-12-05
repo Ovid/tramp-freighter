@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
-  BASE_PRICES,
   EVENT_NAMES,
   FACTION_CONFIG,
   NEGOTIATION_CONFIG,
@@ -12,6 +11,7 @@ import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
   creditDemandRangeText,
+  pirateCargoValue,
 } from '@game/utils/danger-utils.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -22,6 +22,7 @@ import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
+  counterProposalFailureText,
   getKarmaClass,
   getReputationClass,
   getReputationTier,
@@ -52,6 +53,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const intelligence = useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
+  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Local state for selected negotiation option
   const [selectedOption, setSelectedOption] = useState(
@@ -149,9 +151,11 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
           <h3>Your Position</h3>
           <div className={styles.statusGrid}>
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Est. market value:</span>
+              <span className={styles.statusLabel}>Cargo value:</span>
               <span className={styles.statusValue}>
-                {formatCredits(calculateCargoValue(cargo))}
+                {formatCredits(
+                  pirateCargoValue(cargo || [], missions?.active ?? [])
+                )}
               </span>
             </div>
             <div className={styles.statusItem}>
@@ -230,12 +234,7 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
                   kind={styles.failure}
                   label="Failure:"
                 >
-                  Pirates become more aggressive (+
-                  {toPercent(
-                    NEGOTIATION_CONFIG.COUNTER_PROPOSAL
-                      .FAILURE_STRENGTH_INCREASE
-                  )}
-                  % threat), combat likely
+                  {counterProposalFailureText(encounter.threatLevel)}
                 </OutcomeLine>
               </div>
             </button>
@@ -435,34 +434,6 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
         </div>
       </div>
     </div>
-  );
-}
-
-/**
- * Calculate total cargo value for display
- *
- * @param {import('@game/state/game-state').CargoStack[]|null|undefined} cargo - Current cargo array
- * @returns {number} Total cargo value in credits
- */
-function calculateCargoValue(cargo) {
-  if (!cargo || cargo.length === 0) return 0;
-  return cargo.reduce((total, item) => {
-    // Estimate value based on quantity and typical prices
-    const estimatedPrice = getEstimatedPrice(item.good);
-    return total + (item.qty || 0) * estimatedPrice;
-  }, 0);
-}
-
-/**
- * Get estimated price for a commodity (simplified for display)
- *
- * @param {string} good - Commodity type
- * @returns {number} Estimated price per unit
- */
-function getEstimatedPrice(good) {
-  return (
-    /** @type {Record<string, number|undefined>} */ (BASE_PRICES)[good] ||
-    NEGOTIATION_CONFIG.UNKNOWN_GOOD_PRICE
   );
 }
 

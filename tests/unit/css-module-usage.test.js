@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 /** @type {Record<string, string[]>} */
 const DYNAMIC = {
   'src/features/danger/CombatPanel.module.css': [
-    'moderate',
     'good',
     'fair',
     'poor',

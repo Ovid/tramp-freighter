@@ -26,13 +26,16 @@ describe('credit scale keeps balance ratios', () => {
       hull: 100,
     },
     player: { factions: { outlaws: 0 } },
+    missions: { active: [] },
   });
 
   it.each([
-    [99, 'moderate'],
-    [101, 'strong'],
-    [199, 'strong'],
-    [201, 'dangerous'],
+    [7, 'weak'],
+    [8, 'moderate'],
+    [29, 'moderate'],
+    [30, 'strong'],
+    [39, 'strong'],
+    [40, 'dangerous'],
   ])('a hold of %i tritium at base price is %s', (qty, tier) => {
     expect(determineThreatLevel(tritiumHold(qty))).toBe(tier);
   });

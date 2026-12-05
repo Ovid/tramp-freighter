@@ -6,6 +6,7 @@ import {
   EVENT_NAMES,
   FACTION_CONFIG,
   SHIP_CONFIG,
+  THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
@@ -13,6 +14,7 @@ import {
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
 import {
+  capitalizeFirst,
   formatCredits,
   getConditionClass,
   toPercent,
@@ -24,7 +26,10 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
-import { previewStandingChange } from './dangerDisplayUtils';
+import {
+  getThreatLevelColor,
+  previewStandingChange,
+} from './dangerDisplayUtils';
 import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
 
 import styles from './CombatPanel.module.css';
@@ -133,9 +138,7 @@ export function CombatPanel({
     setSelectedOption(null);
   };
 
-  // Determine combat intensity for display
-  const intensity = 'moderate';
-  const intensityColor = getCombatIntensityColor(intensity);
+  const threatLevel = combat.threatLevel || THREAT_ESCALATION_DEFAULT;
 
   return (
     <div
@@ -180,13 +183,13 @@ export function CombatPanel({
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPiratePortraitUrl(combat.threatLevel)} />
             <div className={styles.combatInfo}>
-              <div className={styles.combatIntensity}>
-                <span className={styles.intensityLabel}>Combat Intensity:</span>
+              <div className={styles.combatThreat}>
+                <span className={styles.threatLabel}>Threat Level:</span>
                 <span
-                  className={`${styles.intensityValue} ${styles[intensity]}`}
-                  style={{ color: intensityColor }}
+                  className={styles.threatValue}
+                  style={{ color: getThreatLevelColor(threatLevel) }}
                 >
-                  {intensity.charAt(0).toUpperCase() + intensity.slice(1)}
+                  {capitalizeFirst(threatLevel)}
                 </span>
               </div>
               <div className={styles.combatDescription}>
@@ -536,28 +539,6 @@ function ProbabilityBreakdown({ baseChance, odds }) {
       </div>
     </div>
   );
-}
-
-/**
- * Get color for combat intensity display based on threat level.
- * Colors follow the game's visual hierarchy: green (safe) to red (critical).
- *
- * @param {string} intensity - The combat intensity level
- * @returns {string} CSS color value for the intensity level
- */
-function getCombatIntensityColor(intensity) {
-  switch (intensity) {
-    case 'light':
-      return '#00ff88'; // Green - minimal threat
-    case 'moderate':
-      return '#ffaa00'; // Orange - standard engagement
-    case 'heavy':
-      return '#ff6b6b'; // Red - serious threat
-    case 'intense':
-      return '#ff0000'; // Bright red - maximum danger
-    default:
-      return '#ffffff'; // White - unknown/default
-  }
 }
 
 /**

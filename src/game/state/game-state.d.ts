@@ -521,6 +521,8 @@ export interface EncounterOddsState {
     quirks?: string[];
     upgrades?: string[];
   };
+  /** Job cargo counts at its pay, so the odds need the active jobs */
+  missions: { active: Mission[] };
 }
 
 /** A ship system that has a condition and can be repaired */
@@ -601,15 +603,18 @@ export interface ResolvedOutcome extends EncounterOutcome {
   escalate?: boolean;
 }
 
+/** A pirate crew's tier: the keys THREAT_STRENGTH prices in combat */
+export type ThreatTier = keyof typeof import('../constants.js').THREAT_STRENGTH;
+
 export interface PirateEncounter {
   id: string;
   type: 'pirate';
   systemId: number;
-  threatLevel: string;
+  threatLevel: ThreatTier;
   /** Cargo share the pirates demand */
   demandPercent?: number;
-  /** Lowers every combat chance after a failed negotiation */
-  strengthModifier?: number;
+  /** Set when a damaged hull, not the hold, made the crew Strong */
+  threatCause?: 'hull';
 }
 
 export interface InspectionEncounter {

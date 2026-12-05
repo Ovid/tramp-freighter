@@ -160,25 +160,6 @@ describe('DangerManager coverage', () => {
     });
   });
 
-  describe('calculateCargoValue', () => {
-    it('returns 0 for empty cargo', () => {
-      expect(gsm.dangerManager.calculateCargoValue([])).toBe(0);
-    });
-
-    it('sums cargo values correctly', () => {
-      const cargo = [
-        { qty: 5, buyPrice: 100 },
-        { qty: 3, buyPrice: 200 },
-      ];
-      expect(gsm.dangerManager.calculateCargoValue(cargo)).toBe(1100);
-    });
-
-    it('handles missing qty or buyPrice', () => {
-      const cargo = [{ good: 'ore' }, { qty: 5 }];
-      expect(gsm.dangerManager.calculateCargoValue(cargo)).toBe(0);
-    });
-  });
-
   describe('hasIllegalMissionCargo', () => {
     it('returns false for empty cargo', () => {
       expect(gsm.dangerManager.hasIllegalMissionCargo([])).toBe(false);
@@ -234,6 +215,41 @@ describe('DangerManager coverage', () => {
         upgrades: [],
         ...overrides.ship,
       },
+      missions: { active: overrides.activeMissions ?? [] },
+    });
+
+    it('counts job cargo at its pay toward the 1.2x cargo multiplier', () => {
+      const contestedId = DANGER_CONFIG.ZONES.contested.systems[0];
+      // 13,000 of tritium alone is under the 15,000 threshold; the job lifts it over
+      const state = makeGameState({
+        ship: {
+          cargo: [
+            { good: 'tritium', qty: 26, buyPrice: 500 },
+            {
+              good: 'registered_freight',
+              qty: 1,
+              buyPrice: 0,
+              missionId: 'job1',
+            },
+          ],
+        },
+        activeMissions: [
+          {
+            id: 'job1',
+            type: 'delivery',
+            title: 'Job',
+            requirements: { destination: 1 },
+            rewards: { credits: 2500 },
+          },
+        ],
+      });
+
+      expect(
+        gsm.dangerManager.calculatePirateEncounterChance(contestedId, state)
+      ).toBeCloseTo(
+        DANGER_CONFIG.ZONES.contested.pirateChance *
+          DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_MULTIPLIER
+      );
     });
 
     it('returns a value between 0 and 1', () => {

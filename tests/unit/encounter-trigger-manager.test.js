@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES, THREAT_LEVEL_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -75,6 +75,20 @@ describe('EncounterTriggerManager', () => {
         { system: SOL, distressResult: null }
       )
     ).toThrow('Distress call event with no distress call');
+  });
+
+  it.each([
+    [THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1, 'hull'],
+    [100, undefined],
+  ])('a pirate encounter at hull %i carries threatCause %s', (hull, cause) => {
+    const game = newGame();
+    game.state.ship.cargo = [];
+    game.state.ship.hull = hull;
+    const { encounter } = game.encounterTriggerManager.generateEncounter(
+      { id: 'danger_pirate', encounter: { generator: 'pirate' } },
+      { system: SOL }
+    );
+    expect(encounter.threatCause).toBe(cause);
   });
 
   it('a debt-free event that is not narrative is a bug, not an empty panel', () => {

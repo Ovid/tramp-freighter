@@ -4,6 +4,7 @@ import {
   NEGOTIATION_CONFIG,
   SHIP_CONFIG,
 } from '../../src/game/constants.js';
+import { escalateEncounter } from '../../src/game/utils/danger-utils.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -37,6 +38,40 @@ describe('Combat odds', () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ['weak', 0.1, 'bonus', 'Weak Crew'],
+    ['strong', -0.1, 'penalty', 'Strong Crew'],
+    ['dangerous', -0.2, 'penalty', 'Dangerous Crew'],
+  ])(
+    'a %s crew shifts every combat chance',
+    (threatLevel, shift, type, name) => {
+      const odds = game.getCombatOdds({ threatLevel });
+
+      expect(odds.evasive.finalChance).toBeCloseTo(
+        COMBAT_CONFIG.EVASIVE.BASE_CHANCE + shift
+      );
+      expect(odds.returnFire.finalChance).toBeCloseTo(
+        COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE + shift
+      );
+      expect(odds.distressCall.finalChance).toBeCloseTo(
+        COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE + shift
+      );
+      expect(odds.evasive.modifiers).toContainEqual({
+        name,
+        value: expect.closeTo(shift),
+        type,
+      });
+    }
+  );
+
+  it('a moderate crew adds no line to the odds', () => {
+    const odds = game.getCombatOdds({ threatLevel: 'moderate' });
+
+    expect(odds.evasive.modifiers.some((m) => m.name.endsWith('Crew'))).toBe(
+      false
+    );
+  });
+
   it('a worn engine lowers the evasive chance the resolver rolls against', () => {
     game.state.ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
     const healthyChance = COMBAT_CONFIG.EVASIVE.BASE_CHANCE;
@@ -44,7 +79,7 @@ describe('Combat odds', () => {
     const rollBetween = (healthyChance + wornChance) / 2;
 
     const result = game.combatManager.resolveEvasiveManeuvers(
-      { strengthModifier: 0 },
+      { threatLevel: 'moderate' },
       { player: { karma: 0 }, ship: { quirks: [], upgrades: [], engine: 40 } },
       rollBetween
     );
@@ -55,7 +90,7 @@ describe('Combat odds', () => {
   it('reports the worn-engine penalty in the combat odds', () => {
     game.state.ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
 
-    const odds = game.getCombatOdds({ strengthModifier: 0 });
+    const odds = game.getCombatOdds({ threatLevel: 'moderate' });
 
     expect(odds.evasive.finalChance).toBeCloseTo(
       COMBAT_CONFIG.EVASIVE.BASE_CHANCE + COMBAT_CONFIG.ENGINE_PENALTY_VALUE
@@ -67,26 +102,21 @@ describe('Combat odds', () => {
     });
   });
 
-  it('includes an escalated encounter strength in every combat chance', () => {
-    const strengthModifier = 0.1;
-
-    const odds = game.getCombatOdds({ strengthModifier });
-
-    expect(odds.evasive.finalChance).toBeCloseTo(
-      COMBAT_CONFIG.EVASIVE.BASE_CHANCE - strengthModifier
+  it('escalating from moderate to strong costs 10 points', () => {
+    const before = game.getCombatOdds({ threatLevel: 'moderate' });
+    const after = game.getCombatOdds(
+      escalateEncounter({ threatLevel: 'moderate' })
     );
-    expect(odds.returnFire.finalChance).toBeCloseTo(
-      COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE - strengthModifier
-    );
-    expect(odds.distressCall.finalChance).toBeCloseTo(
-      COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE - strengthModifier
+
+    expect(before.evasive.finalChance - after.evasive.finalChance).toBeCloseTo(
+      0.1
     );
   });
 
   it('includes the sensitive_sensors bonus in the distress call chance', () => {
     game.state.ship.quirks = ['sensitive_sensors'];
 
-    const odds = game.getCombatOdds({ strengthModifier: 0 });
+    const odds = game.getCombatOdds({ threatLevel: 'moderate' });
 
     expect(odds.distressCall.finalChance).toBeCloseTo(
       COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE +
@@ -100,7 +130,7 @@ describe('Combat odds', () => {
     state.ship.quirks = ['hot_thruster', 'sensitive_sensors'];
     state.ship.upgrades = ['efficient_drive'];
     state.player.karma = -120;
-    const encounter = { strengthModifier: 0.1 };
+    const encounter = { threatLevel: 'strong' };
     const odds = game.getCombatOdds(encounter);
     const view = {
       player: { karma: state.player.karma },

@@ -1375,12 +1375,13 @@ export const DANGER_CONFIG = {
  * Thresholds for determineThreatLevel() — pirate encounter threat classification.
  */
 export const THREAT_LEVEL_CONFIG = {
-  CARGO_VALUE_DANGEROUS: 100000,
-  CARGO_VALUE_STRONG: 50000,
+  // The same numbers, not copies: a hold that draws more pirates draws a
+  // Strong crew, and one that draws the most a Dangerous one
+  CARGO_VALUE_DANGEROUS:
+    DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD,
+  CARGO_VALUE_STRONG: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
+  CARGO_VALUE_WEAK: 4000,
   HULL_CRITICAL: 30,
-  HULL_WARNING: 60,
-  OUTLAW_REP_STRONG: 50,
-  OUTLAW_REP_WEAK: 50,
 };
 
 /**
@@ -1394,6 +1395,17 @@ export const THREAT_ESCALATION = Object.freeze({
   dangerous: 'dangerous',
 });
 export const THREAT_ESCALATION_DEFAULT = 'moderate';
+
+/**
+ * How much stronger than a moderate crew each tier fights: subtracted from
+ * every combat option's chance.
+ */
+export const THREAT_STRENGTH = Object.freeze({
+  weak: -0.1,
+  moderate: 0,
+  strong: 0.1,
+  dangerous: 0.2,
+});
 
 /**
  * Thresholds for determineInspectionSeverity() — customs inspection classification.
@@ -1460,12 +1472,10 @@ export const COMBAT_CONFIG = {
  * All success rates and outcome values are centralized for game balance tuning.
  */
 export const NEGOTIATION_CONFIG = {
-  UNKNOWN_GOOD_PRICE: 200, // Per-unit estimate for goods with no base price
   // Counter-proposal - attempt to negotiate lower payment
   COUNTER_PROPOSAL: {
     BASE_CHANCE: 0.6, // 60% base success chance
     SUCCESS_CARGO_PERCENT: 10, // Cargo percentage paid on success
-    FAILURE_STRENGTH_INCREASE: 0.1, // Enemy strength increase on a failed negotiation (+10%)
   },
 
   // Medicine claim - claim to carry medicine for sympathy

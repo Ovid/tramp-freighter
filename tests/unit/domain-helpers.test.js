@@ -1,17 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
-import {
-  determineInspectionSeverity,
-  determineThreatLevel,
-} from '../../src/game/utils/danger-utils.js';
+import { determineInspectionSeverity } from '../../src/game/utils/danger-utils.js';
 import {
   daysUntilDeadline,
   partitionExpiredMissions,
 } from '../../src/game/utils/mission-deadlines.js';
 import {
   COMMODITY_TYPES,
-  THREAT_LEVEL_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
 } from '../../src/game/constants.js';
 
@@ -116,70 +112,6 @@ describe('EconomicEventsSystem.updateEvents', () => {
     const mockStarData = [{ id: 1, x: 0, y: 0, z: 0 }];
     const result = EconomicEventsSystem.updateEvents(mockState, mockStarData);
     expect(Array.isArray(result)).toBe(true);
-  });
-});
-
-describe('determineThreatLevel', () => {
-  const makeState = (overrides = {}) => ({
-    ship: { cargo: [], hull: 100, ...overrides.ship },
-    player: { factions: { outlaws: 0, ...overrides.factions } },
-  });
-
-  it('returns "dangerous" when cargo value exceeds high threshold', () => {
-    const state = makeState({
-      ship: {
-        cargo: [
-          { qty: 100, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS + 1 },
-        ],
-        hull: 100,
-      },
-    });
-    expect(determineThreatLevel(state)).toBe('dangerous');
-  });
-
-  it('returns "strong" when cargo value exceeds medium threshold', () => {
-    const state = makeState({
-      ship: {
-        cargo: [
-          { qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG + 1 },
-        ],
-        hull: 100,
-      },
-    });
-    expect(determineThreatLevel(state)).toBe('strong');
-  });
-
-  it('returns "strong" when hull is below critical threshold', () => {
-    const state = makeState({
-      ship: { cargo: [], hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1 },
-    });
-    expect(determineThreatLevel(state)).toBe('strong');
-  });
-
-  it('returns "moderate" when hull is below warning threshold', () => {
-    const state = makeState({
-      ship: { cargo: [], hull: THREAT_LEVEL_CONFIG.HULL_WARNING - 1 },
-    });
-    expect(determineThreatLevel(state)).toBe('moderate');
-  });
-
-  it('returns "strong" when outlaw reputation exceeds positive threshold', () => {
-    const state = makeState({
-      factions: { outlaws: THREAT_LEVEL_CONFIG.OUTLAW_REP_STRONG + 1 },
-    });
-    expect(determineThreatLevel(state)).toBe('strong');
-  });
-
-  it('returns "weak" when outlaw reputation below negative threshold', () => {
-    const state = makeState({
-      factions: { outlaws: -(THREAT_LEVEL_CONFIG.OUTLAW_REP_WEAK + 1) },
-    });
-    expect(determineThreatLevel(state)).toBe('weak');
-  });
-
-  it('defaults to "moderate" with neutral state', () => {
-    const state = makeState();
-    expect(determineThreatLevel(state)).toBe('moderate');
   });
 });
 

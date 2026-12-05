@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   determineThreatLevel,
   determineInspectionSeverity,
+  hullDrawsCrew,
 } from '../../src/game/utils/danger-utils.js';
 import {
   THREAT_LEVEL_CONFIG,
@@ -11,7 +12,7 @@ import {
 function makeGameState(overrides = {}) {
   return {
     ship: {
-      cargo: overrides.cargo ?? [],
+      cargo: overrides.cargo ?? [{ qty: 1, buyPrice: 5000 }],
       hull: overrides.hull ?? 100,
       hiddenCargo: overrides.hiddenCargo ?? null,
     },
@@ -21,6 +22,7 @@ function makeGameState(overrides = {}) {
         authorities: overrides.authorityRep ?? 0,
       },
     },
+    missions: { active: overrides.activeMissions ?? [] },
   };
 }
 
@@ -56,27 +58,9 @@ describe('determineThreatLevel', () => {
     expect(determineThreatLevel(state)).toBe('strong');
   });
 
-  it('returns "moderate" when hull is below HULL_WARNING but at or above HULL_CRITICAL', () => {
+  it('returns "weak" when the hold is worth less than CARGO_VALUE_WEAK', () => {
     const state = makeGameState({
-      hull: THREAT_LEVEL_CONFIG.HULL_WARNING - 1,
-    });
-    // Ensure hull is still >= HULL_CRITICAL for this path
-    expect(THREAT_LEVEL_CONFIG.HULL_WARNING - 1).toBeGreaterThanOrEqual(
-      THREAT_LEVEL_CONFIG.HULL_CRITICAL
-    );
-    expect(determineThreatLevel(state)).toBe('moderate');
-  });
-
-  it('returns "strong" when outlawRep exceeds OUTLAW_REP_STRONG', () => {
-    const state = makeGameState({
-      outlawRep: THREAT_LEVEL_CONFIG.OUTLAW_REP_STRONG + 1,
-    });
-    expect(determineThreatLevel(state)).toBe('strong');
-  });
-
-  it('returns "weak" when outlawRep is below negative OUTLAW_REP_WEAK', () => {
-    const state = makeGameState({
-      outlawRep: -(THREAT_LEVEL_CONFIG.OUTLAW_REP_WEAK + 1),
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK - 1 }],
     });
     expect(determineThreatLevel(state)).toBe('weak');
   });
@@ -96,15 +80,97 @@ describe('determineThreatLevel', () => {
     expect(determineThreatLevel(state)).toBe('dangerous');
   });
 
-  it('prioritizes hull over rep — moderate cargo + critical hull + weak rep returns "strong"', () => {
-    // Cargo below CARGO_VALUE_STRONG so cargo checks pass through
+  it('counts a job at its pay toward the tier', () => {
     const state = makeGameState({
-      cargo: [{ qty: 1, buyPrice: 100 }],
-      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
-      outlawRep: -(THREAT_LEVEL_CONFIG.OUTLAW_REP_WEAK + 1),
+      cargo: [
+        { good: 'tritium', qty: 40, buyPrice: 400 },
+        { good: 'registered_freight', qty: 1, buyPrice: 0, missionId: 'job1' },
+      ],
+      activeMissions: [
+        {
+          id: 'job1',
+          type: 'delivery',
+          title: 'Job',
+          requirements: { destination: 1 },
+          rewards: { credits: 5000 },
+        },
+      ],
     });
-    // Hull critical check fires before rep check, so result is 'strong' not 'weak'
+    expect(determineThreatLevel(state)).toBe('dangerous');
+  });
+
+  it('a full 50-unit tritium hold at 392 is strong', () => {
+    const state = makeGameState({
+      cargo: [{ good: 'tritium', qty: 50, buyPrice: 392 }],
+    });
     expect(determineThreatLevel(state)).toBe('strong');
+  });
+
+  it('a full 50-unit tritium hold at 500 is dangerous', () => {
+    const state = makeGameState({
+      cargo: [{ good: 'tritium', qty: 50, buyPrice: 500 }],
+    });
+    expect(determineThreatLevel(state)).toBe('dangerous');
+  });
+
+  it('a hold worth exactly CARGO_VALUE_WEAK is moderate', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK }],
+    });
+    expect(determineThreatLevel(state)).toBe('moderate');
+  });
+
+  it('a near-wrecked hull with a cheap hold is strong, not weak', () => {
+    const state = makeGameState({
+      cargo: [],
+      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
+    });
+    expect(determineThreatLevel(state)).toBe('strong');
+  });
+
+  it('a hold worth exactly CARGO_VALUE_STRONG is strong', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG }],
+    });
+    expect(determineThreatLevel(state)).toBe('strong');
+  });
+
+  it('a hold worth exactly CARGO_VALUE_DANGEROUS is dangerous', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS }],
+    });
+    expect(determineThreatLevel(state)).toBe('dangerous');
+  });
+
+  it.each([100, -100])(
+    'outlaw rep of %i leaves a moderate hold moderate',
+    (outlawRep) => {
+      expect(determineThreatLevel(makeGameState({ outlawRep }))).toBe(
+        'moderate'
+      );
+    }
+  );
+});
+
+describe('hullDrawsCrew', () => {
+  it('is true for a near-wrecked hull with a cheap hold', () => {
+    const state = makeGameState({
+      cargo: [],
+      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
+    });
+    expect(hullDrawsCrew(state)).toBe(true);
+  });
+
+  it('is false at full hull', () => {
+    expect(hullDrawsCrew(makeGameState({ cargo: [] }))).toBe(false);
+  });
+
+  it('is false when the hold already makes the crew strong', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG }],
+      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
+    });
+    expect(hullDrawsCrew(state)).toBe(false);
   });
 });
 
