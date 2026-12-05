@@ -684,7 +684,7 @@ git commit -m "docs(code): comments and JSDoc describe fuel in units" -m "Co-Aut
 
 `grep -rnE "\}%\s*fuel|fuel\}%|Fuel \(%\)|Price per %" src` prints nothing.
 
-**Step 3: UAT** with the ovid-uat skill. Start a game, buy the Extended Fuel Tank, then:
+**Step 3: UAT** with the uat skill. Start a game, buy the Extended Fuel Tank, then:
 1. Jump. The SystemPanel cost before the jump equals the HUD drop, and both are whole numbers.
 2. Trigger a pirate or combat encounter through Dev Admin. "Fuel Reserves" matches the HUD's first number, and a 15-fuel escape lowers the HUD by 15.
 3. Refuel. "Current Fuel" reads "N / 150", Max is "(150 - N fuel)", and the HUD reaches 150 / 150.

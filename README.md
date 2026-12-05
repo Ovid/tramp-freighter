@@ -8,7 +8,7 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 
 ## Why Play It
 
-**The stars are real.** The map holds 117 actual stars in 84 systems within 20 light-years of Sol: Alpha Centauri, Barnard's Star, Tau Ceti, and more. You fly a 3D starmap of the neighborhood we'll actually explore someday.
+**The stars are real.** The map holds 135 actual stars in 99 systems within 20 light-years of Sol: Alpha Centauri, Barnard's Star, Tau Ceti, and more. You fly a 3D starmap of the neighborhood we'll actually explore someday.
 
 **Every jump costs you something.** Fuel runs low. Your hull takes hits. Your engines wear out and your life support needs repairs. A good trade means nothing if you can't afford to fix the ship that carries it.
 

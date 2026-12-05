@@ -6,9 +6,9 @@ const companions = STAR_DATA.filter((s) => s.primary !== undefined);
 const byId = new Map(STAR_DATA.map((s) => [s.id, s]));
 
 describe('star data: multi-star systems', () => {
-  it('has 33 companions and 84 systems', () => {
-    expect(companions).toHaveLength(33);
-    expect(STAR_DATA.length - companions.length).toBe(84);
+  it('has 36 companions and 99 systems', () => {
+    expect(companions).toHaveLength(36);
+    expect(STAR_DATA.length - companions.length).toBe(99);
   });
 
   it('every primary is an existing star that is not itself a companion', () => {

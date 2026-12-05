@@ -1510,7 +1510,7 @@ Match the render call to the file's existing tests.
 1. Run `npm run all` (clean + test) → green, with no stderr noise.
 2. Run `grep -rn "updateLabelScale\|autoRotationEnabled\|selectionRingSize\|currentSystemBaseScale\|Raycaster" src`
    → no matches.
-3. UAT (use `ovid-uat`). Use the list in the design doc:
+3. UAT (use `uat`). Use the list in the design doc:
    - Wormhole lines are readable in dense areas.
    - The reticle is the same size near and far, and the same pixel size on
      desktop and on a phone in landscape and portrait.

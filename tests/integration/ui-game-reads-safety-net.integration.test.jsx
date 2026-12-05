@@ -121,7 +121,7 @@ describe('UI game reads safety net', () => {
       const z = zoneOf(s.id);
       counts[z] = (counts[z] || 0) + 1;
     }
-    expect(counts).toEqual({ safe: 3, contested: 52, dangerous: 62 });
+    expect(counts).toEqual({ safe: 3, contested: 56, dangerous: 76 });
   });
 
   it('encounter chances read by the UI match a new game in each zone', () => {

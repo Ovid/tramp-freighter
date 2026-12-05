@@ -1013,7 +1013,7 @@ git commit -m "docs(backlog): pirate tiers fixed; negotiation panel's cargo valu
 
 ### Task 10: UAT
 
-Use the `ovid-uat` skill. Follow the design doc's UAT section:
+Use the `uat` skill. Follow the design doc's UAT section:
 
 - about 10 pirate encounters across: an empty hold or cheap grain (Weak), mixed cargo (Moderate), a full hold of cheap medicine (Strong), a full hold of tritium (Dangerous);
 - all four tiers appear; the combat screen's tier matches the encounter screen's;

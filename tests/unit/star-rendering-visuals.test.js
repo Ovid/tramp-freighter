@@ -32,7 +32,7 @@ describe('Star Rendering with Visual Properties', () => {
 
   it('creates one star per system, skipping companions', () => {
     const stars = createStarSystems(scene, STAR_DATA);
-    expect(stars).toHaveLength(84);
+    expect(stars).toHaveLength(99);
     expect(stars.some((s) => s.data.primary !== undefined)).toBe(false);
   });
 

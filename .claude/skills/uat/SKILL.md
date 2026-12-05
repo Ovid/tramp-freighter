@@ -1,5 +1,5 @@
 ---
-name: ovid-uat
+name: uat
 description: You MUST use this skill when the user asks for UAT (user acceptance testing)
 ---
 

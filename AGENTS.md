@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Tramp Freighter Blues is a single-player space trading survival game built with React 18+ and THREE.js. The game features a 3D starmap of 117 star systems within 20 light-years of Sol, connected by wormhole networks. Players navigate between systems, engage in commodity trading, manage ship resources, and build relationships with NPCs.
+Tramp Freighter Blues is a single-player space trading survival game built with React 18+ and THREE.js. The game features a 3D starmap of 135 stars in 99 systems within 20 light-years of Sol, connected by wormhole networks. Players navigate between systems, engage in commodity trading, manage ship resources, and build relationships with NPCs.
 
 **Key Architecture:**
 - React 18+ with Vite for UI and build system
