@@ -91,13 +91,6 @@ describe('SaveLoadManager coverage gaps', () => {
     });
   });
 
-  describe('clearSave', () => {
-    it('delegates to clearSaveFromStorage', () => {
-      const result = gsm.saveLoadManager.clearSave();
-      expect(typeof result).toBe('boolean');
-    });
-  });
-
   describe('setLastSaveTime', () => {
     it('updates lastSaveTime', () => {
       gsm.saveLoadManager.setLastSaveTime(12345);

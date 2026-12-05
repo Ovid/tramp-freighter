@@ -1931,10 +1931,6 @@ export class GameCoordinator {
     return this.saveLoadManager.hasSavedGame();
   }
 
-  clearSave() {
-    return this.saveLoadManager.clearSave();
-  }
-
   get lastSaveTime() {
     return this.saveLoadManager.getLastSaveTime();
   }
