@@ -221,7 +221,7 @@ every narrative popup and dialogue node that matters.
 ### Phase I: Wrap-up
 
 35. Restore the user's save from the `uatbackup__` keys (see `notes/uat.md`).
-36. Write the final report in the format from the ovid-uat skill. Include
+36. Write the final report in the format from the uat skill. Include
     the total real time, the HUD days elapsed, and every admin action used.
 
 ---

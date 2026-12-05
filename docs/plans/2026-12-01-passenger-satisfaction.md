@@ -879,7 +879,7 @@ In the component, beside the exotic-matter effect:
 
 **Step 3: Commit** — `git commit -m "docs(passengers): define what counts as a delay"`
 
-**Step 4: UAT** (use the `ovid-uat` skill):
+**Step 4: UAT** (use the `uat` skill):
 - Accept a passenger job, trigger a distress call, choose Respond. Expect the delay toast, and a lower satisfaction in the Cargo Manifest.
 - Trigger `passenger_family_children` and `jump_salvage`. Check the tags (`₡10`, `2% fuel`) at desktop width and at about 570px, where the tag should wrap under the text and stay right-aligned.
 - Pick snacks: expect "Your passengers are happier."
