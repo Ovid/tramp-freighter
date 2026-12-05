@@ -1183,17 +1183,3 @@ Possible fix: hold the completion until no narrative or dialogue is open, or
 queue the narrative behind it.
 
 Found during UAT of `ovid/css-fixes` on 2026-12-05.
-
-## The HUD drops the Tanaka quest before the Pavonis Run
-
-After "Together." at the end of Stage 5, the HUD's QUEST line disappears:
-`isTanakaQuestActive` (`src/game/state/managers/quest-manager.js`, ~line 330)
-returns false once the Stage 5 reward is claimed, so `getTanakaMissionDisplay`
-returns null. Nothing on screen says the next step is to talk to Tanaka again
-for "I'm ready for the Pavonis Run." A player who closes the dialogue has no
-pointer to the ending.
-
-Possible fix: keep the quest on the HUD after the Stage 5 claim with
-"Pavonis Run — talk to Tanaka at Barnard's Star" until victory.
-
-Found during UAT of `ovid/css-fixes` on 2026-12-05.
