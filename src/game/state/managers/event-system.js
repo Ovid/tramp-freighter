@@ -61,7 +61,7 @@ export class EventSystemManager {
    * @param {K} eventType - Event type to subscribe to:
    *   - creditsChanged: (number) - Player's current credits
    *   - debtChanged: (number) - Player's current debt
-   *   - fuelChanged: (number) - Ship fuel percentage (0-100)
+   *   - fuelChanged: (number) - Ship fuel in units
    *   - cargoChanged: (Array<CargoStack>) - Ship cargo array with stacks
    *   - cargoCapacityChanged: (number) - Ship cargo capacity in units
    *   - hiddenCargoChanged: (Array<CargoStack>) - Ship hidden cargo array with stacks

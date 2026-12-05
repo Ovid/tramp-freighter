@@ -110,7 +110,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Update ship fuel with validation and emit event
-   * @param {number} newFuel - New fuel percentage
+   * @param {number} newFuel - New fuel in units
    */
   updateFuel(newFuel) {
     // Get fuel capacity from ship manager
@@ -171,7 +171,7 @@ export class StateManager extends BaseManager {
 
   /**
    * Set fuel directly (dev mode only)
-   * @param {number} amount - New fuel percentage (0-100)
+   * @param {number} amount - New fuel in units
    */
   setFuel(amount) {
     this.updateFuel(amount);

@@ -1615,7 +1615,7 @@ export const DISTRESS_CONFIG = {
   // Respond - help the distressed vessel
   RESPOND: {
     DAYS_COST: 2, // Days delay for responding to distress call
-    FUEL_COST: 15, // Fuel percentage consumed when responding
+    FUEL_COST: 15, // Fuel consumed when responding
     LIFE_SUPPORT_COST: 5, // Life support condition cost when responding
     CREDITS_REWARD: 1500, // Credits reward for responding to distress call
     REP_REWARD: 10, // Civilian reputation reward for helping
@@ -1798,7 +1798,7 @@ export const NARRATIVE_EVENT_CONFIG = {
   // time_news_broadcast: snippets per broadcast before the signal drops out.
   NEWS_BROADCAST_LENGTH: 3,
 
-  // dock_cheap_fuel: the mechanic tops the tank up to this percentage at a
+  // dock_cheap_fuel: the mechanic tops the tank up to this much fuel at a
   // fraction of the local station price.
   CHEAP_FUEL_FILL_TO: 30,
   CHEAP_FUEL_PRICE_MULTIPLIER: 0.5,

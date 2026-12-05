@@ -283,7 +283,7 @@ export class NavigationSystem {
    *
    * @param {number} currentSystemId - Current system ID
    * @param {number} targetSystemId - Target system ID
-   * @param {number} currentFuel - Current fuel percentage
+   * @param {number} currentFuel - Current fuel in units
    * @param {number} engineCondition - Engine condition percentage (0-100), optional for backward compatibility
    * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)

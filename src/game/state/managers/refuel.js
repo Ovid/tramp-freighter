@@ -114,12 +114,12 @@ export class RefuelManager extends BaseManager {
     const newFuel = Math.min(currentFuel + amount, maxFuel);
 
     // SAFETY CHECK: Prevent fuel reduction bug
-    // We experienced a non-reproducible bug where refueling at 100% fuel could reduce fuel.
+    // We experienced a non-reproducible bug where refueling a full tank could reduce fuel.
     // This safety check remains in place until the root cause is identified and fixed.
     // The validation logic should prevent this, but this check provides a fail-safe.
     if (newFuel < currentFuel) {
       throw new Error(
-        `CRITICAL BUG: Refuel would reduce fuel from ${currentFuel}% to ${newFuel}%. ` +
+        `CRITICAL BUG: Refuel would reduce fuel from ${currentFuel} to ${newFuel}. ` +
           `Amount: ${amount}, MaxFuel: ${maxFuel}. This should never happen.`
       );
     }

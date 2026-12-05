@@ -24,7 +24,7 @@ const wormholeConnections = [];
  * Determine connection color state based on fuel availability
  * Pure function for testability
  *
- * @param {number} currentFuel - Current fuel percentage (0-100)
+ * @param {number} currentFuel - Current fuel in units
  * @param {number} fuelCost - Fuel cost for the jump
  * @returns {'insufficient'|'warning'|'sufficient'} Color state
  */

@@ -262,7 +262,7 @@ export class CombatManager extends BaseManager {
    * Resolve evasive maneuvers combat choice
    *
    * Success rate: EVASIVE.BASE_CHANCE + modifiers
-   * Success: -SUCCESS_FUEL_COST% fuel, -SUCCESS_ENGINE_COST% engine condition
+   * Success: -SUCCESS_FUEL_COST fuel, -SUCCESS_ENGINE_COST% engine condition
    * Failure: -FAILURE_HULL_DAMAGE% hull (modified by hull quirks/upgrades)
    *
    * @param {PirateEncounter} encounter
