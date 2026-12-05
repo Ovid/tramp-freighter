@@ -411,7 +411,7 @@ export class JumpAnimationSystem {
    * @returns {Promise<void>} Resolves when transition completes
    */
   animateCameraTransition(targetPosition, targetLookAt, duration) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       // Store start state for interpolation
       // Reuse temp vectors to avoid allocations
       const startPosition = this._tempVec1.copy(this.camera.position);
@@ -424,28 +424,35 @@ export class JumpAnimationSystem {
       const startTime = performance.now();
 
       const animateCameraFrame = () => {
-        const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
-        const progress = Math.min(elapsed / duration, 1.0);
+        try {
+          const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
+          const progress = Math.min(elapsed / duration, 1.0);
 
-        // Apply easing function for smooth acceleration/deceleration
-        const easedProgress = EasingFunctions.easeInOutCubic(progress);
+          // Apply easing function for smooth acceleration/deceleration
+          const easedProgress = EasingFunctions.easeInOutCubic(progress);
 
-        // Interpolate camera position using reusable vectors
-        currentPosition.copy(startPosition).lerp(targetPosition, easedProgress);
-        this.camera.position.copy(currentPosition);
+          // Interpolate camera position using reusable vectors
+          currentPosition
+            .copy(startPosition)
+            .lerp(targetPosition, easedProgress);
+          this.camera.position.copy(currentPosition);
 
-        // Interpolate camera look-at target using reusable vectors
-        currentLookAt.copy(startLookAt).lerp(targetLookAt, easedProgress);
-        this.controls.target.copy(currentLookAt);
+          // Interpolate camera look-at target using reusable vectors
+          currentLookAt.copy(startLookAt).lerp(targetLookAt, easedProgress);
+          this.controls.target.copy(currentLookAt);
 
-        // Update controls to apply new target
-        this.controls.update();
+          // Update controls to apply new target
+          this.controls.update();
 
-        // Continue animation or resolve
-        if (progress < 1.0) {
-          requestAnimationFrame(animateCameraFrame);
-        } else {
-          resolve();
+          // Continue animation or resolve
+          if (progress < 1.0) {
+            requestAnimationFrame(animateCameraFrame);
+          } else {
+            resolve();
+          }
+        } catch (error) {
+          // Without this a throw leaves the phase pending and finally never runs
+          reject(error);
         }
       };
 
