@@ -53,7 +53,7 @@ describe('Credits data', () => {
     );
     expect(navSection).toBeDefined();
     const starPair = navSection.pairs.find((p) => p[0] === 'Stars Featured');
-    expect(starPair[1]).toBe('All 132 known within 20 ly, plus 3 just beyond');
+    expect(starPair[1]).toBe('All 132 known within 20 ly, plus 3 beyond');
   });
 
   it('special thanks no longer apologise for stars left out', () => {

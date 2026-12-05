@@ -96,7 +96,7 @@ export const CREDITS_SECTIONS = [
     pairs: [
       ['Star Catalogue', 'HYG Stellar Database'],
       ['Wormhole Cartography', 'Purely Fictional'],
-      ['Stars Featured', 'All 132 known within 20 ly, plus 3 just beyond'],
+      ['Stars Featured', 'All 132 known within 20 ly, plus 3 beyond'],
       ['Nearest Star to Sol', 'Proxima Centauri \u2014 4.25 ly'],
       ['Longest Route', 'Sol to Delta Pavonis \u2014 19.89 ly'],
     ],
