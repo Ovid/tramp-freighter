@@ -1472,7 +1472,6 @@ export const COMBAT_CONFIG = {
  * All success rates and outcome values are centralized for game balance tuning.
  */
 export const NEGOTIATION_CONFIG = {
-  UNKNOWN_GOOD_PRICE: 200, // Per-unit estimate for goods with no base price
   // Counter-proposal - attempt to negotiate lower payment
   COUNTER_PROPOSAL: {
     BASE_CHANCE: 0.6, // 60% base success chance

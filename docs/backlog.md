@@ -1167,17 +1167,6 @@ that `strengthModifier` is gone) or delete the constant.
 
 Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
 
-## Negotiation panel values cargo its own way
-
-`NegotiationPanel.jsx` shows a "Cargo value" from its own
-`calculateCargoValue`, estimated from `BASE_PRICES`. Pirates now judge the
-hold with `pirateCargoValue` (`src/game/utils/danger-utils.js`): buy price
-for trade goods, the job's pay for job cargo. The panel can show a value that
-doesn't match the crew's tier. React already gets the active jobs through
-`MISSIONS_CHANGED`, so the panel can call `pirateCargoValue` instead.
-
-Found while designing `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
-
 ## Failed counter-proposal against a Dangerous crew says the threat rose
 
 After a failed counter-proposal, `transformOutcome.js` (around line 118) adds
