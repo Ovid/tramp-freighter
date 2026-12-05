@@ -382,8 +382,8 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * Fails an active job: removes it and its cargo and applies every failure
-   * penalty. Every way a job fails comes here, abandoning included, so a
+   * Fails an active job: removes it and its cargo, applies every failure
+   * penalty, and bans the giving station's board. Every way a job fails comes here, abandoning included, so a
    * penalty added once applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
    * a batch emits once.
    *
@@ -406,6 +406,18 @@ export class MissionManager extends BaseManager {
     }
     if (mission.source === 'cole') {
       this.capabilities.applyColeFavorFailure(Boolean(mission.mandatory));
+    }
+    // Cole's jobs carry a giverSystem too, but missing his deadline is his
+    // business, not the station's
+    if (mission.source !== 'cole' && mission.giverSystem !== undefined) {
+      const today = Math.floor(this.capabilities.getDaysElapsed());
+      missions.boardBans[mission.giverSystem] =
+        today + MISSION_CONFIG.BOARD_BAN_DAYS;
+      // The board panel may be open: every caller emits MISSIONS_CHANGED, so
+      // clearing it here takes the Accept buttons away at once
+      if (mission.giverSystem === this.capabilities.getCurrentSystem()) {
+        missions.board = [];
+      }
     }
   }
 
