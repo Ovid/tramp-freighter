@@ -1,4 +1,9 @@
-import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import {
+  COMBAT_CONFIG,
+  SHIP_CONFIG,
+  THREAT_ESCALATION_DEFAULT,
+  THREAT_STRENGTH,
+} from '@game/constants.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -7,6 +12,7 @@ import {
   getShipEffect,
   getShipEffectSources,
 } from '@game/utils/ship-effects.js';
+import { capitalizeFirst } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -470,9 +476,12 @@ const sourceModifier = (s) => {
   );
 };
 
+/** @type {Record<string, number>} */
+const STRENGTH = THREAT_STRENGTH;
+
 /**
- * Apply the modifiers every combat option shares (karma, escalated
- * encounter strength) and clamp to a probability.
+ * Apply the modifiers every combat option shares (karma, the crew's threat
+ * tier) and clamp to a probability.
  *
  * @param {number} baseChance
  * @param {OddsModifier[]} modifiers - Appended to in place
@@ -483,11 +492,14 @@ const sourceModifier = (s) => {
 function finishOdds(baseChance, modifiers, encounter, gameState) {
   const karma = gameState.player.karma;
   const karmaModifier = calculateKarmaModifier(karma);
+  const tier = encounter?.threatLevel || THREAT_ESCALATION_DEFAULT;
+  const crew = STRENGTH[tier];
   const strength = encounter?.strengthModifier || 0;
   const total =
     baseChance +
     modifiers.reduce((sum, m) => sum + m.value, 0) +
     karmaModifier -
+    crew -
     strength;
 
   // Karma always applies; it is only listed once it moves the odds visibly
@@ -497,6 +509,10 @@ function finishOdds(baseChance, modifiers, encounter, gameState) {
         ? bonus('Good Karma', karmaModifier)
         : penalty('Bad Karma', karmaModifier)
     );
+  }
+  if (crew) {
+    const name = `${capitalizeFirst(tier)} Crew`;
+    modifiers.push(crew < 0 ? bonus(name, -crew) : penalty(name, -crew));
   }
   if (strength) {
     modifiers.push(penalty('Escalated Threat', -strength));

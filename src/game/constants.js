@@ -1397,6 +1397,17 @@ export const THREAT_ESCALATION = Object.freeze({
 export const THREAT_ESCALATION_DEFAULT = 'moderate';
 
 /**
+ * How much stronger than a moderate crew each tier fights: subtracted from
+ * every combat option's chance.
+ */
+export const THREAT_STRENGTH = Object.freeze({
+  weak: -0.1,
+  moderate: 0,
+  strong: 0.1,
+  dangerous: 0.2,
+});
+
+/**
  * Thresholds for determineInspectionSeverity() — customs inspection classification.
  */
 export const INSPECTION_SEVERITY_CONFIG = {

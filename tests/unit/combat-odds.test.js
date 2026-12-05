@@ -37,6 +37,40 @@ describe('Combat odds', () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ['weak', 0.1, 'bonus', 'Weak Crew'],
+    ['strong', -0.1, 'penalty', 'Strong Crew'],
+    ['dangerous', -0.2, 'penalty', 'Dangerous Crew'],
+  ])(
+    'a %s crew shifts every combat chance',
+    (threatLevel, shift, type, name) => {
+      const odds = game.getCombatOdds({ threatLevel });
+
+      expect(odds.evasive.finalChance).toBeCloseTo(
+        COMBAT_CONFIG.EVASIVE.BASE_CHANCE + shift
+      );
+      expect(odds.returnFire.finalChance).toBeCloseTo(
+        COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE + shift
+      );
+      expect(odds.distressCall.finalChance).toBeCloseTo(
+        COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE + shift
+      );
+      expect(odds.evasive.modifiers).toContainEqual({
+        name,
+        value: expect.closeTo(shift),
+        type,
+      });
+    }
+  );
+
+  it('a moderate crew adds no line to the odds', () => {
+    const odds = game.getCombatOdds({ threatLevel: 'moderate' });
+
+    expect(odds.evasive.modifiers.some((m) => m.name.endsWith('Crew'))).toBe(
+      false
+    );
+  });
+
   it('a worn engine lowers the evasive chance the resolver rolls against', () => {
     game.state.ship.engine = COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD - 1;
     const healthyChance = COMBAT_CONFIG.EVASIVE.BASE_CHANCE;
