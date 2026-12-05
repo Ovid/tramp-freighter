@@ -36,11 +36,13 @@ proposed on `ovid/effects`.
 ## Whole-number fuel
 
 - `calculateFuelCostWithCondition` (`src/game/game-navigation.js`) applies
-  every multiplier, then rounds up once. Rounding per step would compound.
-- Snap near-whole products before rounding up (25 × 1.2 × 0.8 is
-  24.000000000000004 in floats). Reuse `snapToWhole` from
-  `src/game/utils/credits.js`, through a `ceilFuel` beside `ceilCredits` or
-  by moving the helper somewhere neutral.
+  every multiplier, then rounds up once with plain `Math.ceil`. Rounding per
+  step would compound.
+- No near-whole snapping, unlike `ceilCredits`. Star distances are never
+  whole, and a scan of every wormhole in `WORMHOLE_DATA` against every
+  engine, quirk and upgrade multiplier combination (1,400 cases) found no
+  product within 1e-6 of a whole number. Revisit if a fuel multiplier that
+  isn't a short decimal, like 1.32, is added.
 - Every other fuel change is already whole: encounter costs are integer
   constants, the cheap-fuel event fills to a fixed value, refuel amounts come
   from a slider capped by `Math.floor` affordability, and fill-to-capacity
@@ -75,7 +77,11 @@ panel.
 
 Remove the display-layer `Math.round(fuel)` and `Math.round(fuelCost)` calls;
 keep the `?? 100` fallbacks. Fix comments and JSDoc that call fuel a
-percentage in touched files, and rename `pricePerPercent` to `pricePerUnit`.
+percentage in touched files. Rename `pricePerPercent` to `pricePerUnit`
+everywhere, including the exported `getFuelPricePerPercent`
+(`src/game/utils/navigation-formulas.js`), which becomes
+`getFuelPricePerUnit` along with its callers (`narrative-events.js`,
+`refuel.js`) and `tests/unit/navigation-formulas-safety-net.test.js`.
 
 No shared fuel formatter: it would only append " fuel".
 
@@ -87,8 +93,9 @@ Update the existing tests that pin fuel "%" strings or fractional jump costs
 New tests, one red-green cycle each:
 
 1. Jump cost property: whole number, `>=` raw cost, `<` raw cost + 1, over
-   random distance, engine condition, quirks and upgrade multiplier. Plus the
-   unit case 25 × 1.2 × 0.8 → 24.
+   random distance, engine condition, quirks and upgrade multiplier. Plus a
+   unit case on a real star pair whose raw cost is fractional, asserting it
+   rounds up.
 2. Load rounds fractional fuel (75.6 → 76) and still clamps to capacity.
 3. Refuel one unit past capacity is rejected.
 4. With capacity 150 and fuel 120, the HUD shows "120 / 150" and the combat

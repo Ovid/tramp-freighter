@@ -21,6 +21,18 @@ Possible fix: skip stacks with a `missionId` when counting and removing in
 
 Found during pushback on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
 
+## Dev Admin "Repair All" lowers fuel on an Extended Tank ship
+
+`handleRepairAll` in `src/features/dev-admin/DevAdminPanel.jsx` calls
+`game.setFuel(100)`, not the ship's fuel capacity. With the Extended Fuel Tank
+(capacity 150) it lowers fuel from up to 150 to 100, so a UAT run that uses it
+to top up with the tank fitted ends with a part-empty tank.
+
+Possible fix: set fuel to the ship's fuel capacity, which `RefuelPanel.jsx`
+already reads through `EVENT_NAMES.FUEL_CAPACITY_CHANGED`.
+
+Found during pushback on `docs/plans/2026-12-05-fuel-units-design.md`.
+
 ## Cargo-loss mission failures are silent and not saved
 
 `failMissionsDueToCargoLoss` in `src/game/state/managers/mission.js` never
