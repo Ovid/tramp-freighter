@@ -95,22 +95,25 @@ export function creditDemandRangeText() {
 }
 
 /**
- * Determine pirate threat level based on game state.
+ * Determine pirate threat level from what the hold is worth and the hull.
+ * Outlaw reputation changes how often pirates come, not how strong they are.
  *
- * @param {{ship: {cargo: CargoStack[], hull: number}, player: {factions: Record<string, number>}}} gameState
+ * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
  * @returns {string} 'dangerous' | 'strong' | 'moderate' | 'weak'
  */
 export function determineThreatLevel(gameState) {
-  const holdValue = cargoValue(gameState.ship.cargo);
-  const hullCondition = gameState.ship.hull;
-  const outlawRep = gameState.player.factions.outlaws;
+  const holdValue = pirateCargoValue(
+    gameState.ship.cargo,
+    gameState.missions.active
+  );
 
-  if (holdValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS) return 'dangerous';
-  if (holdValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
-  if (hullCondition < THREAT_LEVEL_CONFIG.HULL_CRITICAL) return 'strong';
-  if (hullCondition < THREAT_LEVEL_CONFIG.HULL_WARNING) return 'moderate';
-  if (outlawRep > THREAT_LEVEL_CONFIG.OUTLAW_REP_STRONG) return 'strong';
-  if (outlawRep < -THREAT_LEVEL_CONFIG.OUTLAW_REP_WEAK) return 'weak';
+  // >= as calculatePirateEncounterChance does, so the tier and the
+  // encounter multiplier change at the same value
+  if (holdValue >= THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS)
+    return 'dangerous';
+  if (holdValue >= THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
+  if (gameState.ship.hull < THREAT_LEVEL_CONFIG.HULL_CRITICAL) return 'strong';
+  if (holdValue < THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK) return 'weak';
   return 'moderate';
 }
 

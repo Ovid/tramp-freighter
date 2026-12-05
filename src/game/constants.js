@@ -1375,12 +1375,13 @@ export const DANGER_CONFIG = {
  * Thresholds for determineThreatLevel() — pirate encounter threat classification.
  */
 export const THREAT_LEVEL_CONFIG = {
-  CARGO_VALUE_DANGEROUS: 100000,
-  CARGO_VALUE_STRONG: 50000,
+  // The same numbers, not copies: a hold that draws more pirates draws a
+  // Strong crew, and one that draws the most a Dangerous one
+  CARGO_VALUE_DANGEROUS:
+    DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD,
+  CARGO_VALUE_STRONG: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
+  CARGO_VALUE_WEAK: 4000,
   HULL_CRITICAL: 30,
-  HULL_WARNING: 60,
-  OUTLAW_REP_STRONG: 50,
-  OUTLAW_REP_WEAK: 50,
 };
 
 /**
