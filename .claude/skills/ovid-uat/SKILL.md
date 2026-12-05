@@ -80,8 +80,9 @@ to let it proceed or override.
 
 Some findings aren't caused by the change under test: bugs that are also on `main`, or problems
 the test plan doesn't cover. Don't fix them during UAT. Check whether `git show main:<file>` has
-the same code to tell a pre-existing bug from a regression. Then record each one in
-`docs/backlog.md` before the final report:
+the same code to tell a pre-existing bug from a regression. As soon as you have verified a
+finding, record it in `docs/backlog.md`. Don't save findings up for the end of the run, because a
+long session can end or be compacted before then:
 
 - Search the backlog first. If an entry already covers the finding, update it instead of adding a
   duplicate. Also update any entry the change under test has made out of date.
@@ -89,7 +90,8 @@ the same code to tell a pre-existing bug from a regression. Then record each one
   file (and rough line) responsible, a "Possible fix:" when one is clear, and a closing line
   "Found during UAT of `<branch>` on <YYYY-MM-DD>."
 
-An out-of-scope finding that isn't in the backlog is lost when the session ends.
+An out-of-scope finding that isn't in the backlog is lost when the session ends or its context is
+compacted.
 
 ## 6. Game Balancing
 
