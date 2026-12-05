@@ -12,10 +12,29 @@ import { cargoValue } from '@game/utils/cargo-space.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+/** @typedef {import('@game/state/game-state').Mission} Mission */
 
 // Unknown threat levels escalate from the default
 /** @type {Record<string, string|undefined>} */
 const ESCALATION = THREAT_ESCALATION;
+
+/**
+ * A hold's worth as pirates judge it. Job cargo carries no buy price, so it
+ * counts at the job's pay instead, once per job however the cargo is split.
+ * Net worth and the manifest keep using cargoValue.
+ *
+ * @param {CargoStack[]} cargo
+ * @param {Mission[]} activeMissions
+ * @returns {number}
+ */
+export function pirateCargoValue(cargo, activeMissions) {
+  const jobIds = new Set(cargo.map((stack) => stack.missionId));
+  const jobPay = activeMissions
+    .filter((mission) => jobIds.has(mission.id))
+    .reduce((sum, mission) => sum + (mission.rewards.credits ?? 0), 0);
+  // Job stacks have buyPrice 0, so cargoValue already counts them as nothing
+  return cargoValue(cargo) + jobPay;
+}
 
 /**
  * How far a bounded standing (karma or a faction's reputation) actually moves
