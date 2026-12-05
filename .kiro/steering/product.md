@@ -8,7 +8,7 @@ Create a character-driven space trading game where players navigate between star
 
 ## Foundation
 
-Built on top of the Sol Sector Starmap Visualization (v1.1) - an interactive 3D star map of 117 star systems within 20 light-years of Sol, connected by wormhole networks.
+Built on top of the Sol Sector Starmap Visualization (v1.1) - an interactive 3D star map of the real stars within 20 light-years of Sol, connected by wormhole networks.
 
 ## Key Features
 
