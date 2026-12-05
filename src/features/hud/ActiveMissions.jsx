@@ -71,10 +71,18 @@ export function ActiveMissions() {
     const giver = starData.find(
       (s) => s.id === missionToAbandon.giverSystem
     )?.name;
-    const ban = `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days.`;
-    return fee > 0
-      ? `Abandon "${missionToAbandon.title}"? You'll pay a ${formatCredits(fee)} contract-breaking fee, and ${ban}`
-      : `Abandon "${missionToAbandon.title}"? ${ban}`;
+    const terms = [];
+    if (fee > 0) {
+      terms.push(`You'll pay a ${formatCredits(fee)} contract-breaking fee`);
+    }
+    // failMission bans only a known giving station
+    if (giver) {
+      terms.push(
+        `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
+      );
+    }
+    const question = `Abandon "${missionToAbandon.title}"?`;
+    return terms.length ? `${question} ${terms.join(', and ')}.` : question;
   })();
 
   return (

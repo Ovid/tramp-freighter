@@ -91,6 +91,35 @@ describe('ActiveMissions abandon button', () => {
     ).toBeInTheDocument();
   });
 
+  // failMission bans only a known giving station, so the dialog must not
+  // promise a ban (or print "undefined") for a job without one
+  it('promises no ban for a job with no giving station', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'hud-abandon' });
+    const today = game.state.player.daysElapsed;
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Cargo Run: Ore to Wolf 359',
+        rewards: { credits: 3200 },
+        deadlineDay: today + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }));
+
+    expect(
+      screen.getByText(
+        'Abandon "Cargo Run: Ore to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee.'
+      )
+    ).toBeInTheDocument();
+  });
+
   it('leaves out the fee for a job that pays no credits', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createRealGame({ seed: 'hud-abandon' });
