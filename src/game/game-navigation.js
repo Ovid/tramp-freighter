@@ -63,7 +63,7 @@ export class NavigationSystem {
    * Formula: 10 + (distance × 2)
    *
    * @param {number} distance - Distance in light years
-   * @returns {number} Fuel cost as percentage
+   * @returns {number} Fuel cost in units
    */
   calculateFuelCost(distance) {
     return (
@@ -88,7 +88,7 @@ export class NavigationSystem {
    * @param {((baseValue: number, attribute: string, quirks: string[]) => number)|null} applyQuirkModifiers - Function to apply quirk modifiers (optional)
    * @param {string[]} quirks - Array of quirk IDs (optional)
    * @param {number} upgradeModifier - Upgrade fuel consumption modifier (default 1.0)
-   * @returns {number} Fuel cost as percentage
+   * @returns {number} Fuel cost in units, rounded up to a whole unit
    */
   calculateFuelCostWithCondition(
     distance,
@@ -112,7 +112,11 @@ export class NavigationSystem {
     // Apply upgrade modifier
     cost *= upgradeModifier;
 
-    return cost;
+    // Rounded once, after every multiplier: rounding per step would compound.
+    // No near-whole snap as with ceilCredits: star distances are never whole,
+    // and no real jump times any fuel multiplier lands within float error of
+    // a whole number.
+    return Math.ceil(cost);
   }
 
   /**

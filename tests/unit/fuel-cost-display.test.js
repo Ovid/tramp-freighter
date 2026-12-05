@@ -43,9 +43,10 @@ describe('Fuel Cost Display (#33/61/88)', () => {
       );
 
       expect(validation.fuelCost).toBeLessThan(baseCost);
-      expect(validation.fuelCost).toBeCloseTo(
-        baseCost * SHIP_CONFIG.QUIRKS.fuel_sipper.effects.fuelConsumption,
-        1
+      expect(validation.fuelCost).toBe(
+        Math.ceil(
+          baseCost * SHIP_CONFIG.QUIRKS.fuel_sipper.effects.fuelConsumption
+        )
       );
     });
 
@@ -79,10 +80,18 @@ describe('Fuel Cost Display (#33/61/88)', () => {
       );
 
       expect(validation.fuelCost).toBeGreaterThan(baseCost);
-      expect(validation.fuelCost).toBeCloseTo(
-        baseCost * SHIP_CONFIG.QUIRKS.hot_thruster.effects.fuelConsumption,
-        1
+      expect(validation.fuelCost).toBe(
+        Math.ceil(
+          baseCost * SHIP_CONFIG.QUIRKS.hot_thruster.effects.fuelConsumption
+        )
       );
+    });
+  });
+
+  describe('whole-number jump cost', () => {
+    it('rounds a fractional jump cost up (Sol to Sirius, raw 27.24)', () => {
+      const validation = navigationSystem.validateJump(0, 7, 100);
+      expect(validation.fuelCost).toBe(28);
     });
   });
 });
