@@ -52,7 +52,7 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
         <section className={styles.instructionsSection}>
           <h3>Navigation</h3>
           <p>
-            The starmap shows 117 real stars in 84 systems, connected by
+            The starmap shows 135 real stars in 99 systems, connected by
             wormhole lanes. To travel, click the <strong>System Info</strong>{' '}
             button in the Quick Access panel to view a system's details,
             wormhole connections, and the option to jump there. Every jump costs
@@ -106,6 +106,16 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
             make them, with a minimum size so the smallest remain visible. Most
             are red dwarfs — too dim to see with the naked eye. Until modern
             astronomy, we didn't even know they existed.
+          </p>
+          <p>
+            Our map started from an older star catalogue, made before the Gaia
+            space telescope measured stellar distances far more precisely. We
+            have since added 18 neighbors found by newer surveys, most of them
+            brown dwarfs too cold and dim to spot before. Gaia also pushed three
+            of our stars past the 20-light-year line: LP 944-20 is really about
+            21 light-years from Sol, Wolf 1481 about 20.4, and L 674-15 about
+            26.5. We left them where the old charts put them. Charts get
+            redrawn; a good trade route is harder to come by.
           </p>
           <p>
             The antimatter view in the settings menu simply inverts the colors.

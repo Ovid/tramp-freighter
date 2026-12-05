@@ -96,7 +96,7 @@ export const CREDITS_SECTIONS = [
     pairs: [
       ['Star Catalogue', 'HYG Stellar Database'],
       ['Wormhole Cartography', 'Purely Fictional'],
-      ['Stars Featured', '117 of 131 known (so far)'],
+      ['Stars Featured', 'All 132 known within 20 ly, plus 3 just beyond'],
       ['Nearest Star to Sol', 'Proxima Centauri \u2014 4.25 ly'],
       ['Longest Route', 'Sol to Delta Pavonis \u2014 19.89 ly'],
     ],
@@ -115,7 +115,7 @@ export const CREDITS_SECTIONS = [
       'Sirius \u00b7 Wolf 359 \u00b7 Tau Ceti',
       'Epsilon Eridani \u00b7 Procyon \u00b7 Ross 154',
       "Luyten's Star",
-      'and 74 other star systems',
+      'and 89 other star systems',
       'that were kind enough not to move',
     ],
   },

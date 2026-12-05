@@ -45,7 +45,7 @@ const props = {
 };
 
 function expectSystems(labels) {
-  expect(labels).toHaveLength(84);
+  expect(labels).toHaveLength(99);
   expect(labels).toContain('Sirius');
   expect(labels.some((l) => /Sirius [AB]/.test(l))).toBe(false);
 }

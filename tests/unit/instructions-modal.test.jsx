@@ -12,9 +12,18 @@ describe('InstructionsModal', () => {
     expect(screen.queryByText("Captain's Briefing")).not.toBeInTheDocument();
   });
 
-  it('describes 117 real stars in 84 systems', () => {
+  it('describes 135 real stars in 99 systems', () => {
     render(<InstructionsModal isOpen={true} onClose={() => {}} />);
-    expect(screen.getByText(/117 real stars in 84 systems/)).toBeTruthy();
+    expect(screen.getByText(/135 real stars in 99 systems/)).toBeTruthy();
+  });
+
+  it('The Science names the three stars Gaia moved past 20 light-years', () => {
+    render(<InstructionsModal isOpen={true} onClose={() => {}} />);
+    const text = screen.getByText(/Gaia/).textContent;
+    expect(text).toMatch(/LP 944-20/);
+    expect(text).toMatch(/Wolf 1481/);
+    expect(text).toMatch(/L 674-15/);
+    expect(text).toMatch(/added 18/);
   });
 
   it('should render all sections when isOpen is true', () => {

@@ -40,9 +40,9 @@ describe('Credits data', () => {
     expect(closing).toBeDefined();
   });
 
-  it('filmed-on-location count matches the 84 systems', () => {
+  it('filmed-on-location count matches the 99 systems', () => {
     const location = CREDITS_SECTIONS.find((s) => s.type === 'location');
-    expect(location.lines).toContain('and 74 other star systems');
+    expect(location.lines).toContain('and 89 other star systems');
   });
 
   it('navigation section distinguishes game stars from known stars', () => {
@@ -53,8 +53,7 @@ describe('Credits data', () => {
     );
     expect(navSection).toBeDefined();
     const starPair = navSection.pairs.find((p) => p[0] === 'Stars Featured');
-    expect(starPair[1]).toContain('117');
-    expect(starPair[1]).toContain('131');
+    expect(starPair[1]).toBe('All 132 known within 20 ly, plus 3 just beyond');
   });
 
   it('CREDITS_CONFIG.SCROLL_SPEED_PX_PER_SEC is a positive number', () => {

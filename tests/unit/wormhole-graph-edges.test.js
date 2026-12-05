@@ -10,7 +10,7 @@ import {
  * Edge-case tests for wormhole-graph.js using REAL star and wormhole data.
  *
  * These tests exercise uncovered branches in getShortestPath and
- * getReachableSystems against the production 117-system graph.
+ * getReachableSystems against the production star graph.
  *
  * Real data references:
  *   Sol = 0, Alpha Centauri A = 1 (connected by wormhole [0,1])
