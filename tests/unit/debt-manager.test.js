@@ -32,6 +32,7 @@ function buildDebtCapabilities(gsm) {
     },
     modifyRepRaw: (npcId, amount, reason) =>
       gsm.modifyRepRaw(npcId, amount, reason),
+    updateStats: (key, delta) => gsm.stateManager.updateStats(key, delta),
     markDirty: () => {},
     emit: (...args) => gsm.emit(...args),
     starData: STAR_DATA,
@@ -428,6 +429,17 @@ describe('Cole Debt System', () => {
 
         expect(result.withheld).toBe(1000);
         expect(gsm.state.player.debt).toBe(10000);
+      });
+
+      it('adds the withheld amount to the creditsWithheld stat', () => {
+        gsm.state.player.debt = 10000;
+        gsm.state.player.finance.heat = 80; // critical, 20% lien
+
+        gsm.debtManager.applyWithholding(5000);
+        gsm.debtManager.applyWithholding(1000);
+
+        expect(gsm.state.stats.creditsWithheld).toBe(1200);
+        expect(gsm.getStatsSnapshot().creditsWithheld).toBe(1200);
       });
 
       it('does not modify Cole rep', () => {

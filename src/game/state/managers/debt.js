@@ -376,6 +376,7 @@ export class DebtManager extends BaseManager {
   applyWithholding(totalRevenue) {
     const { withheld } = this.calculateWithholding(totalRevenue);
     if (withheld === 0) return { withheld: 0 };
+    this.capabilities.updateStats('creditsWithheld', withheld);
 
     // Cole's cut is a pure penalty — money taken, debt unchanged.
     // Only voluntary payments through the Finance panel reduce debt.
