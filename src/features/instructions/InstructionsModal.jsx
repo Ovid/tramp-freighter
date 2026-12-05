@@ -110,12 +110,13 @@ export function InstructionsModal({ isOpen, onClose, shipName }) {
           <p>
             Our map started from an older star catalogue, made before the Gaia
             space telescope measured stellar distances far more precisely. We
-            have since added 18 neighbors found by newer surveys, most of them
-            brown dwarfs too cold and dim to spot before. Gaia also pushed three
-            of our stars past the 20-light-year line: LP 944-20 is really about
-            21 light-years from Sol, Wolf 1481 about 20.4, and L 674-15 about
-            26.5. We left them where the old charts put them. Charts get
-            redrawn; a good trade route is harder to come by.
+            have since added 18 neighbors that newer surveys placed within 20
+            light-years, most of them brown dwarfs too cold and dim to spot
+            before. Gaia also pushed three of our stars past the 20-light-year
+            line: LP 944-20 is really about 21 light-years from Sol, Wolf 1481
+            about 20.4, and L 674-15 about 26.5. We left them where the old
+            charts put them. Charts get redrawn; a good trade route is harder to
+            come by.
           </p>
           <p>
             The antimatter view in the settings menu simply inverts the colors.

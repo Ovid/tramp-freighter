@@ -23,7 +23,7 @@ describe('InstructionsModal', () => {
     expect(text).toMatch(/LP 944-20/);
     expect(text).toMatch(/Wolf 1481/);
     expect(text).toMatch(/L 674-15/);
-    expect(text).toMatch(/added 18/);
+    expect(text).toMatch(/added 18 neighbors that newer surveys placed/);
   });
 
   it('should render all sections when isOpen is true', () => {
