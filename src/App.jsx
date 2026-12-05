@@ -69,9 +69,7 @@ export default function App({ devMode = false }) {
   const encounterEvent = useGameEvent(EVENT_NAMES.ENCOUNTER_TRIGGERED);
   const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const saveFailedEvent = useGameEvent(EVENT_NAMES.SAVE_FAILED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
-  const unexpectedError = useGameEvent(EVENT_NAMES.UNEXPECTED_ERROR);
 
   const {
     currentEncounter,
@@ -144,18 +142,22 @@ export default function App({ devMode = false }) {
   const showError = notificationCtx?.showError;
   const showInfo = notificationCtx?.showInfo;
 
-  // Surface save failures to the player
+  // Subscribed directly, like the scanner toasts: these carry their data in
+  // the event, and a hook would re-render all of App for each one
   useEffect(() => {
-    if (saveFailedEvent?.message && showError) {
-      showError(saveFailedEvent.message);
-    }
-  }, [saveFailedEvent, showError]);
-
-  useEffect(() => {
-    if (unexpectedError?.message && showError) {
-      showError(unexpectedError.message);
-    }
-  }, [unexpectedError, showError]);
+    if (!game || !showError) return;
+    /** @param {unknown} data */
+    const handleErrorNotice = (data) => {
+      const { message } = /** @type {{message: string}} */ (data);
+      if (message) showError(message);
+    };
+    game.subscribe(EVENT_NAMES.SAVE_FAILED, handleErrorNotice);
+    game.subscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleErrorNotice);
+    return () => {
+      game.unsubscribe(EVENT_NAMES.SAVE_FAILED, handleErrorNotice);
+      game.unsubscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleErrorNotice);
+    };
+  }, [game, showError]);
 
   // Move focus to the appropriate element when the view mode changes.
   // This ensures keyboard users maintain context across transitions.
