@@ -939,3 +939,13 @@ the brief unchecked, and it was wrong in three more places.
 - Before saying "X should mean units, not share", grep every *consumer* of the value (display colouring, event conditions, starmap, validation), not just the panels in view. The strongest evidence here (`wormholes.js`) was outside the files being discussed.
 - Say "the same within rounding" rather than "exactly as today" unless the two formulas are algebraically identical in floating point. `Math.round(x/100*100)` is not `Math.round(x)`.
 - At skill start, read `paad/config/` before dispatching any subagent, so config reaches the subagent. This run read it after the dispatch.
+
+## 2026-12-05: job-abandon penalty, is a 4-day station lockout meaningful?
+
+**Verdict:** Premise false. The "Come back in 4 days" figure was made up with no check. Time only moves on jumps, never waiting (navigation.js:86, outcome.js:176, repair.js:316). The shortest jump is 2 days (navigation-formulas.js:71-76 over the star data). The fastest out-and-back from any system is 4 days, and that holds at only 18% of systems. Mean round trips are 9 days for 1-hop jobs, 18 for 2-hop and 28 for 3-hop. Abandoning works from anywhere (HUD is always rendered), so the player is usually already away from the giver. A 4-day ban almost never bites. The station-ban *shape* still holds: `giverSystem` equals the accepting system for board jobs (mission-generator.js:271,378).
+
+**Guidance for future sessions:**
+
+- Before proposing any duration in game days, look up how days pass (jumps only, at least 2 days each) and the round-trip times. In this game, "N days" means "N/4.6 jumps".
+- Check where an action can happen (here: abandon from anywhere) before assuming where the player is when a penalty starts.
+- `giverSystem` is also set on Cole's jobs (debt.js:576). Filter by `source` before keying anything on it.
