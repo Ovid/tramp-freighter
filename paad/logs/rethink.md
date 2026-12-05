@@ -909,3 +909,23 @@ the brief unchecked, and it was wrong in three more places.
 - Settle cascade order from `src/main.jsx` (and the component-level `@css` imports), not from a scratch script's copy of it.
 - When the guard's scope matters to a decision, read `tests/unit/css-module-usage.test.js` (its `modules` filter and `DYNAMIC`) rather than recalling it.
 - At skill start, list `paad/config/` and read every file whose name matches the running skill, not just `paad.md`. `pushback.md` was missed in this run.
+
+## 2026-12-05: pirate threat tiers pushback issue 1, hull and outlaw-rep rules gaining combat odds
+
+**Verdict:** Wrong reason, plus a grounded gap in the option set. The recommendation to drop the hull rule survives, but the "death spiral" it rested on is overstated. Low hull doesn't raise pirate encounter chance (`danger.js` never reads hull). Jumps are blocked at hull 20 or below until the player repairs. Every station can repair, and surrender or dump-cargo exits ignore the tier. The real reason is legibility: the player is never told that hull sets the tier. The option set also missed the outlaw rule. The pre-jump warning tells players that positive outlaw rep "may deter some pirates" and that negative rep "increases pirate aggression", and the tier rule does the opposite. Return-fire wins raise outlaw rep, so winning fights would earn a Strong-crew penalty. Rep below −50 is all but unreachable: the only decrease is −2 for a failed illegal mission.
+
+**Guidance for future sessions:**
+
+- Before claiming a feedback loop, trace both halves in code. Check that the bad state makes the triggering event more likely (encounter chance), and look for the exits: jump blocks, repair, guaranteed escape options.
+- When a cosmetic rule starts to have mechanical effect, grep the player-facing text (warning dialogs, help, NPC dialogue) for claims about the same inputs. Contradictions there decide whether the rule "feels correct".
+- When recommending that one of two sibling rules be left alone, give it the same scrutiny as the one being changed. Don't wave it through as "out of scope" because the design did.
+
+## 2026-12-05: pirate threat tiers, are the outlaw-rep tier rules backwards?
+
+**Verdict:** Premise false on the remembered history. Ungrounded on "backwards" by any spec, but the code settles which way the rest of the game points. The outlaw tier rules (`rep > +50 → strong`, `< −50 → weak`) came from 04321a4d (2025-12-29) and never changed after that. The customs/pirate balancing branch (merge 35bc4c27) didn't touch them. The original comments show the direction was deliberate: "High outlaw reputation means facing rival pirates" and "Pirates underestimate law-abiding players". Those comments were lost in the 2026-02-19 move. Every other outlaw-rep signal runs the other way: encounter chance (`danger.js:176`), the warning dialog (`DangerWarningDialog.jsx:242,252`), Whisper (`whisper.js:369`), and the inspection analogue (`danger-utils.js:130`, hostile authorities → thorough).
+
+**Guidance for future sessions:**
+
+- When a rule's direction looks odd, run `git log -S'<literal>'` back to its first commit and read the comments it was born with. Moves and refactors drop the rationale.
+- Don't confirm or deny a user's memory of "we did this in the X work" from recall. Diff the merge commit of that branch against the files in question.
+- When pitching a rule as "cosmetic, so leave it", say whether a later change will give it teeth. Rationale that was harmless while cosmetic needs re-reading once the rule moves the odds.

@@ -44,24 +44,46 @@ split across stacks. A mission stack with no active mission counts ₡0.
 
 | Check | Tier |
 |---|---|
-| value > ₡20,000 | dangerous |
-| value > ₡15,000 | strong |
-| hull < 30% | strong |
-| outlaw rep > +50 | strong |
-| outlaw rep < −50 | weak |
+| value ≥ ₡20,000 | dangerous |
+| value ≥ ₡15,000 | strong |
+| hull < 30% | strong, and the player is told why |
 | value < ₡4,000 | weak |
 | otherwise | moderate |
 
 - "hull < 60% → moderate" is removed. It only ever returned the default and
   blocked the checks after it.
-- `THREAT_LEVEL_CONFIG`: `CARGO_VALUE_DANGEROUS: 20000`,
-  `CARGO_VALUE_STRONG: 15000`, new `CARGO_VALUE_WEAK: 4000`,
-  `HULL_WARNING` removed. Strong matches
-  `DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD` and Dangerous
-  matches `HIGH_VALUE_THRESHOLD`, so "pirates notice you" pairs with a
-  stronger crew and "pirates hunt you" with a dangerous one.
-- Hostile outlaws (rep < −50) still get Weak. This is current behaviour and
-  outside this change.
+- The outlaw-reputation rules (rep > +50 → strong, rep < −50 → weak) are
+  removed. Outlaw reputation keeps only its effect on encounter chance.
+  The old rules contradicted the pre-jump warning ("Outlaw reputation may
+  deter some pirates"), Whisper and the encounter-chance formula. Winning a
+  return fire raises outlaw rep, so they made won fights earn harder fights.
+  The Weak side was close to unreachable, since the only decrease is −2 for
+  a failed illegal job. See `paad/adrs/0012-pirate-crew-strength-from-hold-and-hull.md`.
+- `THREAT_LEVEL_CONFIG`: `CARGO_VALUE_STRONG` and `CARGO_VALUE_DANGEROUS`
+  are `DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD` and
+  `HIGH_VALUE_THRESHOLD` themselves, not copies, and both checks use `>=` as
+  the encounter-chance code does. A hold that draws 1.2× the pirates always
+  draws a Strong crew, and one that draws 1.5× a Dangerous one, and tuning
+  one set of thresholds moves the other. New `CARGO_VALUE_WEAK: 4000`.
+  `HULL_WARNING`, `OUTLAW_REP_STRONG` and `OUTLAW_REP_WEAK` are removed.
+
+### Pirates smell blood
+
+A ship below 30% hull meets a Strong crew whatever its hold is worth, unless
+the hold already makes the crew Strong or Dangerous. Now that the tier moves
+the odds, this costs a damaged ship with a cheap hold 20 points (Weak's +10
+becomes Strong's −10). That is intended. It is bounded: hull doesn't raise
+encounter chance, jumps are blocked at hull 20 or below until the player
+repairs, and Surrender and Dump Cargo don't depend on the tier.
+
+The player must be able to see the cause. When the hull rule is what makes
+the crew Strong, the encounter carries `threatCause: 'hull'`, and the
+encounter screen shows "They've seen your damaged hull." under the Threat
+Level. The rule lives in one exported helper, `hullDrawsCrew(gameState)`
+(hold under the Strong threshold and hull under `HULL_CRITICAL`). Both
+`determineThreatLevel` and the encounter generator use it, so the tier and
+the line can't disagree. Escalation copies the encounter, so the cause stays
+with an escalated crew.
 
 What players should see, on the starting 50-unit hold:
 
@@ -72,6 +94,8 @@ What players should see, on the starting 50-unit hold:
 | Full hold of grain at the top price (₡140) | ₡7,000 | moderate |
 | Full hold of medicine at the cheapest (₡325) | ₡16,250 | strong |
 | Full hold of tritium at the cheapest (₡392) | ₡19,600 | strong |
+| 30 tritium at ₡500 | ₡15,000 | strong |
+| 40 tritium at ₡500 | ₡20,000 | dangerous |
 | Full hold of tritium at ₡500 | ₡25,000 | dangerous |
 | 40 tritium at ₡400 plus a ₡5,000 job | ₡21,000 | dangerous |
 
@@ -90,8 +114,8 @@ The thresholds are fixed amounts, sized for the 50-unit hold. With the
 Expanded Hold (75 units) a full hold of anything but grain or ore is
 Dangerous. This is intended: a bigger hold draws bigger pirates, the same
 way it already draws more of them through the encounter-chance thresholds.
-Strong stays reachable late in the game through a part-full hold, hull below
-30% or outlaw rep above +50.
+Strong stays reachable late in the game through a part-full hold or hull
+below 30%.
 
 Share of markets (all stars, days 0–59) giving each tier for a full hold:
 
@@ -157,7 +181,9 @@ match.
   state. `DangerWarningDialog.jsx` builds its own object: it subscribes to
   `EVENT_NAMES.MISSIONS_CHANGED` and passes `missions`, so the pre-jump
   warning shows the same pirate chance the jump rolls.
-- `DangerManager.calculateCargoValue` uses `pirateCargoValue`.
+- `DangerManager.calculatePirateEncounterChance` calls `pirateCargoValue`
+  directly. `DangerManager.calculateCargoValue` is deleted: it was a
+  cargo-only wrapper whose one caller was that line.
 
 Tests, written one failing test at a time:
 
@@ -166,7 +192,14 @@ Tests, written one failing test at a time:
   longer active counts ₡0.
 - `determineThreatLevel`: one case per table row, plus a full 50-unit
   tritium hold at ₡392 (₡19,600) giving `strong` and at ₡500 (₡25,000)
-  giving `dangerous`.
+  giving `dangerous`. A hold of exactly ₡15,000 is `strong` and exactly
+  ₡20,000 is `dangerous`. Outlaw rep of ±100 doesn't change the tier.
+- `hullDrawsCrew`: true for hull under 30% with a hold under the Strong
+  threshold; false once the hold itself is Strong.
+- Encounter generator: a pirate encounter at hull under 30% with a cheap
+  hold carries `threatCause: 'hull'`; at full hull it carries none.
+- Encounter screen: shows "They've seen your damaged hull." only when
+  `threatCause` is `'hull'`.
 - Encounter chance: ₡13,000 of trade cargo plus a ₡2,500 job triggers the
   1.2× multiplier, which trade cargo alone would not.
 - `DangerWarningDialog`: with a job aboard, the pirate chance it shows
@@ -205,4 +238,7 @@ encounter screen's. With the Expanded Hold, a full hold of electronics,
 parts, medicine or tritium should give Dangerous. Fail a counter-proposal
 against a Dangerous crew: the failure line should say the odds don't change,
 and the combat odds should match it. With a job aboard, the pre-jump warning's pirate chance
-should match the 1.2× or 1.5× the cargo value implies.
+should match the 1.2× or 1.5× the cargo value implies. Meet pirates at hull
+21–29% with a cheap hold: the crew is Strong and the encounter screen says
+"They've seen your damaged hull." With outlaw rep above +50 and a moderate
+hold, the crew is Moderate.

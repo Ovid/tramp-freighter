@@ -4,7 +4,7 @@
 
 **Goal:** Make all four pirate threat tiers reachable and give each tier a real effect on combat odds, as described in `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
 
-**Architecture:** A new pure `pirateCargoValue` in `danger-utils.js` values the hold (trade goods at buy price, job cargo at the job's pay). `determineThreatLevel` and `DangerManager.calculatePirateEncounterChance` both use it. A new `THREAT_STRENGTH` constant drives combat odds in `finishOdds`, which replaces the `strengthModifier` field. The panels show the tier, and the counter-proposal failure line is worked out from it.
+**Architecture:** A new pure `pirateCargoValue` in `danger-utils.js` values the hold (trade goods at buy price, job cargo at the job's pay). `determineThreatLevel` and `DangerManager.calculatePirateEncounterChance` both use it. A new `THREAT_STRENGTH` constant drives combat odds in `finishOdds`, which replaces the `strengthModifier` field. The panels show the tier, and the counter-proposal failure line is worked out from it. The tier comes from the hold's value and the hull only. When a damaged hull is what made the crew Strong, the encounter carries `threatCause: 'hull'` and the encounter screen says so.
 
 **Tech Stack:** JS + JSDoc checked by `tsc`, React 18, Vitest, Testing Library, fast-check.
 
@@ -306,25 +306,25 @@ FAIL (`CARGO_VALUE_WEAK` is undefined, so the stack is worth `NaN`). Implement t
 
 ```js
 export const THREAT_LEVEL_CONFIG = {
-  // Match DANGER_CONFIG.CARGO_VALUE_MODIFIERS: the hold that draws more
-  // pirates (LOW_VALUE_THRESHOLD) draws a Strong crew, and the one that draws
-  // the most (HIGH_VALUE_THRESHOLD) a Dangerous one
-  CARGO_VALUE_DANGEROUS: 20000,
-  CARGO_VALUE_STRONG: 15000,
+  // The same numbers, not copies: a hold that draws more pirates draws a
+  // Strong crew, and one that draws the most a Dangerous one
+  CARGO_VALUE_DANGEROUS: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD,
+  CARGO_VALUE_STRONG: DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD,
   CARGO_VALUE_WEAK: 4000,
   HULL_CRITICAL: 30,
-  OUTLAW_REP_STRONG: 50,
-  OUTLAW_REP_WEAK: 50,
 };
 ```
+
+`DANGER_CONFIG` is declared above it (`constants.js:1339`). Fix the doc comment above `THREAT_LEVEL_CONFIG` if it lists the old fields.
 
 and the function:
 
 ```js
 /**
- * Determine pirate threat level based on game state.
+ * Determine pirate threat level from what the hold is worth and the hull.
+ * Outlaw reputation changes how often pirates come, not how strong they are.
  *
- * @param {{ship: {cargo: CargoStack[], hull: number}, player: {factions: Record<string, number>}, missions: {active: Mission[]}}} gameState
+ * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
  * @returns {string} 'dangerous' | 'strong' | 'moderate' | 'weak'
  */
 export function determineThreatLevel(gameState) {
@@ -332,22 +332,22 @@ export function determineThreatLevel(gameState) {
     gameState.ship.cargo,
     gameState.missions.active
   );
-  const hullCondition = gameState.ship.hull;
-  const outlawRep = gameState.player.factions.outlaws;
 
-  if (holdValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS) return 'dangerous';
-  if (holdValue > THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
-  if (hullCondition < THREAT_LEVEL_CONFIG.HULL_CRITICAL) return 'strong';
-  if (outlawRep > THREAT_LEVEL_CONFIG.OUTLAW_REP_STRONG) return 'strong';
-  if (outlawRep < -THREAT_LEVEL_CONFIG.OUTLAW_REP_WEAK) return 'weak';
+  // >= as calculatePirateEncounterChance does, so the tier and the
+  // encounter multiplier change at the same value
+  if (holdValue >= THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS) return 'dangerous';
+  if (holdValue >= THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG) return 'strong';
+  if (gameState.ship.hull < THREAT_LEVEL_CONFIG.HULL_CRITICAL) return 'strong';
   if (holdValue < THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK) return 'weak';
   return 'moderate';
 }
 ```
 
+(Task 4b moves the hull line into `hullDrawsCrew`.)
+
 `pirateCargoValue` is declared in the same file; if the `cargoValue` import is now only used by `pirateCargoValue`, keep it.
 
-Run the file. The existing cargo/hull/rep tests should still pass because they use `THREAT_LEVEL_CONFIG` names.
+Run the file. The existing cargo and hull tests should still pass because they use `THREAT_LEVEL_CONFIG` names. Delete the two outlaw tests (`returns "strong" when outlawRep exceeds OUTLAW_REP_STRONG`, `returns "weak" when outlawRep is below negative OUTLAW_REP_WEAK`) and `prioritizes hull over rep ...`; the cheap-hold hull test below replaces the last.
 
 Then, one at a time, each new test (each should pass at once with the rule above; run each alone and confirm):
 
@@ -389,7 +389,27 @@ Then, one at a time, each new test (each should pass at once with the rule above
     });
     expect(determineThreatLevel(state)).toBe('strong');
   });
+
+  it('a hold worth exactly CARGO_VALUE_STRONG is strong', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG }],
+    });
+    expect(determineThreatLevel(state)).toBe('strong');
+  });
+
+  it('a hold worth exactly CARGO_VALUE_DANGEROUS is dangerous', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_DANGEROUS }],
+    });
+    expect(determineThreatLevel(state)).toBe('dangerous');
+  });
+
+  it.each([100, -100])('outlaw rep of %i leaves a moderate hold moderate', (outlawRep) => {
+    expect(determineThreatLevel(makeGameState({ outlawRep }))).toBe('moderate');
+  });
 ```
+
+The two exact-threshold tests fail if the constants are copies with `>`, or if `>=` was missed. Run each alone and confirm it passes.
 
 The existing `returns "moderate" as default` test now passes because the fixture's default hold is ₡5,000.
 
@@ -402,22 +422,150 @@ The existing `returns "moderate" as default` test now passes because the fixture
   it.each([
     [7, 'weak'],
     [8, 'moderate'],
-    [30, 'moderate'],
-    [31, 'strong'],
-    [40, 'strong'],
-    [41, 'dangerous'],
+    [29, 'moderate'],
+    [30, 'strong'],
+    [39, 'strong'],
+    [40, 'dangerous'],
   ])('a hold of %i tritium at base price is %s', (qty, tier) => {
   ```
 
-- `tests/unit/portrait-assets.test.js`: `makeGameState` adds `missions: { active: [] }`, and the plain moderate state needs a moderate hold. Change the default `cargoValue = 0` to `cargoValue = THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK`. The weak entry (outlaw rep) still returns weak.
+- `tests/unit/portrait-assets.test.js`: `makeGameState` adds `missions: { active: [] }`, and the plain moderate state needs a moderate hold. Change the default `cargoValue = 0` to `cargoValue = THREAT_LEVEL_CONFIG.CARGO_VALUE_WEAK`. The weak entry used outlaw rep, which no longer sets the tier: make it `makeGameState({ cargoValue: 0 })` and drop the `outlawRep` parameter.
 
-**Step 4:** `grep -rn "HULL_WARNING" src tests` must print nothing. `npm test`, `npm run typecheck`, `npm run lint`.
+**Step 4:** `grep -rn "HULL_WARNING\|OUTLAW_REP_" src tests` must print nothing. `npm test`, `npm run typecheck`, `npm run lint`.
 
 **Step 5: Commit**
 
 ```bash
 git add src/game/constants.js src/game/utils/danger-utils.js tests/unit/threat-inspection-calculators.test.js tests/unit/domain-helpers.test.js tests/unit/credit-scale.test.js tests/unit/portrait-assets.test.js
-git commit -m "fix(danger): pirate threat tiers follow cargo value the starting ship can reach" -m "Strong above 15,000, Dangerous above 20,000, Weak below 4,000, job cargo at its pay. Drops the hull-60% rule, which only ever returned the default." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -m "fix(danger): pirate threat tiers follow cargo value the starting ship can reach" -m "Strong from 15,000 and Dangerous from 20,000, the encounter-chance thresholds themselves; Weak below 4,000; job cargo at its pay. Drops the hull-60% rule, which only ever returned the default, and the outlaw-rep rules, which contradicted the pre-jump warning." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+```
+
+---
+
+### Task 4b: Pirates smell blood, and say so
+
+**Files:**
+- Modify: `src/game/utils/danger-utils.js` (`hullDrawsCrew`, `determineThreatLevel`)
+- Modify: `src/game/state/managers/encounter-trigger.js:256-265` (pirate case of `generateEncounter`)
+- Modify: `src/game/state/game-state.d.ts` (`PirateEncounter`)
+- Modify: `src/features/danger/PirateEncounterPanel.jsx:151-163`
+- Test: `tests/unit/threat-inspection-calculators.test.js`, `tests/unit/encounter-trigger-manager.test.js`, `tests/unit/pirate-panel-outcome-text.test.jsx` (or the closest existing PirateEncounterPanel render test)
+
+**Step 1: Failing test** in `threat-inspection-calculators.test.js`:
+
+```js
+describe('hullDrawsCrew', () => {
+  it('is true for a near-wrecked hull with a cheap hold', () => {
+    const state = makeGameState({ cargo: [], hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1 });
+    expect(hullDrawsCrew(state)).toBe(true);
+  });
+});
+```
+
+Add `hullDrawsCrew` to the file's `danger-utils.js` import. FAIL (not exported). Implement in `danger-utils.js`:
+
+```js
+/**
+ * Pirates go after a damaged ship: below HULL_CRITICAL the crew is Strong
+ * unless the hold already makes it Strong or Dangerous. The encounter screen
+ * names this cause, so the tier and the explanation come from one rule.
+ *
+ * @param {{ship: {cargo: CargoStack[], hull: number}, missions: {active: Mission[]}}} gameState
+ * @returns {boolean}
+ */
+export function hullDrawsCrew(gameState) {
+  return (
+    gameState.ship.hull < THREAT_LEVEL_CONFIG.HULL_CRITICAL &&
+    pirateCargoValue(gameState.ship.cargo, gameState.missions.active) <
+      THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG
+  );
+}
+```
+
+and in `determineThreatLevel` replace the hull line with `if (hullDrawsCrew(gameState)) return 'strong';`. PASS.
+
+Then, one at a time (each should pass at once; run each alone):
+
+```js
+  it('is false at full hull', () => {
+    expect(hullDrawsCrew(makeGameState({ cargo: [] }))).toBe(false);
+  });
+
+  it('is false when the hold already makes the crew strong', () => {
+    const state = makeGameState({
+      cargo: [{ qty: 1, buyPrice: THREAT_LEVEL_CONFIG.CARGO_VALUE_STRONG }],
+      hull: THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1,
+    });
+    expect(hullDrawsCrew(state)).toBe(false);
+  });
+```
+
+**Step 2: Failing test** in `encounter-trigger-manager.test.js`, reusing its `newGame()`:
+
+```js
+  it.each([
+    [THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1, 'hull'],
+    [100, undefined],
+  ])('a pirate encounter at hull %i carries threatCause %s', (hull, cause) => {
+    const game = newGame();
+    game.state.ship.cargo = [];
+    game.state.ship.hull = hull;
+    const { encounter } = game.encounterTriggerManager.generateEncounter(
+      { id: 'danger_pirate', encounter: { generator: 'pirate' } },
+      { system: SOL }
+    );
+    expect(encounter.threatCause).toBe(cause);
+  });
+```
+
+Import `THREAT_LEVEL_CONFIG` if the file doesn't already. FAIL. In `encounter-trigger.js`, import `hullDrawsCrew` alongside `determineThreatLevel` and add to the pirate encounter, after `threatLevel`:
+
+```js
+            ...(hullDrawsCrew(state) && { threatCause: 'hull' }),
+```
+
+In `game-state.d.ts`, add to `PirateEncounter`:
+
+```ts
+  /** Set when a damaged hull, not the hold, made the crew Strong */
+  threatCause?: 'hull';
+```
+
+PASS. Run `npm run typecheck`.
+
+**Step 3: Failing panel test.** In the PirateEncounterPanel render test file, using its existing render helper:
+
+```js
+  it('names a damaged hull as the reason for a strong crew', () => {
+    renderPanel({ encounter: { ...encounter, threatLevel: 'strong', threatCause: 'hull' } });
+    expect(screen.getByText("They've seen your damaged hull.")).toBeInTheDocument();
+  });
+
+  it('gives no hull reason when the hold set the tier', () => {
+    renderPanel({ encounter: { ...encounter, threatLevel: 'strong' } });
+    expect(screen.queryByText("They've seen your damaged hull.")).not.toBeInTheDocument();
+  });
+```
+
+(Adapt `renderPanel` and `encounter` to that file's helper names.) Run the first: FAIL. In `PirateEncounterPanel.jsx`, after the `threatLevel` `<div>` and before `pirateDescription`:
+
+```jsx
+              {encounter.threatCause === 'hull' && (
+                <div className={styles.pirateDescription}>
+                  They&apos;ve seen your damaged hull.
+                </div>
+              )}
+```
+
+Reuse `pirateDescription` so no new CSS class is needed. Run both: PASS.
+
+**Step 4:** `npm test`, `npm run typecheck`, `npm run lint`.
+
+**Step 5: Commit**
+
+```bash
+git add src/game/utils/danger-utils.js src/game/state/managers/encounter-trigger.js src/game/state/game-state.d.ts src/features/danger/PirateEncounterPanel.jsx tests/unit/threat-inspection-calculators.test.js tests/unit/encounter-trigger-manager.test.js tests/unit/pirate-panel-outcome-text.test.jsx
+git commit -m "feat(danger): a damaged hull draws a strong crew, and the encounter says so" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ---
@@ -497,7 +645,17 @@ and, before the `Escalated Threat` push:
 
 Update the JSDoc line "(karma, escalated encounter strength)" to "(karma, the crew's threat tier)".
 
-**Step 3:** Run the test (PASS). Then `npm test`. Expected failures: tests that combine a tier with `strengthModifier` and expect only the modifier. `negotiation-escalation.test.js` "should reduce combat success chance" uses `threatLevel: 'strong'` with `strengthModifier`, so its numbers shift; it still asserts only success/failure around one boundary, so check whether it still passes. Any test that now fails only because the tier adds its shift is rewritten in Task 7; if one fails here, move its rewrite forward to this task rather than leaving red.
+Run the test (PASS). Then add, and run alone (it should pass at once; it guards the `if (crew)` against becoming `if (crew !== undefined)`):
+
+```js
+  it('a moderate crew adds no line to the odds', () => {
+    const odds = game.getCombatOdds({ threatLevel: 'moderate' });
+
+    expect(odds.evasive.modifiers.some((m) => m.name.endsWith('Crew'))).toBe(false);
+  });
+```
+
+**Step 3:** Run `npm test`. Expected failures: tests that combine a tier with `strengthModifier` and expect only the modifier. `negotiation-escalation.test.js` "should reduce combat success chance" uses `threatLevel: 'strong'` with `strengthModifier`, so its numbers shift; it still asserts only success/failure around one boundary, so check whether it still passes. Any test that now fails only because the tier adds its shift is rewritten in Task 7; if one fails here, move its rewrite forward to this task rather than leaving red.
 
 **Step 4:** `npm test`, `npm run typecheck`, `npm run lint` all green.
 
@@ -861,6 +1019,8 @@ Use the `ovid-uat` skill. Follow the design doc's UAT section:
 - all four tiers appear; the combat screen's tier matches the encounter screen's;
 - with a job aboard, the pre-jump warning's pirate chance matches the 1.2× or 1.5× the cargo value implies;
 - with the Expanded Hold, a full hold of electronics, parts, medicine or tritium gives Dangerous;
+- at hull 21–29% with a cheap hold, the crew is Strong and the encounter screen says "They've seen your damaged hull.";
+- with outlaw rep above +50 and a moderate hold, the crew is Moderate;
 - fail a counter-proposal against a Dangerous crew: the failure line says the odds don't change, and the combat odds match it.
 
 Add anything found to `docs/backlog.md` as you go.
