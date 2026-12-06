@@ -228,7 +228,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** The open encounter and its phase live in DangerManager and the save (`world.openEncounter`); resolvers are reachable only through `chooseEncounterOption`; a jump is refused while one is open; Continue restores into the encounter.
 - **Status date:** 2026-12-06 11:43 UTC
-- **Status commit:** <filled in Task 19>
+- **Status commit:** 5473d977
 
 ### [F-2] "Clear Save and Restart" deletes a save that cannot have caused the failure, and the whole origin's localStorage with it
 - **Category:** 12 Hidden side effects
@@ -278,7 +278,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** The routing moved into `chooseEncounterOption` (DangerManager), the one way a choice reaches the game, and `resolvePirateEncounter` was deleted along with the other facade resolvers.
 - **Status date:** 2026-12-06 11:43 UTC
-- **Status commit:** <filled in Task 19>
+- **Status commit:** 5473d977
 
 ### [F-5] The inspection rules are copied into a UI utility
 - **Category:** 25 Business logic in the UI (also 9)
