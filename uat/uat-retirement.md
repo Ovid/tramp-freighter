@@ -146,7 +146,7 @@ every narrative popup and dialogue node that matters.
     Suggested loop from Barnard's (≥ 15 LY stations in **bold**):
     - Barnard's → **70 Ophiuchi** (16.6) → **Altair** (16.8, dead end) → 70 Oph → Barnard's
     - Barnard's → Struve 2398 → **Sigma Draconis** (18.9) → Struve 2398 → BD+68 946 → **Groombridge 1618** (15.9)
-    - Groombridge 1618 → Alpha Centauri → L 143-23 → **L 145-141** (15.1) → **CD-40 9712** (19.4)
+    - Groombridge 1618 → Alpha Centauri → **L 143-23** (15.8) → **L 145-141** (15.1) → **CD-40 9712** (19.4)
     - More options: `notes/star-connections.md` plus the table at the end of this file.
 14. **Re-roll check.** After a miss, undock and dock again at the same
     station. It must say "Already scanned" and must not roll again. Also check
@@ -173,8 +173,10 @@ every narrative popup and dialogue node that matters.
 19. The HUD shows **"Deliver to Epsilon Eridani"**. Route: Barnard's → Sol →
     Alpha Centauri (or L 726-8) → Epsilon Eridani.
 20. Talk to Captain Vasquez and choose **"I have a message from Yuki
-    Tanaka."** You get "Message delivered.", and the HUD changes to **"Return
-    to Tanaka at Barnard's Star"**.
+    Tanaka."** Vasquez reads it ("tell her I'm glad she never gave up"), and
+    the HUD changes to **"Return to Tanaka at Barnard's Star"**. No toast
+    appears yet: see the backlog entry "Plain dialogue choices drop their
+    success message".
 21. Go back. Choose "Vasquez understood…" and check about +20 rep. Tanaka's rep
     tier should now be **Family** (≥ 90).
 
@@ -245,7 +247,7 @@ every narrative popup and dialogue node that matters.
 Names in `notes/star-connections.md` are reachable. Distance from Sol in LY:
 
 70 Ophiuchi 16.6 · Altair 16.8 · Sigma Draconis 18.9 · Groombridge 1618 15.9 ·
-L 145-141 15.1 · CD-40 9712 19.4 · G158-27 15.4 · Ross 780 15.4 ·
+L 143-23 15.8 · L 145-141 15.1 · CD-40 9712 19.4 · G158-27 15.4 · Ross 780 15.4 ·
 L 722-22 17.3 · G208-44 15.4 · BD+43 4305 16.5 · G254-29 17.6 ·
 BD+20 2465 16.0 · Lalande 21258 15.8 · Stein 2051 18.0 · Wolf 294 18.0 ·
 DENIS 0255-47 16.0 · LP 944-20 16.2 · L 354-89 16.1 · CD-44 11909 16.5 ·
