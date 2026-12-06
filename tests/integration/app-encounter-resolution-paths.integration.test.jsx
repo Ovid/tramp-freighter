@@ -183,7 +183,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
     // resolveCombatChoice should have been called with 'return_fire'
     expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
       expect.any(Object),
-      'return_fire'
+      'return_fire',
+      'combat'
     );
 
     // Continue button should be present
@@ -227,7 +228,8 @@ describe('Combat and Negotiation Resolution Paths', () => {
     // resolveCombatChoice should have been called with 'evasive' (mapped from 'flee')
     expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
       expect.any(Object),
-      'evasive'
+      'evasive',
+      'negotiation'
     );
   });
 

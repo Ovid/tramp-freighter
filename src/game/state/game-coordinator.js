@@ -410,8 +410,8 @@ export class GameCoordinator {
         this.requireState().world.openEncounter = value;
       },
       // The resolver managers are built later; each arrow reads them when called
-      resolveCombatChoice: (encounter, choice) =>
-        this.combatManager.resolveCombatChoice(encounter, choice),
+      resolveCombatChoice: (encounter, choice, phase) =>
+        this.combatManager.resolveCombatChoice(encounter, choice, phase),
       resolveNegotiation: (encounter, choice) =>
         this.negotiationManager.resolveNegotiation(encounter, choice),
       resolveInspection: (choice) =>

@@ -111,7 +111,11 @@ describe('chooseEncounterOption', () => {
     const result = game.chooseEncounterOption('flee');
 
     expect(result).toMatchObject({ kind: 'continued', outcome: FAIL });
-    expect(resolve).toHaveBeenCalledWith(PIRATE.encounter, 'evasive');
+    expect(resolve).toHaveBeenCalledWith(
+      PIRATE.encounter,
+      'evasive',
+      'initial'
+    );
     expect(game.getShip().hull).toBe(hull - 10);
     expect(game.getOpenEncounter().phase).toBe('combat');
   });
@@ -162,7 +166,7 @@ describe('chooseEncounterOption', () => {
       expect(game.chooseEncounterOption('flee')).toMatchObject({
         kind: 'resolved',
       });
-      expect(resolve).toHaveBeenCalledWith(PIRATE.encounter, 'evasive');
+      expect(resolve).toHaveBeenCalledWith(PIRATE.encounter, 'evasive', phase);
       expect(game.getOpenEncounter()).toBeNull();
     }
   );
@@ -177,7 +181,11 @@ describe('chooseEncounterOption', () => {
     expect(game.chooseEncounterOption('return_fire')).toMatchObject({
       kind: 'resolved',
     });
-    expect(resolve).toHaveBeenCalledWith(PIRATE.encounter, 'return_fire');
+    expect(resolve).toHaveBeenCalledWith(
+      PIRATE.encounter,
+      'return_fire',
+      'combat'
+    );
     expect(game.getOpenEncounter()).toBeNull();
   });
 

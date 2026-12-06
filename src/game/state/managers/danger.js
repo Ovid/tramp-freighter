@@ -543,7 +543,7 @@ export class DangerManager extends BaseManager {
         );
       }
       // flee: a failed escape leaves the player in combat, still facing them
-      const outcome = caps.resolveCombatChoice(pirate, 'evasive');
+      const outcome = caps.resolveCombatChoice(pirate, 'evasive', phase);
       if ('refused' in outcome) return outcome;
       if (outcome.success) return this._finish(data, outcome);
       const applied = caps.applyEncounterOutcome(outcome);
@@ -552,10 +552,16 @@ export class DangerManager extends BaseManager {
     }
 
     if (choice === 'flee') {
-      return this._finish(data, caps.resolveCombatChoice(pirate, 'evasive'));
+      return this._finish(
+        data,
+        caps.resolveCombatChoice(pirate, 'evasive', phase)
+      );
     }
     if (phase === 'combat') {
-      return this._finish(data, caps.resolveCombatChoice(pirate, choice));
+      return this._finish(
+        data,
+        caps.resolveCombatChoice(pirate, choice, phase)
+      );
     }
     const outcome = caps.resolveNegotiation(pirate, choice);
     if (outcome.escalate) {

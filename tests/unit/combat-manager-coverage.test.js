@@ -402,12 +402,16 @@ describe('CombatManager coverage', () => {
         const m = managerOnDay(day);
         const flee = m.resolveCombatChoice(
           { threatLevel: 'moderate' },
-          'evasive'
+          'evasive',
+          'initial'
         );
         if (flee.success) continue;
         if (
-          m.resolveCombatChoice({ threatLevel: 'moderate' }, 'return_fire')
-            .success
+          m.resolveCombatChoice(
+            { threatLevel: 'moderate' },
+            'return_fire',
+            'combat'
+          ).success
         )
           followUpSuccesses++;
       }
