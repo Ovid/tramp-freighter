@@ -342,6 +342,9 @@ Found during UAT on 2026-11-30 (uat/2026-11-30-uat-retirement-notes.md).
 Encounters are not saved, so refreshing during a pirate or customs encounter
 drops it with no cost. Seen at L 726-8 on day 73.
 
+Update 2026-12-06: rated High (architecture report F-1). This is to be
+prevented: the open encounter belongs in game state and the save.
+
 Found during UAT on 2026-11-30.
 
 ## Missed Cole check-ins are silent
@@ -634,7 +637,7 @@ positional parameter.
 
 Found during agentic review of the `ovid/effects` branch.
 
-## Null entries in a save throw during load instead of being rejected
+## Malformed or null entries in a save are not rejected during load
 
 Some code in `src/game/state/state-validators.js` dereferences save entries
 without checking them for null:
@@ -650,11 +653,21 @@ fail validation. `save-load.js` `loadGame` catches it, so the player sees the
 generic "Save data could not be loaded" rather than a crash. The load still
 fails, but for the wrong reason.
 
-Possible fix: have the validator reject null elements in `cargo`,
-`hiddenCargo`, `storedCargo` and `npcs` before any migration or defaulting
-touches them.
+A non-null malformed stack in `ship.hiddenCargo` is worse: it loads. A save
+with `hiddenCargo: [{good:'grain', qty:'5'}]` restores with `success: true`.
+`validateStateStructure` checks `hiddenCargo` only as an array, and
+`validateAndRepairCargoStacks` logs the bad stack and `continue`s, leaving it
+in place. The hidden-cargo sum in `managers/ship.js` then concatenates strings,
+so the remaining hidden capacity comes out as a wrong number. `storedCargo`
+elements are not validated at all.
 
-Found during rethink on typing `state-validators.js`.
+Possible fix: have the validator reject null or malformed elements in `cargo`,
+`hiddenCargo`, `storedCargo` and `npcs` (the same field checks `cargo` gets)
+before any migration or defaulting touches them. Then the `continue` branch in
+`validateAndRepairCargoStacks` becomes unreachable and can go.
+
+Found during rethink on typing `state-validators.js`; widened to malformed
+hidden cargo during pushback on the 2026-12-06 architecture security report.
 
 ## Advanced Sensors checked by name instead of by ship effect
 
@@ -766,11 +779,14 @@ Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## The load-failure screen clears the whole origin's storage
 
-`src/main.jsx:115` calls `localStorage.clear()` when the player starts over
-after a load failure. That removes every key for the origin, not just the
+`src/main.jsx` (~line 85) calls `localStorage.clear()` when the player starts
+over after a load failure. That removes every key for the origin, not just the
 save (other apps on localhost in development, and UAT backups).
 
-Possible fix: remove only the game's own keys.
+Update 2026-12-06: save data cannot cause this screen (`loadGame` catches
+every error and boot starts a fresh game), so the button deletes a valid save
+for a code bug it cannot fix. Decided fix: remove "Clear Save and Restart",
+keep Retry, and delete the then-unused `clearSave()` (architecture report F-2).
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
@@ -1199,3 +1215,69 @@ Delta Pavonis shows the same date. Possible fix: advance `daysElapsed` in
 a fixed in-story value), before the statistics are taken.
 
 Found during UAT of `ovid/timeouts` on 2026-12-06.
+
+## `OutcomeManager.apply` accepts any outcome at any time
+
+`apply(outcome)` in `src/game/state/managers/outcome.js` (~line 36) does not
+check that an encounter is open or that the outcome came from a resolver.
+Narrative choices use it by design, so the only guard against applying an
+encounter outcome twice, or for the wrong encounter, is the UI. CLAUDE.md asks
+for game actions to be gated in the manager.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## `applyFreeRepair` at 0% damage spends the day's free repair
+
+`applyFreeRepair` in `src/game/state/managers/repair.js` (~lines 541-591)
+returns success "Repaired 0%" and calls `recordFreeRepair` when
+`hullDamagePercent` is 0. The UI cannot reach this today
+(`RepairPanel.jsx` ~line 514 disables the button at 0%), so it matters only
+to a new caller.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## PostCreditsStation looks up NPCs with a literal flag set
+
+`src/features/endgame/PostCreditsStation.jsx` (~line 22) calls
+`getNPCsAtSystem` with `{ post_credits: true }` instead of the game's real
+narrative flags. No effect today, because the only NPC at Delta Pavonis is the
+one `post_credits` reveals, but an NPC revealed by any other flag would be
+dropped there.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## PavonisRun marks the save dirty with no change of its own
+
+`handleConfirm` in `src/features/endgame/PavonisRun.jsx` (~line 51) calls
+`game.markDirty()` from the UI with no state change of its own just before it,
+so it is unclear what that call is meant to persist.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## Dev-panel setters never mark the save dirty
+
+`setCredits`, `setDebt` and `setFuel` in `src/game/state/managers/state.js`
+(~lines 159-177) never call `markDirty`, and `DevAdminPanel.jsx` (~lines
+227-231) does not either. A dev-panel change is lost on reload unless another
+write marks the save dirty. Related to the `updateCredits` entry above.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## Held encounters and queued narrative events are single slots
+
+`heldEncounterRef` and `pendingEncounterRef` in
+`src/hooks/useEncounterOrchestration.js` (~lines 44-47) and the queued
+`narrativeEvent` in `src/App.jsx` (~lines 417-425) each hold one item. If a
+third arrives while one is showing and one is waiting, it overwrites the one
+waiting. No reachable path was found.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## Interest charges at most one period per tick
+
+`applyInterest` in `src/game/state/managers/debt.js` (~lines 115-138) charges
+one period no matter how many days have passed since `lastInterestDay`, and
+then sets `lastInterestDay = daysElapsed`, so a time skip longer than
+`INTEREST_PERIOD_DAYS` (30) drops the extra periods. This may be intended.
+
+Found during agentic-architecture review on 2026-12-06.
