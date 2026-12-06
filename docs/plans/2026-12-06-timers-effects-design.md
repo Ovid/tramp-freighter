@@ -64,6 +64,8 @@ Under **React Patterns**, replace the Three.js bullet and add four bullets:
 - A `requestAnimationFrame`-driven Promise must `reject` when a frame throws, or its `finally` never runs. Don't add a `setTimeout` safety net around rAF work: background tabs pause rAF but still fire timers.
 ```
 
+The `exhaustive-deps` bullet was later removed from CLAUDE.md. A suppression of that rule makes the React Compiler skip the whole component or hook, which hides every compiler-based lint rule there. So a comment explaining the omitted deps can't make the suppression safe (rethink log, 2026-12-06).
+
 Under **Architecture → Managers**, add:
 
 ```markdown

@@ -68,7 +68,6 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthrou
 - Three.js scenes initialize once in `useEffect` with empty deps; dispose on unmount. Read props and callbacks inside the scene through a ref updated in `useLayoutEffect`, never from the first render's closure.
 - Effects are for syncing with something outside React (game events, DOM, browser APIs). Compute derived state during render; respond to a user action in its handler.
 - Every timer, listener, or subscription an effect or hook creates is removed in its cleanup, including hooks that live at the app root.
-- A suppressed `react-hooks/exhaustive-deps` needs a comment saying why each omitted dep is stable. If you can't say, use a ref or `useCallback` instead.
 - A `requestAnimationFrame`-driven Promise must `reject` when a frame throws, or its `finally` never runs. Don't add a `setTimeout` safety net around rAF work: background tabs pause rAF but still fire timers.
 - Never create objects in hot loops (animation frames, frequent events)
 
