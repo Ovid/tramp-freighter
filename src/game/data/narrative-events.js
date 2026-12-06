@@ -21,6 +21,9 @@ const {
   CHEAP_FUEL_PRICE_MULTIPLIER,
 } = NARRATIVE_EVENT_CONFIG;
 
+// The cost tag shows the price, so the text says how much fuel it buys.
+const CHEAP_FUEL_DEAL_TEXT = `"Deal. Fill me to ${CHEAP_FUEL_FILL_TO} fuel."`;
+
 /**
  * The wealthy passenger with the highest satisfaction; the tip event's
  * condition guarantees there is one.
@@ -295,7 +298,7 @@ export const NARRATIVE_EVENTS = [
       return {
         choices: [
           {
-            text: '"Deal."',
+            text: CHEAP_FUEL_DEAL_TEXT,
             next: null,
             effects: {
               costs: { credits: price },
@@ -320,7 +323,7 @@ export const NARRATIVE_EVENTS = [
       mood: 'tense',
       choices: [
         {
-          text: '"Deal."',
+          text: CHEAP_FUEL_DEAL_TEXT,
           next: null,
           effects: {
             costs: { credits: 500 },
