@@ -190,8 +190,10 @@ export default function App({ devMode = false }) {
         case VIEW_MODES.ENCOUNTER: {
           const panel = document.querySelector('[aria-modal="true"]');
           if (panel) {
+            // The first button can sit at the panel's bottom (Mechanical
+            // Failure's Acknowledge); scrolling to it would hide the title.
             const btn = panel.querySelector('button');
-            if (btn) btn.focus();
+            if (btn) btn.focus({ preventScroll: true });
           }
           break;
         }

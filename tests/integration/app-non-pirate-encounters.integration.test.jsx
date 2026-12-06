@@ -265,6 +265,29 @@ describe('Non-Pirate Encounter Integration', () => {
       expect(screen.getByText('Acknowledge')).toBeInTheDocument();
     });
 
+    // Acknowledge is the panel's only button and sits at its bottom, so a
+    // plain focus() scrolls the title and failure description out of view.
+    it('focuses Acknowledge without scrolling the panel away from its top', async () => {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+
+      await navigateToOrbit();
+      const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
+
+      game.startEncounter(hullBreachData);
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByText('Acknowledge'));
+      });
+      const call = focusSpy.mock.instances.indexOf(
+        screen.getByText('Acknowledge')
+      );
+      expect(focusSpy.mock.calls[call]).toEqual([{ preventScroll: true }]);
+    });
+
     it('should return to orbit when mechanical failure encounter is acknowledged', async () => {
       render(
         <GameProvider game={game}>
