@@ -50,11 +50,9 @@ vi.mock('../../src/context/GameContext.jsx', async () => {
 
 describe('Encounter Panel Dismiss Triggers Flee', () => {
   let onChoice;
-  let onClose;
 
   beforeEach(() => {
     onChoice = vi.fn();
-    onClose = vi.fn();
     vi.clearAllMocks();
   });
 
@@ -68,7 +66,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     const closeBtn = container.querySelector('.close-btn');
     fireEvent.click(closeBtn);
     expect(onChoice).toHaveBeenCalledWith('flee');
-    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('InspectionPanel close button triggers flee', () => {
@@ -81,7 +78,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     const closeBtn = container.querySelector('.close-btn');
     fireEvent.click(closeBtn);
     expect(onChoice).toHaveBeenCalledWith('flee');
-    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('DistressCallPanel close button triggers ignore', () => {
@@ -94,7 +90,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     const closeBtn = container.querySelector('.close-btn');
     fireEvent.click(closeBtn);
     expect(onChoice).toHaveBeenCalledWith('ignore');
-    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('CombatPanel close button triggers flee', () => {
@@ -107,7 +102,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     const closeBtn = container.querySelector('.close-btn');
     fireEvent.click(closeBtn);
     expect(onChoice).toHaveBeenCalledWith('flee');
-    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('NegotiationPanel close button triggers flee', () => {
@@ -120,6 +114,5 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
     const closeBtn = container.querySelector('.close-btn');
     fireEvent.click(closeBtn);
     expect(onChoice).toHaveBeenCalledWith('flee');
-    expect(onClose).not.toHaveBeenCalled();
   });
 });
