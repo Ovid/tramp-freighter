@@ -124,8 +124,8 @@ Found while debugging NPC dialogue not opening under StrictMode on `ovid/images`
 
 ## Dev admin panel hand-builds encounter payloads
 
-`DevAdminPanel.jsx` (~340-405) calls the danger chance calculators and emits
-`ENCOUNTER_TRIGGERED` with its own payloads (`threatLevel: 'moderate'`
+`DevAdminPanel.jsx` (~425-500) calls the danger chance calculators and passes
+its own payloads to `game.startEncounter` (`threatLevel: 'moderate'`
 hard-coded), duplicating the shapes built by
 `EncounterTriggerManager.generateEncounter` (`managers/encounter-trigger.js`). They
 will drift from the real encounter shapes. Possible fix: have the panel ask the

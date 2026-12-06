@@ -186,7 +186,7 @@ describe('Non-Pirate Encounter Integration', () => {
         expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
       });
 
-      // Cooperate option resolves through handleEncounterChoice -> resolveEncounter
+      // Cooperate option resolves through handleEncounterChoice -> chooseEncounterOption
       const cooperateOption = screen.getByText('Cooperate');
       fireEvent.click(cooperateOption);
 

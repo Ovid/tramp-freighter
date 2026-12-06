@@ -305,7 +305,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
       screen.getByText('Say: "How about something more reasonable?"')
     );
 
-    // Should show OutcomePanel in escalated_combat phase
+    // The failed counter-proposal shows its outcome before the escalated pirate
     await waitFor(() => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
