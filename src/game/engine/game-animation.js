@@ -411,7 +411,7 @@ export class JumpAnimationSystem {
    * @returns {Promise<void>} Resolves when transition completes
    */
   animateCameraTransition(targetPosition, targetLookAt, duration) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       // Store start state for interpolation
       // Reuse temp vectors to avoid allocations
       const startPosition = this._tempVec1.copy(this.camera.position);
@@ -424,28 +424,35 @@ export class JumpAnimationSystem {
       const startTime = performance.now();
 
       const animateCameraFrame = () => {
-        const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
-        const progress = Math.min(elapsed / duration, 1.0);
+        try {
+          const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
+          const progress = Math.min(elapsed / duration, 1.0);
 
-        // Apply easing function for smooth acceleration/deceleration
-        const easedProgress = EasingFunctions.easeInOutCubic(progress);
+          // Apply easing function for smooth acceleration/deceleration
+          const easedProgress = EasingFunctions.easeInOutCubic(progress);
 
-        // Interpolate camera position using reusable vectors
-        currentPosition.copy(startPosition).lerp(targetPosition, easedProgress);
-        this.camera.position.copy(currentPosition);
+          // Interpolate camera position using reusable vectors
+          currentPosition
+            .copy(startPosition)
+            .lerp(targetPosition, easedProgress);
+          this.camera.position.copy(currentPosition);
 
-        // Interpolate camera look-at target using reusable vectors
-        currentLookAt.copy(startLookAt).lerp(targetLookAt, easedProgress);
-        this.controls.target.copy(currentLookAt);
+          // Interpolate camera look-at target using reusable vectors
+          currentLookAt.copy(startLookAt).lerp(targetLookAt, easedProgress);
+          this.controls.target.copy(currentLookAt);
 
-        // Update controls to apply new target
-        this.controls.update();
+          // Update controls to apply new target
+          this.controls.update();
 
-        // Continue animation or resolve
-        if (progress < 1.0) {
-          requestAnimationFrame(animateCameraFrame);
-        } else {
-          resolve();
+          // Continue animation or resolve
+          if (progress < 1.0) {
+            requestAnimationFrame(animateCameraFrame);
+          } else {
+            resolve();
+          }
+        } catch (error) {
+          // Without this a throw leaves the phase pending and finally never runs
+          reject(error);
         }
       };
 
@@ -481,7 +488,7 @@ export class JumpAnimationSystem {
     if (!indicator || !reticle) {
       throw new Error('animateShipTravel called after dispose');
     }
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       // Calculate travel duration based on distance with bounds
       const duration =
         AnimationTimingCalculator.calculateTravelDuration(distance);
@@ -505,36 +512,41 @@ export class JumpAnimationSystem {
       const startTime = performance.now();
 
       const animateShipFrame = () => {
-        const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
-        const progress = Math.min(elapsed / duration, 1.0);
+        try {
+          const elapsed = (performance.now() - startTime) / MS_PER_SECOND;
+          const progress = Math.min(elapsed / duration, 1.0);
 
-        // Fire near-end callback once when travel reaches encounter reveal threshold
-        if (
-          !nearEndFired &&
-          onNearEnd &&
-          progress >= ANIMATION_CONFIG.ENCOUNTER_REVEAL_PROGRESS
-        ) {
-          nearEndFired = true;
-          onNearEnd();
-        }
+          // Fire near-end callback once when travel reaches encounter reveal threshold
+          if (
+            !nearEndFired &&
+            onNearEnd &&
+            progress >= ANIMATION_CONFIG.ENCOUNTER_REVEAL_PROGRESS
+          ) {
+            nearEndFired = true;
+            onNearEnd();
+          }
 
-        // Apply linear interpolation for constant velocity ship movement
-        // No easing function - ship travels at constant speed
-        currentPosition.copy(originPos).lerp(destPos, progress);
-        indicator.position.copy(currentPosition);
-        reticle.position.copy(currentPosition);
+          // Apply linear interpolation for constant velocity ship movement
+          // No easing function - ship travels at constant speed
+          currentPosition.copy(originPos).lerp(destPos, progress);
+          indicator.position.copy(currentPosition);
+          reticle.position.copy(currentPosition);
 
-        // Orient reticle to face camera for consistent appearance
-        reticle.lookAt(this.camera.position);
+          // Orient reticle to face camera for consistent appearance
+          reticle.lookAt(this.camera.position);
 
-        // Continue animation or resolve
-        if (progress < 1.0) {
-          requestAnimationFrame(animateShipFrame);
-        } else {
-          // Hide ship indicator and reticle when travel completes
-          indicator.visible = false;
-          reticle.visible = false;
-          resolve();
+          // Continue animation or resolve
+          if (progress < 1.0) {
+            requestAnimationFrame(animateShipFrame);
+          } else {
+            // Hide ship indicator and reticle when travel completes
+            indicator.visible = false;
+            reticle.visible = false;
+            resolve();
+          }
+        } catch (error) {
+          // Without this a throw leaves the phase pending and finally never runs
+          reject(error);
         }
       };
 
@@ -547,7 +559,7 @@ export class JumpAnimationSystem {
    * Clean up animation state and restore controls
    *
    * Restores camera position, hides ship indicator, and unlocks controls.
-   * Called on error or timeout to ensure the game remains in a valid state.
+   * Called on error to ensure the game remains in a valid state.
    */
   _cleanup() {
     // Restore camera to original position
@@ -577,7 +589,6 @@ export class JumpAnimationSystem {
    * zoom back to original view → unlock input. Ensures controls are always restored even
    * if errors occur during animation.
    *
-   * Includes timeout mechanism to force completion if animation hangs.
    * Handles edge cases like very close stars (< 1 LY) and very distant stars (> 15 LY).
    *
    * Game state (fuel, location, time) should already be updated before calling this method.
@@ -608,16 +619,6 @@ export class JumpAnimationSystem {
     }
 
     this.isAnimating = true;
-
-    // Set up timeout to force completion if animation hangs
-    const timeoutId = setTimeout(() => {
-      console.error(
-        'Animation timeout: forcing completion after',
-        ANIMATION_CONFIG.ANIMATION_TIMEOUT,
-        'ms'
-      );
-      this._cleanup();
-    }, ANIMATION_CONFIG.ANIMATION_TIMEOUT);
 
     // Named in the one log line below, so a failure says where it happened
     let phase = 'setup';
@@ -692,24 +693,15 @@ export class JumpAnimationSystem {
 
       // Restore camera state
       this._restoreCameraState();
-
-      // Clear timeout since animation completed successfully
-      clearTimeout(timeoutId);
     } catch (error) {
       console.error(`Jump animation error during ${phase}:`, error);
 
       // Clean up animation state
       this._cleanup();
-
-      // Clear timeout
-      clearTimeout(timeoutId);
     } finally {
       // Always unlock controls and reset state, even if animation fails
       this.inputLockManager.unlock();
       this.isAnimating = false;
-
-      // Clear timeout in case it wasn't cleared above
-      clearTimeout(timeoutId);
     }
   }
 

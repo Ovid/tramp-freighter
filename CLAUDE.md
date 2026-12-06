@@ -32,6 +32,7 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 
 - **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useGameEvent(eventName)` or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). UI code can't call `game.getState()` (lint). Never copy game state into React `useState`.
 - **Managers.** `GameCoordinator` is a thin facade over the domain managers in `src/game/state/managers/`. Most extend `BaseManager`; all receive a capabilities object (`src/game/state/capabilities.js`). After a mutation, call `this.capabilities.markDirty()` (lint bans `saveGame()` in managers). `SaveLoadManager` debounces the write to `localStorage`.
+- Gate a game action in its `GameCoordinator`/manager method, not only in the UI that triggers it — a UI-only gate leaves every other caller open.
 - **Randomness.** Lint bans `Math.random` outside `scene.js`. Use `SeededRandom` (`src/game/utils/seeded-random.js`); encounter paths seed with `buildEncounterSeed(gameDay, systemId, encounterType)`.
 - **Wall clock.** Game code (`src/game/`) reads it only through `now()` in `src/game/utils/clock.js` (lint), and the IDs it creates use the game day, never the time.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`.
@@ -64,7 +65,11 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthrou
 ### React Patterns
 - Functional components with hooks only
 - Feature utility files contain pure functions for validation/calculations
-- Three.js scenes initialize once in `useEffect` with empty deps; dispose on unmount
+- Three.js scenes initialize once in `useEffect` with empty deps; dispose on unmount. Read props and callbacks inside the scene through a ref updated in `useLayoutEffect`, never from the first render's closure.
+- Effects are for syncing with something outside React (game events, DOM, browser APIs). Compute derived state during render; respond to a user action in its handler.
+- Every timer, listener, or subscription an effect or hook creates is removed in its cleanup, including hooks that live at the app root.
+- Don't suppress `react-hooks/exhaustive-deps`. Any suppression makes the React Compiler skip the whole component or hook, which silences every compiler-based lint rule there. Read a value the effect must not re-run for through a ref or `useCallback`. A value that should refresh when game state changes is computed during render, not memoized with extra deps.
+- A `requestAnimationFrame`-driven Promise must `reject` when a frame throws, or its `finally` never runs. Don't add a `setTimeout` safety net around rAF work: background tabs pause rAF but still fire timers.
 - Never create objects in hot loops (animation frames, frequent events)
 
 ### Accessibility (a11y)

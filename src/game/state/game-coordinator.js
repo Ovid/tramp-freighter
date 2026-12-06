@@ -1061,12 +1061,24 @@ export class GameCoordinator {
 
   /**
    * Jump to a connected system, then play the jump animation if one is
-   * attached. State is committed before the animation starts.
+   * attached. State is committed before the animation starts. Refuses while
+   * a jump animation is playing.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, reason?: string|null}>}
+   * @returns {Promise<{success: boolean, reason?: string|null, alreadyJumping?: true}>}
+   *   alreadyJumping marks the refusal, so the caller doesn't finish the jump
+   *   that is still animating
    */
   async executeJump(targetSystemId) {
+    // A second jump would commit state and share the running animation's
+    // camera state and scratch vectors
+    if (this.animationSystem?.isAnimating) {
+      return {
+        success: false,
+        reason: 'Already jumping',
+        alreadyJumping: true,
+      };
+    }
     const fromSystemId = this.requireState().player.currentSystem;
     const result = this.navigationManager.executeJump(targetSystemId);
     if (!result.success || !this.animationSystem) {
@@ -1923,10 +1935,6 @@ export class GameCoordinator {
 
   hasSavedGame() {
     return this.saveLoadManager.hasSavedGame();
-  }
-
-  clearSave() {
-    return this.saveLoadManager.clearSave();
   }
 
   get lastSaveTime() {

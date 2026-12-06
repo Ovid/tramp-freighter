@@ -949,3 +949,34 @@ the brief unchecked, and it was wrong in three more places.
 - Before proposing any duration in game days, look up how days pass (jumps only, at least 2 days each) and the round-trip times. In this game, "N days" means "N/4.6 jumps".
 - Check where an action can happen (here: abandon from anywhere) before assuming where the player is when a penalty starts.
 - `giverSystem` is also set on Cole's jobs (debt.js:576). Filter by `source` before keying anything on it.
+
+## 2026-12-06: jump-animation watchdog, delete it and rely on try/finally?
+
+**Verdict:** Wrong reason, plus Lucky. Deleting the 10s watchdog still holds, but only with one added change. The recommendation said the phases "only stall when the tab is hidden" and "finish instantly on return", and neither is true. Each frame callback in `game-animation.js` (`animateCameraFrame`, `animateShipFrame`) only gets `resolve`. A throw inside one leaves the promise pending forever, so `finally` never runs, input stays locked and every later jump animation is skipped. The watchdog is currently the only way out of that. On return, only the phase that was running finishes instantly. Later phases restart their clocks and run their full 1-3s. The premises that held were checked only after the recommendation: rAF pauses in background tabs while throttled timers still fire (MDN), and no test depends on the watchdog. The check also found something nobody had raised. The watchdog's `_cleanup` nulls `originalCameraState`, so a resumed run skips the zoom-out and leaves the camera at the side view. Jumps are also not gated by the animation at all: `executeJump` commits state, and `SystemPanel` and star picks ignore the lock.
+
+**Guidance for future sessions:**
+
+- Before calling a timeout "redundant", trace every way the thing it guards can fail to settle. A `new Promise(resolve => rAF(...))` with no `reject` hangs forever on any throw inside the frame callback.
+- "Progress comes from elapsed time" only holds within one phase. Every sequential phase that takes a fresh `startTime` runs its full duration after a pause.
+- When an animation guards something, check whether the action itself is gated, not just the animation. Here the game state commits before the animation starts.
+
+## 2026-12-06: timers plan Task 1, how to make the throwing-frame test pass
+
+**Verdict:** Wrong reason, plus Lucky. The recommendation (option 1: make the `controls.update` stub throw only on its first call) still holds. One claim used to wave off option 3 (make each `_cleanup` step run even if an earlier one throws) was false: "the ship indicator stays visible if cleanup throws". The indicator is shown only during ship travel and hidden at its end (`game-animation.js:496-497`, `535-536`). An always-throwing `controls.update` fails on the first zoom-in frame, before travel starts, so the indicator is never shown. Option 3's real benefit is different. `playJumpAnimation` is documented to resolve, and its `catch` swallows errors on purpose, but a throwing `_cleanup` makes it reject. That only happens when `controls.update` throws every time, which also breaks the starmap render loop (`scene.js:372`, `StarMapCanvas.jsx:451`, `537`), so the contract break is minor in practice. Only P1 (the plan's always-throwing stub fails after the fix, because `_cleanup` re-calls `controls.update` inside `catch`) was checked before recommending. The once-throwing stub going red, then green, then staying green after the watchdog is deleted, and the `camera.position.copy` seam hitting the same re-throw, were all checked only afterwards.
+
+**Guidance for future sessions:**
+
+- When a test stubs a dependency to throw, grep the error/cleanup path for the same dependency. A cleanup that calls the broken thing again turns "settles" into "rejects".
+- Before recommending a replacement test, run it red and green. Don't stop at showing the original test is wrong.
+- Before naming a symptom ("indicator stays visible"), trace when that state is set in the failing phase. Visibility tied to one phase can't leak from an earlier phase.
+
+## 2026-12-06: timers plan Task 9, is react-hooks/set-state-in-effect right, and suppress it or subscribe directly?
+
+**Verdict:** Premise false, plus Wrong reason, plus Lucky. The recommendation was to suppress `set-state-in-effect` on the encounter-event effect in `useEncounterOrchestration.js` and put "subscribe directly" on the backlog. It rested on subscribing directly being a big change: the hook's signature, about 20 tests, and a behaviour that holds a second encounter until the first closes. That is false. App is the only production caller. Only 3 tests feed an encounter in, and the mock can already emit (`use-encounter-orchestration.test.jsx:412`, `:437`, `:444`). A variant that subscribes directly lints clean. The hold-for-later behaviour is untested. In real play only one danger event fires per completed jump, so as far as checked only the dev admin panel can reach it. The explanation for why the error appeared was also wrong. It was not the `useCallback`. eslint-plugin-react-hooks 7.0.1 runs `set-state-in-effect` inside the React Compiler, and the compiler skips every function that contains an `eslint-disable` for `react-hooks/exhaustive-deps` or `rules-of-hooks` (`DEFAULT_ESLINT_SUPPRESSIONS`, `eslint-plugin-react-hooks.development.js:53341`; bail-out at ~53540). So removing the suppressions exposed the error. The rule being right (it flags a store value copied into state by an effect, costing an extra render and commit per encounter) was only checked afterwards.
+
+**Guidance for future sessions:**
+
+- An `eslint-disable` for `react-hooks/exhaustive-deps` or `rules-of-hooks` silently turns off every React Compiler lint rule (set-state-in-effect, refs-in-render, purity, ...) for the whole enclosing component or hook, not just that line. Treat each such suppression as hiding unknown errors. When removing one, expect new errors from other rules.
+- Before calling an alternative "big", count the callers and tests that actually exercise the changed contract. A test that passes the default `null` costs nothing to update.
+- Before explaining why a lint error appeared, lint the before version and a variant that changes only one thing. Here, stripping just the disable comments from HEAD reproduced the error.
+- A behaviour nobody tests that only a dev tool can reach is not, by itself, a reason to keep a pattern. Check whether real play reaches it before weighing it.

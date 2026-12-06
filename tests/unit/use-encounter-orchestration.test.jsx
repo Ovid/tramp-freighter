@@ -94,11 +94,9 @@ describe('useEncounterOrchestration', () => {
     setViewMode = vi.fn();
   });
 
-  function renderOrchestrationHook(encounterEvent = null) {
-    const hookResult = renderHook(
-      ({ encounterEvent: ee }) =>
-        useEncounterOrchestration(mockGame, mockNotification, ee),
-      { initialProps: { encounterEvent } }
+  function renderOrchestrationHook() {
+    const hookResult = renderHook(() =>
+      useEncounterOrchestration(mockGame, mockNotification)
     );
     // Register setViewMode so the hook can drive view transitions
     act(() => {
@@ -120,6 +118,17 @@ describe('useEncounterOrchestration', () => {
   });
 
   describe('handleEncounterTriggered', () => {
+    // The hook's effects list it as a dependency, so a new function each
+    // render would resubscribe the jump near-end listener every render
+    it('is the same function across renders', () => {
+      const { result, rerender } = renderOrchestrationHook();
+      const first = result.current.handleEncounterTriggered;
+
+      rerender();
+
+      expect(result.current.handleEncounterTriggered).toBe(first);
+    });
+
     it('sets encounter state and requests ENCOUNTER view mode', () => {
       const { result } = renderOrchestrationHook();
       const encounter = makePirateEncounter();
@@ -385,10 +394,46 @@ describe('useEncounterOrchestration', () => {
     });
   });
 
+  describe('encounters the game announces', () => {
+    it('shows an announced encounter', () => {
+      const encounter = makePirateEncounter();
+      const { result } = renderOrchestrationHook();
+
+      act(() => {
+        mockGame._emit('encounterTriggered', encounter);
+      });
+
+      expect(result.current.currentEncounter).toBe(encounter);
+      expect(setViewMode).toHaveBeenCalledWith('ENCOUNTER');
+    });
+
+    it('an encounter announced while one is showing waits until it closes', () => {
+      const first = makePirateEncounter();
+      const second = makeInspectionEncounter();
+      const { result } = renderOrchestrationHook();
+
+      act(() => {
+        mockGame._emit('encounterTriggered', first);
+      });
+      act(() => {
+        mockGame._emit('encounterTriggered', second);
+      });
+
+      expect(result.current.currentEncounter).toBe(first);
+
+      act(() => {
+        result.current.handleEncounterClose();
+      });
+
+      expect(result.current.currentEncounter).toBe(second);
+      expect(setViewMode).toHaveBeenLastCalledWith('ENCOUNTER');
+    });
+  });
+
   describe('jump buffering', () => {
     it('buffers encounter during jump and reveals on complete', () => {
       const encounter = makePirateEncounter();
-      const { result, rerender } = renderOrchestrationHook(null);
+      const { result } = renderOrchestrationHook();
 
       // Start a jump
       act(() => {
@@ -397,8 +442,9 @@ describe('useEncounterOrchestration', () => {
 
       expect(result.current.jumpInProgressRef.current).toBe(true);
 
-      // Trigger encounter event during jump
-      rerender({ encounterEvent: encounter });
+      act(() => {
+        mockGame._emit('encounterTriggered', encounter);
+      });
 
       // Should be buffered, not active
       expect(result.current.currentEncounter).toBeNull();
@@ -415,15 +461,16 @@ describe('useEncounterOrchestration', () => {
 
     it('reveals buffered encounter on JUMP_ANIMATION_NEAR_END event', () => {
       const encounter = makePirateEncounter();
-      const { result, rerender } = renderOrchestrationHook(null);
+      const { result } = renderOrchestrationHook();
 
       // Start a jump
       act(() => {
         result.current.handleJumpStart();
       });
 
-      // Trigger encounter event during jump
-      rerender({ encounterEvent: encounter });
+      act(() => {
+        mockGame._emit('encounterTriggered', encounter);
+      });
 
       // Should be buffered
       expect(result.current.currentEncounter).toBeNull();
@@ -439,6 +486,34 @@ describe('useEncounterOrchestration', () => {
   });
 
   describe('error handling', () => {
+    // Left behind, it would mark the next pirate encounter as a failed flee
+    it('a failed resolution clears the combat context', () => {
+      mockGame.resolveCombatChoice
+        .mockReturnValueOnce({
+          success: false,
+          costs: { hull: 5 },
+          description: 'They caught you',
+        })
+        .mockImplementationOnce(() => {
+          throw new Error('Combat engine failure');
+        });
+      const { result } = renderOrchestrationHook();
+
+      act(() => {
+        result.current.handleEncounterTriggered(makePirateEncounter());
+      });
+      act(() => {
+        result.current.handleEncounterChoice('flee');
+      });
+      expect(result.current.combatContext).not.toBeNull();
+
+      act(() => {
+        result.current.handleEncounterChoice('fight');
+      });
+
+      expect(result.current.combatContext).toBeNull();
+    });
+
     it('returns to orbit on flee resolution error', () => {
       mockGame.resolveCombatChoice.mockImplementation(() => {
         throw new Error('Combat engine failure');

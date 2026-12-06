@@ -7,7 +7,7 @@
  *
  * React Migration Spec: Requirements 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 
@@ -27,15 +27,11 @@ import styles from './TitleScreen.module.css';
  */
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
-  const [hasSave, setHasSave] = useState(false);
-  const [loadError, setLoadError] = useState(/** @type {string|null} */ (null));
+  const [hasSave, setHasSave] = useState(() => game.hasSavedGame());
+  const [loadError, setLoadError] = useState(
+    /** @type {() => string|null} */ (() => game.getLoadError())
+  );
   const [showConfirmation, setShowConfirmation] = useState(false);
-
-  // Check for saved game on mount
-  useEffect(() => {
-    setHasSave(game.hasSavedGame());
-    setLoadError(game.getLoadError());
-  }, [game]);
 
   // Reload here rather than trusting the boot-time load: the player may be
   // back from the epilogue, or the save may have changed since boot. A

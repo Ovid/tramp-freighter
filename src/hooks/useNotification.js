@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NOTIFICATION_CONFIG } from '@game/constants';
 
@@ -251,6 +251,9 @@ export function useNotification() {
     },
     []
   );
+
+  // Pending dismiss and fade timers would otherwise outlive the provider
+  useEffect(() => clearNotifications, [clearNotifications]);
 
   return {
     notifications,

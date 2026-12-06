@@ -25,7 +25,7 @@ import { createRealGame } from '../test-utils.js';
 function resolveInspectionWith(game, outcome, notificationCtx) {
   vi.spyOn(game, 'resolveEncounter').mockReturnValue(outcome);
   const { result } = renderHook(() =>
-    useEncounterOrchestration(game, notificationCtx, null)
+    useEncounterOrchestration(game, notificationCtx)
   );
   act(() => {
     result.current.registerSetViewMode(() => {});

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
@@ -69,7 +69,8 @@ export function PirateEncounterPanel({
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  // Karma moves the odds; subscribing redraws the panel when it changes
+  useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
@@ -86,26 +87,18 @@ export function PirateEncounterPanel({
     /** @type {string|null} */ (null)
   );
 
-  // The deps are the values the odds depend on, so they refresh whenever
-  // the ship or karma changes mid-encounter
-  const probabilities = useMemo(() => {
-    const combatOdds = game.getCombatOdds(encounter);
-    const negotiationOdds = game.getNegotiationOdds();
-    return {
-      evasive: combatOdds.evasive.finalChance,
-      returnFire: combatOdds.returnFire.finalChance,
-      counterProposal: negotiationOdds.counterProposal.finalChance,
-      medicineClaim: negotiationOdds.medicineClaim.finalChance,
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, encounter, engine, upgrades, quirks, karma]);
+  // Read each render, so the odds follow every ship and karma change
+  const combatOdds = game.getCombatOdds(encounter);
+  const negotiationOdds = game.getNegotiationOdds();
+  const probabilities = {
+    evasive: combatOdds.evasive.finalChance,
+    returnFire: combatOdds.returnFire.finalChance,
+    counterProposal: negotiationOdds.counterProposal.finalChance,
+    medicineClaim: negotiationOdds.medicineClaim.finalChance,
+  };
 
   // Hull upgrades and quirks change the damage each outcome deals
-  const hullDamage = useMemo(
-    () => game.getCombatHullDamage(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [game, upgrades, quirks]
-  );
+  const hullDamage = game.getCombatHullDamage();
 
   /** @param {string} option */
   const handleOptionSelect = (option) => {

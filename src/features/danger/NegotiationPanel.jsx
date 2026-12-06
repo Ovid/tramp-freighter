@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import {
@@ -62,12 +62,8 @@ export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
 
   const game = useGame();
 
-  // Karma is the only input the odds depend on, so they refresh when it changes
-  const negotiationAnalysis = useMemo(
-    () => game.getNegotiationOdds(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [game, karma]
-  );
+  // Read each render, so the odds follow every karma change
+  const negotiationAnalysis = game.getNegotiationOdds();
 
   // Check for conditional options availability
   const hasMedicine = cargo?.some((item) => item.good === 'medicine') || false;

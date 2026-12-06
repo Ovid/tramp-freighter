@@ -47,11 +47,10 @@ describe('Encounter escalation safety net', () => {
   for (const [from, to] of ESCALATION) {
     it(`escalating a ${from ?? 'tierless'} pirate encounter shows ${to} with the escalation modifier`, () => {
       const { result } = renderHook(() =>
-        useEncounterOrchestration(
-          game,
-          { showInfo: vi.fn(), showError: vi.fn() },
-          null
-        )
+        useEncounterOrchestration(game, {
+          showInfo: vi.fn(),
+          showError: vi.fn(),
+        })
       );
       act(() => {
         result.current.registerSetViewMode(vi.fn());

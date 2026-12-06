@@ -1,4 +1,12 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  onTestFinished,
+} from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
@@ -132,10 +140,7 @@ describe('StarMapCanvas drag versus click', () => {
     const { pickStar } = await import('../../src/game/engine/starmap-math');
     vi.mocked(pickStar).mockClear();
   });
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-  });
+  afterEach(cleanup);
 
   it('ignores a click that ends past the drag threshold', async () => {
     const { canvas, onSystemSelected, onSystemDeselected } =
@@ -170,12 +175,14 @@ describe('StarMapCanvas drag versus click', () => {
 
   it('a click without a drag picks relative to the canvas, and deselects on a miss', async () => {
     const { canvas, onSystemDeselected } = await renderCanvas();
-    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+    // Every render shares one mocked canvas, so the spy must not outlive this test
+    const rectSpy = vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
       left: 10,
       top: 20,
       width: 800,
       height: 600,
     });
+    onTestFinished(() => rectSpy.mockRestore());
 
     canvas.dispatchEvent(
       new MouseEvent('pointerdown', { clientX: 110, clientY: 120 })

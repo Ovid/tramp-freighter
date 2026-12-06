@@ -375,6 +375,8 @@ More: during the 7-day supply cooldown she still says "Bring supplies" and the o
 the donation still takes 5 goods and gives nothing, with no warning. The Stage 2 and Stage 3 offers never name the reward
 (₡3,000 and Advanced Sensors; ₡2,000), which appears only after accepting. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
+Update: same on 2026-12-06 (`ovid/timeouts`). The Stage 2 reward is now ₡30,000 and Advanced Sensors (×10 economy), and it is still stated only after accepting. The choice "I brought supplies for your research." still doesn't say which goods it takes, how many, or that nothing is paid. The goods leave the hold only on the follow-up "Glad to help."
+
 ## Station sub-panels clip a wrapped station title
 
 When a long station name wraps ("Barnard's Star Station"), Trade, the dialogue
@@ -803,6 +805,8 @@ Possible fix: apply the reward on the choice that leads to the payout text.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
+Update: same on 2026-12-06 (`ovid/timeouts`) for all three claims (Stage 1 "What's next?", Stage 2 "What comes next?", Stage 3 "Name it.").
+
 ## Tanaka's supply thanks names the wrong goods
 
 `research_supply` in `src/game/data/dialogue/tanaka-dialogue.js` (around line
@@ -873,6 +877,8 @@ ahead of arrival flavor.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
+Update: same on 2026-12-06 (`ovid/timeouts`): first Barnard's dock fired `dock_barnards_first`, the hint came on the second dock.
+
 ## Continuing after victory opens in orbit, not at the colony
 
 After the Pavonis Run, reloading and pressing Continue Game puts the ship in
@@ -887,6 +893,7 @@ title) directly.
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 Update: same on 2026-12-05 (`ovid/css-fixes`, honest run).
+Update: same on 2026-12-06 (`ovid/timeouts`, accelerated run).
 
 ## useGameEvent's mapped events never report null
 
@@ -1164,3 +1171,31 @@ accepted. To confirm, accept every job, then call `refreshMissionBoard` again
 on the same day and compare the IDs.
 
 Found during rethink on the job-abandon penalty brainstorm.
+
+## Every new game rolls the same encounters on the same day and system
+
+The jump check seeds its roll with `event-jump-${day}-${system}`
+(`EncounterTriggerManager.check`, `src/game/state/managers/encounter-trigger.js`
+~line 188) and nothing per game. So every new game rolls the same event for the
+same day and system. Sol → Barnard's Star arrives on day 3, and that roll is
+always a pirate, even though Barnard's is Safe (5%). In one UAT run the
+standard opening tour (Barnard's, Alpha Centauri, Epsilon Eridani, then Sol's
+other neighbours) met pirates on 6 of 8 arrivals. Every player who flies that
+route meets the same 6. The rates over many days are right (5% / 20%), and
+seeding by day and system is deliberate, so reloading can't re-roll. The
+missing piece is a per-game salt. Possible fix: store a seed in `meta` at New
+Game, and mix it into `buildEncounterSeed` and the `event-*` seeds. Old saves
+get a fixed default, so they keep their current rolls.
+
+Found during UAT of `ovid/timeouts` on 2026-12-06.
+
+## The Pavonis Run takes no time
+
+Every other jump advances the date by its jump time (a 6 LY hop takes 3 days),
+but the 19.9 LY Pavonis Run leaves it unchanged: Voyage Statistics shows a
+final date equal to the day the player said "YES, I'M READY", and the HUD at
+Delta Pavonis shows the same date. Possible fix: advance `daysElapsed` in
+`markVictory` by the jump time the normal formula gives for that distance (or
+a fixed in-story value), before the statistics are taken.
+
+Found during UAT of `ovid/timeouts` on 2026-12-06.

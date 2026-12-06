@@ -88,7 +88,8 @@ describe('Narrative Event Data', () => {
       // 11% at 30/% is 330 at the station; half is 165.
       expect(deal.effects.costs.credits).toBe(165);
       expect(deal.effects.rewards.fuelMinimum).toBe(30);
-      expect(deal.text).toBe('"Deal."');
+      // The price shows as a cost tag; the text says how much fuel it buys.
+      expect(deal.text).toBe('"Deal. Fill me to 30 fuel."');
     });
   });
 

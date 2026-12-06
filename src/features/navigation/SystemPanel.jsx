@@ -96,20 +96,21 @@ export function SystemPanel({
   // Auto-show critical damage modal on the first target selected. After that
   // the inline error is enough; reopening it on every pick interrupts route
   // planning.
-  const criticalDamageShownRef = useRef(false);
-  useEffect(() => {
+  const [criticalDamageShown, setCriticalDamageShown] = useState(false);
+  const modalKey = `${viewingSystemId}:${currentSystemId}:${isCriticalDamageError}`;
+  const [prevModalKey, setPrevModalKey] = useState(
+    /** @type {string|null} */ (null)
+  );
+  if (modalKey !== prevModalKey) {
+    setPrevModalKey(modalKey);
     const isTargetSystem = viewingSystemId !== currentSystemId;
-    if (
-      isTargetSystem &&
-      isCriticalDamageError &&
-      !criticalDamageShownRef.current
-    ) {
-      criticalDamageShownRef.current = true;
+    if (isTargetSystem && isCriticalDamageError && !criticalDamageShown) {
+      setCriticalDamageShown(true);
       setShowCriticalDamageModal(true);
     } else {
       setShowCriticalDamageModal(false);
     }
-  }, [viewingSystemId, currentSystemId, isCriticalDamageError]);
+  }
 
   // Runs before the heading-focus effect below, so it records the opener.
   useEffect(() => {
@@ -166,15 +167,14 @@ export function SystemPanel({
       if (result && !result.success) {
         notifications?.showError(`Jump failed: ${result.reason}`);
       }
+      // The running jump completes itself when its animation ends
+      if (result?.alreadyJumping) return;
     } catch (error) {
       console.error('Jump failed:', error);
       // Location may already have changed: state updates before the animation
       notifications?.showError('Something went wrong during the jump.');
-    } finally {
-      if (onJumpComplete) {
-        onJumpComplete();
-      }
     }
+    onJumpComplete?.();
   };
 
   const handleDangerWarningProceed = () => {

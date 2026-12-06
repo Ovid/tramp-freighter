@@ -12,7 +12,7 @@ vi.mock('../../src/context/StarmapContext', () => ({
   useStarmap: () => ({ selectStarById: vi.fn() }),
 }));
 
-// Mock star data: two connected systems
+// Mock star data: Sol and two targets
 vi.mock('../../src/hooks/useStarData', () => ({
   useStarData: () => [
     { id: 0, x: 0, y: 0, z: 0, name: 'Sol', type: 'G2V', wh: 1, r: 1, st: 1 },
@@ -23,6 +23,17 @@ vi.mock('../../src/hooks/useStarData', () => ({
       z: 0,
       name: 'Alpha Centauri',
       type: 'G2V',
+      wh: 1,
+      r: 1,
+      st: 1,
+    },
+    {
+      id: 2,
+      x: 0,
+      y: 10,
+      z: 0,
+      name: "Barnard's Star",
+      type: 'M4V',
       wh: 1,
       r: 1,
       st: 1,
@@ -283,5 +294,31 @@ describe('Integration: Critical Damage Jump Feedback', () => {
     // Inline validation message also shows (in the panel behind the modal)
     const errorMessages = screen.getAllByText(/critically damaged/);
     expect(errorMessages.length).toBeGreaterThanOrEqual(2); // modal + inline
+  });
+
+  it('opens the modal for the first damaged target only', () => {
+    mockValidation = {
+      valid: false,
+      code: 'critical_damage',
+      reason:
+        'Hull (5%) critically damaged. Repairs required before departure.',
+      distance: 4.3,
+      fuelCost: 15,
+      jumpTime: 1,
+    };
+    const panel = (id) => (
+      <SystemPanel
+        viewingSystemId={id}
+        onClose={vi.fn()}
+        onJumpStart={vi.fn()}
+        onJumpComplete={vi.fn()}
+      />
+    );
+
+    const { rerender } = render(panel(1));
+    expect(screen.getByText('Ship Damaged')).toBeTruthy();
+
+    rerender(panel(2));
+    expect(screen.queryByText('Ship Damaged')).toBeNull();
   });
 });

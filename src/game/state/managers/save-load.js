@@ -1,6 +1,5 @@
 import { EVENT_NAMES, UI_CONFIG } from '@game/constants.js';
 import {
-  clearSave as clearSaveFromStorage,
   hasSavedGame as checkSavedGame,
   loadGame as loadGameFromStorage,
   saveGame as saveGameToStorage,
@@ -195,15 +194,6 @@ export class SaveLoadManager extends BaseManager {
    */
   hasSavedGame() {
     return checkSavedGame();
-  }
-
-  /**
-   * Clear saved game from localStorage
-   *
-   * @returns {boolean} True if clear succeeded
-   */
-  clearSave() {
-    return clearSaveFromStorage();
   }
 
   /**

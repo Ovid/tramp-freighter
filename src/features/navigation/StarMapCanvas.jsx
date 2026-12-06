@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -69,6 +70,11 @@ export const StarMapCanvas = forwardRef(
   function StarMapCanvas(/** @type {StarMapCanvasProps} */ props, ref) {
     const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
     const sceneRef = useRef(/** @type {StarmapScene|null} */ (null));
+    // The scene is built once, so its handlers read callbacks through this
+    const propsRef = useRef(props);
+    useLayoutEffect(() => {
+      propsRef.current = props;
+    });
     const game = useGame();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
@@ -78,6 +84,12 @@ export const StarMapCanvas = forwardRef(
     // Subscribe to fuel changes to update wormhole connection colors
     const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
     const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+    // The scene reads the location once at setup; later moves go through the
+    // indicator effect below, so a jump never rebuilds the scene
+    const currentSystemRef = useRef(currentSystem);
+    useLayoutEffect(() => {
+      currentSystemRef.current = currentSystem;
+    }, [currentSystem]);
     // Engine wear, quirks and upgrades all change what a jump costs
     const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
     const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
@@ -85,13 +97,13 @@ export const StarMapCanvas = forwardRef(
     const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
     // The animation loop is set up once, so it reads the latest preference via a ref
     const autoRotationPrefRef = useRef(preferences?.autoRotationSpeed);
-    useEffect(() => {
+    useLayoutEffect(() => {
       autoRotationPrefRef.current = preferences?.autoRotationSpeed;
     }, [preferences]);
     // Same live OS setting the rotation slider shows, so the two never disagree
     const reducedMotion = useReducedMotion();
     const reducedMotionRef = useRef(reducedMotion);
-    useEffect(() => {
+    useLayoutEffect(() => {
       reducedMotionRef.current = reducedMotion;
     }, [reducedMotion]);
 
@@ -168,6 +180,11 @@ export const StarMapCanvas = forwardRef(
       let handleResize = null;
       // App keeps the star methods published below after the map is gone
       let disposed = false;
+      // Locked while a jump animates; the scene isn't stored until later in
+      // this effect, but handlers only run after it has been
+      const isInputLocked = () =>
+        sceneRef.current?.animationSystem.inputLockManager.isInputLocked() ??
+        false;
 
       const teardown = () => {
         disposed = true;
@@ -273,6 +290,7 @@ export const StarMapCanvas = forwardRef(
 
           // Handle star clicks
           handleCanvasClick = (event) => {
+            if (isInputLocked()) return;
             if (isDrag(pointerDownAt, { x: event.clientX, y: event.clientY })) {
               return;
             }
@@ -291,11 +309,11 @@ export const StarMapCanvas = forwardRef(
 
             if (clickedStar) {
               selection.selectStar(clickedStar, scene, camera);
-              props.onSystemSelected?.(clickedStar.data.id);
+              propsRef.current.onSystemSelected?.(clickedStar.data.id);
             } else {
               // Clicked empty space - deselect and close the system panel
               selection.deselectStar();
-              props.onSystemDeselected?.();
+              propsRef.current.onSystemDeselected?.();
             }
           };
 
@@ -336,12 +354,12 @@ export const StarMapCanvas = forwardRef(
         // Set up starmap interaction methods for context
         /** @param {number} systemId */
         const selectStarById = (systemId) => {
-          if (disposed) return;
+          if (disposed || isInputLocked()) return;
           const star = stars.find((s) => s.data.id === systemId);
           if (star) {
             selection.selectStar(star, scene, camera);
-            if (props.onSystemSelected) {
-              props.onSystemSelected(systemId);
+            if (propsRef.current.onSystemSelected) {
+              propsRef.current.onSystemSelected(systemId);
             }
           }
         };
@@ -349,8 +367,8 @@ export const StarMapCanvas = forwardRef(
         const deselectStarMethod = () => {
           if (disposed) return;
           selection.deselectStar();
-          if (props.onSystemDeselected) {
-            props.onSystemDeselected();
+          if (propsRef.current.onSystemDeselected) {
+            propsRef.current.onSystemDeselected();
           }
         };
 
@@ -361,8 +379,8 @@ export const StarMapCanvas = forwardRef(
         };
 
         // Notify parent that starmap methods are ready
-        if (props.onStarmapMethodsReady) {
-          props.onStarmapMethodsReady({
+        if (propsRef.current.onStarmapMethodsReady) {
+          propsRef.current.onStarmapMethodsReady({
             selectStarById,
             deselectStar: deselectStarMethod,
           });
@@ -373,7 +391,7 @@ export const StarMapCanvas = forwardRef(
           scene,
           camera,
           stars,
-          currentSystem
+          currentSystemRef.current
         );
 
         // Temp vector for auto-rotation (reused to avoid allocation)
@@ -472,8 +490,8 @@ export const StarMapCanvas = forwardRef(
       }
 
       return teardown;
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- Three.js scene initializes once per mount
-    }, []);
+      // Both come from the one game instance, so the scene still builds once
+    }, [game, starData]);
 
     // Camera control handlers
     const handleZoomIn = () => {
