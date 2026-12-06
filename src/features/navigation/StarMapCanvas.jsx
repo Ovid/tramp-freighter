@@ -84,6 +84,12 @@ export const StarMapCanvas = forwardRef(
     // Subscribe to fuel changes to update wormhole connection colors
     const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
     const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+    // The scene reads the location once at setup; later moves go through the
+    // indicator effect below, so a jump never rebuilds the scene
+    const currentSystemRef = useRef(currentSystem);
+    useLayoutEffect(() => {
+      currentSystemRef.current = currentSystem;
+    }, [currentSystem]);
     // Engine wear, quirks and upgrades all change what a jump costs
     const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
     const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
@@ -385,7 +391,7 @@ export const StarMapCanvas = forwardRef(
           scene,
           camera,
           stars,
-          currentSystem
+          currentSystemRef.current
         );
 
         // Temp vector for auto-rotation (reused to avoid allocation)
@@ -484,8 +490,8 @@ export const StarMapCanvas = forwardRef(
       }
 
       return teardown;
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- Three.js scene initializes once per mount
-    }, []);
+      // Both come from the one game instance, so the scene still builds once
+    }, [game, starData]);
 
     // Camera control handlers
     const handleZoomIn = () => {
