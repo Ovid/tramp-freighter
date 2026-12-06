@@ -990,3 +990,19 @@ the brief unchecked, and it was wrong in three more places.
 - Before saying corrupt data "survives loading", run it through `restoreState` in a scratch test. Validator, defaults and repair passes each have a chance to drop it, and reading them is slower and less certain.
 - When naming what a type-confused value causes, follow it to the value the player or caller actually sees. JS coercion often turns an intermediate string back into a wrong number.
 - Check claims about where generated files live (gitignored or not) with `git check-ignore -v`, not from a skill's description.
+
+## 2026-12-06: F-1 brainstorm Question 4, one game-layer entry point (chooseEncounterOption) or keep the resolvers and add a gate
+
+**Verdict:** Wrong reason, plus several overclaims, plus Lucky. Option 1 holds, but part of its case was false. The case against option 2 rested on "one choice becomes several calls that each have to stay in step with the save". That is false. `markDirty` only arms a 500ms timer (`save-load.js:74-92`), and flushes run from `pagehide` and `visibilitychange` (`persistence-lifecycle.js:50,52`), so nothing can interleave between synchronous calls in one handler. The real risks are a throw partway through, and steps that span handlers (escalation on Continue, the failed flee into combat). Three claims about option 1 were too broad:
+- It does not, by itself, make "can't resolve an encounter that isn't open" true. The public resolvers, `applyEncounterOutcome` and the dev panel's direct `ENCOUNTER_TRIGGERED` emits (`DevAdminPanel.jsx:426-499`) all bypass it.
+- Not every choice closes the encounter. A failed flee applies hull damage and stays open, and a failed counter-proposal escalates without applying anything.
+- The game should not return display data. `transformOutcomeForDisplay` is a UI module.
+
+Two premises held without being checked first. The coordinator's pirate branches are unreachable (and `flee` is too, not just fight and negotiate). The resolvers are not pure: they bump danger flags (`combat.js:113`, `negotiation.js:109`). Side finding: "negotiate disabled after escalation" is enforced only by the UI (`PirateEncounterPanel.jsx:302`).
+
+**Guidance for future sessions:**
+
+- Before using "the save could land between these calls" as an argument, check how saves flush. Here they are timer- and DOM-event-driven, so synchronous calls in one handler are atomic with respect to the save. The real non-atomicity is an exception partway through, or state that spans handlers.
+- When claiming a single entry point "makes X impossible", list every other public path to the same effect, dev tools included. A new front door does not close the old ones.
+- When describing what an entry point does "for each choice", list the exceptional paths (partial success, escalation, refusal) before writing the sentence.
+- Keep display shaping in the UI. A game method returns the raw outcome; the hook formats it.
