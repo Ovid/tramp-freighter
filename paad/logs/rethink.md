@@ -959,3 +959,13 @@ the brief unchecked, and it was wrong in three more places.
 - Before calling a timeout "redundant", trace every way the thing it guards can fail to settle. A `new Promise(resolve => rAF(...))` with no `reject` hangs forever on any throw inside the frame callback.
 - "Progress comes from elapsed time" only holds within one phase. Every sequential phase that takes a fresh `startTime` runs its full duration after a pause.
 - When an animation guards something, check whether the action itself is gated, not just the animation. Here the game state commits before the animation starts.
+
+## 2026-12-06: timers plan Task 1, how to make the throwing-frame test pass
+
+**Verdict:** Wrong reason, plus Lucky. The recommendation (option 1: make the `controls.update` stub throw only on its first call) still holds. One claim used to wave off option 3 (make each `_cleanup` step run even if an earlier one throws) was false: "the ship indicator stays visible if cleanup throws". The indicator is shown only during ship travel and hidden at its end (`game-animation.js:496-497`, `535-536`). An always-throwing `controls.update` fails on the first zoom-in frame, before travel starts, so the indicator is never shown. Option 3's real benefit is different. `playJumpAnimation` is documented to resolve, and its `catch` swallows errors on purpose, but a throwing `_cleanup` makes it reject. That only happens when `controls.update` throws every time, which also breaks the starmap render loop (`scene.js:372`, `StarMapCanvas.jsx:451`, `537`), so the contract break is minor in practice. Only P1 (the plan's always-throwing stub fails after the fix, because `_cleanup` re-calls `controls.update` inside `catch`) was checked before recommending. The once-throwing stub going red, then green, then staying green after the watchdog is deleted, and the `camera.position.copy` seam hitting the same re-throw, were all checked only afterwards.
+
+**Guidance for future sessions:**
+
+- When a test stubs a dependency to throw, grep the error/cleanup path for the same dependency. A cleanup that calls the broken thing again turns "settles" into "rejects".
+- Before recommending a replacement test, run it red and green. Don't stop at showing the original test is wrong.
+- Before naming a symptom ("indicator stays visible"), trace when that state is set in the failing phase. Visibility tied to one phase can't leak from an earlier phase.

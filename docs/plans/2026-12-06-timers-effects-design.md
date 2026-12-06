@@ -31,10 +31,11 @@ The watchdog decision was checked with `/rethink`. The record is in `paad/logs/r
 ## 2. Stale closures and leftover timers
 
 - **StarMapCanvas.** Add `propsRef`, updated in `useLayoutEffect` (the pattern DialoguePanel and useClickOutside already use). The scene's handlers read `propsRef.current.*`. The mount-only effect and its suppression stay.
+  - Move `autoRotationPrefRef` and `reducedMotionRef` to `useLayoutEffect` too, so every ref the scene reads follows the rule in section 4.
   - Test: rerender with a new `onSystemSelected`, click a star, and assert the new callback fired.
 - **useEncounterOrchestration.** `handleEncounterTriggered` becomes `useCallback(..., [])` and calls `setViewModeRef.current?.(...)` directly. Remove both `exhaustive-deps` suppressions (`:296`, `:318`). Behaviour stays the same; the lint rule is the guard.
 - **useNotification.** `useEffect(() => clearNotifications, [clearNotifications])` clears pending timers on unmount.
-  - Test: show a notification, unmount, advance fake timers, and assert that nothing runs or throws.
+  - Test: show a notification, unmount, and assert `vi.getTimerCount() === 0`. Asserting "nothing throws" can't fail: React 18 ignores a `setState` after unmount.
 - **clearSave.** Delete `SaveLoadManager.clearSave` and `GameCoordinator.clearSave`; they have no callers outside their coverage test (`tests/unit/manager-coverage-gaps.test.js:94`). Keep the storage-level `clearSave` in `src/game/state/save-load.js`, which tests use for setup.
 
 ## 3. Effects that don't need to be effects
