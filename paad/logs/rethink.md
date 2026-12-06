@@ -980,3 +980,13 @@ the brief unchecked, and it was wrong in three more places.
 - Before calling an alternative "big", count the callers and tests that actually exercise the changed contract. A test that passes the default `null` costs nothing to update.
 - Before explaining why a lint error appeared, lint the before version and a variant that changes only one thing. Here, stripping just the disable comments from HEAD reproduced the error.
 - A behaviour nobody tests that only a dev tool can reach is not, by itself, a reason to keep a pattern. Check whether real play reaches it before weighing it.
+
+## 2026-12-06: pushback on the security architecture report, SEC-F1 option A (fix the report text and widen the backlog entry)
+
+**Verdict:** Lucky, plus a corrected consequence. Option A holds. All six premises hold. P1, P2, P3 and P6 were checked before recommending: the null-unsafe cargo loop, `storedCargo` never being validated, the backlog entry covering only nulls, and that entry being committed. P4 (a malformed hidden-cargo stack survives load) was inferred, not traced. It held when checked afterwards: a save with `hiddenCargo: [{good:'grain', qty:'5'}]` restores with `success: true` and keeps the stack. P5 (`paad/security/` is gitignored) came from the skill text and was confirmed afterwards with `git check-ignore`. The stated consequence was imprecise. The hidden-cargo `reduce` in `managers/ship.js:535` does build the string "05". But `getHiddenCargoRemaining` subtracts it from capacity, which turns it back into a wrong number (capacity − 5, or − 53 for '5' then 3), not a string.
+
+**Guidance for future sessions:**
+
+- Before saying corrupt data "survives loading", run it through `restoreState` in a scratch test. Validator, defaults and repair passes each have a chance to drop it, and reading them is slower and less certain.
+- When naming what a type-confused value causes, follow it to the value the player or caller actually sees. JS coercion often turns an intermediate string back into a wrong number.
+- Check claims about where generated files live (gitignored or not) with `git check-ignore -v`, not from a skill's description.
