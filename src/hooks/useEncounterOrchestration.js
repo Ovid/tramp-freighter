@@ -78,16 +78,23 @@ export function useEncounterOrchestration(game, notificationCtx) {
 
   /** @param {string} choice */
   const handleEncounterChoice = (choice) => {
-    let result;
     try {
-      result = game.chooseEncounterOption(choice);
+      showResult(choice, game.chooseEncounterOption(choice));
     } catch (error) {
-      // The game has already closed the encounter
       console.error('Encounter resolution failed:', error);
+      // A failed resolution has closed it already. A failed display may
+      // not have, and an open encounter off screen blocks every jump.
+      if (game.getOpenEncounter()) game.abandonEncounter();
       leaveEncounter();
       notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
-      return;
     }
+  };
+
+  /**
+   * @param {string} choice
+   * @param {import('@game/state/game-state').EncounterChoiceResult} result
+   */
+  const showResult = (choice, result) => {
     // The panel's gate should have kept this choice off; nothing changed
     if ('refused' in result) {
       notificationCtx?.showError(result.reason);
