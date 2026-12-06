@@ -15,7 +15,11 @@ describe('executeJump while a jump animation plays', () => {
 
     const result = await game.executeJump(1);
 
-    expect(result).toEqual({ success: false, reason: 'Already jumping' });
+    expect(result).toEqual({
+      success: false,
+      reason: 'Already jumping',
+      alreadyJumping: true,
+    });
     expect(state.player.currentSystem).toBe(location);
     expect(state.ship.fuel).toBe(fuel);
     expect(state.player.daysElapsed).toBe(day);

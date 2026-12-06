@@ -1065,13 +1065,19 @@ export class GameCoordinator {
    * a jump animation is playing.
    *
    * @param {number} targetSystemId - Destination system ID
-   * @returns {Promise<{success: boolean, reason?: string|null}>}
+   * @returns {Promise<{success: boolean, reason?: string|null, alreadyJumping?: true}>}
+   *   alreadyJumping marks the refusal, so the caller doesn't finish the jump
+   *   that is still animating
    */
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
     // camera state and scratch vectors
     if (this.animationSystem?.isAnimating) {
-      return { success: false, reason: 'Already jumping' };
+      return {
+        success: false,
+        reason: 'Already jumping',
+        alreadyJumping: true,
+      };
     }
     const fromSystemId = this.requireState().player.currentSystem;
     const result = this.navigationManager.executeJump(targetSystemId);

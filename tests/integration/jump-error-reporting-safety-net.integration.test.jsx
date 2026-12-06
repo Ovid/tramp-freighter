@@ -50,4 +50,19 @@ describe('Jump error reporting safety net', () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(onJumpComplete).toHaveBeenCalledTimes(1));
   });
+
+  // Completing would clear the running jump's in-progress flag and reveal
+  // its buffered encounter before its animation ends
+  it('a jump refused because another is animating does not complete that jump', async () => {
+    game.setAnimationSystem({ isAnimating: true, playJumpAnimation: vi.fn() });
+    const onJumpComplete = vi.fn();
+    renderPanel(onJumpComplete);
+
+    fireEvent.click(screen.getByRole('button', { name: /jump to system/i }));
+
+    expect(
+      await screen.findByText(/Jump failed: Already jumping/)
+    ).toBeInTheDocument();
+    expect(onJumpComplete).not.toHaveBeenCalled();
+  });
 });

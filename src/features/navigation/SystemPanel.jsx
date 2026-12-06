@@ -167,15 +167,14 @@ export function SystemPanel({
       if (result && !result.success) {
         notifications?.showError(`Jump failed: ${result.reason}`);
       }
+      // The running jump completes itself when its animation ends
+      if (result?.alreadyJumping) return;
     } catch (error) {
       console.error('Jump failed:', error);
       // Location may already have changed: state updates before the animation
       notifications?.showError('Something went wrong during the jump.');
-    } finally {
-      if (onJumpComplete) {
-        onJumpComplete();
-      }
     }
+    onJumpComplete?.();
   };
 
   const handleDangerWarningProceed = () => {
