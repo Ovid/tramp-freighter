@@ -13,7 +13,6 @@ function renderPanel(encounter) {
       <PirateEncounterPanel
         encounter={{ id: 'p', type: 'pirate', systemId: 0, ...encounter }}
         onChoice={() => {}}
-        onClose={() => {}}
       />
     </GameProvider>
   );

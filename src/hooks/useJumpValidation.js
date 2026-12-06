@@ -21,6 +21,7 @@ export function useJumpValidation(targetSystemId) {
   useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED);
 
   return game.previewJump(targetSystemId);
 }

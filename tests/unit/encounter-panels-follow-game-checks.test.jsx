@@ -32,7 +32,6 @@ describe('encounter panels follow the game checks', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );
@@ -52,7 +51,6 @@ describe('encounter panels follow the game checks', () => {
       <MechanicalFailurePanel
         failure={{ type: 'engine_failure', severity: 30 }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );
@@ -71,7 +69,6 @@ describe('encounter panels follow the game checks', () => {
       <DistressCallPanel
         distressCall={{ description: 'Help!', type: 'stranded' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );
@@ -87,11 +84,7 @@ describe('encounter panels follow the game checks', () => {
     );
 
     render(
-      <CombatPanel
-        combat={{ threatLevel: 'moderate' }}
-        onChoice={() => {}}
-        onClose={() => {}}
-      />,
+      <CombatPanel combat={{ threatLevel: 'moderate' }} onChoice={() => {}} />,
       { wrapper: createWrapper(game) }
     );
 

@@ -63,9 +63,8 @@ function jobsCarriedIn(stacks, activeJobs) {
  * @param {Object} props
  * @param {import('@game/state/game-state').InspectionEncounter} props.inspection - The inspection encounter object
  * @param {Callback} props.onChoice - Callback when player makes an inspection choice
- * @param {Callback} props.onClose - Callback to close the panel
  */
-export function InspectionPanel({ inspection, onChoice, onClose: _onClose }) {
+export function InspectionPanel({ inspection, onChoice }) {
   // Subscribe to relevant game events for inspection context
   const game = useGame();
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);

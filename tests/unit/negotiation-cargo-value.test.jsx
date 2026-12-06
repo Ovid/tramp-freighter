@@ -34,11 +34,7 @@ describe('NegotiationPanel cargo value', () => {
 
     const { container } = render(
       <GameProvider game={game}>
-        <NegotiationPanel
-          encounter={encounter}
-          onChoice={vi.fn()}
-          onClose={vi.fn()}
-        />
+        <NegotiationPanel encounter={encounter} onChoice={vi.fn()} />
       </GameProvider>
     );
 

@@ -42,7 +42,7 @@ describe('Sticky Cargo Seal', () => {
     ];
     game.state.ship.quirks = ['sticky_seal'];
 
-    const outcome = game.resolveInspection('cooperate', game.state);
+    const outcome = game.inspectionManager.resolveInspection('cooperate');
     expect(outcome.costs.hiddenCargoConfiscated).toBeUndefined();
   });
 

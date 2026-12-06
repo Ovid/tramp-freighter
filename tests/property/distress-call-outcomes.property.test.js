@@ -40,7 +40,10 @@ describe('Distress Call Outcomes Property Tests', () => {
           };
 
           // Resolve the distress call choice using the current game state
-          const outcome = game.resolveDistressCall(distressCall, choice);
+          const outcome = game.distressManager.resolveDistressCallEncounter(
+            distressCall,
+            choice
+          );
 
           // Verify outcome structure is valid
           expect(outcome).toBeDefined();

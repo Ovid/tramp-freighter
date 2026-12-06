@@ -240,7 +240,7 @@ describe('Pirate Flee Path Integration', () => {
 
     // Error was logged
     expect(console.error).toHaveBeenCalledWith(
-      'Flee resolution failed:',
+      'Encounter resolution failed:',
       expect.any(Error)
     );
   });

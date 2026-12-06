@@ -207,6 +207,7 @@ export class InitializationManager {
       currentSystemPrices: solPrices,
       dangerFlags: createDefaultDangerFlags(),
       narrativeEvents: createDefaultNarrativeEvents(),
+      openEncounter: null,
     };
   }
 

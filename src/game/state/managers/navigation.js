@@ -45,7 +45,7 @@ export class NavigationManager extends BaseManager {
   previewJump(targetSystemId) {
     const ship = this.capabilities.getShip();
     const { currentSystem } = this.capabilities.getOwnState();
-    return this.capabilities.validateJump(
+    const preview = this.capabilities.validateJump(
       currentSystem,
       targetSystemId,
       ship.fuel,
@@ -55,6 +55,17 @@ export class NavigationManager extends BaseManager {
       this.capabilities.calculateShipCapabilities().fuelConsumption,
       { hull: ship.hull, engine: ship.engine, lifeSupport: ship.lifeSupport }
     );
+    // Refused here, not only in executeJump, so the Jump button is disabled
+    // before the view leaves the encounter
+    if (preview.valid && this.capabilities.hasOpenEncounter()) {
+      return {
+        ...preview,
+        valid: false,
+        reason: 'Finish the encounter before jumping',
+        code: 'encounter_open',
+      };
+    }
+    return preview;
   }
 
   /**

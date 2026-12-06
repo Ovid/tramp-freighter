@@ -212,4 +212,116 @@ describe('Open encounter safety net', () => {
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
     expect(screen.queryByText('Encounter Outcome')).not.toBeInTheDocument();
   });
+
+  it('a dev-panel pirate is an open encounter in the game', async () => {
+    renderApp();
+    await navigateToOrbit();
+    await triggerPirate();
+    expect(game.getOpenEncounter()?.encounter.type).toBe('pirate');
+  });
+
+  it('the dev-panel triggers are disabled while an encounter is open', async () => {
+    renderApp();
+    await navigateToOrbit();
+    await triggerPirate();
+
+    if (!screen.queryByText('🏴‍☠️ Pirate')) {
+      fireEvent.click(document.querySelector('#dev-admin-btn'));
+    }
+    await waitFor(() => {
+      expect(screen.getByText('🏴‍☠️ Pirate')).toBeDisabled();
+    });
+    expect(screen.getByText('🔍 Inspection')).toBeDisabled();
+    expect(screen.getByText('🆘 Distress Call')).toBeDisabled();
+  });
+
+  it('a refused choice says why and keeps the player on the choice screen', async () => {
+    renderApp();
+    await navigateToOrbit();
+    fireEvent.click(document.querySelector('#dev-admin-btn'));
+    await waitFor(() => {
+      expect(screen.getByText('🔍 Inspection')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('🔍 Inspection'));
+    await waitFor(() => {
+      expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
+    });
+    const apply = vi.spyOn(game.outcomeManager, 'apply');
+    vi.spyOn(game.inspectionManager, 'resolveInspection').mockReturnValue({
+      refused: true,
+      reason: 'Not enough credits for the bribe',
+    });
+
+    fireEvent.click(screen.getByText('Cooperate'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Not enough credits for the bribe/)
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
+    expect(screen.queryByText('Encounter Outcome')).not.toBeInTheDocument();
+    expect(apply).not.toHaveBeenCalled();
+  });
+
+  it('a failed flee line does not carry over to the next pirate', async () => {
+    renderApp();
+    await navigateToOrbit();
+    await triggerPirate();
+    vi.spyOn(game.combatManager, 'resolveCombatChoice')
+      .mockReturnValueOnce({
+        success: false,
+        description: 'The pirates caught up to you!',
+        costs: { hull: 5 },
+        rewards: {},
+      })
+      .mockImplementationOnce(() => {
+        throw new Error('Combat engine failure');
+      });
+
+    fireEvent.click(screen.getByText('Flee'));
+    fireEvent.click(screen.getByText('Confirm Flee'));
+    await waitFor(() => {
+      expect(
+        screen.getByText('The pirates caught up to you!')
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('Return Fire'));
+    fireEvent.click(screen.getByText('Execute Return Fire'));
+    await waitFor(() => {
+      expect(screen.queryByText('Combat Resolution')).not.toBeInTheDocument();
+    });
+
+    await triggerPirate();
+    fireEvent.click(screen.getByText('Fight'));
+    fireEvent.click(screen.getByText('Confirm Fight'));
+    await waitFor(() => {
+      expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByText('The pirates caught up to you!')
+    ).not.toBeInTheDocument();
+  });
+
+  it('a panel that throws while rendering ends in orbit with no encounter open, and says so', async () => {
+    renderApp();
+    await navigateToOrbit();
+    vi.spyOn(game, 'getCombatOdds').mockImplementation(() => {
+      throw new Error('render failure');
+    });
+
+    fireEvent.click(document.querySelector('#dev-admin-btn'));
+    await waitFor(() => {
+      expect(screen.getByText('🏴‍☠️ Pirate')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('🏴‍☠️ Pirate'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Something went wrong with this encounter/)
+      ).toBeInTheDocument();
+    });
+    expect(game.getOpenEncounter()).toBeNull();
+    expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
+  });
 });

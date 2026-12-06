@@ -252,20 +252,6 @@ managers through `createTestGame()`.
 
 Found during rethink on the F-5 cargo-writer fix (2026-11-27 report).
 
-## resolveEncounter passes a state argument both resolvers ignore
-
-`GameCoordinator.resolveEncounter` (`src/game/state/game-coordinator.js`,
-the `inspection` and `mechanical_failure` cases) passes `this.getState()` to
-`resolveInspection(choice, _gameState)` and
-`resolveMechanicalFailure(failureType, choice, _gameState)`. Neither reads
-it; both delegate to their managers without it. The vestigial parameter
-suggests the resolvers read state they don't.
-
-Possible fix: drop the parameter from both facade methods and their callers,
-including the tests that pass a state.
-
-Found during the F-5 read-only state view fix (2026-11-27 architecture report).
-
 ## DialoguePanel calls onClose twice when a choice throws
 
 When `selectChoice` throws, `DialoguePanel`'s `handleChoiceSelection` calls
@@ -336,16 +322,6 @@ satisfaction × 0.5, at 50% × satisfaction per dock, none below the starting
 50%), so a tip is at most half the fare. It can still repeat on one ride.
 
 Found during UAT on 2026-11-30 (uat/2026-11-30-uat-retirement-notes.md).
-
-## Reloading the page escapes an open encounter
-
-Encounters are not saved, so refreshing during a pirate or customs encounter
-drops it with no cost. Seen at L 726-8 on day 73.
-
-Update 2026-12-06: rated High (architecture report F-1). This is to be
-prevented: the open encounter belongs in game state and the save.
-
-Found during UAT on 2026-11-30.
 
 ## Missed Cole check-ins are silent
 
@@ -1263,13 +1239,14 @@ write marks the save dirty. Related to the `updateCredits` entry above.
 
 Found during agentic-architecture review on 2026-12-06.
 
-## Held encounters and queued narrative events are single slots
+## Queued narrative events are a single slot
 
-`heldEncounterRef` and `pendingEncounterRef` in
-`src/hooks/useEncounterOrchestration.js` (~lines 44-47) and the queued
-`narrativeEvent` in `src/App.jsx` (~lines 417-425) each hold one item. If a
-third arrives while one is showing and one is waiting, it overwrites the one
+The queued `narrativeEvent` in `src/App.jsx` holds one item. If a third
+arrives while one is showing and one is waiting, it overwrites the one
 waiting. No reachable path was found.
+
+Update 2026-12-06: encounters no longer queue. The game opens at most one
+(architecture report F-1), so only narrative events remain.
 
 Found during agentic-architecture review on 2026-12-06.
 

@@ -292,6 +292,11 @@
   background: rgba(150, 100, 50, 1);
 }
 
+.dev-admin-encounter-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Danger state display */
 .dev-admin-state-display {
   font-size: var(--font-size-normal);

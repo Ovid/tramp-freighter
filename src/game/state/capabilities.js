@@ -30,7 +30,8 @@
  * | NPCManager         | npcs.*                                                               |
  * | TradingManager     | world.priceKnowledge, world.marketConditions,                        |
  * |                    | world.currentSystemPrices                                            |
- * | DangerManager      | player.karma, player.factions, world.dangerFlags                     |
+ * | DangerManager      | player.karma, player.factions, world.dangerFlags,                    |
+ * |                    | world.openEncounter                                                  |
  * | NavigationManager  | player.currentSystem, world.visitedSystems                           |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
@@ -48,7 +49,7 @@
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
  *   (EventEngineManager), visitedSystems (NavigationManager), dangerFlags
- *   (DangerManager)
+ *   and openEncounter (DangerManager)
  * - state.ship is split: fuel/cargo (StateManager), everything else (ShipManager)
  *
  * ShipManager's getOwnState is the whole ship with fuel and cargo read-only
@@ -276,6 +277,22 @@
  *   Sets state.player.karma to exact value
  * @property {() => {factions: Record<string, number>, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
  *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
+ * @property {() => import('@game/state/game-state').OpenEncounter|null} getOpenEncounter
+ *   Returns: state.world.openEncounter
+ * @property {(value: import('@game/state/game-state').OpenEncounter|null) => void} setOpenEncounter
+ *   Sets state.world.openEncounter
+ * @property {import('@game/state/managers/combat.js').CombatManager['resolveCombatChoice']} resolveCombatChoice
+ *   Delegates to CombatManager
+ * @property {import('@game/state/managers/negotiation.js').NegotiationManager['resolveNegotiation']} resolveNegotiation
+ *   Delegates to NegotiationManager
+ * @property {import('@game/state/managers/inspection.js').InspectionManager['resolveInspection']} resolveInspection
+ *   Delegates to InspectionManager
+ * @property {import('@game/state/managers/distress.js').DistressManager['resolveDistressCallEncounter']} resolveDistressCall
+ *   Delegates to DistressManager
+ * @property {import('@game/state/managers/mechanical-failure.js').MechanicalFailureManager['resolveMechanicalFailure']} resolveMechanicalFailure
+ *   Delegates to MechanicalFailureManager
+ * @property {import('@game/state/managers/outcome.js').OutcomeManager['apply']} applyEncounterOutcome
+ *   Delegates to OutcomeManager
  *
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -510,6 +527,8 @@
  *   Sets state.player.currentSystem
  * @property {function(boolean): void} setPendingArrival
  *   Sets state.player.pendingArrival
+ * @property {() => boolean} hasOpenEncounter
+ *   Delegates to DangerManager
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  *   Delegates to DangerManager
  * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
@@ -587,6 +606,8 @@
  *   Delegates to DistressManager (seeded roll)
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
+ * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
+ *   Opens the encounter in DangerManager and announces it
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/managers/event-system.js').SubscribeFn} subscribe

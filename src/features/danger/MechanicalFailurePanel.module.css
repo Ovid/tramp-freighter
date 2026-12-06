@@ -503,15 +503,6 @@
   padding: 10px;
 }
 
-.close-btn {
-  composes: close-btn from '../../components/styles/panel.module.css';
-  color: var(--color-danger);
-}
-
-.close-btn:hover {
-  color: var(--color-white);
-}
-
 .ship-status {
   background-color: rgba(0, 255, 136, 0.05);
   border-color: rgba(0, 255, 136, 0.2);

@@ -32,7 +32,6 @@ describe('NegotiationPanel requirement notes', () => {
           demandPercent: 20,
         }}
         onChoice={vi.fn()}
-        onClose={vi.fn()}
       />
     );
 
@@ -47,7 +46,6 @@ describe('NegotiationPanel portrait', () => {
       <NegotiationPanel
         encounter={{ id: 'p1', type: 'pirate', demandPercent: 20 }}
         onChoice={vi.fn()}
-        onClose={vi.fn()}
       />
     );
 

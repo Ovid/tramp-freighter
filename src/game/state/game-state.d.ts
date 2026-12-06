@@ -100,6 +100,7 @@ export interface WorldState {
   currentSystemPrices: Record<string, number>;
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
+  openEncounter: OpenEncounter | null;
   /** Read for the pirate Intel Offer, but nothing writes it yet (see docs/backlog.md) */
   intelligence?: Record<string, unknown>;
   /** Read for the same Intel Offer; nothing writes it yet either */
@@ -652,6 +653,40 @@ export type EncounterData =
   | { type: 'inspection'; encounter: InspectionEncounter }
   | { type: 'mechanical_failure'; encounter: MechanicalFailureEncounter }
   | { type: 'distress_call'; encounter: DistressCall };
+
+/** Only a pirate encounter leaves 'initial' */
+export type EncounterPhase = 'initial' | 'combat' | 'negotiation';
+
+/** The encounter the player has not finished; saved, so a reload returns to it */
+export interface OpenEncounter {
+  encounter: EncounterData;
+  phase: EncounterPhase;
+  /** A failed counter-proposal escalated it; Negotiate is refused */
+  escalated: boolean;
+}
+
+/** What OutcomeManager.apply reports */
+export type AppliedOutcome = ReturnType<
+  import('@game/state/managers/outcome.js').OutcomeManager['apply']
+>;
+
+/** What chooseEncounterOption did with the player's choice */
+export type EncounterChoiceResult =
+  | RefusedOutcome
+  | { kind: 'phase' }
+  | {
+      kind: 'continued';
+      outcome: ResolvedOutcome;
+      applied: AppliedOutcome;
+      encounter: EncounterData;
+    }
+  | { kind: 'escalated'; outcome: ResolvedOutcome; encounter: EncounterData }
+  | {
+      kind: 'resolved';
+      outcome: ResolvedOutcome;
+      applied: AppliedOutcome;
+      encounter: EncounterData;
+    };
 
 export interface QuestRewards {
   credits?: number;

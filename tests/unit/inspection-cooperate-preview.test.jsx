@@ -25,7 +25,6 @@ describe('InspectionPanel cooperate option', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );
@@ -46,7 +45,6 @@ describe('InspectionPanel cooperate option', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );
@@ -65,7 +63,6 @@ describe('InspectionPanel cooperate option', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );

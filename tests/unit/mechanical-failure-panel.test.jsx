@@ -46,13 +46,11 @@ const makeFailure = (type, severity) => ({ type, severity });
 
 describe('MechanicalFailurePanel', () => {
   let onChoice;
-  let onClose;
 
   beforeEach(() => {
     hookValues = { ...defaultHookValues };
     choiceCheck = () => ({ valid: true, reason: null });
     onChoice = vi.fn();
-    onClose = vi.fn();
   });
 
   it('shows a scene of the failure', () => {
@@ -60,7 +58,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -75,7 +72,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure', undefined)}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -89,7 +85,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -104,7 +99,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -120,7 +114,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -136,7 +129,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -161,7 +153,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -180,7 +171,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('hull_breach')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -198,7 +188,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('hull_breach')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -212,7 +201,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('life_support')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -223,18 +211,16 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.queryByText('Emergency Restart')).toBeNull();
   });
 
-  // 10. Close button calls onClose
-  it('close button calls onClose', () => {
+  // 10. A failure is dealt with, not dismissed
+  it('has no close button: a failure is dealt with, not dismissed', () => {
     render(
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
-    fireEvent.click(screen.getByLabelText('Close'));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText('Close')).not.toBeInTheDocument();
   });
 
   // 11. Ship status displays hull/engine/lifeSupport/credits correctly
@@ -243,7 +229,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -268,7 +253,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const engineSeverity = screen.getByText('Critical');
@@ -280,7 +264,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('hull_breach')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const hullSeverity = screen.getByText('Serious');
@@ -292,7 +275,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('life_support')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const lifeSeverity = screen.getByText('Emergency');
@@ -305,7 +287,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -323,7 +304,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -370,7 +350,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -395,7 +374,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
 
@@ -413,7 +391,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={{ ...makeFailure('engine_failure', 20), luckyNegated: true }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     expect(screen.queryByText(/Repair Options/)).not.toBeInTheDocument();
@@ -427,7 +404,6 @@ describe('MechanicalFailurePanel', () => {
       <MechanicalFailurePanel
         failure={{ ...makeFailure('engine_failure', 20), luckyNegated: true }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     expect(screen.getByText('Engine Failure')).toBeInTheDocument();

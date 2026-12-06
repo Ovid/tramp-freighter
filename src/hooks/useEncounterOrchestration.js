@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/constants.js';
-import { escalateEncounter } from '@game/utils/danger-utils.js';
+import { useGameEvent } from '@hooks/useGameEvent.js';
 
 import { transformOutcomeForDisplay } from '@features/danger/transformOutcome';
 
@@ -12,329 +12,183 @@ const ENCOUNTER_FAILED_MESSAGE =
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
 /**
- * Why combat started other than by choice: a failed negotiation or a failed flee
- * @typedef {{escalated: true, fleeAttemptFailed?: undefined}
- *   | {escalated?: undefined, fleeAttemptFailed: true, hullDamage: number, description: string}} CombatContext
+ * Why combat started other than by choice: a failed flee. Not saved, so a
+ * reload shows the combat screen without it.
+ * @typedef {{fleeAttemptFailed: true, hullDamage: number, description: string}} CombatContext
  */
 
 /**
- * Orchestrates encounter state machine, buffering, and resolution logic.
- *
- * Extracted from App.jsx to isolate encounter concerns. Manages the full
- * encounter lifecycle: triggering, phase routing (initial/combat/negotiation),
- * outcome display, jump buffering, and cleanup.
+ * Shows the game's open encounter. The game owns the encounter, its phase
+ * and its routing (chooseEncounterOption); this hook owns only what is on
+ * screen: the outcome, the flee-failed line, and when the encounter view
+ * appears during a jump.
  *
  * @param {GameCoordinator} game
  * @param {ReturnType<typeof import('@hooks/useNotification').useNotification>|null} notificationCtx
- * @returns Encounter state, handlers, and jump coordination
  */
 export function useEncounterOrchestration(game, notificationCtx) {
-  const [currentEncounter, setCurrentEncounter] = useState(
-    /** @type {EncounterData|null} */ (null)
+  const openEncounter = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED);
+  const [outcomeScreen, setOutcomeScreen] = useState(
+    /** @type {{display: ReturnType<typeof transformOutcomeForDisplay>, encounter: EncounterData}|null} */ (
+      null
+    )
   );
-  const [encounterOutcome, setEncounterOutcome] = useState(
-    /** @type {ReturnType<typeof transformOutcomeForDisplay>|null} */ (null)
-  );
-  const [encounterPhase, setEncounterPhase] = useState('initial');
   const [combatContext, setCombatContext] = useState(
     /** @type {CombatContext|null} */ (null)
   );
 
   const jumpInProgressRef = useRef(false);
-  const pendingEncounterRef = useRef(/** @type {EncounterData|null} */ (null));
-  // The game's encounter callback can't see current state, so it reads these
-  const encounterShowingRef = useRef(false);
-  const heldEncounterRef = useRef(/** @type {EncounterData|null} */ (null));
-
-  // App.jsx registers its setViewMode via this ref so the hook can
-  // request ENCOUNTER/ORBIT transitions without owning viewMode state.
+  const revealPendingRef = useRef(false);
+  // App.jsx registers its setViewMode here, so the hook can request
+  // ENCOUNTER/ORBIT transitions without owning viewMode state
   const setViewModeRef = useRef(
     /** @type {((mode: string) => void)|null} */ (null)
   );
 
   /** @param {string} mode */
-  const setViewMode = (mode) => {
-    if (setViewModeRef.current) {
-      setViewModeRef.current(mode);
-    }
-  };
+  const setViewMode = (mode) => setViewModeRef.current?.(mode);
 
   const registerSetViewMode = useCallback(
-    /**
-     * Register App.jsx's setViewMode so the hook can drive view transitions.
-     * Call once from App.jsx after creating the hook.
-     *
-     * @param {(mode: string) => void} fn
-     */
+    /** @param {(mode: string) => void} fn */
     (fn) => {
       setViewModeRef.current = fn;
     },
     []
   );
 
-  const handleEncounterTriggered = useCallback(
-    /** @param {EncounterData} encounterData */
-    (encounterData) => {
-      encounterShowingRef.current = true;
-      setCurrentEncounter(encounterData);
-      setEncounterPhase('initial');
-      setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
-    },
-    []
-  );
+  const reveal = useCallback(() => {
+    revealPendingRef.current = false;
+    setCombatContext(null);
+    setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
+  }, []);
 
-  // An encounter that arrives while another is showing waits for it to close
-  const receiveEncounter = useCallback(
-    /** @param {EncounterData} encounterData */
-    (encounterData) => {
-      if (encounterShowingRef.current) {
-        heldEncounterRef.current = encounterData;
-      } else if (jumpInProgressRef.current) {
-        pendingEncounterRef.current = encounterData;
-      } else {
-        handleEncounterTriggered(encounterData);
-      }
-    },
-    [handleEncounterTriggered]
-  );
+  /** @param {{salvageMessages: string[]}} applied */
+  const showSalvage = (applied) => {
+    applied.salvageMessages.forEach((msg) => notificationCtx?.showInfo(msg));
+  };
 
-  const endEncounter = () => {
-    encounterShowingRef.current = false;
-    setCurrentEncounter(null);
-    setEncounterOutcome(null);
-    setEncounterPhase('initial');
+  /** Leave the encounter view after the game has closed the encounter */
+  const leaveEncounter = () => {
+    setOutcomeScreen(null);
     setCombatContext(null);
     setViewMode(VIEW_MODES.ORBIT);
-    const held = heldEncounterRef.current;
-    heldEncounterRef.current = null;
-    if (held) receiveEncounter(held);
-  };
-
-  /** @param {Parameters<GameCoordinator['applyEncounterOutcome']>[0]} outcome */
-  const handleApplyOutcome = (outcome) => {
-    const result = game.applyEncounterOutcome(outcome);
-    if (result.salvageMessages.length > 0 && notificationCtx) {
-      result.salvageMessages.forEach((msg) => notificationCtx.showInfo(msg));
-    }
-    return result;
-  };
-
-  // A failed resolution can't be retried safely, so drop the encounter and
-  // say so rather than leaving the player in orbit wondering what happened
-  /**
-   * @param {string} logLabel
-   * @param {unknown} error
-   */
-  const abandonEncounter = (logLabel, error) => {
-    console.error(logLabel, error);
-    endEncounter();
-    notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
   };
 
   /** @param {string} choice */
   const handleEncounterChoice = (choice) => {
-    if (!currentEncounter) return;
-
-    // Flee from initial panel resolves immediately via evasive maneuvers
-    if (
-      currentEncounter.type === 'pirate' &&
-      encounterPhase === 'initial' &&
-      choice === 'flee'
-    ) {
-      try {
-        const outcome = game.resolveCombatChoice(
-          currentEncounter.encounter,
-          'evasive'
-        );
-        if ('refused' in outcome) {
-          notificationCtx?.showError(outcome.reason);
-          return;
-        }
-        const applied = handleApplyOutcome(outcome);
-        if (outcome.success) {
-          const displayOutcome = transformOutcomeForDisplay(
-            outcome,
-            'pirate',
-            'flee',
-            applied
-          );
-          setEncounterOutcome(displayOutcome);
-        } else {
-          setCombatContext({
-            fleeAttemptFailed: true,
-            hullDamage: outcome.costs?.hull ?? 0,
-            description: outcome.description,
-          });
-          setEncounterPhase('combat');
-        }
-      } catch (error) {
-        abandonEncounter('Flee resolution failed:', error);
-      }
+    let result;
+    try {
+      result = game.chooseEncounterOption(choice);
+    } catch (error) {
+      // The game has already closed the encounter
+      console.error('Encounter resolution failed:', error);
+      leaveEncounter();
+      notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
       return;
     }
-
-    // Two-step pirate encounter: route to sub-panels
-    if (currentEncounter.type === 'pirate' && encounterPhase === 'initial') {
-      if (choice === 'fight') {
-        setEncounterPhase('combat');
-        return;
-      }
-      if (choice === 'negotiate') {
-        setEncounterPhase('negotiation');
-        return;
-      }
-      // Surrender resolves immediately (falls through)
+    // The panel's gate should have kept this choice off; nothing changed
+    if ('refused' in result) {
+      notificationCtx?.showError(result.reason);
+      return;
     }
-
-    try {
-      // Route combat/negotiation sub-choices to their specific resolvers
-      let outcome;
-      // Only a pirate encounter has combat and negotiation phases
-      if (encounterPhase === 'combat' && currentEncounter.type === 'pirate') {
-        // 'flee' from combat/negotiation sub-panels maps to evasive maneuvers
-        const combatChoice = choice === 'flee' ? 'evasive' : choice;
-        outcome = game.resolveCombatChoice(
-          currentEncounter.encounter,
-          combatChoice
-        );
-      } else if (
-        encounterPhase === 'negotiation' &&
-        currentEncounter.type === 'pirate'
-      ) {
-        if (choice === 'flee') {
-          // Breaking off negotiation to flee triggers evasive maneuvers
-          outcome = game.resolveCombatChoice(
-            currentEncounter.encounter,
-            'evasive'
-          );
-        } else {
-          outcome = game.resolveNegotiation(currentEncounter.encounter, choice);
-        }
-      } else {
-        outcome = game.resolveEncounter(currentEncounter, choice);
-      }
-
-      // The panel's gate should have kept this choice off. The game changed
-      // nothing, so the player stays on the choice screen and picks again.
-      if ('refused' in outcome && outcome.refused) {
-        notificationCtx?.showError(outcome.reason);
+    switch (result.kind) {
+      case 'phase':
         return;
-      }
-
-      // Failed negotiation escalates to combat — skip applying empty outcome
-      if ('escalate' in outcome && outcome.escalate) {
-        // The escalation itself waits for Continue, so the Outcome panel
-        // shows the pirate the player just negotiated with
-        const displayOutcome = transformOutcomeForDisplay(
-          outcome,
-          currentEncounter.type,
-          choice,
-          currentEncounter.type === 'pirate'
-            ? { threatLevel: currentEncounter.encounter.threatLevel }
-            : {}
-        );
-        setEncounterOutcome(displayOutcome);
-        setEncounterPhase('escalated_combat');
+      case 'continued':
+        showSalvage(result.applied);
+        setCombatContext({
+          fleeAttemptFailed: true,
+          hullDamage: result.outcome.costs?.hull ?? 0,
+          description: result.outcome.description,
+        });
         return;
-      }
-
-      // Apply the resolution outcome to game state
-      const applied = handleApplyOutcome(outcome);
-
-      // Transform for OutcomePanel display
-      const displayOutcome = transformOutcomeForDisplay(
-        outcome,
-        currentEncounter.type,
-        choice,
-        applied
-      );
-
-      // Show OutcomePanel (stay in ENCOUNTER mode)
-      setEncounterOutcome(displayOutcome);
-      setEncounterPhase('initial');
-    } catch (error) {
-      abandonEncounter('Encounter resolution failed:', error);
+      case 'escalated':
+        // Shows the pirate the player negotiated with, before escalation
+        setOutcomeScreen({
+          display: transformOutcomeForDisplay(
+            result.outcome,
+            'pirate',
+            choice,
+            result.encounter.type === 'pirate'
+              ? { threatLevel: result.encounter.encounter.threatLevel }
+              : {}
+          ),
+          encounter: result.encounter,
+        });
+        return;
+      case 'resolved':
+        showSalvage(result.applied);
+        setOutcomeScreen({
+          display: transformOutcomeForDisplay(
+            result.outcome,
+            result.encounter.type,
+            choice,
+            result.applied
+          ),
+          encounter: result.encounter,
+        });
+        return;
     }
   };
-
-  const handleEncounterClose = endEncounter;
 
   const handleOutcomeContinue = () => {
-    if (
-      encounterPhase === 'escalated_combat' &&
-      currentEncounter?.type === 'pirate'
-    ) {
-      // Transition from negotiation failure to encounter panel with negotiate disabled
-      setCurrentEncounter({
-        ...currentEncounter,
-        encounter: escalateEncounter(currentEncounter.encounter),
-      });
-      setEncounterOutcome(null);
-      setEncounterPhase('initial');
-      setCombatContext({ escalated: true });
-      return;
-    }
-    endEncounter();
+    setOutcomeScreen(null);
+    // An escalated pirate is still open: back to its first screen
+    if (!openEncounter) leaveEncounter();
   };
 
-  // Jump coordination (encounter-related only)
+  /**
+   * A panel threw while rendering. The encounter is saved, so leaving it
+   * open would crash again on every reload.
+   *
+   * @param {unknown} error
+   */
+  const handleEncounterCrash = (error) => {
+    console.error('Encounter panel failed:', error);
+    game.abandonEncounter();
+    leaveEncounter();
+    notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
+  };
+
   const handleJumpStart = () => {
     jumpInProgressRef.current = true;
   };
 
   const handleJumpComplete = () => {
     jumpInProgressRef.current = false;
-    // Safety fallback: show any encounter that wasn't revealed by near-end event
-    if (pendingEncounterRef.current) {
-      handleEncounterTriggered(pendingEncounterRef.current);
-      pendingEncounterRef.current = null;
-    }
+    // Fallback for an animation that never reported its near-end point
+    if (revealPendingRef.current) reveal();
   };
 
   useEffect(() => {
-    if (!game) return;
-    game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, receiveEncounter);
-    return () =>
-      game.unsubscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, receiveEncounter);
-  }, [game, receiveEncounter]);
-
-  // Reveal buffered encounter when jump animation nears completion
-  useEffect(() => {
-    if (!game) return;
-
-    const handleAnimationNearEnd = () => {
-      if (pendingEncounterRef.current) {
-        handleEncounterTriggered(pendingEncounterRef.current);
-        pendingEncounterRef.current = null;
-      }
+    const onTriggered = () => {
+      if (jumpInProgressRef.current) revealPendingRef.current = true;
+      else reveal();
     };
-
-    game.subscribe(EVENT_NAMES.JUMP_ANIMATION_NEAR_END, handleAnimationNearEnd);
-    return () =>
-      game.unsubscribe(
-        EVENT_NAMES.JUMP_ANIMATION_NEAR_END,
-        handleAnimationNearEnd
-      );
-  }, [game, handleEncounterTriggered]);
+    const onNearEnd = () => {
+      if (revealPendingRef.current) reveal();
+    };
+    game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, onTriggered);
+    game.subscribe(EVENT_NAMES.JUMP_ANIMATION_NEAR_END, onNearEnd);
+    return () => {
+      game.unsubscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, onTriggered);
+      game.unsubscribe(EVENT_NAMES.JUMP_ANIMATION_NEAR_END, onNearEnd);
+    };
+  }, [game, reveal]);
 
   return {
-    // State
-    currentEncounter,
-    encounterOutcome,
-    encounterPhase,
+    currentEncounter: openEncounter?.encounter ?? null,
+    encounterPhase: openEncounter?.phase ?? 'initial',
+    escalated: openEncounter?.escalated ?? false,
+    encounterOutcome: outcomeScreen?.display ?? null,
+    outcomeEncounter: outcomeScreen?.encounter ?? null,
     combatContext,
-    // Handlers
-    handleEncounterTriggered,
     handleEncounterChoice,
-    handleEncounterClose,
     handleOutcomeContinue,
-    // Jump coordination
+    handleEncounterCrash,
     handleJumpStart,
     handleJumpComplete,
     jumpInProgressRef,
-    // Derived
-    isEncounterActive: currentEncounter !== null,
-    // View mode integration (App.jsx registers its setViewMode here)
     registerSetViewMode,
   };
 }

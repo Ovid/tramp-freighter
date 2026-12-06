@@ -83,6 +83,7 @@ describe('EVENT_STATE_MAP', () => {
         priceKnowledge: { Sol: {} },
         activeEvents: ['drought'],
         intelligence: { pirateBase: 'Tau Ceti' },
+        openEncounter: { phase: 'combat' },
       },
       dialogue: { npcId: 'bartender', node: 'greeting' },
       missions: {
@@ -147,6 +148,9 @@ describe('EVENT_STATE_MAP', () => {
       node: 'greeting',
     });
     expect(EVENT_STATE_MAP[EVENT_NAMES.KARMA_CHANGED](mockState)).toBe(5);
+    expect(EVENT_STATE_MAP[EVENT_NAMES.ENCOUNTER_CHANGED](mockState)).toBe(
+      mockState.world.openEncounter
+    );
     expect(
       EVENT_STATE_MAP[EVENT_NAMES.INTELLIGENCE_CHANGED](mockState)
     ).toEqual({

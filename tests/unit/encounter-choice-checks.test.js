@@ -25,7 +25,7 @@ describe('encounter choices the player cannot pay for', () => {
     game.state.player.credits = INSPECTION_CONFIG.BRIBE.COST - 1;
     const before = JSON.stringify(game.state);
 
-    expect(game.resolveInspection('bribe')).toEqual({
+    expect(game.inspectionManager.resolveInspection('bribe')).toEqual({
       refused: true,
       reason: 'Not enough credits for the bribe',
     });
@@ -38,7 +38,10 @@ describe('encounter choices the player cannot pay for', () => {
     const before = JSON.stringify(game.state);
 
     expect(
-      game.resolveMechanicalFailure('engine_failure', 'call_for_help')
+      game.mechanicalFailureManager.resolveMechanicalFailure(
+        'engine_failure',
+        'call_for_help'
+      )
     ).toEqual({
       refused: true,
       reason: 'Not enough credits to call for help',
@@ -50,7 +53,9 @@ describe('encounter choices the player cannot pay for', () => {
     game.state.ship.fuel = DISTRESS_CONFIG.RESPOND.FUEL_COST - 1;
     const before = JSON.stringify(game.state);
 
-    expect(game.resolveDistressCall({}, 'respond')).toEqual({
+    expect(
+      game.distressManager.resolveDistressCallEncounter({}, 'respond')
+    ).toEqual({
       refused: true,
       reason: 'Not enough fuel to respond',
     });
@@ -60,7 +65,9 @@ describe('encounter choices the player cannot pay for', () => {
   it('refuses to respond to a distress call without enough life support', () => {
     game.state.ship.lifeSupport = DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST - 1;
 
-    expect(game.resolveDistressCall({}, 'respond')).toEqual({
+    expect(
+      game.distressManager.resolveDistressCallEncounter({}, 'respond')
+    ).toEqual({
       refused: true,
       reason: 'Not enough life support to respond',
     });

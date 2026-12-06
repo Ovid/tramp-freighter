@@ -20,7 +20,6 @@ describe('DistressCallPanel delay previews', () => {
       <DistressCallPanel
         distressCall={{ description: 'Help!', type: 'stranded' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );
@@ -52,7 +51,6 @@ describe('MechanicalFailurePanel call for help preview', () => {
       <MechanicalFailurePanel
         failure={{ type: 'engine_failure', severity: 30 }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );

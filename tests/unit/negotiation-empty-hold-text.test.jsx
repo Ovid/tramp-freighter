@@ -30,7 +30,6 @@ describe('NegotiationPanel with an empty hold', () => {
       <NegotiationPanel
         encounter={{ id: 'p1', type: 'pirate', threatLevel: 'moderate' }}
         onChoice={vi.fn()}
-        onClose={vi.fn()}
       />
     );
     const { MIN_CREDIT_DEMAND, MAX_CREDIT_DEMAND, COUNTER_PROPOSAL_DISCOUNT } =
@@ -60,7 +59,6 @@ describe('PirateEncounterPanel with an empty hold', () => {
       <PirateEncounterPanel
         encounter={{ id: 'p1', type: 'pirate', threatLevel: 'moderate' }}
         onChoice={vi.fn()}
-        onClose={vi.fn()}
       />
     );
 

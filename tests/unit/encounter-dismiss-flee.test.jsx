@@ -63,7 +63,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
       <PirateEncounterPanel
         encounter={{ threatLevel: 'moderate', pirateType: 'raider' }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const closeBtn = container.querySelector('.close-btn');
@@ -77,7 +76,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const closeBtn = container.querySelector('.close-btn');
@@ -91,7 +89,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
       <DistressCallPanel
         distressCall={{ description: 'Help!', type: 'stranded' }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const closeBtn = container.querySelector('.close-btn');
@@ -105,7 +102,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
       <CombatPanel
         combat={{ threatLevel: 'moderate', pirateType: 'raider' }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const closeBtn = container.querySelector('.close-btn');
@@ -119,7 +115,6 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
       <NegotiationPanel
         encounter={{ threatLevel: 'moderate', pirateType: 'raider' }}
         onChoice={onChoice}
-        onClose={onClose}
       />
     );
     const closeBtn = container.querySelector('.close-btn');

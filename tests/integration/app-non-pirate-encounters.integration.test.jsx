@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { EVENT_NAMES } from '../../src/game/constants.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 
@@ -141,7 +140,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+      game.startEncounter(inspectionData);
 
       await waitFor(() => {
         expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
@@ -161,7 +160,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+      game.startEncounter(inspectionData);
 
       await waitFor(() => {
         // getByRole computes styles across the whole App on every poll,
@@ -181,7 +180,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+      game.startEncounter(inspectionData);
 
       await waitFor(() => {
         expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
@@ -218,7 +217,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
     await navigateToOrbit();
 
-    game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
+    game.startEncounter({
       type: 'inspection',
       encounter: { id: 'insp_test_portrait', severity: 'routine' },
     });
@@ -256,7 +255,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, hullBreachData);
+      game.startEncounter(hullBreachData);
 
       await waitFor(() => {
         expect(screen.getByText('Mechanical Failure')).toBeInTheDocument();
@@ -275,7 +274,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, hullBreachData);
+      game.startEncounter(hullBreachData);
 
       await waitFor(() => {
         expect(screen.getByText('Mechanical Failure')).toBeInTheDocument();
@@ -323,7 +322,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, distressCallData);
+      game.startEncounter(distressCallData);
 
       await waitFor(() => {
         expect(screen.getByText('Distress Call')).toBeInTheDocument();
@@ -343,7 +342,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, distressCallData);
+      game.startEncounter(distressCallData);
 
       await waitFor(() => {
         expect(screen.getByText('Distress Call')).toBeInTheDocument();

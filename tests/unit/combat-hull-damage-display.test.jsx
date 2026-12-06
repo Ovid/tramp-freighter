@@ -43,7 +43,6 @@ describe('Combat hull damage display', () => {
         <CombatPanel
           combat={{ id: 'pirate_test', type: 'pirate', systemId: 0 }}
           onChoice={vi.fn()}
-          onClose={vi.fn()}
         />
       </GameProvider>
     );
@@ -76,7 +75,6 @@ describe('Combat hull damage display', () => {
             threatLevel: 'moderate',
           }}
           onChoice={vi.fn()}
-          onClose={vi.fn()}
         />
       </GameProvider>
     );

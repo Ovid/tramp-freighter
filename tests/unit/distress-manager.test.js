@@ -115,21 +115,24 @@ describe('DistressManager', () => {
     };
 
     it('throws Error for unknown choice', () => {
-      expect(() => gsm.resolveDistressCall(distressCall, 'negotiate')).toThrow(
-        'Unknown distress call choice: negotiate'
-      );
+      expect(() =>
+        gsm.distressManager.resolveDistressCallEncounter(
+          distressCall,
+          'negotiate'
+        )
+      ).toThrow('Unknown distress call choice: negotiate');
     });
 
     it('throws Error for empty string choice', () => {
-      expect(() => gsm.resolveDistressCall(distressCall, '')).toThrow(
-        'Unknown distress call choice: '
-      );
+      expect(() =>
+        gsm.distressManager.resolveDistressCallEncounter(distressCall, '')
+      ).toThrow('Unknown distress call choice: ');
     });
 
     it('increments civiliansSaved for respond choice', () => {
       const flagsBefore = gsm.state.world.dangerFlags.civiliansSaved;
 
-      gsm.resolveDistressCall(distressCall, 'respond');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'respond');
 
       expect(gsm.state.world.dangerFlags.civiliansSaved).toBe(flagsBefore + 1);
     });
@@ -137,7 +140,7 @@ describe('DistressManager', () => {
     it('does not increment any danger flag for ignore choice', () => {
       const flagsBefore = { ...gsm.state.world.dangerFlags };
 
-      gsm.resolveDistressCall(distressCall, 'ignore');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'ignore');
 
       expect(gsm.state.world.dangerFlags.civiliansSaved).toBe(
         flagsBefore.civiliansSaved
@@ -150,22 +153,22 @@ describe('DistressManager', () => {
     it('increments civiliansLooted for loot choice', () => {
       const flagsBefore = gsm.state.world.dangerFlags.civiliansLooted;
 
-      gsm.resolveDistressCall(distressCall, 'loot');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'loot');
 
       expect(gsm.state.world.dangerFlags.civiliansLooted).toBe(flagsBefore + 1);
     });
 
     it('increments civiliansSaved multiple times across repeated respond calls', () => {
-      gsm.resolveDistressCall(distressCall, 'respond');
-      gsm.resolveDistressCall(distressCall, 'respond');
-      gsm.resolveDistressCall(distressCall, 'respond');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'respond');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'respond');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'respond');
 
       expect(gsm.state.world.dangerFlags.civiliansSaved).toBe(3);
     });
 
     it('increments civiliansLooted multiple times across repeated loot calls', () => {
-      gsm.resolveDistressCall(distressCall, 'loot');
-      gsm.resolveDistressCall(distressCall, 'loot');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'loot');
+      gsm.distressManager.resolveDistressCallEncounter(distressCall, 'loot');
 
       expect(gsm.state.world.dangerFlags.civiliansLooted).toBe(2);
     });
@@ -179,27 +182,39 @@ describe('DistressManager', () => {
     };
 
     it('returns success: true', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.success).toBe(true);
     });
 
     it('includes correct day cost', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.costs.days).toBe(DISTRESS_CONFIG.RESPOND.DAYS_COST);
       expect(result.costs.days).toBe(2);
     });
 
     it('includes correct fuel cost', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.costs.fuel).toBe(DISTRESS_CONFIG.RESPOND.FUEL_COST);
       expect(result.costs.fuel).toBe(15);
     });
 
     it('includes correct life support cost', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.costs.lifeSupport).toBe(
         DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
@@ -208,7 +223,10 @@ describe('DistressManager', () => {
     });
 
     it('includes correct credits reward', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.rewards.credits).toBe(
         DISTRESS_CONFIG.RESPOND.CREDITS_REWARD
@@ -217,14 +235,20 @@ describe('DistressManager', () => {
     });
 
     it('includes correct karma reward', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.rewards.karma).toBe(DISTRESS_CONFIG.RESPOND.KARMA_REWARD);
       expect(result.rewards.karma).toBe(1);
     });
 
     it('includes correct civilian faction reputation reward', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.rewards.factionRep.civilians).toBe(
         DISTRESS_CONFIG.RESPOND.REP_REWARD
@@ -233,7 +257,10 @@ describe('DistressManager', () => {
     });
 
     it('includes a description string', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'respond'
+      );
 
       expect(result.description).toBeTypeOf('string');
       expect(result.description.length).toBeGreaterThan(0);
@@ -248,13 +275,19 @@ describe('DistressManager', () => {
     };
 
     it('returns success: false', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'ignore'
+      );
 
       expect(result.success).toBe(false);
     });
 
     it('has no resource costs', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'ignore'
+      );
 
       expect(result.costs).toEqual({});
       expect(result.costs.days).toBeUndefined();
@@ -263,26 +296,38 @@ describe('DistressManager', () => {
     });
 
     it('includes karma penalty of -1', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'ignore'
+      );
 
       expect(result.rewards.karma).toBe(DISTRESS_CONFIG.IGNORE.KARMA_PENALTY);
       expect(result.rewards.karma).toBe(-1);
     });
 
     it('does not include credits reward', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'ignore'
+      );
 
       expect(result.rewards.credits).toBeUndefined();
     });
 
     it('does not include faction reputation changes', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'ignore'
+      );
 
       expect(result.rewards.factionRep).toBeUndefined();
     });
 
     it('includes a description string', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'ignore'
+      );
 
       expect(result.description).toBeTypeOf('string');
       expect(result.description.length).toBeGreaterThan(0);
@@ -297,34 +342,49 @@ describe('DistressManager', () => {
     };
 
     it('returns success: true', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.success).toBe(true);
     });
 
     it('includes correct day cost', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.costs.days).toBe(DISTRESS_CONFIG.LOOT.DAYS_COST);
       expect(result.costs.days).toBe(1);
     });
 
     it('does not include fuel or life support costs', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.costs.fuel).toBeUndefined();
       expect(result.costs.lifeSupport).toBeUndefined();
     });
 
     it('includes karma penalty of -3', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.rewards.karma).toBe(DISTRESS_CONFIG.LOOT.KARMA_PENALTY);
       expect(result.rewards.karma).toBe(-3);
     });
 
     it('includes civilian faction reputation penalty of -15', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.rewards.factionRep.civilians).toBe(
         DISTRESS_CONFIG.LOOT.REP_PENALTY
@@ -333,7 +393,10 @@ describe('DistressManager', () => {
     });
 
     it('includes outlaw faction reputation gain of 5', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.rewards.factionRep.outlaws).toBe(
         DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN
@@ -342,7 +405,10 @@ describe('DistressManager', () => {
     });
 
     it('includes cargo reward with parts at buyPrice 0', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.rewards.cargo).toBeDefined();
       expect(Array.isArray(result.rewards.cargo)).toBe(true);
@@ -358,7 +424,10 @@ describe('DistressManager', () => {
     });
 
     it('includes a description string', () => {
-      const result = gsm.resolveDistressCall(distressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
 
       expect(result.description).toBeTypeOf('string');
       expect(result.description.length).toBeGreaterThan(0);

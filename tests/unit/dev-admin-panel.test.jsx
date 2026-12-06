@@ -90,9 +90,11 @@ describe('DevAdminPanel', () => {
       const { getByRole } = render(<DevAdminPanel onClose={() => {}} />, {
         wrapper,
       });
-      fireEvent.click(getByRole('button', { name: /Pirate/ }));
-      fireEvent.click(getByRole('button', { name: /Inspection/ }));
-      fireEvent.click(getByRole('button', { name: /Mech Failure/ }));
+      // One encounter is open at a time, so each is closed before the next
+      for (const name of [/Pirate/, /Inspection/, /Mech Failure/]) {
+        fireEvent.click(getByRole('button', { name }));
+        act(() => game.abandonEncounter());
+      }
 
       const [pirate, inspection, failure] = emitted.map((e) => e.encounter);
       expect(pirate.systemId).toBe(systemId);

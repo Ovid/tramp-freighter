@@ -172,7 +172,7 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     // Emit encounter event directly (no jump in progress)
     act(() => {
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, pirateEncounterData);
+      game.startEncounter(pirateEncounterData);
     });
 
     // Encounter should appear immediately
@@ -203,7 +203,7 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     // Emit encounter while jump is in progress — should be buffered, not shown
     act(() => {
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, pirateEncounterData);
+      game.startEncounter(pirateEncounterData);
     });
 
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
@@ -248,7 +248,7 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     // Trigger and fully resolve an encounter
     act(() => {
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, pirateEncounterData);
+      game.startEncounter(pirateEncounterData);
     });
 
     await waitFor(() => {
@@ -360,7 +360,7 @@ describe('Encounter Buffering During Jump Animations', () => {
 
     // Emit encounter while jump is in progress — should be buffered
     act(() => {
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, pirateEncounterData);
+      game.startEncounter(pirateEncounterData);
     });
 
     expect(screen.queryByText('Pirate Encounter')).not.toBeInTheDocument();
@@ -403,7 +403,7 @@ describe('Encounter Buffering During Jump Animations', () => {
     };
 
     act(() => {
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, distressCallData);
+      game.startEncounter(distressCallData);
     });
 
     await waitFor(() => {

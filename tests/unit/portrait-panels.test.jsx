@@ -57,7 +57,6 @@ describe('encounter panel portraits', () => {
       <PirateEncounterPanel
         encounter={{ threatLevel: 'strong' }}
         onChoice={noop}
-        onClose={noop}
       />
     );
     expect(portraitSrc(container)).toBe('/portraits/pirate/strong.webp');
@@ -68,7 +67,6 @@ describe('encounter panel portraits', () => {
       <NegotiationPanel
         encounter={{ threatLevel: 'dangerous' }}
         onChoice={noop}
-        onClose={noop}
       />
     );
     expect(portraitSrc(container)).toBe('/portraits/pirate/dangerous.webp');
@@ -79,7 +77,6 @@ describe('encounter panel portraits', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={noop}
-        onClose={noop}
       />
     );
     expect(portraitSrc(container)).toBe('/portraits/encounter/inspection.webp');
@@ -90,7 +87,6 @@ describe('encounter panel portraits', () => {
       <DistressCallPanel
         distressCall={{ description: 'Help!', type: 'stranded' }}
         onChoice={noop}
-        onClose={noop}
       />
     );
     expect(portraitSrc(container)).toBe('/portraits/encounter/distress.webp');

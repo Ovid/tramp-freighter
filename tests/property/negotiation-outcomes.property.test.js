@@ -73,7 +73,10 @@ describe('Negotiation Outcomes Property Tests', () => {
           currentState.player.karma = karma;
 
           // Resolve the negotiation choice
-          const outcome = game.resolveNegotiation(encounter, choice);
+          const outcome = game.negotiationManager.resolveNegotiation(
+            encounter,
+            choice
+          );
 
           // Verify outcome structure is valid
           expect(outcome).toBeDefined();
@@ -230,7 +233,10 @@ describe('Negotiation Outcomes Property Tests', () => {
           // Resolve negotiation multiple times to test karma effect consistency
           const outcomes = [];
           for (let i = 0; i < 10; i++) {
-            const outcome = game.resolveNegotiation(encounter, choice);
+            const outcome = game.negotiationManager.resolveNegotiation(
+              encounter,
+              choice
+            );
             outcomes.push(outcome);
           }
 

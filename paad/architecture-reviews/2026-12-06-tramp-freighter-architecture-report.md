@@ -18,7 +18,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 
 **The layers.** The older `src/game/game-*.js` modules are now stateless calculators that only managers call. React reaches the game through `useGameEvent` and action hooks. `App.jsx` switches between view modes.
 
-**Changes since the last review.** About 1,055 commits have landed since the previous report (2026-11-27, commit 8c4a8a1a). Most of the findings below are Low and structural. F-1 is High: the game layer does not own an open encounter, so a reload escapes it. F-2 and F-3 are Medium.
+**Changes since the last review.** About 1,055 commits have landed since the previous report (2026-11-27, commit 8c4a8a1a). Most of the findings below are Low and structural. F-1 is High: the game layer does not own an open encounter, so a reload escapes it (since fixed, with F-4). F-2 and F-3 are Medium.
 
 ## Strengths
 
@@ -225,6 +225,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - A grep of `src/game` for `activeEncounter|pendingEncounter|currentEncounter` finds nothing.
   - Already in `docs/backlog.md:340-345`.
 - **Found by:** Integration & Data, Error Handling & Observability, Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** The open encounter and its phase live in DangerManager and the save (`world.openEncounter`); resolvers are reachable only through `chooseEncounterOption`; a jump is refused while one is open; Continue restores into the encounter.
+- **Status date:** 2026-12-06 11:43 UTC
+- **Status commit:** <filled in Task 19>
 
 ### [F-2] "Clear Save and Restart" deletes a save that cannot have caused the failure, and the whole origin's localStorage with it
 - **Category:** 12 Hidden side effects
@@ -271,6 +275,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `useEncounterOrchestration.js:177-188`: "`if (choice === 'fight') { setEncounterPhase('combat'); return; }`"
   - `game-coordinator.js:2127-2144`: "`case 'fight': return this.resolveCombatChoice(encounter, 'return_fire')`"
 - **Found by:** Structure & Boundaries, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The routing moved into `chooseEncounterOption` (DangerManager), the one way a choice reaches the game, and `resolvePirateEncounter` was deleted along with the other facade resolvers.
+- **Status date:** 2026-12-06 11:43 UTC
+- **Status commit:** <filled in Task 19>
 
 ### [F-5] The inspection rules are copied into a UI utility
 - **Category:** 25 Business logic in the UI (also 9)
@@ -613,13 +621,13 @@ Statuses count this report's findings only; routed findings are in the security 
 
 ## Hotspots
 
-1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6).
+1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6). Update: F-1 and F-4 are fixed; encounter state and routing no longer live in the hook. The narrative-choice commit in `NarrativeEventPanel.jsx` (F-6) remains.
 2. `src/game/state/game-coordinator.js`: the strong core (S-2, S-3, S-7) and the place where wiring order, binding and leftover domain logic gather (F-7, F-8, F-13, F-21, F-23).
 3. `src/game/state/state-validators.js` and the save path: well structured and well tested (S-3, S-4), but it gives little information when it rejects or repairs a save (F-3, F-10).
 
 ## Next Questions
 
-1. ~~Should an open encounter be part of the saved game state?~~ Answered 2026-12-06: yes; a reload must not escape an encounter (F-1, High). What a reload in the middle of an encounter shows the player is still open.
+1. ~~Should an open encounter be part of the saved game state?~~ Answered 2026-12-06: yes; a reload must not escape an encounter (F-1, High). A reload returns the player to the screen they left, the escalated and combat phases included, with no toast. The outcome screen and the flee-failed line are not kept.
 2. Which narrative and encounter rules does the team consider game rules that the manager layer must gate, and which are presentation?
 3. When a save is rejected, what does the developer need from a player's bug report to diagnose it?
 4. Is the order in which managers are constructed meant to be a contract? If so, where should that contract be written down and checked?

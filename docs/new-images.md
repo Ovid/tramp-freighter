@@ -466,7 +466,7 @@ The key **cannot** be worked out from what `OutcomePanel` receives today
 - `choiceMade` is the name of the button the player clicked, not the choice
   the game resolved. A pirate **`flee`** resolves as `evasive` (from the
   initial, combat and negotiation panels), and **`surrender`** resolves as
-  `accept_demand` (`game-coordinator.js`).
+  `accept_demand` (`chooseEncounterOption` in `managers/danger.js`).
 - Some outcomes share choice and success and differ only in `costs`. If the
   player can't pay, `accept_demand` either seizes a passenger
   (`costs.kidnappedPassengerId`) or damages a ship system
