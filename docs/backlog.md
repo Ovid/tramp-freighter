@@ -1258,3 +1258,28 @@ then sets `lastInterestDay = daysElapsed`, so a time skip longer than
 `INTEREST_PERIOD_DAYS` (30) drops the extra periods. This may be intended.
 
 Found during agentic-architecture review on 2026-12-06.
+
+## System Info opens on top of an open encounter
+
+During an encounter the HUD's "System Info" button still takes a real click,
+and `SystemPanel` renders beside the encounter panel (`src/App.jsx`, the
+`showSystemPanel &&` block next to the `VIEW_MODES.ENCOUNTER` panels, ~line
+587). The game refuses the jump ("Finish the encounter before jumping"), so
+nothing breaks, but two panels are open at once and the player can browse
+the map mid-encounter.
+
+Possible fix: disable the HUD's System Info (as Dock already is) while
+`viewMode === VIEW_MODES.ENCOUNTER`.
+
+Found during UAT of `ovid/architecture-review` on 2026-12-06.
+
+## Outcome says "All cargo lost" when the hold was already empty
+
+A hull breach (or a lost fight) with 0/50 cargo shows "Cargo: All cargo lost"
+on the Encounter Outcome panel. `formatResourceChange` in
+`src/features/danger/OutcomePanel.jsx` (~line 366) labels the percentage, not
+what was actually removed.
+
+Possible fix: skip the cargo line when the hold held nothing before the outcome.
+
+Found during UAT of `ovid/architecture-review` on 2026-12-06.
