@@ -260,10 +260,11 @@ describe('Danger Edge Cases', () => {
       expect(outcome2).not.toHaveProperty('triggerPatrolCombat');
     });
 
-    it('unknown choice throws Error with descriptive message', () => {
-      expect(() => gsm.inspectionManager.resolveInspection('bluff')).toThrow(
-        'Unknown inspection choice: bluff'
-      );
+    it('unknown choice is refused with a descriptive reason', () => {
+      expect(gsm.inspectionManager.resolveInspection('bluff')).toEqual({
+        refused: true,
+        reason: '"bluff" is not a choice here',
+      });
     });
   });
 
@@ -337,13 +338,13 @@ describe('Danger Edge Cases', () => {
       expect(result.rewards.cargo.length).toBeGreaterThan(0);
     });
 
-    it('unknown choice throws Error', () => {
-      expect(() =>
+    it('unknown choice is refused', () => {
+      expect(
         gsm.distressManager.resolveDistressCallEncounter(
           mockDistressCall,
           'bargain'
         )
-      ).toThrow('Unknown distress call choice: bargain');
+      ).toEqual({ refused: true, reason: '"bargain" is not a choice here' });
     });
   });
 
