@@ -157,7 +157,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await triggerPirateEncounter();
 
     // Mock resolveCombatChoice to return a successful outcome
-    vi.spyOn(game, 'resolveCombatChoice').mockReturnValue({
+    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You drove off the pirates!',
       costs: { hull: 10 },
@@ -181,7 +181,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     });
 
     // resolveCombatChoice should have been called with 'return_fire'
-    expect(game.resolveCombatChoice).toHaveBeenCalledWith(
+    expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
       expect.any(Object),
       'return_fire'
     );
@@ -201,7 +201,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await triggerPirateEncounter();
 
     // Mock resolveCombatChoice for the flee-from-negotiation path
-    vi.spyOn(game, 'resolveCombatChoice').mockReturnValue({
+    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You broke off negotiations and escaped!',
       costs: { fuel: 15 },
@@ -225,7 +225,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     });
 
     // resolveCombatChoice should have been called with 'evasive' (mapped from 'flee')
-    expect(game.resolveCombatChoice).toHaveBeenCalledWith(
+    expect(game.combatManager.resolveCombatChoice).toHaveBeenCalledWith(
       expect.any(Object),
       'evasive'
     );
@@ -242,7 +242,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await triggerPirateEncounter();
 
     // Mock resolveNegotiation
-    vi.spyOn(game, 'resolveNegotiation').mockReturnValue({
+    vi.spyOn(game.negotiationManager, 'resolveNegotiation').mockReturnValue({
       success: true,
       description: 'The pirates accepted your counter-proposal.',
       costs: { cargoPercent: 10 },
@@ -268,7 +268,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     });
 
     // resolveNegotiation should have been called with 'counter_proposal'
-    expect(game.resolveNegotiation).toHaveBeenCalledWith(
+    expect(game.negotiationManager.resolveNegotiation).toHaveBeenCalledWith(
       expect.any(Object),
       'counter_proposal'
     );
@@ -285,7 +285,7 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await triggerPirateEncounter();
 
     // Mock resolveNegotiation to return escalation
-    vi.spyOn(game, 'resolveNegotiation').mockReturnValue({
+    vi.spyOn(game.negotiationManager, 'resolveNegotiation').mockReturnValue({
       escalate: true,
       success: false,
       description: 'The pirates are done talking!',
@@ -339,9 +339,11 @@ describe('Combat and Negotiation Resolution Paths', () => {
     await triggerPirateEncounter();
 
     // Mock resolveCombatChoice to throw an error
-    vi.spyOn(game, 'resolveCombatChoice').mockImplementation(() => {
-      throw new Error('Combat system failure');
-    });
+    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockImplementation(
+      () => {
+        throw new Error('Combat system failure');
+      }
+    );
 
     navigateToCombat();
 
