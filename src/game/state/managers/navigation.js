@@ -198,11 +198,20 @@ export class NavigationManager extends BaseManager {
    * The first dock after a jump is an arrival, which runs the per-arrival
    * charges and perks; a redock is not.
    *
-   * @returns {{success: boolean, arrival: Arrival|null}} arrival is null
-   *   unless this dock is the first since a jump
+   * @returns {{success: boolean, reason?: string, arrival: Arrival|null}}
+   *   arrival is null unless this dock is the first since a jump
    * @throws {Error} If called before game initialization or system not found
    */
   dock() {
+    // The station view hides the encounter panel, leaving nothing on screen
+    // to finish the encounter that blocks every jump
+    if (this.capabilities.hasOpenEncounter()) {
+      return {
+        success: false,
+        reason: 'Finish the encounter before docking',
+        arrival: null,
+      };
+    }
     const { currentSystem: currentSystemId } = this.capabilities.getOwnState();
     const currentSystem = this.capabilities.starData.find(
       (s) => s.id === currentSystemId

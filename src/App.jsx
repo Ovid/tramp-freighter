@@ -324,7 +324,8 @@ export default function App({ devMode = false }) {
       setActivePanel(null);
     } else {
       // If in orbit mode, go to station
-      const { arrival } = game.dock();
+      const { success, arrival } = game.dock();
+      if (!success) return;
       const notices = describeArrival(arrival);
       if (showInfo && notices.fee) showInfo(notices.fee);
       if (showInfo && notices.gift) {
