@@ -58,6 +58,8 @@ export function useEncounterOrchestration(game, notificationCtx) {
 
   const reveal = useCallback(() => {
     revealPendingRef.current = false;
+    // The last outcome can still be up: the player may jump or dock from it
+    setOutcomeScreen(null);
     setCombatContext(null);
     setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
   }, []);
