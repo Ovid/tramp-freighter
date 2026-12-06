@@ -85,4 +85,17 @@ Fix, red/green one test at a time:
 - After a reload, the panel comes back, escalated and combat phases included
 - Mechanical failure has no close button
 
-Commits: one safety-net commit, then one fix commit covering F-1 and F-4, with the report's status fields, the `docs/backlog.md` entry ("Reloading the page escapes an open encounter") marked done, and `DEVELOPMENT.md` updated if it describes the encounter flow. `make all` and the full suite pass after every step.
+Commits: one safety-net commit, then one fix commit covering F-1 and F-4, with the `docs/backlog.md` entry ("Reloading the page escapes an open encounter") marked done and `DEVELOPMENT.md` updated if it describes the encounter flow. `make all` and the full suite pass after every step.
+
+## 5. Mark the flaws resolved in the report
+
+In `paad/architecture-reviews/2026-12-06-tramp-freighter-architecture-report.md`, as part of the fix commit:
+
+1. Add to both the F-1 and F-4 entries:
+   - **Status:** Fixed
+   - **Status reason:** one line on what changed. For F-1: the open encounter and its phase live in DangerManager and the save, resolvers are reachable only through `chooseEncounterOption`, and Continue restores into the encounter. For F-4: the routing moved into `chooseEncounterOption`, and `resolvePirateEncounter` was deleted.
+   - **Status date:** `YYYY-MM-DD HH:MM UTC`
+   - **Status commit:** filled after the commit exists, with `git commit --amend`.
+2. Hotspots (item 1, about line 616): note that the encounter state and routing no longer live in the hook. The narrative-choice commit (F-6) remains.
+3. Next Questions (item 1, about line 622): record the answer to "what a reload in the middle of an encounter shows the player". The player returns to the screen they left, with no toast (Decision 1 and 6).
+4. Check the rest of the report for any other flaw this change affects, and update it the same way.
