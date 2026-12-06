@@ -34,6 +34,8 @@ The watchdog decision was checked with `/rethink`. The record is in `paad/logs/r
   - Move `autoRotationPrefRef` and `reducedMotionRef` to `useLayoutEffect` too, so every ref the scene reads follows the rule in section 4.
   - Test: rerender with a new `onSystemSelected`, click a star, and assert the new callback fired.
 - **useEncounterOrchestration.** `handleEncounterTriggered` becomes `useCallback(..., [])` and calls `setViewModeRef.current?.(...)` directly. Remove both `exhaustive-deps` suppressions (`:296`, `:318`). Behaviour stays the same; the lint rule is the guard.
+  - Removing them exposed `react-hooks/set-state-in-effect` on the encounter-event effect. An `exhaustive-deps` suppression makes the React Compiler skip the whole hook, which hides every compiler-based rule. That effect copied `useGameEvent`'s value into state, so the hook now subscribes to `ENCOUNTER_TRIGGERED` itself and App no longer passes the event in (rethink log, 2026-12-06).
+  - An encounter announced while another is showing still waits until that one closes. Every way an encounter ends now goes through one function, which also clears the combat context when a failed resolution abandons an encounter.
 - **useNotification.** `useEffect(() => clearNotifications, [clearNotifications])` clears pending timers on unmount.
   - Test: show a notification, unmount, and assert `vi.getTimerCount() === 0`. Asserting "nothing throws" can't fail: React 18 ignores a `setState` after unmount.
 - **clearSave.** Delete `SaveLoadManager.clearSave` and `GameCoordinator.clearSave`; they have no callers outside their coverage test (`tests/unit/manager-coverage-gaps.test.js:94`). Keep the storage-level `clearSave` in `src/game/state/save-load.js`, which tests use for setup.

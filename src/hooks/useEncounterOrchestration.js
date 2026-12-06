@@ -26,14 +26,9 @@ const ENCOUNTER_FAILED_MESSAGE =
  *
  * @param {GameCoordinator} game
  * @param {ReturnType<typeof import('@hooks/useNotification').useNotification>|null} notificationCtx
- * @param {EncounterData|null} encounterEvent - Latest encounter event from useGameEvent
  * @returns Encounter state, handlers, and jump coordination
  */
-export function useEncounterOrchestration(
-  game,
-  notificationCtx,
-  encounterEvent
-) {
+export function useEncounterOrchestration(game, notificationCtx) {
   const [currentEncounter, setCurrentEncounter] = useState(
     /** @type {EncounterData|null} */ (null)
   );
@@ -45,9 +40,11 @@ export function useEncounterOrchestration(
     /** @type {CombatContext|null} */ (null)
   );
 
-  const lastHandledEncounter = useRef(/** @type {EncounterData|null} */ (null));
   const jumpInProgressRef = useRef(false);
   const pendingEncounterRef = useRef(/** @type {EncounterData|null} */ (null));
+  // The game's encounter callback can't see current state, so it reads these
+  const encounterShowingRef = useRef(false);
+  const heldEncounterRef = useRef(/** @type {EncounterData|null} */ (null));
 
   // App.jsx registers its setViewMode via this ref so the hook can
   // request ENCOUNTER/ORBIT transitions without owning viewMode state.
@@ -75,11 +72,42 @@ export function useEncounterOrchestration(
     []
   );
 
-  /** @param {EncounterData} encounterData */
-  const handleEncounterTriggered = (encounterData) => {
-    setCurrentEncounter(encounterData);
+  const handleEncounterTriggered = useCallback(
+    /** @param {EncounterData} encounterData */
+    (encounterData) => {
+      encounterShowingRef.current = true;
+      setCurrentEncounter(encounterData);
+      setEncounterPhase('initial');
+      setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
+    },
+    []
+  );
+
+  // An encounter that arrives while another is showing waits for it to close
+  const receiveEncounter = useCallback(
+    /** @param {EncounterData} encounterData */
+    (encounterData) => {
+      if (encounterShowingRef.current) {
+        heldEncounterRef.current = encounterData;
+      } else if (jumpInProgressRef.current) {
+        pendingEncounterRef.current = encounterData;
+      } else {
+        handleEncounterTriggered(encounterData);
+      }
+    },
+    [handleEncounterTriggered]
+  );
+
+  const endEncounter = () => {
+    encounterShowingRef.current = false;
+    setCurrentEncounter(null);
+    setEncounterOutcome(null);
     setEncounterPhase('initial');
-    setViewMode(VIEW_MODES.ENCOUNTER);
+    setCombatContext(null);
+    setViewMode(VIEW_MODES.ORBIT);
+    const held = heldEncounterRef.current;
+    heldEncounterRef.current = null;
+    if (held) receiveEncounter(held);
   };
 
   /** @param {Parameters<GameCoordinator['applyEncounterOutcome']>[0]} outcome */
@@ -99,10 +127,7 @@ export function useEncounterOrchestration(
    */
   const abandonEncounter = (logLabel, error) => {
     console.error(logLabel, error);
-    setCurrentEncounter(null);
-    setEncounterOutcome(null);
-    setEncounterPhase('initial');
-    setViewMode(VIEW_MODES.ORBIT);
+    endEncounter();
     notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
   };
 
@@ -232,12 +257,7 @@ export function useEncounterOrchestration(
     }
   };
 
-  const handleEncounterClose = () => {
-    setCurrentEncounter(null);
-    setEncounterPhase('initial');
-    setCombatContext(null);
-    setViewMode(VIEW_MODES.ORBIT);
-  };
+  const handleEncounterClose = endEncounter;
 
   const handleOutcomeContinue = () => {
     if (
@@ -254,11 +274,7 @@ export function useEncounterOrchestration(
       setCombatContext({ escalated: true });
       return;
     }
-    setCurrentEncounter(null);
-    setEncounterOutcome(null);
-    setEncounterPhase('initial');
-    setCombatContext(null);
-    setViewMode(VIEW_MODES.ORBIT);
+    endEncounter();
   };
 
   // Jump coordination (encounter-related only)
@@ -275,26 +291,12 @@ export function useEncounterOrchestration(
     }
   };
 
-  // Listen for encounter events (only process each event once)
-  // During jump animations, buffer the encounter and wait for the near-end signal
   useEffect(() => {
-    if (
-      encounterEvent &&
-      !currentEncounter &&
-      encounterEvent !== lastHandledEncounter.current
-    ) {
-      lastHandledEncounter.current = encounterEvent;
-      if (jumpInProgressRef.current) {
-        // Buffer encounter — will be shown when animation nears completion
-        pendingEncounterRef.current = encounterEvent;
-      } else {
-        handleEncounterTriggered(encounterEvent);
-      }
-    }
-    // handleEncounterTriggered is stable within each render; the effect only
-    // needs to re-run when the event or current encounter changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [encounterEvent, currentEncounter]);
+    if (!game) return;
+    game.subscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, receiveEncounter);
+    return () =>
+      game.unsubscribe(EVENT_NAMES.ENCOUNTER_TRIGGERED, receiveEncounter);
+  }, [game, receiveEncounter]);
 
   // Reveal buffered encounter when jump animation nears completion
   useEffect(() => {
@@ -313,10 +315,7 @@ export function useEncounterOrchestration(
         EVENT_NAMES.JUMP_ANIMATION_NEAR_END,
         handleAnimationNearEnd
       );
-    // handleEncounterTriggered is defined in the hook body and only sets state;
-    // adding it would cause unnecessary resubscriptions on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game]);
+  }, [game, handleEncounterTriggered]);
 
   return {
     // State

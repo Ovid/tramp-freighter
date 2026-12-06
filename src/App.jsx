@@ -66,7 +66,6 @@ export default function App({ devMode = false }) {
   const { isMobile } = useMobileLayout();
   const notificationCtx = useNotificationContext();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const encounterEvent = useGameEvent(EVENT_NAMES.ENCOUNTER_TRIGGERED);
   const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
@@ -82,7 +81,7 @@ export default function App({ devMode = false }) {
     handleJumpStart: encounterJumpStart,
     handleJumpComplete: encounterJumpComplete,
     registerSetViewMode,
-  } = useEncounterOrchestration(game, notificationCtx, encounterEvent);
+  } = useEncounterOrchestration(game, notificationCtx);
 
   const starmapRef = useRef(
     /** @type {{selectStarById: (systemId: number) => void, deselectStar: () => void}|null} */ (

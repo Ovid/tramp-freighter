@@ -8,7 +8,8 @@ import { EVENT_NAMES } from '@game/constants.js';
  * string cannot silently drop it from the map.
  *
  * @typedef {Record<typeof EVENT_NAMES.ACHIEVEMENT_UNLOCKED, import('@game/state/game-state').AchievementUnlockedEvent>
- *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>} EventPayloads
+ *   & Record<typeof EVENT_NAMES.DOCKED, import('@game/state/game-state').DockedEvent>
+ *   & Record<typeof EVENT_NAMES.ENCOUNTER_TRIGGERED, import('@game/state/game-state').EncounterData>} EventPayloads
  */
 
 /**

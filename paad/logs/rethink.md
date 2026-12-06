@@ -969,3 +969,14 @@ the brief unchecked, and it was wrong in three more places.
 - When a test stubs a dependency to throw, grep the error/cleanup path for the same dependency. A cleanup that calls the broken thing again turns "settles" into "rejects".
 - Before recommending a replacement test, run it red and green. Don't stop at showing the original test is wrong.
 - Before naming a symptom ("indicator stays visible"), trace when that state is set in the failing phase. Visibility tied to one phase can't leak from an earlier phase.
+
+## 2026-12-06: timers plan Task 9, is react-hooks/set-state-in-effect right, and suppress it or subscribe directly?
+
+**Verdict:** Premise false, plus Wrong reason, plus Lucky. The recommendation was to suppress `set-state-in-effect` on the encounter-event effect in `useEncounterOrchestration.js` and put "subscribe directly" on the backlog. It rested on subscribing directly being a big change: the hook's signature, about 20 tests, and a behaviour that holds a second encounter until the first closes. That is false. App is the only production caller. Only 3 tests feed an encounter in, and the mock can already emit (`use-encounter-orchestration.test.jsx:412`, `:437`, `:444`). A variant that subscribes directly lints clean. The hold-for-later behaviour is untested. In real play only one danger event fires per completed jump, so as far as checked only the dev admin panel can reach it. The explanation for why the error appeared was also wrong. It was not the `useCallback`. eslint-plugin-react-hooks 7.0.1 runs `set-state-in-effect` inside the React Compiler, and the compiler skips every function that contains an `eslint-disable` for `react-hooks/exhaustive-deps` or `rules-of-hooks` (`DEFAULT_ESLINT_SUPPRESSIONS`, `eslint-plugin-react-hooks.development.js:53341`; bail-out at ~53540). So removing the suppressions exposed the error. The rule being right (it flags a store value copied into state by an effect, costing an extra render and commit per encounter) was only checked afterwards.
+
+**Guidance for future sessions:**
+
+- An `eslint-disable` for `react-hooks/exhaustive-deps` or `rules-of-hooks` silently turns off every React Compiler lint rule (set-state-in-effect, refs-in-render, purity, ...) for the whole enclosing component or hook, not just that line. Treat each such suppression as hiding unknown errors. When removing one, expect new errors from other rules.
+- Before calling an alternative "big", count the callers and tests that actually exercise the changed contract. A test that passes the default `null` costs nothing to update.
+- Before explaining why a lint error appeared, lint the before version and a variant that changes only one thing. Here, stripping just the disable comments from HEAD reproduced the error.
+- A behaviour nobody tests that only a dev tool can reach is not, by itself, a reason to keep a pattern. Check whether real play reaches it before weighing it.
