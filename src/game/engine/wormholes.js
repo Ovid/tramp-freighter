@@ -167,10 +167,14 @@ export function updateConnectionColors(game) {
 
     const otherId =
       conn.systemId1 === currentSystemId ? conn.systemId2 : conn.systemId1;
-    const { fuelCost, valid } = game.previewJump(otherId);
-    const colorState = valid
-      ? determineConnectionColor(currentFuel, fuelCost)
-      : 'insufficient';
+    const { fuelCost, valid, code } = game.previewJump(otherId);
+    // An open encounter blocks every jump only until it closes, and closing
+    // it doesn't recolour the lanes; previewJump sets this code only on a
+    // jump that is otherwise valid
+    const colorState =
+      valid || code === 'encounter_open'
+        ? determineConnectionColor(currentFuel, fuelCost)
+        : 'insufficient';
     conn.line.material.color.setHex(VISUAL_CONFIG.connectionColors[colorState]);
     conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.active;
   });

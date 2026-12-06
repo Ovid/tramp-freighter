@@ -4,6 +4,7 @@ import {
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
+  PIRATE_PHASE_CHOICES,
   SAVE_FORMAT_VERSION,
   SAVE_V6_CREDIT_MULTIPLIER,
   SHIP_CONFIG,
@@ -46,6 +47,37 @@ const isOrphanedMissionGood = (stack) =>
 
 // Quest rewards live outside the shop list but are still real installed upgrades.
 const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
+
+const ENCOUNTER_TYPES = [
+  'pirate',
+  'inspection',
+  'mechanical_failure',
+  'distress_call',
+];
+// Only a pirate leaves 'initial', so its phases are every phase there is
+const ENCOUNTER_PHASES = Object.keys(PIRATE_PHASE_CHOICES);
+
+/**
+ * Shape only. Per-type field checks belong to the save-validation work (S:F-1).
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isValidOpenEncounter(value) {
+  if (value === null) return true;
+  if (typeof value !== 'object') return false;
+  const open = /** @type {Record<string, unknown>} */ (value);
+  const data = /** @type {Record<string, unknown>|null} */ (open.encounter);
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    ENCOUNTER_TYPES.includes(/** @type {string} */ (data.type)) &&
+    typeof data.encounter === 'object' &&
+    data.encounter !== null &&
+    ENCOUNTER_PHASES.includes(/** @type {string} */ (open.phase)) &&
+    typeof open.escalated === 'boolean'
+  );
+}
 
 /**
  * Validate and filter ship configuration IDs (quirks or upgrades).
@@ -487,6 +519,14 @@ export function validateStateStructure(state) {
         return false;
       }
     }
+  }
+
+  // Optional: saves from before open encounters were saved lack it
+  if (
+    state.world.openEncounter !== undefined &&
+    !isValidOpenEncounter(state.world.openEncounter)
+  ) {
+    return false;
   }
 
   // priceKnowledge and activeEvents are optional - will be initialized if missing
@@ -937,6 +977,10 @@ export function addStateDefaults(state, systemData) {
     ...createDefaultDangerFlags(),
     ...state.world.dangerFlags,
   };
+  // Saves from before open encounters were saved had none open
+  if (state.world.openEncounter === undefined) {
+    state.world.openEncounter = null;
+  }
 
   // Merging fills any mission field added after the save was written, so
   // readers never need their own missing-field guards.

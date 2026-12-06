@@ -59,19 +59,18 @@ describe('InspectionManager', () => {
   });
 
   describe('resolveInspection', () => {
-    it('throws Error for unknown choice', () => {
-      const state = gsm.state;
-
-      expect(() => gsm.resolveInspection('beg', state)).toThrow(
-        'Unknown inspection choice: beg'
-      );
+    it('refuses an unknown choice', () => {
+      expect(gsm.inspectionManager.resolveInspection('beg')).toEqual({
+        refused: true,
+        reason: '"beg" is not a choice here',
+      });
     });
 
     it('increments inspectionsPassed for cooperate', () => {
       const state = gsm.state;
       const before = state.world.dangerFlags.inspectionsPassed;
 
-      gsm.resolveInspection('cooperate', state);
+      gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(state.world.dangerFlags.inspectionsPassed).toBe(before + 1);
     });
@@ -80,7 +79,7 @@ describe('InspectionManager', () => {
       const state = gsm.state;
       const before = state.world.dangerFlags.inspectionsBribed;
 
-      gsm.resolveInspection('bribe', state);
+      gsm.inspectionManager.resolveInspection('bribe');
 
       expect(state.world.dangerFlags.inspectionsBribed).toBe(before + 1);
     });
@@ -89,7 +88,7 @@ describe('InspectionManager', () => {
       const state = gsm.state;
       const before = state.world.dangerFlags.inspectionsFled;
 
-      gsm.resolveInspection('flee', state);
+      gsm.inspectionManager.resolveInspection('flee');
 
       expect(state.world.dangerFlags.inspectionsFled).toBe(before + 1);
     });
@@ -101,7 +100,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.success).toBe(true);
     });
@@ -112,7 +111,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.success).toBe(false);
     });
@@ -123,7 +122,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'water', qty: 5, buyPrice: 50 }];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.credits).toBe(0);
       expect(outcome.costs.restrictedGoodsConfiscated).toBeUndefined();
@@ -137,7 +136,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'electronics', qty: 2, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.credits).toBe(
         INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
@@ -149,7 +148,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.restrictedGoodsConfiscated).toBe(true);
     });
@@ -159,7 +158,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.rewards.factionRep.authorities).toBe(
         INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN
@@ -171,7 +170,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [{ good: 'electronics', qty: 1, buyPrice: 100 }];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       const expectedRep =
         INSPECTION_CONFIG.COOPERATE.AUTHORITY_REP_GAIN +
@@ -188,7 +187,7 @@ describe('InspectionManager', () => {
       // discoveryChance = 0.1 * 2.0 = 0.2
       state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.hiddenCargoConfiscated).toBe(true);
       expect(outcome.costs.credits).toBe(
@@ -211,7 +210,7 @@ describe('InspectionManager', () => {
       // Sol's core multiplier makes the discovery chance 0.2
       state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.hiddenCargoConfiscated).toBe(true);
       expect(outcome.rewards.factionRep.authorities).toBe(
@@ -230,7 +229,7 @@ describe('InspectionManager', () => {
       // discoveryChance = 0.1 * 2.0 = 0.2
       state.player.daysElapsed = findDayForRng(0, (rng) => rng >= 0.2);
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.hiddenCargoConfiscated).toBeUndefined();
       expect(outcome.costs.credits).toBe(0);
@@ -241,7 +240,7 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.hiddenCargoConfiscated).toBeUndefined();
     });
@@ -254,7 +253,7 @@ describe('InspectionManager', () => {
       // Find a daysElapsed where hidden cargo is discovered at Sol (core, multiplier 2.0)
       state.player.daysElapsed = findDayForRng(0, (rng) => rng < 0.2);
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       const expectedFine =
         INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE +
@@ -277,7 +276,7 @@ describe('InspectionManager', () => {
         0,
         (rng) => rng >= 0.15 && rng < 0.2
       );
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       // With core multiplier (2.0): discoveryChance = 0.2, rng < 0.2 => discovered
       // With safe multiplier (1.5): discoveryChance = 0.15, rng >= 0.15 => not discovered
@@ -293,7 +292,7 @@ describe('InspectionManager', () => {
       // Find daysElapsed where hidden cargo is discovered at system 1
       state.player.daysElapsed = findDayForRng(1, (rng) => rng < 0.2);
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       expect(outcome.costs.hiddenCargoConfiscated).toBe(true);
     });
@@ -308,7 +307,7 @@ describe('InspectionManager', () => {
         (rng) => rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.success).toBe(true);
     });
@@ -321,7 +320,7 @@ describe('InspectionManager', () => {
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.success).toBe(false);
     });
@@ -334,7 +333,7 @@ describe('InspectionManager', () => {
         (rng) => rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.costs.credits).toBe(INSPECTION_CONFIG.BRIBE.COST);
     });
@@ -347,7 +346,7 @@ describe('InspectionManager', () => {
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       const expectedTotal =
         INSPECTION_CONFIG.BRIBE.COST +
@@ -363,7 +362,7 @@ describe('InspectionManager', () => {
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.costs.isFine).toBe(true);
     });
@@ -376,7 +375,7 @@ describe('InspectionManager', () => {
         (rng) => rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.costs.isFine).toBeUndefined();
     });
@@ -392,7 +391,7 @@ describe('InspectionManager', () => {
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.success).toBe(false);
       expect(outcome.costs.restrictedGoodsConfiscated).toBe(true);
@@ -417,7 +416,7 @@ describe('InspectionManager', () => {
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
 
-      const outcome = gsm.resolveInspection('bribe', state);
+      const outcome = gsm.inspectionManager.resolveInspection('bribe');
 
       expect(outcome.description).not.toMatch(/approvingly/);
     });
@@ -430,7 +429,7 @@ describe('InspectionManager', () => {
         state.player.currentSystem,
         (rng) => rng < INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
-      const successOutcome = gsm.resolveInspection('bribe', state);
+      const successOutcome = gsm.inspectionManager.resolveInspection('bribe');
       expect(successOutcome.rewards.factionRep.authorities).toBe(
         INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY
       );
@@ -440,7 +439,7 @@ describe('InspectionManager', () => {
         state.player.currentSystem,
         (rng) => rng >= INSPECTION_CONFIG.BRIBE.BASE_CHANCE
       );
-      const failOutcome = gsm.resolveInspection('bribe', state);
+      const failOutcome = gsm.inspectionManager.resolveInspection('bribe');
       expect(failOutcome.rewards.factionRep.authorities).toBe(
         INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY
       );
@@ -449,17 +448,13 @@ describe('InspectionManager', () => {
 
   describe('flee', () => {
     it('returns success: true, since fleeing always gets away', () => {
-      const state = gsm.state;
-
-      const outcome = gsm.resolveInspection('flee', state);
+      const outcome = gsm.inspectionManager.resolveInspection('flee');
 
       expect(outcome.success).toBe(true);
     });
 
     it('applies fuel and hull costs for emergency burn', () => {
-      const state = gsm.state;
-
-      const outcome = gsm.resolveInspection('flee', state);
+      const outcome = gsm.inspectionManager.resolveInspection('flee');
 
       expect(outcome.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
@@ -467,9 +462,7 @@ describe('InspectionManager', () => {
     });
 
     it('applies authority rep penalty of -15', () => {
-      const state = gsm.state;
-
-      const outcome = gsm.resolveInspection('flee', state);
+      const outcome = gsm.inspectionManager.resolveInspection('flee');
 
       expect(outcome.rewards.factionRep.authorities).toBe(
         INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY

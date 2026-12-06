@@ -38,13 +38,8 @@ import styles from './DistressCallPanel.module.css';
  * @param {Object} props
  * @param {import('@game/state/game-state').DistressCall} props.distressCall - The distress call encounter object
  * @param {Callback} props.onChoice - Callback when player makes a moral choice
- * @param {Callback} props.onClose - Callback to close the panel
  */
-export function DistressCallPanel({
-  distressCall,
-  onChoice,
-  onClose: _onClose,
-}) {
+export function DistressCallPanel({ distressCall, onChoice }) {
   // Subscribe to relevant game events for moral choice context
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const { lifeSupport } =

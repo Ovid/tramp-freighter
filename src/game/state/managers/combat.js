@@ -35,11 +35,6 @@ import { BaseManager } from './base-manager.js';
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').CombatCapabilities>} */
 export class CombatManager extends BaseManager {
-  /** @type {string|undefined} */
-  _rollSeed;
-  /** @type {SeededRandom|undefined} */
-  _roller;
-
   /**
    * Returns whether the player can take `choice`, and why not. A dump that
    * jettisons nothing would be a guaranteed escape that costs only fuel.
@@ -63,11 +58,13 @@ export class CombatManager extends BaseManager {
    *
    * @param {PirateEncounter} encounter
    * @param {string} choice - Combat choice ('evasive', 'return_fire', 'dump_cargo', 'distress_call')
+   * @param {import('@game/state/game-state').EncounterPhase} [phase] - The
+   *   phase the choice is made in, which picks its rolls
    * @returns {ResolvedOutcome | import('@game/state/game-state').RefusedOutcome}
    *   The outcome, or { refused: true, reason } when the check refuses
    *   `choice`, with nothing changed
    */
-  resolveCombatChoice(encounter, choice) {
+  resolveCombatChoice(encounter, choice, phase = 'combat') {
     const validation = this.validateCombatChoice(choice);
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
@@ -77,10 +74,22 @@ export class CombatManager extends BaseManager {
     }
     const stateView = this._buildStateView();
 
-    const rng = this._nextRoll();
+    // Day and system don't change within an encounter, so the phase keeps
+    // a failed flee's roll from coming back for the next choice. It is
+    // saved, so a reload rolls the same. This holds while each phase rolls
+    // at most once per encounter: a failed flee leaves the initial phase,
+    // and every other roll ends the encounter.
+    const rolls = new SeededRandom(
+      buildEncounterSeed(
+        this.capabilities.getDaysElapsed(),
+        this.capabilities.getCurrentSystem(),
+        `combat_${phase}`
+      )
+    );
+    const rng = rolls.next();
     // The lucky_ship rescue only runs after `rng` failed, so reusing it could
     // never pass the rescue's much lower threshold.
-    const luckRoll = this._nextRoll();
+    const luckRoll = rolls.next();
 
     /** @type {ResolvedOutcome} */
     let result;
@@ -164,25 +173,6 @@ export class CombatManager extends BaseManager {
       },
       distressCall: { failure: hull(DISTRESS_CALL.FAILURE_HULL_DAMAGE) },
     };
-  }
-
-  /**
-   * Next random number for this day and system. Nothing between two choices
-   * in one encounter changes the day or system, so a fresh generator per
-   * call would hand every choice the same number. Keeping the generator and
-   * advancing it gives each roll its own number while staying reproducible.
-   */
-  _nextRoll() {
-    const seed = buildEncounterSeed(
-      this.capabilities.getDaysElapsed(),
-      this.capabilities.getCurrentSystem(),
-      'combat'
-    );
-    if (!this._roller || this._rollSeed !== seed) {
-      this._rollSeed = seed;
-      this._roller = new SeededRandom(seed);
-    }
-    return this._roller.next();
   }
 
   _buildStateView() {

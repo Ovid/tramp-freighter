@@ -1,0 +1,651 @@
+# Architecture Report — tramp-freighter
+
+* **Date:** 2026-12-06
+* **Model:** Claude Opus 5.5 (claude-opus-5-5)
+* **PAAD version:** 2.1.0
+* **Commit:** 3992ba17fc7cde5589ed53c9606e7e7f51f47698
+* **Languages:** JavaScript (ES modules) + JSDoc checked by tsc (strict), React 18, Three.js 0.150, Vite 5; Vitest + Testing Library + fast-check
+* **Key directories:** `src/game/state/` (coordinator, capabilities, ~25 managers, save validation), `src/game/` (static systems, constants, data, engine, utils), `src/hooks/` (bridge hooks), `src/features/` (panels + pure utils), `src/context/`, `src/components/`, `tests/` (unit, property, integration)
+* **Scope:** full repository
+
+## Repo Overview
+
+Tramp Freighter Blues is a single-player space-trading survival game that runs entirely in the browser. It has no backend, and saves go to one `localStorage` key.
+
+Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 test files.
+
+**The coordinator.** `GameCoordinator` (`src/game/state/game-coordinator.js`, 2,354 lines) is both the composition root and the facade. It builds the domain managers and gives each one a hand-made capabilities object. Every getter in that object returns a read-only view.
+
+**The layers.** The older `src/game/game-*.js` modules are now stateless calculators that only managers call. React reaches the game through `useGameEvent` and action hooks. `App.jsx` switches between view modes.
+
+**Changes since the last review.** About 1,055 commits have landed since the previous report (2026-11-27, commit 8c4a8a1a). Most of the findings below are Low and structural. F-1 is High: the game layer does not own an open encounter, so a reload escapes it (since fixed, with F-4). F-2 and F-3 are Medium.
+
+## Strengths
+
+### [S-1] Clean dependency graph: no import cycles, and the game core never imports the UI
+- **Category:** S4 Dependency direction is stable / S5 Dependency management hygiene
+- **Impact:** High
+- **Explanation:**
+  - A Tarjan SCC pass over the alias-resolved import graph found no cycles.
+  - Nothing under `src/game` imports `@features`, `@components`, `@hooks`, `@context` or `App.jsx`.
+  - The files the most modules depend on are stable leaves.
+- **Evidence:** the graph script, re-run by the verifier, printed no SCC lines and no UPWARD lines. Fan-in: `src/game/constants.js` 132, `string-utils.js` 45, `GameContext.jsx` 41, `useGameEvent.js` 38, `base-manager.js` 24.
+- **Found by:** Coupling & Dependencies
+
+### [S-2] Slice ownership is enforced at runtime, not just documented
+- **Category:** S1 Clear modular boundaries / S3 Loose coupling
+- **Impact:** High
+- **Explanation:**
+  - Every `get*` capability except `getOwnState` returns a `readOnlyView`, which throws on a write at any depth.
+  - So a manager cannot write another manager's slice.
+  - The ship slice is split between ShipManager and StateManager.
+- **Evidence:**
+  - `src/game/state/managers/base-manager.js:12-24` (`readOnlyGetters`): "`/^get/.test(name) && name !== 'getOwnState' ? (...args) => readOnlyView(cap(...args))`"
+  - `src/game/state/read-only-view.js:9-29`
+  - `game-coordinator.js:204-207`: "`readOnlyKeys(this.requireState().ship, ['fuel', 'cargo'])`"
+  - The ownership table is at `capabilities.js:23-56`.
+- **Found by:** Structure & Boundaries, Coupling & Dependencies
+
+### [S-3] Versioned save restore that fails closed and rolls back
+- **Category:** S12 Resilience patterns / S6 Consistent API contracts
+- **Impact:** High
+- **Explanation:** `restoreState` runs these steps in order:
+  1. checks the version;
+  2. runs the migration chain, which throws if it does not end at `SAVE_FORMAT_VERSION`;
+  3. validates the structure;
+  4. checks that the current system exists;
+  5. fills defaults, including recomputing capacities from upgrades;
+  6. installs the new state.
+
+  If registration or emitting throws, it rolls back to the previous state.
+- **Evidence:**
+  - `src/game/state/state-validators.js:239-254` (`applyMigrations`): "`if (migrated.meta.version !== SAVE_FORMAT_VERSION) throw`"
+  - `game-coordinator.js:744-825` (`restoreState`), rollback at 804-819: "`this.state = previousState`"
+- **Found by:** Integration & Data, Security & Code Quality
+
+### [S-4] Persistence lifecycle: debounced writes, flush on hide, one writer across tabs, failures shown to the player
+- **Category:** S12 Resilience patterns / S7 Robust error handling
+- **Impact:** High
+- **Explanation:**
+  - Writes are debounced, and any pending write is flushed on `pagehide` and `visibilitychange`.
+  - A `storage` event from another tab suspends saving, so two tabs cannot overwrite each other.
+  - A failed write raises a SAVE_FAILED toast.
+  - The reason a load was rejected is kept, so the title screen does not offer Continue over an unreadable save.
+- **Evidence:**
+  - `src/persistence-lifecycle.js:40-59`: "`if (event.key === SAVE_KEY || event.key === null) game.suspendSaves()`"
+  - `src/game/state/managers/save-load.js:44-67, 118-139, 161-189`
+  - `src/App.jsx:153-154`
+- **Found by:** Integration & Data, Error Handling & Observability
+
+### [S-5] Critical paths are heavily tested, and the tests are deterministic
+- **Category:** S11 Testability & coverage
+- **Impact:** High
+- **Explanation:**
+  - Line coverage is 97.73% and branch coverage 92.97%.
+  - Combat, inspection, navigation and outcome are at 100%; trading 99.4%; debt 98.9%; save-load 98.6%.
+  - Migrations have their own test files.
+  - Lint bans `Math.random`, `allowOnly: false` is set, and `tests/` contains no `.only`, `.skip` or `.todo`.
+- **Evidence:**
+  - `vitest.config.js:15` `allowOnly: false`
+  - Migration test files include `tests/unit/migration-registry.test.js`, `save-load-migration.test.js` and `restore-state.test.js`.
+  - The specialist ran coverage (`npx vitest --run --coverage`: 663 files, 6,159 tests passing). The verifier checked the coverage summary but did not re-run the suite.
+- **Found by:** Security & Code Quality
+
+### [S-6] One result contract, with previews and commits sharing validators
+- **Category:** S6 Consistent API contracts
+- **Impact:** Medium
+- **Explanation:**
+  - Manager operations return `{success, reason}` or `{valid, reason}`; there is no third error shape.
+  - The validator that backs a preview also backs its commit, so what the player is shown is what gets checked.
+- **Evidence:**
+  - `src/game` contains 85 `return { success:` and 58 `return { valid:`, and no `success: false, error` or `message` variants.
+  - Paired calls: `previewJump`→`executeJump`, `validateBuy`→`buyGood`, `validateAcceptMission`→`acceptMission`.
+- **Found by:** Integration & Data
+
+### [S-7] Dialogue trees get a named, typed subset of the coordinator, checked at construction
+- **Category:** S3 Loose coupling / S14 Simple, pragmatic abstractions
+- **Impact:** Medium
+- **Explanation:**
+  - The dialogue code sees only the 36 methods named in `DIALOGUE_API`, typed as `Pick<GameCoordinator, ...>`.
+  - If a listed name is missing, the coordinator's constructor throws.
+- **Evidence:**
+  - `src/game/state/managers/dialogue.js:27-64`
+  - `game-coordinator.js:322-342`: "``throw new Error(`DIALOGUE_API names ${name}, which the game lacks`)``"
+- **Found by:** Coupling & Dependencies
+
+### [S-8] Errors reach the player as readable messages
+- **Category:** S7 Robust error handling / S8 Observability present
+- **Impact:** Medium
+- **Explanation:**
+  - Global `error` and `unhandledrejection` listeners emit UNEXPECTED_ERROR, subject to a cooldown.
+  - Promises driven by requestAnimationFrame reject when a frame throws, and the jump animation unlocks input in a `finally`.
+  - Encounter, jump and dialogue failures each show a readable message.
+- **Evidence:**
+  - `src/error-reporting.js:17-40`
+  - `src/game/engine/game-animation.js:453-456, 696-705`
+  - `src/hooks/useEncounterOrchestration.js:128-132` → `showError(ENCOUNTER_FAILED_MESSAGE)`
+  - `src/features/navigation/SystemPanel.jsx:164-176`
+- **Found by:** Error Handling & Observability
+
+### [S-9] Rewards cannot be claimed twice, jumps cannot re-enter, and one fault cannot fail a jump
+- **Category:** S12 Resilience patterns (in-process)
+- **Impact:** Medium
+- **Explanation:** these markers stop a reload or a repeated click from paying twice:
+  - arrival processing runs only while `pendingArrival` is set;
+  - quest stage rewards record `_rewardsClaimedStage`;
+  - interest and checkpoints record their day;
+  - gifts and tips are seeded by day and system.
+
+  Also:
+  - `executeJump` refuses a second jump while one is animating.
+  - Each event subscriber, and each step of `completeJump`, runs in isolation, so one fault cannot abort the others.
+- **Evidence:**
+  - `game-coordinator.js:1072-1094`: "`return {... alreadyJumping: true}`"
+  - `managers/quest-manager.js:116`; `managers/navigation.js:252`
+  - `managers/event-system.js:130-136` (per-subscriber try/catch); `managers/encounter-trigger.js:96-130` (`guarded`)
+- **Found by:** Integration & Data
+
+### [S-10] Typed event payloads and a single state-extraction map
+- **Category:** S6 Consistent API contracts
+- **Impact:** Medium
+- **Explanation:**
+  - `EVENT_STATE_MAP` gives `useGameEvent` its initial value, and the same map drives re-emission after a load.
+  - `useGameEvent` is built on `useSyncExternalStore`.
+  - tsc checks three payloads end to end. The rest are `unknown` at the bus.
+- **Evidence:** `src/game/state/event-state-map.js:16-80`; `managers/event-system.js:3-34` (`EventPayloads`); `src/hooks/useGameEvent.js:52-98`.
+- **Found by:** Integration & Data
+
+### [S-11] The UI mostly goes through hooks and the facade
+- **Category:** S3 Loose coupling
+- **Impact:** Medium
+- **Explanation:**
+  - Outside the dev panel, only five UI files call mutating coordinator methods directly: `App.jsx`, `NarrativeEventPanel`, `StarMapCanvas`, `CameraControls` and `PavonisRun`.
+  - Emitters send copies of their payloads.
+- **Evidence:** the coordinator calls in `App.jsx` (`updateShipName`, `setNarrativeFlag`, `resetNPCInteractions`), and `src/features/endgame/PavonisRun.jsx:51` `game.markDirty()`.
+- **Found by:** Coupling & Dependencies
+
+### [S-12] Dev tooling gated at build time; inputs sanitised in the manager; no network calls and no secrets
+- **Category:** S10 Security built-in
+- **Impact:** Medium
+- **Explanation:**
+  - The admin panel needs `import.meta.env.DEV`, and the shipped bundle contains none of its code.
+  - Ship names are sanitised in the manager, so every caller gets the check.
+  - `src/` contains no `innerHTML`, `dangerouslySetInnerHTML` or `eval`.
+  - Runtime dependencies are `react`, `react-dom` and `three` only.
+- **Evidence:** `src/game/utils/dev-mode.js:18`; `App.jsx:569, 582` "`import.meta.env.DEV && devMode`"; `managers/ship.js:235` → `sanitizeShipName`.
+- **Found by:** Security & Code Quality
+
+### [S-13] Lint enforces the rules for numeric constants and the wall clock
+- **Category:** S9 Configuration discipline
+- **Impact:** Medium
+- **Explanation:**
+  - `no-magic-numbers` and a declarator rule keep tuning values in `constants.js`.
+  - Game code reads the wall clock only through `now()`.
+  - Outside `constants.js`, the only numeric `const` is `TWO_PI`. The gaps are listed in F-18.
+- **Evidence:** `src/game/engine/interaction.js:7` "`const TWO_PI = 2 * Math.PI`"; `src/game/utils/clock.js`.
+- **Found by:** Error Handling & Observability
+
+### [S-14] Pragmatic structure: an injected instance, stateless calculators, and managers that state their invariants
+- **Category:** S14 Simple, pragmatic abstractions / S1 / S2 / S13
+- **Impact:** Low
+- **Explanation:**
+  - The coordinator is created once and provided through context; it is not a module global.
+  - The old `game-*.js` systems are pure and only managers import them.
+  - OutcomeManager documents its write order and the fact that it is not atomic.
+- **Evidence:** `src/main.jsx:25-29` "`new GameCoordinator(STAR_DATA, WORMHOLE_DATA, navigationSystem)`"; `managers/outcome.js:12-17`; no UI file imports `game-trading`, `game-events` or `mission-generator`.
+- **Found by:** Structure & Boundaries
+
+### [S-15] Narrow utility modules, a shared manager logging API, and import hygiene
+- **Category:** S2 High cohesion / S5 / S8
+- **Impact:** Low
+- **Explanation:**
+  - `src/game/utils/` is split into single-purpose modules.
+  - Managers log through `log`/`warn`/`error` helpers that add a `[ClassName]` prefix.
+  - Lint bans `../` imports, and knip passes clean.
+- **Evidence:** `managers/base-manager.js:56-76`; the `eslint.config.mjs` restricted-imports rule `'../*'`.
+- **Found by:** Structure & Boundaries, Error Handling & Observability, Coupling & Dependencies
+
+## Flaws/Risks
+
+### [F-1] An open encounter lives only in React state, so reloading the page escapes it at no cost
+- **Category:** 17 No clear ownership of data (also 25)
+- **Impact:** High (raised from Medium in pushback on 2026-12-06: reload-escape is to be prevented, not tolerated)
+- **Explanation:**
+  - The game layer keeps no record of an open encounter: `dispatch` only emits ENCOUNTER_TRIGGERED.
+  - The jump is committed and marked dirty before the encounter is shown.
+  - `restoreState` runs no encounter check.
+  - The resolvers accept any encounter at any time, so the only gate is the UI.
+- **Failure scenario:**
+  1. A pirate or customs encounter appears after a jump.
+  2. The player refreshes the page; `pagehide` flushes the arrival.
+  3. The player presses Continue and is in orbit at the destination with no encounter. They pay no cargo, credit or hull cost.
+- **Evidence:**
+  - `src/hooks/useEncounterOrchestration.js:32-47` (`useState(currentEncounter)`, `pendingEncounterRef`, `heldEncounterRef`)
+  - `managers/encounter-trigger.js:229-237`: "`if (data) this.capabilities.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, data)`"
+  - A grep of `src/game` for `activeEncounter|pendingEncounter|currentEncounter` finds nothing.
+  - Already in `docs/backlog.md:340-345`.
+- **Found by:** Integration & Data, Error Handling & Observability, Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** The open encounter and its phase live in DangerManager and the save (`world.openEncounter`); resolvers are reachable only through `chooseEncounterOption`; a jump is refused while one is open; Continue restores into the encounter.
+- **Status date:** 2026-12-06 11:43 UTC
+- **Status commit:** 5473d977
+
+### [F-2] "Clear Save and Restart" deletes a save that cannot have caused the failure, and the whole origin's localStorage with it
+- **Category:** 12 Hidden side effects
+- **Impact:** Medium
+- **Explanation:**
+  - Save data cannot reach the "Failed to Load Game" screen. `loadGame` catches every error and returns null with a load error, and boot then starts a fresh game. `persistence-lifecycle.js` catches its own storage read.
+  - So the screen appears only for a bug in the code, such as a `DIALOGUE_API` mismatch in the coordinator's constructor. Deleting the save cannot fix that.
+  - The button also calls `localStorage.clear()` rather than removing the game's own key.
+  - Scoping the delete to `clearSave()` would stop it destroying other apps' data, but the player would still lose a valid save. Decided in pushback on 2026-12-06: remove the button and keep Retry. `clearSave()` then stays dead (F-11) and can go too.
+- **Failure scenario:**
+  1. A build ships a bug that throws during `initializeGame`.
+  2. The player clicks "Clear Save and Restart" and confirms.
+  3. Their valid save is deleted, together with every other key on the origin. The reload hits the same bug.
+- **Evidence:**
+  - `src/main.jsx:81-86`: "`confirm('This will delete your saved game and start fresh. Continue?')`" → "`localStorage.clear();`"
+  - `src/main.jsx:26-48` (`initializeGame`); `managers/save-load.js:161-189` (`loadGame` try/catch returns null); `src/persistence-lifecycle.js:23-31`
+  - `src/game/state/save-load.js:88-91` `clearSave()` → `removeItem(SAVE_KEY)`; only tests call it
+  - `vite.config.js:7` (`VITE_BASE_PATH` allows a shared origin)
+  - In `docs/backlog.md` ("The load-failure screen clears the whole origin's storage"), updated with this decision.
+- **Found by:** Security & Code Quality
+
+### [F-3] A rejected save does not say which check failed
+- **Category:** 21 No observability plan
+- **Impact:** Medium
+- **Explanation:** `validateStateStructure` returns a bare `false` from 39 checks. Only a generic reason reaches the player and the console.
+- **Failure scenario:**
+  1. A save is corrupted, for example a non-number faction rep (NaN corruption has happened before; see issue #57).
+  2. The player sees "Save data failed structure validation" and Continue is hidden.
+  3. The production console shows the same line, so a developer cannot tell which check failed without the raw save.
+- **Evidence:**
+  - `src/game/state/state-validators.js:339-450`: "`if (typeof state.player.factions[faction] !== 'number') return false;`"
+  - `game-coordinator.js:791-799`: "`reason: 'Save data failed structure validation'`"
+  - `managers/save-load.js:179`
+- **Found by:** Error Handling & Observability
+
+### [F-4] Pirate choice routing is split between a hook and the coordinator, and the two disagree
+- **Category:** 25 Business logic in the UI (also 13)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - The hook owns the phase machine: fight and negotiate open panels, and flee resolves as `evasive`.
+  - The coordinator's `resolvePirateEncounter` maps 'fight' to an immediate `return_fire` and 'negotiate' to an immediate `counter_proposal`.
+  - No production caller, the dev panel included, reaches those branches. In production `resolveEncounter` sees only 'surrender' for pirates.
+- **Evidence:**
+  - `useEncounterOrchestration.js:177-188`: "`if (choice === 'fight') { setEncounterPhase('combat'); return; }`"
+  - `game-coordinator.js:2127-2144`: "`case 'fight': return this.resolveCombatChoice(encounter, 'return_fire')`"
+- **Found by:** Structure & Boundaries, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The routing moved into `chooseEncounterOption` (DangerManager), the one way a choice reaches the game, and `resolvePirateEncounter` was deleted along with the other facade resolvers.
+- **Status date:** 2026-12-06 11:43 UTC
+- **Status commit:** 5473d977
+
+### [F-5] The inspection rules are copied into a UI utility
+- **Category:** 25 Business logic in the UI (also 9)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - The restricted-goods rule exists three times and the hidden-cargo discovery formula twice.
+  - The verifier compared the copies with concrete inputs, including electronics at Sol, illegal mission cargo and the core-system multiplier. They agree today.
+- **Evidence:**
+  - `src/features/danger/inspectionUtils.js:29-51, 62-99`
+  - `managers/danger.js:262-289`
+  - `managers/inspection.js:124-149`
+  - `managers/trading.js:649-665`
+  - The util's JSDoc says it "Matches the backend logic in DangerManager.countRestrictedGoods()".
+  - Partly in `docs/backlog.md:615`.
+- **Found by:** Coupling & Dependencies, Error Handling & Observability
+
+### [F-6] Multi-step commits that are not atomic, including one run from a React component
+- **Category:** 26 Poor transactional boundaries (also 25)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - `NarrativeEventPanel.handleChoice` runs `applyEncounterOutcome`, then `setNarrativeFlag` for each flag, then `markEventFired`, `setEventCooldown` and `markDirty`. The coordinator has no "resolve narrative choice" method.
+  - The panel's own comment admits that clicking again after a throw re-applies the effects.
+  - The same ordering exists in three manager paths:
+    - `_completeSale` pays credits before removing the cargo;
+    - `claimStageRewards` applies rewards before recording the claim;
+    - `completeMission` splices the job before faction rep, which can throw.
+  - Only malformed content can throw today.
+- **Evidence:**
+  - `src/features/narrative/NarrativeEventPanel.jsx:42-101` (comment at 45-46)
+  - `managers/trading.js:324-335`
+  - `managers/quest-manager.js:113-116`
+  - `managers/mission.js:192-245`
+- **Found by:** Coupling & Dependencies, Integration & Data
+
+### [F-7] Persistence and handler order depend on implicit sequencing
+- **Category:** 27 Temporal coupling
+- **Impact:** Low, structural only
+- **Explanation:**
+  - EventEngineManager mutates the saved `narrativeEvents` slice through `markFired`, `markDocked`, `setCooldown` and `setFlag`, but it has no `markDirty` capability.
+  - So whether those writes are saved depends on what the caller does next. No current path loses a write.
+  - Quest docking logic runs before dock encounters only because QuestManager is constructed first. A comment is the only protection.
+- **Evidence:**
+  - `game-coordinator.js:518-522`, whose capabilities are only `getOwnState`, `getState` and `getDaysElapsed`
+  - `managers/event-engine.js:133-168`
+  - `game-coordinator.js:554`: "`// Built after QuestManager so quest docking logic runs before dock events.`"
+- **Found by:** Coupling & Dependencies
+
+### [F-8] The emergency patch advances time without the hold-back that outcomes use
+- **Category:** 27 Temporal coupling
+- **Impact:** Low, structural only
+- **Explanation:**
+  - When an outcome costs days, the time advance is wrapped in `beginJump`/`endJump` so that time narratives wait.
+  - The emergency patch's time advance is not wrapped, so a time narrative can fire while the Repair panel is open.
+  - No state is corrupted.
+- **Evidence:**
+  - `game-coordinator.js:585-594`: "`this.beginJump(); try { this.updateTime(...args) } finally { this.endJump() }`"
+  - Compare `:312`: "`advanceTime: (newDays) => this.eventsManager.updateTime(newDays)`"
+  - `managers/repair.js:316-319`
+- **Found by:** Coupling & Dependencies, Integration & Data
+
+### [F-9] Errors in event subscribers are logged but never reach the player notice
+- **Category:** 20 Weak error handling strategy
+- **Impact:** Low, structural only
+- **Explanation:**
+  - The bus catches each subscriber's error and only logs it to `console.error`; `guarded()` returns null in the same way.
+  - Gameplay logic runs as subscribers: quest `onDock`/`onJump` and the encounter triggers.
+  - So a fault there never raises UNEXPECTED_ERROR. No real throw path was found. This is the flip side of S-9.
+- **Evidence:**
+  - `managers/event-system.js:130-136`: "``catch (error) { console.error(`Error in ${eventType} subscriber:`, error); }``"
+  - `managers/encounter-trigger.js:142-149`
+  - `managers/quest-manager.js:22-29`
+- **Found by:** Error Handling & Observability
+
+### [F-10] Load-time repairs are logged only in dev builds
+- **Category:** 21 No observability plan
+- **Impact:** Low, structural only
+- **Explanation:**
+  - These repairs are made silently in production:
+    - unknown quirk and upgrade IDs are dropped;
+    - a missing `buyPrice` becomes 0;
+    - a missing `buySystem` becomes the current system;
+    - a malformed `missionId` is deleted.
+  - That contradicts DEVELOPMENT.md:278 ("Load failures are reported, never patched over") and dev-logger.js's own guidance.
+- **Evidence:** `src/game/state/state-validators.js:62-66, 88-120` (`devWarn`). Already in `docs/backlog.md:292-300`.
+- **Found by:** Error Handling & Observability
+
+### [F-11] Dead facade methods and helpers whose only callers are tests
+- **Category:** 31 Dead code / unused dependencies
+- **Impact:** Low, structural only
+- **Explanation:**
+  - Nothing in `src/` calls these:
+    - `clearSave`, `clearWormholeConnections` and `validateAllNPCs`;
+    - the coordinator facade methods `getKnownPrices`, `getActiveQuests`, `checkConditionWarnings`, `getSalePrice`, `hasVisitedSystem`, `isSystemVisited` and `processDebtTick`;
+    - `useShipActions.updateShipName`.
+  - knip's default configuration does not report unused class members.
+  - `hasVisitedSystem` reads `priceKnowledge`, while `isSystemVisited` reads `visitedSystems`. The names are nearly identical but the meanings differ.
+- **Evidence:**
+  - `game-coordinator.js:961, 969, 982, 987, 1347, 1518, 1730`
+  - `src/game/state/save-load.js:88`
+  - `src/game/engine/wormholes.js:182`
+  - `src/game/data/npc-data.js:751`
+  - `src/hooks/useShipActions.js:69`
+  - `docs/backlog.md:143-148` lists two other dead methods.
+- **Found by:** Security & Code Quality, Integration & Data
+
+### [F-12] Hand-kept lists that must mirror other code
+- **Category:** 9 Shotgun surgery
+- **Impact:** Low, structural only
+- **Explanation:**
+  - The Tanaka requirement keys (`engine|hull|debt|credits|rep`) are untyped strings repeated in four places.
+  - Components that call facade getters during render keep a hand-written list of `useGameEvent` subscriptions that has to match each getter's reads.
+  - Both sets agree today: the verifier checked previewJump against useJumpValidation, and getTanakaMissionDisplay against ActiveMissions.
+- **Evidence:**
+  - `managers/quest-manager.js:217-250`
+  - `game-coordinator.js:72-80` (`TANAKA_REQUIREMENT_PROGRESS`)
+  - `src/game/data/dialogue/tanaka-dialogue.js:9-25`
+  - `src/features/hud/ActiveMissions.jsx:47-53`
+  - `src/hooks/useJumpValidation.js:19-25`
+- **Found by:** Structure & Boundaries
+
+### [F-13] getTanakaMissionDisplay builds HUD text inside the facade
+- **Category:** 10 Feature envy / anemic domain model
+- **Impact:** Low, structural only
+- **Explanation:** a method of about 65 lines makes seven calls into `questManager` and builds display strings. That is quest-domain logic in the class whose job is delegation.
+- **Evidence:** `game-coordinator.js:1378-1444`.
+- **Found by:** Structure & Boundaries
+
+### [F-14] "The NPC is here" is gated only in the UI for free repair, loans and storage
+- **Category:** 13 Inconsistent boundaries
+- **Impact:** Low, structural only
+- **Explanation:**
+  - `canGetFreeRepair`/`applyFreeRepair` and `canRequestFavor`/`requestLoan` check reputation and limits, but not whether the NPC is at the player's location. `getBestServiceDiscount` does filter by location.
+  - This contradicts the CLAUDE.md rule "gate a game action in its manager method". Only the UI reaches these methods today.
+- **Evidence:** `managers/repair.js:484-592`; `src/features/repair/RepairPanel.jsx:85, 129`; `managers/npc.js:444, 529-660`.
+- **Found by:** Structure & Boundaries
+
+### [F-15] Module-level state works around injected data and scene ownership
+- **Category:** 1 Global mutable state
+- **Impact:** Low, structural only
+- **Explanation:**
+  - Injected wormhole data:
+    - `NavigationSystem` takes injected wormhole data, but `getRouteIndicator` always uses the module-level graph.
+    - Other methods branch on `this.wormholeData === WORMHOLE_DATA`.
+    - They can disagree only with non-default data, which happens only in tests.
+  - Three.js caches:
+    - The module-level texture and material caches in `stars.js` are disposed when StarMapCanvas unmounts, but are never reset.
+    - A remount therefore reuses disposed objects. Three re-uploads them, so no visible fault is expected.
+- **Evidence:**
+  - `src/game/game-navigation.js:245, 263, 410`
+  - `src/game/utils/wormhole-graph.js:19, 146`
+  - `src/game/engine/stars.js:34-42, 156-157, 340-356`
+  - `src/features/navigation/StarMapCanvas.jsx:241-252`
+- **Found by:** Structure & Boundaries
+
+### [F-16] The post-credits flag is copied into React useState, and its rule is written twice
+- **Category:** 13 Inconsistent boundaries
+- **Impact:** Low, structural only
+- **Explanation:**
+  - `App.jsx` keeps a `useState` copy of the `post_credits` narrative flag, against CLAUDE.md's "never copy game state into useState".
+  - The flag and the Yumi-reset rule are coded in two handlers.
+- **Evidence:**
+  - `App.jsx:116-123`: "`useState(() => { try { return !!game.getNarrativeFlags()?.post_credits } catch { return false } })`"
+  - `App.jsx:288-294, 444-449` (`resetNPCInteractions('yumi_delta_pavonis')`)
+- **Found by:** Structure & Boundaries, Error Handling & Observability
+
+### [F-17] The UI imports game data and helpers directly, and `features/portraits` acts as a shared hub
+- **Category:** 4 High/unstable dependencies (also 13)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - Three components import `getNPCsAtSystem` from `@game/game-npcs`, and four import `STAR_DATA`, even though hooks and the facade exist.
+  - A hook imports from a feature folder.
+  - Code in `features/portraits` has a fan-in of 35, from 18 feature folders.
+- **Evidence:**
+  - `src/features/station/StationMenu.jsx:4-5`, `RepairPanel.jsx:10`, `PostCreditsStation.jsx:2-3`, `LocationDisplay.jsx:2`
+  - `useEncounterOrchestration.js:7` → `@features/danger/transformOutcome` (in `docs/backlog.md:160`)
+  - Portrait fan-in from the graph script
+- **Found by:** Structure & Boundaries, Coupling & Dependencies
+
+### [F-18] Configuration is spread across a constants file that mixes every layer and literals held elsewhere
+- **Category:** 29 "Utility" dumping ground (also 22)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - `constants.js` (2,005 lines, 68 exports, fan-in 132) holds domain rules, rendering, UI, the save format and the event-name vocabulary all together.
+  - Meanwhile the economic-event modifiers and daily chances are literals in a class static, while their durations sit in `constants.js`.
+  - `string-utils.js` returns CSS class names from inside `src/game`.
+- **Evidence:**
+  - `src/game/game-events.js:33-78`: "`modifiers: { ore: 1.5, tritium: 1.3 }, chance: 0.05`"
+  - `src/game/utils/string-utils.js:77` (`getConditionClass`)
+- **Found by:** Structure & Boundaries, Error Handling & Observability
+
+### [F-19] StateManager groups slices by how often they are written, not by domain
+- **Category:** 11 Low cohesion
+- **Impact:** Low, structural only
+- **Explanation:**
+  - StateManager owns fuel, cargo, credits, debt and stats.
+  - DebtManager owns `player.finance` but writes the debt amount through StateManager.
+  - EventsManager owns both economic events and the passage of time.
+- **Evidence:** `capabilities.js:29, 36`; `src/game/state/managers/state.js:14-179`.
+- **Found by:** Structure & Boundaries
+
+### [F-20] Getters with hidden writes, and NPC writes that skip the change event
+- **Category:** 12 Hidden side effects (also 24)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - Getters that write:
+    - `getNPCState` creates a record and marks state dirty, yet the facade wraps the result in `readOnlyView`.
+    - `getTip` uses up the day's tip.
+    - `getQuestState` writes a default record during HUD render and does not mark state dirty.
+  - NPC writes that skip `npcsChanged()`:
+    - `repayLoan` and `getTip` mark state dirty but never emit `npcsChanged()`.
+    - No current subscriber displays loan or tip state, so nothing goes stale.
+- **Evidence:**
+  - `managers/npc.js:97-121, 374-399, 658-700`
+  - `managers/quest-manager.js:48-56`
+  - `game-coordinator.js:1245`
+- **Found by:** Error Handling & Observability, Integration & Data
+
+### [F-21] Dependency injection that is hand-built and inconsistently bound
+- **Category:** 23 Dependency injection misuse
+- **Impact:** Low
+- **Explanation:**
+  - Late binding is inconsistent:
+    - `validateJump` reads `navigationSystem` when it is called.
+    - InfoBrokerManager copies it in its constructor.
+    - Tests that attach it after construction therefore get "InfoBrokerManager has no NavigationSystem attached". Production is unaffected.
+  - Capability objects are wide (Navigation has about 30 entries). Manager-to-manager loops such as Mission↔Debt are invisible to the import graph. This is the intended post-refactor design.
+- **Evidence:**
+  - `game-coordinator.js:268` "Read at call time: some callers attach navigationSystem after construction" vs `:394`
+  - `managers/info-broker.js:24, 167-168`
+  - `game-coordinator.js:133-642`
+- **Found by:** Coupling & Dependencies
+
+### [F-22] useAnimationLock reaches into engine internals during render
+- **Category:** 6 Leaky abstractions (also 27)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - StarMapCanvas attaches a Three.js `JumpAnimationSystem` to the coordinator from an effect.
+  - The hook reads `animationSystem.inputLockManager` during render and throws if the star map has not mounted.
+  - QuickAccessButtons catches that throw as "not locked" and polls with `setInterval`.
+- **Evidence:** `src/hooks/useAnimationLock.js:21-52`; `src/features/hud/QuickAccessButtons.jsx:44-74`; `game-coordinator.js:118-120`.
+- **Found by:** Coupling & Dependencies
+
+### [F-23] Steering text has drifted from the code
+- **Category:** 13 Inconsistent boundaries (steering contradiction; also 24)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - The coordinator's class doc still describes the GameStateManager-era design, in which managers received `this`. The dialogue code and `developer_docs/bridge-pattern.md` still use the name `gameStateManager`.
+  - CLAUDE.md says every manager receives a capabilities object, but EventSystemManager receives none.
+  - DEVELOPMENT.md:276 said every state-shape change must bump `SAVE_FORMAT_VERSION`. Commit 58e7ce87 added `missions.boardBans` through defaults with no bump; d6a7128e, dc1d1b84 and e954566d did the same, and de2e3c71 bumped only for a transform. Resolved in pushback on 2026-12-06: DEVELOPMENT.md now states that practice, recorded in `paad/adrs/0014-save-version-bumps-only-for-transforms.md`.
+- **Evidence:**
+  - `game-coordinator.js:85-88` "so that managers receiving `this` continue to work unchanged"
+  - `game-coordinator.js:133` `new EventSystemManager()`
+  - `src/game/game-dialogue.js:75, 152, 295`
+  - `SAVE_FORMAT_VERSION` is '6.0.0' (`constants.js:570`)
+- **Found by:** Structure & Boundaries, Coupling & Dependencies, Integration & Data
+
+### [F-24] Inconsistent error-handling and logging conventions at the edges
+- **Category:** 34 Inconsistent error/logging conventions (also 20, 28)
+- **Impact:** Low, structural only
+- **Explanation:**
+  - Two bare catch-alls return a default and log nothing.
+  - Free-form `console.error` calls sit alongside the managers' `[ClassName]` helpers. `dev-logger.js` documents this mix as intended.
+  - The error screens use inline colour and pixel styles where the rest of the UI uses CSS modules.
+- **Evidence:**
+  - `App.jsx:117-122`; `QuickAccessButtons.jsx:48-56` "`catch (_error) { setIsAnimationRunning(false); return false; }`"
+  - `managers/event-system.js:134`; `SystemPanel.jsx:173`
+  - `src/components/ErrorBoundary.jsx:76-88` "`backgroundColor: '#1a1a1a'`"; `src/main.jsx:75-91`
+- **Found by:** Error Handling & Observability
+
+### [F-25] Gaps in the test suite's own safeguards
+- **Category:** 32 Missing or inadequate test coverage for critical paths
+- **Impact:** Low, structural only
+- **Explanation:**
+  - A property test mocks `Math.random` "for deterministic behavior" in four places, but the code under test no longer calls it, so the generated value has no effect.
+  - The coverage config has no thresholds, and `make all` does not run coverage, so nothing would stop coverage falling from 97.7%.
+- **Evidence:** `tests/property/tip-availability-rules.property.test.js:52-54, 155-157, 196-198, 238-240`; `vitest.config.js:31-42`.
+- **Found by:** Security & Code Quality
+
+2 security finding(s) written to paad/security/agentic-architecture-2026-12-06-tramp-freighter.md
+
+## Coverage Checklist
+
+Statuses count this report's findings only; routed findings are in the security file's checklist.
+
+### Flaw/Risk Types 1–34
+| # | Type | Status | Finding |
+|---|------|--------|---------|
+| 1 | Global mutable state | Observed | #F-15 |
+| 2 | God object | Not observed | — (the coordinator's ~180 delegators are the intentional facade; see F-13 for the one place it holds domain logic) |
+| 3 | Tight coupling | Not observed | — |
+| 4 | High/unstable dependencies | Observed | #F-17 |
+| 5 | Circular dependencies | Not observed | — (SCC pass clean) |
+| 6 | Leaky abstractions | Observed | #F-22 |
+| 7 | Over-abstraction | Not observed | — |
+| 8 | Premature optimization | Not observed | — |
+| 9 | Shotgun surgery | Observed | #F-5, #F-12 |
+| 10 | Feature envy / anemic domain model | Observed | #F-13 |
+| 11 | Low cohesion | Observed | #F-19 |
+| 12 | Hidden side effects | Observed | #F-2, #F-20 |
+| 13 | Inconsistent boundaries | Observed | #F-14, #F-16, #F-17, #F-23 |
+| 14 | Distributed monolith | Not applicable | — single browser process |
+| 15 | Chatty service calls | Not applicable | — in-process calls only |
+| 16 | Synchronous-only integration | Not applicable | — no remote parties |
+| 17 | No clear ownership of data | Observed | #F-1 |
+| 18 | Shared database across services | Not applicable | — one localStorage key, one writer |
+| 19 | Lack of idempotency | Not observed | — (see S-9) |
+| 20 | Weak error handling strategy | Observed | #F-9, #F-24 |
+| 21 | No observability plan | Observed | #F-3, #F-10 |
+| 22 | Configuration sprawl | Observed | #F-18 |
+| 23 | Dependency injection misuse | Observed | #F-21 |
+| 24 | Inconsistent API contracts | Observed | #F-20, #F-23 |
+| 25 | Business logic in the UI | Observed | #F-4, #F-5, #F-6 |
+| 26 | Poor transactional boundaries | Observed | #F-6 |
+| 27 | Temporal coupling | Observed | #F-7, #F-8 |
+| 28 | Magic numbers/strings everywhere | Observed | #F-24 |
+| 29 | "Utility" dumping ground | Observed | #F-18 |
+| 30 | Security as an afterthought | See security file | see paad/security/ |
+| 31 | Dead code / unused dependencies | Observed | #F-11 |
+| 32 | Missing or inadequate test coverage for critical paths | Observed | #F-25 |
+| 33 | Hard-coded credentials or secrets in source | See security file | see paad/security/ |
+| 34 | Inconsistent error/logging conventions | Observed | #F-24 |
+
+### Strength Categories S1–S14
+| # | Category | Status | Finding |
+|---|----------|--------|---------|
+| S1 | Clear modular boundaries | Observed | #S-2, #S-14 |
+| S2 | High cohesion | Observed | #S-14, #S-15 |
+| S3 | Loose coupling | Observed | #S-2, #S-7, #S-11 |
+| S4 | Dependency direction is stable | Observed | #S-1 |
+| S5 | Dependency management hygiene | Observed | #S-1, #S-15 |
+| S6 | Consistent API contracts | Observed | #S-6, #S-10 |
+| S7 | Robust error handling | Observed | #S-4, #S-8 |
+| S8 | Observability present | Observed | #S-8, #S-15 |
+| S9 | Configuration discipline | Observed | #S-13 |
+| S10 | Security built-in | See security file | see paad/security/ |
+| S11 | Testability & coverage | Observed | #S-5 |
+| S12 | Resilience patterns | Observed (in-process interpretation) | #S-3, #S-4, #S-9 |
+| S13 | Domain modeling strength | Observed | #S-14 |
+| S14 | Simple, pragmatic abstractions | Observed | #S-7, #S-14 |
+
+## Hotspots
+
+1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6). Update: F-1 and F-4 are fixed; encounter state and routing no longer live in the hook. The narrative-choice commit in `NarrativeEventPanel.jsx` (F-6) remains.
+2. `src/game/state/game-coordinator.js`: the strong core (S-2, S-3, S-7) and the place where wiring order, binding and leftover domain logic gather (F-7, F-8, F-13, F-21, F-23).
+3. `src/game/state/state-validators.js` and the save path: well structured and well tested (S-3, S-4), but it gives little information when it rejects or repairs a save (F-3, F-10).
+
+## Next Questions
+
+1. ~~Should an open encounter be part of the saved game state?~~ Answered 2026-12-06: yes; a reload must not escape an encounter (F-1, High). A reload returns the player to the screen they left, the escalated and combat phases included, with no toast. The outcome screen and the flee-failed line are not kept.
+2. Which narrative and encounter rules does the team consider game rules that the manager layer must gate, and which are presentation?
+3. When a save is rejected, what does the developer need from a player's bug report to diagnose it?
+4. Is the order in which managers are constructed meant to be a contract? If so, where should that contract be written down and checked?
+5. ~~Should DEVELOPMENT.md's save-versioning rule describe the additive-defaults practice?~~ Answered 2026-12-06: yes (ADR 0014).
+
+## Analysis Metadata
+
+- **Agents dispatched:**
+  - Structure & Boundaries (types 1, 2, 9, 10, 11, 13, 29; S1, S2, S13, S14)
+  - Coupling & Dependencies (3–8, 23, 27; S3–S5)
+  - Integration & Data (14–19, 24, 26; S6, S12)
+  - Error Handling & Observability (12, 20–22, 25, 28, 34; S7–S9)
+  - Security & Code Quality (30–33; S10, S11)
+  - 1 Verifier
+- **Scope:** 200 source files in `src/` (medium scope; one instance of each specialist), plus `tests/`, build config and the steering docs
+- **Raw findings:** 73 (28 strengths, 45 flaws)
+- **Verified findings:** 58 (19 strengths, 39 flaws). Deduplication removed 15; none were dropped as false. The verifier downgraded 3 flaws from Medium to Low because no reachable failure scenario existed. For this report, related Low items were then grouped into 15 strengths and 25 flaws.
+- **Filtered out:** 15 (all merged duplicates)
+- **By impact:** strengths 5 high, 8 medium, 2 low; flaws 1 high, 2 medium, 22 low (F-1 raised to High in pushback) (this report's findings only; routed findings are excluded)
+- **Security:** 2 finding(s) written to paad/security/agentic-architecture-2026-12-06-tramp-freighter.md
+- **Steering files consulted:** CLAUDE.md, AGENTS.md, DEVELOPMENT.md, developer_docs/bridge-pattern.md, docs/architecture/2026-03-13-tramp-freighter-architecture-report.md, docs/backlog.md, the prior report at paad/architecture-reviews/2026-11-27-tramp-freighter-architecture-report.md, paad/config/paad.md, paad/config/agentic-architecture.md

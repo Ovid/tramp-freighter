@@ -180,51 +180,76 @@ describe('Property: check matches action', () => {
     );
   });
 
-  // An encounter result's `success` is how the encounter went (a bribe can
-  // fail), so a refusal is the separate `refused` field
+  // The action a panel triggers is chooseEncounterOption on the open
+  // encounter. An encounter result's `success` is how the encounter went (a
+  // bribe can fail), so a refusal is the separate `refused` field
   const asAction = (outcome) => ({
     success: !outcome.refused,
     reason: outcome.reason,
   });
 
-  it('validateInspectionChoice agrees with resolveInspection', () => {
+  // Each generator includes another encounter type's choice: the check
+  // must refuse it, as the action does, rather than let the action throw
+  it('validateInspectionChoice agrees with chooseEncounterOption', () => {
     assertAgreement(
       [
         fc.integer({ min: 0, max: INSPECTION_CONFIG.BRIBE.COST * 2 }),
-        fc.constantFrom('cooperate', 'bribe', 'flee'),
+        fc.constantFrom('cooperate', 'bribe', 'flee', 'loot'),
       ],
       (credits, choice) => {
         const game = createTestGame();
         game.state.player.credits = credits;
+        game.startEncounter({
+          type: 'inspection',
+          encounter: {
+            id: 'i',
+            type: 'inspection',
+            systemId: 0,
+            severity: 'routine',
+          },
+        });
         return {
           check: game.validateInspectionChoice(choice),
-          result: asAction(game.resolveInspection(choice)),
+          result: asAction(game.chooseEncounterOption(choice)),
         };
       }
     );
   });
 
-  it('validateMechanicalFailureChoice agrees with resolveMechanicalFailure', () => {
+  it('validateMechanicalFailureChoice agrees with chooseEncounterOption', () => {
     const cost = FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST;
     assertAgreement(
       [
         fc.integer({ min: 0, max: cost * 2 }),
-        fc.constantFrom('emergency_restart', 'call_for_help', 'jury_rig'),
+        fc.constantFrom(
+          'emergency_restart',
+          'call_for_help',
+          'jury_rig',
+          'acknowledge'
+        ),
       ],
       (credits, choice) => {
         const game = createTestGame();
         game.state.player.credits = credits;
+        game.startEncounter({
+          type: 'mechanical_failure',
+          encounter: {
+            id: 'f',
+            type: 'engine_failure',
+            systemId: 0,
+            severity: 10,
+            luckyNegated: false,
+          },
+        });
         return {
           check: game.validateMechanicalFailureChoice('engine_failure', choice),
-          result: asAction(
-            game.resolveMechanicalFailure('engine_failure', choice)
-          ),
+          result: asAction(game.chooseEncounterOption(choice)),
         };
       }
     );
   });
 
-  it('validateDistressChoice agrees with resolveDistressCall', () => {
+  it('validateDistressChoice agrees with chooseEncounterOption', () => {
     assertAgreement(
       [
         fc.integer({ min: 0, max: DISTRESS_CONFIG.RESPOND.FUEL_COST * 2 }),
@@ -232,14 +257,23 @@ describe('Property: check matches action', () => {
           min: 0,
           max: DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST * 2,
         }),
-        fc.constantFrom('respond', 'ignore', 'loot'),
+        fc.constantFrom('respond', 'ignore', 'loot', 'bribe'),
       ],
       (fuel, lifeSupport, choice) => {
         const game = createTestGame();
         Object.assign(game.state.ship, { fuel, lifeSupport });
+        game.startEncounter({
+          type: 'distress_call',
+          encounter: {
+            id: 'd',
+            type: 'civilian_distress',
+            description: '',
+            options: ['respond', 'ignore', 'loot'],
+          },
+        });
         return {
           check: game.validateDistressChoice(choice),
-          result: asAction(game.resolveDistressCall({}, choice)),
+          result: asAction(game.chooseEncounterOption(choice)),
         };
       }
     );

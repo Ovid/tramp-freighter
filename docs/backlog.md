@@ -124,8 +124,8 @@ Found while debugging NPC dialogue not opening under StrictMode on `ovid/images`
 
 ## Dev admin panel hand-builds encounter payloads
 
-`DevAdminPanel.jsx` (~340-405) calls the danger chance calculators and emits
-`ENCOUNTER_TRIGGERED` with its own payloads (`threatLevel: 'moderate'`
+`DevAdminPanel.jsx` (~425-500) calls the danger chance calculators and passes
+its own payloads to `game.startEncounter` (`threatLevel: 'moderate'`
 hard-coded), duplicating the shapes built by
 `EncounterTriggerManager.generateEncounter` (`managers/encounter-trigger.js`). They
 will drift from the real encounter shapes. Possible fix: have the panel ask the
@@ -252,20 +252,6 @@ managers through `createTestGame()`.
 
 Found during rethink on the F-5 cargo-writer fix (2026-11-27 report).
 
-## resolveEncounter passes a state argument both resolvers ignore
-
-`GameCoordinator.resolveEncounter` (`src/game/state/game-coordinator.js`,
-the `inspection` and `mechanical_failure` cases) passes `this.getState()` to
-`resolveInspection(choice, _gameState)` and
-`resolveMechanicalFailure(failureType, choice, _gameState)`. Neither reads
-it; both delegate to their managers without it. The vestigial parameter
-suggests the resolvers read state they don't.
-
-Possible fix: drop the parameter from both facade methods and their callers,
-including the tests that pass a state.
-
-Found during the F-5 read-only state view fix (2026-11-27 architecture report).
-
 ## DialoguePanel calls onClose twice when a choice throws
 
 When `selectChoice` throws, `DialoguePanel`'s `handleChoiceSelection` calls
@@ -336,13 +322,6 @@ satisfaction × 0.5, at 50% × satisfaction per dock, none below the starting
 50%), so a tip is at most half the fare. It can still repeat on one ride.
 
 Found during UAT on 2026-11-30 (uat/2026-11-30-uat-retirement-notes.md).
-
-## Reloading the page escapes an open encounter
-
-Encounters are not saved, so refreshing during a pirate or customs encounter
-drops it with no cost. Seen at L 726-8 on day 73.
-
-Found during UAT on 2026-11-30.
 
 ## Missed Cole check-ins are silent
 
@@ -634,7 +613,7 @@ positional parameter.
 
 Found during agentic review of the `ovid/effects` branch.
 
-## Null entries in a save throw during load instead of being rejected
+## Malformed or null entries in a save are not rejected during load
 
 Some code in `src/game/state/state-validators.js` dereferences save entries
 without checking them for null:
@@ -650,11 +629,21 @@ fail validation. `save-load.js` `loadGame` catches it, so the player sees the
 generic "Save data could not be loaded" rather than a crash. The load still
 fails, but for the wrong reason.
 
-Possible fix: have the validator reject null elements in `cargo`,
-`hiddenCargo`, `storedCargo` and `npcs` before any migration or defaulting
-touches them.
+A non-null malformed stack in `ship.hiddenCargo` is worse: it loads. A save
+with `hiddenCargo: [{good:'grain', qty:'5'}]` restores with `success: true`.
+`validateStateStructure` checks `hiddenCargo` only as an array, and
+`validateAndRepairCargoStacks` logs the bad stack and `continue`s, leaving it
+in place. The hidden-cargo sum in `managers/ship.js` then concatenates strings,
+so the remaining hidden capacity comes out as a wrong number. `storedCargo`
+elements are not validated at all.
 
-Found during rethink on typing `state-validators.js`.
+Possible fix: have the validator reject null or malformed elements in `cargo`,
+`hiddenCargo`, `storedCargo` and `npcs` (the same field checks `cargo` gets)
+before any migration or defaulting touches them. Then the `continue` branch in
+`validateAndRepairCargoStacks` becomes unreachable and can go.
+
+Found during rethink on typing `state-validators.js`; widened to malformed
+hidden cargo during pushback on the 2026-12-06 architecture security report.
 
 ## Advanced Sensors checked by name instead of by ship effect
 
@@ -766,11 +755,14 @@ Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## The load-failure screen clears the whole origin's storage
 
-`src/main.jsx:115` calls `localStorage.clear()` when the player starts over
-after a load failure. That removes every key for the origin, not just the
+`src/main.jsx` (~line 85) calls `localStorage.clear()` when the player starts
+over after a load failure. That removes every key for the origin, not just the
 save (other apps on localhost in development, and UAT backups).
 
-Possible fix: remove only the game's own keys.
+Update 2026-12-06: save data cannot cause this screen (`loadGame` catches
+every error and boot starts a fresh game), so the button deletes a valid save
+for a code bug it cannot fix. Decided fix: remove "Clear Save and Restart",
+keep Retry, and delete the then-unused `clearSave()` (architecture report F-2).
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
@@ -1199,3 +1191,95 @@ Delta Pavonis shows the same date. Possible fix: advance `daysElapsed` in
 a fixed in-story value), before the statistics are taken.
 
 Found during UAT of `ovid/timeouts` on 2026-12-06.
+
+## `OutcomeManager.apply` accepts any outcome at any time
+
+`apply(outcome)` in `src/game/state/managers/outcome.js` (~line 36) does not
+check that an encounter is open or that the outcome came from a resolver.
+Narrative choices use it by design, so the only guard against applying an
+encounter outcome twice, or for the wrong encounter, is the UI. CLAUDE.md asks
+for game actions to be gated in the manager.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## `applyFreeRepair` at 0% damage spends the day's free repair
+
+`applyFreeRepair` in `src/game/state/managers/repair.js` (~lines 541-591)
+returns success "Repaired 0%" and calls `recordFreeRepair` when
+`hullDamagePercent` is 0. The UI cannot reach this today
+(`RepairPanel.jsx` ~line 514 disables the button at 0%), so it matters only
+to a new caller.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## PostCreditsStation looks up NPCs with a literal flag set
+
+`src/features/endgame/PostCreditsStation.jsx` (~line 22) calls
+`getNPCsAtSystem` with `{ post_credits: true }` instead of the game's real
+narrative flags. No effect today, because the only NPC at Delta Pavonis is the
+one `post_credits` reveals, but an NPC revealed by any other flag would be
+dropped there.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## PavonisRun marks the save dirty with no change of its own
+
+`handleConfirm` in `src/features/endgame/PavonisRun.jsx` (~line 51) calls
+`game.markDirty()` from the UI with no state change of its own just before it,
+so it is unclear what that call is meant to persist.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## Dev-panel setters never mark the save dirty
+
+`setCredits`, `setDebt` and `setFuel` in `src/game/state/managers/state.js`
+(~lines 159-177) never call `markDirty`, and `DevAdminPanel.jsx` (~lines
+227-231) does not either. A dev-panel change is lost on reload unless another
+write marks the save dirty. Related to the `updateCredits` entry above.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## Queued narrative events are a single slot
+
+The queued `narrativeEvent` in `src/App.jsx` holds one item. If a third
+arrives while one is showing and one is waiting, it overwrites the one
+waiting. No reachable path was found.
+
+Update 2026-12-06: encounters no longer queue. The game opens at most one
+(architecture report F-1), so only narrative events remain.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## Interest charges at most one period per tick
+
+`applyInterest` in `src/game/state/managers/debt.js` (~lines 115-138) charges
+one period no matter how many days have passed since `lastInterestDay`, and
+then sets `lastInterestDay = daysElapsed`, so a time skip longer than
+`INTEREST_PERIOD_DAYS` (30) drops the extra periods. This may be intended.
+
+Found during agentic-architecture review on 2026-12-06.
+
+## System Info opens on top of an open encounter
+
+During an encounter the HUD's "System Info" button still takes a real click,
+and `SystemPanel` renders beside the encounter panel (`src/App.jsx`, the
+`showSystemPanel &&` block next to the `VIEW_MODES.ENCOUNTER` panels, ~line
+587). The game refuses the jump ("Finish the encounter before jumping"), so
+nothing breaks, but two panels are open at once and the player can browse
+the map mid-encounter.
+
+Possible fix: disable the HUD's System Info (as Dock already is) while
+`viewMode === VIEW_MODES.ENCOUNTER`.
+
+Found during UAT of `ovid/architecture-review` on 2026-12-06.
+
+## Outcome says "All cargo lost" when the hold was already empty
+
+A hull breach (or a lost fight) with 0/50 cargo shows "Cargo: All cargo lost"
+on the Encounter Outcome panel. `formatResourceChange` in
+`src/features/danger/OutcomePanel.jsx` (~line 366) labels the percentage, not
+what was actually removed.
+
+Possible fix: skip the cargo line when the hold held nothing before the outcome.
+
+Found during UAT of `ovid/architecture-review` on 2026-12-06.

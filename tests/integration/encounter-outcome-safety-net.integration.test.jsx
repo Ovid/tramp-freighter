@@ -23,16 +23,27 @@ import { createRealGame } from '../test-utils.js';
  */
 
 function resolveInspectionWith(game, outcome, notificationCtx) {
-  vi.spyOn(game, 'resolveEncounter').mockReturnValue(outcome);
-  const { result } = renderHook(() =>
-    useEncounterOrchestration(game, notificationCtx)
+  vi.spyOn(game.inspectionManager, 'resolveInspection').mockReturnValue(
+    outcome
+  );
+  game.startEncounter({
+    type: 'inspection',
+    encounter: {
+      id: 'insp',
+      type: 'inspection',
+      systemId: 0,
+      severity: 'routine',
+    },
+  });
+  const wrapper = ({ children }) => (
+    <GameProvider game={game}>{children}</GameProvider>
+  );
+  const { result } = renderHook(
+    () => useEncounterOrchestration(game, notificationCtx),
+    { wrapper }
   );
   act(() => {
     result.current.registerSetViewMode(() => {});
-    result.current.handleEncounterTriggered({
-      type: 'inspection',
-      encounter: { id: 'insp', type: 'inspection', severity: 'routine' },
-    });
   });
   act(() => {
     result.current.handleEncounterChoice('comply');

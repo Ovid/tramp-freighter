@@ -30,9 +30,8 @@ import styles from './MechanicalFailurePanel.module.css';
  * @param {Object} props
  * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure - The mechanical failure object
  * @param {Callback} props.onChoice - Callback when player makes a repair choice
- * @param {Callback} props.onClose - Callback to close the panel
  */
-export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
+export function MechanicalFailurePanel({ failure, onChoice }) {
   // Subscribe to relevant game events for repair context
   const { hull, engine, lifeSupport } =
     useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
@@ -80,9 +79,6 @@ export function MechanicalFailurePanel({ failure, onChoice, onClose }) {
       aria-modal="true"
       aria-labelledby="mechanical-failure-title"
     >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
-        ×
-      </button>
       <h2 id="mechanical-failure-title">Mechanical Failure</h2>
 
       <div className={styles.failureContent}>

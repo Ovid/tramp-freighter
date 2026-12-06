@@ -10,6 +10,7 @@ import { StarmapProvider } from './context/StarmapContext';
 import { AchievementToast } from './features/achievements/AchievementToast';
 import { CombatPanel } from './features/danger/CombatPanel';
 import { DistressCallPanel } from './features/danger/DistressCallPanel';
+import { EncounterErrorBoundary } from './features/danger/EncounterErrorBoundary';
 import { InspectionPanel } from './features/danger/InspectionPanel';
 import { MechanicalFailurePanel } from './features/danger/MechanicalFailurePanel';
 import { NegotiationPanel } from './features/danger/NegotiationPanel';
@@ -75,8 +76,10 @@ export default function App({ devMode = false }) {
     encounterOutcome,
     encounterPhase,
     combatContext,
+    escalated,
+    outcomeEncounter,
     handleEncounterChoice,
-    handleEncounterClose,
+    handleEncounterCrash,
     handleOutcomeContinue,
     handleJumpStart: encounterJumpStart,
     handleJumpComplete: encounterJumpComplete,
@@ -187,8 +190,10 @@ export default function App({ devMode = false }) {
         case VIEW_MODES.ENCOUNTER: {
           const panel = document.querySelector('[aria-modal="true"]');
           if (panel) {
+            // The first button can sit at the panel's bottom (Mechanical
+            // Failure's Acknowledge); scrolling to it would hide the title.
             const btn = panel.querySelector('button');
-            if (btn) btn.focus();
+            if (btn) btn.focus({ preventScroll: true });
           }
           break;
         }
@@ -296,8 +301,10 @@ export default function App({ devMode = false }) {
       // achievement existed) here, not in loadGame: the boot-time load runs
       // before anything can show a toast, and would save the unlock unseen.
       game.checkAchievements();
-      // Transition to game
-      setViewMode(VIEW_MODES.ORBIT);
+      // A reload during an encounter returns to it (no toast: the screen says it)
+      setViewMode(
+        game.getOpenEncounter() ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT
+      );
     }
   };
 
@@ -317,7 +324,8 @@ export default function App({ devMode = false }) {
       setActivePanel(null);
     } else {
       // If in orbit mode, go to station
-      const { arrival } = game.dock();
+      const { success, arrival } = game.dock();
+      if (!success) return;
       const notices = describeArrival(arrival);
       if (showInfo && notices.fee) showInfo(notices.fee);
       if (showInfo && notices.gift) {
@@ -593,19 +601,17 @@ export default function App({ devMode = false }) {
                     />
                   )}
 
-                  {/* Encounter panels (rendered when an encounter is active) */}
-                  <ErrorBoundary>
-                    {viewMode === VIEW_MODES.ENCOUNTER &&
-                      currentEncounter &&
-                      !encounterOutcome && (
+                  {/* Encounter and outcome panels */}
+                  {viewMode === VIEW_MODES.ENCOUNTER && (
+                    <EncounterErrorBoundary onError={handleEncounterCrash}>
+                      {currentEncounter && !encounterOutcome && (
                         <>
                           {currentEncounter.type === 'pirate' &&
                             encounterPhase === 'initial' && (
                               <PirateEncounterPanel
                                 encounter={currentEncounter.encounter}
                                 onChoice={handleEncounterChoice}
-                                onClose={handleEncounterClose}
-                                escalated={combatContext?.escalated || false}
+                                escalated={escalated}
                               />
                             )}
                           {currentEncounter.type === 'pirate' &&
@@ -613,7 +619,6 @@ export default function App({ devMode = false }) {
                               <CombatPanel
                                 combat={currentEncounter.encounter}
                                 onChoice={handleEncounterChoice}
-                                onClose={handleEncounterClose}
                                 fleeContext={combatContext}
                               />
                             )}
@@ -622,43 +627,38 @@ export default function App({ devMode = false }) {
                               <NegotiationPanel
                                 encounter={currentEncounter.encounter}
                                 onChoice={handleEncounterChoice}
-                                onClose={handleEncounterClose}
                               />
                             )}
                           {currentEncounter.type === 'inspection' && (
                             <InspectionPanel
                               inspection={currentEncounter.encounter}
                               onChoice={handleEncounterChoice}
-                              onClose={handleEncounterClose}
                             />
                           )}
                           {currentEncounter.type === 'mechanical_failure' && (
                             <MechanicalFailurePanel
                               failure={currentEncounter.encounter}
                               onChoice={handleEncounterChoice}
-                              onClose={handleEncounterClose}
                             />
                           )}
                           {currentEncounter.type === 'distress_call' && (
                             <DistressCallPanel
                               distressCall={currentEncounter.encounter}
                               onChoice={handleEncounterChoice}
-                              onClose={handleEncounterClose}
                             />
                           )}
                         </>
                       )}
-
-                    {/* Outcome panel (shown after encounter choice is resolved) */}
-                    {viewMode === VIEW_MODES.ENCOUNTER && encounterOutcome && (
-                      <OutcomePanel
-                        outcome={encounterOutcome}
-                        encounter={currentEncounter}
-                        onContinue={handleOutcomeContinue}
-                        onClose={handleOutcomeContinue}
-                      />
-                    )}
-                  </ErrorBoundary>
+                      {encounterOutcome && (
+                        <OutcomePanel
+                          outcome={encounterOutcome}
+                          encounter={outcomeEncounter}
+                          onContinue={handleOutcomeContinue}
+                          onClose={handleOutcomeContinue}
+                        />
+                      )}
+                    </EncounterErrorBoundary>
+                  )}
 
                   {/* Narrative event overlay (renders on top of any view mode) */}
                   {activeNarrativeEvent && (

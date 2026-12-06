@@ -118,7 +118,6 @@ describe('good icons in panels', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );

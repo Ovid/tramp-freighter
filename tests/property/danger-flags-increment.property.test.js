@@ -43,7 +43,7 @@ describe('Danger Flags Increment Properties', () => {
           game.initNewGame();
           const before = game.state.world.dangerFlags.piratesFought;
 
-          game.resolveCombatChoice(encounter, choice);
+          game.combatManager.resolveCombatChoice(encounter, choice);
 
           const after = game.state.world.dangerFlags.piratesFought;
           return after === before + 1;
@@ -61,7 +61,7 @@ describe('Danger Flags Increment Properties', () => {
           game.initNewGame();
           const before = game.state.world.dangerFlags.piratesNegotiated;
 
-          game.resolveNegotiation(encounter, choice);
+          game.negotiationManager.resolveNegotiation(encounter, choice);
 
           const after = game.state.world.dangerFlags.piratesNegotiated;
           return after === before + 1;
@@ -74,7 +74,7 @@ describe('Danger Flags Increment Properties', () => {
   it('should increment civiliansSaved on distress respond', () => {
     const before = game.state.world.dangerFlags.civiliansSaved;
 
-    game.resolveDistressCall({}, 'respond');
+    game.distressManager.resolveDistressCallEncounter({}, 'respond');
 
     const after = game.state.world.dangerFlags.civiliansSaved;
     expect(after).toBe(before + 1);
@@ -83,7 +83,7 @@ describe('Danger Flags Increment Properties', () => {
   it('should increment civiliansLooted on distress loot', () => {
     const before = game.state.world.dangerFlags.civiliansLooted;
 
-    game.resolveDistressCall({}, 'loot');
+    game.distressManager.resolveDistressCallEncounter({}, 'loot');
 
     const after = game.state.world.dangerFlags.civiliansLooted;
     expect(after).toBe(before + 1);
@@ -92,7 +92,7 @@ describe('Danger Flags Increment Properties', () => {
   it('should increment inspectionsBribed on bribe attempt', () => {
     const before = game.state.world.dangerFlags.inspectionsBribed;
 
-    game.resolveInspection('bribe', game.state);
+    game.inspectionManager.resolveInspection('bribe');
 
     const after = game.state.world.dangerFlags.inspectionsBribed;
     expect(after).toBe(before + 1);
@@ -101,7 +101,7 @@ describe('Danger Flags Increment Properties', () => {
   it('should increment inspectionsFled on flee inspection', () => {
     const before = game.state.world.dangerFlags.inspectionsFled;
 
-    game.resolveInspection('flee', game.state);
+    game.inspectionManager.resolveInspection('flee');
 
     const after = game.state.world.dangerFlags.inspectionsFled;
     expect(after).toBe(before + 1);
@@ -114,7 +114,7 @@ describe('Danger Flags Increment Properties', () => {
 
     const before = state.world.dangerFlags.inspectionsPassed;
 
-    game.resolveInspection('cooperate', state);
+    game.inspectionManager.resolveInspection('cooperate');
 
     const after = game.state.world.dangerFlags.inspectionsPassed;
     expect(after).toBe(before + 1);

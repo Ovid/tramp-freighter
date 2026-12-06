@@ -158,7 +158,7 @@ describe('Pirate Flee Path Integration', () => {
     await triggerPirateEncounter();
 
     // Mock resolveCombatChoice to return successful flee
-    vi.spyOn(game, 'resolveCombatChoice').mockReturnValue({
+    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: true,
       description: 'You escaped the pirates!',
       costs: {},
@@ -187,7 +187,7 @@ describe('Pirate Flee Path Integration', () => {
     await triggerPirateEncounter();
 
     // Mock resolveCombatChoice to return failed flee
-    vi.spyOn(game, 'resolveCombatChoice').mockReturnValue({
+    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockReturnValue({
       success: false,
       description: 'The pirates caught up to you!',
       costs: { hull: 10 },
@@ -221,9 +221,11 @@ describe('Pirate Flee Path Integration', () => {
     await triggerPirateEncounter();
 
     // Mock resolveCombatChoice to throw
-    vi.spyOn(game, 'resolveCombatChoice').mockImplementation(() => {
-      throw new Error('Combat system failure');
-    });
+    vi.spyOn(game.combatManager, 'resolveCombatChoice').mockImplementation(
+      () => {
+        throw new Error('Combat system failure');
+      }
+    );
 
     chooseFlee();
 
@@ -238,7 +240,7 @@ describe('Pirate Flee Path Integration', () => {
 
     // Error was logged
     expect(console.error).toHaveBeenCalledWith(
-      'Flee resolution failed:',
+      'Encounter resolution failed:',
       expect.any(Error)
     );
   });

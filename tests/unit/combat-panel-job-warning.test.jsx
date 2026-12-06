@@ -15,7 +15,6 @@ function renderPanel({ cargo, active }) {
       <CombatPanel
         combat={{ id: 'pirate_test', type: 'pirate', systemId: 0 }}
         onChoice={vi.fn()}
-        onClose={vi.fn()}
       />
     </GameProvider>
   );

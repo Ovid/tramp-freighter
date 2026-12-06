@@ -125,7 +125,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             });
           }
 
-          const testGameState = createTestGameState(
+          createTestGameState(
             gameState,
             {
               ship: { cargo },
@@ -133,7 +133,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             game
           );
 
-          const outcome = game.resolveInspection('cooperate', testGameState);
+          const outcome = game.inspectionManager.resolveInspection('cooperate');
 
           // Should confiscate restricted goods and impose fine (Requirement 5.4),
           // which the outcome reports as a failure
@@ -184,7 +184,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             });
           }
 
-          const testGameState = createTestGameState(
+          createTestGameState(
             gameState,
             {
               ship: { cargo: [], hiddenCargo },
@@ -193,7 +193,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             game
           );
 
-          const outcome = game.resolveInspection('cooperate', testGameState);
+          const outcome = game.inspectionManager.resolveInspection('cooperate');
 
           // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
@@ -257,9 +257,9 @@ describe('Inspection Resolution Outcomes Properties', () => {
         (daysElapsed) => {
           const gameState = game.state;
           gameState.player.daysElapsed = daysElapsed;
-          const testGameState = createTestGameState(gameState);
+          createTestGameState(gameState);
 
-          const outcome = game.resolveInspection('bribe', testGameState);
+          const outcome = game.inspectionManager.resolveInspection('bribe');
 
           // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
@@ -307,9 +307,9 @@ describe('Inspection Resolution Outcomes Properties', () => {
         fc.constant(0), // placeholder for property-based test structure
         () => {
           const gameState = game.state;
-          const testGameState = createTestGameState(gameState);
+          createTestGameState(gameState);
 
-          const outcome = game.resolveInspection('flee', testGameState);
+          const outcome = game.inspectionManager.resolveInspection('flee');
 
           // Should apply fuel and hull costs (Requirement 5.9)
           expect(outcome.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
@@ -348,7 +348,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             },
           ];
 
-          const testGameState = createTestGameState(
+          createTestGameState(
             gameState,
             {
               ship: { hiddenCargo },
@@ -357,7 +357,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             game
           );
 
-          const outcome = game.resolveInspection('cooperate', testGameState);
+          const outcome = game.inspectionManager.resolveInspection('cooperate');
 
           // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(
@@ -434,7 +434,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             ? [{ good: COMMODITY_TYPES[1], qty: 1, buyPrice: 10 }]
             : [];
 
-          const testGameState = createTestGameState(
+          createTestGameState(
             gameState,
             {
               ship: { cargo, hiddenCargo },
@@ -442,7 +442,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             game
           );
 
-          const outcome = game.resolveInspection('cooperate', testGameState);
+          const outcome = game.inspectionManager.resolveInspection('cooperate');
 
           // Compute the seeded RNG value the manager will use
           const seededRng = computeInspectionRng(

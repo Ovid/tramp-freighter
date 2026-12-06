@@ -980,3 +980,29 @@ the brief unchecked, and it was wrong in three more places.
 - Before calling an alternative "big", count the callers and tests that actually exercise the changed contract. A test that passes the default `null` costs nothing to update.
 - Before explaining why a lint error appeared, lint the before version and a variant that changes only one thing. Here, stripping just the disable comments from HEAD reproduced the error.
 - A behaviour nobody tests that only a dev tool can reach is not, by itself, a reason to keep a pattern. Check whether real play reaches it before weighing it.
+
+## 2026-12-06: pushback on the security architecture report, SEC-F1 option A (fix the report text and widen the backlog entry)
+
+**Verdict:** Lucky, plus a corrected consequence. Option A holds. All six premises hold. P1, P2, P3 and P6 were checked before recommending: the null-unsafe cargo loop, `storedCargo` never being validated, the backlog entry covering only nulls, and that entry being committed. P4 (a malformed hidden-cargo stack survives load) was inferred, not traced. It held when checked afterwards: a save with `hiddenCargo: [{good:'grain', qty:'5'}]` restores with `success: true` and keeps the stack. P5 (`paad/security/` is gitignored) came from the skill text and was confirmed afterwards with `git check-ignore`. The stated consequence was imprecise. The hidden-cargo `reduce` in `managers/ship.js:535` does build the string "05". But `getHiddenCargoRemaining` subtracts it from capacity, which turns it back into a wrong number (capacity − 5, or − 53 for '5' then 3), not a string.
+
+**Guidance for future sessions:**
+
+- Before saying corrupt data "survives loading", run it through `restoreState` in a scratch test. Validator, defaults and repair passes each have a chance to drop it, and reading them is slower and less certain.
+- When naming what a type-confused value causes, follow it to the value the player or caller actually sees. JS coercion often turns an intermediate string back into a wrong number.
+- Check claims about where generated files live (gitignored or not) with `git check-ignore -v`, not from a skill's description.
+
+## 2026-12-06: F-1 brainstorm Question 4, one game-layer entry point (chooseEncounterOption) or keep the resolvers and add a gate
+
+**Verdict:** Wrong reason, plus several overclaims, plus Lucky. Option 1 holds, but part of its case was false. The case against option 2 rested on "one choice becomes several calls that each have to stay in step with the save". That is false. `markDirty` only arms a 500ms timer (`save-load.js:74-92`), and flushes run from `pagehide` and `visibilitychange` (`persistence-lifecycle.js:50,52`), so nothing can interleave between synchronous calls in one handler. The real risks are a throw partway through, and steps that span handlers (escalation on Continue, the failed flee into combat). Three claims about option 1 were too broad:
+- It does not, by itself, make "can't resolve an encounter that isn't open" true. The public resolvers, `applyEncounterOutcome` and the dev panel's direct `ENCOUNTER_TRIGGERED` emits (`DevAdminPanel.jsx:426-499`) all bypass it.
+- Not every choice closes the encounter. A failed flee applies hull damage and stays open, and a failed counter-proposal escalates without applying anything.
+- The game should not return display data. `transformOutcomeForDisplay` is a UI module.
+
+Two premises held without being checked first. The coordinator's pirate branches are unreachable (and `flee` is too, not just fight and negotiate). The resolvers are not pure: they bump danger flags (`combat.js:113`, `negotiation.js:109`). Side finding: "negotiate disabled after escalation" is enforced only by the UI (`PirateEncounterPanel.jsx:302`).
+
+**Guidance for future sessions:**
+
+- Before using "the save could land between these calls" as an argument, check how saves flush. Here they are timer- and DOM-event-driven, so synchronous calls in one handler are atomic with respect to the save. The real non-atomicity is an exception partway through, or state that spans handlers.
+- When claiming a single entry point "makes X impossible", list every other public path to the same effect, dev tools included. A new front door does not close the old ones.
+- When describing what an entry point does "for each choice", list the exceptional paths (partial success, escalation, refusal) before writing the sentence.
+- Keep display shaping in the UI. A game method returns the raw outcome; the hook formats it.

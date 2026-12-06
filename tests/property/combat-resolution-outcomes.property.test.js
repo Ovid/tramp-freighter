@@ -53,7 +53,10 @@ describe('Combat Resolution Outcomes Property Tests', () => {
         ),
         (encounter, choice) => {
           // Resolve the combat choice using the current game state
-          const outcome = game.resolveCombatChoice(encounter, choice);
+          const outcome = game.combatManager.resolveCombatChoice(
+            encounter,
+            choice
+          );
 
           // Verify outcome structure is valid
           expect(outcome).toBeDefined();

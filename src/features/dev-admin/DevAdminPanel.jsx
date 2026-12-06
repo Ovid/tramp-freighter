@@ -156,6 +156,9 @@ export function DevAdminPanel({ onClose }) {
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const hiddenCargoEvent = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
   const npcs = useGameEvent(EVENT_NAMES.NPCS_CHANGED);
+  // startEncounter refuses a second encounter, and a throw from a click
+  // handler reaches no error boundary
+  const encounterOpen = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
 
   // NPC reputation: selected NPC and input fields keyed by npcId
   const [selectedNpcId, setSelectedNpcId] = useState('');
@@ -423,8 +426,7 @@ export function DevAdminPanel({ onClose }) {
   // Each payload carries every field a jump-triggered one does, so the
   // encounter panels see what they see in play
   const handleTriggerPirate = () => {
-    game.emit(
-      EVENT_NAMES.ENCOUNTER_TRIGGERED,
+    game.startEncounter(
       /** @satisfies {EncounterData} */ ({
         type: 'pirate',
         encounter: {
@@ -439,8 +441,7 @@ export function DevAdminPanel({ onClose }) {
   };
 
   const handleTriggerInspection = () => {
-    game.emit(
-      EVENT_NAMES.ENCOUNTER_TRIGGERED,
+    game.startEncounter(
       /** @satisfies {EncounterData} */ ({
         type: 'inspection',
         encounter: {
@@ -464,8 +465,7 @@ export function DevAdminPanel({ onClose }) {
           ? 'life_support'
           : 'engine_failure';
 
-    game.emit(
-      EVENT_NAMES.ENCOUNTER_TRIGGERED,
+    game.startEncounter(
       /** @satisfies {EncounterData} */ ({
         type: 'mechanical_failure',
         encounter: {
@@ -487,8 +487,7 @@ export function DevAdminPanel({ onClose }) {
     // Today's seeded roll may miss; the else branch builds a call anyway
     const distressCall = game.checkDistressCall();
     if (distressCall) {
-      game.emit(
-        EVENT_NAMES.ENCOUNTER_TRIGGERED,
+      game.startEncounter(
         /** @satisfies {EncounterData} */ ({
           type: 'distress_call',
           encounter: distressCall,
@@ -496,8 +495,7 @@ export function DevAdminPanel({ onClose }) {
       );
     } else {
       // Create one manually if checkDistressCall didn't return one
-      game.emit(
-        EVENT_NAMES.ENCOUNTER_TRIGGERED,
+      game.startEncounter(
         /** @satisfies {EncounterData} */ ({
           type: 'distress_call',
           encounter: {
@@ -969,13 +967,25 @@ export function DevAdminPanel({ onClose }) {
       {/* Encounter Triggers Section */}
       <div className={styles.devAdminSection}>
         <h3>Trigger Encounters</h3>
+        {encounterOpen && (
+          <div className={styles.devAdminEmpty}>Encounter open</div>
+        )}
         <div className={styles.devAdminEncounterButtons}>
-          <button onClick={handleTriggerPirate}>🏴‍☠️ Pirate</button>
-          <button onClick={handleTriggerInspection}>🔍 Inspection</button>
-          <button onClick={handleTriggerMechanicalFailure}>
+          <button onClick={handleTriggerPirate} disabled={encounterOpen}>
+            🏴‍☠️ Pirate
+          </button>
+          <button onClick={handleTriggerInspection} disabled={encounterOpen}>
+            🔍 Inspection
+          </button>
+          <button
+            onClick={handleTriggerMechanicalFailure}
+            disabled={encounterOpen}
+          >
             ⚙️ Mech Failure
           </button>
-          <button onClick={handleTriggerDistressCall}>🆘 Distress Call</button>
+          <button onClick={handleTriggerDistressCall} disabled={encounterOpen}>
+            🆘 Distress Call
+          </button>
         </div>
       </div>
 

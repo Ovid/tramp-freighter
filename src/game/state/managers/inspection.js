@@ -9,6 +9,8 @@ import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
 
+const INSPECTION_CHOICES = Object.freeze(['cooperate', 'bribe', 'flee']);
+
 /**
  * InspectionManager - Handles customs inspection resolution
  *
@@ -29,6 +31,9 @@ export class InspectionManager extends BaseManager {
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateInspectionChoice(choice) {
+    if (!INSPECTION_CHOICES.includes(choice)) {
+      return { valid: false, reason: `"${choice}" is not a choice here` };
+    }
     if (
       choice === 'bribe' &&
       this.capabilities.getCredits() < INSPECTION_CONFIG.BRIBE.COST

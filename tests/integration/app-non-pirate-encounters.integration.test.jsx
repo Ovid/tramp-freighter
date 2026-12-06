@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { EVENT_NAMES } from '../../src/game/constants.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 
@@ -141,7 +140,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+      game.startEncounter(inspectionData);
 
       await waitFor(() => {
         expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
@@ -161,7 +160,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+      game.startEncounter(inspectionData);
 
       await waitFor(() => {
         // getByRole computes styles across the whole App on every poll,
@@ -181,13 +180,13 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, inspectionData);
+      game.startEncounter(inspectionData);
 
       await waitFor(() => {
         expect(screen.getByText('Customs Inspection')).toBeInTheDocument();
       });
 
-      // Cooperate option resolves through handleEncounterChoice -> resolveEncounter
+      // Cooperate option resolves through handleEncounterChoice -> chooseEncounterOption
       const cooperateOption = screen.getByText('Cooperate');
       fireEvent.click(cooperateOption);
 
@@ -218,7 +217,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
     await navigateToOrbit();
 
-    game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, {
+    game.startEncounter({
       type: 'inspection',
       encounter: { id: 'insp_test_portrait', severity: 'routine' },
     });
@@ -256,7 +255,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, hullBreachData);
+      game.startEncounter(hullBreachData);
 
       await waitFor(() => {
         expect(screen.getByText('Mechanical Failure')).toBeInTheDocument();
@@ -264,6 +263,29 @@ describe('Non-Pirate Encounter Integration', () => {
 
       expect(screen.getByText('Hull Breach')).toBeInTheDocument();
       expect(screen.getByText('Acknowledge')).toBeInTheDocument();
+    });
+
+    // Acknowledge is the panel's only button and sits at its bottom, so a
+    // plain focus() scrolls the title and failure description out of view.
+    it('focuses Acknowledge without scrolling the panel away from its top', async () => {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+
+      await navigateToOrbit();
+      const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
+
+      game.startEncounter(hullBreachData);
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByText('Acknowledge'));
+      });
+      const call = focusSpy.mock.instances.indexOf(
+        screen.getByText('Acknowledge')
+      );
+      expect(focusSpy.mock.calls[call]).toEqual([{ preventScroll: true }]);
     });
 
     it('should return to orbit when mechanical failure encounter is acknowledged', async () => {
@@ -275,7 +297,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, hullBreachData);
+      game.startEncounter(hullBreachData);
 
       await waitFor(() => {
         expect(screen.getByText('Mechanical Failure')).toBeInTheDocument();
@@ -323,7 +345,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, distressCallData);
+      game.startEncounter(distressCallData);
 
       await waitFor(() => {
         expect(screen.getByText('Distress Call')).toBeInTheDocument();
@@ -343,7 +365,7 @@ describe('Non-Pirate Encounter Integration', () => {
 
       await navigateToOrbit();
 
-      game.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, distressCallData);
+      game.startEncounter(distressCallData);
 
       await waitFor(() => {
         expect(screen.getByText('Distress Call')).toBeInTheDocument();

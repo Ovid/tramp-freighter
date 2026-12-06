@@ -26,7 +26,7 @@ const PANELS = [
   {
     name: 'CombatPanel',
     shows: [HULL, ENGINE, LIFE_SUPPORT],
-    element: <CombatPanel combat={{}} onChoice={noop} onClose={noop} />,
+    element: <CombatPanel combat={{}} onChoice={noop} />,
   },
   {
     name: 'PirateEncounterPanel',
@@ -40,7 +40,6 @@ const PANELS = [
           threatLevel: 'moderate',
         }}
         onChoice={noop}
-        onClose={noop}
       />
     ),
   },
@@ -51,7 +50,6 @@ const PANELS = [
       <MechanicalFailurePanel
         failure={{ type: 'engine_failure', severity: 'major' }}
         onChoice={noop}
-        onClose={noop}
       />
     ),
   },
@@ -62,7 +60,6 @@ const PANELS = [
       <DistressCallPanel
         distressCall={{ description: 'Help!', type: 'stranded' }}
         onChoice={noop}
-        onClose={noop}
       />
     ),
   },
@@ -116,21 +113,17 @@ const PIRATE = {
 const ODDS_PANELS = [
   {
     name: 'CombatPanel',
-    element: <CombatPanel combat={PIRATE} onChoice={noop} onClose={noop} />,
+    element: <CombatPanel combat={PIRATE} onChoice={noop} />,
     odds: (game) => game.getCombatOdds(PIRATE).evasive.finalChance,
   },
   {
     name: 'PirateEncounterPanel',
-    element: (
-      <PirateEncounterPanel encounter={PIRATE} onChoice={noop} onClose={noop} />
-    ),
+    element: <PirateEncounterPanel encounter={PIRATE} onChoice={noop} />,
     odds: (game) => game.getCombatOdds(PIRATE).evasive.finalChance,
   },
   {
     name: 'NegotiationPanel',
-    element: (
-      <NegotiationPanel encounter={PIRATE} onChoice={noop} onClose={noop} />
-    ),
+    element: <NegotiationPanel encounter={PIRATE} onChoice={noop} />,
     odds: (game) => game.getNegotiationOdds().counterProposal.finalChance,
   },
 ];

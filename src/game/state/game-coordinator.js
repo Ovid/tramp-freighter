@@ -241,6 +241,8 @@ export class GameCoordinator {
       setPendingArrival: (value) => {
         this.requireState().player.pendingArrival = value;
       },
+      // DangerManager is built later; the arrow reads it only once called
+      hasOpenEncounter: () => this.dangerManager.getOpenEncounter() !== null,
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       getBestServiceDiscount: (serviceType) =>
         this.getBestServiceDiscount(serviceType),
@@ -393,6 +395,7 @@ export class GameCoordinator {
       starData: this.starData,
       navigationSystem: this.navigationSystem,
     });
+    /** @type {DangerManager} */
     this.dangerManager = new DangerManager({
       getKarma: () => this.requireState().player.karma,
       setKarma: (value) => {
@@ -402,6 +405,22 @@ export class GameCoordinator {
         factions: this.requireState().player.factions,
         dangerFlags: this.requireState().world.dangerFlags,
       }),
+      getOpenEncounter: () => this.requireState().world.openEncounter,
+      setOpenEncounter: (value) => {
+        this.requireState().world.openEncounter = value;
+      },
+      // The resolver managers are built later; each arrow reads them when called
+      resolveCombatChoice: (encounter, choice, phase) =>
+        this.combatManager.resolveCombatChoice(encounter, choice, phase),
+      resolveNegotiation: (encounter, choice) =>
+        this.negotiationManager.resolveNegotiation(encounter, choice),
+      resolveInspection: (choice) =>
+        this.inspectionManager.resolveInspection(choice),
+      resolveDistressCall: (call, choice) =>
+        this.distressManager.resolveDistressCallEncounter(call, choice),
+      resolveMechanicalFailure: (type, choice) =>
+        this.mechanicalFailureManager.resolveMechanicalFailure(type, choice),
+      applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       getShipUpgrades: () => this.requireState().ship.upgrades,
@@ -565,6 +584,7 @@ export class GameCoordinator {
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),
       canOfferColeFavor: () => this.canOfferColeFavor(),
+      startEncounter: (data) => this.startEncounter(data),
       emit: (...args) => this.emit(...args),
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
@@ -880,6 +900,7 @@ export class GameCoordinator {
     this.emit(EVENT_NAMES.NPCS_CHANGED, { ...(state.npcs || {}) });
     this.emit(EVENT_NAMES.KARMA_CHANGED, player.karma || 0);
     this.emit(EVENT_NAMES.FACTION_REP_CHANGED, player.factions || {});
+    this.emit(EVENT_NAMES.ENCOUNTER_CHANGED, world.openEncounter);
     if (player.finance) {
       this.emit(EVENT_NAMES.FINANCE_CHANGED, player.finance);
     }
@@ -2020,9 +2041,33 @@ export class GameCoordinator {
     return this.dangerManager.incrementDangerFlag(flagName);
   }
 
-  /** @type {CombatManager['resolveCombatChoice']} */
-  resolveCombatChoice(encounter, choice) {
-    return this.combatManager.resolveCombatChoice(encounter, choice);
+  /** @type {DangerManager['getOpenEncounter']} */
+  getOpenEncounter() {
+    return this.dangerManager.getOpenEncounter();
+  }
+
+  /**
+   * Open an encounter and announce it. Every encounter starts here: the
+   * jump trigger and the dev panel.
+   *
+   * @param {import('@game/state/game-state').EncounterData} data
+   */
+  startEncounter(data) {
+    this.dangerManager.openEncounter(data);
+    this.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, data);
+  }
+
+  /**
+   * Close an encounter that cannot be shown, at no cost. Only for a panel
+   * that crashed: a saved encounter that crashes would crash on every reload.
+   */
+  abandonEncounter() {
+    this.dangerManager.closeEncounter();
+  }
+
+  /** @type {DangerManager['chooseEncounterOption']} */
+  chooseEncounterOption(choice) {
+    return this.dangerManager.chooseEncounterOption(choice);
   }
 
   /** @type {CombatManager['getCombatOdds']} */
@@ -2036,11 +2081,6 @@ export class GameCoordinator {
 
   getNegotiationOdds() {
     return this.negotiationManager.getNegotiationOdds();
-  }
-
-  /** @type {NegotiationManager['resolveNegotiation']} */
-  resolveNegotiation(encounter, choice) {
-    return this.negotiationManager.resolveNegotiation(encounter, choice);
   }
 
   /** @type {InspectionManager['validateInspectionChoice']} */
@@ -2066,98 +2106,13 @@ export class GameCoordinator {
     );
   }
 
-  /**
-   * @param {string} choice
-   * @param {unknown} [_gameState] - Ignored; the manager reads live state
-   */
-  resolveInspection(choice, _gameState) {
-    return this.inspectionManager.resolveInspection(choice);
-  }
-
   checkDistressCall() {
     return this.distressManager.checkDistressCall();
-  }
-
-  /** @type {DistressManager['resolveDistressCallEncounter']} */
-  resolveDistressCall(distressCall, choice) {
-    return this.distressManager.resolveDistressCallEncounter(
-      distressCall,
-      choice
-    );
-  }
-
-  /**
-   * Resolve encounter based on type and choice
-   * Routes to appropriate specific resolution method
-   *
-   * @param {import('@game/state/game-state').EncounterData} encounterData -
-   *   Full encounter data from event
-   * @param {string} choice - Player's choice
-   */
-  resolveEncounter(encounterData, choice) {
-    switch (encounterData.type) {
-      case 'pirate':
-        return this.resolvePirateEncounter(encounterData.encounter, choice);
-      case 'inspection':
-        return this.resolveInspection(choice, this.getState());
-      case 'mechanical_failure':
-        return this.resolveMechanicalFailure(
-          encounterData.encounter.type,
-          choice,
-          this.getState()
-        );
-      case 'distress_call':
-        return this.resolveDistressCall(encounterData.encounter, choice);
-      default:
-        // Payloads from tests and the dev panel are not type-checked
-        throw new Error(
-          `Unknown encounter type: ${/** @type {{type: unknown}} */ (encounterData).type}`
-        );
-    }
-  }
-
-  /**
-   * Resolve pirate encounter based on choice
-   * Maps UI choices to appropriate resolution methods
-   *
-   * @param {import('@game/state/game-state').PirateEncounter} encounter
-   * @param {string} choice - Player's choice (fight, flee, negotiate, surrender)
-   * @returns {import('@game/state/game-state').ResolvedOutcome | import('@game/state/game-state').RefusedOutcome}
-   */
-  resolvePirateEncounter(encounter, choice) {
-    switch (choice) {
-      case 'fight':
-        // Fighting maps to return_fire combat choice
-        return this.resolveCombatChoice(encounter, 'return_fire');
-      case 'flee':
-        // Fleeing maps to evasive combat choice
-        return this.resolveCombatChoice(encounter, 'evasive');
-      case 'negotiate':
-        // Negotiating maps to counter_proposal negotiation choice
-        return this.resolveNegotiation(encounter, 'counter_proposal');
-      case 'surrender':
-        // Surrendering maps to accept_demand negotiation choice
-        return this.resolveNegotiation(encounter, 'accept_demand');
-      default:
-        throw new Error(`Unknown pirate encounter choice: ${choice}`);
-    }
   }
 
   /** @param {unknown} [_gameState] - Ignored; the manager reads live state */
   checkMechanicalFailure(_gameState) {
     return this.mechanicalFailureManager.checkMechanicalFailure();
-  }
-
-  /**
-   * @param {string} failureType
-   * @param {string|null} choice
-   * @param {unknown} [_gameState] - Ignored; the manager reads live state
-   */
-  resolveMechanicalFailure(failureType, choice, _gameState) {
-    return this.mechanicalFailureManager.resolveMechanicalFailure(
-      failureType,
-      choice
-    );
   }
 
   // ========================================================================

@@ -19,7 +19,7 @@ function renderWithCargo(Panel, cargo) {
   game.state.ship.cargo = cargo;
   return render(
     <GameProvider game={game}>
-      <Panel encounter={encounter} onChoice={vi.fn()} onClose={vi.fn()} />
+      <Panel encounter={encounter} onChoice={vi.fn()} />
     </GameProvider>
   );
 }

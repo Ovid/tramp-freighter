@@ -72,7 +72,7 @@ The application has no router. `App.jsx` manages a single state machine over sev
        │      │ SHIP_NAMING │
        │      └────┬────────┘
        │           │
-       │           ▼                      (load game returns straight to ORBIT)
+       │           ▼          (load game returns to ORBIT, or to an open ENCOUNTER)
        │      ┌──────────┐         ┌───────────┐
        │      │  ORBIT   │ ──────► │ ENCOUNTER │
        │      └────┬─▲───┘ encounter└─────┬─────┘
@@ -103,9 +103,9 @@ The application has no router. `App.jsx` manages a single state machine over sev
 
 Key transitions (all live in `src/App.jsx`):
 
-- `TITLE → SHIP_NAMING` on new game; `TITLE → ORBIT` on load.
+- `TITLE → SHIP_NAMING` on new game; `TITLE → ORBIT` on load, or `TITLE → ENCOUNTER` when the save has an open encounter.
 - `ORBIT ↔ STATION` via dock/undock.
-- `ORBIT → ENCOUNTER` is driven by `useEncounterOrchestration`, which receives `setViewMode` from `App.jsx`. `ENCOUNTER → ORBIT` after resolution. Encounters **never** transition directly to PAVONIS_RUN or EPILOGUE.
+- `ORBIT → ENCOUNTER` happens when the game opens an encounter (`game.startEncounter`, announced as `ENCOUNTER_TRIGGERED`); `useEncounterOrchestration` receives `setViewMode` from `App.jsx` and shows it, after the jump animation if one is running. DangerManager owns the open encounter and its phase in `world.openEncounter`, which is saved. At most one is open, and a jump is refused while it is. Every choice goes through `game.chooseEncounterOption`. `ENCOUNTER → ORBIT` after resolution. Encounters **never** transition directly to PAVONIS_RUN or EPILOGUE.
 - `STATION → PAVONIS_RUN` is triggered by a `pavonisRunEvent` from the game engine. `PAVONIS_RUN → STATION` on cancel. `PAVONIS_RUN → EPILOGUE` on completion.
 - `EPILOGUE → STATION` after post-credits, with `postCredits=true` state on the station screen. Then `STATION → TITLE` via return-to-title.
 - The dev-admin panel can teleport straight to EPILOGUE for testing.
@@ -191,9 +191,9 @@ Fifteen actions follow this today, and `tests/property/check-matches-action.prop
 | `validateRumorPurchase` | `purchaseRumor` |
 | `validateUpgradePurchase` | `purchaseUpgrade` |
 | `validateAcceptMission` | `acceptMission` |
-| `validateInspectionChoice` | `resolveInspection` |
-| `validateMechanicalFailureChoice` | `resolveMechanicalFailure` |
-| `validateDistressChoice` | `resolveDistressCall` |
+| `validateInspectionChoice` | `chooseEncounterOption` (open inspection) |
+| `validateMechanicalFailureChoice` | `chooseEncounterOption` (open mechanical failure) |
+| `validateDistressChoice` | `chooseEncounterOption` (open distress call) |
 
 Encounter choices differ in one way. An encounter result's `success` already says how the encounter went (a bribe can fail), so a refused choice returns `{ refused: true, reason }` and changes nothing. The encounter flow then shows the reason and keeps the player on the same choice screen.
 
@@ -219,7 +219,7 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | NavigationManager | Jumps, current system, visited systems | `navigation.js` |
 | RefuelManager | Refuel calculations and transactions | `refuel.js` |
 | RepairManager | Hull / engine / life-support repair | `repair.js` |
-| DangerManager | Karma, faction reputation, encounter probability | `danger.js` |
+| DangerManager | Karma, faction reputation, encounter probability, the open encounter and choice routing | `danger.js` |
 | CombatManager | Pirate combat resolution | `combat.js` |
 | NegotiationManager | Pirate negotiation paths | `negotiation.js` |
 | InspectionManager | Customs inspection encounters | `inspection.js` |
@@ -274,7 +274,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 
 **Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/constants.js`).
 
-**Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When you ship a state-shape change, you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break.
+**Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When a change must transform data that old saves already hold (rename, rescale, restructure), you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break. When a change only adds a field, don't bump: give it a default in `addStateDefaults` and validate it like the rest (see `paad/adrs/0014-save-version-bumps-only-for-transforms.md`).
 
 **Error handling:**
 - Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` (and a manager's `log`/`warn`) are for optional dev output; real problems use `console.warn`/`console.error` (or a manager's `error`) so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS`; the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
@@ -371,7 +371,7 @@ project-root/
 │   ├── hooks/                    # ~20 hooks; key ones:
 │   │   ├── useGameEvent.js       # Bridge Pattern: subscribe
 │   │   ├── useGameAction.js      # Bridge Pattern: act
-│   │   ├── useEncounterOrchestration.js   # Drives ENCOUNTER mode
+│   │   ├── useEncounterOrchestration.js   # Shows the open encounter
 │   │   ├── useTradeActions.js / useShipActions.js / useNavigationActions.js
 │   │   ├── useMissionActions.js / useQuestActions.js / useNPCActions.js
 │   │   ├── useDangerZone.js / useEncounterProbabilities.js / useJumpValidation.js

@@ -25,6 +25,8 @@ import styles from './QuickAccessButtons.module.css';
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const starData = useStarData();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  // The game refuses to dock mid-encounter; say so instead of a dead click
+  const encounterOpen = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
   const animationLock = useAnimationLock();
   const [isAnimationRunning, setIsAnimationRunning] = useState(false);
 
@@ -38,7 +40,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   }
 
   // Determine if docking is available (system has a station)
-  const canDock = currentSystem.st > 0;
+  const canDock = currentSystem.st > 0 && !encounterOpen;
 
   // Poll animation lock state after location changes
   // Location changes before animation completes, so we need to poll until animation finishes

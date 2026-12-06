@@ -27,8 +27,10 @@ import { BaseManager } from './base-manager.js';
  */
 
 /**
- * Decides when danger encounters and narrative events fire, and emits them
- * as ENCOUNTER_TRIGGERED / NARRATIVE_EVENT_TRIGGERED.
+ * Decides when danger encounters and narrative events fire. A danger
+ * encounter is opened through startEncounter, which saves it and announces
+ * it as ENCOUNTER_TRIGGERED; a narrative event is emitted as
+ * NARRATIVE_EVENT_TRIGGERED.
  *
  * Docking, passing time and clearing debt are picked up from the event bus.
  * Jumps are not: NavigationManager calls beginJump/endJump around its state
@@ -234,7 +236,7 @@ export class EncounterTriggerManager extends BaseManager {
     if (event.category === 'danger') {
       if (!context) throw new Error(`Danger event ${event.id} has no context`);
       const data = this.generateEncounter(event, context);
-      if (data) this.capabilities.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, data);
+      if (data) this.capabilities.startEncounter(data);
     } else {
       this.emitNarrative(event);
     }

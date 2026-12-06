@@ -5,10 +5,15 @@ import {
   FACTION_CONFIG,
   KARMA_CONFIG,
   MISSION_CARGO_TYPES,
+  PIRATE_PHASE_CHOICES,
   RESTRICTED_GOODS_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
-import { pirateCargoValue, standingChange } from '@game/utils/danger-utils.js';
+import {
+  escalateEncounter,
+  pirateCargoValue,
+  standingChange,
+} from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
@@ -402,5 +407,205 @@ export class DangerManager extends BaseManager {
     });
     this.capabilities.markDirty();
     return applied;
+  }
+
+  // ========================================================================
+  // OPEN ENCOUNTER
+  // ========================================================================
+
+  /** @returns {import('@game/state/game-state').OpenEncounter|null} */
+  getOpenEncounter() {
+    return this.capabilities.getOpenEncounter();
+  }
+
+  /**
+   * At most one encounter is open: a second would replace the first unseen.
+   *
+   * @param {import('@game/state/game-state').EncounterData} data
+   */
+  openEncounter(data) {
+    if (this.getOpenEncounter()) {
+      throw new Error('An encounter is already open');
+    }
+    this._writeOpenEncounter({
+      encounter: data,
+      phase: 'initial',
+      escalated: false,
+    });
+  }
+
+  closeEncounter() {
+    this._writeOpenEncounter(null);
+  }
+
+  /** @param {import('@game/state/game-state').EncounterPhase} phase */
+  setEncounterPhase(phase) {
+    const open = this._requireOpenEncounter();
+    this._writeOpenEncounter({ ...open, phase });
+  }
+
+  /**
+   * A failed counter-proposal: the crew strengthens, talking is over and
+   * the player chooses again from the first screen.
+   */
+  escalateOpenEncounter() {
+    const open = this._requireOpenEncounter();
+    if (open.encounter.type !== 'pirate') {
+      throw new Error('Only a pirate encounter escalates');
+    }
+    this._writeOpenEncounter({
+      encounter: {
+        ...open.encounter,
+        encounter: escalateEncounter(open.encounter.encounter),
+      },
+      phase: 'initial',
+      escalated: true,
+    });
+  }
+
+  /**
+   * The one way a choice reaches the game: routes it by the open
+   * encounter's type and phase, applies the outcome and moves the phase.
+   * An encounter whose resolution throws is closed before the error goes
+   * on, or it would come back broken on every reload.
+   *
+   * @param {string} choice
+   * @returns {import('@game/state/game-state').EncounterChoiceResult}
+   */
+  chooseEncounterOption(choice) {
+    const open = this.getOpenEncounter();
+    if (!open) return { refused: true, reason: 'No encounter is open' };
+    try {
+      return this._routeChoice(open, choice);
+    } catch (error) {
+      this.closeEncounter();
+      throw error;
+    }
+  }
+
+  /**
+   * @param {import('@game/state/game-state').OpenEncounter} open
+   * @param {string} choice
+   * @returns {import('@game/state/game-state').EncounterChoiceResult}
+   */
+  _routeChoice(open, choice) {
+    const data = open.encounter;
+    const caps = this.capabilities;
+    switch (data.type) {
+      case 'inspection':
+        return this._finish(data, caps.resolveInspection(choice));
+      case 'mechanical_failure':
+        return this._finish(
+          data,
+          caps.resolveMechanicalFailure(data.encounter.type, choice)
+        );
+      case 'distress_call':
+        return this._finish(
+          data,
+          caps.resolveDistressCall(data.encounter, choice)
+        );
+      case 'pirate':
+        return this._routePirate(open, data, choice);
+      default:
+        // Payloads from tests and the dev panel are not type-checked
+        throw new Error(
+          `Unknown encounter type: ${/** @type {{type: unknown}} */ (data).type}`
+        );
+    }
+  }
+
+  /**
+   * @param {import('@game/state/game-state').OpenEncounter} open
+   * @param {Extract<import('@game/state/game-state').EncounterData, {type: 'pirate'}>} data
+   * @param {string} choice
+   * @returns {import('@game/state/game-state').EncounterChoiceResult}
+   */
+  _routePirate(open, data, choice) {
+    const { phase } = open;
+    if (!PIRATE_PHASE_CHOICES[phase].includes(choice)) {
+      return { refused: true, reason: `"${choice}" is not a choice here` };
+    }
+    const pirate = data.encounter;
+    const caps = this.capabilities;
+
+    if (phase === 'initial') {
+      if (choice === 'fight') return this._enterPhase('combat');
+      if (choice === 'negotiate') {
+        if (open.escalated) {
+          return { refused: true, reason: "They're done talking." };
+        }
+        return this._enterPhase('negotiation');
+      }
+      if (choice === 'surrender') {
+        return this._finish(
+          data,
+          caps.resolveNegotiation(pirate, 'accept_demand')
+        );
+      }
+      // flee: a failed escape leaves the player in combat, still facing them
+      const outcome = caps.resolveCombatChoice(pirate, 'evasive', phase);
+      if ('refused' in outcome) return outcome;
+      if (outcome.success) return this._finish(data, outcome);
+      const applied = caps.applyEncounterOutcome(outcome);
+      this.setEncounterPhase('combat');
+      return { kind: 'continued', outcome, applied, encounter: data };
+    }
+
+    if (choice === 'flee') {
+      return this._finish(
+        data,
+        caps.resolveCombatChoice(pirate, 'evasive', phase)
+      );
+    }
+    if (phase === 'combat') {
+      return this._finish(
+        data,
+        caps.resolveCombatChoice(pirate, choice, phase)
+      );
+    }
+    const outcome = caps.resolveNegotiation(pirate, choice);
+    if (outcome.escalate) {
+      this.escalateOpenEncounter();
+      return { kind: 'escalated', outcome, encounter: data };
+    }
+    return this._finish(data, outcome);
+  }
+
+  /**
+   * Apply a final outcome and close the encounter; a refusal changes nothing.
+   *
+   * @param {import('@game/state/game-state').EncounterData} data
+   * @param {import('@game/state/game-state').ResolvedOutcome | import('@game/state/game-state').RefusedOutcome} outcome
+   * @returns {import('@game/state/game-state').EncounterChoiceResult}
+   */
+  _finish(data, outcome) {
+    if ('refused' in outcome) return outcome;
+    const applied = this.capabilities.applyEncounterOutcome(outcome);
+    this.closeEncounter();
+    return { kind: 'resolved', outcome, applied, encounter: data };
+  }
+
+  /** @param {import('@game/state/game-state').EncounterPhase} phase */
+  _enterPhase(phase) {
+    this.setEncounterPhase(phase);
+    return /** @type {const} */ ({ kind: 'phase' });
+  }
+
+  /** @returns {import('@game/state/game-state').OpenEncounter} */
+  _requireOpenEncounter() {
+    const open = this.getOpenEncounter();
+    if (!open) throw new Error('No encounter is open');
+    return open;
+  }
+
+  /**
+   * Every write is a new object, so useGameEvent sees the change.
+   *
+   * @param {import('@game/state/game-state').OpenEncounter|null} value
+   */
+  _writeOpenEncounter(value) {
+    this.capabilities.setOpenEncounter(value);
+    this.capabilities.emit(EVENT_NAMES.ENCOUNTER_CHANGED, value);
+    this.capabilities.markDirty();
   }
 }

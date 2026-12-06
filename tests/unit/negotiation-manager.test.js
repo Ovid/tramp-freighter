@@ -27,9 +27,9 @@ describe('NegotiationManager', () => {
 
   describe('resolveNegotiation', () => {
     it('throws Error for unknown choice', () => {
-      expect(() => gsm.resolveNegotiation(mockEncounter, 'run')).toThrow(
-        'Unknown negotiation choice: run'
-      );
+      expect(() =>
+        gsm.negotiationManager.resolveNegotiation(mockEncounter, 'run')
+      ).toThrow('Unknown negotiation choice: run');
     });
 
     it('always increments piratesNegotiated flag', () => {
@@ -48,7 +48,7 @@ describe('NegotiationManager', () => {
         },
       ];
 
-      gsm.resolveNegotiation(mockEncounter, 'accept_demand');
+      gsm.negotiationManager.resolveNegotiation(mockEncounter, 'accept_demand');
 
       expect(state.world.dangerFlags.piratesNegotiated).toBe(before + 1);
     });
@@ -67,28 +67,34 @@ describe('NegotiationManager', () => {
       ];
 
       const spy = vi.spyOn(gsm.negotiationManager, 'resolveCounterProposal');
-      gsm.resolveNegotiation(mockEncounter, 'counter_proposal');
+      gsm.negotiationManager.resolveNegotiation(
+        mockEncounter,
+        'counter_proposal'
+      );
 
       expect(spy).toHaveBeenCalledOnce();
     });
 
     it('routes to medicine_claim resolver', () => {
       const spy = vi.spyOn(gsm.negotiationManager, 'resolveMedicineClaim');
-      gsm.resolveNegotiation(mockEncounter, 'medicine_claim');
+      gsm.negotiationManager.resolveNegotiation(
+        mockEncounter,
+        'medicine_claim'
+      );
 
       expect(spy).toHaveBeenCalledOnce();
     });
 
     it('routes to intel_offer resolver', () => {
       const spy = vi.spyOn(gsm.negotiationManager, 'resolveIntelOffer');
-      gsm.resolveNegotiation(mockEncounter, 'intel_offer');
+      gsm.negotiationManager.resolveNegotiation(mockEncounter, 'intel_offer');
 
       expect(spy).toHaveBeenCalledOnce();
     });
 
     it('routes to accept_demand resolver', () => {
       const spy = vi.spyOn(gsm.negotiationManager, 'resolveAcceptDemand');
-      gsm.resolveNegotiation(mockEncounter, 'accept_demand');
+      gsm.negotiationManager.resolveNegotiation(mockEncounter, 'accept_demand');
 
       expect(spy).toHaveBeenCalledOnce();
     });

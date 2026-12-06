@@ -66,7 +66,6 @@ describe('CombatPanel', () => {
   const defaultProps = {
     combat: {},
     onChoice: vi.fn(),
-    onClose: vi.fn(),
   };
 
   beforeEach(() => {

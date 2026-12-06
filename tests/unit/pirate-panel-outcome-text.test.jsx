@@ -52,7 +52,6 @@ describe('PirateEncounterPanel outcome text', () => {
             threatLevel: 'moderate',
           }}
           onChoice={vi.fn()}
-          onClose={vi.fn()}
         />
       </GameProvider>
     );

@@ -45,9 +45,8 @@ import styles from './NegotiationPanel.module.css';
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
  * @param {Callback} props.onChoice - Callback when player makes a negotiation choice
- * @param {Callback} props.onClose - Callback to close the panel
  */
-export function NegotiationPanel({ encounter, onChoice, onClose: _onClose }) {
+export function NegotiationPanel({ encounter, onChoice }) {
   // Subscribe to relevant game events for negotiation context
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);

@@ -287,25 +287,27 @@ describe('Property 10: Engine Failure Repair Options', () => {
     );
   });
 
-  it('should throw error for unknown repair choices', () => {
+  it('should refuse unknown repair choices', () => {
     fc.assert(
       fc.property(
         fc
           .string()
           .filter(
             (s) =>
-              !['emergency_restart', 'call_for_help', 'jury_rig'].includes(s)
+              ![
+                'emergency_restart',
+                'call_for_help',
+                'jury_rig',
+                'lucky',
+              ].includes(s)
           ),
         (unknownChoice) => {
-          const gameState = game.state;
-
-          expect(() => {
+          expect(
             game.mechanicalFailureManager.resolveMechanicalFailure(
               'engine_failure',
-              unknownChoice,
-              gameState
-            );
-          }).toThrow(/Unknown engine failure repair choice/);
+              unknownChoice
+            )
+          ).toMatchObject({ refused: true });
         }
       ),
       { numRuns: 100 }

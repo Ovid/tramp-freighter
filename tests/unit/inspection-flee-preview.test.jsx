@@ -17,7 +17,6 @@ describe('InspectionPanel flee option', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(createRealGame({ navigation: true })) }
     );
@@ -33,7 +32,6 @@ describe('InspectionPanel flee option', () => {
       <InspectionPanel
         inspection={{ securityLevel: 'standard' }}
         onChoice={() => {}}
-        onClose={() => {}}
       />,
       { wrapper: createWrapper(game) }
     );

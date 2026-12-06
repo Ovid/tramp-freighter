@@ -65,7 +65,10 @@ describe('Danger Edge Cases', () => {
       const state = gsm.state;
       state.ship.cargo = [];
 
-      const result = gsm.resolveCombatChoice(mockPirateEncounter, 'dump_cargo');
+      const result = gsm.combatManager.resolveCombatChoice(
+        mockPirateEncounter,
+        'dump_cargo'
+      );
 
       expect(result).toEqual({
         refused: true,
@@ -94,7 +97,10 @@ describe('Danger Edge Cases', () => {
         // reset daysElapsed to avoid seed collisions being a concern.
         state.player.daysElapsed = choices.indexOf(choice) * 10;
 
-        const result = gsm.resolveCombatChoice(mockPirateEncounter, choice);
+        const result = gsm.combatManager.resolveCombatChoice(
+          mockPirateEncounter,
+          choice
+        );
 
         expect(result).toBeDefined();
         expect(result.success).toBeTypeOf('boolean');
@@ -218,7 +224,7 @@ describe('Danger Edge Cases', () => {
       }
       state.player.daysElapsed = daysElapsed;
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       // Both fines should be stacked
       const expectedFine =
@@ -234,7 +240,7 @@ describe('Danger Edge Cases', () => {
       const state1 = gsm.state;
       state1.ship.cargo = [];
       state1.ship.hiddenCargo = [];
-      const outcome1 = gsm.resolveInspection('flee', state1);
+      const outcome1 = gsm.inspectionManager.resolveInspection('flee');
       expect(outcome1.success).toBe(true);
       expect(outcome1.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome1.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
@@ -247,19 +253,18 @@ describe('Danger Edge Cases', () => {
         { good: 'medicine', qty: 5, buyPrice: 50 },
       ];
       state2.ship.hiddenCargo = [{ good: 'tritium', qty: 3, buyPrice: 200 }];
-      const outcome2 = gsm.resolveInspection('flee', state2);
+      const outcome2 = gsm.inspectionManager.resolveInspection('flee');
       expect(outcome2.success).toBe(true);
       expect(outcome2.costs.fuel).toBe(INSPECTION_CONFIG.FLEE.FUEL_COST);
       expect(outcome2.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
       expect(outcome2).not.toHaveProperty('triggerPatrolCombat');
     });
 
-    it('unknown choice throws Error with descriptive message', () => {
-      const state = gsm.state;
-
-      expect(() => gsm.resolveInspection('bluff', state)).toThrow(
-        'Unknown inspection choice: bluff'
-      );
+    it('unknown choice is refused with a descriptive reason', () => {
+      expect(gsm.inspectionManager.resolveInspection('bluff')).toEqual({
+        refused: true,
+        reason: '"bluff" is not a choice here',
+      });
     });
   });
 
@@ -271,7 +276,10 @@ describe('Danger Edge Cases', () => {
       const choices = ['respond', 'ignore', 'loot'];
 
       for (const choice of choices) {
-        const result = gsm.resolveDistressCall(mockDistressCall, choice);
+        const result = gsm.distressManager.resolveDistressCallEncounter(
+          mockDistressCall,
+          choice
+        );
 
         expect(result).toBeDefined();
         expect(result.success).toBeTypeOf('boolean');
@@ -283,7 +291,10 @@ describe('Danger Edge Cases', () => {
     });
 
     it('respond returns correct structure with default state', () => {
-      const result = gsm.resolveDistressCall(mockDistressCall, 'respond');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        mockDistressCall,
+        'respond'
+      );
 
       expect(result.success).toBe(true);
       expect(result.costs.days).toBe(DISTRESS_CONFIG.RESPOND.DAYS_COST);
@@ -298,7 +309,10 @@ describe('Danger Edge Cases', () => {
     });
 
     it('ignore returns correct structure with default state', () => {
-      const result = gsm.resolveDistressCall(mockDistressCall, 'ignore');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        mockDistressCall,
+        'ignore'
+      );
 
       expect(result.success).toBe(false);
       expect(result.costs).toEqual({});
@@ -306,7 +320,10 @@ describe('Danger Edge Cases', () => {
     });
 
     it('loot returns correct structure with default state', () => {
-      const result = gsm.resolveDistressCall(mockDistressCall, 'loot');
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        mockDistressCall,
+        'loot'
+      );
 
       expect(result.success).toBe(true);
       expect(result.costs.days).toBe(DISTRESS_CONFIG.LOOT.DAYS_COST);
@@ -321,10 +338,13 @@ describe('Danger Edge Cases', () => {
       expect(result.rewards.cargo.length).toBeGreaterThan(0);
     });
 
-    it('unknown choice throws Error', () => {
-      expect(() =>
-        gsm.resolveDistressCall(mockDistressCall, 'bargain')
-      ).toThrow('Unknown distress call choice: bargain');
+    it('unknown choice is refused', () => {
+      expect(
+        gsm.distressManager.resolveDistressCallEncounter(
+          mockDistressCall,
+          'bargain'
+        )
+      ).toEqual({ refused: true, reason: '"bargain" is not a choice here' });
     });
   });
 
@@ -338,7 +358,7 @@ describe('Danger Edge Cases', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [];
 
-      const outcome = gsm.resolveInspection('cooperate', state);
+      const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
       // The outcome itself reports a rep gain; the actual clamping happens
       // when the outcome is applied. Verify the reported gain value is the

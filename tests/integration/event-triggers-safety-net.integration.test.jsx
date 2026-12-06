@@ -158,6 +158,8 @@ describe('Event trigger pipeline safety net', () => {
       for (let i = 0; i < 8; i++) {
         game.state.ship.fuel = 100;
         await jump(game, i % 2 === 0 ? NEIGHBOUR : SOL);
+        // A jump is refused while an encounter is open
+        if (game.getOpenEncounter()) game.abandonEncounter();
       }
       const out = {
         encounters: emissionsOf(emitSpy, EVENT_NAMES.ENCOUNTER_TRIGGERED),

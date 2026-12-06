@@ -49,6 +49,9 @@ export const EVENT_STATE_MAP = {
   [EVENT_NAMES.UPGRADES_CHANGED]: (state) => state.ship.upgrades,
   [EVENT_NAMES.QUIRKS_CHANGED]: (state) => state.ship.quirks,
 
+  // Encounters
+  [EVENT_NAMES.ENCOUNTER_CHANGED]: (state) => state.world.openEncounter,
+
   // Dialogue & NPCs
   [EVENT_NAMES.DIALOGUE_CHANGED]: (state) => state.dialogue,
   [EVENT_NAMES.NPCS_CHANGED]: (state) => state.npcs || {},

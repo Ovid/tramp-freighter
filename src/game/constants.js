@@ -1307,6 +1307,25 @@ export const UI_CONFIG = {
  * - Contested: Systems with mixed control and moderate risk
  * - Dangerous: Frontier systems with high pirate activity
  */
+/** The choices each pirate phase accepts; anything else is refused */
+export const PIRATE_PHASE_CHOICES = Object.freeze({
+  initial: Object.freeze(['fight', 'negotiate', 'surrender', 'flee']),
+  combat: Object.freeze([
+    'evasive',
+    'return_fire',
+    'dump_cargo',
+    'distress_call',
+    'flee',
+  ]),
+  negotiation: Object.freeze([
+    'counter_proposal',
+    'medicine_claim',
+    'intel_offer',
+    'accept_demand',
+    'flee',
+  ]),
+});
+
 export const DANGER_CONFIG = {
   // Minimum encounter probability for each warning-dialog risk label
   RISK_LEVEL_THRESHOLDS: { HIGH: 0.3, MODERATE: 0.15, LOW: 0.05 },
@@ -1975,6 +1994,7 @@ export const EVENT_NAMES = Object.freeze({
 
   // Encounters & narrative
   ENCOUNTER_TRIGGERED: 'encounterTriggered',
+  ENCOUNTER_CHANGED: 'encounterChanged',
   NARRATIVE_EVENT_TRIGGERED: 'narrativeEventTriggered',
 
   // Animation coordination
