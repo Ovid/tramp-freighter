@@ -6,7 +6,7 @@ import { createRealGame } from '../test-utils.js';
  * Docking hides the encounter panel, and only a reload brings it back, so
  * the encounter would block every jump with nothing on screen to finish it.
  *
- * Feature: open encounter, Decision 2 (no leaving while open)
+ * Feature: open encounter, Decision 2 (no jump while open), extended to docking
  */
 describe('dock while an encounter is open', () => {
   it('is refused and charges nothing', () => {

@@ -9,7 +9,7 @@ import { createRealGame } from '../test-utils.js';
  * Encounter panels have no backdrop on desktop, so the HUD stays clickable
  * while one is open; Dock must say it is unavailable rather than do nothing.
  *
- * Feature: open encounter, Decision 2 (no leaving while open)
+ * Feature: open encounter, Decision 2 (no jump while open), extended to docking
  */
 describe('Dock button while an encounter opens', () => {
   afterEach(() => {
