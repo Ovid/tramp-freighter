@@ -11,6 +11,13 @@ import { BaseManager } from './base-manager.js';
  * @property {boolean} [luckyNegated] - The ship's luck undid it
  */
 
+const ENGINE_FAILURE_CHOICES = Object.freeze([
+  'emergency_restart',
+  'call_for_help',
+  'jury_rig',
+  'lucky',
+]);
+
 /**
  * MechanicalFailureManager - Handles ship system failure checks and repairs
  *
@@ -106,6 +113,14 @@ export class MechanicalFailureManager extends BaseManager {
     // while the failure is open, so re-rolling it gives the failure the
     // panel was shown. Matching the type stops a caller passing 'lucky' for
     // a failure other than the one luck undid.
+    // Only an engine failure reads the choice; the others resolve the same
+    // whatever is passed
+    if (
+      failureType === 'engine_failure' &&
+      (choice === null || !ENGINE_FAILURE_CHOICES.includes(choice))
+    ) {
+      return { valid: false, reason: `"${choice}" is not a choice here` };
+    }
     if (choice === 'lucky') {
       const rolled = this.checkMechanicalFailure();
       if (!rolled?.luckyNegated || rolled.type !== failureType) {

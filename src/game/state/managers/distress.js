@@ -3,6 +3,8 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+const DISTRESS_CHOICES = Object.freeze(['respond', 'ignore', 'loot']);
+
 /**
  * DistressManager - Handles civilian distress call encounters
  *
@@ -50,6 +52,9 @@ export class DistressManager extends BaseManager {
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
   validateDistressChoice(choice) {
+    if (!DISTRESS_CHOICES.includes(choice)) {
+      return { valid: false, reason: `"${choice}" is not a choice here` };
+    }
     if (choice !== 'respond') {
       return { valid: true, reason: null };
     }

@@ -59,10 +59,11 @@ describe('InspectionManager', () => {
   });
 
   describe('resolveInspection', () => {
-    it('throws Error for unknown choice', () => {
-      expect(() => gsm.inspectionManager.resolveInspection('beg')).toThrow(
-        'Unknown inspection choice: beg'
-      );
+    it('refuses an unknown choice', () => {
+      expect(gsm.inspectionManager.resolveInspection('beg')).toEqual({
+        refused: true,
+        reason: '"beg" is not a choice here',
+      });
     });
 
     it('increments inspectionsPassed for cooperate', () => {

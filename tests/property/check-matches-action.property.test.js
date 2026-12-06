@@ -188,11 +188,13 @@ describe('Property: check matches action', () => {
     reason: outcome.reason,
   });
 
+  // Each generator includes another encounter type's choice: the check
+  // must refuse it, as the action does, rather than let the action throw
   it('validateInspectionChoice agrees with chooseEncounterOption', () => {
     assertAgreement(
       [
         fc.integer({ min: 0, max: INSPECTION_CONFIG.BRIBE.COST * 2 }),
-        fc.constantFrom('cooperate', 'bribe', 'flee'),
+        fc.constantFrom('cooperate', 'bribe', 'flee', 'loot'),
       ],
       (credits, choice) => {
         const game = createTestGame();
@@ -219,7 +221,12 @@ describe('Property: check matches action', () => {
     assertAgreement(
       [
         fc.integer({ min: 0, max: cost * 2 }),
-        fc.constantFrom('emergency_restart', 'call_for_help', 'jury_rig'),
+        fc.constantFrom(
+          'emergency_restart',
+          'call_for_help',
+          'jury_rig',
+          'acknowledge'
+        ),
       ],
       (credits, choice) => {
         const game = createTestGame();
@@ -250,7 +257,7 @@ describe('Property: check matches action', () => {
           min: 0,
           max: DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST * 2,
         }),
-        fc.constantFrom('respond', 'ignore', 'loot'),
+        fc.constantFrom('respond', 'ignore', 'loot', 'bribe'),
       ],
       (fuel, lifeSupport, choice) => {
         const game = createTestGame();

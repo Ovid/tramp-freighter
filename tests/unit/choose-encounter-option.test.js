@@ -249,6 +249,24 @@ describe('chooseEncounterOption', () => {
     expect(game.getOpenEncounter()).toBeNull();
   });
 
+  // Another type's choice once threw, and the throw closed the encounter
+  // at no cost
+  it.each([
+    ['an inspection', INSPECTION, 'loot'],
+    ['an engine failure', FAILURE, 'acknowledge'],
+    ['a distress call', DISTRESS, 'bribe'],
+  ])(
+    "%s refuses another type's choice and stays open",
+    (_name, data, choice) => {
+      const game = gameWith(data);
+
+      expect(game.chooseEncounterOption(choice)).toMatchObject({
+        refused: true,
+      });
+      expect(game.getOpenEncounter()).not.toBeNull();
+    }
+  );
+
   it('a resolver that throws closes the encounter and rethrows', () => {
     const game = gameWith(INSPECTION);
     vi.spyOn(game.inspectionManager, 'resolveInspection').mockImplementation(

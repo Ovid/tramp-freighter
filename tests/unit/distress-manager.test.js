@@ -114,19 +114,19 @@ describe('DistressManager', () => {
       options: ['respond', 'ignore', 'loot'],
     };
 
-    it('throws Error for unknown choice', () => {
-      expect(() =>
+    it('refuses an unknown choice', () => {
+      expect(
         gsm.distressManager.resolveDistressCallEncounter(
           distressCall,
           'negotiate'
         )
-      ).toThrow('Unknown distress call choice: negotiate');
+      ).toEqual({ refused: true, reason: '"negotiate" is not a choice here' });
     });
 
-    it('throws Error for empty string choice', () => {
-      expect(() =>
+    it('refuses an empty string choice', () => {
+      expect(
         gsm.distressManager.resolveDistressCallEncounter(distressCall, '')
-      ).toThrow('Unknown distress call choice: ');
+      ).toMatchObject({ refused: true });
     });
 
     it('increments civiliansSaved for respond choice', () => {
