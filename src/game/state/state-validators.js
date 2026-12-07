@@ -11,7 +11,7 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { devLog } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
 /**
@@ -95,7 +95,9 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
     if (validConfigs[configId]) {
       validatedIds.push(configId);
     } else {
-      devWarn(`Unknown ${configType} ID: ${configId}, removing from save data`);
+      console.warn(
+        `Unknown ${configType} ID: ${configId}, removing from save data`
+      );
     }
   }
   return validatedIds;
@@ -119,18 +121,21 @@ function validateAndRepairCargoStacks(
   for (const cargoStack of cargoStacks) {
     // Ensure all required fields are present
     if (!cargoStack.good || typeof cargoStack.qty !== 'number') {
-      devWarn(`Invalid ${compartmentType} stack found, skipping:`, cargoStack);
+      console.warn(
+        `Invalid ${compartmentType} stack found, skipping:`,
+        cargoStack
+      );
       continue;
     }
     if (typeof cargoStack.buyPrice !== 'number') {
-      devWarn(
+      console.warn(
         `${compartmentType} stack missing buyPrice, using 0:`,
         cargoStack.good
       );
       cargoStack.buyPrice = 0;
     }
     if (typeof cargoStack.buySystem !== 'number') {
-      devWarn(
+      console.warn(
         `${compartmentType} stack missing buySystem, using current system:`,
         cargoStack.good
       );
@@ -150,7 +155,7 @@ function validateAndRepairCargoStacks(
       cargoStack.missionId !== undefined &&
       typeof cargoStack.missionId !== 'string'
     ) {
-      devWarn(
+      console.warn(
         `${compartmentType} stack has invalid missionId, removing:`,
         cargoStack.missionId
       );

@@ -372,6 +372,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - That contradicts DEVELOPMENT.md:278 ("Load failures are reported, never patched over") and dev-logger.js's own guidance.
 - **Evidence:** `src/game/state/state-validators.js:62-66, 88-120` (`devWarn`). Already in `docs/backlog.md:292-300`.
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The five load-time repairs in `state-validators.js` (unknown quirk/upgrade dropped, invalid stack skipped, buyPrice and buySystem filled, bad missionId deleted) log with `console.warn` in every build, like the NaN repairs in `restoreState`. The inconsistency was with those repairs and with dev-logger's own rule, not with DEVELOPMENT.md, whose line is about rejected saves. ShipManager's unknown-upgrade warning is not a load repair: load strips unknown IDs first.
+- **Status date:** 2026-12-07 08:52 UTC
+- **Status commit:** pending
 
 ### [F-11] Dead facade methods and helpers whose only callers are tests
 - **Category:** 31 Dead code / unused dependencies

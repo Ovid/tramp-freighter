@@ -274,19 +274,6 @@ Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
 
-## Save repairs on load are logged only in dev builds
-
-When a save loads, `src/game/state/state-validators.js` (cargo and ship config
-checks, around lines 48-103) drops or skips bad entries with `devWarn`, and
-`ShipManager` skips an unknown installed upgrade the same way. (The NaN credits
-and stat counter repairs in `GameCoordinator.restoreState` now use
-`console.warn`, since they mark known issue #57 damage.) In production a
-player's save can lose data with no trace. Whether each repair is a real
-problem or an expected migration step needs deciding before switching them to
-`console.warn`.
-
-Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
-
 ## Rumors point at stations off the wormhole network
 
 An Epsilon Eridani rumor said "grain prices are pretty good at L 674-15".
