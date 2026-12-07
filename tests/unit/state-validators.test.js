@@ -407,8 +407,6 @@ describe('State Validators Module', () => {
       });
 
       it('lowers a short job to what is aboard, counting the hidden compartment', () => {
-        // The hidden stack has no buySystem, and its repair is logged
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
         expect(
           loadWith({ cargo: [crates(4)], hiddenCargo: [crates(2)] })
             .missionCargo.quantity
@@ -640,8 +638,6 @@ describe('State Validators Module', () => {
 
     it('should repair cargo with missing metadata', () => {
       partialState.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 100 }];
-
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
 

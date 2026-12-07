@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { addStateDefaults } from '@game/state/state-validators.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { SHIP_CONFIG } from '@game/constants.js';
@@ -21,12 +21,12 @@ function savedState() {
 }
 
 describe('Load-time repair outcomes', () => {
-  beforeEach(() => {
+  // Only dropping a save's data is logged; filling in absent details is not
+  const muteDropWarning = () =>
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-  afterEach(() => vi.restoreAllMocks());
 
   it('drops unknown quirk IDs and keeps known ones', () => {
+    muteDropWarning();
     const known = Object.keys(SHIP_CONFIG.QUIRKS)[0];
     const state = savedState();
     state.ship.quirks = [known, 'no_such_quirk'];
@@ -37,6 +37,7 @@ describe('Load-time repair outcomes', () => {
   });
 
   it('drops unknown upgrade IDs', () => {
+    muteDropWarning();
     const state = savedState();
     state.ship.upgrades = ['no_such_upgrade'];
 
