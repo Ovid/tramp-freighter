@@ -11,9 +11,12 @@ import { createRealGame } from '../test-utils.js';
  * Feature: save-load
  */
 
+// Not Sol (0), so a filled-in system cannot pass by being a hardcoded 0
+const HERE = STAR_DATA.find((s) => s.id !== 0);
+
 function savedState() {
   const state = JSON.parse(JSON.stringify(createRealGame().state));
-  state.player.currentSystem = 0;
+  state.player.currentSystem = HERE.id;
   return state;
 }
 
@@ -42,33 +45,34 @@ describe('Load-time repair outcomes', () => {
     expect(result.ship.upgrades).toEqual([]);
   });
 
-  it('gives a hidden-cargo stack with no buyPrice a price of 0', () => {
-    const state = savedState();
-    state.ship.hiddenCargo = [{ good: 'grain', qty: 2, buySystem: 0 }];
+  // Validation lets these fields be absent in every hold, so every hold
+  // gets them filled
+  const holds = {
+    'hidden-cargo': (state, stack) => (state.ship.hiddenCargo = [stack]),
+    'NPC-stored': (state, stack) =>
+      (state.npcs.test_npc = {
+        rep: 0,
+        lastInteraction: 0,
+        flags: [],
+        interactions: 0,
+        storedCargo: [stack],
+      }),
+  };
+  const readBack = {
+    'hidden-cargo': (state) => state.ship.hiddenCargo[0],
+    'NPC-stored': (state) => state.npcs.test_npc.storedCargo[0],
+  };
 
-    const result = addStateDefaults(state, STAR_DATA);
+  for (const [hold, put] of Object.entries(holds)) {
+    it(`fills a ${hold} stack's missing purchase details`, () => {
+      const state = savedState();
+      put(state, { good: 'grain', qty: 2, buyPrice: 9 });
 
-    expect(result.ship.hiddenCargo[0].buyPrice).toBe(0);
-  });
+      const stack = readBack[hold](addStateDefaults(state, STAR_DATA));
 
-  it('gives a hidden-cargo stack with no buySystem the current system', () => {
-    const state = savedState();
-    state.ship.hiddenCargo = [{ good: 'grain', qty: 2, buyPrice: 9 }];
-
-    const result = addStateDefaults(state, STAR_DATA);
-
-    expect(result.ship.hiddenCargo[0].buySystem).toBe(0);
-    expect(result.ship.hiddenCargo[0].buySystemName).toBe(STAR_DATA[0].name);
-  });
-
-  it('deletes a hidden-cargo missionId that is not a string', () => {
-    const state = savedState();
-    state.ship.hiddenCargo = [
-      { good: 'grain', qty: 2, buyPrice: 9, buySystem: 0, missionId: 7 },
-    ];
-
-    const result = addStateDefaults(state, STAR_DATA);
-
-    expect(result.ship.hiddenCargo[0]).not.toHaveProperty('missionId');
-  });
+      expect(stack.buySystem).toBe(HERE.id);
+      expect(stack.buySystemName).toBe(HERE.name);
+      expect(stack.buyDate).toBe(0);
+    });
+  }
 });

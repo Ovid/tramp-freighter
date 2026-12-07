@@ -104,67 +104,6 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
 }
 
 /**
- * Validate and repair cargo stack structure, ensuring all required fields are present.
- * Used during state loading to handle corrupted or incomplete save data.
- *
- * @param {RawCargoStack[]} cargoStacks - Array of cargo stacks to validate
- * @param {number} currentSystemId - System ID to use for missing buySystem
- * @param {StarSystem[]} systemData - Star system data for system name lookups
- * @param {string} compartmentType - Type of cargo for warning messages ('cargo' or 'hidden cargo')
- */
-function validateAndRepairCargoStacks(
-  cargoStacks,
-  currentSystemId,
-  systemData,
-  compartmentType
-) {
-  for (const cargoStack of cargoStacks) {
-    // Ensure all required fields are present
-    if (!cargoStack.good || typeof cargoStack.qty !== 'number') {
-      console.warn(
-        `Invalid ${compartmentType} stack found, skipping:`,
-        cargoStack
-      );
-      continue;
-    }
-    if (typeof cargoStack.buyPrice !== 'number') {
-      console.warn(
-        `${compartmentType} stack missing buyPrice, using 0:`,
-        cargoStack.good
-      );
-      cargoStack.buyPrice = 0;
-    }
-    if (typeof cargoStack.buySystem !== 'number') {
-      console.warn(
-        `${compartmentType} stack missing buySystem, using current system:`,
-        cargoStack.good
-      );
-      cargoStack.buySystem = currentSystemId;
-    }
-    if (typeof cargoStack.buySystemName !== 'string') {
-      const system = systemData.find((s) => s.id === cargoStack.buySystem);
-      cargoStack.buySystemName = system ? system.name : 'Unknown';
-    }
-    if (typeof cargoStack.buyDate !== 'number') {
-      cargoStack.buyDate = 0;
-    }
-
-    // missionId is optional — present on mission cargo, absent on trade cargo
-    // No validation needed beyond type check
-    if (
-      cargoStack.missionId !== undefined &&
-      typeof cargoStack.missionId !== 'string'
-    ) {
-      console.warn(
-        `${compartmentType} stack has invalid missionId, removing:`,
-        cargoStack.missionId
-      );
-      delete cargoStack.missionId;
-    }
-  }
-}
-
-/**
  * Rename a cargo stack's fields from old versions to the current schema:
  * purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
  *
@@ -195,8 +134,9 @@ function renameOldCargoFields(cargoStack) {
 }
 
 /**
- * Normalize a main-hold cargo stack: rename old fields and add defaults for
- * missing metadata.
+ * Normalize a saved cargo stack from any hold: rename old fields and add
+ * defaults for missing metadata. Validation has already checked every field
+ * that is present.
  *
  * @param {RawCargoStack} cargoStack - Cargo stack to normalize
  * @param {number} currentSystemId - System ID to use if buySystem is missing
@@ -857,16 +797,13 @@ export function addStateDefaults(state, systemData) {
     state.ship.lifeSupport = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
   }
 
-  // Normalize cargo stacks
-  if (state.ship.cargo && Array.isArray(state.ship.cargo)) {
-    state.ship.cargo.forEach((cargoStack) => {
-      normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
-    });
-  }
-  // Validation accepts the old field names in every hold, so the others need
-  // them renamed too, before the repairs below read buyPrice
-  if (Array.isArray(state.ship.hiddenCargo)) {
-    state.ship.hiddenCargo.forEach(renameOldCargoFields);
+  // Validation accepts the old field names and absent metadata in every
+  // hold, so every hold is normalized
+  /** @param {RawCargoStack} cargoStack */
+  const normalize = (cargoStack) =>
+    normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
+  for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
+    if (Array.isArray(hold)) hold.forEach(normalize);
   }
 
   // Add ship personality fields if missing
@@ -927,26 +864,6 @@ export function addStateDefaults(state, systemData) {
     if (state.ship.fuel > caps.fuelCapacity) {
       state.ship.fuel = caps.fuelCapacity;
     }
-  }
-
-  // Validate cargo structure completeness
-  if (Array.isArray(state.ship.cargo)) {
-    validateAndRepairCargoStacks(
-      state.ship.cargo,
-      state.player.currentSystem,
-      systemData,
-      'Cargo'
-    );
-  }
-
-  // Validate hidden cargo structure completeness
-  if (Array.isArray(state.ship.hiddenCargo)) {
-    validateAndRepairCargoStacks(
-      state.ship.hiddenCargo,
-      state.player.currentSystem,
-      systemData,
-      'Hidden cargo'
-    );
   }
 
   // Initialize price knowledge if missing
@@ -1062,7 +979,7 @@ export function addStateDefaults(state, systemData) {
       npcState.storedCargo = npcState.storedCargo.filter(
         (stack) => !stack.missionId && !isOrphanedMissionGood(stack)
       );
-      npcState.storedCargo.forEach(renameOldCargoFields);
+      npcState.storedCargo.forEach(normalize);
     }
   }
 

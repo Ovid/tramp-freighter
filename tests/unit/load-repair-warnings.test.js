@@ -13,7 +13,6 @@ import { createRealGame } from '../test-utils.js';
 
 function savedState() {
   const state = JSON.parse(JSON.stringify(createRealGame().state));
-  state.player.currentSystem = 0;
   return state;
 }
 
@@ -26,25 +25,6 @@ const repairs = {
   'an unknown upgrade': [
     (s) => (s.ship.upgrades = ['no_such_upgrade']),
     'no_such_upgrade',
-  ],
-  'an invalid stack': [
-    (s) => (s.ship.hiddenCargo = [{ good: 'grain', qty: 'x' }]),
-    'Invalid Hidden cargo stack',
-  ],
-  'a missing buyPrice': [
-    (s) => (s.ship.hiddenCargo = [{ good: 'grain', qty: 2, buySystem: 0 }]),
-    'missing buyPrice',
-  ],
-  'a missing buySystem': [
-    (s) => (s.ship.hiddenCargo = [{ good: 'grain', qty: 2, buyPrice: 9 }]),
-    'missing buySystem',
-  ],
-  'a malformed missionId': [
-    (s) =>
-      (s.ship.hiddenCargo = [
-        { good: 'grain', qty: 2, buyPrice: 9, buySystem: 0, missionId: 7 },
-      ]),
-    'invalid missionId',
   ],
 };
 
