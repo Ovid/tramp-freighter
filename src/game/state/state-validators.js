@@ -504,7 +504,7 @@ export function findStructureProblem(state) {
     return 'ship.lifeSupport is not a number';
   }
 
-  // Check cargo stacks; a null hidden hold is filled by addStateDefaults
+  // Check cargo stacks; an absent hidden hold is filled by addStateDefaults
   const holds = {
     'ship.cargo': state.ship.cargo,
     'ship.hiddenCargo': state.ship.hiddenCargo,
