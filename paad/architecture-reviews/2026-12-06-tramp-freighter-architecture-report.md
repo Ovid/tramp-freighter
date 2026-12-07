@@ -470,7 +470,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** App reads `getNarrativeFlags().post_credits` while rendering the station, which only renders with a game loaded; the `useState` copy, its catch-all and its four setters are gone. `GameCoordinator.enterPostCredits` sets the flag and restarts Yumi's dialogue, and both the credits handler and Continue on a post-credits save call it.
 - **Status date:** 2026-12-07 10:42 UTC
-- **Status commit:** pending
+- **Status commit:** 574719c0
 
 ### [F-17] The UI imports game data and helpers directly, and `features/portraits` acts as a shared hub
 - **Category:** 4 High/unstable dependencies (also 13)
@@ -578,7 +578,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Partially fixed
 - **Status reason:** The `App.jsx` catch-all went with F-16. The `QuickAccessButtons` catch-all, the mixed logging and the inline error-screen styles remain.
 - **Status date:** 2026-12-07 10:42 UTC
-- **Status commit:** pending
+- **Status commit:** 574719c0
 
 ### [F-25] Gaps in the test suite's own safeguards
 - **Category:** 32 Missing or inadequate test coverage for critical paths
