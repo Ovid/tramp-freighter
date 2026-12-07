@@ -34,7 +34,7 @@ npm run preview          # Preview production build locally
 
 npm test                 # Run all tests once (vitest --run)
 npm run test:watch       # Watch mode
-npm run test:coverage    # Coverage report (v8, HTML)
+npm run test:coverage    # Coverage report (v8, HTML); fails below the floors in vitest.config.js
 
 npm run lint             # ESLint (zero warnings)
 npm run lint:fix         # ESLint autofix
@@ -45,7 +45,7 @@ npm run knip             # Find unused exports
 npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build)
-make all                 # everything above plus the CSS lints and the build: the pre-commit gate
+make all                 # everything above plus the CSS lints, the build and the coverage floors: the pre-commit gate
 
 # Run a single test file
 npm test -- tests/unit/game-trading.test.js
@@ -477,7 +477,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 2. Edit files under `src/`.
 3. `npm run test:watch` — keep tests running in the background while editing.
 4. `npm run lint` and `npm run format:check` before committing.
-5. Run `make all` (lint, CSS lints, format, typecheck, build, test, knip, dup) before opening a PR.
+5. Run `make all` (lint, CSS lints, format, typecheck, build, test with coverage floors, knip, dup) before opening a PR.
 
 ## Testing
 

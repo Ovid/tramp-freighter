@@ -572,6 +572,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - The coverage config has no thresholds, and `make all` does not run coverage, so nothing would stop coverage falling from 97.7%.
 - **Evidence:** `tests/property/tip-availability-rules.property.test.js:52-54, 155-157, 196-198, 238-240`; `vitest.config.js:31-42`.
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Removed the four dead `Math.random` mocks and their unused generated value; the assertions are unchanged. `vitest.config.js` sets coverage floors just under the measured level (statements 97, branches 93, functions 92, lines 97), and `make all` runs `cover` in place of `test`, so a drop fails the pre-commit gate.
+- **Status date:** 2026-12-07 10:36 UTC
+- **Status commit:** pending
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-12-06-tramp-freighter.md
 

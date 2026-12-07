@@ -17,7 +17,7 @@ IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about
 Scripts are in `package.json`; `DEVELOPMENT.md` explains each. The non-obvious ones:
 
 ```bash
-make all                                       # lint (ESLint + CSS lints) + format + typecheck + build + test + knip + dup — run before committing
+make all                                       # lint (ESLint + CSS lints) + format + typecheck + build + test with coverage floors + knip + dup — run before committing
 npm test -- tests/unit/game-trading.test.js    # single file
 npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
