@@ -103,6 +103,36 @@ describe('Tanaka quest HUD progress', () => {
     expect(game.getTanakaMissionDisplay()).toBeNull();
   });
 
+  it('stays off the HUD before the quest starts', () => {
+    expect(gameAtStage(0, {}).getTanakaMissionDisplay()).toBeNull();
+  });
+
+  it('counts samples while the rare materials are gathered', () => {
+    expect(
+      gameAtStage(2, { exoticMaterials: 1 }).getTanakaMissionDisplay()
+    ).toEqual({
+      title: 'Tanaka: Rare Materials',
+      progress: `1/${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples`,
+      stage: 2,
+    });
+  });
+
+  it('sends the player straight back for a stage with no objectives', () => {
+    expect(gameAtStage(3, {}).getTanakaMissionDisplay()).toEqual({
+      title: 'Tanaka: The Prototype',
+      progress: "Return to Tanaka at Barnard's Star",
+      stage: 3,
+    });
+  });
+
+  it('names the trust Tanaka needs when that blocks the next stage', () => {
+    const game = gameAtStage(1, { jumpsCompleted: 3, _rewardsClaimedStage: 1 });
+    setTrust(game, 0);
+    expect(game.getTanakaMissionDisplay().progress).toBe(
+      `Raise Tanaka's trust to ${ENDGAME_CONFIG.STAGE_2_REP}`
+    );
+  });
+
   it('still counts jumps while the field test is under way', () => {
     const game = gameAtStage(1, { jumpsCompleted: 2 });
     expect(game.getTanakaMissionDisplay().progress).toBe('2/3 jumps');

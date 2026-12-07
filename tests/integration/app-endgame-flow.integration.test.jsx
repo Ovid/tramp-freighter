@@ -175,6 +175,26 @@ describe('Endgame Flow Integration', () => {
     );
   });
 
+  it('saves the post-credits flag when the credits finish', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+    game.startPavonisRun();
+    fireEvent.click(await screen.findByText('Complete Run'));
+    fireEvent.click(await screen.findByText('Credits Done'));
+    await screen.findByTestId('post-credits-station');
+
+    game.saveLoadManager.flushSave();
+    const lastWrite = localStorage.setItem.mock.calls.at(-1);
+    expect(
+      JSON.parse(lastWrite[1]).world.narrativeEvents.flags.post_credits
+    ).toBe(true);
+  });
+
   it('should complete the full Pavonis Run → Epilogue → PostCreditsStation → Title flow', async () => {
     render(
       <GameProvider game={game}>
