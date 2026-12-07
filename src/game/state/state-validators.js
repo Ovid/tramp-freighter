@@ -1209,7 +1209,7 @@ export function migrateFromV5ToV6(state) {
   const stacks = [
     ...listOrEmpty(ship?.cargo),
     ...listOrEmpty(ship?.hiddenCargo),
-    ...npcStates.flatMap((npc) => npc?.storedCargo ?? []),
+    ...npcStates.flatMap((npc) => listOrEmpty(npc?.storedCargo)),
   ];
   // purchasePrice: addStateDefaults renames it to buyPrice after migrations run
   for (const stack of stacks) {

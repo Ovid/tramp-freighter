@@ -110,4 +110,18 @@ describe('migrateFromV5ToV6', () => {
 
     expect(s.ship?.cargo?.[0]).toMatchObject({ purchasePrice: 90 });
   });
+
+  it('skips NPC storage that is not a list, leaving it for validation to refuse', () => {
+    const notAList = { good: 'ore', qty: 3, buyPrice: 14 };
+    const s = migrateFromV5ToV6({
+      meta: { version: '5.0.0' },
+      npcs: { lender: { storedCargo: notAList } },
+    });
+
+    expect(s.npcs?.lender?.storedCargo).toEqual({
+      good: 'ore',
+      qty: 3,
+      buyPrice: 14,
+    });
+  });
 });
