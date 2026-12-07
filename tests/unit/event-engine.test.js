@@ -29,6 +29,7 @@ function createMockGameCoordinator(stateOverrides = {}) {
     getOwnState: () => state.world.narrativeEvents,
     getState: () => state,
     getDaysElapsed: () => state.player.daysElapsed,
+    markDirty: vi.fn(),
   };
 }
 
@@ -355,6 +356,21 @@ describe('EventEngineManager', () => {
     it('should set a flag in narrativeEvents.flags', () => {
       engine.setFlag('met_chen');
       expect(mockGSM._state.world.narrativeEvents.flags.met_chen).toBe(true);
+    });
+  });
+
+  // The slice is saved, so each write schedules a save itself instead of
+  // relying on whatever its caller does next.
+  describe('writes to the saved slice', () => {
+    it.each([
+      ['markFired', (e) => e.markFired('evt')],
+      ['markDocked', (e) => e.markDocked(4)],
+      ['setCooldown', (e) => e.setCooldown('evt', 3)],
+      ['setFlag', (e) => e.setFlag('flag')],
+    ])('%s marks the state dirty', (_name, write) => {
+      mockGSM._state.world.narrativeEvents.dockedSystems = [];
+      write(engine);
+      expect(mockGSM.markDirty).toHaveBeenCalledOnce();
     });
   });
 

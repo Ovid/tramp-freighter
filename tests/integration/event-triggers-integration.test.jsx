@@ -52,11 +52,11 @@ describe('Encounter trigger integration', () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it('should trigger dock event checks when docked event fires', () => {
+  it('should trigger dock event checks when the ship docks', () => {
     emitSpy.mockClear();
 
-    // Simulate docking at Sol (system 0)
-    game.emit('docked', { systemId: 0 });
+    // Dock at Sol (system 0), where a new game starts
+    game.dock();
 
     // dock triggers are checked on docking. dock_sol_first has chance 1.0
     // and first_dock condition, so if Sol isn't in dockedSystems yet it
@@ -73,7 +73,7 @@ describe('Encounter trigger integration', () => {
     emitSpy.mockClear();
 
     // dock_sol_first is a narrative event
-    game.emit('docked', { systemId: 0 });
+    game.dock();
 
     const encounterEmissions = emitSpy.mock.calls.filter(
       ([event]) => event === 'encounterTriggered'

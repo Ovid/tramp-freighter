@@ -135,6 +135,7 @@ export class EventEngineManager extends BaseManager {
     if (!ownState.fired.includes(eventId)) {
       ownState.fired.push(eventId);
     }
+    this.capabilities.markDirty();
   }
 
   /**
@@ -147,6 +148,7 @@ export class EventEngineManager extends BaseManager {
     if (docked && !docked.includes(systemId)) {
       docked.push(systemId);
     }
+    this.capabilities.markDirty();
   }
 
   /**
@@ -157,6 +159,7 @@ export class EventEngineManager extends BaseManager {
   setCooldown(eventId, cooldownDays) {
     this.capabilities.getOwnState().cooldowns[eventId] =
       this.capabilities.getDaysElapsed() + cooldownDays;
+    this.capabilities.markDirty();
   }
 
   /**
@@ -165,6 +168,7 @@ export class EventEngineManager extends BaseManager {
    */
   setFlag(flagName) {
     this.capabilities.getOwnState().flags[flagName] = true;
+    this.capabilities.markDirty();
   }
 
   /**

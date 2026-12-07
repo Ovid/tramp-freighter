@@ -32,10 +32,12 @@ import { BaseManager } from './base-manager.js';
  * it as ENCOUNTER_TRIGGERED; a narrative event is emitted as
  * NARRATIVE_EVENT_TRIGGERED.
  *
- * Docking, passing time and clearing debt are picked up from the event bus.
- * Jumps are not: NavigationManager calls beginJump/endJump around its state
- * updates and completeJump once location and wear are applied, so a jump's
- * checks see the destination and the worn ship.
+ * Passing time and clearing debt are picked up from the event bus. Jumps and
+ * docks are not: NavigationManager calls beginJump/endJump around a jump's
+ * state updates and completeJump once location and wear are applied, and
+ * calls completeDock once DOCKED listeners (quest docking work) have run, so
+ * each check runs at a point the caller states rather than in subscription
+ * order.
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').EncounterTriggerCapabilities>}
  */
@@ -45,18 +47,6 @@ export class EncounterTriggerManager extends BaseManager {
     super(capabilities);
     this.jumpInProgress = false;
 
-    capabilities.subscribe(
-      EVENT_NAMES.DOCKED,
-      /** @param {import('@game/state/game-state').DockedEvent|undefined} data */ (
-        data
-      ) => {
-        if (data?.systemId == null) return;
-        this.trigger('dock', {
-          system: data.systemId,
-          coleFavorOfferable: capabilities.canOfferColeFavor(),
-        });
-      }
-    );
     capabilities.subscribe(EVENT_NAMES.TIME_CHANGED, () => {
       if (this.jumpInProgress) return;
       const state = capabilities.getState();
@@ -88,6 +78,21 @@ export class EncounterTriggerManager extends BaseManager {
 
   endJump() {
     this.jumpInProgress = false;
+  }
+
+  /**
+   * Runs the dock check for a dock at `systemId`. Errors are logged, never
+   * thrown, so a trigger fault cannot fail the dock.
+   *
+   * @param {number} systemId - Station docked at
+   */
+  completeDock(systemId) {
+    this.guarded('Dock event check failed:', () =>
+      this.trigger('dock', {
+        system: systemId,
+        coleFavorOfferable: this.capabilities.canOfferColeFavor(),
+      })
+    );
   }
 
   /**

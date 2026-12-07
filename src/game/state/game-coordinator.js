@@ -256,6 +256,8 @@ export class GameCoordinator {
       getMarketConditions: () => this.requireState().world.marketConditions,
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDocked: (systemId) => this.eventEngineManager.markDocked(systemId),
+      completeDock: (systemId) =>
+        this.encounterTriggerManager.completeDock(systemId),
       getPriceKnowledge: () => this.requireState().world.priceKnowledge,
       updatePriceKnowledge: (systemId, prices, lastVisit, source) =>
         this.tradingManager.updatePriceKnowledge(
@@ -539,6 +541,7 @@ export class GameCoordinator {
       getOwnState: () => this.requireState().world.narrativeEvents,
       getState: requireView,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      markDirty: this.markDirty.bind(this),
     });
     this.questManager = new QuestManager({
       getOwnState: () => this.requireState().quests,
@@ -571,7 +574,6 @@ export class GameCoordinator {
       subscribe: this.subscribe.bind(this),
       starData: this.starData,
     });
-    // Built after QuestManager so quest docking logic runs before dock events.
     this.encounterTriggerManager = new EncounterTriggerManager({
       getState: readState,
       checkEvents: (eventType, context, rng) =>

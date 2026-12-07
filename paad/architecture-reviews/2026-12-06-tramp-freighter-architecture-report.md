@@ -333,6 +333,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/event-engine.js:133-168`
   - `game-coordinator.js:554`: "`// Built after QuestManager so quest docking logic runs before dock events.`"
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** EventEngineManager has a `markDirty` capability, and `markFired`, `markDocked`, `setCooldown` and `setFlag` each call it. The dock check now mirrors the jump path: QuestManager still hears DOCKED on the bus, and `NavigationManager.dock()` calls `completeDock` (guarded, like `completeJump`) after the emit and before `markDocked`, so the order is stated in code, not set by construction order. Rethink found that the order changes no outcome today, only the order of the sample toast and the dock narrative (`paad/logs/rethink.md`, 2026-12-07 F-7 entry).
+- **Status date:** 2026-12-07 10:39 UTC
+- **Status commit:** pending
 
 ### [F-8] The emergency patch advances time without the hold-back that outcomes use
 - **Category:** 27 Temporal coupling

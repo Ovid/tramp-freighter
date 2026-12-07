@@ -567,6 +567,9 @@
  * @property {function(): void} endJump
  * @property {function(number): void} completeJump
  *   Call once location and wear are applied; runs the arrival checks
+ * @property {function(number): void} completeDock
+ *   Call once DOCKED has been emitted and before markDocked; runs the dock
+ *   checks
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *
  * @property {function(): void} checkAchievements
@@ -585,6 +588,8 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
  * @property {function(): number} getDaysElapsed
+ *
+ * @property {function(): void} markDirty
  */
 
 /**
