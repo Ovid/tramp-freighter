@@ -249,6 +249,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `vite.config.js:7` (`VITE_BASE_PATH` allows a shared origin)
   - In `docs/backlog.md` ("The load-failure screen clears the whole origin's storage"), updated with this decision.
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Removed "Clear Save and Restart" from the boot failure screen, leaving Retry; the copy no longer blames save data. Deleted the dead `clearSave()`; tests that used it as cleanup now remove `SAVE_KEY` directly.
+- **Status date:** 2026-12-07 08:37 UTC
+- **Status commit:** 102e3187
 
 ### [F-3] A rejected save does not say which check failed
 - **Category:** 21 No observability plan
@@ -383,6 +387,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/hooks/useShipActions.js:69`
   - `docs/backlog.md:143-148` lists two other dead methods.
 - **Found by:** Security & Code Quality, Integration & Data
+- **Status:** Partially fixed
+- **Status reason:** `clearSave` was deleted with F-2. The other listed methods remain.
+- **Status date:** 2026-12-07 08:37 UTC
+- **Status commit:** 102e3187
 
 ### [F-12] Hand-kept lists that must mirror other code
 - **Category:** 9 Shotgun surgery

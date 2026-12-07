@@ -55,6 +55,23 @@ describe('Boot failure screen', () => {
     );
   });
 
+  // A save cannot reach this screen (loadGame catches every save fault), so
+  // offering to delete it could only destroy a good save
+  it('offers Retry as its only action', async () => {
+    await import('@/main.jsx');
+
+    await screen.findByText('Failed to Load Game');
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Retry']);
+  });
+
+  it('does not blame the save for the failure', async () => {
+    await import('@/main.jsx');
+
+    await screen.findByText('Failed to Load Game');
+    expect(document.body.textContent).not.toMatch(/save/i);
+  });
+
   it('Retry reloads the page and leaves the stored save alone', async () => {
     localStorage.setItem(SAVE_KEY, '{"kept":true}');
     localStorage.setItem('another-app', 'theirs');

@@ -753,19 +753,6 @@ Possible fix: add the interval to the previous due date.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
-## The load-failure screen clears the whole origin's storage
-
-`src/main.jsx` (~line 85) calls `localStorage.clear()` when the player starts
-over after a load failure. That removes every key for the origin, not just the
-save (other apps on localhost in development, and UAT backups).
-
-Update 2026-12-06: save data cannot cause this screen (`loadGame` catches
-every error and boot starts a fresh game), so the button deletes a valid save
-for a code bug it cannot fix. Decided fix: remove "Clear Save and Restart",
-keep Retry, and delete the then-unused `clearSave()` (architecture report F-2).
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## The Tanaka quest takes a job slot without saying so
 
 With two jobs and the Tanaka quest active, the board says "You have the

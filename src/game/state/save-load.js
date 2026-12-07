@@ -79,19 +79,3 @@ export function hasSavedGame() {
     return false;
   }
 }
-
-/**
- * Clear saved game from localStorage
- *
- * @returns {boolean} True if clear succeeded
- */
-export function clearSave() {
-  try {
-    localStorage.removeItem(SAVE_KEY);
-    devLog('Save data cleared');
-    return true;
-  } catch (error) {
-    console.error('Failed to clear save:', error);
-    return false;
-  }
-}

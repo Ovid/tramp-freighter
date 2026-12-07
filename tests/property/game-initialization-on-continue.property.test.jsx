@@ -5,7 +5,7 @@ import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { clearSave } from '../../src/game/state/save-load.js';
+import { SAVE_KEY } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -34,7 +34,7 @@ describe('Property: Game initialization on continue', () => {
         cleanup();
 
         // Clear any existing save first
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -76,7 +76,7 @@ describe('Property: Game initialization on continue', () => {
         expect(onStartGame.mock.calls[0][0]).toBe(false);
 
         // Clean up
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
     );
@@ -92,7 +92,7 @@ describe('Property: Game initialization on continue', () => {
           cleanup();
 
           // Clear any existing save first
-          clearSave(true);
+          localStorage.removeItem(SAVE_KEY);
 
           // Create first game state manager and save a game
           const game1 = createRealGame();
@@ -153,7 +153,7 @@ describe('Property: Game initialization on continue', () => {
           expect(loadedState.ship.fuel).toBe(fuel);
 
           // Clean up
-          clearSave(true);
+          localStorage.removeItem(SAVE_KEY);
         }
       ),
       { numRuns: 100 }
@@ -182,7 +182,7 @@ describe('Property: Game initialization on continue', () => {
           cleanup();
 
           // Clear any existing save first
-          clearSave(true);
+          localStorage.removeItem(SAVE_KEY);
 
           // Create first game state manager and save a game
           const game1 = createRealGame();
@@ -255,7 +255,7 @@ describe('Property: Game initialization on continue', () => {
           expect(loadedState.ship.lifeSupport).toBe(shipCondition.lifeSupport);
 
           // Clean up
-          clearSave(true);
+          localStorage.removeItem(SAVE_KEY);
         }
       ),
       { numRuns: 100 }

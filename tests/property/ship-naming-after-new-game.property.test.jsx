@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
-import { clearSave } from '../../src/game/state/save-load.js';
+import { SAVE_KEY } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -31,7 +31,7 @@ describe('Property: Ship naming after new game', () => {
         cleanup();
 
         // Clear any existing save first
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -81,7 +81,7 @@ describe('Property: Ship naming after new game', () => {
         expect(onStartGame.mock.calls[0][0]).toBe(true);
 
         // Clean up
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
     );
@@ -93,7 +93,7 @@ describe('Property: Ship naming after new game', () => {
         cleanup();
 
         // Clear any existing save to ensure no save exists
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -137,7 +137,7 @@ describe('Property: Ship naming after new game', () => {
         cleanup();
 
         // Clear any existing save first
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -186,7 +186,7 @@ describe('Property: Ship naming after new game', () => {
         expect(onStartGame.mock.calls.length).toBe(0);
 
         // Clean up
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
       }),
       { numRuns: 100 }
     );

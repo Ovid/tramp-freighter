@@ -69,32 +69,12 @@ function renderErrorUI(error) {
     >
       <h1>Failed to Load Game</h1>
       <p>
-        The game failed to initialize. This could be due to corrupted save data
-        or a browser compatibility issue.
+        The game hit an error while starting. Retrying may help; if it keeps
+        happening, please report the error below.
       </p>
       <p style={{ color: '#c00', fontFamily: 'monospace', fontSize: '14px' }}>
         {error instanceof Error ? error.message : String(error)}
       </p>
-      <button
-        onClick={() => {
-          if (
-            confirm(
-              'This will delete your saved game and start fresh. Continue?'
-            )
-          ) {
-            localStorage.clear();
-            window.location.reload();
-          }
-        }}
-        style={{
-          padding: '10px 20px',
-          fontSize: '16px',
-          cursor: 'pointer',
-          marginRight: '10px',
-        }}
-      >
-        Clear Save and Restart
-      </button>
       <button
         onClick={() => window.location.reload()}
         style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer' }}
