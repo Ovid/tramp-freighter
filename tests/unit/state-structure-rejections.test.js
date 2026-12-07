@@ -1,5 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { validateStateStructure } from '@game/state/state-validators.js';
+import {
+  validateStateStructure,
+  findStructureProblem,
+} from '@game/state/state-validators.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
@@ -144,4 +147,49 @@ describe('validateStateStructure rejection paths', () => {
       expect(result.reason).toContain('Save data failed structure validation');
     });
   }
+});
+
+describe('findStructureProblem names the check that failed', () => {
+  it('finds no problem in the unbroken base save', () => {
+    expect(findStructureProblem(validSave())).toBeNull();
+  });
+
+  it('gives every broken check its own reason', () => {
+    const all = { ...breakers, ...checkedBeforeValidation };
+    const reasons = Object.entries(all).map(([label, breakIt]) => {
+      const state = validSave();
+      breakIt(state);
+      const reason = findStructureProblem(state);
+      expect(reason, label).toEqual(expect.any(String));
+      return reason;
+    });
+
+    expect(new Set(reasons).size).toBe(reasons.length);
+  });
+});
+
+describe('restoreState says which structure check failed', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('names the failed field', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    state.player.factions.civilians = '0';
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: player.factions.civilians is not a number'
+    );
+  });
+
+  it('names a current system missing from the star map', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    state.player.currentSystem = 999;
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: current system 999 is not in the star map'
+    );
+  });
 });

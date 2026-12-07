@@ -369,17 +369,32 @@ export function createDefaultNarrativeEvents() {
  * @returns {state is ValidatedSave} True if valid
  */
 export function validateStateStructure(state) {
-  if (!state) return false;
+  return findStructureProblem(state) === null;
+}
+
+/**
+ * Name the first structure check a loaded state fails, so a rejected save
+ * says why. Same checks as validateStateStructure.
+ *
+ * @param {RawSave} state - State to validate
+ * @returns {string|null} What is wrong, or null if the structure is valid
+ */
+export function findStructureProblem(state) {
+  if (!state) return 'no state';
 
   // Check player structure
-  if (
-    !state.player ||
-    typeof state.player.credits !== 'number' ||
-    typeof state.player.debt !== 'number' ||
-    typeof state.player.currentSystem !== 'number' ||
-    typeof state.player.daysElapsed !== 'number'
-  ) {
-    return false;
+  if (!state.player) return 'player is missing';
+  if (typeof state.player.credits !== 'number') {
+    return 'player.credits is not a number';
+  }
+  if (typeof state.player.debt !== 'number') {
+    return 'player.debt is not a number';
+  }
+  if (typeof state.player.currentSystem !== 'number') {
+    return 'player.currentSystem is not a number';
+  }
+  if (typeof state.player.daysElapsed !== 'number') {
+    return 'player.daysElapsed is not a number';
   }
 
   // Check danger system fields (optional - will be initialized if missing)
@@ -387,122 +402,124 @@ export function validateStateStructure(state) {
     state.player.karma !== undefined &&
     typeof state.player.karma !== 'number'
   ) {
-    return false;
+    return 'player.karma is not a number';
   }
   if (state.player.factions !== undefined) {
     if (
       typeof state.player.factions !== 'object' ||
       state.player.factions === null
     ) {
-      return false;
+      return 'player.factions is not an object';
     }
     // Validate faction reputation values
     for (const faction in state.player.factions) {
       if (typeof state.player.factions[faction] !== 'number') {
-        return false;
+        return `player.factions.${faction} is not a number`;
       }
     }
   }
 
   // Check ship structure
-  if (
-    !state.ship ||
-    typeof state.ship.name !== 'string' ||
-    typeof state.ship.fuel !== 'number' ||
-    typeof state.ship.cargoCapacity !== 'number' ||
-    !Array.isArray(state.ship.cargo)
-  ) {
-    return false;
+  if (!state.ship) return 'ship is missing';
+  if (typeof state.ship.name !== 'string') {
+    return 'ship.name is not a string';
   }
+  if (typeof state.ship.fuel !== 'number') {
+    return 'ship.fuel is not a number';
+  }
+  if (typeof state.ship.cargoCapacity !== 'number') {
+    return 'ship.cargoCapacity is not a number';
+  }
+  if (!Array.isArray(state.ship.cargo)) return 'ship.cargo is not an array';
 
   // Check ship personality fields (optional - will be initialized if missing)
   if (state.ship.quirks !== undefined && !Array.isArray(state.ship.quirks)) {
-    return false;
+    return 'ship.quirks is not an array';
   }
   if (
     state.ship.upgrades !== undefined &&
     !Array.isArray(state.ship.upgrades)
   ) {
-    return false;
+    return 'ship.upgrades is not an array';
   }
   if (
     state.ship.hiddenCargo !== undefined &&
     !Array.isArray(state.ship.hiddenCargo)
   ) {
-    return false;
+    return 'ship.hiddenCargo is not an array';
   }
   if (
     state.ship.hiddenCargoCapacity !== undefined &&
     typeof state.ship.hiddenCargoCapacity !== 'number'
   ) {
-    return false;
+    return 'ship.hiddenCargoCapacity is not a number';
   }
 
   // Check ship condition fields (optional - will be initialized if missing)
   if (state.ship.hull !== undefined && typeof state.ship.hull !== 'number') {
-    return false;
+    return 'ship.hull is not a number';
   }
   if (
     state.ship.engine !== undefined &&
     typeof state.ship.engine !== 'number'
   ) {
-    return false;
+    return 'ship.engine is not a number';
   }
   if (
     state.ship.lifeSupport !== undefined &&
     typeof state.ship.lifeSupport !== 'number'
   ) {
-    return false;
+    return 'ship.lifeSupport is not a number';
   }
 
   // Check cargo stacks
-  for (const stack of /** @type {RawCargoStack[]} */ (state.ship.cargo)) {
-    if (!stack.good || typeof stack.qty !== 'number') {
-      return false;
-    }
+  const cargo = /** @type {RawCargoStack[]} */ (state.ship.cargo);
+  for (const [index, stack] of cargo.entries()) {
+    const at = `ship.cargo[${index}]`;
+    if (!stack.good) return `${at}.good is missing`;
+    if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
 
     // Accept both old and new field names for price
     const hasPrice =
       typeof stack.buyPrice === 'number' ||
       typeof stack.purchasePrice === 'number';
-    if (!hasPrice) {
-      return false;
-    }
+    if (!hasPrice) return `${at} has no numeric buyPrice`;
 
     // Purchase metadata is optional - will be initialized if missing
     // Accept both old and new field names
     if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
-      return false;
+      return `${at}.buySystem is not a number`;
     }
     if (
       stack.purchaseSystem !== undefined &&
       typeof stack.purchaseSystem !== 'number'
     ) {
-      return false;
+      return `${at}.purchaseSystem is not a number`;
     }
     if (
       stack.buySystemName !== undefined &&
       typeof stack.buySystemName !== 'string'
     ) {
-      return false;
+      return `${at}.buySystemName is not a string`;
     }
     if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
-      return false;
+      return `${at}.buyDate is not a number`;
     }
     if (
       stack.purchaseDay !== undefined &&
       typeof stack.purchaseDay !== 'number'
     ) {
-      return false;
+      return `${at}.purchaseDay is not a number`;
     }
     if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
-      return false;
+      return `${at}.missionId is not a string`;
     }
   }
 
   // Check world structure
-  if (!state.world || !Array.isArray(state.world.visitedSystems)) {
-    return false;
+  if (!state.world) return 'world is missing';
+  if (!Array.isArray(state.world.visitedSystems)) {
+    return 'world.visitedSystems is not an array';
   }
 
   // Check danger flags (optional - will be initialized if missing)
@@ -511,12 +528,12 @@ export function validateStateStructure(state) {
       typeof state.world.dangerFlags !== 'object' ||
       state.world.dangerFlags === null
     ) {
-      return false;
+      return 'world.dangerFlags is not an object';
     }
     // Validate danger flag values
-    for (const count of Object.values(state.world.dangerFlags)) {
+    for (const [flag, count] of Object.entries(state.world.dangerFlags)) {
       if (typeof count !== 'number') {
-        return false;
+        return `world.dangerFlags.${flag} is not a number`;
       }
     }
   }
@@ -526,60 +543,64 @@ export function validateStateStructure(state) {
     state.world.openEncounter !== undefined &&
     !isValidOpenEncounter(state.world.openEncounter)
   ) {
-    return false;
+    return 'world.openEncounter is malformed';
   }
 
   // priceKnowledge and activeEvents are optional - will be initialized if missing
   if (state.world.priceKnowledge !== undefined) {
     if (typeof state.world.priceKnowledge !== 'object') {
-      return false;
+      return 'world.priceKnowledge is not an object';
     }
 
     // Validate each price knowledge entry
     // A null priceKnowledge passes here; addStateDefaults replaces it
-    for (const knowledge of Object.values(state.world.priceKnowledge ?? {})) {
-      if (
-        !knowledge ||
-        typeof knowledge.lastVisit !== 'number' ||
-        (knowledge.prices !== null && typeof knowledge.prices !== 'object')
-      ) {
-        return false;
+    for (const [systemId, knowledge] of Object.entries(
+      state.world.priceKnowledge ?? {}
+    )) {
+      const at = `world.priceKnowledge.${systemId}`;
+      if (!knowledge) return `${at} is missing`;
+      if (typeof knowledge.lastVisit !== 'number') {
+        return `${at}.lastVisit is not a number`;
+      }
+      if (knowledge.prices !== null && typeof knowledge.prices !== 'object') {
+        return `${at}.prices is not an object`;
       }
     }
   }
 
   if (state.world.activeEvents !== undefined) {
     if (!Array.isArray(state.world.activeEvents)) {
-      return false;
+      return 'world.activeEvents is not an array';
     }
   }
 
   // Check meta structure
-  if (
-    !state.meta ||
-    typeof state.meta.version !== 'string' ||
-    typeof state.meta.timestamp !== 'number'
-  ) {
-    return false;
+  if (!state.meta) return 'meta is missing';
+  if (typeof state.meta.version !== 'string') {
+    return 'meta.version is not a string';
+  }
+  if (typeof state.meta.timestamp !== 'number') {
+    return 'meta.timestamp is not a number';
   }
 
   // Check NPC state structure (optional - will be initialized if missing)
   if (state.npcs !== undefined) {
     if (typeof state.npcs !== 'object' || state.npcs === null) {
-      return false;
+      return 'npcs is not an object';
     }
 
     // Validate each NPC state entry
     for (const npcId in state.npcs) {
       const npcState = state.npcs[npcId];
-      if (
-        !npcState ||
-        typeof npcState.rep !== 'number' ||
-        typeof npcState.lastInteraction !== 'number' ||
-        !Array.isArray(npcState.flags) ||
-        typeof npcState.interactions !== 'number'
-      ) {
-        return false;
+      const at = `npcs.${npcId}`;
+      if (!npcState) return `${at} is missing`;
+      if (typeof npcState.rep !== 'number') return `${at}.rep is not a number`;
+      if (typeof npcState.lastInteraction !== 'number') {
+        return `${at}.lastInteraction is not a number`;
+      }
+      if (!Array.isArray(npcState.flags)) return `${at}.flags is not an array`;
+      if (typeof npcState.interactions !== 'number') {
+        return `${at}.interactions is not a number`;
       }
     }
   }
@@ -587,33 +608,45 @@ export function validateStateStructure(state) {
   // Check dialogue state structure (optional - will be initialized if missing)
   if (state.dialogue !== undefined) {
     if (typeof state.dialogue !== 'object' || state.dialogue === null) {
-      return false;
+      return 'dialogue is not an object';
     }
 
     // A key absent from an older save is filled by addStateDefaults
     const { currentNpcId, currentNodeId, isActive, display } = state.dialogue;
     /** @param {unknown} value */
     const isString = (value) => typeof value === 'string';
-    if (
-      !isAbsentOr(currentNpcId, isString) ||
-      !isAbsentOr(currentNodeId, isString) ||
-      !isOptional(isActive, (value) => typeof value === 'boolean') ||
-      !isAbsentOr(display, (value) => typeof value === 'object')
-    ) {
-      return false;
+    if (!isAbsentOr(currentNpcId, isString)) {
+      return 'dialogue.currentNpcId is not a string';
+    }
+    if (!isAbsentOr(currentNodeId, isString)) {
+      return 'dialogue.currentNodeId is not a string';
+    }
+    if (!isOptional(isActive, (value) => typeof value === 'boolean')) {
+      return 'dialogue.isActive is not a boolean';
+    }
+    if (!isAbsentOr(display, (value) => typeof value === 'object')) {
+      return 'dialogue.display is not an object';
     }
   }
 
   // Later subsystems are optional (addStateDefaults fills an absent one), but
   // one that is present must have the shape its readers assume
-  if (!isAbsentOr(state.missions, isValidMissions)) return false;
-  if (!isAbsentOr(state.stats, isValidStats)) return false;
-  if (!isAbsentOr(state.quests, isValidQuests)) return false;
-  if (!isAbsentOr(state.achievements, isPlainObject)) return false;
-  if (!isAbsentOr(state.preferences, isValidPreferences)) return false;
-  if (!isAbsentOr(state.player.finance, isValidFinance)) return false;
+  if (!isAbsentOr(state.missions, isValidMissions)) {
+    return 'missions is malformed';
+  }
+  if (!isAbsentOr(state.stats, isValidStats)) return 'stats is malformed';
+  if (!isAbsentOr(state.quests, isValidQuests)) return 'quests is malformed';
+  if (!isAbsentOr(state.achievements, isPlainObject)) {
+    return 'achievements is not a plain object';
+  }
+  if (!isAbsentOr(state.preferences, isValidPreferences)) {
+    return 'preferences is malformed';
+  }
+  if (!isAbsentOr(state.player.finance, isValidFinance)) {
+    return 'player.finance is malformed';
+  }
 
-  return true;
+  return null;
 }
 
 /**

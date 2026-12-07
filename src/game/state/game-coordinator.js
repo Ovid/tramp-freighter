@@ -43,6 +43,7 @@ import { readOnlyKeys, readOnlyView } from './read-only-view.js';
 import {
   addStateDefaults,
   applyMigrations,
+  findStructureProblem,
   isVersionCompatible,
   validateStateStructure,
 } from './state-validators.js';
@@ -807,13 +808,19 @@ export class GameCoordinator {
       }
     }
 
-    if (
-      !validateStateStructure(migratedState) ||
-      !this.starData.some((s) => s.id === migratedState.player.currentSystem)
-    ) {
+    // The reason names the check, so a report of a rejected save can say why
+    const structureFailure = 'Save data failed structure validation';
+    if (!validateStateStructure(migratedState)) {
       return {
         success: false,
-        reason: 'Save data failed structure validation',
+        reason: `${structureFailure}: ${findStructureProblem(migratedState)}`,
+      };
+    }
+    const systemId = migratedState.player.currentSystem;
+    if (!this.starData.some((s) => s.id === systemId)) {
+      return {
+        success: false,
+        reason: `${structureFailure}: current system ${systemId} is not in the star map`,
       };
     }
 

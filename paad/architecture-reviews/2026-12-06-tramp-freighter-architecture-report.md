@@ -267,6 +267,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `game-coordinator.js:791-799`: "`reason: 'Save data failed structure validation'`"
   - `managers/save-load.js:179`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `findStructureProblem` names the first check a save fails (for example `player.factions.civilians is not a number`); `validateStateStructure` wraps it, so it is still a boolean type guard. `restoreState` adds the detail to its reason, so the console and the title-screen notice show it, and the star-map check has its own reason.
+- **Status date:** 2026-12-07 08:46 UTC
+- **Status commit:** pending
 
 ### [F-4] Pirate choice routing is split between a hook and the coordinator, and the two disagree
 - **Category:** 25 Business logic in the UI (also 13)
