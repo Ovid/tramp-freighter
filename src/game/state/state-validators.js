@@ -422,6 +422,11 @@ function findStackProblem(value, at) {
     typeof stack.buyPrice === 'number' ||
     typeof stack.purchasePrice === 'number';
   if (!hasPrice) return `${at} has no numeric buyPrice`;
+  // The rename keeps a present buyPrice, so a numeric purchasePrice beside a
+  // junk one would not replace it
+  if (stack.buyPrice !== undefined && typeof stack.buyPrice !== 'number') {
+    return `${at}.buyPrice is not a number`;
+  }
 
   // Purchase metadata is optional - will be initialized if missing
   // Accept both old and new field names

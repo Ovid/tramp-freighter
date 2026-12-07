@@ -63,6 +63,11 @@ const breakers = {
   'cargo stack without good': (s) => delete s.ship.cargo[0].good,
   'cargo stack qty not a number': (s) => (s.ship.cargo[0].qty = '3'),
   'cargo stack without a price': (s) => delete s.ship.cargo[0].buyPrice,
+  // The rename keeps a present buyPrice, so a numeric old price cannot cover it
+  'cargo stack buyPrice not a number beside a numeric purchasePrice': (s) => {
+    s.ship.cargo[0].buyPrice = 'x';
+    s.ship.cargo[0].purchasePrice = 10;
+  },
   'cargo stack buySystem not a number': (s) =>
     (s.ship.cargo[0].buySystem = '0'),
   'cargo stack purchaseSystem not a number': (s) =>
