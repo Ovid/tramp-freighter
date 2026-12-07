@@ -2307,6 +2307,16 @@ export class GameCoordinator {
     return generateStats(this.requireState());
   }
 
+  /**
+   * Puts the game past the credits. Called when the credits finish and each
+   * time a post-credits save is continued, so Yumi's dialogue starts again
+   * from its first round.
+   */
+  enterPostCredits() {
+    this.setNarrativeFlag('post_credits');
+    this.resetNPCInteractions('yumi_delta_pavonis');
+  }
+
   markVictory() {
     if (this.requireState().meta) {
       this.requireState().meta.victory = true;
