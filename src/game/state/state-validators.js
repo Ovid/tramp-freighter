@@ -165,16 +165,12 @@ function validateAndRepairCargoStacks(
 }
 
 /**
- * Normalize cargo stack field names from old versions to current schema.
- * Migrates purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
- * Adds defaults for missing metadata fields.
+ * Rename a cargo stack's fields from old versions to the current schema:
+ * purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
  *
- * @param {RawCargoStack} cargoStack - Cargo stack to normalize
- * @param {number} currentSystemId - System ID to use if buySystem is missing
- * @param {StarSystem[]} systemData - Star system data for system name lookups
+ * @param {RawCargoStack} cargoStack - Cargo stack to rename in place
  */
-function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
-  // Migrate old field names to new ones
+function renameOldCargoFields(cargoStack) {
   if (
     cargoStack.purchasePrice !== undefined &&
     cargoStack.buyPrice === undefined
@@ -196,6 +192,18 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
     cargoStack.buyDate = cargoStack.purchaseDay;
     delete cargoStack.purchaseDay;
   }
+}
+
+/**
+ * Normalize a main-hold cargo stack: rename old fields and add defaults for
+ * missing metadata.
+ *
+ * @param {RawCargoStack} cargoStack - Cargo stack to normalize
+ * @param {number} currentSystemId - System ID to use if buySystem is missing
+ * @param {StarSystem[]} systemData - Star system data for system name lookups
+ */
+function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
+  renameOldCargoFields(cargoStack);
 
   // Add defaults for missing fields
   if (cargoStack.buySystem === undefined) {
@@ -378,6 +386,76 @@ export function validateStateStructure(state) {
 }
 
 /**
+ * Name the first bad stack in a saved hold. A hold that is not an array is
+ * left to the caller, which knows whether it may be absent.
+ *
+ * @param {unknown} hold - The hold as saved
+ * @param {string} path - Its path in the save, for the reason
+ * @returns {string|null} What is wrong, or null if every stack is valid
+ */
+function findHoldProblem(hold, path) {
+  if (!Array.isArray(hold)) return null;
+  for (const [index, stack] of hold.entries()) {
+    const problem = findStackProblem(stack, `${path}[${index}]`);
+    if (problem) return problem;
+  }
+  return null;
+}
+
+/**
+ * Name what is wrong with one saved cargo stack, wherever it is held.
+ *
+ * @param {unknown} value - The stack as saved
+ * @param {string} at - Its path in the save, for the reason
+ * @returns {string|null} What is wrong, or null if the stack is valid
+ */
+function findStackProblem(value, at) {
+  if (typeof value !== 'object' || value === null) {
+    return `${at} is not an object`;
+  }
+  const stack = /** @type {RawCargoStack} */ (value);
+  if (!stack.good) return `${at}.good is missing`;
+  if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
+
+  // Accept both old and new field names for price
+  const hasPrice =
+    typeof stack.buyPrice === 'number' ||
+    typeof stack.purchasePrice === 'number';
+  if (!hasPrice) return `${at} has no numeric buyPrice`;
+
+  // Purchase metadata is optional - will be initialized if missing
+  // Accept both old and new field names
+  if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
+    return `${at}.buySystem is not a number`;
+  }
+  if (
+    stack.purchaseSystem !== undefined &&
+    typeof stack.purchaseSystem !== 'number'
+  ) {
+    return `${at}.purchaseSystem is not a number`;
+  }
+  if (
+    stack.buySystemName !== undefined &&
+    typeof stack.buySystemName !== 'string'
+  ) {
+    return `${at}.buySystemName is not a string`;
+  }
+  if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
+    return `${at}.buyDate is not a number`;
+  }
+  if (
+    stack.purchaseDay !== undefined &&
+    typeof stack.purchaseDay !== 'number'
+  ) {
+    return `${at}.purchaseDay is not a number`;
+  }
+  if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
+    return `${at}.missionId is not a string`;
+  }
+  return null;
+}
+
+/**
  * Name the first structure check a loaded state fails, so a rejected save
  * says why. Same checks as validateStateStructure.
  *
@@ -477,48 +555,14 @@ export function findStructureProblem(state) {
     return 'ship.lifeSupport is not a number';
   }
 
-  // Check cargo stacks
-  const cargo = /** @type {RawCargoStack[]} */ (state.ship.cargo);
-  for (const [index, stack] of cargo.entries()) {
-    const at = `ship.cargo[${index}]`;
-    if (!stack.good) return `${at}.good is missing`;
-    if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
-
-    // Accept both old and new field names for price
-    const hasPrice =
-      typeof stack.buyPrice === 'number' ||
-      typeof stack.purchasePrice === 'number';
-    if (!hasPrice) return `${at} has no numeric buyPrice`;
-
-    // Purchase metadata is optional - will be initialized if missing
-    // Accept both old and new field names
-    if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
-      return `${at}.buySystem is not a number`;
-    }
-    if (
-      stack.purchaseSystem !== undefined &&
-      typeof stack.purchaseSystem !== 'number'
-    ) {
-      return `${at}.purchaseSystem is not a number`;
-    }
-    if (
-      stack.buySystemName !== undefined &&
-      typeof stack.buySystemName !== 'string'
-    ) {
-      return `${at}.buySystemName is not a string`;
-    }
-    if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
-      return `${at}.buyDate is not a number`;
-    }
-    if (
-      stack.purchaseDay !== undefined &&
-      typeof stack.purchaseDay !== 'number'
-    ) {
-      return `${at}.purchaseDay is not a number`;
-    }
-    if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
-      return `${at}.missionId is not a string`;
-    }
+  // Check cargo stacks; a null hidden hold is filled by addStateDefaults
+  const holds = {
+    'ship.cargo': state.ship.cargo,
+    'ship.hiddenCargo': state.ship.hiddenCargo,
+  };
+  for (const [path, hold] of Object.entries(holds)) {
+    const problem = findHoldProblem(hold, path);
+    if (problem) return problem;
   }
 
   // Check world structure
@@ -607,6 +651,13 @@ export function findStructureProblem(state) {
       if (typeof npcState.interactions !== 'number') {
         return `${at}.interactions is not a number`;
       }
+      // Optional: readers treat an absent or null one as empty
+      const { storedCargo } = npcState;
+      if (!isAbsentOr(storedCargo, Array.isArray)) {
+        return `${at}.storedCargo is not an array`;
+      }
+      const problem = findHoldProblem(storedCargo, `${at}.storedCargo`);
+      if (problem) return problem;
     }
   }
 
@@ -803,6 +854,11 @@ export function addStateDefaults(state, systemData) {
       normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
     });
   }
+  // Validation accepts the old field names in every hold, so the others need
+  // them renamed too, before the repairs below read buyPrice
+  if (Array.isArray(state.ship.hiddenCargo)) {
+    state.ship.hiddenCargo.forEach(renameOldCargoFields);
+  }
 
   // Add ship personality fields if missing
   if (!state.ship.quirks) {
@@ -997,6 +1053,7 @@ export function addStateDefaults(state, systemData) {
       npcState.storedCargo = npcState.storedCargo.filter(
         (stack) => !stack.missionId && !isOrphanedMissionGood(stack)
       );
+      npcState.storedCargo.forEach(renameOldCargoFields);
     }
   }
 
@@ -1111,12 +1168,12 @@ function migrateFromV4ToV4_1(state) {
   // Add NPC benefits fields to existing NPC state entries
   if (state.npcs && typeof state.npcs === 'object') {
     for (const npcId in state.npcs) {
-      // A null entry throws here rather than failing validation (see
-      // docs/backlog.md); the cast keeps that behaviour unchanged
       const npcState =
         /** @type {import('@game/state/game-state').DeepPartial<NPCState>} */ (
           state.npcs[npcId]
         );
+      // Validation, which runs next, refuses the record by name
+      if (typeof npcState !== 'object' || npcState === null) continue;
 
       // Add default values for new NPC benefits fields if they don't exist
       if (npcState.lastTipDay === undefined) {
@@ -1190,6 +1247,14 @@ function scaleCreditFields(section, keys) {
   }
 }
 
+// A wrong type is skipped here; validation, which runs next, refuses it by name
+/**
+ * @template T
+ * @param {T[] | null | undefined} value - Typed as a list, but saved data
+ * @returns {T[]}
+ */
+const listOrEmpty = (value) => (Array.isArray(value) ? value : []);
+
 /**
  * Migrate save data from v5.0.0 to v6.0.0
  *
@@ -1216,8 +1281,8 @@ export function migrateFromV5ToV6(state) {
   scaleCreditFields(finance?.pendingFavor?.mission?.rewards, ['credits']);
 
   const stacks = [
-    ...(ship?.cargo ?? []),
-    ...(ship?.hiddenCargo ?? []),
+    ...listOrEmpty(ship?.cargo),
+    ...listOrEmpty(ship?.hiddenCargo),
     ...npcStates.flatMap((npc) => npc?.storedCargo ?? []),
   ];
   // purchasePrice: addStateDefaults renames it to buyPrice after migrations run
@@ -1236,8 +1301,8 @@ export function migrateFromV5ToV6(state) {
   if (current) scaleCreditFields(current, Object.keys(current));
 
   for (const mission of [
-    ...(missions?.active ?? []),
-    ...(missions?.board ?? []),
+    ...listOrEmpty(missions?.active),
+    ...listOrEmpty(missions?.board),
   ]) {
     scaleCreditFields(mission?.rewards, ['credits']);
   }

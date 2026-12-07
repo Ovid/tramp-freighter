@@ -600,38 +600,6 @@ positional parameter.
 
 Found during agentic review of the `ovid/effects` branch.
 
-## Malformed or null entries in a save are not rejected during load
-
-Some code in `src/game/state/state-validators.js` dereferences save entries
-without checking them for null:
-- `migrateFromV4ToV4_1` reads `npcState.lastTipDay` on each `state.npcs`
-  entry.
-- `validateStateStructure`'s cargo loop reads `stack.good`.
-- `isOrphanedMissionGood` reads `stack.missionId`. It is reached from
-  `addStateDefaults` for `ship.hiddenCargo` and `npcs[*].storedCargo`
-  elements, and nothing validates those elements.
-
-A save with `null` in any of these places throws a TypeError where it should
-fail validation. `save-load.js` `loadGame` catches it, so the player sees the
-generic "Save data could not be loaded" rather than a crash. The load still
-fails, but for the wrong reason.
-
-A non-null malformed stack in `ship.hiddenCargo` is worse: it loads. A save
-with `hiddenCargo: [{good:'grain', qty:'5'}]` restores with `success: true`.
-`validateStateStructure` checks `hiddenCargo` only as an array, and
-`validateAndRepairCargoStacks` logs the bad stack and `continue`s, leaving it
-in place. The hidden-cargo sum in `managers/ship.js` then concatenates strings,
-so the remaining hidden capacity comes out as a wrong number. `storedCargo`
-elements are not validated at all.
-
-Possible fix: have the validator reject null or malformed elements in `cargo`,
-`hiddenCargo`, `storedCargo` and `npcs` (the same field checks `cargo` gets)
-before any migration or defaulting touches them. Then the `continue` branch in
-`validateAndRepairCargoStacks` becomes unreachable and can go.
-
-Found during rethink on typing `state-validators.js`; widened to malformed
-hidden cargo during pushback on the 2026-12-06 architecture security report.
-
 ## Advanced Sensors checked by name instead of by ship effect
 
 The game now decides what Advanced Sensors does through the ship effect
@@ -1257,3 +1225,16 @@ what was actually removed.
 Possible fix: skip the cargo line when the hold held nothing before the outcome.
 
 Found during UAT of `ovid/architecture-review` on 2026-12-06.
+
+## A main-hold stack's missing purchase system is filled silently on load
+
+`normalizeCargoStack` in `src/game/state/state-validators.js` sets a missing
+`buySystem` to the current system, a missing `buySystemName` from star data,
+and a missing `buyDate` to 0. It runs on `ship.cargo` before
+`validateAndRepairCargoStacks`, so that function's `console.warn` for a missing
+`buySystem` never fires for the main hold. The hidden hold does warn. Either
+let the repair pass fill those defaults, or have `normalizeCargoStack` warn.
+Check first which old save versions lack `buySystem` legitimately, so a routine
+migration does not warn on every load.
+
+Found during fix-architecture (S:F-1) on the 2026-12-06 architecture report.
