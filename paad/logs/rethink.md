@@ -1018,3 +1018,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Grepping for `.push(` does not find every writer. Look for spreads, assignments, filter results and helpers such as `addToCargoArray` before claiming "nothing writes X".
 - `?? []` guards null and undefined, not wrong types. When listing unguarded reads, include spreads and `for…of` over values that could be truthy non-iterables.
 - Give an option's cost from the code (could it share the existing function?), not from how it sounds.
+
+## 2026-12-07: F-7 part (b), dock handler order (coordinator-owned dock sequence, or keep construction order plus a test)
+
+**Verdict:** Premise false, plus an overstated stake, plus Lucky. Option 1 (the coordinator subscribes to DOCKED once and calls the quest scan, then the trigger check) was recommended with the cost "QuestManager's two hooks would be wired differently". The option set never looked at how jumps already solve the same problem. QuestManager hears JUMP_COMPLETED on the bus, and NavigationManager calls `completeJump` explicitly after the jump's state is in place (`navigation.js:125`; `encounter-trigger.js:35-38` documents it). Doing the same for docks, with an explicit trigger call between the DOCKED emit and `markDocked`, removes the tradeoff that option 1 admitted to. The flaw report and the code comment also overstate what is at stake. The order changes no outcome. Dock events are all narrative (every danger event is `type: 'jump'`), and no condition or content reads the exotic-matter fields that the quest scan writes. Only the order of a toast and a narrative overlay inside one batched update changes. These held but were not checked before recommending: option 2's test fails on reorder, and `guarded` exists for per-step isolation.
+
+**Guidance for future sessions:**
+
+- Before proposing a new way to sequence two handlers, find the nearest sibling path that already sequences the same managers (jump against dock, time against outcome) and copy it. A tradeoff you name may already be solved next door.
+- Before treating "X must run before Y" as a real dependency, trace what X writes and whether Y reads any of it. A comment that asserts an order is a claim, not evidence of a dependency.
+- When you replace a bus subscription with an explicit call, the bus's per-subscriber try/catch goes with it. Name what replaces it.
