@@ -312,7 +312,7 @@ export class GameCoordinator {
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
-      advanceTime: (newDays) => this.eventsManager.updateTime(newDays),
+      advanceTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
       updatePassengerSatisfaction: (event) =>
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
@@ -603,16 +603,7 @@ export class GameCoordinator {
       clearHiddenCargo: () => this.clearHiddenCargo(),
       removeRestrictedCargo: () => this.removeRestrictedCargo(),
       failMissionsDueToCargoLoss: () => this.failMissionsDueToCargoLoss(),
-      // An outcome's day cost lands while its panel is still open, so the
-      // time check is held back like a jump's; the next tick or dock runs it.
-      updateTime: (...args) => {
-        this.beginJump();
-        try {
-          this.updateTime(...args);
-        } finally {
-          this.endJump();
-        }
-      },
+      updateTime: (newDays) => this.updateTimeWithChecksHeld(newDays),
       failMissionById: (...args) => this.failMissionById(...args),
       resolveColeFavor: (choice) => this.resolveColeFavor(choice),
       modifyFactionRep: (...args) => this.modifyFactionRep(...args),
@@ -2234,6 +2225,21 @@ export class GameCoordinator {
 
   endJump() {
     this.encounterTriggerManager.endJump();
+  }
+
+  /**
+   * Advances time while a panel is still open (an outcome's day cost, an
+   * emergency patch), so the time check is held back like a jump's; the next
+   * tick or dock runs it.
+   * @param {number} newDays
+   */
+  updateTimeWithChecksHeld(newDays) {
+    this.beginJump();
+    try {
+      this.updateTime(newDays);
+    } finally {
+      this.endJump();
+    }
   }
 
   /** @type {EncounterTriggerManager['completeJump']} */

@@ -346,6 +346,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - Compare `:312`: "`advanceTime: (newDays) => this.eventsManager.updateTime(newDays)`"
   - `managers/repair.js:316-319`
 - **Found by:** Coupling & Dependencies, Integration & Data
+- **Status:** Fixed
+- **Status reason:** `updateTimeWithChecksHeld` on the coordinator is the one place that advances time with the time check held back. The emergency patch's `advanceTime` capability and the outcome's `updateTime` capability both use it, so a time narrative waits for the next tick instead of firing while the Repair panel is open.
+- **Status date:** 2026-12-07 10:28 UTC
+- **Status commit:** pending
 
 ### [F-9] Errors in event subscribers are logged but never reach the player notice
 - **Category:** 20 Weak error handling strategy
