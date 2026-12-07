@@ -252,7 +252,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** Removed "Clear Save and Restart" from the boot failure screen, leaving Retry; the copy no longer blames save data. Deleted the dead `clearSave()`; tests that used it as cleanup now remove `SAVE_KEY` directly.
 - **Status date:** 2026-12-07 08:37 UTC
-- **Status commit:** 102e3187
+- **Status commit:** 3f2283e0
 
 ### [F-3] A rejected save does not say which check failed
 - **Category:** 21 No observability plan
@@ -270,7 +270,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** `findStructureProblem` names the first check a save fails (for example `player.factions.civilians is not a number`); `validateStateStructure` wraps it, so it is still a boolean type guard. `restoreState` adds the detail to its reason, so the console and the title-screen notice show it, and the star-map check has its own reason.
 - **Status date:** 2026-12-07 08:46 UTC
-- **Status commit:** pending
+- **Status commit:** 150a7ba3
 
 ### [F-4] Pirate choice routing is split between a hook and the coordinator, and the two disagree
 - **Category:** 25 Business logic in the UI (also 13)
@@ -394,7 +394,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Partially fixed
 - **Status reason:** `clearSave` was deleted with F-2. The other listed methods remain.
 - **Status date:** 2026-12-07 08:37 UTC
-- **Status commit:** 102e3187
+- **Status commit:** 3f2283e0
 
 ### [F-12] Hand-kept lists that must mirror other code
 - **Category:** 9 Shotgun surgery
