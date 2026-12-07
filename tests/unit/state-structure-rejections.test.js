@@ -62,6 +62,7 @@ const breakers = {
   'ship.lifeSupport not a number': (s) => (s.ship.lifeSupport = '5'),
   'cargo stack without good': (s) => delete s.ship.cargo[0].good,
   'cargo stack qty not a number': (s) => (s.ship.cargo[0].qty = '3'),
+  'cargo stack qty negative': (s) => (s.ship.cargo[0].qty = -1),
   'cargo stack without a price': (s) => delete s.ship.cargo[0].buyPrice,
   // The rename keeps a present buyPrice, so a numeric old price cannot cover it
   'cargo stack buyPrice not a number beside a numeric purchasePrice': (s) => {
@@ -171,6 +172,20 @@ describe('findStructureProblem names the check that failed', () => {
 
     expect(new Set(reasons).size).toBe(reasons.length);
   });
+});
+
+describe('a saved stack quantity must be a whole number of units', () => {
+  // Infinity is what JSON.parse makes of 1e999
+  for (const qty of [1.5, Infinity]) {
+    it(`rejects qty ${qty}`, () => {
+      const state = validSave();
+      state.ship.cargo[0].qty = qty;
+
+      expect(findStructureProblem(state)).toBe(
+        'ship.cargo[0].qty is not a whole number of units'
+      );
+    });
+  }
 });
 
 describe('restoreState says which structure check failed', () => {

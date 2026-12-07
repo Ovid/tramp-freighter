@@ -416,6 +416,10 @@ function findStackProblem(value, at) {
   const stack = /** @type {RawCargoStack} */ (value);
   if (!stack.good) return `${at}.good is missing`;
   if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
+  // A negative stored qty would raise NPC storage room past its limit
+  if (!Number.isInteger(stack.qty) || stack.qty < 0) {
+    return `${at}.qty is not a whole number of units`;
+  }
 
   // Accept both old and new field names for price
   const hasPrice =
