@@ -1006,3 +1006,15 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When claiming a single entry point "makes X impossible", list every other public path to the same effect, dev tools included. A new front door does not close the old ones.
 - When describing what an entry point does "for each choice", list the exceptional paths (partial success, escalation, refusal) before writing the sentence.
 - Keep display shaping in the UI. A game method returns the raw outcome; the hook formats it.
+
+## 2026-12-07: S:F-1 brainstorm, price rule for hidden-hold and NPC-stored stacks (reject like the main hold, or repair to 0)
+
+**Verdict:** Grounded defect in the chosen option, plus Wrong reason, plus Lucky. Option 1 (one shared stack rule, reject) holds, but "the same rule as the main hold" has a hole. The main-hold rule accepts the old `purchasePrice` name only because `normalizeCargoStack` then renames it, and that runs on `ship.cargo` alone (`state-validators.js:803`). A hidden stack with only `purchasePrice` would pass and then get `buyPrice = 0`, losing its cost. A stored stack would keep no `buyPrice` at all, which gives NaN on sale (`trading.js:320`). The case also cited DEVELOPMENT.md:282, "reported, never patched over". Earlier the same session had already found that line is about rejected saves, not repairs. The supporting rule is the next bullet, :283 ("A save section that is present must have the shape its readers assume"). The cost given for option 2, "two stack rules to keep in step", was overstated: it would be one shared function with a flag. These held but were not checked before recommending: every runtime writer copies an already-priced stack (P1), and the main-hold check throws on null (P5). The migration scope was also too narrow. Besides the 4.0→4.1 null NPC read, the 5→6 migration spreads `ship.cargo`, `hiddenCargo`, `missions.active` and `missions.board` with `?? []`, which throws on a truthy non-iterable.
+
+**Guidance for future sessions:**
+
+- When proposing "apply rule X to more data", check what makes rule X safe where it already applies. Here, accepting an old field name depended on a rename step that runs on one hold only.
+- Don't re-cite a document line this session has already shown to mean something else. Search the doc again for the sentence that actually decides the question.
+- Grepping for `.push(` does not find every writer. Look for spreads, assignments, filter results and helpers such as `addToCargoArray` before claiming "nothing writes X".
+- `?? []` guards null and undefined, not wrong types. When listing unguarded reads, include spreads and `for…of` over values that could be truthy non-iterables.
+- Give an option's cost from the code (could it share the existing function?), not from how it sounds.

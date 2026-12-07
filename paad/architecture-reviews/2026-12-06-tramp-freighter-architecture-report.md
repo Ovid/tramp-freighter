@@ -249,6 +249,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `vite.config.js:7` (`VITE_BASE_PATH` allows a shared origin)
   - In `docs/backlog.md` ("The load-failure screen clears the whole origin's storage"), updated with this decision.
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Removed "Clear Save and Restart" from the boot failure screen, leaving Retry; the copy no longer blames save data. Deleted the dead `clearSave()`; tests that used it as cleanup now remove `SAVE_KEY` directly.
+- **Status date:** 2026-12-07 08:37 UTC
+- **Status commit:** 3f2283e0
 
 ### [F-3] A rejected save does not say which check failed
 - **Category:** 21 No observability plan
@@ -263,6 +267,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `game-coordinator.js:791-799`: "`reason: 'Save data failed structure validation'`"
   - `managers/save-load.js:179`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `findStructureProblem` names the first check a save fails (for example `player.factions.civilians is not a number`); `validateStateStructure` wraps it, so it is still a boolean type guard. `restoreState` adds the detail to its reason, so the console and the title-screen notice show it, and the star-map check has its own reason.
+- **Status date:** 2026-12-07 08:46 UTC
+- **Status commit:** 150a7ba3
 
 ### [F-4] Pirate choice routing is split between a hook and the coordinator, and the two disagree
 - **Category:** 25 Business logic in the UI (also 13)
@@ -364,6 +372,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - That contradicts DEVELOPMENT.md:278 ("Load failures are reported, never patched over") and dev-logger.js's own guidance.
 - **Evidence:** `src/game/state/state-validators.js:62-66, 88-120` (`devWarn`). Already in `docs/backlog.md:292-300`.
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The load-time repairs in `state-validators.js` (unknown quirk or upgrade dropped) log with `console.warn` in every build, like the NaN repairs in `restoreState`. The inconsistency was with those repairs and with dev-logger's own rule, not with DEVELOPMENT.md, whose line is about rejected saves. ShipManager's unknown-upgrade warning is not a load repair: load strips unknown IDs first. The cargo-stack repairs this once counted (invalid stack skipped, buyPrice filled, bad missionId deleted) are gone: structure validation now refuses those stacks by name in every hold. Filling an absent buySystem, buySystemName or buyDate is a schema default for optional fields, silent in every hold, as it always was for the main hold.
+- **Status date:** 2026-12-07 08:52 UTC
+- **Status commit:** 6da12825
 
 ### [F-11] Dead facade methods and helpers whose only callers are tests
 - **Category:** 31 Dead code / unused dependencies
@@ -383,6 +395,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/hooks/useShipActions.js:69`
   - `docs/backlog.md:143-148` lists two other dead methods.
 - **Found by:** Security & Code Quality, Integration & Data
+- **Status:** Partially fixed
+- **Status reason:** `clearSave` was deleted with F-2. The other listed methods remain.
+- **Status date:** 2026-12-07 08:37 UTC
+- **Status commit:** 3f2283e0
 
 ### [F-12] Hand-kept lists that must mirror other code
 - **Category:** 9 Shotgun surgery

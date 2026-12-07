@@ -543,9 +543,9 @@ describe('State Validators Module', () => {
 
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
 
-      expect(normalized.npcs.rodriguez_procyon.storedCargo).toEqual([
-        { good: 'grain', qty: 2, buyPrice: 10 },
-      ]);
+      expect(
+        normalized.npcs.rodriguez_procyon.storedCargo.map((s) => s.good)
+      ).toEqual(['grain']);
     });
 
     it('drops untagged mission goods that older saves stripped of their missionId', () => {
@@ -582,7 +582,9 @@ describe('State Validators Module', () => {
       ]);
       expect(normalized.ship.cargo[1].missionId).toBe('active_mission');
       expect(normalized.ship.hiddenCargo).toEqual([]);
-      expect(normalized.npcs.rodriguez_procyon.storedCargo).toEqual([grain]);
+      expect(
+        normalized.npcs.rodriguez_procyon.storedCargo.map((s) => s.good)
+      ).toEqual(['grain']);
     });
 
     it('leaves NPCs without storedCargo alone', () => {
@@ -637,28 +639,11 @@ describe('State Validators Module', () => {
     it('should repair cargo with missing metadata', () => {
       partialState.ship.cargo = [{ good: 'grain', qty: 10, buyPrice: 100 }];
 
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
-
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
 
       expect(normalized.ship.cargo[0].buySystem).toBe(0);
       expect(normalized.ship.cargo[0].buySystemName).toBe('Sol');
       expect(normalized.ship.cargo[0].buyDate).toBe(0);
-    });
-
-    it('should skip invalid cargo stacks', () => {
-      partialState.ship.cargo = [
-        { good: 'grain', qty: 10, buyPrice: 100 },
-        { good: null, qty: 'invalid' }, // Invalid stack
-        { good: 'ore', qty: 5, buyPrice: 200 },
-      ];
-
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
-
-      // Invalid stack should still be in array but skipped during repair
-      expect(normalized.ship.cargo).toHaveLength(3);
     });
 
     it('keeps quest-reward upgrades like the Range Extender on load', () => {

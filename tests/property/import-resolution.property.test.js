@@ -24,7 +24,6 @@ import {
   saveGame,
   loadGame,
   hasSavedGame,
-  clearSave,
 } from '../../src/game/state/save-load.js';
 import {
   isVersionCompatible,
@@ -70,7 +69,6 @@ describe('Property 35: Import resolution correctness', () => {
     expect(typeof saveGame).toBe('function');
     expect(typeof loadGame).toBe('function');
     expect(typeof hasSavedGame).toBe('function');
-    expect(typeof clearSave).toBe('function');
     expect(typeof isVersionCompatible).toBe('function');
     expect(typeof validateStateStructure).toBe('function');
   });

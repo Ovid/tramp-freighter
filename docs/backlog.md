@@ -274,19 +274,6 @@ Possible fix: key the allocation by target and donor.
 
 Found during rethink on the single-source action checks change.
 
-## Save repairs on load are logged only in dev builds
-
-When a save loads, `src/game/state/state-validators.js` (cargo and ship config
-checks, around lines 48-103) drops or skips bad entries with `devWarn`, and
-`ShipManager` skips an unknown installed upgrade the same way. (The NaN credits
-and stat counter repairs in `GameCoordinator.restoreState` now use
-`console.warn`, since they mark known issue #57 damage.) In production a
-player's save can lose data with no trace. Whether each repair is a real
-problem or an expected migration step needs deciding before switching them to
-`console.warn`.
-
-Found during fix-architecture (F-15) on the 2026-11-27 architecture report.
-
 ## Rumors point at stations off the wormhole network
 
 An Epsilon Eridani rumor said "grain prices are pretty good at L 674-15".
@@ -613,38 +600,6 @@ positional parameter.
 
 Found during agentic review of the `ovid/effects` branch.
 
-## Malformed or null entries in a save are not rejected during load
-
-Some code in `src/game/state/state-validators.js` dereferences save entries
-without checking them for null:
-- `migrateFromV4ToV4_1` reads `npcState.lastTipDay` on each `state.npcs`
-  entry.
-- `validateStateStructure`'s cargo loop reads `stack.good`.
-- `isOrphanedMissionGood` reads `stack.missionId`. It is reached from
-  `addStateDefaults` for `ship.hiddenCargo` and `npcs[*].storedCargo`
-  elements, and nothing validates those elements.
-
-A save with `null` in any of these places throws a TypeError where it should
-fail validation. `save-load.js` `loadGame` catches it, so the player sees the
-generic "Save data could not be loaded" rather than a crash. The load still
-fails, but for the wrong reason.
-
-A non-null malformed stack in `ship.hiddenCargo` is worse: it loads. A save
-with `hiddenCargo: [{good:'grain', qty:'5'}]` restores with `success: true`.
-`validateStateStructure` checks `hiddenCargo` only as an array, and
-`validateAndRepairCargoStacks` logs the bad stack and `continue`s, leaving it
-in place. The hidden-cargo sum in `managers/ship.js` then concatenates strings,
-so the remaining hidden capacity comes out as a wrong number. `storedCargo`
-elements are not validated at all.
-
-Possible fix: have the validator reject null or malformed elements in `cargo`,
-`hiddenCargo`, `storedCargo` and `npcs` (the same field checks `cargo` gets)
-before any migration or defaulting touches them. Then the `continue` branch in
-`validateAndRepairCargoStacks` becomes unreachable and can go.
-
-Found during rethink on typing `state-validators.js`; widened to malformed
-hidden cargo during pushback on the 2026-12-06 architecture security report.
-
 ## Advanced Sensors checked by name instead of by ship effect
 
 The game now decides what Advanced Sensors does through the ship effect
@@ -750,19 +705,6 @@ day 62 moves the next one to day 92, and later ones drift further (60 → 92 →
 isn't the fixed 30 days the player expects.
 
 Possible fix: add the interval to the previous due date.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
-## The load-failure screen clears the whole origin's storage
-
-`src/main.jsx` (~line 85) calls `localStorage.clear()` when the player starts
-over after a load failure. That removes every key for the origin, not just the
-save (other apps on localhost in development, and UAT backups).
-
-Update 2026-12-06: save data cannot cause this screen (`loadGame` catches
-every error and boot starts a fresh game), so the button deletes a valid save
-for a code bug it cannot fix. Decided fix: remove "Clear Save and Restart",
-keep Retry, and delete the then-unused `clearSave()` (architecture report F-2).
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 

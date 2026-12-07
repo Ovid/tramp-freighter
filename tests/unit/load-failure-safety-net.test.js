@@ -59,6 +59,40 @@ describe('Load failure safety net', () => {
       delete state.player;
       return JSON.stringify(state);
     },
+    'a null element in the cargo hold': () => {
+      const state = JSON.parse(validSaveJson());
+      state.ship.cargo = [null];
+      return JSON.stringify(state);
+    },
+    'a null element in the hidden hold': () => {
+      const state = JSON.parse(validSaveJson());
+      state.ship.hiddenCargo = [null];
+      return JSON.stringify(state);
+    },
+    'a null NPC record': () => {
+      const state = JSON.parse(validSaveJson());
+      state.npcs = { test_npc: null };
+      return JSON.stringify(state);
+    },
+    'a null NPC record in a version 4.0.0 save': () => {
+      const state = JSON.parse(validSaveJson());
+      state.meta.version = '4.0.0';
+      state.npcs = { test_npc: null };
+      return JSON.stringify(state);
+    },
+    'a null element in NPC storage': () => {
+      const state = JSON.parse(validSaveJson());
+      state.npcs = {
+        test_npc: {
+          rep: 0,
+          lastInteraction: 0,
+          flags: [],
+          interactions: 0,
+          storedCargo: [null],
+        },
+      };
+      return JSON.stringify(state);
+    },
   };
 
   for (const [label, makeSave] of Object.entries(rejectedSaves)) {
@@ -75,6 +109,24 @@ describe('Load failure safety net', () => {
     });
   }
 
+  // A TypeError caught by loadGame would also return null, so pin the reason
+  const namedReasons = {
+    'a null element in the hidden hold': 'ship.hiddenCargo[0] is not an object',
+    'a null element in NPC storage':
+      'npcs.test_npc.storedCargo[0] is not an object',
+  };
+
+  for (const [label, reason] of Object.entries(namedReasons)) {
+    it(`loadGame names the failed check for ${label}`, () => {
+      store[SAVE_KEY] = rejectedSaves[label]();
+      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+      game.loadGame();
+
+      expect(game.getLoadError()).toContain(reason);
+    });
+  }
+
   it('loadGame restores a valid save with its values intact', () => {
     store[SAVE_KEY] = validSaveJson();
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
@@ -84,6 +136,38 @@ describe('Load failure safety net', () => {
     expect(result).not.toBeNull();
     expect(game.state.player.credits).toBe(4321);
     expect(game.state.player.daysElapsed).toBe(17);
+  });
+
+  it('loadGame keeps well-formed hidden-hold and NPC-stored stacks intact', () => {
+    const stack = {
+      good: 'grain',
+      qty: 3,
+      buyPrice: 10,
+      buySystem: 0,
+      buySystemName: 'Sol',
+      buyDate: 0,
+    };
+    const state = JSON.parse(validSaveJson());
+    state.ship.hiddenCargo = [{ ...stack }];
+    state.npcs = {
+      test_npc: {
+        rep: 0,
+        lastInteraction: 0,
+        flags: [],
+        interactions: 0,
+        storedCargo: [{ ...stack, qty: 4 }],
+      },
+    };
+    store[SAVE_KEY] = JSON.stringify(state);
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    const result = game.loadGame();
+
+    expect(result).not.toBeNull();
+    expect(game.state.ship.hiddenCargo).toEqual([stack]);
+    expect(game.state.npcs.test_npc.storedCargo).toEqual([
+      { ...stack, qty: 4 },
+    ]);
   });
 
   it('hasSavedGame is true for a valid save and false with no save', () => {

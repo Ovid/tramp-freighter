@@ -3,7 +3,7 @@ import { createRealGame } from '../test-utils.js';
 
 const REFUSED = {
   success: false,
-  reason: 'Save data failed structure validation',
+  reason: expect.stringMatching(/^Save data failed structure validation: \S/),
 };
 
 describe('Save section shapes on load', () => {

@@ -11,7 +11,7 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { devLog, devWarn } from '@game/utils/dev-logger.js';
+import { devLog } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
 /**
@@ -95,81 +95,21 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
     if (validConfigs[configId]) {
       validatedIds.push(configId);
     } else {
-      devWarn(`Unknown ${configType} ID: ${configId}, removing from save data`);
+      console.warn(
+        `Unknown ${configType} ID: ${configId}, removing from save data`
+      );
     }
   }
   return validatedIds;
 }
 
 /**
- * Validate and repair cargo stack structure, ensuring all required fields are present.
- * Used during state loading to handle corrupted or incomplete save data.
+ * Rename a cargo stack's fields from old versions to the current schema:
+ * purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
  *
- * @param {RawCargoStack[]} cargoStacks - Array of cargo stacks to validate
- * @param {number} currentSystemId - System ID to use for missing buySystem
- * @param {StarSystem[]} systemData - Star system data for system name lookups
- * @param {string} compartmentType - Type of cargo for warning messages ('cargo' or 'hidden cargo')
+ * @param {RawCargoStack} cargoStack - Cargo stack to rename in place
  */
-function validateAndRepairCargoStacks(
-  cargoStacks,
-  currentSystemId,
-  systemData,
-  compartmentType
-) {
-  for (const cargoStack of cargoStacks) {
-    // Ensure all required fields are present
-    if (!cargoStack.good || typeof cargoStack.qty !== 'number') {
-      devWarn(`Invalid ${compartmentType} stack found, skipping:`, cargoStack);
-      continue;
-    }
-    if (typeof cargoStack.buyPrice !== 'number') {
-      devWarn(
-        `${compartmentType} stack missing buyPrice, using 0:`,
-        cargoStack.good
-      );
-      cargoStack.buyPrice = 0;
-    }
-    if (typeof cargoStack.buySystem !== 'number') {
-      devWarn(
-        `${compartmentType} stack missing buySystem, using current system:`,
-        cargoStack.good
-      );
-      cargoStack.buySystem = currentSystemId;
-    }
-    if (typeof cargoStack.buySystemName !== 'string') {
-      const system = systemData.find((s) => s.id === cargoStack.buySystem);
-      cargoStack.buySystemName = system ? system.name : 'Unknown';
-    }
-    if (typeof cargoStack.buyDate !== 'number') {
-      cargoStack.buyDate = 0;
-    }
-
-    // missionId is optional — present on mission cargo, absent on trade cargo
-    // No validation needed beyond type check
-    if (
-      cargoStack.missionId !== undefined &&
-      typeof cargoStack.missionId !== 'string'
-    ) {
-      devWarn(
-        `${compartmentType} stack has invalid missionId, removing:`,
-        cargoStack.missionId
-      );
-      delete cargoStack.missionId;
-    }
-  }
-}
-
-/**
- * Normalize cargo stack field names from old versions to current schema.
- * Migrates purchasePrice → buyPrice, purchaseSystem → buySystem, purchaseDay → buyDate.
- * Adds defaults for missing metadata fields.
- *
- * @param {RawCargoStack} cargoStack - Cargo stack to normalize
- * @param {number} currentSystemId - System ID to use if buySystem is missing
- * @param {StarSystem[]} systemData - Star system data for system name lookups
- */
-function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
-  // Migrate old field names to new ones
+function renameOldCargoFields(cargoStack) {
   if (
     cargoStack.purchasePrice !== undefined &&
     cargoStack.buyPrice === undefined
@@ -191,6 +131,19 @@ function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
     cargoStack.buyDate = cargoStack.purchaseDay;
     delete cargoStack.purchaseDay;
   }
+}
+
+/**
+ * Normalize a saved cargo stack from any hold: rename old fields and add
+ * defaults for missing metadata. Validation has already checked every field
+ * that is present.
+ *
+ * @param {RawCargoStack} cargoStack - Cargo stack to normalize
+ * @param {number} currentSystemId - System ID to use if buySystem is missing
+ * @param {StarSystem[]} systemData - Star system data for system name lookups
+ */
+function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
+  renameOldCargoFields(cargoStack);
 
   // Add defaults for missing fields
   if (cargoStack.buySystem === undefined) {
@@ -369,17 +322,111 @@ export function createDefaultNarrativeEvents() {
  * @returns {state is ValidatedSave} True if valid
  */
 export function validateStateStructure(state) {
-  if (!state) return false;
+  return findStructureProblem(state) === null;
+}
+
+/**
+ * Name the first bad stack in a saved hold. A hold that is not an array is
+ * left to the caller, which knows whether it may be absent.
+ *
+ * @param {unknown} hold - The hold as saved
+ * @param {string} path - Its path in the save, for the reason
+ * @returns {string|null} What is wrong, or null if every stack is valid
+ */
+function findHoldProblem(hold, path) {
+  if (!Array.isArray(hold)) return null;
+  for (const [index, stack] of hold.entries()) {
+    const problem = findStackProblem(stack, `${path}[${index}]`);
+    if (problem) return problem;
+  }
+  return null;
+}
+
+/**
+ * Name what is wrong with one saved cargo stack, wherever it is held.
+ *
+ * @param {unknown} value - The stack as saved
+ * @param {string} at - Its path in the save, for the reason
+ * @returns {string|null} What is wrong, or null if the stack is valid
+ */
+function findStackProblem(value, at) {
+  if (typeof value !== 'object' || value === null) {
+    return `${at} is not an object`;
+  }
+  const stack = /** @type {RawCargoStack} */ (value);
+  if (!stack.good) return `${at}.good is missing`;
+  if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
+  // A negative stored qty would raise NPC storage room past its limit
+  if (!Number.isInteger(stack.qty) || stack.qty < 0) {
+    return `${at}.qty is not a whole number of units`;
+  }
+
+  // Accept both old and new field names for price
+  const hasPrice =
+    typeof stack.buyPrice === 'number' ||
+    typeof stack.purchasePrice === 'number';
+  if (!hasPrice) return `${at} has no numeric buyPrice`;
+  // The rename keeps a present buyPrice, so a numeric purchasePrice beside a
+  // junk one would not replace it
+  if (stack.buyPrice !== undefined && typeof stack.buyPrice !== 'number') {
+    return `${at}.buyPrice is not a number`;
+  }
+
+  // Purchase metadata is optional - will be initialized if missing
+  // Accept both old and new field names
+  if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
+    return `${at}.buySystem is not a number`;
+  }
+  if (
+    stack.purchaseSystem !== undefined &&
+    typeof stack.purchaseSystem !== 'number'
+  ) {
+    return `${at}.purchaseSystem is not a number`;
+  }
+  if (
+    stack.buySystemName !== undefined &&
+    typeof stack.buySystemName !== 'string'
+  ) {
+    return `${at}.buySystemName is not a string`;
+  }
+  if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
+    return `${at}.buyDate is not a number`;
+  }
+  if (
+    stack.purchaseDay !== undefined &&
+    typeof stack.purchaseDay !== 'number'
+  ) {
+    return `${at}.purchaseDay is not a number`;
+  }
+  if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
+    return `${at}.missionId is not a string`;
+  }
+  return null;
+}
+
+/**
+ * Name the first structure check a loaded state fails, so a rejected save
+ * says why. Same checks as validateStateStructure.
+ *
+ * @param {RawSave} state - State to validate
+ * @returns {string|null} What is wrong, or null if the structure is valid
+ */
+export function findStructureProblem(state) {
+  if (!state) return 'no state';
 
   // Check player structure
-  if (
-    !state.player ||
-    typeof state.player.credits !== 'number' ||
-    typeof state.player.debt !== 'number' ||
-    typeof state.player.currentSystem !== 'number' ||
-    typeof state.player.daysElapsed !== 'number'
-  ) {
-    return false;
+  if (!state.player) return 'player is missing';
+  if (typeof state.player.credits !== 'number') {
+    return 'player.credits is not a number';
+  }
+  if (typeof state.player.debt !== 'number') {
+    return 'player.debt is not a number';
+  }
+  if (typeof state.player.currentSystem !== 'number') {
+    return 'player.currentSystem is not a number';
+  }
+  if (typeof state.player.daysElapsed !== 'number') {
+    return 'player.daysElapsed is not a number';
   }
 
   // Check danger system fields (optional - will be initialized if missing)
@@ -387,122 +434,90 @@ export function validateStateStructure(state) {
     state.player.karma !== undefined &&
     typeof state.player.karma !== 'number'
   ) {
-    return false;
+    return 'player.karma is not a number';
   }
   if (state.player.factions !== undefined) {
     if (
       typeof state.player.factions !== 'object' ||
       state.player.factions === null
     ) {
-      return false;
+      return 'player.factions is not an object';
     }
     // Validate faction reputation values
     for (const faction in state.player.factions) {
       if (typeof state.player.factions[faction] !== 'number') {
-        return false;
+        return `player.factions.${faction} is not a number`;
       }
     }
   }
 
   // Check ship structure
-  if (
-    !state.ship ||
-    typeof state.ship.name !== 'string' ||
-    typeof state.ship.fuel !== 'number' ||
-    typeof state.ship.cargoCapacity !== 'number' ||
-    !Array.isArray(state.ship.cargo)
-  ) {
-    return false;
+  if (!state.ship) return 'ship is missing';
+  if (typeof state.ship.name !== 'string') {
+    return 'ship.name is not a string';
   }
+  if (typeof state.ship.fuel !== 'number') {
+    return 'ship.fuel is not a number';
+  }
+  if (typeof state.ship.cargoCapacity !== 'number') {
+    return 'ship.cargoCapacity is not a number';
+  }
+  if (!Array.isArray(state.ship.cargo)) return 'ship.cargo is not an array';
 
   // Check ship personality fields (optional - will be initialized if missing)
   if (state.ship.quirks !== undefined && !Array.isArray(state.ship.quirks)) {
-    return false;
+    return 'ship.quirks is not an array';
   }
   if (
     state.ship.upgrades !== undefined &&
     !Array.isArray(state.ship.upgrades)
   ) {
-    return false;
+    return 'ship.upgrades is not an array';
   }
   if (
     state.ship.hiddenCargo !== undefined &&
     !Array.isArray(state.ship.hiddenCargo)
   ) {
-    return false;
+    return 'ship.hiddenCargo is not an array';
   }
   if (
     state.ship.hiddenCargoCapacity !== undefined &&
     typeof state.ship.hiddenCargoCapacity !== 'number'
   ) {
-    return false;
+    return 'ship.hiddenCargoCapacity is not a number';
   }
 
   // Check ship condition fields (optional - will be initialized if missing)
   if (state.ship.hull !== undefined && typeof state.ship.hull !== 'number') {
-    return false;
+    return 'ship.hull is not a number';
   }
   if (
     state.ship.engine !== undefined &&
     typeof state.ship.engine !== 'number'
   ) {
-    return false;
+    return 'ship.engine is not a number';
   }
   if (
     state.ship.lifeSupport !== undefined &&
     typeof state.ship.lifeSupport !== 'number'
   ) {
-    return false;
+    return 'ship.lifeSupport is not a number';
   }
 
-  // Check cargo stacks
-  for (const stack of /** @type {RawCargoStack[]} */ (state.ship.cargo)) {
-    if (!stack.good || typeof stack.qty !== 'number') {
-      return false;
-    }
-
-    // Accept both old and new field names for price
-    const hasPrice =
-      typeof stack.buyPrice === 'number' ||
-      typeof stack.purchasePrice === 'number';
-    if (!hasPrice) {
-      return false;
-    }
-
-    // Purchase metadata is optional - will be initialized if missing
-    // Accept both old and new field names
-    if (stack.buySystem !== undefined && typeof stack.buySystem !== 'number') {
-      return false;
-    }
-    if (
-      stack.purchaseSystem !== undefined &&
-      typeof stack.purchaseSystem !== 'number'
-    ) {
-      return false;
-    }
-    if (
-      stack.buySystemName !== undefined &&
-      typeof stack.buySystemName !== 'string'
-    ) {
-      return false;
-    }
-    if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
-      return false;
-    }
-    if (
-      stack.purchaseDay !== undefined &&
-      typeof stack.purchaseDay !== 'number'
-    ) {
-      return false;
-    }
-    if (stack.missionId !== undefined && typeof stack.missionId !== 'string') {
-      return false;
-    }
+  // Check cargo stacks; an absent hidden hold is filled by addStateDefaults
+  const holds = {
+    'ship.cargo': state.ship.cargo,
+    'ship.hiddenCargo': state.ship.hiddenCargo,
+  };
+  for (const [path, hold] of Object.entries(holds)) {
+    const problem = findHoldProblem(hold, path);
+    if (problem) return problem;
   }
 
   // Check world structure
-  if (!state.world || !Array.isArray(state.world.visitedSystems)) {
-    return false;
+  if (!state.world) return 'world is missing';
+  if (!Array.isArray(state.world.visitedSystems)) {
+    return 'world.visitedSystems is not an array';
   }
 
   // Check danger flags (optional - will be initialized if missing)
@@ -511,12 +526,12 @@ export function validateStateStructure(state) {
       typeof state.world.dangerFlags !== 'object' ||
       state.world.dangerFlags === null
     ) {
-      return false;
+      return 'world.dangerFlags is not an object';
     }
     // Validate danger flag values
-    for (const count of Object.values(state.world.dangerFlags)) {
+    for (const [flag, count] of Object.entries(state.world.dangerFlags)) {
       if (typeof count !== 'number') {
-        return false;
+        return `world.dangerFlags.${flag} is not a number`;
       }
     }
   }
@@ -526,94 +541,117 @@ export function validateStateStructure(state) {
     state.world.openEncounter !== undefined &&
     !isValidOpenEncounter(state.world.openEncounter)
   ) {
-    return false;
+    return 'world.openEncounter is malformed';
   }
 
   // priceKnowledge and activeEvents are optional - will be initialized if missing
   if (state.world.priceKnowledge !== undefined) {
     if (typeof state.world.priceKnowledge !== 'object') {
-      return false;
+      return 'world.priceKnowledge is not an object';
     }
 
     // Validate each price knowledge entry
     // A null priceKnowledge passes here; addStateDefaults replaces it
-    for (const knowledge of Object.values(state.world.priceKnowledge ?? {})) {
-      if (
-        !knowledge ||
-        typeof knowledge.lastVisit !== 'number' ||
-        (knowledge.prices !== null && typeof knowledge.prices !== 'object')
-      ) {
-        return false;
+    for (const [systemId, knowledge] of Object.entries(
+      state.world.priceKnowledge ?? {}
+    )) {
+      const at = `world.priceKnowledge.${systemId}`;
+      if (!knowledge) return `${at} is missing`;
+      if (typeof knowledge.lastVisit !== 'number') {
+        return `${at}.lastVisit is not a number`;
+      }
+      if (knowledge.prices !== null && typeof knowledge.prices !== 'object') {
+        return `${at}.prices is not an object`;
       }
     }
   }
 
   if (state.world.activeEvents !== undefined) {
     if (!Array.isArray(state.world.activeEvents)) {
-      return false;
+      return 'world.activeEvents is not an array';
     }
   }
 
   // Check meta structure
-  if (
-    !state.meta ||
-    typeof state.meta.version !== 'string' ||
-    typeof state.meta.timestamp !== 'number'
-  ) {
-    return false;
+  if (!state.meta) return 'meta is missing';
+  if (typeof state.meta.version !== 'string') {
+    return 'meta.version is not a string';
+  }
+  if (typeof state.meta.timestamp !== 'number') {
+    return 'meta.timestamp is not a number';
   }
 
   // Check NPC state structure (optional - will be initialized if missing)
   if (state.npcs !== undefined) {
     if (typeof state.npcs !== 'object' || state.npcs === null) {
-      return false;
+      return 'npcs is not an object';
     }
 
     // Validate each NPC state entry
     for (const npcId in state.npcs) {
       const npcState = state.npcs[npcId];
-      if (
-        !npcState ||
-        typeof npcState.rep !== 'number' ||
-        typeof npcState.lastInteraction !== 'number' ||
-        !Array.isArray(npcState.flags) ||
-        typeof npcState.interactions !== 'number'
-      ) {
-        return false;
+      const at = `npcs.${npcId}`;
+      if (!npcState) return `${at} is missing`;
+      if (typeof npcState.rep !== 'number') return `${at}.rep is not a number`;
+      if (typeof npcState.lastInteraction !== 'number') {
+        return `${at}.lastInteraction is not a number`;
       }
+      if (!Array.isArray(npcState.flags)) return `${at}.flags is not an array`;
+      if (typeof npcState.interactions !== 'number') {
+        return `${at}.interactions is not a number`;
+      }
+      // Optional: readers treat an absent or null one as empty
+      const { storedCargo } = npcState;
+      if (!isAbsentOr(storedCargo, Array.isArray)) {
+        return `${at}.storedCargo is not an array`;
+      }
+      const problem = findHoldProblem(storedCargo, `${at}.storedCargo`);
+      if (problem) return problem;
     }
   }
 
   // Check dialogue state structure (optional - will be initialized if missing)
   if (state.dialogue !== undefined) {
     if (typeof state.dialogue !== 'object' || state.dialogue === null) {
-      return false;
+      return 'dialogue is not an object';
     }
 
     // A key absent from an older save is filled by addStateDefaults
     const { currentNpcId, currentNodeId, isActive, display } = state.dialogue;
     /** @param {unknown} value */
     const isString = (value) => typeof value === 'string';
-    if (
-      !isAbsentOr(currentNpcId, isString) ||
-      !isAbsentOr(currentNodeId, isString) ||
-      !isOptional(isActive, (value) => typeof value === 'boolean') ||
-      !isAbsentOr(display, (value) => typeof value === 'object')
-    ) {
-      return false;
+    if (!isAbsentOr(currentNpcId, isString)) {
+      return 'dialogue.currentNpcId is not a string';
+    }
+    if (!isAbsentOr(currentNodeId, isString)) {
+      return 'dialogue.currentNodeId is not a string';
+    }
+    if (!isOptional(isActive, (value) => typeof value === 'boolean')) {
+      return 'dialogue.isActive is not a boolean';
+    }
+    if (!isAbsentOr(display, (value) => typeof value === 'object')) {
+      return 'dialogue.display is not an object';
     }
   }
 
   // Later subsystems are optional (addStateDefaults fills an absent one), but
   // one that is present must have the shape its readers assume
-  if (!isAbsentOr(state.missions, isValidMissions)) return false;
-  if (!isAbsentOr(state.stats, isValidStats)) return false;
-  if (!isAbsentOr(state.quests, isValidQuests)) return false;
-  if (!isAbsentOr(state.achievements, isPlainObject)) return false;
-  if (!isAbsentOr(state.preferences, isValidPreferences)) return false;
-  if (!isAbsentOr(state.player.finance, isValidFinance)) return false;
+  if (!isAbsentOr(state.missions, isValidMissions)) {
+    return 'missions is malformed';
+  }
+  if (!isAbsentOr(state.stats, isValidStats)) return 'stats is malformed';
+  if (!isAbsentOr(state.quests, isValidQuests)) return 'quests is malformed';
+  if (!isAbsentOr(state.achievements, isPlainObject)) {
+    return 'achievements is not a plain object';
+  }
+  if (!isAbsentOr(state.preferences, isValidPreferences)) {
+    return 'preferences is malformed';
+  }
+  if (!isAbsentOr(state.player.finance, isValidFinance)) {
+    return 'player.finance is malformed';
+  }
 
-  return true;
+  return null;
 }
 
 /**
@@ -759,11 +797,13 @@ export function addStateDefaults(state, systemData) {
     state.ship.lifeSupport = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
   }
 
-  // Normalize cargo stacks
-  if (state.ship.cargo && Array.isArray(state.ship.cargo)) {
-    state.ship.cargo.forEach((cargoStack) => {
-      normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
-    });
+  // Validation accepts the old field names and absent metadata in every
+  // hold, so every hold is normalized
+  /** @param {RawCargoStack} cargoStack */
+  const normalize = (cargoStack) =>
+    normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
+  for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
+    if (Array.isArray(hold)) hold.forEach(normalize);
   }
 
   // Add ship personality fields if missing
@@ -824,26 +864,6 @@ export function addStateDefaults(state, systemData) {
     if (state.ship.fuel > caps.fuelCapacity) {
       state.ship.fuel = caps.fuelCapacity;
     }
-  }
-
-  // Validate cargo structure completeness
-  if (Array.isArray(state.ship.cargo)) {
-    validateAndRepairCargoStacks(
-      state.ship.cargo,
-      state.player.currentSystem,
-      systemData,
-      'Cargo'
-    );
-  }
-
-  // Validate hidden cargo structure completeness
-  if (Array.isArray(state.ship.hiddenCargo)) {
-    validateAndRepairCargoStacks(
-      state.ship.hiddenCargo,
-      state.player.currentSystem,
-      systemData,
-      'Hidden cargo'
-    );
   }
 
   // Initialize price knowledge if missing
@@ -959,6 +979,7 @@ export function addStateDefaults(state, systemData) {
       npcState.storedCargo = npcState.storedCargo.filter(
         (stack) => !stack.missionId && !isOrphanedMissionGood(stack)
       );
+      npcState.storedCargo.forEach(normalize);
     }
   }
 
@@ -1073,12 +1094,12 @@ function migrateFromV4ToV4_1(state) {
   // Add NPC benefits fields to existing NPC state entries
   if (state.npcs && typeof state.npcs === 'object') {
     for (const npcId in state.npcs) {
-      // A null entry throws here rather than failing validation (see
-      // docs/backlog.md); the cast keeps that behaviour unchanged
       const npcState =
         /** @type {import('@game/state/game-state').DeepPartial<NPCState>} */ (
           state.npcs[npcId]
         );
+      // Validation, which runs next, refuses the record by name
+      if (typeof npcState !== 'object' || npcState === null) continue;
 
       // Add default values for new NPC benefits fields if they don't exist
       if (npcState.lastTipDay === undefined) {
@@ -1152,6 +1173,14 @@ function scaleCreditFields(section, keys) {
   }
 }
 
+// A wrong type is skipped here; validation, which runs next, refuses it by name
+/**
+ * @template T
+ * @param {T[] | null | undefined} value - Typed as a list, but saved data
+ * @returns {T[]}
+ */
+const listOrEmpty = (value) => (Array.isArray(value) ? value : []);
+
 /**
  * Migrate save data from v5.0.0 to v6.0.0
  *
@@ -1178,9 +1207,9 @@ export function migrateFromV5ToV6(state) {
   scaleCreditFields(finance?.pendingFavor?.mission?.rewards, ['credits']);
 
   const stacks = [
-    ...(ship?.cargo ?? []),
-    ...(ship?.hiddenCargo ?? []),
-    ...npcStates.flatMap((npc) => npc?.storedCargo ?? []),
+    ...listOrEmpty(ship?.cargo),
+    ...listOrEmpty(ship?.hiddenCargo),
+    ...npcStates.flatMap((npc) => listOrEmpty(npc?.storedCargo)),
   ];
   // purchasePrice: addStateDefaults renames it to buyPrice after migrations run
   for (const stack of stacks) {
@@ -1198,8 +1227,8 @@ export function migrateFromV5ToV6(state) {
   if (current) scaleCreditFields(current, Object.keys(current));
 
   for (const mission of [
-    ...(missions?.active ?? []),
-    ...(missions?.board ?? []),
+    ...listOrEmpty(missions?.active),
+    ...listOrEmpty(missions?.board),
   ]) {
     scaleCreditFields(mission?.rewards, ['credits']);
   }

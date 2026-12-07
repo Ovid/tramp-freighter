@@ -5,7 +5,6 @@ import {
   saveGame,
   loadGame,
   hasSavedGame,
-  clearSave,
 } from '../../src/game/state/save-load.js';
 
 function createTestState() {
@@ -89,21 +88,6 @@ describe('save-load module', () => {
     });
 
     it('should return false if no save exists', () => {
-      expect(hasSavedGame()).toBe(false);
-    });
-  });
-
-  describe('clearSave', () => {
-    it('should remove save data from localStorage', () => {
-      const testState = createTestState();
-
-      // Save first
-      saveGame(testState);
-      expect(hasSavedGame()).toBe(true);
-
-      // Clear
-      const result = clearSave();
-      expect(result).toBe(true);
       expect(hasSavedGame()).toBe(false);
     });
   });

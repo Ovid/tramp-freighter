@@ -37,6 +37,8 @@ describe('NPC Save/Load Migration Unit Tests', () => {
   });
 
   it('should load version 2.1.0 save and migrate to version 4.1.0', () => {
+    // The fixture's quirk and upgrade IDs no longer exist; their removal is logged
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     // Create a mock v2.1.0 save in localStorage
     const v2_1_0SaveData = {
       player: {

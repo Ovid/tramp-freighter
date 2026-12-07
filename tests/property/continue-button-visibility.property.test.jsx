@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
-import { clearSave } from '../../src/game/state/save-load.js';
+import { SAVE_KEY } from '@game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -31,7 +31,7 @@ describe('Property: Continue button visibility', () => {
         cleanup();
 
         // Clear any existing save first
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -76,7 +76,7 @@ describe('Property: Continue button visibility', () => {
         }
 
         // Clean up
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         return hasContinueButton && hasNewGameButton;
       }),
@@ -90,7 +90,7 @@ describe('Property: Continue button visibility', () => {
         cleanup();
 
         // Clear any existing save to ensure no save exists
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -143,7 +143,7 @@ describe('Property: Continue button visibility', () => {
         cleanup();
 
         // Clear any existing save first
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         const game = createRealGame();
 
@@ -202,7 +202,7 @@ describe('Property: Continue button visibility', () => {
         }
 
         // Clean up
-        clearSave(true);
+        localStorage.removeItem(SAVE_KEY);
 
         return !hasContinueButton1 && hasContinueButton2;
       }),
