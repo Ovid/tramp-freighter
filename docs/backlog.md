@@ -1238,3 +1238,17 @@ Check first which old save versions lack `buySystem` legitimately, so a routine
 migration does not warn on every load.
 
 Found during fix-architecture (S:F-1) on the 2026-12-06 architecture report.
+
+## The 5→6 migration does not skip a non-list NPC storedCargo
+
+`migrateFromV5ToV6` in `src/game/state/state-validators.js` (~line 1286)
+collects NPC stored stacks with `npc?.storedCargo ?? []`, while the
+neighbouring hold and job lists use `listOrEmpty`. A truthy non-array
+`storedCargo` goes through `flatMap` as one element and is scaled. No harm
+follows (validation then refuses the save by name), but it breaks the rule
+that migrations skip wrong-typed entries.
+
+Possible fix: `listOrEmpty(npc?.storedCargo)`, plus a 5.0.0 case in
+`tests/unit/save-stack-checks.test.js`.
+
+Found during agentic review of the `ovid/architecture` branch (backlog id `c1734541`).
