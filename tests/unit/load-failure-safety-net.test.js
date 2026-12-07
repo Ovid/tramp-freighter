@@ -109,6 +109,24 @@ describe('Load failure safety net', () => {
     });
   }
 
+  // A TypeError caught by loadGame would also return null, so pin the reason
+  const namedReasons = {
+    'a null element in the hidden hold': 'ship.hiddenCargo[0] is not an object',
+    'a null element in NPC storage':
+      'npcs.test_npc.storedCargo[0] is not an object',
+  };
+
+  for (const [label, reason] of Object.entries(namedReasons)) {
+    it(`loadGame names the failed check for ${label}`, () => {
+      store[SAVE_KEY] = rejectedSaves[label]();
+      const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+      game.loadGame();
+
+      expect(game.getLoadError()).toContain(reason);
+    });
+  }
+
   it('loadGame restores a valid save with its values intact', () => {
     store[SAVE_KEY] = validSaveJson();
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
