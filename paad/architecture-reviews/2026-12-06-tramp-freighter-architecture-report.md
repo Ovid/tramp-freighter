@@ -425,7 +425,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Partially fixed
 - **Status reason:** With F-13, the HUD text for each requirement key sits in `quest-manager.js` beside `getUnmetRequirements`, which produces the keys. Rethink found the keys in three places, not four (the producer, the HUD map and the dialogue's hint switch); the ActiveMissions and useJumpValidation entries are subscription lists. The dialogue copy and the hand-kept subscription lists remain.
 - **Status date:** 2026-12-10 20:24 UTC
-- **Status commit:** pending
+- **Status commit:** d09a9715
 
 ### [F-13] getTanakaMissionDisplay builds HUD text inside the facade
 - **Category:** 10 Feature envy / anemic domain model
@@ -436,7 +436,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** `getTanakaMissionDisplay`, `stageRequirement` and `TANAKA_REQUIREMENT_PROGRESS` moved into QuestManager, which already had every quest method the display uses. A new `isVictory` capability reads `meta.victory` live. The facade keeps a one-line delegation, so `ActiveMissions` and the tests are unchanged.
 - **Status date:** 2026-12-10 20:24 UTC
-- **Status commit:** pending
+- **Status commit:** d09a9715
 
 ### [F-14] "The NPC is here" is gated only in the UI for free repair, loans and storage
 - **Category:** 13 Inconsistent boundaries
