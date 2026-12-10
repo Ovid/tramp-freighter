@@ -2317,6 +2317,16 @@ export class GameCoordinator {
     this.resetNPCInteractions('yumi_delta_pavonis');
   }
 
+  /**
+   * Continue Game's work once the save is loaded. The boot-time load can't
+   * do it: nothing can show a toast yet, so an unlock would be saved unseen.
+   */
+  resumeGame() {
+    if (this.getNarrativeFlags().post_credits) this.enterPostCredits();
+    // Catches up saves from before an achievement existed
+    this.checkAchievements();
+  }
+
   markVictory() {
     if (this.requireState().meta) {
       this.requireState().meta.victory = true;

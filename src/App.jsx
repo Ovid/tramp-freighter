@@ -281,11 +281,7 @@ export default function App({ devMode = false }) {
       setViewMode(VIEW_MODES.SHIP_NAMING);
     } else {
       // TitleScreen has already reloaded the save
-      if (game.getNarrativeFlags().post_credits) game.enterPostCredits();
-      // Catch up achievements a save already meets (saves from before an
-      // achievement existed) here, not in loadGame: the boot-time load runs
-      // before anything can show a toast, and would save the unlock unseen.
-      game.checkAchievements();
+      game.resumeGame();
       // A reload during an encounter returns to it (no toast: the screen says it)
       setViewMode(
         game.getOpenEncounter() ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT

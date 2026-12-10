@@ -468,7 +468,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `App.jsx:288-294, 444-449` (`resetNPCInteractions('yumi_delta_pavonis')`)
 - **Found by:** Structure & Boundaries, Error Handling & Observability
 - **Status:** Fixed
-- **Status reason:** App reads `getNarrativeFlags().post_credits` while rendering the station, which only renders with a game loaded; the `useState` copy, its catch-all and its four setters are gone. `GameCoordinator.enterPostCredits` sets the flag and restarts Yumi's dialogue, and both the credits handler and Continue on a post-credits save call it.
+- **Status reason:** App reads `getNarrativeFlags().post_credits` while rendering the station, which only renders with a game loaded; the `useState` copy, its catch-all and its four setters are gone. `GameCoordinator.enterPostCredits` sets the flag and restarts Yumi's dialogue, and both the credits handler and Continue on a post-credits save call it. A follow-up moved Continue's own rules (post-credits restart when the save has the flag, achievement catch-up) into `GameCoordinator.resumeGame`, so App's Continue branch applies no game rule.
 - **Status date:** 2026-12-07 10:42 UTC
 - **Status commit:** 574719c0
 
