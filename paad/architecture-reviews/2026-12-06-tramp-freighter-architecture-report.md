@@ -327,7 +327,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** `GameCoordinator.resolveNarrativeChoice` checks the chain target, then applies effects, flags, fired, cooldown and `markDirty`, and returns the notices and next step; the panel only shows them. `completeMission` checks reward faction and NPC names before the splice, and `claimStageRewards` checks reward NPC ids before paying, so a stale save's bad names throw with nothing changed. `_completeSale` is unchanged: nothing after its payment can throw, so the reorder would guard nothing (rethink, `paad/logs/rethink.md`, 2026-12-10 F-6). Load-time validation of those names and `OutcomeManager.apply`'s own ordering are in `docs/backlog.md`.
 - **Status date:** 2026-12-10 22:01 UTC
-- **Status commit:** pending
+- **Status commit:** 7061cc94
 
 ### [F-7] Persistence and handler order depend on implicit sequencing
 - **Category:** 27 Temporal coupling
