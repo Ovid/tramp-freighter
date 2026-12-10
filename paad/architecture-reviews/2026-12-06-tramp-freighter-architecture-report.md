@@ -305,7 +305,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** `src/game/utils/danger-utils.js` holds each rule once: `isCoreSystem`, `isIllegalMissionCargo`, `isRestrictedGood`, `isRestrictedStack`, `securityMultiplier` and `hiddenCargoDiscoveryChance`. DangerManager (count, confiscation, illegal-cargo check, core inspection multiplier), TradingManager's fence check, InspectionManager's discovery roll, the inspection and trade panels and RumorAlert call them; `isGoodRestrictedInZone` and `_buildRestrictedList` are gone. Rethink (`paad/logs/rethink.md`, 2026-12-10 F-5) found a fourth core-system copy in `calculateInspectionChance`. Missions' stored `isIllegal` flag and `determineInspectionSeverity`'s any-cargo `hasRestrictedGoods` are in `docs/backlog.md`.
 - **Status date:** 2026-12-10 21:36 UTC
-- **Status commit:** pending
+- **Status commit:** f214c0a7
 
 ### [F-6] Multi-step commits that are not atomic, including one run from a React component
 - **Category:** 26 Poor transactional boundaries (also 25)
