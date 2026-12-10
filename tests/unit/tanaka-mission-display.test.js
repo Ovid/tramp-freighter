@@ -103,6 +103,13 @@ describe('Tanaka quest HUD progress', () => {
     expect(game.getTanakaMissionDisplay()).toBeNull();
   });
 
+  it('is built by the quest manager', () => {
+    const game = gameAtStage(1, { jumpsCompleted: 2 });
+    expect(game.questManager.getTanakaMissionDisplay()).toEqual(
+      game.getTanakaMissionDisplay()
+    );
+  });
+
   it('stays off the HUD before the quest starts', () => {
     expect(gameAtStage(0, {}).getTanakaMissionDisplay()).toBeNull();
   });
