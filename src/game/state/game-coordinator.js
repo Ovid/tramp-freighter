@@ -2139,7 +2139,8 @@ export class GameCoordinator {
   /**
    * Advances time while a panel is still open (an outcome's day cost, an
    * emergency patch), so the time check is held back like a jump's; the next
-   * tick or dock runs it.
+   * passage of time or jump arrival runs it. A dock does not: it runs only
+   * the dock and condition checks.
    * @param {number} newDays
    */
   updateTimeWithChecksHeld(newDays) {
