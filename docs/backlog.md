@@ -1239,3 +1239,15 @@ Possible fix: retitle it as a QuestManager guard test, or delete it in favour
 of `tests/unit/dock-trigger-sequence.test.js`.
 
 Found during the F-7 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Dead `Math.random` mocks remain in the tip-pool-membership property test
+
+`tests/property/tip-pool-membership.property.test.js` mocks `Math.random` "for
+deterministic behavior" in four places (~lines 47, 94, 141, 200), but
+`NPCManager.getTip` picks tips with `SeededRandom` and never calls
+`Math.random`. The mocks and their `fc.float` `randomValue` do nothing. F-25
+removed the same pattern from `tip-availability-rules.property.test.js` only.
+
+Possible fix: delete the mock/restore blocks and the unused generator.
+
+Found by `/agentic-review` on `ovid/architecture` on 2026-12-10 (paad backlog id `5e5bb5db`).
