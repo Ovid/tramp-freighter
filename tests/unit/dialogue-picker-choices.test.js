@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
 import { REPUTATION_BOUNDS, EVENT_NAMES } from '../../src/game/constants.js';
@@ -34,6 +34,7 @@ describe('Dialogue engine picker choices', () => {
     originalTree = ALL_DIALOGUE_TREES[NPC_ID];
     ALL_DIALOGUE_TREES[NPC_ID] = PICKER_TREE;
     game = createTestGame();
+    placeAtNPC(game, NPC_ID);
     npcState = game.npcManager.getNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;

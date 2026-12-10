@@ -1038,3 +1038,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When claiming "X is not on the facade", grep for the manager method's name inside `@type {Manager['x']}` annotations as well. Facade methods are often renamed (`checkObjectivesComplete` → `checkQuestObjectives`).
 - When counting copies of a rule, open each cited location and confirm it holds the same thing. A subscription list that tracks the same requirements is a different coupling from a copy of the keys.
 - Before adding a capability for a value, check whether existing state already records it, and whether a similar flag is set at the same moment. `post_credits` looks like a victory flag but is set after the credits.
+
+## 2026-12-10: F-14, where the "NPC is here" gate goes (every NPC service in the managers, favors only, or the facade)
+
+**Verdict:** Lucky, plus an understated cost for option C. Option A (NPCManager reads the current system and narrative flags and refuses favors, loan repayment and cargo retrieval for an absent NPC; RepairManager does the same for free repair) holds. Every premise was true, but only the station lists had been checked before recommending: not every path that opens dialogue, and not whether any mechanic acts at a distance by design. The dialogue panel opens only from `StationPeople.jsx:35` via `App.jsx:338`, rendered only by StationMenu and PostCreditsStation, which both list NPCs with `getNPCsAtSystem`; undocking closes it. PostCreditsStation's literal `{ post_credits: true }` matches the game flags because `App.jsx:529` renders it only when the game flag is set. Nothing repays or retrieves remotely: `checkLoanDefaults` never calls `repayLoan`, and stored cargo is read only from the dialogue's picker. Option C's case left out that the manager methods call each other (`npc.js:615, :835`; `repair.js:544`), so a facade gate on `canRequestFavor` would not cover facade `requestLoan`, `storeCargo` or `getFreeRepair`; every facade method would need its own gate. The cost of A was measured, not guessed: 103 tests in 18 files need the player placed at the NPC's system (81 in 15 under B), fixtures only.
+
+**Guidance for future sessions:**
+
+- Before claiming "only the UI reaches X", trace how the panel that calls X is opened, not only which component lists the items. The entry point decides reachability.
+- When comparing "gate in the facade" with "gate in the manager", check whether the manager methods call each other. A facade gate covers only the facade method it sits on.
+- Before adding a location or ownership gate, search for mechanics that act on the same state at a distance (defaults, timers, remote payments) and confirm they don't go through the method being gated.
+- When a fix will break many existing tests through their fixtures, measure the count in a scratch copy before choosing, and say how many there are in the option's cost.

@@ -6,7 +6,7 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 
-import { createTestGame, createRealGame } from '../test-utils.js';
+import { createTestGame, createRealGame, placeAtNPC } from '../test-utils.js';
 
 // Every failure result names its human-readable message `reason`, from the
 // layer that creates it to the one that shows it, so no caller has to guess.
@@ -69,6 +69,7 @@ describe('Failure results carry their message in reason', () => {
       };
       const npcState = game.npcManager.getNPCState(NPC_ID);
       npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
+      placeAtNPC(game, NPC_ID);
       npcState.lastFavorDay = null;
       npcState.storedCargo = [];
     });

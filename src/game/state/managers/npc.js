@@ -433,6 +433,23 @@ export class NPCManager extends BaseManager {
   }
 
   /**
+   * Returns why the NPC can't serve the player, or null when they are at the
+   * player's station. A hidden NPC is there only once their flag reveals them.
+   *
+   * @param {string} npcId - NPC identifier
+   * @returns {string|null} The refusal reason, or null when the NPC is here
+   */
+  notHereReason(npcId) {
+    const here = getNPCsAtSystem(
+      this.capabilities.getCurrentSystem(),
+      this.capabilities.getNarrativeFlags()
+    ).some((npc) => npc.id === npcId);
+    return here
+      ? null
+      : `${this.validateAndGetNPCData(npcId).name} is not here`;
+  }
+
+  /**
    * The largest discount any NPC present at a station gives for a service.
    * Hidden NPCs count only once their narrative flag has revealed them.
    *
@@ -516,11 +533,12 @@ export class NPCManager extends BaseManager {
    * Check if NPC can grant a specific favor
    *
    * Validates that the NPC meets all requirements for granting a favor:
-   * 1. NPC has been met (has state entry)
-   * 2. Reputation tier meets requirement (Trusted for loan, Friendly for storage)
-   * 3. Favor cooldown has passed (30 days since lastFavorDay)
-   * 4. No outstanding loan for loan requests
-   * 5. Storage is not full (storage requests)
+   * 1. NPC is at the player's station
+   * 2. NPC has been met (has state entry)
+   * 3. Reputation tier meets requirement (Trusted for loan, Friendly for storage)
+   * 4. Favor cooldown has passed (30 days since lastFavorDay)
+   * 5. No outstanding loan for loan requests
+   * 6. Storage is not full (storage requests)
    *
    * @param {string} npcId - NPC identifier
    * @param {string} favorType - 'loan' or 'storage'
@@ -529,6 +547,9 @@ export class NPCManager extends BaseManager {
   canRequestFavor(npcId, favorType) {
     // Validate NPC ID
     this.validateAndGetNPCData(npcId);
+
+    const notHere = this.notHereReason(npcId);
+    if (notHere) return { available: false, reason: notHere };
 
     // Check if NPC has been met (has state entry)
     const npcs = this.capabilities.getOwnState();
@@ -649,7 +670,8 @@ export class NPCManager extends BaseManager {
   /**
    * Repay outstanding loan to NPC
    *
-   * Validates that player has sufficient credits and NPC has an outstanding loan,
+   * Validates that the NPC is at the player's station, the player has
+   * sufficient credits and the NPC has an outstanding loan,
    * then deducts EMERGENCY_LOAN_AMOUNT credits from player and clears the loan record.
    *
    * @param {string} npcId - NPC identifier
@@ -658,6 +680,9 @@ export class NPCManager extends BaseManager {
   repayLoan(npcId) {
     // Validate NPC ID
     this.validateAndGetNPCData(npcId);
+
+    const notHere = this.notHereReason(npcId);
+    if (notHere) return { success: false, reason: notHere };
 
     // Get NPC state
     const npcState = this.getNPCState(npcId);
@@ -881,8 +906,8 @@ export class NPCManager extends BaseManager {
   /**
    * Retrieve player-selected cargo from an NPC
    *
-   * Limited by free hold space, which already counts passengers.
-   * Getting your own cargo back is not a favor, so no cooldown.
+   * Refused unless the NPC is at the player's station, and limited by free
+   * hold space, which already counts passengers. Getting your own cargo back is not a favor, so no cooldown.
    *
    * @param {string} npcId - NPC identifier
    * @param {Array<{stackIndex: number, qty: number}>} selections - Indexes into storedCargo
@@ -894,6 +919,9 @@ export class NPCManager extends BaseManager {
         'Invalid npcId: retrieveCargo requires a valid NPC identifier'
       );
     }
+
+    const notHere = this.notHereReason(npcId);
+    if (notHere) return { success: false, retrieved: 0, reason: notHere };
 
     const npcState = this.getNPCState(npcId);
     const storedCargo = npcState.storedCargo ?? [];

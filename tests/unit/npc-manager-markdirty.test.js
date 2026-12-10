@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { REPUTATION_BOUNDS, EVENT_NAMES } from '../../src/game/constants.js';
 
 const TEST_NPC_ID = 'chen_barnards';
@@ -12,6 +12,7 @@ describe('NPCManager markDirty contract', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     gsm = createTestGame();
+    placeAtNPC(gsm, TEST_NPC_ID);
   });
 
   afterEach(() => {

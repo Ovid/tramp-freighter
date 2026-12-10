@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fc from 'fast-check';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
@@ -54,6 +54,7 @@ function pickSelections(stacks, fractions, room) {
 
 function setup(hold, alreadyStored) {
   const game = createTestGame();
+  placeAtNPC(game, NPC_ID);
   const npcState = game.npcManager.getNPCState(NPC_ID);
   npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
   npcState.lastFavorDay = null;

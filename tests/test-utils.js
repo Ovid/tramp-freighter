@@ -4,6 +4,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
+import { getNPCData } from '@game/data/npc-data.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from './test-data.js';
 
 export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
@@ -27,6 +28,19 @@ export function createTestGame() {
   const manager = new GameCoordinator(TEST_STAR_DATA, TEST_WORMHOLE_DATA);
   manager.initNewGame();
   return manager;
+}
+
+/**
+ * Puts the player at `npcId`'s station and reveals the NPC if hidden, so the
+ * game will let them serve the player.
+ *
+ * @param {GameCoordinator} game
+ * @param {string} npcId
+ */
+export function placeAtNPC(game, npcId) {
+  const npc = getNPCData(npcId);
+  game.state.player.currentSystem = npc.system;
+  if (npc.revealFlag) game.setNarrativeFlag(npc.revealFlag);
 }
 
 /**

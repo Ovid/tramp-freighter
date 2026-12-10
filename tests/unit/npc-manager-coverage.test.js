@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
@@ -12,6 +12,7 @@ describe('NPCManager coverage', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     gsm = createTestGame();
+    placeAtNPC(gsm, 'chen_barnards');
   });
 
   afterEach(() => {

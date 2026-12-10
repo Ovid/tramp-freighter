@@ -446,6 +446,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - This contradicts the CLAUDE.md rule "gate a game action in its manager method". Only the UI reaches these methods today.
 - **Evidence:** `managers/repair.js:484-592`; `src/features/repair/RepairPanel.jsx:85, 129`; `managers/npc.js:444, 529-660`.
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `NPCManager.notHereReason` says whether an NPC is at the player's station (hidden NPCs count once revealed), from new `getCurrentSystem` and `getNarrativeFlags` capabilities. `canRequestFavor` (so `requestLoan` and `storeCargo`), `repayLoan`, `retrieveCargo` and `canGetFreeRepair` (so the free repair) refuse with "<name> is not here". No player path reached these at a distance; rethink (`paad/logs/rethink.md`, 2026-12-10 F-14) chose gating repayment and retrieval too, and tests that asked from Sol now place the player with `placeAtNPC`.
+- **Status date:** 2026-12-10 21:18 UTC
+- **Status commit:** 7c94138c
 
 ### [F-15] Module-level state works around injected data and scene ownership
 - **Category:** 1 Global mutable state

@@ -190,6 +190,8 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getShipQuirks: () => this.requireState().ship.quirks,
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getNarrativeFlags: () => this.getNarrativeFlags(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       addToCargoArray: (cargoArray, sourceStack, qty) =>
@@ -280,6 +282,7 @@ export class GameCoordinator {
       validateAndGetNPCData: (npcId) =>
         this.npcManager.validateAndGetNPCData(npcId),
       getRepTier: (rep) => this.npcManager.getRepTier(rep),
+      notHereReason: (npcId) => this.npcManager.notHereReason(npcId),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),

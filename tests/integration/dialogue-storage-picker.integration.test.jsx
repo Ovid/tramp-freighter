@@ -14,7 +14,7 @@ import {
 } from '../../src/context/NotificationContext.jsx';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
@@ -28,6 +28,7 @@ describe('DialoguePanel cargo storage picker', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = createTestGame();
+    placeAtNPC(game, NPC_ID);
     npcState = game.npcManager.getNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;

@@ -11,7 +11,7 @@ import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
 } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 describe('Dialogue repGain is awarded once per choice', () => {
   let game;
@@ -71,6 +71,7 @@ describe('Dialogue repGain on action choices', () => {
 
   beforeEach(() => {
     game = createRealGame();
+    placeAtNPC(game, npcId);
     game.npcManager.getNPCState(npcId).rep = REPUTATION_BOUNDS.TRUSTED_MIN;
   });
 

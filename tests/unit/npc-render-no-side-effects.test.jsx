@@ -4,7 +4,7 @@ import { StationMenu } from '../../src/features/station/StationMenu.jsx';
 import { RepairPanel } from '../../src/features/repair/RepairPanel.jsx';
 import { PostCreditsStation } from '../../src/features/endgame/PostCreditsStation.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 
 // Rendering must not create NPC records or schedule a save, and tier
 // displays must follow rep changes made while they are open.
@@ -53,6 +53,7 @@ describe('NPC tier display', () => {
   );
 
   it('canGetFreeRepair leaves NPC state untouched', () => {
+    placeAtNPC(game, 'chen_barnards');
     const markDirty = vi.spyOn(game, 'markDirty');
     expect(game.canGetFreeRepair('chen_barnards').available).toBe(false);
     expect(game.state.npcs).toEqual({});
@@ -60,6 +61,7 @@ describe('NPC tier display', () => {
   });
 
   it('canGetFreeRepair creates no record when initial rep already qualifies', () => {
+    placeAtNPC(game, 'chen_barnards');
     const npcData = game.npcManager.validateAndGetNPCData('chen_barnards');
     const originalRep = npcData.initialRep;
     npcData.initialRep = 75;

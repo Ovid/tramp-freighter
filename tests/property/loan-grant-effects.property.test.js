@@ -5,7 +5,7 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
 } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
  * Property-based tests for loan grant effects
@@ -58,6 +58,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -108,6 +109,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -151,6 +153,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -202,6 +205,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -242,6 +246,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -305,6 +310,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -358,6 +364,7 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, lowReputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);

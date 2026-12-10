@@ -474,7 +474,8 @@ export class RepairManager extends BaseManager {
   /**
    * Check if NPC can provide free repair
    *
-   * Checks if the NPC's reputation tier is Trusted or Family and if the
+   * Checks that the NPC is at the player's station, that their reputation
+   * tier is Trusted or Family, and that the
    * once-per-visit limitation is satisfied (lastFreeRepairDay is not current day).
    * Returns availability status and tier-based repair limits.
    *
@@ -484,6 +485,11 @@ export class RepairManager extends BaseManager {
   canGetFreeRepair(npcId) {
     // Validate NPC ID
     this.capabilities.validateAndGetNPCData(npcId);
+
+    const notHere = this.capabilities.notHereReason(npcId);
+    if (notHere) {
+      return { available: false, maxHullPercent: 0, reason: notHere };
+    }
 
     // RepairPanel calls this during render, so read rep without creating a record
     const rep = this.capabilities.getNPCRep(npcId);

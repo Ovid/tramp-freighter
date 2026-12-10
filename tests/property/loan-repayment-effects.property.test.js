@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
  * Property-based tests for loan repayment effects
@@ -48,6 +48,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -93,6 +94,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -136,6 +138,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
@@ -187,6 +190,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         (npcId, insufficientCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state with insufficient credits
           testGameCoordinator.updateCredits(insufficientCredits);
@@ -235,6 +239,7 @@ describe('Loan Repayment Effects Property Tests', () => {
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);

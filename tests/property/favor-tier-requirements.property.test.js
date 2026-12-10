@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
  * Property-based tests for favor tier requirements
@@ -43,6 +43,7 @@ describe('Favor Tier Requirements Property Tests', () => {
       fc.property(arbNPCId(), arbReputation(), (npcId, reputation) => {
         // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
+        placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state and set reputation
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -80,6 +81,7 @@ describe('Favor Tier Requirements Property Tests', () => {
       fc.property(arbNPCId(), arbReputation(), (npcId, reputation) => {
         // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
+        placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state and set reputation
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -117,6 +119,7 @@ describe('Favor Tier Requirements Property Tests', () => {
       fc.property(arbNPCId(), arbFavorType(), (npcId, favorType) => {
         // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
+        placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -153,6 +156,7 @@ describe('Favor Tier Requirements Property Tests', () => {
       fc.property(arbNPCId(), (npcId) => {
         // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
+        placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -201,6 +205,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         (npcId, reputation, invalidFavorType) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Get NPC state and set reputation
           const npcState = testGameCoordinator.npcManager.getNPCState(npcId);

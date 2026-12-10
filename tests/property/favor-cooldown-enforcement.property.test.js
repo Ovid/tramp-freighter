@@ -5,7 +5,7 @@ import {
   NPC_BENEFITS_CONFIG,
   REPUTATION_BOUNDS,
 } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
  * Property-based tests for favor cooldown enforcement
@@ -54,6 +54,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         (npcId, favorType, currentDay, daysSinceLastFavor) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -123,6 +124,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         (npcId, favorType, currentDay, daysSinceLastFavor) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -162,6 +164,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
       fc.property(arbNPCId(), arbFavorType(), (npcId, favorType) => {
         // Reset GameCoordinator for this test iteration
         const testGameCoordinator = createRealGame();
+        placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state and set reputation to meet tier requirements
         const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
@@ -191,6 +194,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         (npcId, favorType, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -226,6 +230,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         (npcId, favorType, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
@@ -262,6 +267,7 @@ describe('Favor Cooldown Enforcement Property Tests', () => {
         (npcId, currentDay, daysSinceLastFavor) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set current game day
           testGameCoordinator.state.player.daysElapsed = currentDay;
