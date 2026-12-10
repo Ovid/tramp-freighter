@@ -25,7 +25,7 @@ describe('Dialogue Reputation Update Timing Properties', () => {
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
         // Set up NPC state with specific reputation
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Get dialogue tree for this NPC
@@ -53,7 +53,7 @@ describe('Dialogue Reputation Update Timing Properties', () => {
           showDialogue(npcId, 'greeting', game);
 
           // Record initial reputation
-          const initialRep = game.npcManager.getNPCState(npcId).rep;
+          const initialRep = game.npcManager.ensureNPCState(npcId).rep;
 
           // Select the choice
           const nextDialogue = selectChoice(npcId, choice.index, game).display;
@@ -61,7 +61,7 @@ describe('Dialogue Reputation Update Timing Properties', () => {
           expect(nextDialogue).toBeDefined();
 
           // Check that reputation was updated
-          const finalRep = game.npcManager.getNPCState(npcId).rep;
+          const finalRep = game.npcManager.ensureNPCState(npcId).rep;
 
           // Dialogue repGain uses modifyRepRaw (no trust modifier or quirk bonus)
           const expectedChange = choice.repGain;
@@ -104,7 +104,7 @@ describe('Dialogue Reputation Update Timing Properties', () => {
     fc.assert(
       fc.property(fc.integer({ min: 25, max: 29 }), (initialRep) => {
         // Set up NPC state with reputation just below the backstory threshold (30)
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = initialRep;
 
         // Show initial dialogue
@@ -126,7 +126,7 @@ describe('Dialogue Reputation Update Timing Properties', () => {
         expect(nextDialogue).toBeDefined();
 
         // Check if reputation increased enough to potentially unlock backstory
-        const finalRep = game.npcManager.getNPCState(npcId).rep;
+        const finalRep = game.npcManager.ensureNPCState(npcId).rep;
 
         if (finalRep >= 30) {
           // If we now have enough reputation, go back to greeting and check if backstory is available

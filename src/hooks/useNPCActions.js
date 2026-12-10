@@ -9,7 +9,7 @@ import { useGame } from '@context/GameContext.jsx';
  *
  * @typedef {object} NPCActions
  * @property {GameCoordinator['canGetFreeRepair']} canGetFreeRepair
- * @property {GameCoordinator['getFreeRepair']} getFreeRepair
+ * @property {GameCoordinator['applyFreeRepair']} applyFreeRepair
  * @property {GameCoordinator['getBestServiceDiscount']} getBestServiceDiscount
  * @property {GameCoordinator['getIntelligenceCost']} getIntelligenceCost
  * @property {GameCoordinator['validateIntelligencePurchase']} validateIntelligencePurchase
@@ -30,8 +30,8 @@ export function useNPCActions() {
   return useMemo(
     () => ({
       canGetFreeRepair: (npcId) => game.canGetFreeRepair(npcId),
-      getFreeRepair: (npcId, hullDamagePercent) =>
-        game.getFreeRepair(npcId, hullDamagePercent),
+      applyFreeRepair: (npcId, hullDamagePercent) =>
+        game.applyFreeRepair(npcId, hullDamagePercent),
       getBestServiceDiscount: (serviceType) =>
         game.getBestServiceDiscount(serviceType),
       getIntelligenceCost: (systemId, discount) =>

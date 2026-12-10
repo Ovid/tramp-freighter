@@ -55,7 +55,7 @@ function pickSelections(stacks, fractions, room) {
 function setup(hold, alreadyStored) {
   const game = createTestGame();
   placeAtNPC(game, NPC_ID);
-  const npcState = game.npcManager.getNPCState(NPC_ID);
+  const npcState = game.npcManager.ensureNPCState(NPC_ID);
   npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
   npcState.lastFavorDay = null;
   npcState.storedCargo =

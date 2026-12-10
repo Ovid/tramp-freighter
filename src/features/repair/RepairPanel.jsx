@@ -56,7 +56,7 @@ export function RepairPanel({ onClose }) {
     validateRepairAll,
     validateEmergencyPatch,
     canGetFreeRepair,
-    getFreeRepair,
+    applyFreeRepair,
     applyEmergencyPatch,
     getCannibalizePlan,
     validateCannibalize,
@@ -126,7 +126,7 @@ export function RepairPanel({ onClose }) {
     const hullDamagePercent = maxHull - currentHull;
 
     // Apply free repair
-    const repairOutcome = getFreeRepair(npcId, hullDamagePercent);
+    const repairOutcome = applyFreeRepair(npcId, hullDamagePercent);
 
     if (repairOutcome.success) {
       setValidationMessage(`Free repair completed: ${repairOutcome.message}`);

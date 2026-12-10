@@ -20,7 +20,7 @@ describe('NPC favors at the NPC system', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     game = createTestGame();
     game.state.player.currentSystem = NPC_SYSTEM;
-    npcState = game.npcManager.getNPCState(NPC_ID);
+    npcState = game.npcManager.ensureNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
   });
 
@@ -36,7 +36,7 @@ describe('NPC favors at the NPC system', () => {
       reason: null,
     });
 
-    const result = game.getFreeRepair(NPC_ID, 50);
+    const result = game.applyFreeRepair(NPC_ID, 50);
 
     expect(result.success).toBe(true);
     expect(game.state.ship.hull).toBe(

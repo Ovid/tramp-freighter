@@ -29,7 +29,7 @@ describe('DialoguePanel cargo storage picker', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = createTestGame();
     placeAtNPC(game, NPC_ID);
-    npcState = game.npcManager.getNPCState(NPC_ID);
+    npcState = game.npcManager.ensureNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;
     npcState.storedCargo = [];

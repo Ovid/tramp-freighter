@@ -29,7 +29,7 @@ const units = (stacks) => stacks.reduce((t, s) => t + s.qty, 0);
 function setup(stored, holdUnits) {
   const game = createTestGame();
   placeAtNPC(game, NPC_ID);
-  const npcState = game.npcManager.getNPCState(NPC_ID);
+  const npcState = game.npcManager.ensureNPCState(NPC_ID);
   npcState.lastFavorDay = null;
   npcState.storedCargo = stored.map((s) => ({ ...s }));
   game.updateCargo(

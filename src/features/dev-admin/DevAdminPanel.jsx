@@ -101,8 +101,7 @@ function readInitialInputs(game) {
     };
   }
   const factionReps = game.getFactionReps();
-  // Existing records only: getNPCState would create entries and stamp
-  // lastInteraction as a side effect
+  // Existing records only: getNPCState fills in NPCs the player hasn't met
   const npcStates = game.getNPCStates();
   /** @type {Record<string, string>} */
   const npcReps = {};

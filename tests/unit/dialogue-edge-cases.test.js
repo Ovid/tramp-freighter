@@ -21,7 +21,7 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'chen_barnards';
 
       // Set up NPC state
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 0;
 
       // Show initial dialogue
@@ -46,7 +46,7 @@ describe('Dialogue Engine Edge Cases', () => {
 
       for (const npcId of npcIds) {
         // Set up NPC state
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = 0;
 
         // Show initial dialogue
@@ -75,7 +75,7 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'chen_barnards';
 
       // Set up NPC state
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 0;
 
       // Show dialogue without specifying node (should default to greeting)
@@ -92,7 +92,7 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'chen_barnards';
 
       // Set up NPC state
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 0;
 
       // Show greeting dialogue explicitly
@@ -110,7 +110,7 @@ describe('Dialogue Engine Edge Cases', () => {
 
       for (const npcId of npcIds) {
         // Set up NPC state
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = 0;
 
         // Show dialogue (should default to greeting)
@@ -179,7 +179,7 @@ describe('Dialogue Engine Edge Cases', () => {
       expect(initialDialogue.reputationTier.name).toBe('Neutral');
 
       // Now the NPC state should be initialized
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       expect(npcState.rep).toBe(0); // Should be initialized to 0
 
       // Modify reputation
@@ -221,7 +221,7 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'chen_barnards';
 
       // Set up NPC state
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 0;
 
       // Show dialogue to establish state
@@ -247,7 +247,7 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'chen_barnards';
 
       // Set up NPC state
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 25; // Warm tier
 
       // Show initial dialogue
@@ -277,7 +277,7 @@ describe('Dialogue Engine Edge Cases', () => {
       const npcId = 'chen_barnards';
 
       // Set up NPC state
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 0;
 
       // Show initial dialogue
@@ -300,7 +300,7 @@ describe('Dialogue Engine Edge Cases', () => {
         ).display;
 
         // Reputation tier should be updated in the final dialogue
-        const finalRep = game.npcManager.getNPCState(npcId).rep;
+        const finalRep = game.npcManager.ensureNPCState(npcId).rep;
         const expectedTier = game.getRepTier(finalRep);
         expect(finalDialogue.reputationTier.name).toBe(expectedTier.name);
       }

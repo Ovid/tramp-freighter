@@ -36,20 +36,20 @@ describe('NPC and quest reads', () => {
   });
 
   it('refuses a tip below Warm', () => {
-    game.npcManager.getNPCState(NPC_ID).rep = REPUTATION_BOUNDS.WARM_MIN - 1;
+    game.npcManager.ensureNPCState(NPC_ID).rep = REPUTATION_BOUNDS.WARM_MIN - 1;
     expect(game.canGetTip(NPC_ID).available).toBe(false);
-    expect(game.getTip(NPC_ID)).toBeNull();
+    expect(game.takeTip(NPC_ID)).toBeNull();
   });
 
   it('gives one tip from the pool, then none until the cooldown passes', () => {
-    game.npcManager.getNPCState(NPC_ID).rep = REPUTATION_BOUNDS.WARM_MIN;
+    game.npcManager.ensureNPCState(NPC_ID).rep = REPUTATION_BOUNDS.WARM_MIN;
     expect(game.canGetTip(NPC_ID).available).toBe(true);
 
-    const tip = game.getTip(NPC_ID);
+    const tip = game.takeTip(NPC_ID);
 
     expect(NPC.tips).toContain(tip);
     expect(game.canGetTip(NPC_ID).available).toBe(false);
-    expect(game.getTip(NPC_ID)).toBeNull();
+    expect(game.takeTip(NPC_ID)).toBeNull();
   });
 
   it('reports a registered quest that has not started as stage 0', () => {

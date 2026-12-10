@@ -52,7 +52,7 @@ describe('Tip Availability Rules Property Tests', () => {
 
           // Get NPC data and state
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // Set reputation
           npcState.rep = reputation;
@@ -144,7 +144,8 @@ describe('Tip Availability Rules Property Tests', () => {
 
           // Only test NPCs that have tips (otherwise they'd fail for different reason)
           if (npcData.tips && npcData.tips.length > 0) {
-            const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+            const npcState =
+              testGameCoordinator.npcManager.ensureNPCState(npcId);
             npcState.rep = lowReputation;
             npcState.lastTipDay = null; // No cooldown
 
@@ -173,7 +174,8 @@ describe('Tip Availability Rules Property Tests', () => {
 
           // Only test NPCs that don't have tips
           if (!npcData.tips || npcData.tips.length === 0) {
-            const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+            const npcState =
+              testGameCoordinator.npcManager.ensureNPCState(npcId);
             npcState.rep = highReputation; // High enough reputation
             npcState.lastTipDay = null; // No cooldown
 
@@ -205,7 +207,8 @@ describe('Tip Availability Rules Property Tests', () => {
           if (npcData.tips && npcData.tips.length > 0) {
             testGameCoordinator.updateTime(currentDay);
 
-            const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+            const npcState =
+              testGameCoordinator.npcManager.ensureNPCState(npcId);
             npcState.rep = 50; // High enough reputation
             npcState.lastTipDay = currentDay - daysSinceLastTip;
 

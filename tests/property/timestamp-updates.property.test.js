@@ -25,7 +25,7 @@ describe('Timestamp Update Properties', () => {
 
           // Set up NPC state with different lastInteraction timestamp
           const oldTimestamp = currentDay - 10; // 10 days ago
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = oldTimestamp;
 
@@ -55,7 +55,7 @@ describe('Timestamp Update Properties', () => {
 
           // Set up NPC state with old timestamp
           const oldTimestamp = currentDay - 5;
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = oldTimestamp;
 
@@ -88,7 +88,7 @@ describe('Timestamp Update Properties', () => {
 
           // Set up NPC state with old timestamp
           const oldTimestamp = currentDay - 15;
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = oldTimestamp;
 
@@ -119,7 +119,7 @@ describe('Timestamp Update Properties', () => {
           game.state.player.daysElapsed = startDay;
 
           // Set up NPC state
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = 0;
           npcState.lastInteraction = startDay - 5;
 
@@ -159,11 +159,11 @@ describe('Timestamp Update Properties', () => {
           const day2 = day1 + dayAdvance;
 
           // Set up both NPCs with old timestamps
-          const npc1State = game.npcManager.getNPCState(npc1Id);
+          const npc1State = game.npcManager.ensureNPCState(npc1Id);
           npc1State.rep = 0;
           npc1State.lastInteraction = day1 - 10;
 
-          const npc2State = game.npcManager.getNPCState(npc2Id);
+          const npc2State = game.npcManager.ensureNPCState(npc2Id);
           npc2State.rep = 0;
           npc2State.lastInteraction = day2 - 10;
 

@@ -21,7 +21,7 @@ describe('NPC cargo storage with selections', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     game = createTestGame();
     placeAtNPC(game, NPC_ID);
-    npcState = game.npcManager.getNPCState(NPC_ID);
+    npcState = game.npcManager.ensureNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;
     npcState.storedCargo = [];

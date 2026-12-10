@@ -1260,8 +1260,8 @@ export class GameCoordinator {
   }
 
   /**
-   * Returns the NPC's record as a read-only view, creating and saving a
-   * default record first if the NPC has none. Not for use during render.
+   * Returns the NPC's record as a read-only view, or their initial values
+   * when the player has not met them. Writes nothing.
    *
    * @param {string} npcId - NPC identifier
    * @returns {import('@game/state/game-state').NPCState}
@@ -1271,8 +1271,8 @@ export class GameCoordinator {
   }
 
   /**
-   * Every NPC record that exists so far, keyed by NPC id. Unlike
-   * getNPCState, this never creates a record or stamps lastInteraction.
+   * Every NPC record that exists so far, keyed by NPC id; NPCs the player
+   * has not met are absent.
    * @returns {Readonly<Record<string, import('@game/state/game-state').NPCState>>} Read-only view
    */
   getNPCStates() {
@@ -1578,9 +1578,9 @@ export class GameCoordinator {
     return this.npcManager.canGetTip(npcId);
   }
 
-  /** @type {NPCManager['getTip']} */
-  getTip(npcId) {
-    return this.npcManager.getTip(npcId);
+  /** @type {NPCManager['takeTip']} */
+  takeTip(npcId) {
+    return this.npcManager.takeTip(npcId);
   }
 
   // ========================================================================
@@ -1644,7 +1644,7 @@ export class GameCoordinator {
   }
 
   /** @type {RepairManager['applyFreeRepair']} */
-  getFreeRepair(npcId, hullDamagePercent) {
+  applyFreeRepair(npcId, hullDamagePercent) {
     return this.repairManager.applyFreeRepair(npcId, hullDamagePercent);
   }
 

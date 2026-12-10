@@ -99,7 +99,7 @@ describe('NPC tier display', () => {
   it('getNPCRep returns stored rep, or initial rep without creating state', () => {
     expect(game.getNPCRep('cole_sol')).toBe(-20);
     expect(game.state.npcs).toEqual({});
-    game.npcManager.getNPCState('cole_sol').rep = 42;
+    game.npcManager.ensureNPCState('cole_sol').rep = 42;
     expect(game.getNPCRep('cole_sol')).toBe(42);
   });
 });

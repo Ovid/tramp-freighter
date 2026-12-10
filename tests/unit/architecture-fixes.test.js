@@ -46,7 +46,7 @@ describe('Architecture report fixes', () => {
       const spy = vi.spyOn(gsm, 'markDirty');
 
       // First access creates the state
-      gsm.npcManager.getNPCState('chen_barnards');
+      gsm.npcManager.ensureNPCState('chen_barnards');
 
       expect(spy).toHaveBeenCalled();
     });
@@ -55,12 +55,12 @@ describe('Architecture report fixes', () => {
       const gsm = createTestGame();
 
       // First access creates the state
-      gsm.npcManager.getNPCState('chen_barnards');
+      gsm.npcManager.ensureNPCState('chen_barnards');
 
       const spy = vi.spyOn(gsm, 'markDirty');
 
       // Second access should not mark dirty
-      gsm.npcManager.getNPCState('chen_barnards');
+      gsm.npcManager.ensureNPCState('chen_barnards');
 
       expect(spy).not.toHaveBeenCalled();
     });

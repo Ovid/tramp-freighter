@@ -46,7 +46,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state and set reputation
-        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Test loan request
@@ -84,7 +84,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state and set reputation
-        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Test storage request
@@ -122,7 +122,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state
-        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
         // Test with reputation below required tier
         const requiredRep =
@@ -159,7 +159,7 @@ describe('Favor Tier Requirements Property Tests', () => {
         placeAtNPC(testGameCoordinator, npcId);
 
         // Get NPC state
-        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
         // Test boundary cases for loan (Trusted tier)
         const loanBoundaryTests = [
@@ -208,7 +208,7 @@ describe('Favor Tier Requirements Property Tests', () => {
           placeAtNPC(testGameCoordinator, npcId);
 
           // Get NPC state and set reputation
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Test with invalid favor type - should throw or return unavailable

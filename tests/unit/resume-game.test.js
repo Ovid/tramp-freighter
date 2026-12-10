@@ -28,20 +28,20 @@ describe('resumeGame', () => {
   it("restarts Yumi's dialogue for a save past the credits", () => {
     const game = loadedGame();
     game.setNarrativeFlag('post_credits');
-    game.npcManager.getNPCState(YUMI).interactions = 5;
+    game.npcManager.ensureNPCState(YUMI).interactions = 5;
 
     game.resumeGame();
 
-    expect(game.npcManager.getNPCState(YUMI).interactions).toBe(0);
+    expect(game.npcManager.ensureNPCState(YUMI).interactions).toBe(0);
   });
 
   it('leaves a save before the credits there', () => {
     const game = loadedGame();
-    game.npcManager.getNPCState(YUMI).interactions = 5;
+    game.npcManager.ensureNPCState(YUMI).interactions = 5;
 
     game.resumeGame();
 
     expect(game.getNarrativeFlags().post_credits).toBeUndefined();
-    expect(game.npcManager.getNPCState(YUMI).interactions).toBe(5);
+    expect(game.npcManager.ensureNPCState(YUMI).interactions).toBe(5);
   });
 });

@@ -59,7 +59,7 @@ describe('slice owner writes', () => {
 
   describe('resetNPCInteractions', () => {
     it('zeroes the count, saves, and reports the NPC change', () => {
-      game.npcManager.getNPCState('yumi_delta_pavonis').interactions = 5;
+      game.npcManager.ensureNPCState('yumi_delta_pavonis').interactions = 5;
       const markDirty = vi.spyOn(game, 'markDirty');
       const npcEvents = [];
       game.subscribe(EVENT_NAMES.NPCS_CHANGED, (n) => npcEvents.push(n));
@@ -67,7 +67,7 @@ describe('slice owner writes', () => {
       game.resetNPCInteractions('yumi_delta_pavonis');
 
       expect(
-        game.npcManager.getNPCState('yumi_delta_pavonis').interactions
+        game.npcManager.ensureNPCState('yumi_delta_pavonis').interactions
       ).toBe(0);
       expect(markDirty).toHaveBeenCalled();
       expect(npcEvents).toHaveLength(1);
@@ -79,15 +79,17 @@ describe('slice owner writes', () => {
     it('counts one interaction dated today, saves, and reports the NPC change', () => {
       const npcId = 'yumi_delta_pavonis';
       game.state.player.daysElapsed = 7;
-      const before = game.npcManager.getNPCState(npcId).interactions;
+      const before = game.npcManager.ensureNPCState(npcId).interactions;
       const markDirty = vi.spyOn(game, 'markDirty');
       const npcEvents = [];
       game.subscribe(EVENT_NAMES.NPCS_CHANGED, (n) => npcEvents.push(n));
 
       game.recordNPCInteraction(npcId);
 
-      expect(game.npcManager.getNPCState(npcId).interactions).toBe(before + 1);
-      expect(game.npcManager.getNPCState(npcId).lastInteraction).toBe(7);
+      expect(game.npcManager.ensureNPCState(npcId).interactions).toBe(
+        before + 1
+      );
+      expect(game.npcManager.ensureNPCState(npcId).lastInteraction).toBe(7);
       expect(markDirty).toHaveBeenCalled();
       expect(npcEvents).toHaveLength(1);
     });
@@ -97,13 +99,13 @@ describe('slice owner writes', () => {
     it('dates the free repair and the interaction through the NPC owner', () => {
       const npcId = 'whisper_sirius';
       game.state.player.daysElapsed = 9;
-      const before = game.npcManager.getNPCState(npcId).interactions;
+      const before = game.npcManager.ensureNPCState(npcId).interactions;
       const npcEvents = [];
       game.subscribe(EVENT_NAMES.NPCS_CHANGED, (n) => npcEvents.push(n));
 
       game.npcManager.recordFreeRepair(npcId);
 
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       expect(npcState.lastFreeRepairDay).toBe(9);
       expect(npcState.lastInteraction).toBe(9);
       expect(npcState.interactions).toBe(before + 1);
@@ -120,7 +122,7 @@ describe('slice owner writes', () => {
       game.addNPCFlags(npcId, ['met', 'met', 'trusted']);
       game.addNPCFlags(npcId, ['trusted']);
 
-      expect(game.npcManager.getNPCState(npcId).flags).toEqual([
+      expect(game.npcManager.ensureNPCState(npcId).flags).toEqual([
         'met',
         'trusted',
       ]);
@@ -136,7 +138,7 @@ describe('slice owner writes', () => {
       expect(game.claimNPCRepGain(npcId, 'greeting:Hello')).toBe(true);
       expect(markDirty).toHaveBeenCalled();
       expect(game.claimNPCRepGain(npcId, 'greeting:Hello')).toBe(false);
-      expect(game.npcManager.getNPCState(npcId).repGainsClaimed).toEqual([
+      expect(game.npcManager.ensureNPCState(npcId).repGainsClaimed).toEqual([
         'greeting:Hello',
       ]);
     });

@@ -154,7 +154,7 @@ describe('Endgame Flow Integration', () => {
     );
 
     await navigateToOrbit();
-    game.npcManager.getNPCState('yumi_delta_pavonis').interactions = 5;
+    game.npcManager.ensureNPCState('yumi_delta_pavonis').interactions = 5;
 
     game.emit(EVENT_NAMES.PAVONIS_RUN_TRIGGERED, true);
     await waitFor(() => {
@@ -170,9 +170,9 @@ describe('Endgame Flow Integration', () => {
       expect(screen.getByTestId('post-credits-station')).toBeInTheDocument();
     });
 
-    expect(game.npcManager.getNPCState('yumi_delta_pavonis').interactions).toBe(
-      0
-    );
+    expect(
+      game.npcManager.ensureNPCState('yumi_delta_pavonis').interactions
+    ).toBe(0);
   });
 
   it('saves the post-credits flag when the credits finish', async () => {

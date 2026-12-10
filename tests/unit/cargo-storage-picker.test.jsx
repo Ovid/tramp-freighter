@@ -17,7 +17,7 @@ describe('CargoStoragePicker', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = createTestGame();
-    game.npcManager.getNPCState(NPC_ID).storedCargo = [];
+    game.npcManager.ensureNPCState(NPC_ID).storedCargo = [];
     onConfirm = vi.fn();
     onCancel = vi.fn();
   });
@@ -103,7 +103,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('+ and − change the quantity and + stops at the limit', () => {
-    game.npcManager.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.ensureNPCState(NPC_ID).storedCargo = [
       {
         good: 'ore',
         qty: NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT - 2,
@@ -135,7 +135,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('shows the selected total, already stored and the favor warning', () => {
-    game.npcManager.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.ensureNPCState(NPC_ID).storedCargo = [
       { good: 'ore', qty: 3, buyPrice: 1 },
     ];
     game.updateCargo([{ good: 'grain', qty: 5, buyPrice: 10 }]);
@@ -186,7 +186,7 @@ describe('CargoStoragePicker', () => {
 
   it('shows "No cargo you can store" when storage is already over the cap', () => {
     // Older saves can hold more than the cap
-    game.npcManager.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.ensureNPCState(NPC_ID).storedCargo = [
       {
         good: 'ore',
         qty: NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT + 5,
@@ -199,7 +199,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('shows "No room in your hold" when retrieving into a full hold', () => {
-    game.npcManager.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.ensureNPCState(NPC_ID).storedCargo = [
       { good: 'ore', qty: 3, buyPrice: 1 },
     ];
     game.updateCargo([
@@ -210,7 +210,7 @@ describe('CargoStoragePicker', () => {
   });
 
   it('retrieve mode lists stored cargo and reads "(hold space)"', () => {
-    game.npcManager.getNPCState(NPC_ID).storedCargo = [
+    game.npcManager.ensureNPCState(NPC_ID).storedCargo = [
       { good: 'ore', qty: 3, buyPrice: 1 },
     ];
     game.updateCargo([]);

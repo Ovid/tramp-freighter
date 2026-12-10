@@ -39,7 +39,7 @@ describe('NPC State Initialization Property Tests', () => {
     fc.assert(
       fc.property(arbNPCId(), (npcId) => {
         // Get NPC state (this will initialize it if it doesn't exist)
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
 
         // Verify all original NPC state fields exist
         expect(npcState).toHaveProperty('rep');
@@ -91,7 +91,8 @@ describe('NPC State Initialization Property Tests', () => {
         const testGameCoordinator = createRealGame();
 
         // Get NPC state for the first time (initializes it)
-        const firstAccess = testGameCoordinator.npcManager.getNPCState(npcId);
+        const firstAccess =
+          testGameCoordinator.npcManager.ensureNPCState(npcId);
 
         // Modify some values to test preservation
         firstAccess.rep = 50;
@@ -105,7 +106,8 @@ describe('NPC State Initialization Property Tests', () => {
         firstAccess.lastFreeRepairDay = 25;
 
         // Get NPC state again
-        const secondAccess = testGameCoordinator.npcManager.getNPCState(npcId);
+        const secondAccess =
+          testGameCoordinator.npcManager.ensureNPCState(npcId);
 
         // Verify it's the same object (not re-initialized)
         expect(secondAccess).toBe(firstAccess);
@@ -134,8 +136,10 @@ describe('NPC State Initialization Property Tests', () => {
           const testGameCoordinator = createRealGame();
 
           // Get state for both NPCs
-          const npcState1 = testGameCoordinator.npcManager.getNPCState(npcId1);
-          const npcState2 = testGameCoordinator.npcManager.getNPCState(npcId2);
+          const npcState1 =
+            testGameCoordinator.npcManager.ensureNPCState(npcId1);
+          const npcState2 =
+            testGameCoordinator.npcManager.ensureNPCState(npcId2);
 
           // Verify they are different objects
           expect(npcState1).not.toBe(npcState2);

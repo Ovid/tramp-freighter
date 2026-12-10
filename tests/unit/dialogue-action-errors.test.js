@@ -97,7 +97,7 @@ describe('selectChoice action error handling', () => {
   it('reports a failed action reason as a warning', async () => {
     const npcId = 'osman_luyten';
     placeAtNPC(gsm, npcId);
-    const npcState = gsm.npcManager.getNPCState(npcId);
+    const npcState = gsm.npcManager.ensureNPCState(npcId);
     npcState.loanAmount = 500;
     npcState.loanDay = gsm.getState().player.daysElapsed;
     gsm.state.player.credits = 100;

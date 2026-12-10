@@ -62,7 +62,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
 
           for (const reputation of testReputations) {
             // Set up NPC state with specific reputation
-            const npcState = game.npcManager.getNPCState(npcId);
+            const npcState = game.npcManager.ensureNPCState(npcId);
             npcState.rep = reputation;
 
             try {
@@ -103,7 +103,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
         // Set up NPC state with specific reputation
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Get dialogue tree for this NPC
@@ -156,7 +156,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
         // Set up NPC state with specific reputation
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Get dialogue tree for this NPC
@@ -207,7 +207,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
         // Set up NPC state with specific reputation
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Get dialogue tree for this NPC
@@ -271,7 +271,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
         // Test greeting text at each boundary
         for (const reputation of boundaryReputations) {
           // Set up NPC state with boundary reputation
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Show greeting dialogue

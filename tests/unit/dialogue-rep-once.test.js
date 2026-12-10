@@ -29,13 +29,13 @@ describe('Dialogue repGain is awarded once per choice', () => {
       game.clearDialogueState();
     };
 
-    const start = game.npcManager.getNPCState(npcId).rep;
+    const start = game.npcManager.ensureNPCState(npcId).rep;
     askFurther();
-    const afterFirst = game.npcManager.getNPCState(npcId).rep;
+    const afterFirst = game.npcManager.ensureNPCState(npcId).rep;
     askFurther();
 
     expect(afterFirst).toBeGreaterThan(start);
-    expect(game.npcManager.getNPCState(npcId).rep).toBe(afterFirst);
+    expect(game.npcManager.ensureNPCState(npcId).rep).toBe(afterFirst);
   });
 
   it('keeps a claim when choices are inserted above it in a later version', () => {
@@ -48,7 +48,7 @@ describe('Dialogue repGain is awarded once per choice', () => {
     };
 
     askFurther(0); // "How much further?" (+1)
-    const afterFirst = game.npcManager.getNPCState(npcId).rep;
+    const afterFirst = game.npcManager.ensureNPCState(npcId).rep;
     node.choices.unshift({ text: 'A newly added line', next: null });
     try {
       askFurther(1);
@@ -56,7 +56,7 @@ describe('Dialogue repGain is awarded once per choice', () => {
       node.choices.shift();
     }
 
-    expect(game.npcManager.getNPCState(npcId).rep).toBe(afterFirst);
+    expect(game.npcManager.ensureNPCState(npcId).rep).toBe(afterFirst);
   });
 });
 
@@ -72,7 +72,7 @@ describe('Dialogue repGain on action choices', () => {
   beforeEach(() => {
     game = createRealGame();
     placeAtNPC(game, npcId);
-    game.npcManager.getNPCState(npcId).rep = REPUTATION_BOUNDS.TRUSTED_MIN;
+    game.npcManager.ensureNPCState(npcId).rep = REPUTATION_BOUNDS.TRUSTED_MIN;
   });
 
   it('pays dialogue rep on every successful loan cycle', () => {
@@ -81,20 +81,20 @@ describe('Dialogue repGain on action choices', () => {
     game.state.player.daysElapsed +=
       NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS + 1;
 
-    const before = game.npcManager.getNPCState(npcId).rep;
+    const before = game.npcManager.ensureNPCState(npcId).rep;
     choose('request_loan');
 
     const dialogueRep = 3;
-    expect(game.npcManager.getNPCState(npcId).rep - before).toBe(
+    expect(game.npcManager.ensureNPCState(npcId).rep - before).toBe(
       dialogueRep + NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS
     );
   });
 
   it('pays no dialogue rep when the action fails', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const before = game.npcManager.getNPCState(npcId).rep;
+    const before = game.npcManager.ensureNPCState(npcId).rep;
     choose('repay_loan'); // no outstanding loan
 
-    expect(game.npcManager.getNPCState(npcId).rep).toBe(before);
+    expect(game.npcManager.ensureNPCState(npcId).rep).toBe(before);
   });
 });

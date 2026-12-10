@@ -19,7 +19,7 @@ describe('NPC services away from the NPC', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     game = createTestGame();
     game.state.player.currentSystem = ELSEWHERE;
-    npcState = game.npcManager.getNPCState(NPC_ID);
+    npcState = game.npcManager.ensureNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FAMILY_MIN;
   });
 
@@ -35,7 +35,7 @@ describe('NPC services away from the NPC', () => {
       maxHullPercent: 0,
       reason: NOT_HERE,
     });
-    expect(game.getFreeRepair(NPC_ID, 50)).toMatchObject({
+    expect(game.applyFreeRepair(NPC_ID, 50)).toMatchObject({
       success: false,
       reason: NOT_HERE,
     });
@@ -98,7 +98,8 @@ describe('NPC services away from the NPC', () => {
   it('counts a hidden NPC as here only once revealed', () => {
     const tanaka = ALL_NPCS.find((npc) => npc.id === 'tanaka_barnards');
     game.state.player.currentSystem = tanaka.system;
-    game.npcManager.getNPCState(tanaka.id).rep = REPUTATION_BOUNDS.FAMILY_MIN;
+    game.npcManager.ensureNPCState(tanaka.id).rep =
+      REPUTATION_BOUNDS.FAMILY_MIN;
 
     expect(game.canGetFreeRepair(tanaka.id).reason).toBe(
       `${tanaka.name} is not here`

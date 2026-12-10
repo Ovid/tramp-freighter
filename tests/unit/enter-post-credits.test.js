@@ -16,10 +16,10 @@ describe('enterPostCredits', () => {
 
   it("restarts Yumi's dialogue", () => {
     const game = createRealGame({ seed: 'post-credits' });
-    game.npcManager.getNPCState(YUMI).interactions = 5;
+    game.npcManager.ensureNPCState(YUMI).interactions = 5;
 
     game.enterPostCredits();
 
-    expect(game.npcManager.getNPCState(YUMI).interactions).toBe(0);
+    expect(game.npcManager.ensureNPCState(YUMI).interactions).toBe(0);
   });
 });

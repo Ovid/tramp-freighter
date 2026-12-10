@@ -18,7 +18,7 @@ describe("TradePanel with Zara's import bonus", () => {
   const renderAtLuyten = () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createRealGame({ seed: 'zara-panel' });
-    game.npcManager.getNPCState('osman_luyten').rep = 30; // Friendly
+    game.npcManager.ensureNPCState('osman_luyten').rep = 30; // Friendly
     game.updateLocation(LUYTENS_STAR);
     game.updateCargo([
       { good: 'tritium', qty: 2, buyPrice: 1, buySystem: SOL, buyDate: 0 },
@@ -43,7 +43,7 @@ describe("TradePanel with Zara's import bonus", () => {
   it('quotes the bonus price on an imported hidden stack', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createRealGame({ seed: 'zara-panel' });
-    game.npcManager.getNPCState('osman_luyten').rep = 30; // Friendly
+    game.npcManager.ensureNPCState('osman_luyten').rep = 30; // Friendly
     game.updateLocation(LUYTENS_STAR);
     game.addUpgrade('smuggler_panels');
     const stack = { good: 'tritium', qty: 2, buyPrice: 1, buySystem: SOL };

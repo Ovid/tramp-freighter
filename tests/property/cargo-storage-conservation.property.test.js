@@ -79,7 +79,7 @@ describe('Cargo Storage Conservation Property Tests', () => {
         (hold, ops) => {
           const game = createTestGame();
           placeAtNPC(game, NPC_ID);
-          const npcState = game.npcManager.getNPCState(NPC_ID);
+          const npcState = game.npcManager.ensureNPCState(NPC_ID);
           npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
           npcState.storedCargo = [];
           game.updateCargo(hold.map((s) => ({ ...s })));

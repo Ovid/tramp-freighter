@@ -543,6 +543,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/quest-manager.js:48-56`
   - `game-coordinator.js:1245`
 - **Found by:** Error Handling & Observability, Integration & Data
+- **Status:** Fixed
+- **Status reason:** Reads write nothing: `NPCManager.getNPCState` and `QuestManager.getQuestState` return the stored record or unstored defaults, and the callers that write use the new `ensureNPCState` / `ensureQuestState`. `canGetTip`, `canRequestFavor`, the HUD's quest reads and the facade reads no longer create records. The actions got action names: `getTip` -> `takeTip`, and the facade's `getFreeRepair` -> `applyFreeRepair`. `repayLoan` and `takeTip` call `npcsChanged()`. Rethink (`paad/logs/rethink.md`, 2026-12-10 F-20) probed 186 first-conversation paths for all 12 NPCs: only whether a record exists changed. Tests that set fixtures through the manager read now call `ensureNPCState`.
+- **Status date:** 2026-12-10 21:51 UTC
+- **Status commit:** pending
 
 ### [F-21] Dependency injection that is hand-built and inconsistently bound
 - **Category:** 23 Dependency injection misuse

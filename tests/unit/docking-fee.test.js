@@ -40,7 +40,7 @@ describe('docking fee', () => {
   });
 
   it('discounts only at the docking NPC’s own station', () => {
-    game.npcManager.getNPCState(KOWALSKI).rep = 30; // Friendly
+    game.npcManager.ensureNPCState(KOWALSKI).rep = 30; // Friendly
     const discount = NPC_BENEFITS_CONFIG.TIER_DISCOUNTS.friendly;
     const base = DOCKING_CONFIG.FEES[game.getDangerZone(ALPHA_CENTAURI)];
 

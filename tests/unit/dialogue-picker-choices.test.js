@@ -35,7 +35,7 @@ describe('Dialogue engine picker choices', () => {
     ALL_DIALOGUE_TREES[NPC_ID] = PICKER_TREE;
     game = createTestGame();
     placeAtNPC(game, NPC_ID);
-    npcState = game.npcManager.getNPCState(NPC_ID);
+    npcState = game.npcManager.ensureNPCState(NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
     npcState.lastFavorDay = null;
     npcState.storedCargo = [];

@@ -26,7 +26,7 @@ describe('RepairManager free repair', () => {
    * Helper: set NPC rep directly via npcManager state object
    */
   function setNpcRep(npcId, rep) {
-    const npcState = gsm.npcManager.getNPCState(npcId);
+    const npcState = gsm.npcManager.ensureNPCState(npcId);
     npcState.rep = rep;
   }
 
@@ -34,7 +34,7 @@ describe('RepairManager free repair', () => {
    * Helper: get NPC state for assertions
    */
   function getNpcState(npcId) {
-    return gsm.npcManager.getNPCState(npcId);
+    return gsm.npcManager.ensureNPCState(npcId);
   }
 
   describe('canGetFreeRepair', () => {
@@ -241,22 +241,22 @@ describe('RepairManager free repair', () => {
   });
 
   describe('GSM facade delegation', () => {
-    it('getFreeRepair via GSM facade calls markDirty on success', () => {
+    it('applyFreeRepair via GSM facade calls markDirty on success', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
       gsm.state.ship.hull = 70;
 
       const markDirtySpy = vi.spyOn(gsm, 'markDirty');
-      gsm.getFreeRepair(TEST_NPC_ID, 30);
+      gsm.applyFreeRepair(TEST_NPC_ID, 30);
 
       expect(markDirtySpy).toHaveBeenCalled();
     });
 
-    it('getFreeRepair via GSM facade uses updateShipCondition', () => {
+    it('applyFreeRepair via GSM facade uses updateShipCondition', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
       gsm.state.ship.hull = 70;
 
       const updateSpy = vi.spyOn(gsm.shipManager, 'updateShipCondition');
-      gsm.getFreeRepair(TEST_NPC_ID, 30);
+      gsm.applyFreeRepair(TEST_NPC_ID, 30);
 
       expect(updateSpy).toHaveBeenCalled();
     });

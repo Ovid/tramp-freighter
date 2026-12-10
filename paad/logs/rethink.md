@@ -1070,3 +1070,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When listing copies of a rule, grep for each sub-condition (here `SOL_SYSTEM_ID || ALPHA_CENTAURI_SYSTEM_ID`), not only the config constants the rule reads.
 - Before moving a UI computation behind a facade getter, count the inputs it would hide. Each becomes a subscription someone must keep in step.
 - Before citing another flaw as a reason against an option, read that flaw's text. F-17's objection is narrower than its title.
+
+## 2026-12-10: F-20, getters that write (split reads from writes and rename actions, non-writing facade reads only, or document)
+
+**Verdict:** Lucky. Option A (NPCManager `ensureNPCState` for writers and a non-creating `getNPCState`; QuestManager `ensureQuestState` with a non-writing `getQuestState`; `getTip` -> `takeTip`, facade `getFreeRepair` -> `applyFreeRepair`; `repayLoan` and `takeTip` call `npcsChanged`) holds, but nothing was checked before recommending it. The load-bearing question was whether the record that opening a dialogue used to create matters: canRequestFavor answers "NPC not met" without one. It doesn't: every starting rep is below the lowest favor tier, dialogue reads only `.available`, and a scripted probe over 186 first-conversation paths for all 12 NPCs found no difference in text, tier, choices, credits, achievements, quests or warnings, only in whether the record exists. Quest records are seeded by `registerQuest` after every init and restore, so a non-writing `getQuestState` changes nothing. Measured cost: after a mechanical rename of 305 test calls, two tests failed, both hard-coded sorted method lists.
+
+**Guidance for future sessions:**
+
+- Before making a get-or-create read non-creating, find every check that tests for the record's existence ("not met", `?.`, `?? default`) and every count of records, and confirm the default values give the same answer.
+- When a rename touches hundreds of test lines, measure the fallout in a scratch copy with the sed applied; the residue is what needs judgement.
+- Sorted hard-coded lists in tests break on an in-place rename; move the entry, don't change what is listed.

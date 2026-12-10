@@ -81,7 +81,7 @@ describe('game-dialogue coverage', () => {
 
     it('handles tip node specially', () => {
       // Set up NPC with warm rep so tip is available
-      gsm.npcManager.getNPCState('chen_barnards').rep = 20;
+      gsm.npcManager.ensureNPCState('chen_barnards').rep = 20;
       const result = showDialogue('chen_barnards', 'ask_tip', gsm);
       expect(result.text).toBeDefined();
     });
@@ -167,10 +167,10 @@ describe('game-dialogue coverage', () => {
       const dialogue = showDialogue('chen_barnards', 'greeting', gsm);
       const repChoice = dialogue.choices.find((c) => c.repGain > 0);
       if (repChoice) {
-        const repBefore = gsm.npcManager.getNPCState('chen_barnards').rep;
+        const repBefore = gsm.npcManager.ensureNPCState('chen_barnards').rep;
         selectChoice('chen_barnards', repChoice.index, gsm);
         // Rep should change (without trust modifier)
-        expect(gsm.npcManager.getNPCState('chen_barnards').rep).not.toBe(
+        expect(gsm.npcManager.ensureNPCState('chen_barnards').rep).not.toBe(
           repBefore
         );
       }
@@ -180,16 +180,16 @@ describe('game-dialogue coverage', () => {
       // Tanaka has trust=0.2; a repGain of 3 with modifyRep would give
       // 3*0.2=0.6 -> rounds to +1. With modifyRepRaw it should give +3.
       const npcId = 'tanaka_barnards';
-      gsm.npcManager.getNPCState(npcId).rep = 50;
+      gsm.npcManager.ensureNPCState(npcId).rep = 50;
 
       const dialogue = showDialogue(npcId, 'about_work', gsm);
       // "How much further?" has repGain: 1
       const repChoice = dialogue.choices.find((c) => c.repGain > 0);
       expect(repChoice).toBeDefined();
 
-      const repBefore = gsm.npcManager.getNPCState(npcId).rep;
+      const repBefore = gsm.npcManager.ensureNPCState(npcId).rep;
       selectChoice(npcId, repChoice.index, gsm);
-      const repAfter = gsm.npcManager.getNPCState(npcId).rep;
+      const repAfter = gsm.npcManager.ensureNPCState(npcId).rep;
 
       // Should apply full repGain (1), not trust-modified (1*0.2=0.2 -> 0)
       expect(repAfter).toBe(repBefore + repChoice.repGain);

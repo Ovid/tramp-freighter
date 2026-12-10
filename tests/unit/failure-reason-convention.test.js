@@ -67,7 +67,7 @@ describe('Failure results carry their message in reason', () => {
           choices: [{ text: 'Store it.', next: 'greeting', picker: 'store' }],
         },
       };
-      const npcState = game.npcManager.getNPCState(NPC_ID);
+      const npcState = game.npcManager.ensureNPCState(NPC_ID);
       npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
       placeAtNPC(game, NPC_ID);
       npcState.lastFavorDay = null;
@@ -107,7 +107,7 @@ describe('Failure results carry their message in reason', () => {
     });
 
     it('a refused free repair reports reason', () => {
-      const result = game.getFreeRepair(NPC_ID, -1);
+      const result = game.applyFreeRepair(NPC_ID, -1);
       expect(result.success).toBe(false);
       expect(typeof result.reason).toBe('string');
       expect(result).not.toHaveProperty('message');
