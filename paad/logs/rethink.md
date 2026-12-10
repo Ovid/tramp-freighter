@@ -1028,3 +1028,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before proposing a new way to sequence two handlers, find the nearest sibling path that already sequences the same managers (jump against dock, time against outcome) and copy it. A tradeoff you name may already be solved next door.
 - Before treating "X must run before Y" as a real dependency, trace what X writes and whether Y reads any of it. A comment that asserts an order is a claim, not evidence of a dependency.
 - When you replace a bus subscription with an explicit call, the bus's per-subscriber try/catch goes with it. Name what replaces it.
+
+## 2026-12-10: F-13, where the Tanaka HUD text goes (QuestManager, or a UI function fed by facade getters)
+
+**Verdict:** Wrong reason, plus Lucky. Option 1 (move the method and its helpers into QuestManager, add a victory capability) holds, but two claims in its case were false. "Option 2 would need `checkObjectivesComplete` added to the facade" is false. The facade already exposes it as `checkQuestObjectives` (`game-coordinator.js:1383`); the grep only looked for the manager's name. What option 2 really lacks is a victory getter, because UI code can't call `getState()`. "Two of F-12's four copies of the requirement keys" overcounted. Only three places hold the keys: the producer in QuestManager, the coordinator's HUD map, and the dialogue's hint switch. ActiveMissions' list is event subscriptions, and useJumpValidation has nothing to do with Tanaka. These held but were not checked before recommending: QuestManager can reach everything except victory; quest state never records a win, so the capability is needed (the `post_credits` flag is set later than `markVictory` and is not equivalent); managers here routinely build player-facing text; the HUD tests call only the facade, so they pass unchanged.
+
+**Guidance for future sessions:**
+
+- When claiming "X is not on the facade", grep for the manager method's name inside `@type {Manager['x']}` annotations as well. Facade methods are often renamed (`checkObjectivesComplete` → `checkQuestObjectives`).
+- When counting copies of a rule, open each cited location and confirm it holds the same thing. A subscription list that tracks the same requirements is a different coupling from a copy of the keys.
+- Before adding a capability for a value, check whether existing state already records it, and whether a similar flag is set at the same moment. `post_credits` looks like a victory flag but is set after the credits.
