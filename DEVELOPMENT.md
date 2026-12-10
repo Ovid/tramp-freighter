@@ -44,7 +44,7 @@ npm run clean            # lint:fix + format:write across the repo
 npm run knip             # Find unused exports
 npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
-npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build)
+npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
 make all                 # everything above plus the CSS lints, the build and the coverage floors: the pre-commit gate
 
 # Run a single test file

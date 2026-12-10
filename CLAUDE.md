@@ -24,7 +24,7 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 
 - `npm test` already runs `vitest --run`. Args need the `--` separator: `npm test --run` silently drops the flag instead of failing.
 - `npm run lint` fails on any warning (`--max-warnings 0`).
-- `npm run all` skips the CSS lints (`make lint-css`) and the build; only `make all` runs everything.
+- `npm run all` skips the CSS lints (`make lint-css`), the build and the coverage floors; only `make all` runs everything.
 
 ## Architecture
 
