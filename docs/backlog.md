@@ -1225,3 +1225,17 @@ what was actually removed.
 Possible fix: skip the cargo line when the hold held nothing before the outcome.
 
 Found during UAT of `ovid/architecture-review` on 2026-12-06.
+
+## A dock test now checks only the quest's guard
+
+`tests/integration/event-triggers-integration.test.jsx` ("should ignore docked
+events with no systemId") emits DOCKED with an empty and a null payload and
+expects no narrative or encounter. Since the F-7 fix, EncounterTriggerManager
+no longer listens to DOCKED (`NavigationManager.dock` calls `completeDock`), so
+the test exercises only QuestManager's `systemId === undefined` guard and can't
+fail for the trigger path it was written for.
+
+Possible fix: retitle it as a QuestManager guard test, or delete it in favour
+of `tests/unit/dock-trigger-sequence.test.js`.
+
+Found during the F-7 architecture fix (2026-12-06 report) on 2026-12-10.
