@@ -156,6 +156,27 @@ describe('App Load Game Integration', () => {
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
+  // The boot-time load can't show a toast, so Continue unlocks what an older
+  // save already qualifies for.
+  it('unlocks achievements a continued save already qualifies for', async () => {
+    const state = JSON.parse(savedState);
+    state.stats.jumpsCompleted = 10;
+    state.achievements = {};
+    savedState = JSON.stringify(state);
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    fireEvent.click(await screen.findByText('Continue Game'));
+
+    await waitFor(() => {
+      expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
+    });
+    expect(game.getState().achievements.survival_1?.unlocked).toBe(true);
+  });
+
   describe('docking after Continue', () => {
     async function continueAndDock() {
       render(
