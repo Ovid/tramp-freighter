@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { useGame } from '@context/GameContext.jsx';
-
 import { Button } from '@components/Button.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -43,12 +41,10 @@ const JUMP_SEQUENCE = [
  * @param {() => void} props.onCancel
  */
 export function PavonisRun({ onComplete, onCancel }) {
-  const game = useGame();
   const [phase, setPhase] = useState('confirm');
   const [textIndex, setTextIndex] = useState(0);
 
   const handleConfirm = () => {
-    game.markDirty();
     setPhase('jumping');
   };
 

@@ -97,10 +97,12 @@ describe('PavonisRun', () => {
     expect(screen.getByText(/Range Extender hums/)).toBeDefined();
   });
 
-  it('confirm calls markDirty on the game state manager', () => {
+  // Confirming changes no game state; the victory that ends the run is
+  // saved by markVictory.
+  it('confirm leaves saving to the game', () => {
     render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
     fireEvent.click(screen.getByText("YES, I'M READY"));
-    expect(mockMarkDirty).toHaveBeenCalledTimes(1);
+    expect(mockMarkDirty).not.toHaveBeenCalled();
   });
 
   it('continue button advances through the jump sequence', () => {
