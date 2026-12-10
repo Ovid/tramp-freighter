@@ -1,9 +1,8 @@
+import { INSPECTION_CONFIG } from '@game/constants.js';
 import {
-  ALPHA_CENTAURI_SYSTEM_ID,
-  INSPECTION_CONFIG,
-  SOL_SYSTEM_ID,
-} from '@game/constants.js';
-import { bribeFailureCredits } from '@game/utils/danger-utils.js';
+  bribeFailureCredits,
+  hiddenCargoDiscoveryChance,
+} from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
@@ -127,29 +126,15 @@ export class InspectionManager extends BaseManager {
     const hiddenCargo = this.capabilities.getShipHiddenCargo();
     const hasHiddenCargo = hiddenCargo && hiddenCargo.length > 0;
     if (hasHiddenCargo) {
-      let securityMultiplier;
-      if (
-        currentSystem === SOL_SYSTEM_ID ||
-        currentSystem === ALPHA_CENTAURI_SYSTEM_ID
-      ) {
-        securityMultiplier = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
-      } else {
-        securityMultiplier =
-          INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[
-            /** @type {keyof typeof INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS} */ (
-              zone
-            )
-          ];
-      }
-
-      const discoveryChance =
-        INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
-        securityMultiplier *
+      const discoveryChance = hiddenCargoDiscoveryChance(
+        zone,
+        currentSystem,
         getShipEffect(
           'hiddenCargoDiscovery',
           this.capabilities.getShipQuirks(),
           this.capabilities.getShipUpgrades()
-        );
+        )
+      );
 
       if (rng < discoveryChance) {
         totalFine += INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;

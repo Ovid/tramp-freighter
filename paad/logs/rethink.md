@@ -1060,3 +1060,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When two throttles merge, check both clocks share an origin. `Event.timeStamp` is page-relative; `Date.now()` is epoch.
 - Before adding a constructor parameter, grep tests for every `new X(` and see what they already pass.
 - Open each cited evidence line before reasoning from it. A cited "catch" can be a throw.
+
+## 2026-12-10: F-5, where the inspection rules live (pure rules in src/game/utils, facade getters, or a forwarding UI util)
+
+**Verdict:** Lucky, plus a missed copy. Option A (one pure rules module in `src/game/utils` used by DangerManager, TradingManager, InspectionManager and the panels) holds. The copy list missed the fourth core-system test at `danger.js:224` (calculateInspectionChance), so A gains an `isCoreSystem` helper. Unchecked before recommending but true: 40 UI files already import from `@game/utils` and lint restricts only `../` imports; the fence's copy ignores mission cargo safely because `_isImportedStack` excludes mission stacks first; every production caller of `countRestrictedGoods` passes a system id; the copies differ only for a null current system. Option B's real cost was not stated: render-time facade getters turn the panels' subscriptions into hand-kept mirrors, the F-12 pattern. F-17 objects to imports that bypass an existing hook or facade, not to pure helpers. Outside F-5: missions carry their own `isIllegal` flag (a second source of truth that agrees today), and `determineInspectionSeverity` calls any cargo `hasRestrictedGoods`.
+
+**Guidance for future sessions:**
+
+- When listing copies of a rule, grep for each sub-condition (here `SOL_SYSTEM_ID || ALPHA_CENTAURI_SYSTEM_ID`), not only the config constants the rule reads.
+- Before moving a UI computation behind a facade getter, count the inputs it would hide. Each becomes a subscription someone must keep in step.
+- Before citing another flaw as a reason against an option, read that flaw's text. F-17's objection is narrower than its title.

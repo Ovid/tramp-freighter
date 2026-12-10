@@ -6,7 +6,10 @@ import {
   FACTION_CONFIG,
   INSPECTION_CONFIG,
 } from '@game/constants.js';
-import { bribeFailureCredits } from '@game/utils/danger-utils.js';
+import {
+  bribeFailureCredits,
+  isRestrictedStack,
+} from '@game/utils/danger-utils.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import {
   formatCargoDisplayName,
@@ -29,7 +32,6 @@ import {
 import {
   calculateInspectionAnalysis,
   cooperateRepPreview,
-  isGoodRestrictedInZone,
 } from './inspectionUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 
@@ -113,7 +115,7 @@ export function InspectionPanel({ inspection, onChoice }) {
 
   const jobsLostToConfiscation = jobsCarriedIn(
     (cargo ?? []).filter((stack) =>
-      isGoodRestrictedInZone(stack.good, dangerZone, currentSystem, stack)
+      isRestrictedStack(stack, dangerZone, currentSystem)
     ),
     missions?.active
   );

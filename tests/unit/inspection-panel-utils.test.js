@@ -8,11 +8,20 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  isGoodRestrictedInZone,
   calculateInspectionAnalysis,
   cooperateRepPreview,
 } from '../../src/features/danger/inspectionUtils.js';
+import {
+  isRestrictedGood,
+  isRestrictedStack,
+} from '../../src/game/utils/danger-utils.js';
 import { MISSION_CARGO_TYPES } from '@game/constants.js';
+
+// The old UI helper's signature, mapped onto the shared game rules
+const isGoodRestrictedInZone = (good, zone, systemId, item) =>
+  item
+    ? isRestrictedStack({ ...item, good }, zone, systemId)
+    : isRestrictedGood(good, zone, systemId);
 
 // Danger zones are now passed in from DangerManager, not computed internally
 

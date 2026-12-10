@@ -1255,3 +1255,27 @@ already receives the coordinator; the animation system would need it passed
 in).
 
 Found during the F-9 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Illegal mission cargo has two sources of truth
+
+Missions store `missionCargo.isIllegal` when generated
+(`src/game/mission-generator.js`), and `ActiveMissions.jsx` and
+`MissionBoardPanel.jsx` read it. Customs, rumors and confiscation test the
+stack's good against `MISSION_CARGO_TYPES.illegal` instead
+(`isIllegalMissionCargo` in `src/game/utils/danger-utils.js`). They agree today
+because the generator draws illegal cargo from exactly that list.
+
+Possible fix: derive the HUD's flag from the good type, or drop the stored flag.
+
+Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## determineInspectionSeverity calls any cargo restricted
+
+`determineInspectionSeverity` in `src/game/utils/danger-utils.js` sets
+`hasRestrictedGoods = gameState.ship.cargo.length > 0`, so a hold of grain
+counts as restricted goods when choosing inspection severity.
+
+Possible fix: use `isRestrictedStack` with the system's zone, or rename the
+variable if any-cargo is the intended rule.
+
+Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.

@@ -4,10 +4,11 @@ import {
   COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
 } from '../../src/game/constants.js';
+import { calculateInspectionAnalysis } from '../../src/features/danger/inspectionUtils.js';
 import {
-  calculateInspectionAnalysis,
-  isGoodRestrictedInZone,
-} from '../../src/features/danger/inspectionUtils.js';
+  isRestrictedGood,
+  isRestrictedStack,
+} from '../../src/game/utils/danger-utils.js';
 import { createRealGame } from '../test-utils.js';
 
 // The trade and inspection panels warn the player using the same rules the
@@ -18,6 +19,12 @@ const GOODS = [
   ...MISSION_CARGO_TYPES.legal,
   ...MISSION_CARGO_TYPES.illegal,
 ];
+// The old UI helper's signature, mapped onto the shared game rules
+const isGoodRestrictedInZone = (good, zone, systemId, item) =>
+  item
+    ? isRestrictedStack({ ...item, good }, zone, systemId)
+    : isRestrictedGood(good, zone, systemId);
+
 const SOL = 0;
 const ALPHA_CENTAURI = 1;
 

@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import {
-  EVENT_NAMES,
-  MISSION_CARGO_TYPES,
-  NOTIFICATION_CONFIG,
-} from '@game/constants.js';
+import { EVENT_NAMES, NOTIFICATION_CONFIG } from '@game/constants.js';
+import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import portraitStyles from '@components/styles/portrait.module.css';
@@ -15,9 +12,7 @@ import styles from './RumorAlert.module.css';
 
 /** @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo */
 function hasIllegalCargo(cargo) {
-  return (cargo || []).some(
-    (item) => item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good)
-  );
+  return (cargo || []).some(isIllegalMissionCargo);
 }
 
 export function RumorAlert() {
