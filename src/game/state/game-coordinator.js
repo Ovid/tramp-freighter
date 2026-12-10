@@ -4,6 +4,7 @@ import {
   EVENT_NAMES,
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
+  UI_CONFIG,
 } from '@game/constants.js';
 import { DANGER_EVENTS } from '@game/data/danger-events.js';
 import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
@@ -46,6 +47,9 @@ import {
   isVersionCompatible,
   validateStateStructure,
 } from './state-validators.js';
+
+const UNEXPECTED_ERROR_MESSAGE =
+  'Something went wrong. If the game misbehaves, reload the page.';
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
@@ -99,8 +103,12 @@ export class GameCoordinator {
     // For managers that only run during a game: no state there is a bug
     const requireView = () => readOnlyView(this.requireState());
 
+    this.lastUnexpectedErrorAt = -Infinity;
+
     // Initialize managers
-    this.eventSystemManager = new EventSystemManager();
+    this.eventSystemManager = new EventSystemManager({
+      onSubscriberError: () => this.reportUnexpectedError(),
+    });
     /** @type {StateManager} */
     this.stateManager = new StateManager({
       getPlayerCredits: () => this.requireState().player.credits,
@@ -549,6 +557,7 @@ export class GameCoordinator {
     });
     this.encounterTriggerManager = new EncounterTriggerManager({
       getState: readState,
+      reportUnexpectedError: () => this.reportUnexpectedError(),
       checkEvents: (eventType, context, rng) =>
         this.eventEngineManager.checkEvents(eventType, context, rng),
       getEventById: (id) => this.eventEngineManager.getEventById(id),
@@ -912,6 +921,27 @@ export class GameCoordinator {
 
   get subscribers() {
     return this.eventSystemManager.getSubscribers();
+  }
+
+  /**
+   * Tells the player something went wrong, at most once per
+   * UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS, so a repeating fault
+   * cannot flood the screen. The caller logs the error itself.
+   */
+  reportUnexpectedError() {
+    const at = now();
+    if (
+      at - this.lastUnexpectedErrorAt <
+      UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
+    ) {
+      return;
+    }
+    // Set before emitting: a notice subscriber that throws reports again,
+    // and must land inside the cooldown
+    this.lastUnexpectedErrorAt = at;
+    this.emit(EVENT_NAMES.UNEXPECTED_ERROR, {
+      message: UNEXPECTED_ERROR_MESSAGE,
+    });
   }
 
   // ========================================================================

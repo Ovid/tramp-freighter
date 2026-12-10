@@ -46,7 +46,13 @@ import { EVENT_NAMES } from '@game/constants.js';
  * The event system maintains clean separation while enabling reactive UI updates.
  */
 export class EventSystemManager {
-  constructor() {
+  /**
+   * @param {{onSubscriberError?: () => void}} [options]
+   *   onSubscriberError runs after a subscriber's error is logged; the other
+   *   subscribers still run
+   */
+  constructor({ onSubscriberError } = {}) {
+    this.onSubscriberError = onSubscriberError;
     // Supports multiple UI components subscribing to same state changes
     // Built dynamically from EVENT_NAMES so new events only need to be added in constants.js
     /** @type {Record<string, StoredCallback[]>} */
@@ -133,6 +139,7 @@ export class EventSystemManager {
         callback(data);
       } catch (error) {
         console.error(`Error in ${eventType} subscriber:`, error);
+        this.onSubscriberError?.();
       }
     });
   }

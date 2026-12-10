@@ -367,6 +367,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/encounter-trigger.js:142-149`
   - `managers/quest-manager.js:22-29`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `GameCoordinator.reportUnexpectedError` raises UNEXPECTED_ERROR at most once per cooldown. The event bus calls it after logging a subscriber's error (other subscribers still run), `guarded()` calls it through a capability, and the window reporter now calls it instead of keeping its own message and throttle, so all three share one cooldown. Rethink (`paad/logs/rethink.md`, 2026-12-10 F-9) ruled out rethrowing on a microtask: vitest fails the run on the uncaught errors. The cited `quest-manager.js:22-29` is a throwing helper, not a catch. Two log-only catches outside this flaw (choice conditions, jump animation) are in `docs/backlog.md`.
+- **Status date:** 2026-12-10 21:29 UTC
+- **Status commit:** pending
 
 ### [F-10] Load-time repairs are logged only in dev builds
 - **Category:** 21 No observability plan

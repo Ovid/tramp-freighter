@@ -139,7 +139,8 @@ export class EncounterTriggerManager extends BaseManager {
   }
 
   /**
-   * Runs `fn`, logging and swallowing any error; returns null on error.
+   * Runs `fn` and returns its result, or null when it throws; the error is
+   * logged and the player told, and nothing is rethrown.
    *
    * @template T
    * @param {string} label
@@ -151,6 +152,7 @@ export class EncounterTriggerManager extends BaseManager {
       return fn();
     } catch (error) {
       this.error(label, error);
+      this.capabilities.reportUnexpectedError();
       return null;
     }
   }

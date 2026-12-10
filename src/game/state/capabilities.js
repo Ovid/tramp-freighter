@@ -604,6 +604,8 @@
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
+ * @property {function(): void} reportUnexpectedError
+ *   Tells the player a contained fault happened (GameCoordinator)
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
  * @property {(id: string) => import('@game/state/game-state').EventDefinition|null} getEventById

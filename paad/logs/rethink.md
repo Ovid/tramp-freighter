@@ -1049,3 +1049,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When comparing "gate in the facade" with "gate in the manager", check whether the manager methods call each other. A facade gate covers only the facade method it sits on.
 - Before adding a location or ownership gate, search for mechanics that act on the same state at a distance (defaults, timers, remote payments) and confirm they don't go through the method being gated.
 - When a fix will break many existing tests through their fixtures, measure the count in a scratch copy before choosing, and say how many there are in the option's cost.
+
+## 2026-12-10: F-9, how a subscriber error reaches the player (one coordinator reporter, async rethrow, or guarded() only)
+
+**Verdict:** Lucky, plus a defect in the chosen option's shape. Option A (GameCoordinator.reportUnexpectedError owns the message and throttle; the bus and guarded() call it; the window reporter calls it too) holds. Option B, rethrowing caught errors on a microtask so the window listener reports them, was measured in a scratch copy: the suite passes every test but exits 1 with 8 uncaught errors, because vitest fails a run on unhandled errors by default. The shared throttle is consistent only if the window reporter stops using `event.timeStamp` (page-origin milliseconds), since `now()` is epoch milliseconds. A bare positional callback on EventSystemManager would break silently: `event-names.test.js:65,80` construct it with `{ state: null }`, so it takes an options object. The F-9 evidence line `quest-manager.js:22-29` is not a catch; it is a throwing helper. Two log-only catches outside F-9 stay silent: choice conditions (`game-dialogue.js:219`) and the jump animation (`game-animation.js:696`).
+
+**Guidance for future sessions:**
+
+- Before proposing "rethrow async so the global handler sees it", check the test runner's unhandled-error policy. Vitest fails the run by default.
+- When two throttles merge, check both clocks share an origin. `Event.timeStamp` is page-relative; `Date.now()` is epoch.
+- Before adding a constructor parameter, grep tests for every `new X(` and see what they already pass.
+- Open each cited evidence line before reasoning from it. A cited "catch" can be a throw.

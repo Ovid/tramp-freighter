@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { registerErrorReporting } from '../../src/error-reporting.js';
 import { EVENT_NAMES, UI_CONFIG } from '../../src/game/constants.js';
+import { createTestGame } from '../test-utils.js';
 
 describe('registerErrorReporting', () => {
   let game;
@@ -8,13 +9,15 @@ describe('registerErrorReporting', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    game = { emit: vi.fn() };
+    game = createTestGame();
+    vi.spyOn(game, 'emit');
     unregister = registerErrorReporting(game, window);
   });
 
   afterEach(() => {
     unregister();
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   const notices = () =>

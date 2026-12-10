@@ -1239,3 +1239,19 @@ Possible fix: retitle it as a QuestManager guard test, or delete it in favour
 of `tests/unit/dock-trigger-sequence.test.js`.
 
 Found during the F-7 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Two log-only catches never reach the player notice
+
+A choice condition that throws is logged and its choice hidden
+(`src/game/game-dialogue.js`, the catch in the choice filter), and a throw in
+the jump animation is logged and cleaned up (`src/game/engine/game-animation.js`,
+the catch after the animation runs). Neither raises the "Something went wrong"
+notice, so the player sees a missing choice or a skipped animation with no
+explanation. F-9 routed bus subscriber and trigger-check faults to
+`GameCoordinator.reportUnexpectedError`; these two were outside its scope.
+
+Possible fix: call `reportUnexpectedError` from both catches (game-dialogue
+already receives the coordinator; the animation system would need it passed
+in).
+
+Found during the F-9 architecture fix (2026-12-06 report) on 2026-12-10.
