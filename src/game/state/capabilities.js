@@ -188,6 +188,8 @@
  *   Returns: state.player.debt
  * @property {() => Record<string, boolean>|undefined} getNarrativeFlags
  *   Returns: state.world.narrativeEvents.flags
+ * @property {function(): boolean} isVictory
+ *   Returns: whether the Pavonis Run has been won (state.meta.victory)
  *
  * @property {function(number): void} updateCredits
  *   Sets player credits to exact value
@@ -567,6 +569,9 @@
  * @property {function(): void} endJump
  * @property {function(number): void} completeJump
  *   Call once location and wear are applied; runs the arrival checks
+ * @property {function(number): void} completeDock
+ *   Call once DOCKED has been emitted and before markDocked; runs the dock
+ *   checks
  * @property {(event: import('@game/state/game-state').PassengerSatisfactionEvent) => void} updatePassengerSatisfaction
  *
  * @property {function(): void} checkAchievements
@@ -585,6 +590,8 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
  * @property {function(): number} getDaysElapsed
+ *
+ * @property {function(): void} markDirty
  */
 
 /**

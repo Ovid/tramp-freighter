@@ -260,9 +260,11 @@ export class NavigationManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.DOCKED, {
       systemId: currentSystemId,
     });
+    // After DOCKED, so quest docking work is done before dock events fire
+    this.capabilities.completeDock(currentSystemId);
 
-    // Track docked systems for first_dock condition (after emit so
-    // the event engine sees the system as not-yet-docked during check)
+    // Track docked systems for first_dock condition (after the dock check so
+    // the event engine sees the system as not-yet-docked during it)
     this.capabilities.markDocked(currentSystemId);
 
     return { success: true, arrival };

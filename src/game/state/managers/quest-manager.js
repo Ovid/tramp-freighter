@@ -7,10 +7,41 @@ import {
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
 /** @typedef {import('@game/state/game-state').QuestDefinition} QuestDefinition */
+/** @typedef {NonNullable<import('@game/state/game-state').QuestStage['requirements']>} StageRequirements */
+
+// A blocker names a requirement its stage sets, so a missing one is a bad
+// quest definition
+/**
+ * @template T
+ * @param {T|undefined} value
+ * @param {string} key
+ * @returns {T}
+ */
+function stageRequirement(value, key) {
+  if (value === undefined) {
+    throw new Error(`Tanaka stage requirement ${key} is missing`);
+  }
+  return value;
+}
+
+/**
+ * HUD text for each requirement key, given the blocked stage's requirements.
+ * @type {Record<string, (reqs: StageRequirements) => string>}
+ */
+const TANAKA_REQUIREMENT_PROGRESS = {
+  engine: (reqs) => `Repair engine to ${reqs.engineCondition}%`,
+  hull: (reqs) => `Repair hull to ${reqs.hullCondition}%`,
+  debt: () => "Pay off Cole's debt",
+  credits: (reqs) =>
+    `Earn ${formatCredits(stageRequirement(reqs.credits, 'credits'))}`,
+  rep: (reqs) =>
+    `Raise Tanaka's trust to ${stageRequirement(reqs.npcRep, 'npcRep')[1]}`,
+};
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').QuestCapabilities>} */
 export class QuestManager extends BaseManager {
@@ -336,6 +367,79 @@ export class QuestManager extends BaseManager {
     )
       return false;
     return true;
+  }
+
+  /**
+   * The Tanaka quest's HUD line: the stage title and the player's next step,
+   * or null when the quest is not on the HUD.
+   * @returns {{ title: string, progress: string|null, stage: number }|null}
+   */
+  getTanakaMissionDisplay() {
+    const questState = this.getQuestState('tanaka');
+    const questDef = this.getQuestDefinition('tanaka');
+    if (!questState || !questDef) return null;
+    const tanakaSystem = this.capabilities.starData.find(
+      (s) => s.id === ENDGAME_CONFIG.TANAKA_SYSTEM
+    );
+
+    // The quest stops taking a job slot once Stage 5 is claimed, but the
+    // player still has to go back to Tanaka to start the run.
+    if (
+      (questState.data._rewardsClaimedStage || 0) >=
+        ENDGAME_CONFIG.VICTORY_STAGE - 1 &&
+      !this.capabilities.isVictory()
+    ) {
+      return {
+        title: 'Tanaka: Pavonis Run',
+        progress: tanakaSystem
+          ? `Talk to Tanaka at ${tanakaSystem.name}`
+          : null,
+        stage: questState.stage,
+      };
+    }
+
+    if (!this.isTanakaQuestActive()) return null;
+
+    const stageDef = questDef.stages.find((s) => s.stage === questState.stage);
+    const stageName = stageDef ? stageDef.name : 'Unknown';
+
+    // Once a stage's objectives are met, the next step is Tanaka: to claim
+    // the reward, or to hear what she needs next. After the claim, a blocked
+    // next stage names what she would ask for, since visiting her won't help.
+    let progress = null;
+    if (this.checkObjectivesComplete('tanaka')) {
+      const nextStage = questState.stage + 1;
+      const [blocker] = this.hasClaimedStageRewards('tanaka')
+        ? this.getUnmetRequirements('tanaka', nextStage)
+        : [];
+      if (blocker) {
+        // getUnmetRequirements names blockers only for a stage that exists
+        const nextStageDef = questDef.stages.find((s) => s.stage === nextStage);
+        if (!nextStageDef) throw new Error(`No Tanaka stage ${nextStage}`);
+        const reqs = stageRequirement(
+          nextStageDef.requirements,
+          'requirements'
+        );
+        progress = TANAKA_REQUIREMENT_PROGRESS[blocker](reqs);
+      } else if (tanakaSystem) {
+        progress = `Return to Tanaka at ${tanakaSystem.name}`;
+      }
+    } else if (questState.stage === 1) {
+      progress = `${questState.data.jumpsCompleted || 0}/${ENDGAME_CONFIG.STAGE_1_JUMPS} jumps`;
+    } else if (questState.stage === 2) {
+      progress = `${questState.data.exoticMaterials || 0}/${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples`;
+    } else if (questState.stage === ENDGAME_CONFIG.PERSONAL_REQUEST_STAGE) {
+      const deliverySystem = this.capabilities.starData.find(
+        (s) => s.id === ENDGAME_CONFIG.STAGE_4_DELIVERY_SYSTEM
+      );
+      progress = deliverySystem ? `Deliver to ${deliverySystem.name}` : null;
+    }
+
+    return {
+      title: `Tanaka: ${stageName}`,
+      progress,
+      stage: questState.stage,
+    };
   }
 
   onJump() {

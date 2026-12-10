@@ -116,14 +116,6 @@ export default function App({ devMode = false }) {
     )
   );
   const [narrativeCount, setNarrativeCount] = useState(0);
-  const [postCredits, setPostCredits] = useState(() => {
-    try {
-      return !!game.getNarrativeFlags()?.post_credits;
-    } catch {
-      // State not yet initialized during first render — safe to default to false
-      return false;
-    }
-  });
 
   // Starmap methods that will be provided to context.
   // Uses state (not ref) so that updating methods triggers a re-render,
@@ -285,22 +277,11 @@ export default function App({ devMode = false }) {
     if (isNewGame) {
       // Initialize new game
       game.initNewGame();
-      setPostCredits(false);
       // Show ship naming dialog
       setViewMode(VIEW_MODES.SHIP_NAMING);
     } else {
       // TitleScreen has already reloaded the save
-      const isPostCredits = !!game.getNarrativeFlags()?.post_credits;
-      if (isPostCredits) {
-        // Reset Yumi's interaction counter so the full dialogue progression
-        // is available when returning from the title screen
-        game.resetNPCInteractions('yumi_delta_pavonis');
-      }
-      setPostCredits(isPostCredits);
-      // Catch up achievements a save already meets (saves from before an
-      // achievement existed) here, not in loadGame: the boot-time load runs
-      // before anything can show a toast, and would save the unlock unseen.
-      game.checkAchievements();
+      game.resumeGame();
       // A reload during an encounter returns to it (no toast: the screen says it)
       setViewMode(
         game.getOpenEncounter() ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT
@@ -450,17 +431,12 @@ export default function App({ devMode = false }) {
   };
 
   const handleCreditsComplete = useCallback(() => {
-    game.setNarrativeFlag('post_credits');
-    // Reset Yumi's interaction counter so the full dialogue progression
-    // (rounds 0→1→2→loop) is available from the start
-    game.resetNPCInteractions('yumi_delta_pavonis');
-    setPostCredits(true);
+    game.enterPostCredits();
     setViewMode(VIEW_MODES.STATION);
   }, [game]);
 
   const handleReturnToTitle = () => {
     handleClosePanel();
-    setPostCredits(false);
     setViewMode(VIEW_MODES.TITLE);
   };
 
@@ -550,7 +526,7 @@ export default function App({ devMode = false }) {
                   {viewMode === VIEW_MODES.STATION && (
                     <>
                       <MissionCompleteNotifier />
-                      {postCredits ? (
+                      {game.getNarrativeFlags().post_credits ? (
                         <PostCreditsStation
                           onOpenPanel={handleOpenPanel}
                           onReturnToTitle={handleReturnToTitle}

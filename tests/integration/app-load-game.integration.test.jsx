@@ -156,6 +156,63 @@ describe('App Load Game Integration', () => {
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
+  // The boot-time load can't show a toast, so Continue unlocks what an older
+  // save already qualifies for.
+  it('unlocks achievements a continued save already qualifies for', async () => {
+    const state = JSON.parse(savedState);
+    state.stats.jumpsCompleted = 10;
+    state.achievements = {};
+    savedState = JSON.stringify(state);
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    fireEvent.click(await screen.findByText('Continue Game'));
+
+    await waitFor(() => {
+      expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
+    });
+    expect(game.getState().achievements.survival_1?.unlocked).toBe(true);
+  });
+
+  describe('docking after Continue', () => {
+    async function continueAndDock() {
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      fireEvent.click(await screen.findByText('Continue Game'));
+      fireEvent.click(await screen.findByRole('button', { name: 'Dock' }));
+    }
+
+    it('opens the post-credits station for a save past the credits', async () => {
+      const state = JSON.parse(savedState);
+      state.world.narrativeEvents.flags.post_credits = true;
+      savedState = JSON.stringify(state);
+
+      await continueAndDock();
+
+      expect(
+        await screen.findByRole('button', { name: 'Return to Title' })
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Trade' })).toBeNull();
+    });
+
+    it('opens the ordinary station for a save before the credits', async () => {
+      await continueAndDock();
+
+      expect(
+        await screen.findByRole('button', { name: 'Trade' })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Return to Title' })
+      ).toBeNull();
+    });
+  });
+
   it('should reset Yumi interaction counter on post-credits load', async () => {
     // Initialize the game with a valid state, then set post-credits flags
     game.initNewGame();

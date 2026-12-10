@@ -16,9 +16,7 @@ describe('Cole favor offer', () => {
   function dock(game) {
     const shown = vi.fn();
     game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, shown);
-    game.emit(EVENT_NAMES.DOCKED, {
-      systemId: game.state.player.currentSystem,
-    });
+    game.dock();
     return shown.mock.calls.map(([event]) => event);
   }
 

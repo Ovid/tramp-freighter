@@ -333,6 +333,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/event-engine.js:133-168`
   - `game-coordinator.js:554`: "`// Built after QuestManager so quest docking logic runs before dock events.`"
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** EventEngineManager has a `markDirty` capability, and `markFired`, `markDocked`, `setCooldown` and `setFlag` each call it. The dock check now mirrors the jump path: QuestManager still hears DOCKED on the bus, and `NavigationManager.dock()` calls `completeDock` (guarded, like `completeJump`) after the emit and before `markDocked`, so the order is stated in code, not set by construction order. Rethink found that the order changes no outcome today, only the order of the sample toast and the dock narrative (`paad/logs/rethink.md`, 2026-12-07 F-7 entry).
+- **Status date:** 2026-12-07 10:39 UTC
+- **Status commit:** b2d380d3
 
 ### [F-8] The emergency patch advances time without the hold-back that outcomes use
 - **Category:** 27 Temporal coupling
@@ -346,6 +350,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - Compare `:312`: "`advanceTime: (newDays) => this.eventsManager.updateTime(newDays)`"
   - `managers/repair.js:316-319`
 - **Found by:** Coupling & Dependencies, Integration & Data
+- **Status:** Fixed
+- **Status reason:** `updateTimeWithChecksHeld` on the coordinator is the one place that advances time with the time check held back. The emergency patch's `advanceTime` capability and the outcome's `updateTime` capability both use it, so a time narrative waits for the next tick instead of firing while the Repair panel is open.
+- **Status date:** 2026-12-07 10:28 UTC
+- **Status commit:** 843f90bc
 
 ### [F-9] Errors in event subscribers are logged but never reach the player notice
 - **Category:** 20 Weak error handling strategy
@@ -414,6 +422,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/features/hud/ActiveMissions.jsx:47-53`
   - `src/hooks/useJumpValidation.js:19-25`
 - **Found by:** Structure & Boundaries
+- **Status:** Partially fixed
+- **Status reason:** With F-13, the HUD text for each requirement key sits in `quest-manager.js` beside `getUnmetRequirements`, which produces the keys. Rethink found the keys in three places, not four (the producer, the HUD map and the dialogue's hint switch); the ActiveMissions and useJumpValidation entries are subscription lists. The dialogue copy and the hand-kept subscription lists remain.
+- **Status date:** 2026-12-10 20:24 UTC
+- **Status commit:** d09a9715
 
 ### [F-13] getTanakaMissionDisplay builds HUD text inside the facade
 - **Category:** 10 Feature envy / anemic domain model
@@ -421,6 +433,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Explanation:** a method of about 65 lines makes seven calls into `questManager` and builds display strings. That is quest-domain logic in the class whose job is delegation.
 - **Evidence:** `game-coordinator.js:1378-1444`.
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `getTanakaMissionDisplay`, `stageRequirement` and `TANAKA_REQUIREMENT_PROGRESS` moved into QuestManager, which already had every quest method the display uses. A new `isVictory` capability reads `meta.victory` live. The facade keeps a one-line delegation, so `ActiveMissions` and the tests are unchanged.
+- **Status date:** 2026-12-10 20:24 UTC
+- **Status commit:** d09a9715
 
 ### [F-14] "The NPC is here" is gated only in the UI for free repair, loans and storage
 - **Category:** 13 Inconsistent boundaries
@@ -459,6 +475,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `App.jsx:116-123`: "`useState(() => { try { return !!game.getNarrativeFlags()?.post_credits } catch { return false } })`"
   - `App.jsx:288-294, 444-449` (`resetNPCInteractions('yumi_delta_pavonis')`)
 - **Found by:** Structure & Boundaries, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** App reads `getNarrativeFlags().post_credits` while rendering the station, which only renders with a game loaded; the `useState` copy, its catch-all and its four setters are gone. `GameCoordinator.enterPostCredits` sets the flag and restarts Yumi's dialogue, and both the credits handler and Continue on a post-credits save call it. A follow-up moved Continue's own rules (post-credits restart when the save has the flag, achievement catch-up) into `GameCoordinator.resumeGame`, so App's Continue branch applies no game rule.
+- **Status date:** 2026-12-07 10:42 UTC
+- **Status commit:** 574719c0
 
 ### [F-17] The UI imports game data and helpers directly, and `features/portraits` acts as a shared hub
 - **Category:** 4 High/unstable dependencies (also 13)
@@ -563,6 +583,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/event-system.js:134`; `SystemPanel.jsx:173`
   - `src/components/ErrorBoundary.jsx:76-88` "`backgroundColor: '#1a1a1a'`"; `src/main.jsx:75-91`
 - **Found by:** Error Handling & Observability
+- **Status:** Partially fixed
+- **Status reason:** The `App.jsx` catch-all went with F-16. The `QuickAccessButtons` catch-all, the mixed logging and the inline error-screen styles remain.
+- **Status date:** 2026-12-07 10:42 UTC
+- **Status commit:** 574719c0
 
 ### [F-25] Gaps in the test suite's own safeguards
 - **Category:** 32 Missing or inadequate test coverage for critical paths
@@ -572,6 +596,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - The coverage config has no thresholds, and `make all` does not run coverage, so nothing would stop coverage falling from 97.7%.
 - **Evidence:** `tests/property/tip-availability-rules.property.test.js:52-54, 155-157, 196-198, 238-240`; `vitest.config.js:31-42`.
 - **Found by:** Security & Code Quality
+- **Status:** Fixed
+- **Status reason:** Removed the four dead `Math.random` mocks and their unused generated value; the assertions are unchanged. `vitest.config.js` sets coverage floors just under the measured level (statements 97, branches 93, functions 92, lines 97), and `make all` runs `cover` in place of `test`, so a drop fails the pre-commit gate.
+- **Status date:** 2026-12-07 10:23 UTC
+- **Status commit:** 9cbcb2ec
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-12-06-tramp-freighter.md
 

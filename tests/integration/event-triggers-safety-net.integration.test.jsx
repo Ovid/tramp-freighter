@@ -196,8 +196,9 @@ describe('Event trigger pipeline safety net', () => {
     ]);
     const emitSpy = vi.spyOn(game, 'emit');
 
+    game.state.player.currentSystem = NEIGHBOUR;
     act(() => {
-      game.emit(EVENT_NAMES.DOCKED, { systemId: NEIGHBOUR });
+      game.dock();
     });
 
     const narratives = emissionsOf(
@@ -342,8 +343,9 @@ describe('Event trigger pipeline safety net — generated encounters and popups'
     ]);
     const emitSpy = vi.spyOn(game, 'emit');
 
+    game.state.player.currentSystem = SOL;
     act(() => {
-      game.emit(EVENT_NAMES.DOCKED, { systemId: SOL });
+      game.dock();
     });
 
     const narratives = emissionsOf(

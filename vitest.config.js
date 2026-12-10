@@ -39,6 +39,13 @@ export default defineConfig({
         'dist/',
         'src/main.jsx',
       ],
+      // Floors just under the measured coverage, so a drop fails `make all`
+      thresholds: {
+        statements: 97,
+        branches: 93,
+        functions: 92,
+        lines: 97,
+      },
     },
     reporters: ['default'],
   },

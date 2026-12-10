@@ -1018,3 +1018,23 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Grepping for `.push(` does not find every writer. Look for spreads, assignments, filter results and helpers such as `addToCargoArray` before claiming "nothing writes X".
 - `?? []` guards null and undefined, not wrong types. When listing unguarded reads, include spreads and `for…of` over values that could be truthy non-iterables.
 - Give an option's cost from the code (could it share the existing function?), not from how it sounds.
+
+## 2026-12-07: F-7 part (b), dock handler order (coordinator-owned dock sequence, or keep construction order plus a test)
+
+**Verdict:** Premise false, plus an overstated stake, plus Lucky. Option 1 (the coordinator subscribes to DOCKED once and calls the quest scan, then the trigger check) was recommended with the cost "QuestManager's two hooks would be wired differently". The option set never looked at how jumps already solve the same problem. QuestManager hears JUMP_COMPLETED on the bus, and NavigationManager calls `completeJump` explicitly after the jump's state is in place (`navigation.js:125`; `encounter-trigger.js:35-38` documents it). Doing the same for docks, with an explicit trigger call between the DOCKED emit and `markDocked`, removes the tradeoff that option 1 admitted to. The flaw report and the code comment also overstate what is at stake. The order changes no outcome. Dock events are all narrative (every danger event is `type: 'jump'`), and no condition or content reads the exotic-matter fields that the quest scan writes. Only the order of a toast and a narrative overlay inside one batched update changes. These held but were not checked before recommending: option 2's test fails on reorder, and `guarded` exists for per-step isolation.
+
+**Guidance for future sessions:**
+
+- Before proposing a new way to sequence two handlers, find the nearest sibling path that already sequences the same managers (jump against dock, time against outcome) and copy it. A tradeoff you name may already be solved next door.
+- Before treating "X must run before Y" as a real dependency, trace what X writes and whether Y reads any of it. A comment that asserts an order is a claim, not evidence of a dependency.
+- When you replace a bus subscription with an explicit call, the bus's per-subscriber try/catch goes with it. Name what replaces it.
+
+## 2026-12-10: F-13, where the Tanaka HUD text goes (QuestManager, or a UI function fed by facade getters)
+
+**Verdict:** Wrong reason, plus Lucky. Option 1 (move the method and its helpers into QuestManager, add a victory capability) holds, but two claims in its case were false. "Option 2 would need `checkObjectivesComplete` added to the facade" is false. The facade already exposes it as `checkQuestObjectives` (`game-coordinator.js:1383`); the grep only looked for the manager's name. What option 2 really lacks is a victory getter, because UI code can't call `getState()`. "Two of F-12's four copies of the requirement keys" overcounted. Only three places hold the keys: the producer in QuestManager, the coordinator's HUD map, and the dialogue's hint switch. ActiveMissions' list is event subscriptions, and useJumpValidation has nothing to do with Tanaka. These held but were not checked before recommending: QuestManager can reach everything except victory; quest state never records a win, so the capability is needed (the `post_credits` flag is set later than `markVictory` and is not equivalent); managers here routinely build player-facing text; the HUD tests call only the facade, so they pass unchanged.
+
+**Guidance for future sessions:**
+
+- When claiming "X is not on the facade", grep for the manager method's name inside `@type {Manager['x']}` annotations as well. Facade methods are often renamed (`checkObjectivesComplete` → `checkQuestObjectives`).
+- When counting copies of a rule, open each cited location and confirm it holds the same thing. A subscription list that tracks the same requirements is a different coupling from a copy of the keys.
+- Before adding a capability for a value, check whether existing state already records it, and whether a similar flag is set at the same moment. `post_credits` looks like a victory flag but is set after the credits.

@@ -1,6 +1,6 @@
 .PHONY: all build test cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
 
-all: lint format typecheck build test knip dup ## Lint, format, typecheck, build, test, knip, and dup check
+all: lint format typecheck build cover knip dup ## Lint, format, typecheck, build, test with coverage floors, knip, and dup check
 
 build: ## Build production bundle to dist/
 	VITE_BASE_PATH=$(or $(BASE_PATH),/) npm run build
@@ -8,7 +8,7 @@ build: ## Build production bundle to dist/
 test: ## Run full test suite
 	npm test
 
-cover: ## Generate code coverage report (one-shot)
+cover: ## Run the full test suite with coverage; fails below the floors in vitest.config.js
 	npm run test:coverage -- --run
 
 lint: lint-css ## Run ESLint with autofix
