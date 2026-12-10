@@ -1279,3 +1279,18 @@ Possible fix: use `isRestrictedStack` with the system's zone, or rename the
 variable if any-cargo is the intended rule.
 
 Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Saved missions' reward names are not validated, and outcome application is not atomic
+
+Structure validation checks `player.factions` values but not the faction or NPC
+names inside saved missions' `rewards`, so a stale or edited save reaches
+`completeMission` with names `modifyFactionRep`/`modifyRep` reject. F-6 made
+`completeMission` check them before its first write; load still accepts them.
+Separately, `OutcomeManager.apply` runs its steps in order and can throw part
+way (unknown faction, fuel above capacity, a Cole favor without a deadline),
+which only bad content reaches today.
+
+Possible fix: validate reward names in `findStructureProblem`; check an
+outcome's names and bounds before `apply` writes.
+
+Found during the F-6 architecture fix (2026-12-06 report) on 2026-12-10.

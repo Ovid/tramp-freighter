@@ -1080,3 +1080,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before making a get-or-create read non-creating, find every check that tests for the record's existence ("not met", `?.`, `?? default`) and every count of records, and confirm the default values give the same answer.
 - When a rename touches hundreds of test lines, measure the fallout in a scratch copy with the sed applied; the residue is what needs judgement.
 - Sorted hard-coded lists in tests break on an in-place rename; move the entry, don't change what is listed.
+
+## 2026-12-10: F-6, multi-step commits (one narrative method plus checks before the first write, snapshot and restore, or narrative only)
+
+**Verdict:** Lucky, plus Wrong reason on one part of the chosen option. Option A (GameCoordinator.resolveNarrativeChoice; claimStageRewards and completeMission check NPC and faction names before writing; _completeSale removes cargo before paying) holds, less the reorder. The report's "only malformed content can throw" is true for shipped content and validated saves: the throws need an unknown faction, unknown NPC id or fuel above capacity. But the save validator never checks names inside saved missions' rewards, so a stale save can throw in completeMission after the splice; the up-front check covers it. The _completeSale reorder protects nothing today, since nothing after payment can throw, and no test could fail without it; it was dropped. Option B was weaker than it looked: a restore must re-emit every state event, which re-runs the time trigger, cannot recall achievement or warning toasts, and cloning mid-game state through read-only proxies is unsettled. Outcome application (`OutcomeManager.apply`) has its own non-atomic steps; that is in `docs/backlog.md`.
+
+**Guidance for future sessions:**
+
+- Before arguing for an ordering fix, name the call after the first write that can throw. If there is none, say the reorder is hygiene.
+- "Malformed content" includes saved data: check what the save validator verifies about ids inside saved records, not just the shipped data files.
+- A snapshot-and-restore transaction must re-emit state events; check what subscribers do on those events (triggers, toasts) before proposing it.

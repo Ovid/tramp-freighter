@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
+import { GameCoordinator } from '../../src/game/state/game-coordinator.js';
 
 const mockGSM = {
   setNarrativeFlag: vi.fn(),
@@ -9,6 +10,13 @@ const mockGSM = {
   markDirty: vi.fn(),
   getEventById: vi.fn(),
   applyEncounterOutcome: vi.fn(() => ({ salvageMessages: [] })),
+  resolveNarrativeChoice(event, choice) {
+    return GameCoordinator.prototype.resolveNarrativeChoice.call(
+      this,
+      event,
+      choice
+    );
+  },
 };
 
 const mockNotificationCtx = {

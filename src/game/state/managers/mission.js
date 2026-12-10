@@ -1,8 +1,10 @@
 import {
   EVENT_NAMES,
+  FACTION_CONFIG,
   MISSION_CONFIG,
   PASSENGER_CONFIG,
 } from '@game/constants.js';
+import { getNPCData } from '@game/data/npc-data.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
@@ -180,8 +182,15 @@ export class MissionManager extends BaseManager {
     const reason = this.completionBlocker(mission);
     if (reason) return { success: false, reason };
 
-    // Before the splice: the pay calculation throws on a corrupt job, and
-    // the job must still be active when it does
+    // Before the splice: the pay calculation and the reward names throw on a
+    // corrupt job (a save does not check the names), and the job must still
+    // be active when they do
+    for (const faction of Object.keys(mission.rewards.faction ?? {})) {
+      if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
+        throw new Error(`Invalid faction: ${faction}`);
+      }
+    }
+    Object.keys(mission.rewards.rep ?? {}).forEach(getNPCData);
     let grossCredits = 0;
     if (mission.type === 'passenger') {
       grossCredits = this.calculatePassengerPayment(mission);

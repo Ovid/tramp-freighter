@@ -4,6 +4,7 @@ import {
   SHIP_CONFIG,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+import { getNPCData } from '@game/data/npc-data.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
@@ -158,6 +159,8 @@ export class QuestManager extends BaseManager {
     }
 
     if (stageDef.rewards) {
+      // Throws on an unknown NPC before any reward is paid
+      Object.keys(stageDef.rewards.rep ?? {}).forEach(getNPCData);
       this._applyRewards(stageDef.rewards);
     }
 

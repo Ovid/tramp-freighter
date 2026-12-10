@@ -42,61 +42,18 @@ export function NarrativeEventPanel({ event, onClose }) {
   const handleChoice = useCallback(
     /** @param {import('@game/state/game-state').NarrativeChoice} choice */
     (choice) => {
-      // Checked before any mutation: the panel stays open after a throw, so
-      // each further click would re-apply the choice's effects.
-      // Generated chains carry the next step inline; authored chains name it.
-      const authored =
-        !choice.nextEvent && choice.next
-          ? game.getEventById(choice.next)
-          : null;
-      if (authored && authored.category !== 'narrative') {
-        throw new Error(
-          `Narrative chain to ${choice.next}, which is not a narrative event`
-        );
+      const { salvageMessages, favorRefusal, nextEvent } =
+        game.resolveNarrativeChoice(currentEvent, choice);
+      if (notificationCtx) {
+        salvageMessages.forEach((msg) => notificationCtx.showInfo(msg));
       }
+      if (favorRefusal) notificationCtx?.showError(favorRefusal);
 
-      // Apply effects if any
-      if (choice.effects) {
-        const hasEffects =
-          (choice.effects.costs &&
-            Object.keys(choice.effects.costs).length > 0) ||
-          (choice.effects.rewards &&
-            Object.keys(choice.effects.rewards).length > 0);
-
-        if (hasEffects) {
-          const result = game.applyEncounterOutcome(choice.effects);
-          if (result.salvageMessages.length > 0 && notificationCtx) {
-            result.salvageMessages.forEach((msg) =>
-              notificationCtx.showInfo(msg)
-            );
-          }
-          if (result.favorRefusal) {
-            notificationCtx?.showError(result.favorRefusal);
-          }
-        }
-      }
-
-      // Apply flags from choice if specified
-      if (choice.flags) {
-        choice.flags.forEach((flag) => game.setNarrativeFlag(flag));
-      }
-
-      // Mark event as fired and set cooldown
-      game.markEventFired(currentEvent.id);
-      if (currentEvent.cooldown) {
-        game.setEventCooldown(currentEvent.id, currentEvent.cooldown);
-      }
-
-      // Persist narrative event state (fired, cooldowns, flags)
-      game.markDirty();
-
-      const nextEvent = choice.nextEvent ?? authored;
       if (nextEvent) {
         setCurrentEvent(nextEvent);
         return;
       }
 
-      // No chain — close the panel
       onClose();
     },
     [game, currentEvent, onClose, notificationCtx]

@@ -2215,6 +2215,55 @@ export class GameCoordinator {
     return this.eventEngineManager.setFlag(flagName);
   }
 
+  /**
+   * Applies a narrative choice: its effects and flags, then marks `event`
+   * fired and starts its cooldown. Returns the notices to show and the step
+   * to chain to, or null to close.
+   * Throws, before changing anything, if the choice chains by id to an event
+   * that is not narrative.
+   *
+   * @param {import('@game/state/game-state').NarrativeStep} event
+   * @param {import('@game/state/game-state').NarrativeChoice} choice
+   * @returns {{ salvageMessages: string[], favorRefusal: string|null, nextEvent: import('@game/state/game-state').NarrativeStep|null }}
+   */
+  resolveNarrativeChoice(event, choice) {
+    // Generated chains carry the next step inline; authored chains name it.
+    const authored =
+      !choice.nextEvent && choice.next ? this.getEventById(choice.next) : null;
+    if (authored && authored.category !== 'narrative') {
+      throw new Error(
+        `Narrative chain to ${choice.next}, which is not a narrative event`
+      );
+    }
+
+    let salvageMessages = /** @type {string[]} */ ([]);
+    let favorRefusal = null;
+    const { costs, rewards } = choice.effects ?? {};
+    if (
+      (costs && Object.keys(costs).length > 0) ||
+      (rewards && Object.keys(rewards).length > 0)
+    ) {
+      const outcome = this.applyEncounterOutcome(
+        /** @type {import('@game/state/game-state').EncounterOutcome} */ (
+          choice.effects
+        )
+      );
+      salvageMessages = outcome.salvageMessages;
+      favorRefusal = outcome.favorRefusal ?? null;
+    }
+
+    for (const flag of choice.flags ?? []) this.setNarrativeFlag(flag);
+    this.markEventFired(event.id);
+    if (event.cooldown) this.setEventCooldown(event.id, event.cooldown);
+    this.markDirty();
+
+    return {
+      salvageMessages,
+      favorRefusal,
+      nextEvent: choice.nextEvent ?? authored,
+    };
+  }
+
   getNarrativeFlags() {
     return readOnlyView(this.eventEngineManager.getFlags());
   }

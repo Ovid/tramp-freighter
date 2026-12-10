@@ -324,6 +324,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/quest-manager.js:113-116`
   - `managers/mission.js:192-245`
 - **Found by:** Coupling & Dependencies, Integration & Data
+- **Status:** Fixed
+- **Status reason:** `GameCoordinator.resolveNarrativeChoice` checks the chain target, then applies effects, flags, fired, cooldown and `markDirty`, and returns the notices and next step; the panel only shows them. `completeMission` checks reward faction and NPC names before the splice, and `claimStageRewards` checks reward NPC ids before paying, so a stale save's bad names throw with nothing changed. `_completeSale` is unchanged: nothing after its payment can throw, so the reorder would guard nothing (rethink, `paad/logs/rethink.md`, 2026-12-10 F-6). Load-time validation of those names and `OutcomeManager.apply`'s own ordering are in `docs/backlog.md`.
+- **Status date:** 2026-12-10 22:01 UTC
+- **Status commit:** pending
 
 ### [F-7] Persistence and handler order depend on implicit sequencing
 - **Category:** 27 Temporal coupling
@@ -681,7 +685,7 @@ Statuses count this report's findings only; routed findings are in the security 
 
 ## Hotspots
 
-1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6). Update: F-1 and F-4 are fixed; encounter state and routing no longer live in the hook. The narrative-choice commit in `NarrativeEventPanel.jsx` (F-6) remains.
+1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6). Update: F-1 and F-4 are fixed; encounter state and routing no longer live in the hook. The narrative-choice commit (F-6) moved into `GameCoordinator.resolveNarrativeChoice`.
 2. `src/game/state/game-coordinator.js`: the strong core (S-2, S-3, S-7) and the place where wiring order, binding and leftover domain logic gather (F-7, F-8, F-13, F-21, F-23).
 3. `src/game/state/state-validators.js` and the save path: well structured and well tested (S-3, S-4), but it gives little information when it rejects or repairs a save (F-3, F-10).
 
