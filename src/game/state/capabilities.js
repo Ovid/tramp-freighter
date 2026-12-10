@@ -187,9 +187,9 @@
  * @property {function(): number|undefined} getDebt
  *   Returns: state.player.debt
  * @property {() => Record<string, boolean>|undefined} getNarrativeFlags
+ *   Returns: state.world.narrativeEvents.flags
  * @property {function(): boolean} isVictory
  *   Returns: whether the Pavonis Run has been won (state.meta.victory)
- *   Returns: state.world.narrativeEvents.flags
  *
  * @property {function(number): void} updateCredits
  *   Sets player credits to exact value
