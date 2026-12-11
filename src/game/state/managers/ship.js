@@ -193,11 +193,7 @@ export class ShipManager extends BaseManager {
     }
 
     ship.upgrades.push(upgradeId);
-
-    this.applyCapabilities();
-
-    this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
-    this.capabilities.markDirty();
+    this.commitUpgradeChange();
 
     return { success: true, reason: '' };
   }
@@ -218,13 +214,22 @@ export class ShipManager extends BaseManager {
     }
 
     ship.upgrades.splice(index, 1);
-
-    this.applyCapabilities();
-
-    this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
-    this.capabilities.markDirty();
+    this.commitUpgradeChange();
 
     return { success: true, reason: '' };
+  }
+
+  /**
+   * Re-derives the ship's capabilities, emits UPGRADES_CHANGED and schedules
+   * a save. Call after every change to the installed upgrades.
+   *
+   * @private
+   */
+  commitUpgradeChange() {
+    const ship = this.capabilities.getOwnState();
+    this.applyCapabilities();
+    this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
+    this.capabilities.markDirty();
   }
 
   /**
@@ -396,16 +401,8 @@ export class ShipManager extends BaseManager {
       this.capabilities.getCredits() - upgrade.cost
     );
 
-    // Add upgrade to ship
     ship.upgrades.push(upgradeId);
-
-    this.applyCapabilities();
-
-    // Emit upgrade change event
-    this.capabilities.emit(EVENT_NAMES.UPGRADES_CHANGED, [...ship.upgrades]);
-
-    // Persist immediately - upgrade purchases modify credits and ship state
-    this.capabilities.markDirty();
+    this.commitUpgradeChange();
 
     return { success: true, reason: '' };
   }
