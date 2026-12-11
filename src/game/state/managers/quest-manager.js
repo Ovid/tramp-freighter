@@ -105,6 +105,8 @@ export class QuestManager extends BaseManager {
     if (!this.questDefinitions[questId]) return null;
     const quests = this.capabilities.getOwnState();
     if (!quests[questId]) {
+      // No markDirty: registerQuest creates every missing record as a game
+      // starts or loads, and a stage-0 record holds no progress to save
       quests[questId] = createDefaultQuestState();
     }
     return quests[questId];
