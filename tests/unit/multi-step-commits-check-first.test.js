@@ -53,7 +53,7 @@ describe('multi-step actions check before writing', () => {
     game.state.quests.stale_quest.stage = 1;
     const credits = game.getState().player.credits;
 
-    expect(() => game.claimStageRewards('stale_quest')).toThrow();
+    expect(() => game.claimStageRewards('stale_quest')).toThrow(/nobody_here/);
 
     expect(game.getState().player.credits).toBe(credits);
     expect(game.hasClaimedStageRewards('stale_quest')).toBe(false);
