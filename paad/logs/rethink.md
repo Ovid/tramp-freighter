@@ -1100,3 +1100,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before arguing that a throw "leaves something stuck", list every removal path and what each removes before the throwing call; batch paths often remove first.
 - Before saying a throw is unguarded, trace up to the UI handler; this codebase catches some actions there (SystemPanel's jump) and relies on the window error reporter for the rest.
 - For a throw inside a multi-step action (a jump, a tick), list the steps after it; the half-done action is usually the real cost.
+
+## 2026-12-11: F-22, useAnimationLock (facade read methods and a thin hook, or an event-driven lock)
+
+**Verdict:** Lucky, plus Wrong reason against option 2. Option 1 (`GameCoordinator.isInputLocked()` / `isAnimating()`, the hook reading through them at call time, QuickAccessButtons' try/catch removed, polling kept) holds. Unchecked but true: the hook returns a new object each render, so QuickAccessButtons' effect re-runs on every render, and the frozen "re-enable buttons when animation completes" case passes only because of that (it asserts synchronously after `rerender`); memoizing the hook would break it. The throw messages are asserted nowhere, and the "inputLockManager missing" throw is unreachable in production (JumpAnimationSystem always creates one; StarMapCanvas is the only non-null `setAnimationSystem` caller), but some test mocks lack `inputLockManager`, so the facade read must tolerate it. Option 2's "needs an engine emit path" was false: lock and unlock happen only inside `playJumpAnimation`, which only `executeJump` awaits, so the coordinator could emit around the await (in a `finally`; reduced motion never locks). Option 2 still falls: three frozen cases flip mock lock flags without any event. No existing event marks the lock's release; `JUMP_ANIMATION_NEAR_END` fires before the zoom-out. StarMapCanvas also reads `inputLockManager`, but on its own scene.
+
+**Guidance for future sessions:**
+
+- Before claiming an option needs engine changes, find who awaits the engine call; a caller that awaits the whole window can emit around it.
+- Before changing a hook's return identity (memoizing it), check which effects list it as a dependency and which tests rely on the re-run.
+- When a facade read replaces a hook's direct reach, check the test mocks' shapes, not only the production class.

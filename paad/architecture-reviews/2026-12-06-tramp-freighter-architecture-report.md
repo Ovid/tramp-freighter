@@ -576,6 +576,9 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - QuickAccessButtons catches that throw as "not locked" and polls with `setInterval`.
 - **Evidence:** `src/hooks/useAnimationLock.js:21-52`; `src/features/hud/QuickAccessButtons.jsx:44-74`; `game-coordinator.js:118-120`.
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `GameCoordinator.isInputLocked()` and `isAnimating()` answer from the attached animation system, and false when none is attached. `useAnimationLock` calls them when asked instead of keeping the system it saw at render, so a star map that mounts or unmounts after the HUD rendered is now seen at the next poll. The hook never throws, so QuickAccessButtons lost its catch-all. Polling stays: rethink (`paad/logs/rethink.md`, 2026-12-11 F-22) found no event marking the lock's release, and three safety-net cases end the lock without an event. The hook still returns a new object each render on purpose, because QuickAccessButtons' effect depends on that to re-check the lock on every render.
+- **Status date:** 2026-12-11 17:21 UTC
 
 ### [F-23] Steering text has drifted from the code
 - **Category:** 13 Inconsistent boundaries (steering contradiction; also 24)
@@ -604,7 +607,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/components/ErrorBoundary.jsx:76-88` "`backgroundColor: '#1a1a1a'`"; `src/main.jsx:75-91`
 - **Found by:** Error Handling & Observability
 - **Status:** Partially fixed
-- **Status reason:** The `App.jsx` catch-all went with F-16. The `QuickAccessButtons` catch-all, the mixed logging and the inline error-screen styles remain.
+- **Status reason:** The `App.jsx` catch-all went with F-16, and the `QuickAccessButtons` catch-all with F-22. The mixed logging and the inline error-screen styles remain.
 - **Status date:** 2026-12-07 10:42 UTC
 - **Status commit:** 574719c0
 

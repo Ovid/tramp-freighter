@@ -652,6 +652,25 @@ export class GameCoordinator {
     this.animationSystem = animationSystem;
   }
 
+  /**
+   * Whether a jump animation holds the player's input. False while no star
+   * map is mounted, since nothing can animate then.
+   *
+   * @returns {boolean}
+   */
+  isInputLocked() {
+    return this.animationSystem?.inputLockManager?.isInputLocked() ?? false;
+  }
+
+  /**
+   * Whether a jump animation is playing. False while no star map is mounted.
+   *
+   * @returns {boolean}
+   */
+  isAnimating() {
+    return this.animationSystem?.isAnimating ?? false;
+  }
+
   // ========================================================================
   // SHIP CONFIGURATION
   // ========================================================================

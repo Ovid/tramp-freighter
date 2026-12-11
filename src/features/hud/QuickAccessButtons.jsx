@@ -45,17 +45,10 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   // Poll animation lock state after location changes
   // Location changes before animation completes, so we need to poll until animation finishes
   useEffect(() => {
-    // Check animation state immediately
     const checkAnimationState = () => {
-      try {
-        const locked = animationLock.isLocked();
-        setIsAnimationRunning(locked);
-        return locked;
-      } catch (_error) {
-        // Animation system not initialized yet - treat as not locked
-        setIsAnimationRunning(false);
-        return false;
-      }
+      const locked = animationLock.isLocked();
+      setIsAnimationRunning(locked);
+      return locked;
     };
 
     // Check immediately
