@@ -1090,3 +1090,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before arguing for an ordering fix, name the call after the first write that can throw. If there is none, say the reorder is hygiene.
 - "Malformed content" includes saved data: check what the save validator verifies about ids inside saved records, not just the shipped data files.
 - A snapshot-and-restore transaction must re-emit state events; check what subscribers do on those events (triggers, toasts) before proposing it.
+
+## 2026-12-11: OOSS1, failMission with a bad penalty name (skip the name and warn, or check first and throw)
+
+**Verdict:** Wrong reason, plus Lucky. Option A (failMission skips a penalty whose NPC or faction name is unknown, warns in dev mode, and finishes the failure) holds, but two claims made for it were wrong. "A job with a bad name stays stuck" is false on the deadline path: every active job has a deadlineDay (acceptMission requires one; load rejects active jobs without one), and checkMissionDeadlines takes expired jobs off `active` before failing them, so under option B they vanish silently rather than stick. They stay stuck only for abandon, cargo-loss and kidnap, which remove nothing before calling failMission. "Nothing catches the throw" is false: SystemPanel's jump handler catches and toasts, and other paths reach the window error reporter. The conclusion survives on a stronger premise nobody checked: a throw inside the jump's time tick leaves fuel spent and the day advanced with the player not arrived, no ship wear, and no debt tick. Unchecked but true: modifyRep and modifyFactionRep both throw; nothing at load validates names in saved missions' penalties or rewards; generated jobs only use valid faction names, so bad names come from a stale or edited save (including saved board entries).
+
+**Guidance for future sessions:**
+
+- Before arguing that a throw "leaves something stuck", list every removal path and what each removes before the throwing call; batch paths often remove first.
+- Before saying a throw is unguarded, trace up to the UI handler; this codebase catches some actions there (SystemPanel's jump) and relies on the window error reporter for the rest.
+- For a throw inside a multi-step action (a jump, a tick), list the steps after it; the half-done action is usually the real cost.
