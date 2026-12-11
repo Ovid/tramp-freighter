@@ -266,12 +266,22 @@ export function determineInspectionSeverity(gameState) {
 }
 
 /**
+ * Returns whether `faction` is one of FACTION_CONFIG.FACTIONS.
+ *
+ * @param {string} faction
+ * @returns {boolean}
+ */
+export function isFaction(faction) {
+  return FACTION_CONFIG.FACTIONS.includes(faction);
+}
+
+/**
  * Throws if `faction` is not one of FACTION_CONFIG.FACTIONS.
  *
  * @param {string} faction
  */
 export function assertFaction(faction) {
-  if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
+  if (!isFaction(faction)) {
     throw new Error(
       `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
     );
