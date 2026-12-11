@@ -930,9 +930,12 @@ export class GameCoordinator {
    */
   reportUnexpectedError() {
     const at = now();
+    const elapsed = at - this.lastUnexpectedErrorAt;
+    // A negative gap means the wall clock stepped back; ending the cooldown
+    // there beats silencing the notice until the clock catches up
     if (
-      at - this.lastUnexpectedErrorAt <
-      UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
+      elapsed >= 0 &&
+      elapsed < UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
     ) {
       return;
     }

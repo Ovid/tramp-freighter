@@ -33,6 +33,19 @@ describe('unexpected error notice', () => {
     expect(notices).toHaveBeenCalledTimes(2);
   });
 
+  it('is raised again after the system clock steps backwards', () => {
+    const start = new Date('2026-06-01T12:00:00Z').getTime();
+    vi.setSystemTime(start);
+    game.reportUnexpectedError();
+
+    vi.setSystemTime(
+      start - UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS * 10
+    );
+    game.reportUnexpectedError();
+
+    expect(notices).toHaveBeenCalledTimes(2);
+  });
+
   it('is raised when an event subscriber throws, and the others still run', () => {
     const after = vi.fn();
     game.subscribe(EVENT_NAMES.CREDITS_CHANGED, () => {
