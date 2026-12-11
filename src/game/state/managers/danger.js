@@ -1,16 +1,16 @@
 import {
-  ALPHA_CENTAURI_SYSTEM_ID,
   DANGER_CONFIG,
   EVENT_NAMES,
   FACTION_CONFIG,
   KARMA_CONFIG,
-  MISSION_CARGO_TYPES,
   PIRATE_PHASE_CHOICES,
-  RESTRICTED_GOODS_CONFIG,
-  SOL_SYSTEM_ID,
 } from '@game/constants.js';
 import {
+  assertFaction,
   escalateEncounter,
+  isCoreSystem,
+  isIllegalMissionCargo,
+  isRestrictedStack,
   pirateCargoValue,
   standingChange,
 } from '@game/utils/danger-utils.js';
@@ -221,7 +221,7 @@ export class DangerManager extends BaseManager {
 
     let probability = ZONES[zone].inspectionChance;
 
-    if (systemId === SOL_SYSTEM_ID || systemId === ALPHA_CENTAURI_SYSTEM_ID) {
+    if (isCoreSystem(systemId)) {
       probability *= CORE_SYSTEMS_INSPECTION_MULTIPLIER;
     }
 
@@ -251,27 +251,7 @@ export class DangerManager extends BaseManager {
    * @returns {boolean} True if illegal mission cargo is present
    */
   hasIllegalMissionCargo(cargo = this.capabilities.getShipCargo()) {
-    return cargo.some(
-      (item) =>
-        item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good)
-    );
-  }
-
-  /**
-   * Build the combined list of restricted goods for a given zone and system.
-   *
-   * @param {import('@game/state/game-state').DangerZone} zone
-   * @param {number} [systemId] - Optional system ID for core system checks
-   * @returns {string[]} Combined list of restricted good names
-   */
-  _buildRestrictedList(zone, systemId) {
-    const zoneRestrictions =
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS[zone] || [];
-    const coreRestrictions =
-      systemId === SOL_SYSTEM_ID || systemId === ALPHA_CENTAURI_SYSTEM_ID
-        ? RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED
-        : [];
-    return [...zoneRestrictions, ...coreRestrictions];
+    return cargo.some(isIllegalMissionCargo);
   }
 
   /**
@@ -283,14 +263,8 @@ export class DangerManager extends BaseManager {
    * @returns {number} Number of restricted goods in cargo
    */
   countRestrictedGoods(cargo, zone, systemId) {
-    const allRestricted = this._buildRestrictedList(zone, systemId);
-
-    return cargo.filter((item) => {
-      if (item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good))
-        return true;
-
-      return allRestricted.includes(item.good);
-    }).length;
+    return cargo.filter((item) => isRestrictedStack(item, zone, systemId))
+      .length;
   }
 
   /**
@@ -305,13 +279,9 @@ export class DangerManager extends BaseManager {
     const systemId = this.capabilities.getCurrentSystem();
     const zone = this.getDangerZone(systemId);
     const cargo = this.capabilities.getShipCargo();
-    const allRestricted = this._buildRestrictedList(zone, systemId);
-    const newCargo = cargo.filter((item) => {
-      if (item.missionId && MISSION_CARGO_TYPES.illegal.includes(item.good))
-        return false;
-      return !allRestricted.includes(item.good);
-    });
-    this.capabilities.updateCargo(newCargo);
+    this.capabilities.updateCargo(
+      cargo.filter((item) => !isRestrictedStack(item, zone, systemId))
+    );
   }
 
   /**
@@ -339,11 +309,7 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   getFactionRep(faction) {
-    if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
-      throw new Error(
-        `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
-      );
-    }
+    assertFaction(faction);
 
     return this.capabilities.getOwnState().factions[faction];
   }
@@ -356,11 +322,7 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   setFactionRep(faction, value) {
-    if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
-      throw new Error(
-        `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
-      );
-    }
+    assertFaction(faction);
 
     const newRep = Math.max(
       FACTION_CONFIG.MIN,
@@ -386,11 +348,7 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   modifyFactionRep(faction, amount, reason) {
-    if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
-      throw new Error(
-        `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
-      );
-    }
+    assertFaction(faction);
 
     const currentRep = this.capabilities.getOwnState().factions[faction];
     const applied = standingChange(currentRep, amount, FACTION_CONFIG);

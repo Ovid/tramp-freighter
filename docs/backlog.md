@@ -1239,3 +1239,58 @@ Possible fix: retitle it as a QuestManager guard test, or delete it in favour
 of `tests/unit/dock-trigger-sequence.test.js`.
 
 Found during the F-7 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Two log-only catches never reach the player notice
+
+A choice condition that throws is logged and its choice hidden
+(`src/game/game-dialogue.js`, the catch in the choice filter), and a throw in
+the jump animation is logged and cleaned up (`src/game/engine/game-animation.js`,
+the catch after the animation runs). Neither raises the "Something went wrong"
+notice, so the player sees a missing choice or a skipped animation with no
+explanation. F-9 routed bus subscriber and trigger-check faults to
+`GameCoordinator.reportUnexpectedError`; these two were outside its scope.
+
+Possible fix: call `reportUnexpectedError` from both catches (game-dialogue
+already receives the coordinator; the animation system would need it passed
+in).
+
+Found during the F-9 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Illegal mission cargo has two sources of truth
+
+Missions store `missionCargo.isIllegal` when generated
+(`src/game/mission-generator.js`), and `ActiveMissions.jsx` and
+`MissionBoardPanel.jsx` read it. Customs, rumors and confiscation test the
+stack's good against `MISSION_CARGO_TYPES.illegal` instead
+(`isIllegalMissionCargo` in `src/game/utils/danger-utils.js`). They agree today
+because the generator draws illegal cargo from exactly that list.
+
+Possible fix: derive the HUD's flag from the good type, or drop the stored flag.
+
+Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## determineInspectionSeverity calls any cargo restricted
+
+`determineInspectionSeverity` in `src/game/utils/danger-utils.js` sets
+`hasRestrictedGoods = gameState.ship.cargo.length > 0`, so a hold of grain
+counts as restricted goods when choosing inspection severity.
+
+Possible fix: use `isRestrictedStack` with the system's zone, or rename the
+variable if any-cargo is the intended rule.
+
+Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## Saved missions' reward names are not validated, and outcome application is not atomic
+
+Structure validation checks `player.factions` values but not the faction or NPC
+names inside saved missions' `rewards`, so a stale or edited save reaches
+`completeMission` with names `modifyFactionRep`/`modifyRep` reject. F-6 made
+`completeMission` check them before its first write; load still accepts them.
+Separately, `OutcomeManager.apply` runs its steps in order and can throw part
+way (unknown faction, fuel above capacity, a Cole favor without a deadline),
+which only bad content reaches today.
+
+Possible fix: validate reward names in `findStructureProblem`; check an
+outcome's names and bounds before `apply` writes.
+
+Found during the F-6 architecture fix (2026-12-06 report) on 2026-12-10.

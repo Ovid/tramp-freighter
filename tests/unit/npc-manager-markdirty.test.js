@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { REPUTATION_BOUNDS, EVENT_NAMES } from '../../src/game/constants.js';
 
 const TEST_NPC_ID = 'chen_barnards';
@@ -12,6 +12,7 @@ describe('NPCManager markDirty contract', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     gsm = createTestGame();
+    placeAtNPC(gsm, TEST_NPC_ID);
   });
 
   afterEach(() => {
@@ -37,31 +38,31 @@ describe('NPCManager markDirty contract', () => {
     expect(received.length).toBe(1);
   });
 
-  it('getTip calls markDirty when tip is returned', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+  it('takeTip calls markDirty when tip is returned', () => {
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.WARM_MIN;
     npcState.lastTipDay = null;
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    const result = gsm.npcManager.getTip(TEST_NPC_ID);
+    const result = gsm.npcManager.takeTip(TEST_NPC_ID);
 
     if (result !== null) {
       expect(spy).toHaveBeenCalled();
     }
   });
 
-  it('getTip does not call markDirty when tip is unavailable', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+  it('takeTip does not call markDirty when tip is unavailable', () => {
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = 0; // Too low for tips
 
     const spy = vi.spyOn(gsm, 'markDirty');
-    gsm.npcManager.getTip(TEST_NPC_ID);
+    gsm.npcManager.takeTip(TEST_NPC_ID);
 
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('requestLoan calls markDirty on success', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.lastFavorDay = null;
     gsm.state.player.credits = 100;
@@ -76,7 +77,7 @@ describe('NPCManager markDirty contract', () => {
 
   // Tier badges re-render only on NPCS_CHANGED, and a loan raises rep
   it('requestLoan emits NPCS_CHANGED with the new rep', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.lastFavorDay = null;
     gsm.state.player.credits = 100;
@@ -91,7 +92,7 @@ describe('NPCManager markDirty contract', () => {
   });
 
   it('repayLoan calls markDirty on success', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 5000;
     npcState.loanDay = 1;
@@ -105,7 +106,7 @@ describe('NPCManager markDirty contract', () => {
   });
 
   it('checkLoanDefaults calls markDirty when defaults are processed', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 0;
@@ -119,7 +120,7 @@ describe('NPCManager markDirty contract', () => {
 
   // A default drops the NPC a tier, which can remove free repair eligibility
   it('checkLoanDefaults emits NPCS_CHANGED when a penalty is applied', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.loanAmount = 500;
     npcState.loanDay = 0;
@@ -142,7 +143,7 @@ describe('NPCManager markDirty contract', () => {
   });
 
   it('storeCargo calls markDirty on success', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
     npcState.lastFavorDay = null;
     gsm.state.ship.cargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
@@ -157,7 +158,7 @@ describe('NPCManager markDirty contract', () => {
   });
 
   it('retrieveCargo calls markDirty when cargo is retrieved', () => {
-    const npcState = gsm.npcManager.getNPCState(TEST_NPC_ID);
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
     npcState.storedCargo = [{ good: 'grain', qty: 3, buyPrice: 10 }];
     gsm.state.ship.cargo = [];
 

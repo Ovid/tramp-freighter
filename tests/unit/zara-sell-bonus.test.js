@@ -15,7 +15,7 @@ describe("Zara's import bonus", () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     game = createRealGame({ seed: 'zara' });
     game.state.player.debt = 0; // no withholding
-    game.npcManager.getNPCState('osman_luyten').rep = 30; // Friendly
+    game.npcManager.ensureNPCState('osman_luyten').rep = 30; // Friendly
     game.updateLocation(LUYTENS_STAR);
     price = game.getCurrentSystemPrices().tritium;
     // Cheap goods round the bonus away, so this test needs a dear one

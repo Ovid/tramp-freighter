@@ -48,12 +48,12 @@ describe('Tip Pool Membership Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state for successful tip
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = 50; // High enough reputation (Warm tier)
           npcState.lastTipDay = null; // No previous tip
 
           // Get tip
-          const tip = testGameCoordinator.getTip(npcId);
+          const tip = testGameCoordinator.takeTip(npcId);
 
           // Verify tip was returned and is from the correct pool
           expect(tip).toBeTruthy();
@@ -80,7 +80,7 @@ describe('Tip Pool Membership Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state with high reputation (other conditions met)
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = 50; // High enough reputation
           npcState.lastTipDay = null; // No cooldown
 
@@ -89,8 +89,8 @@ describe('Tip Pool Membership Property Tests', () => {
           expect(availability.available).toBe(false);
           expect(availability.reason).toContain('no tips available');
 
-          // Verify getTip returns null
-          const tip = testGameCoordinator.getTip(npcId);
+          // Verify takeTip returns null
+          const tip = testGameCoordinator.takeTip(npcId);
           expect(tip).toBeNull();
         }
       }),
@@ -112,7 +112,7 @@ describe('Tip Pool Membership Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state with high reputation (other conditions met)
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = 50; // High enough reputation
           npcState.lastTipDay = null; // No cooldown
 
@@ -121,8 +121,8 @@ describe('Tip Pool Membership Property Tests', () => {
           expect(availability.available).toBe(false);
           expect(availability.reason).toContain('no tips available');
 
-          // Verify getTip returns null
-          const tip = testGameCoordinator.getTip(npcId);
+          // Verify takeTip returns null
+          const tip = testGameCoordinator.takeTip(npcId);
           expect(tip).toBeNull();
         }
       }),
@@ -144,17 +144,17 @@ describe('Tip Pool Membership Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state for successful tips
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = 50; // High enough reputation
           npcState.lastTipDay = null; // No previous tip
 
-          const tip1 = testGameCoordinator.getTip(npcId);
+          const tip1 = testGameCoordinator.takeTip(npcId);
           expect(tip1).toBeTruthy();
           expect(npcData.tips).toContain(tip1);
 
           // Reset cooldown and get another tip on the same day
           npcState.lastTipDay = null;
-          const tip2 = testGameCoordinator.getTip(npcId);
+          const tip2 = testGameCoordinator.takeTip(npcId);
           expect(tip2).toBeTruthy();
           expect(npcData.tips).toContain(tip2);
 

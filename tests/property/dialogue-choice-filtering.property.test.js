@@ -28,7 +28,7 @@ describe('Dialogue Choice Filtering Properties', () => {
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
         // Set up NPC state with specific reputation
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Get dialogue tree for this NPC
@@ -108,7 +108,7 @@ describe('Dialogue Choice Filtering Properties', () => {
       fc.assert(
         fc.property(fc.integer({ min: -100, max: 100 }), (reputation) => {
           // Set up NPC state with specific reputation
-          const npcState = game.npcManager.getNPCState(mockNPCId);
+          const npcState = game.npcManager.ensureNPCState(mockNPCId);
           npcState.rep = reputation;
 
           // Show dialogue and get filtered choices
@@ -150,7 +150,7 @@ describe('Dialogue Choice Filtering Properties', () => {
     fc.assert(
       fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
         // Set up NPC state with specific reputation
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = reputation;
 
         // Get dialogue tree for this NPC

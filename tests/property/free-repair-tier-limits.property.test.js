@@ -5,7 +5,7 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
 } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 describe('Free Repair Tier Limits Property Tests', () => {
   let game;
@@ -44,9 +44,10 @@ describe('Free Repair Tier Limits Property Tests', () => {
         (npcId, reputation, currentDay, lastFreeRepairDay) => {
           // Set up game state
           game.state.player.daysElapsed = currentDay;
+          placeAtNPC(game, npcId);
 
           // Initialize NPC state with specific reputation
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
           npcState.lastFreeRepairDay = lastFreeRepairDay;
 

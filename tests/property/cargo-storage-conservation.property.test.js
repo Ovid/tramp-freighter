@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fc from 'fast-check';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
@@ -78,7 +78,8 @@ describe('Cargo Storage Conservation Property Tests', () => {
         fc.array(arbOp, { minLength: 8, maxLength: 16 }),
         (hold, ops) => {
           const game = createTestGame();
-          const npcState = game.npcManager.getNPCState(NPC_ID);
+          placeAtNPC(game, NPC_ID);
+          const npcState = game.npcManager.ensureNPCState(NPC_ID);
           npcState.rep = REPUTATION_BOUNDS.FRIENDLY_MIN;
           npcState.storedCargo = [];
           game.updateCargo(hold.map((s) => ({ ...s })));

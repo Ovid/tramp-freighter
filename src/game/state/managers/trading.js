@@ -1,11 +1,8 @@
 import {
-  ALPHA_CENTAURI_SYSTEM_ID,
   ECONOMY_CONFIG,
   EVENT_NAMES,
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
-  RESTRICTED_GOODS_CONFIG,
-  SOL_SYSTEM_ID,
 } from '@game/constants.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { TradingSystem } from '@game/game-trading.js';
@@ -14,7 +11,7 @@ import {
   fenceMultiplier,
 } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
-import { standingChange } from '@game/utils/danger-utils.js';
+import { isRestrictedGood, standingChange } from '@game/utils/danger-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -647,20 +644,10 @@ export class TradingManager extends BaseManager {
    * @returns {boolean} True if the good is restricted in this system
    */
   isGoodRestricted(goodType, systemId) {
-    // Get the danger zone for this system
-    const dangerZone = this.capabilities.getDangerZone(systemId);
-
-    // Check zone-based restrictions
-    const zoneRestricted =
-      RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS[dangerZone]?.includes(
-        goodType
-      ) || false;
-
-    // Check core system restrictions (Sol, Alpha Centauri)
-    const coreSystemRestricted =
-      (systemId === SOL_SYSTEM_ID || systemId === ALPHA_CENTAURI_SYSTEM_ID) &&
-      RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(goodType);
-
-    return zoneRestricted || coreSystemRestricted;
+    return isRestrictedGood(
+      goodType,
+      this.capabilities.getDangerZone(systemId),
+      systemId
+    );
   }
 }

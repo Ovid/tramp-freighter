@@ -56,7 +56,7 @@ function createMockGame() {
     validateRefuel: vi.fn(),
     getFuelPrice: vi.fn(),
     canGetFreeRepair: vi.fn(),
-    getFreeRepair: vi.fn(),
+    applyFreeRepair: vi.fn(),
     getBestServiceDiscount: vi.fn(),
     purchaseIntelligence: vi.fn(),
     acceptMission: vi.fn(),
@@ -342,9 +342,9 @@ describe('Domain Action Hooks', () => {
 
   describe('useNPCActions', () => {
     const EXPECTED_METHODS = [
+      'applyFreeRepair',
       'canGetFreeRepair',
       'getBestServiceDiscount',
-      'getFreeRepair',
       'getIntelligenceCost',
       'getRumorCost',
       'purchaseIntelligence',
@@ -364,10 +364,10 @@ describe('Domain Action Hooks', () => {
       expect(mockGame.canGetFreeRepair).toHaveBeenCalledWith('npc_01');
     });
 
-    it('delegates getFreeRepair to game', () => {
+    it('delegates applyFreeRepair to game', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
-      result.current.getFreeRepair('npc_01', 25);
-      expect(mockGame.getFreeRepair).toHaveBeenCalledWith('npc_01', 25);
+      result.current.applyFreeRepair('npc_01', 25);
+      expect(mockGame.applyFreeRepair).toHaveBeenCalledWith('npc_01', 25);
     });
 
     it('delegates getBestServiceDiscount to game', () => {
@@ -582,6 +582,7 @@ describe('Domain Action Hooks', () => {
         'acceptMission',
         'advanceQuest',
         'applyEmergencyPatch',
+        'applyFreeRepair',
         'borrowFromCole',
         'buyGood',
         'calculateTradeWithholding',
@@ -607,7 +608,6 @@ describe('Domain Action Hooks', () => {
         'getEpilogueData',
         'getEpilogueStats',
         'getFenceQuote',
-        'getFreeRepair',
         'getFuelPrice',
         'getHiddenCargoCapacity',
         'getHiddenCargoRemaining',

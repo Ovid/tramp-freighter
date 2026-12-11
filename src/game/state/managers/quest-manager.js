@@ -4,6 +4,8 @@ import {
   SHIP_CONFIG,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
+import { getNPCData } from '@game/data/npc-data.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
@@ -63,7 +65,7 @@ export class QuestManager extends BaseManager {
   /** @param {QuestDefinition} questDef */
   registerQuest(questDef) {
     this.questDefinitions[questDef.id] = questDef;
-    this.getQuestState(questDef.id);
+    this.ensureQuestState(questDef.id);
   }
 
   /**
@@ -75,13 +77,36 @@ export class QuestManager extends BaseManager {
   }
 
   /**
+   * Returns the quest's record, or an unstored stage-0 record when it has
+   * none; null for an unregistered quest. Writes nothing.
+   *
+   * The stage-0 record is read-only: a write to it would be lost without a
+   * sound, so it throws instead. Write through ensureQuestState.
+   *
    * @param {string} questId
    * @returns {import('@game/state/game-state').QuestState|null}
    */
   getQuestState(questId) {
     if (!this.questDefinitions[questId]) return null;
+    return (
+      this.capabilities.getOwnState()[questId] ??
+      readOnlyView(createDefaultQuestState())
+    );
+  }
+
+  /**
+   * Returns the quest's stored record, creating a stage-0 one if it has none;
+   * null for an unregistered quest. For callers about to write to it.
+   *
+   * @param {string} questId
+   * @returns {import('@game/state/game-state').QuestState|null}
+   */
+  ensureQuestState(questId) {
+    if (!this.questDefinitions[questId]) return null;
     const quests = this.capabilities.getOwnState();
     if (!quests[questId]) {
+      // No markDirty: registerQuest creates every missing record as a game
+      // starts or loads, and a stage-0 record holds no progress to save
       quests[questId] = createDefaultQuestState();
     }
     return quests[questId];
@@ -90,7 +115,7 @@ export class QuestManager extends BaseManager {
   /** @param {string} questId */
   advanceQuest(questId) {
     const questDef = this.questDefinitions[questId];
-    const questState = this.getQuestState(questId);
+    const questState = this.ensureQuestState(questId);
     if (!questDef || !questState) {
       return { success: false, reason: 'Quest not found' };
     }
@@ -121,7 +146,7 @@ export class QuestManager extends BaseManager {
   /** @param {string} questId */
   claimStageRewards(questId) {
     const questDef = this.questDefinitions[questId];
-    const questState = this.getQuestState(questId);
+    const questState = this.ensureQuestState(questId);
     if (!questDef || !questState) {
       return { success: false, reason: 'Quest not found' };
     }
@@ -141,6 +166,8 @@ export class QuestManager extends BaseManager {
     }
 
     if (stageDef.rewards) {
+      // Throws on an unknown NPC before any reward is paid
+      Object.keys(stageDef.rewards.rep ?? {}).forEach(getNPCData);
       this._applyRewards(stageDef.rewards);
     }
 
@@ -192,7 +219,7 @@ export class QuestManager extends BaseManager {
    * @param {number} value
    */
   updateQuestData(questId, key, value) {
-    const questState = this.getQuestState(questId);
+    const questState = this.ensureQuestState(questId);
     if (!questState) return;
     questState.data[key] = value;
     const quests = this.capabilities.getOwnState();
@@ -347,7 +374,7 @@ export class QuestManager extends BaseManager {
     // Only null for an undefined quest, and tanaka is always defined
     const questState =
       /** @type {import('@game/state/game-state').QuestState} */ (
-        this.getQuestState('tanaka')
+        this.ensureQuestState('tanaka')
       );
     questState.data.lastSupplyDay = this.capabilities.getDaysElapsed();
 
@@ -444,7 +471,7 @@ export class QuestManager extends BaseManager {
 
   onJump() {
     for (const questId of Object.keys(this.questDefinitions)) {
-      const questState = this.getQuestState(questId);
+      const questState = this.ensureQuestState(questId);
       if (!questState || questState.stage === 0) continue;
 
       const stageDef = this.questDefinitions[questId].stages.find(
@@ -464,7 +491,7 @@ export class QuestManager extends BaseManager {
    * @param {() => number} [rngFn] - Replaces the seeded roll in tests
    */
   onDock(systemId, rngFn) {
-    const tanakaState = this.getQuestState('tanaka');
+    const tanakaState = this.ensureQuestState('tanaka');
     if (!tanakaState || tanakaState.stage !== 2) return;
 
     // A DOCKED payload without a system can't match a station anyway

@@ -126,7 +126,7 @@ describe('Loan Default Penalty Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up overdue loan
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = initialReputation;
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           npcState.loanDay = currentDay - 31; // Loan is 31 days overdue
@@ -139,7 +139,7 @@ describe('Loan Default Penalty Property Tests', () => {
 
           // Verify reputation was reduced by one tier
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           const expectedReputation =
             getExpectedReputationAfterTierReduction(initialReputation);
 
@@ -169,7 +169,7 @@ describe('Loan Default Penalty Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up overdue loan
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = initialReputation;
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           npcState.loanDay = currentDay - 31; // Loan is 31 days overdue
@@ -185,7 +185,7 @@ describe('Loan Default Penalty Property Tests', () => {
 
           // Verify loan record is cleared
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           expect(updatedNpcState.loanAmount).toBe(null);
           expect(updatedNpcState.loanDay).toBe(null);
         }
@@ -208,7 +208,7 @@ describe('Loan Default Penalty Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up overdue loan
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = initialReputation;
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           const loanDay = currentDay - 31; // Loan is 31 days overdue
@@ -222,7 +222,7 @@ describe('Loan Default Penalty Property Tests', () => {
 
           // Verify both effects applied together
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           const expectedReputation =
             getExpectedReputationAfterTierReduction(initialReputation);
 
@@ -257,7 +257,7 @@ describe('Loan Default Penalty Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set up loan that is not yet overdue (within 30 days)
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = initialReputation;
           npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
           const loanDay = Math.max(0, currentDay - 30); // Loan is exactly 30 days old (not overdue)
@@ -271,7 +271,7 @@ describe('Loan Default Penalty Property Tests', () => {
 
           // Verify no changes were made
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // Reputation should remain unchanged
           expect(updatedNpcState.rep).toBe(initialNpcReputation);
@@ -301,7 +301,7 @@ describe('Loan Default Penalty Property Tests', () => {
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and ensure no outstanding loan
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = initialReputation;
           npcState.loanAmount = null;
           npcState.loanDay = null;
@@ -314,7 +314,7 @@ describe('Loan Default Penalty Property Tests', () => {
 
           // Verify no changes were made
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // Reputation should remain unchanged
           expect(updatedNpcState.rep).toBe(initialNpcReputation);
@@ -351,7 +351,8 @@ describe('Loan Default Penalty Property Tests', () => {
           // Set up multiple NPCs with overdue loans
           const initialStates = [];
           for (const npcId of uniqueNpcIds) {
-            const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+            const npcState =
+              testGameCoordinator.npcManager.ensureNPCState(npcId);
             const initialReputation = fc.sample(arbInitialReputation(), 1)[0];
             npcState.rep = initialReputation;
             npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
@@ -375,7 +376,7 @@ describe('Loan Default Penalty Property Tests', () => {
             expectedReputation,
           } of initialStates) {
             const updatedNpcState =
-              testGameCoordinator.npcManager.getNPCState(npcId);
+              testGameCoordinator.npcManager.ensureNPCState(npcId);
 
             // Reputation should be reduced by one tier
             // Only check "less than" if the expected reputation is actually different from initial
@@ -404,7 +405,7 @@ describe('Loan Default Penalty Property Tests', () => {
         testGameCoordinator.updateTime(currentDay);
 
         // Test with reputation at minimum bound (hostile tier)
-        const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+        const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
         npcState.rep = REPUTATION_BOUNDS.MIN; // -100
         npcState.loanAmount = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT;
         npcState.loanDay = currentDay - 31; // Loan is 31 days overdue
@@ -414,7 +415,7 @@ describe('Loan Default Penalty Property Tests', () => {
 
         // Verify reputation doesn't go below minimum bound
         const updatedNpcState =
-          testGameCoordinator.npcManager.getNPCState(npcId);
+          testGameCoordinator.npcManager.ensureNPCState(npcId);
         expect(updatedNpcState.rep).toBeGreaterThanOrEqual(
           REPUTATION_BOUNDS.MIN
         );

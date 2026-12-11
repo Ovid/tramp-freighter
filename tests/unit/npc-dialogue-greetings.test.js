@@ -764,21 +764,21 @@ describe('NPC dialogue greetings', () => {
 
   describe('Vasquez context-dependent greeting text', () => {
     it('includes bad karma commentary for Vasquez at warm rep', () => {
-      gsm.npcManager.getNPCState('vasquez_epsilon').rep = 20;
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 20;
       gsm.state.player.karma = -30;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       expect(result.text).toContain('hard edge');
     });
 
     it('includes good karma commentary for Vasquez at warm rep', () => {
-      gsm.npcManager.getNPCState('vasquez_epsilon').rep = 20;
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 20;
       gsm.state.player.karma = 30;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       expect(result.text).toContain('good ones');
     });
 
     it('includes civilian faction appreciation for Vasquez', () => {
-      gsm.npcManager.getNPCState('vasquez_epsilon').rep = 20;
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 20;
       gsm.state.player.factions = {
         civilians: 50,
         traders: 0,
@@ -790,7 +790,7 @@ describe('NPC dialogue greetings', () => {
     });
 
     it('includes loan reminder for Vasquez when loan is active', () => {
-      const npcState = gsm.npcManager.getNPCState('vasquez_epsilon');
+      const npcState = gsm.npcManager.ensureNPCState('vasquez_epsilon');
       npcState.rep = 30;
       npcState.loanAmount = 500;
       npcState.loanDay = gsm.state.player.daysElapsed - 5;
@@ -799,7 +799,7 @@ describe('NPC dialogue greetings', () => {
     });
 
     it('includes due-today loan warning for Vasquez', () => {
-      const npcState = gsm.npcManager.getNPCState('vasquez_epsilon');
+      const npcState = gsm.npcManager.ensureNPCState('vasquez_epsilon');
       npcState.rep = 30;
       npcState.loanAmount = 500;
       npcState.loanDay =
@@ -812,7 +812,7 @@ describe('NPC dialogue greetings', () => {
 
   describe('Vasquez dialogue action callbacks via selectChoice', () => {
     it('loan request choice exists for Vasquez at friendly rep', () => {
-      gsm.npcManager.getNPCState('vasquez_epsilon').rep = 40;
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 40;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       const loanChoice = result.choices.find(
         (c) => c.text && c.text.toLowerCase().includes('loan')
@@ -823,7 +823,7 @@ describe('NPC dialogue greetings', () => {
     });
 
     it('storage choice exists for Vasquez at friendly rep', () => {
-      gsm.npcManager.getNPCState('vasquez_epsilon').rep = 40;
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 40;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       const storageChoice = result.choices.find(
         (c) =>
@@ -851,7 +851,7 @@ describe('NPC dialogue greetings', () => {
     for (const npcId of npcIds) {
       it(`renders greeting for ${npcId} at various rep levels`, () => {
         for (const rep of [0, 10, 20, 30, 50, 70, 90]) {
-          gsm.npcManager.getNPCState(npcId).rep = rep;
+          gsm.npcManager.ensureNPCState(npcId).rep = rep;
           const result = showDialogue(npcId, 'greeting', gsm);
           expect(result.text).toBeDefined();
           expect(result.text.length).toBeGreaterThan(0);

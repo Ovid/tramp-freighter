@@ -38,7 +38,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
     // Set up Marcus Cole (at Sol) with Trusted reputation for free repair
     const marcusId = 'cole_sol';
-    const marcusState = game.npcManager.getNPCState(marcusId);
+    const marcusState = game.npcManager.ensureNPCState(marcusId);
     marcusState.rep = 65; // Trusted tier
     marcusState.lastFreeRepairDay = null; // No previous free repair
   });
@@ -91,7 +91,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
   it('should not display free repair section when no NPCs are available', () => {
     // Set Marcus Cole to Cold reputation (no free repair)
-    const marcusState = game.npcManager.getNPCState('cole_sol');
+    const marcusState = game.npcManager.ensureNPCState('cole_sol');
     marcusState.rep = -20; // Cold tier
 
     renderRepairPanel();
@@ -120,14 +120,14 @@ describe('RepairPanel Free Repair Integration', () => {
     expect(state.ship.hull).toBe(80);
 
     // Marcus Cole's lastFreeRepairDay should be set
-    const marcusState = game.npcManager.getNPCState('cole_sol');
+    const marcusState = game.npcManager.ensureNPCState('cole_sol');
     expect(marcusState.lastFreeRepairDay).toBe(state.player.daysElapsed);
   });
 
   it('shows the engine reason when the free repair is refused', () => {
     renderRepairPanel();
     // The repair gets used elsewhere after the panel rendered its button
-    game.npcManager.getNPCState('cole_sol').lastFreeRepairDay =
+    game.npcManager.ensureNPCState('cole_sol').lastFreeRepairDay =
       game.state.player.daysElapsed;
 
     fireEvent.click(screen.getByText('Get Free Repair'));
@@ -157,7 +157,7 @@ describe('RepairPanel Free Repair Integration', () => {
 
   it('should show higher repair limit for Family tier NPC', () => {
     // Set Marcus Cole to Family reputation
-    const marcusState = game.npcManager.getNPCState('cole_sol');
+    const marcusState = game.npcManager.ensureNPCState('cole_sol');
     marcusState.rep = 95; // Family tier
 
     renderRepairPanel();
@@ -174,7 +174,7 @@ describe('RepairPanel Free Repair Integration', () => {
   it('should not show free repair option when already used today', () => {
     // Set Marcus Cole as having used free repair today
     const state = game.state;
-    const marcusState = game.npcManager.getNPCState('cole_sol');
+    const marcusState = game.npcManager.ensureNPCState('cole_sol');
     marcusState.lastFreeRepairDay = state.player.daysElapsed;
 
     renderRepairPanel();

@@ -23,13 +23,13 @@ describe("Cole's interest discount", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('charges full interest without goodwill', () => {
-    game.npcManager.getNPCState('cole_sol').rep = 0;
+    game.npcManager.ensureNPCState('cole_sol').rep = 0;
     const { interest, rate } = accrue();
     expect(interest).toBe(Math.ceil(1000 * rate));
   });
 
   it('reduces interest by Cole’s tier discount', () => {
-    game.npcManager.getNPCState('cole_sol').rep = 30; // Friendly
+    game.npcManager.ensureNPCState('cole_sol').rep = 30; // Friendly
     const { interest, rate } = accrue();
     expect(interest).toBe(
       Math.ceil(1000 * rate * (1 - NPC_BENEFITS_CONFIG.TIER_DISCOUNTS.friendly))
@@ -37,7 +37,7 @@ describe("Cole's interest discount", () => {
   });
 
   it('reports the discount in getDebtInfo', () => {
-    game.npcManager.getNPCState('cole_sol').rep = 30;
+    game.npcManager.ensureNPCState('cole_sol').rep = 30;
     expect(game.getDebtInfo().interestDiscount).toBe(
       NPC_BENEFITS_CONFIG.TIER_DISCOUNTS.friendly
     );

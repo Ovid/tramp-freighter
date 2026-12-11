@@ -302,6 +302,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - The util's JSDoc says it "Matches the backend logic in DangerManager.countRestrictedGoods()".
   - Partly in `docs/backlog.md:615`.
 - **Found by:** Coupling & Dependencies, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `src/game/utils/danger-utils.js` holds each rule once: `isCoreSystem`, `isIllegalMissionCargo`, `isRestrictedGood`, `isRestrictedStack`, `securityMultiplier` and `hiddenCargoDiscoveryChance`. DangerManager (count, confiscation, illegal-cargo check, core inspection multiplier), TradingManager's fence check, InspectionManager's discovery roll, the inspection and trade panels and RumorAlert call them; `isGoodRestrictedInZone` and `_buildRestrictedList` are gone. Rethink (`paad/logs/rethink.md`, 2026-12-10 F-5) found a fourth core-system copy in `calculateInspectionChance`. Missions' stored `isIllegal` flag and `determineInspectionSeverity`'s any-cargo `hasRestrictedGoods` are in `docs/backlog.md`.
+- **Status date:** 2026-12-10 21:36 UTC
+- **Status commit:** f214c0a7
 
 ### [F-6] Multi-step commits that are not atomic, including one run from a React component
 - **Category:** 26 Poor transactional boundaries (also 25)
@@ -320,6 +324,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/quest-manager.js:113-116`
   - `managers/mission.js:192-245`
 - **Found by:** Coupling & Dependencies, Integration & Data
+- **Status:** Fixed
+- **Status reason:** `GameCoordinator.resolveNarrativeChoice` checks the chain target, then applies effects, flags, fired, cooldown and `markDirty`, and returns the notices and next step; the panel only shows them. `completeMission` checks reward faction and NPC names before the splice, so a stale save's bad names throw with nothing changed. `claimStageRewards` checks reward NPC ids before paying; its names come from the shipped quest definitions, not the save, so only a malformed definition can trip it, and it throws with nothing paid. `_completeSale` is unchanged: nothing after its payment can throw, so the reorder would guard nothing (rethink, `paad/logs/rethink.md`, 2026-12-10 F-6). Load-time validation of those names and `OutcomeManager.apply`'s own ordering are in `docs/backlog.md`.
+- **Status date:** 2026-12-10 22:01 UTC
+- **Status commit:** 7061cc94
 
 ### [F-7] Persistence and handler order depend on implicit sequencing
 - **Category:** 27 Temporal coupling
@@ -367,6 +375,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/encounter-trigger.js:142-149`
   - `managers/quest-manager.js:22-29`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** `GameCoordinator.reportUnexpectedError` raises UNEXPECTED_ERROR at most once per cooldown. The event bus calls it after logging a subscriber's error (other subscribers still run), `guarded()` calls it through a capability, and the window reporter now calls it instead of keeping its own message and throttle, so all three share one cooldown. Rethink (`paad/logs/rethink.md`, 2026-12-10 F-9) ruled out rethrowing on a microtask: vitest fails the run on the uncaught errors. The cited `quest-manager.js:22-29` is a throwing helper, not a catch. Two log-only catches outside this flaw (choice conditions, jump animation) are in `docs/backlog.md`.
+- **Status date:** 2026-12-10 21:29 UTC
+- **Status commit:** 21ab7404
 
 ### [F-10] Load-time repairs are logged only in dev builds
 - **Category:** 21 No observability plan
@@ -446,6 +458,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - This contradicts the CLAUDE.md rule "gate a game action in its manager method". Only the UI reaches these methods today.
 - **Evidence:** `managers/repair.js:484-592`; `src/features/repair/RepairPanel.jsx:85, 129`; `managers/npc.js:444, 529-660`.
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `NPCManager.notHereReason` says whether an NPC is at the player's station (hidden NPCs count once revealed), from new `getCurrentSystem` and `getNarrativeFlags` capabilities. `canRequestFavor` (so `requestLoan` and `storeCargo`), `repayLoan`, `retrieveCargo` and `canGetFreeRepair` (so the free repair) refuse with "<name> is not here". No player path reached these at a distance; rethink (`paad/logs/rethink.md`, 2026-12-10 F-14) chose gating repayment and retrieval too, and tests that asked from Sol now place the player with `placeAtNPC`.
+- **Status date:** 2026-12-10 21:18 UTC
+- **Status commit:** e6019843
 
 ### [F-15] Module-level state works around injected data and scene ownership
 - **Category:** 1 Global mutable state
@@ -531,6 +547,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/quest-manager.js:48-56`
   - `game-coordinator.js:1245`
 - **Found by:** Error Handling & Observability, Integration & Data
+- **Status:** Fixed
+- **Status reason:** Reads write nothing: `NPCManager.getNPCState` and `QuestManager.getQuestState` return the stored record or unstored defaults, and the callers that write use the new `ensureNPCState` / `ensureQuestState`. `canGetTip`, `canRequestFavor`, the HUD's quest reads and the facade reads no longer create records. The actions got action names: `getTip` -> `takeTip`, and the facade's `getFreeRepair` -> `applyFreeRepair`. `repayLoan` and `takeTip` call `npcsChanged()`. Rethink (`paad/logs/rethink.md`, 2026-12-10 F-20) probed 186 first-conversation paths for all 12 NPCs: only whether a record exists changed. Tests that set fixtures through the manager read now call `ensureNPCState`.
+- **Status date:** 2026-12-10 21:51 UTC
+- **Status commit:** 272f786d
 
 ### [F-21] Dependency injection that is hand-built and inconsistently bound
 - **Category:** 23 Dependency injection misuse
@@ -665,7 +685,7 @@ Statuses count this report's findings only; routed findings are in the security 
 
 ## Hotspots
 
-1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6). Update: F-1 and F-4 are fixed; encounter state and routing no longer live in the hook. The narrative-choice commit in `NarrativeEventPanel.jsx` (F-6) remains.
+1. `src/hooks/useEncounterOrchestration.js` and `src/features/narrative/NarrativeEventPanel.jsx`: encounter state and narrative-choice commits live in the UI layer. This is the source of the one player-visible exploit (F-1) and of the split routing and non-atomic commit (F-4, F-6). Update: F-1 and F-4 are fixed; encounter state and routing no longer live in the hook. The narrative-choice commit (F-6) moved into `GameCoordinator.resolveNarrativeChoice`.
 2. `src/game/state/game-coordinator.js`: the strong core (S-2, S-3, S-7) and the place where wiring order, binding and leftover domain logic gather (F-7, F-8, F-13, F-21, F-23).
 3. `src/game/state/state-validators.js` and the save path: well structured and well tested (S-3, S-4), but it gives little information when it rejects or repairs a save (F-3, F-10).
 

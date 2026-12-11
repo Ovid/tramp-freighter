@@ -4,6 +4,7 @@ import {
   EVENT_NAMES,
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
+  UI_CONFIG,
 } from '@game/constants.js';
 import { DANGER_EVENTS } from '@game/data/danger-events.js';
 import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
@@ -46,6 +47,9 @@ import {
   isVersionCompatible,
   validateStateStructure,
 } from './state-validators.js';
+
+const UNEXPECTED_ERROR_MESSAGE =
+  'Something went wrong. If the game misbehaves, reload the page.';
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
@@ -99,8 +103,12 @@ export class GameCoordinator {
     // For managers that only run during a game: no state there is a bug
     const requireView = () => readOnlyView(this.requireState());
 
+    this.lastUnexpectedErrorAt = -Infinity;
+
     // Initialize managers
-    this.eventSystemManager = new EventSystemManager();
+    this.eventSystemManager = new EventSystemManager({
+      onSubscriberError: () => this.reportUnexpectedError(),
+    });
     /** @type {StateManager} */
     this.stateManager = new StateManager({
       getPlayerCredits: () => this.requireState().player.credits,
@@ -190,6 +198,8 @@ export class GameCoordinator {
       getShipCargo: () => this.requireState().ship.cargo,
       getShipQuirks: () => this.requireState().ship.quirks,
       getCargoRemaining: () => this.stateManager.getCargoRemaining(),
+      getCurrentSystem: () => this.requireState().player.currentSystem,
+      getNarrativeFlags: () => this.getNarrativeFlags(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateCargo: (newCargo) => this.stateManager.updateCargo(newCargo),
       addToCargoArray: (cargoArray, sourceStack, qty) =>
@@ -280,6 +290,7 @@ export class GameCoordinator {
       validateAndGetNPCData: (npcId) =>
         this.npcManager.validateAndGetNPCData(npcId),
       getRepTier: (rep) => this.npcManager.getRepTier(rep),
+      notHereReason: (npcId) => this.npcManager.notHereReason(npcId),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
@@ -546,6 +557,7 @@ export class GameCoordinator {
     });
     this.encounterTriggerManager = new EncounterTriggerManager({
       getState: readState,
+      reportUnexpectedError: () => this.reportUnexpectedError(),
       checkEvents: (eventType, context, rng) =>
         this.eventEngineManager.checkEvents(eventType, context, rng),
       getEventById: (id) => this.eventEngineManager.getEventById(id),
@@ -911,6 +923,30 @@ export class GameCoordinator {
     return this.eventSystemManager.getSubscribers();
   }
 
+  /**
+   * Tells the player something went wrong, at most once per
+   * UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS, so a repeating fault
+   * cannot flood the screen. The caller logs the error itself.
+   */
+  reportUnexpectedError() {
+    const at = now();
+    const elapsed = at - this.lastUnexpectedErrorAt;
+    // A negative gap means the wall clock stepped back; ending the cooldown
+    // there beats silencing the notice until the clock catches up
+    if (
+      elapsed >= 0 &&
+      elapsed < UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
+    ) {
+      return;
+    }
+    // Set before emitting: a notice subscriber that throws reports again,
+    // and must land inside the cooldown
+    this.lastUnexpectedErrorAt = at;
+    this.emit(EVENT_NAMES.UNEXPECTED_ERROR, {
+      message: UNEXPECTED_ERROR_MESSAGE,
+    });
+  }
+
   // ========================================================================
   // STATE QUERIES
   // ========================================================================
@@ -1227,8 +1263,8 @@ export class GameCoordinator {
   }
 
   /**
-   * Returns the NPC's record as a read-only view, creating and saving a
-   * default record first if the NPC has none. Not for use during render.
+   * Returns the NPC's record as a read-only view, or their initial values
+   * when the player has not met them. Writes nothing.
    *
    * @param {string} npcId - NPC identifier
    * @returns {import('@game/state/game-state').NPCState}
@@ -1238,8 +1274,8 @@ export class GameCoordinator {
   }
 
   /**
-   * Every NPC record that exists so far, keyed by NPC id. Unlike
-   * getNPCState, this never creates a record or stamps lastInteraction.
+   * Every NPC record that exists so far, keyed by NPC id; NPCs the player
+   * has not met are absent.
    * @returns {Readonly<Record<string, import('@game/state/game-state').NPCState>>} Read-only view
    */
   getNPCStates() {
@@ -1545,9 +1581,9 @@ export class GameCoordinator {
     return this.npcManager.canGetTip(npcId);
   }
 
-  /** @type {NPCManager['getTip']} */
-  getTip(npcId) {
-    return this.npcManager.getTip(npcId);
+  /** @type {NPCManager['takeTip']} */
+  takeTip(npcId) {
+    return this.npcManager.takeTip(npcId);
   }
 
   // ========================================================================
@@ -1611,7 +1647,7 @@ export class GameCoordinator {
   }
 
   /** @type {RepairManager['applyFreeRepair']} */
-  getFreeRepair(npcId, hullDamagePercent) {
+  applyFreeRepair(npcId, hullDamagePercent) {
     return this.repairManager.applyFreeRepair(npcId, hullDamagePercent);
   }
 
@@ -2180,6 +2216,55 @@ export class GameCoordinator {
   /** @type {EventEngineManager['setFlag']} */
   setNarrativeFlag(flagName) {
     return this.eventEngineManager.setFlag(flagName);
+  }
+
+  /**
+   * Applies a narrative choice: its effects and flags, then marks `event`
+   * fired and starts its cooldown. Returns the notices to show and the step
+   * to chain to, or null to close.
+   * Throws, before changing anything, if the choice chains by id to an event
+   * that is not narrative.
+   *
+   * @param {import('@game/state/game-state').NarrativeStep} event
+   * @param {import('@game/state/game-state').NarrativeChoice} choice
+   * @returns {{ salvageMessages: string[], favorRefusal: string|null, nextEvent: import('@game/state/game-state').NarrativeStep|null }}
+   */
+  resolveNarrativeChoice(event, choice) {
+    // Generated chains carry the next step inline; authored chains name it.
+    const authored =
+      !choice.nextEvent && choice.next ? this.getEventById(choice.next) : null;
+    if (authored && authored.category !== 'narrative') {
+      throw new Error(
+        `Narrative chain to ${choice.next}, which is not a narrative event`
+      );
+    }
+
+    let salvageMessages = /** @type {string[]} */ ([]);
+    let favorRefusal = null;
+    const { costs, rewards } = choice.effects ?? {};
+    if (
+      (costs && Object.keys(costs).length > 0) ||
+      (rewards && Object.keys(rewards).length > 0)
+    ) {
+      const outcome = this.applyEncounterOutcome(
+        /** @type {import('@game/state/game-state').EncounterOutcome} */ (
+          choice.effects
+        )
+      );
+      salvageMessages = outcome.salvageMessages;
+      favorRefusal = outcome.favorRefusal ?? null;
+    }
+
+    for (const flag of choice.flags ?? []) this.setNarrativeFlag(flag);
+    this.markEventFired(event.id);
+    if (event.cooldown) this.setEventCooldown(event.id, event.cooldown);
+    this.markDirty();
+
+    return {
+      salvageMessages,
+      favorRefusal,
+      nextEvent: choice.nextEvent ?? authored,
+    };
   }
 
   getNarrativeFlags() {

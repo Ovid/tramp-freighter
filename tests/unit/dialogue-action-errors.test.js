@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { selectChoice, showDialogue } from '../../src/game/game-dialogue.js';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
 
 describe('selectChoice action error handling', () => {
@@ -96,7 +96,8 @@ describe('selectChoice action error handling', () => {
 
   it('reports a failed action reason as a warning', async () => {
     const npcId = 'osman_luyten';
-    const npcState = gsm.npcManager.getNPCState(npcId);
+    placeAtNPC(gsm, npcId);
+    const npcState = gsm.npcManager.ensureNPCState(npcId);
     npcState.loanAmount = 500;
     npcState.loanDay = gsm.getState().player.daysElapsed;
     gsm.state.player.credits = 100;

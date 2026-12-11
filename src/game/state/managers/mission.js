@@ -3,8 +3,10 @@ import {
   MISSION_CONFIG,
   PASSENGER_CONFIG,
 } from '@game/constants.js';
+import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
+import { assertFaction, isFaction } from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
@@ -180,8 +182,11 @@ export class MissionManager extends BaseManager {
     const reason = this.completionBlocker(mission);
     if (reason) return { success: false, reason };
 
-    // Before the splice: the pay calculation throws on a corrupt job, and
-    // the job must still be active when it does
+    // Before the splice: the pay calculation and the reward names throw on a
+    // corrupt job (a save does not check the names), and the job must still
+    // be active when they do
+    Object.keys(mission.rewards.faction ?? {}).forEach(assertFaction);
+    Object.keys(mission.rewards.rep ?? {}).forEach(getNPCData);
     let grossCredits = 0;
     if (mission.type === 'passenger') {
       grossCredits = this.calculatePassengerPayment(mission);
@@ -387,9 +392,13 @@ export class MissionManager extends BaseManager {
 
   /**
    * Fails an active job: removes it and its cargo, applies every failure
-   * penalty, and bans the giving station's board. Every way a job fails comes here, abandoning included, so a
-   * penalty added once applies to all of them (ADR 0007). The caller emits MISSIONS_CHANGED, so
-   * a batch emits once.
+   * penalty, and bans the giving station's board. A penalty naming an
+   * unknown NPC or faction, as from a stale save, is skipped with a warning
+   * rather than thrown: failing is the only way a job leaves.
+   *
+   * Every way a job fails comes here, abandoning included, so a penalty added
+   * once applies to all of them (ADR 0007). The caller emits
+   * MISSIONS_CHANGED, so a batch emits once.
    *
    * @param {Mission} mission - Active mission
    * @param {string} reason - Logged with each reputation change
@@ -403,10 +412,18 @@ export class MissionManager extends BaseManager {
 
     const failure = mission.penalties?.failure ?? {};
     for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
+      if (!ALL_NPCS.some((npc) => npc.id === npcId)) {
+        this.warn(`Skipped failure penalty for unknown NPC: ${npcId}`);
+        continue;
+      }
       this.capabilities.modifyRep(npcId, amount, reason);
     }
     if (failure.karma) this.capabilities.modifyKarma(failure.karma, reason);
     for (const [faction, amount] of Object.entries(failure.faction ?? {})) {
+      if (!isFaction(faction)) {
+        this.warn(`Skipped failure penalty for unknown faction: ${faction}`);
+        continue;
+      }
       this.capabilities.modifyFactionRep(faction, amount, reason);
     }
     if (mission.source === 'cole') {

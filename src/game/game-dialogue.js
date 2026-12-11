@@ -145,7 +145,7 @@ export function buildDialogueContext(gameStateManager, npcId) {
  * functions. Uses initialRep for uninitialized NPCs.
  *
  * Special handling for tip nodes: When nodeId is 'ask_tip', retrieves actual tip
- * content using getTip() and displays it in the dialogue text.
+ * content using takeTip() and displays it in the dialogue text.
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
@@ -195,7 +195,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
 
   // Special handling for tip nodes - append actual tip content
   if (nodeId === TIP_NODE_ID) {
-    const tip = gameStateManager.getTip(npcId);
+    const tip = gameStateManager.takeTip(npcId);
     if (tip) {
       dialogueText += `\n\n"${tip}"`;
     } else {

@@ -47,7 +47,7 @@ describe('Dialogue Tips Integration', () => {
     it('should show tip option when NPC has tips and meets reputation requirement', async () => {
       // Use Whisper who has tips and test at Warm reputation
       const npcId = 'whisper_sirius';
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 15; // Warm tier (>= 10)
       npcState.lastTipDay = null; // No cooldown
 
@@ -69,7 +69,7 @@ describe('Dialogue Tips Integration', () => {
     it('should hide tip option when NPC reputation is below Warm tier', async () => {
       // Use Whisper with Neutral reputation
       const npcId = 'whisper_sirius';
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 5; // Neutral tier (< 10)
       npcState.lastTipDay = null; // No cooldown
 
@@ -93,7 +93,7 @@ describe('Dialogue Tips Integration', () => {
     it('should hide tip option when NPC is on tip cooldown', async () => {
       // Use Whisper with Warm reputation but recent tip
       const npcId = 'whisper_sirius';
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 15; // Warm tier
 
       // Set current day and recent tip day (within 7 days)
@@ -121,7 +121,7 @@ describe('Dialogue Tips Integration', () => {
     it('should hide tip option when NPC has no tips', async () => {
       // Use Father Okonkwo who has empty tips array
       const npcId = 'okonkwo_ross154';
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 15; // Warm tier
       npcState.lastTipDay = null; // No cooldown
 
@@ -145,7 +145,7 @@ describe('Dialogue Tips Integration', () => {
     it('should display actual tip content when tip option is selected', async () => {
       // Use Whisper with available tip
       const npcId = 'whisper_sirius';
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 15; // Warm tier
       npcState.lastTipDay = null; // No cooldown
 
@@ -188,7 +188,7 @@ describe('Dialogue Tips Integration', () => {
     it('should display different tips from different NPCs', async () => {
       // Test Wei Chen's tips
       const weiChenId = 'chen_barnards';
-      const weiChenState = game.npcManager.getNPCState(weiChenId);
+      const weiChenState = game.npcManager.ensureNPCState(weiChenId);
       weiChenState.rep = 15; // Warm tier
       weiChenState.lastTipDay = null; // No cooldown
 
@@ -226,7 +226,7 @@ describe('Dialogue Tips Integration', () => {
 
       // Now test Marcus Cole's tips
       const marcusId = 'cole_sol';
-      const marcusState = game.npcManager.getNPCState(marcusId);
+      const marcusState = game.npcManager.ensureNPCState(marcusId);
       marcusState.rep = 15; // Warm tier
       marcusState.lastTipDay = null; // No cooldown
 
@@ -266,7 +266,7 @@ describe('Dialogue Tips Integration', () => {
     it('should update tip cooldown after tip is given', async () => {
       // Use Captain Vasquez for this test
       const npcId = 'vasquez_epsilon';
-      const npcState = game.npcManager.getNPCState(npcId);
+      const npcState = game.npcManager.ensureNPCState(npcId);
       npcState.rep = 15; // Warm tier
       npcState.lastTipDay = null; // No cooldown
 
@@ -350,7 +350,7 @@ describe('Dialogue Tips Integration', () => {
         // Skip Father Okonkwo as he doesn't have tips
         if (npcId === 'okonkwo_ross154') continue;
 
-        const npcState = game.npcManager.getNPCState(npcId);
+        const npcState = game.npcManager.ensureNPCState(npcId);
         npcState.rep = 15; // Warm tier
         npcState.lastTipDay = null; // No cooldown
 

@@ -5,7 +5,7 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
 } from '../../src/game/constants.js';
-import { createRealGame } from '../test-utils.js';
+import { createRealGame, placeAtNPC } from '../test-utils.js';
 
 /**
  * Property-based tests for loan grant effects
@@ -58,13 +58,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation to Trusted tier or higher
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Ensure no existing loan and no recent favor
@@ -108,13 +109,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation to Trusted tier or higher
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Ensure no existing loan and no recent favor
@@ -130,7 +132,7 @@ describe('Loan Grant Effects Property Tests', () => {
 
           // NPC state should have loan information set
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           expect(updatedNpcState.loanAmount).toBe(
             NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
           );
@@ -151,13 +153,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation to Trusted tier or higher
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Ensure no existing loan and no recent favor
@@ -176,7 +179,7 @@ describe('Loan Grant Effects Property Tests', () => {
 
           // NPC reputation should increase by 5 points, but capped at maximum
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           const expectedReputation = Math.min(
             REPUTATION_BOUNDS.MAX,
             reputation + NPC_BENEFITS_CONFIG.LOAN_ACCEPTANCE_REP_BONUS
@@ -202,13 +205,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation to Trusted tier or higher
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Ensure no existing loan and no recent favor
@@ -224,7 +228,7 @@ describe('Loan Grant Effects Property Tests', () => {
 
           // lastFavorDay should be set to current day
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           expect(updatedNpcState.lastFavorDay).toBe(currentDay);
         }
       ),
@@ -242,13 +246,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, reputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation to Trusted tier or higher
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = reputation;
 
           // Ensure no existing loan and no recent favor
@@ -265,7 +270,7 @@ describe('Loan Grant Effects Property Tests', () => {
           // Verify all effects applied together
           const finalState = testGameCoordinator.getState();
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // All four effects should be applied:
           // 1. Player credits increased by 500
@@ -305,13 +310,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation near maximum
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           const highReputation = REPUTATION_BOUNDS.MAX - 2; // 98, so +5 would exceed 100
           npcState.rep = highReputation;
 
@@ -328,7 +334,7 @@ describe('Loan Grant Effects Property Tests', () => {
 
           // Reputation should be capped at maximum (100)
           const updatedNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
           expect(updatedNpcState.rep).toBeLessThanOrEqual(
             REPUTATION_BOUNDS.MAX
           );
@@ -358,13 +364,14 @@ describe('Loan Grant Effects Property Tests', () => {
         (npcId, initialCredits, lowReputation, currentDay) => {
           // Reset GameCoordinator for this test iteration
           const testGameCoordinator = createRealGame();
+          placeAtNPC(testGameCoordinator, npcId);
 
           // Set up initial state
           testGameCoordinator.updateCredits(initialCredits);
           testGameCoordinator.updateTime(currentDay);
 
           // Get NPC state and set reputation below Trusted tier
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
           npcState.rep = lowReputation;
 
           // Ensure no existing loan and no recent favor
@@ -388,7 +395,7 @@ describe('Loan Grant Effects Property Tests', () => {
           // No state should be modified
           const finalState = testGameCoordinator.getState();
           const finalNpcState =
-            testGameCoordinator.npcManager.getNPCState(npcId);
+            testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           expect(finalState.player.credits).toBe(initialPlayerCredits);
           expect(finalNpcState.rep).toBe(initialReputation);

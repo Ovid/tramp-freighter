@@ -219,7 +219,7 @@ describe('App Load Game Integration', () => {
 
     // Set post-credits flag and Yumi interactions to a non-zero value
     game.setNarrativeFlag('post_credits');
-    const yumiState = game.npcManager.getNPCState('yumi_delta_pavonis');
+    const yumiState = game.npcManager.ensureNPCState('yumi_delta_pavonis');
     yumiState.interactions = 5;
 
     // Spy on loadGame to simulate loading without localStorage round-trip.

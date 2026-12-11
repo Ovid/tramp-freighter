@@ -1,14 +1,112 @@
 import {
+  ALPHA_CENTAURI_SYSTEM_ID,
+  FACTION_CONFIG,
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
   KARMA_CONFIG,
+  MISSION_CARGO_TYPES,
   PIRATE_CREDIT_DEMAND_CONFIG,
+  RESTRICTED_GOODS_CONFIG,
+  SOL_SYSTEM_ID,
   THREAT_ESCALATION,
   THREAT_ESCALATION_DEFAULT,
   THREAT_LEVEL_CONFIG,
 } from '@game/constants.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { formatCredits } from '@game/utils/string-utils.js';
+
+/** @typedef {import('@game/state/game-state').DangerZone} DangerZone */
+
+/**
+ * Returns whether `systemId` is Sol or Alpha Centauri, the core systems with
+ * their own restricted goods and the tightest security.
+ *
+ * @param {number} systemId
+ * @returns {boolean}
+ */
+export function isCoreSystem(systemId) {
+  return systemId === SOL_SYSTEM_ID || systemId === ALPHA_CENTAURI_SYSTEM_ID;
+}
+
+/**
+ * Returns whether a stack is a job's illegal cargo, which customs seize in
+ * every zone.
+ *
+ * @param {{good: string, missionId?: string}} stack
+ * @returns {boolean}
+ */
+export function isIllegalMissionCargo(stack) {
+  return Boolean(
+    stack.missionId && MISSION_CARGO_TYPES.illegal.includes(stack.good)
+  );
+}
+
+/**
+ * Returns whether trading `good` is restricted in `zone` at `systemId`. Says
+ * nothing about mission cargo; see isRestrictedStack.
+ *
+ * @param {string} good
+ * @param {DangerZone} zone
+ * @param {number} [systemId] - Omitted, no core-system restriction applies
+ * @returns {boolean}
+ */
+export function isRestrictedGood(good, zone, systemId) {
+  return (
+    (RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS[zone]?.includes(good) ??
+      false) ||
+    (systemId !== undefined &&
+      isCoreSystem(systemId) &&
+      RESTRICTED_GOODS_CONFIG.CORE_SYSTEM_RESTRICTED.includes(good))
+  );
+}
+
+/**
+ * Returns whether customs would seize this stack in `zone` at `systemId`.
+ *
+ * @param {{good: string, missionId?: string}} stack
+ * @param {DangerZone} zone
+ * @param {number} [systemId] - Omitted, no core-system restriction applies
+ * @returns {boolean}
+ */
+export function isRestrictedStack(stack, zone, systemId) {
+  return (
+    isIllegalMissionCargo(stack) || isRestrictedGood(stack.good, zone, systemId)
+  );
+}
+
+/**
+ * Returns the security multiplier for inspections at `systemId`: the core
+ * value in a core system, otherwise the zone's.
+ *
+ * @param {DangerZone} zone
+ * @param {number} systemId
+ * @returns {number}
+ */
+export function securityMultiplier(zone, systemId) {
+  return isCoreSystem(systemId)
+    ? INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core
+    : INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];
+}
+
+/**
+ * Returns the chance an inspection at `systemId` finds hidden cargo.
+ *
+ * @param {DangerZone} zone
+ * @param {number} systemId
+ * @param {number} discoveryMultiplier - The ship's hiddenCargoDiscovery effect
+ * @returns {number}
+ */
+export function hiddenCargoDiscoveryChance(
+  zone,
+  systemId,
+  discoveryMultiplier
+) {
+  return (
+    INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
+    securityMultiplier(zone, systemId) *
+    discoveryMultiplier
+  );
+}
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-state').Mission} Mission */
@@ -165,4 +263,27 @@ export function determineInspectionSeverity(gameState) {
   if (authorityRep < INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH)
     return 'thorough';
   return 'routine';
+}
+
+/**
+ * Returns whether `faction` is one of FACTION_CONFIG.FACTIONS.
+ *
+ * @param {string} faction
+ * @returns {boolean}
+ */
+export function isFaction(faction) {
+  return FACTION_CONFIG.FACTIONS.includes(faction);
+}
+
+/**
+ * Throws if `faction` is not one of FACTION_CONFIG.FACTIONS.
+ *
+ * @param {string} faction
+ */
+export function assertFaction(faction) {
+  if (!isFaction(faction)) {
+    throw new Error(
+      `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
+    );
+  }
 }

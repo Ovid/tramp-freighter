@@ -25,7 +25,7 @@ describe('Trust Modifier Properties', () => {
 
           // Set up NPC state with known initial reputation
           const initialRep = 0;
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = initialRep;
           npcState.lastInteraction = 0;
 
@@ -64,7 +64,7 @@ describe('Trust Modifier Properties', () => {
         (npcId, reputationChange) => {
           // Set up NPC state with known initial reputation
           const initialRep = 0;
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = initialRep;
           npcState.lastInteraction = 0;
 
@@ -100,11 +100,11 @@ describe('Trust Modifier Properties', () => {
         (reputationGain) => {
           // Set up both NPCs with same initial reputation
           const initialRep = 0;
-          const weiChenState = game.npcManager.getNPCState(weiChenId);
+          const weiChenState = game.npcManager.ensureNPCState(weiChenId);
           weiChenState.rep = initialRep;
           weiChenState.lastInteraction = 0;
 
-          const marcusState = game.npcManager.getNPCState(marcusColeId);
+          const marcusState = game.npcManager.ensureNPCState(marcusColeId);
           marcusState.rep = initialRep;
           marcusState.lastInteraction = 0;
 

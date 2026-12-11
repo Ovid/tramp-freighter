@@ -9,6 +9,7 @@ import {
   RESTRICTED_GOODS_CONFIG,
   TRADE_CONFIG,
 } from '@game/constants.js';
+import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import {
   capitalizeFirst,
   eventTimeLeft,
@@ -26,7 +27,6 @@ import { useTradeActions } from '@hooks/useTradeActions';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
-import { isGoodRestrictedInZone } from '@features/danger/inspectionUtils.js';
 import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
@@ -206,7 +206,7 @@ export function TradePanel({ onClose }) {
   const hintedGood = restrictedExplained
     ? null
     : COMMODITY_TYPES.find((goodType) =>
-        isGoodRestrictedInZone(goodType, dangerZone, currentSystemId)
+        isRestrictedGood(goodType, dangerZone, currentSystemId)
       );
 
   return (
@@ -241,7 +241,7 @@ export function TradePanel({ onClose }) {
 
               const maxQuantity = getMaxBuyQuantity(goodType);
               const validation = validateBuy(goodType, 1);
-              const isRestricted = isGoodRestrictedInZone(
+              const isRestricted = isRestrictedGood(
                 goodType,
                 dangerZone,
                 currentSystemId

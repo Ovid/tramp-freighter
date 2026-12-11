@@ -260,6 +260,9 @@
  * @property {() => string[]} getShipQuirks
  *   Needed for smooth_talker quirk check in modifyRep
  * @property {function(): number} getCargoRemaining
+ * @property {function(): number} getCurrentSystem
+ * @property {() => Record<string, boolean>} getNarrativeFlags
+ *   With getCurrentSystem, says which NPCs are at the player's station
  *
  * @property {function(number): void} updateCredits
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
@@ -342,6 +345,8 @@
  *   Returns NPC static data (from ALL_NPCS)
  * @property {(rep: number) => import('@game/state/game-state').ReputationTier} getRepTier
  *   Returns reputation tier object for given rep value
+ * @property {(npcId: string) => string|null} notHereReason
+ *   Why the NPC can't help because they are elsewhere, or null when present
  *
  * @property {function(number): void} updateCredits
  * @property {function(number, number, number): void} updateShipCondition
@@ -599,6 +604,8 @@
  *
  * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
+ * @property {function(): void} reportUnexpectedError
+ *   Tells the player a contained fault happened (GameCoordinator)
  * @property {(eventType: string, context: import('@game/state/game-state').EventContext, rng: () => number) => import('@game/state/game-state').EventDefinition|null} checkEvents
  *   Delegates to EventEngineManager
  * @property {(id: string) => import('@game/state/game-state').EventDefinition|null} getEventById

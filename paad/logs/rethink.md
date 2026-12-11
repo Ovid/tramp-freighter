@@ -1038,3 +1038,65 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When claiming "X is not on the facade", grep for the manager method's name inside `@type {Manager['x']}` annotations as well. Facade methods are often renamed (`checkObjectivesComplete` → `checkQuestObjectives`).
 - When counting copies of a rule, open each cited location and confirm it holds the same thing. A subscription list that tracks the same requirements is a different coupling from a copy of the keys.
 - Before adding a capability for a value, check whether existing state already records it, and whether a similar flag is set at the same moment. `post_credits` looks like a victory flag but is set after the credits.
+
+## 2026-12-10: F-14, where the "NPC is here" gate goes (every NPC service in the managers, favors only, or the facade)
+
+**Verdict:** Lucky, plus an understated cost for option C. Option A (NPCManager reads the current system and narrative flags and refuses favors, loan repayment and cargo retrieval for an absent NPC; RepairManager does the same for free repair) holds. Every premise was true, but only the station lists had been checked before recommending: not every path that opens dialogue, and not whether any mechanic acts at a distance by design. The dialogue panel opens only from `StationPeople.jsx:35` via `App.jsx:338`, rendered only by StationMenu and PostCreditsStation, which both list NPCs with `getNPCsAtSystem`; undocking closes it. PostCreditsStation's literal `{ post_credits: true }` matches the game flags because `App.jsx:529` renders it only when the game flag is set. Nothing repays or retrieves remotely: `checkLoanDefaults` never calls `repayLoan`, and stored cargo is read only from the dialogue's picker. Option C's case left out that the manager methods call each other (`npc.js:615, :835`; `repair.js:544`), so a facade gate on `canRequestFavor` would not cover facade `requestLoan`, `storeCargo` or `getFreeRepair`; every facade method would need its own gate. The cost of A was measured, not guessed: 103 tests in 18 files need the player placed at the NPC's system (81 in 15 under B), fixtures only.
+
+**Guidance for future sessions:**
+
+- Before claiming "only the UI reaches X", trace how the panel that calls X is opened, not only which component lists the items. The entry point decides reachability.
+- When comparing "gate in the facade" with "gate in the manager", check whether the manager methods call each other. A facade gate covers only the facade method it sits on.
+- Before adding a location or ownership gate, search for mechanics that act on the same state at a distance (defaults, timers, remote payments) and confirm they don't go through the method being gated.
+- When a fix will break many existing tests through their fixtures, measure the count in a scratch copy before choosing, and say how many there are in the option's cost.
+
+## 2026-12-10: F-9, how a subscriber error reaches the player (one coordinator reporter, async rethrow, or guarded() only)
+
+**Verdict:** Lucky, plus a defect in the chosen option's shape. Option A (GameCoordinator.reportUnexpectedError owns the message and throttle; the bus and guarded() call it; the window reporter calls it too) holds. Option B, rethrowing caught errors on a microtask so the window listener reports them, was measured in a scratch copy: the suite passes every test but exits 1 with 8 uncaught errors, because vitest fails a run on unhandled errors by default. The shared throttle is consistent only if the window reporter stops using `event.timeStamp` (page-origin milliseconds), since `now()` is epoch milliseconds. A bare positional callback on EventSystemManager would break silently: `event-names.test.js:65,80` construct it with `{ state: null }`, so it takes an options object. The F-9 evidence line `quest-manager.js:22-29` is not a catch; it is a throwing helper. Two log-only catches outside F-9 stay silent: choice conditions (`game-dialogue.js:219`) and the jump animation (`game-animation.js:696`).
+
+**Guidance for future sessions:**
+
+- Before proposing "rethrow async so the global handler sees it", check the test runner's unhandled-error policy. Vitest fails the run by default.
+- When two throttles merge, check both clocks share an origin. `Event.timeStamp` is page-relative; `Date.now()` is epoch.
+- Before adding a constructor parameter, grep tests for every `new X(` and see what they already pass.
+- Open each cited evidence line before reasoning from it. A cited "catch" can be a throw.
+
+## 2026-12-10: F-5, where the inspection rules live (pure rules in src/game/utils, facade getters, or a forwarding UI util)
+
+**Verdict:** Lucky, plus a missed copy. Option A (one pure rules module in `src/game/utils` used by DangerManager, TradingManager, InspectionManager and the panels) holds. The copy list missed the fourth core-system test at `danger.js:224` (calculateInspectionChance), so A gains an `isCoreSystem` helper. Unchecked before recommending but true: 40 UI files already import from `@game/utils` and lint restricts only `../` imports; the fence's copy ignores mission cargo safely because `_isImportedStack` excludes mission stacks first; every production caller of `countRestrictedGoods` passes a system id; the copies differ only for a null current system. Option B's real cost was not stated: render-time facade getters turn the panels' subscriptions into hand-kept mirrors, the F-12 pattern. F-17 objects to imports that bypass an existing hook or facade, not to pure helpers. Outside F-5: missions carry their own `isIllegal` flag (a second source of truth that agrees today), and `determineInspectionSeverity` calls any cargo `hasRestrictedGoods`.
+
+**Guidance for future sessions:**
+
+- When listing copies of a rule, grep for each sub-condition (here `SOL_SYSTEM_ID || ALPHA_CENTAURI_SYSTEM_ID`), not only the config constants the rule reads.
+- Before moving a UI computation behind a facade getter, count the inputs it would hide. Each becomes a subscription someone must keep in step.
+- Before citing another flaw as a reason against an option, read that flaw's text. F-17's objection is narrower than its title.
+
+## 2026-12-10: F-20, getters that write (split reads from writes and rename actions, non-writing facade reads only, or document)
+
+**Verdict:** Lucky. Option A (NPCManager `ensureNPCState` for writers and a non-creating `getNPCState`; QuestManager `ensureQuestState` with a non-writing `getQuestState`; `getTip` -> `takeTip`, facade `getFreeRepair` -> `applyFreeRepair`; `repayLoan` and `takeTip` call `npcsChanged`) holds, but nothing was checked before recommending it. The load-bearing question was whether the record that opening a dialogue used to create matters: canRequestFavor answers "NPC not met" without one. It doesn't: every starting rep is below the lowest favor tier, dialogue reads only `.available`, and a scripted probe over 186 first-conversation paths for all 12 NPCs found no difference in text, tier, choices, credits, achievements, quests or warnings, only in whether the record exists. Quest records are seeded by `registerQuest` after every init and restore, so a non-writing `getQuestState` changes nothing. Measured cost: after a mechanical rename of 305 test calls, two tests failed, both hard-coded sorted method lists.
+
+**Guidance for future sessions:**
+
+- Before making a get-or-create read non-creating, find every check that tests for the record's existence ("not met", `?.`, `?? default`) and every count of records, and confirm the default values give the same answer.
+- When a rename touches hundreds of test lines, measure the fallout in a scratch copy with the sed applied; the residue is what needs judgement.
+- Sorted hard-coded lists in tests break on an in-place rename; move the entry, don't change what is listed.
+
+## 2026-12-10: F-6, multi-step commits (one narrative method plus checks before the first write, snapshot and restore, or narrative only)
+
+**Verdict:** Lucky, plus Wrong reason on one part of the chosen option. Option A (GameCoordinator.resolveNarrativeChoice; claimStageRewards and completeMission check NPC and faction names before writing; _completeSale removes cargo before paying) holds, less the reorder. The report's "only malformed content can throw" is true for shipped content and validated saves: the throws need an unknown faction, unknown NPC id or fuel above capacity. But the save validator never checks names inside saved missions' rewards, so a stale save can throw in completeMission after the splice; the up-front check covers it. The _completeSale reorder protects nothing today, since nothing after payment can throw, and no test could fail without it; it was dropped. Option B was weaker than it looked: a restore must re-emit every state event, which re-runs the time trigger, cannot recall achievement or warning toasts, and cloning mid-game state through read-only proxies is unsettled. Outcome application (`OutcomeManager.apply`) has its own non-atomic steps; that is in `docs/backlog.md`.
+
+**Guidance for future sessions:**
+
+- Before arguing for an ordering fix, name the call after the first write that can throw. If there is none, say the reorder is hygiene.
+- "Malformed content" includes saved data: check what the save validator verifies about ids inside saved records, not just the shipped data files.
+- A snapshot-and-restore transaction must re-emit state events; check what subscribers do on those events (triggers, toasts) before proposing it.
+
+## 2026-12-11: OOSS1, failMission with a bad penalty name (skip the name and warn, or check first and throw)
+
+**Verdict:** Wrong reason, plus Lucky. Option A (failMission skips a penalty whose NPC or faction name is unknown, warns in dev mode, and finishes the failure) holds, but two claims made for it were wrong. "A job with a bad name stays stuck" is false on the deadline path: every active job has a deadlineDay (acceptMission requires one; load rejects active jobs without one), and checkMissionDeadlines takes expired jobs off `active` before failing them, so under option B they vanish silently rather than stick. They stay stuck only for abandon, cargo-loss and kidnap, which remove nothing before calling failMission. "Nothing catches the throw" is false: SystemPanel's jump handler catches and toasts, and other paths reach the window error reporter. The conclusion survives on a stronger premise nobody checked: a throw inside the jump's time tick leaves fuel spent and the day advanced with the player not arrived, no ship wear, and no debt tick. Unchecked but true: modifyRep and modifyFactionRep both throw; nothing at load validates names in saved missions' penalties or rewards; generated jobs only use valid faction names, so bad names come from a stale or edited save (including saved board entries).
+
+**Guidance for future sessions:**
+
+- Before arguing that a throw "leaves something stuck", list every removal path and what each removes before the throwing call; batch paths often remove first.
+- Before saying a throw is unguarded, trace up to the UI handler; this codebase catches some actions there (SystemPanel's jump) and relies on the window error reporter for the rest.
+- For a throw inside a multi-step action (a jump, a tick), list the steps after it; the half-done action is usually the real cost.

@@ -48,7 +48,7 @@ export const DIALOGUE_API = /** @type {const} */ ([
   'getQuestState',
   'getRepTier',
   'getShip',
-  'getTip',
+  'takeTip',
   'getUnmetRequirements',
   'getVisitedSystems',
   'hasClaimedStageRewards',

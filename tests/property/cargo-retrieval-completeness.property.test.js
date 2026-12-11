@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fc from 'fast-check';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { COMMODITY_TYPES } from '../../src/game/constants.js';
 
 /**
@@ -28,7 +28,8 @@ const units = (stacks) => stacks.reduce((t, s) => t + s.qty, 0);
 
 function setup(stored, holdUnits) {
   const game = createTestGame();
-  const npcState = game.npcManager.getNPCState(NPC_ID);
+  placeAtNPC(game, NPC_ID);
+  const npcState = game.npcManager.ensureNPCState(NPC_ID);
   npcState.lastFavorDay = null;
   npcState.storedCargo = stored.map((s) => ({ ...s }));
   game.updateCargo(

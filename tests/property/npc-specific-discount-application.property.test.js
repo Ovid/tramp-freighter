@@ -68,7 +68,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
 
           // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // Set high reputation to ensure discount would be given if service matches
           npcState.rep = reputation;
@@ -107,7 +107,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
 
           // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // Set reputation
           npcState.rep = reputation;
@@ -141,7 +141,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
 
           // Get NPC data
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          const npcState = testGameCoordinator.npcManager.getNPCState(npcId);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
 
           // Set reputation
           npcState.rep = reputation;
@@ -177,7 +177,9 @@ describe('NPC-Specific Discount Application Property Tests', () => {
         const npcsWithNonMatchingService = [];
 
         for (const npc of ALL_NPCS) {
-          const npcState = testGameCoordinator.npcManager.getNPCState(npc.id);
+          const npcState = testGameCoordinator.npcManager.ensureNPCState(
+            npc.id
+          );
           // Set high reputation to ensure discount would be given if service matches
           npcState.rep = 75; // Trusted tier
 
@@ -230,7 +232,9 @@ describe('NPC-Specific Discount Application Property Tests', () => {
           );
 
           for (const npc of npcsWithoutDiscountService) {
-            const npcState = testGameCoordinator.npcManager.getNPCState(npc.id);
+            const npcState = testGameCoordinator.npcManager.ensureNPCState(
+              npc.id
+            );
             npcState.rep = reputation;
 
             const result = testGameCoordinator.getServiceDiscount(

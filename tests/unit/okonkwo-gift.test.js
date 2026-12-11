@@ -29,7 +29,7 @@ describe("Father Okonkwo's gift", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('gives one unit of free imported medicine at Friendly', () => {
-    game.npcManager.getNPCState(OKONKWO).rep = 30;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 30;
 
     const gift = arrive();
 
@@ -41,13 +41,13 @@ describe("Father Okonkwo's gift", () => {
   });
 
   it('gives nothing below Friendly', () => {
-    game.npcManager.getNPCState(OKONKWO).rep = 29;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 29;
     expect(arrive()).toBeNull();
     expect(medicine(game)).toEqual([]);
   });
 
   it('gives nothing elsewhere', () => {
-    game.npcManager.getNPCState(OKONKWO).rep = 90;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 90;
     game.updateLocation(0);
     game.state.player.pendingArrival = true;
     expect(game.dock().arrival.gift).toBeNull();
@@ -58,7 +58,7 @@ describe("Father Okonkwo's gift", () => {
     [60, [1, 2]],
     [90, [1, 2, 3]],
   ])('at rep %i gives exactly the tier quantities', (rep, allowed) => {
-    game.npcManager.getNPCState(OKONKWO).rep = rep;
+    game.npcManager.ensureNPCState(OKONKWO).rep = rep;
     const seen = new Set();
     for (let day = 1; day <= 200; day++) {
       game.updateCargo([]);
@@ -68,14 +68,14 @@ describe("Father Okonkwo's gift", () => {
   });
 
   it('cannot be rerolled by reloading the same day', () => {
-    game.npcManager.getNPCState(OKONKWO).rep = 90;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 90;
     const first = arrive(42);
     game.updateCargo([]);
     expect(arrive(42)).toEqual(first);
   });
 
   it('gives what fits, and nothing with a no-room line when full', () => {
-    game.npcManager.getNPCState(OKONKWO).rep = 90;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 90;
     const capacity = game.getCargoRemaining();
     game.updateCargo([{ good: 'grain', qty: capacity, buyPrice: 1 }]);
 
@@ -94,7 +94,7 @@ describe("Father Okonkwo's gift", () => {
 
   it('gives nothing with a no-room line when the hold is over capacity', () => {
     // A cargo-shrinking upgrade can leave more cargo aboard than fits
-    game.npcManager.getNPCState(OKONKWO).rep = 90;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 90;
     const capacity = game.getCargoRemaining();
     game.updateCargo([{ good: 'grain', qty: capacity + 5, buyPrice: 1 }]);
 
@@ -105,7 +105,7 @@ describe("Father Okonkwo's gift", () => {
   });
 
   it('does not change his reputation', () => {
-    game.npcManager.getNPCState(OKONKWO).rep = 60;
+    game.npcManager.ensureNPCState(OKONKWO).rep = 60;
     arrive();
     expect(game.getNPCState(OKONKWO).rep).toBe(60);
   });

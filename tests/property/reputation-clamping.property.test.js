@@ -20,7 +20,7 @@ describe('Reputation Clamping Properties', () => {
         (initialRep, changeAmount) => {
           // Set up NPC state using proper GameCoordinator method
           const npcId = 'chen_barnards';
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = initialRep; // Set initial reputation directly on existing state
 
           // Apply reputation change
@@ -51,7 +51,7 @@ describe('Reputation Clamping Properties', () => {
 
           // Set up NPC state using proper GameCoordinator method
           const npcId = 'chen_barnards';
-          const npcState = game.npcManager.getNPCState(npcId);
+          const npcState = game.npcManager.ensureNPCState(npcId);
           npcState.rep = initialRep; // Set initial reputation directly on existing state
 
           // Apply reputation change
