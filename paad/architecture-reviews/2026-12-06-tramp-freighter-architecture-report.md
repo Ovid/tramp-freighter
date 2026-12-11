@@ -579,6 +579,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** `GameCoordinator.isInputLocked()` and `isAnimating()` answer from the attached animation system, and false when none is attached. `useAnimationLock` calls them when asked instead of keeping the system it saw at render, so a star map that mounts or unmounts after the HUD rendered is now seen at the next poll. The hook never throws, so QuickAccessButtons lost its catch-all. Polling stays: rethink (`paad/logs/rethink.md`, 2026-12-11 F-22) found no event marking the lock's release, and three safety-net cases end the lock without an event. The hook still returns a new object each render on purpose, because QuickAccessButtons' effect depends on that to re-check the lock on every render.
 - **Status date:** 2026-12-11 17:21 UTC
+- **Status commit:** 980a7c0c
 
 ### [F-23] Steering text has drifted from the code
 - **Category:** 13 Inconsistent boundaries (steering contradiction; also 24)
