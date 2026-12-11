@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import {
   DISTRESS_CONFIG,
@@ -22,6 +20,7 @@ import {
   getReputationTier,
   previewStandingChange,
 } from './dangerDisplayUtils';
+import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './DistressCallPanel.module.css';
 
@@ -61,25 +60,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   // Fuel and life support above drive the re-render this check needs
   const respondCheck = useGame().validateDistressChoice('respond');
 
-  // Local state for selected moral choice
-  const [selectedChoice, setSelectedChoice] = useState(
-    /** @type {string|null} */ (null)
-  );
-
-  /** @param {string} choice */
-  const handleChoiceSelect = (choice) => {
-    setSelectedChoice(choice);
-  };
-
-  const handleConfirm = () => {
-    if (selectedChoice && onChoice) {
-      onChoice(selectedChoice);
-    }
-  };
-
-  const handleCancel = () => {
-    setSelectedChoice(null);
-  };
+  const {
+    selected: selectedChoice,
+    select: handleChoiceSelect,
+    confirm: handleConfirm,
+    cancel: handleCancel,
+  } = useOptionChoice(onChoice);
 
   // Determine distress call severity and type for display
   const severity = 'moderate';

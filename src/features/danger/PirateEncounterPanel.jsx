@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
@@ -27,12 +25,14 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
+import { ConditionStatus } from './ConditionStatus.jsx';
 import {
   counterProposalFailureText,
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';
-import { OptionHeader } from './OptionCard.jsx';
+import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
+import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './PirateEncounterPanel.module.css';
 
@@ -80,10 +80,12 @@ export function PirateEncounterPanel({
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
   );
 
-  // Local state for selected tactical option
-  const [selectedOption, setSelectedOption] = useState(
-    /** @type {string|null} */ (null)
-  );
+  const {
+    selected: selectedOption,
+    select: handleOptionSelect,
+    confirm: handleConfirm,
+    cancel: handleCancel,
+  } = useOptionChoice(onChoice);
 
   // Read each render, so the odds follow every ship and karma change
   const combatOdds = game.getCombatOdds(encounter);
@@ -97,21 +99,6 @@ export function PirateEncounterPanel({
 
   // Hull upgrades and quirks change the damage each outcome deals
   const hullDamage = game.getCombatHullDamage();
-
-  /** @param {string} option */
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option);
-  };
-
-  const handleConfirm = () => {
-    if (selectedOption && onChoice) {
-      onChoice(selectedOption);
-    }
-  };
-
-  const handleCancel = () => {
-    setSelectedOption(null);
-  };
 
   // Determine threat level display
   const threatLevel = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;
@@ -170,22 +157,8 @@ export function PirateEncounterPanel({
         <div className={`${styles.encounterSection} ${styles.shipStatus}`}>
           <h3>Ship Status</h3>
           <div className={styles.statusGrid}>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Hull:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(hull)]}`}
-              >
-                {Math.round(hull ?? 100)}%
-              </span>
-            </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Engine:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(engine)]}`}
-              >
-                {Math.round(engine ?? 100)}%
-              </span>
-            </div>
+            <ConditionStatus styles={styles} label="Hull:" value={hull} />
+            <ConditionStatus styles={styles} label="Engine:" value={engine} />
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Fuel:</span>
               <span
@@ -194,14 +167,11 @@ export function PirateEncounterPanel({
                 {fuel ?? 100}
               </span>
             </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Life Support:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(lifeSupport)]}`}
-              >
-                {Math.round(lifeSupport ?? 100)}%
-              </span>
-            </div>
+            <ConditionStatus
+              styles={styles}
+              label="Life Support:"
+              value={lifeSupport}
+            />
           </div>
 
           {/* Active Modifiers Display */}
@@ -244,12 +214,9 @@ export function PirateEncounterPanel({
                 Engage the pirates in direct combat using your ship's weapons.
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Return Fire Success:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(probabilities.returnFire)}%
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Return Fire Success:">
+                  {toPercent(probabilities.returnFire)}%
+                </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
@@ -271,12 +238,9 @@ export function PirateEncounterPanel({
                 Attempt to escape using evasive maneuvers and engine power.
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Evasive Success:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(probabilities.evasive)}%
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Evasive Success:">
+                  {toPercent(probabilities.evasive)}%
+                </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
@@ -306,19 +270,13 @@ export function PirateEncounterPanel({
                 bargaining.
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Counter-Proposal:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(probabilities.counterProposal)}%
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Counter-Proposal:">
+                  {toPercent(probabilities.counterProposal)}%
+                </ProbabilityRow>
                 {cargo?.some((item) => item.good === 'medicine') && (
-                  <div className={styles.probabilityItem}>
-                    <span className={styles.probLabel}>Medicine Sympathy:</span>
-                    <span className={styles.probValue}>
-                      {toPercent(probabilities.medicineClaim)}%
-                    </span>
-                  </div>
+                  <ProbabilityRow styles={styles} label="Medicine Sympathy:">
+                    {toPercent(probabilities.medicineClaim)}%
+                  </ProbabilityRow>
                 )}
               </div>
               <div className={styles.optionConsequences}>
@@ -354,12 +312,9 @@ export function PirateEncounterPanel({
                   : 'You have too little trade cargo. Pirates will demand credits instead.'}
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Success Rate:</span>
-                  <span className={styles.probValue}>
-                    {hasTradeCargo ? '100%' : 'Varies'}
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Success Rate:">
+                  {hasTradeCargo ? '100%' : 'Varies'}
+                </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 {hasTradeCargo ? (

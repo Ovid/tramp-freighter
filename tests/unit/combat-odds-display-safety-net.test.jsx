@@ -101,7 +101,7 @@ function negotiationModifiers(container, name) {
 
 function pirateProb(container, optionName, label) {
   const button = optionButton(container, optionName);
-  const item = Array.from(button.querySelectorAll('.probability-item')).find(
+  const item = Array.from(button.querySelectorAll('.probability-display')).find(
     (el) => within(el).queryByText(label)
   );
   return item.querySelector('.prob-value').textContent;

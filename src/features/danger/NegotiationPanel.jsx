@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import {
   EVENT_NAMES,
@@ -29,6 +27,7 @@ import {
   previewStandingChange,
 } from './dangerDisplayUtils';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
+import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './NegotiationPanel.module.css';
 
@@ -54,10 +53,12 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const intelligence = useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
-  // Local state for selected negotiation option
-  const [selectedOption, setSelectedOption] = useState(
-    /** @type {string|null} */ (null)
-  );
+  const {
+    selected: selectedOption,
+    select: handleOptionSelect,
+    confirm: handleConfirm,
+    cancel: handleCancel,
+  } = useOptionChoice(onChoice);
 
   const game = useGame();
 
@@ -74,21 +75,6 @@ export function NegotiationPanel({ encounter, onChoice }) {
     cargo,
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
   );
-
-  /** @param {string} option */
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option);
-  };
-
-  const handleConfirm = () => {
-    if (selectedOption && onChoice) {
-      onChoice(selectedOption);
-    }
-  };
-
-  const handleCancel = () => {
-    setSelectedOption(null);
-  };
 
   // Determine negotiation context for display
   const demandText = hasTradeCargo

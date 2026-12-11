@@ -1,12 +1,6 @@
-import { useState } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES, FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
-import {
-  formatCredits,
-  getConditionClass,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import panelStyles from '@components/styles/panel.module.css';
@@ -14,7 +8,9 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
+import { ConditionStatus } from './ConditionStatus.jsx';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
+import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './MechanicalFailurePanel.module.css';
 
@@ -47,25 +43,12 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
     game.validateMechanicalFailureChoice(failure.type, choice);
   const callForHelpCheck = checkChoice('call_for_help');
 
-  // Local state for selected repair option
-  const [selectedOption, setSelectedOption] = useState(
-    /** @type {string|null} */ (null)
-  );
-
-  /** @param {string} option */
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option);
-  };
-
-  const handleConfirm = () => {
-    if (selectedOption && onChoice) {
-      onChoice(selectedOption);
-    }
-  };
-
-  const handleCancel = () => {
-    setSelectedOption(null);
-  };
+  const {
+    selected: selectedOption,
+    select: handleOptionSelect,
+    confirm: handleConfirm,
+    cancel: handleCancel,
+  } = useOptionChoice(onChoice);
 
   // Determine failure severity for display
   const severity = getFailureSeverity(failure.type);
@@ -127,47 +110,41 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
         <div className={`${styles.failureSection} ${styles.shipStatus}`}>
           <h3>Ship Status</h3>
           <div className={styles.statusGrid}>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Hull Integrity:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(hull)]}`}
-              >
-                {Math.round(hull ?? 100)}%
-              </span>
+            <ConditionStatus
+              styles={styles}
+              label="Hull Integrity:"
+              value={hull}
+            >
               <span className={styles.statusImpact}>
                 {(hull ?? 100) < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
                   ? 'Structural weakness detected'
                   : 'Hull stable'}
               </span>
-            </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Engine Status:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(engine)]}`}
-              >
-                {Math.round(engine ?? 100)}%
-              </span>
+            </ConditionStatus>
+            <ConditionStatus
+              styles={styles}
+              label="Engine Status:"
+              value={engine}
+            >
               <span className={styles.statusImpact}>
                 {(engine ?? 100) <
                 SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE
                   ? 'Critical engine condition'
                   : 'Engine operational'}
               </span>
-            </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Life Support:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(lifeSupport)]}`}
-              >
-                {Math.round(lifeSupport ?? 100)}%
-              </span>
+            </ConditionStatus>
+            <ConditionStatus
+              styles={styles}
+              label="Life Support:"
+              value={lifeSupport}
+            >
               <span className={styles.statusImpact}>
                 {(lifeSupport ?? 100) <
                 SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT
                   ? 'Life support failing'
                   : 'Environment stable'}
               </span>
-            </div>
+            </ConditionStatus>
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Credits Available:</span>
               <span className={styles.statusValue}>
