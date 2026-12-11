@@ -14,6 +14,8 @@
  */
 import React from 'react';
 
+import styles from './ErrorBoundary.module.css';
+
 /**
  * Error Boundary component to catch and handle React errors gracefully.
  *
@@ -72,70 +74,28 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          className="error-boundary"
-          style={{
-            padding: '40px',
-            fontFamily: 'sans-serif',
-            maxWidth: '600px',
-            margin: '0 auto',
-            backgroundColor: '#1a1a1a',
-            color: '#fff',
-            borderRadius: '8px',
-            marginTop: '40px',
-          }}
-        >
-          <h2 style={{ color: '#ff6b6b', marginBottom: '20px' }}>
-            Something went wrong
-          </h2>
-          <p style={{ marginBottom: '20px' }}>
+        <div className={styles.fallback}>
+          <h2 className={styles.heading}>Something went wrong</h2>
+          <p className={styles.message}>
             An error occurred in the application. You can try reloading the page
             to recover.
           </p>
           {this.state.error && (
-            <div
-              style={{
-                backgroundColor: '#2a2a2a',
-                padding: '15px',
-                borderRadius: '4px',
-                marginBottom: '20px',
-                fontFamily: 'monospace',
-                fontSize: '14px',
-                color: '#ff6b6b',
-                overflowX: 'auto',
-              }}
-            >
+            <div className={styles.errorBox}>
               <strong>Error:</strong> {this.state.error.toString()}
               {this.state.errorInfo && (
-                <details style={{ marginTop: '10px' }}>
-                  <summary style={{ cursor: 'pointer', color: '#aaa' }}>
+                <details className={styles.stack}>
+                  <summary className={styles.stackSummary}>
                     Component Stack
                   </summary>
-                  <pre
-                    style={{
-                      marginTop: '10px',
-                      fontSize: '12px',
-                      color: '#ccc',
-                    }}
-                  >
+                  <pre className={styles.stackTrace}>
                     {this.state.errorInfo.componentStack}
                   </pre>
                 </details>
               )}
             </div>
           )}
-          <button
-            onClick={this.handleReload}
-            style={{
-              padding: '10px 20px',
-              fontSize: '16px',
-              cursor: 'pointer',
-              backgroundColor: '#4a9eff',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '4px',
-            }}
-          >
+          <button onClick={this.handleReload} className={styles.reload}>
             Reload Application
           </button>
         </div>

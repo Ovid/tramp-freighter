@@ -607,10 +607,9 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/event-system.js:134`; `SystemPanel.jsx:173`
   - `src/components/ErrorBoundary.jsx:76-88` "`backgroundColor: '#1a1a1a'`"; `src/main.jsx:75-91`
 - **Found by:** Error Handling & Observability
-- **Status:** Partially fixed
-- **Status reason:** The `App.jsx` catch-all went with F-16, and the `QuickAccessButtons` catch-all with F-22. The mixed logging and the inline error-screen styles remain.
-- **Status date:** 2026-12-07 10:42 UTC
-- **Status commit:** 574719c0
+- **Status:** Fixed
+- **Status reason:** The `App.jsx` catch-all went with F-16, and the `QuickAccessButtons` catch-all with F-22. The error boundary and the boot failure screen take their look from `ErrorBoundary.module.css` and `main.module.css`, next to their components as ADR 0011 asks, with font-size tokens where they had pixel sizes the CSS lint could not see. The mixed logging is the documented rule (`dev-logger.js`, `DEVELOPMENT.md:280`, ADR 0004, which rejects an always-on logging choke point), so it was left as is. The one call that broke the rule, `game-dialogue.js`'s always-on warning when a dialogue action is refused, now uses `devWarn`, since the player already sees the reason. Rethink: `paad/logs/rethink.md`, 2026-12-11 F-24.
+- **Status date:** 2026-12-11 19:37 UTC
 
 ### [F-25] Gaps in the test suite's own safeguards
 - **Category:** 32 Missing or inadequate test coverage for critical paths

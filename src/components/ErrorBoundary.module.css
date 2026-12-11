@@ -1,0 +1,57 @@
+/* Shown when the app crashes after it started, so only base.css can be
+   relied on: no shared component styles. */
+
+.fallback {
+  padding: 40px;
+  font-family: sans-serif;
+  max-width: 600px;
+  margin: 40px auto 0;
+  background-color: #1a1a1a;
+  color: var(--color-white);
+  border-radius: 8px;
+}
+
+.heading {
+  color: var(--color-danger);
+  margin-bottom: 20px;
+}
+
+.message {
+  margin-bottom: 20px;
+}
+
+.error-box {
+  background-color: #2a2a2a;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-family: monospace;
+  font-size: var(--font-size-large);
+  color: var(--color-danger);
+  overflow-x: auto;
+}
+
+.stack {
+  margin-top: 10px;
+}
+
+.stack-summary {
+  cursor: pointer;
+  color: #aaa;
+}
+
+.stack-trace {
+  margin-top: 10px;
+  font-size: var(--font-size-normal);
+  color: #ccc;
+}
+
+.reload {
+  padding: 10px 20px;
+  font-size: var(--font-size-xlarge);
+  cursor: pointer;
+  background-color: #4a9eff;
+  color: var(--color-white);
+  border: none;
+  border-radius: 4px;
+}

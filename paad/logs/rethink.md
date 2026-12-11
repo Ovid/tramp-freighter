@@ -1110,3 +1110,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before claiming an option needs engine changes, find who awaits the engine call; a caller that awaits the whole window can emit around it.
 - Before changing a hook's return identity (memoizing it), check which effects list it as a dependency and which tests rely on the re-run.
 - When a facade read replaces a hook's direct reach, check the test mocks' shapes, not only the production class.
+
+## 2026-12-11: F-24, error-screen styles and logging (one shared CSS module or one per screen; Won't fix the logging, or an always-on BaseManager warn)
+
+**Verdict:** Premise false for A1, Lucky for B1. A1 (one `ErrorScreen.module.css` for both screens) rested on an unstated premise that no convention says where modules go; ADR 0011 says each stylesheet becomes an `X.module.css` next to its component, and a shared module is only for a style several components rely on. The two screens share no markup or look (one dark, one unthemed), so A2 (a module per screen) follows the ADR. B1 (logging is documented and followed) holds and is stronger than argued: `DEVELOPMENT.md:280` and ADR 0004 state the rule, and ADR 0004 rejects an always-on logging choke point, which is what B2 partly reopens; B2 would also break two non-frozen tests in `apply-encounter-outcome.test.js` that assert the warning's arguments. One call breaks the documented rule: `game-dialogue.js:412` always warns when a dialogue action is refused, including ordinary gameplay refusals the player already sees. Moving error-screen font sizes to tokens changes them on viewports of 600px or narrower (12/14/16px to 16/18/20px) and makes them follow browser text size.
+
+**Guidance for future sessions:**
+
+- Before proposing where a new file goes, read `paad/adrs/` for a placement rule; ADR 0011 covers CSS modules.
+- Before calling a convention "documented", find every place it is stated (DEVELOPMENT.md, ADRs, the module's own doc) and whether an ADR already rejected the alternative on the table.
+- "None of N calls breaks the rule" needs each call judged, not listed; a warn on a routine refusal is debug output.
+- `css-module-usage.test.js` requires every class in a module to be read and every read class to exist; budget for it when moving inline styles.

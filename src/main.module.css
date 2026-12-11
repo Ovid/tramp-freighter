@@ -1,0 +1,20 @@
+/* The boot failure screen: shown when the game cannot start. */
+
+.boot-failure {
+  padding: 40px;
+  font-family: sans-serif;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.boot-error {
+  color: #c00;
+  font-family: monospace;
+  font-size: var(--font-size-large);
+}
+
+.retry {
+  padding: 10px 20px;
+  font-size: var(--font-size-xlarge);
+  cursor: pointer;
+}
