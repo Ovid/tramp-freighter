@@ -7,6 +7,7 @@ import {
 } from '@game/constants.js';
 import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import {
   buildEncounterSeed,
@@ -96,7 +97,7 @@ export class NPCManager extends BaseManager {
   ensureNPCState(npcId) {
     const npcs = this.capabilities.getOwnState();
     if (!npcs[npcId]) {
-      npcs[npcId] = this.getNPCState(npcId);
+      npcs[npcId] = this._defaultNPCState(this.validateAndGetNPCData(npcId));
       this.capabilities.markDirty();
     }
     return npcs[npcId];
@@ -107,25 +108,37 @@ export class NPCManager extends BaseManager {
    * values when the player has not met them. Writes nothing.
    * Throws for an unknown NPC.
    *
+   * The unstored record is read-only: a write to it would be lost without a
+   * sound, so it throws instead. Write through ensureNPCState.
+   *
    * @param {string} npcId - NPC identifier
    * @returns {NPCState}
    */
   getNPCState(npcId) {
     const npcData = this.validateAndGetNPCData(npcId);
     return (
-      this.getStoredNPCState(npcId) ?? {
-        rep: npcData.initialRep,
-        lastInteraction: this.capabilities.getDaysElapsed(),
-        flags: [],
-        interactions: 0,
-        lastTipDay: null,
-        lastFavorDay: null,
-        loanAmount: null,
-        loanDay: null,
-        storedCargo: [],
-        lastFreeRepairDay: null,
-      }
+      this.getStoredNPCState(npcId) ??
+      readOnlyView(this._defaultNPCState(npcData))
     );
+  }
+
+  /**
+   * @param {{ initialRep: number }} npcData
+   * @returns {NPCState}
+   */
+  _defaultNPCState(npcData) {
+    return {
+      rep: npcData.initialRep,
+      lastInteraction: this.capabilities.getDaysElapsed(),
+      flags: [],
+      interactions: 0,
+      lastTipDay: null,
+      lastFavorDay: null,
+      loanAmount: null,
+      loanDay: null,
+      storedCargo: [],
+      lastFreeRepairDay: null,
+    };
   }
 
   /**

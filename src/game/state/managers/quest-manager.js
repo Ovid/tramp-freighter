@@ -5,6 +5,7 @@ import {
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
 import { getNPCData } from '@game/data/npc-data.js';
+import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
@@ -79,13 +80,17 @@ export class QuestManager extends BaseManager {
    * Returns the quest's record, or an unstored stage-0 record when it has
    * none; null for an unregistered quest. Writes nothing.
    *
+   * The stage-0 record is read-only: a write to it would be lost without a
+   * sound, so it throws instead. Write through ensureQuestState.
+   *
    * @param {string} questId
    * @returns {import('@game/state/game-state').QuestState|null}
    */
   getQuestState(questId) {
     if (!this.questDefinitions[questId]) return null;
     return (
-      this.capabilities.getOwnState()[questId] ?? createDefaultQuestState()
+      this.capabilities.getOwnState()[questId] ??
+      readOnlyView(createDefaultQuestState())
     );
   }
 
