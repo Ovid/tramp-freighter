@@ -25,6 +25,7 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { Portrait } from '@features/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
+import { ConditionStatus } from './ConditionStatus.jsx';
 import {
   counterProposalFailureText,
   getThreatLevelColor,
@@ -156,22 +157,8 @@ export function PirateEncounterPanel({
         <div className={`${styles.encounterSection} ${styles.shipStatus}`}>
           <h3>Ship Status</h3>
           <div className={styles.statusGrid}>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Hull:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(hull)]}`}
-              >
-                {Math.round(hull ?? 100)}%
-              </span>
-            </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Engine:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(engine)]}`}
-              >
-                {Math.round(engine ?? 100)}%
-              </span>
-            </div>
+            <ConditionStatus styles={styles} label="Hull:" value={hull} />
+            <ConditionStatus styles={styles} label="Engine:" value={engine} />
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Fuel:</span>
               <span
@@ -180,14 +167,11 @@ export function PirateEncounterPanel({
                 {fuel ?? 100}
               </span>
             </div>
-            <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Life Support:</span>
-              <span
-                className={`${styles.statusValue} ${styles[getConditionClass(lifeSupport)]}`}
-              >
-                {Math.round(lifeSupport ?? 100)}%
-              </span>
-            </div>
+            <ConditionStatus
+              styles={styles}
+              label="Life Support:"
+              value={lifeSupport}
+            />
           </div>
 
           {/* Active Modifiers Display */}
