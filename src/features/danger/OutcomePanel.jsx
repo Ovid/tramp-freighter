@@ -152,21 +152,12 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                   <h4>Moral Standing</h4>
                   <div className={styles.changesList}>
                     {outcomeAnalysis.karmaChanges.map((change, index) => (
-                      <div
+                      <ChangeRow
                         key={index}
-                        className={`${styles.changeItem} ${styles.karma}`}
-                      >
-                        <span className={styles.changeLabel}>Karma:</span>
-                        <span
-                          className={`${styles.changeValue} ${change.amount >= 0 ? styles.positive : styles.negative}`}
-                        >
-                          {change.amount >= 0 ? '+' : ''}
-                          {change.amount}
-                        </span>
-                        <span className={styles.changeReason}>
-                          ({change.reason})
-                        </span>
-                      </div>
+                        kind={styles.karma}
+                        label="Karma:"
+                        change={change}
+                      />
                     ))}
                     <div className={styles.currentKarma}>
                       <span className={styles.currentLabel}>
@@ -188,23 +179,12 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                   <h4>Faction Standing</h4>
                   <div className={styles.changesList}>
                     {outcomeAnalysis.reputationChanges.map((change, index) => (
-                      <div
+                      <ChangeRow
                         key={index}
-                        className={`${styles.changeItem} ${styles.reputation}`}
-                      >
-                        <span className={styles.changeLabel}>
-                          {formatFactionName(change.faction)}:
-                        </span>
-                        <span
-                          className={`${styles.changeValue} ${change.amount >= 0 ? styles.positive : styles.negative}`}
-                        >
-                          {change.amount >= 0 ? '+' : ''}
-                          {change.amount}
-                        </span>
-                        <span className={styles.changeReason}>
-                          ({change.reason})
-                        </span>
-                      </div>
+                        kind={styles.reputation}
+                        label={`${formatFactionName(change.faction)}:`}
+                        change={change}
+                      />
                     ))}
                     {/* Current Faction Standings */}
                     <div className={styles.currentStandings}>
@@ -270,6 +250,29 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * One signed karma or reputation change and its reason.
+ *
+ * @param {Object} props
+ * @param {string} props.kind - This panel's class for the change, such as `styles.karma`
+ * @param {string} props.label
+ * @param {{amount: number, reason: string}} props.change
+ */
+function ChangeRow({ kind, label, change }) {
+  return (
+    <div className={`${styles.changeItem} ${kind}`}>
+      <span className={styles.changeLabel}>{label}</span>
+      <span
+        className={`${styles.changeValue} ${change.amount >= 0 ? styles.positive : styles.negative}`}
+      >
+        {change.amount >= 0 ? '+' : ''}
+        {change.amount}
+      </span>
+      <span className={styles.changeReason}>({change.reason})</span>
     </div>
   );
 }
