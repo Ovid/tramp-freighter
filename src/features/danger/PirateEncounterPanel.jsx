@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
@@ -33,6 +31,7 @@ import {
   previewStandingChange,
 } from './dangerDisplayUtils';
 import { OptionHeader } from './OptionCard.jsx';
+import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './PirateEncounterPanel.module.css';
 
@@ -80,10 +79,12 @@ export function PirateEncounterPanel({
     NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT
   );
 
-  // Local state for selected tactical option
-  const [selectedOption, setSelectedOption] = useState(
-    /** @type {string|null} */ (null)
-  );
+  const {
+    selected: selectedOption,
+    select: handleOptionSelect,
+    confirm: handleConfirm,
+    cancel: handleCancel,
+  } = useOptionChoice(onChoice);
 
   // Read each render, so the odds follow every ship and karma change
   const combatOdds = game.getCombatOdds(encounter);
@@ -97,21 +98,6 @@ export function PirateEncounterPanel({
 
   // Hull upgrades and quirks change the damage each outcome deals
   const hullDamage = game.getCombatHullDamage();
-
-  /** @param {string} option */
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option);
-  };
-
-  const handleConfirm = () => {
-    if (selectedOption && onChoice) {
-      onChoice(selectedOption);
-    }
-  };
-
-  const handleCancel = () => {
-    setSelectedOption(null);
-  };
 
   // Determine threat level display
   const threatLevel = encounter.threatLevel || THREAT_ESCALATION_DEFAULT;

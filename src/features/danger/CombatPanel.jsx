@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
@@ -31,6 +29,7 @@ import {
   previewStandingChange,
 } from './dangerDisplayUtils';
 import { OptionHeader, OutcomeLine } from './OptionCard.jsx';
+import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './CombatPanel.module.css';
 
@@ -98,31 +97,18 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
     }))
     .filter((item) => item.lines.length > 0);
 
-  // Local state for selected combat option
-  const [selectedOption, setSelectedOption] = useState(
-    /** @type {string|null} */ (null)
-  );
+  const {
+    selected: selectedOption,
+    select: handleOptionSelect,
+    confirm: handleConfirm,
+    cancel: handleCancel,
+  } = useOptionChoice(onChoice);
 
   // Read each render, so the odds follow every ship and karma change
   const combatAnalysis = game.getCombatOdds(combat);
 
   // Hull upgrades and quirks change the damage each outcome deals
   const hullDamage = game.getCombatHullDamage();
-
-  /** @param {string} option */
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option);
-  };
-
-  const handleConfirm = () => {
-    if (selectedOption && onChoice) {
-      onChoice(selectedOption);
-    }
-  };
-
-  const handleCancel = () => {
-    setSelectedOption(null);
-  };
 
   const threatLevel = combat.threatLevel || THREAT_ESCALATION_DEFAULT;
 
