@@ -1,5 +1,6 @@
 import {
   ALPHA_CENTAURI_SYSTEM_ID,
+  FACTION_CONFIG,
   INSPECTION_CONFIG,
   INSPECTION_SEVERITY_CONFIG,
   KARMA_CONFIG,
@@ -262,4 +263,17 @@ export function determineInspectionSeverity(gameState) {
   if (authorityRep < INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH)
     return 'thorough';
   return 'routine';
+}
+
+/**
+ * Throws if `faction` is not one of FACTION_CONFIG.FACTIONS.
+ *
+ * @param {string} faction
+ */
+export function assertFaction(faction) {
+  if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
+    throw new Error(
+      `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
+    );
+  }
 }

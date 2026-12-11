@@ -6,6 +6,7 @@ import {
   PIRATE_PHASE_CHOICES,
 } from '@game/constants.js';
 import {
+  assertFaction,
   escalateEncounter,
   isCoreSystem,
   isIllegalMissionCargo,
@@ -308,11 +309,7 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   getFactionRep(faction) {
-    if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
-      throw new Error(
-        `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
-      );
-    }
+    assertFaction(faction);
 
     return this.capabilities.getOwnState().factions[faction];
   }
@@ -325,11 +322,7 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   setFactionRep(faction, value) {
-    if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
-      throw new Error(
-        `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
-      );
-    }
+    assertFaction(faction);
 
     const newRep = Math.max(
       FACTION_CONFIG.MIN,
@@ -355,11 +348,7 @@ export class DangerManager extends BaseManager {
    * @throws {Error} If faction name is not valid
    */
   modifyFactionRep(faction, amount, reason) {
-    if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
-      throw new Error(
-        `Invalid faction: ${faction}. Valid factions: ${FACTION_CONFIG.FACTIONS.join(', ')}`
-      );
-    }
+    assertFaction(faction);
 
     const currentRep = this.capabilities.getOwnState().factions[faction];
     const applied = standingChange(currentRep, amount, FACTION_CONFIG);
