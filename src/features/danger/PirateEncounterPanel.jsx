@@ -31,7 +31,7 @@ import {
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';
-import { OptionHeader } from './OptionCard.jsx';
+import { OptionHeader, ProbabilityRow } from './OptionCard.jsx';
 import { useOptionChoice } from './useOptionChoice.js';
 
 import styles from './PirateEncounterPanel.module.css';
@@ -214,12 +214,9 @@ export function PirateEncounterPanel({
                 Engage the pirates in direct combat using your ship's weapons.
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Return Fire Success:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(probabilities.returnFire)}%
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Return Fire Success:">
+                  {toPercent(probabilities.returnFire)}%
+                </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
@@ -241,12 +238,9 @@ export function PirateEncounterPanel({
                 Attempt to escape using evasive maneuvers and engine power.
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Evasive Success:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(probabilities.evasive)}%
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Evasive Success:">
+                  {toPercent(probabilities.evasive)}%
+                </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
@@ -276,19 +270,13 @@ export function PirateEncounterPanel({
                 bargaining.
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Counter-Proposal:</span>
-                  <span className={styles.probValue}>
-                    {toPercent(probabilities.counterProposal)}%
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Counter-Proposal:">
+                  {toPercent(probabilities.counterProposal)}%
+                </ProbabilityRow>
                 {cargo?.some((item) => item.good === 'medicine') && (
-                  <div className={styles.probabilityItem}>
-                    <span className={styles.probLabel}>Medicine Sympathy:</span>
-                    <span className={styles.probValue}>
-                      {toPercent(probabilities.medicineClaim)}%
-                    </span>
-                  </div>
+                  <ProbabilityRow styles={styles} label="Medicine Sympathy:">
+                    {toPercent(probabilities.medicineClaim)}%
+                  </ProbabilityRow>
                 )}
               </div>
               <div className={styles.optionConsequences}>
@@ -324,12 +312,9 @@ export function PirateEncounterPanel({
                   : 'You have too little trade cargo. Pirates will demand credits instead.'}
               </div>
               <div className={styles.optionProbabilities}>
-                <div className={styles.probabilityItem}>
-                  <span className={styles.probLabel}>Success Rate:</span>
-                  <span className={styles.probValue}>
-                    {hasTradeCargo ? '100%' : 'Varies'}
-                  </span>
-                </div>
+                <ProbabilityRow styles={styles} label="Success Rate:">
+                  {hasTradeCargo ? '100%' : 'Varies'}
+                </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 {hasTradeCargo ? (
