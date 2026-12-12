@@ -26,7 +26,9 @@ describe('Fence quotes and sales', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('quotes the sale price times the markup, and the authority cost', () => {
-    const expected = floorCredits(game.getSalePrice(0) * fenceMultiplier(50));
+    const expected = floorCredits(
+      game.tradingManager.getSalePrice(0) * fenceMultiplier(50)
+    );
     expect(game.getFenceQuote(0, 12)).toEqual({
       pricePerUnit: expected,
       authorityCost: Math.ceil(

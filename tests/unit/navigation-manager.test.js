@@ -193,15 +193,15 @@ describe('NavigationManager', () => {
     });
   });
 
-  describe('isSystemVisited', () => {
-    it('should return false for unvisited system', () => {
-      expect(gsm.isSystemVisited(13)).toBe(false);
+  describe('visited systems', () => {
+    it('does not list a system the player has not visited', () => {
+      expect(gsm.state.world.visitedSystems).not.toContain(13);
     });
 
-    it('should return true after visiting system via updateLocation', () => {
+    it('records a system visited via updateLocation', () => {
       gsm.updateLocation(1);
 
-      expect(gsm.isSystemVisited(1)).toBe(true);
+      expect(gsm.state.world.visitedSystems).toContain(1);
     });
   });
 

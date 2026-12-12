@@ -308,18 +308,6 @@ export class NavigationManager extends BaseManager {
   }
 
   /**
-   * Check if a system has been visited by the player
-   *
-   * @param {number} systemId - System ID to check
-   * @returns {boolean} True if system has been visited
-   * @throws {Error} If called before game initialization
-   */
-  isSystemVisited(systemId) {
-    const { visitedSystems } = this.capabilities.getOwnState();
-    return visitedSystems.includes(systemId);
-  }
-
-  /**
    * Get current system data
    *
    * @returns {import('@game/state/game-state').StarSystem} Current system

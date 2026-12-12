@@ -179,10 +179,3 @@ export function updateConnectionColors(game) {
     conn.line.material.opacity = VISUAL_CONFIG.connectionOpacity.active;
   });
 }
-
-/**
- * Clear wormhole connections (for testing)
- */
-export function clearWormholeConnections() {
-  wormholeConnections.length = 0;
-}

@@ -139,16 +139,6 @@ your damaged hull.", so it can't be used to check tiers. A starting hold
 Found during rethink on the F-2 architecture fix (2026-11-27 report). Updated
 during UAT of `ovid/moderate-not-moderate` on 2026-12-05.
 
-## Coordinator facade methods left with only test callers
-
-After the F-2 fix moved trigger rules into `EncounterTriggerManager`,
-`GameCoordinator.checkMechanicalFailure` and `GameCoordinator.checkEvents` have
-no callers in `src/` (tests only). knip does not see unused class methods.
-Possible fix: point those tests at the managers and delete the two facade
-methods (see F-18 in the 2026-11-27 architecture report).
-
-Found during the F-2 architecture fix (2026-11-27 report).
-
 ## Narrative choices have no error handling
 
 `NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
@@ -1294,3 +1284,12 @@ Possible fix: validate reward names in `findStructureProblem`; check an
 outcome's names and bounds before `apply` writes.
 
 Found during the F-6 architecture fix (2026-12-06 report) on 2026-12-10.
+
+## NPC definition validator runs only in tests
+
+`validateNPCDefinition` in `src/game/data/npc-data.js` has no caller in `src/`.
+Five test files check every NPC against it, so it works as the data contract
+for NPC definitions, but it lives in game code. Possible fix: leave it, or move
+it into a test helper if nothing in the game will ever validate NPC data.
+
+Found during the F-11 architecture fix (2026-12-06 report).

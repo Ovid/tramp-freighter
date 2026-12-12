@@ -1003,17 +1003,8 @@ export class GameCoordinator {
     return this.shipManager.getFuelCapacity();
   }
 
-  /** @type {NavigationManager['isSystemVisited']} */
-  isSystemVisited(systemId) {
-    return this.navigationManager.isSystemVisited(systemId);
-  }
-
   getShipCondition() {
     return this.shipManager.getShipCondition();
-  }
-
-  checkConditionWarnings() {
-    return this.shipManager.checkConditionWarnings();
   }
 
   getPriceKnowledge() {
@@ -1022,16 +1013,6 @@ export class GameCoordinator {
 
   getCurrentSystemPrices() {
     return readOnlyView(this.tradingManager.getCurrentSystemPrices());
-  }
-
-  /** @param {number} systemId */
-  getKnownPrices(systemId) {
-    return readOnlyView(this.tradingManager.getKnownPrices(systemId));
-  }
-
-  /** @type {TradingManager['hasVisitedSystem']} */
-  hasVisitedSystem(systemId) {
-    return this.tradingManager.hasVisitedSystem(systemId);
   }
 
   // ========================================================================
@@ -1390,10 +1371,6 @@ export class GameCoordinator {
     return this.questManager.isQuestComplete(questId);
   }
 
-  getActiveQuests() {
-    return this.questManager.getActiveQuests();
-  }
-
   /** @type {QuestManager['canStartStage']} */
   canStartQuestStage(questId, stage) {
     return this.questManager.canStartStage(questId, stage);
@@ -1496,11 +1473,6 @@ export class GameCoordinator {
     }
     this.debtManager.declineFavor();
     return null;
-  }
-
-  processDebtTick() {
-    this.debtManager.applyInterest();
-    return this.debtManager.checkCheckpoint();
   }
 
   // ========================================================================
@@ -1707,11 +1679,6 @@ export class GameCoordinator {
   /** @type {TradingManager['fenceGood']} */
   fenceGood(stackIndex, quantity) {
     return this.tradingManager.fenceGood(stackIndex, quantity);
-  }
-
-  /** @type {TradingManager['getSalePrice']} */
-  getSalePrice(stackIndex) {
-    return this.tradingManager.getSalePrice(stackIndex);
   }
 
   /** @type {TradingManager['getStackSalePrice']} */
@@ -2072,11 +2039,6 @@ export class GameCoordinator {
     return this.distressManager.checkDistressCall();
   }
 
-  /** @param {unknown} [_gameState] - Ignored; the manager reads live state */
-  checkMechanicalFailure(_gameState) {
-    return this.mechanicalFailureManager.checkMechanicalFailure();
-  }
-
   // ========================================================================
   // MISSION SYSTEM
   // ========================================================================
@@ -2210,11 +2172,6 @@ export class GameCoordinator {
   /** @type {EncounterTriggerManager['completeJump']} */
   completeJump(systemId) {
     this.encounterTriggerManager.completeJump(systemId);
-  }
-
-  /** @type {EventEngineManager['checkEvents']} */
-  checkEvents(eventType, context, rng) {
-    return this.eventEngineManager.checkEvents(eventType, context, rng);
   }
 
   /** @type {EventEngineManager['getEventById']} */

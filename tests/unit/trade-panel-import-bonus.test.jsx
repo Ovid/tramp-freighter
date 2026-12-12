@@ -32,7 +32,7 @@ describe("TradePanel with Zara's import bonus", () => {
   it('quotes the bonus price on an imported stack', () => {
     const game = renderAtLuyten();
     const market = game.getCurrentSystemPrices().tritium;
-    const quoted = game.getSalePrice(0);
+    const quoted = game.tradingManager.getSalePrice(0);
     expect(quoted).toBeGreaterThan(market);
 
     expect(
@@ -49,7 +49,7 @@ describe("TradePanel with Zara's import bonus", () => {
     const stack = { good: 'tritium', qty: 2, buyPrice: 1, buySystem: SOL };
     game.updateCargo([stack]);
     game.updateHiddenCargo([{ ...stack, buyDate: 0 }]);
-    const quoted = game.getSalePrice(0);
+    const quoted = game.tradingManager.getSalePrice(0);
 
     render(<TradePanel onClose={() => {}} />, {
       wrapper: createWrapper(game),

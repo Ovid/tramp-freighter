@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   ALL_NPCS,
   validateNPCDefinition,
-  validateAllNPCs,
 } from '../../src/game/data/npc-data.js';
 import {
   ALL_DIALOGUE_TREES,
@@ -163,7 +162,7 @@ describe('NPC System Extensibility', () => {
       ALL_NPCS.push(TEST_NPC);
 
       // Should validate without throwing
-      expect(() => validateAllNPCs()).not.toThrow();
+      expect(() => ALL_NPCS.forEach(validateNPCDefinition)).not.toThrow();
     });
   });
 
@@ -353,7 +352,7 @@ describe('NPC System Extensibility', () => {
         game.initNewGame();
 
         // Test that all existing functionality still works
-        expect(() => validateAllNPCs()).not.toThrow();
+        expect(() => ALL_NPCS.forEach(validateNPCDefinition)).not.toThrow();
         expect(() => validateAllDialogueTrees()).not.toThrow();
 
         // Test NPC queries work

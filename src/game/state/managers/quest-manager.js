@@ -235,15 +235,6 @@ export class QuestManager extends BaseManager {
     return questState.stage >= questDef.victoryStage;
   }
 
-  getActiveQuests() {
-    return Object.keys(this.questDefinitions).filter((questId) => {
-      const questState = this.getQuestState(questId);
-      return (
-        questState && questState.stage > 0 && !this.isQuestComplete(questId)
-      );
-    });
-  }
-
   /** @param {string} questId */
   getQuestStage(questId) {
     const questState = this.getQuestState(questId);

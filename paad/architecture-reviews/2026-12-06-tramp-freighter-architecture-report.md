@@ -415,10 +415,9 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/hooks/useShipActions.js:69`
   - `docs/backlog.md:143-148` lists two other dead methods.
 - **Found by:** Security & Code Quality, Integration & Data
-- **Status:** Partially fixed
-- **Status reason:** `clearSave` was deleted with F-2. The other listed methods remain.
-- **Status date:** 2026-12-07 08:37 UTC
-- **Status commit:** 3f2283e0
+- **Status:** Fixed
+- **Status reason:** `clearSave` was deleted with F-2. This fix deleted the other listed facade methods, plus `checkMechanicalFailure` and `checkEvents` from the backlog. It also deleted the manager methods that were left with only test callers: `getKnownPrices` and `hasVisitedSystem` on the trading manager, `isSystemVisited` on navigation, and `getActiveQuests` on quests. That removes the confusing `hasVisitedSystem`/`isSystemVisited` pair. It also deleted `clearWormholeConnections`, since `createWormholeLines` already clears the list, and `validateAllNPCs`, whose doc said it ran at startup but never did. Tests now check every NPC with `validateNPCDefinition` directly. Finally it deleted `useShipActions.updateShipName`, since `App.jsx` names the ship through the coordinator. Tests that used a deleted facade method as a price oracle now call the trading manager. The save-load safety net now checks that every quest is at stage 0 instead of checking for an empty active list, which the developer approved. `getSalePrice` and `checkConditionWarnings` stay on their managers, which use them. `DEVELOPMENT.md`'s one-shot-read example now uses `getCurrentSystemPrices`.
+- **Status date:** 2026-12-12 06:55 UTC
 
 ### [F-12] Hand-kept lists that must mirror other code
 - **Category:** 9 Shotgun surgery
@@ -610,6 +609,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** The `App.jsx` catch-all went with F-16, and the `QuickAccessButtons` catch-all with F-22. The error boundary and the boot failure screen take their look from `ErrorBoundary.module.css` and `main.module.css`, next to their components as ADR 0011 asks, with font-size tokens where they had pixel sizes the CSS lint could not see. The mixed logging is the documented rule (`dev-logger.js`, `DEVELOPMENT.md:280`, ADR 0004, which rejects an always-on logging choke point), so it was left as is. The one call that broke the rule, `game-dialogue.js`'s always-on warning when a dialogue action is refused, now uses `devWarn`, since the player already sees the reason. Rethink: `paad/logs/rethink.md`, 2026-12-11 F-24.
 - **Status date:** 2026-12-11 19:37 UTC
+- **Status commit:** 05744a01
 
 ### [F-25] Gaps in the test suite's own safeguards
 - **Category:** 32 Missing or inadequate test coverage for critical paths

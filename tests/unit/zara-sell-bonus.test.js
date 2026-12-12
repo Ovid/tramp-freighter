@@ -31,7 +31,9 @@ describe("Zara's import bonus", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('pays more for goods bought elsewhere', () => {
-    expect(game.getSalePrice(0)).toBe(Math.floor(price * (1 + bonus)));
+    expect(game.tradingManager.getSalePrice(0)).toBe(
+      Math.floor(price * (1 + bonus))
+    );
   });
 
   it.each([
@@ -39,20 +41,24 @@ describe("Zara's import bonus", () => {
     [2, 'mission cargo'],
     [3, 'no buySystem'],
   ])('gives no bonus to stack %i (%s)', (index) => {
-    expect(game.getSalePrice(index)).toBe(price);
+    expect(game.tradingManager.getSalePrice(index)).toBe(price);
   });
 
   it('gives no bonus away from Luyten’s Star', () => {
     game.updateLocation(SOL);
-    expect(game.getSalePrice(3)).toBe(game.getCurrentSystemPrices().tritium);
+    expect(game.tradingManager.getSalePrice(3)).toBe(
+      game.getCurrentSystemPrices().tritium
+    );
     game.updateCargo([
       { good: 'tritium', qty: 1, buyPrice: 1, buySystem: LUYTENS_STAR },
     ]);
-    expect(game.getSalePrice(0)).toBe(game.getCurrentSystemPrices().tritium);
+    expect(game.tradingManager.getSalePrice(0)).toBe(
+      game.getCurrentSystemPrices().tritium
+    );
   });
 
   it('sellGood pays exactly getSalePrice', () => {
-    const quoted = game.getSalePrice(0);
+    const quoted = game.tradingManager.getSalePrice(0);
     const before = game.getPlayer().credits;
 
     const result = game.sellGood(0, 2);
@@ -71,7 +77,7 @@ describe("Zara's import bonus", () => {
     const stacks = game.getShip().cargo;
     expect(stacks).toHaveLength(2);
     expect(stacks[1]).toMatchObject({ qty: 3, buySystem: LUYTENS_STAR });
-    expect(game.getSalePrice(1)).toBe(price);
+    expect(game.tradingManager.getSalePrice(1)).toBe(price);
   });
 
   it('a stack bought here stays separate after a trip through the hidden hold', () => {
@@ -85,6 +91,6 @@ describe("Zara's import bonus", () => {
     game.moveToRegularCargo(0, 3);
 
     expect(game.getShip().cargo).toHaveLength(2);
-    expect(game.getSalePrice(1)).toBe(price);
+    expect(game.tradingManager.getSalePrice(1)).toBe(price);
   });
 });
