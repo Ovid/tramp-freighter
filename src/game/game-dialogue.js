@@ -71,70 +71,69 @@ const PICKER_OPERATIONS = {
 
 /**
  * Build a flat context object for dialogue text/condition/action functions.
- * Replaces direct gameStateManager access in dialogue data files.
+ * Dialogue data files read the game through this, never directly.
  *
- * @param {DialogueApi} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @param {string} npcId - NPC identifier for NPC-specific data
  * @returns Context object with data properties and action callbacks
  */
-export function buildDialogueContext(gameStateManager, npcId) {
-  const player = gameStateManager.getPlayer();
-  const ship = gameStateManager.getShip();
+export function buildDialogueContext(game, npcId) {
+  const player = game.getPlayer();
+  const ship = game.getShip();
   return {
     // Read-only data
-    karma: gameStateManager.getKarma(),
-    heat: gameStateManager.getHeatTier(),
-    npcState: gameStateManager.getNPCState(npcId),
+    karma: game.getKarma(),
+    heat: game.getHeatTier(),
+    npcState: game.getNPCState(npcId),
     daysElapsed: player.daysElapsed,
     credits: player.credits,
     cargo: ship.cargo,
     shipHull: ship.hull,
     shipEngine: ship.engine,
     debt: player.debt,
-    systemsVisited: gameStateManager.getVisitedSystems().length,
-    narrativeFlags: gameStateManager.getNarrativeFlags(),
-    canGetTip: gameStateManager.canGetTip(npcId),
-    canRequestLoan: gameStateManager.canRequestFavor(npcId, 'loan'),
-    canRequestStorage: gameStateManager.canRequestFavor(npcId, 'storage'),
+    systemsVisited: game.getVisitedSystems().length,
+    narrativeFlags: game.getNarrativeFlags(),
+    canGetTip: game.canGetTip(npcId),
+    canRequestLoan: game.canRequestFavor(npcId, 'loan'),
+    canRequestStorage: game.canRequestFavor(npcId, 'storage'),
     factionReps: Object.fromEntries(
-      FACTION_CONFIG.FACTIONS.map((f) => [f, gameStateManager.getFactionRep(f)])
+      FACTION_CONFIG.FACTIONS.map((f) => [f, game.getFactionRep(f)])
     ),
 
     // Quest accessors (kept as functions since they take parameters)
     getQuestStage: (/** @type {string} */ questId) =>
-      gameStateManager.getQuestStage(questId),
+      game.getQuestStage(questId),
     getQuestState: (/** @type {string} */ questId) =>
-      gameStateManager.getQuestState(questId),
+      game.getQuestState(questId),
     canStartQuestStage: (
       /** @type {string} */ questId,
       /** @type {number} */ stage
-    ) => gameStateManager.canStartQuestStage(questId, stage),
+    ) => game.canStartQuestStage(questId, stage),
     checkQuestObjectives: (/** @type {string} */ questId) =>
-      gameStateManager.checkQuestObjectives(questId),
+      game.checkQuestObjectives(questId),
     hasClaimedStageRewards: (/** @type {string} */ questId) =>
-      gameStateManager.hasClaimedStageRewards(questId),
+      game.hasClaimedStageRewards(questId),
     getUnmetRequirements: (
       /** @type {string} */ questId,
       /** @type {number} */ stage
-    ) => gameStateManager.getUnmetRequirements(questId, stage),
+    ) => game.getUnmetRequirements(questId, stage),
 
     // Action callbacks (bound to npcId where appropriate)
-    requestLoan: () => gameStateManager.requestLoan(npcId),
-    repayLoan: () => gameStateManager.repayLoan(npcId),
-    recordInteraction: () => gameStateManager.recordNPCInteraction(npcId),
-    advanceQuest: (/** @type {string} */ questId) =>
-      gameStateManager.advanceQuest(questId),
+    requestLoan: () => game.requestLoan(npcId),
+    repayLoan: () => game.repayLoan(npcId),
+    recordInteraction: () => game.recordNPCInteraction(npcId),
+    advanceQuest: (/** @type {string} */ questId) => game.advanceQuest(questId),
     claimStageRewards: (/** @type {string} */ questId) =>
-      gameStateManager.claimStageRewards(questId),
-    startPavonisRun: () => gameStateManager.startPavonisRun(),
+      game.claimStageRewards(questId),
+    startPavonisRun: () => game.startPavonisRun(),
     updateQuestData: (
       /** @type {Parameters<DialogueApi['updateQuestData']>} */ ...args
-    ) => gameStateManager.updateQuestData(...args),
+    ) => game.updateQuestData(...args),
     modifyColeRep: (
       /** @type {Parameters<DialogueApi['modifyColeRep']>} */ ...args
-    ) => gameStateManager.modifyColeRep(...args),
-    contributeSupply: () => gameStateManager.contributeSupply(),
-    canContributeSupply: () => gameStateManager.canContributeSupply(),
+    ) => game.modifyColeRep(...args),
+    contributeSupply: () => game.contributeSupply(),
+    canContributeSupply: () => game.canContributeSupply(),
   };
 }
 
@@ -150,7 +149,7 @@ export function buildDialogueContext(gameStateManager, npcId) {
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
- * @param {DialogueApi} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @returns Dialogue display object with the following properties:
  *   - npcId: string - The NPC identifier
  *   - npcName: string - Display name of the NPC
@@ -162,7 +161,7 @@ export function buildDialogueContext(gameStateManager, npcId) {
  *   - questProgress: Object|null - Quest progress info for quest NPCs { currentRep, questStage, nextRepThreshold, stageName, allRequirementsMet }
  * @throws {Error} If NPC ID or dialogue node is invalid
  */
-export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
+export function showDialogue(npcId, nodeId = 'greeting', game) {
   // Validate NPC ID exists in NPC data
   const npcData = getNPCData(npcId);
 
@@ -179,14 +178,14 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
   }
 
   // Store current dialogue state in GameCoordinator
-  gameStateManager.setDialogueState(npcId, nodeId);
+  game.setDialogueState(npcId, nodeId);
 
   // Get current reputation (getNPCState handles initialization with initialRep)
-  const npcState = gameStateManager.getNPCState(npcId);
+  const npcState = game.getNPCState(npcId);
   const currentRep = npcState.rep;
 
   // Build context for dialogue data file functions
-  const context = buildDialogueContext(gameStateManager, npcId);
+  const context = buildDialogueContext(game, npcId);
 
   // Generate dialogue text (evaluate function if needed)
   let dialogueText =
@@ -196,7 +195,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
 
   // Special handling for tip nodes - append actual tip content
   if (nodeId === TIP_NODE_ID) {
-    const tip = gameStateManager.takeTip(npcId);
+    const tip = game.takeTip(npcId);
     if (tip) {
       dialogueText += `\n\n"${tip}"`;
     } else {
@@ -242,19 +241,19 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
 
   // Add story flags to NPC state before displaying (if node has flags)
   if (dialogueNode.flags?.length) {
-    gameStateManager.addNPCFlags(npcId, dialogueNode.flags);
+    game.addNPCFlags(npcId, dialogueNode.flags);
   }
 
   // Build quest progress info for NPCs with quests
   let questProgress = null;
   if (npcData.questId) {
-    const questStage = gameStateManager.getQuestStage(npcData.questId);
-    const questDef = gameStateManager.getQuestDefinition(npcData.questId);
+    const questStage = game.getQuestStage(npcData.questId);
+    const questDef = game.getQuestDefinition(npcData.questId);
     if (questDef && questDef.stages) {
       const nextStage = questDef.stages.find((s) => s.stage === questStage + 1);
       const nextRepThreshold = nextStage?.requirements?.npcRep?.[1] ?? null;
       const allRequirementsMet = nextStage
-        ? gameStateManager.canStartQuestStage(npcData.questId, nextStage.stage)
+        ? game.canStartQuestStage(npcData.questId, nextStage.stage)
         : false;
       questProgress = {
         currentRep,
@@ -271,7 +270,7 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
     npcName: npcData.name,
     npcRole: npcData.role,
     npcStation: npcData.station,
-    reputationTier: gameStateManager.getRepTier(currentRep),
+    reputationTier: game.getRepTier(currentRep),
     text: dialogueText,
     choices: availableChoices,
     questProgress,
@@ -293,17 +292,12 @@ export function showDialogue(npcId, nodeId = 'greeting', gameStateManager) {
  *
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {number} choiceIndex - Index of selected choice from the current dialogue node's choices array
- * @param {DialogueApi} gameStateManager - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
  * @param {{selections?: Array<{stackIndex: number, qty: number}>}} [options] - selections: cargo picked for a picker choice
  * @returns {{ success: boolean, message?: string, reason?: string, warning?: string, display: ReturnType<typeof showDialogue>|null }}
  * @throws {Error} If NPC ID is invalid or choice index is out of bounds
  */
-export function selectChoice(
-  npcId,
-  choiceIndex,
-  gameStateManager,
-  options = {}
-) {
+export function selectChoice(npcId, choiceIndex, game, options = {}) {
   // Validate NPC ID exists in NPC data
   getNPCData(npcId);
 
@@ -314,7 +308,7 @@ export function selectChoice(
   }
 
   // Use current dialogue state if available, otherwise default to greeting
-  const dialogueState = gameStateManager.getDialogueState();
+  const dialogueState = game.getDialogueState();
   let currentNodeId;
   if (dialogueState.isActive && dialogueState.currentNpcId === npcId) {
     currentNodeId = dialogueState.currentNodeId;
@@ -358,10 +352,7 @@ export function selectChoice(
       return true;
     // Keyed on text, not position, so reordering choices can't misattribute
     // claims in existing saves; rewording a choice just pays it once more.
-    return gameStateManager.claimNPCRepGain(
-      id,
-      `${currentNodeId}:${choice.text}`
-    );
+    return game.claimNPCRepGain(id, `${currentNodeId}:${choice.text}`);
   };
 
   // The engine, not the UI, runs picker operations, so no caller can collect
@@ -375,7 +366,7 @@ export function selectChoice(
         `Unknown picker '${selectedChoice.picker}' in node ${currentNodeId} for NPC ${npcId}`
       );
     }
-    const outcome = gameStateManager[operation](
+    const outcome = game[operation](
       npcId,
       // The manager answers no selections the same way as none passed
       options.selections ?? []
@@ -387,7 +378,7 @@ export function selectChoice(
   }
 
   // Build context for dialogue data file functions
-  const context = buildDialogueContext(gameStateManager, npcId);
+  const context = buildDialogueContext(game, npcId);
 
   // Execute action if present
   let actionFailed = false;
@@ -431,11 +422,7 @@ export function selectChoice(
   // Use modifyRepRaw to bypass trust personality modifier — dialogue repGain
   // values are intentional design choices that should apply at face value
   if (selectedChoice.repGain && shouldAwardRepGain(selectedChoice, npcId)) {
-    gameStateManager.modifyRepRaw(
-      npcId,
-      selectedChoice.repGain,
-      'dialogue_choice'
-    );
+    game.modifyRepRaw(npcId, selectedChoice.repGain, 'dialogue_choice');
   }
 
   const withMessage = (
@@ -449,11 +436,9 @@ export function selectChoice(
 
   // Close dialogue if choice has no next node
   if (!selectedChoice.next) {
-    gameStateManager.clearDialogueState();
+    game.clearDialogueState();
     return withMessage(null);
   }
 
-  return withMessage(
-    showDialogue(npcId, selectedChoice.next, gameStateManager)
-  );
+  return withMessage(showDialogue(npcId, selectedChoice.next, game));
 }

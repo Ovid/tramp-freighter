@@ -57,9 +57,9 @@ const UNEXPECTED_ERROR_MESSAGE =
  * GameCoordinator - Full game state coordination with event-driven reactivity
  *
  * This class is the composition root that owns all domain managers and provides
- * the unified API for game state management. It has the same shape as
- * GameCoordinator (`.state`, `.starData`, `.emit()`, `.markDirty()`, etc.)
- * so that managers receiving `this` continue to work unchanged.
+ * the unified API for game state management. Each manager receives a
+ * capabilities object built here (see capabilities.js), never the coordinator
+ * itself, so it reaches only the state and operations it is given.
  *
  * DOCUMENTATION: Method documentation is maintained in the individual manager classes
  * to avoid duplication. See the respective manager files for detailed parameter and

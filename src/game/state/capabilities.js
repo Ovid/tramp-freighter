@@ -2,10 +2,9 @@
 /**
  * Capability Interface Definitions for Manager Injection
  *
- * This file defines the JSDoc typedefs for the capability objects that each
- * manager receives when migrated from the old `this.gameStateManager` pattern
- * to injected capabilities. Each typedef specifies exactly which cross-domain
- * reads, writes, and infrastructure a manager needs.
+ * This file defines the JSDoc typedefs for the capability object that each
+ * manager receives from GameCoordinator. Each typedef specifies exactly which
+ * cross-domain reads, writes, and infrastructure a manager needs.
  *
  * STATE OWNERSHIP MODEL:
  * The coordinator owns the single `this.state` object. A manager's getOwnState

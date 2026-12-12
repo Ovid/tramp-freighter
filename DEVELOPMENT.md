@@ -132,6 +132,8 @@ The single most important pattern in this codebase. It connects the imperative `
 
 **Never** call `game.getState()` in UI code — use a specific getter instead.
 
+A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand; see `docs/backlog.md`.
+
 #### Example
 
 ```javascript
