@@ -12,7 +12,7 @@ fileMatchPattern: "**/*.jsx"
 ```javascript
 // GOOD - Functional component with hooks
 function TradePanel({ onClose }) {
-  const gameStateManager = useGameState();
+  const game = useGame();
   const cargo = useGameEvent('cargoChanged');
   const { buyGood, sellGood } = useGameAction();
 
@@ -31,7 +31,7 @@ function TradePanel({ onClose }) {
 1. Imports (React, hooks, components, utilities, styles)
 2. Component function declaration
 3. State declarations (useState, useReducer)
-4. Context access (useContext, useGameState)
+4. Context access (useContext, useGame)
 5. Event subscriptions (useGameEvent)
 6. Actions (useGameAction)
 7. Effects (useEffect)
@@ -103,14 +103,15 @@ function RefuelPanel() {
 **Always specify correct dependencies for useEffect**
 
 ```javascript
-// GOOD - Correct dependencies
-function TradePanel({ systemId }) {
-  const gameStateManager = useGameState();
-
+// GOOD - Correct dependencies; the effect syncs with something outside React
+function TradePanel({ onClose }) {
   useEffect(() => {
-    const prices = gameStateManager.getKnownPrices(systemId);
-    // Use prices
-  }, [gameStateManager, systemId]); // Correct dependencies
+    const handleKey = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]); // Correct dependencies
 }
 ```
 
