@@ -20,6 +20,7 @@ import {
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
 import { REPUTATION_TIER_PRESETS } from '@components/ui-config.js';
@@ -142,6 +143,7 @@ export function DevAdminPanel({ onClose }) {
   useClickOutside(ref, onClose);
 
   const game = useGame();
+  const starData = useStarData();
 
   // Subscribe to game state changes
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
@@ -765,7 +767,7 @@ export function DevAdminPanel({ onClose }) {
             onChange={(val) => setSelectedTeleportSystem(val)}
             placeholder="Select star..."
             aria-label="Teleport destination"
-            options={[...game.starData]
+            options={[...starData]
               .filter(
                 (s) => s.r === 1 || s.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID
               )
