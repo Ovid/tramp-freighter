@@ -44,28 +44,25 @@ const PARENT_IMPORT = {
   group: ['../*'],
   message: 'Use a path alias (@game, @components, ...).',
 };
+// Each lock is a regex so the `@/` spelling of an alias (and `./` from files
+// at the src root) cannot slip past it.
 const GAME_DATA_IN_UI = {
-  group: [
-    '@game/data/star-data',
-    '@game/data/star-data.js',
-    '@game/game-npcs',
-    '@game/game-npcs.js',
-  ],
+  regex: '^(@/?|\\./)game/(data/star-data|game-npcs)(\\.js)?$',
   message:
     'UI reads stars through useStarData and NPCs through the facade (getNPCsHere, getPostCreditsNPCs).',
 };
 const FEATURE_IN_HOOK = {
-  group: ['@features/*'],
+  regex: '^@/?features/',
   message:
     'Hooks sit below features; move the shared code into src/hooks or src/components.',
 };
 const UI_IN_GAME = {
-  group: ['@components/*', '@features/*', '@hooks/*', '@context/*'],
+  regex: '^@/?(components|features|hooks|context)/',
   message:
     'Game code sits below the UI; UI-only settings and helpers stay in the UI layers.',
 };
 const RENDER_IN_STATE = {
-  group: ['@game/render-config', '@game/render-config.js'],
+  regex: '^@/?game/render-config(\\.js)?$',
   message: 'Game state and rules do not depend on how the map is drawn.',
 };
 const NUMERIC_HOME =
@@ -280,7 +277,12 @@ export default [
     rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
   },
   {
-    files: ['src/features/**', 'src/components/**', 'src/App.jsx'],
+    files: [
+      'src/features/**',
+      'src/components/**',
+      'src/context/**',
+      'src/App.jsx',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
