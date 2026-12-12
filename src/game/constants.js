@@ -1096,11 +1096,6 @@ export const INSPECTION_SEVERITY_CONFIG = {
  * All modifier values are centralized here for consistency and tuning.
  */
 export const COMBAT_CONFIG = {
-  // Display thresholds for combat status panel
-  DISPLAY_THRESHOLDS: {
-    LOW_FUEL: 25, // Below this, fuel is "limited maneuvering"
-    LOW_LIFE_SUPPORT: 30, // Below this, life support triggers "emergency protocols"
-  },
   // Evasive maneuvers - attempt to flee using engine power
   EVASIVE: {
     BASE_CHANCE: 0.7,
@@ -1351,14 +1346,6 @@ export const KARMA_CONFIG = {
     BAD: -25,
     VERY_BAD: -50,
   },
-
-  // Karma thresholds for UI display (different from dialogue thresholds)
-  DISPLAY_THRESHOLDS: {
-    SAINT: 50,
-    GOOD: 20,
-    BAD: -20,
-    VILLAIN: -50,
-  },
 };
 
 /**
@@ -1585,6 +1572,4 @@ export const ACHIEVEMENTS_CONFIG = {
     { min: -74, label: 'Hostile' },
     { min: -100, label: 'Enemy' },
   ],
-
-  TOAST_DURATION: 4000,
 };

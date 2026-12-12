@@ -12,7 +12,10 @@ import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
+import {
+  CONDITION_DISPLAY_THRESHOLDS,
+  KARMA_DISPLAY_THRESHOLDS,
+} from '@components/ui-config.js';
 
 import {
   getKarmaClass,
@@ -517,7 +520,7 @@ function getResourceClass(resource) {
  * @returns {string} Human-readable karma description
  */
 function getKarmaDescription(karma) {
-  const thresholds = KARMA_CONFIG.DISPLAY_THRESHOLDS;
+  const thresholds = KARMA_DISPLAY_THRESHOLDS;
   if (karma >= thresholds.SAINT) return 'Renowned for heroic deeds';
   if (karma >= thresholds.GOOD) return 'Known for helping others';
   if (karma >= thresholds.BAD) return 'Morally neutral reputation';

@@ -59,3 +59,22 @@ export const ANIMATION_POLL_INTERVAL = 100;
 
 // Must match --breakpoint-mobile in CSS and @media queries
 export const MOBILE_BREAKPOINT_PX = 600;
+
+// Combat status panel: below LOW_FUEL fuel reads "limited maneuvering",
+// below LOW_LIFE_SUPPORT life support reads "emergency protocols"
+export const COMBAT_DISPLAY_THRESHOLDS = {
+  LOW_FUEL: 25,
+  LOW_LIFE_SUPPORT: 30,
+};
+
+// Karma at which the UI changes label; KARMA_CONFIG.THRESHOLDS, which gate
+// dialogue, are separate on purpose
+export const KARMA_DISPLAY_THRESHOLDS = {
+  SAINT: 50,
+  GOOD: 20,
+  BAD: -20,
+  VILLAIN: -50,
+};
+
+// Milliseconds an achievement toast stays on screen
+export const ACHIEVEMENT_TOAST_DURATION = 4000;

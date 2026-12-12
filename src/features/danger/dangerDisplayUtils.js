@@ -1,5 +1,7 @@
-import { KARMA_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
+import { REPUTATION_BOUNDS } from '@game/constants';
 import { standingChange } from '@game/utils/danger-utils.js';
+
+import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 /**
  * Signed text for the change `amount` would make to a standing now at
@@ -29,10 +31,10 @@ export function formatStandingChange(change) {
  * @returns {string} CSS class name
  */
 export function getKarmaClass(karma = 0) {
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.SAINT) return 'very-good';
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.GOOD) return 'good';
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.BAD) return 'neutral';
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.VILLAIN) return 'bad';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.SAINT) return 'very-good';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.GOOD) return 'good';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.BAD) return 'neutral';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.VILLAIN) return 'bad';
   return 'very-bad';
 }
 

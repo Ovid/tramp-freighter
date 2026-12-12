@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { AchievementToast } from '../../src/features/achievements/AchievementToast';
 import { GameProvider } from '../../src/context/GameContext';
-import { ACHIEVEMENTS_CONFIG } from '../../src/game/constants';
-import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
+import {
+  ACHIEVEMENT_TOAST_DURATION,
+  NOTIFICATION_CONFIG,
+} from '../../src/components/ui-config.js';
 
 /**
  * Tests for AchievementToast queue behavior.
@@ -115,7 +117,7 @@ describe('AchievementToast queue', () => {
     // Advance past toast 1 fully (fade + remove + deferred showNext)
     act(() => {
       vi.advanceTimersByTime(
-        ACHIEVEMENTS_CONFIG.TOAST_DURATION +
+        ACHIEVEMENT_TOAST_DURATION +
           NOTIFICATION_CONFIG.FADE_DURATION +
           1
       );
@@ -128,7 +130,7 @@ describe('AchievementToast queue', () => {
     // Advance past toast 2
     act(() => {
       vi.advanceTimersByTime(
-        ACHIEVEMENTS_CONFIG.TOAST_DURATION +
+        ACHIEVEMENT_TOAST_DURATION +
           NOTIFICATION_CONFIG.FADE_DURATION +
           1
       );
@@ -141,7 +143,7 @@ describe('AchievementToast queue', () => {
     // Advance past toast 3
     act(() => {
       vi.advanceTimersByTime(
-        ACHIEVEMENTS_CONFIG.TOAST_DURATION +
+        ACHIEVEMENT_TOAST_DURATION +
           NOTIFICATION_CONFIG.FADE_DURATION +
           1
       );

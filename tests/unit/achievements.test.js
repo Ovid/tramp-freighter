@@ -5,6 +5,7 @@ import {
   KARMA_CONFIG,
 } from '../../src/game/constants.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { ACHIEVEMENT_TOAST_DURATION } from '../../src/components/ui-config.js';
 import {
   ACHIEVEMENTS,
   ACHIEVEMENT_CATEGORIES,
@@ -74,7 +75,7 @@ describe('Achievement Constants', () => {
   });
 
   it('should define toast display duration', () => {
-    expect(ACHIEVEMENTS_CONFIG.TOAST_DURATION).toBeGreaterThan(0);
+    expect(ACHIEVEMENT_TOAST_DURATION).toBeGreaterThan(0);
   });
 });
 
