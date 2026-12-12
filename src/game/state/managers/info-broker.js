@@ -21,7 +21,6 @@ export class InfoBrokerManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);
     this.starData = this.capabilities.starData;
-    this.navigationSystem = this.capabilities.navigationSystem;
   }
 
   /**
@@ -164,9 +163,6 @@ export class InfoBrokerManager extends BaseManager {
    * @returns {import('@game/state/game-state').IntelligenceListing[]}
    */
   listAvailableIntelligence() {
-    if (!this.navigationSystem) {
-      throw new Error('InfoBrokerManager has no NavigationSystem attached');
-    }
     const priceKnowledge = this.capabilities.getPriceKnowledge();
     const currentSystemId = this.capabilities.getCurrentSystem();
     const activeEvents = this.capabilities.getActiveEvents();
@@ -180,7 +176,7 @@ export class InfoBrokerManager extends BaseManager {
       priceKnowledge,
       this.starData,
       currentSystemId,
-      this.navigationSystem,
+      this.capabilities.getNavigationSystem(),
       activeEvents,
       hasAdvancedSensors
     );

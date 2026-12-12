@@ -373,7 +373,9 @@
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
- * @property {import('@game/game-navigation.js').NavigationSystem|null} navigationSystem
+ * @property {() => import('@game/game-navigation.js').NavigationSystem} getNavigationSystem
+ *   Looked up at call time because navigationSystem may be attached after
+ *   construction; throws when none is attached
  * @property {function(number): void} updateCredits
  * @property {(systemId: number, prices: Record<string, number>|null, lastVisit: number, source: string) => void} updatePriceKnowledge
  *   Delegates to TradingManager

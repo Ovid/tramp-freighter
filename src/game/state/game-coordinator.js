@@ -376,7 +376,8 @@ export class GameCoordinator {
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
-      navigationSystem: this.navigationSystem,
+      // Read at call time: some callers attach navigationSystem after construction
+      getNavigationSystem: () => this.requireNavigationSystem(),
     });
     /** @type {DangerManager} */
     this.dangerManager = new DangerManager({
