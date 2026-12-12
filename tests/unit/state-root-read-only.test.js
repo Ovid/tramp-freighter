@@ -120,20 +120,6 @@ describe('The whole-state root is read-only to its readers', () => {
     expect([...new Set(leaks)]).toEqual([]);
   });
 
-  it("ShipManager writes its own ship fields but not StateManager's fuel and cargo", () => {
-    const game = createTestGame();
-    const ship = game.shipManager.capabilities.getOwnState();
-
-    ship.hull = 42;
-    expect(game.state.ship.hull).toBe(42);
-    expect(() => {
-      ship.fuel = 0;
-    }).toThrow(TypeError);
-    expect(() => {
-      ship.cargo.push({ good: 'grain', qty: 1, buyPrice: 1 });
-    }).toThrow(TypeError);
-  });
-
   it('every manager that reads the whole state is given the read-only view', () => {
     const game = createTestGame();
     const readers = Object.values(game).filter(

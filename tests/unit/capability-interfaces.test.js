@@ -49,6 +49,7 @@ describe('Capability interface completeness', () => {
       'TradingCapabilities',
       'MissionCapabilities',
       'EventsCapabilities',
+      'TimeCapabilities',
       'DebtCapabilities',
       'NavigationCapabilities',
       'EventEngineCapabilities',
@@ -86,6 +87,7 @@ describe('Capability interface completeness', () => {
       'TradingCapabilities',
       'MissionCapabilities',
       'EventsCapabilities',
+      'TimeCapabilities',
       'DebtCapabilities',
       'NavigationCapabilities',
     ];

@@ -81,13 +81,13 @@ describe('EventsManager coverage', () => {
 
   describe('updateTime', () => {
     it('updates daysElapsed', () => {
-      gsm.eventsManager.updateTime(15);
+      gsm.timeManager.updateTime(15);
       expect(gsm.state.player.daysElapsed).toBe(15);
     });
 
     it('emits TIME_CHANGED event', () => {
       const spy = vi.spyOn(gsm, 'emit');
-      gsm.eventsManager.updateTime(5);
+      gsm.timeManager.updateTime(5);
       expect(spy).toHaveBeenCalledWith(EVENT_NAMES.TIME_CHANGED, 5);
     });
 
@@ -97,7 +97,7 @@ describe('EventsManager coverage', () => {
         gsm.tradingManager,
         'incrementPriceKnowledgeStaleness'
       );
-      gsm.eventsManager.updateTime(currentDay);
+      gsm.timeManager.updateTime(currentDay);
       expect(spy).not.toHaveBeenCalled();
     });
 
@@ -107,35 +107,35 @@ describe('EventsManager coverage', () => {
         'incrementPriceKnowledgeStaleness'
       );
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 3);
+      gsm.timeManager.updateTime(oldDays + 3);
       expect(spy).toHaveBeenCalledWith(3);
     });
 
     it('applies market recovery when days advance', () => {
       const spy = vi.spyOn(gsm.tradingManager, 'applyMarketRecovery');
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 5);
+      gsm.timeManager.updateTime(oldDays + 5);
       expect(spy).toHaveBeenCalledWith(5);
     });
 
     it('checks loan defaults when days advance', () => {
       const spy = vi.spyOn(gsm.npcManager, 'checkLoanDefaults');
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 1);
+      gsm.timeManager.updateTime(oldDays + 1);
       expect(spy).toHaveBeenCalled();
     });
 
     it('checks mission deadlines when days advance', () => {
       const spy = vi.spyOn(gsm.missionManager, 'checkMissionDeadlines');
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 1);
+      gsm.timeManager.updateTime(oldDays + 1);
       expect(spy).toHaveBeenCalled();
     });
 
     it('processes debt tick when days advance', () => {
       const spy = vi.spyOn(gsm.debtManager, 'applyInterest');
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 1);
+      gsm.timeManager.updateTime(oldDays + 1);
       expect(spy).toHaveBeenCalled();
     });
 
@@ -145,14 +145,14 @@ describe('EventsManager coverage', () => {
         'recalculatePricesForKnownSystems'
       );
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 1);
+      gsm.timeManager.updateTime(oldDays + 1);
       expect(spy).toHaveBeenCalled();
     });
 
     it('emits ACTIVE_EVENTS_CHANGED when days advance', () => {
       const spy = vi.spyOn(gsm, 'emit');
       const oldDays = gsm.state.player.daysElapsed;
-      gsm.eventsManager.updateTime(oldDays + 1);
+      gsm.timeManager.updateTime(oldDays + 1);
       const eventsCalls = spy.mock.calls.filter(
         (c) => c[0] === EVENT_NAMES.ACTIVE_EVENTS_CHANGED
       );
@@ -165,7 +165,7 @@ describe('EventsManager coverage', () => {
         gsm.tradingManager,
         'incrementPriceKnowledgeStaleness'
       );
-      gsm.eventsManager.updateTime(5);
+      gsm.timeManager.updateTime(5);
       expect(spy).not.toHaveBeenCalled();
       // But daysElapsed is still updated
       expect(gsm.state.player.daysElapsed).toBe(5);

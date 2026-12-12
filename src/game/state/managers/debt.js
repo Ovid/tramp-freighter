@@ -39,6 +39,23 @@ export class DebtManager extends BaseManager {
     return this.capabilities.getOwnState().debt;
   }
 
+  /**
+   * Store the debt amount and announce it
+   * @param {number} newDebt - New debt amount
+   */
+  updateDebt(newDebt) {
+    this.capabilities.setDebt(newDebt);
+    this.capabilities.emit(EVENT_NAMES.DEBT_CHANGED, newDebt);
+  }
+
+  /**
+   * Set debt directly (dev mode only)
+   * @param {number} amount - New debt amount
+   */
+  setDebt(amount) {
+    this.updateDebt(amount);
+  }
+
   /** @returns {'low'|'medium'|'high'|'critical'} */
   getHeatTier() {
     const heat = this.getFinance().heat;
@@ -122,7 +139,7 @@ export class DebtManager extends BaseManager {
     const interest = Math.ceil(
       debt * this.getInterestRate() * (1 - this.getInterestDiscount())
     );
-    this.capabilities.updateDebt(debt + interest);
+    this.updateDebt(debt + interest);
     finance.lastInterestDay = daysElapsed;
 
     // Natural heat decay if player hasn't borrowed this period
@@ -177,7 +194,7 @@ export class DebtManager extends BaseManager {
     const daysElapsed = this.capabilities.getDaysElapsed();
 
     // Increase debt
-    this.capabilities.updateDebt(this.getDebt() + amount);
+    this.updateDebt(this.getDebt() + amount);
 
     // Give credits
     this.capabilities.updateCredits(credits + amount);
@@ -306,7 +323,7 @@ export class DebtManager extends BaseManager {
     const credits = this.capabilities.getCredits();
     const { amount: actualPayment, fee } = quote;
 
-    this.capabilities.updateDebt(debt - actualPayment);
+    this.updateDebt(debt - actualPayment);
     this.capabilities.updateCredits(credits - actualPayment - fee);
 
     if (finance.totalRepaid === 0 && this.capabilities.setNarrativeFlag) {
@@ -628,7 +645,7 @@ export class DebtManager extends BaseManager {
     const addedToDebt = fee - paid;
     this.capabilities.updateCredits(credits - paid);
     if (addedToDebt > 0) {
-      this.capabilities.updateDebt(this.getDebt() + addedToDebt);
+      this.updateDebt(this.getDebt() + addedToDebt);
       this.emitFinanceChanged();
     }
     this.capabilities.markDirty();

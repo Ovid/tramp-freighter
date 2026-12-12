@@ -4,30 +4,8 @@ import { EconomicEventsSystem } from '@game/game-events.js';
 import { BaseManager } from './base-manager.js';
 
 /**
- * Events Manager - Handles economic events and time advancement
- *
- * Responsibilities:
- * - Manage active economic events
- * - Coordinate time advancement with other systems
- * - Update event states when time passes
- * - Provide event information to other systems
- *
- * Uses capability injection exclusively. Required capabilities:
- * - getOwnState() → { activeEvents, daysElapsed }
- * - setDaysElapsed(newDays)
- * - setActiveEvents(events)
- * - getPriceKnowledge()
- * - getMarketConditions()
- * - incrementPriceKnowledgeStaleness(days)
- * - cleanupOldIntelligence()
- * - applyMarketRecovery(daysPassed)
- * - recalculatePricesForKnownSystems()
- * - checkLoanDefaults()
- * - processDebtTick()
- * - checkMissionDeadlines()
- * - markDirty()
- * - emit(eventName, data)
- * - starData
+ * Events Manager - owns the active economic events: rolls them each new
+ * day and answers which event, if any, a system has.
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').EventsCapabilities>}
  */
@@ -79,74 +57,34 @@ export class EventsManager extends BaseManager {
   }
 
   /**
-   * Update time and coordinate with other systems
+   * Roll the economic events for a new day: start new ones, drop expired
+   * ones. Stored now, announced by announceActiveEvents.
    *
-   * When days advance, this method:
-   * 1. Updates the player's daysElapsed
-   * 2. Increments price knowledge staleness
-   * 3. Cleans up old intelligence data
-   * 4. Applies market recovery
-   * 5. Updates economic events
-   * 6. Recalculates prices for known systems
-   * 7. Checks for loan defaults
-   * 8. Emits time and event change events
-   *
-   * @param {number} newDays - New days elapsed value
+   * @param {number} day - The new day
    */
-  updateTime(newDays) {
-    const ownState = this.capabilities.getOwnState();
-    const oldDays = ownState.daysElapsed;
-    this.capabilities.setDaysElapsed(newDays);
-
-    // When days advance, update price knowledge and events
-    if (newDays > oldDays) {
-      const daysPassed = newDays - oldDays;
-
-      // Increment staleness for all systems
-      this.capabilities.incrementPriceKnowledgeStaleness(daysPassed);
-
-      // Clean up old intelligence data
-      this.capabilities.cleanupOldIntelligence();
-
-      // Apply market recovery (decay surplus/deficit over time)
-      this.capabilities.applyMarketRecovery(daysPassed);
-
-      // Update economic events (trigger new events, remove expired ones)
-      const stateForCalc = {
-        player: { daysElapsed: newDays },
-        world: {
-          activeEvents: this.capabilities.getOwnState().activeEvents,
-          priceKnowledge: this.capabilities.getPriceKnowledge(),
-          marketConditions: this.capabilities.getMarketConditions(),
-        },
-      };
-      const updatedEvents = EconomicEventsSystem.updateEvents(
+  rollEvents(day) {
+    const stateForCalc = {
+      player: { daysElapsed: day },
+      world: {
+        activeEvents: this.capabilities.getOwnState().activeEvents,
+        priceKnowledge: this.capabilities.getPriceKnowledge(),
+        marketConditions: this.capabilities.getMarketConditions(),
+      },
+    };
+    this.capabilities.setActiveEvents(
+      EconomicEventsSystem.updateEvents(
         stateForCalc,
         this.capabilities.starData
-      );
-      this.capabilities.setActiveEvents(updatedEvents);
-
-      // Recalculate prices with new day number (for daily fluctuations)
-      this.capabilities.recalculatePricesForKnownSystems();
-
-      // Check for loan defaults and apply penalties
-      this.capabilities.checkLoanDefaults();
-
-      // Before the debt tick, so a Cole job that expires this tick frees the
-      // favor slot and its failure heat counts toward this checkpoint's tier
-      this.capabilities.checkMissionDeadlines();
-
-      // Process Cole debt: interest accrual and checkpoint checks
-      this.capabilities.processDebtTick();
-
-      // Emit event changes
-      this.capabilities.emit(
-        EVENT_NAMES.ACTIVE_EVENTS_CHANGED,
-        this.capabilities.getOwnState().activeEvents
-      );
-    }
-
+      )
+    );
     this.capabilities.markDirty();
-    this.capabilities.emit(EVENT_NAMES.TIME_CHANGED, newDays);
+  }
+
+  /** Announce the current events */
+  announceActiveEvents() {
+    this.capabilities.emit(
+      EVENT_NAMES.ACTIVE_EVENTS_CHANGED,
+      this.capabilities.getOwnState().activeEvents
+    );
   }
 }

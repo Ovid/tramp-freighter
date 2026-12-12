@@ -22,7 +22,7 @@ describe('Cole first payment hint', () => {
       getDaysElapsed: () => 40,
       getShipCargo: () => [],
       getCurrentSystem: () => 0,
-      updateDebt: vi.fn(),
+      setDebt: vi.fn(),
       updateCredits: vi.fn(),
       modifyRepRaw: vi.fn(),
       markDirty: vi.fn(),

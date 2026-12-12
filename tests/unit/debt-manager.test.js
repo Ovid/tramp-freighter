@@ -24,7 +24,7 @@ function buildDebtCapabilities(gsm) {
     acceptMission: (mission) => gsm.missionManager.acceptMission(mission),
     getServiceDiscount: (npcId, serviceType) =>
       gsm.getServiceDiscount(npcId, serviceType),
-    updateDebt: (amount) => {
+    setDebt: (amount) => {
       gsm.state.player.debt = amount;
     },
     updateCredits: (value) => {

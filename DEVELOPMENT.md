@@ -215,8 +215,8 @@ Because a check reads the game directly, a panel must still subscribe to every e
 
 | Manager | Responsibility | File |
 |---------|----------------|------|
-| StateManager | Core state mutations (credits, cargo, fuel primitives) | `state.js` |
-| ShipManager | Ship attributes, upgrades, quirks | `ship.js` |
+| StateManager | Credits, lifetime stats, read-only state views | `state.js` |
+| ShipManager | The whole ship: condition, fuel, cargo, upgrades, quirks | `ship.js` |
 | TradingManager | Prices, market conditions, price knowledge | `trading.js` |
 | NavigationManager | Jumps, current system, visited systems | `navigation.js` |
 | RefuelManager | Refuel calculations and transactions | `refuel.js` |
@@ -232,10 +232,11 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | MissionManager | Generated cargo missions | `mission.js` |
 | QuestManager | Hand-written quest definitions | `quest-manager.js` |
 | AchievementsManager | Unlock tracking | `achievements.js` |
-| DebtManager | Loans and debt obligations | `debt.js` |
+| DebtManager | Cole's debt amount, finance terms and loans | `debt.js` |
 | InfoBrokerManager | Intelligence purchases | `info-broker.js` |
 | EventSystemManager | Event pub/sub (powers Bridge Pattern) | `event-system.js` |
-| EventsManager | Active world events | `events.js` |
+| EventsManager | Active economic events | `events.js` |
+| TimeManager | The day counter and each new day's work | `time.js` |
 | EventEngineManager | Narrative event flags, cooldowns, triggers | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |

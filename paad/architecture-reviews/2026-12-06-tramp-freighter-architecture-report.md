@@ -542,6 +542,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - EventsManager owns both economic events and the passage of time.
 - **Evidence:** `capabilities.js:29, 36`; `src/game/state/managers/state.js:14-179`.
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Regrouped slices by domain. DebtManager owns `player.debt` with `player.finance` and writes it itself. ShipManager owns the whole ship, fuel and cargo included, so the read-only exception and `readOnlyKeys` are gone. A new TimeManager owns `player.daysElapsed` and runs each new day's work in the same order, announcements included. EventsManager keeps the active events. StateManager keeps credits, stats and the read-only state views. The ownership table in `capabilities.js` matches.
+- **Status date:** 2026-12-12 18:26 UTC
+- **Status commit:** 6e97d8ae
 
 ### [F-20] Getters with hidden writes, and NPC writes that skip the change event
 - **Category:** 12 Hidden side effects (also 24)

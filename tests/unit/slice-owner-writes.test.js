@@ -219,7 +219,7 @@ describe('slice owner writes', () => {
     it('runs through the price owner', () => {
       const cleanup = vi.spyOn(game.tradingManager, 'cleanupOldIntelligence');
 
-      game.eventsManager.capabilities.cleanupOldIntelligence();
+      game.timeManager.capabilities.cleanupOldIntelligence();
 
       expect(cleanup).toHaveBeenCalled();
     });
@@ -263,7 +263,7 @@ describe('slice owner writes', () => {
       ship.upgrades.push('extended_tank');
       ship.fuelCapacity = game.shipManager.getFuelCapacity();
       ship.fuel = ship.fuelCapacity;
-      const updateFuel = vi.spyOn(game.stateManager, 'updateFuel');
+      const updateFuel = vi.spyOn(game.shipManager, 'updateFuel');
 
       game.shipManager.removeUpgrade('extended_tank');
 
