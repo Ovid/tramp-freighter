@@ -12,7 +12,7 @@ import {
   updateSelectionRingAnimations,
   startNewSelection,
 } from '../star-selection-test-utils.js';
-import { VISUAL_CONFIG, STARMAP_CONFIG } from '../../src/game/constants.js';
+import { VISUAL_CONFIG, STARMAP_CONFIG } from '../../src/game/render-config.js';
 
 const UNITS_PER_PX = 0.002;
 

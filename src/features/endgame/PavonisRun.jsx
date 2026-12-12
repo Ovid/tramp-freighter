@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { Button } from '@components/Button.jsx';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
 import endgameStyles from './endgame.module.css';
 import styles from './PavonisRun.module.css';

@@ -17,7 +17,7 @@ function buildDebtCapabilities(gsm) {
     getCredits: () => gsm.state.player.credits,
     getShipCargo: () => gsm.state.ship.cargo,
     getCurrentSystem: () => gsm.state.player.currentSystem,
-    updateDebt: (amount) => {
+    setDebt: (amount) => {
       gsm.state.player.debt = amount;
     },
     updateCredits: (value) => {

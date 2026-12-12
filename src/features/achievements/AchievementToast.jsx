@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  ACHIEVEMENTS_CONFIG,
-  EVENT_NAMES,
-  NOTIFICATION_CONFIG,
-} from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
+import {
+  ACHIEVEMENT_TOAST_DURATION,
+  NOTIFICATION_CONFIG,
+} from '@components/ui-config.js';
 
 import styles from './AchievementToast.module.css';
 
@@ -51,7 +51,7 @@ export function AchievementToast() {
 
       const fadeTimer = setTimeout(() => {
         setFadeOut(true);
-      }, ACHIEVEMENTS_CONFIG.TOAST_DURATION);
+      }, ACHIEVEMENT_TOAST_DURATION);
 
       const removeTimer = setTimeout(() => {
         setToast(null);
@@ -62,7 +62,7 @@ export function AchievementToast() {
         // never unmounts, and CSS entrance animations don't replay.
         const deferredTimer = setTimeout(showNext, 0);
         timers = [deferredTimer];
-      }, ACHIEVEMENTS_CONFIG.TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION);
+      }, ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION);
 
       timers = [fadeTimer, removeTimer];
     }

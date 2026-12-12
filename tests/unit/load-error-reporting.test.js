@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { SAVE_KEY } from '../../src/game/constants.js';
+import { SAVE_KEY } from '../../src/game/save-format.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

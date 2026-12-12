@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { MISSION_CONFIG } from '@game/constants.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { createRealGame } from '../test-utils.js';
 

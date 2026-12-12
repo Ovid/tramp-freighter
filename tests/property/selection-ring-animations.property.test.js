@@ -10,7 +10,7 @@ import {
   getCurrentSystemIndicator,
   startNewSelection,
 } from '../star-selection-test-utils.js';
-import { VISUAL_CONFIG, STARMAP_CONFIG } from '../../src/game/constants.js';
+import { VISUAL_CONFIG, STARMAP_CONFIG } from '../../src/game/render-config.js';
 
 const UNITS_PER_PX = 0.002;
 const RING_BASE = STARMAP_CONFIG.RETICLE_SIZE_PX * UNITS_PER_PX;

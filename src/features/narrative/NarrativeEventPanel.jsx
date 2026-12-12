@@ -5,11 +5,11 @@ import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getArtUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import { formatChoiceCosts } from '@features/narrative/narrativeUtils.js';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getArtUrl } from '@features/portraits/portrait-url.js';
 
 import styles from './NarrativeEventPanel.module.css';
 

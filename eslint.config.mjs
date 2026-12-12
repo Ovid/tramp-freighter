@@ -40,20 +40,47 @@ const PARENT_DYNAMIC_IMPORT = {
   selector: 'ImportExpression[source.value=/^\\.\\./]',
   message: 'Use a path alias (@game, @components, ...).',
 };
+const PARENT_IMPORT = {
+  group: ['../*'],
+  message: 'Use a path alias (@game, @components, ...).',
+};
+// Each lock is a regex so the `@/` spelling of an alias (and `./` from files
+// at the src root) cannot slip past it.
+const GAME_DATA_IN_UI = {
+  regex: '^(@/?|\\./)game/(data/star-data|game-npcs)(\\.js)?$',
+  message:
+    'UI reads stars through useStarData and NPCs through the facade (getNPCsHere, getPostCreditsNPCs).',
+};
+const FEATURE_IN_HOOK = {
+  regex: '^@/?features/',
+  message:
+    'Hooks sit below features; move the shared code into src/hooks or src/components.',
+};
+const UI_IN_GAME = {
+  regex: '^@/?(components|features|hooks|context)/',
+  message:
+    'Game code sits below the UI; UI-only settings and helpers stay in the UI layers.',
+};
+const RENDER_IN_STATE = {
+  regex: '^@/?game/render-config(\\.js)?$',
+  message: 'Game state does not depend on how the map is drawn.',
+};
+const NUMERIC_HOME =
+  'Numeric values belong in a config module: src/game/constants.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
   {
     // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
     selector:
       "VariableDeclarator[init.type='Literal'][init.raw=/^(?!(0|1|2|100)$)[0-9]/]",
-    message: 'Numeric values belong in src/game/constants.js.',
+    message: NUMERIC_HOME,
   },
   {
     // `const X = -5` is a UnaryExpression, so the selector above misses it.
     // -1 stays allowed, matching no-magic-numbers.
     selector:
       "VariableDeclarator[init.type='UnaryExpression'][init.operator='-'][init.argument.type='Literal'][init.argument.raw!='1']",
-    message: 'Numeric values belong in src/game/constants.js.',
+    message: NUMERIC_HOME,
   },
 ];
 const srcSyntax = (...extra) => ['error', ...SRC_SYNTAX, ...extra];
@@ -123,17 +150,7 @@ export default [
       'prefer-const': 'error',
       'no-restricted-properties': ['error', MATH_RANDOM],
       'no-console': ['error', { allow: ['warn', 'error'] }],
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['../*'],
-              message: 'Use a path alias (@game, @components, ...).',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [PARENT_IMPORT] }],
       'no-restricted-syntax': srcSyntax(),
       'no-magic-numbers': ['error', { ignore: [0, 1, -1, 2, 100] }],
       'simple-import-sort/imports': [
@@ -260,6 +277,29 @@ export default [
     rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
   },
   {
+    files: [
+      'src/features/**',
+      'src/components/**',
+      'src/context/**',
+      'src/App.jsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, GAME_DATA_IN_UI] },
+      ],
+    },
+  },
+  {
+    files: ['src/hooks/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, GAME_DATA_IN_UI, FEATURE_IN_HOOK] },
+      ],
+    },
+  },
+  {
     files: ['src/game/state/managers/**'],
     ignores: ['src/game/state/managers/save-load.js'],
     rules: { 'no-restricted-syntax': srcSyntax(SAVE_GAME_IN_MANAGER) },
@@ -269,11 +309,35 @@ export default [
     rules: { 'no-restricted-properties': ['error', MATH_RANDOM, DATE_NOW] },
   },
   {
+    files: ['src/game/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, UI_IN_GAME] },
+      ],
+    },
+  },
+  {
+    files: ['src/game/state/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, UI_IN_GAME, RENDER_IN_STATE] },
+      ],
+    },
+  },
+  {
     files: ['src/game/engine/scene.js'],
     rules: { 'no-restricted-properties': ['error', DATE_NOW] },
   },
   {
-    files: ['src/game/constants.js', 'src/game/data/**'],
+    files: [
+      'src/game/constants.js',
+      'src/game/render-config.js',
+      'src/game/save-format.js',
+      'src/components/ui-config.js',
+      'src/game/data/**',
+    ],
     rules: {
       'no-magic-numbers': 'off',
       'no-restricted-syntax': ['error', PARENT_DYNAMIC_IMPORT],

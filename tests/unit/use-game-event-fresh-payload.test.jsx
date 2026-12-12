@@ -6,7 +6,7 @@ import { renderHook, act } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 // useGameEvent stores the payload with setState, and React skips the update
 // when the new value is Object.is-equal to the old one. A slice mutated in

@@ -1121,3 +1121,16 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before calling a convention "documented", find every place it is stated (DEVELOPMENT.md, ADRs, the module's own doc) and whether an ADR already rejected the alternative on the table.
 - "None of N calls breaks the rule" needs each call judged, not listed; a warn on a routine refusal is debug output.
 - `css-module-usage.test.js` requires every class in a module to be read and every read class to exist; budget for it when moving inline styles.
+
+## 2026-12-12: F-18, splitting `src/game/constants.js` (layered split with a relocation map, whole-export moves only, or a re-exporting barrel)
+
+**Verdict:** Wrong reason, with Lucky alongside. The recommendation (Option 1, a full layered split) survives, but its case was incomplete. It never surfaced the module's own header (`constants.js:1-9`), which records single-file as a deliberate choice; no ADR covers it. It understated churn ("~60 src files, most of 284 test files"; actual about 80-85 src and 99 test files). It missed a `vi.mock('@game/constants.js')` in `migration-version-bump.test.js` that silently stops applying once `SAVE_FORMAT_VERSION` moves, and it left `UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS` with no home, `BROWN_DWARF_VISUALS` (private, used by `STAR_VISUALS_BY_CLASS`) unmoved, and two lint messages (`eslint.config.mjs:68, 75`) naming the old file. The layer-usage claims held but rested on skimmed greps. The option set also dropped the narrow fix (keep one file, fix only the cited leaks) that triage had offered.
+
+**Guidance for future sessions:**
+
+- Before proposing to restructure a module, read its header comment and `paad/adrs/` for a recorded design choice, and put that choice in front of the developer with the options.
+- Before moving an export, grep tests for `vi.mock('<old path>'`; a mock keyed to the old path stops applying without an import error.
+- When moving a group of constants, list each sub-key's destination (a leftover key in a renamed group is a gap) and every private constant the moved ones read.
+- Give churn as counted numbers from a script, not "most of N"; count only files that import a moved name.
+- A safety-net test that pins a whole module with exact equality blocks every intended addition or sub-key move; when the planned fix restructures that module, write the net as "every frozen value still exists, at a listed location" from the start.
+- Keep a narrow option that triage offered in the fix options unless the developer dropped it.

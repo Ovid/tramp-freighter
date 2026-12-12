@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { registerPersistenceLifecycle } from '../../src/persistence-lifecycle.js';
-import { SAVE_KEY } from '../../src/game/constants.js';
+import { SAVE_KEY } from '../../src/game/save-format.js';
 
 describe('registerPersistenceLifecycle', () => {
   let game;

@@ -512,6 +512,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `useEncounterOrchestration.js:7` → `@features/danger/transformOutcome` (in `docs/backlog.md:160`)
   - Portrait fan-in from the graph script
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** UI reads stars through `useStarData` (StationMenu, LocationDisplay, PostCreditsStation, DevAdminPanel) and NPC presence through new facade getters `getNPCsHere` and `getPostCreditsNPCs` (in NPCManager, which `notHereReason` now reuses). `features/portraits` moved to `src/components/portraits`. `transformOutcome.js` moved to `src/hooks/encounter-outcome-display.js`, taking `counterProposalFailureText` with it, so no hook imports a feature. Lint now blocks `@game/data/star-data` and `@game/game-npcs` in the UI and `@features/*` in hooks. The three `@game/data/npc-data` imports in the UI went to `docs/backlog.md`.
+- **Status date:** 2026-12-12 16:29 UTC
+- **Status commit:** 3927294e
 
 ### [F-18] Configuration is spread across a constants file that mixes every layer and literals held elsewhere
 - **Category:** 29 "Utility" dumping ground (also 22)
@@ -524,6 +528,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/game/game-events.js:33-78`: "`modifiers: { ore: 1.5, tritium: 1.3 }, chance: 0.05`"
   - `src/game/utils/string-utils.js:77` (`getConditionClass`)
 - **Found by:** Structure & Boundaries, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Split `constants.js` by layer. Rendering settings moved to `render-config.js`, the save format to `save-format.js`, event names to `event-names.js`, and UI-only settings plus `getConditionClass` to `src/components/`. Each economic event's duration, modifiers and odds now live together in `data/economic-events.js`, and the mixed `UI_CONFIG` was dissolved into those homes. `constants.js` keeps the game rules (50 exports, 1,590 lines). Lint now stops game code importing the UI layers and game state importing render config. The frozen values test reassembles the old shape through a listed relocation map, so every value is still checked.
+- **Status date:** 2026-12-12 18:06 UTC
+- **Status commit:** 8b589908
 
 ### [F-19] StateManager groups slices by how often they are written, not by domain
 - **Category:** 11 Low cohesion
@@ -534,6 +542,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - EventsManager owns both economic events and the passage of time.
 - **Evidence:** `capabilities.js:29, 36`; `src/game/state/managers/state.js:14-179`.
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Regrouped slices by domain. DebtManager owns `player.debt` with `player.finance` and writes it itself. ShipManager owns the whole ship, fuel and cargo included, so the read-only exception and `readOnlyKeys` are gone. A new TimeManager owns `player.daysElapsed` and runs each new day's work in the same order, announcements included. EventsManager keeps the active events. StateManager keeps credits, stats and the read-only state views. The ownership table in `capabilities.js` matches.
+- **Status date:** 2026-12-12 18:26 UTC
+- **Status commit:** 16aa981b
 
 ### [F-20] Getters with hidden writes, and NPC writes that skip the change event
 - **Category:** 12 Hidden side effects (also 24)

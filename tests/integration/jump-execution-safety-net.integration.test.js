@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '../../src/game/data/star-data';
-import { SAVE_KEY } from '../../src/game/constants';
+import { SAVE_KEY } from '../../src/game/save-format.js';
 import { createRealGame } from '../test-utils.js';
 
 // Pins what a jump does to a real game, independent of where the jump code

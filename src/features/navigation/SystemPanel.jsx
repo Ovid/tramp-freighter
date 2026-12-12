@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
-import { EVENT_NAMES } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
 import { eventTimeLeft } from '@game/utils/string-utils.js';
@@ -15,10 +15,10 @@ import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 import { DangerWarningDialog } from '@features/danger/DangerWarningDialog';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import styles from './SystemPanel.module.css';
 

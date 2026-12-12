@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
-import { VISUAL_CONFIG } from '../../src/game/constants.js';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import {
   createWormholeLines,
   determineConnectionColor,

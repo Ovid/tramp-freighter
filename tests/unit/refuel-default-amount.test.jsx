@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { RefuelPanel } from '@features/refuel/RefuelPanel.jsx';
-import { TRADE_CONFIG } from '@game/constants.js';
+import { TRADE_CONFIG } from '@components/ui-config.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

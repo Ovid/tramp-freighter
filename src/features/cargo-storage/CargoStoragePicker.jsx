@@ -1,16 +1,17 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatCargoDisplayName,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
+import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import modalStyles from '@components/styles/modal.module.css';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
-import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
 
 import {
   buildSelections,

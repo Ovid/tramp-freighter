@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 // A rescue's "+2 days" ticked the clock while the Encounter Outcome panel
 // was open, and the low-fuel narrative it set off was drawn over the panel.

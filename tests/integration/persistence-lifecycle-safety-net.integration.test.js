@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
-import { UI_CONFIG } from '../../src/game/constants';
+import { MARK_DIRTY_DEBOUNCE_MS } from '../../src/game/save-format.js';
 
 // Pins what a later session sees, whichever lifecycle event triggers the
 // flush and however the save is keyed. main.jsx boots the whole app on
@@ -56,7 +56,7 @@ describe('Persistence lifecycle safety net', () => {
 
   it('flushSave with nothing pending writes nothing', () => {
     const game = startedGame();
-    vi.advanceTimersByTime(UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS + 1);
+    vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 1);
     localStorage.setItem.mockClear();
 
     game.flushSave();
@@ -67,7 +67,7 @@ describe('Persistence lifecycle safety net', () => {
   it('flushSave after the debounce already wrote writes nothing more', () => {
     const game = startedGame();
     game.updateShipName('Settled');
-    vi.advanceTimersByTime(UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS + 1);
+    vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 1);
     localStorage.setItem.mockClear();
 
     game.flushSave();
@@ -81,7 +81,7 @@ describe('Persistence lifecycle safety net', () => {
   it("one tab's debounced save is what a second tab loads", () => {
     const first = startedGame();
     first.updateShipName('Shared Hull');
-    vi.advanceTimersByTime(UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS + 1);
+    vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 1);
 
     const second = newTab();
     expect(second.loadGame()).not.toBeNull();

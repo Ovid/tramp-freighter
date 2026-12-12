@@ -51,29 +51,3 @@ export function readOnlyView(obj) {
   }
   return view;
 }
-
-/**
- * Returns obj with only `keys` read-only: reading one gives a read-only view,
- * and writing or deleting one throws. Every other key stays writable.
- *
- * @template {object} T
- * @param {T} obj - State object part of which belongs to another owner
- * @param {ReadonlyArray<string | symbol>} keys - Top-level keys the holder may read but not write
- * @returns {T} Proxy over obj
- */
-export function readOnlyKeys(obj, keys) {
-  return new Proxy(obj, {
-    get(target, key, receiver) {
-      const value = Reflect.get(target, key, receiver);
-      return keys.includes(key) ? readOnlyView(value) : value;
-    },
-    set(target, key, value, receiver) {
-      if (keys.includes(key)) refuse(target, key);
-      return Reflect.set(target, key, value, receiver);
-    },
-    deleteProperty(target, key) {
-      if (keys.includes(key)) refuse(target, key);
-      return Reflect.deleteProperty(target, key);
-    },
-  });
-}

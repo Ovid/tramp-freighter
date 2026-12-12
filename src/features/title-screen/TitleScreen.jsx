@@ -12,9 +12,9 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 
 import { ConfirmModal } from '@components/Modal';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import styles from './TitleScreen.module.css';
 

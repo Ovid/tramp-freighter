@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 // Pins what each array/object-slice emitter sends, so changing how the
 // payload is built (live reference vs copy) cannot change its contents.

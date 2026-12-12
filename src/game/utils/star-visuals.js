@@ -20,7 +20,7 @@
 import {
   STAR_VISUALS_BY_CLASS,
   STAR_VISUALS_FALLBACK,
-} from '@game/constants.js';
+} from '@game/render-config.js';
 
 /**
  * Returns visual properties for a star based on its spectral type.

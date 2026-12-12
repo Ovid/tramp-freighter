@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { createTestGame } from '../test-utils.js';
 
 /**

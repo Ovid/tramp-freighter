@@ -1,19 +1,19 @@
 import { useRef } from 'react';
 
-import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
-import { STAR_DATA } from '@game/data/star-data';
-import { getNPCsAtSystem } from '@game/game-npcs';
+import { MISSION_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 import { StationPeople } from '@features/station/StationPeople.jsx';
 
 import styles from './StationMenu.module.css';
@@ -40,16 +40,17 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // No per-station data exists, so the exterior follows the security zone
   const dangerZone = useDangerZone(currentSystemId);
-  const { getNarrativeFlags, dismissMissionFailureNotice } = useGameAction();
+  const { getNPCsHere, dismissMissionFailureNotice } = useGameAction();
+  const starData = useStarData();
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const pendingNotices = missions?.pendingFailureNotices ?? [];
   const currentNotice = pendingNotices[0] ?? null;
-  const bannedStation = STAR_DATA.find(
+  const bannedStation = starData.find(
     (s) => s.id === currentNotice?.bannedFrom
   )?.name;
 
   // Get current system data
-  const system = STAR_DATA.find((s) => s.id === currentSystemId);
+  const system = starData.find((s) => s.id === currentSystemId);
 
   if (!system) {
     throw new Error(
@@ -61,7 +62,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const distance = calculateDistanceFromSol(system);
 
   // Get NPCs at current system (pass narrative flags to resolve quest-revealed NPCs)
-  const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
+  const npcsAtSystem = getNPCsHere();
 
   return (
     <div

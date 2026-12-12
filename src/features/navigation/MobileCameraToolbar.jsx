@@ -3,9 +3,9 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@hooks/useClickOutside';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { Portrait } from '@components/portraits/Portrait';
+import { getPortraitUrl } from '@components/portraits/portrait-url';
 import buttonStyles from '@components/styles/button.module.css';
-import { Portrait } from '@features/portraits/Portrait';
-import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 

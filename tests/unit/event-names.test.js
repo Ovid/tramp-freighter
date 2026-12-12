@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { EventSystemManager } from '../../src/game/state/managers/event-system.js';
 
 describe('EVENT_NAMES', () => {

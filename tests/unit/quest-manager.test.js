@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getNPCsAtSystem } from '../../src/game/game-npcs.js';
 import { TANAKA_QUEST } from '../../src/game/data/quest-definitions.js';
-import { EVENT_NAMES, ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants.js';
 import { createTestGame } from '../test-utils.js';
 
 describe('Stats initialization', () => {

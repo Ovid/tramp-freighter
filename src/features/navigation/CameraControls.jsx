@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { useMobile } from '@context/MobileContext';
 import { useStarmap } from '@context/StarmapContext';
-import { EVENT_NAMES } from '@game/constants';
 import { resolveAutoRotationSpeed } from '@game/engine/starmap-math';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { isCompanion } from '@game/utils/star-systems';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -12,11 +12,11 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { Portrait } from '@components/portraits/Portrait';
+import { getPortraitUrl } from '@components/portraits/portrait-url';
 import buttonStyles from '@components/styles/button.module.css';
 import { AchievementsModal } from '@features/achievements/AchievementsModal';
 import { InstructionsModal } from '@features/instructions/InstructionsModal';
-import { Portrait } from '@features/portraits/Portrait';
-import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';

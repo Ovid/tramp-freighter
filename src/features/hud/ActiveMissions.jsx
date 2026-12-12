@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
@@ -11,7 +12,7 @@ import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ConfirmModal } from '@components/Modal';
-import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
+import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 
 import styles from './ActiveMissions.module.css';
 

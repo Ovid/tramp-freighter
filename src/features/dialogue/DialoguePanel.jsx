@@ -4,11 +4,11 @@ import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useDialogue } from '@hooks/useDialogue';
 
 import { Modal } from '@components/Modal.jsx';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import styles from './DialoguePanel.module.css';
 

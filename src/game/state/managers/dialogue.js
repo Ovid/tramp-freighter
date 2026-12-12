@@ -13,7 +13,7 @@
  * - Coordinate with dialogue engine for conversation flow
  */
 
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { selectChoice, showDialogue } from '@game/game-dialogue.js';
 
 import { BaseManager } from './base-manager.js';

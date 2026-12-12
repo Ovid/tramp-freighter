@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
-import { SAVE_KEY } from '@game/constants.js';
+import { SAVE_KEY } from '@game/save-format.js';
 
 /**
  * Pins the screen main.jsx shows when the game cannot start, so changes to

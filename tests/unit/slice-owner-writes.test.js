@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 
 // Writes go through the manager that owns the slice, so pure helpers must
 // leave state alone and hand back what to apply.
@@ -218,7 +219,7 @@ describe('slice owner writes', () => {
     it('runs through the price owner', () => {
       const cleanup = vi.spyOn(game.tradingManager, 'cleanupOldIntelligence');
 
-      game.eventsManager.capabilities.cleanupOldIntelligence();
+      game.timeManager.capabilities.cleanupOldIntelligence();
 
       expect(cleanup).toHaveBeenCalled();
     });
@@ -262,7 +263,7 @@ describe('slice owner writes', () => {
       ship.upgrades.push('extended_tank');
       ship.fuelCapacity = game.shipManager.getFuelCapacity();
       ship.fuel = ship.fuelCapacity;
-      const updateFuel = vi.spyOn(game.stateManager, 'updateFuel');
+      const updateFuel = vi.spyOn(game.shipManager, 'updateFuel');
 
       game.shipManager.removeUpgrade('extended_tank');
 

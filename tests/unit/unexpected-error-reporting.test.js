@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { EVENT_NAMES, UI_CONFIG } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS } from '../../src/game/constants.js';
 import { registerErrorReporting } from '../../src/error-reporting.js';
 import { createTestGame } from '../test-utils.js';
 
@@ -28,7 +29,7 @@ describe('unexpected error notice', () => {
     expect(notices).toHaveBeenCalledTimes(1);
     expect(notices.mock.calls[0][0].message).toMatch(/went wrong/i);
 
-    vi.advanceTimersByTime(UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS);
+    vi.advanceTimersByTime(UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS);
     game.reportUnexpectedError();
     expect(notices).toHaveBeenCalledTimes(2);
   });
@@ -38,9 +39,7 @@ describe('unexpected error notice', () => {
     vi.setSystemTime(start);
     game.reportUnexpectedError();
 
-    vi.setSystemTime(
-      start - UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS * 10
-    );
+    vi.setSystemTime(start - UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS * 10);
     game.reportUnexpectedError();
 
     expect(notices).toHaveBeenCalledTimes(2);

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { useGameEvents } from '../../src/hooks/useGameEvent.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('useGameEvents', () => {

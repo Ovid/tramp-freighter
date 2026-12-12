@@ -6,7 +6,7 @@ import {
   STAR_TEXTURE_CONFIG,
   STARMAP_CONFIG,
   VISUAL_CONFIG,
-} from '@game/constants.js';
+} from '@game/render-config.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { isCompanion } from '@game/utils/star-systems.js';
 import { getStarVisuals } from '@game/utils/star-visuals.js';

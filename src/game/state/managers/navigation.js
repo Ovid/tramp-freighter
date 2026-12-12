@@ -1,9 +1,9 @@
 import {
   DOCKING_CONFIG,
-  EVENT_NAMES,
   INTELLIGENCE_CONFIG,
   PASSENGER_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { ceilCredits } from '@game/utils/credits.js';

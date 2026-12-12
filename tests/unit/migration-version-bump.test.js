@@ -8,7 +8,7 @@ import {
 // Simulates the next save-format bump before its migration step exists. Each
 // step must stamp the version it produces, not the current one, or a later
 // step keyed on that version would be skipped for every older save.
-vi.mock('@game/constants.js', async (importOriginal) => ({
+vi.mock('@game/save-format.js', async (importOriginal) => ({
   ...(await importOriginal()),
   SAVE_FORMAT_VERSION: '7.0.0',
 }));

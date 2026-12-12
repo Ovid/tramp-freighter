@@ -1,10 +1,10 @@
 import {
   DANGER_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   KARMA_CONFIG,
   PIRATE_PHASE_CHOICES,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   assertFaction,
   escalateEncounter,

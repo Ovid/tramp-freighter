@@ -3,6 +3,9 @@
 Date: 2026-11-27
 Status: Accepted
 
+Note (2026-12-12): `UI_CONFIG` was dissolved; `REPAIR_AMOUNTS` is now
+`REPAIR_CONFIG.REPAIR_AMOUNTS` in `src/game/constants.js`.
+
 ## Context
 
 The critical-damage design

@@ -1,12 +1,12 @@
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
@@ -15,19 +15,19 @@ import {
 import {
   formatCargoDisplayName as formatModifierName,
   formatCredits,
-  getConditionClass,
   toPercent,
 } from '@game/utils/string-utils.js';
+import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { getConditionClass } from '@components/condition-class.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
 import {
-  counterProposalFailureText,
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';

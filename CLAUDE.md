@@ -42,7 +42,7 @@ Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, 
 ## Coding Standards
 
 ### Constants
-Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in `src/game/constants.js`. The rule can't see object properties, so don't park a number in a local object literal.
+Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in config modules: game rules in `src/game/constants.js`; rendering, the save format and UI-only settings in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`. Event names are in `src/game/event-names.js`. The rule can't see object properties, so don't park a number in a local object literal.
 
 ### Types
 JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthroughCasesInSwitch` on.

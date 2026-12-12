@@ -1,10 +1,10 @@
 import {
   ENDGAME_CONFIG,
-  EVENT_NAMES,
   SHIP_CONFIG,
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
 import { getNPCData } from '@game/data/npc-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';

@@ -1,4 +1,5 @@
-import { EVENT_NAMES, UI_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { MARK_DIRTY_DEBOUNCE_MS } from '@game/save-format.js';
 import {
   hasSavedGame as checkSavedGame,
   loadGame as loadGameFromStorage,
@@ -88,7 +89,7 @@ export class SaveLoadManager extends BaseManager {
       this._dirtyTimer = null;
       this._isDirty = false;
       this._forceSave();
-    }, UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS);
+    }, MARK_DIRTY_DEBOUNCE_MS);
   }
 
   /**

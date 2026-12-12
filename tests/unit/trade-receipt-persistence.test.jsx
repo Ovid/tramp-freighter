@@ -7,7 +7,7 @@ import {
   cleanup,
 } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
-import { NOTIFICATION_CONFIG } from '../../src/game/constants.js';
+import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

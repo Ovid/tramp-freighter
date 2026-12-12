@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
+import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 
 const src = (container) => container.querySelector('img')?.getAttribute('src');
 

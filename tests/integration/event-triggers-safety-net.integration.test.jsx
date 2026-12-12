@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, cleanup } from '@testing-library/react';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import {
-  EVENT_NAMES,
-  PIRATE_CREDIT_DEMAND_CONFIG,
-} from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

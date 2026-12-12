@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import { NOTIFICATION_CONFIG } from '@game/constants.js';
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 import { RumorAlert } from '../../src/features/hud/RumorAlert.jsx';
 
 let mockGameEventValues = {};

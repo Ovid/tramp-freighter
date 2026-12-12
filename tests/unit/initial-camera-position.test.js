@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { VISUAL_CONFIG } from '../../src/game/constants.js';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 describe('Initial Camera Position', () => {
   it('should define initialCameraDistance in VISUAL_CONFIG', () => {

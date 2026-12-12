@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { createRealGame } from '../test-utils.js';
 
 // Pins what cargo writes, the dialogue engine and encounter outcomes do to a

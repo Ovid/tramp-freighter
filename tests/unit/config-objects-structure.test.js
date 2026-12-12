@@ -8,11 +8,13 @@ import {
   INTELLIGENCE_CONFIG,
   FUEL_PRICING_CONFIG,
   ECONOMY_CONFIG,
+} from '../../src/game/constants.js';
+import {
   VISUAL_CONFIG,
   LABEL_CONFIG,
-  NOTIFICATION_CONFIG,
   ANIMATION_CONFIG,
-} from '../../src/game/constants.js';
+} from '../../src/game/render-config.js';
+import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
 
 /**
  * Unit tests for configuration object structure

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { EVENT_NAMES } from '@game/event-names.js';
+
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
+
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Modal } from './components/Modal';
 import { NotificationContainer } from './components/NotificationContainer';
@@ -32,7 +36,6 @@ import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
-import { EVENT_NAMES, NOTIFICATION_CONFIG } from './game/constants.js';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent } from './hooks/useGameEvent';
 import { useMobileLayout } from './hooks/useMobileLayout';

@@ -5,12 +5,12 @@ import {
   INTELLIGENCE_CONFIG,
   KARMA_CONFIG,
   NEW_GAME_DEFAULTS,
-  SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
   SOL_SYSTEM_ID,
 } from '@game/constants.js';
 import { validateAllDialogueTrees } from '@game/data/dialogue-trees.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { SAVE_FORMAT_VERSION } from '@game/save-format.js';
 import {
   createDefaultDangerFlags,
   createDefaultDialogueState,

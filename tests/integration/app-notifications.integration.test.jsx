@@ -9,7 +9,8 @@ import {
 } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
-import { EVENT_NAMES, NOTIFICATION_CONFIG } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { NOTIFICATION_CONFIG } from '../../src/components/ui-config.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 

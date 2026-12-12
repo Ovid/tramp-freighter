@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
+import { PASSENGER_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   cargoValue,
   passengerCargoUsed,
@@ -17,11 +18,11 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
+import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { formatCargoAge } from './cargoUtils';
 

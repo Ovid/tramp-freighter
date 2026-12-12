@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
 import * as fc from 'fast-check';
-import { VISUAL_CONFIG } from '../../src/game/constants';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 /**
  * Property tests for camera controls / settings panel functionality.

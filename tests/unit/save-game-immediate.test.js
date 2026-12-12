@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { SAVE_KEY } from '@game/constants.js';
+import { SAVE_KEY } from '@game/save-format.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('saveGame writes immediately', () => {

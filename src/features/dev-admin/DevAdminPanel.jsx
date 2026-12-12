@@ -4,17 +4,15 @@ import { useGame } from '@context/GameContext';
 import {
   COMMODITY_TYPES,
   ENDGAME_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   FAILURE_CONFIG,
   KARMA_CONFIG,
   REPUTATION_BOUNDS,
-  REPUTATION_TIER_PRESETS,
   REPUTATION_TIERS,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
-import { STAR_DATA } from '@game/data/star-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
@@ -22,8 +20,10 @@ import {
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { REPUTATION_TIER_PRESETS } from '@components/ui-config.js';
 
 import { DevPanelPreview } from './DevPanelPreview';
 
@@ -143,6 +143,7 @@ export function DevAdminPanel({ onClose }) {
   useClickOutside(ref, onClose);
 
   const game = useGame();
+  const starData = useStarData();
 
   // Subscribe to game state changes
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
@@ -766,7 +767,7 @@ export function DevAdminPanel({ onClose }) {
             onChange={(val) => setSelectedTeleportSystem(val)}
             placeholder="Select star..."
             aria-label="Teleport destination"
-            options={[...STAR_DATA]
+            options={[...starData]
               .filter(
                 (s) => s.r === 1 || s.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID
               )

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   getPortraitUrl,
   getPiratePortraitUrl,
-} from '../../src/features/portraits/portrait-url.js';
+} from '../../src/components/portraits/portrait-url.js';
 
 describe('getPortraitUrl', () => {
   afterEach(() => {

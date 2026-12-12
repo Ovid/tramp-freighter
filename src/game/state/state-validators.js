@@ -5,12 +5,14 @@ import {
   INTELLIGENCE_CONFIG,
   MISSION_CARGO_TYPES,
   PIRATE_PHASE_CHOICES,
-  SAVE_FORMAT_VERSION,
-  SAVE_V6_CREDIT_MULTIPLIER,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { TradingSystem } from '@game/game-trading.js';
+import {
+  SAVE_FORMAT_VERSION,
+  SAVE_V6_CREDIT_MULTIPLIER,
+} from '@game/save-format.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 

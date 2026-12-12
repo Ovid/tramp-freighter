@@ -17,15 +17,14 @@
  * Exception: cargo holds are announced to subscribers, who keep the array they
  * were given. So ship.cargo and ship.hiddenCargo, and their stacks, are never
  * edited through a reference: writers build a new hold and pass it to
- * updateCargo (StateManager) or updateHiddenCargo (ShipManager).
+ * ShipManager's updateCargo or updateHiddenCargo.
  *
  * STATE SLICE OWNERSHIP:
  *
  * | Manager            | Owned State Paths                                                    |
  * |--------------------|----------------------------------------------------------------------|
- * | ShipManager        | ship.hull, ship.engine, ship.lifeSupport, ship.quirks, ship.upgrades |
- * |                    | ship.cargoCapacity, ship.hiddenCargo, ship.name                      |
- * | StateManager       | ship.fuel, ship.cargo, player.credits, player.debt, stats.*          |
+ * | ShipManager        | ship.* (hull, engine, lifeSupport, fuel, cargo, hiddenCargo, ...)    |
+ * | StateManager       | player.credits, stats.*                                              |
  * | NPCManager         | npcs.*                                                               |
  * | TradingManager     | world.priceKnowledge, world.marketConditions,                        |
  * |                    | world.currentSystemPrices                                            |
@@ -34,9 +33,10 @@
  * | NavigationManager  | player.currentSystem, world.visitedSystems                           |
  * | MissionManager     | missions.*                                                           |
  * | QuestManager       | quests.*                                                             |
- * | DebtManager        | player.finance (debt changes go through StateManager.updateDebt)     |
+ * | DebtManager        | player.debt, player.finance                                          |
  * | AchievementsManager| achievements.*                                                       |
- * | EventsManager      | world.activeEvents, player.daysElapsed                               |
+ * | EventsManager      | world.activeEvents                                                   |
+ * | TimeManager        | player.daysElapsed (and runs each new day's work)                    |
  * | EventEngineManager | world.narrativeEvents.* (flags, fired, cooldowns)                    |
  * | DialogueManager    | dialogue.*                                                           |
  * | Coordinator        | meta.*, preferences.*                                                |
@@ -44,15 +44,11 @@
  * SHARED TOP-LEVEL KEYS:
  * - state.player is fragmented: credits (StateManager), karma/factions
  *   (DangerManager), currentSystem (NavigationManager), daysElapsed
- *   (EventsManager), debt (StateManager), finance (DebtManager)
+ *   (TimeManager), debt and finance (DebtManager)
  * - state.world is fragmented: priceKnowledge/marketConditions/currentSystemPrices
  *   (TradingManager), activeEvents (EventsManager), narrativeEvents
  *   (EventEngineManager), visitedSystems (NavigationManager), dangerFlags
  *   and openEncounter (DangerManager)
- * - state.ship is split: fuel/cargo (StateManager), everything else (ShipManager)
- *
- * ShipManager's getOwnState is the whole ship with fuel and cargo read-only
- * (readOnlyKeys), since those are StateManager's.
  */
 
 // ========================================================================
@@ -231,18 +227,12 @@
  * @typedef {Object} ShipCapabilities
  *
  * @property {() => import('@game/state/game-state').ShipState} getOwnState
- *   Returns: state.ship, with fuel and cargo read-only (readOnlyKeys)
- *   ShipManager owns: hull, engine, lifeSupport, quirks, upgrades,
- *   cargoCapacity, hiddenCargo, hiddenCargoCapacity, name
- *   StateManager owns: fuel, cargo (do NOT mutate directly)
- * @property {function(number): void} updateFuel
- *   Delegates to StateManager
+ *   Returns: state.ship; ShipManager owns all of it
+ * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
+ *   For the cargo space passengers take
  *
  * @property {function(): number} getCredits
- * @property {function(): number} getCargoRemaining
- *
  * @property {function(number): void} updateCredits
- * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */
@@ -458,37 +448,47 @@
 /**
  * @typedef {Object} EventsCapabilities
  *
- * @property {() => {activeEvents: import('@game/state/game-state').EconomicEvent[], daysElapsed: number}} getOwnState
- *   Returns: { activeEvents: state.world.activeEvents,
- *              daysElapsed: state.player.daysElapsed }
- *   (EventsManager owns both the events list and the day counter)
- *
- * @property {function(number): void} setDaysElapsed
- *   Sets state.player.daysElapsed to a new value
+ * @property {() => {activeEvents: import('@game/state/game-state').EconomicEvent[]}} getOwnState
+ *   Returns: { activeEvents: state.world.activeEvents }
  * @property {(events: import('@game/state/game-state').EconomicEvent[]) => void} setActiveEvents
  *   Replaces state.world.activeEvents with a new array
  * @property {() => Record<number, import('@game/state/game-state').PriceKnowledgeEntry>} getPriceKnowledge
- *   Returns: state.world.priceKnowledge (read-only for staleness check)
+ *   Returns: state.world.priceKnowledge (read-only for event processing)
  * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
  *   Returns: state.world.marketConditions (read-only for event processing)
+ * @property {function(): void} markDirty
+ * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {import('@game/state/game-state').StarSystem[]} starData
+ */
+
+/**
+ * @typedef {Object} TimeCapabilities
+ *
+ * @property {() => {daysElapsed: number}} getOwnState
+ *   Returns: { daysElapsed: state.player.daysElapsed }
+ * @property {function(number): void} setDaysElapsed
+ *   Sets state.player.daysElapsed to a new value
  *
  * @property {function(number): void} incrementPriceKnowledgeStaleness
  *   Delegates to TradingManager
+ * @property {function(): void} cleanupOldIntelligence
+ *   Delegates to TradingManager
  * @property {function(number): void} applyMarketRecovery
  *   Delegates to TradingManager
+ * @property {function(number): void} rollEconomicEvents
+ *   Delegates to EventsManager (stores, does not announce)
  * @property {function(): void} recalculatePricesForKnownSystems
  *   Delegates to TradingManager
  * @property {function(): void} checkLoanDefaults
  *   Delegates to NPCManager
- * @property {function(): void} processDebtTick
- *   Delegates to DebtManager (applies interest + checks checkpoint)
  * @property {function(): void} checkMissionDeadlines
  *   Delegates to MissionManager
- * @property {function(): void} cleanupOldIntelligence
- *   Delegates to TradingManager
+ * @property {function(): void} processDebtTick
+ *   Delegates to DebtManager (applies interest + checks checkpoint)
+ * @property {function(): void} announceActiveEvents
+ *   Delegates to EventsManager
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
- * @property {import('@game/state/game-state').StarSystem[]} starData
  */
 
 /**
@@ -508,7 +508,8 @@
  *
  * @property {(finance: import('@game/state/game-state').Finance) => void} initFinance
  *   Initializes state.player.finance when not yet set
- * @property {function(number): void} updateDebt
+ * @property {function(number): void} setDebt
+ *   Stores state.player.debt; updateDebt announces it
  * @property {function(number): void} updateCredits
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
@@ -665,24 +666,14 @@
  *
  * @property {function(): number} getPlayerCredits
  * @property {function(number): void} setPlayerCredits
- * @property {function(): number} getPlayerDebt
- * @property {function(number): void} setPlayerDebt
- * @property {function(): number} getShipFuel
- * @property {function(number): void} setShipFuel
- * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
- * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} setShipCargo
- * @property {function(): number} getShipCargoCapacity
  * @property {() => import('@game/state/game-state').PlayerState} getPlayer
  *   Returns: readOnlyView of state.player
  * @property {() => import('@game/state/game-state').ShipState} getShip
  *   Returns: readOnlyView of state.ship
- * @property {() => import('@game/state/game-state').Mission[]|undefined} getActiveMissions
  * @property {() => {stats: import('@game/state/game-state').Stats}} getOwnState
  *   Returns: { stats: state.stats }, which updateStats writes through
  * @property {() => import('@game/state/game-state').GameState | null} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
- * @property {function(): number} getFuelCapacity
- *   Delegates to ShipManager
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  */

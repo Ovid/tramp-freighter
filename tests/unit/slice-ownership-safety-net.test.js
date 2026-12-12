@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 
 // Pins the observable results of writes that currently bypass the slice
 // owners, so routing them through setters cannot change what the player sees.

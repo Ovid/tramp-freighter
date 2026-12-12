@@ -1,17 +1,18 @@
 import { useEffect, useRef } from 'react';
 
-import { DANGER_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { DANGER_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import styles from './DangerWarningDialog.module.css';
 

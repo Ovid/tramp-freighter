@@ -1,7 +1,26 @@
-import { FAILURE_CONFIG } from '@game/constants.js';
-import { capitalizeFirst } from '@game/utils/string-utils.js';
+import {
+  FAILURE_CONFIG,
+  THREAT_ESCALATION_DEFAULT,
+  THREAT_STRENGTH,
+} from '@game/constants.js';
+import { escalateEncounter } from '@game/utils/danger-utils.js';
+import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
 
-import { counterProposalFailureText } from '@features/danger/dangerDisplayUtils.js';
+/**
+ * What a failed counter-proposal costs, worked out from the tier the crew
+ * escalates to. A Dangerous crew can't escalate, so failing there costs no
+ * odds and the line says so.
+ *
+ * @param {import('@game/state/game-state').ThreatTier} [threatLevel]
+ * @returns {string} The text after "Failure:"
+ */
+export function counterProposalFailureText(threatLevel) {
+  const current = threatLevel || THREAT_ESCALATION_DEFAULT;
+  const next = escalateEncounter({ threatLevel: current }).threatLevel;
+  const cost = THREAT_STRENGTH[next] - THREAT_STRENGTH[current];
+  if (cost <= 0) return 'combat, no change in odds';
+  return `crew escalates to ${capitalizeFirst(next)} (−${toPercent(cost)}% combat odds)`;
+}
 
 /**
  * A resolver's result, once a refused choice has been filtered out

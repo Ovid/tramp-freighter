@@ -1,27 +1,7 @@
-import {
-  KARMA_CONFIG,
-  REPUTATION_BOUNDS,
-  THREAT_ESCALATION_DEFAULT,
-  THREAT_STRENGTH,
-} from '@game/constants';
-import { escalateEncounter, standingChange } from '@game/utils/danger-utils.js';
-import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
+import { REPUTATION_BOUNDS } from '@game/constants';
+import { standingChange } from '@game/utils/danger-utils.js';
 
-/**
- * What a failed counter-proposal costs, worked out from the tier the crew
- * escalates to. A Dangerous crew can't escalate, so failing there costs no
- * odds and the line says so.
- *
- * @param {import('@game/state/game-state').ThreatTier} [threatLevel]
- * @returns {string} The text after "Failure:"
- */
-export function counterProposalFailureText(threatLevel) {
-  const current = threatLevel || THREAT_ESCALATION_DEFAULT;
-  const next = escalateEncounter({ threatLevel: current }).threatLevel;
-  const cost = THREAT_STRENGTH[next] - THREAT_STRENGTH[current];
-  if (cost <= 0) return 'combat, no change in odds';
-  return `crew escalates to ${capitalizeFirst(next)} (−${toPercent(cost)}% combat odds)`;
-}
+import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 /**
  * Signed text for the change `amount` would make to a standing now at
@@ -51,10 +31,10 @@ export function formatStandingChange(change) {
  * @returns {string} CSS class name
  */
 export function getKarmaClass(karma = 0) {
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.SAINT) return 'very-good';
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.GOOD) return 'good';
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.BAD) return 'neutral';
-  if (karma >= KARMA_CONFIG.DISPLAY_THRESHOLDS.VILLAIN) return 'bad';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.SAINT) return 'very-good';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.GOOD) return 'good';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.BAD) return 'neutral';
+  if (karma >= KARMA_DISPLAY_THRESHOLDS.VILLAIN) return 'bad';
   return 'very-bad';
 }
 

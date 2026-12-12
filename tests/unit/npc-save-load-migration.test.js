@@ -6,7 +6,7 @@ import {
   addStateDefaults,
   applyMigrations,
 } from '../../src/game/state/state-validators.js';
-import { SAVE_FORMAT_VERSION } from '../../src/game/constants.js';
+import { SAVE_FORMAT_VERSION } from '../../src/game/save-format.js';
 
 /**
  * Unit tests for NPC save/load migration

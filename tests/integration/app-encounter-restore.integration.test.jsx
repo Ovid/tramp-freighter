@@ -4,7 +4,7 @@ import { GameProvider } from '../../src/context/GameContext';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
-import { SAVE_KEY } from '../../src/game/constants';
+import { SAVE_KEY } from '../../src/game/save-format.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 

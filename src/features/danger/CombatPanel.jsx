@@ -1,11 +1,11 @@
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
@@ -14,15 +14,16 @@ import {
 import {
   capitalizeFirst,
   formatCredits,
-  getConditionClass,
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { getConditionClass } from '@components/condition-class.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
+import { COMBAT_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 import {
   getThreatLevelColor,
@@ -210,7 +211,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 {fuel ?? 100}
               </span>
               <span className={styles.conditionImpact}>
-                {fuel < COMBAT_CONFIG.DISPLAY_THRESHOLDS.LOW_FUEL
+                {fuel < COMBAT_DISPLAY_THRESHOLDS.LOW_FUEL
                   ? 'Limited maneuvering'
                   : 'Sufficient for combat'}
               </span>
@@ -223,7 +224,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 {Math.round(lifeSupport ?? 100)}%
               </span>
               <span className={styles.conditionImpact}>
-                {lifeSupport < COMBAT_CONFIG.DISPLAY_THRESHOLDS.LOW_LIFE_SUPPORT
+                {lifeSupport < COMBAT_DISPLAY_THRESHOLDS.LOW_LIFE_SUPPORT
                   ? 'Emergency protocols active'
                   : 'Stable environment'}
               </span>

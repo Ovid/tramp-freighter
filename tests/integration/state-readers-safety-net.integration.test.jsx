@@ -6,7 +6,7 @@ import { renderHook } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 // Pins what readers of the whole state see after earlier writes, whether
 // getState() hands out the live root or something else.

@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { EVENT_NAMES, ENDGAME_CONFIG } from '../../src/game/constants';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 

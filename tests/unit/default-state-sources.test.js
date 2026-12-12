@@ -7,7 +7,8 @@ import {
   MIGRATABLE_VERSIONS,
 } from '@game/state/state-validators.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { EVENT_NAMES, SAVE_FORMAT_VERSION } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { SAVE_FORMAT_VERSION } from '@game/save-format.js';
 import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 import { createRealGame } from '../test-utils.js';
 

@@ -162,14 +162,14 @@ describe('StateManager coverage gaps', () => {
 
   describe('updateFuel validation', () => {
     it('throws for fuel below minimum', () => {
-      expect(() => gsm.stateManager.updateFuel(-1)).toThrow(
+      expect(() => gsm.shipManager.updateFuel(-1)).toThrow(
         'Invalid fuel value'
       );
     });
 
     it('throws for fuel above maximum capacity', () => {
       const maxFuel = gsm.getFuelCapacity();
-      expect(() => gsm.stateManager.updateFuel(maxFuel + 1)).toThrow(
+      expect(() => gsm.shipManager.updateFuel(maxFuel + 1)).toThrow(
         'Invalid fuel value'
       );
     });
@@ -184,14 +184,14 @@ describe('StateManager coverage gaps', () => {
 
   describe('setDebt', () => {
     it('updates debt via updateDebt', () => {
-      gsm.stateManager.setDebt(2000);
+      gsm.debtManager.setDebt(2000);
       expect(gsm.state.player.debt).toBe(2000);
     });
   });
 
   describe('setFuel', () => {
     it('updates fuel via updateFuel', () => {
-      gsm.stateManager.setFuel(50);
+      gsm.shipManager.setFuel(50);
       expect(gsm.state.ship.fuel).toBe(50);
     });
   });

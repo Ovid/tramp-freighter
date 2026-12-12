@@ -1,11 +1,11 @@
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_NAMES } from '@game/constants.js';
 import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
 import styles from './AchievementsList.module.css';
 

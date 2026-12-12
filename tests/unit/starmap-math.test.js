@@ -6,7 +6,7 @@ import {
   resolveAutoRotationSpeed,
   pxToSpriteScale,
 } from '../../src/game/engine/starmap-math.js';
-import { STARMAP_CONFIG, VISUAL_CONFIG } from '../../src/game/constants.js';
+import { STARMAP_CONFIG, VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 describe('isDrag', () => {
   const T = STARMAP_CONFIG.CLICK_DRAG_THRESHOLD_PX;

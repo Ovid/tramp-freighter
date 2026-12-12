@@ -5,7 +5,7 @@ import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
-import { SAVE_KEY } from '@game/constants.js';
+import { SAVE_KEY } from '@game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
-import { Portrait } from '../../src/features/portraits/Portrait.jsx';
+import { Portrait } from '../../src/components/portraits/Portrait.jsx';
 
 describe('Portrait', () => {
   it('renders a decorative lazy image', () => {

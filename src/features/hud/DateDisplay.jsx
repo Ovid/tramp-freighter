@@ -1,4 +1,4 @@
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 

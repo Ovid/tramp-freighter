@@ -1,11 +1,12 @@
 import {
-  EVENT_NAMES,
+  ENDGAME_CONFIG,
   NPC_BENEFITS_CONFIG,
   OKONKWO_GIFT_CONFIG,
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
 } from '@game/constants.js';
 import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
@@ -453,6 +454,31 @@ export class NPCManager extends BaseManager {
   }
 
   /**
+   * The NPCs at the player's station. A hidden NPC is listed only once their
+   * narrative flag reveals them.
+   *
+   * @returns {import('@game/state/game-state').NPCDefinition[]}
+   */
+  getNPCsHere() {
+    return getNPCsAtSystem(
+      this.capabilities.getCurrentSystem(),
+      this.capabilities.getNarrativeFlags()
+    );
+  }
+
+  /**
+   * The colony's NPCs as they stand once the credits have rolled, for the
+   * post-credits station, which shows them wherever the save left the player.
+   *
+   * @returns {import('@game/state/game-state').NPCDefinition[]}
+   */
+  getPostCreditsNPCs() {
+    return getNPCsAtSystem(ENDGAME_CONFIG.DELTA_PAVONIS_ID, {
+      post_credits: true,
+    });
+  }
+
+  /**
    * Returns why the NPC can't serve the player, or null when they are at the
    * player's station. A hidden NPC is there only once their flag reveals them.
    *
@@ -460,10 +486,7 @@ export class NPCManager extends BaseManager {
    * @returns {string|null} The refusal reason, or null when the NPC is here
    */
   notHereReason(npcId) {
-    const here = getNPCsAtSystem(
-      this.capabilities.getCurrentSystem(),
-      this.capabilities.getNarrativeFlags()
-    ).some((npc) => npc.id === npcId);
+    const here = this.getNPCsHere().some((npc) => npc.id === npcId);
     return here
       ? null
       : `${this.validateAndGetNPCData(npcId).name} is not here`;

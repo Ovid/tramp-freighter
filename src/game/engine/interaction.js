@@ -1,4 +1,4 @@
-import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/constants.js';
+import { STARMAP_CONFIG, VISUAL_CONFIG } from '@game/render-config.js';
 
 import { createSelectionRing } from './stars.js';
 

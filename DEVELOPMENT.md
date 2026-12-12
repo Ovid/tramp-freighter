@@ -23,7 +23,7 @@ When orienting yourself in the codebase, follow this trail:
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
 5. **`src/game/state/capabilities.js`** — capability interfaces defining what each manager can read/write
 6. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice
-7. **`src/game/constants.js`** — every tunable number in the game
+7. **`src/game/constants.js`** — the game's rules and tuning numbers. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; event names in `event-names.js`
 
 ## Commands
 
@@ -141,7 +141,7 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useTradeActions } from '@hooks/useTradeActions';
-import { EVENT_NAMES } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 function TradePanel({ onClose }) {
   // Local UI state only — not game state
@@ -215,8 +215,8 @@ Because a check reads the game directly, a panel must still subscribe to every e
 
 | Manager | Responsibility | File |
 |---------|----------------|------|
-| StateManager | Core state mutations (credits, cargo, fuel primitives) | `state.js` |
-| ShipManager | Ship attributes, upgrades, quirks | `ship.js` |
+| StateManager | Credits, lifetime stats, read-only state views | `state.js` |
+| ShipManager | The whole ship: condition, fuel, cargo, upgrades, quirks | `ship.js` |
 | TradingManager | Prices, market conditions, price knowledge | `trading.js` |
 | NavigationManager | Jumps, current system, visited systems | `navigation.js` |
 | RefuelManager | Refuel calculations and transactions | `refuel.js` |
@@ -232,10 +232,11 @@ Because a check reads the game directly, a panel must still subscribe to every e
 | MissionManager | Generated cargo missions | `mission.js` |
 | QuestManager | Hand-written quest definitions | `quest-manager.js` |
 | AchievementsManager | Unlock tracking | `achievements.js` |
-| DebtManager | Loans and debt obligations | `debt.js` |
+| DebtManager | Cole's debt amount, finance terms and loans | `debt.js` |
 | InfoBrokerManager | Intelligence purchases | `info-broker.js` |
 | EventSystemManager | Event pub/sub (powers Bridge Pattern) | `event-system.js` |
-| EventsManager | Active world events | `events.js` |
+| EventsManager | Active economic events | `events.js` |
+| TimeManager | The day counter and each new day's work | `time.js` |
 | EventEngineManager | Narrative event flags, cooldowns, triggers | `event-engine.js` |
 | EncounterTriggerManager | Decides when encounters and narrative events fire (jump, dock, time, debt cleared) | `encounter-trigger.js` |
 | OutcomeManager | Applies resolved encounter and narrative-choice costs and rewards | `outcome.js` |
@@ -246,7 +247,7 @@ Most managers extend `BaseManager` (`src/game/state/managers/base-manager.js`; `
 
 #### Save pattern
 
-Managers call `this.capabilities.markDirty()` after mutations. They never call `saveGame()` directly. `SaveLoadManager` debounces all dirty marks with a 500ms trailing write (`UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS`), so a burst of mutations produces a single `localStorage` write.
+Managers call `this.capabilities.markDirty()` after mutations. They never call `saveGame()` directly. `SaveLoadManager` debounces all dirty marks with a 500ms trailing write (`MARK_DIRTY_DEBOUNCE_MS`), so a burst of mutations produces a single `localStorage` write.
 
 A pending write is flushed when the page is hidden (`pagehide`, or `visibilitychange` to hidden), since mobile browsers often skip `beforeunload`; `src/persistence-lifecycle.js` wires this up from `main.jsx`. If another tab writes or removes the save (a `storage` event), this tab calls `game.suspendSaves()`: it stops writing for the rest of the page's life and App shows a dialog asking the player to reload. A page restored from the back/forward cache missed any storage events sent while it was away, so `pagehide` records the stored save after flushing and a persisted `pageshow` suspends saves if it has changed since.
 
@@ -272,14 +273,14 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 The save system is the only persistence mechanism. Treat it as load-bearing.
 
-**Backend:** `localStorage`, single key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/constants.js`). No remote sync, no IndexedDB, no file export. Private browsing breaks saves.
+**Backend:** `localStorage`, single key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). No remote sync, no IndexedDB, no file export. Private browsing breaks saves.
 
-**Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/constants.js`).
+**Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/save-format.js`).
 
 **Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When a change must transform data that old saves already hold (rename, rescale, restructure), you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break. When a change only adds a field, don't bump: give it a default in `addStateDefaults` and validate it like the rest (see `paad/adrs/0014-save-version-bumps-only-for-transforms.md`).
 
 **Error handling:**
-- Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` (and a manager's `log`/`warn`) are for optional dev output; real problems use `console.warn`/`console.error` (or a manager's `error`) so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS`; the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
+- Log each failure once, where it is handled, never at a site that only logs and rethrows. `devLog`/`devWarn` (and a manager's `log`/`warn`) are for optional dev output; real problems use `console.warn`/`console.error` (or a manager's `error`) so production leaves a trace. Error boundaries do not log, because React already logs every error they catch. Errors that escape every handler (animation frames, click handlers, unawaited promises) reach `src/error-reporting.js`, which shows the player one notice per `UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS` (`src/game/constants.js`); the browser prints them. In dev builds an error an error boundary catches also shows this notice, because React 18's dev build replays the failed render in a way that fires a window `error` event; production builds do not.
 - Save failures emit `EVENT_NAMES.SAVE_FAILED` and log via the manager's `error()` method. The game does not stop.
 - Load failures are reported, never patched over. Any rejected save (unreadable JSON, incompatible version, failed validation, or a throw during restore) makes `loadGame()` return `null` and record a player-facing reason, readable via `game.getLoadError()`. Boot then starts a fresh in-memory game, but the save in `localStorage` is left untouched: the title screen hides Continue, shows the reason, and warns that New Game will replace the save. If a step after `restoreState` installs the new state throws, the coordinator puts the previous state back. State events are emitted last, so a throw before them leaves subscribers untouched; a throw while emitting re-emits the previous state's events.
 - A save section that is present must have the shape its readers assume. `validateStateStructure` refuses a malformed missions, stats, quests, achievements, preferences or `player.finance` section, and `restoreState` refuses a `currentSystem` that is not a star. A section that is missing or null is still filled by `addStateDefaults` (`player.finance` is instead created on first use by `DebtManager.getFinance`). `stats` counters and `finance` fields must be numbers (apart from `borrowedThisPeriod` and `lastBorrowDay`), so adding a field of another type to either means updating its check, or every save with it is refused. Before validating, `restoreState` resets null `stats` counters and null credits to 0, since issue #57 persisted NaN as null.
@@ -305,7 +306,7 @@ Component styles are CSS Modules (ADR `paad/adrs/0011-css-modules-for-component-
 
 Mobile is a first-class target. The HUD, panels, camera toolbar, and z-index layering all branch on viewport.
 
-**Detection:** `useMobileLayout()` (`src/hooks/useMobileLayout.js`) watches `matchMedia('(max-width: 600px)')` (`UI_CONFIG.MOBILE_BREAKPOINT_PX`). It returns `{ isMobile }`. `App.jsx` calls this once and wraps the tree in `<MobileProvider isMobile={isMobile}>`.
+**Detection:** `useMobileLayout()` (`src/hooks/useMobileLayout.js`) watches `matchMedia('(max-width: 600px)')` (`MOBILE_BREAKPOINT_PX` in `src/components/ui-config.js`). It returns `{ isMobile }`. `App.jsx` calls this once and wraps the tree in `<MobileProvider isMobile={isMobile}>`.
 
 **Consumer hook:** Components read mobile state with `useMobile()` from `@context/MobileContext`. It throws if used outside `MobileProvider`, so the consumer assumption is safe.
 
@@ -362,7 +363,10 @@ project-root/
 │   │   ├── CustomSelect.jsx
 │   │   ├── ErrorBoundary.jsx
 │   │   ├── Modal.jsx
-│   │   └── NotificationContainer.jsx
+│   │   ├── NotificationContainer.jsx
+│   │   ├── ui-config.js          # UI-only settings (timings, breakpoint, status thresholds)
+│   │   ├── condition-class.js    # Condition % → status CSS class
+│   │   └── portraits/            # Portrait, GoodIcon, portrait URLs (used by most features)
 │   │
 │   ├── context/
 │   │   ├── GameContext.jsx       # GameCoordinator provider (Bridge Pattern)
@@ -374,6 +378,7 @@ project-root/
 │   │   ├── useGameEvent.js       # Bridge Pattern: subscribe
 │   │   ├── useGameAction.js      # Bridge Pattern: act
 │   │   ├── useEncounterOrchestration.js   # Shows the open encounter
+│   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useTradeActions.js / useShipActions.js / useNavigationActions.js
 │   │   ├── useMissionActions.js / useQuestActions.js / useNPCActions.js
 │   │   ├── useDangerZone.js / useEncounterProbabilities.js / useJumpValidation.js
@@ -404,7 +409,10 @@ project-root/
 │   │   └── upgrades/             # Upgrades panel
 │   │
 │   └── game/                     # Pure game logic — no React
-│       ├── constants.js          # All tunable numbers
+│       ├── constants.js          # Game rules and tuning numbers
+│       ├── render-config.js      # Starmap rendering settings
+│       ├── save-format.js        # Save key, version, debounce
+│       ├── event-names.js        # Bridge Pattern event names
 │       ├── event-conditions.js
 │       ├── game-trading.js / game-navigation.js / game-events.js
 │       ├── game-dialogue.js / game-npcs.js / game-information-broker.js
@@ -428,6 +436,7 @@ project-root/
 │       ├── data/                    # Static game data
 │       │   ├── star-data.js         # 135 stars in 99 systems
 │       │   ├── wormhole-data.js
+│       │   ├── economic-events.js   # Each economic event's duration, price effects and odds
 │       │   ├── dialogue-trees.js / dialogue/
 │       │   ├── danger-events.js / narrative-events.js
 │       │   ├── npc-data.js

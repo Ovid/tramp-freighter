@@ -1,18 +1,21 @@
 import { useGame } from '@context/GameContext.jsx';
 import {
   DISTRESS_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   KARMA_CONFIG,
-  SHIP_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import {
+  CONDITION_DISPLAY_THRESHOLDS,
+  KARMA_DISPLAY_THRESHOLDS,
+} from '@components/ui-config.js';
 
 import {
   getKarmaClass,
@@ -502,7 +505,7 @@ function getDistressSeverityColor(severity) {
  * @returns {string} CSS class name for styling the resource display
  */
 function getResourceClass(resource) {
-  const thresholds = SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS;
+  const thresholds = CONDITION_DISPLAY_THRESHOLDS;
   if (resource >= thresholds.EXCELLENT) return 'abundant';
   if (resource >= thresholds.FAIR) return 'adequate';
   if (resource >= thresholds.POOR) return 'limited';
@@ -517,7 +520,7 @@ function getResourceClass(resource) {
  * @returns {string} Human-readable karma description
  */
 function getKarmaDescription(karma) {
-  const thresholds = KARMA_CONFIG.DISPLAY_THRESHOLDS;
+  const thresholds = KARMA_DISPLAY_THRESHOLDS;
   if (karma >= thresholds.SAINT) return 'Renowned for heroic deeds';
   if (karma >= thresholds.GOOD) return 'Known for helping others';
   if (karma >= thresholds.BAD) return 'Morally neutral reputation';

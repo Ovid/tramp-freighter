@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { NOTIFICATION_CONFIG } from '@game/constants';
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
 /**
  * @typedef {{id: number, message: string, duration: number, type: string, fadeOut: boolean}} Notification

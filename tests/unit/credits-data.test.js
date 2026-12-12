@@ -4,7 +4,7 @@ import {
   buildCastList,
 } from '../../src/features/endgame/credits-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
-import { CREDITS_CONFIG } from '../../src/game/constants.js';
+import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
 
 describe('Credits data', () => {
   it('CREDITS_SECTIONS gives each section the field its type renders', () => {

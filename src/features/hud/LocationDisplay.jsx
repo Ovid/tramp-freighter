@@ -1,7 +1,7 @@
-import { EVENT_NAMES } from '@game/constants.js';
-import { STAR_DATA } from '@game/data/star-data';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useGameEvent } from '@hooks/useGameEvent';
+import { useStarData } from '@hooks/useStarData';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
@@ -17,7 +17,7 @@ export function LocationDisplay() {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // Get current system data
-  const system = STAR_DATA.find((s) => s.id === currentSystemId);
+  const system = useStarData().find((s) => s.id === currentSystemId);
 
   if (!system) {
     throw new Error(

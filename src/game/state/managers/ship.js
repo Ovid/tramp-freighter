@@ -1,5 +1,7 @@
-import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 import {
@@ -449,7 +451,7 @@ export class ShipManager extends BaseManager {
       );
       // Clamp fuel to new capacity so it never exceeds the max
       if (ship.fuel > capabilities.fuelCapacity) {
-        this.capabilities.updateFuel(capabilities.fuelCapacity);
+        this.updateFuel(capabilities.fuelCapacity);
       }
     }
   }
@@ -595,7 +597,7 @@ export class ShipManager extends BaseManager {
       cargoIndex,
       qty
     );
-    this.capabilities.updateCargo(from);
+    this.updateCargo(from);
     this.updateHiddenCargo(to);
 
     // Persist immediately - cargo changes should be saved
@@ -629,7 +631,7 @@ export class ShipManager extends BaseManager {
     }
 
     // Passengers take hold space too
-    if (qty > this.capabilities.getCargoRemaining()) {
+    if (qty > this.getCargoRemaining()) {
       return { valid: false, reason: 'Not enough regular cargo space' };
     }
 
@@ -658,7 +660,7 @@ export class ShipManager extends BaseManager {
       qty
     );
     this.updateHiddenCargo(from);
-    this.capabilities.updateCargo(to);
+    this.updateCargo(to);
 
     // Persist immediately - cargo changes should be saved
     this.capabilities.markDirty();
@@ -695,7 +697,7 @@ export class ShipManager extends BaseManager {
     if (hidden) {
       this.updateHiddenCargo(remaining);
     } else {
-      this.capabilities.updateCargo(remaining);
+      this.updateCargo(remaining);
     }
     this.capabilities.markDirty();
     return { success: true, reason: null };
@@ -761,8 +763,94 @@ export class ShipManager extends BaseManager {
       }
     }
 
-    this.capabilities.updateCargo(cargo);
+    this.updateCargo(cargo);
     this.capabilities.markDirty();
     return { success: true };
+  }
+
+  // ========================================================================
+  // FUEL AND CARGO
+  // ========================================================================
+
+  /**
+   * Calculate total cargo space used (trade cargo + passenger space)
+   * @returns {number} Total cargo units used
+   */
+  getCargoUsed() {
+    const tradeCargo = this.getTradeCargoUsed();
+    const passengerSpace = this.getPassengerCargoUsed();
+    return tradeCargo + passengerSpace;
+  }
+
+  /**
+   * Calculate cargo space used by trade goods only (for pirate tribute calculations)
+   * @returns {number} Trade cargo units used
+   */
+  getTradeCargoUsed() {
+    return tradeCargoUsed(this.capabilities.getOwnState().cargo);
+  }
+
+  /**
+   * Calculate cargo space consumed by active passenger missions
+   * @returns {number} Passenger cargo units used
+   */
+  getPassengerCargoUsed() {
+    return passengerCargoUsed(this.capabilities.getActiveMissions());
+  }
+
+  /**
+   * Calculate remaining cargo space
+   * @returns {number} Available cargo units
+   */
+  getCargoRemaining() {
+    return this.capabilities.getOwnState().cargoCapacity - this.getCargoUsed();
+  }
+
+  /**
+   * Update ship fuel with validation and emit event
+   * @param {number} newFuel - New fuel in units
+   */
+  updateFuel(newFuel) {
+    const maxFuel = this.getFuelCapacity();
+
+    if (newFuel < SHIP_CONFIG.CONDITION_BOUNDS.MIN || newFuel > maxFuel) {
+      throw new Error(
+        `Invalid fuel value: ${newFuel}. Fuel must be between ${SHIP_CONFIG.CONDITION_BOUNDS.MIN} and ${maxFuel}.`
+      );
+    }
+
+    this.capabilities.getOwnState().fuel = newFuel;
+    this.capabilities.emit(EVENT_NAMES.FUEL_CHANGED, newFuel);
+  }
+
+  /**
+   * Stores a copy of each stack in `newCargo` as the hold and announces it.
+   * @param {import('@game/state/game-state').CargoStack[]} newCargo - New cargo array; its stacks may be read-only views
+   */
+  updateCargo(newCargo) {
+    /** @type {Array<keyof import('@game/state/game-state').CargoStack>} */
+    const requiredFields = ['good', 'qty', 'buyPrice'];
+    newCargo.forEach((item, i) => {
+      const missing = requiredFields.filter((f) => item[f] === undefined);
+      if (missing.length > 0) {
+        // Always printed: an incomplete stack is a bug in its caller
+        console.warn(
+          `Cargo item ${i} missing required fields:`,
+          missing.join(', '),
+          item
+        );
+      }
+    });
+    const hold = newCargo.map((stack) => ({ ...stack }));
+    this.capabilities.getOwnState().cargo = hold;
+    this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, hold);
+  }
+
+  /**
+   * Set fuel directly (dev mode only)
+   * @param {number} amount - New fuel in units
+   */
+  setFuel(amount) {
+    this.updateFuel(amount);
   }
 }
