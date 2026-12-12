@@ -196,8 +196,8 @@ Found during the F-11 architecture fix (2026-11-27 report).
 
 `docs/plans/2026-02-18-critical-damage-confinement-design.md:25` says the
 emergency patch's days "advance through normal day-advance logic (triggers
-degradation, loan checks, etc.)". `EventsManager.updateTime`
-(`src/game/state/managers/events.js:95-145`) runs loan, debt, market and
+degradation, loan checks, etc.)". `TimeManager.updateTime`
+(`src/game/state/managers/time.js:25-56`) runs loan, debt, market and
 mission-deadline checks but no ship degradation. Either the doc is wrong or
 degradation was meant to happen there.
 
