@@ -145,7 +145,7 @@ function calculatePathTravelDays(starByIdMap, path) {
  * @param {import('@game/state/game-state').StarSystem[]} starData
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData
  */
-export function createWormholeGraph(starData, wormholeData) {
+function createWormholeGraph(starData, wormholeData) {
   /** @type {WormholeGraph|null} */
   let graph = null;
 
@@ -247,16 +247,35 @@ export function createWormholeGraph(starData, wormholeData) {
 
 /** @typedef {ReturnType<typeof createWormholeGraph>} WormholeGraphApi */
 
-// The game's own map, for code that is not handed one
-/** @type {WormholeGraphApi|null} */
-let defaultGraph = null;
+// One graph per star map, so every caller of the same map shares one
+// all-pairs path table. Keyed by array identity: the maps are never mutated.
+/** @type {WeakMap<object, WeakMap<object, WormholeGraphApi>>} */
+let graphCache = new WeakMap();
 
-/** @returns {WormholeGraphApi} */
-function getDefaultGraph() {
-  if (defaultGraph === null) {
-    defaultGraph = createWormholeGraph(STAR_DATA, WORMHOLE_DATA);
+/**
+ * The graph over these stars and wormholes, built once per pair of arrays.
+ *
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @returns {WormholeGraphApi}
+ */
+export function getWormholeGraph(starData, wormholeData) {
+  let byStars = graphCache.get(wormholeData);
+  if (!byStars) {
+    byStars = new WeakMap();
+    graphCache.set(wormholeData, byStars);
   }
-  return defaultGraph;
+  let graph = byStars.get(starData);
+  if (!graph) {
+    graph = createWormholeGraph(starData, wormholeData);
+    byStars.set(starData, graph);
+  }
+  return graph;
+}
+
+// The game's own map, for code that is not handed one
+function getDefaultGraph() {
+  return getWormholeGraph(STAR_DATA, WORMHOLE_DATA);
 }
 
 /**
@@ -296,7 +315,7 @@ export function getReachableSystems(systemId, maxHops) {
  * Allows tests to re-initialize with mocked data.
  */
 export function _resetCacheForTesting() {
-  defaultGraph = null;
+  graphCache = new WeakMap();
 }
 
 /**

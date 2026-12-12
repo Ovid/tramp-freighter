@@ -3,7 +3,7 @@ import {
   calculateBaseJumpTime,
   calculateDistanceBetween,
 } from './utils/navigation-formulas.js';
-import { createWormholeGraph } from './utils/wormhole-graph.js';
+import { getWormholeGraph } from './utils/wormhole-graph.js';
 
 /**
  * NavigationSystem - Handles distance calculations and jump mechanics
@@ -20,7 +20,7 @@ export class NavigationSystem {
    */
   constructor(starData, wormholeData) {
     this.starData = starData;
-    this.graph = createWormholeGraph(starData, wormholeData);
+    this.graph = getWormholeGraph(starData, wormholeData);
   }
 
   // ========================================================================
