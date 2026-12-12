@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 
-import { EVENT_NAMES, UI_CONFIG } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { useAnimationLock } from '@hooks/useAnimationLock';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
+
+import { ANIMATION_POLL_INTERVAL } from '@components/ui-config.js';
 
 import styles from './QuickAccessButtons.module.css';
 
@@ -61,7 +63,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
         if (!stillLocked) {
           clearInterval(pollInterval);
         }
-      }, UI_CONFIG.ANIMATION_POLL_INTERVAL); // Poll every 100ms
+      }, ANIMATION_POLL_INTERVAL); // Poll every 100ms
 
       return () => clearInterval(pollInterval);
     }

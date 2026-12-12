@@ -1,4 +1,4 @@
-import { SAVE_KEY } from '@game/constants.js';
+import { SAVE_KEY } from '@game/save-format.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 

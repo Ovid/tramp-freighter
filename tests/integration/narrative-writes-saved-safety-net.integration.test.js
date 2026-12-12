@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { EVENT_NAMES, SAVE_KEY } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { SAVE_KEY } from '../../src/game/save-format.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

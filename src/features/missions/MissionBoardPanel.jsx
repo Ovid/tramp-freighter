@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   capitalizeFirst,
   formatCredits,

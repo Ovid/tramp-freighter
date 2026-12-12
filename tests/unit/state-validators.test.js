@@ -16,9 +16,9 @@ import { createRealGame, createTestGame } from '../test-utils.js';
 import {
   COMMODITY_TYPES,
   NEW_GAME_DEFAULTS,
-  SAVE_FORMAT_VERSION,
   SHIP_CONFIG,
 } from '../../src/game/constants.js';
+import { SAVE_FORMAT_VERSION } from '../../src/game/save-format.js';
 
 const TEST_STAR_DATA = [
   { id: 0, name: 'Sol', x: 0, y: 0, z: 0 },

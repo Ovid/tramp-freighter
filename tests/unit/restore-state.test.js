@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
-import { SAVE_FORMAT_VERSION } from '../../src/game/constants.js';
+import { SAVE_FORMAT_VERSION } from '../../src/game/save-format.js';
 
 describe('GameCoordinator.restoreState', () => {
   let manager;

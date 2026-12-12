@@ -9,7 +9,7 @@ import {
   getCurrentSystemIndicator,
   startNewSelection,
 } from '../star-selection-test-utils.js';
-import { VISUAL_CONFIG } from '../../src/game/constants.js';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 describe('Dual Reticles (Current System + Selection)', () => {
   let scene, camera, stars;

@@ -1,4 +1,4 @@
-import { getConditionClass } from '@game/utils/string-utils.js';
+import { getConditionClass } from '@components/condition-class.js';
 
 /**
  * One ship condition in an encounter panel's status grid, as a rounded

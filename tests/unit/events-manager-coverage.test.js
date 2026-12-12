@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 describe('EventsManager coverage', () => {
   let gsm;

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { RotationSpeedSlider } from '../../src/features/navigation/RotationSpeedSlider';
-import { VISUAL_CONFIG } from '../../src/game/constants';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 describe('RotationSpeedSlider', () => {
   afterEach(cleanup);

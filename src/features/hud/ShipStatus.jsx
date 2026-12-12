@@ -1,4 +1,5 @@
-import { EVENT_NAMES, NEW_GAME_DEFAULTS } from '@game/constants.js';
+import { NEW_GAME_DEFAULTS } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';

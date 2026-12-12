@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 describe('NPCManager.modifyRepRaw', () => {
   let manager;

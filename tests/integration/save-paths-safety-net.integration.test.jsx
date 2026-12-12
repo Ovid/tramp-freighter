@@ -6,7 +6,8 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
-import { SAVE_KEY, UI_CONFIG } from '../../src/game/constants';
+import { SAVE_KEY } from '../../src/game/save-format.js';
+import { MARK_DIRTY_DEBOUNCE_MS } from '../../src/game/save-format.js';
 
 // Pins what reaches localStorage, whichever save call the code uses: no
 // change is lost, and a pending change survives an unload flush.
@@ -73,7 +74,7 @@ describe('Save paths safety net', () => {
     game.updateCredits(4321);
     game.saveGame();
 
-    vi.advanceTimersByTime(UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS + 1);
+    vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 1);
 
     expect(saved().ship.name).toBe('First');
     expect(saved().player.credits).toBe(4321);

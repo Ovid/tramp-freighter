@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { updateLabels } from '../../src/game/engine/stars.js';
-import { LABEL_CONFIG, STARMAP_CONFIG } from '../../src/game/constants.js';
+import { LABEL_CONFIG, STARMAP_CONFIG } from '../../src/game/render-config.js';
 
 function labelledStar(z) {
   return {

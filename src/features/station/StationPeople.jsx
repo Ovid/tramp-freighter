@@ -1,5 +1,5 @@
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';

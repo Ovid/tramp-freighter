@@ -1,12 +1,11 @@
 import { useState } from 'react';
 
 import {
-  EVENT_NAMES,
   NPC_BENEFITS_CONFIG,
   REPAIR_CONFIG,
   SHIP_CONFIG,
-  UI_CONFIG,
 } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -211,7 +210,7 @@ export function RepairPanel({ onClose }) {
    */
   const renderSystemRepair = (systemType, label) => {
     const currentCondition = getSystemCondition(condition, systemType);
-    const repairAmounts = UI_CONFIG.REPAIR_AMOUNTS;
+    const repairAmounts = REPAIR_CONFIG.REPAIR_AMOUNTS;
 
     return (
       <div className={styles.repairSystemGroup}>

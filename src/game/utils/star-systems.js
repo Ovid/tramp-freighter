@@ -1,4 +1,4 @@
-import { STAR_KINDS } from '@game/constants.js';
+import { STAR_KINDS } from '@game/render-config.js';
 
 /** @typedef {import('@game/state/game-state').StarSystem} StarSystem */
 

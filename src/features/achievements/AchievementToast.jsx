@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  ACHIEVEMENTS_CONFIG,
-  EVENT_NAMES,
-  NOTIFICATION_CONFIG,
-} from '@game/constants';
+import { ACHIEVEMENTS_CONFIG } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
+import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
 import styles from './AchievementToast.module.css';
 

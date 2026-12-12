@@ -1,4 +1,5 @@
-import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';

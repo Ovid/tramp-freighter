@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MechanicalFailurePanel } from '../../src/features/danger/MechanicalFailurePanel.jsx';
-import { FAILURE_CONFIG, SHIP_CONFIG } from '../../src/game/constants.js';
+import { FAILURE_CONFIG } from '../../src/game/constants.js';
+import { CONDITION_DISPLAY_THRESHOLDS } from '../../src/components/ui-config.js';
 import { creditText } from '../credit-text.js';
 
 // Suppress console warnings/errors during tests
@@ -359,15 +360,15 @@ describe('MechanicalFailurePanel', () => {
     expect(onChoice).toHaveBeenCalledWith('jury_rig');
   });
 
-  // Ship status uses UI_CONDITION_DISPLAY_THRESHOLDS for condition classes
+  // Ship status uses CONDITION_DISPLAY_THRESHOLDS for condition classes
   it('ship status uses condition display thresholds for CSS classes', () => {
     // Hull at 80 >= EXCELLENT (75) -> 'good'
     // Engine at 60 >= FAIR (50) -> 'fair'
     // Life support at 90 >= EXCELLENT (75) -> 'good'
     hookValues.shipConditionChanged = {
-      hull: SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS.EXCELLENT,
-      engine: SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS.FAIR,
-      lifeSupport: SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS.POOR - 1,
+      hull: CONDITION_DISPLAY_THRESHOLDS.EXCELLENT,
+      engine: CONDITION_DISPLAY_THRESHOLDS.FAIR,
+      lifeSupport: CONDITION_DISPLAY_THRESHOLDS.POOR - 1,
     };
 
     const { container } = render(

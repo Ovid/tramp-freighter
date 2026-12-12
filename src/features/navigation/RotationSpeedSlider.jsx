@@ -1,4 +1,4 @@
-import { VISUAL_CONFIG } from '@game/constants';
+import { VISUAL_CONFIG } from '@game/render-config.js';
 
 /**
  * @param {Object} props

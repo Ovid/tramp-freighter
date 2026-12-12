@@ -10,7 +10,7 @@ import {
 import * as THREE from 'three';
 
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES, MS_PER_SECOND, VISUAL_CONFIG } from '@game/constants.js';
+import { MS_PER_SECOND } from '@game/constants.js';
 import { JumpAnimationSystem } from '@game/engine/game-animation';
 import { createStarSelection } from '@game/engine/interaction';
 import {
@@ -30,6 +30,8 @@ import {
 } from '@game/engine/starmap-math';
 import { resetStarCaches, updateLabels } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { VISUAL_CONFIG } from '@game/render-config.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';

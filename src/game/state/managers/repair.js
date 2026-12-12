@@ -3,7 +3,6 @@ import {
   REPAIR_CONFIG,
   REPUTATION_BOUNDS,
   SHIP_CONFIG,
-  UI_CONFIG,
 } from '@game/constants.js';
 import { ceilCredits } from '@game/utils/credits.js';
 
@@ -246,7 +245,7 @@ export class RepairManager extends BaseManager {
 
     const full = SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentCondition;
     const cheapest = Math.min(
-      ...UI_CONFIG.REPAIR_AMOUNTS.map((step) =>
+      ...REPAIR_CONFIG.REPAIR_AMOUNTS.map((step) =>
         step === 'full' ? full : Number(step)
       ).filter((amount) => amount >= needed && amount <= full)
     );

@@ -9,7 +9,7 @@ import {
 } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Epilogue } from '../../src/features/endgame/Epilogue.jsx';
-import { CREDITS_CONFIG } from '../../src/game/constants.js';
+import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
 
 vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: () => ({

@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import * as constants from '../../src/game/constants.js';
+import * as domainConstants from '../../src/game/constants.js';
+import * as renderConfig from '../../src/game/render-config.js';
+import * as saveFormat from '../../src/game/save-format.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import * as uiConfig from '../../src/components/ui-config.js';
+import { ECONOMIC_EVENTS } from '../../src/game/data/economic-events.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
-import { getConditionClass } from '../../src/game/utils/string-utils.js';
+import { getConditionClass } from '../../src/components/condition-class.js';
 
 // Frozen copy of every exported constant, taken before the constants were
 // reorganised; a value that moves module must keep its name and value.
@@ -13,9 +18,48 @@ const frozen = JSON.parse(
   )
 );
 
+// Every value that left its frozen place, put back where it was frozen. A
+// moved value missing from this map, or one added without being listed,
+// fails the comparison below.
+function reassembleFrozenShape() {
+  const all = JSON.parse(
+    JSON.stringify({
+      ...domainConstants,
+      ...renderConfig,
+      ...saveFormat,
+      EVENT_NAMES,
+      ...uiConfig,
+    })
+  );
+  const take = (key) => {
+    const value = all[key];
+    delete all[key];
+    return value;
+  };
+
+  all.ECONOMY_CONFIG.EVENT_DURATION_DAYS = Object.fromEntries(
+    Object.entries(ECONOMIC_EVENTS).map(([key, event]) => [key, event.duration])
+  );
+  all.SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS = take(
+    'CONDITION_DISPLAY_THRESHOLDS'
+  );
+  const repairAmounts = all.REPAIR_CONFIG.REPAIR_AMOUNTS;
+  delete all.REPAIR_CONFIG.REPAIR_AMOUNTS;
+  all.UI_CONFIG = {
+    REPAIR_AMOUNTS: repairAmounts,
+    ANIMATION_POLL_INTERVAL: take('ANIMATION_POLL_INTERVAL'),
+    MARK_DIRTY_DEBOUNCE_MS: take('MARK_DIRTY_DEBOUNCE_MS'),
+    UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS: take(
+      'UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS'
+    ),
+    MOBILE_BREAKPOINT_PX: take('MOBILE_BREAKPOINT_PX'),
+  };
+  return all;
+}
+
 describe('Game constant values', () => {
   it('every exported constant keeps its name and value', () => {
-    expect(JSON.parse(JSON.stringify({ ...constants }))).toEqual(frozen);
+    expect(reassembleFrozenShape()).toEqual(frozen);
   });
 
   it('economic events keep their price modifiers and daily chances', () => {

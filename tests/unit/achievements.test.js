@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   ACHIEVEMENTS_CONFIG,
-  EVENT_NAMES,
   SOL_SYSTEM_ID,
   KARMA_CONFIG,
 } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 import {
   ACHIEVEMENTS,
   ACHIEVEMENT_CATEGORIES,

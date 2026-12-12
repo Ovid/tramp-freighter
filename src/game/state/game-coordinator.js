@@ -1,15 +1,15 @@
 import {
   DEFAULT_PREFERENCES,
   ENDGAME_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
-  UI_CONFIG,
+  UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS,
 } from '@game/constants.js';
 import { DANGER_EVENTS } from '@game/data/danger-events.js';
 import { generateEpilogue, generateStats } from '@game/data/epilogue-data.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
@@ -945,7 +945,7 @@ export class GameCoordinator {
 
   /**
    * Tells the player something went wrong, at most once per
-   * UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS, so a repeating fault
+   * UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS, so a repeating fault
    * cannot flood the screen. The caller logs the error itself.
    */
   reportUnexpectedError() {
@@ -953,10 +953,7 @@ export class GameCoordinator {
     const elapsed = at - this.lastUnexpectedErrorAt;
     // A negative gap means the wall clock stepped back; ending the cooldown
     // there beats silencing the notice until the clock catches up
-    if (
-      elapsed >= 0 &&
-      elapsed < UI_CONFIG.UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS
-    ) {
+    if (elapsed >= 0 && elapsed < UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS) {
       return;
     }
     // Set before emitting: a notice subscriber that throws reports again,

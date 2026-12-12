@@ -4,11 +4,10 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   BLACK_MARKET_CONFIG,
   COMMODITY_TYPES,
-  EVENT_NAMES,
   NEW_GAME_DEFAULTS,
   RESTRICTED_GOODS_CONFIG,
-  TRADE_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import {
   capitalizeFirst,
@@ -29,6 +28,7 @@ import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
+import { TRADE_CONFIG } from '@components/ui-config.js';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
 
 import {

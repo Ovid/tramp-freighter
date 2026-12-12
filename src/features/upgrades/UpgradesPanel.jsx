@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants';
+import { SHIP_CONFIG } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,

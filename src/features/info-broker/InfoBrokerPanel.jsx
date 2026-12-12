@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { COMMODITY_TYPES, EVENT_NAMES } from '@game/constants';
+import { COMMODITY_TYPES } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   capitalizeFirst,
   formatCredits,

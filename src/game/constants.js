@@ -1,19 +1,19 @@
 /**
- * Game Constants - Centralized game data and configuration
+ * Game Constants - the rules of the game: prices, ship limits, danger odds,
+ * NPC and mission tuning. Import from here rather than duplicating.
  *
- * This module contains all static game data that should remain consistent
- * across the entire application. Import from here rather than duplicating.
- *
- * Single-file design: all constants live here deliberately. For a single-developer
- * project this avoids import indirection and makes cross-domain searches trivial.
- * The file is organized by domain with section headers for navigation.
+ * Settings other layers own live beside them: rendering in render-config.js,
+ * the save format in save-format.js, event names in event-names.js,
+ * economic event definitions in data/economic-events.js, and UI-only
+ * settings in @components/ui-config.js. One file for every layer let any
+ * layer import any setting. The file is organized by domain with section
+ * headers for navigation.
  */
 
 /**
  * System IDs for key locations
  */
 export const MS_PER_SECOND = 1000;
-export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
 
 export const SOL_SYSTEM_ID = 0;
 export const ALPHA_CENTAURI_SYSTEM_ID = 1;
@@ -43,23 +43,6 @@ export const BASE_PRICES = {
   parts: 300,
   medicine: 400,
   electronics: 350,
-};
-
-/**
- * Spectral class color mapping for star visualization
- * Colors represent actual stellar temperatures (blue = hot, red = cool)
- */
-export const SPECTRAL_COLORS = {
-  O: 0x9bb0ff, // Blue (hottest)
-  B: 0xaabfff, // Blue-white
-  A: 0xcad7ff, // White
-  F: 0xf8f7ff, // Yellow-white
-  G: 0xfff4ea, // Yellow (like Sol)
-  K: 0xffd2a1, // Orange
-  M: 0xffcc6f, // Red-orange (coolest)
-  L: 0xff6b6b, // Brown dwarf (red)
-  T: 0xcc5555, // Brown dwarf (darker red)
-  D: 0xffffff, // White dwarf (white)
 };
 
 /**
@@ -185,12 +168,6 @@ export const SHIP_CONFIG = {
     HULL: 50,
     ENGINE: 30,
     LIFE_SUPPORT: 30,
-  },
-  UI_CONDITION_DISPLAY_THRESHOLDS: {
-    EXCELLENT: 75, // >= 75% shows as 'good'
-    FAIR: 50, // >= 50% shows as 'fair'
-    POOR: 25, // >= 25% shows as 'poor'
-    // < 25% shows as 'critical'
   },
   ENGINE_CONDITION_PENALTIES: {
     THRESHOLD: 60, // Percentage below which penalties apply
@@ -402,13 +379,6 @@ export const ECONOMY_CONFIG = {
 
   EVENT_PREMIUM: 1.5, // Multiplier above galaxy max normal price for event pricing
 
-  // [min, max] days each economic event lasts
-  EVENT_DURATION_DAYS: {
-    mining_strike: [10, 18],
-    medical_emergency: [8, 14],
-    festival: [7, 12],
-  },
-
   // Technology biases: negative = cheaper at low-tech, positive = cheaper at high-tech
   // Creates intuitive trade routes (buy grain/ore at frontier, electronics/medicine at core)
   TECH_BIASES: {
@@ -419,16 +389,6 @@ export const ECONOMY_CONFIG = {
     medicine: 0.7, // Advanced medical supplies
     electronics: 1.0, // High-tech goods
   },
-};
-
-/**
- * Trade Configuration
- *
- * Configuration for trading UI and mechanics.
- */
-export const TRADE_CONFIG = {
-  // Quick buy button quantity for convenience
-  QUICK_BUY_QUANTITY: 10,
 };
 
 /**
@@ -461,6 +421,9 @@ export const REPAIR_CONFIG = {
 
   // Cannibalization: donors cannot be drained below this percentage
   CANNIBALIZE_DONOR_MIN: 21,
+
+  // Repair percentage options offered per system
+  REPAIR_AMOUNTS: [10, 25, 50, 'full'],
 };
 
 /**
@@ -552,27 +515,6 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   autoRotationSpeed: null, // degrees per second; null = not chosen yet
   restrictedExplained: false, // the trade panel's restricted goods hint was dismissed
 });
-
-/**
- * Save format version. Drives save migration and compatibility checks, so
- * bump it only when the save shape changes. The version players see comes
- * from package.json plus the commit count (shared-config.js).
- *
- * Version history:
- * - 1.0.0: Initial release with basic trading
- * - 2.0.0: Added ship condition, price knowledge, events
- * - 2.1.0: Deterministic economy with market conditions
- * - 4.0.0: NPC foundation with reputation system and dialogue
- * - 4.1.0: NPC benefits system with tips, favors, loans, and storage
- * - 5.0.0: Mission system
- * - 6.0.0: Every credit amount ×10
- */
-export const SAVE_FORMAT_VERSION = '6.0.0';
-
-// The v5 → v6 save migration multiplies saved credit amounts by this. It
-// records what that release did to old saves, so it must not change when
-// prices are tuned later.
-export const SAVE_V6_CREDIT_MULTIPLIER = 10;
 
 export const GAME_START_DATE = '2167-06-20';
 
@@ -796,11 +738,6 @@ export const PASSENGER_CONFIG = {
 };
 
 /**
- * localStorage key for save data
- */
-export const SAVE_KEY = 'trampFreighterSave';
-
-/**
  * SeededRandom parameters: djb2 string hashing, then an LCG with the
  * Numerical Recipes constants. Changing any of these changes every seeded
  * outcome, including those in existing saves.
@@ -810,252 +747,6 @@ export const SEEDED_RANDOM_CONFIG = {
   LCG_MULTIPLIER: 9301,
   LCG_INCREMENT: 49297,
   LCG_MODULUS: 233280,
-};
-
-/** Plain-English kind of star by spectral-class prefix (SystemPanel). */
-/**
- * Starmap color and radius per spectral class (first letter of the type).
- * Radius is relative to Sol. White dwarfs and brown dwarfs are drawn far
- * larger than life (~0.01 and ~0.1) so they stay visible.
- */
-const BROWN_DWARF_VISUALS = { color: '#9e2626', radius: 0.3 };
-export const STAR_VISUALS_BY_CLASS = Object.freeze({
-  O: { color: '#9bb0ff', radius: 3.0 }, // Extremely hot blue
-  B: { color: '#aabfff', radius: 2.2 }, // Hot blue-white
-  A: { color: '#cad7ff', radius: 1.8 }, // White (Sirius A)
-  F: { color: '#f8f7ff', radius: 1.4 }, // Yellow-white (Procyon A)
-  G: { color: '#fff4e8', radius: 1.0 }, // Yellow (Sol, Alpha Centauri A)
-  K: { color: '#ffd2a1', radius: 0.8 }, // Orange (Alpha Centauri B)
-  M: { color: '#ff4500', radius: 0.5 }, // Red dwarf (Proxima Centauri)
-  D: { color: '#e0f0ff', radius: 0.35 }, // White dwarfs (DA, DB, DC, ...)
-  L: BROWN_DWARF_VISUALS,
-  T: BROWN_DWARF_VISUALS,
-  Y: BROWN_DWARF_VISUALS,
-});
-export const STAR_VISUALS_FALLBACK = Object.freeze({
-  color: '#ffffff',
-  radius: 1.0,
-});
-
-export const STAR_KINDS = Object.freeze({
-  O: 'main-sequence star',
-  B: 'main-sequence star',
-  A: 'main-sequence star',
-  F: 'main-sequence star',
-  G: 'main-sequence star',
-  K: 'main-sequence star',
-  M: 'red dwarf',
-  D: 'white dwarf',
-  L: 'brown dwarf',
-  T: 'brown dwarf',
-  Y: 'brown dwarf',
-});
-
-/**
- * Visual configuration for starmap rendering
- *
- * Centralized visual constants ensure consistent appearance across the starmap.
- * Connection colors provide player feedback for jump feasibility.
- */
-export const VISUAL_CONFIG = {
-  starSize: 30,
-  pulseAmplitude: 0.15,
-  pulseSpeed: 2.0,
-  selectionRingPulseSpeed: 3.0,
-  selectionColor: 0xffff00,
-  currentSystemColor: 0x00ff88,
-  sectorBoundaryColor: 0x00ff88,
-  defaultStarColor: 0xffffff,
-  sceneBackground: 0x000000,
-  ambientLightColor: 0x404040,
-  directionalLightColor: 0xffffff,
-  // Selection ring animation parameters
-  selectionRingScaleAmplitude: 0.08, // Scale variation for pulse effect (8%)
-  selectionRingBaseOpacity: 0.75, // Base opacity for selection ring
-  selectionRingOpacityAmplitude: 0.25, // Opacity variation for scanning effect
-  selectionRingOpacityFrequency: 1.5, // Frequency multiplier for opacity pulse
-  selectionRingRotationSpeed: 0.2, // Rotation speed in radians per second
-  // Current system indicator animation parameters
-  currentSystemScaleAmplitude: 0.1, // Scale variation for pulse effect (10%)
-  currentSystemScaleFrequency: 0.8, // Frequency multiplier for scale pulse
-  currentSystemBaseOpacity: 0.7, // Base opacity for current system indicator
-  currentSystemOpacityAmplitude: 0.3, // Opacity variation for pulse effect
-  currentSystemRotationSpeed: 0.15, // Rotation speed in radians per second (opposite direction)
-  connectionColors: {
-    default: 0x00ccff,
-    sufficient: 0x00ff00,
-    warning: 0xffff00,
-    insufficient: 0xff0000,
-  },
-  connectionOpacity: {
-    default: 0.6,
-    active: 0.8,
-  },
-  // Scene atmosphere
-  fogDensity: 0.0003,
-  ambientLightIntensity: 1.5,
-  directionalLightIntensity: 0.8,
-  // Camera controls
-  dampingFactor: 0.05,
-  zoomSpeed: 1.5,
-  autoRotationDefaultSpeed: 3, // degrees per second
-  autoRotationMaxSpeed: 12, // degrees per second (old 0.2°/frame at 60Hz)
-  autoRotationStep: 0.5,
-  keyboardRotationStep: 5, // Degrees per key press for camera orbit
-  keyboardPolarMargin: 0.1, // Radians kept from each pole so the camera never flips
-  // Initial camera position (slightly closer view for better label visibility)
-  initialCameraDistance: 700, // Distance from origin (0,0,0) - equivalent to ~2 zoom clicks from default
-  cameraFov: 60, // degrees
-  cameraNear: 1,
-  cameraFar: 10000, // beyond the starfield shell, so nothing clips
-  zoomStepRatio: 0.1, // each zoom click moves this share of the current distance
-  zoomMinStep: 10, // but never less than this, so close-in zoom still moves
-  // Sector boundary
-  sectorBoundaryRadius: 300,
-  sectorBoundarySegments: 32,
-  // Background starfield
-  starfieldCount: 1200,
-  starfieldMinRadius: 700,
-  starfieldMaxRadius: 1400,
-  starfieldPointSize: 4,
-  starfieldMinBrightness: 0.6,
-  starfieldBrightnessRange: 0.4,
-  // Share of background stars per spectral class; the weights sum to 1
-  starfieldSpectralWeights: {
-    O: 0.02,
-    B: 0.08,
-    A: 0.15,
-    F: 0.2,
-    G: 0.25,
-    K: 0.2,
-    M: 0.1,
-  },
-};
-
-/**
- * Label configuration for star system names
- *
- * Labels are a fixed size on screen (STARMAP_CONFIG.LABEL_HEIGHT_PX); distance
- * only fades them, which gives depth without cluttering the view.
- */
-export const LABEL_CONFIG = {
-  maxFontSize: 18, // canvas font size; screen size comes from LABEL_HEIGHT_PX
-  maxOpacity: 1.0,
-  minOpacity: 0.15,
-  // The fade band spans the overview (initialCameraDistance ± the ~280-unit
-  // star sphere), so front labels read bright and back labels recede
-  nearDistance: 450,
-  farDistance: 950,
-  hideDistance: 60, // labels nearer the camera than this hide (they obscure lanes)
-  anchorCenterY: -0.3, // sprite.center.y: lifts the label above its star
-  anchorCenterX: 0.5, // sprite.center.x: centered over its star
-  lineHeight: 1.4, // canvas text height as a multiple of font size
-  paddingX: 20, // canvas px around the text, so the glow isn't clipped
-  paddingY: 10,
-  glowBlur: 10,
-};
-
-/**
- * Canvas textures drawn once at scene setup, in canvas px.
- */
-export const STAR_TEXTURE_CONFIG = {
-  size: 64,
-  // Radial glow from the center out. Brightness lives in RGB, not alpha,
-  // to avoid Safari's premultiplied-alpha artifacts under AdditiveBlending.
-  /** @type {Array<[number, string]>} */
-  glowStops: [
-    [0, 'rgba(255, 255, 255, 1.0)'],
-    [0.2, 'rgba(204, 204, 204, 1.0)'],
-    [0.4, 'rgba(102, 102, 102, 1.0)'],
-    [0.7, 'rgba(26, 26, 26, 1.0)'],
-    [1, 'rgba(0, 0, 0, 1.0)'],
-  ],
-};
-
-export const RETICLE_TEXTURE_CONFIG = {
-  size: 256,
-  radius: 80,
-  lineWidth: 3,
-  innerRingRatio: 0.7,
-  bracketSize: 20,
-  bracketGap: 10, // between the outer ring and the corner brackets
-  crosshairLength: 15,
-  crosshairGap: 5,
-};
-
-/**
- * Star map screen-space configuration.
- *
- * Sizes are CSS pixels so labels, reticles and click targets look the same
- * on every screen. starmap-math.js converts px to sprite scale.
- */
-export const STARMAP_CONFIG = Object.freeze({
-  CLICK_DRAG_THRESHOLD_PX: 5,
-  // A fingertip drifts further than a mouse during a tap, and browsers still
-  // fire click within their touch slop (~15px)
-  CLICK_DRAG_THRESHOLD_TOUCH_PX: 10,
-  MIN_PICK_RADIUS_PX: 12,
-  MIN_PICK_RADIUS_TOUCH_PX: 22,
-  LABEL_HEIGHT_PX: 28,
-  // Label sprites carry transparent padding and glow around the text; overlap
-  // there shouldn't hide a label, so the declutter box is inset this much
-  LABEL_DECLUTTER_INSET_PX: 6,
-  RETICLE_SIZE_PX: 96,
-  CURRENT_SYSTEM_SIZE_PX: 115,
-  MAX_FRAME_DT_SEC: 0.1,
-});
-
-/**
- * UI notification configuration
- *
- * Controls timing for notification display and animations.
- * Fade duration must match CSS animation timing for smooth transitions.
- */
-export const NOTIFICATION_CONFIG = {
-  FADE_DURATION: 300, // milliseconds - must match CSS animation
-  DEFAULT_ERROR_DURATION: 3000, // milliseconds
-  DEFAULT_SUCCESS_DURATION: 2000, // milliseconds
-  RUMOR_ALERT_DURATION: 3000, // milliseconds
-  ARRIVAL_GIFT_DURATION: 8000, // milliseconds: long enough to read one of Father Okonkwo's lines
-};
-
-/**
- * Jump animation configuration
- *
- * Controls timing and visual properties for the jump animation sequence.
- * Durations are calibrated to provide excitement without tedium.
- */
-export const ANIMATION_CONFIG = {
-  // Zoom transition durations
-  ZOOM_DURATION: 1.0, // seconds - fixed duration for camera transitions
-
-  // Travel duration range
-  MIN_TRAVEL_DURATION: 1.0, // seconds - minimum for short jumps to ensure visibility
-  MAX_TRAVEL_DURATION: 3.0, // seconds - maximum for long jumps to prevent tedium
-
-  // Distance scaling for travel duration
-  MIN_DISTANCE: 0, // light years - minimum jump distance
-  MAX_DISTANCE: 20, // light years - maximum distance in Sol Sector
-
-  // Ship indicator visual properties
-  SHIP_INDICATOR_SIZE: 8,
-  SHIP_INDICATOR_COLOR: 0xff0000, // Red
-  SHIP_INDICATOR_GLOW_INTENSITY: 1.5,
-  // Reticle visual properties
-  RETICLE_SIZE: 15, // Radius of reticle circle
-  RETICLE_COLOR: 0x00ffff, // Cyan for contrast against red ship
-  RETICLE_SEGMENTS: 32, // Number of segments in reticle circle
-  RETICLE_LINE_WIDTH: 2, // Line width for reticle
-
-  // Camera positioning for side view
-  SIDE_VIEW_DISTANCE_MULTIPLIER: 1.5, // Distance from midpoint as multiple of star separation
-  MIN_SIDE_VIEW_DISTANCE: 100, // Minimum camera distance to prevent clipping
-
-  // Floating-point comparison epsilon
-  VECTOR_EPSILON: 0.0001, // Threshold for detecting parallel vectors in cross product
-
-  // Encounter reveal timing during jump animation
-  ENCOUNTER_REVEAL_PROGRESS: 0.75, // fraction of ship travel before encounter panel appears
 };
 
 /**
@@ -1122,17 +813,6 @@ export const REPUTATION_TIERS = {
     name: 'Family',
   },
 };
-
-/**
- * Tier midpoints for dev admin quick-set buttons.
- * Each value falls at the midpoint of the corresponding tier range.
- */
-export const REPUTATION_TIER_PRESETS = Object.fromEntries(
-  Object.entries(REPUTATION_TIERS).map(([key, tier]) => [
-    key,
-    Math.round((tier.min + tier.max) / 2),
-  ])
-);
 
 /**
  * NPC Data Validation Configuration
@@ -1274,27 +954,8 @@ export const OKONKWO_GIFT_CONFIG = {
   },
 };
 
-/**
- * UI Configuration
- *
- * Configuration for user interface components including default values,
- * repair options, coordinate display, and animation polling.
- */
-export const UI_CONFIG = {
-  // Default fallback values for components when Bridge Pattern events haven't fired yet
-  // Repair panel configuration
-  REPAIR_AMOUNTS: [10, 25, 50, 'full'], // Available repair percentage options
-
-  // Animation polling configuration
-  ANIMATION_POLL_INTERVAL: 100, // Milliseconds between animation state checks
-
-  // Save system configuration
-  MARK_DIRTY_DEBOUNCE_MS: 500, // Trailing debounce for markDirty auto-save
-  UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS: 10000, // One uncaught-error toast per window, so a repeating throw can't flood the screen
-
-  // Mobile breakpoint (must match --breakpoint-mobile in CSS and @media queries)
-  MOBILE_BREAKPOINT_PX: 600,
-};
+// One uncaught-error notice per window, so a repeating throw can't flood the screen
+export const UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS = 10000;
 
 /**
  * Danger System Configuration
@@ -1927,99 +1588,3 @@ export const ACHIEVEMENTS_CONFIG = {
 
   TOAST_DURATION: 4000,
 };
-
-/**
- * Event names for the Bridge Pattern event system.
- * Used by EventSystemManager, all managers with emit() calls,
- * and React hooks (useGameEvent).
- *
- * Keys are UPPER_SNAKE_CASE, values are the camelCase strings
- * that flow through the event system.
- */
-export const EVENT_NAMES = Object.freeze({
-  // Player resources
-  CREDITS_CHANGED: 'creditsChanged',
-  DEBT_CHANGED: 'debtChanged',
-  DEBT_CLEARED: 'debtCleared',
-  FINANCE_CHANGED: 'financeChanged',
-
-  // Ship systems
-  FUEL_CHANGED: 'fuelChanged',
-  SHIP_CONDITION_CHANGED: 'shipConditionChanged',
-  SHIP_NAME_CHANGED: 'shipNameChanged',
-  CONDITION_WARNING: 'conditionWarning',
-
-  // Cargo & inventory
-  CARGO_CHANGED: 'cargoChanged',
-  CARGO_CAPACITY_CHANGED: 'cargoCapacityChanged',
-  FUEL_CAPACITY_CHANGED: 'fuelCapacityChanged',
-  HIDDEN_CARGO_CHANGED: 'hiddenCargoChanged',
-
-  // Navigation & location
-  LOCATION_CHANGED: 'locationChanged',
-  CURRENT_SYSTEM_CHANGED: 'currentSystemChanged',
-  DOCKED: 'docked',
-  UNDOCKED: 'undocked',
-  JUMP_COMPLETED: 'jumpCompleted',
-
-  // Time & events
-  TIME_CHANGED: 'timeChanged',
-  ACTIVE_EVENTS_CHANGED: 'activeEventsChanged',
-
-  // Economy & trading
-  PRICE_KNOWLEDGE_CHANGED: 'priceKnowledgeChanged',
-
-  // Upgrades & quirks
-  UPGRADES_CHANGED: 'upgradesChanged',
-  QUIRKS_CHANGED: 'quirksChanged',
-
-  // Dialogue & NPCs
-  DIALOGUE_CHANGED: 'dialogueChanged',
-  NPCS_CHANGED: 'npcsChanged',
-
-  // Factions & karma
-  FACTION_REP_CHANGED: 'factionRepChanged',
-  KARMA_CHANGED: 'karmaChanged',
-
-  // Missions & quests
-  MISSIONS_CHANGED: 'missionsChanged',
-  PASSENGER_SATISFACTION_CHANGED: 'passengerSatisfactionChanged',
-  QUEST_CHANGED: 'questChanged',
-  EXOTIC_MATTER_COLLECTED: 'exoticMatterCollected',
-  EXOTIC_MATTER_ALREADY_SAMPLED: 'exoticMatterAlreadySampled',
-  EXOTIC_MATTER_NOT_FOUND: 'exoticMatterNotFound',
-
-  // Intelligence
-  INTELLIGENCE_CHANGED: 'intelligenceChanged',
-
-  // Encounters & narrative
-  ENCOUNTER_TRIGGERED: 'encounterTriggered',
-  ENCOUNTER_CHANGED: 'encounterChanged',
-  NARRATIVE_EVENT_TRIGGERED: 'narrativeEventTriggered',
-
-  // Animation coordination
-  JUMP_ANIMATION_NEAR_END: 'jumpAnimationNearEnd',
-
-  // Special
-  PAVONIS_RUN_TRIGGERED: 'pavonisRunTriggered',
-  EPILOGUE_PREVIEW_TRIGGERED: 'epiloguePreviewTriggered',
-
-  // Achievements
-  ACHIEVEMENT_UNLOCKED: 'achievementUnlocked',
-  ACHIEVEMENTS_CHANGED: 'achievementsChanged',
-
-  // Preferences
-  PREFERENCES_CHANGED: 'preferencesChanged',
-
-  // Errors
-  SAVE_FAILED: 'saveFailed',
-  SAVES_SUSPENDED: 'savesSuspended',
-  UNEXPECTED_ERROR: 'unexpectedError',
-});
-
-export const CREDITS_CONFIG = Object.freeze({
-  SCROLL_SPEED_PX_PER_SEC: 25,
-  FADE_OUT_MS: 2000,
-  FADE_HOLD_MS: 800,
-  FADE_IN_MS: 2000,
-});

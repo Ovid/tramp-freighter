@@ -1,11 +1,11 @@
 import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
@@ -14,11 +14,11 @@ import {
 import {
   capitalizeFirst,
   formatCredits,
-  getConditionClass,
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { EVENT_NAMES, PASSENGER_CONFIG } from '@game/constants.js';
+import { PASSENGER_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   cargoValue,
   passengerCargoUsed,

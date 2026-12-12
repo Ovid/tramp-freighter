@@ -1,12 +1,12 @@
 import {
   ENDGAME_CONFIG,
-  EVENT_NAMES,
   NPC_BENEFITS_CONFIG,
   OKONKWO_GIFT_CONFIG,
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
 } from '@game/constants.js';
 import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';

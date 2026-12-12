@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 // Cargo has one owner. Writers hand it a new hold instead of editing the one
 // in state, so an announced hold never changes after subscribers receive it.

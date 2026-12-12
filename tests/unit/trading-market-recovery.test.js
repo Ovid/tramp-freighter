@@ -2,11 +2,8 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import {
-  ECONOMY_CONFIG,
-  COMMODITY_TYPES,
-  EVENT_NAMES,
-} from '../../src/game/constants.js';
+import { ECONOMY_CONFIG, COMMODITY_TYPES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 /**
  * Unit Tests for TradingManager market recovery, price recalculation,

@@ -1,9 +1,6 @@
-import {
-  EVENT_NAMES,
-  MISSION_CONFIG,
-  PASSENGER_CONFIG,
-} from '@game/constants.js';
+import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { assertFaction, isFaction } from '@game/utils/danger-utils.js';

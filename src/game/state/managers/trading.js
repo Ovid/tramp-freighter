@@ -1,9 +1,9 @@
 import {
   ECONOMY_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   INTELLIGENCE_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { TradingSystem } from '@game/game-trading.js';
 import {

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 
-import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';

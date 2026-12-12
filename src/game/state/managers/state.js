@@ -1,4 +1,5 @@
-import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
+import { SHIP_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 
 import { BaseManager } from './base-manager.js';

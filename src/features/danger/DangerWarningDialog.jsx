@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-import { DANGER_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { DANGER_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';

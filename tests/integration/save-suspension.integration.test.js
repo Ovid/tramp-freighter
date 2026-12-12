@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
-import { EVENT_NAMES, UI_CONFIG } from '../../src/game/constants';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { MARK_DIRTY_DEBOUNCE_MS } from '../../src/game/save-format.js';
 
 describe('Save suspension when another tab takes the save', () => {
   let storage;
@@ -43,7 +44,7 @@ describe('Save suspension when another tab takes the save', () => {
 
     first.suspendSaves();
     first.updateShipName('First Tab');
-    vi.advanceTimersByTime(UI_CONFIG.MARK_DIRTY_DEBOUNCE_MS + 1);
+    vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 1);
     first.flushSave();
     expect(first.saveGame()).toBe(false);
 

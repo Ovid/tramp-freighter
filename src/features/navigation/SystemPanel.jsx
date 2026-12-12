@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
-import { EVENT_NAMES } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
 import { eventTimeLeft } from '@game/utils/string-utils.js';

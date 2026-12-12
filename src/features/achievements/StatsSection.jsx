@@ -1,9 +1,6 @@
 import { useGame } from '@context/GameContext.jsx';
-import {
-  ACHIEVEMENTS_CONFIG,
-  EVENT_NAMES,
-  FACTION_CONFIG,
-} from '@game/constants';
+import { ACHIEVEMENTS_CONFIG, FACTION_CONFIG } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';

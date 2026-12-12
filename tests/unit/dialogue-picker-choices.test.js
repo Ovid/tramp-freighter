@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
-import { REPUTATION_BOUNDS, EVENT_NAMES } from '../../src/game/constants.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 const NPC_ID = 'rodriguez_procyon';

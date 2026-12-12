@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { COLE_DEBT_CONFIG, EVENT_NAMES } from '@game/constants';
+import { COLE_DEBT_CONFIG } from '@game/constants';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { EVENT_NAMES, TRADE_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -10,6 +10,7 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
+import { TRADE_CONFIG } from '@components/ui-config.js';
 
 import { calculateMaxRefuel } from './refuelUtils';
 

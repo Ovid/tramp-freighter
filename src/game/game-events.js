@@ -1,8 +1,8 @@
 import {
-  ALPHA_CENTAURI_SYSTEM_ID,
-  ECONOMY_CONFIG,
-  SOL_SYSTEM_ID,
-} from './constants.js';
+  CORE_SYSTEM_IDS,
+  ECONOMIC_EVENTS,
+  MINING_SPECTRAL_CLASSES,
+} from './data/economic-events.js';
 import { SeededRandom } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
@@ -26,56 +26,11 @@ import { isWormholeConnected } from './utils/wormhole-graph.js';
  */
 export class EconomicEventsSystem {
   /**
-   * Event type definitions with triggers, durations, and modifiers
+   * Event type definitions, from data/economic-events.js
    *
    * @type {Record<string, EconomicEventType>}
    */
-  static EVENT_TYPES = {
-    mining_strike: {
-      name: 'Mining Strike',
-      description: 'Workers strike — ore and tritium in short supply',
-      duration: ECONOMY_CONFIG.EVENT_DURATION_DAYS.mining_strike,
-      modifiers: {
-        ore: 1.5,
-        tritium: 1.3,
-      },
-      chance: 0.05, // 5% per day per eligible system
-      targetSystems: 'mining', // Systems with ore production advantage
-    },
-    medical_emergency: {
-      name: 'Medical Emergency',
-      description: 'Outbreak requires urgent medicine',
-      duration: ECONOMY_CONFIG.EVENT_DURATION_DAYS.medical_emergency,
-      modifiers: {
-        medicine: 2.0,
-      },
-      chance: 0.03,
-      targetSystems: 'any',
-    },
-    festival: {
-      name: 'Cultural Festival',
-      description: 'Celebration drives demand for electronics and grain',
-      duration: ECONOMY_CONFIG.EVENT_DURATION_DAYS.festival,
-      modifiers: {
-        electronics: 1.75,
-        grain: 1.2,
-      },
-      chance: 0.04,
-      targetSystems: 'core', // Sol Sphere systems
-    },
-  };
-
-  /**
-   * Core system IDs (Sol and Alpha Centauri)
-   */
-  static CORE_SYSTEM_IDS = [SOL_SYSTEM_ID, ALPHA_CENTAURI_SYSTEM_ID];
-
-  /**
-   * Spectral classes that indicate mining systems (high ore production)
-   *
-   * @type {string[]}
-   */
-  static MINING_SPECTRAL_CLASSES = ['M', 'L', 'T'];
+  static EVENT_TYPES = ECONOMIC_EVENTS;
 
   /**
    * Update events for new day - trigger new events and remove expired ones
@@ -159,14 +114,12 @@ export class EconomicEventsSystem {
     }
 
     if (targetSystems === 'core') {
-      return EconomicEventsSystem.CORE_SYSTEM_IDS.includes(system.id);
+      return CORE_SYSTEM_IDS.includes(system.id);
     }
 
     if (targetSystems === 'mining') {
       const spectralLetter = system.type?.charAt(0).toUpperCase();
-      return EconomicEventsSystem.MINING_SPECTRAL_CLASSES.includes(
-        spectralLetter
-      );
+      return MINING_SPECTRAL_CLASSES.includes(spectralLetter);
     }
 
     return false;

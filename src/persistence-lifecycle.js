@@ -1,4 +1,4 @@
-import { SAVE_KEY } from '@game/constants.js';
+import { SAVE_KEY } from '@game/save-format.js';
 
 /**
  * Wire the browser's page lifecycle to the save.

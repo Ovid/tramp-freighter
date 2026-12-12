@@ -7,7 +7,8 @@
 
 import * as THREE from 'three';
 
-import { ANIMATION_CONFIG, MS_PER_SECOND } from '@game/constants.js';
+import { MS_PER_SECOND } from '@game/constants.js';
+import { ANIMATION_CONFIG } from '@game/render-config.js';
 import { devWarn } from '@game/utils/dev-logger.js';
 
 import { createStarTexture } from './stars.js';

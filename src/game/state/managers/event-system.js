@@ -1,4 +1,4 @@
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 /**
  * Payloads of the events whose subscribers read a typed shape. Keying both

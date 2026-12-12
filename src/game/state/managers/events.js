@@ -1,4 +1,4 @@
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { EconomicEventsSystem } from '@game/game-events.js';
 
 import { BaseManager } from './base-manager.js';

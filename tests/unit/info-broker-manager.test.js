@@ -8,7 +8,8 @@ import {
 } from '../test-utils.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
-import { EVENT_NAMES, INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { INTELLIGENCE_CONFIG } from '@game/constants.js';
 
 /**
  * Unit tests for InfoBrokerManager

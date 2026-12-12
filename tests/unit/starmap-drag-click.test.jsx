@@ -12,7 +12,7 @@ import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { noopStarmap } from '../react-test-utils';
-import { STARMAP_CONFIG } from '../../src/game/constants.js';
+import { STARMAP_CONFIG } from '../../src/game/render-config.js';
 import { createRealGame } from '../test-utils.js';
 
 /**

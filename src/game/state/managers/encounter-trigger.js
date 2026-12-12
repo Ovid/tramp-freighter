@@ -1,8 +1,8 @@
 import {
-  EVENT_NAMES,
   NARRATIVE_EVENT_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   determineInspectionSeverity,
   determineThreatLevel,

@@ -6,7 +6,8 @@
  * travel animation reaches ~75% progress, creating a surprise effect.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ANIMATION_CONFIG, EVENT_NAMES } from '@game/constants.js';
+import { ANIMATION_CONFIG } from '@game/render-config.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 // ── Constants ────────────────────────────────────────────────────────
 

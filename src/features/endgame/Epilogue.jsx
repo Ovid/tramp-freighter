@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react';
 
-import { CREDITS_CONFIG } from '@game/constants.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction.js';
@@ -15,6 +14,7 @@ import { useGameAction } from '@hooks/useGameAction.js';
 import { Button } from '@components/Button.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getArtUrl } from '@components/portraits/portrait-url.js';
+import { CREDITS_CONFIG } from '@components/ui-config.js';
 
 import { EndCredits } from './EndCredits.jsx';
 

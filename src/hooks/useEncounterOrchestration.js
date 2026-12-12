@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { VIEW_MODES } from '@/view-modes.js';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 

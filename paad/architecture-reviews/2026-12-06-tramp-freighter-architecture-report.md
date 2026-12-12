@@ -528,6 +528,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/game/game-events.js:33-78`: "`modifiers: { ore: 1.5, tritium: 1.3 }, chance: 0.05`"
   - `src/game/utils/string-utils.js:77` (`getConditionClass`)
 - **Found by:** Structure & Boundaries, Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** Split `constants.js` by layer. Rendering settings moved to `render-config.js`, the save format to `save-format.js`, event names to `event-names.js`, and UI-only settings plus `getConditionClass` to `src/components/`. Each economic event's duration, modifiers and odds now live together in `data/economic-events.js`, and the mixed `UI_CONFIG` was dissolved into those homes. `constants.js` keeps the game rules (50 exports, 1,590 lines). Lint now stops game code importing the UI layers and game state importing render config. The frozen values test reassembles the old shape through a listed relocation map, so every value is still checked.
+- **Status date:** 2026-12-12 18:06 UTC
+- **Status commit:** 6535bcc7
 
 ### [F-19] StateManager groups slices by how often they are written, not by domain
 - **Category:** 11 Low cohesion

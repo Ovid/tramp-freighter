@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LABEL_CONFIG, VISUAL_CONFIG } from '../../src/game/constants.js';
+import { LABEL_CONFIG, VISUAL_CONFIG } from '../../src/game/render-config.js';
 
 describe('Label Opacity Visibility', () => {
   it('should define minOpacity in LABEL_CONFIG', () => {

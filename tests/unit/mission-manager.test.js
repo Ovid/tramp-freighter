@@ -4,8 +4,8 @@ import {
   PASSENGER_CONFIG,
   COLE_DEBT_CONFIG,
   MISSION_CONFIG,
-  EVENT_NAMES,
 } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 describe('MissionManager', () => {
   let gsm;

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { EVENT_NAMES } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { createRealGame } from '../test-utils.js';
 
 // Like a jump, a dock runs its narrative check from the dock action itself,

@@ -1,9 +1,6 @@
-import {
-  COLE_DEBT_CONFIG,
-  EVENT_NAMES,
-  MISSION_CONFIG,
-} from '@game/constants.js';
+import { COLE_DEBT_CONFIG, MISSION_CONFIG } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';

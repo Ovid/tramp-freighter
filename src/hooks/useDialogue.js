@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 import { useGameEvent } from './useGameEvent.js';
 

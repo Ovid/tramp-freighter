@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { EVENT_NAMES, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatCargoDisplayName,
   pluralizeUnit,

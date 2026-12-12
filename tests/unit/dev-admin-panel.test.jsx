@@ -4,7 +4,8 @@ import { DevAdminPanel } from '../../src/features/dev-admin/DevAdminPanel.jsx';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
-import { EVENT_NAMES, FAILURE_CONFIG } from '../../src/game/constants.js';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { FAILURE_CONFIG } from '../../src/game/constants.js';
 
 describe('DevAdminPanel', () => {
   let game;

@@ -735,7 +735,7 @@ at a glance. All are **icons**, tinted **green**, paths
 `MissionBoardPanel.jsx` shows cargo as text, with a "Discreet Delivery"
 warning for illegal goods. Illegal cargo icons should look **shady**: worn,
 unmarked, hidden. All are **icons**, paths `icon/cargo_<id>`, from
-`constants.js:653`.
+`constants.js:612`.
 
 | Id | Tint | Prompt |
 |---|---|---|

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 
-import { EVENT_NAMES, SHIP_CONFIG } from '@game/constants.js';
-import { formatCredits, getConditionClass } from '@game/utils/string-utils.js';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
+
+import { getConditionClass } from '@components/condition-class.js';
+import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 import { ActiveMissions } from './ActiveMissions.jsx';
 import { DateDisplay } from './DateDisplay';
@@ -36,7 +39,7 @@ function getWorstResources(fuel, fuelCapacity, condition) {
   ];
   resources.sort((a, b) => a.value - b.value);
 
-  const poorThreshold = SHIP_CONFIG.UI_CONDITION_DISPLAY_THRESHOLDS.POOR;
+  const poorThreshold = CONDITION_DISPLAY_THRESHOLDS.POOR;
   const severeResources = resources.filter((r) => r.value < poorThreshold);
   if (severeResources.length >= 2) return severeResources.slice(0, 2);
   return [resources[0]];

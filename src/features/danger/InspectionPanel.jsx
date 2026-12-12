@@ -1,11 +1,8 @@
 import { useMemo } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  EVENT_NAMES,
-  FACTION_CONFIG,
-  INSPECTION_CONFIG,
-} from '@game/constants.js';
+import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   bribeFailureCredits,
   isRestrictedStack,

@@ -4,16 +4,15 @@ import { useGame } from '@context/GameContext';
 import {
   COMMODITY_TYPES,
   ENDGAME_CONFIG,
-  EVENT_NAMES,
   FACTION_CONFIG,
   FAILURE_CONFIG,
   KARMA_CONFIG,
   REPUTATION_BOUNDS,
-  REPUTATION_TIER_PRESETS,
   REPUTATION_TIERS,
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
@@ -23,6 +22,7 @@ import { useClickOutside } from '@hooks/useClickOutside';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { REPUTATION_TIER_PRESETS } from '@components/ui-config.js';
 
 import { DevPanelPreview } from './DevPanelPreview';
 

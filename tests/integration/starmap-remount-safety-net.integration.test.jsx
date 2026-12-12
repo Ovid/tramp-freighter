@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { StarMapCanvas } from '../../src/features/navigation/StarMapCanvas';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
-import { VISUAL_CONFIG } from '../../src/game/constants.js';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import { initScene } from '../../src/game/engine/scene';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { noopStarmap } from '../react-test-utils';

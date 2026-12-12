@@ -1,4 +1,4 @@
-import { EVENT_NAMES } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 /**
  * Declarative mapping from event names to state extraction functions.
