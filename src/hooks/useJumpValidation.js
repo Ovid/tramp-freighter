@@ -1,7 +1,7 @@
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES } from '@game/constants.js';
+import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 
-import { useGameEvent } from './useGameEvent';
+import { useGameEvents } from './useGameEvent';
 
 /**
  * Custom hook for jump validation
@@ -15,13 +15,7 @@ import { useGameEvent } from './useGameEvent';
  */
 export function useJumpValidation(targetSystemId) {
   const game = useGame();
-  // Subscribed only so the preview re-runs when anything it reads changes
-  useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED);
+  useGameEvents(PREVIEW_JUMP_EVENTS);
 
   return game.previewJump(targetSystemId);
 }

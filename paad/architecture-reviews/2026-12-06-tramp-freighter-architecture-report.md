@@ -434,10 +434,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/features/hud/ActiveMissions.jsx:47-53`
   - `src/hooks/useJumpValidation.js:19-25`
 - **Found by:** Structure & Boundaries
-- **Status:** Partially fixed
-- **Status reason:** With F-13, the HUD text for each requirement key sits in `quest-manager.js` beside `getUnmetRequirements`, which produces the keys. Rethink found the keys in three places, not four (the producer, the HUD map and the dialogue's hint switch); the ActiveMissions and useJumpValidation entries are subscription lists. The dialogue copy and the hand-kept subscription lists remain.
-- **Status date:** 2026-12-10 20:24 UTC
-- **Status commit:** d09a9715
+- **Status:** Fixed
+- **Status reason:** Earlier (d09a9715, with F-13) the HUD text for each key moved beside `getUnmetRequirements`. Now the keys are the `TanakaRequirementKey` type in `game-state.d.ts`: `getUnmetRequirements` returns it, and the HUD progress map and Tanaka's dialogue hints are both `Record<TanakaRequirementKey, …>`, so `tsc` refuses a missing or misspelled key on either side. The two subscription lists are now `PREVIEW_JUMP_EVENTS` and `TANAKA_MISSION_DISPLAY_EVENTS`, exported beside `previewJump` and `getTanakaMissionDisplay`, and the consumers subscribe through the new `useGameEvents` hook. The lists are still written by hand, but they now sit beside the reads they track, and refresh tests cover each event. Eleven other components use the old pattern; they are in `docs/backlog.md`.
+- **Status date:** 2026-12-12 10:14 UTC
+- **Status commit:** pending
 
 ### [F-13] getTanakaMissionDisplay builds HUD text inside the facade
 - **Category:** 10 Feature envy / anemic domain model

@@ -2,26 +2,26 @@ import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 
 /**
+ * Tanaka's line for each requirement the quest manager can report.
+ * @type {Record<import('@game/state/game-state').TanakaRequirementKey, string>}
+ */
+const REQUIREMENT_HINTS = {
+  engine:
+    '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."',
+  hull: '"Your hull\'s taken a beating. Get that patched up before we talk next steps." She runs a hand along a dent in your ship\'s plating.',
+  debt: '"You\'re still in Cole\'s pocket. Settle that first." She crosses her arms. "I don\'t work with people who have strings attached."',
+  credits: `"What I have in mind isn't cheap. You'll need at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits before we proceed." She glances at your ship. "Keep trading."`,
+  rep: '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. Bring supplies. We\'ll get there."',
+};
+
+/**
  * @param {import('@game/game-dialogue.js').DialogueContext} context
  * @param {number} nextStage
  * @returns {string|null} Tanaka's hint at the first unmet requirement
  */
 function getRequirementHint(context, nextStage) {
   const [first] = context.getUnmetRequirements('tanaka', nextStage);
-  switch (first) {
-    case 'engine':
-      return '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."';
-    case 'hull':
-      return '"Your hull\'s taken a beating. Get that patched up before we talk next steps." She runs a hand along a dent in your ship\'s plating.';
-    case 'debt':
-      return '"You\'re still in Cole\'s pocket. Settle that first." She crosses her arms. "I don\'t work with people who have strings attached."';
-    case 'credits':
-      return `"What I have in mind isn't cheap. You'll need at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits before we proceed." She glances at your ship. "Keep trading."`;
-    case 'rep':
-      return '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. Bring supplies. We\'ll get there."';
-    default:
-      return null;
-  }
+  return first ? REQUIREMENT_HINTS[first] : null;
 }
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */

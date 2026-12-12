@@ -15,6 +15,20 @@ import { BaseManager } from './base-manager.js';
 
 /** @typedef {import('@game/state/game-state').QuestDefinition} QuestDefinition */
 /** @typedef {NonNullable<import('@game/state/game-state').QuestStage['requirements']>} StageRequirements */
+/** @typedef {import('@game/state/game-state').TanakaRequirementKey} TanakaRequirementKey */
+
+/**
+ * Events that change what getTanakaMissionDisplay reads: the quest stage and
+ * the ship, debt, credit and trust requirements of the next stage. A new
+ * read there needs its event here, or the HUD line goes stale.
+ */
+export const TANAKA_MISSION_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.QUEST_CHANGED,
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
+  EVENT_NAMES.DEBT_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
+]);
 
 // A blocker names a requirement its stage sets, so a missing one is a bad
 // quest definition
@@ -33,7 +47,7 @@ function stageRequirement(value, key) {
 
 /**
  * HUD text for each requirement key, given the blocked stage's requirements.
- * @type {Record<string, (reqs: StageRequirements) => string>}
+ * @type {Record<TanakaRequirementKey, (reqs: StageRequirements) => string>}
  */
 const TANAKA_REQUIREMENT_PROGRESS = {
   engine: (reqs) => `Repair engine to ${reqs.engineCondition}%`,
@@ -254,14 +268,13 @@ export class QuestManager extends BaseManager {
   }
 
   /**
-   * Returns the requirement keys ('engine', 'hull', 'debt', 'credits', 'rep')
-   * that block `stage`, in the order the quest giver raises them: the first
+   * Returns the requirement keys that block `stage`, in the order the quest giver raises them: the first
    * is the one to fix next. Empty when nothing blocks it or the stage is
    * unknown.
    *
    * @param {string} questId
    * @param {number} stage
-   * @returns {string[]}
+   * @returns {TanakaRequirementKey[]}
    */
   getUnmetRequirements(questId, stage) {
     const questDef = this.questDefinitions[questId];
@@ -271,7 +284,7 @@ export class QuestManager extends BaseManager {
     if (!stageDef?.requirements) return [];
 
     const reqs = stageDef.requirements;
-    /** @type {string[]} */
+    /** @type {TanakaRequirementKey[]} */
     const unmet = [];
 
     if (
@@ -389,7 +402,8 @@ export class QuestManager extends BaseManager {
 
   /**
    * The Tanaka quest's HUD line: the stage title and the player's next step,
-   * or null when the quest is not on the HUD.
+   * or null when the quest is not on the HUD. Callers re-read it on
+   * TANAKA_MISSION_DISPLAY_EVENTS.
    * @returns {{ title: string, progress: string|null, stage: number }|null}
    */
   getTanakaMissionDisplay() {

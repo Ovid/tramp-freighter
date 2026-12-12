@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
 
 vi.mock('../../src/hooks/useGameEvent', () => ({
+  useGameEvents: () => {},
   useGameEvent: (eventName) => {
     if (eventName === 'missionsChanged')
       return {

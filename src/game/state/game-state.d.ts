@@ -697,6 +697,14 @@ export interface QuestRewards {
   upgrade?: string;
 }
 
+/** A requirement that can block a Tanaka quest stage, in the order she raises them */
+export type TanakaRequirementKey =
+  | 'engine'
+  | 'hull'
+  | 'debt'
+  | 'credits'
+  | 'rep';
+
 export interface QuestStage {
   stage: number;
   name: string;

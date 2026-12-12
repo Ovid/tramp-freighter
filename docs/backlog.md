@@ -1293,3 +1293,22 @@ for NPC definitions, but it lives in game code. Possible fix: leave it, or move
 it into a test helper if nothing in the game will ever validate NPC data.
 
 Found during the F-11 architecture fix (2026-12-06 report).
+
+## Eleven components keep a hand-written event list for a facade getter
+
+A component that calls a facade getter during render subscribes with bare
+`useGameEvent(EVENT_NAMES.X)` calls so it re-renders when the getter's inputs
+change. That list has to match what the getter reads, and it lives far from
+the getter. The F-12 fix moved `useJumpValidation` and `ActiveMissions` to
+`useGameEvents(LIST)`, where `LIST` (`PREVIEW_JUMP_EVENTS`,
+`TANAKA_MISSION_DISPLAY_EVENTS`) is exported beside the getter. These still use
+the old pattern: `AchievementsList`, `StatsSection`, `CombatPanel`,
+`InspectionPanel`, `PirateEncounterPanel`, `InfoBrokerPanel`,
+`MissionBoardPanel`, `SystemPanel`, `RepairPanel`, `StationPeople`,
+`TradePanel`.
+
+Possible fix: for each, export the getter's event list beside the getter and
+subscribe with `useGameEvents`. Add a refresh test per event first, as
+`tests/unit/use-jump-validation-refresh.test.jsx` does.
+
+Found during the F-12 architecture fix (2026-12-06 report) on 2026-12-12.
