@@ -34,7 +34,7 @@ The application uses React components with a Bridge Pattern to connect to game l
 **Component Structure**:
 
 - **Feature Modules**: Related components, hooks, and utilities co-located in feature directories
-- **Shared Components**: Reusable UI components (Button, Modal, Card, ErrorBoundary)
+- **Shared Components**: Reusable UI components (Button, Modal, CustomSelect, ErrorBoundary)
 - **Panel Components**: React components for each UI panel (Trade, Refuel, Repair, etc.)
 - **Utility Functions**: Pure functions for validation and calculations, separated from components
 
@@ -43,7 +43,7 @@ The application uses React components with a Bridge Pattern to connect to game l
 ```javascript
 // Panel component using Bridge Pattern
 function TradePanel({ onClose }) {
-  const gameStateManager = useGameState();
+  const game = useGame();
   const cargo = useGameEvent('cargoChanged');
   const credits = useGameEvent('creditsChanged');
   const { buyGood, sellGood } = useGameAction();
@@ -74,7 +74,7 @@ Code is organized by feature and responsibility in the `src/` directory:
 **Components** (`src/components/`):
 
 - Shared UI components used across features
-- Button, Modal, Card, ErrorBoundary
+- Button, Modal, CustomSelect, ErrorBoundary, NotificationContainer
 
 **Context** (`src/context/`):
 
@@ -114,20 +114,20 @@ The Three.js starmap is wrapped in a React component:
 
 ### Game Constants (Centralized Data)
 
-- `game-constants.js` - Single source of truth for all static game data
+- `src/game/constants.js` - Single source of truth for all static game data
 - Commodity base prices and spectral modifiers
 - Spectral class color mappings for visualization
 - Game version and localStorage keys
 - Prevents duplication and ensures consistency across modules
 - All modules import from this file rather than defining constants locally
 
-**CRITICAL RULE: ALL numeric constants, configuration values, and magic numbers MUST be defined in `game-constants.js`**
+**CRITICAL RULE: ALL numeric constants, configuration values, and magic numbers MUST be defined in `src/game/constants.js`**
 
 - Never hard-code numeric values directly in implementation files
-- If you find yourself typing a number that isn't 0, 1, or an obvious array index, it belongs in game-constants.js
+- If you find yourself typing a number that isn't 0, 1, or an obvious array index, it belongs in src/game/constants.js
 - This includes: percentages, multipliers, ranges, thresholds, prices, distances, timeouts, etc.
 - Export constants with descriptive names and documentation explaining their purpose
-- Import constants from game-constants.js in implementation files
+- Import constants from src/game/constants.js in implementation files
 - This ensures all tunable values are in one place and prevents inconsistencies
 
 ### Starmap (Implemented)
@@ -205,7 +205,8 @@ Wormhole connections stored as array of ID pairs.
 - Shared UI components used across features
 - `Button.jsx` - Reusable button component
 - `Modal.jsx` - Modal dialog with React Portals
-- `Card.jsx` - Card container component
+- `CustomSelect.jsx` - Styled select control
+- `NotificationContainer.jsx` - Renders queued notifications
 - `ErrorBoundary.jsx` - Error boundary for graceful failures
 
 **Context** (`src/context/`):
@@ -218,7 +219,7 @@ Wormhole connections stored as array of ID pairs.
 - Custom React hooks for common patterns
 - `useGameEvent.js` - Subscribe to GameCoordinator events
 - `useGameAction.js` - Trigger game actions
-- `useAnimationLock.js` - Animation state management
+- `useAnimationLock.js` - Reads the jump animation's input lock
 - `useNotification.js` - Notification system
 
 **Game Logic** (`src/game/`):
@@ -232,7 +233,9 @@ Wormhole connections stored as array of ID pairs.
 
 **State Management** (`src/game/state/`):
 
-- `game-state-manager.js` - Central state manager (singleton)
+- `game-coordinator.js` - GameCoordinator, the singleton facade over the domain managers
+- `managers/` - Domain managers (trading, navigation, missions, ...), each given a capabilities object
+- `capabilities.js` - The capability types each manager receives
 - `save-load.js` - Save/load functionality
 - `state-validators.js` - State validation
 
@@ -261,10 +264,8 @@ Wormhole connections stored as array of ID pairs.
 **Stylesheets** (`css/`):
 
 - `base.css` - Global styles and resets
-- `hud.css` - HUD overlay styles
-- `panel/` - Panel-specific styles (trade, refuel, repair, upgrades, info-broker, cargo-manifest, ship-status)
-- `modals.css` - Modal dialog styles
-- `starmap-scene.css` - Starmap visualization styles
+- `variables.css` - Design tokens (colours, font sizes, spacing)
+- Component styles live beside each component in a `*.module.css` file
 
 **Entry Point**:
 
@@ -310,33 +311,33 @@ When importing modules, use the correct paths based on the React/Vite directory 
 
 ```javascript
 // React components
-import { TradePanel } from './features/trade/TradePanel';
-import { Button } from './components/Button';
+import { TradePanel } from '@features/trade/TradePanel';
+import { Button } from '@components/Button';
 
 // Hooks
-import { useGameEvent } from './hooks/useGameEvent';
-import { useGameAction } from './hooks/useGameAction';
+import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameAction } from '@hooks/useGameAction';
 
 // Context
-import { useGameState } from './context/GameContext';
+import { useGame } from '@context/GameContext';
 
 // Game logic
-import { GameCoordinator } from './game/state/game-state-manager';
-import { SHIP_CONFIG, ECONOMY_CONFIG } from './game/constants';
+import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { SHIP_CONFIG, ECONOMY_CONFIG } from '@game/constants.js';
 
 // Data
-import { STAR_DATA } from './game/data/star-data';
-import { WORMHOLE_DATA } from './game/data/wormhole-data';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 
 // Utils
-import { SeededRandom } from './game/utils/seeded-random';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 
 // External libraries
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-// CSS (in main.jsx or component files)
-import '../css/base.css';
+// CSS (in main.jsx or component files); src may not import through ../
+import '@css/base.css';
 import styles from './Component.module.css'; // CSS modules
 ```
 
