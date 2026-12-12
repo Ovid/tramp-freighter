@@ -63,7 +63,7 @@ const UI_IN_GAME = {
 };
 const RENDER_IN_STATE = {
   regex: '^@/?game/render-config(\\.js)?$',
-  message: 'Game state and rules do not depend on how the map is drawn.',
+  message: 'Game state does not depend on how the map is drawn.',
 };
 const NUMERIC_HOME =
   'Numeric values belong in a config module: src/game/constants.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
