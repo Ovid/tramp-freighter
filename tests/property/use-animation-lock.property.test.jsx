@@ -67,11 +67,6 @@ describe('Property 44: Animation loop outside React', () => {
       { numRuns: 100 }
     );
   });
-
-  // Note: Validation now happens during hook initialization (fail-fast).
-  // This is the correct behavior - if animation system isn't set up, the component
-  // should fail immediately with a clear error during development.
-  // We don't need to test this error path as it's a development-time safety check.
 });
 
 /**
@@ -152,9 +147,4 @@ describe('Property 45: useAnimationLock disables interactions', () => {
     // The animation system manages the lock lifecycle
     // Components just check current state via the hook
   });
-
-  // Note: Validation now happens during hook initialization (fail-fast).
-  // This is the correct behavior - if animation system is malformed, the component
-  // should fail immediately with a clear error during development.
-  // We don't need to test this error path as it's a development-time safety check.
 });

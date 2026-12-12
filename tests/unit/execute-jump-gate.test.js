@@ -26,8 +26,8 @@ describe('executeJump while a jump animation plays', () => {
     expect(playJumpAnimation).not.toHaveBeenCalled();
   });
 
-  // One answer to "is a jump animating": the gate and the HUD both ask
-  // isAnimating(), so they cannot disagree.
+  // The gate answers through the coordinator's own method, so nothing outside
+  // the animation layer reads the animation system's fields.
   it('asks isAnimating() rather than reading the animation system', async () => {
     const game = createRealGame({ navigation: true });
     const playJumpAnimation = vi.fn();
