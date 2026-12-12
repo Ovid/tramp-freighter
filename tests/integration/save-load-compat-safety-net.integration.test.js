@@ -129,7 +129,9 @@ describe('save loading compatibility', () => {
     const { game, loaded } = loadFromDisk(save);
 
     expect(game.getLoadError()).toBeNull();
-    expect(game.getActiveQuests()).toEqual([]);
+    for (const quest of ALL_QUESTS) {
+      expect(game.getQuestStage(quest.id)).toBe(0);
+    }
     expect(Object.keys(loaded.quests).sort()).toEqual(
       ALL_QUESTS.map((quest) => quest.id).sort()
     );
@@ -272,7 +274,9 @@ describe('save loading compatibility', () => {
       expect(loaded.meta.version).toBe(SAVE_FORMAT_VERSION);
       expect(loaded.player.currentSystem).toBe(systemId);
       expect(loaded.missions).toEqual(createDefaultMissionState());
-      expect(game.getActiveQuests()).toEqual([]);
+      for (const quest of ALL_QUESTS) {
+        expect(game.getQuestStage(quest.id)).toBe(0);
+      }
       expect(loaded.preferences).toEqual({ ...DEFAULT_PREFERENCES });
     }
   );

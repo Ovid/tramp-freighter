@@ -1,58 +1,21 @@
 import { useGame } from '@context/GameContext';
 
 /**
- * useAnimationLock hook provides access to animation lock state
+ * Checks for the jump animation's input lock, read when called so a star map
+ * mounted after this render still counts. Changes in the lock do not
+ * re-render; callers poll or re-check on their own events.
  *
- * This hook provides a way to check if animations are currently running
- * and input is locked. It does NOT trigger re-renders when animation state
- * changes (per Requirement 43.4), but provides methods to check the current
- * state when needed (e.g., in event handlers or render logic).
- *
- * React Migration Spec: Requirements 43.2, 43.5
+ * Returns a new object every render on purpose: QuickAccessButtons lists it as
+ * an effect dependency, so each render re-checks the lock without waiting for
+ * a poll. Memoizing it would drop that re-check.
  *
  * @returns {{isLocked: () => boolean, isAnimating: () => boolean}} isLocked is
  *   true while input is locked; isAnimating is true while an animation plays
  */
 export function useAnimationLock() {
   const game = useGame();
-
-  // Access the animation system through the game state manager
-  // The animation system is set during starmap initialization
-  const animationSystem = game.animationSystem;
-
-  /**
-   * Check if input is currently locked
-   *
-   * @returns {boolean} True if input is locked
-   */
-  const isLocked = () => {
-    if (!animationSystem) {
-      throw new Error(
-        'Animation system not initialized - StarMapCanvas must be mounted before using useAnimationLock'
-      );
-    }
-    if (!animationSystem.inputLockManager) {
-      throw new Error('Invalid animation system: inputLockManager missing');
-    }
-    return animationSystem.inputLockManager.isInputLocked();
-  };
-
-  /**
-   * Check if animation is currently playing
-   *
-   * @returns {boolean} True if animation is playing
-   */
-  const isAnimating = () => {
-    if (!animationSystem) {
-      throw new Error(
-        'Animation system not initialized - StarMapCanvas must be mounted before using useAnimationLock'
-      );
-    }
-    return animationSystem.isAnimating;
-  };
-
   return {
-    isLocked,
-    isAnimating,
+    isLocked: () => game.isInputLocked(),
+    isAnimating: () => game.isAnimating(),
   };
 }

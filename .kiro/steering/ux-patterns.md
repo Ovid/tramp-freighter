@@ -201,9 +201,9 @@ When adding a new feature with user input:
 **Refuel Panel:**
 
 - Location: `src/features/refuel/RefuelPanel.jsx`
-- Styling: `css/panel/refuel.css` - `.validation-message`
-- Logic: `src/features/refuel/refuelUtils.js` - `validateRefuel()`
-- Tests: `tests/property/refuel-validation-messages.property.test.js`
+- Styling: `src/components/styles/validation.module.css` - `.validation-message`
+- Logic: `RefuelManager.validateRefuel()` in `src/game/state/managers/refuel.js`, reached through `useGameAction()`
+- Tests: `tests/property/refuel-local-state.property.test.jsx`
 
 **Future Implementations:**
 

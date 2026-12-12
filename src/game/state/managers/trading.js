@@ -610,33 +610,6 @@ export class TradingManager extends BaseManager {
   }
 
   /**
-   * Get known prices for a specific system
-   *
-   * @param {number} systemId
-   * @returns {Record<string, number>|null}
-   */
-  getKnownPrices(systemId) {
-    const ownState = this.capabilities.getOwnState();
-    if (!ownState.priceKnowledge) {
-      throw new Error('Invalid state: priceKnowledge missing from world state');
-    }
-    return ownState.priceKnowledge[systemId]?.prices || null;
-  }
-
-  /**
-   * Check if player has price knowledge for a system
-   *
-   * @param {number} systemId
-   */
-  hasVisitedSystem(systemId) {
-    const ownState = this.capabilities.getOwnState();
-    if (!ownState.priceKnowledge) {
-      throw new Error('Invalid state: priceKnowledge missing from world state');
-    }
-    return ownState.priceKnowledge[systemId] !== undefined;
-  }
-
-  /**
    * Check if a good is restricted in a specific system
    *
    * @param {string} goodType - The type of good to check

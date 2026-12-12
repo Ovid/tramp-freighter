@@ -14,6 +14,7 @@ import { initDevMode } from './game/utils/dev-mode.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
+import styles from './main.module.css';
 
 /**
  * Initialize GameCoordinator with either saved game or new game.
@@ -59,26 +60,16 @@ function renderErrorUI(error) {
   ReactDOM.createRoot(
     /** @type {HTMLElement} */ (document.getElementById('root'))
   ).render(
-    <div
-      style={{
-        padding: '40px',
-        fontFamily: 'sans-serif',
-        maxWidth: '600px',
-        margin: '0 auto',
-      }}
-    >
+    <div className={styles.bootFailure}>
       <h1>Failed to Load Game</h1>
       <p>
         The game hit an error while starting. Retrying may help; if it keeps
         happening, please report the error below.
       </p>
-      <p style={{ color: '#c00', fontFamily: 'monospace', fontSize: '14px' }}>
+      <p className={styles.bootError}>
         {error instanceof Error ? error.message : String(error)}
       </p>
-      <button
-        onClick={() => window.location.reload()}
-        style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer' }}
-      >
+      <button onClick={() => window.location.reload()} className={styles.retry}>
         Retry
       </button>
     </div>

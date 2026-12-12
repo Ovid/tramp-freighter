@@ -738,16 +738,3 @@ export function getNPCData(npcId) {
   }
   return npcData;
 }
-
-/**
- * Validates all NPC definitions to ensure data integrity during game initialization.
- *
- * This function should be called during game startup to catch data errors early
- * rather than discovering them during gameplay when an NPC interaction fails.
- * Failing fast during initialization prevents runtime crashes and makes debugging easier.
- *
- * @throws {Error} When any NPC definition fails validation - includes NPC name in error message
- */
-export function validateAllNPCs() {
-  ALL_NPCS.forEach((npc) => validateNPCDefinition(npc));
-}

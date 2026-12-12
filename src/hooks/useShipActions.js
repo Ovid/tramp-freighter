@@ -22,7 +22,6 @@ import { useGame } from '@context/GameContext.jsx';
  * @property {GameCoordinator['cannibalizeSystem']} cannibalizeSystem
  * @property {GameCoordinator['purchaseUpgrade']} purchaseUpgrade
  * @property {GameCoordinator['validateUpgradePurchase']} validateUpgradePurchase
- * @property {GameCoordinator['updateShipName']} updateShipName
  * @property {GameCoordinator['jettisonCargo']} jettisonCargo
  * @property {GameCoordinator['moveToHiddenCargo']} moveToHiddenCargo
  * @property {GameCoordinator['validateMoveToHidden']} validateMoveToHidden
@@ -66,7 +65,6 @@ export function useShipActions() {
       purchaseUpgrade: (upgradeId) => game.purchaseUpgrade(upgradeId),
       validateUpgradePurchase: (upgradeId) =>
         game.validateUpgradePurchase(upgradeId),
-      updateShipName: (newName) => game.updateShipName(newName),
       jettisonCargo: (args) => game.jettisonCargo(args),
       moveToHiddenCargo: (index, qty) => game.moveToHiddenCargo(index, qty),
       validateMoveToHidden: (index, qty) =>

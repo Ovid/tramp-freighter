@@ -49,7 +49,6 @@ function createMockGame() {
     applyEmergencyPatch: vi.fn(),
     cannibalizeSystem: vi.fn(),
     purchaseUpgrade: vi.fn(),
-    updateShipName: vi.fn(),
     jettisonCargo: vi.fn(),
     moveToHiddenCargo: vi.fn(),
     moveToRegularCargo: vi.fn(),
@@ -222,7 +221,6 @@ describe('Domain Action Hooks', () => {
       'refuel',
       'repair',
       'repairAll',
-      'updateShipName',
       'validateCannibalize',
       'validateEmergencyPatch',
       'validateMoveToHidden',
@@ -307,12 +305,6 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
       result.current.purchaseUpgrade('cargo_expansion');
       expect(mockGame.purchaseUpgrade).toHaveBeenCalledWith('cargo_expansion');
-    });
-
-    it('delegates updateShipName to game', () => {
-      const { result } = renderHook(() => useShipActions(), { wrapper });
-      result.current.updateShipName('Serenity');
-      expect(mockGame.updateShipName).toHaveBeenCalledWith('Serenity');
     });
 
     it('delegates moveToHiddenCargo to game', () => {
@@ -637,7 +629,6 @@ describe('Domain Action Hooks', () => {
         'sellGood',
         'undock',
         'updateCredits',
-        'updateShipName',
         'validateAcceptMission',
         'validateBuy',
         'validateCannibalize',

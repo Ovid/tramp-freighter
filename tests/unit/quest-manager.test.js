@@ -337,25 +337,6 @@ describe('QuestManager', () => {
       expect(manager.isQuestComplete('q1')).toBe(false);
     });
   });
-
-  describe('getActiveQuests', () => {
-    it('returns quests with stage > 0 and not complete', () => {
-      manager.registerQuest({
-        id: 'q1',
-        stages: [{ stage: 1, rewards: {} }],
-        victoryStage: 3,
-      });
-      manager.registerQuest({
-        id: 'q2',
-        stages: [{ stage: 1, rewards: {} }],
-        victoryStage: 3,
-      });
-      manager.advanceQuest('q1');
-      const active = manager.getActiveQuests();
-      expect(active).toHaveLength(1);
-      expect(active[0]).toBe('q1');
-    });
-  });
 });
 
 describe('NPC visibility', () => {

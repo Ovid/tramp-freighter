@@ -127,7 +127,7 @@ The single most important pattern in this codebase. It connects the imperative `
 | Tier | Use for | How |
 |---|---|---|
 | **Reactive read** | Values that must trigger a re-render when they change (credits, cargo, fuel, current system) | `useGameEvent(EVENT_NAMES.CARGO_CHANGED)` |
-| **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getKnownPrices(systemId)`, `game.getShip()`, `game.getAchievementProgress()` |
+| **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getCurrentSystemPrices()`, `game.getShip()`, `game.getAchievementProgress()` |
 | **Write / action** | Any state mutation | `useGameAction()` for convenience, or feature-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, etc.) for a narrower surface. |
 
 **Never** call `game.getState()` in UI code — use a specific getter instead.
@@ -157,7 +157,7 @@ function TradePanel({ onClose }) {
   // One-shot non-reactive lookup via specific getter — re-runs whenever
   // currentSystemId changes (because that subscription already triggered a re-render)
   const game = useGame();
-  const knownPrices = game.getKnownPrices(currentSystemId);
+  const prices = game.getCurrentSystemPrices();
 
   return /* ... */;
 }
@@ -169,7 +169,7 @@ function TradePanel({ onClose }) {
 2. When credits change, `EventSystemManager` fires the event.
 3. The hook keeps each event's latest value in a `useSyncExternalStore` store. The event's payload replaces the stored value and triggers a re-render. Before the first event, the value is a top-level copy of state. On subscribe, the hook re-reads state with a shallow comparison, so a change made only below the top level between render and subscribe is not caught until the next event.
 4. Unmount cleans up the subscription automatically.
-5. The non-reactive lookup (`getKnownPrices`) does not subscribe — but it re-runs on every render, and renders are driven by the reactive subscriptions above. If you need a value to drive a re-render, subscribe to its event.
+5. The non-reactive lookup (`getCurrentSystemPrices`) does not subscribe — but it re-runs on every render, and renders are driven by the reactive subscriptions above. If you need a value to drive a re-render, subscribe to its event.
 
 #### Action checks
 

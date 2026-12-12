@@ -31,12 +31,12 @@ describe('selectChoice action error handling', () => {
       reason: 'test failure',
     });
 
-    selectChoice(npcId, 0, gsm);
+    const result = selectChoice(npcId, 0, gsm);
 
-    const failureWarn = console.warn.mock.calls.find(
-      (call) => typeof call[0] === 'string' && call[0].includes('action failed')
-    );
-    expect(failureWarn?.[1]).toBe('test failure');
+    // A refusal is gameplay, not a fault: the player sees the reason and the
+    // console stays quiet outside dev builds
+    expect(result.warning).toBe('test failure');
+    expect(console.warn).not.toHaveBeenCalled();
 
     // Restore
     node.choices[0].action = originalAction;

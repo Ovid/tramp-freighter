@@ -652,6 +652,25 @@ export class GameCoordinator {
     this.animationSystem = animationSystem;
   }
 
+  /**
+   * Whether a jump animation holds the player's input. False while no star
+   * map is mounted, since nothing can animate then.
+   *
+   * @returns {boolean}
+   */
+  isInputLocked() {
+    return this.animationSystem?.inputLockManager?.isInputLocked() ?? false;
+  }
+
+  /**
+   * Whether a jump animation is playing. False while no star map is mounted.
+   *
+   * @returns {boolean}
+   */
+  isAnimating() {
+    return this.animationSystem?.isAnimating ?? false;
+  }
+
   // ========================================================================
   // SHIP CONFIGURATION
   // ========================================================================
@@ -984,17 +1003,8 @@ export class GameCoordinator {
     return this.shipManager.getFuelCapacity();
   }
 
-  /** @type {NavigationManager['isSystemVisited']} */
-  isSystemVisited(systemId) {
-    return this.navigationManager.isSystemVisited(systemId);
-  }
-
   getShipCondition() {
     return this.shipManager.getShipCondition();
-  }
-
-  checkConditionWarnings() {
-    return this.shipManager.checkConditionWarnings();
   }
 
   getPriceKnowledge() {
@@ -1003,16 +1013,6 @@ export class GameCoordinator {
 
   getCurrentSystemPrices() {
     return readOnlyView(this.tradingManager.getCurrentSystemPrices());
-  }
-
-  /** @param {number} systemId */
-  getKnownPrices(systemId) {
-    return readOnlyView(this.tradingManager.getKnownPrices(systemId));
-  }
-
-  /** @type {TradingManager['hasVisitedSystem']} */
-  hasVisitedSystem(systemId) {
-    return this.tradingManager.hasVisitedSystem(systemId);
   }
 
   // ========================================================================
@@ -1099,7 +1099,7 @@ export class GameCoordinator {
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
     // camera state and scratch vectors
-    if (this.animationSystem?.isAnimating) {
+    if (this.isAnimating()) {
       return {
         success: false,
         reason: 'Already jumping',
@@ -1371,10 +1371,6 @@ export class GameCoordinator {
     return this.questManager.isQuestComplete(questId);
   }
 
-  getActiveQuests() {
-    return this.questManager.getActiveQuests();
-  }
-
   /** @type {QuestManager['canStartStage']} */
   canStartQuestStage(questId, stage) {
     return this.questManager.canStartStage(questId, stage);
@@ -1477,11 +1473,6 @@ export class GameCoordinator {
     }
     this.debtManager.declineFavor();
     return null;
-  }
-
-  processDebtTick() {
-    this.debtManager.applyInterest();
-    return this.debtManager.checkCheckpoint();
   }
 
   // ========================================================================
@@ -1688,11 +1679,6 @@ export class GameCoordinator {
   /** @type {TradingManager['fenceGood']} */
   fenceGood(stackIndex, quantity) {
     return this.tradingManager.fenceGood(stackIndex, quantity);
-  }
-
-  /** @type {TradingManager['getSalePrice']} */
-  getSalePrice(stackIndex) {
-    return this.tradingManager.getSalePrice(stackIndex);
   }
 
   /** @type {TradingManager['getStackSalePrice']} */
@@ -2053,11 +2039,6 @@ export class GameCoordinator {
     return this.distressManager.checkDistressCall();
   }
 
-  /** @param {unknown} [_gameState] - Ignored; the manager reads live state */
-  checkMechanicalFailure(_gameState) {
-    return this.mechanicalFailureManager.checkMechanicalFailure();
-  }
-
   // ========================================================================
   // MISSION SYSTEM
   // ========================================================================
@@ -2191,11 +2172,6 @@ export class GameCoordinator {
   /** @type {EncounterTriggerManager['completeJump']} */
   completeJump(systemId) {
     this.encounterTriggerManager.completeJump(systemId);
-  }
-
-  /** @type {EventEngineManager['checkEvents']} */
-  checkEvents(eventType, context, rng) {
-    return this.eventEngineManager.checkEvents(eventType, context, rng);
   }
 
   /** @type {EventEngineManager['getEventById']} */

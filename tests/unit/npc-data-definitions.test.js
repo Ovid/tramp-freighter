@@ -15,7 +15,6 @@ import {
   YUMI_TANAKA_POSTCREDITS,
   ALL_NPCS,
   validateNPCDefinition,
-  validateAllNPCs,
 } from '../../src/game/data/npc-data.js';
 import {
   REPUTATION_TIERS,
@@ -165,8 +164,8 @@ describe('NPC Data Definitions', () => {
       expect(() => validateNPCDefinition(FATHER_OKONKWO)).not.toThrow();
     });
 
-    it('should validate all NPCs using validateAllNPCs function', () => {
-      expect(() => validateAllNPCs()).not.toThrow();
+    it('should validate every NPC definition', () => {
+      expect(() => ALL_NPCS.forEach(validateNPCDefinition)).not.toThrow();
     });
 
     it('should throw error for NPC missing required fields', () => {

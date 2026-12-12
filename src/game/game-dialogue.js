@@ -30,6 +30,7 @@
 import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { getNPCData } from './data/npc-data.js';
+import { devWarn } from './utils/dev-logger.js';
 
 // Dialogue state is now managed by GameCoordinator
 
@@ -409,7 +410,7 @@ export function selectChoice(
           'reason' in actionResult && typeof actionResult.reason === 'string'
             ? actionResult.reason
             : undefined;
-        console.warn(
+        devWarn(
           `Dialogue action failed for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
           warning || 'Unknown error'
         );

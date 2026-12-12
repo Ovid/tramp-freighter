@@ -245,137 +245,9 @@ ui.credits.textContent = player.credits;
 
 ## Code Organization
 
-### Controller Pattern
+### UI Components
 
-**Use focused controllers for UI panel management**
-
-Controllers encapsulate all logic for a single UI panel, improving maintainability and testability. Each controller receives its dependencies through constructor injection.
-
-```javascript
-'use strict';
-
-/**
- * Controller for managing the trade panel UI and interactions.
- * Handles displaying market goods, cargo stacks, and buy/sell transactions.
- */
-class TradePanelController {
-  constructor(elements, gameStateManager, starData) {
-    // Validate required dependencies
-    if (!elements.tradePanel) {
-      throw new Error('TradePanelController: tradePanel element required');
-    }
-    if (!gameStateManager) {
-      throw new Error('TradePanelController: gameStateManager required');
-    }
-
-    // Store dependencies
-    this.elements = elements;
-    this.gameStateManager = gameStateManager;
-    this.starData = starData;
-
-    // Bind event handlers
-    this.elements.tradeCloseBtn.addEventListener('click', () => this.hide());
-  }
-
-  show() {
-    this.elements.tradePanel.classList.add('visible');
-    this.refreshTradePanel();
-  }
-
-  hide() {
-    this.elements.tradePanel.classList.remove('visible');
-  }
-
-  refreshTradePanel() {
-    const state = this.gameStateManager.getState();
-    const system = this.starData.find(
-      (s) => s.id === state.player.currentSystem
-    );
-
-    if (!system) {
-      throw new Error(
-        `Invalid game state: current system ID ${state.player.currentSystem} not found in star data`
-      );
-    }
-
-    this.renderMarketGoods(system);
-    this.renderCargoStacks(state.ship.cargo);
-  }
-
-  handleBuyGood(goodType, quantity) {
-    // Transaction logic
-  }
-
-  handleSellStack(stackIndex, quantity) {
-    // Transaction logic
-  }
-
-  // Private helper methods
-  renderMarketGoods(system) {
-    // Rendering logic
-  }
-
-  renderCargoStacks(cargo) {
-    // Rendering logic
-  }
-}
-```
-
-**Controller Pattern Benefits:**
-
-- **Separation of concerns**: Each controller manages one panel
-- **Testability**: Controllers can be tested in isolation
-- **Dependency injection**: Dependencies are explicit and passed in constructor
-- **Maintainability**: Panel logic is contained in a single file
-
-**UIManager as Coordinator:**
-
-The UIManager creates controller instances and delegates panel operations to them:
-
-```javascript
-class UIManager {
-  constructor(gameStateManager, starData, informationBroker) {
-    // Cache all DOM elements
-    this.elements = this.cacheElements();
-
-    // Create panel controllers
-    this.tradeController = new TradePanelController(
-      {
-        tradePanel: this.elements.tradePanel,
-        tradeSystemName: this.elements.tradeSystemName,
-        tradeCloseBtn: this.elements.tradeCloseBtn,
-        // ... other trade panel elements
-      },
-      gameStateManager,
-      starData
-    );
-
-    this.refuelController = new RefuelPanelController(
-      {
-        refuelPanel: this.elements.refuelPanel,
-        // ... refuel panel elements
-      },
-      gameStateManager,
-      starData
-    );
-
-    // ... other controllers
-  }
-
-  showTradePanel() {
-    this.tradeController.show();
-  }
-
-  hideTradePanel() {
-    this.tradeController.hide();
-  }
-
-  // UIManager retains HUD, notifications, and quick access logic
-  updateHUD() {
-    // HUD update logic stays in UIManager
-  }
-}
-```
+UI is React function components. See `coding-standards-react.md` for component structure and `DEVELOPMENT.md` for how components read and change game state.
 
 ### Import Statements
 
@@ -391,13 +263,10 @@ Import statements should always be placed at the top of the file, immediately af
 ```javascript
 // GOOD - All imports at the top
 import * as THREE from 'three';
-import {
-  GameCoordinator,
-  sanitizeShipName,
-} from '../state/game-state-manager.js';
-import { NavigationSystem } from '../game-navigation.js';
-import { UIManager } from '../ui/ui-manager.js';
-import { STAR_DATA } from '../data/star-data.js';
+import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { NavigationSystem } from '@game/game-navigation.js';
+import { sanitizeShipName } from '@game/utils/string-utils.js';
+import { STAR_DATA } from '@game/data/star-data.js';
 
 // ... rest of the code
 
@@ -408,19 +277,19 @@ function myFunction() {
 
 // BAD - Dynamic imports in function bodies (unless code-splitting is required)
 function myFunction() {
-  import('../state/game-state-manager.js').then((module) => {
+  import('@game/utils/string-utils.js').then((module) => {
     const name = module.sanitizeShipName(input);
   });
 }
 
 // BAD - Imports scattered throughout the file
-import { GameCoordinator } from '../state/game-state-manager.js';
+import { GameCoordinator } from '@game/state/game-coordinator.js';
 
 function someFunction() {
   // ... code
 }
 
-import { NavigationSystem } from '../game-navigation.js'; // WRONG - not at top
+import { NavigationSystem } from '@game/game-navigation.js'; // WRONG - not at top
 
 function anotherFunction() {
   // ... code
@@ -460,22 +329,22 @@ import { useState, useEffect } from 'react';
 import * as THREE from 'three';
 
 // 2. Internal modules
-import { GameCoordinator } from '../state/game-state-manager.js';
-import { NavigationSystem } from '../game-navigation.js';
+import { useGame } from '@context/GameContext';
+import { useGameEvent } from '@hooks/useGameEvent';
 
 // 3. Components
-import { Button } from '../../components/Button';
-import { Modal } from '../../components/Modal';
+import { Button } from '@components/Button';
+import { Modal } from '@components/Modal';
 
 // 4. Utilities
-import { validateInput } from './utils';
+import { calculateMaxRefuel } from './refuelUtils';
 
 // 5. Data/constants
-import { STAR_DATA } from '../data/star-data.js';
-import { GAME_CONFIG } from '../game-constants.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { SHIP_CONFIG } from '@game/constants.js';
 
 // 6. Styles
-import './styles.css';
+import styles from './RefuelPanel.module.css';
 ```
 
 ### Module Organization
@@ -496,16 +365,14 @@ src/
 │   │   └── repairUtils.js
 │   ├── navigation/
 │   │   ├── StarMapCanvas.jsx
-│   │   ├── JumpDialog.jsx
 │   │   └── SystemPanel.jsx
 │   └── hud/
 │       ├── HUD.jsx
-│       ├── ResourceBar.jsx
-│       └── hudUtils.js
+│       └── ResourceBar.jsx
 ├── components/            # Shared UI components
 │   ├── Button.jsx
 │   ├── Modal.jsx
-│   └── Card.jsx
+│   └── ErrorBoundary.jsx
 ├── hooks/                 # Custom React hooks
 │   ├── useGameEvent.js
 │   └── useGameAction.js
@@ -516,7 +383,9 @@ src/
     ├── game-trading.js
     ├── game-navigation.js
     ├── state/
-    │   └── game-state-manager.js
+    │   ├── game-coordinator.js
+    │   ├── capabilities.js
+    │   └── managers/
     ├── engine/
     │   ├── scene.js
     │   ├── stars.js
@@ -539,48 +408,42 @@ src/
 
 **Scene Initialization Pattern:**
 
-```javascript
-import { initScene } from '../../game/engine/scene.js';
-import { createStarSystems } from '../../game/engine/stars.js';
-import { createWormholeLines } from '../../game/engine/wormholes.js';
+The Three.js scene is created once, lives outside React's render cycle, and is torn down on unmount. `src/features/navigation/StarMapCanvas.jsx` is the full version, which also disposes every geometry and material.
 
-/**
- * Initializes Three.js scene for starmap rendering.
- * Called once on component mount.
- */
-export function StarMapCanvas() {
+```javascript
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { initScene } from '@game/engine/scene.js';
+
+export function StarMapCanvas({ onSystemSelected }) {
   const containerRef = useRef(null);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-  // Initialize scene
-  const { scene, camera, renderer, controls } = initializeScene(container);
-
-  // Create visual elements
-  const starSprites = createStarSprites(scene, starData);
-  const wormholeLines = createWormholeLines(scene, wormholeData);
-
-  // Setup interaction
-  const interaction = setupInteraction(camera, starSprites, (systemId) => {
-    // Selection callback
+  // The scene outlives the first render, so it reads callbacks through a ref
+  const onSelectRef = useRef(onSystemSelected);
+  useLayoutEffect(() => {
+    onSelectRef.current = onSystemSelected;
   });
 
-  // Animation loop
-  function animate() {
-    requestAnimationFrame(animate);
-    controls.update();
-    renderer.render(scene, camera);
-  }
-  animate();
+  useEffect(() => {
+    const { scene, camera, renderer, controls } = initScene();
+    containerRef.current.appendChild(renderer.domElement);
+    // Selection handlers call onSelectRef.current(systemId)
 
-  return {
-    scene,
-    camera,
-    renderer,
-    starSprites,
-    wormholeLines,
-    interaction,
-  };
+    let frameId;
+    const animate = () => {
+      controls.update();
+      renderer.render(scene, camera);
+      frameId = requestAnimationFrame(animate);
+    };
+    frameId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      renderer.domElement.remove();
+      renderer.dispose();
+    };
+  }, []);
+
+  return <div ref={containerRef} />;
 }
 ```
 
@@ -771,8 +634,7 @@ Using `?.` or `??` on properties that MUST exist after initialization silently h
 
 ```javascript
 // GOOD - Fail loudly to expose state corruption
-function refreshTradePanel() {
-  const state = gameStateManager.getState();
+function findCurrentSystem(state, starData) {
   const system = starData.find((s) => s.id === state.player.currentSystem);
 
   if (!system) {
@@ -781,7 +643,7 @@ function refreshTradePanel() {
     );
   }
 
-  renderMarketGoods(system);
+  return system;
 }
 ```
 
@@ -1051,29 +913,29 @@ function saveGame(gameState) {
 
 **CRITICAL: Managers must call `markDirty()`, never `saveGame()` directly.**
 
-After any state mutation in a manager, call `this.gameStateManager.markDirty()` to schedule a debounced save. The `SaveLoadManager` handles the actual persistence with a 500ms trailing timer (`MARK_DIRTY_DEBOUNCE_MS`).
+After any state mutation in a manager, call `this.capabilities.markDirty()` to schedule a debounced save; lint rejects `saveGame()` in managers. The `SaveLoadManager` handles the actual persistence with a 500ms trailing timer (`MARK_DIRTY_DEBOUNCE_MS`).
 
 ```javascript
 // GOOD - Let the debounce system handle saves
-modifySomeState(value) {
-  const state = this.gameStateManager.getState();
-  state.player.someField = value;
-  this.gameStateManager.emit('someFieldChanged', value);
-  this.gameStateManager.markDirty();
+refuel(amount) {
+  // ... validation
+  this.capabilities.updateCredits(credits - cost);
+  this.capabilities.updateFuel(newFuel);
+  this.capabilities.markDirty();
 }
 
 // BAD - Direct saveGame() calls bypass debouncing
-modifySomeState(value) {
-  const state = this.gameStateManager.getState();
-  state.player.someField = value;
-  this.gameStateManager.emit('someFieldChanged', value);
-  this.gameStateManager.saveGame(); // Don't do this
+refuel(amount) {
+  // ... validation
+  this.capabilities.updateCredits(credits - cost);
+  this.capabilities.updateFuel(newFuel);
+  this.capabilities.saveGame(); // Don't do this
 }
 ```
 
 **Exceptions:**
-- `flushSave()` is used only in `beforeunload` handlers to ensure pending saves are written before the page closes.
-- `_forceSave()` bypasses the debounce for critical operations (e.g., new game creation).
+- `flushSave()` writes a pending save at once when the page is hidden or closed (`src/persistence-lifecycle.js`).
+- `GameCoordinator.saveGame()` writes now, for callers outside managers that need the write done before they continue.
 
 ## Code Review Checklist
 
@@ -1082,7 +944,7 @@ Before committing code, verify:
 - [ ] `"use strict";` at top of file
 - [ ] No object allocation in hot loops
 - [ ] DOM queries cached appropriately
-- [ ] Constants defined in `game-constants.js`
+- [ ] Constants defined in `src/game/constants.js`
 - [ ] Functions are small and focused
 - [ ] Early returns used to reduce nesting
 - [ ] Input validation for public functions

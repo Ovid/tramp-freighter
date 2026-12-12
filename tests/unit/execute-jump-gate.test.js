@@ -25,4 +25,18 @@ describe('executeJump while a jump animation plays', () => {
     expect(state.player.daysElapsed).toBe(day);
     expect(playJumpAnimation).not.toHaveBeenCalled();
   });
+
+  // The gate answers through the coordinator's own method, so nothing outside
+  // the animation layer reads the animation system's fields.
+  it('asks isAnimating() rather than reading the animation system', async () => {
+    const game = createRealGame({ navigation: true });
+    const playJumpAnimation = vi.fn();
+    game.setAnimationSystem({ isAnimating: false, playJumpAnimation });
+    vi.spyOn(game, 'isAnimating').mockReturnValue(true);
+
+    const result = await game.executeJump(1);
+
+    expect(result.alreadyJumping).toBe(true);
+    expect(playJumpAnimation).not.toHaveBeenCalled();
+  });
 });

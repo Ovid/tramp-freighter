@@ -88,7 +88,7 @@ describe('Fence quote against the sale price', () => {
           const quote = game.tradingManager.getFenceQuote(0, 3);
           if (quote) {
             expect(quote.pricePerUnit).toBeGreaterThanOrEqual(
-              game.getSalePrice(0)
+              game.tradingManager.getSalePrice(0)
             );
           }
         }

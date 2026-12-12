@@ -36,49 +36,6 @@ describe('TradingManager coverage', () => {
     });
   });
 
-  describe('getKnownPrices', () => {
-    it('returns null for a system with no price knowledge', () => {
-      expect(gsm.tradingManager.getKnownPrices(999)).toBeNull();
-    });
-
-    it('returns prices for a system with price knowledge', () => {
-      gsm.state.world.priceKnowledge[42] = {
-        lastVisit: 0,
-        prices: { grain: 100, ore: 200 },
-      };
-      const prices = gsm.tradingManager.getKnownPrices(42);
-      expect(prices).toEqual({ grain: 100, ore: 200 });
-    });
-
-    it('throws when priceKnowledge is missing', () => {
-      gsm.state.world.priceKnowledge = undefined;
-      expect(() => gsm.tradingManager.getKnownPrices(0)).toThrow(
-        'priceKnowledge missing'
-      );
-    });
-  });
-
-  describe('hasVisitedSystem', () => {
-    it('returns false for unvisited system', () => {
-      expect(gsm.tradingManager.hasVisitedSystem(999)).toBe(false);
-    });
-
-    it('returns true for system with price knowledge', () => {
-      gsm.state.world.priceKnowledge[42] = {
-        lastVisit: 0,
-        prices: {},
-      };
-      expect(gsm.tradingManager.hasVisitedSystem(42)).toBe(true);
-    });
-
-    it('throws when priceKnowledge is missing', () => {
-      gsm.state.world.priceKnowledge = undefined;
-      expect(() => gsm.tradingManager.hasVisitedSystem(0)).toThrow(
-        'priceKnowledge missing'
-      );
-    });
-  });
-
   describe('recalculatePricesForKnownSystems', () => {
     it('updates prices in price knowledge for known systems', () => {
       const systemId = gsm.state.player.currentSystem;

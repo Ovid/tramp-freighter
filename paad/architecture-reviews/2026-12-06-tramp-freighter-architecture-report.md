@@ -415,10 +415,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/hooks/useShipActions.js:69`
   - `docs/backlog.md:143-148` lists two other dead methods.
 - **Found by:** Security & Code Quality, Integration & Data
-- **Status:** Partially fixed
-- **Status reason:** `clearSave` was deleted with F-2. The other listed methods remain.
-- **Status date:** 2026-12-07 08:37 UTC
-- **Status commit:** 3f2283e0
+- **Status:** Fixed
+- **Status reason:** `clearSave` was deleted with F-2. This fix deleted the other listed facade methods, plus `checkMechanicalFailure` and `checkEvents` from the backlog. It also deleted the manager methods that were left with only test callers: `getKnownPrices` and `hasVisitedSystem` on the trading manager, `isSystemVisited` on navigation, and `getActiveQuests` on quests. That removes the confusing `hasVisitedSystem`/`isSystemVisited` pair. It also deleted `clearWormholeConnections`, since `createWormholeLines` already clears the list, and `validateAllNPCs`, whose doc said it ran at startup but never did. Tests now check every NPC with `validateNPCDefinition` directly. Finally it deleted `useShipActions.updateShipName`, since `App.jsx` names the ship through the coordinator. Tests that used a deleted facade method as a price oracle now call the trading manager. The save-load safety net now checks that every quest is at stage 0 instead of checking for an empty active list, which the developer approved. `getSalePrice` and `checkConditionWarnings` stay on their managers, which use them. `DEVELOPMENT.md`'s one-shot-read example now uses `getCurrentSystemPrices`.
+- **Status date:** 2026-12-12 06:55 UTC
+- **Status commit:** 39290552
 
 ### [F-12] Hand-kept lists that must mirror other code
 - **Category:** 9 Shotgun surgery
@@ -576,6 +576,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - QuickAccessButtons catches that throw as "not locked" and polls with `setInterval`.
 - **Evidence:** `src/hooks/useAnimationLock.js:21-52`; `src/features/hud/QuickAccessButtons.jsx:44-74`; `game-coordinator.js:118-120`.
 - **Found by:** Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** `GameCoordinator.isInputLocked()` and `isAnimating()` answer from the attached animation system, and false when none is attached. `useAnimationLock` calls them when asked instead of keeping the system it saw at render, so a star map that mounts or unmounts after the HUD rendered is now seen at the next poll. The hook never throws, so QuickAccessButtons lost its catch-all. Polling stays: rethink (`paad/logs/rethink.md`, 2026-12-11 F-22) found no event marking the lock's release, and three safety-net cases end the lock without an event. The hook still returns a new object each render on purpose, because QuickAccessButtons' effect depends on that to re-check the lock on every render.
+- **Status date:** 2026-12-11 17:21 UTC
+- **Status commit:** 980a7c0c
 
 ### [F-23] Steering text has drifted from the code
 - **Category:** 13 Inconsistent boundaries (steering contradiction; also 24)
@@ -603,10 +607,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `managers/event-system.js:134`; `SystemPanel.jsx:173`
   - `src/components/ErrorBoundary.jsx:76-88` "`backgroundColor: '#1a1a1a'`"; `src/main.jsx:75-91`
 - **Found by:** Error Handling & Observability
-- **Status:** Partially fixed
-- **Status reason:** The `App.jsx` catch-all went with F-16. The `QuickAccessButtons` catch-all, the mixed logging and the inline error-screen styles remain.
-- **Status date:** 2026-12-07 10:42 UTC
-- **Status commit:** 574719c0
+- **Status:** Fixed
+- **Status reason:** The `App.jsx` catch-all went with F-16, and the `QuickAccessButtons` catch-all with F-22. The error boundary and the boot failure screen take their look from `ErrorBoundary.module.css` and `main.module.css`, next to their components as ADR 0011 asks, with font-size tokens where they had pixel sizes the CSS lint could not see. The mixed logging is the documented rule (`dev-logger.js`, `DEVELOPMENT.md:280`, ADR 0004, which rejects an always-on logging choke point), so it was left as is. The one call that broke the rule, `game-dialogue.js`'s always-on warning when a dialogue action is refused, now uses `devWarn`, since the player already sees the reason. Rethink: `paad/logs/rethink.md`, 2026-12-11 F-24.
+- **Status date:** 2026-12-11 19:37 UTC
+- **Status commit:** 05744a01
 
 ### [F-25] Gaps in the test suite's own safeguards
 - **Category:** 32 Missing or inadequate test coverage for critical paths

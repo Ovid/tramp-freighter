@@ -5,13 +5,9 @@
 ```
 .
 ├── .git/              # Git version control
-├── .gitignore         # Ignores notes/ and vim swap files
+├── .gitignore         # Ignores build output, coverage, worktrees and editor files
 ├── .kiro/             # Kiro AI assistant configuration
-│   ├── specs/         # Feature specifications
-│   │   ├── architecture-refactor/       # Completed: Code organization
-│   │   ├── react-migration/             # Completed: React migration
-│   │   ├── sol-sector-starmap/          # Completed: 3D starmap foundation
-│   │   └── tramp-freighter-core-loop/   # Completed: Game MVP
+│   ├── specs/         # Earlier feature specifications (historical; new plans go in docs/plans/)
 │   └── steering/      # AI steering rules and guidelines
 ├── src/               # React application source
 │   ├── main.jsx       # Application entry point
@@ -20,10 +16,14 @@
 │   ├── components/    # Shared UI components
 │   │   ├── Button.jsx
 │   │   ├── Modal.jsx
-│   │   ├── Card.jsx
+│   │   ├── CustomSelect.jsx
+│   │   ├── NotificationContainer.jsx
 │   │   └── ErrorBoundary.jsx
 │   ├── context/       # React Context providers
-│   │   └── GameContext.jsx
+│   │   ├── GameContext.jsx
+│   │   ├── MobileContext.jsx
+│   │   ├── NotificationContext.jsx
+│   │   └── StarmapContext.jsx
 │   ├── hooks/         # Custom React hooks
 │   │   ├── useGameEvent.js
 │   │   ├── useGameAction.js
@@ -38,7 +38,7 @@
 │   │   │   └── QuickAccessButtons.jsx
 │   │   ├── navigation/
 │   │   │   ├── StarMapCanvas.jsx
-│   │   │   └── navigationUtils.js
+│   │   │   └── SystemPanel.jsx
 │   │   ├── station/
 │   │   │   ├── StationMenu.jsx
 │   │   │   └── PanelContainer.jsx
@@ -71,7 +71,9 @@
 │       ├── game-events.js
 │       ├── game-information-broker.js
 │       ├── state/
-│       │   ├── game-state-manager.js
+│       │   ├── game-coordinator.js   # GameCoordinator: facade over the managers
+│       │   ├── capabilities.js       # What each manager may read and call
+│       │   ├── managers/             # Domain managers (trading, navigation, ...)
 │       │   ├── save-load.js
 │       │   └── state-validators.js
 │       ├── engine/
@@ -83,27 +85,15 @@
 │       └── utils/
 │           ├── seeded-random.js
 │           └── string-utils.js
-├── css/               # Component stylesheets
+├── css/               # Global stylesheets only
 │   ├── base.css       # Global styles and resets
-│   ├── hud.css        # HUD overlay styles
-│   ├── panel/         # Panel-specific styles
-│   │   ├── cargo-manifest.css
-│   │   ├── info-broker.css
-│   │   ├── refuel.css
-│   │   ├── repair.css
-│   │   ├── ship-status.css
-│   │   ├── trade.css
-│   │   └── upgrades.css
-│   ├── modals.css     # Modal dialog styles
-│   └── starmap-scene.css  # Starmap visualization
+│   └── variables.css  # Design tokens (colours, font sizes, spacing)
 ├── tests/             # Test suite
 │   ├── unit/          # Unit tests
 │   ├── property/      # Property-based tests
 │   └── integration/   # Integration tests
-├── notes/             # Project documentation (gitignored)
-│   ├── tramp-freighter.md           # Complete PRD for full game
-│   ├── tramp-freighter-01-core-loop.md  # Phase 1 spec
-│   └── [other design docs]
+├── docs/              # Design plans (docs/plans/), backlog, reviews
+├── notes/             # Product requirements and design notes
 ├── index.html         # Vite entry point
 ├── vite.config.js     # Vite configuration
 ├── vitest.config.js   # Vitest configuration
@@ -127,12 +117,11 @@
   - **assets/**: Images and static resources
   - **main.jsx**: Application entry point
   - **App.jsx**: Root component
-- **css/**: Component stylesheets
-  - **panel/**: Panel-specific styles in subdirectory
-  - Base, HUD, modals, and starmap styles at root level
+- **css/**: Global styles and design tokens only; each component's styles live beside it in a `*.module.css` file
 - **tests/**: Test suite organized by test type
-- **notes/**: Documentation and specifications (excluded from version control)
-- **.kiro/specs/**: Formal feature specifications with requirements, design, and tasks
+- **notes/**: Product requirements and design notes
+- **docs/**: Design plans, the backlog, and review reports
+- **.kiro/specs/**: Earlier feature specifications with requirements, design, and tasks
 - **.kiro/steering/**: AI assistant configuration and steering rules
 
 ## Key Files
@@ -143,26 +132,21 @@
 - `src/context/GameContext.jsx`: Provides GameCoordinator to all components
 - `src/hooks/useGameEvent.js`: Custom hook for subscribing to GameCoordinator events
 - `src/hooks/useGameAction.js`: Custom hook for triggering game actions
-- `src/game/state/game-state-manager.js`: Central state management
+- `src/game/state/game-coordinator.js`: GameCoordinator, the singleton facade over the domain managers
+- `src/game/state/managers/`: Domain managers, each given a capabilities object (`src/game/state/capabilities.js`)
 - `src/game/constants.js`: Configuration objects for all game constants
 - `src/features/`: Feature modules with React components and utilities
 - `vite.config.js`: Vite build configuration
 - `vitest.config.js`: Vitest test configuration
-- `notes/tramp-freighter.md`: Complete product requirements document for full game
+- `notes/tramp-freighter-00-index.md`: Index of the product requirements specs
 - `.kiro/specs/react-migration/`: React migration specification
 - `.kiro/specs/tramp-freighter-core-loop/`: Core game loop specification
 
 ## Development Status
 
-- **Starmap Foundation**: Complete (v1.1)
-- **Game Core Loop**: Complete (Phase 1)
-- **Architecture Refactor**: Complete (improved code organization)
-- **React Migration**: Complete (React 18+ with Vite)
-- **Current Phase**: Feature development and polish
+All six phases below are implemented; current work is fixes, balance and polish.
 
-## Development Phases
-
-1. **Phase 1 (Current)**: Core Loop - Navigation, trading, fuel, save/load
+1. **Phase 1**: Core Loop - Navigation, trading, fuel, save/load
 2. **Phase 2**: Ship condition, dynamic prices, price discovery
 3. **Phase 3**: NPCs, relationships, events
 4. **Phase 4**: Danger systems (pirates, inspections, failures)

@@ -5,7 +5,6 @@ import {
   createWormholeLines,
   determineConnectionColor,
   updateConnectionColors,
-  clearWormholeConnections,
 } from '../../src/game/engine/wormholes';
 
 // Stands in for GameCoordinator: only what updateConnectionColors reads.
@@ -28,9 +27,6 @@ describe('Wormhole Rendering', () => {
   let consoleWarnSpy;
 
   beforeEach(() => {
-    // Clear wormhole connections before each test
-    clearWormholeConnections();
-
     // Mock console methods to suppress output
     consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
