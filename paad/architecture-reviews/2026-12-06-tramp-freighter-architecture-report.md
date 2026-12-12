@@ -569,7 +569,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** InfoBrokerManager now gets `getNavigationSystem`, which calls `requireNavigationSystem()` when intelligence is listed, the same call-time lookup `validateJump` uses. A navigation system attached after construction is now seen, and a missing one is named by the coordinator. The wide capability objects are left as the intended design.
 - **Status date:** 2026-12-12 09:59 UTC
-- **Status commit:** 3e7f3711
+- **Status commit:** 2bfac190
 
 ### [F-22] useAnimationLock reaches into engine internals during render
 - **Category:** 6 Leaky abstractions (also 27)
