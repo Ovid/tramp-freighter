@@ -11,7 +11,7 @@ import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ConfirmModal } from '@components/Modal';
-import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
+import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 
 import styles from './ActiveMissions.module.css';
 

@@ -474,7 +474,7 @@ The key **cannot** be worked out from what `OutcomePanel` receives today
   `cooperate` inspection is `success: false` when goods are confiscated, but
   pick its image by the fine (`costs.isFine`), not by `success`.
 
-`transformOutcomeForDisplay` (`src/features/danger/transformOutcome.js`) has
+`transformOutcomeForDisplay` (`src/hooks/encounter-outcome-display.js`) has
 the raw outcome, so it computes an **`outcomeKey`** (or `null` for the
 fallback) and returns it with the rest. `OutcomePanel` only reads it. In the
 transform, treat a pirate `flee` as `evasive` and `surrender` as

@@ -57,6 +57,8 @@ function createMockGame() {
     canGetFreeRepair: vi.fn(),
     applyFreeRepair: vi.fn(),
     getBestServiceDiscount: vi.fn(),
+    getNPCsHere: vi.fn(),
+    getPostCreditsNPCs: vi.fn(),
     purchaseIntelligence: vi.fn(),
     acceptMission: vi.fn(),
     completeMission: vi.fn(),
@@ -338,6 +340,8 @@ describe('Domain Action Hooks', () => {
       'canGetFreeRepair',
       'getBestServiceDiscount',
       'getIntelligenceCost',
+      'getNPCsHere',
+      'getPostCreditsNPCs',
       'getRumorCost',
       'purchaseIntelligence',
       'purchaseRumor',
@@ -366,6 +370,18 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
       result.current.getBestServiceDiscount('repair');
       expect(mockGame.getBestServiceDiscount).toHaveBeenCalledWith('repair');
+    });
+
+    it('delegates getNPCsHere to game', () => {
+      const { result } = renderHook(() => useNPCActions(), { wrapper });
+      result.current.getNPCsHere();
+      expect(mockGame.getNPCsHere).toHaveBeenCalledWith();
+    });
+
+    it('delegates getPostCreditsNPCs to game', () => {
+      const { result } = renderHook(() => useNPCActions(), { wrapper });
+      result.current.getPostCreditsNPCs();
+      expect(mockGame.getPostCreditsNPCs).toHaveBeenCalledWith();
     });
 
     it('delegates purchaseIntelligence to game', () => {
@@ -605,7 +621,9 @@ describe('Domain Action Hooks', () => {
         'getHiddenCargoRemaining',
         'getIntelligenceCost',
         'getMaxBuyQuantity',
+        'getNPCsHere',
         'getNarrativeFlags',
+        'getPostCreditsNPCs',
         'getQuestStage',
         'getQuestState',
         'getRepairAllCost',

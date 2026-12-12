@@ -11,6 +11,8 @@ import { useGame } from '@context/GameContext.jsx';
  * @property {GameCoordinator['canGetFreeRepair']} canGetFreeRepair
  * @property {GameCoordinator['applyFreeRepair']} applyFreeRepair
  * @property {GameCoordinator['getBestServiceDiscount']} getBestServiceDiscount
+ * @property {GameCoordinator['getNPCsHere']} getNPCsHere
+ * @property {GameCoordinator['getPostCreditsNPCs']} getPostCreditsNPCs
  * @property {GameCoordinator['getIntelligenceCost']} getIntelligenceCost
  * @property {GameCoordinator['validateIntelligencePurchase']} validateIntelligencePurchase
  * @property {GameCoordinator['purchaseIntelligence']} purchaseIntelligence
@@ -34,6 +36,8 @@ export function useNPCActions() {
         game.applyFreeRepair(npcId, hullDamagePercent),
       getBestServiceDiscount: (serviceType) =>
         game.getBestServiceDiscount(serviceType),
+      getNPCsHere: () => game.getNPCsHere(),
+      getPostCreditsNPCs: () => game.getPostCreditsNPCs(),
       getIntelligenceCost: (systemId, discount) =>
         game.getIntelligenceCost(systemId, discount),
       validateIntelligencePurchase: (systemId, discount) =>

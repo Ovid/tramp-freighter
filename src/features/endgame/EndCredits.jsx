@@ -3,9 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { CREDITS_CONFIG, MS_PER_SECOND } from '@game/constants.js';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { buildCastList, CREDITS_SECTIONS } from './credits-data.js';
 

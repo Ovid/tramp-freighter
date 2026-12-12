@@ -4,8 +4,8 @@ import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent.js';
 
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
 import styles from './AchievementsList.module.css';
 

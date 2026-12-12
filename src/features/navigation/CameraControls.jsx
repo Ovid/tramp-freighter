@@ -12,11 +12,11 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { Portrait } from '@components/portraits/Portrait';
+import { getPortraitUrl } from '@components/portraits/portrait-url';
 import buttonStyles from '@components/styles/button.module.css';
 import { AchievementsModal } from '@features/achievements/AchievementsModal';
 import { InstructionsModal } from '@features/instructions/InstructionsModal';
-import { Portrait } from '@features/portraits/Portrait';
-import { getPortraitUrl } from '@features/portraits/portrait-url';
 
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';

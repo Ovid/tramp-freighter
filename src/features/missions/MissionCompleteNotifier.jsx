@@ -6,10 +6,10 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Modal } from '@components/Modal';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import styles from './MissionCompleteNotifier.module.css';
 

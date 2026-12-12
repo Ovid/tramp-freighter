@@ -147,15 +147,6 @@ partly applied.
 
 Found during rethink on the F-4 architecture fix (2026-11-27 report).
 
-## Encounter hook still imports a display helper from the features layer
-
-`src/hooks/useEncounterOrchestration.js` imports `transformOutcomeForDisplay`
-from `src/features/danger/transformOutcome`. After the F-4 fix this is the only
-`src/hooks` -> `src/features` import. It is display-only, so either move it
-beside the hook or accept the dependency and say so in DEVELOPMENT.md.
-
-Found during the F-4 architecture fix (2026-11-27 report).
-
 ## Service-panel repair discount test never checks anything
 
 `tests/integration/service-panel-discounts.integration.test.jsx` calls
@@ -1067,7 +1058,7 @@ Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
 
 ## Failed counter-proposal against a Dangerous crew says the threat rose
 
-After a failed counter-proposal, `transformOutcome.js` (around line 118) adds
+After a failed counter-proposal, `src/hooks/encounter-outcome-display.js` adds
 "Pirates become more aggressive (threat level increased)" whenever the
 outcome escalates. A Dangerous crew can't escalate, and the negotiation
 panels now say failing there means "combat, no change in odds", so the
@@ -1312,3 +1303,14 @@ subscribe with `useGameEvents`. Add a refresh test per event first, as
 `tests/unit/use-jump-validation-refresh.test.jsx` does.
 
 Found during the F-12 architecture fix (2026-12-06 report) on 2026-12-12.
+
+## UI components import NPC definitions directly
+
+`src/features` imports `@game/data/npc-data` in three places, outside the
+facade. The F-17 fix routed star data and "which NPCs are here" through
+`useStarData` and the facade, and lint now blocks `@game/data/star-data` and
+`@game/game-npcs` in the UI, but NPC definitions were out of its scope.
+Possible fix: expose the needed NPC lookups on the facade or a hook, then add
+`@game/data/npc-data` to `GAME_DATA_IN_UI` in `eslint.config.mjs`.
+
+Found during the F-17 architecture fix (2026-12-06 report) on 2026-12-12.

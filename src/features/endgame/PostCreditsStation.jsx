@@ -1,10 +1,10 @@
 import { ENDGAME_CONFIG } from '@game/constants';
-import { STAR_DATA } from '@game/data/star-data';
-import { getNPCsAtSystem } from '@game/game-npcs';
+import { useGameAction } from '@hooks/useGameAction';
+import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 import { StationPeople } from '@features/station/StationPeople.jsx';
 
 import endgameStyles from './endgame.module.css';
@@ -17,9 +17,9 @@ import styles from './PostCreditsStation.module.css';
  */
 export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const systemId = ENDGAME_CONFIG.DELTA_PAVONIS_ID;
-  const system = STAR_DATA.find((s) => s.id === systemId);
+  const system = useStarData().find((s) => s.id === systemId);
 
-  const npcsAtSystem = getNPCsAtSystem(systemId, { post_credits: true });
+  const npcsAtSystem = useGameAction().getPostCreditsNPCs();
 
   return (
     <div id="station-interface" className={styles.stationInterface} data-panel>

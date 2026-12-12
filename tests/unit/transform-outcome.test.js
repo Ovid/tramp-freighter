@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { transformOutcomeForDisplay } from '../../src/features/danger/transformOutcome';
+import { transformOutcomeForDisplay } from '../../src/hooks/encounter-outcome-display';
 
 describe('transformOutcomeForDisplay', () => {
   it('should map success, encounterType, and choiceMade', () => {

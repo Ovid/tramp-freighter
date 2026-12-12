@@ -40,6 +40,25 @@ const PARENT_DYNAMIC_IMPORT = {
   selector: 'ImportExpression[source.value=/^\\.\\./]',
   message: 'Use a path alias (@game, @components, ...).',
 };
+const PARENT_IMPORT = {
+  group: ['../*'],
+  message: 'Use a path alias (@game, @components, ...).',
+};
+const GAME_DATA_IN_UI = {
+  group: [
+    '@game/data/star-data',
+    '@game/data/star-data.js',
+    '@game/game-npcs',
+    '@game/game-npcs.js',
+  ],
+  message:
+    'UI reads stars through useStarData and NPCs through the facade (getNPCsHere, getPostCreditsNPCs).',
+};
+const FEATURE_IN_HOOK = {
+  group: ['@features/*'],
+  message:
+    'Hooks sit below features; move the shared code into src/hooks or src/components.',
+};
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
   {
@@ -123,17 +142,7 @@ export default [
       'prefer-const': 'error',
       'no-restricted-properties': ['error', MATH_RANDOM],
       'no-console': ['error', { allow: ['warn', 'error'] }],
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['../*'],
-              message: 'Use a path alias (@game, @components, ...).',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [PARENT_IMPORT] }],
       'no-restricted-syntax': srcSyntax(),
       'no-magic-numbers': ['error', { ignore: [0, 1, -1, 2, 100] }],
       'simple-import-sort/imports': [
@@ -258,6 +267,24 @@ export default [
     ],
     ignores: ['src/hooks/useGameEvent.js'],
     rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
+  },
+  {
+    files: ['src/features/**', 'src/components/**', 'src/App.jsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, GAME_DATA_IN_UI] },
+      ],
+    },
+  },
+  {
+    files: ['src/hooks/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, GAME_DATA_IN_UI, FEATURE_IN_HOOK] },
+      ],
+    },
   },
   {
     files: ['src/game/state/managers/**'],

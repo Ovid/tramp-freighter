@@ -7,8 +7,8 @@ import {
   NOTIFICATION_CONFIG,
 } from '@game/constants';
 
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
 import styles from './AchievementToast.module.css';
 

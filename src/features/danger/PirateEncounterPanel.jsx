@@ -18,16 +18,16 @@ import {
   getConditionClass,
   toPercent,
 } from '@game/utils/string-utils.js';
+import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPiratePortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
 import {
-  counterProposalFailureText,
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';

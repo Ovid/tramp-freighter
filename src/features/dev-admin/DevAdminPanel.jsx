@@ -14,7 +14,6 @@ import {
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
-import { STAR_DATA } from '@game/data/star-data.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
@@ -766,7 +765,7 @@ export function DevAdminPanel({ onClose }) {
             onChange={(val) => setSelectedTeleportSystem(val)}
             placeholder="Select star..."
             aria-label="Teleport destination"
-            options={[...STAR_DATA]
+            options={[...game.starData]
               .filter(
                 (s) => s.r === 1 || s.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID
               )

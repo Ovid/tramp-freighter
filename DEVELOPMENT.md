@@ -362,7 +362,8 @@ project-root/
 │   │   ├── CustomSelect.jsx
 │   │   ├── ErrorBoundary.jsx
 │   │   ├── Modal.jsx
-│   │   └── NotificationContainer.jsx
+│   │   ├── NotificationContainer.jsx
+│   │   └── portraits/            # Portrait, GoodIcon, portrait URLs (used by most features)
 │   │
 │   ├── context/
 │   │   ├── GameContext.jsx       # GameCoordinator provider (Bridge Pattern)
@@ -374,6 +375,7 @@ project-root/
 │   │   ├── useGameEvent.js       # Bridge Pattern: subscribe
 │   │   ├── useGameAction.js      # Bridge Pattern: act
 │   │   ├── useEncounterOrchestration.js   # Shows the open encounter
+│   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useTradeActions.js / useShipActions.js / useNavigationActions.js
 │   │   ├── useMissionActions.js / useQuestActions.js / useNPCActions.js
 │   │   ├── useDangerZone.js / useEncounterProbabilities.js / useJumpValidation.js

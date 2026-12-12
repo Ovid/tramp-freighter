@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
-import {
-  counterProposalFailureText,
-  previewStandingChange,
-} from '@features/danger/dangerDisplayUtils.js';
+import { previewStandingChange } from '@features/danger/dangerDisplayUtils.js';
+import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 
 describe('previewStandingChange', () => {
   it('shows the signed change that would actually happen', () => {

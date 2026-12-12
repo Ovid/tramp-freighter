@@ -512,6 +512,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `useEncounterOrchestration.js:7` → `@features/danger/transformOutcome` (in `docs/backlog.md:160`)
   - Portrait fan-in from the graph script
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** UI reads stars through `useStarData` (StationMenu, LocationDisplay, PostCreditsStation, DevAdminPanel) and NPC presence through new facade getters `getNPCsHere` and `getPostCreditsNPCs` (in NPCManager, which `notHereReason` now reuses). `features/portraits` moved to `src/components/portraits`. `transformOutcome.js` moved to `src/hooks/encounter-outcome-display.js`, taking `counterProposalFailureText` with it, so no hook imports a feature. Lint now blocks `@game/data/star-data` and `@game/game-npcs` in the UI and `@features/*` in hooks. The three `@game/data/npc-data` imports in the UI went to `docs/backlog.md`.
+- **Status date:** 2026-12-12 16:29 UTC
+- **Status commit:** 260e5655
 
 ### [F-18] Configuration is spread across a constants file that mixes every layer and literals held elsewhere
 - **Category:** 29 "Utility" dumping ground (also 22)

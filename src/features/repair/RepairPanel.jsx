@@ -7,17 +7,16 @@ import {
   SHIP_CONFIG,
   UI_CONFIG,
 } from '@game/constants';
-import { getNPCsAtSystem } from '@game/game-npcs';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import { getSystemCondition, getSystemName } from './repairUtils';
 
@@ -61,7 +60,7 @@ export function RepairPanel({ onClose }) {
     getCannibalizePlan,
     validateCannibalize,
     cannibalizeSystem,
-    getNarrativeFlags,
+    getNPCsHere,
     getBestServiceDiscount,
   } = useGameAction();
 
@@ -77,7 +76,7 @@ export function RepairPanel({ onClose }) {
   const condition = shipCondition;
 
   // Get NPCs at current location for free repair checks
-  const npcsAtSystem = getNPCsAtSystem(currentSystemId, getNarrativeFlags());
+  const npcsAtSystem = getNPCsHere();
 
   // Check for available free repairs from any NPC at this location
   const freeRepairOptions = npcsAtSystem

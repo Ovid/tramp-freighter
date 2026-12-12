@@ -2,8 +2,8 @@ import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/constants.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
 import styles from './StationPeople.module.css';
 

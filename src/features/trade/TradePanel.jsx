@@ -24,12 +24,12 @@ import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
 
+import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
+import { Portrait } from '@components/portraits/Portrait.jsx';
+import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { formatStackQtyAndPrice } from '@features/cargo/cargoUtils.js';
-import { GoodIcon } from '@features/portraits/GoodIcon.jsx';
-import { Portrait } from '@features/portraits/Portrait.jsx';
-import { getPortraitUrl } from '@features/portraits/portrait-url.js';
 
 import {
   calculateProfit,

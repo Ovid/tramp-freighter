@@ -1578,6 +1578,16 @@ export class GameCoordinator {
     return this.npcManager.takeTip(npcId);
   }
 
+  /** @type {NPCManager['getNPCsHere']} */
+  getNPCsHere() {
+    return this.npcManager.getNPCsHere();
+  }
+
+  /** @type {NPCManager['getPostCreditsNPCs']} */
+  getPostCreditsNPCs() {
+    return this.npcManager.getPostCreditsNPCs();
+  }
+
   // ========================================================================
   // NPC BENEFITS SYSTEM - DISCOUNT SYSTEM
   // ========================================================================

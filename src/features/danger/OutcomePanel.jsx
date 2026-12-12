@@ -4,13 +4,13 @@ import { EVENT_NAMES, FACTION_CONFIG } from '@game/constants.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
-import panelStyles from '@components/styles/panel.module.css';
-import portraitStyles from '@components/styles/portrait.module.css';
-import { Portrait } from '@features/portraits/Portrait.jsx';
+import { Portrait } from '@components/portraits/Portrait.jsx';
 import {
   getPiratePortraitUrl,
   getPortraitUrl,
-} from '@features/portraits/portrait-url.js';
+} from '@components/portraits/portrait-url.js';
+import panelStyles from '@components/styles/panel.module.css';
+import portraitStyles from '@components/styles/portrait.module.css';
 
 import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
 
@@ -26,7 +26,7 @@ import styles from './OutcomePanel.module.css';
  * Validates: Requirements 9.9, 12.6
  *
  * @param {Object} props
- * @param {import('./transformOutcome.js').DisplayOutcome} props.outcome - The encounter outcome object
+ * @param {import('@hooks/encounter-outcome-display.js').DisplayOutcome} props.outcome - The encounter outcome object
  * @param {Callback} props.onClose - Callback to close the panel
  * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
  * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as

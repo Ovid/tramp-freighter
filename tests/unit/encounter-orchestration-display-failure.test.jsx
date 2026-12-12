@@ -6,7 +6,7 @@ import { VIEW_MODES } from '@/view-modes.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-vi.mock('@features/danger/transformOutcome', () => ({
+vi.mock('@hooks/encounter-outcome-display', () => ({
   transformOutcomeForDisplay: () => {
     throw new Error('display broke');
   },
