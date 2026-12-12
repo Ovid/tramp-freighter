@@ -1,0 +1,1460 @@
+{
+  "ACHIEVEMENTS_CONFIG": {
+    "THRESHOLDS": {
+      "EXPLORATION_TIER_1": 5,
+      "EXPLORATION_TIER_2": 15,
+      "EXPLORATION_TIER_3": 30,
+      "EXPLORATION_TIER_4": 48,
+      "TRADING_TIER_1": 50000,
+      "TRADING_TIER_2": 250000,
+      "TRADING_TIER_3": 1000000,
+      "TRADING_TIER_4": 5000000,
+      "SOCIAL_TIER_1": 1,
+      "SOCIAL_TIER_2": 3,
+      "SOCIAL_TIER_3": 5,
+      "SOCIAL_TIER_4": 8,
+      "SURVIVAL_TIER_1": 10,
+      "SURVIVAL_TIER_2": 50,
+      "SURVIVAL_TIER_3": 150,
+      "SURVIVAL_TIER_4": 300,
+      "DANGER_TIER_1": 3,
+      "DANGER_TIER_2": 10,
+      "DANGER_TIER_3": 25,
+      "DANGER_TIER_4": 50,
+      "MORAL_TIER_1": 15,
+      "MORAL_TIER_2": 35,
+      "MORAL_TIER_3": 60,
+      "MORAL_TIER_4": 85
+    },
+    "KARMA_LABELS": [
+      {
+        "min": 75,
+        "label": "Saint"
+      },
+      {
+        "min": 50,
+        "label": "Virtuous"
+      },
+      {
+        "min": 25,
+        "label": "Decent"
+      },
+      {
+        "min": -24,
+        "label": "Neutral"
+      },
+      {
+        "min": -49,
+        "label": "Shady"
+      },
+      {
+        "min": -74,
+        "label": "Ruthless"
+      },
+      {
+        "min": -100,
+        "label": "Villain"
+      }
+    ],
+    "FACTION_LABELS": [
+      {
+        "min": 75,
+        "label": "Allied"
+      },
+      {
+        "min": 50,
+        "label": "Respected"
+      },
+      {
+        "min": 25,
+        "label": "Favorable"
+      },
+      {
+        "min": -24,
+        "label": "Neutral"
+      },
+      {
+        "min": -49,
+        "label": "Suspicious"
+      },
+      {
+        "min": -74,
+        "label": "Hostile"
+      },
+      {
+        "min": -100,
+        "label": "Enemy"
+      }
+    ],
+    "TOAST_DURATION": 4000
+  },
+  "ALPHA_CENTAURI_SYSTEM_ID": 1,
+  "ANIMATION_CONFIG": {
+    "ZOOM_DURATION": 1,
+    "MIN_TRAVEL_DURATION": 1,
+    "MAX_TRAVEL_DURATION": 3,
+    "MIN_DISTANCE": 0,
+    "MAX_DISTANCE": 20,
+    "SHIP_INDICATOR_SIZE": 8,
+    "SHIP_INDICATOR_COLOR": 16711680,
+    "SHIP_INDICATOR_GLOW_INTENSITY": 1.5,
+    "RETICLE_SIZE": 15,
+    "RETICLE_COLOR": 65535,
+    "RETICLE_SEGMENTS": 32,
+    "RETICLE_LINE_WIDTH": 2,
+    "SIDE_VIEW_DISTANCE_MULTIPLIER": 1.5,
+    "MIN_SIDE_VIEW_DISTANCE": 100,
+    "VECTOR_EPSILON": 0.0001,
+    "ENCOUNTER_REVEAL_PROGRESS": 0.75
+  },
+  "BASE_PRICES": {
+    "grain": 100,
+    "ore": 150,
+    "tritium": 500,
+    "parts": 300,
+    "medicine": 400,
+    "electronics": 350
+  },
+  "BLACK_MARKET_CONFIG": {
+    "FENCE_MIN_MULTIPLIER": 1.2,
+    "FENCE_MAX_MULTIPLIER": 2,
+    "FENCE_UNITS_PER_AUTHORITY_POINT": 5
+  },
+  "COLE_DEBT_CONFIG": {
+    "INTEREST_RATE": 0.03,
+    "INTEREST_RATE_LOW": 0.03,
+    "INTEREST_RATE_MEDIUM": 0.04,
+    "INTEREST_RATE_HIGH": 0.05,
+    "INTEREST_RATE_CRITICAL": 0.05,
+    "INTEREST_PERIOD_DAYS": 30,
+    "LIEN_RATE_LOW": 0.05,
+    "LIEN_RATE_MEDIUM": 0.1,
+    "LIEN_RATE_HIGH": 0.15,
+    "LIEN_RATE_CRITICAL": 0.2,
+    "HEAT_MIN": 0,
+    "HEAT_MAX": 100,
+    "HEAT_TIER_LOW_MAX": 20,
+    "HEAT_TIER_MEDIUM_MAX": 45,
+    "HEAT_TIER_HIGH_MAX": 70,
+    "HEAT_BORROW_BASE": 8,
+    "HEAT_BORROW_STEP": 5000,
+    "HEAT_BORROW_PER_STEP": 2,
+    "HEAT_MISSED_CHECKPOINT": 10,
+    "HEAT_CREDITS_PER_POINT": 2500,
+    "HEAT_NATURAL_DECAY": -1,
+    "HEAT_DECLINE_FAVOR": 5,
+    "HEAT_FAIL_MANDATORY": 15,
+    "CHECKPOINT_INTERVAL_LOW": 30,
+    "CHECKPOINT_INTERVAL_MEDIUM": 21,
+    "CHECKPOINT_INTERVAL_HIGH": 14,
+    "CHECKPOINT_INTERVAL_CRITICAL": 7,
+    "MIN_DRAW": 1000,
+    "DEFAULT_DRAW": 2000,
+    "NET_WORTH_DRAW_PERCENT": 0.08,
+    "DRAW_TIERS": [1000, 2500, 5000],
+    "BORROW_CHECKPOINT_ACCELERATION_DAYS": 7,
+    "PAYMENT_TIERS": [1000, 5000, 10000],
+    "COLE_NPC_ID": "cole_sol",
+    "REP_PER_CREDIT_DIVISOR": 5000,
+    "REP_MISSED_CHECKPOINT": -3,
+    "REP_WITHHOLDING_THRESHOLD": 5000,
+    "REP_FAVOR_FAIL": -5,
+    "REP_DECLINE_FAVOR": -2,
+    "REP_DEBT_CLEARED_BONUS": 15,
+    "STARTING_LIEN_RATE": 0.05,
+    "STARTING_HEAT": 0,
+    "STARTING_CHECKPOINT_DAY": 30,
+    "EARLY_REPAYMENT_FEE_RATE": 0.1,
+    "EARLY_REPAYMENT_WINDOW_DAYS": 20
+  },
+  "COMBAT_CONFIG": {
+    "DISPLAY_THRESHOLDS": {
+      "LOW_FUEL": 25,
+      "LOW_LIFE_SUPPORT": 30
+    },
+    "EVASIVE": {
+      "BASE_CHANCE": 0.7,
+      "SUCCESS_FUEL_COST": 15,
+      "SUCCESS_ENGINE_COST": 5,
+      "FAILURE_HULL_DAMAGE": 20
+    },
+    "RETURN_FIRE": {
+      "BASE_CHANCE": 0.45,
+      "SUCCESS_HULL_DAMAGE": 10,
+      "SUCCESS_OUTLAW_REP": 5,
+      "FAILURE_HULL_DAMAGE": 30,
+      "FAILURE_CREDITS_LOSS": 5000
+    },
+    "DUMP_CARGO": {
+      "CARGO_LOSS_PERCENT": 50,
+      "FUEL_COST": 10
+    },
+    "DISTRESS_CALL": {
+      "BASE_CHANCE": 0.3,
+      "SUCCESS_REP_GAIN": 5,
+      "FAILURE_HULL_DAMAGE": 25
+    },
+    "ENGINE_PENALTY_THRESHOLD": 50,
+    "ENGINE_PENALTY_VALUE": -0.1,
+    "MIN_DISPLAYED_MODIFIER": 0.001
+  },
+  "COMMODITY_TYPES": [
+    "grain",
+    "ore",
+    "tritium",
+    "parts",
+    "medicine",
+    "electronics"
+  ],
+  "CONDITION_TYPES": {
+    "FIRST_VISIT": "first_visit",
+    "FIRST_DOCK": "first_dock",
+    "DEBT_ABOVE": "debt_above",
+    "DEBT_BELOW": "debt_below",
+    "KARMA_ABOVE": "karma_above",
+    "KARMA_BELOW": "karma_below",
+    "FUEL_BELOW": "fuel_below",
+    "HULL_BELOW": "hull_below",
+    "DAYS_PAST": "days_past",
+    "HAS_VISITED": "has_visited",
+    "HAS_CARGO": "has_cargo",
+    "FLAG_SET": "flag_set",
+    "FLAG_NOT_SET": "flag_not_set",
+    "HAS_PASSENGER": "has_passenger",
+    "HAS_WEALTHY_PASSENGER": "has_wealthy_passenger",
+    "HAS_FAMILY_PASSENGER": "has_family_passenger",
+    "NPC_REP_ABOVE": "npc_rep_above",
+    "SYSTEMS_VISITED_COUNT": "systems_visited_count",
+    "HAS_UPGRADE": "has_upgrade",
+    "QUEST_STAGE": "quest_stage",
+    "DEBT_ZERO": "debt_zero",
+    "CREDITS_ABOVE": "credits_above",
+    "HULL_ABOVE": "hull_above",
+    "ENGINE_ABOVE": "engine_above",
+    "COLE_FAVOR_OFFERABLE": "cole_favor_offerable"
+  },
+  "CREDITS_CONFIG": {
+    "SCROLL_SPEED_PX_PER_SEC": 25,
+    "FADE_OUT_MS": 2000,
+    "FADE_HOLD_MS": 800,
+    "FADE_IN_MS": 2000
+  },
+  "DANGER_CONFIG": {
+    "RISK_LEVEL_THRESHOLDS": {
+      "HIGH": 0.3,
+      "MODERATE": 0.15,
+      "LOW": 0.05
+    },
+    "ZONES": {
+      "safe": {
+        "pirateChance": 0.05,
+        "inspectionChance": 0.1,
+        "systems": [0, 1, 4]
+      },
+      "contested": {
+        "pirateChance": 0.2,
+        "inspectionChance": 0.15,
+        "systems": [7, 13]
+      },
+      "dangerous": {
+        "pirateChance": 0.35,
+        "inspectionChance": 0.05,
+        "distanceThreshold": 15
+      }
+    },
+    "CARGO_VALUE_MODIFIERS": {
+      "LOW_VALUE_THRESHOLD": 15000,
+      "LOW_VALUE_MULTIPLIER": 1.2,
+      "HIGH_VALUE_THRESHOLD": 20000,
+      "HIGH_VALUE_MULTIPLIER": 1.5
+    },
+    "ILLEGAL_CARGO_PIRATE_MULTIPLIER": 1.3,
+    "ENGINE_CONDITION_MODIFIER": {
+      "POOR_CONDITION_THRESHOLD": 50,
+      "POOR_CONDITION_MULTIPLIER": 1.1
+    },
+    "CORE_SYSTEMS_INSPECTION_MULTIPLIER": 2,
+    "RESTRICTED_GOODS_INSPECTION_INCREASE": 0.1,
+    "FACTION_REPUTATION_SCALES": {
+      "OUTLAW_PIRATE_REDUCTION_SCALE": -0.3,
+      "AUTHORITY_INSPECTION_REDUCTION_SCALE": -0.4,
+      "AUTHORITY_PIRATE_REDUCTION_SCALE": -0.2
+    }
+  },
+  "DEFAULT_PREFERENCES": {
+    "jumpWarningsEnabled": true,
+    "autoRotationSpeed": null,
+    "restrictedExplained": false
+  },
+  "DISTRESS_CONFIG": {
+    "CHANCE": 0.1,
+    "SEVERITY_COLORS": {
+      "routine": "#00ff88",
+      "moderate": "#ffaa00",
+      "urgent": "#ff6b6b",
+      "critical": "#ff0000",
+      "unknown": "#ffffff"
+    },
+    "RESPOND": {
+      "DAYS_COST": 2,
+      "FUEL_COST": 15,
+      "LIFE_SUPPORT_COST": 5,
+      "CREDITS_REWARD": 1500,
+      "REP_REWARD": 10,
+      "KARMA_REWARD": 1
+    },
+    "IGNORE": {
+      "KARMA_PENALTY": -1
+    },
+    "LOOT": {
+      "DAYS_COST": 1,
+      "KARMA_PENALTY": -3,
+      "REP_PENALTY": -15,
+      "OUTLAW_REP_GAIN": 5,
+      "SALVAGE_PARTS_QTY": 2
+    }
+  },
+  "DOCKING_CONFIG": {
+    "FEES": {
+      "safe": 250,
+      "contested": 150,
+      "dangerous": 50
+    }
+  },
+  "ECONOMY_CONFIG": {
+    "CREDIT_ROUNDING_EPSILON": 0.000001,
+    "MAX_COORD_DISTANCE": 21,
+    "MAX_TECH_LEVEL": 10,
+    "MIN_TECH_LEVEL": 1,
+    "MARKET_CAPACITY": 200,
+    "DAILY_RECOVERY_FACTOR": 0.95,
+    "TEMPORAL_WAVE_PERIOD": 30,
+    "TEMPORAL_AMPLITUDE": 0.15,
+    "TEMPORAL_PHASE_OFFSET": 0.15,
+    "TECH_LEVEL_MIDPOINT": 5,
+    "TECH_MODIFIER_INTENSITY": 0.08,
+    "LOCAL_MODIFIER_MIN": 0.25,
+    "LOCAL_MODIFIER_MAX": 2,
+    "MARKET_CONDITION_PRUNE_THRESHOLD": 1,
+    "EVENT_PREMIUM": 1.5,
+    "EVENT_DURATION_DAYS": {
+      "mining_strike": [10, 18],
+      "medical_emergency": [8, 14],
+      "festival": [7, 12]
+    },
+    "TECH_BIASES": {
+      "grain": -0.6,
+      "ore": -0.8,
+      "tritium": -0.3,
+      "parts": 0.5,
+      "medicine": 0.7,
+      "electronics": 1
+    }
+  },
+  "ENDGAME_CONFIG": {
+    "VICTORY_CREDITS": 150000,
+    "TANAKA_SYSTEM": 4,
+    "TANAKA_UNLOCK_SYSTEMS_VISITED": 10,
+    "STAGE_1_REP": 10,
+    "STAGE_1_ENGINE": 80,
+    "STAGE_1_JUMPS": 3,
+    "STAGE_1_REWARD_CREDITS": 10000,
+    "STAGE_1_REWARD_REP": 15,
+    "STAGE_2_REP": 30,
+    "STAGE_2_EXOTIC_NEEDED": 5,
+    "STAGE_2_EXOTIC_DISTANCE": 15,
+    "STAGE_2_EXOTIC_CHANCE": 0.6,
+    "STAGE_2_EXOTIC_MISS_BONUS": 0.2,
+    "STAGE_2_REWARD_CREDITS": 30000,
+    "STAGE_2_REWARD_REP": 15,
+    "STAGE_3_REP": 50,
+    "STAGE_3_HULL": 70,
+    "STAGE_3_ENGINE": 80,
+    "STAGE_3_REWARD_CREDITS": 20000,
+    "STAGE_3_REWARD_REP": 20,
+    "PERSONAL_REQUEST_STAGE": 4,
+    "STAGE_4_REP": 70,
+    "STAGE_4_REWARD_REP": 20,
+    "STAGE_4_DELIVERY_SYSTEM": 13,
+    "STAGE_5_REP": 90,
+    "STAGE_5_HULL": 80,
+    "STAGE_5_ENGINE": 90,
+    "VICTORY_STAGE": 6,
+    "DELTA_PAVONIS_ID": 115,
+    "BARNARDS_ENGINEER_RUMOR_SYSTEMS": 5,
+    "BEYOND_LANES_RUMOR_SYSTEMS": 3,
+    "INFO_BROKER_TANAKA_CHANCE": 0.3
+  },
+  "EVENT_NAMES": {
+    "CREDITS_CHANGED": "creditsChanged",
+    "DEBT_CHANGED": "debtChanged",
+    "DEBT_CLEARED": "debtCleared",
+    "FINANCE_CHANGED": "financeChanged",
+    "FUEL_CHANGED": "fuelChanged",
+    "SHIP_CONDITION_CHANGED": "shipConditionChanged",
+    "SHIP_NAME_CHANGED": "shipNameChanged",
+    "CONDITION_WARNING": "conditionWarning",
+    "CARGO_CHANGED": "cargoChanged",
+    "CARGO_CAPACITY_CHANGED": "cargoCapacityChanged",
+    "FUEL_CAPACITY_CHANGED": "fuelCapacityChanged",
+    "HIDDEN_CARGO_CHANGED": "hiddenCargoChanged",
+    "LOCATION_CHANGED": "locationChanged",
+    "CURRENT_SYSTEM_CHANGED": "currentSystemChanged",
+    "DOCKED": "docked",
+    "UNDOCKED": "undocked",
+    "JUMP_COMPLETED": "jumpCompleted",
+    "TIME_CHANGED": "timeChanged",
+    "ACTIVE_EVENTS_CHANGED": "activeEventsChanged",
+    "PRICE_KNOWLEDGE_CHANGED": "priceKnowledgeChanged",
+    "UPGRADES_CHANGED": "upgradesChanged",
+    "QUIRKS_CHANGED": "quirksChanged",
+    "DIALOGUE_CHANGED": "dialogueChanged",
+    "NPCS_CHANGED": "npcsChanged",
+    "FACTION_REP_CHANGED": "factionRepChanged",
+    "KARMA_CHANGED": "karmaChanged",
+    "MISSIONS_CHANGED": "missionsChanged",
+    "PASSENGER_SATISFACTION_CHANGED": "passengerSatisfactionChanged",
+    "QUEST_CHANGED": "questChanged",
+    "EXOTIC_MATTER_COLLECTED": "exoticMatterCollected",
+    "EXOTIC_MATTER_ALREADY_SAMPLED": "exoticMatterAlreadySampled",
+    "EXOTIC_MATTER_NOT_FOUND": "exoticMatterNotFound",
+    "INTELLIGENCE_CHANGED": "intelligenceChanged",
+    "ENCOUNTER_TRIGGERED": "encounterTriggered",
+    "ENCOUNTER_CHANGED": "encounterChanged",
+    "NARRATIVE_EVENT_TRIGGERED": "narrativeEventTriggered",
+    "JUMP_ANIMATION_NEAR_END": "jumpAnimationNearEnd",
+    "PAVONIS_RUN_TRIGGERED": "pavonisRunTriggered",
+    "EPILOGUE_PREVIEW_TRIGGERED": "epiloguePreviewTriggered",
+    "ACHIEVEMENT_UNLOCKED": "achievementUnlocked",
+    "ACHIEVEMENTS_CHANGED": "achievementsChanged",
+    "PREFERENCES_CHANGED": "preferencesChanged",
+    "SAVE_FAILED": "saveFailed",
+    "SAVES_SUSPENDED": "savesSuspended",
+    "UNEXPECTED_ERROR": "unexpectedError"
+  },
+  "FACTION_CONFIG": {
+    "MIN": -100,
+    "MAX": 100,
+    "INITIAL": 0,
+    "FACTIONS": ["authorities", "traders", "outlaws", "civilians"],
+    "REPUTATION_THRESHOLDS": {
+      "VERY_HIGH": 75,
+      "HIGH": 50,
+      "MODERATE": 25,
+      "LOW": -25,
+      "VERY_LOW": -50,
+      "EXTREME_LOW": -75
+    }
+  },
+  "FAILURE_CONFIG": {
+    "LUCKY_DESCRIPTION": "Lucky ship. The fault clears itself before it does any damage.",
+    "DAMAGE_AMOUNTS": {
+      "TOTAL_CARGO_LOSS_PERCENT": 100
+    },
+    "HULL_BREACH": {
+      "CONDITION_THRESHOLD": 50,
+      "CHANCE": 0.1,
+      "HULL_DAMAGE": 5
+    },
+    "ENGINE_FAILURE": {
+      "CONDITION_THRESHOLD": 30,
+      "CHANCE": 0.15,
+      "EMERGENCY_RESTART": {
+        "CHANCE": 0.5,
+        "ENGINE_COST": 10
+      },
+      "CALL_FOR_HELP": {
+        "CREDITS_COST": 10000,
+        "DAYS_DELAY": 2
+      },
+      "JURY_RIG": {
+        "CHANCE": 0.75,
+        "ENGINE_COST": 5
+      }
+    },
+    "LIFE_SUPPORT": {
+      "CONDITION_THRESHOLD": 30,
+      "CHANCE": 0.05,
+      "EMERGENCY_COST": 5
+    }
+  },
+  "FUEL_PRICING_CONFIG": {
+    "CORE_SYSTEMS": {
+      "IDS": [0, 1],
+      "PRICE_PER_UNIT": 20
+    },
+    "INNER_SYSTEMS": {
+      "DISTANCE_THRESHOLD": 4.5,
+      "PRICE_PER_UNIT": 30
+    },
+    "MID_RANGE_SYSTEMS": {
+      "DISTANCE_THRESHOLD": 10,
+      "PRICE_PER_UNIT": 30
+    },
+    "OUTER_SYSTEMS": {
+      "PRICE_PER_UNIT": 50
+    }
+  },
+  "GAME_START_DATE": "2167-06-20",
+  "INSPECTION_CONFIG": {
+    "SECURITY_LEVEL_THRESHOLDS": {
+      "MAXIMUM": 2,
+      "HIGH": 1.5,
+      "STANDARD": 1,
+      "MINIMAL": 0.5
+    },
+    "COOPERATE": {
+      "RESTRICTED_FINE": 10000,
+      "HIDDEN_FINE": 20000,
+      "AUTHORITY_REP_GAIN": 5
+    },
+    "BRIBE": {
+      "COST": 5000,
+      "BASE_CHANCE": 0.6,
+      "FAILURE_ADDITIONAL_FINE": 15000,
+      "AUTHORITY_REP_PENALTY": -10
+    },
+    "FLEE": {
+      "AUTHORITY_REP_PENALTY": -15,
+      "FUEL_COST": 5,
+      "HULL_COST": 5
+    },
+    "HIDDEN_CARGO_DISCOVERY_CHANCE": 0.1,
+    "SECURITY_LEVEL_MULTIPLIERS": {
+      "core": 2,
+      "safe": 1.5,
+      "contested": 1,
+      "dangerous": 0.5
+    },
+    "REPUTATION_PENALTIES": {
+      "RESTRICTED_GOODS": -10,
+      "HIDDEN_CARGO": -20,
+      "SMUGGLING_OUTLAW_BONUS": 5
+    }
+  },
+  "INSPECTION_SEVERITY_CONFIG": {
+    "AUTHORITY_REP_THOROUGH": -25
+  },
+  "INTELLIGENCE_CONFIG": {
+    "PRICES": {
+      "RECENT_VISIT": 500,
+      "NEVER_VISITED": 1000,
+      "STALE_VISIT": 750,
+      "RUMOR": 250
+    },
+    "RECENT_THRESHOLD": 30,
+    "MARKET_HINT_CHANCE": 0.5,
+    "PRIORITY": {
+      "NEVER_VISITED": 0,
+      "STALE": 1,
+      "RECENT": 2,
+      "CURRENT": 3
+    },
+    "MAX_AGE": 100,
+    "STALENESS_THRESHOLDS": {
+      "RECENT": 10,
+      "STALE": 30
+    },
+    "RELIABILITY": {
+      "MANIPULATION_CHANCE": 0.1,
+      "MIN_MANIPULATION_MULTIPLIER": 0.7,
+      "MAX_MANIPULATION_MULTIPLIER": 0.85
+    },
+    "SOURCES": {
+      "ORBIT": "orbit",
+      "VISITED": "visited",
+      "INTELLIGENCE_BROKER": "intelligence_broker"
+    }
+  },
+  "KARMA_CONFIG": {
+    "MIN": -100,
+    "MAX": 100,
+    "INITIAL": 0,
+    "LUCKY_SHIP_KARMA_SCALE": 0.001,
+    "SUCCESS_RATE_SCALE": 0.0005,
+    "THRESHOLDS": {
+      "VERY_GOOD": 50,
+      "GOOD": 25,
+      "BAD": -25,
+      "VERY_BAD": -50
+    },
+    "DISPLAY_THRESHOLDS": {
+      "SAINT": 50,
+      "GOOD": 20,
+      "BAD": -20,
+      "VILLAIN": -50
+    }
+  },
+  "LABEL_CONFIG": {
+    "maxFontSize": 18,
+    "maxOpacity": 1,
+    "minOpacity": 0.15,
+    "nearDistance": 450,
+    "farDistance": 950,
+    "hideDistance": 60,
+    "anchorCenterY": -0.3,
+    "anchorCenterX": 0.5,
+    "lineHeight": 1.4,
+    "paddingX": 20,
+    "paddingY": 10,
+    "glowBlur": 10
+  },
+  "MISSION_CARGO_TYPES": {
+    "legal": ["registered_freight", "diplomatic_pouches", "scientific_samples"],
+    "illegal": ["unmarked_crates", "prohibited_tech", "black_market_goods"]
+  },
+  "MISSION_CONFIG": {
+    "MAX_ACTIVE": 3,
+    "BOARD_SIZE": 6,
+    "BOARD_REFRESH_DAYS": 1,
+    "DEADLINE_BUFFER_DAYS": 3,
+    "REWARD_MARKUP": 0.3,
+    "CARGO_RUN_BASE_FEE": 2500,
+    "CARGO_RUN_ILLEGAL_BASE_FEE": 4000,
+    "CARGO_RUN_LEGAL_QUANTITY": {
+      "MIN": 5,
+      "MAX": 15
+    },
+    "CARGO_RUN_ILLEGAL_QUANTITY": {
+      "MIN": 5,
+      "MAX": 10
+    },
+    "CARGO_RUN_ZONE_ILLEGAL_CHANCE": {
+      "safe": 0.15,
+      "contested": 0.5,
+      "dangerous": 0.75
+    },
+    "HOP_MULTIPLIERS": [1, 1.05, 1.35, 1.75],
+    "DANGER_MULTIPLIERS": {
+      "safe": 1,
+      "contested": 1.05,
+      "dangerous": 1.3
+    },
+    "MAX_MISSION_HOPS": 3,
+    "MIN_BOARD_SIZE": 1,
+    "SATURATION_WINDOW_DAYS": 30,
+    "SATURATION_PENALTY_PER_RUN": 0.25,
+    "SATURATION_FLOOR": 0.25,
+    "SATURATION_MAX_HISTORY": 50,
+    "BOARD_BAN_DAYS": 30,
+    "ABANDON_FEE_RATE": 0.1,
+    "PASSENGER_BASE_FEE": 1000,
+    "PASSENGER_PREMIUM": 1.25,
+    "PASSENGER_MARGIN_FLOOR": 50,
+    "FEASIBILITY_WARNING_THRESHOLD": 0.7,
+    "PASSENGER_BOARD_CHANCE": 0.3,
+    "ID_SUFFIX_RANGE": 10000,
+    "PRIORITY_MISSION": {
+      "TRADER_REP_THRESHOLD": 30,
+      "CIVILIAN_REP_THRESHOLD": 30,
+      "REWARD_MULTIPLIER": 1.2,
+      "BOARD_CHANCE": 0.3
+    }
+  },
+  "MS_PER_SECOND": 1000,
+  "NARRATIVE_EVENT_CONFIG": {
+    "JUMP_SALVAGE_BASE_CHANCE": 0.05,
+    "DANGER_PRIORITY_PIRATE": 100,
+    "DANGER_PRIORITY_INSPECTION": 80,
+    "DANGER_PRIORITY_MECHANICAL": 60,
+    "DANGER_PRIORITY_DISTRESS": 40,
+    "NARRATIVE_PRIORITY_COLE_FAVOR": 30,
+    "NARRATIVE_PRIORITY_CRITICAL": 25,
+    "NARRATIVE_PRIORITY_HIGH": 20,
+    "NARRATIVE_PRIORITY_DEFAULT": 10,
+    "NARRATIVE_PRIORITY_LOW": 5,
+    "RUMOR_MAX_HOPS": 3,
+    "NEWS_BROADCAST_LENGTH": 3,
+    "CHEAP_FUEL_FILL_TO": 30,
+    "CHEAP_FUEL_PRICE_MULTIPLIER": 0.5
+  },
+  "NAVIGATION_CONFIG": {
+    "LY_PER_UNIT": 0.07160269715186067,
+    "DAYS_PER_LY": 0.5,
+    "MIN_JUMP_DAYS": 1,
+    "WORMHOLE_FUEL_BASE_COST": 10,
+    "WORMHOLE_FUEL_DISTANCE_MULTIPLIER": 2,
+    "FUEL_WARNING_REMAINING": 20
+  },
+  "NEGOTIATION_CONFIG": {
+    "COUNTER_PROPOSAL": {
+      "BASE_CHANCE": 0.6,
+      "SUCCESS_CARGO_PERCENT": 10
+    },
+    "MEDICINE_CLAIM": {
+      "SYMPATHY_CHANCE": 0.4,
+      "LIE_STRENGTH_INCREASE": 0.2
+    },
+    "INTEL_OFFER": {
+      "BASE_SUCCESS_RATE": 0.8,
+      "SUSPICIOUS_STRENGTH_INCREASE": 0.15,
+      "SUCCESS_REP_PENALTY": -10,
+      "OUTLAW_REP_GAIN": 3
+    }
+  },
+  "NEW_GAME_DEFAULTS": {
+    "STARTING_CREDITS": 5000,
+    "STARTING_DEBT": 100000,
+    "STARTING_CARGO_CAPACITY": 50,
+    "STARTING_GRAIN_QUANTITY": 20,
+    "STARTING_SHIP_NAME": "Serendipity"
+  },
+  "NOTIFICATION_CONFIG": {
+    "FADE_DURATION": 300,
+    "DEFAULT_ERROR_DURATION": 3000,
+    "DEFAULT_SUCCESS_DURATION": 2000,
+    "RUMOR_ALERT_DURATION": 3000,
+    "ARRIVAL_GIFT_DURATION": 8000
+  },
+  "NPC_BENEFITS_CONFIG": {
+    "TIP_COOLDOWN_DAYS": 7,
+    "FAVOR_COOLDOWN_DAYS": 30,
+    "EMERGENCY_LOAN_AMOUNT": 5000,
+    "LOAN_REPAYMENT_DEADLINE": 30,
+    "LOAN_REMINDER_DAYS": 5,
+    "LOAN_DEFAULT_TIER_PENALTY": 1,
+    "LOAN_DEFAULT_HOSTILE_MULTIPLIER": 20,
+    "LOAN_ACCEPTANCE_REP_BONUS": 5,
+    "CARGO_STORAGE_LIMIT": 10,
+    "TIER_DISCOUNTS": {
+      "hostile": 0,
+      "cold": 0,
+      "neutral": 0,
+      "warm": 0.05,
+      "friendly": 0.1,
+      "trusted": 0.15,
+      "family": 0.2
+    },
+    "FREE_REPAIR_LIMITS": {
+      "trusted": 10,
+      "family": 25
+    }
+  },
+  "NPC_INITIAL_REPUTATION": {
+    "HOSTILE": -20,
+    "NEUTRAL": 0,
+    "FRIENDLY": 10
+  },
+  "NPC_PERSONALITY_VALUES": {
+    "TRUST_VERY_LOW": 0.1,
+    "TRUST_LOW": 0.3,
+    "TRUST_HIGH": 0.7,
+    "GREED_NONE": 0,
+    "GREED_LOW": 0.2,
+    "GREED_VERY_HIGH": 0.9,
+    "LOYALTY_LOW": 0.3,
+    "LOYALTY_HIGH": 0.8,
+    "LOYALTY_VERY_HIGH": 0.9,
+    "MORALITY_LOW": 0.2,
+    "MORALITY_MODERATE": 0.6,
+    "MORALITY_VERY_HIGH": 0.9
+  },
+  "NPC_VALIDATION": {
+    "REQUIRED_FIELDS": [
+      "id",
+      "name",
+      "role",
+      "system",
+      "station",
+      "personality",
+      "speechStyle",
+      "description",
+      "initialRep",
+      "tips",
+      "discountService",
+      "tierBenefits"
+    ],
+    "REQUIRED_PERSONALITY_TRAITS": ["trust", "greed", "loyalty", "morality"],
+    "REQUIRED_SPEECH_PROPERTIES": ["greeting", "vocabulary", "quirk"],
+    "REQUIRED_TIER_BENEFITS": ["warm", "friendly", "trusted", "family"]
+  },
+  "OKONKWO_GIFT_CONFIG": {
+    "EXTRA_ODDS": {
+      "friendly": [],
+      "trusted": [
+        {
+          "qty": 2,
+          "chance": 0.25
+        }
+      ],
+      "family": [
+        {
+          "qty": 3,
+          "chance": 0.25
+        },
+        {
+          "qty": 2,
+          "chance": 0.25
+        }
+      ]
+    },
+    "LINES": {
+      "GAVE": [
+        "They call it hoarding. I call it mercy. Carry it to someone who needs it, and keep it out of the inspectors’ sight.",
+        "Take this. The sick do not ask which zone they were born in.",
+        "A little medicine for the road. Go with God, and go carefully."
+      ],
+      "GAVE_EXTRA": [
+        "More than usual today. The Lord provides, and so, it seems, do the donors.",
+        "Take what we can spare. Someone out there needs it more than our shelves do."
+      ],
+      "NO_ROOM": [
+        "I had medicine for you, but your hold is full. Next time, make a little room for mercy.",
+        "No space? Then the supplies stay here, where they will do good all the same."
+      ]
+    }
+  },
+  "PASSENGER_CONFIG": {
+    "INITIAL_SATISFACTION": 50,
+    "WEALTHY_TIP_FARE_SHARE": 0.5,
+    "WEALTHY_TIP_MAX_CHANCE": 0.5,
+    "TYPES": {
+      "refugee": {
+        "urgency": "high",
+        "cargoSpace": 1,
+        "dialogue": [
+          "Please, I need to get away from here.",
+          "Thank you for helping me."
+        ],
+        "satisfactionWeights": {
+          "speed": 0.8,
+          "comfort": 0.2
+        }
+      },
+      "business": {
+        "urgency": "medium",
+        "cargoSpace": 2,
+        "dialogue": ["Time is money.", "I expect professional service."],
+        "satisfactionWeights": {
+          "speed": 0.6,
+          "comfort": 0.4
+        }
+      },
+      "wealthy": {
+        "urgency": "low",
+        "cargoSpace": 3,
+        "dialogue": [
+          "I trust the accommodations are adequate?",
+          "Money is no object."
+        ],
+        "satisfactionWeights": {
+          "speed": 0.3,
+          "comfort": 0.7
+        }
+      },
+      "scientist": {
+        "urgency": "medium",
+        "cargoSpace": 2,
+        "dialogue": [
+          "Fascinating ship you have.",
+          "I'm studying stellar phenomena."
+        ],
+        "satisfactionWeights": {
+          "speed": 0.5,
+          "comfort": 0.3,
+          "safety": 0.2
+        }
+      },
+      "family": {
+        "urgency": "low",
+        "cargoSpace": 3,
+        "dialogue": ["Are we there yet?", "The children are excited."],
+        "satisfactionWeights": {
+          "speed": 0.4,
+          "comfort": 0.4,
+          "safety": 0.2
+        }
+      }
+    },
+    "SATISFACTION_THRESHOLDS": {
+      "VERY_SATISFIED": 80,
+      "SATISFIED": 60,
+      "NEUTRAL": 40,
+      "DISSATISFIED": 20
+    },
+    "PAYMENT_MULTIPLIERS": {
+      "VERY_SATISFIED": 1.3,
+      "SATISFIED": 1.15,
+      "NEUTRAL": 1,
+      "DISSATISFIED": 0.7,
+      "VERY_DISSATISFIED": 0.5,
+      "ON_TIME_BONUS": 0.1
+    },
+    "SATISFACTION_IMPACTS": {
+      "DELAY": 20,
+      "COMBAT": 30,
+      "LOW_LIFE_SUPPORT": 10,
+      "LIFE_SUPPORT_THRESHOLD": 50
+    },
+    "FIRST_NAMES": [
+      "Ava",
+      "Ben",
+      "Clara",
+      "Dmitri",
+      "Elena",
+      "Felix",
+      "Grace",
+      "Hassan",
+      "Iris",
+      "Jun",
+      "Kira",
+      "Leo",
+      "Maya",
+      "Niko",
+      "Petra",
+      "Quinn",
+      "Rosa",
+      "Soren",
+      "Tara",
+      "Uri"
+    ],
+    "LAST_NAMES": [
+      "Chen",
+      "Okafor",
+      "Singh",
+      "Petrov",
+      "Tanaka",
+      "Garcia",
+      "Bauer",
+      "Kim",
+      "Ali",
+      "Larsson",
+      "Costa",
+      "Nguyen",
+      "Frost",
+      "Amir",
+      "Volkov",
+      "Reyes",
+      "Osei",
+      "Dubois",
+      "Holm",
+      "Sharma"
+    ]
+  },
+  "PIRATE_CREDIT_DEMAND_CONFIG": {
+    "MIN_CREDIT_DEMAND": 1500,
+    "MAX_CREDIT_DEMAND": 2500,
+    "CARGO_DEMAND_PERCENT": 20,
+    "COUNTER_PROPOSAL_DISCOUNT": 0.5,
+    "KIDNAP_WEIGHTS": {
+      "wealthy": 0.8,
+      "business": 0.6,
+      "scientist": 0.5,
+      "family": 0.3,
+      "refugee": 0.15
+    },
+    "NO_PAYMENT_SHIP_DAMAGE": {
+      "MIN_PERCENT": 15,
+      "MAX_PERCENT": 25
+    },
+    "KIDNAP_FACTION_PENALTY": {
+      "civilians": -8
+    },
+    "KIDNAP_KARMA_PENALTY": -2
+  },
+  "PIRATE_PHASE_CHOICES": {
+    "initial": ["fight", "negotiate", "surrender", "flee"],
+    "combat": ["evasive", "return_fire", "dump_cargo", "distress_call", "flee"],
+    "negotiation": [
+      "counter_proposal",
+      "medicine_claim",
+      "intel_offer",
+      "accept_demand",
+      "flee"
+    ]
+  },
+  "REPAIR_CONFIG": {
+    "SYSTEMS": ["hull", "engine", "lifeSupport"],
+    "COST_PER_PERCENT": 50,
+    "CRITICAL_SYSTEM_THRESHOLD": 20,
+    "EMERGENCY_PATCH_TARGET": 21,
+    "EMERGENCY_PATCH_DAYS_PENALTY": 3,
+    "CANNIBALIZE_WASTE_MULTIPLIER": 1.5,
+    "CANNIBALIZE_DONOR_MIN": 21
+  },
+  "REPUTATION_BOUNDS": {
+    "MIN": -100,
+    "MAX": 100,
+    "HOSTILE_MAX": -50,
+    "COLD_MIN": -49,
+    "COLD_MAX": -10,
+    "NEUTRAL_MIN": -9,
+    "NEUTRAL_MID": 4,
+    "NEUTRAL_HIGH": 7,
+    "NEUTRAL_MAX": 9,
+    "WARM_MIN": 10,
+    "WARM_MAX": 29,
+    "FRIENDLY_MIN": 30,
+    "FRIENDLY_MAX": 59,
+    "TRUSTED_MIN": 60,
+    "TRUSTED_MAX": 89,
+    "FAMILY_MIN": 90
+  },
+  "REPUTATION_TIERS": {
+    "hostile": {
+      "min": -100,
+      "max": -50,
+      "name": "Hostile"
+    },
+    "cold": {
+      "min": -49,
+      "max": -10,
+      "name": "Cold"
+    },
+    "neutral": {
+      "min": -9,
+      "max": 9,
+      "name": "Neutral"
+    },
+    "warm": {
+      "min": 10,
+      "max": 29,
+      "name": "Warm"
+    },
+    "friendly": {
+      "min": 30,
+      "max": 59,
+      "name": "Friendly"
+    },
+    "trusted": {
+      "min": 60,
+      "max": 89,
+      "name": "Trusted"
+    },
+    "family": {
+      "min": 90,
+      "max": 100,
+      "name": "Family"
+    }
+  },
+  "REPUTATION_TIER_PRESETS": {
+    "hostile": -75,
+    "cold": -29,
+    "neutral": 0,
+    "warm": 20,
+    "friendly": 45,
+    "trusted": 75,
+    "family": 95
+  },
+  "RESTRICTED_GOODS_CONFIG": {
+    "ZONE_RESTRICTIONS": {
+      "safe": ["electronics"],
+      "contested": ["medicine"],
+      "dangerous": ["tritium"]
+    },
+    "RESTRICTED_TOOLTIP": "Regulated in this zone. Risk of fines and confiscation during customs inspections. Fences here pay more if outlaws know you, and the authorities notice.",
+    "CORE_SYSTEM_RESTRICTED": ["parts"]
+  },
+  "RETICLE_TEXTURE_CONFIG": {
+    "size": 256,
+    "radius": 80,
+    "lineWidth": 3,
+    "innerRingRatio": 0.7,
+    "bracketSize": 20,
+    "bracketGap": 10,
+    "crosshairLength": 15,
+    "crosshairGap": 5
+  },
+  "SAVE_FORMAT_VERSION": "6.0.0",
+  "SAVE_KEY": "trampFreighterSave",
+  "SAVE_V6_CREDIT_MULTIPLIER": 10,
+  "SEEDED_RANDOM_CONFIG": {
+    "HASH_SHIFT": 5,
+    "LCG_MULTIPLIER": 9301,
+    "LCG_INCREMENT": 49297,
+    "LCG_MODULUS": 233280
+  },
+  "SHIP_CONFIG": {
+    "DEFAULT_NAME": "Serendipity",
+    "MAX_NAME_LENGTH": 50,
+    "NAME_SUGGESTIONS": [
+      "Serendipity",
+      "Lucky Break",
+      "Second Chance",
+      "Wanderer",
+      "Free Spirit",
+      "Horizon's Edge",
+      "Stardust Runner",
+      "Cosmic Drifter"
+    ],
+    "FUEL_CAPACITY": 100,
+    "DEGRADATION": {
+      "HULL_PER_JUMP": 2,
+      "ENGINE_PER_JUMP": 1,
+      "LIFE_SUPPORT_PER_DAY": 0.5
+    },
+    "CONDITION_BOUNDS": {
+      "MIN": 0,
+      "MAX": 100
+    },
+    "CONDITION_WARNING_THRESHOLDS": {
+      "HULL": 50,
+      "ENGINE": 30,
+      "LIFE_SUPPORT": 30
+    },
+    "UI_CONDITION_DISPLAY_THRESHOLDS": {
+      "EXCELLENT": 75,
+      "FAIR": 50,
+      "POOR": 25
+    },
+    "ENGINE_CONDITION_PENALTIES": {
+      "THRESHOLD": 60,
+      "FUEL_PENALTY_MULTIPLIER": 1.2,
+      "TIME_PENALTY_DAYS": 1
+    },
+    "QUIRK_ASSIGNMENT": {
+      "PROBABILITY_THRESHOLD": 0.5,
+      "MIN_COUNT": 2,
+      "MAX_COUNT": 3
+    },
+    "QUIRKS": {
+      "sticky_seal": {
+        "name": "Sticky Cargo Seal",
+        "description": "The main cargo hatch sticks. Every. Single. Time.",
+        "effects": {
+          "hiddenCargoDiscovery": 0.7,
+          "dumpCargoFuel": 5
+        },
+        "flavor": "You've learned to kick it in just the right spot."
+      },
+      "hot_thruster": {
+        "name": "Hot Thruster",
+        "description": "Port thruster runs hot. Burns extra fuel but responsive.",
+        "effects": {
+          "fuelConsumption": 1.05,
+          "evasiveChance": 0.1
+        },
+        "flavor": "The engineers say it's 'within tolerances.' Barely."
+      },
+      "sensitive_sensors": {
+        "name": "Sensitive Sensors",
+        "description": "Sensor array picks up everything. Wreckage, distress beacons, the lot.",
+        "effects": {
+          "distressChance": 0.05,
+          "salvageChance": 1.5
+        },
+        "flavor": "You've learned to tell the difference. Mostly."
+      },
+      "cramped_quarters": {
+        "name": "Cramped Quarters",
+        "description": "Living space is... cozy. Very cozy.",
+        "effects": {
+          "lifeSupportDrain": 0.9
+        },
+        "flavor": "At least you don't have to share."
+      },
+      "lucky_ship": {
+        "name": "Lucky Ship",
+        "description": "This ship has a history of beating the odds.",
+        "effects": {
+          "luckyNegate": 0.05
+        },
+        "flavor": "Knock on hull plating."
+      },
+      "fuel_sipper": {
+        "name": "Fuel Sipper",
+        "description": "Efficient drive core. Previous owner was meticulous.",
+        "effects": {
+          "fuelConsumption": 0.85
+        },
+        "flavor": "One of the few things that actually works better than spec."
+      },
+      "leaky_seals": {
+        "name": "Leaky Seals",
+        "description": "Hull seals aren't quite right. Slow degradation.",
+        "effects": {
+          "hullDegradation": 1.5,
+          "combatHullDamage": 1.1
+        },
+        "flavor": "You can hear the whistle when you're in the cargo bay."
+      },
+      "smooth_talker": {
+        "name": "Smooth Talker's Ride",
+        "description": "Previous owner had a reputation. It rubs off.",
+        "effects": {
+          "npcRepGain": 1.05
+        },
+        "flavor": "People remember this ship. Usually fondly."
+      }
+    },
+    "UPGRADES": {
+      "extended_tank": {
+        "name": "Extended Fuel Tank",
+        "cost": 30000,
+        "description": "Auxiliary tank for longer hauls between refuels.",
+        "effects": {
+          "fuelCapacity": 50,
+          "combatHullDamage": 1.1
+        },
+        "tradeoff": "Larger tank is more vulnerable to weapons fire."
+      },
+      "reinforced_hull": {
+        "name": "Reinforced Hull Plating",
+        "cost": 50000,
+        "description": "Extra plating against wear and weapons fire.",
+        "effects": {
+          "hullDegradation": 0.5,
+          "cargoCapacity": -5,
+          "combatHullDamage": 0.75
+        },
+        "tradeoff": "Extra plating takes up cargo space."
+      },
+      "efficient_drive": {
+        "name": "Efficient Drive System",
+        "cost": 40000,
+        "description": "Tuned drive core that burns less fuel per jump.",
+        "effects": {
+          "fuelConsumption": 0.8,
+          "evasiveChance": -0.1
+        },
+        "tradeoff": "Optimized for efficiency, not speed."
+      },
+      "expanded_hold": {
+        "name": "Expanded Cargo Hold",
+        "cost": 60000,
+        "description": "More room in the hold for cargo.",
+        "effects": {
+          "cargoCapacity": 25,
+          "evasiveChance": -0.1
+        },
+        "tradeoff": "Heavier ship is less maneuverable."
+      },
+      "smuggler_panels": {
+        "name": "Smuggler's Panels",
+        "cost": 45000,
+        "description": "Hidden compartment that inspectors may miss.",
+        "effects": {
+          "hiddenCargoCapacity": 10
+        },
+        "tradeoff": "If discovered, reputation loss with authorities."
+      },
+      "advanced_sensors": {
+        "name": "Advanced Sensor Array",
+        "cost": 35000,
+        "description": "Long-range array. You see trouble coming, and markets moving next door.",
+        "effects": {
+          "eventVisibility": true,
+          "pirateEncounterChance": 0.8
+        },
+        "tradeoff": "None"
+      },
+      "medical_bay": {
+        "name": "Medical Bay",
+        "cost": 25000,
+        "description": "Slower life support degradation.",
+        "effects": {
+          "lifeSupportDrain": 0.7,
+          "cargoCapacity": -5
+        },
+        "tradeoff": "Takes up cargo space."
+      }
+    },
+    "QUEST_UPGRADES": {
+      "range_extender": {
+        "name": "Range Extender",
+        "description": "One-way jump to Delta Pavonis, beyond the wormhole network.",
+        "effects": {},
+        "tradeoff": "Single use. There is no coming back."
+      }
+    }
+  },
+  "SOL_SYSTEM_ID": 0,
+  "SPECTRAL_COLORS": {
+    "O": 10203391,
+    "B": 11190271,
+    "A": 13293567,
+    "F": 16316415,
+    "G": 16774378,
+    "K": 16765601,
+    "M": 16764015,
+    "L": 16739179,
+    "T": 13391189,
+    "D": 16777215
+  },
+  "STARMAP_CONFIG": {
+    "CLICK_DRAG_THRESHOLD_PX": 5,
+    "CLICK_DRAG_THRESHOLD_TOUCH_PX": 10,
+    "MIN_PICK_RADIUS_PX": 12,
+    "MIN_PICK_RADIUS_TOUCH_PX": 22,
+    "LABEL_HEIGHT_PX": 28,
+    "LABEL_DECLUTTER_INSET_PX": 6,
+    "RETICLE_SIZE_PX": 96,
+    "CURRENT_SYSTEM_SIZE_PX": 115,
+    "MAX_FRAME_DT_SEC": 0.1
+  },
+  "STAR_KINDS": {
+    "O": "main-sequence star",
+    "B": "main-sequence star",
+    "A": "main-sequence star",
+    "F": "main-sequence star",
+    "G": "main-sequence star",
+    "K": "main-sequence star",
+    "M": "red dwarf",
+    "D": "white dwarf",
+    "L": "brown dwarf",
+    "T": "brown dwarf",
+    "Y": "brown dwarf"
+  },
+  "STAR_TEXTURE_CONFIG": {
+    "size": 64,
+    "glowStops": [
+      [0, "rgba(255, 255, 255, 1.0)"],
+      [0.2, "rgba(204, 204, 204, 1.0)"],
+      [0.4, "rgba(102, 102, 102, 1.0)"],
+      [0.7, "rgba(26, 26, 26, 1.0)"],
+      [1, "rgba(0, 0, 0, 1.0)"]
+    ]
+  },
+  "STAR_VISUALS_BY_CLASS": {
+    "O": {
+      "color": "#9bb0ff",
+      "radius": 3
+    },
+    "B": {
+      "color": "#aabfff",
+      "radius": 2.2
+    },
+    "A": {
+      "color": "#cad7ff",
+      "radius": 1.8
+    },
+    "F": {
+      "color": "#f8f7ff",
+      "radius": 1.4
+    },
+    "G": {
+      "color": "#fff4e8",
+      "radius": 1
+    },
+    "K": {
+      "color": "#ffd2a1",
+      "radius": 0.8
+    },
+    "M": {
+      "color": "#ff4500",
+      "radius": 0.5
+    },
+    "D": {
+      "color": "#e0f0ff",
+      "radius": 0.35
+    },
+    "L": {
+      "color": "#9e2626",
+      "radius": 0.3
+    },
+    "T": {
+      "color": "#9e2626",
+      "radius": 0.3
+    },
+    "Y": {
+      "color": "#9e2626",
+      "radius": 0.3
+    }
+  },
+  "STAR_VISUALS_FALLBACK": {
+    "color": "#ffffff",
+    "radius": 1
+  },
+  "TANAKA_SUPPLY_CONFIG": {
+    "QUANTITY": 5,
+    "REP_GAIN": 3,
+    "COOLDOWN_DAYS": 7,
+    "GOODS": ["electronics", "medicine"]
+  },
+  "THREAT_ESCALATION": {
+    "weak": "moderate",
+    "moderate": "strong",
+    "strong": "dangerous",
+    "dangerous": "dangerous"
+  },
+  "THREAT_ESCALATION_DEFAULT": "moderate",
+  "THREAT_LEVEL_CONFIG": {
+    "CARGO_VALUE_DANGEROUS": 20000,
+    "CARGO_VALUE_STRONG": 15000,
+    "CARGO_VALUE_WEAK": 4000,
+    "HULL_CRITICAL": 30
+  },
+  "THREAT_STRENGTH": {
+    "weak": -0.1,
+    "moderate": 0,
+    "strong": 0.1,
+    "dangerous": 0.2
+  },
+  "TRADE_CONFIG": {
+    "QUICK_BUY_QUANTITY": 10
+  },
+  "UI_CONFIG": {
+    "REPAIR_AMOUNTS": [10, 25, 50, "full"],
+    "ANIMATION_POLL_INTERVAL": 100,
+    "MARK_DIRTY_DEBOUNCE_MS": 500,
+    "UNEXPECTED_ERROR_NOTICE_COOLDOWN_MS": 10000,
+    "MOBILE_BREAKPOINT_PX": 600
+  },
+  "VECTOR3_COMPONENTS": 3,
+  "VISUAL_CONFIG": {
+    "starSize": 30,
+    "pulseAmplitude": 0.15,
+    "pulseSpeed": 2,
+    "selectionRingPulseSpeed": 3,
+    "selectionColor": 16776960,
+    "currentSystemColor": 65416,
+    "sectorBoundaryColor": 65416,
+    "defaultStarColor": 16777215,
+    "sceneBackground": 0,
+    "ambientLightColor": 4210752,
+    "directionalLightColor": 16777215,
+    "selectionRingScaleAmplitude": 0.08,
+    "selectionRingBaseOpacity": 0.75,
+    "selectionRingOpacityAmplitude": 0.25,
+    "selectionRingOpacityFrequency": 1.5,
+    "selectionRingRotationSpeed": 0.2,
+    "currentSystemScaleAmplitude": 0.1,
+    "currentSystemScaleFrequency": 0.8,
+    "currentSystemBaseOpacity": 0.7,
+    "currentSystemOpacityAmplitude": 0.3,
+    "currentSystemRotationSpeed": 0.15,
+    "connectionColors": {
+      "default": 52479,
+      "sufficient": 65280,
+      "warning": 16776960,
+      "insufficient": 16711680
+    },
+    "connectionOpacity": {
+      "default": 0.6,
+      "active": 0.8
+    },
+    "fogDensity": 0.0003,
+    "ambientLightIntensity": 1.5,
+    "directionalLightIntensity": 0.8,
+    "dampingFactor": 0.05,
+    "zoomSpeed": 1.5,
+    "autoRotationDefaultSpeed": 3,
+    "autoRotationMaxSpeed": 12,
+    "autoRotationStep": 0.5,
+    "keyboardRotationStep": 5,
+    "keyboardPolarMargin": 0.1,
+    "initialCameraDistance": 700,
+    "cameraFov": 60,
+    "cameraNear": 1,
+    "cameraFar": 10000,
+    "zoomStepRatio": 0.1,
+    "zoomMinStep": 10,
+    "sectorBoundaryRadius": 300,
+    "sectorBoundarySegments": 32,
+    "starfieldCount": 1200,
+    "starfieldMinRadius": 700,
+    "starfieldMaxRadius": 1400,
+    "starfieldPointSize": 4,
+    "starfieldMinBrightness": 0.6,
+    "starfieldBrightnessRange": 0.4,
+    "starfieldSpectralWeights": {
+      "O": 0.02,
+      "B": 0.08,
+      "A": 0.15,
+      "F": 0.2,
+      "G": 0.25,
+      "K": 0.2,
+      "M": 0.1
+    }
+  }
+}
