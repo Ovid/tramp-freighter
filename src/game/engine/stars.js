@@ -42,6 +42,22 @@ let sharedReticleTexture = null;
 let sharedReticleMaterial = null;
 
 /**
+ * Dispose and forget the shared star and reticle resources. The caches
+ * outlive the star map, so its unmount calls this; otherwise the next map
+ * would be handed the textures and materials that unmount disposed.
+ */
+export function resetStarCaches() {
+  sharedStarTexture?.dispose();
+  sharedStarTexture = null;
+  for (const material of starMaterials.values()) material.dispose();
+  starMaterials.clear();
+  sharedReticleTexture?.dispose();
+  sharedReticleTexture = null;
+  sharedReticleMaterial?.dispose();
+  sharedReticleMaterial = null;
+}
+
+/**
  * Create a realistic star texture with radial glow.
  * @returns {THREE.CanvasTexture} The star texture
  */

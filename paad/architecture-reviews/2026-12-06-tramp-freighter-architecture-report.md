@@ -480,6 +480,10 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
   - `src/game/engine/stars.js:34-42, 156-157, 340-356`
   - `src/features/navigation/StarMapCanvas.jsx:241-252`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** `wormhole-graph.js` now exports `createWormholeGraph(starData, wormholeData)`, which builds its graph lazily. The module's free functions use a default graph of the game's map, for the information broker, economic events and narrative events, which are not handed one. `NavigationSystem` builds a graph from the data it is given: the `=== WORMHOLE_DATA` branches, the linear-scan fallbacks and the unused `wormholeData` field are gone, and `getRouteIndicator` routes on the injected map. `mission-route-indicator.test.js` lost its module mock and now runs on `TEST_WORMHOLE_DATA` (its route expectations unchanged; two mock-call assertions dropped, with the developer's approval). `stars.js` exports `resetStarCaches()`, which disposes and clears the star and reticle caches; StarMapCanvas's unmount calls it, so a map mounted after Return to Title builds new textures and materials. Production builds the game map's path table twice (the default graph and `main.jsx`'s NavigationSystem); unmeasured.
+- **Status date:** 2026-12-12 11:04 UTC
+- **Status commit:** pending
 
 ### [F-16] The post-credits flag is copied into React useState, and its rule is written twice
 - **Category:** 13 Inconsistent boundaries

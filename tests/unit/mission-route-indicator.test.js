@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { TEST_STAR_DATA } from '../test-data.js';
+import { describe, it, expect } from 'vitest';
+import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
 
 /**
@@ -10,30 +10,17 @@ import { NavigationSystem } from '../../src/game/game-navigation.js';
  * without revealing intermediate waypoint names.
  */
 
-// Mock the wormhole graph to control route results independently of production data
-vi.mock('../../src/game/utils/wormhole-graph.js', () => ({
-  getShortestPath: vi.fn(),
-}));
-
-import { getShortestPath } from '../../src/game/utils/wormhole-graph.js';
 import { formatRouteIndicator } from '../../src/features/missions/missionRouteUtils.js';
 
-const navigationSystem = new NavigationSystem(TEST_STAR_DATA, []);
+const navigationSystem = new NavigationSystem(
+  TEST_STAR_DATA,
+  TEST_WORMHOLE_DATA
+);
 
 describe('Mission Route Indicator', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   describe('NavigationSystem.getRouteIndicator', () => {
     it('returns hops and travel days for a direct 1-hop route', () => {
       // Sol (0) -> Alpha Centauri A (1): 1 hop, ~4.4 LY, jump time = 3 days
-      getShortestPath.mockReturnValue({
-        hops: 1,
-        path: [0, 1],
-        systemNames: ['Sol', 'Alpha Centauri A'],
-      });
-
       const result = navigationSystem.getRouteIndicator(0, 1);
 
       expect(result).toEqual({ hops: 1, totalDays: 3 });
@@ -44,12 +31,6 @@ describe('Mission Route Indicator', () => {
       // Hop 1: Sol -> Alpha Centauri A = 3 days
       // Hop 2: Alpha Centauri A -> Epsilon Eridani = 7 days
       // Total = 10 days
-      getShortestPath.mockReturnValue({
-        hops: 2,
-        path: [0, 1, 13],
-        systemNames: ['Sol', 'Alpha Centauri A', 'Epsilon Eridani'],
-      });
-
       const result = navigationSystem.getRouteIndicator(0, 13);
 
       expect(result).toEqual({ hops: 2, totalDays: 10 });
@@ -60,20 +41,12 @@ describe('Mission Route Indicator', () => {
       // Hop 1: Sol -> Barnard's Star = 3 days
       // Hop 2: Barnard's Star -> Wolf 359 = 6 days
       // Total = 9 days
-      getShortestPath.mockReturnValue({
-        hops: 2,
-        path: [0, 4, 5],
-        systemNames: ['Sol', "Barnard's Star", 'Wolf 359'],
-      });
-
       const result = navigationSystem.getRouteIndicator(0, 5);
 
       expect(result).toEqual({ hops: 2, totalDays: 9 });
     });
 
     it('returns null when no route exists', () => {
-      getShortestPath.mockReturnValue(null);
-
       const result = navigationSystem.getRouteIndicator(0, 999);
 
       expect(result).toBeNull();
@@ -82,21 +55,14 @@ describe('Mission Route Indicator', () => {
     it('returns null for same-system route', () => {
       const result = navigationSystem.getRouteIndicator(0, 0);
 
-      // Should short-circuit before calling getShortestPath
-      expect(getShortestPath).not.toHaveBeenCalled();
       expect(result).toBeNull();
     });
 
-    it('calls getShortestPath with the correct system IDs', () => {
-      getShortestPath.mockReturnValue({
-        hops: 1,
-        path: [7, 0],
-        systemNames: ['Sirius A', 'Sol'],
-      });
-
-      navigationSystem.getRouteIndicator(7, 0);
-
-      expect(getShortestPath).toHaveBeenCalledWith(7, 0);
+    it('routes in either direction', () => {
+      expect(navigationSystem.getRouteIndicator(7, 0)).toEqual(
+        navigationSystem.getRouteIndicator(0, 7)
+      );
+      expect(navigationSystem.getRouteIndicator(7, 0)?.hops).toBe(1);
     });
   });
 

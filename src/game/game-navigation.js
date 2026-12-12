@@ -1,13 +1,9 @@
 import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
-import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import {
   calculateBaseJumpTime,
   calculateDistanceBetween,
 } from './utils/navigation-formulas.js';
-import {
-  getConnectedSystems as getCachedConnectedSystems,
-  getShortestPath,
-} from './utils/wormhole-graph.js';
+import { createWormholeGraph } from './utils/wormhole-graph.js';
 
 /**
  * NavigationSystem - Handles distance calculations and jump mechanics
@@ -24,7 +20,7 @@ export class NavigationSystem {
    */
   constructor(starData, wormholeData) {
     this.starData = starData;
-    this.wormholeData = wormholeData;
+    this.graph = createWormholeGraph(starData, wormholeData);
   }
 
   // ========================================================================
@@ -241,15 +237,7 @@ export class NavigationSystem {
    * @returns {boolean} True if systems are connected
    */
   areSystemsConnected(systemId1, systemId2) {
-    // Delegate to cache when using production data for O(1) lookup
-    if (this.wormholeData === WORMHOLE_DATA) {
-      return getCachedConnectedSystems(systemId1).includes(systemId2);
-    }
-    return this.wormholeData.some(
-      (connection) =>
-        (connection[0] === systemId1 && connection[1] === systemId2) ||
-        (connection[0] === systemId2 && connection[1] === systemId1)
-    );
+    return this.graph.getConnectedSystems(systemId1).includes(systemId2);
   }
 
   /**
@@ -259,19 +247,7 @@ export class NavigationSystem {
    * @returns {number[]} Array of connected system IDs
    */
   getConnectedSystems(systemId) {
-    // Delegate to cache when using production data for O(1) lookup
-    if (this.wormholeData === WORMHOLE_DATA) {
-      return getCachedConnectedSystems(systemId);
-    }
-    const connected = [];
-    for (const connection of this.wormholeData) {
-      if (connection[0] === systemId) {
-        connected.push(connection[1]);
-      } else if (connection[1] === systemId) {
-        connected.push(connection[0]);
-      }
-    }
-    return connected;
+    return this.graph.getConnectedSystems(systemId);
   }
 
   // ========================================================================
@@ -407,7 +383,7 @@ export class NavigationSystem {
   getRouteIndicator(fromSystemId, toSystemId) {
     if (fromSystemId === toSystemId) return null;
 
-    const route = getShortestPath(fromSystemId, toSystemId);
+    const route = this.graph.getShortestPath(fromSystemId, toSystemId);
     if (!route || route.hops === 0) return null;
 
     let totalDays = 0;
