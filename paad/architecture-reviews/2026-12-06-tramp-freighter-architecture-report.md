@@ -605,7 +605,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** The coordinator's class doc now says managers receive capabilities objects, not `this`. `capabilities.js` no longer describes itself as a migration. `game-dialogue.js` calls its parameter `game`. `developer_docs/bridge-pattern.md` was deleted: it used a `useGameState` hook, a `gameStateManager` provider prop and a `game-state-manager` import, none of which exist, and DEVELOPMENT.md's Bridge Pattern section is the current, accurate copy. DEVELOPMENT.md now also documents `useGameEvents` and the getter event lists added by F-12. The CLAUDE.md item had already resolved itself (every manager, `EventSystemManager` included, is now built with an object), and the save-version item was settled in pushback. After the rename, jscpd matches the dialogue context's quest accessors with `useQuestActions` (under the threshold); they were already identical delegations under different names.
 - **Status date:** 2026-12-12 11:31 UTC
-- **Status commit:** pending
+- **Status commit:** 28b7a9b0
 
 ### [F-24] Inconsistent error-handling and logging conventions at the edges
 - **Category:** 34 Inconsistent error/logging conventions (also 20, 28)
