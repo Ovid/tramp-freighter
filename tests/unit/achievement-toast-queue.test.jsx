@@ -117,9 +117,7 @@ describe('AchievementToast queue', () => {
     // Advance past toast 1 fully (fade + remove + deferred showNext)
     act(() => {
       vi.advanceTimersByTime(
-        ACHIEVEMENT_TOAST_DURATION +
-          NOTIFICATION_CONFIG.FADE_DURATION +
-          1
+        ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION + 1
       );
     });
 
@@ -130,9 +128,7 @@ describe('AchievementToast queue', () => {
     // Advance past toast 2
     act(() => {
       vi.advanceTimersByTime(
-        ACHIEVEMENT_TOAST_DURATION +
-          NOTIFICATION_CONFIG.FADE_DURATION +
-          1
+        ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION + 1
       );
     });
 
@@ -143,9 +139,7 @@ describe('AchievementToast queue', () => {
     // Advance past toast 3
     act(() => {
       vi.advanceTimersByTime(
-        ACHIEVEMENT_TOAST_DURATION +
-          NOTIFICATION_CONFIG.FADE_DURATION +
-          1
+        ACHIEVEMENT_TOAST_DURATION + NOTIFICATION_CONFIG.FADE_DURATION + 1
       );
     });
 
