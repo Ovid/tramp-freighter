@@ -418,6 +418,7 @@ Size: 200 source files in `src/`: 133 `.js`, 65 `.jsx` and 2 `.ts`. About 676 te
 - **Status:** Fixed
 - **Status reason:** `clearSave` was deleted with F-2. This fix deleted the other listed facade methods, plus `checkMechanicalFailure` and `checkEvents` from the backlog. It also deleted the manager methods that were left with only test callers: `getKnownPrices` and `hasVisitedSystem` on the trading manager, `isSystemVisited` on navigation, and `getActiveQuests` on quests. That removes the confusing `hasVisitedSystem`/`isSystemVisited` pair. It also deleted `clearWormholeConnections`, since `createWormholeLines` already clears the list, and `validateAllNPCs`, whose doc said it ran at startup but never did. Tests now check every NPC with `validateNPCDefinition` directly. Finally it deleted `useShipActions.updateShipName`, since `App.jsx` names the ship through the coordinator. Tests that used a deleted facade method as a price oracle now call the trading manager. The save-load safety net now checks that every quest is at stage 0 instead of checking for an empty active list, which the developer approved. `getSalePrice` and `checkConditionWarnings` stay on their managers, which use them. `DEVELOPMENT.md`'s one-shot-read example now uses `getCurrentSystemPrices`.
 - **Status date:** 2026-12-12 06:55 UTC
+- **Status commit:** 39290552
 
 ### [F-12] Hand-kept lists that must mirror other code
 - **Category:** 9 Shotgun surgery
