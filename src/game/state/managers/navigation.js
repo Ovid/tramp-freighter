@@ -11,6 +11,20 @@ import { ceilCredits } from '@game/utils/credits.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Events that change what previewJump reads: location, fuel, ship condition,
+ * quirks, upgrades (fuel consumption) and the open encounter. A new read
+ * there needs its event here, or a shown preview goes stale.
+ */
+export const PREVIEW_JUMP_EVENTS = Object.freeze([
+  EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.FUEL_CHANGED,
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
+  EVENT_NAMES.QUIRKS_CHANGED,
+  EVENT_NAMES.UPGRADES_CHANGED,
+  EVENT_NAMES.ENCOUNTER_CHANGED,
+]);
+
+/**
  * @param {import('@game/state/game-state').DangerZone} zone
  * @param {number} discount - 0..1
  * @returns {number} Whole credits, rounded up
@@ -36,7 +50,7 @@ export class NavigationManager extends BaseManager {
   /**
    * Validate a jump from the current system against live ship state. The
    * jump itself validates through this, so a preview shows exactly what
-   * the jump will charge.
+   * the jump will charge. Callers re-read it on PREVIEW_JUMP_EVENTS.
    *
    * @param {number} targetSystemId - Destination system ID
    * @returns {{valid: boolean, reason: string|null, code: string|null,

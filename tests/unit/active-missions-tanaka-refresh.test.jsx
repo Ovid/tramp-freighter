@@ -4,6 +4,17 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
 import { createRealGame } from '../test-utils.js';
 import { ENDGAME_CONFIG } from '@game/constants.js';
+import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
+import { useGame } from '../../src/context/GameContext.jsx';
+import { useGameEvents } from '../../src/hooks/useGameEvent.js';
+
+// Re-renders on the list alone. ActiveMissions also subscribes to some of
+// these events directly, which would hide an event missing from the list.
+function TanakaListProbe() {
+  const game = useGame();
+  useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
+  return <p>{game.getTanakaMissionDisplay()?.progress}</p>;
+}
 
 // The Tanaka hint names a ship, debt, credit or trust requirement, but the
 // HUD only re-rendered on job, time, cargo and quest events. With a Repair
@@ -34,7 +45,7 @@ describe('ActiveMissions Tanaka hint refresh', () => {
     game.state.player.credits = ENDGAME_CONFIG.VICTORY_CREDITS;
     game.state.ship.hull = ENDGAME_CONFIG.STAGE_5_HULL;
     game.state.ship.engine = ENDGAME_CONFIG.STAGE_5_ENGINE;
-    unmet(game.state);
+    unmet(game.state, quest);
     return game;
   }
 
@@ -49,6 +60,16 @@ describe('ActiveMissions Tanaka hint refresh', () => {
           g.state.ship.lifeSupport
         ),
     ],
+    [
+      'hull repaired',
+      (s) => (s.ship.hull = ENDGAME_CONFIG.STAGE_5_HULL - 1),
+      (g) =>
+        g.updateShipCondition(
+          ENDGAME_CONFIG.STAGE_5_HULL,
+          g.state.ship.engine,
+          g.state.ship.lifeSupport
+        ),
+    ],
     ['debt paid', (s) => (s.player.debt = 1), (g) => g.updateDebt(0)],
     [
       'credits earned',
@@ -60,17 +81,23 @@ describe('ActiveMissions Tanaka hint refresh', () => {
       (s) => (s.npcs.tanaka_barnards.rep = ENDGAME_CONFIG.STAGE_5_REP - 1),
       (g) => g.setNpcRep('tanaka_barnards', ENDGAME_CONFIG.STAGE_5_REP),
     ],
+    [
+      'personal request delivered',
+      (_s, quest) => (quest.data.messageDelivered = 0),
+      (g) => g.updateQuestData('tanaka', 'messageDelivered', 1),
+    ],
   ])('updates when the %s', (_label, unmet, meet) => {
     const game = blockedGame(unmet);
     render(
       <GameProvider game={game}>
         <ActiveMissions />
+        <TanakaListProbe />
       </GameProvider>
     );
-    expect(screen.queryByText(/^Return to Tanaka/)).toBeNull();
+    expect(screen.queryAllByText(/^Return to Tanaka/)).toHaveLength(0);
 
     act(() => meet(game));
 
-    expect(screen.getByText(/^Return to Tanaka/)).toBeTruthy();
+    expect(screen.getAllByText(/^Return to Tanaka/)).toHaveLength(2);
   });
 });

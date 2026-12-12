@@ -68,7 +68,8 @@ describe('Mission deadline feasibility (production data)', () => {
       const reachable = getReachableSystems(
         origin.id,
         WORMHOLE_DATA,
-        MISSION_CONFIG.MAX_MISSION_HOPS
+        MISSION_CONFIG.MAX_MISSION_HOPS,
+        STAR_DATA
       );
 
       for (const dest of reachable) {
@@ -98,7 +99,8 @@ describe('Mission deadline feasibility (production data)', () => {
       const reachable = getReachableSystems(
         origin.id,
         WORMHOLE_DATA,
-        MISSION_CONFIG.MAX_MISSION_HOPS
+        MISSION_CONFIG.MAX_MISSION_HOPS,
+        STAR_DATA
       );
 
       for (const dest of reachable) {

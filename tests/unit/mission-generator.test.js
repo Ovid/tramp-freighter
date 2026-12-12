@@ -69,7 +69,12 @@ describe('Mission Generator', () => {
 
   describe('getReachableSystems', () => {
     it('should return direct neighbors at hop 1', () => {
-      const result = getReachableSystems(0, TEST_WORMHOLE_DATA, 1);
+      const result = getReachableSystems(
+        0,
+        TEST_WORMHOLE_DATA,
+        1,
+        TEST_STAR_DATA
+      );
       const ids = result.map((r) => r.systemId);
       expect(ids).toEqual(expect.arrayContaining([1, 4, 7]));
       expect(ids).toHaveLength(3);
@@ -77,14 +82,24 @@ describe('Mission Generator', () => {
     });
 
     it('should return systems up to 2 hops away', () => {
-      const result = getReachableSystems(0, TEST_WORMHOLE_DATA, 2);
+      const result = getReachableSystems(
+        0,
+        TEST_WORMHOLE_DATA,
+        2,
+        TEST_STAR_DATA
+      );
       const ids = result.map((r) => r.systemId);
       expect(ids).toEqual(expect.arrayContaining([1, 4, 7, 5, 13]));
       expect(ids).toHaveLength(5);
     });
 
     it('should include hop count for each system', () => {
-      const result = getReachableSystems(0, TEST_WORMHOLE_DATA, 2);
+      const result = getReachableSystems(
+        0,
+        TEST_WORMHOLE_DATA,
+        2,
+        TEST_STAR_DATA
+      );
       const byId = Object.fromEntries(
         result.map((r) => [r.systemId, r.hopCount])
       );
@@ -96,7 +111,12 @@ describe('Mission Generator', () => {
     });
 
     it('should not include the origin system', () => {
-      const result = getReachableSystems(0, TEST_WORMHOLE_DATA, 3);
+      const result = getReachableSystems(
+        0,
+        TEST_WORMHOLE_DATA,
+        3,
+        TEST_STAR_DATA
+      );
       const ids = result.map((r) => r.systemId);
       expect(ids).not.toContain(0);
     });
@@ -115,25 +135,40 @@ describe('Mission Generator', () => {
     });
 
     it('should find multi-hop destinations from dead-end systems', () => {
-      const result = getReachableSystems(7, TEST_WORMHOLE_DATA, 3);
+      const result = getReachableSystems(
+        7,
+        TEST_WORMHOLE_DATA,
+        3,
+        TEST_STAR_DATA
+      );
       const ids = result.map((r) => r.systemId);
       expect(ids).toEqual(expect.arrayContaining([0, 1, 4, 5, 13]));
     });
 
     it('returns empty for isolated system', () => {
       const isolated = [[0, 1]];
-      const result = getReachableSystems(5, isolated, 3);
+      const result = getReachableSystems(5, isolated, 3, TEST_STAR_DATA);
       expect(result).toHaveLength(0);
     });
 
     it('returns reachable systems within max hops (coverage data)', () => {
-      const result = getReachableSystems(0, coverageWormholeData, 2);
+      const result = getReachableSystems(
+        0,
+        coverageWormholeData,
+        2,
+        coverageStarData
+      );
       expect(result.length).toBeGreaterThan(0);
       expect(result.every((r) => r.hopCount <= 2)).toBe(true);
     });
 
     it('includes hop count for each system (coverage data)', () => {
-      const result = getReachableSystems(0, coverageWormholeData, 3);
+      const result = getReachableSystems(
+        0,
+        coverageWormholeData,
+        3,
+        coverageStarData
+      );
       for (const r of result) {
         expect(r).toHaveProperty('systemId');
         expect(r).toHaveProperty('hopCount');
@@ -294,7 +329,8 @@ describe('Mission Generator', () => {
       const reachable = getReachableSystems(
         0,
         TEST_WORMHOLE_DATA,
-        MISSION_CONFIG.MAX_MISSION_HOPS
+        MISSION_CONFIG.MAX_MISSION_HOPS,
+        TEST_STAR_DATA
       );
       const reachableIds = reachable.map((r) => r.systemId);
       expect(reachableIds).toContain(mission.requirements.destination);

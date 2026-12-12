@@ -28,7 +28,7 @@ import {
   resolveAutoRotationSpeed,
   rotationAngle,
 } from '@game/engine/starmap-math';
-import { updateLabels } from '@game/engine/stars';
+import { resetStarCaches, updateLabels } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useReducedMotion } from '@hooks/useMediaQuery';
@@ -254,6 +254,9 @@ export const StarMapCanvas = forwardRef(
             }
           });
         }
+        // The traverse disposed the shared star resources; drop them so the
+        // next star map builds its own
+        resetStarCaches();
 
         // Clear scene reference
         sceneRef.current = null;

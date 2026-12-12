@@ -62,6 +62,55 @@ export function useGameEvent(eventName) {
 }
 
 /**
+ * Re-renders the caller whenever any of the events fires, for a component
+ * that reads a facade getter during render. Pass the event list that sits
+ * beside the getter, so the two are kept in step in one place.
+ *
+ * @param {readonly string[]} eventNames - Events the getter's reads depend on
+ */
+export function useGameEvents(eventNames) {
+  const game = useGame();
+  // Keyed by the names, not the array, so a list rebuilt each render does
+  // not resubscribe
+  const key = eventNames.join('|');
+  const store = useMemo(
+    () => createVersionStore(game, key.split('|')),
+    [game, key]
+  );
+  useSyncExternalStore(store.subscribe, store.getSnapshot);
+}
+
+/**
+ * A counter that moves on each of the events.
+ *
+ * @param {GameCoordinator} game
+ * @param {string[]} eventNames
+ * @returns {{subscribe: function(function(): void): function(): void, getSnapshot: function(): number}}
+ */
+function createVersionStore(game, eventNames) {
+  let version = 0;
+
+  return {
+    getSnapshot: () => version,
+    subscribe(onStoreChange) {
+      const listener = () => {
+        version++;
+        onStoreChange();
+      };
+      for (const eventName of eventNames) game.subscribe(eventName, listener);
+      // An event emitted between render and subscription is gone and the
+      // counter cannot tell, so render once more to read the getter afresh
+      listener();
+      return () => {
+        for (const eventName of eventNames) {
+          game.unsubscribe(eventName, listener);
+        }
+      };
+    },
+  };
+}
+
+/**
  * One event's value as an external store for useSyncExternalStore.
  *
  * The value starts as a copy of state. Events replace it with their payload.

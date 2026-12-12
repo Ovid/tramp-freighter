@@ -2,11 +2,12 @@ import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES, MISSION_CONFIG } from '@game/constants.js';
+import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ConfirmModal } from '@components/Modal';
@@ -44,13 +45,8 @@ export function ActiveMissions() {
   const game = useGame();
   const starData = useStarData();
 
-  // The Tanaka hint reads quest stage plus the ship, debt, credit and trust
-  // requirements of the next stage, so any of those changing must re-render.
-  useGameEvent(EVENT_NAMES.QUEST_CHANGED);
-  useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  useGameEvent(EVENT_NAMES.DEBT_CHANGED);
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
+  useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
   const tanakaMission = game.getTanakaMissionDisplay();
 
   if (!missions?.active?.length && !tanakaMission) return null;

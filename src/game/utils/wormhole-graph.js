@@ -14,15 +14,13 @@ import {
  * @property {Map<number, import('@game/state/game-state').StarSystem>} starByIdMap
  */
 
-// Lazy-initialized cache — built once on first access, never recomputed
-/** @type {WormholeGraph|null} */
-let graph = null;
-
 /**
- * Build a Map<systemId, Set<systemId>> from the static wormhole pair array.
+ * Build a Map<systemId, Set<systemId>> from the wormhole pair array.
  * Each pair is bidirectional.
+ *
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
  */
-function buildAdjacencyMap() {
+function buildAdjacencyMap(wormholeData) {
   /** @type {Map<number, Set<number>>} */
   const map = new Map();
   /** @param {number} id */
@@ -35,7 +33,7 @@ function buildAdjacencyMap() {
     return set;
   };
 
-  for (const [a, b] of WORMHOLE_DATA) {
+  for (const [a, b] of wormholeData) {
     neighbours(a).add(b);
     neighbours(b).add(a);
   }
@@ -44,12 +42,14 @@ function buildAdjacencyMap() {
 }
 
 /**
- * Build a Map<systemId, string> for fast name lookups from STAR_DATA.
+ * Build a Map<systemId, string> for fast name lookups.
+ *
+ * @param {import('@game/state/game-state').StarSystem[]} starData
  */
-function buildStarNameMap() {
+function buildStarNameMap(starData) {
   /** @type {Map<number, string>} */
   const map = new Map();
-  for (const star of STAR_DATA) {
+  for (const star of starData) {
     map.set(star.id, star.name);
   }
   return map;
@@ -121,10 +121,10 @@ function buildShortestPaths(adjMap) {
  * Calculate total travel days along a path of system IDs.
  * Falls back to MIN_JUMP_DAYS per hop if star coordinate data is missing.
  *
+ * @param {WormholeGraph['starByIdMap']} starByIdMap
  * @param {number[]} path
  */
-function calculatePathTravelDays(path) {
-  const { starByIdMap } = getGraph();
+function calculatePathTravelDays(starByIdMap, path) {
   let totalDays = 0;
   for (let i = 0; i < path.length - 1; i++) {
     const from = starByIdMap.get(path[i]);
@@ -139,97 +139,175 @@ function calculatePathTravelDays(path) {
 }
 
 /**
- * The graph, built on first API access.
+ * Lookups over one star map's wormholes. The graph is built on first use,
+ * so a map that is never queried costs nothing.
  *
- * @returns {WormholeGraph}
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
  */
-function getGraph() {
-  if (graph === null) {
-    const adjacencyMap = buildAdjacencyMap();
-    graph = {
-      adjacencyMap,
-      shortestPaths: buildShortestPaths(adjacencyMap),
-      starNameMap: buildStarNameMap(),
-      starByIdMap: new Map(STAR_DATA.map((s) => [s.id, s])),
-    };
+function createWormholeGraph(starData, wormholeData) {
+  /** @type {WormholeGraph|null} */
+  let graph = null;
+
+  /** @returns {WormholeGraph} */
+  function getGraph() {
+    if (graph === null) {
+      const adjacencyMap = buildAdjacencyMap(wormholeData);
+      graph = {
+        adjacencyMap,
+        shortestPaths: buildShortestPaths(adjacencyMap),
+        starNameMap: buildStarNameMap(starData),
+        starByIdMap: new Map(starData.map((s) => [s.id, s])),
+      };
+    }
+    return graph;
+  }
+
+  /**
+   * Get all systems directly connected to a given system via wormholes.
+   *
+   * @param {number} systemId - System ID to look up
+   * @returns {number[]} Array of connected system IDs
+   */
+  function getConnectedSystems(systemId) {
+    const { adjacencyMap } = getGraph();
+    const neighbors = adjacencyMap.get(systemId);
+    return neighbors ? Array.from(neighbors) : [];
+  }
+
+  /**
+   * Get the shortest path between two systems.
+   *
+   * @param {number} fromId - Origin system ID
+   * @param {number} toId - Destination system ID
+   * @returns {{ hops: number, path: number[], systemNames: string[] } | null}
+   *   null if no path exists between the systems
+   */
+  function getShortestPath(fromId, toId) {
+    const { starNameMap, shortestPaths } = getGraph();
+
+    // Same system — zero-hop path
+    if (fromId === toId) {
+      const name = starNameMap.get(fromId) || `System ${fromId}`;
+      return { hops: 0, path: [fromId], systemNames: [name] };
+    }
+
+    const key = `${fromId}-${toId}`;
+    const cached = shortestPaths.get(key);
+    if (!cached) return null;
+
+    const systemNames = cached.path.map(
+      (id) => starNameMap.get(id) || `System ${id}`
+    );
+
+    return { hops: cached.hops, path: [...cached.path], systemNames };
+  }
+
+  /**
+   * Get all systems reachable from a given system within maxHops jumps.
+   * Uses the pre-computed shortest paths rather than re-running BFS.
+   *
+   * @param {number} systemId - Origin system ID
+   * @param {number} maxHops - Maximum number of jumps
+   * @returns {{ systemId: number, hopCount: number, travelDays: number }[]}
+   *   Array sorted by hopCount ascending, then systemId ascending
+   */
+  function getReachableSystems(systemId, maxHops) {
+    const { adjacencyMap, shortestPaths } = getGraph();
+
+    if (maxHops <= 0) return [];
+    if (!adjacencyMap.has(systemId)) return [];
+
+    /** @type {{ systemId: number, hopCount: number, travelDays: number }[]} */
+    const result = [];
+
+    // Scan all pre-computed paths from this source
+    const prefix = `${systemId}-`;
+    for (const [key, value] of shortestPaths) {
+      // Keys are "fromId-toId" — only consider paths from our source
+      if (!key.startsWith(prefix)) continue;
+      if (value.hops <= maxHops) {
+        const destId = value.path[value.path.length - 1];
+        const travelDays = calculatePathTravelDays(
+          getGraph().starByIdMap,
+          value.path
+        );
+        result.push({ systemId: destId, hopCount: value.hops, travelDays });
+      }
+    }
+
+    // Sort by hopCount ascending, then systemId ascending for stability
+    result.sort((a, b) => a.hopCount - b.hopCount || a.systemId - b.systemId);
+
+    return result;
+  }
+
+  return { getConnectedSystems, getShortestPath, getReachableSystems };
+}
+
+/** @typedef {ReturnType<typeof createWormholeGraph>} WormholeGraphApi */
+
+// One graph per star map, so every caller of the same map shares one
+// all-pairs path table. Keyed by array identity: the maps are never mutated.
+/** @type {WeakMap<object, WeakMap<object, WormholeGraphApi>>} */
+let graphCache = new WeakMap();
+
+/**
+ * The graph over these stars and wormholes, built once per pair of arrays.
+ *
+ * @param {import('@game/state/game-state').StarSystem[]} starData
+ * @param {import('@game/state/game-state').Wormhole[]} wormholeData
+ * @returns {WormholeGraphApi}
+ */
+export function getWormholeGraph(starData, wormholeData) {
+  let byStars = graphCache.get(wormholeData);
+  if (!byStars) {
+    byStars = new WeakMap();
+    graphCache.set(wormholeData, byStars);
+  }
+  let graph = byStars.get(starData);
+  if (!graph) {
+    graph = createWormholeGraph(starData, wormholeData);
+    byStars.set(starData, graph);
   }
   return graph;
 }
 
+// The game's own map, for code that is not handed one
+function getDefaultGraph() {
+  return getWormholeGraph(STAR_DATA, WORMHOLE_DATA);
+}
+
 /**
- * Get all systems directly connected to a given system via wormholes.
+ * Systems one wormhole from `systemId` on the game's map.
  *
- * @param {number} systemId - System ID to look up
- * @returns {number[]} Array of connected system IDs
+ * @param {number} systemId
+ * @returns {number[]}
  */
 export function getConnectedSystems(systemId) {
-  const { adjacencyMap } = getGraph();
-  const neighbors = adjacencyMap.get(systemId);
-  return neighbors ? Array.from(neighbors) : [];
+  return getDefaultGraph().getConnectedSystems(systemId);
 }
 
 /**
- * Get the shortest path between two systems.
+ * Shortest path on the game's map; see createWormholeGraph.
  *
- * @param {number} fromId - Origin system ID
- * @param {number} toId - Destination system ID
+ * @param {number} fromId
+ * @param {number} toId
  * @returns {{ hops: number, path: number[], systemNames: string[] } | null}
- *   null if no path exists between the systems
  */
 export function getShortestPath(fromId, toId) {
-  const { starNameMap, shortestPaths } = getGraph();
-
-  // Same system — zero-hop path
-  if (fromId === toId) {
-    const name = starNameMap.get(fromId) || `System ${fromId}`;
-    return { hops: 0, path: [fromId], systemNames: [name] };
-  }
-
-  const key = `${fromId}-${toId}`;
-  const cached = shortestPaths.get(key);
-  if (!cached) return null;
-
-  const systemNames = cached.path.map(
-    (id) => starNameMap.get(id) || `System ${id}`
-  );
-
-  return { hops: cached.hops, path: [...cached.path], systemNames };
+  return getDefaultGraph().getShortestPath(fromId, toId);
 }
 
 /**
- * Get all systems reachable from a given system within maxHops jumps.
- * Uses the pre-computed shortest paths rather than re-running BFS.
+ * Systems within `maxHops` on the game's map; see createWormholeGraph.
  *
- * @param {number} systemId - Origin system ID
- * @param {number} maxHops - Maximum number of jumps
+ * @param {number} systemId
+ * @param {number} maxHops
  * @returns {{ systemId: number, hopCount: number, travelDays: number }[]}
- *   Array sorted by hopCount ascending, then systemId ascending
  */
 export function getReachableSystems(systemId, maxHops) {
-  const { adjacencyMap, shortestPaths } = getGraph();
-
-  if (maxHops <= 0) return [];
-  if (!adjacencyMap.has(systemId)) return [];
-
-  /** @type {{ systemId: number, hopCount: number, travelDays: number }[]} */
-  const result = [];
-
-  // Scan all pre-computed paths from this source
-  const prefix = `${systemId}-`;
-  for (const [key, value] of shortestPaths) {
-    // Keys are "fromId-toId" — only consider paths from our source
-    if (!key.startsWith(prefix)) continue;
-    if (value.hops <= maxHops) {
-      const destId = value.path[value.path.length - 1];
-      const travelDays = calculatePathTravelDays(value.path);
-      result.push({ systemId: destId, hopCount: value.hops, travelDays });
-    }
-  }
-
-  // Sort by hopCount ascending, then systemId ascending for stability
-  result.sort((a, b) => a.hopCount - b.hopCount || a.systemId - b.systemId);
-
-  return result;
+  return getDefaultGraph().getReachableSystems(systemId, maxHops);
 }
 
 /**
@@ -237,7 +315,7 @@ export function getReachableSystems(systemId, maxHops) {
  * Allows tests to re-initialize with mocked data.
  */
 export function _resetCacheForTesting() {
-  graph = null;
+  graphCache = new WeakMap();
 }
 
 /**

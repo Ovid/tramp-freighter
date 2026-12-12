@@ -2,20 +2,11 @@ import {
   COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
-  NAVIGATION_CONFIG,
   PASSENGER_CONFIG,
 } from './constants.js';
-import { WORMHOLE_DATA } from './data/wormhole-data.js';
 import { TradingSystem } from './game-trading.js';
-import {
-  calculateBaseJumpTime,
-  calculateDistanceBetween,
-} from './utils/navigation-formulas.js';
 import { pickRandomFrom, seededFallback } from './utils/seeded-random.js';
-import {
-  getConnectedSystems as getCachedConnectedSystems,
-  getReachableSystems as getCachedReachableSystems,
-} from './utils/wormhole-graph.js';
+import { getWormholeGraph } from './utils/wormhole-graph.js';
 
 /** @typedef {{ systemId: number, hopCount: number, travelDays: number }} ReachableSystem */
 /** @typedef {import('@game/state/game-state').MissionState['completionHistory']} CompletionHistory */
@@ -49,80 +40,19 @@ function pickWeightedDestination(reachable, rng) {
 }
 
 /**
- * @param {number} systemId
- * @param {import('@game/state/game-state').Wormhole[]} wormholeData
- * @returns {number[]}
- */
-function getConnectedSystemsDirect(systemId, wormholeData) {
-  /** @type {number[]} */
-  const connected = [];
-  for (const [a, b] of wormholeData) {
-    if (a === systemId) connected.push(b);
-    if (b === systemId) connected.push(a);
-  }
-  return connected;
-}
-
-/**
  * Get all systems reachable from systemId within maxHops jumps.
- * Delegates to the pre-computed cache when using production wormhole data;
- * falls back to BFS for test data.
  *
  * @param {number} systemId - Origin system ID
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData - Wormhole connection pairs
  * @param {number} maxHops - Maximum number of jumps
- * @param {import('@game/state/game-state').StarSystem[]} starData - Star data array (needed for travel time calculation in fallback BFS)
- * @returns {ReachableSystem[]}
+ * @param {import('@game/state/game-state').StarSystem[]} starData - Star data, for travel times
+ * @returns {ReachableSystem[]} Sorted by hop count, then system ID
  */
-export function getReachableSystems(
-  systemId,
-  wormholeData,
-  maxHops,
-  starData = []
-) {
-  if (wormholeData === WORMHOLE_DATA) {
-    return getCachedReachableSystems(systemId, maxHops);
-  }
-
-  // Fallback BFS for non-production data (tests)
-  const starById = new Map(starData.map((s) => [s.id, s]));
-  const visited = new Set([systemId]);
-  /** @type {ReachableSystem[]} */
-  const result = [];
-  // Track cumulative travel days per frontier node
-  let frontier = [{ id: systemId, days: 0 }];
-
-  for (let hop = 1; hop <= maxHops; hop++) {
-    const nextFrontier = [];
-    for (const current of frontier) {
-      const currentStar = starById.get(current.id);
-      for (const neighbor of getConnectedSystemsDirect(
-        current.id,
-        wormholeData
-      )) {
-        if (!visited.has(neighbor)) {
-          visited.add(neighbor);
-          const neighborStar = starById.get(neighbor);
-          let hopDays = NAVIGATION_CONFIG.MIN_JUMP_DAYS;
-          if (currentStar && neighborStar) {
-            hopDays = calculateBaseJumpTime(
-              calculateDistanceBetween(currentStar, neighborStar)
-            );
-          }
-          const totalDays = current.days + hopDays;
-          result.push({
-            systemId: neighbor,
-            hopCount: hop,
-            travelDays: totalDays,
-          });
-          nextFrontier.push({ id: neighbor, days: totalDays });
-        }
-      }
-    }
-    frontier = nextFrontier;
-  }
-
-  return result;
+export function getReachableSystems(systemId, wormholeData, maxHops, starData) {
+  return getWormholeGraph(starData, wormholeData).getReachableSystems(
+    systemId,
+    maxHops
+  );
 }
 
 /**
@@ -426,10 +356,10 @@ export function generateMissionBoard(
     null
   )
 ) {
-  const connectionCount =
-    wormholeData === WORMHOLE_DATA
-      ? getCachedConnectedSystems(systemId).length
-      : getConnectedSystemsDirect(systemId, wormholeData).length;
+  const connectionCount = getWormholeGraph(
+    starData,
+    wormholeData
+  ).getConnectedSystems(systemId).length;
   const boardSize = Math.min(
     Math.max(connectionCount + 1, MISSION_CONFIG.MIN_BOARD_SIZE),
     MISSION_CONFIG.BOARD_SIZE
