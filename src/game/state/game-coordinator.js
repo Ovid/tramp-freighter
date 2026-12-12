@@ -1099,7 +1099,7 @@ export class GameCoordinator {
   async executeJump(targetSystemId) {
     // A second jump would commit state and share the running animation's
     // camera state and scratch vectors
-    if (this.animationSystem?.isAnimating) {
+    if (this.isAnimating()) {
       return {
         success: false,
         reason: 'Already jumping',
