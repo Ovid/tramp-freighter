@@ -49,6 +49,16 @@ describe('ActiveMissions Tanaka hint refresh', () => {
           g.state.ship.lifeSupport
         ),
     ],
+    [
+      'hull repaired',
+      (s) => (s.ship.hull = ENDGAME_CONFIG.STAGE_5_HULL - 1),
+      (g) =>
+        g.updateShipCondition(
+          ENDGAME_CONFIG.STAGE_5_HULL,
+          g.state.ship.engine,
+          g.state.ship.lifeSupport
+        ),
+    ],
     ['debt paid', (s) => (s.player.debt = 1), (g) => g.updateDebt(0)],
     [
       'credits earned',
