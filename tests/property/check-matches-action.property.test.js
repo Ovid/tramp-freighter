@@ -7,6 +7,7 @@
  *
  * Feature: single-source action checks, Property: check matches action
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
@@ -31,6 +32,7 @@ import {
   setQuestStage,
   TEST_STAR_DATA,
 } from '../test-utils.js';
+import { GameCoordinator } from '../../src/game/state/game-coordinator.js';
 
 const SYSTEMS = ['hull', 'engine', 'lifeSupport'];
 
@@ -781,5 +783,26 @@ describe('Property: check matches action', () => {
         return { check, result: { success: reason === null, reason } };
       }
     );
+  });
+});
+
+// Named like checks, but no action is gated on them alone
+const EXEMPT = {
+  validateAndGetNPCData: 'a lookup that throws on an unknown id, not a gate',
+  canStartQuestStage:
+    "one stage's requirements; canAdvanceQuest, which is pinned, is the advanceQuest gate and calls it",
+};
+
+describe('every check is pinned', () => {
+  it('each validate*/can* method on GameCoordinator appears here as game.<name>(', () => {
+    const source = readFileSync(new URL(import.meta.url), 'utf8');
+    // [A-Z] after the prefix, so cannibalizeSystem is not a check
+    const checks = Object.getOwnPropertyNames(GameCoordinator.prototype).filter(
+      (name) => /^(validate|can)[A-Z]/.test(name)
+    );
+    const unpinned = checks.filter(
+      (name) => !(name in EXEMPT) && !source.includes(`game.${name}(`)
+    );
+    expect(unpinned).toEqual([]);
   });
 });
