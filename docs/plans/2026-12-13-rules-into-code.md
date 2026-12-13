@@ -514,11 +514,11 @@ git commit -m "feat(lint): never copy game state into useState" -m "Catches useS
 
 ---
 
-### Task 6: `advanceQuest` refuses a stage that can't start
+### Task 6: `advanceQuest` refuses a stage that can't start, or one whose predecessor isn't finished
 
 **Files:**
 - Modify: `src/game/state/managers/quest-manager.js:130-158` (`advanceQuest`), `:244-250` (`isQuestComplete`)
-- Modify: `src/game/state/game-coordinator.js:1357-1360` (`isQuestComplete`)
+- Modify: `src/game/state/game-coordinator.js:1357-1360` (`isQuestComplete`), and add a `canAdvanceQuest` delegate beside `canStartQuestStage` (`:1362-1365`)
 - Modify: `src/hooks/useQuestActions.js:13,34` (`isQuestComplete`)
 - Modify: `tests/unit/domain-action-hooks.test.jsx:72,486,506-510,633`
 - Modify: `tests/test-utils.js` (new `setQuestStage` helper)
@@ -541,6 +541,21 @@ git commit -m "feat(lint): never copy game state into useState" -m "Catches useS
       expect(quest.startedDay).toBeNull();
     });
 
+    it('refuses while the current stage is unclaimed, even if the next stage could start', () => {
+      // Stage 2 needs only rep. Advancing here would strand stage 1's
+      // rewards: claimStageRewards only pays the current stage.
+      const quest = manager.questManager.ensureQuestState('tanaka');
+      quest.stage = 1;
+      manager.npcManager.ensureNPCState('tanaka_barnards').rep = 100;
+      expect(manager.canStartQuestStage('tanaka', 2)).toBe(true);
+
+      expect(manager.advanceQuest('tanaka').success).toBe(false);
+      expect(quest.stage).toBe(1);
+
+      quest.data._rewardsClaimedStage = 1;
+      expect(manager.advanceQuest('tanaka').success).toBe(true);
+    });
+
     it('refuses past the last defined stage', () => {
       manager.registerQuest({
         id: 'q1',
@@ -560,20 +575,41 @@ Check that `manager` in that file is a `GameCoordinator` (it calls `manager.adva
 **Step 2: Run it to see it fail**
 
 Run: `npm test -- tests/unit/quest-manager.test.js -t "advanceQuest gate"`
-Expected: both FAIL (today `advanceQuest` always succeeds).
+Expected: all three FAIL (today `advanceQuest` always succeeds).
 
-**Step 3: Implement** in `advanceQuest`, after the `completedDay` check:
+**Step 3: Implement.** Add `canAdvanceQuest` to `QuestManager`, beside `canStartStage`. It is the dialogue's gate, moved into the manager: every Tanaka offer for stages 2–5 requires `hasClaimedStageRewards('tanaka')` as well as `canStartQuestStage` (`tanaka-dialogue.js:107-168`). Don't fold the rewards check into `canStartStage`: `game-dialogue.js:256`, `wei-chen.js:160` and the stage-5 choice at `tanaka-dialogue.js:105` call it to ask about one stage's requirements only.
 
 ```js
-    const nextStage = questState.stage + 1;
+  /**
+   * The advanceQuest gate: the current stage's rewards are claimed, which
+   * needs its objectives met, and the next stage's requirements are met.
+   * At stage 0 there is nothing to claim, and hasClaimedStageRewards is true.
+   *
+   * @param {string} questId
+   */
+  canAdvanceQuest(questId) {
+    return (
+      this.hasClaimedStageRewards(questId) &&
+      this.canStartStage(questId, this.getQuestStage(questId) + 1)
+    );
+  }
+```
+
+Add the `GameCoordinator` delegate, typed `/** @type {QuestManager['canAdvanceQuest']} */` like its neighbours.
+
+In `advanceQuest`, replace lines 141-147 (from `const nextStage` through `questState.stage = nextStage;`) with:
+
+```js
     // The victory stage has no definition, so this also refuses past the
     // last stage: winning is meta.victory (ADR 0016)
-    if (!this.canStartStage(questId, nextStage)) {
+    if (!this.canAdvanceQuest(questId)) {
       return {
         success: false,
-        reason: `Stage ${nextStage} of ${questId} can't start yet`,
+        reason: `${questId} can't advance from stage ${questState.stage} yet`,
       };
     }
+
+    const nextStage = questState.stage + 1;
 
     if (questState.stage === 0) {
       questState.startedDay = this.capabilities.getDaysElapsed();
@@ -582,7 +618,7 @@ Expected: both FAIL (today `advanceQuest` always succeeds).
     questState.stage = nextStage;
 ```
 
-Delete the `if (nextStage >= questDef.victoryStage) { … completedDay … }` block. Keep the `completedDay != null` refusal, because old saves can carry the field.
+Then delete the setter that follows, `if (nextStage >= questDef.victoryStage) { questState.completedDay = … }` (lines 149-151): no stage reaches `victoryStage` any more. Keep the guard above it, `if (questState.completedDay != null) return { success: false, … }` (lines 137-139), and keep `completedDay` in `QuestState`. A save from before this change can carry a set `completedDay`, and the guard keeps such a quest closed. `state-validators.js:277` still writes the field as `null` for new quests.
 
 Delete `isQuestComplete`:
 - from `QuestManager`;
@@ -614,11 +650,11 @@ export function setQuestStage(game, questId, stage) {
 Run: `npm test`
 
 For each failure caused by `advanceQuest` now refusing:
-- A test that calls `advanceQuest` N times to *reach* a stage: replace the calls with `setQuestStage(game, 'tanaka', N)`. Set `startedDay` too if the test reads it.
-- A test of `advanceQuest` *itself* (stage change, `startedDay`, events, `markDirty`): meet the stage's requirements first, e.g. set `tanaka_barnards` rep and ship engine, rather than bypassing the gate.
+- A test that calls `advanceQuest` N times to *reach* a stage: replace the calls with `setQuestStage(game, 'tanaka', N)`. Set `startedDay` too if the test reads it. If the test then advances again, also set `data._rewardsClaimedStage = N`.
+- A test of `advanceQuest` *itself* (stage change, `startedDay`, events, `markDirty`): meet the gate first, e.g. set `tanaka_barnards` rep and ship engine and, past stage 0, claim the current stage's rewards, rather than bypassing the gate.
 - A test that needed a finished quest: write the state it reads, such as `game.state.meta.victory = true` or `_rewardsClaimedStage`.
 
-Then check all seven `advanceQuest` calls in `src/game/data/dialogue/tanaka-dialogue.js` (lines 353, 403, 445, 495, 503, 525, 577). For each, confirm the dialogue node that offers the choice is reachable only when `canStartQuestStage('tanaka', <stage it enters>)` is true:
+Then check all seven `advanceQuest` calls in `src/game/data/dialogue/tanaka-dialogue.js` (lines 353, 403, 445, 495, 503, 525, 577). For each, confirm the dialogue node that offers the choice is reachable only when `canAdvanceQuest('tanaka')` is true, that is, the current stage's rewards are claimed and `canStartQuestStage('tanaka', <stage it enters>)` holds:
 - Read the `greeting` conditions at lines 40, 78 and 105–185.
 - Read the choice `condition` at line 575.
 
@@ -632,7 +668,7 @@ Expected: PASS.
 ```bash
 make all
 git add -A src tests
-git commit -m "fix(quest): advanceQuest refuses a stage that can't start" -m "advanceQuest now checks canStartStage, so a caller other than the dialogue can't skip a stage's requirements. The victory stage has no definition, so advancing past the last stage refuses; winning is meta.victory (ADR 0016). Drops the completedDay branch and isQuestComplete, which only tests read. Tests that start mid-quest use setQuestStage." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -m "fix(quest): advanceQuest refuses a stage that can't start" -m "advanceQuest now checks canAdvanceQuest, the dialogue's gate moved into the manager: the current stage's rewards are claimed and the next stage can start. A caller other than the dialogue can no longer skip a stage's requirements, or skip a stage's objectives and strand its rewards. The victory stage has no definition, so advancing past the last stage refuses; winning is meta.victory (ADR 0016). Drops the completedDay setter and isQuestComplete, which only tests read; the completedDay guard stays for old saves. Tests that start mid-quest use setQuestStage." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ---
@@ -895,25 +931,29 @@ Merge this with the existing `test-utils.js` import.
     );
   });
 
-  it('canStartQuestStage agrees with advanceQuest', () => {
+  it('canAdvanceQuest agrees with advanceQuest', () => {
     assertAgreement(
       [
         fc.integer({ min: 0, max: ENDGAME_CONFIG.VICTORY_STAGE - 1 }),
+        fc.boolean(),
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: 0, max: ENDGAME_CONFIG.VICTORY_CREDITS * 2 }),
         fc.constantFrom(0, 1000),
       ],
-      (stage, rep, hull, engine, credits, debt) => {
+      (stage, claimed, rep, hull, engine, credits, debt) => {
         const game = createTestGame();
         setQuestStage(game, 'tanaka', stage);
+        if (claimed) {
+          game.questManager.ensureQuestState('tanaka').data._rewardsClaimedStage = stage;
+        }
         game.npcManager.ensureNPCState('tanaka_barnards').rep = rep;
         Object.assign(game.state.ship, { hull, engine });
         game.state.player.credits = credits;
         game.state.player.debt = debt;
         return {
-          check: fromBoolean(game.canStartQuestStage('tanaka', stage + 1)),
+          check: fromBoolean(game.canAdvanceQuest('tanaka')),
           result: game.advanceQuest('tanaka'),
         };
       }
@@ -981,6 +1021,8 @@ import { GameCoordinator } from '../../src/game/state/game-coordinator.js';
 // Lookups named like checks; they gate nothing
 const EXEMPT = {
   validateAndGetNPCData: 'a lookup that throws on an unknown id, not a gate',
+  canStartQuestStage:
+    "one stage's requirements; canAdvanceQuest, which is pinned, is the advanceQuest gate and calls it",
 };
 
 describe('every check is pinned', () => {

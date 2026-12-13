@@ -105,6 +105,8 @@ fails the suite.
 Exempt:
 
 - `validateAndGetNPCData`: a lookup, not a gate.
+- `canStartQuestStage`: asks about one stage's requirements. `canAdvanceQuest`
+  is the `advanceQuest` gate; it calls `canStartQuestStage` and is pinned.
 
 ### New property cases
 
@@ -120,20 +122,29 @@ check's own return shape (`{ valid }`, `{ available }` or a boolean).
 | `canGetFreeRepair` | `applyFreeRepair` |
 | `canGetTip` | `takeTip` |
 | `canContributeSupply` | `contributeSupply` |
-| `canStartQuestStage` | `advanceQuest` |
+| `canAdvanceQuest` (new) | `advanceQuest` |
 | `canOfferColeFavor` | `resolveColeFavor` (accept, via `DebtManager.acceptFavor`) |
 
 ### Gate fixes
 
 Two checks gate only their caller:
 
-- **`QuestManager.advanceQuest`** never calls `canStartStage`, so a caller
-  other than the dialogue can skip a stage's requirements. Make it refuse with
-  `{ success: false, reason }` when `canStartStage(questId, nextStage)` fails.
-  The victory stage has no stage definition, so `advanceQuest` refuses past
-  the last defined stage. Winning is `meta.victory`, set by the Pavonis Run,
-  and nothing else (ADR 0016). Delete the `completedDay` branch in
-  `advanceQuest`. Delete `isQuestComplete` if nothing but tests reads it;
+- **`QuestManager.advanceQuest`** checks nothing, so a caller other than the
+  dialogue can skip a stage's requirements. It can also leave a stage whose
+  objectives are unmet, and that stage's rewards can then never be claimed,
+  because `claimStageRewards` pays only the current stage. The dialogue's
+  gate has two parts: the current stage's rewards are claimed
+  (`hasClaimedStageRewards`, which needs the objectives met), and
+  `canStartQuestStage` for the next stage. Move that gate into a new
+  `QuestManager.canAdvanceQuest(questId)` and make `advanceQuest` refuse with
+  `{ success: false, reason }` when it fails. Leave `canStartStage` as it is:
+  other callers use it to ask about one stage's requirements. The victory
+  stage has no stage definition, so `advanceQuest` refuses past the last
+  defined stage. Winning is `meta.victory`, set by the Pavonis Run, and
+  nothing else (ADR 0016). Delete the `completedDay` setter in `advanceQuest`.
+  Keep its `completedDay != null` guard and the `QuestState` field: a save
+  from before this change can carry the field, and the guard keeps that
+  quest closed. Delete `isQuestComplete` if nothing but tests reads it;
   otherwise make it read `meta.victory`.
 - **`DebtManager.acceptFavor`** does not recheck `canOfferColeFavor`'s rule
   that the destination is not the current system (F-5 in the 2026-12-12
@@ -280,7 +291,7 @@ Each step is one commit and leaves `make all` green.
   says fixtures should. A test that needs a finished quest writes that state
   directly; no action reaches the victory stage. Check each of the seven
   `advanceQuest` calls in `tanaka-dialogue.js` (lines 353–577) against
-  `canStartStage` for the stage it enters; the last enters stage 5.
+  `canAdvanceQuest`; the last enters stage 5.
 - **The retag is judgment work.** A wrong but resolvable tag passes the lock.
   The step 6 commit lists every file with its new tag so a reviewer can check
   them.
