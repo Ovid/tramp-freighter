@@ -1,6 +1,6 @@
 /**
  * Unit Tests for Save/Load Migration System
- * Feature: dynamic-economy, Task 17.1
+ * Feature: dynamic-economy
  *
  * Tests migration from v1.0.0 to v2.0.0 save format
  */
