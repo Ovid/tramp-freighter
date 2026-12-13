@@ -53,6 +53,17 @@ describe('Cole favor offer', () => {
     expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
   });
 
+  it('refuses to take the job while at its destination', () => {
+    const { game, mission } = withPendingFavor();
+    game.state.player.currentSystem = mission.requirements.destination;
+
+    const reason = game.resolveColeFavor('accept');
+
+    expect(reason).toEqual(expect.any(String));
+    expect(game.debtManager.getFinance().pendingFavor).not.toBeNull();
+    expect(game.state.missions.active).toHaveLength(0);
+  });
+
   it('gives a mandatory favor no way to decline', () => {
     const optional = dock(withPendingFavor().game)[0];
     const mandatory = dock(withPendingFavor({ mandatory: true }).game)[0];

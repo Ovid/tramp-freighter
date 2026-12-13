@@ -479,6 +479,17 @@ export class DebtManager extends BaseManager {
     const finance = this.getFinance();
     const pending = finance.pendingFavor;
     if (!pending) return { success: false, reason: 'No favor pending.' };
+    // Same rule as canOfferColeFavor: a job taken at its destination would
+    // be done on the spot
+    if (
+      this.capabilities.getCurrentSystem() ===
+      pending.mission.requirements.destination
+    ) {
+      return {
+        success: false,
+        reason: "Cole's job can't start at its own destination.",
+      };
+    }
     const result = this.capabilities.acceptMission({
       ...pending.mission,
       mandatory: pending.mandatory,
