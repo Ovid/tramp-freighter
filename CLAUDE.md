@@ -30,9 +30,9 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 
 **Read `DEVELOPMENT.md` for architecture**: view-mode diagram, Bridge Pattern example, manager table, save system, mobile. The rules below are the ones that break things when ignored.
 
-- **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useGameEvent(eventName)` or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). UI code can't call `game.getState()` (lint). Never copy game state into React `useState`.
+- **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useGameEvent(eventName)` or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). UI code can't call `game.getState()` (lint). Never copy game state into React `useState` (lint).
 - **Managers.** `GameCoordinator` is a thin facade over the domain managers in `src/game/state/managers/`. Most extend `BaseManager`; all receive a capabilities object (`src/game/state/capabilities.js`). After a mutation, call `this.capabilities.markDirty()` (lint bans `saveGame()` in managers). `SaveLoadManager` debounces the write to `localStorage`.
-- Gate a game action in its `GameCoordinator`/manager method, not only in the UI that triggers it — a UI-only gate leaves every other caller open.
+- Gate a game action in its `GameCoordinator`/manager method, not only in the UI that triggers it — a UI-only gate leaves every other caller open. `check-matches-action.property.test.js` fails on a `validate*`/`can*` check that isn't pinned to its action.
 - **Randomness.** Lint bans `Math.random` outside `scene.js`. Use `SeededRandom` (`src/game/utils/seeded-random.js`); encounter paths seed with `buildEncounterSeed(gameDay, systemId, encounterType)`.
 - **Wall clock.** Game code (`src/game/`) reads it only through `now()` in `src/game/utils/clock.js` (lint), and the IDs it creates use the game day, never the time.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`.
@@ -46,7 +46,7 @@ Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in config 
 
 ### Types
 JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthroughCasesInSwitch` on.
-- Don't type with `any`, bare `Object` or bare `Array`. Use a real shape; use `unknown` for untrusted input and narrow it.
+- Don't type with `any` (tested), bare `Object` or bare `Array`. Use a real shape; use `unknown` for untrusted input and narrow it.
 - Shared shapes live in `src/game/state/game-state.d.ts`. Raw save data is `RawSave`, never `GameState`, until validated.
 - When a type exposes a possible null, keep the existing behaviour; don't add a silent fallback.
 
@@ -59,16 +59,16 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthrou
 ### Testing
 - **Test types:** Unit (`tests/unit/`), property-based with fast-check (`tests/property/`), integration (`tests/integration/`)
 - **TDD required:** RED (one failing test) → GREEN (minimal passing code) → REFACTOR. Never batch multiple failing tests.
-- **Property tests:** tag with feature and property references. Lint fails `numRuns` below 100.
+- **Property tests:** tag each file with a tag that resolves (tested; forms in DEVELOPMENT.md). Lint fails `numRuns` below 100.
 - **All tasks must leave the full test suite passing.**
 
 ### React Patterns
 - Functional components with hooks only
 - Feature utility files contain pure functions for validation/calculations
 - Three.js scenes initialize once in `useEffect` with empty deps; dispose on unmount. Read props and callbacks inside the scene through a ref updated in `useLayoutEffect`, never from the first render's closure.
-- Effects are for syncing with something outside React (game events, DOM, browser APIs). Compute derived state during render; respond to a user action in its handler.
+- Effects are for syncing with something outside React (game events, DOM, browser APIs). Compute derived state during render; respond to a user action in its handler. `react-hooks/set-state-in-effect` enforces part of this.
 - Every timer, listener, or subscription an effect or hook creates is removed in its cleanup, including hooks that live at the app root.
-- Don't suppress `react-hooks/exhaustive-deps`. Any suppression makes the React Compiler skip the whole component or hook, which silences every compiler-based lint rule there. Read a value the effect must not re-run for through a ref or `useCallback`. A value that should refresh when game state changes is computed during render, not memoized with extra deps.
+- Don't suppress `react-hooks/exhaustive-deps` (tested: `source-rule-locks.test.js`). Any suppression makes the React Compiler skip the whole component or hook, which silences every compiler-based lint rule there. Read a value the effect must not re-run for through a ref or `useCallback`. A value that should refresh when game state changes is computed during render, not memoized with extra deps.
 - A `requestAnimationFrame`-driven Promise must `reject` when a frame throws, or its `finally` never runs. Don't add a `setTimeout` safety net around rAF work: background tabs pause rAF but still fire timers.
 - Never create objects in hot loops (animation frames, frequent events)
 
@@ -79,7 +79,7 @@ Lint (`jsx-a11y` recommended plus `control-has-associated-label`) enforces the b
 - Commit messages are plain `-m` strings; use several `-m` flags for a multi-line message. A PreToolUse hook (`.claude/hooks/block-commit-substitution.mjs`) blocks `$(`, backticks, `<(` and heredocs anywhere from `git commit` to the end of the command, even inside single quotes.
 
 ### Style
-- Comments explain WHY, not WHAT. Never mention task numbers in comments.
+- Comments explain WHY, not WHAT. Never mention task numbers in comments (tested).
 
 # Behavior
 

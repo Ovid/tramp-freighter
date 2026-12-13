@@ -1363,25 +1363,6 @@ object. Event payloads bypass `readOnlyView`; no UI mutates it today.
 
 Found during the agentic architecture review on 2026-12-12.
 
-## dynamic-economy tasks.md and three tests number properties one behind design.md
-
-`.kiro/specs/dynamic-economy/tasks.md` has no "Daily Price Recalculation"
-(Property 2 in `design.md:761`), so from Property 2 on its numbers run one
-behind `design.md`. It also lists the four repair properties in a different
-order. Three property tests follow `tasks.md`: the HUD condition bar display,
-reactivity and visual distinction tests are tagged 29, 30 and 31, where
-`design.md:929-941` numbers them 30, 31 and 32. A reader following those
-tags lands on the property before the right one.
-
-Found during rethink on property-test tagging, 2026-12-13.
-
-## AGENTS.md still points new specs at .kiro/specs
-
-`AGENTS.md:139` tells contributors to create specs in `.kiro/specs/`, but
-recent features write their designs in `docs/plans/`.
-
-Found during rethink on property-test tagging, 2026-12-13.
-
 ## Give every `{Callback}` prop its real signature
 
 `src/globals.d.ts` types callback props with a bivariant `unknown` alias,

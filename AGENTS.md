@@ -80,7 +80,7 @@ src/
 - Mock `localStorage` in tests with Vitest `vi.stubGlobal()`
 - Mock `console` methods when testing error conditions
 - Property tests must run minimum 100 iterations
-- Tag property tests with feature and property references
+- Tag property tests in a form that resolves; see DEVELOPMENT.md, Property tests
 
 ### Test-Driven Development
 For new functionality, follow RED/GREEN/REFACTOR:
@@ -136,7 +136,7 @@ All configuration values must be defined in `src/game/constants.js`:
 ## Development Workflow
 
 ### Feature Development
-1. Create spec in `.kiro/specs/feature-name/` with requirements, design, and tasks
+1. Write the design in `docs/plans/YYYY-MM-DD-<feature>-design.md`
 2. Follow TDD approach for core logic
 3. Implement React components using Bridge Pattern
 4. Add comprehensive tests (unit + property + integration)
