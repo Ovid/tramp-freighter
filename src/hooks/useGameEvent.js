@@ -16,6 +16,7 @@ import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
  *   saveFailed: {message: string},
  *   savesSuspended: {message: string},
  *   unexpectedError: {message: string},
+ *   loadFailed: {message: string|null},
  * }} DirectEventPayloads
  */
 

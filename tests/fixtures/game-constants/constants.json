@@ -430,7 +430,8 @@
     "PREFERENCES_CHANGED": "preferencesChanged",
     "SAVE_FAILED": "saveFailed",
     "SAVES_SUSPENDED": "savesSuspended",
-    "UNEXPECTED_ERROR": "unexpectedError"
+    "UNEXPECTED_ERROR": "unexpectedError",
+    "LOAD_FAILED": "loadFailed"
   },
   "FACTION_CONFIG": {
     "MIN": -100,

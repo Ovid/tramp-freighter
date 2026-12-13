@@ -165,9 +165,11 @@ export class SaveLoadManager extends BaseManager {
       const loadedState = loadGameFromStorage();
 
       if (!loadedState) {
-        if (checkSavedGame()) {
-          this._loadError = 'Save data is corrupted and could not be read';
-        }
+        this._failLoad(
+          checkSavedGame()
+            ? 'Save data is corrupted and could not be read'
+            : null
+        );
         return null;
       }
 
@@ -178,14 +180,23 @@ export class SaveLoadManager extends BaseManager {
       }
 
       this.error('Saved game rejected:', result.reason);
-      this._loadError = result.reason;
+      this._failLoad(result.reason);
       return null;
     } catch (error) {
       this.error('Failed to load game:', error);
       // The player sees this text, not the raw engine error
-      this._loadError = 'Save data could not be loaded';
+      this._failLoad('Save data could not be loaded');
       return null;
     }
+  }
+
+  /**
+   * @private
+   * @param {string|null} message - null when there was no save to load
+   */
+  _failLoad(message) {
+    this._loadError = message;
+    this.capabilities.emit(EVENT_NAMES.LOAD_FAILED, { message });
   }
 
   /**
