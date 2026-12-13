@@ -89,6 +89,20 @@ const LOCKS = [
     pass: [['src/x.js', "import('@game/x.js');\n"]],
   },
   {
+    name: 'game state copied into useState',
+    rule: SYNTAX,
+    fail: [
+      ['src/features/x/X.jsx', 'useState(game.hasSavedGame());\n'],
+      ['src/features/x/X.jsx', 'useState(() => game.hasSavedGame());\n'],
+      ['src/hooks/useX.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
+      ['src/App.jsx', 'useState(game.getShip().name);\n'],
+    ],
+    pass: [
+      ['src/features/x/X.jsx', 'useState(false);\n'],
+      ['src/features/x/X.jsx', 'useState(() => ({ a: 1 }));\n'],
+    ],
+  },
+  {
     name: 'event-name literals',
     rule: SYNTAX,
     fail: [

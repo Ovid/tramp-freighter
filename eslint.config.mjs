@@ -14,6 +14,12 @@ const GET_STATE_IN_UI = {
   message:
     'UI reads game state through useGameEvent or a one-shot getter, never getState().',
 };
+const STATE_COPY_IN_UI = {
+  selector:
+    "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name='useGameEvent'])",
+  message:
+    'Never copy game state into useState. Read the getter during render; re-render on its event with useGameEvent/useGameEvents.',
+};
 const SAVE_GAME_IN_MANAGER = {
   selector: "CallExpression[callee.property.name='saveGame']",
   message:
@@ -281,7 +287,9 @@ export default [
       'src/main.jsx',
     ],
     ignores: ['src/hooks/useGameEvent.js'],
-    rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
+    rules: {
+      'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI, STATE_COPY_IN_UI),
+    },
   },
   {
     files: [
