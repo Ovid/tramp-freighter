@@ -191,8 +191,10 @@ over the repository.
 3. **No `any` in types.** In JSDoc, fail on `any` inside `{…}` after `@type`,
    `@param`, `@returns`, `@typedef` or `@property`. In `.d.ts` files, fail on
    `: any`. JSDoc's `{*}` and `{?}` mean `any` too, so they fail as well.
-   String literals such as `'any'` (`game-events.js:18`) pass. Fix the two
-   real hits:
+   String literals such as `'any'` (`game-events.js:18`) pass. The lock
+   fires seven times today. Five are `@param {...*} args` on logging helpers
+   that only forward to `console` (`dev-logger.js:13,26`,
+   `base-manager.js:56,64,72`); they become `{...unknown}`. Fix the other two:
 
    - The cast at `useGameEvent.js:59`: a double cast through `unknown` to a
      named `@template` typedef.
@@ -205,7 +207,10 @@ over the repository.
      the `unknown` return can't be misused. A comment beside it says why.
      The alias exposes one mismatch: `App.jsx:126` defaults
      `selectStarById` to `() => {}` where the real type takes a system id.
-     Type that `useState` default as `StarmapApi`.
+     Type that `useState` default as `StarmapApi`, and give
+     `onStarmapMethodsReady` at `StarMapCanvas.jsx:63` the real signature
+     `(methods: StarmapApi) => void`, so the methods reach
+     `setStarmapMethods` typed instead of as `unknown`.
 
    The lock starts with no exceptions. The bivariant alias still leaves
    callback arguments unchecked. Replacing `{Callback}` with real signatures
