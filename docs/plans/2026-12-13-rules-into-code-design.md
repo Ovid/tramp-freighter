@@ -298,7 +298,9 @@ Each step is one or more commits; the plan splits several steps into separate ta
 - **`advanceQuest` gating changes behaviour.** Tests call it 35 times across 5
   files, often to jump a quest to a stage. Those calls will start refusing.
   Change them to write `game.state` or use `ensureQuestState`, as DEVELOPMENT.md
-  says fixtures should. A test that needs a finished quest writes that state
+  says fixtures should. A one-line `setQuestStage(game, questId, stage)` in
+  `tests/test-utils.js` wraps `ensureQuestState(id).stage = stage`, so those
+  many call sites share one spelling. A test that needs a finished quest writes that state
   directly; no action reaches the victory stage. Check each of the seven
   `advanceQuest` calls in `tanaka-dialogue.js` (lines 353–577) against
   `canAdvanceQuest`; the last enters stage 5.
