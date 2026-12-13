@@ -277,7 +277,7 @@ reason lives in the lint message or the test name.
   lint at the Bridge Pattern critical rule (line 123).
 - **AGENTS.md:** line 83 matches the new tag rule. Line 139 points new specs
   at `docs/plans/`.
-- **docs/backlog.md:** remove the Property 29/30 and `.kiro/specs` entries
+- **docs/backlog.md:** remove the dynamic-economy numbering and `.kiro/specs` entries
   added on 2026-12-13.
 
 ## Order of work

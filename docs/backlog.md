@@ -1363,13 +1363,15 @@ object. Event payloads bypass `readOnlyView`; no UI mutates it today.
 
 Found during the agentic architecture review on 2026-12-12.
 
-## dynamic-economy spec numbers Property 29/30 two ways
+## dynamic-economy tasks.md and three tests number properties one behind design.md
 
-`.kiro/specs/dynamic-economy/design.md:923-929` makes Property 29 "Ship
-Condition Warning Thresholds" and Property 30 "HUD Condition Bar Display";
-`tasks.md:239` numbers them the other way round, and
-`tests/property/hud-condition-bar-display.property.test.js:7` follows
-`tasks.md`. A reader following the test's tag lands on the wrong property.
+`.kiro/specs/dynamic-economy/tasks.md` has no "Daily Price Recalculation"
+(Property 2 in `design.md:761`), so from Property 2 on its numbers run one
+behind `design.md`. It also lists the four repair properties in a different
+order. Three property tests follow `tasks.md`: the HUD condition bar display,
+reactivity and visual distinction tests are tagged 29, 30 and 31, where
+`design.md:929-941` numbers them 30, 31 and 32. A reader following those
+tags lands on the property before the right one.
 
 Found during rethink on property-test tagging, 2026-12-13.
 

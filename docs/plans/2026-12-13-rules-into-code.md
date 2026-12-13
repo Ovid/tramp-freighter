@@ -1653,7 +1653,7 @@ Each rule that now has a check becomes a short pointer to it. Read the surroundi
 - Line 139: "Create spec in `.kiro/specs/feature-name/`…" → "Write the design in `docs/plans/YYYY-MM-DD-<feature>-design.md`".
 
 **docs/backlog.md**
-- Remove "dynamic-economy spec numbers Property 29/30 two ways" and "AGENTS.md still points new specs at .kiro/specs". Both are fixed by now.
+- Remove "dynamic-economy tasks.md and three tests number properties one behind design.md" and "AGENTS.md still points new specs at .kiro/specs". Both are fixed by now.
 
 **Commit**
 
