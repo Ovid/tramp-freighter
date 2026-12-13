@@ -325,10 +325,13 @@ describe('loadGame announces a failed load', () => {
     });
   });
 
-  it('not when the load succeeds or there is no save', () => {
+  it('with a null message when there is no save', () => {
     const empty = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-    expect(loadAndListen(empty)).not.toHaveBeenCalled();
+    expect(loadAndListen(empty)).toHaveBeenCalledWith({ message: null });
+    expect(empty.getLoadError()).toBeNull();
+  });
 
+  it('not when the load succeeds', () => {
     writeValidSave();
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     expect(loadAndListen(game)).not.toHaveBeenCalled();
@@ -349,24 +352,37 @@ In `src/game/event-names.js`, under `// Errors`:
   LOAD_FAILED: 'loadFailed',
 ```
 
-In `save-load.js`, add a private helper and call it on the three paths that set `_loadError`:
+In `save-load.js`, add a private helper and call it on every path where `loadGame` returns `null`, including the one where no save exists. `message` is what `getLoadError()` will return, so it is `null` when there was simply nothing to load. Without that emit, a Continue clicked after the save was deleted would change nothing on screen: the title screen reads `hasSavedGame()` during render and would never re-render.
 
 ```js
-  /** @private @param {string} message */
+  /**
+   * @private
+   * @param {string|null} message - null when there was no save to load
+   */
   _failLoad(message) {
     this._loadError = message;
     this.capabilities.emit(EVENT_NAMES.LOAD_FAILED, { message });
   }
 ```
 
-- `this._loadError = 'Save data is corrupted and could not be read';` → `this._failLoad('Save data is corrupted and could not be read');`
+- Replace the `if (!loadedState) { if (checkSavedGame()) { this._loadError = …; } return null; }` block with:
+  ```js
+      if (!loadedState) {
+        this._failLoad(
+          checkSavedGame() ? 'Save data is corrupted and could not be read' : null
+        );
+        return null;
+      }
+  ```
 - `this._loadError = result.reason;` → `this._failLoad(result.reason);`
 - `this._loadError = 'Save data could not be loaded';` → `this._failLoad('Save data could not be loaded');`
+
+The boot load in `main.jsx` also emits on a fresh install now. Nothing is subscribed yet at that point, so nothing happens.
 
 In `src/hooks/useGameEvent.js`, inside `DirectEventPayloads`, add:
 
 ```js
- *   loadFailed: {message: string},
+ *   loadFailed: {message: string|null},
 ```
 
 In `tests/unit/event-state-map.test.js`, add `EVENT_NAMES.LOAD_FAILED,` to `directDataEvents`, after `UNEXPECTED_ERROR`.
@@ -383,7 +399,7 @@ Expected: PASS. If `typecheck` complains about `result.reason` being `string|und
 ```bash
 make all
 git add src/game/event-names.js src/game/state/managers/save-load.js src/hooks/useGameEvent.js tests/unit/load-failed-event.test.js tests/unit/event-state-map.test.js tests/fixtures/game-constants/constants.json
-git commit -m "feat(save): loadGame emits LOAD_FAILED with the reason" -m "Emitted on corrupt data, a refused save and a restore that throws, so a screen that reads getLoadError during render can re-render." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -m "feat(save): loadGame emits LOAD_FAILED with the reason" -m "Emitted on corrupt data, a refused save, a restore that throws, and no save at all (with a null message), so a screen that reads hasSavedGame and getLoadError during render can re-render." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ---
@@ -434,15 +450,40 @@ export function TitleScreen({ onStartGame }) {
 
 Let `npm run lint` (simple-import-sort) settle the import order.
 
-**Step 3: Run the guarding tests again**
+**Step 3: Add a guard for a save deleted after mount**
+
+Add to `tests/unit/title-screen-load-error.test.jsx`, after "Continue stays on the title screen when the save went bad after boot":
+
+```jsx
+  it('Continue disappears when the save was deleted after boot', () => {
+    const writer = createRealGame();
+    writer.saveGame();
+    const game = bootGame();
+    const onStartGame = vi.fn();
+    render(<TitleScreen onStartGame={onStartGame} />, {
+      wrapper: createWrapper(game),
+    });
+
+    delete store[SAVE_KEY];
+    fireEvent.click(screen.getByText('Continue Game'));
+
+    expect(onStartGame).not.toHaveBeenCalled();
+    expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+```
+
+It passes on today's code, which re-syncs `hasSave` in `handleContinue`. After the refactor it passes because of the no-save emit from Task 3, and it fails if that emit is removed.
+
+**Step 4: Run the guarding tests again**
 
 Same command as Step 1. Expected: PASS.
 
-**Step 4: `make all`, then commit**
+**Step 5: `make all`, then commit**
 
 ```bash
 make all
-git add src/features/title-screen/TitleScreen.jsx
+git add src/features/title-screen/TitleScreen.jsx tests/unit/title-screen-load-error.test.jsx
 git commit -m "refactor(title): read the save and load error during render" -m "Drops the useState copies of hasSavedGame and getLoadError; LOAD_FAILED re-renders the screen after a failed Continue." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
@@ -1629,4 +1670,4 @@ git commit -m "docs: rules with a check point at it" -m "Marks the useState, gat
 - **Task 6** changes behaviour. A Tanaka dialogue node reachable without its stage gate now gets a refusal. Fix the dialogue condition.
 - **Task 8.** A failing agreement case is a found bug, not a flaky test. The generators are first guesses; widen them, but keep the "reaches both outcomes" check.
 - **Task 13** is judgment work. A wrong but resolvable tag passes the lock, which is why the commit carries the table for review.
-- **A save deleted from outside after boot** isn't announced. `loadGame` finds no save, sets no error and emits nothing, so Continue stays on screen and does nothing when clicked. The design emits only where an error is set; this edge was accepted.
+- **A save deleted from outside after boot** is announced by the no-save emit in Task 3, with a `null` message. Task 4's "Continue disappears when the save was deleted after boot" guards it.

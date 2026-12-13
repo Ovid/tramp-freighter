@@ -78,8 +78,12 @@ state, and `handleContinue` re-syncs them after a failed load.
 
 - Add `LOAD_FAILED: 'loadFailed'` to `src/game/event-names.js`.
 - `SaveLoadManager.loadGame` emits it with `{ message }` on each path that
-  sets `_loadError`: corrupt data, validation refusal, unexpected failure.
-- Add `loadFailed: {message: string}` to `DirectEventPayloads` in
+  returns `null`: corrupt data, validation refusal, unexpected failure, and
+  no save at all. `message` is what `getLoadError()` then returns, so it is
+  `null` when there was no save. The no-save emit matters: a Continue clicked
+  after the save was deleted must re-render the screen, or the button stays
+  and does nothing.
+- Add `loadFailed: {message: string|null}` to `DirectEventPayloads` in
   `src/hooks/useGameEvent.js`.
 - `TitleScreen` calls `useGameEvents([EVENT_NAMES.LOAD_FAILED])` and reads
   `game.hasSavedGame()` and `game.getLoadError()` during render. Both
@@ -87,8 +91,9 @@ state, and `handleContinue` re-syncs them after a failed load.
 
 **Tests.** Red step: a unit test that `loadGame` emits `LOAD_FAILED` on each
 failure path. An integration test renders TitleScreen with a corrupt save,
-clicks Continue, and expects the error and no Continue button. It passes on
-today's code too; it guards the refactor.
+clicks Continue, and expects the error and no Continue button. A second
+deletes the save after mount, clicks Continue, and expects no Continue button
+and no error. Both pass on today's code too; they guard the refactor.
 
 ## 3. Action-gate completeness
 
