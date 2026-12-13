@@ -1134,3 +1134,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Give churn as counted numbers from a script, not "most of N"; count only files that import a moved name.
 - A safety-net test that pins a whole module with exact equality blocks every intended addition or sub-key move; when the planned fix restructures that module, write the net as "every frozen value still exists, at a listed location" from the start.
 - Keep a narrow option that triage offered in the fix options unless the developer dropped it.
+
+## 2026-12-13: property-test tagging rule (drop it, lock a describe prefix, or lock the full Feature/Property/Requirements tag)
+
+**Verdict:** Premise false for the recommendation (drop the rule), with Lucky alongside. The case for dropping called the tags decoration pointing at old spec numbering; in fact `.kiro/specs/` still holds 13 specs and 7 of 8 sampled tags resolved to the named property and requirements (one, dynamic-economy P29, has drifted). It also missed that `AGENTS.md:83` states the rule too. "Nothing reads the tags" held, but was unchecked when stated. Counts were loose: 46 of 112 files carry the full tag, 66 fall short, 11 have none; the earlier "7 untagged" came from a regex that counted `describe('Property: …')` as a tag. The option set lacked "keep the rule as prose, don't lock it", which the resolvable tags support; the describe-prefix lock would enforce something with no traceability value.
+
+**Guidance for future sessions:**
+
+- Before calling references stale, resolve a sample of them against the place they point (`.kiro/specs/`, `docs/plans/`).
+- When counting compliance with a written rule, count against the rule as written, not a loose regex; report full, partial and none separately.
+- Find every place a rule is stated (CLAUDE.md, DEVELOPMENT.md, AGENTS.md) before proposing to drop or reword it.
+- Don't offer a lock whose check can be met without delivering the rule's purpose.

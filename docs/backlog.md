@@ -1362,3 +1362,20 @@ finance slice one level deep, so the payload's `pendingFavor` is the live
 object. Event payloads bypass `readOnlyView`; no UI mutates it today.
 
 Found during the agentic architecture review on 2026-12-12.
+
+## dynamic-economy spec numbers Property 29/30 two ways
+
+`.kiro/specs/dynamic-economy/design.md:923-929` makes Property 29 "Ship
+Condition Warning Thresholds" and Property 30 "HUD Condition Bar Display";
+`tasks.md:239` numbers them the other way round, and
+`tests/property/hud-condition-bar-display.property.test.js:7` follows
+`tasks.md`. A reader following the test's tag lands on the wrong property.
+
+Found during rethink on property-test tagging, 2026-12-13.
+
+## AGENTS.md still points new specs at .kiro/specs
+
+`AGENTS.md:139` tells contributors to create specs in `.kiro/specs/`, but
+recent features write their designs in `docs/plans/`.
+
+Found during rethink on property-test tagging, 2026-12-13.
