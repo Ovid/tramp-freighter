@@ -130,6 +130,11 @@ Two checks gate only their caller:
 - **`QuestManager.advanceQuest`** never calls `canStartStage`, so a caller
   other than the dialogue can skip a stage's requirements. Make it refuse with
   `{ success: false, reason }` when `canStartStage(questId, nextStage)` fails.
+  The victory stage has no stage definition, so `advanceQuest` refuses past
+  the last defined stage. Winning is `meta.victory`, set by the Pavonis Run,
+  and nothing else (ADR 0016). Delete the `completedDay` branch in
+  `advanceQuest`. Delete `isQuestComplete` if nothing but tests reads it;
+  otherwise make it read `meta.victory`.
 - **`DebtManager.acceptFavor`** does not recheck `canOfferColeFavor`'s rule
   that the destination is not the current system (F-5 in the 2026-12-12
   report). Make it refuse when that rule fails.
@@ -143,10 +148,15 @@ Add to `SRC_SYNTAX`, so it covers all of `src/`:
 ```js
 {
   selector:
-    "CallExpression[callee.property.name=/^(emit|subscribe|unsubscribe)$/][arguments.0.type='Literal'], CallExpression[callee.name=/^useGameEvents?$/][arguments.0.type='Literal']",
+    "CallExpression[callee.property.name=/^(emit|subscribe|unsubscribe)$/][arguments.0.type=/^(Literal|TemplateLiteral)$/], CallExpression[callee.name='useGameEvent'][arguments.0.type=/^(Literal|TemplateLiteral)$/], CallExpression[callee.name='useGameEvents'] > ArrayExpression > :matches(Literal, TemplateLiteral)",
   message: 'Event names come from EVENT_NAMES (src/game/event-names.js).',
 }
 ```
+
+`useGameEvents` takes an array, so its literals sit inside the first
+argument, not in it. Template literals are a separate node type and need
+their own match. `lint-locks.test.js` gets a must-fail case for each form:
+`emit('x')`, `` emit(`x`) ``, `useGameEvent('x')` and `useGameEvents(['x'])`.
 
 ### `tests/unit/source-rule-locks.test.js`
 
@@ -161,10 +171,26 @@ over the repository.
    on `/\btask\s*#?\d+/i` inside a comment. Fix any existing hits in `tests/`.
 3. **No `any` in types.** In JSDoc, fail on `any` inside `{…}` after `@type`,
    `@param`, `@returns`, `@typedef` or `@property`. In `.d.ts` files, fail on
-   `: any`. String literals such as `'any'` (`game-events.js:18`) pass. Replace
-   the one real hit, the cast at `useGameEvent.js:59`, with a double cast
-   through `unknown` to a named `@template` typedef. The lock starts with no
-   exceptions.
+   `: any`. JSDoc's `{*}` and `{?}` mean `any` too, so they fail as well.
+   String literals such as `'any'` (`game-events.js:18`) pass. Fix the two
+   real hits:
+
+   - The cast at `useGameEvent.js:59`: a double cast through `unknown` to a
+     named `@template` typedef.
+   - `type Callback = (...args: any[]) => any` at `globals.d.ts:5`, used by
+     43 `{Callback}` annotations in 31 files. Neither `unknown[]` nor
+     `never[]` parameters type-check against every handler under
+     `strictFunctionTypes`. Use a bivariant alias instead:
+     `type Callback = { bivarianceHack(...args: unknown[]): unknown }['bivarianceHack'];`
+     Method syntax is checked bivariantly, so every handler still fits, and
+     the `unknown` return can't be misused. A comment beside it says why.
+     The alias exposes one mismatch: `App.jsx:126` defaults
+     `selectStarById` to `() => {}` where the real type takes a system id.
+     Type that `useState` default as `StarmapApi`.
+
+   The lock starts with no exceptions. The bivariant alias still leaves
+   callback arguments unchecked. Replacing `{Callback}` with real signatures
+   is in the backlog.
 4. **Property-test tags resolve.** Every file in `tests/property/` has at least
    one tag, and every tag line resolves. Two forms are accepted:
 
@@ -176,7 +202,7 @@ over the repository.
      ```
 
      `.kiro/specs/<folder>/design.md` must contain `Property <N>: <Title>`
-     with the same title. `requirements.md` must contain `### Requirement <x>`
+     with the same title, case included. `requirements.md` must contain `### Requirement <x>`
      with at least `y` acceptance criteria.
 
    - **Plan form**, for rules in a `docs/plans/` design:
@@ -198,8 +224,14 @@ have no tag at all. Retag each:
   `npc-cargo-storage-picker`, `black-market-fence`) move to the plan form.
 - When no design states the rule, add a short heading stating it to the
   closest feature design, then tag the test to it.
-- Fix `hud-condition-bar-display.property.test.js` to name Property 30, as in
-  `.kiro/specs/dynamic-economy/design.md:929`, and make `tasks.md:239` agree.
+- The dynamic-economy tags are one number behind `design.md`. Fix all three:
+  `hud-condition-bar-display` becomes Property 30 (`design.md:929`),
+  `hud-condition-bar-reactivity` becomes 31 (`:935`), and
+  `hud-condition-bar-visual-distinction` becomes 32 (`:941`). Renumber
+  Properties 28–32 in `tasks.md:227-258` to match `design.md`.
+- Four npc-foundation tags differ from `design.md` only in case. Retag
+  `npc-save-load-preservation`, `dialogue-dynamic-text`, `timestamp-updates`
+  and `numbered-choice-list` with the design's exact titles.
 
 ## 5. Docs
 
@@ -228,7 +260,8 @@ Each step is one commit and leaves `make all` green.
 2. Event-name lint.
 3. `LOAD_FAILED`, the TitleScreen fix, then the `useState` lint.
 4. The two gate fixes, the new property cases, then the completeness test.
-5. Text locks 1–3, with the `useGameEvent` cast.
+5. Text locks 1–3, with the `useGameEvent` cast, the bivariant `Callback`
+   alias and the `App.jsx:126` default.
 6. The property-tag retag, then tag lock 4.
 7. Docs.
 
@@ -237,9 +270,10 @@ Each step is one commit and leaves `make all` green.
 - **`advanceQuest` gating changes behaviour.** Tests call it 35 times across 5
   files, often to jump a quest to a stage. Those calls will start refusing.
   Change them to write `game.state` or use `ensureQuestState`, as DEVELOPMENT.md
-  says fixtures should. Check each of the six `advanceQuest` calls in
-  `tanaka-dialogue.js`, including the victory step, against `canStartStage` for
-  the stage it enters.
+  says fixtures should. A test that needs a finished quest writes that state
+  directly; no action reaches the victory stage. Check each of the seven
+  `advanceQuest` calls in `tanaka-dialogue.js` (lines 353–577) against
+  `canStartStage` for the stage it enters; the last enters stage 5.
 - **The retag is judgment work.** A wrong but resolvable tag passes the lock.
   The step 6 commit lists every file with its new tag so a reviewer can check
   them.

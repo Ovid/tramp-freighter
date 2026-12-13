@@ -1379,3 +1379,13 @@ Found during rethink on property-test tagging, 2026-12-13.
 recent features write their designs in `docs/plans/`.
 
 Found during rethink on property-test tagging, 2026-12-13.
+
+## Give every `{Callback}` prop its real signature
+
+`src/globals.d.ts` types callback props with a bivariant `unknown` alias,
+so a callback's arguments are never checked. 43 `{Callback}` annotations
+in 31 files would each take a real signature such as
+`{(isNewGame: boolean) => void}`, which the repo already uses elsewhere
+(`SystemPanel.jsx:382`).
+
+Found during pushback on the rules-into-code design, 2026-12-13.

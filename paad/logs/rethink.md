@@ -1145,3 +1145,13 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When counting compliance with a written rule, count against the rule as written, not a loose regex; report full, partial and none separately.
 - Find every place a rule is stated (CLAUDE.md, DEVELOPMENT.md, AGENTS.md) before proposing to drop or reword it.
 - Don't offer a lock whose check can be met without delivering the rule's purpose.
+
+## 2026-12-13: `any` in the `Callback` alias (exempt it, retype every use, or skip `.d.ts` in the lock)
+
+**Verdict:** Premise false for the recommendation (exempt it), with Wrong reason alongside. The exemption's reason, "React handler props have no JSDoc-expressible type", is false: the repo already writes `{() => void}` and `{(systemId: number) => void}`, and tsc accepts and enforces them. The use count was wrong (43 `{Callback}` annotations in 31 files, not 91; the 91 counted prose). True: no plain `unknown[]` or `never[]` alias type-checks (16 and 35 errors). The option set missed a bivariant `unknown` alias, which removes `any` with 1 error left, and that error is a real mismatch `any` hid (`App.jsx:126` defaults `selectStarById` to `() => {}`).
+
+**Guidance for future sessions:**
+
+- Before claiming a type can't be written, grep the repo for one already written that way.
+- Count type uses with the annotation form (`{Callback}`), not the bare word.
+- When the claim is "no replacement compiles", run tsc on a scratch copy; don't reason from memory about variance.
