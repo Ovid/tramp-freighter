@@ -97,13 +97,13 @@ and no error. Both pass on today's code too; they guard the refactor.
 
 ## 3. Action-gate completeness
 
-`tests/property/check-matches-action.property.test.js` pins 15 checks to their
+`tests/property/check-matches-action.property.test.js` pins 16 checks to their
 actions, but checks join it by hand.
 
 ### Completeness test
 
 Add a test to that file. It lists every method on `GameCoordinator.prototype`
-whose name starts with `validate` or `can`. Each must appear in the file as
+whose name is `validate` or `can` followed by a capital letter (`/^(validate|can)[A-Z]/`), so `cannibalizeSystem` is not counted. Each must appear in the file as
 `game.<name>(` or sit in an `EXEMPT` map with a reason. A new, unpinned check
 fails the suite.
 
@@ -282,7 +282,7 @@ reason lives in the lint message or the test name.
 
 ## Order of work
 
-Each step is one commit and leaves `make all` green.
+Each step is one or more commits; the plan splits several steps into separate tasks. Every commit leaves `make all` green.
 
 1. `lint-locks.test.js`, pinning the existing locks.
 2. Event-name lint.
