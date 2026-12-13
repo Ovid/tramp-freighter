@@ -1111,7 +1111,7 @@ git commit -m "test(property): a new validate or can check fails until pinned to
 **Step 1: Write the scanners' failing tests on inline strings**
 
 ```js
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -1220,9 +1220,9 @@ describe('source rule locks', () => {
 });
 ```
 
-Run it. Expected: FAIL with the two known `tests/` hits:
-- `tests/unit/save-load-migration.test.js:3`
-- `tests/unit/market-conditions-initialization.test.js:8`
+Run it. Expected: FAIL with the two known `tests/` hits. The scanner reports the line where each comment block opens, not the line holding the task number:
+- `tests/unit/save-load-migration.test.js:1` (the task number is on line 3)
+- `tests/unit/market-conditions-initialization.test.js:6` (the task number is on line 8)
 
 **Step 4: Fix the hits.** Delete the task part of each comment:
 - `Feature: dynamic-economy, Task 17.1` → `Feature: dynamic-economy`
@@ -1420,7 +1420,7 @@ git commit -m "test(locks): no any in types" -m "Bans any, {*} and {?} in JSDoc 
 **Files:**
 - Modify: `tests/unit/source-rule-locks.test.js`
 
-**Step 1: Write the scanner and its inline tests**
+**Step 1: Write the scanner and its inline tests.** Add `existsSync` to the `node:fs` import at the top of the file. `readOrNull` below is its first use; importing it earlier would fail lint under `--max-warnings 0`.
 
 ```js
 /** GitHub's heading anchor: lowercased, punctuation dropped, spaces to hyphens */
