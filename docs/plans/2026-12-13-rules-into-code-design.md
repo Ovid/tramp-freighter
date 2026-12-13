@@ -143,7 +143,9 @@ Two checks gate only their caller:
 
 ### Event-name literals (ESLint)
 
-Add to `SRC_SYNTAX`, so it covers all of `src/`:
+Add as a named `EVENT_NAME_LITERAL` const to `SRC_SYNTAX`, and to the block
+for the config modules and `src/game/data/**`, which replaces `SRC_SYNTAX`
+with its own list. Together they cover all of `src/`:
 
 ```js
 {
@@ -156,7 +158,8 @@ Add to `SRC_SYNTAX`, so it covers all of `src/`:
 `useGameEvents` takes an array, so its literals sit inside the first
 argument, not in it. Template literals are a separate node type and need
 their own match. `lint-locks.test.js` gets a must-fail case for each form:
-`emit('x')`, `` emit(`x`) ``, `useGameEvent('x')` and `useGameEvents(['x'])`.
+`emit('x')`, `` emit(`x`) ``, `useGameEvent('x')` and `useGameEvents(['x'])`,
+plus `emit('x')` at `src/game/data/x.js`.
 
 ### `tests/unit/source-rule-locks.test.js`
 
