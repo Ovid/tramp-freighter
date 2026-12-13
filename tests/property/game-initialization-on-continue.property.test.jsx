@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 54: Game initialization on continue
+ * Feature: react-migration, Property 54: Game initialization on continue
  * Validates: Requirements 47.4
  *
  * For any Continue Game button click, the saved game should be loaded

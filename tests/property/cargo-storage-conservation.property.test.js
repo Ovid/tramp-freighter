@@ -8,7 +8,8 @@ import {
 } from '../../src/game/constants.js';
 
 /**
- * Feature: npc-cargo-storage-picker, Property: Storage Conservation
+ * Property: Storage Conservation
+ * Validates: docs/plans/2026-11-24-npc-cargo-storage-picker-design.md#section-3-manager-validation
  * Across any sequence of stores and retrieves (valid or not), total units in
  * hold plus storage never change, mission cargo never reaches storage, and
  * stored units never exceed CARGO_STORAGE_LIMIT.

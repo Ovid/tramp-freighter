@@ -1,7 +1,7 @@
 /**
  * Property-based tests for timestamp update on reputation change
  *
- * Feature: npc-foundation, Property 15: Timestamp update on reputation change
+ * Feature: npc-foundation, Property 15: Timestamp Update on Reputation Change
  * Validates: Requirements 3.5
  */
 

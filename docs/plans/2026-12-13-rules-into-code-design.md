@@ -95,6 +95,14 @@ clicks Continue, and expects the error and no Continue button. A second
 deletes the save after mount, clicks Continue, and expects no Continue button
 and no error. Both pass on today's code too; they guard the refactor.
 
+## Rule: a check agrees with its action
+
+Panels enable and disable a button using the game's check (`validate*` or
+`can*`), so the check must say yes exactly when its action would succeed. Each
+action calls its own check first, and
+`tests/property/check-matches-action.property.test.js` pins every check on
+`GameCoordinator` to its action, unless it is listed as exempt with a reason.
+
 ## 3. Action-gate completeness
 
 `tests/property/check-matches-action.property.test.js` pins 16 checks to their

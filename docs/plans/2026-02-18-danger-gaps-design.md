@@ -54,6 +54,7 @@ pirate encounter + phase='negotiation'  → NegotiationPanel
 - Look up current system's danger zone via `getDangerZone()`
 - Get restricted goods list from `RESTRICTED_GOODS_CONFIG` for that zone
 - Count only cargo items whose `good` type appears in the zone's restricted list
+- In core systems (Sol and Alpha Centauri) also count goods in `CORE_SYSTEM_RESTRICTED`
 - Update call site in `calculateInspectionChance()` accordingly
 
 ### 4. dangerFlags Wire-Up (Gap 5)

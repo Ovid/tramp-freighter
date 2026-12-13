@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 53: New game confirmation
+ * Feature: react-migration, Property 53: New game confirmation
  * Validates: Requirements 47.5
  *
  * For any New Game button click when a saved game exists, a confirmation

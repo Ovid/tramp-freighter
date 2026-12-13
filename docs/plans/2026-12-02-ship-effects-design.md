@@ -62,6 +62,10 @@ or false) when no installed item has the key. The combat odds breakdown uses
 `getShipEffectSources` directly, so it can name each source. The fold logic
 lives only in `getShipEffect`.
 
+A key the catalogue does not list throws. `getShipEffect` refuses a flag key
+and `hasShipEffect` refuses any other key, so a caller cannot read a flag as a
+number or a number as a flag.
+
 `COMBAT_CONFIG.MODIFIERS` and `ADVANCED_SENSORS_PIRATE_REDUCTION` are deleted.
 `effectLabel` is deleted. `description` becomes prose with no digits.
 

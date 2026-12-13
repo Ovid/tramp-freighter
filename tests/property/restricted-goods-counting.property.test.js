@@ -3,6 +3,9 @@ import fc from 'fast-check';
 import { RESTRICTED_GOODS_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
+// Property: countRestrictedGoods counts only cargo restricted in the zone,
+// plus the core-system list in core systems.
+// Validates: docs/plans/2026-02-18-danger-gaps-design.md#3-countrestrictedgoods-fix-gap-4
 describe('Restricted Goods Counting Properties', () => {
   it('should count zero restricted goods when cargo contains only unrestricted items for the zone', () => {
     const game = createRealGame();

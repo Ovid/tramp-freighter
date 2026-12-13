@@ -13,9 +13,8 @@ import { createRealGame } from '../test-utils.js';
  * Tests universal properties that must hold for all valid inputs
  * to the danger warning system.
  *
- * Feature: danger-system
  * Property: Danger Warning Consistency
- * Validates: Requirements 1.3, 12.3
+ * Validates: docs/plans/2026-03-02-settings-panel-redesign-design.md#when-the-jump-warning-shows
  */
 describe('Danger Warning System Properties', () => {
   let game;

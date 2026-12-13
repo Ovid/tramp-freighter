@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import * as fc from 'fast-check';
 
 /**
- * Feature: dynamic-economy, Property 31: Condition Bar Visual Distinction
+ * Feature: dynamic-economy, Property 32: Condition Bar Visual Distinction
  * Validates: Requirements 8.6
  *
  * Property: For any condition bar display, each condition type (fuel, hull, engine, life support)

@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import * as fc from 'fast-check';
 
 /**
- * Feature: dynamic-economy, Property 29: HUD Condition Bar Display
+ * Feature: dynamic-economy, Property 30: HUD Condition Bar Display
  * Validates: Requirements 8.4
  *
  * Property: For any HUD display, condition bars for fuel, hull, engine, and life support

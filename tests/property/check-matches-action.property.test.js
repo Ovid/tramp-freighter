@@ -5,7 +5,7 @@
  * succeed exactly when its check says yes. If not, a button is on for a
  * click the game refuses, or off for one it would allow.
  *
- * Feature: single-source action checks, Property: check matches action
+ * Validates: docs/plans/2026-12-13-rules-into-code-design.md#rule-a-check-agrees-with-its-action
  */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';

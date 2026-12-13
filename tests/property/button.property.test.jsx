@@ -7,6 +7,8 @@ import { Button } from '../../src/components/Button.jsx';
  * Property-based tests for Button component.
  *
  * Verifies universal properties that should hold for all button configurations.
+ *
+ * Validates: docs/plans/2026-12-04-css-modules-design.md#shared-button-contract
  */
 
 /**

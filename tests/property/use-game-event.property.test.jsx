@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 11: useGameEvent subscription correctness
+ * Feature: react-migration, Property 11: useGameEvent subscription correctness
  * Validates: Requirements 34.1
  *
  * For any call to useGameEvent with an event name, the hook should call
@@ -62,7 +62,7 @@ describe('Property: useGameEvent subscription correctness', () => {
 });
 
 /**
- * React Migration Spec, Property 12: useGameEvent state updates
+ * Feature: react-migration, Property 12: useGameEvent state updates
  * Validates: Requirements 34.2, 34.5
  *
  * For any subscription callback firing, the useGameEvent hook should update
@@ -104,7 +104,7 @@ describe('Property: useGameEvent state updates', () => {
 });
 
 /**
- * React Migration Spec, Property 9: Automatic unsubscription on unmount
+ * Feature: react-migration, Property 9: Automatic unsubscription on unmount
  * Validates: Requirements 5.4, 34.4
  *
  * For any component using useGameEvent, unmounting the component should
@@ -153,7 +153,7 @@ describe('Property: Automatic unsubscription on unmount', () => {
 });
 
 /**
- * React Migration Spec, Property 8: Selective re-rendering on events
+ * Feature: react-migration, Property 8: Selective re-rendering on events
  * Validates: Requirements 5.3, 34.3
  *
  * For any game event, only components subscribed to that event should re-render.
@@ -210,7 +210,7 @@ describe('Property: Selective re-rendering on events', () => {
 });
 
 /**
- * React Migration Spec, Property 10: All subscribers notified
+ * Feature: react-migration, Property 10: All subscribers notified
  * Validates: Requirements 5.5
  *
  * For any game event with multiple subscribers, all subscribers should

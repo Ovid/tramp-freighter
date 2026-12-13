@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 51: Title screen displays on load
+ * Feature: react-migration, Property 51: Title screen displays on load
  * Validates: Requirements 47.1
  *
  * For any application initialization, the title screen should be displayed

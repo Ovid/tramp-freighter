@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 59: Enter key submits ship name
+ * Feature: react-migration, Property 59: Enter key submits ship name
  * Validates: Requirements 48.6
  *
  * For any Enter key press in the ship name input field, the ship name should

@@ -3,9 +3,10 @@ import fc from 'fast-check';
 import { COLE_DEBT_CONFIG } from '@game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
-// Feature: Cole debt payments. Property: the "Pay All" quote equals the
+// Property: the "Pay All" quote equals the
 // formula FinancePanel used before the quote moved into DebtManager, and the
 // payment charges exactly what was quoted.
+// Validates: docs/plans/2026-03-12-miscellaneous-nits-design.md#3-cole-early-repayment-fee
 describe('Property: Pay All quote matches the panel formula it replaced', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', {

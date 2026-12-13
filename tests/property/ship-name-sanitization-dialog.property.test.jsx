@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 57: Ship name sanitization
+ * Feature: react-migration, Property 57: Ship name sanitization
  * Validates: Requirements 48.4
  *
  * For any ship name submission, the name should be sanitized using the existing

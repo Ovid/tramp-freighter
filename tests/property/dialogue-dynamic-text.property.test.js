@@ -1,7 +1,7 @@
 /**
  * Property-based tests for dynamic dialogue text generation
  *
- * Feature: npc-foundation, Property 14: Dynamic dialogue text generation
+ * Feature: npc-foundation, Property 14: Dynamic Dialogue Text Generation
  * Validates: Requirements 2.6, 9.3
  */
 

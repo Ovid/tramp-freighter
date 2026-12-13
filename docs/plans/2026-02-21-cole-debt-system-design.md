@@ -84,10 +84,8 @@ When selling cargo in TradingManager:
 
 1. Calculate `totalRevenue`
 2. `withheld = Math.ceil(totalRevenue * lienRate)`
-3. Cap: if `withheld > debt`, set `withheld = debt`
-4. `debt -= withheld`, `totalRepaid += withheld`
-5. Player receives `totalRevenue - withheld`
-6. Trade receipt shows: "Cole's cut: -₡{withheld}"
+3. Player receives `totalRevenue - withheld`
+4. Trade receipt shows: "Cole's cut: -₡{withheld}"
 
 Lien rate is determined by current heat threshold (5% / 10% / 15% / 20%).
 
@@ -146,6 +144,13 @@ When docked and `credits < minimumDepartCost` (docking fee + minimum fuel) AND n
 Finance panel shows prominent emergency prompt: "You need credits to leave this station. Cole can help — for a price."
 
 Player can always borrow at least ₡200 regardless of net worth or heat level.
+
+## Debt invariants
+
+Heat always stays within 0-100. Cole's cut of a sale is
+`ceil(revenue × lien rate)`: a pure penalty that is neither capped at the debt
+nor taken off it. Only voluntary payments reduce debt, and a payment never
+takes it below 0. A successful borrow always raises the debt.
 
 ## UI
 

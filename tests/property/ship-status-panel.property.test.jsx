@@ -8,12 +8,13 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
+ * Feature: react-migration, Property 23: Panels rendered as React components
+ * Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7
+ *
  * Property tests for ShipStatusPanel component
  *
  * Validates that the ship status panel correctly displays ship information
  * and updates reactively when ship data changes.
- *
- * React Migration Spec: Requirements 8.7
  */
 describe('ShipStatusPanel Property Tests', () => {
   // Suppress React act() warnings for property tests

@@ -4,6 +4,10 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
+// Feature: ship-personality, Property 2: Quirk Effect Application
+// Validates: Requirements 1.4, 6.1, 6.2, 6.3, 6.4, 6.5
+// Feature: ship-personality, Property 4: Upgrade Effect Application
+// Validates: Requirements 2.6, 7.9
 describe('Fuel Cost Display Property Tests (#33/61/88)', () => {
   const quirkIds = Object.keys(SHIP_CONFIG.QUIRKS);
   const fuelQuirks = quirkIds.filter(

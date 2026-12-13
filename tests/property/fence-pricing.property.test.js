@@ -1,8 +1,9 @@
 /**
  * Property-based tests for black-market fence pricing
  *
- * Feature: black-market-fence, Property 1: Fence markup
- * Validates: docs/plans/2026-12-03-black-market-fence-design.md (Rules: Markup)
+ * Properties: fence markup, authority cost, and a quote never below the
+ * normal sale price
+ * Validates: docs/plans/2026-12-03-black-market-fence-design.md#rules
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
@@ -48,7 +49,7 @@ describe('Fence markup', () => {
 });
 
 describe('Fence authority cost', () => {
-  // Feature: black-market-fence, Property 2: Fence authority cost
+  // Property 2: Fence authority cost
   it('is at least 1, never falls as units rise, and rounds up', () => {
     const per = BLACK_MARKET_CONFIG.FENCE_UNITS_PER_AUTHORITY_POINT;
     fc.assert(
@@ -70,7 +71,7 @@ describe('Fence authority cost', () => {
 });
 
 describe('Fence quote against the sale price', () => {
-  // Feature: black-market-fence, Property 3: Fence pays at least the sale price
+  // Property 3: Fence pays at least the sale price
   it('is never below the normal sale price when a quote exists', () => {
     const game = createRealGame({ seed: 'fence-property' });
     fc.assert(

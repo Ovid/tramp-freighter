@@ -138,7 +138,7 @@ describe('Property: Resource cleanup', () => {
   });
 
   /**
-   * React Migration Spec, Property 18: Resource cleanup on unmount
+   * Feature: react-migration, Property 18: Resource cleanup on unmount
    * Validates: Requirements 14.4
    *
    * For any StarMapCanvas unmount, all Three.js resources should be disposed.

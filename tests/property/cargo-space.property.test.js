@@ -15,8 +15,10 @@ const stackArb = fc.record({
 });
 
 /**
- * Ship Personality Spec, Property 7: Cargo Manifest Value Calculation
- * Ship Personality Spec, Property 8: Cargo Manifest Total Calculations
+ * Feature: ship-personality, Property 7: Cargo Manifest Value Calculation
+ * Validates: Requirements 5.3
+ * Feature: ship-personality, Property 8: Cargo Manifest Total Calculations
+ * Validates: Requirements 5.4, 5.5
  */
 describe('Property: cargo hold rules', () => {
   it('a stack is worth its quantity times its buy price', () => {

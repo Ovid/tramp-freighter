@@ -16,12 +16,12 @@ afterEach(() => {
 });
 
 /**
- * Property 19: HUD updates on credit changes
+ * Feature: react-migration, Property 19: HUD updates on credit changes
  *
  * For any change to player credits, the HUD credits display should update
  * to reflect the new value.
  *
- * React Migration Spec: Requirements 7.1
+ * Validates: Requirements 7.1
  */
 describe('Property 19: HUD credit updates', () => {
   it('should update credits display when credits change', async () => {

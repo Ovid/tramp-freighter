@@ -12,6 +12,9 @@ import { VISUAL_CONFIG } from '../../src/game/render-config.js';
  * - Zoom In/Out buttons work correctly
  * - Star Rotation slider saves the chosen speed
  * - Boundary toggle changes visibility
+ *
+ * Validates: docs/plans/2026-11-25-navigation-sphere-design.md#3-rotation-speed-54
+ * Validates: docs/plans/2026-03-02-settings-panel-redesign-design.md#settings-panel-layout
  */
 
 // Mock the modal components

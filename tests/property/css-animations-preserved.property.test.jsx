@@ -6,7 +6,7 @@ import { Modal } from '../../src/components/Modal.jsx';
 /**
  * Property-based tests for CSS animation preservation.
  *
- * React Migration Spec, Property 31: CSS animations preserved
+ * Feature: react-migration, Property 31: CSS animations preserved
  * Validates: Requirements 10.5
  *
  * For any animation playing, the animation should use the existing CSS

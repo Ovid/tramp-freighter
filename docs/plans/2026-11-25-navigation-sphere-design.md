@@ -98,6 +98,9 @@ rumor hint skips it.
 - Pulse and spin stay, using scale and `material.rotation`. The pulse
   multiplies the px-derived base scale; it must not set scale to about 1,
   which on a non-attenuated sprite fills most of the screen.
+- The spin angle is wrapped to [0, 2π) before it is set. `material.rotation`
+  is a float32 uniform, and an unwrapped wall-clock angle (about 1e9 rad) made
+  the reticle and marker vanish.
 
 **Picking (replaces the raycaster)**
 - New pure function `pickStar(...)`, which works as follows:

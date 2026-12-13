@@ -13,8 +13,8 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * React Migration Spec, Property 49: Animation lock disables quick access
- * Validates: Requirement 46.3
+ * Feature: react-migration, Property 49: Animation lock disables quick access
+ * Validates: Requirements 46.3
  *
  * When animations are running, the Dock button should be disabled
  * to prevent player actions during cinematic sequences.

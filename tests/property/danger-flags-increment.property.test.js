@@ -2,6 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import { createRealGame } from '../test-utils.js';
 
+/**
+ * Property: each danger resolution increments its dangerFlags counter
+ *
+ * Validates: docs/plans/2026-02-18-danger-gaps-design.md#4-dangerflags-wire-up-gap-5
+ */
 describe('Danger Flags Increment Properties', () => {
   let game;
 

@@ -3,11 +3,11 @@ import * as fc from 'fast-check';
 import { getSystemCondition } from '../../src/features/repair/repairUtils.js';
 
 /**
- * Property: Repair utility functions are pure
+ * Feature: react-migration, Property 36: Utility functions are pure
  *
  * Validates that repair utility functions are pure (no side effects, same inputs produce same outputs).
  *
- * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
+ * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Repair utility functions are pure', () => {
   it('getSystemCondition should be pure - same inputs produce same outputs', () => {

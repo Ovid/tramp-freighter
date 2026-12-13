@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { declutterLabels } from '../../src/game/engine/starmap-math.js';
 
-// Feature: navigation sphere (#55) — label decluttering
+// Label decluttering (#55): shown labels never overlap; a label is hidden
+// only when it overlaps a shown one.
+// Validates: docs/plans/2026-11-25-navigation-sphere-design.md#changes-after-uat
 const boxArb = fc
   .record({
     x0: fc.integer({ min: 0, max: 400 }),
