@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -164,6 +164,151 @@ describe('dtsAny', () => {
       'type B = unknown;',
     ].join('\n');
     expect(dtsAny(text)).toEqual([1]);
+  });
+});
+
+/** GitHub's heading anchor: lowercased, punctuation dropped, spaces to hyphens */
+export function slugify(heading) {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-');
+}
+
+const readOrNull = (path) =>
+  existsSync(path) ? readFileSync(path, 'utf8') : null;
+
+/** Acceptance criteria under "### Requirement <n>" in a requirements.md */
+function criteriaCount(requirements, n) {
+  const section = requirements
+    .split(/^### /m)
+    .find((s) => new RegExp(`^Requirement ${n}\\b`).test(s));
+  return section ? (section.match(/^\d+\. /gm) ?? []).length : 0;
+}
+
+/**
+ * Checks a property-test file's tags. Returns the problems, each a line
+ * number and message; a file with no resolving tag gets a problem at line 0.
+ *
+ * @param {string} text
+ * @param {(path: string) => string|null} read
+ */
+export function tagProblems(text, read = readOrNull) {
+  const problems = [];
+  let folder = null;
+  let resolved = 0;
+  text.split('\n').forEach((raw, i) => {
+    const line = raw
+      .replace(/\*\*/g, '')
+      .replace(/^\s*(?:\/\/|\*)?\s*/, '')
+      .trim();
+    const n = i + 1;
+
+    if (/^Feature:/.test(line)) {
+      const m = line.match(
+        /^Feature:\s*([a-z0-9-]+),\s*Property (\d+):\s*(.+)$/
+      );
+      if (!m)
+        return problems.push({
+          line: n,
+          message: 'Feature tag not in spec form',
+        });
+      const design = read(`.kiro/specs/${m[1]}/design.md`);
+      if (design === null)
+        return problems.push({ line: n, message: `no .kiro/specs/${m[1]}` });
+      if (!design.includes(`Property ${m[2]}: ${m[3]}`)) {
+        return problems.push({
+          line: n,
+          message: `design.md has no "Property ${m[2]}: ${m[3]}"`,
+        });
+      }
+      folder = m[1];
+      return;
+    }
+
+    const v = line.match(/^Validates:\s*(.+)$/);
+    if (!v) return;
+    const req = v[1].match(/^Requirements ((?:\d+\.\d+)(?:,\s*\d+\.\d+)*)$/);
+    if (req) {
+      if (!folder)
+        return problems.push({
+          line: n,
+          message: 'Requirements with no Feature line above',
+        });
+      const requirements = read(`.kiro/specs/${folder}/requirements.md`) ?? '';
+      for (const id of req[1].split(/,\s*/)) {
+        const [x, y] = id.split('.').map(Number);
+        if (criteriaCount(requirements, x) < y) {
+          problems.push({
+            line: n,
+            message: `no requirement ${id} in ${folder}`,
+          });
+        }
+      }
+      resolved += 1;
+      return;
+    }
+    const plan = v[1].match(/^(docs\/plans\/[^#\s]+\.md)#([\w-]+)$/);
+    if (!plan)
+      return problems.push({
+        line: n,
+        message: 'Validates tag in neither form',
+      });
+    const doc = read(plan[1]);
+    const slugs = (doc ?? '')
+      .split('\n')
+      .filter((l) => /^#{1,6} /.test(l))
+      .map((l) => slugify(l.replace(/^#+ /, '')));
+    if (!slugs.includes(plan[2]))
+      return problems.push({
+        line: n,
+        message: `no heading #${plan[2]} in ${plan[1]}`,
+      });
+    resolved += 1;
+  });
+  if (resolved === 0) problems.push({ line: 0, message: 'no resolving tag' });
+  return problems;
+}
+
+describe('tagProblems', () => {
+  const files = {
+    '.kiro/specs/feat/design.md': '### Property 3: Save/Load State\n',
+    '.kiro/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
+    'docs/plans/p.md': '# Plan\n## The Rule: Markup\n',
+  };
+  const read = (p) => files[p] ?? null;
+
+  it('accepts the spec form', () => {
+    const text =
+      ' * Feature: feat, Property 3: Save/Load State\n * Validates: Requirements 2.2\n';
+    expect(tagProblems(text, read)).toEqual([]);
+  });
+
+  it('accepts the plan form', () => {
+    expect(
+      tagProblems('// Validates: docs/plans/p.md#the-rule-markup\n', read)
+    ).toEqual([]);
+  });
+
+  it.each([
+    [
+      'wrong case',
+      ' * Feature: feat, Property 3: Save/load state\n * Validates: Requirements 2.1\n',
+    ],
+    [
+      'missing criterion',
+      ' * Feature: feat, Property 3: Save/Load State\n * Validates: Requirements 2.3\n',
+    ],
+    ['unknown heading', '// Validates: docs/plans/p.md#nope\n'],
+    ['free-form feature', '// Feature: fuel units. Property: whole fuel\n'],
+    ['no tag', 'describe("x", () => {});\n'],
+  ])('rejects %s', (_name, text) => {
+    expect(tagProblems(text, read)).not.toEqual([]);
+  });
+
+  it('matches GitHub slugs', () => {
+    expect(slugify('Rules: Markup & `fence`')).toBe('rules-markup--fence');
   });
 });
 
