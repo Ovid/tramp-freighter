@@ -6,6 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
+import { setQuestStage } from '../test-utils.js';
 
 describe('Save/Load System', () => {
   let manager;
@@ -126,7 +127,7 @@ describe('Save/Load System', () => {
 
   it('preserves quest state across save/load', () => {
     manager.initNewGame();
-    manager.advanceQuest('tanaka');
+    setQuestStage(manager, 'tanaka', 1);
     manager.saveGame();
 
     const manager2 = new GameCoordinator(TEST_STAR_DATA, TEST_WORMHOLE_DATA);

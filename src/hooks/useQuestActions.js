@@ -10,7 +10,6 @@ import { useGame } from '@context/GameContext.jsx';
  * @typedef {object} QuestActions
  * @property {GameCoordinator['getQuestStage']} getQuestStage
  * @property {GameCoordinator['advanceQuest']} advanceQuest
- * @property {GameCoordinator['isQuestComplete']} isQuestComplete
  * @property {GameCoordinator['getQuestState']} getQuestState
  * @property {GameCoordinator['canStartQuestStage']} canStartQuestStage
  * @property {GameCoordinator['checkQuestObjectives']} checkQuestObjectives
@@ -31,7 +30,6 @@ export function useQuestActions() {
     () => ({
       getQuestStage: (questId) => game.getQuestStage(questId),
       advanceQuest: (questId) => game.advanceQuest(questId),
-      isQuestComplete: (questId) => game.isQuestComplete(questId),
       getQuestState: (questId) => game.getQuestState(questId),
       canStartQuestStage: (questId, stage) =>
         game.canStartQuestStage(questId, stage),

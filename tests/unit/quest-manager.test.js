@@ -3,7 +3,7 @@ import { getNPCsAtSystem } from '../../src/game/game-npcs.js';
 import { TANAKA_QUEST } from '../../src/game/data/quest-definitions.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants.js';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, setQuestStage } from '../test-utils.js';
 
 describe('Stats initialization', () => {
   let manager;
@@ -155,6 +155,47 @@ describe('QuestManager', () => {
     });
   });
 
+  describe('advanceQuest gate', () => {
+    it('refuses a stage whose requirements are unmet and changes nothing', () => {
+      const quest = manager.questManager.ensureQuestState('tanaka');
+      manager.npcManager.ensureNPCState('tanaka_barnards').rep = 0;
+
+      const result = manager.advanceQuest('tanaka');
+
+      expect(result.success).toBe(false);
+      expect(result.reason).toEqual(expect.any(String));
+      expect(quest.stage).toBe(0);
+      expect(quest.startedDay).toBeNull();
+    });
+
+    it('refuses while the current stage is unclaimed, even if the next stage could start', () => {
+      // Stage 2 needs only rep. Advancing here would strand stage 1's
+      // rewards: claimStageRewards only pays the current stage.
+      const quest = manager.questManager.ensureQuestState('tanaka');
+      quest.stage = 1;
+      manager.npcManager.ensureNPCState('tanaka_barnards').rep = 100;
+      expect(manager.canStartQuestStage('tanaka', 2)).toBe(true);
+
+      expect(manager.advanceQuest('tanaka').success).toBe(false);
+      expect(quest.stage).toBe(1);
+
+      quest.data._rewardsClaimedStage = 1;
+      expect(manager.advanceQuest('tanaka').success).toBe(true);
+    });
+
+    it('refuses past the last defined stage', () => {
+      manager.registerQuest({
+        id: 'q1',
+        stages: [{ stage: 1, name: 'S1', rewards: {} }],
+        victoryStage: 2,
+      });
+      expect(manager.advanceQuest('q1').success).toBe(true);
+      expect(manager.advanceQuest('q1').success).toBe(false);
+      expect(manager.getQuestState('q1').stage).toBe(1);
+      expect(manager.getQuestState('q1').completedDay).toBeNull();
+    });
+  });
+
   describe('claimStageRewards', () => {
     it('applies credit rewards when objectives are complete', () => {
       manager.registerQuest({
@@ -202,7 +243,7 @@ describe('QuestManager', () => {
     it('applies rep rewards at full value bypassing trust modifier', () => {
       // Tanaka has trust: 0.2 — modifyRep would reduce +15 to +3.
       // Quest rewards should bypass this and grant the full amount.
-      manager.advanceQuest('tanaka'); // stage 0 → 1
+      setQuestStage(manager, 'tanaka', 1);
       // Complete stage 1 objectives (3 jumps)
       manager.questManager.onJump();
       manager.questManager.onJump();
@@ -315,29 +356,6 @@ describe('QuestManager', () => {
       expect(manager.getQuestState('q1').data.jumpsCompleted).toBe(3);
     });
   });
-
-  describe('isQuestComplete', () => {
-    it('returns true when stage equals victoryStage', () => {
-      manager.registerQuest({
-        id: 'q1',
-        stages: [{ stage: 1, name: 'S1', rewards: {} }],
-        victoryStage: 2,
-      });
-      manager.advanceQuest('q1');
-      manager.advanceQuest('q1');
-      expect(manager.isQuestComplete('q1')).toBe(true);
-    });
-
-    it('returns false when quest in progress', () => {
-      manager.registerQuest({
-        id: 'q1',
-        stages: [{ stage: 1, name: 'S1', rewards: {} }],
-        victoryStage: 2,
-      });
-      manager.advanceQuest('q1');
-      expect(manager.isQuestComplete('q1')).toBe(false);
-    });
-  });
 });
 
 describe('NPC visibility', () => {
@@ -411,9 +429,7 @@ describe('Exotic material collection', () => {
 
   beforeEach(() => {
     manager = createTestGame();
-    // Advance Tanaka quest to stage 2
-    manager.advanceQuest('tanaka');
-    manager.advanceQuest('tanaka');
+    setQuestStage(manager, 'tanaka', 2);
   });
 
   it('does not collect from Sol (too close)', () => {
@@ -485,7 +501,7 @@ describe('Exotic material collection', () => {
   });
 
   it('does not collect when quest is not at stage 2', () => {
-    manager.advanceQuest('tanaka'); // stage 3
+    setQuestStage(manager, 'tanaka', 3);
     manager.questManager.onDock(99, () => 0);
     expect(
       manager.getQuestState('tanaka').data.exoticMaterials
@@ -498,8 +514,7 @@ describe('Exotic matter scanner feedback', () => {
 
   beforeEach(() => {
     manager = createTestGame();
-    manager.advanceQuest('tanaka');
-    manager.advanceQuest('tanaka');
+    setQuestStage(manager, 'tanaka', 2);
   });
 
   it('emits EXOTIC_MATTER_COLLECTED when exotic matter is found', () => {
@@ -547,7 +562,7 @@ describe('Exotic matter scanner feedback', () => {
       alreadySampled
     );
 
-    manager.advanceQuest('tanaka'); // stage 3
+    setQuestStage(manager, 'tanaka', 3);
 
     manager.questManager.onDock(99, () => 0);
 
@@ -563,61 +578,66 @@ describe('Tanaka quest end-to-end', () => {
     manager = createTestGame();
   });
 
-  it('progresses through all 5 stages to victory', () => {
+  /** Meets every stage's requirements, so only objectives and claims gate */
+  function meetAllRequirements() {
+    manager.npcManager.ensureNPCState('tanaka_barnards').rep = 100;
+    Object.assign(manager.state.ship, { hull: 100, engine: 100 });
+    manager.state.player.credits = ENDGAME_CONFIG.VICTORY_CREDITS;
+    manager.state.player.debt = 0;
+  }
+
+  it('progresses through all 5 stages and stops at the last', () => {
+    meetAllRequirements();
+
     // Stage 0 → 1
-    manager.advanceQuest('tanaka');
+    expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(1);
 
-    // Complete stage 1 objectives (3 jumps)
+    // Stage 1 can't be left until its objectives are met and claimed
+    expect(manager.advanceQuest('tanaka').success).toBe(false);
     manager.questManager.onJump();
     manager.questManager.onJump();
     manager.questManager.onJump();
-    expect(manager.checkQuestObjectives('tanaka')).toBe(true);
+    expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
     // Stage 1 → 2
-    manager.advanceQuest('tanaka');
+    expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(2);
 
-    // Complete stage 2 objectives (5 exotic materials)
     manager.updateQuestData('tanaka', 'exoticMaterials', 5);
-    expect(manager.checkQuestObjectives('tanaka')).toBe(true);
+    expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
-    // Stage 2 → 3
-    manager.advanceQuest('tanaka');
+    // Stage 2 → 3; stage 3 has no objectives
+    expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(3);
-
-    // Stage 3 has no objectives (narrative auto-complete)
-    expect(manager.checkQuestObjectives('tanaka')).toBe(true);
+    expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
     // Stage 3 → 4
-    manager.advanceQuest('tanaka');
+    expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(4);
-
-    // Complete stage 4 (message delivered)
     manager.updateQuestData('tanaka', 'messageDelivered', 1);
-    expect(manager.checkQuestObjectives('tanaka')).toBe(true);
+    expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
     // Stage 4 → 5
-    manager.advanceQuest('tanaka');
+    expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.getQuestStage('tanaka')).toBe(5);
+    expect(manager.claimStageRewards('tanaka').success).toBe(true);
 
-    // Stage 5 has no objectives (requirements check only)
-    expect(manager.checkQuestObjectives('tanaka')).toBe(true);
-
-    // Stage 5 → 6 (victory!)
-    manager.advanceQuest('tanaka');
-    expect(manager.getQuestStage('tanaka')).toBe(6);
-    expect(manager.isQuestComplete('tanaka')).toBe(true);
+    // Winning is the Pavonis Run (meta.victory), not a sixth stage
+    expect(manager.advanceQuest('tanaka').success).toBe(false);
+    expect(manager.getQuestStage('tanaka')).toBe(5);
+    expect(manager.getQuestState('tanaka').completedDay).toBeNull();
   });
 
   it('does not apply credit rewards on advance (rewards require claim)', () => {
+    meetAllRequirements();
     const startCredits = manager.state.player.credits;
-    manager.advanceQuest('tanaka'); // Stage 1: no immediate reward
+    expect(manager.advanceQuest('tanaka').success).toBe(true);
     expect(manager.state.player.credits).toBe(startCredits);
   });
 
   it('applies credit rewards via claimStageRewards after objectives met', () => {
-    manager.advanceQuest('tanaka'); // Stage 1
+    setQuestStage(manager, 'tanaka', 1);
     manager.questManager.onJump();
     manager.questManager.onJump();
     manager.questManager.onJump();

@@ -1354,14 +1354,14 @@ export class GameCoordinator {
     this.questManager.updateQuestData(questId, key, value);
   }
 
-  /** @type {QuestManager['isQuestComplete']} */
-  isQuestComplete(questId) {
-    return this.questManager.isQuestComplete(questId);
-  }
-
   /** @type {QuestManager['canStartStage']} */
   canStartQuestStage(questId, stage) {
     return this.questManager.canStartStage(questId, stage);
+  }
+
+  /** @type {QuestManager['canAdvanceQuest']} */
+  canAdvanceQuest(questId) {
+    return this.questManager.canAdvanceQuest(questId);
   }
 
   /** @type {QuestManager['getUnmetRequirements']} */

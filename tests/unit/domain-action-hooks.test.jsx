@@ -69,7 +69,6 @@ function createMockGame() {
     dismissMissionFailureNotice: vi.fn(),
     getQuestStage: vi.fn(),
     advanceQuest: vi.fn(),
-    isQuestComplete: vi.fn(),
     getQuestState: vi.fn(),
     canStartQuestStage: vi.fn(),
     checkQuestObjectives: vi.fn(),
@@ -483,7 +482,6 @@ describe('Domain Action Hooks', () => {
       'getNarrativeFlags',
       'getQuestStage',
       'getQuestState',
-      'isQuestComplete',
     ];
 
     it('returns exactly the expected methods', () => {
@@ -501,12 +499,6 @@ describe('Domain Action Hooks', () => {
       const { result } = renderHook(() => useQuestActions(), { wrapper });
       result.current.advanceQuest('q1');
       expect(mockGame.advanceQuest).toHaveBeenCalledWith('q1');
-    });
-
-    it('delegates isQuestComplete to game', () => {
-      const { result } = renderHook(() => useQuestActions(), { wrapper });
-      result.current.isQuestComplete('q1');
-      expect(mockGame.isQuestComplete).toHaveBeenCalledWith('q1');
     });
 
     it('delegates getQuestState to game', () => {
@@ -630,7 +622,6 @@ describe('Domain Action Hooks', () => {
         'getRepairCost',
         'getRumorCost',
         'getStackSalePrice',
-        'isQuestComplete',
         'jettisonCargo',
         'makeDebtPayment',
         'moveToHiddenCargo',

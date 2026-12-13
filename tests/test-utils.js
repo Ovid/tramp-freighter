@@ -143,3 +143,15 @@ export function createMinimalStarData() {
 export function createMinimalWormholeData() {
   return [[0, 1]];
 }
+
+/**
+ * Puts a quest at `stage` without passing its gates, for tests that start
+ * mid-quest. advanceQuest refuses a stage whose requirements are unmet.
+ *
+ * @param {GameCoordinator} game
+ * @param {string} questId
+ * @param {number} stage
+ */
+export function setQuestStage(game, questId, stage) {
+  game.questManager.ensureQuestState(questId).stage = stage;
+}
