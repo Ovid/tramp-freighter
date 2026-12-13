@@ -10,6 +10,8 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
+import { EVENT_NAMES } from '@game/event-names.js';
+import { useGameEvents } from '@hooks/useGameEvent.js';
 
 import { ConfirmModal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -27,22 +29,18 @@ import styles from './TitleScreen.module.css';
  */
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
-  const [hasSave, setHasSave] = useState(() => game.hasSavedGame());
-  const [loadError, setLoadError] = useState(
-    /** @type {() => string|null} */ (() => game.getLoadError())
-  );
+  // A failed Continue is the only thing that changes these while the title
+  // screen is up
+  useGameEvents([EVENT_NAMES.LOAD_FAILED]);
+  const hasSave = game.hasSavedGame();
+  const loadError = game.getLoadError();
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   // Reload here rather than trusting the boot-time load: the player may be
   // back from the epilogue, or the save may have changed since boot. A
   // rejected load keeps the player here, where the reason is shown.
   const handleContinue = () => {
-    if (!game.loadGame()) {
-      setHasSave(game.hasSavedGame());
-      setLoadError(game.getLoadError());
-      return;
-    }
-    onStartGame(false);
+    if (game.loadGame()) onStartGame(false);
   };
 
   const handleNewGame = () => {
