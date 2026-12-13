@@ -40,6 +40,12 @@ const PARENT_DYNAMIC_IMPORT = {
   selector: 'ImportExpression[source.value=/^\\.\\./]',
   message: 'Use a path alias (@game, @components, ...).',
 };
+const EVENT_NAME_LITERAL = {
+  // useGameEvents takes an array, so its literals sit inside the argument
+  selector:
+    "CallExpression[callee.property.name=/^(emit|subscribe|unsubscribe)$/][arguments.0.type=/^(Literal|TemplateLiteral)$/], CallExpression[callee.name='useGameEvent'][arguments.0.type=/^(Literal|TemplateLiteral)$/], CallExpression[callee.name='useGameEvents'] > ArrayExpression > :matches(Literal, TemplateLiteral)",
+  message: 'Event names come from EVENT_NAMES (src/game/event-names.js).',
+};
 const PARENT_IMPORT = {
   group: ['../*'],
   message: 'Use a path alias (@game, @components, ...).',
@@ -69,6 +75,7 @@ const NUMERIC_HOME =
   'Numeric values belong in a config module: src/game/constants.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
+  EVENT_NAME_LITERAL,
   {
     // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
     selector:
@@ -340,7 +347,11 @@ export default [
     ],
     rules: {
       'no-magic-numbers': 'off',
-      'no-restricted-syntax': ['error', PARENT_DYNAMIC_IMPORT],
+      'no-restricted-syntax': [
+        'error',
+        PARENT_DYNAMIC_IMPORT,
+        EVENT_NAME_LITERAL,
+      ],
     },
   },
   {

@@ -88,6 +88,27 @@ const LOCKS = [
     fail: [['src/x.js', "import('../x.js');\n"]],
     pass: [['src/x.js', "import('@game/x.js');\n"]],
   },
+  {
+    name: 'event-name literals',
+    rule: SYNTAX,
+    fail: [
+      ['src/game/x.js', "game.emit('x');\n"],
+      ['src/game/x.js', 'game.emit(`x`);\n'],
+      ['src/game/x.js', "game.subscribe('x', f);\n"],
+      ['src/game/x.js', "game.unsubscribe('x', f);\n"],
+      ['src/features/x/X.jsx', "useGameEvent('x');\n"],
+      ['src/features/x/X.jsx', "useGameEvents(['x']);\n"],
+      ['src/features/x/X.jsx', 'useGameEvents([EVENT_NAMES.A, `x`]);\n'],
+      // The config-module/data block replaces SRC_SYNTAX, so it lists the
+      // lock itself; this case catches it dropping out
+      ['src/game/data/x.js', "game.emit('x');\n"],
+    ],
+    pass: [
+      ['src/game/x.js', 'game.emit(EVENT_NAMES.X);\n'],
+      ['src/features/x/X.jsx', 'useGameEvent(EVENT_NAMES.X);\n'],
+      ['src/features/x/X.jsx', 'useGameEvents([EVENT_NAMES.X]);\n'],
+    ],
+  },
 ];
 
 describe('syntax and property locks', () => {
