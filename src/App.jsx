@@ -123,10 +123,12 @@ export default function App({ devMode = false }) {
   // Starmap methods that will be provided to context.
   // Uses state (not ref) so that updating methods triggers a re-render,
   // propagating the real functions to context consumers.
-  const [starmapMethods, setStarmapMethods] = useState({
-    selectStarById: () => {},
-    deselectStar: () => {},
-  });
+  const [starmapMethods, setStarmapMethods] = useState(
+    /** @type {import('@context/StarmapContext.jsx').StarmapApi} */ ({
+      selectStarById: () => {},
+      deselectStar: () => {},
+    })
+  );
 
   // Register setViewMode with the encounter orchestration hook
   useEffect(() => {

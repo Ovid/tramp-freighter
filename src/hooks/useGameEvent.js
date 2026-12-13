@@ -25,6 +25,14 @@ import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
 
 /**
+ * What useGameEvent(K) returns: the state slice for a mapped event, the
+ * payload (or null before the first emit) for a direct one.
+ *
+ * @template {string} K
+ * @typedef {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} EventValue
+ */
+
+/**
  * Custom hook for subscribing to GameCoordinator events.
  *
  * This hook implements the Bridge Pattern by connecting React's declarative
@@ -40,7 +48,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  *
  * @template {string} K
  * @param {K} eventName - Event name from GameCoordinator.subscribers
- * @returns {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} Current state value from the event
+ * @returns {EventValue<K>} Current state value from the event
  *
  * @example
  * function ResourceBar() {
@@ -55,10 +63,12 @@ export function useGameEvent(eventName) {
     () => createEventStore(game, eventName),
     [game, eventName]
   );
-  // tsc cannot check a value against a conditional return type, so the
-  // per-event types above are asserted here, not inferred
-  return /** @type {any} */ (
-    useSyncExternalStore(store.subscribe, store.getSnapshot)
+  // tsc cannot check a value against a conditional type, so the per-event
+  // types above are asserted here, not inferred
+  return /** @type {EventValue<K>} */ (
+    /** @type {unknown} */ (
+      useSyncExternalStore(store.subscribe, store.getSnapshot)
+    )
   );
 }
 

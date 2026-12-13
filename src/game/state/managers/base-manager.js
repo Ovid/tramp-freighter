@@ -53,7 +53,7 @@ export class BaseManager {
 
   /**
    * Log debug information (suppressed unless DEV_MODE is active)
-   * @param {...*} args - Arguments to log
+   * @param {...unknown} args - Arguments to log
    */
   log(...args) {
     devLog(`[${this.constructor.name}]`, ...args);
@@ -61,7 +61,7 @@ export class BaseManager {
 
   /**
    * Log warning information (suppressed unless DEV_MODE is active)
-   * @param {...*} args - Arguments to log
+   * @param {...unknown} args - Arguments to log
    */
   warn(...args) {
     devWarn(`[${this.constructor.name}]`, ...args);
@@ -69,7 +69,7 @@ export class BaseManager {
 
   /**
    * Log error information (always logged, even in tests)
-   * @param {...*} args - Arguments to log
+   * @param {...unknown} args - Arguments to log
    */
   error(...args) {
     console.error(`[${this.constructor.name}]`, ...args);

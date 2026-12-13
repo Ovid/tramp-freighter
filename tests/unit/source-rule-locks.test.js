@@ -88,6 +88,85 @@ describe('taskNumbers', () => {
   });
 });
 
+const JSDOC_TYPE_TAG =
+  /@(?:type|param|returns?|typedef|property|prop|satisfies|template)\s*\{/g;
+
+/** The text inside each JSDoc tag's {…}, braces balanced, with its line */
+function jsdocTypes(text) {
+  const found = [];
+  for (const c of comments(text).filter((c) => c.text.startsWith('/**'))) {
+    for (const m of c.text.matchAll(JSDOC_TYPE_TAG)) {
+      let depth = 1;
+      let i = m.index + m[0].length;
+      const start = i;
+      while (i < c.text.length && depth > 0) {
+        if (c.text[i] === '{') depth++;
+        if (c.text[i] === '}') depth--;
+        i++;
+      }
+      found.push({
+        // A type spread over lines carries each line's leading " * "
+        type: c.text.slice(start, i - 1).replace(/\n\s*\*/g, '\n'),
+        line: c.line + c.text.slice(0, m.index).split('\n').length - 1,
+      });
+    }
+  }
+  return found;
+}
+
+/** JSDoc types that are or contain any, or the any-like {*} and {?} */
+export function jsdocAny(text) {
+  return jsdocTypes(text)
+    .filter(({ type }) => {
+      const bare = type.replace(/'[^']*'|"[^"]*"/g, '');
+      return /\bany\b/.test(bare) || bare.includes('*') || bare.trim() === '?';
+    })
+    .map(({ line }) => line);
+}
+
+/** `any` in a .d.ts file, outside comments */
+export function dtsAny(text) {
+  const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) =>
+    c.replace(/[^\n]/g, ' ')
+  );
+  return code
+    .split('\n')
+    .flatMap((l, i) =>
+      /:\s*any\b|\bany\s*\[\]|<\s*any\s*>/.test(l) ? [i + 1] : []
+    );
+}
+
+describe('jsdocAny', () => {
+  it('flags any, {*} and {?}, not the string literal', () => {
+    const text = [
+      '/** @type {any} */',
+      "/** @property {'any'|'core'} target */",
+      '/** @param {Array<*>} xs */',
+      '/** @returns {?} */',
+      '/** @param {?string} s */',
+      '/**',
+      ' * @typedef {{',
+      ' *   a: any,',
+      ' * }} T',
+      ' */',
+    ].join('\n');
+    expect(jsdocAny(text)).toEqual([1, 3, 4, 7]);
+  });
+});
+
+describe('dtsAny', () => {
+  it('flags : any and any[] outside comments', () => {
+    const text = [
+      'type A = (...args: any[]) => any;',
+      '/**',
+      ' * Save data as read from storage: any field may be missing',
+      ' */',
+      'type B = unknown;',
+    ].join('\n');
+    expect(dtsAny(text)).toEqual([1]);
+  });
+});
+
 describe('source rule locks', () => {
   it('no eslint-disable names react-hooks/ or no rule', () => {
     expect(
@@ -103,5 +182,13 @@ describe('source rule locks', () => {
       ['.js', '.jsx', '.css', '.ts']
     ).filter((f) => !f.endsWith('source-rule-locks.test.js'));
     expect(scan(files, taskNumbers)).toEqual([]);
+  });
+
+  it('no type is any', () => {
+    const hits = [
+      ...scan(filesUnder(['src'], ['.js', '.jsx']), jsdocAny),
+      ...scan(filesUnder(['src'], ['.d.ts']), dtsAny),
+    ];
+    expect(hits).toEqual([]);
   });
 });

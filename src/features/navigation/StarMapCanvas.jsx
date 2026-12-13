@@ -60,7 +60,7 @@ const _keyboardSpherical = new THREE.Spherical();
  * @typedef {Object} StarMapCanvasProps
  * @property {Callback} [onSystemSelected]
  * @property {Callback} [onSystemDeselected]
- * @property {Callback} [onStarmapMethodsReady]
+ * @property {(methods: import('@context/StarmapContext.jsx').StarmapApi) => void} [onStarmapMethodsReady]
  */
 /** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
 /**
