@@ -1491,7 +1491,7 @@ Unskip it locally and run it to get the list. It never gets committed unskipped;
 3. Otherwise, add a short heading stating the rule to the closest feature design in `docs/plans/`, then tag to it.
 
 Known fixes:
-- dynamic-economy: `hud-condition-bar-display` becomes Property 30, `hud-condition-bar-reactivity` becomes 31 and `hud-condition-bar-visual-distinction` becomes 32. Titles come from `design.md:929/935/941`. In `tasks.md:227-258`, renumber Properties 28–32 to match `design.md`; read `design.md:911-945` for the right numbers.
+- dynamic-economy: `hud-condition-bar-display` becomes Property 30, `hud-condition-bar-reactivity` becomes 31 and `hud-condition-bar-visual-distinction` becomes 32. Titles come from `design.md:929/935/941`. In `tasks.md`, renumber every property by matching its title to `design.md:755-959`. Don't shift a range: `tasks.md` is missing design Property 2 ("Daily Price Recalculation"), so it is one behind from Property 2 on, and it orders the repair properties differently (its 24–27 are design 26, 27, 25, 28). Shifting only 28–32 would leave two entries called Property 33. Afterwards, `grep -n 'Property [0-9]*' .kiro/specs/dynamic-economy/tasks.md` should show each number once, every title matching `design.md`, and no Property 2.
 - npc-foundation: give `npc-save-load-preservation` (including the three inline `// Feature:` repeats), `dialogue-dynamic-text`, `timestamp-updates` and `numbered-choice-list` the exact `design.md` titles.
 - `check-matches-action.property.test.js` uses the plan form. Find the design under `docs/plans/` that introduced single-source checks (search for "check matches action"). Add a heading such as `## Rule: a check agrees with its action` if it has none, and tag to it.
 

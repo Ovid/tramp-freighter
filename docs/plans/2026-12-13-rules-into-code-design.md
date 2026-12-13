@@ -230,8 +230,12 @@ have no tag at all. Retag each:
 - The dynamic-economy tags are one number behind `design.md`. Fix all three:
   `hud-condition-bar-display` becomes Property 30 (`design.md:929`),
   `hud-condition-bar-reactivity` becomes 31 (`:935`), and
-  `hud-condition-bar-visual-distinction` becomes 32 (`:941`). Renumber
-  Properties 28–32 in `tasks.md:227-258` to match `design.md`.
+  `hud-condition-bar-visual-distinction` becomes 32 (`:941`). `tasks.md`
+  drifts further than the tests: it has no "Daily Price Recalculation"
+  (design Property 2), so it is one behind from Property 2 on, and it lists
+  the repair properties in a different order. Renumber every property in
+  `tasks.md` by matching its title to `design.md`, not by shifting a range;
+  a range shift leaves two entries called Property 33.
 - Four npc-foundation tags differ from `design.md` only in case. Retag
   `npc-save-load-preservation`, `dialogue-dynamic-text`, `timestamp-updates`
   and `numbered-choice-list` with the design's exact titles.
