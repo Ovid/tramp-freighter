@@ -336,4 +336,14 @@ describe('source rule locks', () => {
     ];
     expect(hits).toEqual([]);
   });
+
+  it('every property test carries a tag that resolves', () => {
+    const problems = filesUnder(['tests/property'], ['.js', '.jsx']).flatMap(
+      (f) =>
+        tagProblems(readFileSync(f, 'utf8')).map(
+          (p) => `${f}:${p.line} ${p.message}`
+        )
+    );
+    expect(problems).toEqual([]);
+  });
 });
