@@ -1378,16 +1378,3 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
-
-## Job cards don't say what failing a job costs
-
-A job card shows its pay and deadline but not what failure costs: a 30-day ban
-from the giving station's board, the failure rep hit and, for abandoning or a
-missed deadline, a 10% contract-breaking fee. The player learns the fee only in
-the abandon confirmation or the Job Failed notice
-(`src/features/missions/MissionBoardPanel.jsx`).
-
-Possible fix: one line on each card, e.g. "Miss the deadline: ₡320 fee, no
-work here for 30 days."
-
-Found during UAT of `ovid/uat` on 2026-12-14.

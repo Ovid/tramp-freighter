@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
+import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { calculateAbandonFee } from '@game/utils/credits.js';
 import {
   capitalizeFirst,
   formatCredits,
@@ -203,6 +205,17 @@ export function MissionBoardPanel({ onClose }) {
                       ▼
                     </span>
                   )}
+                </div>
+                <div>
+                  {/* The fee before any shortfall waiver: the most it can cost */}
+                  Miss the deadline or abandon:{' '}
+                  {formatCredits(
+                    calculateAbandonFee(
+                      mission.rewards.credits ?? 0,
+                      Number.POSITIVE_INFINITY
+                    )
+                  )}{' '}
+                  fee, no work here for {MISSION_CONFIG.BOARD_BAN_DAYS} days.
                 </div>
               </div>
               <button
