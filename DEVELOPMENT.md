@@ -133,7 +133,7 @@ The single most important pattern in this codebase. It connects the imperative `
 
 **Never** call `game.getState()` in UI code — use a specific getter instead.
 
-A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand; see `docs/backlog.md`.
+A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand, such as `DangerWarningDialog`.
 
 #### Example
 
@@ -263,7 +263,7 @@ A pending write is flushed when the page is hidden (`pagehide`, or `visibilitych
 
 #### Encounter RNG
 
-Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`src/game/utils/seeded-random.js`) with deterministic seeds shaped like `gameDay_systemId_encounterType`. **Never use `Math.random()` in gameplay paths** — same game day + same system + same encounter type must produce the same outcome.
+Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`src/game/utils/seeded-random.js`) with deterministic seeds from `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`. **Never use `Math.random()` in gameplay paths** — within one game, the same game day + same system + same encounter type must produce the same outcome; each game rolls its own.
 
 ### Three.js Engine
 
@@ -285,7 +285,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 
 **Backend:** `localStorage`, single key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). No remote sync, no IndexedDB, no file export. Private browsing breaks saves.
 
-**Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/save-format.js`).
+**Format:** The state tree is serialized as JSON, except `dialogue`: a load always starts with no conversation open, so it is never written. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/save-format.js`).
 
 **Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When a change must transform data that old saves already hold (rename, rescale, restructure), you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break. When a change only adds a field, don't bump: give it a default in `addStateDefaults` and validate it like the rest (see `paad/adrs/0014-save-version-bumps-only-for-transforms.md`).
 
