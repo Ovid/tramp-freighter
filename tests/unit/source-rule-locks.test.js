@@ -124,16 +124,15 @@ export function jsdocAny(text) {
     .map(({ line }) => line);
 }
 
-/** `any` in a .d.ts file, outside comments */
+/** `any` in a .d.ts file, outside comments and string literals */
 export function dtsAny(text) {
-  const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) =>
-    c.replace(/[^\n]/g, ' ')
+  const code = text.replace(
+    /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'[^'\n]*'|"[^"\n]*"|`[^`]*`/g,
+    (c) => c.replace(/[^\n]/g, ' ')
   );
   return code
     .split('\n')
-    .flatMap((l, i) =>
-      /:\s*any\b|\bany\s*\[\]|<\s*any\s*>/.test(l) ? [i + 1] : []
-    );
+    .flatMap((l, i) => (/\bany\b/.test(l) ? [i + 1] : []));
 }
 
 describe('jsdocAny', () => {
@@ -164,6 +163,20 @@ describe('dtsAny', () => {
       'type B = unknown;',
     ].join('\n');
     expect(dtsAny(text)).toEqual([1]);
+  });
+
+  it.each([
+    'type R = Record<string, any>;',
+    'type F = () => any;',
+    'type U = string | any;',
+    'type X = any;',
+    'type T = [any, number];',
+  ])('flags %s', (line) => {
+    expect(dtsAny(line)).toEqual([1]);
+  });
+
+  it("ignores 'any' in a string literal type", () => {
+    expect(dtsAny("type Target = 'any' | \"any\" | 'core';")).toEqual([]);
   });
 });
 
