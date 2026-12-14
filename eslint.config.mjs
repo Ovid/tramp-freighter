@@ -16,7 +16,7 @@ const GET_STATE_IN_UI = {
 };
 const STATE_COPY_IN_UI = {
   selector:
-    "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name='useGameEvent'])",
+    "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name=/^use(In)?GameEvent$/])",
   message:
     'Never copy game state into useState. Read the getter during render; re-render on its event with useGameEvent/useGameEvents.',
 };

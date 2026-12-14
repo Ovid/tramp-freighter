@@ -117,16 +117,17 @@ Key transitions (all live in `src/App.jsx`):
 The single most important pattern in this codebase. It connects the imperative `GameCoordinator` singleton to React's declarative model. Three pieces:
 
 - **`GameContext`** (`src/context/GameContext.jsx`) — exposes `GameCoordinator` via React Context.
-- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted.
+- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted. A mapped event reads null before a game is loaded, so only code that renders on the title screen or ship naming (`App.jsx`, `useEncounterOrchestration`) calls it for one.
+- **`useInGameEvent(eventName)`** (same file) — `useGameEvent` for a mapped event in a component that renders only once a game exists. It throws if no game is loaded and returns the slice without null. Every panel, HUD and encounter component uses it.
 - **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
 
-**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
+**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` (or `useInGameEvent`) in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
 
 #### The three-tier read/write pattern
 
 | Tier | Use for | How |
 |---|---|---|
-| **Reactive read** | Values that must trigger a re-render when they change (credits, cargo, fuel, current system) | `useGameEvent(EVENT_NAMES.CARGO_CHANGED)` |
+| **Reactive read** | Values that must trigger a re-render when they change (credits, cargo, fuel, current system) | `useInGameEvent(EVENT_NAMES.CARGO_CHANGED)` (`useGameEvent` before a game exists or for a direct-data event) |
 | **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getCurrentSystemPrices()`, `game.getShip()`, `game.getAchievementProgress()` |
 | **Write / action** | Any state mutation | `useGameAction()` for convenience, or feature-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, etc.) for a narrower surface. |
 
@@ -139,7 +140,7 @@ A one-shot getter read during render is only as fresh as the events that re-rend
 ```javascript
 import { useState } from 'react';
 import { useGame } from '@context/GameContext';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useTradeActions } from '@hooks/useTradeActions';
 import { EVENT_NAMES } from '@game/event-names.js';
 
@@ -149,9 +150,9 @@ function TradePanel({ onClose }) {
   const [quantity, setQuantity] = useState(1);
 
   // Reactive reads — these re-render the panel when state changes
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // Actions
   const { buyGood, sellGood } = useTradeActions();
@@ -167,7 +168,7 @@ function TradePanel({ onClose }) {
 
 **Why it works:**
 
-1. `useGameEvent(EVENT_NAMES.CREDITS_CHANGED)` subscribes to the event.
+1. `useInGameEvent(EVENT_NAMES.CREDITS_CHANGED)` subscribes to the event through `useGameEvent`.
 2. When credits change, `EventSystemManager` fires the event.
 3. The hook keeps each event's latest value in a `useSyncExternalStore` store. The event's payload replaces the stored value and triggers a re-render. Before the first event, the value is a top-level copy of state. On subscribe, the hook re-reads state with a shallow comparison, so a change made only below the top level between render and subscribe is not caught until the next event.
 4. Unmount cleans up the subscription automatically.

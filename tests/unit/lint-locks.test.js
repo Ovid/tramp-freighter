@@ -95,6 +95,7 @@ const LOCKS = [
       ['src/features/x/X.jsx', 'useState(game.hasSavedGame());\n'],
       ['src/features/x/X.jsx', 'useState(() => game.hasSavedGame());\n'],
       ['src/hooks/useX.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
+      ['src/features/x/X.jsx', 'useState(useInGameEvent(EVENT_NAMES.X));\n'],
       ['src/App.jsx', 'useState(game.getShip().name);\n'],
     ],
     pass: [

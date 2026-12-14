@@ -37,7 +37,7 @@ const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
  * first emit, for a direct one.
  *
  * @template {string} K
- * @typedef {K extends keyof typeof EVENT_STATE_MAP ? MappedEventValue<K> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} EventValue
+ * @typedef {K extends keyof typeof EVENT_STATE_MAP ? MappedEventValue<K> | null : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} EventValue
  */
 
 /**
