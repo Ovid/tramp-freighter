@@ -681,19 +681,6 @@ Update 2026-12-14: the confirm now names the cost: "You'll pay a ₡170
 contract-breaking fee, and Sol won't offer you work for 30 days." Only the
 civilians penalty (if any) is still unstated; this entry may be closable.
 
-## Letting a doomed job expire is cheaper than abandoning it
-
-Abandoning costs a 10% contract-breaking fee plus a 30-day board ban at the
-job's origin. Letting the same job run out costs only the 30-day ban ("L 726-8
-won't offer you work for 30 days.", no fee). A player who sees they can't make a
-deadline is punished for doing the honest thing. Abandoning only frees the job
-slot and hold space sooner.
-
-Possible fix: make expiry at least as costly as abandoning (the same fee, or a
-larger rep hit), or drop the fee when abandoning while the deadline can't be met.
-
-Found during UAT of `ovid/uat` on 2026-12-14.
-
 ## Cole's check-in date drifts with arrival day
 
 `debt.js:424` sets the next check-in from the day it was processed
@@ -1391,3 +1378,16 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
+
+## Job cards don't say what failing a job costs
+
+A job card shows its pay and deadline but not what failure costs: a 30-day ban
+from the giving station's board, the failure rep hit and, for abandoning or a
+missed deadline, a 10% contract-breaking fee. The player learns the fee only in
+the abandon confirmation or the Job Failed notice
+(`src/features/missions/MissionBoardPanel.jsx`).
+
+Possible fix: one line on each card, e.g. "Miss the deadline: ₡320 fee, no
+work here for 30 days."
+
+Found during UAT of `ovid/uat` on 2026-12-14.

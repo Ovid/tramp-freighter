@@ -71,6 +71,21 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     expect(notices[0].destination).toBe('Tau Ceti');
   });
 
+  it('records the fee the missed deadline charged', () => {
+    gsm.state.player.credits = 1000;
+    gsm.acceptMission({
+      id: 'late_fee',
+      type: 'delivery',
+      title: 'Cargo Run: Tau Ceti',
+      requirements: { destination: 4, deadline: 3 },
+      rewards: { credits: 500 },
+      penalties: {},
+    });
+    gsm.updateTime(4);
+
+    expect(gsm.state.missions.pendingFailureNotices[0].fee).toBe(50);
+  });
+
   it('handles missions without destination gracefully', () => {
     const mission = {
       id: 'no_dest_mission',

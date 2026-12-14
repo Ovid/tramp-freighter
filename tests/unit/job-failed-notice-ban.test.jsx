@@ -11,14 +11,18 @@ describe('Job Failed notice and the board ban', () => {
     cleanup();
   });
 
-  /** @param {number|null|undefined} bannedFrom */
-  const renderNotice = (bannedFrom) => {
+  /**
+   * @param {number|null|undefined} bannedFrom
+   * @param {number} [fee]
+   */
+  const renderNotice = (bannedFrom, fee) => {
     const game = createRealGame();
     game.state.missions.pendingFailureNotices.push({
       id: 'late_001',
       title: 'Cargo Run: parts to Sirius',
       destination: 'Sirius',
       bannedFrom,
+      fee,
     });
     render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
       wrapper: createWrapper(game),
@@ -32,6 +36,20 @@ describe('Job Failed notice and the board ban', () => {
       screen.getByText("Alpha Centauri won't offer you work for 30 days.")
     ).toBeInTheDocument();
     expect(screen.queryByText(/won't be working with you/)).toBeNull();
+  });
+
+  it('names the fee the missed deadline charged', () => {
+    renderNotice(1, 321);
+
+    expect(
+      screen.getByText(/You paid a ₡321 contract-breaking fee\./)
+    ).toBeInTheDocument();
+  });
+
+  it('mentions no fee when none was charged', () => {
+    renderNotice(1, 0);
+
+    expect(screen.queryByText(/fee/)).toBeNull();
   });
 
   // Cole's jobs ban no board, and older saves' notices never recorded one

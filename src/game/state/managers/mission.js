@@ -377,14 +377,28 @@ export class MissionManager extends BaseManager {
     }
 
     this.failMission(mission, 'mission_abandon');
-    const credits = this.capabilities.getCredits();
-    const fee = calculateAbandonFee(mission.rewards?.credits ?? 0, credits);
-    if (fee > 0) this.capabilities.updateCredits(credits - fee);
+    this.chargeContractFee(mission);
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
 
     return { success: true };
+  }
+
+  /**
+   * Charges the contract-breaking fee for a job the player walked out on or
+   * let run out. Waiting out a doomed job must cost what abandoning it does;
+   * seized cargo and kidnapped passengers aren't the player's breach, so
+   * failMission leaves the fee to these two callers.
+   *
+   * @param {Mission} mission
+   * @returns {number} The fee charged
+   */
+  chargeContractFee(mission) {
+    const credits = this.capabilities.getCredits();
+    const fee = calculateAbandonFee(mission.rewards?.credits ?? 0, credits);
+    if (fee > 0) this.capabilities.updateCredits(credits - fee);
+    return fee;
   }
 
   /**
@@ -469,12 +483,14 @@ export class MissionManager extends BaseManager {
 
     for (const mission of expired) {
       const bannedFrom = this.failMission(mission, 'mission_fail');
+      const fee = this.chargeContractFee(mission);
       // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
         title: mission.title,
         destination: mission.destination ? mission.destination.name : null,
         bannedFrom,
+        fee,
       });
     }
 

@@ -180,11 +180,12 @@ describe('Mission Abandonment', () => {
     expect(manager.getState().player.credits).toBe(800);
   });
 
-  it('a missed deadline charges no fee', () => {
+  // Waiting out a doomed job must not be cheaper than abandoning it
+  it('a missed deadline charges the same fee as abandoning', () => {
     manager.state.player.credits = 1000;
     manager.acceptMission(testMission);
     manager.updateTime(8);
 
-    expect(manager.getState().player.credits).toBe(1000);
+    expect(manager.getState().player.credits).toBe(950);
   });
 });
