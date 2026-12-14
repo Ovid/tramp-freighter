@@ -528,7 +528,9 @@ describe('Danger Warning System Properties', () => {
       );
     });
 
-    it('should handle null or undefined faction data gracefully', () => {
+    // Load refuses null factions and fills missing ones, so an empty record
+    // is the only sparse shape the dialog can meet
+    it('should handle empty faction data gracefully', () => {
       fc.assert(
         fc.property(
           arbSystemId(),
@@ -537,19 +539,11 @@ describe('Danger Warning System Properties', () => {
             // Skip if same system
             fc.pre(currentSystemId !== destinationSystemId);
 
-            // Set up game state with corrupted faction data
             game.updateLocation(currentSystemId);
             game.updateFuel(100);
 
             const state = game.state;
-            state.player.factions = fc.sample(
-              fc.oneof(
-                fc.constant(null),
-                fc.constant(undefined),
-                fc.constant({})
-              ),
-              1
-            )[0];
+            state.player.factions = {};
 
             const dangerZone =
               game.dangerManager.getDangerZone(destinationSystemId);

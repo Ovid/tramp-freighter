@@ -9,11 +9,16 @@ import {
   tradeCargoUsed,
 } from '@game/utils/cargo-space.js';
 import {
+  isIllegalMissionCargo,
+  isRestrictedGood,
+} from '@game/utils/danger-utils.js';
+import {
   capitalizeFirst,
   formatCargoDisplayName,
   formatCredits,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
+import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
@@ -160,6 +165,8 @@ export function CargoManifestPanel({ onClose }) {
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
+  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const dangerZone = useDangerZone(currentSystemId);
   const [openJettison, setOpenJettison] = useState(
     /** @type {{hidden: boolean, index: number, good: string}|null} */ (null)
   );
@@ -209,6 +216,17 @@ export function CargoManifestPanel({ onClose }) {
           <GoodIcon good={cargoEntry.good} />
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
+        {isIllegalMissionCargo(cargoEntry) ? (
+          <div className={styles.restrictedFlag}>
+            Illegal: customs seize it in every system
+          </div>
+        ) : (
+          isRestrictedGood(cargoEntry.good, dangerZone, currentSystemId) && (
+            <div className={styles.restrictedFlag}>
+              Restricted here: customs may seize it
+            </div>
+          )
+        )}
         <div className={styles.cargoManifestDetails}>
           <div className={styles.cargoManifestDetail}>
             <span className={styles.detailLabel}>Quantity:</span>

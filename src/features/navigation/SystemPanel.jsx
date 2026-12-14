@@ -5,6 +5,7 @@ import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
 import { eventTimeLeft } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
@@ -68,9 +69,9 @@ export function SystemPanel({
   const starData = useStarData();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   // Subscribed so the connections list re-previews when jump inputs change
   useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   const { executeJump } = useGameAction();
   const notifications = useNotificationContext();
@@ -251,7 +252,7 @@ export function SystemPanel({
               game={game}
               currentSystem={currentSystem}
               starData={starData}
-              upgrades={upgrades}
+              showEvents={hasShipEffect('eventVisibility', quirks, upgrades)}
               currentDay={currentDay}
               selectStarById={selectStarById}
             />
@@ -377,7 +378,8 @@ function JumpSection({ validation, onJump }) {
  * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game
  * @param {import('@game/state/game-state').StarSystem} props.currentSystem
  * @param {import('@game/state/game-state').StarSystem[]} props.starData
- * @param {string[]} props.upgrades - Installed upgrade ids
+ * @param {boolean} props.showEvents - Whether the ship sees events in
+ *   connected systems
  * @param {number} props.currentDay
  * @param {(systemId: number) => void} props.selectStarById
  */
@@ -385,11 +387,10 @@ function ConnectedSystems({
   game,
   currentSystem,
   starData,
-  upgrades,
+  showEvents,
   currentDay,
   selectStarById,
 }) {
-  const hasAdvancedSensors = upgrades.includes('advanced_sensors');
   const idPrefix = useId();
 
   const connectedSystems = game
@@ -415,7 +416,7 @@ function ConnectedSystems({
           aria-labelledby={`${idPrefix}-heading`}
         >
           {connectedSystems.map((system) => {
-            const destinationEvent = hasAdvancedSensors
+            const destinationEvent = showEvents
               ? game.getActiveEventForSystem(system.id)
               : null;
             const destinationEventType = destinationEvent

@@ -16,7 +16,6 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
       missionCargo: {
         good: 'registered_freight',
         quantity: 10,
-        isIllegal: false,
       },
       rewards: { credits: 200 },
       penalties: { failure: {} },
@@ -49,7 +48,6 @@ describe('MissionManager.acceptMission – cargo run cargo placement', () => {
       missionCargo: {
         good: 'registered_freight',
         quantity: 10,
-        isIllegal: false,
       },
       rewards: { credits: 200 },
       penalties: { failure: {} },

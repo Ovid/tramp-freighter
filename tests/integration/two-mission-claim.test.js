@@ -16,7 +16,6 @@ describe('Claiming two delivery missions to the same destination', () => {
     missionCargo: {
       good: 'diplomatic_pouches',
       quantity: qty,
-      isIllegal: false,
     },
     rewards: { credits },
     penalties: { failure: {} },

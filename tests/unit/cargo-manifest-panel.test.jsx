@@ -25,6 +25,8 @@ vi.mock('../../src/hooks/useGameEvent.js', () => ({
         return mockMissions;
       case 'hiddenCargoChanged':
         return mockHiddenCargo;
+      case 'locationChanged':
+        return 0;
       default:
         return null;
     }
@@ -37,6 +39,10 @@ vi.mock('../../src/hooks/useStarData.js', () => ({
     { id: 1, name: 'Alpha Centauri' },
     { id: 2, name: 'Barnards Star' },
   ]),
+}));
+
+vi.mock('../../src/hooks/useDangerZone.js', () => ({
+  useDangerZone: vi.fn(() => 'safe'),
 }));
 
 const mockJettison = vi.fn(() => ({ success: true, reason: null }));
@@ -185,6 +191,28 @@ describe('CargoManifestPanel', () => {
     expect(screen.queryByText('Purchase price:')).toBeNull();
     expect(screen.queryByText('Purchased:')).toBeNull();
     expect(screen.queryByText('Current value:')).toBeNull();
+  });
+
+  // Otherwise the first sign a job's cargo is illegal is a customs fine
+  it('flags illegal job cargo', () => {
+    mockCargo = [
+      { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'm1' },
+      { good: 'registered_freight', qty: 5, buyPrice: 0, missionId: 'm2' },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getAllByText(/Illegal/)).toHaveLength(1);
+  });
+
+  it('flags goods restricted in the current system', () => {
+    // Sol is a core system, where parts are restricted
+    mockCargo = [
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'parts', qty: 5, buyPrice: 10 },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getAllByText(/Restricted here/)).toHaveLength(1);
   });
 
   it('shows the reason when a jettison is refused', () => {

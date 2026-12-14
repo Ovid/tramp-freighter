@@ -38,7 +38,6 @@ describe('Cargo Run Mission Completion', () => {
           missionCargo: {
             good: 'registered_freight',
             quantity: 10,
-            isIllegal: false,
           },
           rewards: { credits: 200, faction: { traders: 2 } },
           penalties: { failure: { faction: { traders: -2 } } },

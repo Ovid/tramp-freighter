@@ -31,7 +31,7 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
         id: 'cargo_run_expired',
         type: 'delivery',
         deadlineDay: 20,
-        missionCargo: { good: 'unmarked_crates', quantity: 5, isIllegal: true },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
         penalties: { failure: { faction: { traders: -2 } } },
       },
     ];
@@ -53,7 +53,7 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
         id: 'cargo_run_expired',
         type: 'delivery',
         deadlineDay: 20,
-        missionCargo: { good: 'unmarked_crates', quantity: 5, isIllegal: true },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
         penalties: { failure: {} },
       },
     ];
@@ -76,7 +76,6 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
         missionCargo: {
           good: 'registered_freight',
           quantity: 10,
-          isIllegal: false,
         },
         penalties: { failure: {} },
       },
@@ -98,7 +97,7 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
         id: 'cargo_run_expired',
         type: 'delivery',
         deadlineDay: 20,
-        missionCargo: { good: 'unmarked_crates', quantity: 5, isIllegal: true },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
         penalties: { failure: { faction: { traders: -2 } } },
       },
     ];

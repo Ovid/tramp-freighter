@@ -358,6 +358,7 @@
  * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *   Returns: state.world.activeEvents
  * @property {function(): number} getCurrentSystem
+ * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
  *
  * @property {function(): void} markDirty

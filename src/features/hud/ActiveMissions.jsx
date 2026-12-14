@@ -6,7 +6,7 @@ import { ALL_NPCS } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import { isFaction } from '@game/utils/danger-utils.js';
+import { isFaction, isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
@@ -132,10 +132,9 @@ export function ActiveMissions() {
                 → {mission.destination.name}
               </div>
             )}
-            {mission.missionCargo?.isIllegal &&
-              (cargo || []).some((c) => c.missionId === mission.id) && (
-                <div className={styles.missionHudRumor}>Rumors spreading</div>
-              )}
+            {(cargo || []).some(
+              (c) => c.missionId === mission.id && isIllegalMissionCargo(c)
+            ) && <div className={styles.missionHudRumor}>Rumors spreading</div>}
             {cargoProgress && (
               <div
                 className={`${styles.missionHudCargo}${cargoProgress.complete ? ` ${styles.complete}` : ''}`}

@@ -11,6 +11,7 @@ import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { GameProvider } from '@context/GameContext.jsx';
 import { StarmapProvider } from '@context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { SHIP_CONFIG } from '@game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 const srcs = (root) =>
@@ -204,6 +205,44 @@ describe('good icons in panels', () => {
     expect(srcs(document.body)).toContain(
       '/portraits/scene/event_festival.webp'
     );
+  });
+
+  // Seeing connected events is a ship effect, so a quirk can grant it too
+  it('System Info shows connection events for any source of event visibility', () => {
+    SHIP_CONFIG.QUIRKS.test_long_ears = {
+      name: 'Long Ears',
+      description: 'Test quirk',
+      flavor: '',
+      effects: { eventVisibility: true },
+    };
+    try {
+      const game = createRealGame({ navigation: true });
+      game.state.ship.quirks = ['test_long_ears'];
+      vi.spyOn(game, 'getActiveEventForSystem').mockReturnValue({
+        type: 'festival',
+        systemId: 1,
+        endDay: 999,
+      });
+
+      render(
+        <GameProvider game={game}>
+          <StarmapProvider value={noopStarmap}>
+            <SystemPanel
+              viewingSystemId={game.state.player.currentSystem}
+              onClose={() => {}}
+              onJumpStart={() => {}}
+              onJumpComplete={() => {}}
+            />
+          </StarmapProvider>
+        </GameProvider>
+      );
+
+      expect(srcs(document.body)).toContain(
+        '/portraits/scene/event_festival.webp'
+      );
+    } finally {
+      delete SHIP_CONFIG.QUIRKS.test_long_ears;
+    }
   });
 
   it('Trade shows the current event as its banner, with its details', () => {

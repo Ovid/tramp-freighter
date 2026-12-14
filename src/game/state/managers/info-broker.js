@@ -168,7 +168,7 @@ export class InfoBrokerManager extends BaseManager {
     const activeEvents = this.capabilities.getActiveEvents();
     const hasAdvancedSensors = hasShipEffect(
       'eventVisibility',
-      [],
+      this.capabilities.getShipQuirks(),
       this.capabilities.getShipUpgrades()
     );
 

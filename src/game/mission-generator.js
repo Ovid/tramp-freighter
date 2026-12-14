@@ -195,7 +195,7 @@ export function generateCargoRun(
     type: 'delivery',
     title: `Cargo Run: ${cargoLabel} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: isIllegal
-      ? 'Discreet delivery. No questions asked.'
+      ? 'Discreet delivery. No questions asked. The cargo is illegal everywhere, and customs will seize it.'
       : 'Standard delivery contract.',
     giver: 'station_master',
     giverSystem: fromSystem,
@@ -211,7 +211,6 @@ export function generateCargoRun(
     missionCargo: {
       good,
       quantity: qty,
-      isIllegal,
     },
     rewards: { credits: reward, faction },
     penalties: { failure: { faction: failureFaction } },

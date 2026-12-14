@@ -29,6 +29,17 @@ export function isCoreSystem(systemId) {
 }
 
 /**
+ * Returns whether `good` is one of the illegal job cargo types. The good is
+ * the only record of a job's legality, so every check goes through here.
+ *
+ * @param {string} good
+ * @returns {boolean}
+ */
+export function isIllegalMissionGood(good) {
+  return MISSION_CARGO_TYPES.illegal.includes(good);
+}
+
+/**
  * Returns whether a stack is a job's illegal cargo, which customs seize in
  * every zone.
  *
@@ -36,9 +47,7 @@ export function isCoreSystem(systemId) {
  * @returns {boolean}
  */
 export function isIllegalMissionCargo(stack) {
-  return Boolean(
-    stack.missionId && MISSION_CARGO_TYPES.illegal.includes(stack.good)
-  );
+  return Boolean(stack.missionId && isIllegalMissionGood(stack.good));
 }
 
 /**

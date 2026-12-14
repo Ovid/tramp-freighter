@@ -361,6 +361,7 @@ export class GameCoordinator {
         ),
       getActiveEvents: () => this.requireState().world.activeEvents,
       getCurrentSystem: () => this.requireState().player.currentSystem,
+      getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
@@ -1921,6 +1922,20 @@ export class GameCoordinator {
    */
   calculateInspectionChance(systemId, gameState = this.requireState()) {
     return this.dangerManager.calculateInspectionChance(systemId, gameState);
+  }
+
+  /**
+   * The odds a jump to `systemId` would roll now, read from the real state so
+   * the preview can't miss a field the calculations read.
+   *
+   * @param {number} systemId
+   * @returns {{pirateChance: number, inspectionChance: number}}
+   */
+  previewEncounterChances(systemId) {
+    return {
+      pirateChance: this.calculatePirateEncounterChance(systemId),
+      inspectionChance: this.calculateInspectionChance(systemId),
+    };
   }
 
   getKarma() {

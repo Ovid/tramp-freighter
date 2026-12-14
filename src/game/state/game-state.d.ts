@@ -208,7 +208,7 @@ export interface Mission {
     };
   };
   /** Favor missions set null rather than omitting it */
-  missionCargo?: { good: string; quantity: number; isIllegal?: boolean } | null;
+  missionCargo?: { good: string; quantity: number } | null;
   passenger?: {
     name: string;
     type: string;

@@ -390,7 +390,7 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useTradeActions.js / useShipActions.js / useNavigationActions.js
 │   │   ├── useMissionActions.js / useQuestActions.js / useNPCActions.js
-│   │   ├── useDangerZone.js / useEncounterProbabilities.js / useJumpValidation.js
+│   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
 │   │   ├── useAnimationLock.js / useNotification.js
 │   │   └── useMobileLayout.js / useClickOutside.js / useDebtActions.js

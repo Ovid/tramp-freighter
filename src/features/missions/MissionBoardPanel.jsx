@@ -4,6 +4,7 @@ import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
+import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import {
   capitalizeFirst,
   formatCredits,
@@ -164,7 +165,7 @@ export function MissionBoardPanel({ onClose }) {
                         .replace(/_/g, ' ')
                         .replace(/\b\w/g, (c) => c.toUpperCase())}
                     </div>
-                    {mission.missionCargo.isIllegal && (
+                    {isIllegalMissionGood(mission.missionCargo.good) && (
                       <div className={styles.illegalWarning}>
                         Discreet Delivery
                       </div>

@@ -48,7 +48,6 @@ vi.mock('../../src/hooks/useGameEvent', () => ({
             missionCargo: {
               good: 'unmarked_crates',
               quantity: 5,
-              isIllegal: true,
             },
             rewards: { credits: 400 },
           },
@@ -160,6 +159,8 @@ describe('ActiveMissions HUD - Rumor Warning', () => {
     vi.clearAllMocks();
   });
 
+  // Missions carry no stored illegal flag: the warning follows the good, as
+  // customs and rumors do
   it('should display rumor warning for missions with illegal cargo in hold', () => {
     const { container } = render(<ActiveMissions />);
     const warnings = container.querySelectorAll('.mission-hud-rumor');

@@ -9,7 +9,7 @@ import {
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { INTELLIGENCE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 
 /**
  * Unit tests for InfoBrokerManager
@@ -370,6 +370,37 @@ describe('InfoBrokerManager', () => {
       expect(alphaCentauri.event.name).toBe('Mining Strike');
       expect(alphaCentauri.event.commodities).toEqual(['ore', 'tritium']);
       expect(alphaCentauri.event.modifiers).toEqual({ ore: 1.5, tritium: 1.3 });
+    });
+
+    // System Info reads the same effect, so the two can't disagree
+    it('a quirk with event visibility shows connected events too', () => {
+      SHIP_CONFIG.QUIRKS.test_long_ears = {
+        name: 'Long Ears',
+        description: 'Test quirk',
+        flavor: '',
+        effects: { eventVisibility: true },
+      };
+      try {
+        gsm.state.ship.quirks = ['test_long_ears'];
+        gsm.state.world.activeEvents = [
+          {
+            id: 'mining_strike_1_10',
+            type: 'mining_strike',
+            systemId: 1,
+            startDay: 10,
+            endDay: 50,
+            modifiers: { ore: 1.5 },
+          },
+        ];
+
+        const available = gsm.listAvailableIntelligence();
+
+        expect(
+          available.find((item) => item.systemId === 1).event
+        ).toBeDefined();
+      } finally {
+        delete SHIP_CONFIG.QUIRKS.test_long_ears;
+      }
     });
   });
 });

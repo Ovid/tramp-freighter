@@ -27,7 +27,6 @@ describe('Mission Route Saturation', () => {
       missionCargo: {
         good: 'registered_freight',
         quantity: 5,
-        isIllegal: false,
       },
       rewards: { credits: 75, faction: { traders: 2 } },
       penalties: { failure: { faction: { traders: -2 } } },

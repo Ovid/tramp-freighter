@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDialog';
 import { GameProvider } from '../../src/context/GameContext';
+import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -147,6 +148,29 @@ describe('DangerWarningDialog', () => {
       expect(screen.getByText(`${expected}%`)).toBeInTheDocument();
     });
 
+    // The preview reads the real ship, so a field the odds start reading
+    // (here quirks) can't be left out of a hand-copied state
+    it('shows the pirate chance the jump rolls when a quirk changes it', () => {
+      SHIP_CONFIG.QUIRKS.test_pirate_magnet = {
+        name: 'Pirate Magnet',
+        description: 'Test quirk',
+        flavor: '',
+        effects: { pirateEncounterChance: 2 },
+      };
+      try {
+        game.state.ship.quirks = ['test_pirate_magnet'];
+        const expected = Math.round(
+          game.calculatePirateEncounterChance(73) * 100
+        );
+
+        renderDangerWarningDialog();
+
+        expect(screen.getByText(`${expected}%`)).toBeInTheDocument();
+      } finally {
+        delete SHIP_CONFIG.QUIRKS.test_pirate_magnet;
+      }
+    });
+
     it('should display pirate encounter probability as percentage', () => {
       renderDangerWarningDialog();
 
@@ -229,9 +253,51 @@ describe('DangerWarningDialog', () => {
 
       expect(screen.getByText('Risk Modifiers')).toBeInTheDocument();
       expect(
-        screen.getByText('Advanced sensors reduce pirate detection')
+        screen.getByText('Your ship reduces pirate encounter chance')
       ).toBeInTheDocument();
     });
+  });
+
+  // Otherwise the player learns a destination's rules only from a fine
+  it('lists hold cargo customs would seize at the destination', () => {
+    game.state.ship.cargo = [
+      { good: 'medicine', qty: 5, buyPrice: 10 },
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'unmarked_crates', qty: 2, buyPrice: 0, missionId: 'job1' },
+    ];
+
+    renderDangerWarningDialog({
+      destinationSystemId: 7, // Sirius, contested: medicine is restricted
+      destinationSystemName: 'Sirius',
+    });
+
+    const section = screen.getByRole('region', {
+      name: 'Restricted at destination',
+    });
+    expect(section.textContent).toContain('Medicine');
+    expect(section.textContent).toContain('Unmarked Crates');
+    expect(section.textContent).not.toContain('Grain');
+  });
+
+  // The odds come from the ship effect, so the modifier line must too
+  it('shows the pirate-chance benefit from a quirk with that effect', () => {
+    SHIP_CONFIG.QUIRKS.test_quiet_hull = {
+      name: 'Quiet Hull',
+      description: 'Test quirk',
+      flavor: '',
+      effects: { pirateEncounterChance: 0.5 },
+    };
+    try {
+      game.state.ship.quirks = ['test_quiet_hull'];
+
+      renderDangerWarningDialog();
+
+      expect(
+        screen.getByText('Your ship reduces pirate encounter chance')
+      ).toBeInTheDocument();
+    } finally {
+      delete SHIP_CONFIG.QUIRKS.test_quiet_hull;
+    }
   });
 
   describe('Safety Recommendations', () => {
@@ -362,19 +428,6 @@ describe('DangerWarningDialog', () => {
   });
 
   describe('Data Handling', () => {
-    it('should handle null faction data gracefully', () => {
-      // Corrupt faction data
-      const state = game.state;
-      state.player.factions = null;
-
-      // Should not crash
-      expect(() => {
-        renderDangerWarningDialog();
-      }).not.toThrow();
-
-      expect(screen.getByText('Jump Warning')).toBeInTheDocument();
-    });
-
     it('should handle missing ship condition data gracefully', () => {
       // Should not crash with default ship condition
       expect(() => {
@@ -406,7 +459,7 @@ describe('DangerWarningDialog', () => {
 
       // Should not show advanced sensors benefit
       expect(
-        screen.queryByText('Advanced sensors reduce pirate detection')
+        screen.queryByText('Your ship reduces pirate encounter chance')
       ).not.toBeInTheDocument();
     });
   });
