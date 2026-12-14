@@ -146,8 +146,8 @@ export const NARRATIVE_EVENTS = [
         reachableIds.has(e.systemId)
       );
 
-      if (nearbyEvents.length > 0) {
-        const event = nearbyEvents[0];
+      const event = nearbyEvents[0];
+      if (event) {
         const system = starData.find((s) => s.id === event.systemId);
         const commodity = Object.keys(event.modifiers || {})[0];
 

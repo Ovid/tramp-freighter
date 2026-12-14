@@ -130,14 +130,12 @@ export class InformationBroker {
   static cleanupOldIntelligence(priceKnowledge) {
     let cleanedCount = 0;
 
-    for (const systemId in priceKnowledge) {
-      const knowledge = priceKnowledge[systemId];
-
+    for (const [systemId, knowledge] of Object.entries(priceKnowledge)) {
       if (
         knowledge.lastVisit > INTELLIGENCE_CONFIG.MAX_AGE &&
         knowledge.source !== INTELLIGENCE_CONFIG.SOURCES.ORBIT
       ) {
-        delete priceKnowledge[systemId];
+        delete priceKnowledge[Number(systemId)];
         cleanedCount++;
       }
     }

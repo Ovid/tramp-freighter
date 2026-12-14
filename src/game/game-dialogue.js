@@ -209,8 +209,7 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
   // Filter choices based on condition functions
   /** @type {Array<{index: number, text: string, next: string|null, repGain: number, picker?: DialogueChoice['picker']}>} */
   const availableChoices = [];
-  for (let i = 0; i < dialogueNode.choices.length; i++) {
-    const choice = dialogueNode.choices[i];
+  for (const [i, choice] of dialogueNode.choices.entries()) {
     let isVisible;
 
     // Check condition function if present
@@ -330,14 +329,12 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
     );
   }
 
-  // Validate choice index
-  if (choiceIndex < 0 || choiceIndex >= currentNode.choices.length) {
+  const selectedChoice = currentNode.choices[choiceIndex];
+  if (!selectedChoice) {
     throw new Error(
       `Invalid choice index: ${choiceIndex} for node ${currentNodeId} in NPC ${npcId}`
     );
   }
-
-  const selectedChoice = currentNode.choices[choiceIndex];
 
   // Free conversation rep is paid once per choice, or repeating a chain
   // farms every rep gate. Penalties, picker choices (which cost cargo) and

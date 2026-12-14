@@ -12,7 +12,7 @@ import { isWormholeConnected } from './utils/wormhole-graph.js';
  * @typedef {object} EconomicEventType
  * @property {string} name
  * @property {string} description
- * @property {number[]} duration - [min, max] days
+ * @property {[number, number]} duration - [min, max] days
  * @property {Record<string, number>} modifiers - Price multiplier per good
  * @property {number} chance - Daily chance per eligible system
  * @property {'any'|'core'|'mining'} targetSystems
@@ -54,9 +54,9 @@ export class EconomicEventsSystem {
     );
 
     // Try to trigger new events
-    for (const eventTypeKey in EconomicEventsSystem.EVENT_TYPES) {
-      const eventType = EconomicEventsSystem.EVENT_TYPES[eventTypeKey];
-
+    for (const [eventTypeKey, eventType] of Object.entries(
+      EconomicEventsSystem.EVENT_TYPES
+    )) {
       // Check each system for potential event trigger
       for (const system of starData) {
         // Events only matter where the player can trade (ADR 0002)
@@ -189,13 +189,16 @@ export class EconomicEventsSystem {
       .map((event) => {
         // Sanitize modifiers to match current EVENT_TYPES definition (old saves
         // may carry stale modifier keys from previous versions)
-        const typeDef = EconomicEventsSystem.EVENT_TYPES[event.type];
+        // The filter above dropped events whose type no longer exists
+        const typeDef = /** @type {EconomicEventType} */ (
+          EconomicEventsSystem.EVENT_TYPES[event.type]
+        );
         const validModifiers = typeDef.modifiers;
         /** @type {Record<string, number>} */
         const sanitized = {};
-        for (const key of Object.keys(event.modifiers || {})) {
+        for (const [key, modifier] of Object.entries(event.modifiers || {})) {
           if (key in validModifiers) {
-            sanitized[key] = event.modifiers[key];
+            sanitized[key] = modifier;
           }
         }
         // If all stored modifiers were stale, fall back to canonical modifiers

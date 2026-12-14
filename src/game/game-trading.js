@@ -381,14 +381,13 @@ export class TradingSystem {
    * @returns {{ valid: boolean, reason?: string }}
    */
   static validateSale(cargo, stackIndex, quantity) {
-    if (!Array.isArray(cargo) || stackIndex < 0 || stackIndex >= cargo.length) {
+    const stack = Array.isArray(cargo) ? cargo[stackIndex] : undefined;
+    if (!stack) {
       return {
         valid: false,
         reason: 'Invalid cargo stack',
       };
     }
-
-    const stack = cargo[stackIndex];
     if (quantity > stack.qty) {
       return {
         valid: false,
@@ -445,13 +444,14 @@ export class TradingSystem {
         stack.buyPrice === price &&
         stack.buySystem === systemId
     );
+    const existing = cargo[existingStackIndex];
 
-    if (existingStackIndex !== -1) {
+    if (existing) {
       // Consolidate with existing stack - preserve original metadata
       const updatedCargo = [...cargo];
       updatedCargo[existingStackIndex] = {
-        ...updatedCargo[existingStackIndex],
-        qty: updatedCargo[existingStackIndex].qty + quantity,
+        ...existing,
+        qty: existing.qty + quantity,
       };
       return updatedCargo;
     }
@@ -479,7 +479,9 @@ export class TradingSystem {
    * @returns {import('@game/state/game-state').CargoStack[]}
    */
   static removeFromCargoStack(cargo, stackIndex, quantity) {
-    const remaining = cargo[stackIndex].qty - quantity;
+    const stack = cargo[stackIndex];
+    if (!stack) throw new Error(`No cargo stack at index ${stackIndex}`);
+    const remaining = stack.qty - quantity;
     return remaining > 0
       ? cargo.map((s, i) => (i === stackIndex ? { ...s, qty: remaining } : s))
       : cargo.filter((_, i) => i !== stackIndex);
