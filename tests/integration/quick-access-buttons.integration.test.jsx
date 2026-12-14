@@ -282,6 +282,9 @@ describe('Quick Access Buttons Integration (React)', () => {
       });
 
       // Jump to another system
+      // A fixed roll: a clock-seeded game can open an encounter on arrival,
+      // which rightly disables System Info
+      game.state.meta.seed = '';
       await game.executeJump(1);
 
       // System Info button should still be enabled
@@ -681,6 +684,9 @@ describe('Quick Access Buttons Integration (React)', () => {
       expect(systemInfoBtn).not.toBeDisabled();
 
       // Even during/after jump, System Info should remain enabled
+      // A fixed roll: a clock-seeded game can open an encounter on arrival,
+      // which rightly disables System Info
+      game.state.meta.seed = '';
       await game.executeJump(1);
 
       await waitFor(() => {

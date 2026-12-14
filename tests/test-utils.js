@@ -177,7 +177,7 @@ export function buildDebtCapabilities(gsm) {
       gsm.state.player.finance = financeObj;
     },
     getDaysElapsed: () => gsm.state.player.daysElapsed,
-    getGameSeed: () => '',
+    getGameSeed: () => gsm.state.meta?.seed ?? '',
     getCredits: () => gsm.state.player.credits,
     getShipCargo: () => gsm.state.ship.cargo,
     getCurrentSystem: () => gsm.state.player.currentSystem,
