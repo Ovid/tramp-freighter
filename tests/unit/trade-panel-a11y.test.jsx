@@ -15,6 +15,11 @@ vi.mock('../../src/hooks/useGameEvent', () => {
         upgradesChanged: ['smuggler_panels'],
         hiddenCargoChanged: [],
         missionsChanged: { active: [] },
+        preferencesChanged: {
+          jumpWarningsEnabled: true,
+          autoRotationSpeed: null,
+          restrictedExplained: false,
+        },
       };
       return defaults[eventName] ?? null;
     }),

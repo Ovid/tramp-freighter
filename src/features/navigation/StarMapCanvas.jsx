@@ -98,9 +98,9 @@ export const StarMapCanvas = forwardRef(
     const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
     const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
     // The animation loop is set up once, so it reads the latest preference via a ref
-    const autoRotationPrefRef = useRef(preferences?.autoRotationSpeed);
+    const autoRotationPrefRef = useRef(preferences.autoRotationSpeed);
     useLayoutEffect(() => {
-      autoRotationPrefRef.current = preferences?.autoRotationSpeed;
+      autoRotationPrefRef.current = preferences.autoRotationSpeed;
     }, [preferences]);
     // Same live OS setting the rotation slider shows, so the two never disagree
     const reducedMotion = useReducedMotion();

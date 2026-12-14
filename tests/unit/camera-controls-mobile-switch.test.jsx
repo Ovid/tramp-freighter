@@ -8,7 +8,14 @@ vi.mock('../../src/features/navigation/MobileCameraToolbar', () => ({
 }));
 vi.mock('../../src/hooks/useGameEvent', () => {
   const hooks = {
-    useGameEvent: () => null,
+    useGameEvent: (eventName) =>
+      eventName === 'preferencesChanged'
+        ? {
+            jumpWarningsEnabled: true,
+            autoRotationSpeed: null,
+            restrictedExplained: false,
+          }
+        : null,
   };
   return { ...hooks, useInGameEvent: hooks.useGameEvent };
 });

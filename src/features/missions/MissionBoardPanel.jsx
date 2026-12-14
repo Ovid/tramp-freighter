@@ -70,9 +70,6 @@ export function MissionBoardPanel({ onClose }) {
 
   // Pre-compute route indicators for all board missions
   const routeIndicators = useMemo(() => {
-    if (!missions?.board) {
-      return {};
-    }
     /** @type {Record<string, ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getRouteIndicator']>>} */
     const indicators = {};
     for (const mission of missions.board) {
@@ -113,7 +110,7 @@ export function MissionBoardPanel({ onClose }) {
         <div className={styles.missionFeedback}>{feedback}</div>
       )}
       <div className={styles.missionList}>
-        {missions?.board?.map((mission) => {
+        {missions.board.map((mission) => {
           const check = validateAcceptMission(mission);
           const passengerJob =
             mission.type === 'passenger' ? requirePassengerJob(mission) : null;
@@ -238,7 +235,7 @@ export function MissionBoardPanel({ onClose }) {
             </div>
           );
         })}
-        {(!missions?.board || missions.board.length === 0) &&
+        {missions.board.length === 0 &&
           (banDays > 0 ? (
             <p>
               The station master remembers the contract you didn&apos;t finish.

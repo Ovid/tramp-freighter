@@ -19,9 +19,7 @@ export function DateDisplay() {
     <div className={hudStyles.hudSection}>
       <div className={hudStyles.hudRow}>
         <span className={hudStyles.hudLabel}>Date:</span>
-        <span className={hudStyles.hudValue}>
-          {gameDayToDate(daysElapsed ?? 0)}
-        </span>
+        <span className={hudStyles.hudValue}>{gameDayToDate(daysElapsed)}</span>
       </div>
     </div>
   );

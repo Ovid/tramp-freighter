@@ -44,7 +44,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const { getNPCsHere, dismissMissionFailureNotice } = useGameAction();
   const starData = useStarData();
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const pendingNotices = missions?.pendingFailureNotices ?? [];
+  const pendingNotices = missions.pendingFailureNotices;
   const currentNotice = pendingNotices[0] ?? null;
   const bannedStation = starData.find(
     (s) => s.id === currentNotice?.bannedFrom

@@ -51,9 +51,9 @@ export function CameraControls({
 
   const { isMobile } = useMobile();
   const reducedMotion = useReducedMotion();
-  const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
+  const jumpWarningsEnabled = preferences.jumpWarningsEnabled ?? true;
   const autoRotationSpeed = resolveAutoRotationSpeed(
-    preferences?.autoRotationSpeed,
+    preferences.autoRotationSpeed,
     reducedMotion
   );
   /** @param {number} value */

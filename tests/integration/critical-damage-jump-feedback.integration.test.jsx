@@ -94,6 +94,12 @@ vi.mock('../../src/hooks/useGameEvent', () => {
       if (eventName === 'locationChanged') return mockCurrentSystemId;
       if (eventName === 'fuelChanged') return mockFuel;
       if (eventName === 'upgradesChanged') return mockUpgrades;
+      if (eventName === 'preferencesChanged')
+        return {
+          jumpWarningsEnabled: true,
+          autoRotationSpeed: null,
+          restrictedExplained: false,
+        };
       return null;
     },
   };

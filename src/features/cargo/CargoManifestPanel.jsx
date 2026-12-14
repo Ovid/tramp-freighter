@@ -183,7 +183,6 @@ export function CargoManifestPanel({ onClose }) {
 
   // Get active passenger missions
   const passengerMissions = useMemo(() => {
-    if (!missions || !missions.active) return [];
     return missions.active.filter((m) => m.type === 'passenger');
   }, [missions]);
 
@@ -191,7 +190,7 @@ export function CargoManifestPanel({ onClose }) {
 
   const cargoUsed = tradeCargo + passengerTotal;
 
-  const totalValue = cargoValue([...(cargo ?? []), ...hiddenCargo]);
+  const totalValue = cargoValue([...cargo, ...hiddenCargo]);
 
   /**
    * Render a single cargo manifest item

@@ -4,7 +4,6 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   BLACK_MARKET_CONFIG,
   COMMODITY_TYPES,
-  NEW_GAME_DEFAULTS,
   RESTRICTED_GOODS_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
@@ -120,21 +119,13 @@ export function TradePanel({ onClose }) {
     );
   }
 
-  // Use Bridge Pattern events exclusively - no direct state access
-  // Use centralized defaults to handle cases where events haven't fired yet
-  const safeCargoCapacity =
-    cargoCapacity ?? NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
-  const safeUpgrades = upgrades ?? [];
-  const safeHiddenCargo = hiddenCargo ?? [];
-  const safeCargo = cargo ?? [];
-
   // Passenger space counts against the hold
   const cargoUsed = getCargoUsed();
   const cargoRemaining = getCargoRemaining();
 
   // Check for Smuggler's Panels upgrade
-  const hasSmugglersPanel = safeUpgrades.includes('smuggler_panels');
-  const hiddenCargoUsed = safeHiddenCargo.reduce(
+  const hasSmugglersPanel = upgrades.includes('smuggler_panels');
+  const hiddenCargoUsed = hiddenCargo.reduce(
     (sum, stack) => sum + stack.qty,
     0
   );
@@ -146,7 +137,7 @@ export function TradePanel({ onClose }) {
 
   // Whether the player has dismissed the RESTRICTED explanation
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
-  const restrictedExplained = Boolean(preferences?.restrictedExplained);
+  const restrictedExplained = Boolean(preferences.restrictedExplained);
 
   // The last trade's message: the game's reason for a refusal, or Cole's
   // withholding receipt. Persists until the next trade or panel close, with
@@ -344,7 +335,7 @@ export function TradePanel({ onClose }) {
             </span>{' '}
             /
             <span id="trade-cargo-capacity" className={styles.cargoCapacity}>
-              {safeCargoCapacity}
+              {cargoCapacity}
             </span>
             <span className={styles.capacityRemaining}>
               (
@@ -371,10 +362,10 @@ export function TradePanel({ onClose }) {
             </div>
           )}
           <div id="cargo-stacks" className={styles.cargoList}>
-            {safeCargo.length === 0 ? (
+            {cargo.length === 0 ? (
               <div className={styles.cargoEmpty}>No cargo</div>
             ) : (
-              safeCargo.map((stack, index) => {
+              cargo.map((stack, index) => {
                 const currentPrice = getStackSalePrice(stack);
                 // Untagged mission cargo from old saves has no market price
                 const hasMarket = Number.isFinite(currentPrice);
@@ -505,10 +496,10 @@ export function TradePanel({ onClose }) {
                 <span className={styles.capacityUnits}>units</span>
               </div>
               <div id="hidden-cargo-stacks" className={styles.cargoList}>
-                {safeHiddenCargo.length === 0 ? (
+                {hiddenCargo.length === 0 ? (
                   <div className={styles.cargoEmpty}>No hidden cargo</div>
                 ) : (
-                  safeHiddenCargo.map((stack, index) => (
+                  hiddenCargo.map((stack, index) => (
                     <div key={index} className={styles.cargoStack}>
                       <CargoStackInfo
                         stack={stack}

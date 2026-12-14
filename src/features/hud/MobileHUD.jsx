@@ -20,20 +20,18 @@ import styles from './MobileHUD.module.css';
  * Returns the lowest resource, or the two lowest when both are below the
  * poor threshold. Fuel is ranked by units, the rest by percent.
  *
- * @param {number|undefined} fuel - Fuel in units; missing means a full tank
- * @param {number} fuelCapacity
- * @param {import('@game/state/game-state').ShipCondition|undefined} condition
+ * @param {number} fuel - Fuel in units
+ * @param {import('@game/state/game-state').ShipCondition} condition
  * @returns {{ name: string, value: number, unit: string }[]}
  */
-function getWorstResources(fuel, fuelCapacity, condition) {
-  const safeFuelCap = fuelCapacity > 0 ? fuelCapacity : 100;
+function getWorstResources(fuel, condition) {
   const resources = [
-    { name: 'Fuel', value: fuel ?? safeFuelCap, unit: '' },
-    { name: 'Hull', value: Math.round(condition?.hull ?? 100), unit: '%' },
-    { name: 'Engine', value: Math.round(condition?.engine ?? 100), unit: '%' },
+    { name: 'Fuel', value: fuel, unit: '' },
+    { name: 'Hull', value: Math.round(condition.hull), unit: '%' },
+    { name: 'Engine', value: Math.round(condition.engine), unit: '%' },
     {
       name: 'Life Sup',
-      value: Math.round(condition?.lifeSupport ?? 100),
+      value: Math.round(condition.lifeSupport),
       unit: '%',
     },
   ];
@@ -68,7 +66,6 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
   const condition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
 
   // Opening a panel collapses the HUD; closing it leaves the HUD collapsed
@@ -78,7 +75,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
     if (panelActive) setExpanded(false);
   }
 
-  const worst = getWorstResources(fuel, fuelCapacity, condition);
+  const worst = getWorstResources(fuel, condition);
 
   return (
     <>

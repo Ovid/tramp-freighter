@@ -80,7 +80,7 @@ export function SystemPanel({
   const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
   useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
-  const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
+  const jumpWarningsEnabled = preferences.jumpWarningsEnabled ?? true;
   const headingId = useId();
   const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 

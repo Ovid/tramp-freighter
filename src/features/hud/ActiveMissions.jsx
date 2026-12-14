@@ -27,13 +27,13 @@ import styles from './ActiveMissions.module.css';
 
 /**
  * @param {import('@game/state/game-state').Mission} mission
- * @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo
+ * @param {readonly import('@game/state/game-state').CargoStack[]} cargo
  */
 function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {
     return null;
   }
-  const held = (cargo || [])
+  const held = cargo
     .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
     .reduce((sum, c) => sum + c.qty, 0);
   return {
@@ -61,7 +61,7 @@ export function ActiveMissions() {
   useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
   const tanakaMission = game.getTanakaMissionDisplay();
 
-  if (!missions?.active?.length && !tanakaMission) return null;
+  if (!missions.active.length && !tanakaMission) return null;
 
   const handleAbandonConfirm = () => {
     if (missionToAbandon) {
@@ -139,7 +139,7 @@ export function ActiveMissions() {
           <div className={styles.missionHudDeadline}>Ongoing</div>
         </div>
       )}
-      {missions?.active?.map((mission) => {
+      {missions.active.map((mission) => {
         const daysRemaining = daysUntilDeadline(mission, daysElapsed);
         const isUrgent = daysRemaining <= 2;
         const cargoProgress = getCargoProgress(mission, cargo);
@@ -155,7 +155,7 @@ export function ActiveMissions() {
                 → {mission.destination.name}
               </div>
             )}
-            {(cargo || []).some(
+            {cargo.some(
               (c) => c.missionId === mission.id && isIllegalMissionCargo(c)
             ) && <div className={styles.missionHudRumor}>Rumors spreading</div>}
             {cargoProgress && (

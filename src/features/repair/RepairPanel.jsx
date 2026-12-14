@@ -368,7 +368,7 @@ export function RepairPanel({ onClose }) {
               Jury-rig repairs to minimum flight condition. Takes{' '}
               {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days per system.
               {/* The delay lowers passenger satisfaction, and their fare */}
-              {missions?.active.some((job) => job.type === 'passenger') &&
+              {missions.active.some((job) => job.type === 'passenger') &&
                 ' Your passengers will be upset by the delay (lower fare).'}
             </p>
             {patchableSystems.map((sys) => (

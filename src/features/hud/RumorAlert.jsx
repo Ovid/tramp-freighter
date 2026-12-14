@@ -11,9 +11,9 @@ import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 
 import styles from './RumorAlert.module.css';
 
-/** @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo */
+/** @param {readonly import('@game/state/game-state').CargoStack[]} cargo */
 function hasIllegalCargo(cargo) {
-  return (cargo || []).some(isIllegalMissionCargo);
+  return cargo.some(isIllegalMissionCargo);
 }
 
 export function RumorAlert() {

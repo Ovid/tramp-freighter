@@ -62,10 +62,10 @@ export function UpgradesPanel({ onClose }) {
 
   // Calculate available and installed upgrades from events
   const availableUpgradeIds = getAvailableUpgrades({
-    ship: { upgrades: installedUpgrades || [] },
+    ship: { upgrades: installedUpgrades },
   });
   const installedUpgradeIds = getInstalledUpgrades({
-    ship: { upgrades: installedUpgrades || [] },
+    ship: { upgrades: installedUpgrades },
   });
 
   /** @param {string} upgradeId */

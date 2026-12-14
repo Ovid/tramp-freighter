@@ -1,4 +1,3 @@
-import { NEW_GAME_DEFAULTS } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
@@ -30,24 +29,12 @@ export function ShipStatus() {
   const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
-  // Null safety: Handle corrupted save data gracefully by providing defaults
-  const safeFuelCapacity = fuelCapacity > 0 ? fuelCapacity : 100;
-  const safeFuel = fuel ?? safeFuelCapacity;
-  const fuelBarPercent = toPercent(safeFuel / safeFuelCapacity);
-  const safeCondition = {
-    hull: condition?.hull ?? 100,
-    engine: condition?.engine ?? 100,
-    lifeSupport: condition?.lifeSupport ?? 100,
-  };
-  const safeCargo = cargo ?? [];
-  const safeCargoCapacity =
-    cargoCapacity ?? NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
+  const fuelBarPercent = toPercent(fuel / fuelCapacity);
 
   // Bridge Pattern: Trust the events to provide correct data
   // Component will re-render when events fire, consistent with other HUD components
   // Passengers take hold space too, so missions changing must re-render
-  const cargoUsed =
-    tradeCargoUsed(safeCargo) + passengerCargoUsed(missions?.active);
+  const cargoUsed = tradeCargoUsed(cargo) + passengerCargoUsed(missions.active);
 
   return (
     <div className={hudStyles.hudSection}>
@@ -62,17 +49,17 @@ export function ShipStatus() {
           className={styles.fuelBarContainer}
           role="meter"
           aria-label="Fuel"
-          aria-valuenow={safeFuel}
+          aria-valuenow={fuel}
           aria-valuemin={0}
-          aria-valuemax={safeFuelCapacity}
-          aria-valuetext={`${safeFuel} of ${safeFuelCapacity} fuel`}
+          aria-valuemax={fuelCapacity}
+          aria-valuetext={`${fuel} of ${fuelCapacity} fuel`}
         >
           <div
             className={styles.fuelBar}
             style={{ width: `${fuelBarPercent}%` }}
           />
           <span className={styles.conditionText}>
-            {safeFuel} / {safeFuelCapacity}
+            {fuel} / {fuelCapacity}
           </span>
         </div>
       </div>
@@ -82,16 +69,16 @@ export function ShipStatus() {
           className={styles.hullBarContainer}
           role="meter"
           aria-label="Hull"
-          aria-valuenow={Math.round(safeCondition.hull)}
+          aria-valuenow={Math.round(condition.hull)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
             className={`${barStyles.conditionBar} ${barStyles.hullBar}`}
-            style={{ width: `${safeCondition.hull}%` }}
+            style={{ width: `${condition.hull}%` }}
           />
           <span className={styles.conditionText}>
-            {Math.round(safeCondition.hull)}%
+            {Math.round(condition.hull)}%
           </span>
         </div>
       </div>
@@ -101,16 +88,16 @@ export function ShipStatus() {
           className={styles.engineBarContainer}
           role="meter"
           aria-label="Engine"
-          aria-valuenow={Math.round(safeCondition.engine)}
+          aria-valuenow={Math.round(condition.engine)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
             className={`${barStyles.conditionBar} ${barStyles.engineBar}`}
-            style={{ width: `${safeCondition.engine}%` }}
+            style={{ width: `${condition.engine}%` }}
           />
           <span className={styles.conditionText}>
-            {Math.round(safeCondition.engine)}%
+            {Math.round(condition.engine)}%
           </span>
         </div>
       </div>
@@ -120,23 +107,23 @@ export function ShipStatus() {
           className={styles.lifeSupportBarContainer}
           role="meter"
           aria-label="Life support"
-          aria-valuenow={Math.round(safeCondition.lifeSupport)}
+          aria-valuenow={Math.round(condition.lifeSupport)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
             className={`${barStyles.conditionBar} ${barStyles.lifeSupportBar}`}
-            style={{ width: `${safeCondition.lifeSupport}%` }}
+            style={{ width: `${condition.lifeSupport}%` }}
           />
           <span className={styles.conditionText}>
-            {Math.round(safeCondition.lifeSupport)}%
+            {Math.round(condition.lifeSupport)}%
           </span>
         </div>
       </div>
       <div className={hudStyles.hudRow}>
         <span className={hudStyles.hudLabel}>Cargo:</span>
         <span id="hud-cargo" className={hudStyles.hudValue}>
-          {cargoUsed}/{safeCargoCapacity}
+          {cargoUsed}/{cargoCapacity}
         </span>
       </div>
     </div>

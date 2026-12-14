@@ -179,7 +179,7 @@ export function InfoBrokerPanel({ onClose }) {
 
   const renderMarketData = () => {
     const knownSystems = getKnownSystemsSortedByStaleness(
-      priceKnowledge || {},
+      priceKnowledge,
       starData
     );
 

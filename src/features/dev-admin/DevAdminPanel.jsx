@@ -225,12 +225,10 @@ export function DevAdminPanel({ onClose }) {
   const [useHiddenCargo, setUseHiddenCargo] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
 
-  // Dev tool: direct state access is acceptable here since this panel is for
-  // debugging and testing, not production gameplay. Bridge Pattern not required.
-  const currentQuirks = quirks || game.getShip()?.quirks || [];
-  const currentUpgrades = upgrades || game.getShip()?.upgrades || [];
-  const currentCargo = cargo || game.getShip()?.cargo || [];
-  const hiddenCargo = hiddenCargoEvent || game.getHiddenCargo() || [];
+  const currentQuirks = quirks;
+  const currentUpgrades = upgrades;
+  const currentCargo = cargo;
+  const hiddenCargo = hiddenCargoEvent;
   const hasSmugglersPanel = currentUpgrades.includes('smuggler_panels');
 
   // Available quirks and upgrades (excluding already installed)
