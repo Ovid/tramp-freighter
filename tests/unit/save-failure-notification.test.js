@@ -49,4 +49,28 @@ describe('SaveLoadManager emits SAVE_FAILED on save failure', () => {
       expect.objectContaining({ message: expect.any(String) })
     );
   });
+
+  it('retries a failed debounced write when the page closes', async () => {
+    const { SaveLoadManager } =
+      await import('../../src/game/state/managers/save-load.js');
+    const manager = new SaveLoadManager({
+      getState: () => ({
+        meta: { version: '5.0.0' },
+        player: {},
+        ship: {},
+        world: {},
+      }),
+      restoreState: vi.fn(),
+      emit: vi.fn(),
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    manager.markDirty();
+    vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 100);
+    localStorage.setItem.mockClear();
+
+    manager.flushSave();
+
+    expect(localStorage.setItem).toHaveBeenCalled();
+  });
 });

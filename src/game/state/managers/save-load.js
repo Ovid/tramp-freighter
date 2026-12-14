@@ -128,6 +128,8 @@ export class SaveLoadManager extends BaseManager {
       return true;
     }
 
+    // Still unsaved: flushSave on page close gets one more try
+    this._isDirty = true;
     this.error('Save failed — game progress may be lost', result.error);
     this.capabilities.emit(EVENT_NAMES.SAVE_FAILED, {
       message: 'Save failed — game progress may be lost',

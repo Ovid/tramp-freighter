@@ -1231,16 +1231,6 @@ Possible fix: expose the needed NPC lookups on the facade or a hook, then add
 
 Found during the F-17 architecture fix (2026-12-06 report) on 2026-12-12.
 
-## A failed save write is not retried on page close
-
-The debounced save timer in `src/game/state/managers/save-load.js` (around
-:89-91) clears `_isDirty` before the write runs. If the write fails, the player
-sees SAVE_FAILED, but the `pagehide` flush finds nothing dirty and does not
-retry, so the last change before closing the tab is lost unless another change
-follows.
-
-Found during the agentic architecture review on 2026-12-12.
-
 ## A quest upgrade reward the player already owns is silently lost
 
 `QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js:225-227`)
