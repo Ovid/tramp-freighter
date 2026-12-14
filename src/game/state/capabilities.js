@@ -119,7 +119,6 @@
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getFuel
  * @property {function(): number} getLifeSupport
- * @property {function(): number} getCargoRemaining
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  *

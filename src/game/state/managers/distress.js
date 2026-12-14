@@ -172,8 +172,9 @@ export class DistressManager extends BaseManager {
    * @returns Distress call outcome
    */
   resolveDistressLoot() {
-    // The boarding still happens with a full hold, so the moral cost stands
-    const holdFull = this.capabilities.getCargoRemaining() <= 0;
+    // Always offered: the looting's day passes before the parts are stowed
+    // and can free space, so the salvage merge says what fit. The moral cost
+    // stands either way.
     return {
       success: true,
       costs: {
@@ -185,20 +186,17 @@ export class DistressManager extends BaseManager {
           civilians: DISTRESS_CONFIG.LOOT.REP_PENALTY,
           outlaws: DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN,
         },
-        cargo: holdFull
-          ? []
-          : [
-              {
-                good: 'parts',
-                qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
-                buyPrice: 0,
-                buySystemName: 'Salvaged',
-              },
-            ],
+        cargo: [
+          {
+            good: 'parts',
+            qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
+            buyPrice: 0,
+            buySystemName: 'Salvaged',
+          },
+        ],
       },
-      description: holdFull
-        ? 'You stripped the distressed vessel, but your hold was full and you left with nothing. The crew will remember your betrayal.'
-        : 'You salvaged valuable parts from the distressed vessel. The crew will remember your betrayal.',
+      description:
+        'You stripped the distressed vessel for parts. The crew will remember your betrayal.',
     };
   }
 }

@@ -479,7 +479,6 @@ export class GameCoordinator {
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getFuel: () => this.requireState().ship.fuel,
       getLifeSupport: () => this.requireState().ship.lifeSupport,
-      getCargoRemaining: () => this.shipManager.getCargoRemaining(),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
       emit: this.emit.bind(this),
