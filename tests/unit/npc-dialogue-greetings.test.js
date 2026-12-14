@@ -349,6 +349,16 @@ describe('NPC dialogue greetings', () => {
       expect(result).toContain('trustworthy');
     });
 
+    it('gives no first impression to a captain met before', () => {
+      const ctx = {
+        karma: 100,
+        npcState: { interactions: 1 },
+        factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
+      };
+      const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
+      expect(result).not.toContain('trustworthy');
+    });
+
     it('adds wanted by authorities commentary at warm rep', () => {
       const ctx = {
         karma: 0,
@@ -731,6 +741,19 @@ describe('NPC dialogue greetings', () => {
       gsm.state.player.karma = 100;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       expect(result.text).not.toContain('honest look');
+    });
+
+    // Rep below Warm doesn't mean a stranger: a captain who has talked
+    // with Vasquez before (each rep change counts an interaction) is known
+    it('greets a returning captain without the introduction or first impression', () => {
+      const npc = gsm.npcManager.ensureNPCState('vasquez_epsilon');
+      npc.rep = 0;
+      npc.interactions = 1;
+      gsm.state.player.karma = 100;
+      const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
+      expect(result.text).not.toContain("I'm Vasquez");
+      expect(result.text).not.toContain('honest look');
+      expect(result.text).not.toContain("Yuki's letter");
     });
 
     it('includes bad karma commentary for Vasquez at warm rep', () => {

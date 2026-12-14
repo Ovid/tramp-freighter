@@ -62,10 +62,13 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       let baseText;
-      // Carrying Yuki's letter means they have already met
-      const metBefore = Boolean(
+      // Carrying Yuki's letter means they have already met, as does any
+      // earlier talk that changed Vasquez's opinion (each counts one)
+      const deliveredLetter = Boolean(
         context?.getQuestState?.('tanaka')?.data?.messageDelivered
       );
+      const metBefore =
+        deliveredLetter || (context?.npcState?.interactions ?? 0) > 0;
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
         baseText =
           "Well hello there, family! Come, sit with me. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?";
@@ -78,9 +81,11 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText =
           "Oh, it's you again! Good to see you're still out there making runs. How's the trading life treating you?";
-      } else if (metBefore) {
+      } else if (deliveredLetter) {
         baseText =
           "Welcome back, captain. Yuki's letter is safe with me. What can I do for you?";
+      } else if (metBefore) {
+        baseText = 'Welcome back, captain. What can I do for you?';
       } else {
         // Neutral (starts at rep 5, so likely Neutral)
         baseText =

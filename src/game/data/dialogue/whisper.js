@@ -75,8 +75,13 @@ export const WHISPER_DIALOGUE = {
         baseText = 'Information costs credits.';
       }
 
-      // Add karma-based first impression for new encounters
-      if (context && rep < REPUTATION_BOUNDS.WARM_MIN) {
+      // Add karma-based first impression for new encounters; any earlier
+      // talk that changed Whisper's opinion counts an interaction
+      if (
+        context &&
+        rep < REPUTATION_BOUNDS.WARM_MIN &&
+        !context.npcState?.interactions
+      ) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
         baseText += karmaModifier;
       }
