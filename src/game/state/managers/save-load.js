@@ -27,8 +27,6 @@ export class SaveLoadManager extends BaseManager {
   constructor(capabilities) {
     super(capabilities);
 
-    // Time of the last successful write, for diagnostics
-    this.lastSaveTime = 0;
     this._dirtyTimer = null;
     this._isDirty = false;
     // Why the last load was rejected, kept so the title screen can tell the
@@ -123,7 +121,6 @@ export class SaveLoadManager extends BaseManager {
 
     const result = saveGameToStorage(fullState);
     if (result.success) {
-      this.lastSaveTime = result.newLastSaveTime;
       this._loadError = null;
       return true;
     }
@@ -208,12 +205,5 @@ export class SaveLoadManager extends BaseManager {
    */
   hasSavedGame() {
     return checkSavedGame();
-  }
-
-  /**
-   * @returns {number} Timestamp of the last successful write
-   */
-  getLastSaveTime() {
-    return this.lastSaveTime;
   }
 }

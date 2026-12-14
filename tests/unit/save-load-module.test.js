@@ -38,7 +38,6 @@ describe('save-load module', () => {
       const result = saveGame(testState);
 
       expect(result.success).toBe(true);
-      expect(result.newLastSaveTime).toBeGreaterThan(0);
       expect(localStorage.getItem('trampFreighterSave')).not.toBeNull();
     });
 

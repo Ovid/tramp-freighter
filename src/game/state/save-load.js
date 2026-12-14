@@ -9,13 +9,12 @@ import { devLog } from '@game/utils/dev-logger.js';
  * markDirty(), which debounces before writing through here.
  *
  * @param {import('@game/state/game-state').GameState|null} state - Complete game state to save
- * @returns {{success: true, newLastSaveTime: number}
- *   | {success: false, newLastSaveTime: null, error?: unknown}}
+ * @returns {{success: true} | {success: false, error?: unknown}}
  */
 export function saveGame(state) {
   if (!state) {
     console.error('Cannot save: no game state exists');
-    return { success: false, newLastSaveTime: null };
+    return { success: false };
   }
 
   try {
@@ -33,9 +32,9 @@ export function saveGame(state) {
     localStorage.setItem(SAVE_KEY, JSON.stringify(stateToSave));
 
     devLog('Game saved successfully');
-    return { success: true, newLastSaveTime: timestamp };
+    return { success: true };
   } catch (error) {
-    return { success: false, newLastSaveTime: null, error };
+    return { success: false, error };
   }
 }
 
