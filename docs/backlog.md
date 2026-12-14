@@ -34,20 +34,6 @@ display time.
 
 Found during UAT of `docs/plans/2026-11-25-navigation-sphere-plan.md`.
 
-## Dev admin Distress button still hand-builds a call
-
-The Pirate, Inspection and Mechanical Failure buttons in
-`src/features/dev-admin/DevAdminPanel.jsx` now ask
-`EncounterTriggerManager.buildEncounter`, the generator jumps use. When
-`checkDistressCall()` misses, the Distress button still builds its own call
-(id `distress_dev_${Date.now()}` and a shorter description than
-`src/game/state/managers/distress.js` gives), so that one shape can drift.
-
-Possible fix: let the generator build a distress call on demand, as it now
-does for a forced mechanical failure.
-
-Found while validating the dev admin payload fix on `ovid/backlog`, 2026-12-14.
-
 ## Narrative choices have no error handling
 
 `NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
@@ -55,18 +41,6 @@ effects leaves the panel open and the event not marked fired, and the effects
 partly applied.
 
 Found during rethink on the F-4 architecture fix (2026-11-27 report).
-
-## Paid rumors can name the station the player is docked at
-
-The dock rumor no longer names the current station (`dock_generic_rumor` in
-`src/game/data/narrative-events.js`). The paid info-broker rumor
-(`src/game/game-information-broker.js`, ~lines 180-229) filters only by
-`isWormholeConnected`, so its event hint and its best-price hint can still
-point at the system the player is in.
-
-Possible fix: leave the current system out of the broker's candidates too.
-
-Found during UAT on 2026-11-29; narrowed on 2026-12-14.
 
 ## Cole's day-30 message contradicts Finance
 
@@ -185,18 +159,6 @@ epilogue says "Twenty light-years". Pick one source.
 
 Found during UAT on 2026-11-30.
 
-## Repeated greetings after a quest beat
-
-Tanaka's stage 1 and 2 greetings and Vasquez's introduction no longer repeat
-once the beat is done. Similar lines remain in
-`src/game/data/dialogue/tanaka-dialogue.js`: after the stage 4 claim, with stage
-5 already met, she still says "You delivered the message. Thank you." (~lines
-49-53), and stage 3's line (~57) reads the same before and after its claim.
-Vasquez's karma "first impression" text is still appended to the "Welcome back"
-line below Warm (`captain-vasquez.js` ~99-102).
-
-Found during UAT on 2026-11-30; narrowed on 2026-12-14.
-
 ## NPC dialogue shows raw asterisks
 
 `DialoguePanel.jsx` now keeps the lender reminders' paragraph breaks
@@ -275,20 +237,6 @@ about, if the per-trip difference matters.
 
 Found during pushback on `docs/plans/2026-12-01-passenger-satisfaction-design.md`.
 
-## Inspection panel works out the hidden-cargo ship effect itself
-
-The discovery formula now lives once (`hiddenCargoDiscoveryChance` in
-`src/game/utils/danger-utils.js`), and `calculateInspectionAnalysis` requires
-its multiplier. But `InspectionPanel.jsx` (~line 95) still derives the
-`hiddenCargoDiscovery` ship effect from quirks and upgrades on its own,
-separately from the inspection manager.
-
-Possible fix: have the inspection manager own the chance (for example
-`getHiddenCargoDiscoveryChance(systemId)`) and have the panel read it through
-the game facade, the way the combat panel reads `getCombatOdds`.
-
-Found during agentic review of the `ovid/effects` branch; narrowed on 2026-12-14.
-
 ## The pirate Intel Offer option can never appear
 
 `NegotiationPanel.jsx` shows the Intel Offer choice only when
@@ -323,29 +271,6 @@ Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 Update: same on 2026-12-06 (`ovid/timeouts`): first Barnard's dock fired `dock_barnards_first`, the hint came on the second dock.
 
-## useGameEvent's mapped events never report null
-
-`useGameEvent` (`src/hooks/useGameEvent.js`) types a mapped event's value as
-the extractor's return type, but `extractStateForEvent` returns null before a
-game starts. Adding `| null` to that type gives 104 tsc errors across 27
-components (most in panels that only render during a game). Only `App.jsx`
-reads mapped events on the title screen.
-
-Deferred from the `ovid/improved-typing` review (finding S4): the direct-data
-events got real payload types there, but adding null to every mapped event
-changes the contract every panel relies on.
-
-Possible fix: add `| null`, then have in-game panels read through a hook that
-throws when no game is loaded, so only App.jsx handles null.
-
-## Turn on `noUncheckedIndexedAccess`
-
-`jsconfig.json` leaves `noUncheckedIndexedAccess` off. Turning it on gave
-177 errors on 2026-12-03. JS with JSDoc has no `!` operator, so each `arr[i]`
-in a counted loop needs a guard or a cast; the work is a branch of its own.
-
-Found during `docs/plans/2026-12-03-linting-design.md`.
-
 ## Typecheck `tests/`
 
 `jsconfig.json` includes only `src`. Adding `tests/` under the current
@@ -357,15 +282,12 @@ Found during `docs/plans/2026-12-03-linting-design.md`.
 
 ## Some failed-job costs are still left out of encounter previews
 
-Inspection and Dump Cargo previews and the Encounter Outcome now show each
-failed job's faction reputation loss. Still left out:
-
-- `failMission` (`src/game/state/managers/mission.js`) also applies
-  `penalties.failure.rep`, `.karma` and `applyColeFavorFailure`. No generated
-  job has the first two today, but a Cole courier favor costs Cole reputation
-  (and heat if mandatory), and neither the preview nor the outcome says so.
-- Return fire and a hull breach (`cargoLoss: true`) also fail jobs, but their
-  previews have no "Jobs failed" line; only the outcome lists them.
+Previews and the Encounter Outcome now show each failed job's faction loss and
+a Cole favor's Cole reputation and heat. `failMission`
+(`src/game/state/managers/mission.js`) also applies `penalties.failure.rep`
+(NPC reputation) and `penalties.failure.karma`, which `failedJobPreview` and
+`formatFailedJob` don't show. No generated job carries either today, so this
+matters only once one does.
 
 Found during UAT of `ovid/backlog` on 2026-12-03; narrowed on 2026-12-14.
 
@@ -464,23 +386,6 @@ then sets `lastInterestDay = daysElapsed`, so a time skip longer than
 
 Found during agentic-architecture review on 2026-12-06.
 
-## Gaps left in reward-name validation and outcome pre-checks
-
-Saved jobs' reward names are now checked on load, and `OutcomeManager.apply`
-checks faction names, the fuel minimum and a Cole favor's deadline before its
-first write (`assertAppliable` in `src/game/state/managers/outcome.js`). Gaps:
-
-- A pending Cole favor's `mission.rewards` is not name-checked on load
-  (`isValidFavorMission` in `state-validators.js`).
-- The favor check runs before `applyCosts`; a `costs.days` tick can change
-  `pendingFavor` between the check and `resolveColeFavor`.
-- Other throwing writes (`updateCredits` with a negative total, `updateCargo`)
-  are not pre-checked.
-
-Only bad content reaches these today.
-
-Found during the F-6 architecture fix (2026-12-06 report); narrowed on 2026-12-14.
-
 ## NPC definition validator runs only in tests
 
 `validateNPCDefinition` in `src/game/data/npc-data.js` has no caller in `src/`.
@@ -500,30 +405,19 @@ for that reward, with no notice.
 
 Found during the agentic architecture review on 2026-12-12.
 
-## Refuel and info-broker discount tests always skip
+## Refuel discount tests always skip
 
-`tests/integration/service-panel-discounts.integration.test.jsx` returns early
-when no matching NPC is found. No NPC in `npc-data.js` has
-`discountService: 'refuel'`, and the only intel NPC is at Sirius (7), not the
-system the test searches, so the refuel cases and both InfoBroker "when
-available" cases pass without asserting. The file also still calls
-`game.setNPCReputation`, which does not exist; the calls are dead only because
-the early return comes first.
+`tests/integration/service-panel-discounts.integration.test.jsx` looks for a
+refuel-discount NPC at Alpha Centauri, but no NPC in `npc-data.js` has
+`discountService: 'refuel'`. "should display discount information in cost
+breakdown when available" returns early and asserts nothing, "should not
+display discount information when no discounts available" passes because no
+discount can exist, and the top-level `beforeEach` refuel `setNpcRep` call is
+dead. The info-broker cases now run against Whisper at Sirius.
 
-Possible fix: add a refuel-discount NPC or delete the refuel cases; point the
-info-broker cases at Sirius with a rep setter that exists.
+Possible fix: add a refuel-discount NPC, or delete the refuel cases.
 
-Found during the agentic architecture review on 2026-12-12; widened on 2026-12-14.
-
-## The save still stores a dialogue it throws away
-
-`addStateDefaults` replaces `state.dialogue` on every load, and
-`findStructureProblem` no longer checks its shape, but the save still writes
-the dialogue. Consider not saving `dialogue` at all (and dropping the now
-inert `[null, 'dialogue']` entry in the pre-v4 migration's
-`PRE_V4_EMPTY_SECTIONS`).
-
-Found while validating the stale-dialogue fix on `ovid/backlog`, 2026-12-14.
+Found during the agentic architecture review on 2026-12-12; narrowed on 2026-12-14.
 
 ## A job lost with its cargo is reported twice
 
