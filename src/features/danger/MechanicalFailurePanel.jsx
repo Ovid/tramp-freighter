@@ -6,7 +6,6 @@ import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
@@ -59,7 +58,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   return (
     <div
       id="mechanical-failure-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="mechanical-failure-title"

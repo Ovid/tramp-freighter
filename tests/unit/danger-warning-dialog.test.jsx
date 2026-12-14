@@ -471,7 +471,6 @@ describe('DangerWarningDialog', () => {
       // Should have dialog container with proper ID
       const dialog = document.getElementById('danger-warning-dialog');
       expect(dialog).toBeInTheDocument();
-      expect(dialog).toHaveClass('visible');
     });
 
     it('should have proper heading hierarchy', () => {

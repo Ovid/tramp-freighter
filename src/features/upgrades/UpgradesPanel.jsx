@@ -16,7 +16,6 @@ import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 import modalStyles from '@components/styles/modal.module.css';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 
@@ -278,10 +277,7 @@ export function UpgradesPanel({ onClose }) {
   const currentSystemName = currentSystem.name;
 
   return (
-    <div
-      id="upgrades-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
-    >
+    <div id="upgrades-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

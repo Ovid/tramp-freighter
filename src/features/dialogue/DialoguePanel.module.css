@@ -13,14 +13,8 @@
   border-radius: var(--panel-border-radius);
   color: var(--color-white);
   font-size: var(--font-size-large);
-  display: none;
   z-index: var(--z-panel);
   overflow-y: auto;
-}
-
-/* Not composed from panel-base, so this panel owns its visibility */
-.panel.visible {
-  display: block;
 }
 
 /* Close Button */
@@ -31,14 +25,6 @@
 
 .close-btn:hover {
   color: var(--color-white);
-}
-
-/* Loading State */
-.dialogue-loading {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 40px var(--section-gap);
-  font-style: italic;
 }
 
 /* Dialogue Header - NPC Info and Reputation Tier */
@@ -273,7 +259,7 @@
 }
 
 /* Animation for Panel Appearance */
-.panel.visible {
+.panel {
   animation: dialogueFadeIn 0.3s ease-out;
 }
 
@@ -296,9 +282,6 @@
   .panel {
     width: 100%;
     max-width: none;
-  }
-
-  .panel.visible {
     animation-name: dialogueFadeInMobile;
   }
 }

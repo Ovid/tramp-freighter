@@ -125,7 +125,7 @@ export function ShipStatusPanel({ onClose }) {
   };
 
   return (
-    <div id="ship-status-panel" className={`${styles.panel} ${styles.visible}`}>
+    <div id="ship-status-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

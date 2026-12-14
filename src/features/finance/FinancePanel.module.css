@@ -12,16 +12,10 @@
   border-radius: var(--panel-border-radius);
   color: var(--color-white);
   font-size: var(--font-size-large);
-  display: none;
   z-index: var(--z-panel);
   /* Cole's portrait makes the panel taller than a laptop viewport */
   max-height: var(--panel-max-height);
   overflow-y: auto;
-}
-
-/* Not composed from panel-base, so this panel owns its visibility */
-.panel.visible {
-  display: block;
 }
 
 .panel h2 {

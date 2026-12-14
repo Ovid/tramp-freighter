@@ -13,7 +13,6 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import styles from './DangerWarningDialog.module.css';
@@ -90,7 +89,7 @@ export function DangerWarningDialog({
       <div
         ref={dialogRef}
         id="danger-warning-dialog"
-        className={`${styles.panel} ${panelStyles.visible}`}
+        className={styles.panel}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="danger-warning-title"

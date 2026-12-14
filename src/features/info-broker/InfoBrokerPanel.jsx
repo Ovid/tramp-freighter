@@ -250,7 +250,7 @@ export function InfoBrokerPanel({ onClose }) {
   }
 
   return (
-    <div id="info-broker-panel" className={`${styles.panel} ${styles.visible}`}>
+    <div id="info-broker-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}
@@ -325,10 +325,7 @@ export function InfoBrokerPanel({ onClose }) {
               </button>
             </div>
             {rumor && (
-              <div
-                id="rumor-text"
-                className={`${styles.rumorText} ${styles.visible}`}
-              >
+              <div id="rumor-text" className={styles.rumorText}>
                 {rumor}
               </div>
             )}

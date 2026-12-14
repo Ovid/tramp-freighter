@@ -13,7 +13,7 @@ describe('Dialogue panel mobile open animation', () => {
     );
 
     const mobileRule = css.match(
-      /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.panel\.visible\s*\{[^}]*animation-name:\s*([\w-]+)/
+      /@media\s*\(max-width:\s*600px\)\s*\{[\s\S]*?\.panel\s*\{[^}]*animation-name:\s*([\w-]+)/
     );
     expect(mobileRule).not.toBeNull();
 

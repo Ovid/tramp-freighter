@@ -210,7 +210,7 @@ export function TradePanel({ onClose }) {
       );
 
   return (
-    <div id="trade-panel" className={`${styles.panel} ${styles.visible}`}>
+    <div id="trade-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

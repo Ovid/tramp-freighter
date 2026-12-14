@@ -278,7 +278,7 @@ export function RepairPanel({ onClose }) {
 
   if (!currentSystem) {
     return (
-      <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
+      <div id="repair-panel" className={styles.panel}>
         <button
           className={styles.closeBtn}
           onClick={onClose}
@@ -310,7 +310,7 @@ export function RepairPanel({ onClose }) {
   const currentSystemName = currentSystem.name;
 
   return (
-    <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
+    <div id="repair-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

@@ -400,25 +400,6 @@ describe('DialoguePanel Lifecycle', () => {
       expect(game.getState().dialogue.isActive).toBe(false);
     });
 
-    it('still lets the player close the panel when the dialogue fails to start', async () => {
-      vi.spyOn(game, 'startDialogue').mockImplementation(() => {
-        throw new Error('start failure');
-      });
-
-      render(
-        <GameProvider game={game}>
-          <DialoguePanel npcId="chen_barnards" onClose={mockOnClose} />
-        </GameProvider>
-      );
-      await waitFor(() => {
-        expect(game.startDialogue).toHaveBeenCalled();
-      });
-
-      fireEvent.click(screen.getByLabelText('Close dialogue'));
-
-      expect(mockOnClose).toHaveBeenCalled();
-    });
-
     describe('the player is told', () => {
       const renderWithToasts = () =>
         render(

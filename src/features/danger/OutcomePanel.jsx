@@ -10,7 +10,6 @@ import {
   getPiratePortraitUrl,
   getPortraitUrl,
 } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
@@ -73,7 +72,7 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   return (
     <div
       id="outcome-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="outcome-panel-title"

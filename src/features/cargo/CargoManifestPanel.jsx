@@ -26,7 +26,6 @@ import { useStarData } from '@hooks/useStarData';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { formatCargoAge } from './cargoUtils';
@@ -284,10 +283,7 @@ export function CargoManifestPanel({ onClose }) {
   };
 
   return (
-    <div
-      id="cargo-manifest-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
-    >
+    <div id="cargo-manifest-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

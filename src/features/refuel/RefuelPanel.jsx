@@ -111,7 +111,7 @@ export function RefuelPanel({ onClose }) {
   }
 
   return (
-    <div id="refuel-panel" className={`${styles.panel} ${styles.visible}`}>
+    <div id="refuel-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

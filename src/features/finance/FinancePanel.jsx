@@ -98,7 +98,7 @@ export function FinancePanel({ onClose }) {
   const daysUntilCheckpoint = Math.max(0, debtInfo.nextCheckpoint - currentDay);
 
   return (
-    <div id="finance-panel" className={`${styles.panel} ${styles.visible}`}>
+    <div id="finance-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

@@ -98,10 +98,7 @@ export function MissionBoardPanel({ onClose }) {
   };
 
   return (
-    <div
-      id="mission-board-panel"
-      className={`${styles.panel} ${styles.visible}`}
-    >
+    <div id="mission-board-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}

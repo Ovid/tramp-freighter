@@ -11,7 +11,6 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { conditionPercent } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import {
   CONDITION_DISPLAY_THRESHOLDS,
@@ -78,7 +77,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   return (
     <div
       id="distress-call-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="distress-call-title"

@@ -23,7 +23,6 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
@@ -107,7 +106,7 @@ export function PirateEncounterPanel({
   return (
     <div
       id="pirate-encounter-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pirate-encounter-title"

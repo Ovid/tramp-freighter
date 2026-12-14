@@ -73,7 +73,7 @@ export function NarrativeEventPanel({ event, onClose }) {
       <div
         ref={panelRef}
         id="narrative-event-panel"
-        className={`${styles.panel} ${styles.visible}`}
+        className={styles.panel}
         data-panel
         role="dialog"
         aria-modal="true"

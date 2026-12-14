@@ -17,7 +17,6 @@ import { useGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import {
@@ -90,7 +89,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   return (
     <div
       id="negotiation-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="negotiation-panel-title"

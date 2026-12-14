@@ -19,7 +19,6 @@ import { useGameEvent } from '@hooks/useGameEvent';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import {
@@ -148,7 +147,7 @@ export function InspectionPanel({ inspection, onChoice }) {
   return (
     <div
       id="inspection-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="inspection-panel-title"
