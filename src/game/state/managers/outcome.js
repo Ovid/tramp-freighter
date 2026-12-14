@@ -132,6 +132,11 @@ export class OutcomeManager extends BaseManager {
         );
       }
     }
+    // The days tick before the favor is answered, and a checkpoint in them
+    // can replace the favor checked here with one nobody checked
+    if (outcome.rewards?.coleFavor && outcome.costs?.days) {
+      throw new Error('A Cole favor answer cannot also cost days');
+    }
     const favor = this.capabilities.getState().player.finance?.pendingFavor;
     if (
       outcome.rewards?.coleFavor === 'accept' &&

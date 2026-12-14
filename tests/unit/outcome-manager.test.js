@@ -337,5 +337,18 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
         rewards: { credits: 50, coleFavor: 'accept' },
       });
     });
+
+    // The days pass before the favor is answered, and a checkpoint in them
+    // can replace the favor the check looked at
+    it('answering a Cole favor after a days cost', () => {
+      game.debtManager.getFinance().pendingFavor = {
+        mission: game.debtManager.generateFavorMission(),
+        mandatory: false,
+      };
+      expectUnchanged({
+        costs: { days: 3 },
+        rewards: { coleFavor: 'accept' },
+      });
+    });
   });
 });

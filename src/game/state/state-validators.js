@@ -764,11 +764,14 @@ function isValidPreferences(preferences) {
 }
 
 // The dock offer reads these fields, and a throw there is swallowed by the
-// event handler, so a bad save would silently suppress every dock narrative
+// event handler, so a bad save would silently suppress every dock narrative.
+// Its reward names are checked as an active job's are, since taking the
+// favor makes it one.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (
     isPlainObject(mission) &&
+    hasKnownRewardNames(mission) &&
     COLE_FAVOR_MISSIONS.some((t) => t.id === mission.templateId) &&
     isPlainObject(mission.destination) &&
     typeof mission.destination.name === 'string' &&
