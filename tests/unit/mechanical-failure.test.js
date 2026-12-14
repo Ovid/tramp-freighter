@@ -149,11 +149,13 @@ describe('MechanicalFailureManager', () => {
       });
     });
 
-    // cargoLoss empties the hold, so the text must not promise a partial loss
-    it('says the whole hold was lost', () => {
-      expect(manager.resolveHullBreach().description).toMatch(
-        /all cargo was lost/
-      );
+    // cargoLoss empties the hold, so the text must not promise a partial
+    // loss; but the hold may be empty and a hidden compartment survives, so
+    // it must not claim "all cargo" either
+    it('says the hold was lost, not all cargo', () => {
+      const { description } = manager.resolveHullBreach();
+      expect(description).toMatch(/hold vented to space/);
+      expect(description).not.toMatch(/all cargo/);
     });
   });
 

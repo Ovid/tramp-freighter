@@ -380,8 +380,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     type="Automatic"
                   />
                   <div className={styles.optionDescription}>
-                    The hull breach has caused immediate damage and lost the
-                    whole hold.
+                    The hull breach has caused immediate damage and vented the
+                    hold to space.
                   </div>
                   <div className={styles.optionOutcomes}>
                     <OutcomeLine
@@ -571,7 +571,7 @@ function formatFailureType(failureType) {
 function getFailureDescription(failureType) {
   switch (failureType) {
     case 'hull_breach':
-      return 'A breach in the hull has been detected. Structural integrity is compromised and cargo may be lost to space.';
+      return 'A breach in the hull has been detected. Structural integrity is compromised and the hold is open to space.';
     case 'engine_failure':
       return 'The main engine has suffered a critical failure and is no longer operational. The ship is stranded until repairs are completed.';
     case 'life_support':
