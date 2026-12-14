@@ -417,6 +417,7 @@ export class TradingManager extends BaseManager {
 
     // Add quantityDelta to existing value
     ownState.marketConditions[systemId][goodType] += quantityDelta;
+    this.capabilities.markDirty();
   }
 
   /**
@@ -466,6 +467,7 @@ export class TradingManager extends BaseManager {
         delete ownState.marketConditions[systemId];
       }
     }
+    this.capabilities.markDirty();
   }
 
   /**
@@ -531,6 +533,7 @@ export class TradingManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED, {
       ...ownState.priceKnowledge,
     });
+    this.capabilities.markDirty();
   }
 
   /**
@@ -553,6 +556,7 @@ export class TradingManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED, {
       ...ownState.priceKnowledge,
     });
+    this.capabilities.markDirty();
   }
 
   /**
@@ -599,6 +603,7 @@ export class TradingManager extends BaseManager {
     this.capabilities.emit(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED, {
       ...ownState.priceKnowledge,
     });
+    this.capabilities.markDirty();
   }
 
   /**

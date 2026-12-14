@@ -566,6 +566,7 @@ export class MissionManager extends BaseManager {
     missions.boardLastRefresh = currentDay;
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
 
+    this.capabilities.markDirty();
     return board;
   }
 

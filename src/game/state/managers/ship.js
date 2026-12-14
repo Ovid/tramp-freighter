@@ -287,6 +287,7 @@ export class ShipManager extends BaseManager {
         this.capabilities.emit(EVENT_NAMES.CONDITION_WARNING, warning);
       });
     }
+    this.capabilities.markDirty();
   }
 
   /**
@@ -499,6 +500,7 @@ export class ShipManager extends BaseManager {
     const hold = newHiddenCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().hiddenCargo = hold;
     this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, hold);
+    this.capabilities.markDirty();
   }
 
   // Works on copies of both holds and their stacks, so neither the holds in
@@ -849,6 +851,7 @@ export class ShipManager extends BaseManager {
     const hold = newCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().cargo = hold;
     this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, hold);
+    this.capabilities.markDirty();
   }
 
   /**

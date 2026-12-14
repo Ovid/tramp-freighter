@@ -60,6 +60,7 @@ export class StateManager extends BaseManager {
     const stats = this.capabilities.getOwnState().stats;
     if (stats) {
       stats[key] = (stats[key] || 0) + delta;
+      this.capabilities.markDirty();
     }
   }
 
