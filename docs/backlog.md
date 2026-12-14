@@ -643,17 +643,6 @@ Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 Update: same on 2026-12-06 (`ovid/timeouts`) for all three claims (Stage 1 "What's next?", Stage 2 "What comes next?", Stage 3 "Name it.").
 
-## Tanaka's supply thanks names the wrong goods
-
-`research_supply` in `src/game/data/dialogue/tanaka-dialogue.js` (around line
-601) picks the line by trust tier, not by what was donated. At high trust a
-donation of electronics is thanked as "Medical-grade sealant compounds"; at
-low trust a medicine donation would be thanked as "Electronics".
-
-Possible fix: pick lines by the good actually taken.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
-
 ## Looting a distress call with a full hold says you salvaged parts
 
 `resolveDistressLoot` (`src/game/state/managers/distress.js`, around line 160)

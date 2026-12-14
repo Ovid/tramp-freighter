@@ -340,6 +340,19 @@ describe('research_supply dialogue node', () => {
     expect(text.length).toBeGreaterThan(0);
   });
 
+  // Either good can be donated, and the line is picked before the donation
+  // without knowing which, so no line may name one.
+  it('never names a particular supply in its thanks', () => {
+    for (const rep of [0, 30, 60, 100]) {
+      for (let day = 0; day < 50; day++) {
+        const text = YUKI_TANAKA_DIALOGUE.research_supply.text(rep, {
+          daysElapsed: day,
+        });
+        expect(text).not.toMatch(/electronic|medic/i);
+      }
+    }
+  });
+
   it('has a single choice that returns to greeting', () => {
     const choices = YUKI_TANAKA_DIALOGUE.research_supply.choices;
     expect(choices.length).toBe(1);
