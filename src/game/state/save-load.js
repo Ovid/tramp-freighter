@@ -20,8 +20,11 @@ export function saveGame(state) {
 
   try {
     const timestamp = now();
+    // A load always starts with no conversation open, so the dialogue is
+    // never read back
+    const { dialogue: _dialogue, ...persisted } = state;
     const stateToSave = {
-      ...state,
+      ...persisted,
       meta: {
         ...state.meta,
         timestamp,

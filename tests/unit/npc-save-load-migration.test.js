@@ -168,7 +168,8 @@ describe('NPC Save/Load Migration Unit Tests', () => {
     expect(parsedSaveData.npcs.test_npc).toBeDefined();
     expect(parsedSaveData.npcs.test_npc.rep).toBe(25);
     expect(parsedSaveData.npcs.test_npc.flags).toEqual(['met_before']);
-    expect(parsedSaveData.dialogue).toBeDefined();
+    // A load replaces the dialogue, so it isn't saved
+    expect(parsedSaveData.dialogue).toBeUndefined();
   });
 
   it('should handle corrupted NPC data during load', () => {

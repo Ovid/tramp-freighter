@@ -176,7 +176,6 @@ const PRE_V4_EMPTY_SECTIONS = [
   ['ship', 'hiddenCargo'],
   ['world', 'activeEvents'],
   [null, 'npcs'],
-  [null, 'dialogue'],
 ];
 
 /** @param {VersionedSave} state */

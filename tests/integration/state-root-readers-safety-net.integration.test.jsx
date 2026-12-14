@@ -38,7 +38,7 @@ describe('State root readers safety net', () => {
     expect(Object.keys(entry.prices).length).toBeGreaterThan(0);
   });
 
-  it('saving writes the whole current state, with only the timestamp restamped', () => {
+  it('saving writes the current state, restamped, with no dialogue', () => {
     game.updateCredits(1234);
 
     expect(game.saveGame()).toBe(true);
@@ -49,6 +49,8 @@ describe('State root readers safety net', () => {
     expect(typeof saved.meta.timestamp).toBe('number');
     delete saved.meta.timestamp;
     delete current.meta.timestamp;
+    // A load replaces the dialogue, so it isn't saved
+    delete current.dialogue;
     expect(saved).toEqual(current);
   });
 

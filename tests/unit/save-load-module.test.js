@@ -42,6 +42,19 @@ describe('save-load module', () => {
       expect(localStorage.getItem('trampFreighterSave')).not.toBeNull();
     });
 
+    it('leaves the dialogue out, since a load replaces it', () => {
+      saveGame({
+        ...createTestState(),
+        dialogue: {
+          currentNpcId: 'vasquez_epsilon',
+          currentNodeId: 'greeting',
+        },
+      });
+
+      const saved = JSON.parse(localStorage.getItem('trampFreighterSave'));
+      expect(saved).not.toHaveProperty('dialogue');
+    });
+
     it('should return false if state is null', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
 
