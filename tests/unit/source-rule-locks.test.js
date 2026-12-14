@@ -207,12 +207,25 @@ export function slugify(heading) {
     .replace(/\s/g, '-');
 }
 
+/** A markdown file's lines with those inside ``` or ~~~ fences blanked */
+function proseLines(markdown) {
+  let inFence = false;
+  return markdown.split('\n').map((l) => {
+    if (/^\s*(?:```|~~~)/.test(l)) {
+      inFence = !inFence;
+      return '';
+    }
+    return inFence ? '' : l;
+  });
+}
+
 const readOrNull = (path) =>
   existsSync(path) ? readFileSync(path, 'utf8') : null;
 
 /** Acceptance criteria under "### Requirement <n>" in a requirements.md */
 function criteriaCount(requirements, n) {
-  const section = requirements
+  const section = proseLines(requirements)
+    .join('\n')
     .split(/^### /m)
     .find((s) => new RegExp(`^Requirement ${n}\\b`).test(s));
   return section ? (section.match(/^\d+\. /gm) ?? []).length : 0;
@@ -244,7 +257,7 @@ function propertyDefs(design, n) {
   const headings = [];
   const others = [];
   let current = null;
-  for (const raw of design.split('\n')) {
+  for (const raw of proseLines(design)) {
     const isHeading = /^#{1,6} /.test(raw);
     const line = raw.replace(/^(?:#{1,6}|-|\d+\.)\s+/, '');
     const def =
@@ -349,8 +362,7 @@ export function tagProblems(text, read = readOrNull) {
         message: 'Validates tag in neither form',
       });
     const doc = read(plan[1]);
-    const slugs = (doc ?? '')
-      .split('\n')
+    const slugs = proseLines(doc ?? '')
       .filter((l) => /^#{1,6} /.test(l))
       .map((l) => slugify(l.replace(/^#+ /, '')));
     if (!slugs.includes(plan[2]))
@@ -374,7 +386,8 @@ describe('tagProblems', () => {
     '.kiro/specs/bare/design.md':
       'Property 1: Round trip\n\n1. **Property 2: Bold list** - summary\n',
     '.kiro/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
-    'docs/plans/p.md': '# Plan\n## The Rule: Markup\n',
+    'docs/plans/p.md':
+      '# Plan\n## The Rule: Markup\n```bash\n# not a heading\n```\n',
   };
   const read = (p) => files[p] ?? null;
 
@@ -422,6 +435,10 @@ describe('tagProblems', () => {
       ' * Feature: feat, Property 3: Save/Load State\n * Validates: Requirements 2.3\n',
     ],
     ['unknown heading', '// Validates: docs/plans/p.md#nope\n'],
+    [
+      'a # line inside a code fence',
+      '// Validates: docs/plans/p.md#not-a-heading\n',
+    ],
     ['free-form feature', '// Feature: fuel units. Property: whole fuel\n'],
     ['no tag', 'describe("x", () => {});\n'],
   ])('rejects %s', (_name, text) => {
