@@ -7,7 +7,7 @@ import { createRealGame } from '../test-utils.js';
  * Property-based tests for NPC state initialization
  *
  * Feature: npc-benefits, Property 15: NPC State Initialization
- * Validates: Requirements 2.2, 3.5, 3.6, 3.7
+ * Validates: Requirements 4.2, 5.2, 6.2, 7.2, 8.2, 9.2, 10.2
  */
 
 describe('NPC State Initialization Property Tests', () => {
