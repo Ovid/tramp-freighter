@@ -101,7 +101,7 @@ describe('DangerWarningDialog', () => {
       [73, 'dangerous'],
       [7, 'contested'],
     ])('shows the %i zone scene (%s)', (destinationSystemId, zone) => {
-      const { container } = renderDangerWarningDialog({ destinationSystemId });
+      const { baseElement: container } = renderDangerWarningDialog({ destinationSystemId });
 
       expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
         `/portraits/scene/warning_${zone}.webp`

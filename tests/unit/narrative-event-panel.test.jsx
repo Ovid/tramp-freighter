@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
+import { Modal } from '../../src/components/Modal.jsx';
 import { NarrativeEventPanel } from '../../src/features/narrative/NarrativeEventPanel.jsx';
 import { GameCoordinator } from '../../src/game/state/game-coordinator.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
@@ -75,7 +76,7 @@ describe('NarrativeEventPanel', () => {
   });
 
   it('shows no cost tag for a choice without effects', () => {
-    const { container } = render(
+    const { baseElement: container } = render(
       <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
     );
     expect(container.querySelector('.event-choice-cost')).toBeNull();
@@ -95,7 +96,7 @@ describe('NarrativeEventPanel', () => {
   it('shows the portrait of an NPC speaker', () => {
     const event = makeEvent();
     event.content.speaker = 'Marcus Cole';
-    const { container } = render(
+    const { baseElement: container } = render(
       <NarrativeEventPanel event={event} onClose={onClose} />
     );
     expect(container.querySelector('img.portrait')).toHaveAttribute(
@@ -108,7 +109,7 @@ describe('NarrativeEventPanel', () => {
     const event = makeEvent();
     event.content.speaker = null;
     event.content.art = 'narrative/news_anchor';
-    const { container } = render(
+    const { baseElement: container } = render(
       <NarrativeEventPanel event={event} onClose={onClose} />
     );
     expect(container.querySelector('img.portrait')).toHaveAttribute(
@@ -118,7 +119,7 @@ describe('NarrativeEventPanel', () => {
   });
 
   it('shows no portrait for a speaker who is not an NPC', () => {
-    const { container } = render(
+    const { baseElement: container } = render(
       <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
     );
     expect(container.querySelector('img.portrait')).toBeNull();
@@ -132,7 +133,7 @@ describe('NarrativeEventPanel', () => {
         choices: [{ text: 'OK', effects: null, flags: null, next: null }],
       },
     });
-    const { container } = render(
+    const { baseElement: container } = render(
       <NarrativeEventPanel event={event} onClose={onClose} />
     );
     expect(container.querySelector('.event-speaker')).toBeNull();
@@ -546,5 +547,23 @@ describe('NarrativeEventPanel', () => {
     screen.getByText('Undock').focus();
     fireEvent.keyDown(document.activeElement, { key: 'Tab' });
     expect(first).toHaveFocus();
+  });
+
+  it('paints over a Modal opened in the same render, as it holds the keys', () => {
+    render(
+      <>
+        <Modal isOpen onClose={vi.fn()} title="Job complete">
+          <button>OK</button>
+        </Modal>
+        <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
+      </>
+    );
+    const modal = screen.getByRole('dialog', { name: 'Job complete' });
+    const panel = screen.getByRole('dialog', { name: 'Narrative event' });
+
+    // Both overlays share a z-index, so the later one in the DOM is on top
+    expect(
+      modal.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 });

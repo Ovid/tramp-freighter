@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext';
 import { DANGER_CONFIG } from '@game/constants.js';
@@ -84,7 +85,9 @@ export function DangerWarningDialog({
 
   // Backdrop blocks the starmap so stars can't be clicked mid-decision.
   // Deliberately not click-to-dismiss: the player picks Proceed or Cancel.
-  return (
+  // Portalled so DOM order (paint order at a shared z-index) matches the
+  // order focus traps stack in, as NarrativeEventPanel and Modal are.
+  return createPortal(
     <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={dialogRef}
@@ -354,7 +357,8 @@ export function DangerWarningDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

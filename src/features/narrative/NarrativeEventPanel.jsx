@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
@@ -67,8 +68,10 @@ export function NarrativeEventPanel({ event, onClose }) {
   const art = content.art ?? (speakerNpc && `npc/${speakerNpc.id}`);
 
   // Backdrop blocks the starmap and station: the player must choose before
-  // undocking or jumping. Deliberately not click-to-dismiss.
-  return (
+  // undocking or jumping. Deliberately not click-to-dismiss. Portalled like
+  // Modal: they share a z-index, so the later in the DOM paints on top, and
+  // that has to be the one whose focus trap (pushed last) takes the keys.
+  return createPortal(
     <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={panelRef}
@@ -107,6 +110,7 @@ export function NarrativeEventPanel({ event, onClose }) {
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
