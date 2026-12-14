@@ -29,8 +29,8 @@ import styles from './TitleScreen.module.css';
  */
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
-  // A failed Continue is the only thing that changes these while the title
-  // screen is up
+  // Re-render when a Continue fails. Another tab can also write or delete
+  // the save with no event here, so handlers re-read hasSavedGame
   useGameEvents([EVENT_NAMES.LOAD_FAILED]);
   const hasSave = game.hasSavedGame();
   const loadError = game.getLoadError();
@@ -44,8 +44,7 @@ export function TitleScreen({ onStartGame }) {
   };
 
   const handleNewGame = () => {
-    if (hasSave) {
-      // Show confirmation if save exists
+    if (game.hasSavedGame()) {
       setShowConfirmation(true);
     } else {
       // Start new game directly if no save exists
