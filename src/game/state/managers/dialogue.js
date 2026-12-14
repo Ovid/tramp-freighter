@@ -27,6 +27,7 @@ import { BaseManager } from './base-manager.js';
 export const DIALOGUE_API = /** @type {const} */ ([
   'addNPCFlags',
   'advanceQuest',
+  'canAdvanceQuest',
   'canContributeSupply',
   'canGetTip',
   'canRequestFavor',

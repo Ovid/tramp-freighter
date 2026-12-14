@@ -6,7 +6,8 @@ import { calculateDockingFee } from '@game/state/managers/navigation.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Feature: npc-services, Property: docking fee bounds and accounting
+ * Property: docking fee bounds and accounting
+ * Validates: docs/plans/2026-11-30-npc-services-design.md#2-docking-fee
  * The fee is never negative or above the zone base, and credits paid plus
  * debt added always equal the fee.
  */

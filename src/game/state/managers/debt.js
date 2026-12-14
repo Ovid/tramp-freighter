@@ -475,10 +475,33 @@ export class DebtManager extends BaseManager {
     return this.getFinance().pendingFavor ?? null;
   }
 
+  /**
+   * Why taking the pending favor would fail before the mission board is
+   * asked, or null. canOfferColeFavor and acceptFavor both start here.
+   *
+   * @returns {string|null}
+   */
+  favorRefusal() {
+    const pending = this.getPendingFavor();
+    if (!pending) return 'No favor pending.';
+    // Its destination was picked at the checkpoint, before the jump that
+    // brought us here, so a job taken at its destination is done on the spot
+    if (
+      this.capabilities.getCurrentSystem() ===
+      pending.mission.requirements.destination
+    ) {
+      return "Cole's job can't start at its own destination.";
+    }
+    return null;
+  }
+
   acceptFavor() {
+    const refusal = this.favorRefusal();
+    if (refusal) return { success: false, reason: refusal };
     const finance = this.getFinance();
-    const pending = finance.pendingFavor;
-    if (!pending) return { success: false, reason: 'No favor pending.' };
+    const pending = /** @type {NonNullable<typeof finance.pendingFavor>} */ (
+      finance.pendingFavor
+    );
     const result = this.capabilities.acceptMission({
       ...pending.mission,
       mandatory: pending.mandatory,

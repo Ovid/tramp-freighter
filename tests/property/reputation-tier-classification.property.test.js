@@ -1,7 +1,7 @@
 /**
  * Property-based tests for reputation tier classification
  *
- * Feature: npc-foundation, Property 4: Reputation tier classification
+ * Feature: npc-foundation, Property 4: Reputation Tier Classification
  * Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7
  */
 

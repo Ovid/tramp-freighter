@@ -7,7 +7,7 @@ import { Modal } from '../../src/components/Modal.jsx';
 /**
  * Property-based tests for CSS class name preservation.
  *
- * React Migration Spec, Property 30: CSS class names preserved
+ * Feature: react-migration, Property 30: CSS class names preserved
  * Validates: Requirements 10.1
  *
  * For any component rendering, the component should use the same CSS class names

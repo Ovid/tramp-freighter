@@ -26,8 +26,7 @@ describe('Free Repair Tier Limits Property Tests', () => {
   });
 
   /**
-   * Property: Free Repair Tier Limits
-   * Feature: npc-benefits, Property: Free Repair Tier Limits
+   * Feature: npc-benefits, Property 14: Free Repair Tier Limits
    * Validates: Requirements 1.6, 1.7
    */
   it('should enforce tier-based free repair limits and once-per-visit restriction', () => {

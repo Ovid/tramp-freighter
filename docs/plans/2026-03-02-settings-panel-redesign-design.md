@@ -54,6 +54,13 @@ Remain as compact clickable rows:
 - **No minimal feedback** when disabled. Player understands the consequences.
 - **DangerWarningDialog unchanged** — it just never gets shown when preference is off.
 
+### When the jump warning shows
+
+With jump warnings on, clicking "Jump to System" shows `DangerWarningDialog`
+exactly when the destination is contested or dangerous, never for a safe
+system. The dialog's risk percentages stay within 0-100, and it always offers
+proceed, cancel and close.
+
 ## Files Modified
 
 | File | Change |

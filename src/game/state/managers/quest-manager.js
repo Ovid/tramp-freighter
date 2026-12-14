@@ -138,6 +138,15 @@ export class QuestManager extends BaseManager {
       return { success: false, reason: 'Quest already complete' };
     }
 
+    // The victory stage has no definition, so this also refuses past the
+    // last stage: winning is meta.victory (ADR 0016)
+    if (!this.canAdvanceQuest(questId)) {
+      return {
+        success: false,
+        reason: `${questId} can't advance from stage ${questState.stage} yet`,
+      };
+    }
+
     const nextStage = questState.stage + 1;
 
     if (questState.stage === 0) {
@@ -145,10 +154,6 @@ export class QuestManager extends BaseManager {
     }
 
     questState.stage = nextStage;
-
-    if (nextStage >= questDef.victoryStage) {
-      questState.completedDay = this.capabilities.getDaysElapsed();
-    }
 
     const quests = this.capabilities.getOwnState();
     this.capabilities.emit(EVENT_NAMES.QUEST_CHANGED, { ...quests });
@@ -242,14 +247,6 @@ export class QuestManager extends BaseManager {
   }
 
   /** @param {string} questId */
-  isQuestComplete(questId) {
-    const questDef = this.questDefinitions[questId];
-    const questState = this.getQuestState(questId);
-    if (!questDef || !questState) return false;
-    return questState.stage >= questDef.victoryStage;
-  }
-
-  /** @param {string} questId */
   getQuestStage(questId) {
     const questState = this.getQuestState(questId);
     return questState ? questState.stage : 0;
@@ -265,6 +262,22 @@ export class QuestManager extends BaseManager {
     const stageDef = questDef.stages.find((s) => s.stage === stage);
     if (!stageDef) return false;
     return this.getUnmetRequirements(questId, stage).length === 0;
+  }
+
+  /**
+   * The advanceQuest gate: the current stage's rewards are claimed, which
+   * needs its objectives met, and the next stage's requirements are met.
+   * At stage 0 there is nothing to claim, and hasClaimedStageRewards is true.
+   * A completedDay, which only old saves carry, closes the quest.
+   *
+   * @param {string} questId
+   */
+  canAdvanceQuest(questId) {
+    return (
+      this.capabilities.getOwnState()[questId]?.completedDay == null &&
+      this.hasClaimedStageRewards(questId) &&
+      this.canStartStage(questId, this.getQuestStage(questId) + 1)
+    );
   }
 
   /**

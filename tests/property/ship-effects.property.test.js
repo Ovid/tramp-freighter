@@ -8,8 +8,9 @@ import {
   SHIP_EFFECTS,
 } from '@game/utils/ship-effects.js';
 
-// Feature: ship-effects, Property 1: getShipEffect folds every installed
-// item's value with its key's combine rule
+// Property: getShipEffect folds every installed item's value with its
+// key's combine rule.
+// Validates: docs/plans/2026-12-02-ship-effects-design.md#section-1-the-effect-catalogue
 
 const QUIRK_IDS = Object.keys(SHIP_CONFIG.QUIRKS);
 const UPGRADE_IDS = [

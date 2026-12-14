@@ -5,7 +5,7 @@ import { Modal, ConfirmModal } from '../../src/components/Modal.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * React Migration Spec, Property 42: Modals block underlying UI
+ * Feature: react-migration, Property 42: Modals block underlying UI
  * Validates: Requirements 42.2
  *
  * For any modal being displayed, interaction with underlying UI elements
@@ -209,7 +209,7 @@ describe('Property: Modals block underlying UI', () => {
 });
 
 /**
- * React Migration Spec, Property 43: Modals don't block state updates
+ * Feature: react-migration, Property 43: Modals don't block state updates
  * Validates: Requirements 42.5
  *
  * For any modal being open, GameCoordinator state updates should continue

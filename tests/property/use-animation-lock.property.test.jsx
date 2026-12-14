@@ -6,8 +6,8 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * React Migration Spec, Property 44: Animation loop outside React
- * Validates: Requirement 43.1
+ * Feature: react-migration, Property 44: Animation loop outside React
+ * Validates: Requirements 43.1
  *
  * The animation loop runs outside React's render cycle and does not
  * trigger component re-renders when animation state changes.
@@ -70,7 +70,7 @@ describe('Property 44: Animation loop outside React', () => {
 });
 
 /**
- * React Migration Spec, Property 45: useAnimationLock disables interactions
+ * Feature: react-migration, Property 45: useAnimationLock disables interactions
  * Validates: Requirements 43.2, 43.5
  *
  * When animations are running, the useAnimationLock hook provides methods

@@ -1314,3 +1314,61 @@ Possible fix: expose the needed NPC lookups on the facade or a hook, then add
 `@game/data/npc-data` to `GAME_DATA_IN_UI` in `eslint.config.mjs`.
 
 Found during the F-17 architecture fix (2026-12-06 report) on 2026-12-12.
+
+## A failed save write is not retried on page close
+
+The debounced save timer in `src/game/state/managers/save-load.js` (around
+:89-91) clears `_isDirty` before the write runs. If the write fails, the player
+sees SAVE_FAILED, but the `pagehide` flush finds nothing dirty and does not
+retry, so the last change before closing the tab is lost unless another change
+follows.
+
+Found during the agentic architecture review on 2026-12-12.
+
+## A quest upgrade reward the player already owns is silently lost
+
+`QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js:225-227`)
+ignores the `{success:false}` that `addShipUpgrade` returns
+(`src/game/state/managers/ship.js:193-195`), and the claim is still recorded. A
+player who already bought `advanced_sensors` or `range_extender` gets nothing
+for that reward, with no notice.
+
+Found during the agentic architecture review on 2026-12-12.
+
+## Danger panels show silent fallbacks for missing ship values
+
+`DistressCallPanel.jsx:155-195` shows `fuel ?? 100`, `lifeSupport ?? 100`,
+`credits ?? 0` and `karma ?? 0`, and rounds `lifeSupport` in JSX (:170).
+`CombatPanel.jsx:188` and `MechanicalFailurePanel.jsx:120` use `hull ?? 100`.
+CLAUDE.md says not to add a silent fallback where a type exposes a possible
+null; a missing value would show as full.
+
+Found during the agentic architecture review on 2026-12-12.
+
+## Refuel discount tests always skip
+
+`tests/integration/service-panel-discounts.integration.test.jsx:45-52,120-130`
+returns early when no refuel NPC exists. No NPC in `npc-data.js` has
+`discountService: 'refuel'`, so these cases always pass without asserting
+(the repair cases are covered by "Service-panel repair discount test never
+checks anything" above).
+
+Found during the agentic architecture review on 2026-12-12.
+
+## FINANCE_CHANGED hands subscribers the live pendingFavor
+
+`emitFinanceChanged` (`src/game/state/managers/debt.js:655-658`) copies the
+finance slice one level deep, so the payload's `pendingFavor` is the live
+object. Event payloads bypass `readOnlyView`; no UI mutates it today.
+
+Found during the agentic architecture review on 2026-12-12.
+
+## Give every `{Callback}` prop its real signature
+
+`src/globals.d.ts` types callback props with a bivariant `unknown` alias,
+so a callback's arguments are never checked. 43 `{Callback}` annotations
+in 31 files would each take a real signature such as
+`{(isNewGame: boolean) => void}`, which the repo already uses elsewhere
+(`SystemPanel.jsx:382`).
+
+Found during pushback on the rules-into-code design, 2026-12-13.

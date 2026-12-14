@@ -110,7 +110,9 @@ vi.mock('../../src/features/endgame/PostCreditsStation.jsx', () => ({
  *
  * Feature: endgame
  */
-describe('Endgame Flow Integration', () => {
+// Each test renders the whole app and plays through the run; about 2s alone
+// under coverage, past the 5s default when the full suite shares the CPU
+describe('Endgame Flow Integration', { timeout: 15000 }, () => {
   let game;
 
   beforeEach(() => {

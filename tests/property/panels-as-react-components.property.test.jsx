@@ -6,12 +6,12 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property 23: Panels rendered as React components
+ * Feature: react-migration, Property 23: Panels rendered as React components
  *
  * Validates that UI panels are rendered as React components using declarative rendering
  * instead of manual DOM manipulation.
  *
- * React Migration Spec: Requirements 8.1
+ * Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7
  */
 describe('Property 23: Panels rendered as React components', () => {
   // Suppress React act() warnings for property tests

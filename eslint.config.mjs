@@ -14,6 +14,12 @@ const GET_STATE_IN_UI = {
   message:
     'UI reads game state through useGameEvent or a one-shot getter, never getState().',
 };
+const STATE_COPY_IN_UI = {
+  selector:
+    "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name='useGameEvent'])",
+  message:
+    'Never copy game state into useState. Read the getter during render; re-render on its event with useGameEvent/useGameEvents.',
+};
 const SAVE_GAME_IN_MANAGER = {
   selector: "CallExpression[callee.property.name='saveGame']",
   message:
@@ -39,6 +45,12 @@ const PARENT_DYNAMIC_IMPORT = {
   // esquery ends a regex at the first /, so match the leading .. only.
   selector: 'ImportExpression[source.value=/^\\.\\./]',
   message: 'Use a path alias (@game, @components, ...).',
+};
+const EVENT_NAME_LITERAL = {
+  // useGameEvents takes an array, so its literals sit inside the argument
+  selector:
+    "CallExpression[callee.property.name=/^(emit|subscribe|unsubscribe)$/][arguments.0.type=/^(Literal|TemplateLiteral)$/], CallExpression[callee.name='useGameEvent'][arguments.0.type=/^(Literal|TemplateLiteral)$/], CallExpression[callee.name='useGameEvents'] > ArrayExpression > :matches(Literal, TemplateLiteral)",
+  message: 'Event names come from EVENT_NAMES (src/game/event-names.js).',
 };
 const PARENT_IMPORT = {
   group: ['../*'],
@@ -69,6 +81,7 @@ const NUMERIC_HOME =
   'Numeric values belong in a config module: src/game/constants.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
+  EVENT_NAME_LITERAL,
   {
     // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
     selector:
@@ -274,7 +287,9 @@ export default [
       'src/main.jsx',
     ],
     ignores: ['src/hooks/useGameEvent.js'],
-    rules: { 'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI) },
+    rules: {
+      'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI, STATE_COPY_IN_UI),
+    },
   },
   {
     files: [
@@ -340,7 +355,11 @@ export default [
     ],
     rules: {
       'no-magic-numbers': 'off',
-      'no-restricted-syntax': ['error', PARENT_DYNAMIC_IMPORT],
+      'no-restricted-syntax': [
+        'error',
+        PARENT_DYNAMIC_IMPORT,
+        EVENT_NAME_LITERAL,
+      ],
     },
   },
   {

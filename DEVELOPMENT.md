@@ -120,7 +120,7 @@ The single most important pattern in this codebase. It connects the imperative `
 - **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted.
 - **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
 
-**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
+**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
 
 #### The three-tier read/write pattern
 
@@ -177,7 +177,7 @@ function TradePanel({ onClose }) {
 
 A rule that decides whether an action is allowed belongs in the game, once. An action that follows this has a check beside it that returns `{ valid, reason }`. The action calls its check first and turns a refusal into `{ success: false, reason }`. Panels call the same check to turn a button on or off, rather than re-deriving the rule from the values they display. A second copy in the panel can drift, and a button then stays on for a click the game refuses. When that happens the panel shows the game's reason.
 
-Fifteen actions follow this today, and `tests/property/check-matches-action.property.test.js` pins each check to its action. It fails if the inputs never reach both an allowed and a refused outcome:
+Twenty-four actions follow this today, and `tests/property/check-matches-action.property.test.js` pins each check to its action. It fails if the inputs never reach both an allowed and a refused outcome:
 
 | Check | Action |
 |-------|--------|
@@ -196,10 +196,19 @@ Fifteen actions follow this today, and `tests/property/check-matches-action.prop
 | `validateInspectionChoice` | `chooseEncounterOption` (open inspection) |
 | `validateMechanicalFailureChoice` | `chooseEncounterOption` (open mechanical failure) |
 | `validateDistressChoice` | `chooseEncounterOption` (open distress call) |
+| `validateCombatChoice` | `chooseEncounterOption` (open combat) |
+| `validateRefuel` | `refuel` |
+| `canRequestFavor` (`loan`) | `requestLoan` |
+| `canRequestFavor` (`storage`) | `storeCargo` |
+| `canGetFreeRepair` | `applyFreeRepair` |
+| `canGetTip` | `takeTip` |
+| `canContributeSupply` | `contributeSupply` |
+| `canAdvanceQuest` | `advanceQuest` |
+| `canOfferColeFavor` | `resolveColeFavor` (accept) |
+
+A completeness test in the same file lists every `validate*`/`can*` method on `GameCoordinator` and fails on one that is neither pinned there nor listed in its `EXEMPT` map with a reason.
 
 Encounter choices differ in one way. An encounter result's `success` already says how the encounter went (a bribe can fail), so a refused choice returns `{ refused: true, reason }` and changes nothing. The encounter flow then shows the reason and keeps the player on the same choice screen.
-
-The refuel panel also gates Confirm on the game's `validateRefuel`, but the property test does not cover it.
 
 The finance panel's payment buttons follow a variant. `makeDebtPayment` does not refuse a payment the player can't cover with its fee; it shrinks the payment to fit. A tier button must pay the amount on its label, so it uses `validateDebtPayment`, which says yes only when the payment would go through in full. The property test pins that meaning.
 
@@ -547,7 +556,10 @@ describe('Karma Clamping Properties', () => {
 ```
 
 Conventions to follow:
-- **Tag the file** with a docstring naming the feature, property number, and requirement IDs it validates. This makes coverage traceable.
+- **Tag the file** with the design text that states its rule, in one of two forms. `tests/unit/source-rule-locks.test.js` fails on a property test whose tag doesn't resolve.
+  - Spec form, when a `.kiro/specs/<folder>/design.md` states the rule: `Feature: <folder>, Property <N>: <title exactly as in design.md>`, then `Validates: Requirements <x.y>, …` with the requirements that property lists.
+  - Plan form otherwise: `Validates: docs/plans/<file>.md#<heading-slug>`.
+  - A new property test needs its design heading first. If no design states the rule, add a short heading stating it to the closest feature design.
 - **Pass `{ numRuns: 100 }`** explicitly to `fc.assert` — CLAUDE.md mandates ≥100 iterations.
 - **Build state through `GameCoordinator`**, not ad-hoc objects. Property tests exercise the real coordinator the same way integration tests do.
 - **Return a boolean predicate** from `fc.property` for clear pass/fail. Use `expect()` for one-shot setup assertions outside `fc.assert`.

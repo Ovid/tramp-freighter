@@ -1,7 +1,7 @@
 /**
  * Property-based tests for trust modifier application
  *
- * Feature: npc-foundation, Property 6: Trust modifier application
+ * Feature: npc-foundation, Property 6: Trust Modifier Application
  * Validates: Requirements 3.2
  */
 

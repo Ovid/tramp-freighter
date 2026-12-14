@@ -16,12 +16,12 @@ afterEach(() => {
 });
 
 /**
- * Property 21: HUD updates on time changes
+ * Feature: react-migration, Property 21: HUD updates on time changes
  *
  * For any change to game time, the HUD date display should update
  * to reflect the new value.
  *
- * React Migration Spec: Requirements 7.3
+ * Validates: Requirements 7.3
  */
 describe('Property 21: HUD time updates', () => {
   it('should update time display when time changes', async () => {

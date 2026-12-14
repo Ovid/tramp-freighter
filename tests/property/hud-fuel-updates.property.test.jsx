@@ -15,12 +15,12 @@ afterEach(() => {
 });
 
 /**
- * Property 20: HUD updates on fuel changes
+ * Feature: react-migration, Property 20: HUD updates on fuel changes
  *
  * For any change to ship fuel, the HUD fuel display should update
  * to reflect the new value.
  *
- * React Migration Spec: Requirements 7.2
+ * Validates: Requirements 7.2
  */
 describe('Property 20: HUD fuel updates', () => {
   it('should update fuel display when fuel changes', async () => {

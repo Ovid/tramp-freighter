@@ -1354,14 +1354,14 @@ export class GameCoordinator {
     this.questManager.updateQuestData(questId, key, value);
   }
 
-  /** @type {QuestManager['isQuestComplete']} */
-  isQuestComplete(questId) {
-    return this.questManager.isQuestComplete(questId);
-  }
-
   /** @type {QuestManager['canStartStage']} */
   canStartQuestStage(questId, stage) {
     return this.questManager.canStartStage(questId, stage);
+  }
+
+  /** @type {QuestManager['canAdvanceQuest']} */
+  canAdvanceQuest(questId) {
+    return this.questManager.canAdvanceQuest(questId);
   }
 
   /** @type {QuestManager['getUnmetRequirements']} */
@@ -2056,14 +2056,12 @@ export class GameCoordinator {
     return this.missionManager.completeMission(missionId);
   }
 
-  // A favor is offered only when taking it would succeed. Its destination was
-  // picked at the checkpoint, before the jump that brought us here, so an
-  // offer made at the destination would be a job done on the spot.
+  // A favor is offered only when acceptFavor would take it
   canOfferColeFavor() {
     const pending = this.debtManager.getPendingFavor();
     return (
       pending !== null &&
-      this.getCurrentSystem().id !== pending.mission.requirements.destination &&
+      this.debtManager.favorRefusal() === null &&
       this.missionManager.validateAcceptMission(pending.mission).valid
     );
   }

@@ -7,6 +7,12 @@ import { StarmapProvider } from '../../src/context/StarmapContext';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { createRealGame } from '../test-utils.js';
 
+// Feature: tramp-freighter-core-loop, Property 8: Jump Information Display
+// Validates: Requirements 3.5, 5.5
+// Feature: tramp-freighter-core-loop, Property 9: Wormhole Connection Validation
+// Validates: Requirements 4.1, 4.2
+// Feature: tramp-freighter-core-loop, Property 10: Insufficient Fuel Prevention
+// Validates: Requirements 4.3
 describe('Property: System Panel', () => {
   let game;
   let navigationSystem;

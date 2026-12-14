@@ -6,12 +6,12 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property 25: Refuel panel manages local state
+ * Feature: react-migration, Property 25: Refuel panel manages local state
  *
  * Validates that the RefuelPanel component manages slider value in local React state
  * and only updates game state when the refuel action is confirmed.
  *
- * React Migration Spec: Requirements 27.1, 27.2
+ * Validates: Requirements 27.1, 27.2
  */
 describe('Property 25: Refuel panel manages local state', () => {
   // Suppress React act() warnings for property tests

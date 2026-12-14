@@ -10,7 +10,7 @@ import { DEV_MODE } from '@game/utils/dev-mode.js';
  * This mixed approach is intentional: devLog for optional debug output,
  * console.warn/error for conditions that indicate real problems.
  *
- * @param {...*} args - Arguments forwarded to console.log
+ * @param {...unknown} args - Arguments forwarded to console.log
  */
 export function devLog(...args) {
   if (DEV_MODE) {
@@ -23,7 +23,7 @@ export function devLog(...args) {
  * For informational warnings only — use console.warn directly for
  * genuine error conditions that should always be visible.
  *
- * @param {...*} args - Arguments forwarded to console.warn
+ * @param {...unknown} args - Arguments forwarded to console.warn
  */
 export function devWarn(...args) {
   if (DEV_MODE) {

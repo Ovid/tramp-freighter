@@ -7,12 +7,12 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property: Upgrades panel delegates to GameCoordinator
+ * Feature: react-migration, Property 5: State updates through GameStateManager
  *
  * Validates that the UpgradesPanel component delegates all upgrade operations to GameCoordinator
  * and does not duplicate upgrade logic.
  *
- * React Migration Spec: Requirements 26.1, 26.2, 26.3
+ * Validates: Requirements 3.1
  */
 describe('Property: Upgrades panel delegates to GameCoordinator', () => {
   // Suppress React act() warnings for property tests

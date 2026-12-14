@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 /**
- * React Migration Spec, Property 60: Ship name persists after submission
+ * Feature: react-migration, Property 60: Ship name persists after submission
  * Validates: Requirements 48.7
  *
  * For any ship name submission, the game state should be updated and saved

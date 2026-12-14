@@ -163,6 +163,13 @@ overlapping element-plus-class rules and move those resets into the module.
 Mobile rules moving out of `variables.css` go at the end of the module for
 the panel they style.
 
+## Shared Button contract
+
+`Button` (`src/components/Button.jsx`) renders a native `<button>`. Its `type`
+defaults to `"button"`. When `disabled` it never calls `onClick`; otherwise
+each click calls `onClick` with the event. Other props, such as `aria-label`
+and `data-testid`, and its children pass through unchanged.
+
 ## Guards
 
 Three Vitest tests, with no new dependencies:

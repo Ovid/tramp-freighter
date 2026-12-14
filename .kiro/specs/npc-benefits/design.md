@@ -429,6 +429,20 @@ export const FATHER_OKONKWO_EXTENDED = {
 
 **Validates: Requirements 4.1-4.15, 5.1-5.11, 6.1-6.10, 7.1-7.10, 8.1-8.10, 9.1-9.10, 10.1-10.10**
 
+_Properties 14 and 15 were added when every property test was given a tag. Their rules were already stated in this spec's requirements (free repairs in 1.6 and 1.7, first-encounter reputation in criterion 2 of Requirements 4 to 10) but had no property, so they belong here rather than in a docs/plans design._
+
+### Property 14: Free Repair Tier Limits
+
+*For any* NPC and *for any* reputation value, `canGetFreeRepair()` SHALL be available only at Trusted or Family tier, with a hull limit of 10% (Trusted) or 25% (Family), and SHALL be unavailable if a free repair was already given on the current day (once per visit).
+
+**Validates: Requirements 1.6, 1.7**
+
+### Property 15: NPC State Initialization
+
+*For any* NPC, the first `ensureNPCState()` call SHALL create state with `rep` equal to the NPC's `initialRep`, `interactions` 0, empty `flags` and `storedCargo`, and null `lastTipDay`, `lastFavorDay`, `loanAmount`, `loanDay` and `lastFreeRepairDay`; later calls SHALL return the same object unchanged, and no NPC's state SHALL share data with another's.
+
+**Validates: Requirements 4.2, 5.2, 6.2, 7.2, 8.2, 9.2, 10.2**
+
 ## Error Handling
 
 ### Invalid NPC Operations

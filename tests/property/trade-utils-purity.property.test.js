@@ -6,11 +6,11 @@ import {
 } from '../../src/features/trade/tradeUtils.js';
 
 /**
- * Property 36: Utility functions are pure
+ * Feature: react-migration, Property 36: Utility functions are pure
  *
  * Validates that trade utility functions are pure (no side effects, same inputs produce same outputs).
  *
- * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
+ * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property 36: Trade utility functions are pure', () => {
   it('calculateProfit should be pure - same inputs produce same outputs', () => {

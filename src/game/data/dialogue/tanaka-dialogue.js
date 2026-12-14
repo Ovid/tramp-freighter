@@ -110,8 +110,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         condition: (_rep, context) =>
           context &&
           context.getQuestStage('tanaka') === 4 &&
-          context.hasClaimedStageRewards('tanaka') &&
-          context.canStartQuestStage('tanaka', 5),
+          context.canAdvanceQuest('tanaka'),
       },
       {
         text: '"Vasquez understood. They\'ll take care of it."',
@@ -128,8 +127,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         condition: (_rep, context) =>
           context &&
           context.getQuestStage('tanaka') === 3 &&
-          context.hasClaimedStageRewards('tanaka') &&
-          context.canStartQuestStage('tanaka', 4),
+          context.canAdvanceQuest('tanaka'),
       },
       {
         text: '"Your work is impressive, Tanaka. The ship feels different."',
@@ -146,8 +144,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         condition: (_rep, context) =>
           context &&
           context.getQuestStage('tanaka') === 2 &&
-          context.hasClaimedStageRewards('tanaka') &&
-          context.canStartQuestStage('tanaka', 3),
+          context.canAdvanceQuest('tanaka'),
       },
       {
         text: '"Took some searching, but it was worth the trip."',
@@ -164,8 +161,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         condition: (_rep, context) =>
           context &&
           context.getQuestStage('tanaka') === 1 &&
-          context.hasClaimedStageRewards('tanaka') &&
-          context.canStartQuestStage('tanaka', 2),
+          context.canAdvanceQuest('tanaka'),
       },
       {
         text: '"Glad the data worked out. She handled well out there."',
@@ -182,7 +178,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         condition: (_rep, context) =>
           context &&
           context.getQuestStage('tanaka') === 0 &&
-          context.canStartQuestStage('tanaka', 1),
+          context.canAdvanceQuest('tanaka'),
       },
       {
         text: '"I brought supplies for your research."',
@@ -572,7 +568,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         next: 'mission_5_accepted',
         repGain: 5,
         condition: (_rep, context) =>
-          context && context.canStartQuestStage('tanaka', 5),
+          context && context.canAdvanceQuest('tanaka'),
         action: (context) => {
           return context.advanceQuest('tanaka');
         },

@@ -1,6 +1,6 @@
 /**
  * Property-Based Tests for Import Resolution
- * React Migration Spec, Property 35: Import resolution correctness
+ * Feature: react-migration, Property 35: Import resolution correctness
  * Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.5
  */
 

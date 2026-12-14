@@ -22,12 +22,12 @@ afterEach(() => {
 });
 
 /**
- * Property: Info broker panel delegates to GameCoordinator
+ * Feature: react-migration, Property 5: State updates through GameStateManager
  *
  * Validates that the InfoBrokerPanel component delegates all operations to GameCoordinator
  * and does not duplicate logic.
  *
- * React Migration Spec: Requirements 26.1, 26.2, 26.3
+ * Validates: Requirements 3.1
  */
 describe('Property: Info broker panel delegates to GameCoordinator', () => {
   it('should call game.purchaseIntelligence when purchasing intelligence', () => {

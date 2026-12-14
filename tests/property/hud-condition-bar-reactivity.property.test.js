@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import * as fc from 'fast-check';
 
 /**
- * Feature: dynamic-economy, Property 30: Condition Bar Reactivity
+ * Feature: dynamic-economy, Property 31: Condition Bar Reactivity
  * Validates: Requirements 8.5
  *
  * Property: For any ship condition change, the visual width of the corresponding

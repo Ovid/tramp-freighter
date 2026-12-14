@@ -6,7 +6,7 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * React Migration Spec, Property 13: useGameAction delegates to GameCoordinator
+ * Feature: react-migration, Property 13: useGameAction delegates to GameStateManager
  * Validates: Requirements 16.2, 16.3
  *
  * For any action triggered through useGameAction, the corresponding
@@ -110,7 +110,7 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
 });
 
 /**
- * React Migration Spec, Property 14: Actions trigger events
+ * Feature: react-migration, Property 14: Actions trigger events
  * Validates: Requirements 16.4
  *
  * For any game action completing, the appropriate GameCoordinator events
@@ -199,7 +199,7 @@ describe('Property: Actions trigger events', () => {
 });
 
 /**
- * React Migration Spec, Property 15: useGameAction consistency
+ * Feature: react-migration, Property 15: useGameAction consistency
  * Validates: Requirements 16.5
  *
  * For any multiple components using useGameAction, they should all receive

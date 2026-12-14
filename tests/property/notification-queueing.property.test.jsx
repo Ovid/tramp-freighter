@@ -4,7 +4,7 @@ import * as fc from 'fast-check';
 import { useNotification } from '../../src/hooks/useNotification';
 
 /**
- * React Migration Spec, Property 46: Notification queueing
+ * Feature: react-migration, Property 46: Notification queueing
  * Validates: Requirements 44.4
  *
  * For any multiple notifications triggered, they should be queued and displayed appropriately
@@ -171,7 +171,7 @@ describe('Property 46: Notification queueing', () => {
 });
 
 /**
- * React Migration Spec, Property 47: Notification expiration
+ * Feature: react-migration, Property 47: Notification expiration
  * Validates: Requirements 44.5
  *
  * For any notification expiring, it should be removed with fade animations matching existing CSS

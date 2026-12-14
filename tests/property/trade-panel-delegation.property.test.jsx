@@ -6,12 +6,12 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Property 24: Trade panel delegates to GameCoordinator
+ * Feature: react-migration, Property 24: Trade panel delegates to GameStateManager
  *
  * Validates that the TradePanel component delegates all trade operations to GameCoordinator
  * and does not duplicate trade logic.
  *
- * React Migration Spec: Requirements 26.1, 26.2, 26.3
+ * Validates: Requirements 26.1, 26.2, 26.3
  */
 describe('Property 24: Trade panel delegates to GameCoordinator', () => {
   // Suppress React act() warnings for property tests

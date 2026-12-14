@@ -27,19 +27,19 @@
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9_
 
 - [x] 2.1 Write property test for price calculation with all modifiers
-  - **Property 2: Price Calculation with All Modifiers**
+  - **Property 3: Price Calculation with All Modifiers**
   - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.8**
 
 - [x] 2.2 Write property test for station count modifier formula
-  - **Property 3: Station Count Modifier Formula**
+  - **Property 4: Station Count Modifier Formula**
   - **Validates: Requirements 2.4**
 
 - [x] 2.3 Write property test for daily fluctuation range
-  - **Property 4: Daily Fluctuation Range**
+  - **Property 5: Daily Fluctuation Range**
   - **Validates: Requirements 2.7**
 
 - [x] 2.4 Write property test for price rounding
-  - **Property 5: Price Rounding**
+  - **Property 6: Price Rounding**
   - **Validates: Requirements 2.9**
 
 - [x] 3. Implement price knowledge database system
@@ -53,19 +53,19 @@
   - _Requirements: 2.1, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
 - [x] 3.1 Write property test for first visit price recording
-  - **Property 6: First Visit Price Recording**
+  - **Property 7: First Visit Price Recording**
   - **Validates: Requirements 3.2**
 
 - [x] 3.2 Write property test for dock price update
-  - **Property 7: Dock Price Update**
+  - **Property 8: Dock Price Update**
   - **Validates: Requirements 3.3**
 
 - [x] 3.3 Write property test for display only known prices
-  - **Property 8: Display Only Known Prices**
+  - **Property 9: Display Only Known Prices**
   - **Validates: Requirements 3.4, 3.5**
 
 - [x] 3.4 Write property test for price knowledge staleness increment
-  - **Property 9: Price Knowledge Staleness Increment**
+  - **Property 10: Price Knowledge Staleness Increment**
   - **Validates: Requirements 3.6**
 
 - [x] 3.5 Implement automatic price recalculation on day advancement
@@ -87,19 +87,19 @@
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 4.10, 4.11_
 
 - [x] 4.1 Write property test for event trigger evaluation
-  - **Property 10: Event Trigger Evaluation**
+  - **Property 11: Event Trigger Evaluation**
   - **Validates: Requirements 4.1, 4.2**
 
 - [x] 4.2 Write property test for event creation completeness
-  - **Property 11: Event Creation Completeness**
+  - **Property 12: Event Creation Completeness**
   - **Validates: Requirements 4.3**
 
 - [x] 4.3 Write property test for event modifier application
-  - **Property 12: Event Modifier Application**
+  - **Property 13: Event Modifier Application**
   - **Validates: Requirements 4.4, 4.7**
 
 - [x] 4.4 Write property test for event expiration cleanup
-  - **Property 13: Event Expiration Cleanup**
+  - **Property 14: Event Expiration Cleanup**
   - **Validates: Requirements 4.5**
 
 - [x] 5. Implement event notification UI
@@ -110,7 +110,7 @@
   - _Requirements: 4.6_
 
 - [x] 5.1 Write property test for event notification display
-  - **Property 14: Event Notification Display**
+  - **Property 15: Event Notification Display**
   - **Validates: Requirements 4.6**
 
 - [x] 6. Implement information broker system
@@ -124,23 +124,23 @@
   - _Requirements: 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9_
 
 - [x] 6.1 Write property test for information broker system listing
-  - **Property 15: Information Broker System Listing**
+  - **Property 16: Information Broker System Listing**
   - **Validates: Requirements 5.2**
 
 - [x] 6.2 Write property test for intelligence purchase transaction
-  - **Property 16: Intelligence Purchase Transaction**
+  - **Property 17: Intelligence Purchase Transaction**
   - **Validates: Requirements 5.3**
 
 - [x] 6.3 Write property test for intelligence cost calculation
-  - **Property 17: Intelligence Cost Calculation**
+  - **Property 18: Intelligence Cost Calculation**
   - **Validates: Requirements 5.4, 5.5, 5.6**
 
 - [x] 6.4 Write property test for market rumor generation
-  - **Property 18: Market Rumor Generation**
+  - **Property 19: Market Rumor Generation**
   - **Validates: Requirements 5.7, 5.8**
 
 - [x] 6.5 Write property test for intelligence purchase validation
-  - **Property 19: Intelligence Purchase Validation**
+  - **Property 20: Intelligence Purchase Validation**
   - **Validates: Requirements 5.9**
 
 - [x] 7. Implement information broker UI
@@ -160,11 +160,11 @@
   - _Requirements: 6.1, 6.2, 6.3_
 
 - [x] 8.1 Write property test for jump degradation application
-  - **Property 20: Jump Degradation Application**
+  - **Property 21: Jump Degradation Application**
   - **Validates: Requirements 6.1**
 
 - [x] 8.2 Write property test for ship condition clamping
-  - **Property 21: Ship Condition Clamping**
+  - **Property 22: Ship Condition Clamping**
   - **Validates: Requirements 6.2, 6.3**
 
 - [x] 9. Implement engine condition penalties
@@ -174,11 +174,11 @@
   - _Requirements: 6.4, 6.5_
 
 - [x] 9.1 Write property test for engine condition fuel penalty
-  - **Property 22: Engine Condition Fuel Penalty**
+  - **Property 23: Engine Condition Fuel Penalty**
   - **Validates: Requirements 6.4**
 
 - [x] 9.2 Write property test for engine condition time penalty
-  - **Property 23: Engine Condition Time Penalty**
+  - **Property 24: Engine Condition Time Penalty**
   - **Validates: Requirements 6.5**
 
 - [x] 10. Implement ship repair system
@@ -189,11 +189,11 @@
   - _Requirements: 7.4, 7.5, 7.6, 7.7, 7.8_
 
 - [x] 10.1 Write property test for repair transaction execution
-  - **Property 24: Repair Transaction Execution**
+  - **Property 26: Repair Transaction Execution**
   - **Validates: Requirements 7.5**
 
 - [x] 10.2 Write property test for repair validation
-  - **Property 25: Repair Validation**
+  - **Property 27: Repair Validation**
   - **Validates: Requirements 7.6, 7.7, 7.8**
 
 - [x] 11. Implement repair UI
@@ -208,11 +208,11 @@
   - _Requirements: 7.1, 7.2, 7.3, 7.9_
 
 - [x] 11.1 Write property test for repair interface display completeness
-  - **Property 26: Repair Interface Display Completeness**
+  - **Property 25: Repair Interface Display Completeness**
   - **Validates: Requirements 7.2, 7.3, 7.4**
 
 - [x] 11.2 Write property test for repair all cost calculation
-  - **Property 27: Repair All Cost Calculation**
+  - **Property 28: Repair All Cost Calculation**
   - **Validates: Requirements 7.9**
 
 - [x] 12. Implement ship condition warnings
@@ -224,7 +224,7 @@
   - _Requirements: 8.1, 8.2, 8.3_
 
 - [x] 12.1 Write property test for ship condition warning thresholds
-  - **Property 28: Ship Condition Warning Thresholds**
+  - **Property 29: Ship Condition Warning Thresholds**
   - **Validates: Requirements 8.1, 8.2, 8.3**
 
 - [x] 13. Implement ship condition HUD display
@@ -236,15 +236,15 @@
   - _Requirements: 8.4, 8.5, 8.6_
 
 - [x] 13.1 Write property test for HUD condition bar display
-  - **Property 29: HUD Condition Bar Display**
+  - **Property 30: HUD Condition Bar Display**
   - **Validates: Requirements 8.4**
 
 - [x] 13.2 Write property test for condition bar reactivity
-  - **Property 30: Condition Bar Reactivity**
+  - **Property 31: Condition Bar Reactivity**
   - **Validates: Requirements 8.5**
 
 - [x] 13.3 Write property test for condition bar visual distinction
-  - **Property 31: Condition Bar Visual Distinction**
+  - **Property 32: Condition Bar Visual Distinction**
   - **Validates: Requirements 8.6**
 
 - [x] 14. Extend cargo stack structure with purchase metadata
@@ -255,7 +255,7 @@
   - _Requirements: 9.1_
 
 - [x] 14.1 Write property test for cargo purchase metadata storage
-  - **Property 32: Cargo Purchase Metadata Storage**
+  - **Property 33: Cargo Purchase Metadata Storage**
   - **Validates: Requirements 9.1**
 
 - [x] 15. Implement cargo display with purchase context
@@ -266,7 +266,7 @@
   - _Requirements: 9.2, 9.3, 9.4_
 
 - [x] 15.1 Write property test for cargo display with purchase context
-  - **Property 33: Cargo Display with Purchase Context**
+  - **Property 34: Cargo Display with Purchase Context**
   - **Validates: Requirements 9.2, 9.3, 9.4**
 
 - [x] 16. Implement profit calculation with context
@@ -277,7 +277,7 @@
   - _Requirements: 9.5, 9.6, 9.7_
 
 - [x] 16.1 Write property test for profit calculation and display
-  - **Property 34: Profit Calculation and Display**
+  - **Property 35: Profit Calculation and Display**
   - **Validates: Requirements 9.5, 9.6, 9.7**
 
 - [x] 17. Extend save/load system for Phase 2 data

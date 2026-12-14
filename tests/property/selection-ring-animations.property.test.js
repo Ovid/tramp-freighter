@@ -17,6 +17,9 @@ const RING_BASE = STARMAP_CONFIG.RETICLE_SIZE_PX * UNITS_PER_PX;
 const RING_MIN = RING_BASE * (1 - VISUAL_CONFIG.selectionRingScaleAmplitude);
 const RING_MAX = RING_BASE * (1 + VISUAL_CONFIG.selectionRingScaleAmplitude);
 
+// Feature: sol-sector-starmap, Property 10: Selected star shows visual feedback
+// Validates: Requirements 3.3
+// Validates: docs/plans/2026-11-25-navigation-sphere-design.md#2-labels-reticle-and-picking-55-51
 describe('Selection Ring Animations - Property Tests', () => {
   let scene, camera, star;
 

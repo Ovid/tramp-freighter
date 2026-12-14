@@ -31,6 +31,11 @@ function buildDebtCapabilities(gsm) {
   };
 }
 
+/**
+ * Property: Cole debt invariants
+ *
+ * Validates: docs/plans/2026-02-21-cole-debt-system-design.md#debt-invariants
+ */
 describe('Cole Debt System Properties', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

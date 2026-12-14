@@ -4,7 +4,8 @@ import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { COMMODITY_TYPES } from '../../src/game/constants.js';
 
 /**
- * Feature: npc-cargo-storage-picker, Property: Cargo Retrieval
+ * Property: Cargo Retrieval
+ * Validates: docs/plans/2026-11-24-npc-cargo-storage-picker-design.md#section-3-manager-validation
  * Retrieval moves exactly the selected units into the hold, never past free
  * hold space, never starts the favor cooldown, and a refusal changes nothing.
  */

@@ -28,7 +28,7 @@ function SuccessComponent({ text }) {
 }
 
 /**
- * React Migration Spec, Property 38: Error boundaries catch component errors
+ * Feature: react-migration, Property 38: Error boundaries catch component errors
  * Validates: Requirements 36.1, 36.2, 36.3
  *
  * For any React component throwing an error, an Error Boundary should catch it

@@ -5,7 +5,7 @@ import { GameCoordinator } from '@game/state/game-coordinator.js';
 
 /**
  * Unit Tests for Market Conditions Initialization
- * Feature: deterministic-economy, Task 5: Add marketConditions to game state
+ * Feature: deterministic-economy, marketConditions in game state
  *
  * Verifies that marketConditions is initialized as an empty object (sparse storage)
  * when a new game is created, as required by the deterministic economy system.

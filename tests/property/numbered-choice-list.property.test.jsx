@@ -1,7 +1,7 @@
 /**
  * Property-based tests for numbered choice list format
  *
- * Feature: npc-foundation, Property 16: Numbered choice list format
+ * Feature: npc-foundation, Property 16: Numbered Choice List Format
  * Validates: Requirements 2.3
  */
 

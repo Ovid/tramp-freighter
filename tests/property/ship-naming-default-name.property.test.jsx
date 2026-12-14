@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 58: Default ship name on empty input
+ * Feature: react-migration, Property 58: Default ship name on empty input
  * Validates: Requirements 48.5
  *
  * For any empty ship name submission, the default ship name from SHIP_CONFIG

@@ -1,0 +1,172 @@
+import { describe, it, expect } from 'vitest';
+import { ESLint } from 'eslint';
+
+// Runs the real lint config. A narrower `files` block replaces a wider
+// block's rule options instead of merging, so a new block can switch a lock
+// off with no error anywhere; these cases fail when that happens.
+const eslint = new ESLint({ cwd: process.cwd() });
+
+// Filtered by rule, so an unrelated error (no-undef on a snippet) can't
+// make a must-fail case pass
+async function ruleErrors(filePath, code, ruleId) {
+  const [result] = await eslint.lintText(code, { filePath });
+  return result.messages.filter((m) => m.ruleId === ruleId);
+}
+
+function importErrors(filePath, source) {
+  return ruleErrors(
+    filePath,
+    `import x from '${source}';\nx();\n`,
+    'no-restricted-imports'
+  );
+}
+
+const SYNTAX = 'no-restricted-syntax';
+const PROPERTIES = 'no-restricted-properties';
+
+/** Each lock: the rule it uses, then [path, code] pairs that must fail and must pass. */
+const LOCKS = [
+  {
+    name: 'getState() in UI',
+    rule: SYNTAX,
+    fail: [
+      'src/features/x/X.jsx',
+      'src/components/X.jsx',
+      'src/hooks/useX.js',
+      'src/context/X.jsx',
+      'src/App.jsx',
+      'src/main.jsx',
+    ].map((p) => [p, 'game.getState();\n']),
+    pass: [['src/hooks/useGameEvent.js', 'game.getState();\n']],
+  },
+  {
+    name: 'saveGame() in managers',
+    rule: SYNTAX,
+    fail: [['src/game/state/managers/x.js', 'this.capabilities.saveGame();\n']],
+    pass: [['src/game/state/managers/save-load.js', 'this.saveGame();\n']],
+  },
+  {
+    name: 'Math.random',
+    rule: PROPERTIES,
+    fail: [
+      ['src/game/x.js', 'Math.random();\n'],
+      ['src/features/x/X.jsx', 'Math.random();\n'],
+    ],
+    pass: [['src/game/engine/scene.js', 'Math.random();\n']],
+  },
+  {
+    name: 'Date.now',
+    rule: PROPERTIES,
+    fail: [['src/game/x.js', 'Date.now();\n']],
+    pass: [['src/game/utils/clock.js', 'Date.now();\n']],
+  },
+  {
+    name: 'numeric declarators',
+    rule: SYNTAX,
+    fail: [
+      ['src/game/x.js', 'export const X = 7;\n'],
+      ['src/game/x.js', 'export const X = -5;\n'],
+    ],
+    pass: [['src/game/constants.js', 'export const X = 7;\n']],
+  },
+  {
+    name: 'numRuns below 100',
+    rule: SYNTAX,
+    fail: [
+      ['tests/property/x.property.test.js', 'fc.assert(p, { numRuns: 10 });\n'],
+    ],
+    pass: [
+      [
+        'tests/property/x.property.test.js',
+        'fc.assert(p, { numRuns: 100 });\n',
+      ],
+    ],
+  },
+  {
+    name: 'dynamic ../ import',
+    rule: SYNTAX,
+    fail: [['src/x.js', "import('../x.js');\n"]],
+    pass: [['src/x.js', "import('@game/x.js');\n"]],
+  },
+  {
+    name: 'game state copied into useState',
+    rule: SYNTAX,
+    fail: [
+      ['src/features/x/X.jsx', 'useState(game.hasSavedGame());\n'],
+      ['src/features/x/X.jsx', 'useState(() => game.hasSavedGame());\n'],
+      ['src/hooks/useX.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
+      ['src/App.jsx', 'useState(game.getShip().name);\n'],
+    ],
+    pass: [
+      ['src/features/x/X.jsx', 'useState(false);\n'],
+      ['src/features/x/X.jsx', 'useState(() => ({ a: 1 }));\n'],
+    ],
+  },
+  {
+    name: 'event-name literals',
+    rule: SYNTAX,
+    fail: [
+      ['src/game/x.js', "game.emit('x');\n"],
+      ['src/game/x.js', 'game.emit(`x`);\n'],
+      ['src/game/x.js', "game.subscribe('x', f);\n"],
+      ['src/game/x.js', "game.unsubscribe('x', f);\n"],
+      ['src/features/x/X.jsx', "useGameEvent('x');\n"],
+      ['src/features/x/X.jsx', "useGameEvents(['x']);\n"],
+      ['src/features/x/X.jsx', 'useGameEvents([EVENT_NAMES.A, `x`]);\n'],
+      // The config-module/data block replaces SRC_SYNTAX, so it lists the
+      // lock itself; this case catches it dropping out
+      ['src/game/data/x.js', "game.emit('x');\n"],
+    ],
+    pass: [
+      ['src/game/x.js', 'game.emit(EVENT_NAMES.X);\n'],
+      ['src/features/x/X.jsx', 'useGameEvent(EVENT_NAMES.X);\n'],
+      ['src/features/x/X.jsx', 'useGameEvents([EVENT_NAMES.X]);\n'],
+    ],
+  },
+];
+
+describe('syntax and property locks', () => {
+  describe.each(LOCKS)('$name', ({ rule, fail, pass }) => {
+    it.each(fail)('fails at %s: %s', async (filePath, code) => {
+      expect(await ruleErrors(filePath, code, rule)).not.toEqual([]);
+    });
+    if (pass.length > 0) {
+      it.each(pass)('passes at %s: %s', async (filePath, code) => {
+        expect(await ruleErrors(filePath, code, rule)).toEqual([]);
+      });
+    }
+  });
+});
+
+describe('layer import locks', () => {
+  it.each([
+    ['src/features/x/X.jsx', '@game/data/star-data.js'],
+    ['src/features/x/X.jsx', '@/game/data/star-data.js'],
+    ['src/features/x/X.jsx', '@/game/game-npcs'],
+    ['src/components/X.jsx', '@/game/data/star-data'],
+    ['src/hooks/useX.js', '@/game/game-npcs.js'],
+    ['src/context/XContext.jsx', '@game/data/star-data'],
+    ['src/App.jsx', './game/data/star-data.js'],
+    ['src/App.jsx', './game/game-npcs'],
+    ['src/hooks/useX.js', '@features/x/y'],
+    ['src/hooks/useX.js', '@/features/x/y'],
+    ['src/game/x.js', '@components/ui-config.js'],
+    ['src/game/x.js', '@/components/ui-config.js'],
+    ['src/game/x.js', '@/hooks/useX'],
+    ['src/game/x.js', '@/context/GameContext'],
+    ['src/game/x.js', '@/features/x/y'],
+    ['src/game/state/x.js', '@game/render-config.js'],
+    ['src/game/state/x.js', '@/game/render-config'],
+  ])('%s may not import %s', async (filePath, source) => {
+    expect(await importErrors(filePath, source)).not.toEqual([]);
+  });
+
+  it.each([
+    ['src/features/x/X.jsx', '@hooks/useStarData'],
+    ['src/hooks/useX.js', '@components/ui-config.js'],
+    ['src/game/x.js', '@game/render-config.js'],
+    ['src/main.jsx', './game/data/star-data'],
+  ])('%s may import %s', async (filePath, source) => {
+    expect(await importErrors(filePath, source)).toEqual([]);
+  });
+});

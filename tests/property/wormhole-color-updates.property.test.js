@@ -19,6 +19,8 @@ function mockGame(currentSystem, fuel, fuelCost = 20) {
   return game;
 }
 
+// Feature: tramp-freighter-core-loop, Property 13: Connection Visual Fuel Feedback
+// Validates: Requirements 5.2, 5.3, 5.4
 describe('Property: Wormhole Color Updates', () => {
   let scene;
   let starObjects;

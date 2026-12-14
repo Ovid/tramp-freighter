@@ -8,7 +8,8 @@ import {
 } from '../../src/game/constants.js';
 
 /**
- * Feature: npc-cargo-storage-picker, Property: Cargo Storage Transfer
+ * Property: Cargo Storage Transfer
+ * Validates: docs/plans/2026-11-24-npc-cargo-storage-picker-design.md#section-3-manager-validation
  * Storing moves exactly the selected units from the hold into NPC storage,
  * never past CARGO_STORAGE_LIMIT, and a refused store changes nothing.
  */

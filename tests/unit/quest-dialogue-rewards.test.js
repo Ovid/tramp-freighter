@@ -108,3 +108,36 @@ describe('Quest dialogue reward timing', () => {
     });
   });
 });
+
+describe('Tanaka offers follow canAdvanceQuest', () => {
+  // The other gates say yes, so only canAdvanceQuest can hide an offer
+  const context = (stage, canAdvance) => ({
+    getQuestStage: () => stage,
+    canAdvanceQuest: () => canAdvance,
+    hasClaimedStageRewards: () => true,
+    canStartQuestStage: () => true,
+    checkQuestObjectives: () => false,
+  });
+  const offers = [0, 1, 2, 3, 4].map((stage) => [
+    stage,
+    `mission_${stage + 1}_offer`,
+  ]);
+
+  it.each(offers)(
+    'stage %i offers %s only when the quest can advance',
+    (stage, next) => {
+      const choice = YUKI_TANAKA_DIALOGUE.greeting.choices.find(
+        (c) => c.next === next
+      );
+      expect(choice.condition(0, context(stage, true))).toBeTruthy();
+      expect(choice.condition(0, context(stage, false))).toBeFalsy();
+    }
+  );
+
+  it('the final-stage accept follows canAdvanceQuest', () => {
+    const accept = YUKI_TANAKA_DIALOGUE.mission_5_offer.choices.find(
+      (c) => c.next === 'mission_5_accepted'
+    );
+    expect(accept.condition(0, context(4, false))).toBeFalsy();
+  });
+});

@@ -6,7 +6,11 @@ import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { SAVE_KEY, SAVE_FORMAT_VERSION } from '@game/save-format.js';
-import { DEFAULT_PREFERENCES, SOL_SYSTEM_ID } from '@game/constants.js';
+import {
+  DEFAULT_PREFERENCES,
+  ENDGAME_CONFIG,
+  SOL_SYSTEM_ID,
+} from '@game/constants.js';
 
 // Pins which saves a real player can have on disk and what they load as, so
 // stricter checks on load can be added without turning any of them away.
@@ -72,7 +76,11 @@ describe('save loading compatibility', () => {
     game.setPreference('jumpWarningsEnabled', false);
     game.setPreference('autoRotationSpeed', ROTATION_SPEED);
     game.borrowFromCole(BORROW_AMOUNT);
-    game.advanceQuest(QUEST_ID);
+    // Meets stage 1's requirements, so the save holds a started quest
+    game.npcManager.ensureNPCState('tanaka_barnards').rep =
+      ENDGAME_CONFIG.STAGE_1_REP;
+    game.state.ship.engine = ENDGAME_CONFIG.STAGE_1_ENGINE;
+    expect(game.advanceQuest(QUEST_ID).success).toBe(true);
     game.saveGame();
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
     expect(saved.player.finance.lastBorrowDay).toEqual(expect.any(Number));

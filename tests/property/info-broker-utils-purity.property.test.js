@@ -9,11 +9,11 @@ import {
 } from '../../src/features/info-broker/infoBrokerUtils.js';
 
 /**
- * Property: Info broker utility functions are pure
+ * Feature: react-migration, Property 36: Utility functions are pure
  *
  * Validates that info broker utility functions are pure (no side effects, same inputs produce same outputs).
  *
- * React Migration Spec: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
+ * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Info broker utility functions are pure', () => {
   it('getIntelligencePriority should be pure - same inputs produce same outputs', () => {

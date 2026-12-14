@@ -85,4 +85,5 @@ export const EVENT_NAMES = Object.freeze({
   SAVE_FAILED: 'saveFailed',
   SAVES_SUSPENDED: 'savesSuspended',
   UNEXPECTED_ERROR: 'unexpectedError',
+  LOAD_FAILED: 'loadFailed',
 });

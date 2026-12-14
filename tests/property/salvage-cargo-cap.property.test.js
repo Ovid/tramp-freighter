@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { createRealGame } from '../test-utils.js';
 
+// Property: salvage never pushes cargo over the hold's capacity.
+// Validates: docs/plans/2026-03-02-uat-outstanding-fixes-design.md#fix-4-cargo-capacity-from-salvage-5556
 describe('Salvage Cargo Cap Property Tests (#55/56)', () => {
   it('cargo should never exceed capacity after salvage for any qty/fill combo', () => {
     fc.assert(

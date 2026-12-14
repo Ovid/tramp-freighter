@@ -3,6 +3,11 @@ import * as fc from 'fast-check';
 import { RepairManager } from '../../src/game/state/managers/repair.js';
 import { REPAIR_CONFIG } from '../../src/game/constants.js';
 
+/**
+ * Property: cannibalization invariants
+ *
+ * Validates: docs/plans/2026-02-18-critical-damage-confinement-design.md#system-cannibalization
+ */
 describe('Property: Cannibalization invariants', () => {
   const THRESHOLD = REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD;
   const TARGET = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET;

@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 56: Ship naming dialog displays
+ * Feature: react-migration, Property 56: Ship naming dialog displays
  * Validates: Requirements 48.1
  *
  * For any new game initialization, the ship naming dialog should be displayed.

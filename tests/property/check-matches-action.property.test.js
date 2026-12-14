@@ -5,21 +5,34 @@
  * succeed exactly when its check says yes. If not, a button is on for a
  * click the game refuses, or off for one it would allow.
  *
- * Feature: single-source action checks, Property: check matches action
+ * Validates: docs/plans/2026-12-13-rules-into-code-design.md#rule-a-check-agrees-with-its-action
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import {
   COLE_DEBT_CONFIG,
   COMMODITY_TYPES,
   DISTRESS_CONFIG,
+  ENDGAME_CONFIG,
   FAILURE_CONFIG,
   INSPECTION_CONFIG,
   INTELLIGENCE_CONFIG,
   MISSION_CONFIG,
+  NPC_BENEFITS_CONFIG,
+  PIRATE_PHASE_CHOICES,
+  REPUTATION_BOUNDS,
   SHIP_CONFIG,
+  TANAKA_SUPPLY_CONFIG,
 } from '../../src/game/constants.js';
-import { createTestGame, TEST_STAR_DATA } from '../test-utils.js';
+import {
+  createRealGame,
+  createTestGame,
+  placeAtNPC,
+  setQuestStage,
+  TEST_STAR_DATA,
+} from '../test-utils.js';
+import { GameCoordinator } from '../../src/game/state/game-coordinator.js';
 
 const SYSTEMS = ['hull', 'engine', 'lifeSupport'];
 
@@ -44,11 +57,18 @@ function gameWith({ hull, engine, lifeSupport, credits }) {
 }
 
 // Actions differ in what reason they give on success, so only a refusal's
-// reason is compared
+// reason is compared, and only when the check gives one
 function expectAgreement(check, result) {
   expect(result.success).toBe(check.valid);
-  if (!check.valid) expect(result.reason).toBe(check.reason);
+  if (!check.valid && check.reason !== undefined) {
+    expect(result.reason).toBe(check.reason);
+  }
 }
+
+/** A check that returns { available, reason }, as the NPC favors do */
+const fromAvailable = ({ available, reason }) => ({ valid: available, reason });
+/** A check that returns a bare boolean */
+const fromBoolean = (valid) => ({ valid });
 
 /**
  * Asserts that `run` gives an action result agreeing with its check for
@@ -188,6 +208,35 @@ describe('Property: check matches action', () => {
     reason: outcome.reason,
   });
 
+  it('validateCombatChoice agrees with chooseEncounterOption in combat', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: 4 }),
+        fc.constantFrom(...PIRATE_PHASE_CHOICES.combat),
+      ],
+      (qty, choice) => {
+        const game = createTestGame();
+        // One unit loses nothing at the dump percentage, so the hold is
+        // "empty" for dumping at 0 and 1
+        game.state.ship.cargo =
+          qty > 0 ? [{ good: 'grain', qty, buyPrice: 10 }] : [];
+        game.startEncounter({
+          type: 'pirate',
+          encounter: {
+            id: 'p',
+            type: 'pirate',
+            systemId: 0,
+            threatLevel: 'moderate',
+          },
+        });
+        game.chooseEncounterOption('fight');
+        return {
+          check: game.validateCombatChoice(choice),
+          result: asAction(game.chooseEncounterOption(choice)),
+        };
+      }
+    );
+  });
   // Each generator includes another encounter type's choice: the check
   // must refuse it, as the action does, rather than let the action throw
   it('validateInspectionChoice agrees with chooseEncounterOption', () => {
@@ -519,5 +568,245 @@ describe('Property: check matches action', () => {
         result: game.moveToRegularCargo(index, qty),
       };
     });
+  });
+
+  it('validateRefuel agrees with refuel', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: -5, max: 110 }),
+        fc.integer({ min: 0, max: 2000 }),
+      ],
+      (fuel, amount, credits) => {
+        const game = createTestGame();
+        game.state.ship.fuel = fuel;
+        game.state.player.credits = credits;
+        const price = game.getFuelPrice(game.state.player.currentSystem);
+        return {
+          check: game.validateRefuel(fuel, amount, credits, price),
+          result: game.refuel(amount),
+        };
+      }
+    );
+  });
+
+  const arbFavor = fc.record({
+    // Half Trusted or better, or a loan is too rare to be seen allowed
+    rep: fc.oneof(
+      fc.integer({ min: REPUTATION_BOUNDS.MIN, max: REPUTATION_BOUNDS.MAX }),
+      fc.integer({
+        min: REPUTATION_BOUNDS.TRUSTED_MIN,
+        max: REPUTATION_BOUNDS.MAX,
+      })
+    ),
+    here: fc.boolean(),
+    met: fc.boolean(),
+    // null, or how many days ago the last favor was
+    favorDaysAgo: fc.option(
+      fc.integer({ min: 0, max: NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS * 2 })
+    ),
+    loanOut: fc.boolean(),
+    stored: fc.integer({
+      min: 0,
+      max: NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT,
+    }),
+  });
+  const FAVOR_NPC = 'chen_barnards';
+
+  function gameForFavor({ rep, here, met, favorDaysAgo, loanOut, stored }) {
+    const game = createTestGame();
+    game.state.player.daysElapsed = 100;
+    if (here) placeAtNPC(game, FAVOR_NPC);
+    if (met) {
+      const npc = game.npcManager.ensureNPCState(FAVOR_NPC);
+      npc.rep = rep;
+      npc.lastFavorDay = favorDaysAgo === null ? null : 100 - favorDaysAgo;
+      npc.loanAmount = loanOut
+        ? NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT
+        : null;
+      npc.storedCargo =
+        stored > 0 ? [{ good: 'grain', qty: stored, buyPrice: 10 }] : [];
+    }
+    game.state.ship.cargo = [{ good: 'ore', qty: 5, buyPrice: 10 }];
+    return game;
+  }
+
+  it('canRequestFavor(loan) agrees with requestLoan', () => {
+    assertAgreement([arbFavor], (favor) => {
+      const game = gameForFavor(favor);
+      return {
+        check: fromAvailable(game.canRequestFavor(FAVOR_NPC, 'loan')),
+        result: game.requestLoan(FAVOR_NPC),
+      };
+    });
+  });
+
+  // storeCargo also refuses a bad selection; the check covers only the
+  // favor itself, so the selection here is always one valid unit
+  it('canRequestFavor(storage) agrees with storeCargo for a valid selection', () => {
+    assertAgreement([arbFavor], (favor) => {
+      const game = gameForFavor(favor);
+      return {
+        check: fromAvailable(game.canRequestFavor(FAVOR_NPC, 'storage')),
+        result: game.storeCargo(FAVOR_NPC, [{ stackIndex: 0, qty: 1 }]),
+      };
+    });
+  });
+
+  it('canGetFreeRepair agrees with applyFreeRepair', () => {
+    assertAgreement(
+      [arbFavor, fc.boolean(), fc.integer({ min: 0, max: 100 })],
+      (favor, repairedToday, damage) => {
+        const game = gameForFavor(favor);
+        if (repairedToday && favor.met) {
+          game.npcManager.ensureNPCState(FAVOR_NPC).lastFreeRepairDay =
+            game.state.player.daysElapsed;
+        }
+        return {
+          check: fromAvailable(game.canGetFreeRepair(FAVOR_NPC)),
+          result: game.applyFreeRepair(FAVOR_NPC, damage),
+        };
+      }
+    );
+  });
+
+  it('canGetTip agrees with takeTip', () => {
+    assertAgreement(
+      [
+        arbFavor,
+        fc.option(
+          fc.integer({ min: 0, max: NPC_BENEFITS_CONFIG.TIP_COOLDOWN_DAYS * 2 })
+        ),
+      ],
+      (favor, tipDaysAgo) => {
+        const game = gameForFavor({ ...favor, met: true });
+        game.npcManager.ensureNPCState(FAVOR_NPC).lastTipDay =
+          tipDaysAgo === null ? null : 100 - tipDaysAgo;
+        const check = fromAvailable(game.canGetTip(FAVOR_NPC));
+        const tip = game.takeTip(FAVOR_NPC);
+        // takeTip gives the tip or null, with no reason
+        return {
+          check: { valid: check.valid },
+          result: { success: tip !== null },
+        };
+      }
+    );
+  });
+
+  it('canContributeSupply agrees with contributeSupply', () => {
+    assertAgreement(
+      [
+        fc.boolean(),
+        fc.boolean(),
+        fc.option(
+          fc.integer({ min: 0, max: TANAKA_SUPPLY_CONFIG.COOLDOWN_DAYS * 2 })
+        ),
+        fc.constantFrom(...TANAKA_SUPPLY_CONFIG.GOODS, 'grain'),
+        fc.integer({ min: 0, max: TANAKA_SUPPLY_CONFIG.QUANTITY * 2 }),
+      ],
+      (atTanaka, met, supplyDaysAgo, good, qty) => {
+        const game = createTestGame();
+        game.state.player.daysElapsed = 100;
+        if (atTanaka)
+          game.state.player.currentSystem = ENDGAME_CONFIG.TANAKA_SYSTEM;
+        if (met) game.setNarrativeFlag('tanaka_met');
+        game.questManager.ensureQuestState('tanaka').data.lastSupplyDay =
+          supplyDaysAgo === null ? null : 100 - supplyDaysAgo;
+        game.state.ship.cargo = qty > 0 ? [{ good, qty, buyPrice: 10 }] : [];
+        return {
+          check: fromBoolean(game.canContributeSupply()),
+          result: game.contributeSupply(),
+        };
+      }
+    );
+  });
+
+  it('canAdvanceQuest agrees with advanceQuest', () => {
+    assertAgreement(
+      [
+        fc.integer({ min: 0, max: ENDGAME_CONFIG.VICTORY_STAGE - 1 }),
+        fc.boolean(),
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: ENDGAME_CONFIG.VICTORY_CREDITS * 2 }),
+        fc.constantFrom(0, 1000),
+        // Old saves can carry a completedDay, which advanceQuest refuses
+        fc.option(fc.integer({ min: 1, max: 100 })),
+      ],
+      (stage, claimed, rep, hull, engine, credits, debt, completedDay) => {
+        const game = createTestGame();
+        setQuestStage(game, 'tanaka', stage);
+        game.questManager.ensureQuestState('tanaka').completedDay =
+          completedDay;
+        if (claimed) {
+          game.questManager.ensureQuestState(
+            'tanaka'
+          ).data._rewardsClaimedStage = stage;
+        }
+        game.npcManager.ensureNPCState('tanaka_barnards').rep = rep;
+        Object.assign(game.state.ship, { hull, engine });
+        game.state.player.credits = credits;
+        game.state.player.debt = debt;
+        return {
+          check: fromBoolean(game.canAdvanceQuest('tanaka')),
+          result: game.advanceQuest('tanaka'),
+        };
+      }
+    );
+  });
+
+  it('canOfferColeFavor agrees with resolveColeFavor(accept)', () => {
+    assertAgreement(
+      [
+        fc.boolean(),
+        fc.boolean(),
+        fc.integer({ min: 0, max: MISSION_CONFIG.MAX_ACTIVE }),
+      ],
+      (pending, atDestination, activeJobs) => {
+        const game = createRealGame({ seed: 'cole-favor-agreement' });
+        const mission = game.debtManager.generateFavorMission();
+        if (pending) {
+          game.debtManager.getFinance().pendingFavor = {
+            mission,
+            mandatory: false,
+          };
+        }
+        if (atDestination) {
+          game.state.player.currentSystem = mission.requirements.destination;
+        }
+        for (let i = 0; i < activeJobs; i++) {
+          game.state.missions.active.push({
+            id: `job_${i}`,
+            type: 'delivery',
+            requirements: { destination: 1, deadline: 99 },
+          });
+        }
+        const check = fromBoolean(game.canOfferColeFavor());
+        const reason = game.resolveColeFavor('accept');
+        return { check, result: { success: reason === null, reason } };
+      }
+    );
+  });
+});
+
+// Named like checks, but no action is gated on them alone
+const EXEMPT = {
+  validateAndGetNPCData: 'a lookup that throws on an unknown id, not a gate',
+  canStartQuestStage:
+    "one stage's requirements; canAdvanceQuest, which is pinned, is the advanceQuest gate and calls it",
+};
+
+describe('every check is pinned', () => {
+  it('each validate*/can* method on GameCoordinator appears here as game.<name>(', () => {
+    const source = readFileSync(new URL(import.meta.url), 'utf8');
+    // [A-Z] after the prefix, so cannibalizeSystem is not a check
+    const checks = Object.getOwnPropertyNames(GameCoordinator.prototype).filter(
+      (name) => /^(validate|can)[A-Z]/.test(name)
+    );
+    const unpinned = checks.filter(
+      (name) => !(name in EXEMPT) && !source.includes(`game.${name}(`)
+    );
+    expect(unpinned).toEqual([]);
   });
 });

@@ -15,12 +15,12 @@ afterEach(() => {
 });
 
 /**
- * Property 22: HUD updates on condition changes
+ * Feature: react-migration, Property 22: HUD updates on condition changes
  *
  * For any change to ship condition (hull, engine, life support), the HUD
  * condition bars should update to reflect the new values.
  *
- * React Migration Spec: Requirements 7.4
+ * Validates: Requirements 7.4
  */
 describe('Property 22: HUD condition updates', () => {
   it('should update condition bars when ship condition changes', async () => {

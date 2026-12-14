@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 7: GameContext provides valid instance
+ * Feature: react-migration, Property 7: GameContext provides valid instance
  * Validates: Requirements 5.1, 13.5
  *
  * For any component accessing GameContext, the context should provide

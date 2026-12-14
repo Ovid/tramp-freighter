@@ -1,7 +1,7 @@
 /**
  * Property-based tests for reputation update timing in dialogue
  *
- * Feature: npc-foundation, Property 12: Reputation update before navigation
+ * Feature: npc-foundation, Property 12: Reputation Update Before Navigation
  * Validates: Requirements 10.2
  */
 

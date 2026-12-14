@@ -8,7 +8,7 @@ import { createRealGame } from '../test-utils.js';
 /**
  * Property-based tests for NPC save/load preservation
  *
- * Feature: npc-foundation, Property 3: Save/load NPC state preservation
+ * Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
  * Validates: Requirements 1.3, 5.5, 8.2, 8.4
  */
 
@@ -52,7 +52,7 @@ describe('NPC Save/Load Preservation Property Tests', () => {
     );
 
   it('should preserve NPC state through save/load cycle', () => {
-    // Feature: npc-foundation, Property 3: Save/load NPC state preservation
+    // Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
     fc.assert(
       fc.property(arbNPCStates(), (npcStates) => {
         // Set up NPC states in game state
@@ -107,7 +107,7 @@ describe('NPC Save/Load Preservation Property Tests', () => {
   });
 
   it('should handle empty NPC state preservation', () => {
-    // Feature: npc-foundation, Property 3: Save/load NPC state preservation
+    // Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
     fc.assert(
       fc.property(fc.constant({}), (emptyNPCStates) => {
         // Set up empty NPC states
@@ -150,7 +150,7 @@ describe('NPC Save/Load Preservation Property Tests', () => {
   });
 
   it('should preserve NPC state with complex flag arrays', () => {
-    // Feature: npc-foundation, Property 3: Save/load NPC state preservation
+    // Feature: npc-foundation, Property 3: Save/Load NPC State Preservation
     fc.assert(
       fc.property(
         fc.record({

@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 52: Continue button visibility
+ * Feature: react-migration, Property 52: Continue button visibility
  * Validates: Requirements 47.2, 47.3
  *
  * For any title screen display, the Continue Game button should be visible

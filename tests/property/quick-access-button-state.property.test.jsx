@@ -17,12 +17,12 @@ afterEach(() => {
 });
 
 /**
- * Property 48: Quick access button state updates
+ * Feature: react-migration, Property 48: Quick access button state updates
  *
  * For any player location change, quick access button enabled/disabled state
  * should update accordingly.
  *
- * React Migration Spec: Requirements 46.2
+ * Validates: Requirements 46.2
  */
 describe('Property 48: Quick access button state updates', () => {
   it('should enable dock button when at system with station', async () => {

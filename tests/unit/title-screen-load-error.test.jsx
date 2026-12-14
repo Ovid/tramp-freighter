@@ -73,6 +73,41 @@ describe('TitleScreen with an unreadable save', () => {
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
+  it('Continue disappears when the save was deleted after boot', () => {
+    const writer = createRealGame();
+    writer.saveGame();
+    const game = bootGame();
+    const onStartGame = vi.fn();
+    render(<TitleScreen onStartGame={onStartGame} />, {
+      wrapper: createWrapper(game),
+    });
+
+    delete store[SAVE_KEY];
+    fireEvent.click(screen.getByText('Continue Game'));
+
+    expect(onStartGame).not.toHaveBeenCalled();
+    expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks before New Game replaces a save another tab wrote after render', () => {
+    delete store[SAVE_KEY];
+    const game = bootGame();
+    const onStartGame = vi.fn();
+    render(<TitleScreen onStartGame={onStartGame} />, {
+      wrapper: createWrapper(game),
+    });
+
+    // No game event announces a write from another tab
+    createRealGame().saveGame();
+    fireEvent.click(screen.getByText('New Game'));
+
+    expect(onStartGame).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/overwrite your existing save/i)
+    ).toBeInTheDocument();
+  });
+
   it('still asks for confirmation before New Game replaces the unreadable save', () => {
     const game = bootGame();
     const onStartGame = vi.fn();

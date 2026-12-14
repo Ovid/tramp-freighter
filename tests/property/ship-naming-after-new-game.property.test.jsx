@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 /**
- * React Migration Spec, Property 55: Ship naming after new game
+ * Feature: react-migration, Property 55: Ship naming after new game
  * Validates: Requirements 47.6
  *
  * For any confirmed new game start, the ship naming dialog should be displayed

@@ -1,7 +1,7 @@
 /**
  * Property-based tests for dialogue choice filtering
  *
- * Feature: npc-foundation, Property 10: Dialogue choice filtering
+ * Feature: npc-foundation, Property 10: Dialogue Choice Filtering
  * Validates: Requirements 9.1, 9.2, 10.6
  */
 
