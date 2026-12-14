@@ -113,6 +113,8 @@ export function buildDialogueContext(game, npcId) {
       game.checkQuestObjectives(questId),
     hasClaimedStageRewards: (/** @type {string} */ questId) =>
       game.hasClaimedStageRewards(questId),
+    canAdvanceQuest: (/** @type {string} */ questId) =>
+      game.canAdvanceQuest(questId),
     getUnmetRequirements: (
       /** @type {string} */ questId,
       /** @type {number} */ stage
