@@ -197,16 +197,6 @@ line below Warm (`captain-vasquez.js` ~99-102).
 
 Found during UAT on 2026-11-30; narrowed on 2026-12-14.
 
-## Service managers still take the discount from the UI
-
-Dedup finding I7 moved the best-NPC-discount lookup into
-`NPCManager.getBestServiceDiscount`, but `RepairManager`, the info-broker
-methods and `RefuelManager.refuel` still accept a `discount` argument and
-trust it. Removing the parameter so the managers look it up themselves
-changes many method signatures, hooks and tests.
-
-Found while fixing dedup finding I7 on 2026-11-30.
-
 ## NPC dialogue shows raw asterisks
 
 `DialoguePanel.jsx` now keeps the lender reminders' paragraph breaks
@@ -400,21 +390,6 @@ before changing either.
 First found while fixing dedup finding I9 on 2026-11-30; found again during
 rethink of the customs/pirate reputation balance, 2026-12-03.
 
-## Panels' `visible` class toggles nothing
-
-Every panel that renders `visible` applies it unconditionally; none adds or
-removes it, because panels unmount when closed. Each root still pairs
-`display: none` with a `visible` rule: `:where(.panel-base.visible)` in
-`src/components/styles/panel.module.css`, and `.panel.visible` in nine panel
-modules (Refuel, Trade, Repair, Finance, Info Broker, Mission Board, Ship
-Status, Narrative Event, Dialogue). Dropping `display: none`, the `visible`
-rules and the class would remove one class name from all of them.
-`DialoguePanel.module.css` hangs rules off `.panel.visible` (including its
-mobile ones), and those would move to the root rule.
-
-Found during pushback on `docs/plans/2026-12-04-css-modules-plan.md`; left out
-of that migration to keep it a straight conversion.
-
 ## Achievements stats colours come from the epilogue's stat rows
 
 In the Achievements & Stats modal, `StatsSection` labels were meant to be
@@ -515,25 +490,6 @@ it into a test helper if nothing in the game will ever validate NPC data.
 
 Found during the F-11 architecture fix (2026-12-06 report).
 
-## Eleven components keep a hand-written event list for a facade getter
-
-A component that calls a facade getter during render subscribes with bare
-`useGameEvent(EVENT_NAMES.X)` calls so it re-renders when the getter's inputs
-change. That list has to match what the getter reads, and it lives far from
-the getter. The F-12 fix moved `useJumpValidation` and `ActiveMissions` to
-`useGameEvents(LIST)`, where `LIST` (`PREVIEW_JUMP_EVENTS`,
-`TANAKA_MISSION_DISPLAY_EVENTS`) is exported beside the getter. These still use
-the old pattern: `AchievementsList`, `StatsSection`, `CombatPanel`,
-`InspectionPanel`, `PirateEncounterPanel`, `InfoBrokerPanel`,
-`MissionBoardPanel`, `SystemPanel`, `RepairPanel`, `StationPeople`,
-`TradePanel`.
-
-Possible fix: for each, export the getter's event list beside the getter and
-subscribe with `useGameEvents`. Add a refresh test per event first, as
-`tests/unit/use-jump-validation-refresh.test.jsx` does.
-
-Found during the F-12 architecture fix (2026-12-06 report) on 2026-12-12.
-
 ## A quest upgrade reward the player already owns is silently lost
 
 `QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js:225-227`)
@@ -558,16 +514,6 @@ Possible fix: add a refuel-discount NPC or delete the refuel cases; point the
 info-broker cases at Sirius with a rep setter that exists.
 
 Found during the agentic architecture review on 2026-12-12; widened on 2026-12-14.
-
-## Give every `{Callback}` prop its real signature
-
-`src/globals.d.ts` types callback props with a bivariant `unknown` alias,
-so a callback's arguments are never checked. 43 `{Callback}` annotations
-in 31 files would each take a real signature such as
-`{(isNewGame: boolean) => void}`, which the repo already uses elsewhere
-(`SystemPanel.jsx:382`).
-
-Found during pushback on the rules-into-code design, 2026-12-13.
 
 ## The save still stores a dialogue it throws away
 
