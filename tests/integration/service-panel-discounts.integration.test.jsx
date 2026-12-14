@@ -4,6 +4,11 @@ import { GameProvider } from '../../src/context/GameContext';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
 import { ALL_NPCS } from '../../src/game/data/npc-data';
+import {
+  INTELLIGENCE_CONFIG,
+  NPC_BENEFITS_CONFIG,
+  REPUTATION_BOUNDS,
+} from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -38,17 +43,7 @@ describe('Service Panel Discounts Integration', () => {
 
     if (refuelNPC) {
       // Set NPC to Friendly tier for 10% discount
-      game.setNPCReputation(refuelNPC.id, 35);
-    }
-
-    // Find an NPC with intel discount at Alpha Centauri
-    const intelNPC = ALL_NPCS.find(
-      (npc) => npc.system === 1 && npc.discountService === 'intel'
-    );
-
-    if (intelNPC) {
-      // Set NPC to Friendly tier for 10% discount
-      game.setNPCReputation(intelNPC.id, 35);
+      game.setNpcRep(refuelNPC.id, 35);
     }
   });
 
@@ -90,7 +85,7 @@ describe('Service Panel Discounts Integration', () => {
       );
 
       if (refuelNPC) {
-        game.setNPCReputation(refuelNPC.id, 0);
+        game.setNpcRep(refuelNPC.id, 0);
       }
 
       renderWithGameContext(<RefuelPanel onClose={() => {}} />);
@@ -106,17 +101,18 @@ describe('Service Panel Discounts Integration', () => {
   });
 
   describe('InfoBrokerPanel Discounts', () => {
+    // The only intel-discount NPC works at Sirius
+    const SIRIUS = 7;
+    const intelNPC = ALL_NPCS.find(
+      (npc) => npc.system === SIRIUS && npc.discountService === 'intel'
+    );
+
+    beforeEach(() => {
+      game.updateLocation(SIRIUS);
+      game.setNpcRep(intelNPC.id, REPUTATION_BOUNDS.FRIENDLY_MIN);
+    });
+
     it('should display NPC discount information when available', () => {
-      // Find intel NPC at Alpha Centauri
-      const intelNPC = ALL_NPCS.find(
-        (npc) => npc.system === 1 && npc.discountService === 'intel'
-      );
-
-      if (!intelNPC) {
-        // Skip test if no intel NPC at Alpha Centauri
-        return;
-      }
-
       renderWithGameContext(<InfoBrokerPanel onClose={() => {}} />);
 
       // Check for discount section
@@ -125,9 +121,9 @@ describe('Service Panel Discounts Integration', () => {
 
       // Check for NPC name and discount percentage
       expect(screen.getByText(intelNPC.name)).toBeTruthy();
-      expect(
-        screen.getByText(/10%.*discount.*intelligence services/)
-      ).toBeTruthy();
+      expect(discountSection.parentElement.textContent).toMatch(
+        /10%\s*discount on intelligence services/
+      );
 
       // Check that discount note is shown
       expect(
@@ -136,47 +132,29 @@ describe('Service Panel Discounts Integration', () => {
     });
 
     it('should show discounted prices for rumor purchase', () => {
-      // Find intel NPC at Alpha Centauri
-      const intelNPC = ALL_NPCS.find(
-        (npc) => npc.system === 1 && npc.discountService === 'intel'
-      );
-
-      if (!intelNPC) {
-        // Skip test if no intel NPC at Alpha Centauri
-        return;
-      }
-
       renderWithGameContext(<InfoBrokerPanel onClose={() => {}} />);
 
-      // Check that rumor button shows discounted price
-      // Base rumor cost is 50, with 10% discount should be 45
-      const rumorButton = screen.getByText(/Buy Rumor.*₡45/);
-      expect(rumorButton).toBeTruthy();
+      const discounted = Math.ceil(
+        INTELLIGENCE_CONFIG.PRICES.RUMOR *
+          (1 - NPC_BENEFITS_CONFIG.TIER_DISCOUNTS.friendly)
+      );
+      const rumorButton = screen.getByRole('button', { name: /Buy Rumor/ });
+      expect(rumorButton.textContent).toBe(`Buy Rumor (₡${discounted})`);
     });
 
     it('should not display discount section when no discounts available', () => {
-      // Set all intel NPCs to Neutral tier (no discount)
-      const intelNPCs = ALL_NPCS.filter(
-        (npc) => npc.system === 1 && npc.discountService === 'intel'
-      );
-
-      intelNPCs.forEach((npc) => {
-        game.setNPCReputation(npc.id, 0);
-      });
+      // Neutral tier gives no discount
+      game.setNpcRep(intelNPC.id, REPUTATION_BOUNDS.NEUTRAL_MIN);
 
       renderWithGameContext(<InfoBrokerPanel onClose={() => {}} />);
 
-      // Check that discount section is not shown
       const discountSection = screen.queryByText('NPC Discount Applied');
       expect(discountSection).toBeFalsy();
 
-      // Check that rumor button shows some price (we'll be flexible about the exact amount)
       const rumorButton = screen.getByRole('button', { name: /Buy Rumor/ });
-      expect(rumorButton).toBeTruthy();
-
-      // The price should be either ₡50 (no discount) or ₡25 (50% discount from some other source)
-      // Since there are no intel NPCs at Alpha Centauri, it should be ₡50, but we'll accept ₡25 too
-      expect(rumorButton.textContent).toMatch(/Buy Rumor.*₡(25|50)/);
+      expect(rumorButton.textContent).toBe(
+        `Buy Rumor (₡${INTELLIGENCE_CONFIG.PRICES.RUMOR})`
+      );
     });
   });
 });
