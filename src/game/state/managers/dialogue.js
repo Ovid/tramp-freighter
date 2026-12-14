@@ -131,19 +131,21 @@ export class DialogueManager extends BaseManager {
    * @returns {import('@game/game-dialogue.js').DialogueDisplay} Dialogue display object with text, choices, and NPC info
    */
   startDialogue(npcId, nodeId = 'greeting') {
+    const dialogue = this.capabilities.getOwnState();
+    // The greeting reads it, and the panel can switch NPCs without a clear
+    dialogue.interactionsAtOpen =
+      this.capabilities.dialogueApi.getNPCState(npcId).interactions;
+
     const dialogueDisplay = showDialogue(
       npcId,
       nodeId,
       this.capabilities.dialogueApi
     );
 
-    const dialogue = this.capabilities.getOwnState();
     dialogue.currentNpcId = npcId;
     dialogue.currentNodeId = nodeId;
     dialogue.isActive = true;
     dialogue.display = dialogueDisplay;
-    dialogue.interactionsAtOpen =
-      this.capabilities.dialogueApi.getNPCState(npcId).interactions;
 
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
 

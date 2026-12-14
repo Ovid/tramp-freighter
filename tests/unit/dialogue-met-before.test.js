@@ -61,4 +61,13 @@ describe('a first conversation stays a first meeting', () => {
 
     expect(text).toMatch(/trustworthy air/);
   });
+
+  // The panel can switch NPCs without closing, so nothing clears in between
+  it('Vasquez introduces himself when opened straight from a Whisper conversation', () => {
+    walk(game, WHISPER, ['intel_business', 'intel_details', 'greeting']);
+    game.clearDialogueState();
+    walk(game, WHISPER, []);
+
+    expect(walk(game, VASQUEZ, [])).toMatch(/I'm Vasquez/);
+  });
 });
