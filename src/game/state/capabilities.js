@@ -476,6 +476,7 @@
  *   Returns: state.world.priceKnowledge (read-only for event processing)
  * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
  *   Returns: state.world.marketConditions (read-only for event processing)
+ * @property {function(): string} getGameSeed
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData

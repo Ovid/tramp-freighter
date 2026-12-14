@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
+import { buildDialogueContext } from '../../src/game/game-dialogue.js';
+import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { createTestGame, setQuestStage } from '../test-utils.js';
 
 // Each game rolls its own: the same station on the same day must not give
@@ -7,6 +11,8 @@ import { createTestGame, setQuestStage } from '../test-utils.js';
 const SEEDS = Array.from({ length: 20 }, (_, i) => `seed-${i}`);
 const DISTANT_STAR = 99;
 const WHISPER = 'whisper_sirius';
+const TANAKA = 'tanaka_barnards';
+const ALPHA_CENTAURI = 1;
 
 function gameWithSeed(seed) {
   const game = createTestGame();
@@ -55,5 +61,57 @@ describe('seeded rolls differ between games', () => {
     );
 
     expect(new Set(boards).size).toBeGreaterThan(1);
+  });
+
+  it('the economic events that start', () => {
+    const events = SEEDS.map((seed) => {
+      const game = gameWithSeed(seed);
+      game.state.world.activeEvents = [];
+      game.eventsManager.rollEvents(game.state.player.daysElapsed);
+      return JSON.stringify(game.state.world.activeEvents);
+    });
+
+    expect(new Set(events).size).toBeGreaterThan(1);
+  });
+
+  it("an economic event's length", () => {
+    const ends = SEEDS.map(
+      (seed) =>
+        EconomicEventsSystem.createEvent('festival', ALPHA_CENTAURI, 10, seed)
+          .endDay
+    );
+
+    expect(new Set(ends).size).toBeGreaterThan(1);
+  });
+
+  it("the broker's intel prices", () => {
+    const prices = SEEDS.map((seed) => {
+      const game = gameWithSeed(seed);
+      expect(game.purchaseIntelligence(ALPHA_CENTAURI).success).toBe(true);
+      return JSON.stringify(
+        game.state.world.priceKnowledge[ALPHA_CENTAURI].prices
+      );
+    });
+
+    expect(new Set(prices).size).toBeGreaterThan(1);
+  });
+
+  it("the broker's rumour", () => {
+    const rumours = SEEDS.map((seed) =>
+      gameWithSeed(seed).infoBrokerManager.generateRumor()
+    );
+
+    expect(new Set(rumours).size).toBeGreaterThan(1);
+  });
+
+  it("Tanaka's thanks for a research supply", () => {
+    const lines = SEEDS.map((seed) =>
+      YUKI_TANAKA_DIALOGUE.research_supply.text(
+        0,
+        buildDialogueContext(gameWithSeed(seed), TANAKA)
+      )
+    );
+
+    expect(new Set(lines).size).toBeGreaterThan(1);
   });
 });

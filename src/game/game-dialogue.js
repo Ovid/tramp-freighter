@@ -97,6 +97,7 @@ export function buildDialogueContext(game, npcId) {
     // Talked before this conversation; fixed for the whole conversation
     metBefore: interactionsAtOpen > 0,
     daysElapsed: player.daysElapsed,
+    gameSeed: game.getGameSeed(),
     credits: player.credits,
     cargo: ship.cargo,
     shipHull: ship.hull,

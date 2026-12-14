@@ -436,19 +436,3 @@ notice for cargo-loss failures, or keep both if the reminder is wanted.
 Found while validating the cargo-loss notice fix on `ovid/backlog`,
 2026-12-14.
 
-## Economic events, intel noise and paid rumours ignore the per-game seed
-
-The economic-event trigger and duration rolls (`src/game/game-events.js:76`,
-`:147`), intel price manipulation and paid rumours
-(`src/game/game-information-broker.js:84`, `:163`) seed `SeededRandom` from
-day and system only, not `state.meta.seed`. Every new game therefore gets the
-same economic events, on the same days, at the same systems, and the same
-rumours. Tanaka's research-supply flavour line (`tanaka-dialogue.js:618`) is
-the same.
-
-Possible fix: wrap each seed in `withGameSeed(state.meta.seed, …)`; an empty
-seed keeps old saves' rolls. Or comment the call sites if a shared economy is
-intended. paad backlog id `137669b8`.
-
-Found during agentic review of `ovid/backlog`, 2026-12-14.
-

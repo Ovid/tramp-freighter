@@ -82,7 +82,8 @@ export class EventsManager extends BaseManager {
     this.capabilities.setActiveEvents(
       EconomicEventsSystem.updateEvents(
         stateForCalc,
-        this.capabilities.starData
+        this.capabilities.starData,
+        this.capabilities.getGameSeed()
       )
     );
     this.capabilities.markDirty();

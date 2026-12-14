@@ -336,6 +336,7 @@ export class GameCoordinator {
       },
       getPriceKnowledge: () => this.requireState().world.priceKnowledge,
       getMarketConditions: () => this.requireState().world.marketConditions,
+      getGameSeed: () => this.requireState().meta.seed,
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
@@ -1976,6 +1977,11 @@ export class GameCoordinator {
 
   getKarma() {
     return this.dangerManager.getKarma();
+  }
+
+  /** state.meta.seed: each game's rolls start from it */
+  getGameSeed() {
+    return this.requireState().meta.seed;
   }
 
   /** @type {DangerManager['setKarma']} */

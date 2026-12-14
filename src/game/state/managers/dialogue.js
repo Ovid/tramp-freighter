@@ -39,6 +39,7 @@ export const DIALOGUE_API = /** @type {const} */ ([
   'contributeSupply',
   'getDialogueState',
   'getFactionRep',
+  'getGameSeed',
   'getHeatTier',
   'getKarma',
   'getNarrativeFlags',

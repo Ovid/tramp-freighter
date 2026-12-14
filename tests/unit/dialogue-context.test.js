@@ -11,6 +11,7 @@ describe('buildDialogueContext', () => {
     }),
     getVisitedSystems: () => [0, 1, 4],
     getKarma: () => 15,
+    getGameSeed: () => '',
     getHeatTier: () => 'low',
     getDialogueState: () => ({
       currentNpcId: null,

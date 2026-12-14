@@ -1,5 +1,5 @@
 import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 
 /**
  * Tanaka's line for each requirement the quest manager can report.
@@ -616,7 +616,10 @@ export const YUKI_TANAKA_DIALOGUE = {
         ];
       }
       const rng = new SeededRandom(
-        `tanaka-research-supply-${context.daysElapsed}`
+        withGameSeed(
+          context.gameSeed,
+          `tanaka-research-supply-${context.daysElapsed}`
+        )
       );
       return rng.pickRandom(lines);
     },

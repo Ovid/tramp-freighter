@@ -102,7 +102,8 @@ export class InfoBrokerManager extends BaseManager {
     const priceEntry = InformationBroker.buildIntelligencePriceEntry(
       this.capabilities.getState(),
       systemId,
-      this.starData
+      this.starData,
+      this.capabilities.getState().meta.seed
     );
     this.capabilities.updateCredits(
       this.capabilities.getCredits() - this.getIntelligenceCost(systemId)
@@ -168,7 +169,8 @@ export class InfoBrokerManager extends BaseManager {
     const rumor = InformationBroker.generateRumor(
       state,
       this.starData,
-      purchaseCount
+      purchaseCount,
+      state.meta.seed
     );
     this.capabilities.updateStats('rumorsPurchased', 1);
     this.capabilities.markDirty();

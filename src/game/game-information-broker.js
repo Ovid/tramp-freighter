@@ -5,7 +5,7 @@ import {
 } from './constants.js';
 import { EconomicEventsSystem } from './game-events.js';
 import { TradingSystem } from './game-trading.js';
-import { SeededRandom } from './utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
 /**
@@ -65,9 +65,10 @@ export class InformationBroker {
    * @param {import('@game/state/game-state').GameState} gameState - Current game state (read only)
    * @param {number} systemId - Target system ID, which must be in `starData`
    * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
+   * @param {string} gameSeed - state.meta.seed
    * @returns {{lastVisit: number, prices: Record<string, number>, source: string}}
    */
-  static buildIntelligencePriceEntry(gameState, systemId, starData) {
+  static buildIntelligencePriceEntry(gameState, systemId, starData, gameSeed) {
     const system = starData.find((s) => s.id === systemId);
     if (!system) {
       throw new Error(`No star system with id ${systemId}`);
@@ -79,9 +80,8 @@ export class InformationBroker {
     /** @type {Record<string, number>} */
     const currentPrices = {};
 
-    // Use seeded random for deterministic price manipulation
-    // Seed includes system ID and day to ensure consistency
-    const seed = `intel_${systemId}_${currentDay}`;
+    // Seeded by game, system and day, so a reload can't re-roll the noise
+    const seed = withGameSeed(gameSeed, `intel_${systemId}_${currentDay}`);
     const rng = new SeededRandom(seed);
     const marketConditions = gameState.world.marketConditions || {};
 
@@ -153,14 +153,15 @@ export class InformationBroker {
    * @param {import('@game/state/game-state').GameState} gameState - Current game state
    * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
    * @param {number} purchaseCount - Number of rumors already purchased (for seed variation)
+   * @param {string} gameSeed - state.meta.seed
    * @returns {string} Rumor text
    */
-  static generateRumor(gameState, starData, purchaseCount = 0) {
+  static generateRumor(gameState, starData, purchaseCount, gameSeed) {
     const currentDay = gameState.player.daysElapsed;
     const activeEvents = gameState.world.activeEvents || [];
 
     // Use seeded random for deterministic rumor generation
-    const seed = `rumor_${currentDay}_${purchaseCount}`;
+    const seed = withGameSeed(gameSeed, `rumor_${currentDay}_${purchaseCount}`);
     const rng = new SeededRandom(seed);
 
     // Conditional Tanaka hint for mid-game players
