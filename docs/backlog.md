@@ -403,16 +403,6 @@ Found during UAT on 2026-11-30.
 Same after the Stage 1 claim ("The field test data looks excellent") and after the Stage 2 claim at the start of
 Stage 3. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
-## Jump fuel cost is rounded in JSX, not at the calculation layer
-
-`previewJump` / `NavigationSystem.calculateFuelCostWithCondition`
-(`src/game/game-navigation.js`) return raw float percentages, and
-`SystemPanel.jsx` rounds them in JSX (`Math.round(...fuelCost)`). The jump check
-compares raw fuel against the raw cost, so a shown "N% fuel" can be up to 0.5
-off the real threshold. CLAUDE.md says to round at the calculation layer.
-
-Found during /agentic-dedup on 2026-11-30.
-
 ## Danger warning hand-builds a partial game state
 
 `DangerWarningDialog.jsx` builds `{player:{factions}, ship:{cargo, engine,
@@ -422,20 +412,6 @@ preview silently gets `undefined`. A `game.previewEncounterChances(systemId)`
 getter (like `previewJump`) would remove the hand-built shape.
 
 Found during /agentic-dedup on 2026-11-30.
-
-## Intel-offer failure promises a threat increase that never happens
-
-`NegotiationPanel.jsx` tells the player a failed intel offer means
-"+15% threat" (`NEGOTIATION_CONFIG.INTEL_OFFER.SUSPICIOUS_STRENGTH_INCREASE`),
-but `resolveIntelOffer`'s failure outcome has no `escalate`, so nothing
-changes. Only a failed counter-proposal escalates: `escalateEncounter`
-raises the crew one tier, and the tier's `THREAT_STRENGTH` sets the odds
-(10 points per step, nothing against a Dangerous crew). A flat percentage
-like "+15%" no longer fits that model. `MEDICINE_CLAIM.LIE_STRENGTH_INCREASE`
-(20%) is read nowhere. Decide the rule (escalate per choice, or fix the
-text) before changing either.
-
-Found while fixing dedup finding I9 on 2026-11-30.
 
 ## Service managers still take the discount from the UI
 
@@ -946,19 +922,6 @@ Found during UAT of `ovid/backlog` on 2026-12-03. Still present during UAT of
 `ovid/customs-pirate-balancing` on 2026-12-04 (now "fine,-5" at -100 authority
 standing, since the preview shows the change that will actually apply).
 
-## Distress Call costs are styled by inspection.css
-
-`css/panel/inspection.css` (~line 461) styles the unscoped `.cost-label` and
-`.cost-value` (green, bold, `--font-size-medium`), and since every panel's CSS
-loads globally it also restyles the Distress Call panel's "Resource Costs"
-rows. They render large and green, unlike the small grey Rewards rows beside
-them, which follow `css/panel/distress-call.css`.
-
-Possible fix: scope the inspection rules under `.inspection-panel` (or
-whatever the panel's root class is).
-
-Found during UAT of `ovid/backlog` on 2026-12-03.
-
 ## Intel Offer copy promises effects the resolver never applies
 
 Adds to "The pirate Intel Offer option can never appear". If the option is
@@ -971,7 +934,14 @@ later-discovery mechanism, and `SUCCESS_REP_PENALTY` is used on the failure
 branch, against its name and comment. Fix together with the reachability
 entry.
 
-Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+A flat "+15%" no longer fits the threat model: only a failed
+counter-proposal escalates, raising the crew one tier, and the tier's
+`THREAT_STRENGTH` sets the odds (10 points per step, nothing against a
+Dangerous crew). Decide the rule (escalate per choice, or fix the text)
+before changing either.
+
+First found while fixing dedup finding I9 on 2026-11-30; found again during
+rethink of the customs/pirate reputation balance, 2026-12-03.
 
 ## Inspection severity treats any cargo as restricted
 
@@ -981,9 +951,11 @@ a hidden compartment shows a "thorough" inspection. Severity is display-only
 (`inspection.js` never reads it), so this mislabels the panel and changes no
 outcome.
 
-Possible fix: use `countRestrictedGoods` for the zone and system.
+Possible fix: use `countRestrictedGoods` (or `isRestrictedStack`) for the
+zone and system, or rename the variable if any-cargo is the intended rule.
 
-Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+Found during rethink of the customs/pirate reputation balance, 2026-12-03;
+found again during the F-5 architecture fix on 2026-12-10.
 
 ## Panels' `visible` class toggles nothing
 
@@ -1062,17 +1034,6 @@ that `strengthModifier` is gone) or delete the constant.
 
 Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
 
-## Failed counter-proposal against a Dangerous crew says the threat rose
-
-After a failed counter-proposal, `src/hooks/encounter-outcome-display.js` adds
-"Pirates become more aggressive (threat level increased)" whenever the
-outcome escalates. A Dangerous crew can't escalate, and the negotiation
-panels now say failing there means "combat, no change in odds", so the
-outcome contradicts them. Possible fix: pass the old and new tier with the
-escalation, and only add the line when the tier changed.
-
-Found while implementing `docs/plans/2026-12-05-pirate-threat-tiers.md`.
-
 ## `MISSION_CONFIG.BOARD_REFRESH_DAYS` is dead
 
 `BOARD_REFRESH_DAYS` (`src/game/constants.js`) is read only by
@@ -1148,14 +1109,6 @@ Found during agentic-architecture review on 2026-12-06.
 narrative flags. No effect today, because the only NPC at Delta Pavonis is the
 one `post_credits` reveals, but an NPC revealed by any other flag would be
 dropped there.
-
-Found during agentic-architecture review on 2026-12-06.
-
-## PavonisRun marks the save dirty with no change of its own
-
-`handleConfirm` in `src/features/endgame/PavonisRun.jsx` (~line 51) calls
-`game.markDirty()` from the UI with no state change of its own just before it,
-so it is unclear what that call is meant to persist.
 
 Found during agentic-architecture review on 2026-12-06.
 
@@ -1253,17 +1206,6 @@ stack's good against `MISSION_CARGO_TYPES.illegal` instead
 because the generator draws illegal cargo from exactly that list.
 
 Possible fix: derive the HUD's flag from the good type, or drop the stored flag.
-
-Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
-
-## determineInspectionSeverity calls any cargo restricted
-
-`determineInspectionSeverity` in `src/game/utils/danger-utils.js` sets
-`hasRestrictedGoods = gameState.ship.cargo.length > 0`, so a hold of grain
-counts as restricted goods when choosing inspection severity.
-
-Possible fix: use `isRestrictedStack` with the system's zone, or rename the
-variable if any-cargo is the intended rule.
 
 Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
 
