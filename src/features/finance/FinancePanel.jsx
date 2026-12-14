@@ -122,15 +122,17 @@ export function FinancePanel({ onClose }) {
                   {lienPercent}% of trade sales
                 </span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}>Interest:</span>
-                <span className={styles.value}>
-                  {interestPercent}% every{' '}
-                  {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
-                  {debtInfo.interestDiscount > 0 &&
-                    ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
-                </span>
-              </div>
+              {debtInfo.debt > 0 && (
+                <div className={styles.infoRow}>
+                  <span className={styles.label}>Interest:</span>
+                  <span className={styles.value}>
+                    {interestPercent}% every{' '}
+                    {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
+                    {debtInfo.interestDiscount > 0 &&
+                      ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
+                  </span>
+                </div>
+              )}
               <div className={styles.infoRow}>
                 <span className={styles.label}>Next interest:</span>
                 <span className={styles.value}>

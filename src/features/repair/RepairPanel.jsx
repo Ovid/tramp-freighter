@@ -68,7 +68,8 @@ export function RepairPanel({ onClose }) {
   );
   const [validationClass, setValidationClass] = useState('');
   const [cannibalizeAllocation, setCannibalizeAllocation] = useState(
-    /** @type {Partial<Record<ShipSystem, number>>} */ ({})
+    // By target, then donor: two critical systems can draw on the same donor
+    /** @type {Partial<Record<ShipSystem, Partial<Record<ShipSystem, number>>>>} */ ({})
   );
 
   // Use Bridge Pattern to get ship condition
@@ -211,6 +212,15 @@ export function RepairPanel({ onClose }) {
   const renderSystemRepair = (systemType, label) => {
     const currentCondition = getSystemCondition(condition, systemType);
     const repairAmounts = REPAIR_CONFIG.REPAIR_AMOUNTS;
+
+    if (currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
+      return (
+        <div className={styles.repairSystemGroup}>
+          <h4>{label}</h4>
+          <p>Fully repaired</p>
+        </div>
+      );
+    }
 
     return (
       <div className={styles.repairSystemGroup}>
@@ -381,10 +391,11 @@ export function RepairPanel({ onClose }) {
             </p>
             {cannibalizePlans.map(({ target, required, donors }) => {
               const targetCond = getSystemCondition(condition, target);
+              const allocation = cannibalizeAllocation[target] ?? {};
               const donations = donors
                 .map(({ system }) => ({
                   system,
-                  amount: cannibalizeAllocation[system] || 0,
+                  amount: allocation[system] || 0,
                 }))
                 .filter(({ amount }) => amount > 0);
               const totalAllocated = donations.reduce(
@@ -401,7 +412,7 @@ export function RepairPanel({ onClose }) {
                   <p>Need {required}% from donors:</p>
                   {donors.map(({ system: donorSys, max: maxDonation }) => {
                     const donorCond = getSystemCondition(condition, donorSys);
-                    const currentAlloc = cannibalizeAllocation[donorSys] || 0;
+                    const currentAlloc = allocation[donorSys] || 0;
 
                     return (
                       <div key={donorSys} className={styles.donorRow}>
@@ -419,7 +430,10 @@ export function RepairPanel({ onClose }) {
                             onChange={(e) =>
                               setCannibalizeAllocation((prev) => ({
                                 ...prev,
-                                [donorSys]: parseInt(e.target.value),
+                                [target]: {
+                                  ...prev[target],
+                                  [donorSys]: parseInt(e.target.value),
+                                },
                               }))
                             }
                           />

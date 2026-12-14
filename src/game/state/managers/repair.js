@@ -568,6 +568,15 @@ export class RepairManager extends BaseManager {
       };
     }
 
+    // Refused before recordFreeRepair, so a 0% repair can't use up the day's
+    if (hullDamagePercent === 0) {
+      return {
+        success: false,
+        repairedPercent: 0,
+        reason: 'No hull damage to repair',
+      };
+    }
+
     const condition = this.capabilities.getShipCondition();
 
     // Calculate repair amount (up to maxHullPercent of hull damage)

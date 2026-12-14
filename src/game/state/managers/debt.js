@@ -2,7 +2,7 @@ import { COLE_DEBT_CONFIG, MISSION_CONFIG } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
-import { ceilCredits } from '@game/utils/credits.js';
+import { ceilCredits, floorCredits } from '@game/utils/credits.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
@@ -270,8 +270,11 @@ export class DebtManager extends BaseManager {
     // If can't afford payment + fee, reduce payment to fit
     if (credits < actualPayment + fee) {
       if (fee > 0) {
+        // Snapped so 3300 / 1.1 = 2999.99… still offers 3000
         actualPayment = Math.min(
-          Math.floor(credits / (1 + COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)),
+          floorCredits(
+            credits / (1 + COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)
+          ),
           debt
         );
         if (actualPayment <= 0) {
@@ -436,9 +439,13 @@ export class DebtManager extends BaseManager {
     // Record repayment level at this checkpoint
     finance.lastCheckpointRepaid = finance.totalRepaid;
 
-    // Schedule next checkpoint
+    // Counted from the due day, not the arrival day, so a late arrival
+    // doesn't push every later check-in back; a long absence skips the
+    // missed ones rather than firing them back to back
     const interval = this.getCheckpointInterval();
-    finance.nextCheckpoint = daysElapsed + interval;
+    let next = finance.nextCheckpoint + interval;
+    while (next <= daysElapsed) next += interval;
+    finance.nextCheckpoint = next;
 
     const tier = this.getHeatTier();
     const requiresFavor = tier === 'high' || tier === 'critical';
@@ -676,9 +683,11 @@ export class DebtManager extends BaseManager {
     return { paid, addedToDebt };
   }
 
+  // Deep, because pendingFavor is nested and payloads skip readOnlyView
   emitFinanceChanged() {
-    this.capabilities.emit(EVENT_NAMES.FINANCE_CHANGED, {
-      ...this.getFinance(),
-    });
+    this.capabilities.emit(
+      EVENT_NAMES.FINANCE_CHANGED,
+      structuredClone(this.getFinance())
+    );
   }
 }

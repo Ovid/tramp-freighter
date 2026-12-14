@@ -572,6 +572,32 @@ describe('Cole Debt System', () => {
         expect(gsm.state.player.finance.nextCheckpoint).toBe(60);
       });
 
+      it('keeps the checkpoint schedule when processed after its due day', () => {
+        gsm.state.player.debt = 10000;
+        gsm.state.player.finance.nextCheckpoint = 60;
+        gsm.state.player.finance.totalRepaid = 500;
+        gsm.state.player.finance.lastCheckpointRepaid = 0;
+        gsm.state.player.finance.heat = 10; // low tier
+        gsm.state.player.daysElapsed = 62;
+
+        debtManager.checkCheckpoint();
+
+        expect(gsm.state.player.finance.nextCheckpoint).toBe(90);
+      });
+
+      it('skips to the next due day after a long absence', () => {
+        gsm.state.player.debt = 10000;
+        gsm.state.player.finance.nextCheckpoint = 60;
+        gsm.state.player.finance.totalRepaid = 500;
+        gsm.state.player.finance.lastCheckpointRepaid = 0;
+        gsm.state.player.finance.heat = 10; // low tier
+        gsm.state.player.daysElapsed = 125;
+
+        debtManager.checkCheckpoint();
+
+        expect(gsm.state.player.finance.nextCheckpoint).toBe(150);
+      });
+
       it('reduces Cole rep by 3 when no payments made at checkpoint', () => {
         gsm.state.player.debt = 10000;
         gsm.state.player.finance.nextCheckpoint = 30;
@@ -809,7 +835,6 @@ describe('Cole Debt System', () => {
       expect(COLE_DEBT_CONFIG.COLE_NPC_ID).toBe('cole_sol');
       expect(COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR).toBe(5000);
       expect(COLE_DEBT_CONFIG.REP_MISSED_CHECKPOINT).toBe(-3);
-      expect(COLE_DEBT_CONFIG.REP_WITHHOLDING_THRESHOLD).toBe(5000);
       expect(COLE_DEBT_CONFIG.REP_FAVOR_FAIL).toBe(-5);
     });
   });

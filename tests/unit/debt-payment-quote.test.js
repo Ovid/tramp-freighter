@@ -40,4 +40,16 @@ describe('Debt payment quotes', () => {
       quote.amount + quote.fee
     );
   });
+
+  // 3300 / 1.1 is 2999.9999… in floating point
+  it('reduces an early payment to the largest amount whose fee still fits', () => {
+    game.borrowFromCole(1000);
+    game.updateCredits(3300);
+
+    expect(game.quoteDebtPayment(5000)).toEqual({
+      success: true,
+      amount: 3000,
+      fee: 300,
+    });
+  });
 });

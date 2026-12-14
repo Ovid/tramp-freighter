@@ -369,4 +369,16 @@ describe('FinancePanel', () => {
 
     expect(screen.getByText('N/A')).toBeTruthy();
   });
+
+  it('hides the interest rate and its goodwill note when debt is 0', () => {
+    mockGetDebtInfo.mockReturnValue(
+      makeDebtInfo({ debt: 0, interestRate: 0, interestDiscount: 0.05 })
+    );
+    setDefaultHookValues({ debt: 0 });
+
+    render(<FinancePanel onClose={vi.fn()} />);
+
+    expect(screen.queryByText('Interest:')).toBeNull();
+    expect(screen.queryByText(/Cole's goodwill/)).toBeNull();
+  });
 });

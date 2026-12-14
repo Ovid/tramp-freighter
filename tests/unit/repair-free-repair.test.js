@@ -197,6 +197,17 @@ describe('RepairManager free repair', () => {
       expect(result.reason).toBe('Invalid hull damage percentage');
     });
 
+    it('refuses without spending the free repair when there is no hull damage', () => {
+      setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
+      gsm.state.ship.hull = 100;
+      const dayBefore = getNpcState(TEST_NPC_ID).lastFreeRepairDay;
+
+      const result = gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 0);
+
+      expect(result).toMatchObject({ success: false, repairedPercent: 0 });
+      expect(getNpcState(TEST_NPC_ID).lastFreeRepairDay).toBe(dayBefore);
+    });
+
     it('sets lastFreeRepairDay to current day after successful repair', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
       gsm.state.ship.hull = 80;
