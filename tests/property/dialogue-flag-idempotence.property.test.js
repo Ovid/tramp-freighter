@@ -1,7 +1,7 @@
 /**
  * Property-based tests for story flag idempotence in dialogue
  *
- * Feature: npc-foundation, Property 9: Story flag idempotence
+ * Feature: npc-foundation, Property 9: Story Flag Idempotence
  * Validates: Requirements 5.4
  */
 

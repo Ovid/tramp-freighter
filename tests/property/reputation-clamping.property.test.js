@@ -1,7 +1,7 @@
 /**
  * Property-based tests for reputation clamping invariant
  *
- * Feature: npc-foundation, Property 5: Reputation clamping invariant
+ * Feature: npc-foundation, Property 5: Reputation Clamping Invariant
  * Validates: Requirements 3.4
  */
 

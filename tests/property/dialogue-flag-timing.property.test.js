@@ -1,7 +1,7 @@
 /**
  * Property-based tests for story flag setting timing in dialogue
  *
- * Feature: npc-foundation, Property 13: Flag setting before navigation
+ * Feature: npc-foundation, Property 13: Flag Setting Before Navigation
  * Validates: Requirements 10.3
  */
 

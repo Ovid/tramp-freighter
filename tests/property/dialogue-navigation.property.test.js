@@ -1,7 +1,7 @@
 /**
  * Property-based tests for dialogue navigation
  *
- * Feature: npc-foundation, Property 11: Dialogue navigation
+ * Feature: npc-foundation, Property 11: Dialogue Navigation
  * Validates: Requirements 2.4, 10.4
  */
 

@@ -1,7 +1,7 @@
 /**
  * Property-based tests for smooth talker quirk bonus
  *
- * Feature: npc-foundation, Property 7: Smooth talker quirk bonus
+ * Feature: npc-foundation, Property 7: Smooth Talker Quirk Bonus
  * Validates: Requirements 3.3
  */
 

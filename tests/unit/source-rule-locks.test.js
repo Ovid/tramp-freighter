@@ -201,6 +201,26 @@ function criteriaCount(requirements, n) {
 }
 
 /**
+ * The titles design.md gives Property <n>. Its # heading is the definition
+ * when it has one; summaries and Testing Strategy bullets repeat the title in
+ * looser wording, so they count only for a spec with no heading, such as
+ * react-migration's bare "Property N: Title" lines.
+ */
+function propertyTitles(design, n) {
+  const headings = [];
+  const others = [];
+  for (const raw of design.split('\n')) {
+    const isHeading = /^#{1,6} /.test(raw);
+    const line = raw.replace(/^(?:#{1,6}|-|\d+\.)\s+/, '');
+    const m =
+      line.match(new RegExp(`^\\*\\*Property ${n}: (.+?)\\*\\*`)) ??
+      line.match(new RegExp(`^Property ${n}: (.+)$`));
+    if (m) (isHeading ? headings : others).push(m[1].trim());
+  }
+  return headings.length > 0 ? headings : others;
+}
+
+/**
  * Checks a property-test file's tags. Returns the problems, each a line
  * number and message; a file with no resolving tag gets a problem at line 0.
  *
@@ -230,7 +250,7 @@ export function tagProblems(text, read = readOrNull) {
       const design = read(`.kiro/specs/${m[1]}/design.md`);
       if (design === null)
         return problems.push({ line: n, message: `no .kiro/specs/${m[1]}` });
-      if (!design.includes(`Property ${m[2]}: ${m[3]}`)) {
+      if (!propertyTitles(design, m[2]).includes(m[3])) {
         return problems.push({
           line: n,
           message: `design.md has no "Property ${m[2]}: ${m[3]}"`,
@@ -286,7 +306,12 @@ export function tagProblems(text, read = readOrNull) {
 
 describe('tagProblems', () => {
   const files = {
-    '.kiro/specs/feat/design.md': '### Property 3: Save/Load State\n',
+    // The lowercase bullet mirrors a Testing Strategy list: a tag must match
+    // the heading, not any line that happens to contain its text
+    '.kiro/specs/feat/design.md':
+      '### Property 3: Save/Load State\n\n- Property 3: Save/load state (arbitrary saves)\n',
+    '.kiro/specs/bare/design.md':
+      'Property 1: Round trip\n\n1. **Property 2: Bold list** - summary\n',
     '.kiro/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
     'docs/plans/p.md': '# Plan\n## The Rule: Markup\n',
   };
@@ -296,6 +321,20 @@ describe('tagProblems', () => {
     const text =
       ' * Feature: feat, Property 3: Save/Load State\n * Validates: Requirements 2.2\n';
     expect(tagProblems(text, read)).toEqual([]);
+  });
+
+  it('accepts a bare or bold definition when the spec has no heading', () => {
+    const text =
+      ' * Feature: bare, Property 1: Round trip\n' +
+      ' * Feature: bare, Property 2: Bold list\n' +
+      ' * Validates: Requirements 2.2\n';
+    expect(
+      tagProblems(text, (p) =>
+        p.endsWith('requirements.md')
+          ? files['.kiro/specs/feat/requirements.md']
+          : read(p)
+      )
+    ).toEqual([]);
   });
 
   it('accepts the plan form', () => {
@@ -308,6 +347,10 @@ describe('tagProblems', () => {
     [
       'wrong case',
       ' * Feature: feat, Property 3: Save/load state\n * Validates: Requirements 2.1\n',
+    ],
+    [
+      'shortened title',
+      ' * Feature: feat, Property 3: Save\n * Validates: Requirements 2.1\n',
     ],
     [
       'missing criterion',

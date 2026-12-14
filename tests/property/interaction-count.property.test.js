@@ -1,7 +1,7 @@
 /**
  * Property-based tests for interaction count monotonicity
  *
- * Feature: npc-foundation, Property 8: Interaction count monotonicity
+ * Feature: npc-foundation, Property 8: Interaction Count Monotonicity
  * Validates: Requirements 5.3
  */
 

@@ -1,7 +1,7 @@
 /**
  * Property-based tests for NPC location filtering
  *
- * Feature: npc-foundation, Property 1: NPC location filtering
+ * Feature: npc-foundation, Property 1: NPC Location Filtering
  * Validates: Requirements 1.1
  */
 
