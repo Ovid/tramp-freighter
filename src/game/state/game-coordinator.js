@@ -527,6 +527,8 @@ export class GameCoordinator {
       modifyColeRep: (delta) => this.debtManager.modifyColeRep(delta),
       applyColeFavorFailure: (mandatory) =>
         this.debtManager.applyFavorFailure(mandatory),
+      previewColeFavorFailure: (mandatory) =>
+        this.debtManager.previewFavorFailure(mandatory),
       removeCargoForMission: (goodType, qty) =>
         this.shipManager.removeCargoForMission(goodType, qty),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
@@ -644,6 +646,7 @@ export class GameCoordinator {
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
+      getNPCRep: (npcId) => this.npcManager.getNPCRep(npcId),
       updateStats: (key, delta) => this.stateManager.updateStats(key, delta),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
@@ -2053,6 +2056,11 @@ export class GameCoordinator {
 
   getNegotiationOdds() {
     return this.negotiationManager.getNegotiationOdds();
+  }
+
+  /** @type {DebtManager['previewFavorFailure']} */
+  previewColeFavorFailure(mandatory) {
+    return this.debtManager.previewFavorFailure(mandatory);
   }
 
   /** @type {InspectionManager['getHiddenCargoDiscoveryChance']} */

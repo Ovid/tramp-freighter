@@ -446,6 +446,7 @@
  *   Direct Cole reputation delta (bypasses trust modifier)
  * @property {function(boolean): void} applyColeFavorFailure
  *   Cole's penalties for a failed favor; heat only when it was mandatory
+ * @property {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
  * @property {function(string, number): void} removeCargoForMission
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
@@ -528,6 +529,7 @@
  * @property {function(number): void} updateCredits
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
+ * @property {function(string): number} getNPCRep
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit

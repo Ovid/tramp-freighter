@@ -19,13 +19,15 @@ export function previewStandingChange(current, amount, bounds) {
 
 /**
  * A job a choice would fail, with the faction reputation its failure
- * penalty would actually cost from the standings now.
+ * penalty would actually cost from the standings now, and for one of Cole's
+ * favors what failing it costs with him.
  *
  * @param {import('@game/state/game-state').Mission} job
  * @param {Record<string, number>|undefined} factions - Faction standings now
+ * @param {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
  * @returns {string}
  */
-export function failedJobPreview(job, factions) {
+export function failedJobPreview(job, factions, previewColeFavorFailure) {
   /** @type {Record<string, number>} */
   const changes = {};
   for (const [faction, amount] of Object.entries(
@@ -37,7 +39,13 @@ export function failedJobPreview(job, factions) {
       FACTION_CONFIG
     );
   }
-  return formatFailedJob(job.title, changes);
+  return formatFailedJob(
+    job.title,
+    changes,
+    job.source === 'cole'
+      ? previewColeFavorFailure(Boolean(job.mandatory))
+      : undefined
+  );
 }
 
 /**

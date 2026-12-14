@@ -1,6 +1,7 @@
 import { useGame } from '@context/GameContext.jsx';
 import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 
@@ -9,6 +10,7 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
+import { failedJobPreview } from './dangerDisplayUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import { useOptionChoice } from './useOptionChoice.js';
 
@@ -39,6 +41,18 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
     (job) => job.type === 'passenger'
   );
   const game = useGame();
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  // A hull breach empties the hold
+  const jobsLostToBreach = jobsFailedByPercentLoss(
+    cargo,
+    missions?.active,
+    FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
+  ).map((job) =>
+    failedJobPreview(job, factions, (mandatory) =>
+      game.previewColeFavorFailure(mandatory)
+    )
+  );
   /** @param {string} choice */
   const checkChoice = (choice) =>
     game.validateMechanicalFailureChoice(failure.type, choice);
@@ -377,6 +391,15 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull integrity,
                       some cargo lost to space
                     </OutcomeLine>
+                    {jobsLostToBreach.length > 0 && (
+                      <OutcomeLine
+                        styles={styles}
+                        kind={styles.damage}
+                        label="Jobs failed:"
+                      >
+                        {jobsLostToBreach.join(', ')}
+                      </OutcomeLine>
+                    )}
                     <OutcomeLine
                       styles={styles}
                       kind={styles.warning}

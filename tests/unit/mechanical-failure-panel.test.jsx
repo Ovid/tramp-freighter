@@ -186,6 +186,35 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.queryByText('Emergency Restart')).toBeNull();
   });
 
+  // The breach empties the hold, so every job with cargo there fails
+  it('hull breach names the jobs it fails', () => {
+    hookValues.cargoChanged = [
+      { good: 'unmarked_crates', qty: 1, buyPrice: 0, missionId: 'job_1' },
+    ];
+    hookValues.missionsChanged = {
+      active: [
+        {
+          id: 'job_1',
+          title: 'Crates to Sol',
+          type: 'delivery',
+          missionCargo: { good: 'unmarked_crates', quantity: 1 },
+          penalties: { failure: { faction: { traders: -2 } } },
+        },
+      ],
+    };
+    hookValues.factionRepChanged = { traders: 10 };
+    render(
+      <MechanicalFailurePanel
+        failure={makeFailure('hull_breach')}
+        onChoice={onChoice}
+      />
+    );
+
+    expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
+      'Crates to Sol (-2 Traders reputation)'
+    );
+  });
+
   // 8. Hull breach Acknowledge calls onChoice to route through encounter resolution
   it('hull breach Acknowledge calls onChoice with acknowledge', () => {
     render(

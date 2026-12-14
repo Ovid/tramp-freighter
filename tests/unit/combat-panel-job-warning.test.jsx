@@ -37,7 +37,9 @@ describe('CombatPanel Dump Cargo job warning', () => {
         },
       ],
     });
-    expect(screen.getByText(/Crates to Sol/)).toBeInTheDocument();
+    expect(screen.getByText('Jobs failed:').nextSibling.textContent).toMatch(
+      /Crates to Sol/
+    );
   });
 
   it('shows the reputation each failed job costs', () => {
@@ -60,11 +62,58 @@ describe('CombatPanel Dump Cargo job warning', () => {
     );
   });
 
+  it("shows what failing one of Cole's favors costs with him", () => {
+    renderPanel({
+      cargo: [
+        { good: 'sealed_package', qty: 2, buyPrice: 0, missionId: 'cole_1' },
+      ],
+      active: [
+        {
+          id: 'cole_1',
+          title: 'Package for Cole',
+          type: 'delivery',
+          source: 'cole',
+          mandatory: true,
+          missionCargo: { good: 'sealed_package', quantity: 2 },
+        },
+      ],
+    });
+    expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
+      'Package for Cole (-5 Cole reputation, +15 heat)'
+    );
+  });
+
   it('shows no warning when no job would fail', () => {
     renderPanel({
       cargo: [{ good: 'grain', qty: 10, buyPrice: 10 }],
       active: [],
     });
     expect(screen.queryByText('Jobs failed:')).not.toBeInTheDocument();
+  });
+});
+
+describe('CombatPanel Return Fire job warning', () => {
+  afterEach(cleanup);
+
+  // A failed Return Fire takes the whole hold, so even a job one unit
+  // could not fail through Dump Cargo fails here
+  it('names the jobs a failed Return Fire would fail', () => {
+    renderPanel({
+      cargo: [
+        { good: 'unmarked_crates', qty: 1, buyPrice: 0, missionId: 'job_1' },
+      ],
+      active: [
+        {
+          id: 'job_1',
+          title: 'Crates to Sol',
+          type: 'delivery',
+          missionCargo: { good: 'unmarked_crates', quantity: 1 },
+          penalties: { failure: { faction: { traders: -2 } } },
+        },
+      ],
+    });
+    expect(screen.getByText(/lose cargo and/).textContent).toMatch(
+      /, jobs failed: Crates to Sol \(-2 Traders reputation\)$/
+    );
   });
 });

@@ -254,6 +254,32 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
 
     expect(coleSpy).toHaveBeenCalledWith(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
   });
+
+  it("lists a mandatory Cole job's Cole rep and heat cost as it applies them", () => {
+    gsm.state.missions.active = [
+      {
+        id: 'cole_courier_2',
+        type: 'delivery',
+        title: 'Package for Cole',
+        source: 'cole',
+        mandatory: true,
+        missionCargo: { good: 'sealed_package', quantity: 1 },
+      },
+    ];
+    gsm.state.ship.cargo = [];
+    const coleRep = () => gsm.getNPCRep(COLE_DEBT_CONFIG.COLE_NPC_ID);
+    const heat = () => gsm.debtManager.getFinance().heat;
+    const [repBefore, heatBefore] = [coleRep(), heat()];
+
+    const [failed] = gsm.failMissionsDueToCargoLoss();
+
+    expect(failed.cole).toEqual({
+      rep: coleRep() - repBefore,
+      heat: heat() - heatBefore,
+    });
+    expect(failed.cole.rep).toBe(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+    expect(failed.cole.heat).toBe(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
+  });
 });
 
 describe('job cargo must be aboard in full', () => {

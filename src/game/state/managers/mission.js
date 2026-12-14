@@ -665,6 +665,12 @@ export class MissionManager extends BaseManager {
         faction: f,
         rep: this.capabilities.getFactionRep(f),
       }));
+      const cole =
+        mission.source === 'cole'
+          ? this.capabilities.previewColeFavorFailure(
+              Boolean(mission.mandatory)
+            )
+          : undefined;
       const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
       failed.push({
         title: mission.title,
@@ -674,6 +680,7 @@ export class MissionManager extends BaseManager {
             this.capabilities.getFactionRep(faction) - rep,
           ])
         ),
+        ...(cole && { cole }),
       });
       missions.pendingFailureNotices.push({
         id: mission.id,

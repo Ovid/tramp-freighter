@@ -110,6 +110,29 @@ describe('transformOutcomeForDisplay', () => {
     );
   });
 
+  it("lists a failed Cole favor's cost to Cole's reputation and heat", () => {
+    const raw = {
+      success: false,
+      costs: { cargoLoss: true },
+      rewards: {},
+      description: 'Boarded.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'return_fire', {
+      failedJobs: [
+        {
+          title: 'Package for Cole',
+          factionRep: {},
+          cole: { rep: -5, heat: 15 },
+        },
+      ],
+    });
+
+    expect(result.consequences.additionalEffects).toContain(
+      'Job failed, its cargo gone: Package for Cole (-5 Cole reputation, +15 heat)'
+    );
+  });
+
   it('should convert credit rewards to positive resourceChanges', () => {
     const raw = {
       success: true,

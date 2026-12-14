@@ -164,9 +164,9 @@ export function transformOutcomeForDisplay(
     additionalEffects.push('Hidden cargo discovered and confiscated');
   }
 
-  for (const { title, factionRep } of failedJobs) {
+  for (const { title, factionRep, cole } of failedJobs) {
     additionalEffects.push(
-      `Job failed, its cargo gone: ${formatFailedJob(title, factionRep)}`
+      `Job failed, its cargo gone: ${formatFailedJob(title, factionRep, cole)}`
     );
   }
 

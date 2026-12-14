@@ -44,13 +44,14 @@ import styles from './InspectionPanel.module.css';
  * @param {import('@game/state/game-state').CargoStack[]} stacks
  * @param {import('@game/state/game-state').Mission[]|undefined} activeJobs
  * @param {Record<string, number>|undefined} factions - Faction standings now
+ * @param {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewCole
  * @returns {string[]}
  */
-function jobsCarriedIn(stacks, activeJobs, factions) {
+function jobsCarriedIn(stacks, activeJobs, factions, previewCole) {
   const ids = new Set(stacks.map((stack) => stack.missionId).filter(Boolean));
   return (activeJobs ?? [])
     .filter((job) => ids.has(job.id))
-    .map((job) => failedJobPreview(job, factions));
+    .map((job) => failedJobPreview(job, factions, previewCole));
 }
 
 /**
@@ -111,17 +112,21 @@ export function InspectionPanel({ inspection, onChoice }) {
     FACTION_CONFIG
   );
 
+  const previewCole = (/** @type {boolean} */ mandatory) =>
+    game.previewColeFavorFailure(mandatory);
   const jobsLostToConfiscation = jobsCarriedIn(
     (cargo ?? []).filter((stack) =>
       isRestrictedStack(stack, dangerZone, currentSystem)
     ),
     missions?.active,
-    factions
+    factions,
+    previewCole
   );
   const jobsLostIfHiddenFound = jobsCarriedIn(
     hiddenCargo ?? [],
     missions?.active,
-    factions
+    factions,
+    previewCole
   );
 
   // Finding hidden cargo fails the inspection too, so it rules out a

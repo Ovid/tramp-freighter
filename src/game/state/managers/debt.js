@@ -1,8 +1,13 @@
-import { COLE_DEBT_CONFIG, MISSION_CONFIG } from '@game/constants.js';
+import {
+  COLE_DEBT_CONFIG,
+  MISSION_CONFIG,
+  REPUTATION_BOUNDS,
+} from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
+import { standingChange } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
@@ -556,6 +561,28 @@ export class DebtManager extends BaseManager {
   applyFavorFailure(mandatory) {
     this.modifyColeRep(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
     if (mandatory) this.addHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
+  }
+
+  /**
+   * What applyFavorFailure would change now. Both stop at their bounds, and
+   * heat doesn't rise with no debt, so this is the change, not the penalty.
+   *
+   * @param {boolean} mandatory
+   * @returns {import('@game/state/game-state').ColeFavorFailureCost}
+   */
+  previewFavorFailure(mandatory) {
+    const heat = this.getFinance().heat;
+    return {
+      rep: standingChange(
+        this.capabilities.getNPCRep(COLE_DEBT_CONFIG.COLE_NPC_ID),
+        COLE_DEBT_CONFIG.REP_FAVOR_FAIL,
+        REPUTATION_BOUNDS
+      ),
+      heat:
+        mandatory && this.getDebt() > 0
+          ? this.clampHeat(heat + COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY) - heat
+          : 0,
+    };
   }
 
   getDebtInfo() {

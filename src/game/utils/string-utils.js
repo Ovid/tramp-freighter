@@ -65,21 +65,27 @@ export function pluralizeDays(count) {
 }
 
 /**
- * A failed job's title with the faction reputation failing it costs, as the
- * encounter previews and outcomes show it: "Crates to Sol (-2 Traders
- * reputation)". Changes of zero are left out.
+ * A failed job's title with what failing it costs, as the encounter previews
+ * and outcomes show it: "Crates to Sol (-2 Traders reputation)", or for one
+ * of Cole's favors "Package (-5 Cole reputation, +15 heat)". Changes of zero
+ * are left out.
  *
  * @param {string} title
  * @param {Record<string, number>} factionChanges - Faction to applied change
+ * @param {import('@game/state/game-state').ColeFavorFailureCost} [cole]
  * @returns {string}
  */
-export function formatFailedJob(title, factionChanges) {
-  const costs = Object.entries(factionChanges)
-    .filter(([, change]) => change !== 0)
-    .map(
-      ([faction, change]) =>
-        `${change > 0 ? '+' : ''}${change} ${capitalizeFirst(faction)} reputation`
-    );
+export function formatFailedJob(title, factionChanges, cole) {
+  const costs = [
+    ...Object.entries(factionChanges).map(([faction, change]) => ({
+      change,
+      what: `${capitalizeFirst(faction)} reputation`,
+    })),
+    { change: cole?.rep ?? 0, what: 'Cole reputation' },
+    { change: cole?.heat ?? 0, what: 'heat' },
+  ]
+    .filter(({ change }) => change !== 0)
+    .map(({ change, what }) => `${change > 0 ? '+' : ''}${change} ${what}`);
   return costs.length > 0 ? `${title} (${costs.join(', ')})` : title;
 }
 

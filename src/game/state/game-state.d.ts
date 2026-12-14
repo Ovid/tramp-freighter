@@ -603,10 +603,20 @@ export interface OutcomeRewards {
   passengerSatisfaction?: number;
 }
 
-/** A job an encounter failed, and the faction reputation failing it cost */
+/** What failing one of Cole's favors costs: his reputation and the heat */
+export interface ColeFavorFailureCost {
+  rep: number;
+  heat: number;
+}
+
+/**
+ * A job an encounter failed, and the faction reputation failing it cost;
+ * `cole` is set for Cole's favors
+ */
 export interface FailedJob {
   title: string;
   factionRep: Record<string, number>;
+  cole?: ColeFavorFailureCost;
 }
 
 /** The input OutcomeManager.apply takes */

@@ -2,6 +2,7 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
   FACTION_CONFIG,
+  FAILURE_CONFIG,
   SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
@@ -75,6 +76,14 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const dumpCheck = game.validateCombatChoice('dump_cargo');
+  const previewCole = (/** @type {boolean} */ mandatory) =>
+    game.previewColeFavorFailure(mandatory);
+  // A failed Return Fire takes the whole hold
+  const jobsLostToBoarding = jobsFailedByPercentLoss(
+    cargo,
+    missions?.active,
+    FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
+  );
   const jobsLostToDump = jobsFailedByPercentLoss(
     cargo,
     missions?.active,
@@ -339,6 +348,12 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   {formatCredits(
                     COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
                   )}
+                  {jobsLostToBoarding.length > 0 &&
+                    `, jobs failed: ${jobsLostToBoarding
+                      .map((job) =>
+                        failedJobPreview(job, factions, previewCole)
+                      )
+                      .join(', ')}`}
                 </OutcomeLine>
               </div>
             </button>
@@ -393,7 +408,9 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                     label="Jobs failed:"
                   >
                     {jobsLostToDump
-                      .map((job) => failedJobPreview(job, factions))
+                      .map((job) =>
+                        failedJobPreview(job, factions, previewCole)
+                      )
                       .join(', ')}
                   </OutcomeLine>
                 )}
