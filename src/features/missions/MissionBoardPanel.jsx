@@ -102,7 +102,11 @@ export function MissionBoardPanel({ onClose }) {
       id="mission-board-panel"
       className={`${styles.panel} ${styles.visible}`}
     >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close mission board"
+      >
         &times;
       </button>
       <h2>Job Board</h2>

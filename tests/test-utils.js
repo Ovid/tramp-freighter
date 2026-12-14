@@ -155,3 +155,41 @@ export function createMinimalWormholeData() {
 export function setQuestStage(game, questId, stage) {
   game.questManager.ensureQuestState(questId).stage = stage;
 }
+
+/**
+ * Capabilities for a standalone DebtManager wired to a real game's state, so
+ * debt tests can construct a fresh manager over an existing game.
+ *
+ * @param {GameCoordinator} gsm
+ */
+export function buildDebtCapabilities(gsm) {
+  return {
+    getOwnState: () => ({
+      debt: gsm.state.player.debt,
+      finance: gsm.state.player.finance,
+    }),
+    initFinance: (financeObj) => {
+      gsm.state.player.finance = financeObj;
+    },
+    getDaysElapsed: () => gsm.state.player.daysElapsed,
+    getCredits: () => gsm.state.player.credits,
+    getShipCargo: () => gsm.state.ship.cargo,
+    getCurrentSystem: () => gsm.state.player.currentSystem,
+    getActiveMissions: () => gsm.state.missions?.active ?? [],
+    acceptMission: (mission) => gsm.missionManager.acceptMission(mission),
+    getServiceDiscount: (npcId, serviceType) =>
+      gsm.getServiceDiscount(npcId, serviceType),
+    setDebt: (amount) => {
+      gsm.state.player.debt = amount;
+    },
+    updateCredits: (value) => {
+      gsm.state.player.credits = value;
+    },
+    modifyRepRaw: (npcId, amount, reason) =>
+      gsm.modifyRepRaw(npcId, amount, reason),
+    updateStats: (key, delta) => gsm.stateManager.updateStats(key, delta),
+    markDirty: () => {},
+    emit: (...args) => gsm.emit(...args),
+    starData: STAR_DATA,
+  };
+}

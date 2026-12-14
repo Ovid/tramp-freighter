@@ -182,7 +182,7 @@ describe('FinancePanel', () => {
     const onClose = vi.fn();
     render(<FinancePanel onClose={onClose} />);
 
-    fireEvent.click(screen.getByLabelText('Close'));
+    fireEvent.click(screen.getByLabelText('Close finance panel'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

@@ -99,7 +99,11 @@ export function FinancePanel({ onClose }) {
 
   return (
     <div id="finance-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close finance panel"
+      >
         ×
       </button>
       <h2>Cole Credit Line</h2>

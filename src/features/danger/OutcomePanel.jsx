@@ -78,7 +78,11 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
       aria-modal="true"
       aria-labelledby="outcome-panel-title"
     >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close encounter outcome"
+      >
         ×
       </button>
       <h2 id="outcome-panel-title">Encounter Outcome</h2>

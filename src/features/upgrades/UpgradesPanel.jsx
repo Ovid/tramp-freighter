@@ -282,7 +282,11 @@ export function UpgradesPanel({ onClose }) {
       id="upgrades-panel"
       className={`${styles.panel} ${panelStyles.visible}`}
     >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close upgrades panel"
+      >
         ×
       </button>
       <h2>

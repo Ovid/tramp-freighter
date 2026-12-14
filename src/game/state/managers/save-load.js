@@ -211,20 +211,9 @@ export class SaveLoadManager extends BaseManager {
   }
 
   /**
-   * Get last save time for debouncing
-   *
-   * @returns {number} Timestamp of last save
+   * @returns {number} Timestamp of the last successful write
    */
   getLastSaveTime() {
     return this.lastSaveTime;
-  }
-
-  /**
-   * Set last save time (for testing purposes)
-   *
-   * @param {number} timestamp - New last save time
-   */
-  setLastSaveTime(timestamp) {
-    this.lastSaveTime = timestamp;
   }
 }

@@ -6,6 +6,7 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 vi.mock('../../src/context/GameContext', () => ({
   useGame: () => ({
     getShip: () => ({ name: 'The Rusty Bucket' }),
+    getAllNPCs: () => ALL_NPCS,
   }),
 }));
 

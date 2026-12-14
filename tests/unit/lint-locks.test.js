@@ -143,6 +143,8 @@ describe('layer import locks', () => {
     ['src/features/x/X.jsx', '@game/data/star-data.js'],
     ['src/features/x/X.jsx', '@/game/data/star-data.js'],
     ['src/features/x/X.jsx', '@/game/game-npcs'],
+    ['src/features/x/X.jsx', '@game/data/npc-data.js'],
+    ['src/components/X.jsx', '@/game/data/npc-data'],
     ['src/components/X.jsx', '@/game/data/star-data'],
     ['src/hooks/useX.js', '@/game/game-npcs.js'],
     ['src/context/XContext.jsx', '@game/data/star-data'],

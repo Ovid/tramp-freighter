@@ -253,7 +253,7 @@ export class EncounterTriggerManager extends BaseManager {
    * Returns the encounter payload the danger panels expect, or null for an
    * unknown generator.
    *
-   * @param {import('@game/state/game-state').DangerEventDefinition} event
+   * @param {Pick<import('@game/state/game-state').DangerEventDefinition, 'encounter'>} event
    * @param {TriggerContext} context - Jump context from buildJumpContext
    * @returns {import('@game/state/game-state').EncounterData|null}
    */
@@ -315,6 +315,23 @@ export class EncounterTriggerManager extends BaseManager {
       default:
         return null;
     }
+  }
+
+  /**
+   * The payload a jump into the current system would bring for
+   * `generator`, so encounters opened outside a jump (the dev panel) match
+   * play. `rolls` stands in for the mechanical and distress rolls a jump
+   * makes first.
+   *
+   * @param {string} generator
+   * @param {Pick<TriggerContext, 'mechanicalResult' | 'distressResult'>} [rolls]
+   * @returns {import('@game/state/game-state').EncounterData|null}
+   */
+  buildEncounter(generator, rolls = {}) {
+    return this.generateEncounter(
+      { encounter: { generator } },
+      { system: this.requireState().player.currentSystem, ...rolls }
+    );
   }
 
   /** @param {import('@game/state/game-state').NarrativeEventDefinition} event */

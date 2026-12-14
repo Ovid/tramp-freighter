@@ -59,9 +59,9 @@ const PARENT_IMPORT = {
 // Each lock is a regex so the `@/` spelling of an alias (and `./` from files
 // at the src root) cannot slip past it.
 const GAME_DATA_IN_UI = {
-  regex: '^(@/?|\\./)game/(data/star-data|game-npcs)(\\.js)?$',
+  regex: '^(@/?|\\./)game/(data/star-data|data/npc-data|game-npcs)(\\.js)?$',
   message:
-    'UI reads stars through useStarData and NPCs through the facade (getNPCsHere, getPostCreditsNPCs).',
+    'UI reads stars through useStarData and NPCs through the facade (getAllNPCs, getNPCsHere, getPostCreditsNPCs).',
 };
 const FEATURE_IN_HOOK = {
   regex: '^@/?features/',

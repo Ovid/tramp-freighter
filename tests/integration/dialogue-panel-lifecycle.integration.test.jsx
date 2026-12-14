@@ -272,7 +272,7 @@ describe('DialoguePanel Lifecycle', () => {
       });
 
       // Click the close button
-      const closeButton = screen.getByLabelText('Close');
+      const closeButton = screen.getByLabelText('Close dialogue');
       fireEvent.click(closeButton);
 
       // Should call onClose (may be called multiple times due to manual close + auto-close effect)
@@ -301,7 +301,7 @@ describe('DialoguePanel Lifecycle', () => {
       expect(dialogueState.isActive).toBe(true);
 
       // Click the close button
-      const closeButton = screen.getByLabelText('Close');
+      const closeButton = screen.getByLabelText('Close dialogue');
       fireEvent.click(closeButton);
 
       // Dialogue state should be cleared
@@ -414,7 +414,7 @@ describe('DialoguePanel Lifecycle', () => {
         expect(game.startDialogue).toHaveBeenCalled();
       });
 
-      fireEvent.click(screen.getByLabelText('Close'));
+      fireEvent.click(screen.getByLabelText('Close dialogue'));
 
       expect(mockOnClose).toHaveBeenCalled();
     });

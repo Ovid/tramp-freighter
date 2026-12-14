@@ -1,7 +1,6 @@
-import { ALL_NPCS } from '@game/data/npc-data.js';
-
-export function buildCastList() {
-  return ALL_NPCS.map((npc) => ({
+/** @param {readonly import('@game/state/game-state').NPCDefinition[]} npcs */
+export function buildCastList(npcs) {
+  return npcs.map((npc) => ({
     id: npc.id,
     name: npc.name,
     role: npc.role,

@@ -4,6 +4,22 @@ import { useEffect } from 'react';
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Active traps, oldest first. Only the last one (the dialog on top) handles
+// keys; one Escape or Tab must not reach every stacked dialog.
+/** @type {Array<{current: HTMLElement | null}>} */
+const trapStack = [];
+
+/**
+ * Whether `ref`'s trap is the topmost active one, so a dialog listening on
+ * the document can ignore keys meant for a dialog stacked over it.
+ *
+ * @param {{current: HTMLElement | null}} ref - The dialog
+ * @returns {boolean}
+ */
+export function isTopFocusTrap(ref) {
+  return trapStack[trapStack.length - 1] === ref;
+}
+
 /**
  * Keeps keyboard focus inside a modal dialog. A backdrop only blocks the
  * pointer, so without this, Tab can reach (and Enter can press) controls
@@ -25,12 +41,13 @@ export function useFocusTrap(ref, active = true) {
       ref.current.querySelector(FOCUSABLE_SELECTOR)
     )?.focus();
 
+    trapStack.push(ref);
+
     // Document-level so it still catches Tab after focus escapes, e.g. a
     // chained narrative event re-renders away the focused button.
-    // ponytail: assumes one trap at a time; nested traps would need a stack.
     /** @param {KeyboardEvent} event */
     const handleKeyDown = (event) => {
-      if (event.key !== 'Tab' || !ref.current) return;
+      if (event.key !== 'Tab' || !ref.current || !isTopFocusTrap(ref)) return;
       const focusable = /** @type {NodeListOf<HTMLElement>} */ (
         ref.current.querySelectorAll(FOCUSABLE_SELECTOR)
       );
@@ -63,6 +80,7 @@ export function useFocusTrap(ref, active = true) {
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      trapStack.splice(trapStack.lastIndexOf(ref), 1);
       restoreFocus(previous);
     };
   }, [ref, active]);

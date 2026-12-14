@@ -66,6 +66,17 @@ describe('DevAdminPanel input sync', () => {
     expect(inputFor('Life Support (%):').value).toBe('40');
   });
 
+  it('follows karma and faction changes made after it opens', () => {
+    openPanel();
+    act(() => {
+      game.setKarma(1);
+      game.setFactionRep('authorities', 5);
+    });
+
+    expect(inputFor('Karma:').value).toBe('1');
+    expect(inputFor('authorities:').value).toBe('5');
+  });
+
   it('keeps a typed value through an unrelated game event', () => {
     openPanel();
     fireEvent.change(inputFor('Credits:'), { target: { value: '31337' } });

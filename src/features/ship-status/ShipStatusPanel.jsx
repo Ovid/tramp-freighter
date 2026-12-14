@@ -126,7 +126,11 @@ export function ShipStatusPanel({ onClose }) {
 
   return (
     <div id="ship-status-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close ship status panel"
+      >
         ×
       </button>
       <h2>

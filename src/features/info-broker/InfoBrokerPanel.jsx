@@ -251,7 +251,11 @@ export function InfoBrokerPanel({ onClose }) {
 
   return (
     <div id="info-broker-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close info broker panel"
+      >
         ×
       </button>
       <h2>

@@ -1,43 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import {
   COLE_DEBT_CONFIG,
   NEW_GAME_DEFAULTS,
 } from '../../src/game/constants.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
-import { createRealGame } from '../test-utils.js';
-
-function buildDebtCapabilities(gsm) {
-  return {
-    getOwnState: () => ({
-      debt: gsm.state.player.debt,
-      finance: gsm.state.player.finance,
-    }),
-    initFinance: (financeObj) => {
-      gsm.state.player.finance = financeObj;
-    },
-    getDaysElapsed: () => gsm.state.player.daysElapsed,
-    getCredits: () => gsm.state.player.credits,
-    getShipCargo: () => gsm.state.ship.cargo,
-    getCurrentSystem: () => gsm.state.player.currentSystem,
-    getActiveMissions: () => gsm.state.missions?.active ?? [],
-    acceptMission: (mission) => gsm.missionManager.acceptMission(mission),
-    getServiceDiscount: (npcId, serviceType) =>
-      gsm.getServiceDiscount(npcId, serviceType),
-    setDebt: (amount) => {
-      gsm.state.player.debt = amount;
-    },
-    updateCredits: (value) => {
-      gsm.state.player.credits = value;
-    },
-    modifyRepRaw: (npcId, amount, reason) =>
-      gsm.modifyRepRaw(npcId, amount, reason),
-    updateStats: (key, delta) => gsm.stateManager.updateStats(key, delta),
-    markDirty: () => {},
-    emit: (...args) => gsm.emit(...args),
-    starData: STAR_DATA,
-  };
-}
+import { buildDebtCapabilities, createRealGame } from '../test-utils.js';
 
 describe('Cole Debt System', () => {
   let gsm;

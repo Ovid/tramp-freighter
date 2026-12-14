@@ -17,14 +17,6 @@ import {
   pickRandomFrom,
 } from '../../src/game/utils/seeded-random.js';
 
-// ── Helpers ──
-
-function makeCapabilities(overrides = {}) {
-  return {
-    ...overrides,
-  };
-}
-
 // ────────────────────────────────────────────────────────
 // BaseManager gap coverage
 // ────────────────────────────────────────────────────────
@@ -48,7 +40,7 @@ describe('BaseManager log/warn gap coverage', () => {
   describe('log()', () => {
     it('calls console.log with class name prefix when DEV_MODE is true', () => {
       devMode.DEV_MODE = true;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.log('hello', 123);
       expect(spyLog).toHaveBeenCalledWith('[BaseManager]', 'hello', 123);
     });
@@ -56,14 +48,14 @@ describe('BaseManager log/warn gap coverage', () => {
     it('calls console.log with subclass name when DEV_MODE is true', () => {
       devMode.DEV_MODE = true;
       class ShipManager extends BaseManager {}
-      const manager = new ShipManager(makeCapabilities());
+      const manager = new ShipManager({});
       manager.log('fuel low');
       expect(spyLog).toHaveBeenCalledWith('[ShipManager]', 'fuel low');
     });
 
     it('does NOT call console.log when DEV_MODE is false', () => {
       devMode.DEV_MODE = false;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.log('should be silent');
       expect(spyLog).not.toHaveBeenCalled();
     });
@@ -74,7 +66,7 @@ describe('BaseManager log/warn gap coverage', () => {
   describe('warn()', () => {
     it('calls console.warn with class name prefix when DEV_MODE is true', () => {
       devMode.DEV_MODE = true;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.warn('danger', { detail: 'low fuel' });
       expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'danger', {
         detail: 'low fuel',
@@ -84,14 +76,14 @@ describe('BaseManager log/warn gap coverage', () => {
     it('calls console.warn with subclass name when DEV_MODE is true', () => {
       devMode.DEV_MODE = true;
       class TradingManager extends BaseManager {}
-      const manager = new TradingManager(makeCapabilities());
+      const manager = new TradingManager({});
       manager.warn('price spike');
       expect(spyWarn).toHaveBeenCalledWith('[TradingManager]', 'price spike');
     });
 
     it('does NOT call console.warn when DEV_MODE is false', () => {
       devMode.DEV_MODE = false;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.warn('should be silent');
       expect(spyWarn).not.toHaveBeenCalled();
     });
@@ -103,7 +95,7 @@ describe('BaseManager log/warn gap coverage', () => {
     class SubManager extends BaseManager {}
 
     it('stores a copy of the capabilities', () => {
-      const caps = makeCapabilities();
+      const caps = {};
       const manager = new SubManager(caps);
       expect(manager.capabilities).toEqual(caps);
     });

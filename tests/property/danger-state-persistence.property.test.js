@@ -31,9 +31,6 @@ describe('Danger System State Persistence', () => {
     });
 
     game = createRealGame();
-
-    // Reset lastSaveTime to avoid debouncing issues in tests
-    game.saveLoadManager.setLastSaveTime(0);
   });
 
   afterEach(() => {
@@ -43,9 +40,6 @@ describe('Danger System State Persistence', () => {
   it('should preserve karma through save/load round-trip', () => {
     fc.assert(
       fc.property(fc.integer({ min: -100, max: 100 }), (karmaValue) => {
-        // Reset lastSaveTime to avoid debouncing issues between iterations
-        game.saveLoadManager.setLastSaveTime(0);
-
         // Set karma to test value
         game.state.player.karma = karmaValue;
 
@@ -74,9 +68,6 @@ describe('Danger System State Persistence', () => {
           civilians: fc.integer({ min: -100, max: 100 }),
         }),
         (factionReps) => {
-          // Reset lastSaveTime to avoid debouncing issues between iterations
-          game.saveLoadManager.setLastSaveTime(0);
-
           // Set faction reputations to test values
           game.state.player.factions = { ...factionReps };
 
@@ -120,9 +111,6 @@ describe('Danger System State Persistence', () => {
           { maxLength: 5 }
         ),
         (hiddenCargoItems) => {
-          // Reset lastSaveTime to avoid debouncing issues between iterations
-          game.saveLoadManager.setLastSaveTime(0);
-
           // Set hidden cargo to test values
           game.state.ship.hiddenCargo = [...hiddenCargoItems];
 
@@ -155,9 +143,6 @@ describe('Danger System State Persistence', () => {
           inspectionsFled: fc.integer({ min: 0, max: 50 }),
         }),
         (dangerFlags) => {
-          // Reset lastSaveTime to avoid debouncing issues between iterations
-          game.saveLoadManager.setLastSaveTime(0);
-
           // Initialize world.dangerFlags if it doesn't exist
           if (!game.state.world.dangerFlags) {
             game.state.world.dangerFlags = {};
@@ -221,9 +206,6 @@ describe('Danger System State Persistence', () => {
           }),
         }),
         (dangerState) => {
-          // Reset lastSaveTime to avoid debouncing issues between iterations
-          game.saveLoadManager.setLastSaveTime(0);
-
           // Set all danger system state to test values
           game.state.player.karma = dangerState.karma;
           game.state.player.factions = {

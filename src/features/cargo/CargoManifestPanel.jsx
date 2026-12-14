@@ -288,7 +288,11 @@ export function CargoManifestPanel({ onClose }) {
       id="cargo-manifest-panel"
       className={`${styles.panel} ${panelStyles.visible}`}
     >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close cargo manifest"
+      >
         ×
       </button>
       <h2 ref={headingRef} tabIndex={-1}>

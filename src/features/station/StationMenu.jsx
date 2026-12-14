@@ -76,7 +76,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         <button
           className={styles.closeBtn}
           onClick={onUndock}
-          aria-label="Close"
+          aria-label="Close station menu"
         >
           ×
         </button>

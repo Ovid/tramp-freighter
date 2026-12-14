@@ -221,7 +221,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
 
-    expect(screen.queryByLabelText('Close')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Close/)).not.toBeInTheDocument();
   });
 
   // 11. Ship status displays hull/engine/lifeSupport/credits correctly

@@ -98,7 +98,7 @@ export function DangerWarningDialog({
         <button
           className={styles.closeBtn}
           onClick={onCancel}
-          aria-label="Close"
+          aria-label="Close jump warning"
         >
           ×
         </button>

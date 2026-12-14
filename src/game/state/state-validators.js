@@ -612,29 +612,7 @@ export function findStructureProblem(state) {
     }
   }
 
-  // Check dialogue state structure (optional - will be initialized if missing)
-  if (state.dialogue !== undefined) {
-    if (typeof state.dialogue !== 'object' || state.dialogue === null) {
-      return 'dialogue is not an object';
-    }
-
-    // A key absent from an older save is filled by addStateDefaults
-    const { currentNpcId, currentNodeId, isActive, display } = state.dialogue;
-    /** @param {unknown} value */
-    const isString = (value) => typeof value === 'string';
-    if (!isAbsentOr(currentNpcId, isString)) {
-      return 'dialogue.currentNpcId is not a string';
-    }
-    if (!isAbsentOr(currentNodeId, isString)) {
-      return 'dialogue.currentNodeId is not a string';
-    }
-    if (!isOptional(isActive, (value) => typeof value === 'boolean')) {
-      return 'dialogue.isActive is not a boolean';
-    }
-    if (!isAbsentOr(display, (value) => typeof value === 'object')) {
-      return 'dialogue.display is not an object';
-    }
-  }
+  // dialogue is not checked: addStateDefaults replaces it on every load
 
   // Later subsystems are optional (addStateDefaults fills an absent one), but
   // one that is present must have the shape its readers assume

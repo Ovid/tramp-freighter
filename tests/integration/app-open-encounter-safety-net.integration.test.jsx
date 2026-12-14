@@ -136,7 +136,8 @@ describe('Open encounter safety net', () => {
     renderApp();
     await navigateToOrbit();
     await triggerPirate();
-    expect(screen.getByText('Moderate')).toBeInTheDocument();
+    // A new game's hold draws a weak crew, as it would after a jump
+    expect(screen.getByText('Weak')).toBeInTheDocument();
 
     vi.spyOn(game.negotiationManager, 'resolveNegotiation').mockReturnValue({
       escalate: true,
@@ -162,7 +163,7 @@ describe('Open encounter safety net', () => {
     await waitFor(() => {
       expect(screen.getByText('Pirate Encounter')).toBeInTheDocument();
     });
-    expect(screen.getByText('Strong')).toBeInTheDocument();
+    expect(screen.getByText('Moderate')).toBeInTheDocument();
     expect(
       screen.getByText('Negotiate').closest('.tactical-option')
     ).toBeDisabled();

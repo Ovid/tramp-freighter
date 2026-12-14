@@ -8,12 +8,6 @@ vi.mock('../../src/game/utils/dev-mode.js', () => devMode);
 const { BaseManager } =
   await import('../../src/game/state/managers/base-manager.js');
 
-function makeCapabilities(overrides = {}) {
-  return {
-    ...overrides,
-  };
-}
-
 describe('BaseManager', () => {
   let spyLog;
   let spyWarn;
@@ -46,7 +40,7 @@ describe('BaseManager', () => {
     });
 
     it('stores a copy of the capabilities', () => {
-      const caps = makeCapabilities();
+      const caps = {};
       const manager = new BaseManager(caps);
       expect(manager.capabilities).toEqual(caps);
     });
@@ -70,7 +64,7 @@ describe('BaseManager', () => {
   describe('logging methods', () => {
     it('error always logs to console.error', () => {
       devMode.DEV_MODE = false;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.error('something broke');
       expect(spyError).toHaveBeenCalledWith('[BaseManager]', 'something broke');
     });
@@ -79,35 +73,35 @@ describe('BaseManager', () => {
       devMode.DEV_MODE = false;
 
       class TestManager extends BaseManager {}
-      const manager = new TestManager(makeCapabilities());
+      const manager = new TestManager({});
       manager.error('test error');
       expect(spyError).toHaveBeenCalledWith('[TestManager]', 'test error');
     });
 
     it('log does not output when DEV_MODE is false', () => {
       devMode.DEV_MODE = false;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.log('debug info');
       expect(spyLog).not.toHaveBeenCalled();
     });
 
     it('log outputs when DEV_MODE is true', () => {
       devMode.DEV_MODE = true;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.log('debug info');
       expect(spyLog).toHaveBeenCalledWith('[BaseManager]', 'debug info');
     });
 
     it('warn does not output when DEV_MODE is false', () => {
       devMode.DEV_MODE = false;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.warn('caution');
       expect(spyWarn).not.toHaveBeenCalled();
     });
 
     it('warn outputs when DEV_MODE is true', () => {
       devMode.DEV_MODE = true;
-      const manager = new BaseManager(makeCapabilities());
+      const manager = new BaseManager({});
       manager.warn('caution');
       expect(spyWarn).toHaveBeenCalledWith('[BaseManager]', 'caution');
     });

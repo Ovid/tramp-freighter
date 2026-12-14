@@ -211,7 +211,11 @@ export function TradePanel({ onClose }) {
 
   return (
     <div id="trade-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close trade panel"
+      >
         ×
       </button>
       <h2>

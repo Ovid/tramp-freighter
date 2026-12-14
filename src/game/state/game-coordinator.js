@@ -1574,6 +1574,11 @@ export class GameCoordinator {
     return this.npcManager.getNPCsHere();
   }
 
+  /** @type {NPCManager['getAllNPCs']} */
+  getAllNPCs() {
+    return this.npcManager.getAllNPCs();
+  }
+
   /** @type {NPCManager['getPostCreditsNPCs']} */
   getPostCreditsNPCs() {
     return this.npcManager.getPostCreditsNPCs();
@@ -1889,14 +1894,6 @@ export class GameCoordinator {
     return this.saveLoadManager.hasSavedGame();
   }
 
-  get lastSaveTime() {
-    return this.saveLoadManager.getLastSaveTime();
-  }
-
-  set lastSaveTime(timestamp) {
-    this.saveLoadManager.setLastSaveTime(timestamp);
-  }
-
   // ========================================================================
   // DANGER SYSTEM
   // ========================================================================
@@ -2000,6 +1997,11 @@ export class GameCoordinator {
   startEncounter(data) {
     this.dangerManager.openEncounter(data);
     this.emit(EVENT_NAMES.ENCOUNTER_TRIGGERED, data);
+  }
+
+  /** @type {EncounterTriggerManager['buildEncounter']} */
+  buildEncounter(generator, rolls) {
+    return this.encounterTriggerManager.buildEncounter(generator, rolls);
   }
 
   /**

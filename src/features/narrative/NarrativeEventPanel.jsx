@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
-import { ALL_NPCS } from '@game/data/npc-data.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -62,7 +61,9 @@ export function NarrativeEventPanel({ event, onClose }) {
   const { content } = currentEvent;
   // Events name their speaker by display name, so match it to an NPC for art.
   // Events without an NPC speaker name their art as 'category/key' instead.
-  const speakerNpc = ALL_NPCS.find((npc) => npc.name === content.speaker);
+  const speakerNpc = game
+    .getAllNPCs()
+    .find((npc) => npc.name === content.speaker);
   const art = content.art ?? (speakerNpc && `npc/${speakerNpc.id}`);
 
   // Backdrop blocks the starmap and station: the player must choose before

@@ -282,7 +282,7 @@ export function RepairPanel({ onClose }) {
         <button
           className={styles.closeBtn}
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Close repair panel"
         >
           ×
         </button>
@@ -311,7 +311,11 @@ export function RepairPanel({ onClose }) {
 
   return (
     <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close repair panel"
+      >
         ×
       </button>
       <h2>

@@ -1,35 +1,7 @@
 import { describe, it, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
-import { createRealGame } from '../test-utils.js';
-
-function buildDebtCapabilities(gsm) {
-  return {
-    getOwnState: () => ({
-      debt: gsm.state.player.debt,
-      finance: gsm.state.player.finance,
-    }),
-    initFinance: (financeObj) => {
-      gsm.state.player.finance = financeObj;
-    },
-    getDaysElapsed: () => gsm.state.player.daysElapsed,
-    getCredits: () => gsm.state.player.credits,
-    getShipCargo: () => gsm.state.ship.cargo,
-    getCurrentSystem: () => gsm.state.player.currentSystem,
-    setDebt: (amount) => {
-      gsm.state.player.debt = amount;
-    },
-    updateCredits: (value) => {
-      gsm.state.player.credits = value;
-    },
-    modifyRepRaw: (npcId, amount, reason) =>
-      gsm.modifyRepRaw(npcId, amount, reason),
-    markDirty: () => {},
-    emit: (...args) => gsm.emit(...args),
-    starData: STAR_DATA,
-  };
-}
+import { buildDebtCapabilities, createRealGame } from '../test-utils.js';
 
 /**
  * Property: Cole debt invariants

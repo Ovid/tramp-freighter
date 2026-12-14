@@ -466,6 +466,11 @@ export class NPCManager extends BaseManager {
     );
   }
 
+  /** @returns {readonly import('@game/state/game-state').NPCDefinition[]} */
+  getAllNPCs() {
+    return ALL_NPCS;
+  }
+
   /**
    * The colony's NPCs as they stand once the credits have rolled, for the
    * post-credits station, which shows them wherever the save left the player.

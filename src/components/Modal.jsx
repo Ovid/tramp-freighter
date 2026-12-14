@@ -12,7 +12,7 @@ let openModalCount = 0;
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-import { useFocusTrap } from '@hooks/useFocusTrap';
+import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 
 import modalStyles from '@components/styles/modal.module.css';
 
@@ -50,7 +50,8 @@ export function Modal({
 
     /** @param {KeyboardEvent} event */
     const handleEscape = (event) => {
-      if (event.key === 'Escape') {
+      // A modal stacked over this one takes the key
+      if (event.key === 'Escape' && isTopFocusTrap(dialogRef)) {
         onClose();
       }
     };

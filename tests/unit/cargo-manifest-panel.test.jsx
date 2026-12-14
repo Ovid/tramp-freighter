@@ -500,7 +500,9 @@ describe('CargoManifestPanel', () => {
   it('close button calls onClose', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    const closeButton = screen.getByRole('button', { name: 'Close' });
+    const closeButton = screen.getByRole('button', {
+      name: 'Close cargo manifest',
+    });
     fireEvent.click(closeButton);
 
     expect(defaultOnClose).toHaveBeenCalledTimes(1);

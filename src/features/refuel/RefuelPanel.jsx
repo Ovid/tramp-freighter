@@ -112,7 +112,11 @@ export function RefuelPanel({ onClose }) {
 
   return (
     <div id="refuel-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close refuel panel"
+      >
         ×
       </button>
       <h2>Refuel</h2>

@@ -10,6 +10,7 @@ import {
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Epilogue } from '../../src/features/endgame/Epilogue.jsx';
 import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
+import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: () => ({
@@ -41,6 +42,7 @@ vi.mock('../../src/hooks/useGameAction', () => ({
 vi.mock('../../src/context/GameContext', () => ({
   useGame: () => ({
     getShip: () => ({ name: 'Test Ship' }),
+    getAllNPCs: () => ALL_NPCS,
   }),
 }));
 

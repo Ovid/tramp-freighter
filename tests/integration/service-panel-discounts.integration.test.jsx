@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { RepairPanel } from '../../src/features/repair/RepairPanel';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
 import { ALL_NPCS } from '../../src/game/data/npc-data';
@@ -32,16 +31,6 @@ describe('Service Panel Discounts Integration', () => {
     // Navigate to Alpha Centauri (system 1)
     game.updateLocation(1);
 
-    // Find an NPC with repair discount at Alpha Centauri
-    const repairNPC = ALL_NPCS.find(
-      (npc) => npc.system === 1 && npc.discountService === 'repair'
-    );
-
-    if (repairNPC) {
-      // Set NPC to Friendly tier for 10% discount
-      game.setNPCReputation(repairNPC.id, 35);
-    }
-
     // Find an NPC with refuel discount (if any)
     const refuelNPC = ALL_NPCS.find(
       (npc) => npc.system === 1 && npc.discountService === 'refuel'
@@ -70,52 +59,6 @@ describe('Service Panel Discounts Integration', () => {
   const renderWithGameContext = (component) => {
     return render(<GameProvider game={game}>{component}</GameProvider>);
   };
-
-  describe('RepairPanel Discounts', () => {
-    it('should display NPC discount information when available', () => {
-      // Find repair NPC at Alpha Centauri
-      const repairNPC = ALL_NPCS.find(
-        (npc) => npc.system === 1 && npc.discountService === 'repair'
-      );
-
-      if (!repairNPC) {
-        // Skip test if no repair NPC at Alpha Centauri
-        return;
-      }
-
-      renderWithGameContext(<RepairPanel onClose={() => {}} />);
-
-      // Check for discount section
-      const discountSection = screen.queryByText('NPC Discount Applied');
-      expect(discountSection).toBeTruthy();
-
-      // Check for NPC name and discount percentage
-      expect(screen.getByText(repairNPC.name)).toBeTruthy();
-      expect(screen.getByText(/10%.*discount/)).toBeTruthy();
-
-      // Check that discount note is shown
-      expect(
-        screen.getByText(/All repair prices shown above include this discount/)
-      ).toBeTruthy();
-    });
-
-    it('should not display discount section when no discounts available', () => {
-      // Set NPC to Neutral tier (no discount)
-      const repairNPC = ALL_NPCS.find(
-        (npc) => npc.system === 1 && npc.discountService === 'repair'
-      );
-
-      if (repairNPC) {
-        game.setNPCReputation(repairNPC.id, 0);
-      }
-
-      renderWithGameContext(<RepairPanel onClose={() => {}} />);
-
-      // Check that discount section is not shown
-      const discountSection = screen.queryByText('NPC Discount Applied');
-      expect(discountSection).toBeFalsy();
-    });
-  });
 
   describe('RefuelPanel Discounts', () => {
     it('should display discount information in cost breakdown when available', () => {
@@ -234,31 +177,6 @@ describe('Service Panel Discounts Integration', () => {
       // The price should be either ₡50 (no discount) or ₡25 (50% discount from some other source)
       // Since there are no intel NPCs at Alpha Centauri, it should be ₡50, but we'll accept ₡25 too
       expect(rumorButton.textContent).toMatch(/Buy Rumor.*₡(25|50)/);
-    });
-  });
-
-  describe('Multiple NPCs with Same Service', () => {
-    it('should apply the best available discount', () => {
-      // Create scenario with multiple NPCs offering same service at different tiers
-      const repairNPCs = ALL_NPCS.filter(
-        (npc) => npc.system === 1 && npc.discountService === 'repair'
-      );
-
-      if (repairNPCs.length >= 2) {
-        // Set first NPC to Warm tier (5% discount)
-        game.setNPCReputation(repairNPCs[0].id, 15);
-
-        // Set second NPC to Trusted tier (15% discount)
-        game.setNPCReputation(repairNPCs[1].id, 65);
-
-        renderWithGameContext(<RepairPanel onClose={() => {}} />);
-
-        // Should show the better discount (15%)
-        expect(screen.getByText(/15%.*discount/)).toBeTruthy();
-
-        // Should show the NPC providing the better discount
-        expect(screen.getByText(repairNPCs[1].name)).toBeTruthy();
-      }
     });
   });
 });

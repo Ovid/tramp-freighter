@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG } from '@game/constants.js';
-import { ALL_NPCS } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
@@ -90,7 +89,7 @@ export function ActiveMissions() {
         terms.push(change(`your ${faction} standing`, amount));
     }
     for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
-      const npc = ALL_NPCS.find((n) => n.id === npcId);
+      const npc = game.getAllNPCs().find((n) => n.id === npcId);
       if (npc) terms.push(change(`${npc.name}'s opinion of you`, amount));
     }
     if (failure.karma) terms.push(change('your karma', failure.karma));

@@ -5,7 +5,10 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { FAILURE_CONFIG } from '../../src/game/constants.js';
+import {
+  FAILURE_CONFIG,
+  THREAT_LEVEL_CONFIG,
+} from '../../src/game/constants.js';
 
 describe('DevAdminPanel', () => {
   let game;
@@ -101,6 +104,26 @@ describe('DevAdminPanel', () => {
       expect(pirate.systemId).toBe(systemId);
       expect(inspection).toMatchObject({ systemId, severity: 'routine' });
       expect(failure).toMatchObject({ systemId, luckyNegated: false });
+    });
+  });
+
+  it('opens the pirate crew a jump here would bring', () => {
+    game.updateCargo([]);
+    game.updateShipCondition(THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1, 100, 100);
+    const { encounter: expected } =
+      game.encounterTriggerManager.generateEncounter(
+        { encounter: { generator: 'pirate' } },
+        { system: game.getCurrentSystem().id }
+      );
+
+    const { getByRole } = render(<DevAdminPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    fireEvent.click(getByRole('button', { name: /Pirate/ }));
+
+    expect(game.getOpenEncounter().encounter.encounter).toMatchObject({
+      threatLevel: expected.threatLevel,
+      threatCause: 'hull',
     });
   });
 

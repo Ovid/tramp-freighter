@@ -183,7 +183,7 @@ export function DialoguePanel({ npcId, onClose }) {
         <button
           className={styles.closeBtn}
           onClick={handleClose}
-          aria-label="Close"
+          aria-label="Close dialogue"
         >
           ×
         </button>
@@ -205,7 +205,7 @@ export function DialoguePanel({ npcId, onClose }) {
       <button
         className={styles.closeBtn}
         onClick={handleClose}
-        aria-label="Close"
+        aria-label="Close dialogue"
       >
         ×
       </button>
