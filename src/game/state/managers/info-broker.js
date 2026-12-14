@@ -24,31 +24,38 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
+   * Discount from the best intel NPC here. Looked up rather than taken from
+   * the caller, so no caller can name its own price.
+   *
+   * @returns {number} Fraction (0-1)
+   */
+  #discount() {
+    return this.capabilities.getBestServiceDiscount('intel').discount;
+  }
+
+  /**
    * Get intelligence cost for a system
    *
    * @param {number} systemId - Target system ID
-   * @param {number} discount - Discount fraction (0-1); the result is rounded up
    * @returns {number} Cost in credits
    */
-  getIntelligenceCost(systemId, discount = 0) {
+  getIntelligenceCost(systemId) {
     const priceKnowledge = this.capabilities.getPriceKnowledge();
     return InformationBroker.getIntelligenceCost(
       systemId,
       priceKnowledge,
-      discount
+      this.#discount()
     );
   }
 
   /**
-   * Returns whether the player can buy intelligence for `systemId` at
-   * `discount`. Refused for a system not on the star map, or whose prices
+   * Returns whether the player can buy intelligence for `systemId`. Refused for a system not on the star map, or whose prices
    * are already current.
    *
    * @param {number} systemId - Target system ID
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {{valid: boolean, reason: string|null}}
    */
-  validateIntelligencePurchase(systemId, discount = 0) {
+  validateIntelligencePurchase(systemId) {
     if (!this.starData.some((system) => system.id === systemId)) {
       return { valid: false, reason: 'System not found' };
     }
@@ -59,7 +66,7 @@ export class InfoBrokerManager extends BaseManager {
       };
     }
     return InformationBroker.validatePurchase(
-      this.getIntelligenceCost(systemId, discount),
+      this.getIntelligenceCost(systemId),
       this.capabilities.getCredits()
     );
   }
@@ -68,11 +75,10 @@ export class InfoBrokerManager extends BaseManager {
    * Purchase market intelligence for a system
    *
    * @param {number} systemId - Target system ID
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.15 for 15% off
    * @returns {{ success: boolean, reason: string|null }}
    */
-  purchaseIntelligence(systemId, discount = 0) {
-    const validation = this.validateIntelligencePurchase(systemId, discount);
+  purchaseIntelligence(systemId) {
+    const validation = this.validateIntelligencePurchase(systemId);
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
@@ -82,8 +88,7 @@ export class InfoBrokerManager extends BaseManager {
       this.starData
     );
     this.capabilities.updateCredits(
-      this.capabilities.getCredits() -
-        this.getIntelligenceCost(systemId, discount)
+      this.capabilities.getCredits() - this.getIntelligenceCost(systemId)
     );
     this.capabilities.updatePriceKnowledge(
       systemId,
@@ -97,23 +102,23 @@ export class InfoBrokerManager extends BaseManager {
   }
 
   /**
-   * Returns the rumor price after `discount`, rounded up.
+   * Returns the rumor price after any NPC discount, rounded up.
    *
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {number} Cost in credits
    */
-  getRumorCost(discount = 0) {
-    return ceilCredits(INTELLIGENCE_CONFIG.PRICES.RUMOR * (1 - discount));
+  getRumorCost() {
+    return ceilCredits(
+      INTELLIGENCE_CONFIG.PRICES.RUMOR * (1 - this.#discount())
+    );
   }
 
   /**
-   * Returns whether the player can pay for a rumor at `discount`.
+   * Returns whether the player can pay for a rumor.
    *
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {{valid: boolean, reason: string|null}}
    */
-  validateRumorPurchase(discount = 0) {
-    if (this.capabilities.getCredits() < this.getRumorCost(discount)) {
+  validateRumorPurchase() {
+    if (this.capabilities.getCredits() < this.getRumorCost()) {
       return { valid: false, reason: 'Insufficient credits for rumor' };
     }
     return { valid: true, reason: null };
@@ -122,16 +127,15 @@ export class InfoBrokerManager extends BaseManager {
   /**
    * Charges for a rumor and returns it as `rumor`.
    *
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {{success: false, reason: string|null} | {success: true, reason: null, rumor: string}}
    */
-  purchaseRumor(discount = 0) {
-    const validation = this.validateRumorPurchase(discount);
+  purchaseRumor() {
+    const validation = this.validateRumorPurchase();
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
     this.capabilities.updateCredits(
-      this.capabilities.getCredits() - this.getRumorCost(discount)
+      this.capabilities.getCredits() - this.getRumorCost()
     );
     return { success: true, reason: null, rumor: this.generateRumor() };
   }

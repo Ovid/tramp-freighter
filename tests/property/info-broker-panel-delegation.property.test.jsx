@@ -93,9 +93,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         fireEvent.click(screen.getByText(/Buy Rumor/));
 
         expect(purchaseRumor).toHaveBeenCalledTimes(1);
-        expect(game.state.player.credits).toBe(
-          10000 - game.getRumorCost(purchaseRumor.mock.calls[0][0])
-        );
+        expect(game.state.player.credits).toBe(10000 - game.getRumorCost());
         expect(
           screen.getByText(purchaseRumor.mock.results[0].value.rumor)
         ).toBeInTheDocument();

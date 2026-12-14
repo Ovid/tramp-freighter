@@ -86,7 +86,7 @@ export function InfoBrokerPanel({ onClose }) {
       buyingRumorRef.current = false;
     });
 
-    const rumorOutcome = purchaseRumor(bestDiscount.discount);
+    const rumorOutcome = purchaseRumor();
     if (!rumorOutcome.success) {
       setValidationMessage(rumorOutcome.reason);
       setValidationClass(validationStyles.error);
@@ -100,10 +100,7 @@ export function InfoBrokerPanel({ onClose }) {
 
   /** @param {number} systemId */
   const handlePurchaseIntelligence = (systemId) => {
-    const intelligenceOutcome = purchaseIntelligence(
-      systemId,
-      bestDiscount.discount
-    );
+    const intelligenceOutcome = purchaseIntelligence(systemId);
 
     if (!intelligenceOutcome.success) {
       setValidationMessage(intelligenceOutcome.reason);
@@ -145,14 +142,8 @@ export function InfoBrokerPanel({ onClose }) {
   /** @param {import('@game/state/game-state').IntelligenceListing} option */
   const renderIntelligenceItem = (option) => {
     const baseCost = option.cost;
-    const finalCost = getIntelligenceCost(
-      option.systemId,
-      bestDiscount.discount
-    );
-    const validation = validateIntelligencePurchase(
-      option.systemId,
-      bestDiscount.discount
-    );
+    const finalCost = getIntelligenceCost(option.systemId);
+    const validation = validateIntelligencePurchase(option.systemId);
     const isCurrentSystem = option.lastVisit === 0;
 
     return (
@@ -238,8 +229,8 @@ export function InfoBrokerPanel({ onClose }) {
     ));
   };
 
-  const finalRumorCost = getRumorCost(bestDiscount.discount);
-  const rumorValidation = validateRumorPurchase(bestDiscount.discount);
+  const finalRumorCost = getRumorCost();
+  const rumorValidation = validateRumorPurchase();
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 

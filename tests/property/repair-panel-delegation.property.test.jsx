@@ -238,9 +238,9 @@ describe('Property: Repair panel delegates to GameCoordinator', () => {
         // Track Repair All calls
         let repairAllCallCount = 0;
         const originalRepairAll = game.repairAll.bind(game);
-        game.repairAll = (discount) => {
+        game.repairAll = () => {
           repairAllCallCount++;
-          return originalRepairAll(discount);
+          return originalRepairAll();
         };
 
         // Render RepairPanel

@@ -239,21 +239,18 @@ describe('Domain Action Hooks', () => {
 
     it('delegates refuel to game.refuel', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
-      result.current.refuel(20, 0.1);
-      expect(mockGame.refuel).toHaveBeenCalledWith(20, 0.1);
+      result.current.refuel(20);
+      expect(mockGame.refuel).toHaveBeenCalledWith(20);
     });
 
     it('delegates the repair checks to game', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
-      result.current.validateRepair('hull', 30, 0.05);
-      result.current.validateRepairAll(0.05);
-      result.current.validateEmergencyPatch('engine', 0.05);
-      expect(mockGame.validateRepair).toHaveBeenCalledWith('hull', 30, 0.05);
-      expect(mockGame.validateRepairAll).toHaveBeenCalledWith(0.05);
-      expect(mockGame.validateEmergencyPatch).toHaveBeenCalledWith(
-        'engine',
-        0.05
-      );
+      result.current.validateRepair('hull', 30);
+      result.current.validateRepairAll();
+      result.current.validateEmergencyPatch('engine');
+      expect(mockGame.validateRepair).toHaveBeenCalledWith('hull', 30);
+      expect(mockGame.validateRepairAll).toHaveBeenCalledWith();
+      expect(mockGame.validateEmergencyPatch).toHaveBeenCalledWith('engine');
     });
 
     it('delegates the hidden cargo checks and getters to game', () => {
@@ -282,14 +279,14 @@ describe('Domain Action Hooks', () => {
 
     it('delegates repair to game.repairShipSystem', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
-      result.current.repair('hull', 30, 0.05);
-      expect(mockGame.repairShipSystem).toHaveBeenCalledWith('hull', 30, 0.05);
+      result.current.repair('hull', 30);
+      expect(mockGame.repairShipSystem).toHaveBeenCalledWith('hull', 30);
     });
 
     it('delegates applyEmergencyPatch to game', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
-      result.current.applyEmergencyPatch('engine', 0.1);
-      expect(mockGame.applyEmergencyPatch).toHaveBeenCalledWith('engine', 0.1);
+      result.current.applyEmergencyPatch('engine');
+      expect(mockGame.applyEmergencyPatch).toHaveBeenCalledWith('engine');
     });
 
     it('delegates cannibalizeSystem to game', () => {
@@ -385,29 +382,26 @@ describe('Domain Action Hooks', () => {
 
     it('delegates purchaseIntelligence to game', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
-      result.current.purchaseIntelligence(5, 0.1);
-      expect(mockGame.purchaseIntelligence).toHaveBeenCalledWith(5, 0.1);
+      result.current.purchaseIntelligence(5);
+      expect(mockGame.purchaseIntelligence).toHaveBeenCalledWith(5);
     });
 
     it('delegates the intelligence price and check to game', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
-      result.current.getIntelligenceCost(5, 0.1);
-      result.current.validateIntelligencePurchase(5, 0.1);
-      expect(mockGame.getIntelligenceCost).toHaveBeenCalledWith(5, 0.1);
-      expect(mockGame.validateIntelligencePurchase).toHaveBeenCalledWith(
-        5,
-        0.1
-      );
+      result.current.getIntelligenceCost(5);
+      result.current.validateIntelligencePurchase(5);
+      expect(mockGame.getIntelligenceCost).toHaveBeenCalledWith(5);
+      expect(mockGame.validateIntelligencePurchase).toHaveBeenCalledWith(5);
     });
 
     it('delegates the rumor purchase and its check to game', () => {
       const { result } = renderHook(() => useNPCActions(), { wrapper });
-      result.current.getRumorCost(0.1);
-      result.current.validateRumorPurchase(0.1);
-      result.current.purchaseRumor(0.1);
-      expect(mockGame.getRumorCost).toHaveBeenCalledWith(0.1);
-      expect(mockGame.validateRumorPurchase).toHaveBeenCalledWith(0.1);
-      expect(mockGame.purchaseRumor).toHaveBeenCalledWith(0.1);
+      result.current.getRumorCost();
+      result.current.validateRumorPurchase();
+      result.current.purchaseRumor();
+      expect(mockGame.getRumorCost).toHaveBeenCalledWith();
+      expect(mockGame.validateRumorPurchase).toHaveBeenCalledWith();
+      expect(mockGame.purchaseRumor).toHaveBeenCalledWith();
     });
   });
 

@@ -38,15 +38,13 @@ export function useNPCActions() {
         game.getBestServiceDiscount(serviceType),
       getNPCsHere: () => game.getNPCsHere(),
       getPostCreditsNPCs: () => game.getPostCreditsNPCs(),
-      getIntelligenceCost: (systemId, discount) =>
-        game.getIntelligenceCost(systemId, discount),
-      validateIntelligencePurchase: (systemId, discount) =>
-        game.validateIntelligencePurchase(systemId, discount),
-      purchaseIntelligence: (systemId, discount) =>
-        game.purchaseIntelligence(systemId, discount),
-      getRumorCost: (discount) => game.getRumorCost(discount),
-      validateRumorPurchase: (discount) => game.validateRumorPurchase(discount),
-      purchaseRumor: (discount) => game.purchaseRumor(discount),
+      getIntelligenceCost: (systemId) => game.getIntelligenceCost(systemId),
+      validateIntelligencePurchase: (systemId) =>
+        game.validateIntelligencePurchase(systemId),
+      purchaseIntelligence: (systemId) => game.purchaseIntelligence(systemId),
+      getRumorCost: () => game.getRumorCost(),
+      validateRumorPurchase: () => game.validateRumorPurchase(),
+      purchaseRumor: () => game.purchaseRumor(),
     }),
     [game]
   );

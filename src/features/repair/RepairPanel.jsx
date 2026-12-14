@@ -106,7 +106,7 @@ export function RepairPanel({ onClose }) {
     }
 
     // Execute repair
-    const repairOutcome = repair(systemType, amount, bestDiscount.discount);
+    const repairOutcome = repair(systemType, amount);
 
     if (!repairOutcome.success) {
       setValidationMessage(`Repair failed: ${repairOutcome.reason}`);
@@ -138,7 +138,7 @@ export function RepairPanel({ onClose }) {
 
   /** @param {ShipSystem} systemType */
   const handleEmergencyPatch = (systemType) => {
-    const result = applyEmergencyPatch(systemType, bestDiscount.discount);
+    const result = applyEmergencyPatch(systemType);
     if (result.success) {
       setValidationMessage(
         `Emergency patch applied to ${getSystemName(systemType)}. +${REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days.`
@@ -169,7 +169,7 @@ export function RepairPanel({ onClose }) {
   };
 
   const handleRepairAll = () => {
-    const repairOutcome = repairAll(bestDiscount.discount);
+    const repairOutcome = repairAll();
     if (repairOutcome.success) {
       setValidationMessage('');
       setValidationClass('');
@@ -234,18 +234,13 @@ export function RepairPanel({ onClose }) {
             const finalCost = getRepairCost(
               systemType,
               amount,
-              currentCondition,
-              bestDiscount.discount
+              currentCondition
             );
             const buttonText = isFull
               ? `Full (${formatCredits(finalCost)})`
               : `+${amount}% (${formatCredits(finalCost)})`;
 
-            const disabled = !validateRepair(
-              systemType,
-              amount,
-              bestDiscount.discount
-            ).valid;
+            const disabled = !validateRepair(systemType, amount).valid;
 
             return (
               <button
@@ -263,11 +258,11 @@ export function RepairPanel({ onClose }) {
     );
   };
 
-  const finalTotalCost = getRepairAllCost(bestDiscount.discount);
+  const finalTotalCost = getRepairAllCost();
 
-  const repairAllDisabled = !validateRepairAll(bestDiscount.discount).valid;
+  const repairAllDisabled = !validateRepairAll().valid;
   const patchableSystems = REPAIR_CONFIG.SYSTEMS.filter(
-    (sys) => validateEmergencyPatch(sys, bestDiscount.discount).valid
+    (sys) => validateEmergencyPatch(sys).valid
   );
   const cannibalizePlans = REPAIR_CONFIG.SYSTEMS.flatMap((target) => {
     const plan = getCannibalizePlan(target);

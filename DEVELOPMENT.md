@@ -212,7 +212,7 @@ Encounter choices differ in one way. An encounter result's `success` already say
 
 The finance panel's payment buttons follow a variant. `makeDebtPayment` does not refuse a payment the player can't cover with its fee; it shrinks the payment to fit. A tier button must pay the amount on its label, so it uses `validateDebtPayment`, which says yes only when the payment would go through in full. The property test pins that meaning.
 
-Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. Repair and info broker panels also work out the NPC discount themselves and pass it in; the game trusts that value.
+Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. The repair, refuel and info broker panels read the NPC discount only to show it; each manager looks the discount up itself when it prices and charges, as trading and docking do.
 
 Because a check reads the game directly, a panel must still subscribe to every event its checks depend on (credits, cargo, missions, ship condition), even when it doesn't display that value.
 

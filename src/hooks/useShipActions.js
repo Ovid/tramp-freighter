@@ -43,20 +43,18 @@ export function useShipActions() {
 
   return useMemo(
     () => ({
-      refuel: (amount, discount) => game.refuel(amount, discount),
-      repair: (systemType, amount, discount) =>
-        game.repairShipSystem(systemType, amount, discount),
-      repairAll: (discount) => game.repairAll(discount),
-      getRepairCost: (systemType, amount, currentCondition, discount) =>
-        game.getRepairCost(systemType, amount, currentCondition, discount),
-      getRepairAllCost: (discount) => game.getRepairAllCost(discount),
-      validateRepair: (systemType, amount, discount) =>
-        game.validateRepair(systemType, amount, discount),
-      validateRepairAll: (discount) => game.validateRepairAll(discount),
-      validateEmergencyPatch: (systemType, discount) =>
-        game.validateEmergencyPatch(systemType, discount),
-      applyEmergencyPatch: (systemType, discount) =>
-        game.applyEmergencyPatch(systemType, discount),
+      refuel: (amount) => game.refuel(amount),
+      repair: (systemType, amount) => game.repairShipSystem(systemType, amount),
+      repairAll: () => game.repairAll(),
+      getRepairCost: (systemType, amount, currentCondition) =>
+        game.getRepairCost(systemType, amount, currentCondition),
+      getRepairAllCost: () => game.getRepairAllCost(),
+      validateRepair: (systemType, amount) =>
+        game.validateRepair(systemType, amount),
+      validateRepairAll: () => game.validateRepairAll(),
+      validateEmergencyPatch: (systemType) =>
+        game.validateEmergencyPatch(systemType),
+      applyEmergencyPatch: (systemType) => game.applyEmergencyPatch(systemType),
       getCannibalizePlan: (targetType) => game.getCannibalizePlan(targetType),
       validateCannibalize: (targetType, donations) =>
         game.validateCannibalize(targetType, donations),

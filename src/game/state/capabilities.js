@@ -315,6 +315,8 @@
  * @property {function(): number} getCredits
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getFuelCapacity
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  *
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateFuel
@@ -343,6 +345,8 @@
  *   Returns reputation tier object for given rep value
  * @property {(npcId: string) => string|null} notHereReason
  *   Why the NPC can't help because they are elsewhere, or null when present
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  *
  * @property {function(number): void} updateCredits
  * @property {function(number, number, number): void} updateShipCondition
@@ -366,6 +370,8 @@
  * @property {function(): number} getCurrentSystem
  * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  *
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit

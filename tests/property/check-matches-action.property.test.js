@@ -49,10 +49,25 @@ const arbShip = fc.record({
   discount: fc.constantFrom(0, 0.1, 0.15),
 });
 
-function gameWith({ hull, engine, lifeSupport, credits }) {
+/**
+ * Stands in for an NPC at the station giving `discount` on every service,
+ * so the managers' own discount lookup finds it.
+ *
+ * @param {GameCoordinator} game
+ * @param {number} discount
+ */
+function offerDiscount(game, discount) {
+  game.getBestServiceDiscount = () => ({
+    discount,
+    npcName: discount > 0 ? 'Test NPC' : null,
+  });
+}
+
+function gameWith({ hull, engine, lifeSupport, credits, discount }) {
   const game = createTestGame();
   Object.assign(game.state.ship, { hull, engine, lifeSupport });
   game.state.player.credits = credits;
+  offerDiscount(game, discount);
   return game;
 }
 
@@ -99,8 +114,8 @@ describe('Property: check matches action', () => {
       (ship, system, amount) => {
         const game = gameWith(ship);
         return {
-          check: game.validateRepair(system, amount, ship.discount),
-          result: game.repairShipSystem(system, amount, ship.discount),
+          check: game.validateRepair(system, amount),
+          result: game.repairShipSystem(system, amount),
         };
       }
     );
@@ -110,8 +125,8 @@ describe('Property: check matches action', () => {
     assertAgreement([arbShip], (ship) => {
       const game = gameWith(ship);
       return {
-        check: game.validateRepairAll(ship.discount),
-        result: game.repairAll(ship.discount),
+        check: game.validateRepairAll(),
+        result: game.repairAll(),
       };
     });
   });
@@ -120,8 +135,8 @@ describe('Property: check matches action', () => {
     assertAgreement([arbShip, fc.constantFrom(...SYSTEMS)], (ship, system) => {
       const game = gameWith(ship);
       return {
-        check: game.validateEmergencyPatch(system, ship.discount),
-        result: game.applyEmergencyPatch(system, ship.discount),
+        check: game.validateEmergencyPatch(system),
+        result: game.applyEmergencyPatch(system),
       };
     });
   });
@@ -436,9 +451,10 @@ describe('Property: check matches action', () => {
       (credits, discount) => {
         const game = createTestGame();
         game.state.player.credits = credits;
+        offerDiscount(game, discount);
         return {
-          check: game.validateRumorPurchase(discount),
-          result: game.purchaseRumor(discount),
+          check: game.validateRumorPurchase(),
+          result: game.purchaseRumor(),
         };
       }
     );
@@ -455,6 +471,7 @@ describe('Property: check matches action', () => {
       (systemId, credits, discount, current) => {
         const game = createTestGame();
         game.state.player.credits = credits;
+        offerDiscount(game, discount);
         if (current) {
           game.state.world.priceKnowledge[systemId] = {
             lastVisit: 0,
@@ -463,8 +480,8 @@ describe('Property: check matches action', () => {
           };
         }
         return {
-          check: game.validateIntelligencePurchase(systemId, discount),
-          result: game.purchaseIntelligence(systemId, discount),
+          check: game.validateIntelligencePurchase(systemId),
+          result: game.purchaseIntelligence(systemId),
         };
       }
     );

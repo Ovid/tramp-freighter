@@ -91,7 +91,7 @@ export function RefuelPanel({ onClose }) {
    */
   const handleConfirm = () => {
     if (finalValidation.valid && amount > 0) {
-      refuel(amount, bestDiscount.discount);
+      refuel(amount);
       // Reset amount after successful refuel
       setAmount(0);
     }

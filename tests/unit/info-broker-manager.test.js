@@ -208,22 +208,29 @@ describe('InfoBrokerManager', () => {
     });
   });
 
+  // Stands in for an intel NPC at the station
+  const offerIntelDiscount = (discount) =>
+    vi
+      .spyOn(gsm, 'getBestServiceDiscount')
+      .mockReturnValue({ discount, npcName: 'Test Broker' });
+
   describe('validateIntelligencePurchase', () => {
     it('prices the purchase with the discount, rounded up', () => {
-      expect(gsm.getIntelligenceCost(1, 0.15)).toBe(
-        Math.ceil(gsm.getIntelligenceCost(1) * 0.85)
-      );
+      const fullPrice = gsm.getIntelligenceCost(1);
+      offerIntelDiscount(0.15);
+      expect(gsm.getIntelligenceCost(1)).toBe(Math.ceil(fullPrice * 0.85));
     });
 
     it('refuses when the credits are one short of the discounted price', () => {
-      gsm.state.player.credits = gsm.getIntelligenceCost(1, 0.15) - 1;
+      offerIntelDiscount(0.15);
+      gsm.state.player.credits = gsm.getIntelligenceCost(1) - 1;
 
-      expect(gsm.validateIntelligencePurchase(1, 0.15)).toEqual({
+      expect(gsm.validateIntelligencePurchase(1)).toEqual({
         valid: false,
         reason: 'Insufficient credits for intelligence',
       });
       gsm.state.player.credits += 1;
-      expect(gsm.validateIntelligencePurchase(1, 0.15).valid).toBe(true);
+      expect(gsm.validateIntelligencePurchase(1).valid).toBe(true);
     });
 
     it('refuses a system that is not on the star map', () => {
@@ -261,7 +268,8 @@ describe('InfoBrokerManager', () => {
       gsm.state.player.credits = 1000;
       const before = gsm.state.stats.rumorsPurchased || 0;
 
-      const result = gsm.purchaseRumor(0.15);
+      offerIntelDiscount(0.15);
+      const result = gsm.purchaseRumor();
 
       expect(result.success).toBe(true);
       expect(typeof result.rumor).toBe('string');
@@ -275,7 +283,7 @@ describe('InfoBrokerManager', () => {
       gsm.state.player.credits = INTELLIGENCE_CONFIG.PRICES.RUMOR - 1;
       const before = gsm.state.stats.rumorsPurchased || 0;
 
-      const result = gsm.purchaseRumor(0);
+      const result = gsm.purchaseRumor();
 
       expect(result).toEqual({
         success: false,
@@ -288,12 +296,13 @@ describe('InfoBrokerManager', () => {
     });
 
     it('validateRumorPurchase gives the same answer purchaseRumor acts on', () => {
-      const cost = gsm.getRumorCost(0.15);
+      offerIntelDiscount(0.15);
+      const cost = gsm.getRumorCost();
       gsm.state.player.credits = cost;
-      expect(gsm.validateRumorPurchase(0.15).valid).toBe(true);
+      expect(gsm.validateRumorPurchase().valid).toBe(true);
 
       gsm.state.player.credits = cost - 1;
-      expect(gsm.validateRumorPurchase(0.15)).toEqual({
+      expect(gsm.validateRumorPurchase()).toEqual({
         valid: false,
         reason: 'Insufficient credits for rumor',
       });

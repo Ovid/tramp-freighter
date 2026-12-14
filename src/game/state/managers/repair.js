@@ -50,6 +50,16 @@ function maxDonation(donorCondition) {
  */
 export class RepairManager extends BaseManager {
   /**
+   * Discount from the best repair NPC here. Looked up rather than taken from
+   * the caller, so no caller can name its own price.
+   *
+   * @returns {number} Fraction (0-1)
+   */
+  #discount() {
+    return this.capabilities.getBestServiceDiscount('repair').discount;
+  }
+
+  /**
    * Calculate repair cost for a ship system
    *
    * Cost is ₡50 per 1% restored, rounded up. If system is already at maximum
@@ -58,10 +68,9 @@ export class RepairManager extends BaseManager {
    * @param {ShipSystem} systemType
    * @param {number} amount - Percentage points to restore
    * @param {number} currentCondition - Current condition percentage
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {number} Cost in credits (ceiled integer)
    */
-  getRepairCost(systemType, amount, currentCondition, discount = 0) {
+  getRepairCost(systemType, amount, currentCondition) {
     // If already at max, no cost
     if (currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
       return 0;
@@ -69,7 +78,7 @@ export class RepairManager extends BaseManager {
 
     // Calculate cost at ₡50 per 1%
     const baseCost = amount * REPAIR_CONFIG.COST_PER_PERCENT;
-    return ceilCredits(baseCost * (1 - discount));
+    return ceilCredits(baseCost * (1 - this.#discount()));
   }
 
   /**
@@ -77,22 +86,16 @@ export class RepairManager extends BaseManager {
    *
    * @param {ShipSystem} systemType
    * @param {number} amount - Percentage points to restore
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {{valid: boolean, reason: string|null}}
    */
-  validateRepair(systemType, amount, discount = 0) {
+  validateRepair(systemType, amount) {
     if (!REPAIR_CONFIG.SYSTEMS.includes(systemType)) {
       return { valid: false, reason: 'Invalid system type' };
     }
 
     const currentCondition = this.capabilities.getShipCondition()[systemType];
     const credits = this.capabilities.getCredits();
-    const cost = this.getRepairCost(
-      systemType,
-      amount,
-      currentCondition,
-      discount
-    );
+    const cost = this.getRepairCost(systemType, amount, currentCondition);
 
     // Validation order matters for user experience:
     // 1. Check for positive amount (basic input validation)
@@ -129,11 +132,10 @@ export class RepairManager extends BaseManager {
    *
    * @param {ShipSystem} systemType
    * @param {number} amount - Percentage points to restore
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {{ success: boolean, reason: string|null }}
    */
-  repairShipSystem(systemType, amount, discount = 0) {
-    const validation = this.validateRepair(systemType, amount, discount);
+  repairShipSystem(systemType, amount) {
+    const validation = this.validateRepair(systemType, amount);
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
@@ -141,12 +143,7 @@ export class RepairManager extends BaseManager {
     const condition = this.capabilities.getShipCondition();
     const currentCondition = condition[systemType];
     const credits = this.capabilities.getCredits();
-    const cost = this.getRepairCost(
-      systemType,
-      amount,
-      currentCondition,
-      discount
-    );
+    const cost = this.getRepairCost(systemType, amount, currentCondition);
 
     this.capabilities.updateCredits(credits - cost);
 
@@ -169,10 +166,9 @@ export class RepairManager extends BaseManager {
    * Rounded up once over the combined total, so the price shown for Repair
    * All is exactly what repairAll() charges.
    *
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {number} Cost in credits (ceiled integer)
    */
-  getRepairAllCost(discount = 0) {
+  getRepairAllCost() {
     const condition = this.capabilities.getShipCondition();
     const totalAmount = REPAIR_CONFIG.SYSTEMS.reduce(
       (sum, sys) =>
@@ -180,18 +176,17 @@ export class RepairManager extends BaseManager {
       0
     );
     return Math.ceil(
-      totalAmount * REPAIR_CONFIG.COST_PER_PERCENT * (1 - discount)
+      totalAmount * REPAIR_CONFIG.COST_PER_PERCENT * (1 - this.#discount())
     );
   }
 
   /**
-   * Returns whether repairAll would succeed at `discount`, and why not.
+   * Returns whether repairAll would succeed, and why not.
    *
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {{valid: boolean, reason: string|null}}
    */
-  validateRepairAll(discount = 0) {
-    const cost = this.getRepairAllCost(discount);
+  validateRepairAll() {
+    const cost = this.getRepairAllCost();
     if (cost === 0) {
       return {
         valid: false,
@@ -207,16 +202,15 @@ export class RepairManager extends BaseManager {
   /**
    * Restore every system to maximum in a single charge
    *
-   * @param {number} discount - Discount fraction (0-1)
    * @returns {{ success: boolean, reason: string | null }}
    */
-  repairAll(discount = 0) {
-    const validation = this.validateRepairAll(discount);
+  repairAll() {
+    const validation = this.validateRepairAll();
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }
 
-    const cost = this.getRepairAllCost(discount);
+    const cost = this.getRepairAllCost();
     const credits = this.capabilities.getCredits();
     const max = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
     this.capabilities.updateCredits(credits - cost);
@@ -235,10 +229,9 @@ export class RepairManager extends BaseManager {
    * player solvent when every button is out of reach.
    *
    * @param {ShipSystem} systemType
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off
    * @returns {boolean}
    */
-  canAffordStandardRepair(systemType, discount = 0) {
+  canAffordStandardRepair(systemType) {
     const currentCondition = this.capabilities.getShipCondition()[systemType];
     const needed = REPAIR_CONFIG.EMERGENCY_PATCH_TARGET - currentCondition;
     if (needed <= 0) return true;
@@ -251,7 +244,7 @@ export class RepairManager extends BaseManager {
     );
     return (
       this.capabilities.getCredits() >=
-      this.getRepairCost(systemType, cheapest, currentCondition, discount)
+      this.getRepairCost(systemType, cheapest, currentCondition)
     );
   }
 
@@ -259,10 +252,9 @@ export class RepairManager extends BaseManager {
    * Returns whether applyEmergencyPatch would accept `systemType`, and why not.
    *
    * @param {ShipSystem} systemType
-   * @param {number} discount - Repair discount the panel's buttons apply
    * @returns {{valid: boolean, reason: string|null}}
    */
-  validateEmergencyPatch(systemType, discount = 0) {
+  validateEmergencyPatch(systemType) {
     if (!REPAIR_CONFIG.SYSTEMS.includes(systemType)) {
       return { valid: false, reason: 'Invalid system type' };
     }
@@ -277,7 +269,7 @@ export class RepairManager extends BaseManager {
       };
     }
 
-    if (this.canAffordStandardRepair(systemType, discount)) {
+    if (this.canAffordStandardRepair(systemType)) {
       return { valid: false, reason: 'You can afford standard repair' };
     }
 
@@ -292,11 +284,10 @@ export class RepairManager extends BaseManager {
    * EMERGENCY_PATCH_TARGET and advances time as a penalty.
    *
    * @param {ShipSystem} systemType
-   * @param {number} discount - Repair discount the panel's buttons apply
    * @returns {{ success: boolean, reason: string | null }}
    */
-  applyEmergencyPatch(systemType, discount = 0) {
-    const validation = this.validateEmergencyPatch(systemType, discount);
+  applyEmergencyPatch(systemType) {
+    const validation = this.validateEmergencyPatch(systemType);
     if (!validation.valid) {
       return { success: false, reason: validation.reason };
     }

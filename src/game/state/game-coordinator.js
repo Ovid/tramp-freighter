@@ -254,6 +254,8 @@ export class GameCoordinator {
       getFuelCapacity: () => this.shipManager.getFuelCapacity(),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateFuel: (value) => this.shipManager.updateFuel(value),
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
@@ -273,6 +275,8 @@ export class GameCoordinator {
         this.npcManager.validateAndGetNPCData(npcId),
       getRepTier: (rep) => this.npcManager.getRepTier(rep),
       notHereReason: (npcId) => this.npcManager.notHereReason(npcId),
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       updateShipCondition: (hull, engine, lifeSupport) =>
         this.shipManager.updateShipCondition(hull, engine, lifeSupport),
@@ -364,6 +368,8 @@ export class GameCoordinator {
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
+      getBestServiceDiscount: (serviceType) =>
+        this.getBestServiceDiscount(serviceType),
       markDirty: () => this.markDirty(),
       emit: (...args) => this.emit(...args),
       starData: this.starData,
@@ -1219,33 +1225,30 @@ export class GameCoordinator {
   // ========================================================================
 
   /** @type {InfoBrokerManager['getIntelligenceCost']} */
-  getIntelligenceCost(systemId, discount = 0) {
-    return this.infoBrokerManager.getIntelligenceCost(systemId, discount);
+  getIntelligenceCost(systemId) {
+    return this.infoBrokerManager.getIntelligenceCost(systemId);
   }
 
   /** @type {InfoBrokerManager['validateIntelligencePurchase']} */
-  validateIntelligencePurchase(systemId, discount = 0) {
-    return this.infoBrokerManager.validateIntelligencePurchase(
-      systemId,
-      discount
-    );
+  validateIntelligencePurchase(systemId) {
+    return this.infoBrokerManager.validateIntelligencePurchase(systemId);
   }
 
   /** @type {InfoBrokerManager['purchaseIntelligence']} */
-  purchaseIntelligence(systemId, discount = 0) {
-    return this.infoBrokerManager.purchaseIntelligence(systemId, discount);
+  purchaseIntelligence(systemId) {
+    return this.infoBrokerManager.purchaseIntelligence(systemId);
   }
 
-  getRumorCost(discount = 0) {
-    return this.infoBrokerManager.getRumorCost(discount);
+  getRumorCost() {
+    return this.infoBrokerManager.getRumorCost();
   }
 
-  validateRumorPurchase(discount = 0) {
-    return this.infoBrokerManager.validateRumorPurchase(discount);
+  validateRumorPurchase() {
+    return this.infoBrokerManager.validateRumorPurchase();
   }
 
-  purchaseRumor(discount = 0) {
-    return this.infoBrokerManager.purchaseRumor(discount);
+  purchaseRumor() {
+    return this.infoBrokerManager.purchaseRumor();
   }
 
   listAvailableIntelligence() {
@@ -1725,8 +1728,8 @@ export class GameCoordinator {
   }
 
   /** @type {RefuelManager['refuel']} */
-  refuel(amount, discount = 0) {
-    return this.refuelManager.refuel(amount, discount);
+  refuel(amount) {
+    return this.refuelManager.refuel(amount);
   }
 
   // ========================================================================
@@ -1734,45 +1737,44 @@ export class GameCoordinator {
   // ========================================================================
 
   /** @type {RepairManager['getRepairCost']} */
-  getRepairCost(systemType, amount, currentCondition, discount = 0) {
+  getRepairCost(systemType, amount, currentCondition) {
     return this.repairManager.getRepairCost(
       systemType,
       amount,
-      currentCondition,
-      discount
+      currentCondition
     );
   }
 
-  getRepairAllCost(discount = 0) {
-    return this.repairManager.getRepairAllCost(discount);
+  getRepairAllCost() {
+    return this.repairManager.getRepairAllCost();
   }
 
-  repairAll(discount = 0) {
-    return this.repairManager.repairAll(discount);
+  repairAll() {
+    return this.repairManager.repairAll();
   }
 
   /** @type {RepairManager['validateRepair']} */
-  validateRepair(systemType, amount, discount = 0) {
-    return this.repairManager.validateRepair(systemType, amount, discount);
+  validateRepair(systemType, amount) {
+    return this.repairManager.validateRepair(systemType, amount);
   }
 
   /** @type {RepairManager['repairShipSystem']} */
-  repairShipSystem(systemType, amount, discount = 0) {
-    return this.repairManager.repairShipSystem(systemType, amount, discount);
+  repairShipSystem(systemType, amount) {
+    return this.repairManager.repairShipSystem(systemType, amount);
   }
 
-  validateRepairAll(discount = 0) {
-    return this.repairManager.validateRepairAll(discount);
+  validateRepairAll() {
+    return this.repairManager.validateRepairAll();
   }
 
   /** @type {RepairManager['validateEmergencyPatch']} */
-  validateEmergencyPatch(systemType, discount = 0) {
-    return this.repairManager.validateEmergencyPatch(systemType, discount);
+  validateEmergencyPatch(systemType) {
+    return this.repairManager.validateEmergencyPatch(systemType);
   }
 
   /** @type {RepairManager['applyEmergencyPatch']} */
-  applyEmergencyPatch(systemType, discount = 0) {
-    return this.repairManager.applyEmergencyPatch(systemType, discount);
+  applyEmergencyPatch(systemType) {
+    return this.repairManager.applyEmergencyPatch(systemType);
   }
 
   /** @type {RepairManager['getCannibalizePlan']} */

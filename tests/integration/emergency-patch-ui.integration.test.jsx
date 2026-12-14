@@ -37,7 +37,7 @@ describe('Emergency Patch UI', () => {
       screen.getByRole('button', { name: /Emergency Patch Hull/ })
     );
 
-    expect(patch).toHaveBeenCalledWith('hull', 0);
+    expect(patch).toHaveBeenCalledWith('hull');
     expect(game.state.ship.hull).toBe(21);
   });
 });

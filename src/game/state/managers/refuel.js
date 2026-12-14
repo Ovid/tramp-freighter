@@ -85,12 +85,15 @@ export class RefuelManager extends BaseManager {
    * Validates the transaction, updates credits and fuel, and saves the game.
    * Includes safety checks to prevent fuel reduction bugs.
    *
+   * The NPC discount is looked up here, not taken from the caller, so no
+   * caller can name its own price. Cost is ceiled after the discount.
+   *
    * @param {number} amount - Units of fuel to add
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off. Cost is ceiled after discount.
    * @returns {{ success: boolean, reason: string|null }}
    * @throws {Error} If refuel would reduce fuel (critical bug detection)
    */
-  refuel(amount, discount = 0) {
+  refuel(amount) {
+    const { discount } = this.capabilities.getBestServiceDiscount('refuel');
     const currentFuel = this.capabilities.getShipFuel();
     const credits = this.capabilities.getCredits();
     const systemId = this.capabilities.getCurrentSystem();
