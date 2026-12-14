@@ -135,6 +135,7 @@ describe('NPC Save/Load Migration Unit Tests', () => {
       currentNodeId: null,
       isActive: false,
       display: null,
+      interactionsAtOpen: null,
     });
 
     // Add some NPC state
@@ -293,6 +294,7 @@ describe('NPC Save/Load Migration Unit Tests', () => {
       currentNodeId: null,
       isActive: false,
       display: null,
+      interactionsAtOpen: null,
     });
   });
 });
