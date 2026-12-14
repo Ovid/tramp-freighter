@@ -1378,3 +1378,16 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
+
+## Pay All repeats a tier button when credits are the limit
+
+With ₡5,000 in hand and ₡100,000 owed, Finance → Make Payment shows "Pay ₡5,000"
+next to "Pay All (₡5,000)". Pay All is capped by credits
+(`src/features/finance/FinancePanel.jsx:90`), so when the player holds exactly
+a tier amount the two buttons do the same thing. Tiers at or above the debt
+are already hidden; this is the credits-limited twin.
+
+Possible fix: hide a tier equal to the Pay All amount, or label Pay All "Pay
+what I can" when credits, not the debt, set it.
+
+Found during UAT of `ovid/uat` on 2026-12-14.
