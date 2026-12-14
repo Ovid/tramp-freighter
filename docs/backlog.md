@@ -1259,3 +1259,34 @@ Possible fix: give `:where(.station-btn):disabled` the dimmed look and
 `not-allowed` cursor that `.menu-btn:disabled` already uses.
 
 Found during UAT of `ovid/backlog` on 2026-12-14.
+
+## A malformed saved dialogue rejects the whole save
+
+`findStructureProblem` in `src/game/state/state-validators.js` (~lines
+615-636) still checks the shape of `state.dialogue` and rejects the save as
+corrupt when, say, `dialogue.isActive` is not a boolean. Since commit
+fa1de62b, `addStateDefaults` throws the saved dialogue away on every load
+(`state.dialogue = createDefaultDialogueState()`), so a save can be refused
+over data the load never uses.
+
+Possible fix: drop the dialogue checks from `findStructureProblem`, and
+consider not saving `dialogue` at all.
+
+Found while validating the stale-dialogue fix on `ovid/backlog`, 2026-12-14.
+
+## A job lost with its cargo is reported twice
+
+When an encounter takes a job's cargo, the Outcome panel lists "Job failed:
+<title> (its cargo is gone)" (`src/hooks/encounter-outcome-display.js`), and
+since commit d337f7ba the next dock shows a Job Failed notice for the same
+job (`failMissionsDueToCargoLoss` in `src/game/state/managers/mission.js`,
+rendered by `src/features/station/StationMenu.jsx`). The dock notice adds
+which station's job board the failure closed, which the Outcome panel
+doesn't say. A missed deadline is reported only at the dock, so it isn't
+repeated.
+
+Possible fix: name the closed board in the Outcome panel and drop the dock
+notice for cargo-loss failures, or keep both if the reminder is wanted.
+
+Found while validating the cargo-loss notice fix on `ovid/backlog`,
+2026-12-14.
