@@ -1,7 +1,6 @@
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
 import {
   bribeFailureCredits,
-  hiddenCargoDiscoveryChance,
   isRestrictedStack,
   securityMultiplier,
   standingChange,
@@ -15,20 +14,16 @@ import {
 
 /**
  * Returns the restricted goods in `cargo` (each good once) and their total
- * units, the hidden-cargo discovery chance and the security multiplier for an
- * inspection at `currentSystem`.
+ * units and the security multiplier for an inspection at `currentSystem`.
  *
  * @param {import('@game/state/game-state').CargoStack[]} cargo - Current regular cargo
  * @param {number} currentSystem - Current system ID
  * @param {import('@game/state/game-state').DangerZone} dangerZone - Danger zone from DangerManager.getDangerZone()
- * @param {number} discoveryMultiplier - The ship's hiddenCargoDiscovery effect,
- *   required so the odds shown always match the ship the game rolls for
  */
 export function calculateInspectionAnalysis(
   cargo = [],
   currentSystem = 0,
-  dangerZone = 'contested',
-  discoveryMultiplier
+  dangerZone = 'contested'
 ) {
   const restricted = cargo.filter((item) =>
     isRestrictedStack(item, dangerZone, currentSystem)
@@ -36,11 +31,6 @@ export function calculateInspectionAnalysis(
   return {
     restrictedItems: [...new Set(restricted.map((item) => item.good))],
     restrictedUnits: restricted.reduce((sum, item) => sum + item.qty, 0),
-    hiddenCargoDiscoveryChance: hiddenCargoDiscoveryChance(
-      dangerZone,
-      currentSystem,
-      discoveryMultiplier
-    ),
     securityLevel: securityMultiplier(dangerZone, currentSystem),
     dangerZone,
   };

@@ -4,8 +4,6 @@ import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { hiddenCargoDiscoveryChance } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
-import { calculateInspectionAnalysis } from '@features/danger/inspectionUtils.js';
-
 import { createTestGame } from '../test-utils.js';
 
 function computeInspectionRng(daysElapsed, currentSystem) {
@@ -46,13 +44,10 @@ describe('Sticky Cargo Seal', () => {
   });
 
   it('the inspection panel shows the lowered discovery chance', () => {
+    const game = createTestGame();
     const seal = SHIP_CONFIG.QUIRKS.sticky_seal.effects.hiddenCargoDiscovery;
-    const shown = calculateInspectionAnalysis(
-      [],
-      0,
-      'safe',
-      seal
-    ).hiddenCargoDiscoveryChance;
+    game.state.ship.quirks = ['sticky_seal'];
+    const shown = game.getHiddenCargoDiscoveryChance(0);
     expect(shown).toBeCloseTo(hiddenCargoDiscoveryChance('safe', 0, 1) * seal);
   });
 

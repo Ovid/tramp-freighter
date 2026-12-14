@@ -4,7 +4,6 @@ import {
   COMMODITY_TYPES,
   MISSION_CARGO_TYPES,
 } from '../../src/game/constants.js';
-import { calculateInspectionAnalysis } from '../../src/features/danger/inspectionUtils.js';
 import {
   isRestrictedGood,
   isRestrictedStack,
@@ -92,15 +91,11 @@ describe('inspection rules: panels agree with the game', () => {
   it('quotes the hidden-cargo discovery chance an inspection rolls against', () => {
     game.state.ship.hiddenCargo = [{ good: 'grain', qty: 1, buyPrice: 1 }];
     game.state.ship.cargo = [];
+    // The seal changes the chance, so a panel that ignored the ship would differ
+    game.state.ship.quirks = ['sticky_seal'];
     for (const { id } of STAR_DATA) {
       game.state.player.currentSystem = id;
-      const zone = game.getDangerZone(id);
-      const { hiddenCargoDiscoveryChance } = calculateInspectionAnalysis(
-        [],
-        id,
-        zone,
-        1
-      );
+      const hiddenCargoDiscoveryChance = game.getHiddenCargoDiscoveryChance(id);
 
       const justUnder =
         game.inspectionManager.resolveInspectionCooperate(

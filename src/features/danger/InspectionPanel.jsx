@@ -8,7 +8,6 @@ import {
   bribeFailureCredits,
   isRestrictedStack,
 } from '@game/utils/danger-utils.js';
-import { getShipEffect } from '@game/utils/ship-effects.js';
 import {
   formatCargoDisplayName,
   formatCredits,
@@ -77,24 +76,17 @@ export function InspectionPanel({ inspection, onChoice }) {
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone from the single source of truth
   const dangerZone = game.getDangerZone(currentSystem);
   const bribeCheck = game.validateInspectionChoice('bribe');
+  const hiddenCargoChance = game.getHiddenCargoDiscoveryChance(currentSystem);
 
   // Calculate inspection analysis and restricted goods
   const inspectionAnalysis = useMemo(
-    () =>
-      calculateInspectionAnalysis(
-        cargo,
-        currentSystem,
-        dangerZone,
-        getShipEffect('hiddenCargoDiscovery', quirks, upgrades)
-      ),
-    [cargo, currentSystem, dangerZone, quirks, upgrades]
+    () => calculateInspectionAnalysis(cargo, currentSystem, dangerZone),
+    [cargo, currentSystem, dangerZone]
   );
 
   // Standing stops at ±100, so each line shows the change that would happen
@@ -253,7 +245,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                 <div className={styles.discoveryRisk}>
                   <span className={styles.riskLabel}>Discovery Risk:</span>
                   <span className={styles.riskValue}>
-                    {toPercent(inspectionAnalysis.hiddenCargoDiscoveryChance)}%
+                    {toPercent(hiddenCargoChance)}%
                   </span>
                 </div>
               </div>
@@ -333,8 +325,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                       Hidden Cargo Discovery:
                     </span>
                     <span className={styles.riskValue}>
-                      {toPercent(inspectionAnalysis.hiddenCargoDiscoveryChance)}
-                      % chance
+                      {toPercent(hiddenCargoChance)}% chance
                     </span>
                   </div>
                 )}

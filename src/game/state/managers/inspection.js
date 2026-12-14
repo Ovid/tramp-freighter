@@ -10,11 +10,14 @@ import { getShipEffect } from '@game/utils/ship-effects.js';
 import { BaseManager } from './base-manager.js';
 
 /**
- * Events that change what validateInspectionChoice reads: credits. A new
- * read there needs its event here, or the bribe button goes stale.
+ * Events that change what validateInspectionChoice and
+ * getHiddenCargoDiscoveryChance read: credits, quirks and upgrades. A new
+ * read there needs its event here, or the shown choice goes stale.
  */
 export const INSPECTION_CHOICE_EVENTS = Object.freeze([
   EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.QUIRKS_CHANGED,
+  EVENT_NAMES.UPGRADES_CHANGED,
 ]);
 
 const INSPECTION_CHOICES = Object.freeze(['cooperate', 'bribe', 'flee']);
@@ -49,6 +52,26 @@ export class InspectionManager extends BaseManager {
       return { valid: false, reason: 'Not enough credits for the bribe' };
     }
     return { valid: true, reason: null };
+  }
+
+  /**
+   * Returns the chance an inspection at `systemId` finds hidden cargo on
+   * this ship. The panel quotes it and the inspection rolls against it, so
+   * the odds shown are the odds played.
+   *
+   * @param {number} systemId
+   * @returns {number}
+   */
+  getHiddenCargoDiscoveryChance(systemId) {
+    return hiddenCargoDiscoveryChance(
+      this.capabilities.getDangerZone(systemId),
+      systemId,
+      getShipEffect(
+        'hiddenCargoDiscovery',
+        this.capabilities.getShipQuirks(),
+        this.capabilities.getShipUpgrades()
+      )
+    );
   }
 
   /**
@@ -136,15 +159,7 @@ export class InspectionManager extends BaseManager {
     const hiddenCargo = this.capabilities.getShipHiddenCargo();
     const hasHiddenCargo = hiddenCargo && hiddenCargo.length > 0;
     if (hasHiddenCargo) {
-      const discoveryChance = hiddenCargoDiscoveryChance(
-        zone,
-        currentSystem,
-        getShipEffect(
-          'hiddenCargoDiscovery',
-          this.capabilities.getShipQuirks(),
-          this.capabilities.getShipUpgrades()
-        )
-      );
+      const discoveryChance = this.getHiddenCargoDiscoveryChance(currentSystem);
 
       if (rng < discoveryChance) {
         totalFine += INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE;

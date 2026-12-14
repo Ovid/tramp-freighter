@@ -2055,6 +2055,11 @@ export class GameCoordinator {
     return this.negotiationManager.getNegotiationOdds();
   }
 
+  /** @type {InspectionManager['getHiddenCargoDiscoveryChance']} */
+  getHiddenCargoDiscoveryChance(systemId) {
+    return this.inspectionManager.getHiddenCargoDiscoveryChance(systemId);
+  }
+
   /** @type {InspectionManager['validateInspectionChoice']} */
   validateInspectionChoice(choice) {
     return this.inspectionManager.validateInspectionChoice(choice);

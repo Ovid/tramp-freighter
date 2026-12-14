@@ -116,8 +116,7 @@ describe('calculateInspectionAnalysis', () => {
     const analysis = calculateInspectionAnalysis(
       cargo,
       5, // non-core system
-      'contested',
-      1
+      'contested'
     );
 
     expect(analysis.restrictedItems).toContain('unmarked_crates');
@@ -128,7 +127,7 @@ describe('calculateInspectionAnalysis', () => {
       { good: 'registered_freight', qty: 5, missionId: 'mission_002' },
     ];
 
-    const analysis = calculateInspectionAnalysis(cargo, 5, 'contested', 1);
+    const analysis = calculateInspectionAnalysis(cargo, 5, 'contested');
 
     expect(analysis.restrictedItems).not.toContain('registered_freight');
   });
@@ -140,7 +139,7 @@ describe('calculateInspectionAnalysis', () => {
       { good: 'food', qty: 10 }, // legal
     ];
 
-    const analysis = calculateInspectionAnalysis(cargo, 0, 'safe', 1);
+    const analysis = calculateInspectionAnalysis(cargo, 0, 'safe');
 
     expect(analysis.restrictedItems).toContain('electronics');
     expect(analysis.restrictedItems).toContain('prohibited_tech');
