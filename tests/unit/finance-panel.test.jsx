@@ -221,6 +221,22 @@ describe('FinancePanel', () => {
     ]);
   });
 
+  it('drops a tier that Pay All, capped by credits, already pays', () => {
+    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ debt: 100000 }));
+    setDefaultHookValues({ debt: 100000, credits: 5000 });
+
+    render(<FinancePanel onClose={vi.fn()} />);
+
+    const labels = screen
+      .getAllByRole('button', { name: /^Pay / })
+      .map((btn) => btn.textContent);
+    expect(labels).toEqual([
+      `Pay ${formatCredits(1000)}`,
+      `Pay ${formatCredits(10000)}`,
+      `Pay All (${formatCredits(5000)})`,
+    ]);
+  });
+
   it('clicking a payment button calls makeDebtPayment and shows success message', () => {
     mockMakeDebtPayment.mockReturnValue({ success: true, amount: 5000 });
 

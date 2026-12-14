@@ -179,8 +179,9 @@ export function FinancePanel({ onClose }) {
             )}
             <div className={styles.financeButtons}>
               {COLE_DEBT_CONFIG.PAYMENT_TIERS.filter(
-                // A tier at or above the debt would repeat Pay All
-                (amount) => amount < debtInfo.debt
+                // A tier at or above the debt, or equal to what credits let
+                // Pay All cover, would repeat Pay All
+                (amount) => amount < debtInfo.debt && amount !== payAllAmount
               ).map((amount) => {
                 const fee = getDebtPaymentFee(amount);
                 return (
