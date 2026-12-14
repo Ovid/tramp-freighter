@@ -268,11 +268,13 @@ export class QuestManager extends BaseManager {
    * The advanceQuest gate: the current stage's rewards are claimed, which
    * needs its objectives met, and the next stage's requirements are met.
    * At stage 0 there is nothing to claim, and hasClaimedStageRewards is true.
+   * A completedDay, which only old saves carry, closes the quest.
    *
    * @param {string} questId
    */
   canAdvanceQuest(questId) {
     return (
+      this.capabilities.getOwnState()[questId]?.completedDay == null &&
       this.hasClaimedStageRewards(questId) &&
       this.canStartStage(questId, this.getQuestStage(questId) + 1)
     );
