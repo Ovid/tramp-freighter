@@ -138,3 +138,10 @@ Backlog: [headings added or updated in docs/backlog.md, or "none"]
 ```
 
 If everything passed and fixes were applied, confirm that `make all` (or equivalent) is green before declaring success.
+
+## 9. Stop the Dev Server
+
+Once the report is written (and `make all` has run, if needed), stop the dev
+server you started in step 2: stop its background task by id, then confirm
+that nothing is listening on port 5173 (`lsof -ti tcp:5173` prints nothing).
+Say in the report that the server is stopped.
