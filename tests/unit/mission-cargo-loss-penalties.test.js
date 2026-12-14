@@ -321,3 +321,44 @@ describe('job cargo must be aboard in full', () => {
     expect(gsm.state.ship.cargo).toEqual([]);
   });
 });
+
+describe('MissionManager.failMissionsDueToCargoLoss – save and notice', () => {
+  let gsm;
+
+  beforeEach(() => {
+    gsm = createTestGame();
+    gsm.state.missions.active = [
+      {
+        id: 'cargo_run_1',
+        type: 'delivery',
+        title: 'Cargo Run: Tau Ceti',
+        destination: { systemId: 5, name: 'Tau Ceti' },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
+        penalties: { failure: {} },
+      },
+    ];
+    gsm.state.ship.cargo = [];
+    gsm.state.ship.hiddenCargo = [];
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('marks the save dirty', () => {
+    const markDirty = vi.spyOn(gsm, 'markDirty');
+    gsm.failMissionsDueToCargoLoss();
+    expect(markDirty).toHaveBeenCalled();
+  });
+
+  it('queues a station notice that says the cargo was lost', () => {
+    gsm.failMissionsDueToCargoLoss();
+    expect(gsm.state.missions.pendingFailureNotices).toEqual([
+      expect.objectContaining({
+        id: 'cargo_run_1',
+        title: 'Cargo Run: Tau Ceti',
+        cargoLost: true,
+      }),
+    ]);
+  });
+});

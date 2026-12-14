@@ -63,3 +63,26 @@ describe('Job Failed notice and the board ban', () => {
     }
   );
 });
+
+describe('Job Failed notice for lost cargo', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('says the cargo was lost instead of blaming the deadline', () => {
+    const game = createRealGame();
+    game.state.missions.pendingFailureNotices.push({
+      id: 'lost_001',
+      title: 'Cargo Run: parts to Sirius',
+      destination: 'Sirius',
+      bannedFrom: 1,
+      cargoLost: true,
+    });
+    render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(screen.getByText(/its cargo was lost\./)).toBeInTheDocument();
+    expect(screen.queryByText(/in time|deadline/)).toBeNull();
+  });
+});

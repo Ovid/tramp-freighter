@@ -6,23 +6,6 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
-## Cargo-loss mission failures are silent and not saved
-
-`failMissionsDueToCargoLoss` in `src/game/state/managers/mission.js` never
-calls `markDirty()` and never adds an entry to `missions.pendingFailureNotices`.
-`checkMissionDeadlines` does both. A mission failed by an encounter is not
-saved until something else marks the state dirty, and the player gets no
-failure notice when they next dock.
-
-Possible fix: queue a notice and call `markDirty()`, the same way
-`checkMissionDeadlines` does.
-
-Update 2026-11-30: the encounter Outcome panel now lists "Job failed: <title>
-(its cargo is gone)" (commit 31b7f496). The missing `markDirty()` and the
-missing station notice are still open.
-
-Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
-
 ## Job Complete dialog ignores a failed claim
 
 `handleComplete` in `src/features/missions/MissionCompleteNotifier.jsx` calls

@@ -624,10 +624,18 @@ export class MissionManager extends BaseManager {
     if (toFail.length === 0) return [];
 
     for (const mission of toFail) {
-      this.failMission(mission, 'mission_cargo_confiscated');
+      const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
+      missions.pendingFailureNotices.push({
+        id: mission.id,
+        title: mission.title,
+        destination: mission.destination ? mission.destination.name : null,
+        bannedFrom,
+        cargoLost: true,
+      });
     }
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
+    this.capabilities.markDirty();
     return toFail.map((mission) => mission.title);
   }
 

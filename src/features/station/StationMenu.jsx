@@ -168,9 +168,11 @@ export function StationMenu({ onOpenPanel, onUndock }) {
           />
           <p>
             {currentNotice?.title}
-            {currentNotice?.destination
-              ? ` — delivery to ${currentNotice.destination} was not completed in time.`
-              : ' — the deadline has passed.'}
+            {currentNotice?.cargoLost
+              ? ' — its cargo was lost.'
+              : currentNotice?.destination
+                ? ` — delivery to ${currentNotice.destination} was not completed in time.`
+                : ' — the deadline has passed.'}
           </p>
         </div>
         {/* Older saves' notices carry no fee; a ₡0 fee isn't worth a line */}
