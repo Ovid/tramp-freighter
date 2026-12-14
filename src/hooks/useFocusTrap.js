@@ -51,10 +51,9 @@ export function useFocusTrap(ref, active = true) {
       const focusable = /** @type {NodeListOf<HTMLElement>} */ (
         ref.current.querySelectorAll(FOCUSABLE_SELECTOR)
       );
-      if (focusable.length === 0) return;
-
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
       // Null only in a document with no body, never while a dialog is open
       const focused = /** @type {Element} */ (document.activeElement);
       const inside = ref.current.contains(focused);
