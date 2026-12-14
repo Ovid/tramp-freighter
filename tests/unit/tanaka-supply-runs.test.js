@@ -275,6 +275,52 @@ describe('QuestManager.contributeSupply', () => {
     expect(result.goodDonated).toBe('medicine');
   });
 
+  it('donates only the player-owned stack, never mission cargo of the same good', () => {
+    manager.state.ship.cargo = [
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 30,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+      },
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 0,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+        missionId: 'cargo_run_1',
+      },
+    ];
+    const result = manager.contributeSupply();
+    expect(result.success).toBe(true);
+    expect(manager.state.ship.cargo).toEqual([
+      expect.objectContaining({ missionId: 'cargo_run_1', qty: 5 }),
+    ]);
+  });
+
+  it('is not eligible when the only qualifying goods are mission cargo', () => {
+    manager.state.ship.cargo = [
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 0,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+        missionId: 'cargo_run_1',
+      },
+    ];
+    const repBefore = manager.getNPCState('tanaka_barnards').rep;
+    expect(manager.canContributeSupply()).toBe(false);
+    expect(manager.contributeSupply().success).toBe(false);
+    expect(manager.getNPCState('tanaka_barnards').rep).toBe(repBefore);
+    expect(manager.state.ship.cargo[0].qty).toBe(5);
+  });
+
   it('fails when not eligible', () => {
     manager.state.ship.cargo = []; // No cargo
     const result = manager.contributeSupply();

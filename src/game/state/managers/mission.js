@@ -147,11 +147,12 @@ export class MissionManager extends BaseManager {
         ? null
         : 'Job cargo is no longer in your hold.';
     }
-    // Legacy: old-style cargo runs (backwards compat for existing saves)
+    // Legacy: old-style cargo runs (backwards compat for existing saves).
+    // Another job's tagged cargo can't fill this one.
     if (mission.requirements.cargo) {
       const totalCargo = this.capabilities
         .getShipCargo()
-        .filter((c) => c.good === mission.requirements.cargo)
+        .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
         .reduce((sum, c) => sum + c.qty, 0);
       if (totalCargo < (mission.requirements.quantity ?? 0)) {
         return `Not enough ${mission.requirements.cargo} in cargo.`;

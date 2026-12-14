@@ -743,7 +743,11 @@ export class ShipManager extends BaseManager {
    */
   removeCargoForMission(goodType, quantity) {
     const ship = this.capabilities.getOwnState();
-    const relevantStacks = ship.cargo.filter((c) => c.good === goodType);
+    // A stack tagged with a missionId belongs to that job; taking from it
+    // fails the job for lost cargo.
+    const isOwnStack = (/** @type {CargoStack} */ c) =>
+      c.good === goodType && !c.missionId;
+    const relevantStacks = ship.cargo.filter(isOwnStack);
     const totalAvailable = relevantStacks.reduce((sum, c) => sum + c.qty, 0);
 
     if (totalAvailable < quantity) {
@@ -753,7 +757,7 @@ export class ShipManager extends BaseManager {
     const cargo = ship.cargo.map((s) => ({ ...s }));
     let remaining = quantity;
     for (let i = cargo.length - 1; i >= 0 && remaining > 0; i--) {
-      if (cargo[i].good === goodType) {
+      if (isOwnStack(cargo[i])) {
         const removeFromStack = Math.min(cargo[i].qty, remaining);
         cargo[i].qty -= removeFromStack;
         remaining -= removeFromStack;

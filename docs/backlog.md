@@ -6,21 +6,6 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
-## Tanaka supply donation can take mission cargo
-
-`contributeSupply` in `src/game/state/managers/quest-manager.js` counts and
-removes goods by `good` alone, through `removeCargoForMission`
-(`src/game/state/managers/ship.js`), which ignores `missionId`. If an active
-cargo-run mission is carrying `electronics` or `medicine` (the
-`TANAKA_SUPPLY_CONFIG.GOODS`), donating can use up the mission cargo, and the
-mission then fails for lost cargo. The legacy branch of `completeMission` uses
-the same removal.
-
-Possible fix: skip stacks with a `missionId` when counting and removing in
-`canContributeSupply`, `contributeSupply` and `removeCargoForMission`.
-
-Found during pushback on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
-
 ## Cargo-loss mission failures are silent and not saved
 
 `failMissionsDueToCargoLoss` in `src/game/state/managers/mission.js` never
