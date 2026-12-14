@@ -429,7 +429,12 @@ export class DebtManager extends BaseManager {
     const debt = this.getDebt();
     const daysElapsed = this.capabilities.getDaysElapsed();
 
-    if (debt === 0) return null;
+    // With no debt the due day would go stale, and debt taken back on later
+    // (a borrow, a fine's unpaid rest) would face a check-in within days
+    if (debt === 0) {
+      finance.nextCheckpoint = daysElapsed + this.getCheckpointInterval();
+      return null;
+    }
     if (daysElapsed < finance.nextCheckpoint) return null;
 
     // Before the missed-payment check, so its heat counts toward this tier

@@ -565,6 +565,21 @@ describe('Cole Debt System', () => {
         expect(gsm.state.player.finance.nextCheckpoint).toBe(150);
       });
 
+      it('gives a full interval after debt returns from zero', () => {
+        gsm.state.player.debt = 0;
+        gsm.state.player.finance.nextCheckpoint = 30;
+        gsm.state.player.finance.heat = 10; // low tier
+        gsm.state.player.daysElapsed = 85;
+
+        expect(debtManager.checkCheckpoint()).toBeNull();
+        // A fine's unpaid rest lands as debt without touching the schedule
+        debtManager.updateDebt(500);
+        gsm.state.player.daysElapsed = 90;
+
+        expect(debtManager.checkCheckpoint()).toBeNull();
+        expect(gsm.state.player.finance.nextCheckpoint).toBe(115);
+      });
+
       it('reduces Cole rep by 3 when no payments made at checkpoint', () => {
         gsm.state.player.debt = 10000;
         gsm.state.player.finance.nextCheckpoint = 30;
