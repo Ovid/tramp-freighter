@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
@@ -30,6 +31,7 @@ function getSatisfactionLabel(satisfaction) {
 export function MissionCompleteNotifier() {
   const { completeMission, getCompletableMissions, calculateTradeWithholding } =
     useGameAction();
+  const notificationCtx = useNotificationContext();
   // Re-render trigger only — getCompletableMissions() returns the derived view
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const [completable, setCompletable] = useState(
@@ -62,7 +64,11 @@ export function MissionCompleteNotifier() {
   if (!current) return null;
 
   const handleComplete = () => {
-    completeMission(current.id);
+    const result = completeMission(current.id);
+    if (!result.success) {
+      notificationCtx?.showError(result.reason);
+      return;
+    }
     const nextIndex = currentIndex + 1;
     if (nextIndex < completable.length) {
       setCurrentIndex(nextIndex);
@@ -124,6 +130,7 @@ export function MissionCompleteNotifier() {
               <div>
                 <h4>Payment:</h4>
                 <div>{formatCredits(gross)}</div>
+                {current.onTime && <div>Includes on-time bonus</div>}
                 {withheld > 0 && (
                   <>
                     <div>

@@ -147,4 +147,33 @@ describe('ActiveMissions abandon button', () => {
       )
     ).toBeInTheDocument();
   });
+
+  it('names the standing the job costs', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'hud-abandon' });
+    const today = game.state.player.daysElapsed;
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'passenger',
+        title: 'Passage to Wolf 359',
+        giverSystem: 0,
+        rewards: {},
+        penalties: { failure: { faction: { civilians: -3 } } },
+        deadlineDay: today + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }));
+
+    expect(
+      screen.getByText(
+        'Abandon "Passage to Wolf 359"? Sol won\'t offer you work for 30 days, and your civilians standing drops by 3.'
+      )
+    ).toBeInTheDocument();
+  });
 });

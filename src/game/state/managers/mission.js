@@ -38,7 +38,10 @@ export class MissionManager extends BaseManager {
     if (effectiveCount >= MISSION_CONFIG.MAX_ACTIVE) {
       return {
         valid: false,
-        reason: 'You have the maximum number of active jobs.',
+        reason:
+          missions.active.length < MISSION_CONFIG.MAX_ACTIVE
+            ? "You have the maximum number of active jobs (Yuki Tanaka's research counts as one)."
+            : 'You have the maximum number of active jobs.',
       };
     }
 
@@ -348,14 +351,20 @@ export class MissionManager extends BaseManager {
       multiplier = multipliers.DISSATISFIED;
     else multiplier = multipliers.VERY_DISSATISFIED;
 
-    if (
-      mission.deadlineDay !== undefined &&
-      this.capabilities.getDaysElapsed() <= mission.deadlineDay
-    ) {
-      multiplier += multipliers.ON_TIME_BONUS;
-    }
+    if (this.isOnTime(mission)) multiplier += multipliers.ON_TIME_BONUS;
 
     return Math.round(base * multiplier);
+  }
+
+  /**
+   * @param {Mission} mission
+   * @returns {boolean} Whether delivering now earns the on-time bonus
+   */
+  isOnTime(mission) {
+    return (
+      mission.deadlineDay !== undefined &&
+      this.capabilities.getDaysElapsed() <= mission.deadlineDay
+    );
   }
 
   /**
@@ -562,12 +571,15 @@ export class MissionManager extends BaseManager {
       factionReps
     );
 
-    missions.board = board;
+    // The seed is per day and system, so a board emptied by accepting every
+    // job regenerates the same jobs; don't offer one the player already holds
+    const activeIds = new Set(missions.active.map((m) => m.id));
+    missions.board = board.filter((m) => !activeIds.has(m.id));
     missions.boardLastRefresh = currentDay;
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
 
     this.capabilities.markDirty();
-    return board;
+    return missions.board;
   }
 
   // Smuggled mission cargo in the hidden compartment still counts, and a
@@ -610,6 +622,7 @@ export class MissionManager extends BaseManager {
           mission.type === 'passenger'
             ? this.calculatePassengerPayment(mission)
             : mission.rewards?.credits || 0,
+        onTime: mission.type === 'passenger' && this.isOnTime(mission),
       }));
   }
 

@@ -178,6 +178,22 @@ describe('Endgame Flow Integration', { timeout: 15000 }, () => {
     ).toBe(0);
   });
 
+  // The gear sits over the credits' Skip button
+  it('hides the dev admin gear during the credits', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+
+    await navigateToOrbit();
+    game.startPavonisRun();
+    fireEvent.click(await screen.findByText('Complete Run'));
+    await screen.findByTestId('epilogue');
+
+    expect(document.querySelector('#dev-admin-btn')).toBeNull();
+  });
+
   it('saves the post-credits flag when the credits finish', async () => {
     render(
       <GameProvider game={game}>

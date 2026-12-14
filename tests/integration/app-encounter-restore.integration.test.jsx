@@ -1,9 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
+import { NavigationSystem } from '../../src/game/game-navigation';
 import { SAVE_KEY } from '../../src/game/save-format.js';
 import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
@@ -126,7 +133,11 @@ describe('Continue restores an open encounter', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    game = new GameCoordinator(
+      STAR_DATA,
+      WORMHOLE_DATA,
+      new NavigationSystem(STAR_DATA, WORMHOLE_DATA)
+    );
   });
 
   afterEach(() => {
@@ -196,5 +207,25 @@ describe('Continue restores an open encounter', () => {
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  // A star clicked on the map mid-encounter would open it beside the
+  // encounter panel; the jump it offers is refused anyway
+  it('hides the system panel while an encounter is open', async () => {
+    saveWith(null);
+    await continueGame();
+    await waitFor(() => {
+      expect(screen.getByText('System Info')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('System Info'));
+    expect(screen.getByRole('region', { name: 'Sol' })).toBeInTheDocument();
+
+    act(() => {
+      game.startEncounter(PIRATE);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Pirate Encounter')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('region', { name: 'Sol' })).toBeNull();
   });
 });

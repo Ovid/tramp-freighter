@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import {
@@ -26,6 +26,10 @@ import {
 import styles from './MissionBoardPanel.module.css';
 
 /** @typedef {import('@game/state/game-state').Mission} Mission */
+
+const ON_TIME_BONUS_PERCENT = Math.round(
+  PASSENGER_CONFIG.PAYMENT_MULTIPLIERS.ON_TIME_BONUS * 100
+);
 
 /**
  * The passenger and berth size a passenger job's card shows.
@@ -206,6 +210,9 @@ export function MissionBoardPanel({ onClose }) {
                     </span>
                   )}
                 </div>
+                {passengerJob && (
+                  <div>{`+${ON_TIME_BONUS_PERCENT}% if delivered on time`}</div>
+                )}
                 <div>
                   {/* The fee before any shortfall waiver: the most it can cost */}
                   Miss the deadline or abandon:{' '}

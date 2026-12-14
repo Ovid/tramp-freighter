@@ -27,7 +27,8 @@ import styles from './QuickAccessButtons.module.css';
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const starData = useStarData();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  // The game refuses to dock mid-encounter; say so instead of a dead click
+  // The game refuses to dock or jump mid-encounter; say so instead of a dead
+  // click or a map panel open beside the encounter
   const encounterOpen = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
   const animationLock = useAnimationLock();
   const [isAnimationRunning, setIsAnimationRunning] = useState(false);
@@ -71,8 +72,8 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   }, [currentSystemId, animationLock]);
 
   const handleSystemInfo = () => {
-    // System Info should always be accessible, even during animations
-    // This allows players to view system information at any time
+    // Accessible even during animations, but not over an encounter
+    if (encounterOpen) return;
     if (onSystemInfo) {
       onSystemInfo();
     }
@@ -101,7 +102,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
         <button
           className={styles.quickAccessBtn}
           onClick={handleSystemInfo}
-          disabled={false}
+          disabled={encounterOpen}
         >
           System Info
         </button>

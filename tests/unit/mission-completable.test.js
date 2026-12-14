@@ -78,6 +78,22 @@ describe('Completable Mission Detection', () => {
     expect(completable).toHaveLength(1);
   });
 
+  // The pay includes a bonus the board's fare leaves out; the dialog says so
+  it('marks a passenger delivered before the deadline as on time', () => {
+    manager.acceptMission({
+      id: 'passenger_on_time',
+      type: 'passenger',
+      requirements: { destination: 0, deadline: 10 },
+      passenger: { type: 'business', satisfaction: 50 },
+      rewards: { credits: 800 },
+      penalties: { failure: {} },
+    });
+    expect(manager.getCompletableMissions()[0].onTime).toBe(true);
+
+    manager.state.player.daysElapsed += 11;
+    expect(manager.getCompletableMissions()[0].onTime).toBe(false);
+  });
+
   // The notifier offers what getCompletableMissions lists and then calls
   // completeMission, so the two must never disagree.
   it('refuses a mission type it has no completion rule for, in both paths', () => {

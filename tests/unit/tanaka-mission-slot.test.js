@@ -63,6 +63,27 @@ describe('Tanaka quest mission slot', () => {
     expect(game.validateAcceptMission(mission).valid).toBe(false);
   });
 
+  // The board lists only jobs, so a full count needs the quest named
+  it('says the quest takes a slot when it is what fills the last one', () => {
+    const state = game.state;
+    state.missions.active = Array.from(
+      { length: MISSION_CONFIG.MAX_ACTIVE - 1 },
+      (_, i) => ({ id: `regular_${i}` })
+    );
+    state.quests.tanaka = {
+      stage: 1,
+      data: { _rewardsClaimedStage: 0 },
+      startedDay: 0,
+      completedDay: null,
+    };
+    const { reason } = game.validateAcceptMission({
+      id: 'board_mission',
+      type: 'delivery',
+      requirements: { deadline: 10, destination: 5 },
+    });
+    expect(reason).toMatch(/Tanaka/);
+  });
+
   it('should reject mission acceptance when Tanaka + regular missions fill all slots', () => {
     const state = game.state;
     state.quests.tanaka = {

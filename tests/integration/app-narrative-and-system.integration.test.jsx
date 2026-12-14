@@ -266,6 +266,53 @@ describe('Narrative Events and System Panel Integration', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('shows every narrative that queues behind an open one, in order', async () => {
+      game.markEventFired = vi.fn();
+      game.setEventCooldown = vi.fn();
+      game.setNarrativeFlag = vi.fn();
+      game.markDirty = vi.fn();
+      const second = {
+        id: 'second_narrative_event',
+        content: {
+          speaker: 'Dock Hand',
+          text: ['Your berth fee is due.'],
+          choices: [{ text: 'Pay up.' }],
+        },
+      };
+      const third = {
+        id: 'third_narrative_event',
+        content: {
+          speaker: 'Mechanic',
+          text: ['Your hull is scratched.'],
+          choices: [{ text: 'Noted.' }],
+        },
+      };
+
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+
+      await navigateToOrbit();
+
+      act(() => {
+        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, mockNarrativeEvent);
+      });
+      act(() => {
+        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, second);
+      });
+      act(() => {
+        game.emit(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, third);
+      });
+
+      fireEvent.click(await screen.findByText('Understood, Commander.'));
+      fireEvent.click(await screen.findByText('Pay up.'));
+      expect(
+        await screen.findByText('Your hull is scratched.')
+      ).toBeInTheDocument();
+    });
+
     it('should not change viewMode when narrative event is shown (overlay behavior)', async () => {
       render(
         <GameProvider game={game}>

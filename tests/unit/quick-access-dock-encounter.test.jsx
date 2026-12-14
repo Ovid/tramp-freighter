@@ -40,4 +40,31 @@ describe('Dock button while an encounter opens', () => {
 
     expect(screen.getByText('Dock')).toBeDisabled();
   });
+
+  // The jump is refused mid-encounter, so the map panel would only sit
+  // beside the encounter panel
+  it('disables System Info too', () => {
+    const game = createRealGame({ navigation: true });
+    game.setAnimationSystem({
+      inputLockManager: { isInputLocked: () => false },
+    });
+    render(<QuickAccessButtons onDock={() => {}} onSystemInfo={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    expect(screen.getByText('System Info')).not.toBeDisabled();
+
+    act(() => {
+      game.startEncounter({
+        type: 'inspection',
+        encounter: {
+          id: 'i1',
+          type: 'inspection',
+          systemId: SOL_SYSTEM_ID,
+          severity: 'routine',
+        },
+      });
+    });
+
+    expect(screen.getByText('System Info')).toBeDisabled();
+  });
 });

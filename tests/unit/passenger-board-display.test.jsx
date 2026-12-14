@@ -77,6 +77,19 @@ describe('MissionBoardPanel passenger rendering', () => {
     ).toBe('/portraits/narrative/passenger_scientist.webp');
   });
 
+  // Delivery pays more than the quoted fare when on time; say so up front
+  it('notes the on-time bonus on a passenger card', () => {
+    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    render(<MissionBoardPanel onClose={vi.fn()} />);
+    expect(screen.getByText('+10% if delivered on time')).toBeInTheDocument();
+  });
+
+  it('should not note an on-time bonus on a cargo card', () => {
+    useGameEvent.mockReturnValue({ board: [cargoMission] });
+    render(<MissionBoardPanel onClose={vi.fn()} />);
+    expect(screen.queryByText(/on time/)).not.toBeInTheDocument();
+  });
+
   it('should render passenger dialogue in quotes', () => {
     useGameEvent.mockReturnValue({ board: [passengerMission] });
     render(<MissionBoardPanel onClose={vi.fn()} />);

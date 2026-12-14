@@ -2,9 +2,11 @@ import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG } from '@game/constants.js';
+import { ALL_NPCS } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
+import { isFaction } from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
@@ -78,8 +80,25 @@ export function ActiveMissions() {
         `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
       );
     }
+    // The same penalties failMission applies, skipping the names it skips
+    const failure = missionToAbandon.penalties?.failure ?? {};
+    /** @param {string} what @param {number} amount */
+    const change = (what, amount) =>
+      `${what} ${amount < 0 ? 'drops' : 'rises'} by ${Math.abs(amount)}`;
+    for (const [faction, amount] of Object.entries(failure.faction ?? {})) {
+      if (isFaction(faction))
+        terms.push(change(`your ${faction} standing`, amount));
+    }
+    for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
+      const npc = ALL_NPCS.find((n) => n.id === npcId);
+      if (npc) terms.push(change(`${npc.name}'s opinion of you`, amount));
+    }
+    if (failure.karma) terms.push(change('your karma', failure.karma));
     const question = `Abandon "${missionToAbandon.title}"?`;
-    return terms.length ? `${question} ${terms.join(', and ')}.` : question;
+    if (!terms.length) return question;
+    const last = terms.pop();
+    const list = terms.length ? `${terms.join(', ')}, and ${last}` : last;
+    return `${question} ${list}.`;
   })();
 
   return (
