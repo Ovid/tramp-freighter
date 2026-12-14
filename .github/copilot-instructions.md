@@ -336,9 +336,9 @@ GameCoordinator is the **single source of truth** with this state structure:
 - **DistressManager**: Civilian distress call encounters (respond, ignore, loot)
 - **MechanicalFailureManager**: Ship system failure checks and repair options
 
-**Save pattern:** Managers call `this.gameStateManager.markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces saves with a 500ms trailing timer.
+**Save pattern:** Managers call `this.capabilities.markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces saves with a 500ms trailing timer.
 
-**Encounter RNG:** Combat/encounter paths use `SeededRandom` with deterministic seeds (`gameDay_systemId_encounterType`). Do not use `Math.random()` in gameplay paths.
+**Encounter RNG:** Combat/encounter paths use `SeededRandom` with seeds from `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`, so each game rolls its own encounters. Do not use `Math.random()` in gameplay paths.
 
 ### Event Types
 
