@@ -504,6 +504,7 @@ export class GameCoordinator {
     this.missionManager = new MissionManager({
       getOwnState: () => this.requireState().missions,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,
@@ -546,6 +547,7 @@ export class GameCoordinator {
     this.questManager = new QuestManager({
       getOwnState: () => this.requireState().quests,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,

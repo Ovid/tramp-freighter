@@ -14,6 +14,7 @@ import {
   buildEncounterSeed,
   pickRandomFrom,
   SeededRandom,
+  withGameSeed,
 } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
@@ -414,11 +415,15 @@ export class NPCManager extends BaseManager {
     const npcData = this.validateAndGetNPCData(npcId);
     const npcState = this.ensureNPCState(npcId);
 
-    // Select random tip from NPC's tips array using deterministic RNG
-    // Use game day + npcId as seed for consistent but varied tip selection
+    // Seeded by game, NPC and day, so the same day's tip doesn't change on
+    // reload but differs between games
     const daysElapsed = this.capabilities.getDaysElapsed();
-    const tipSeed = `tip-${npcId}-${daysElapsed}`;
-    const rng = new SeededRandom(tipSeed);
+    const rng = new SeededRandom(
+      withGameSeed(
+        this.capabilities.getGameSeed(),
+        `tip-${npcId}-${daysElapsed}`
+      )
+    );
     const selectedTip = rng.pickRandom(npcData.tips);
 
     // Update lastTipDay to current game day

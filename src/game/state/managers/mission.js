@@ -5,7 +5,7 @@ import { generateMissionBoard } from '@game/mission-generator.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { assertFaction, isFaction } from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -568,7 +568,10 @@ export class MissionManager extends BaseManager {
       this.capabilities.getDangerZone(systemId);
 
     const rng = new SeededRandom(
-      `mission-board-${currentDay}-${currentSystem}`
+      withGameSeed(
+        this.capabilities.getGameSeed(),
+        `mission-board-${currentDay}-${currentSystem}`
+      )
     );
     const factionReps = {
       traders: this.capabilities.getFactionRep('traders'),

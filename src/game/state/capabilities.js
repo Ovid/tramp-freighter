@@ -176,6 +176,7 @@
  *   Returns: state.quests
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -427,6 +428,7 @@
  *   Returns: state.missions
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
