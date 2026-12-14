@@ -1741,6 +1741,11 @@ export class GameCoordinator {
     return this.refuelManager.validateRefuel(amount);
   }
 
+  /** @type {RefuelManager['getMaxRefuel']} */
+  getMaxRefuel() {
+    return this.refuelManager.getMaxRefuel();
+  }
+
   /** @type {RefuelManager['refuel']} */
   refuel(amount) {
     return this.refuelManager.refuel(amount);

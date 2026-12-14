@@ -1,7 +1,23 @@
+import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
+import { calculateMaxRefuel } from '@game/utils/refuel-limits.js';
 
 import { BaseManager } from './base-manager.js';
+import { NPC_DISPLAY_EVENTS } from './npc.js';
+
+/**
+ * Events that change what validateRefuel and getMaxRefuel read: fuel, tank
+ * size, credits, location (the price) and NPC records (the discount). A new
+ * read there needs its event here, or the refuel panel goes stale.
+ */
+export const REFUEL_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.FUEL_CHANGED,
+  EVENT_NAMES.FUEL_CAPACITY_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+  // Location (the price) comes with the NPC events
+  ...NPC_DISPLAY_EVENTS,
+]);
 
 /**
  * RefuelManager - Manages ship refueling operations
@@ -31,6 +47,36 @@ export class RefuelManager extends BaseManager {
   }
 
   /**
+   * The local price per unit, before and after the best NPC discount. Both
+   * validateRefuel and getMaxRefuel price from here, so they can't disagree.
+   *
+   * @returns {{basePrice: number, pricePerUnit: number}}
+   */
+  prices() {
+    const { discount } = this.capabilities.getBestServiceDiscount('refuel');
+    const basePrice = this.getFuelPrice(this.capabilities.getCurrentSystem());
+    return {
+      basePrice,
+      pricePerUnit: discount > 0 ? basePrice * (1 - discount) : basePrice,
+    };
+  }
+
+  /**
+   * The most fuel the player can take here now: whole units that fit the
+   * tank and that the credits cover at the discounted price.
+   *
+   * @returns {number}
+   */
+  getMaxRefuel() {
+    return calculateMaxRefuel(
+      this.capabilities.getShipFuel(),
+      this.capabilities.getCredits(),
+      this.prices().pricePerUnit,
+      this.capabilities.getFuelCapacity()
+    );
+  }
+
+  /**
    * Validate refuel transaction
    *
    * Checks:
@@ -46,11 +92,9 @@ export class RefuelManager extends BaseManager {
    * @returns {{ valid: boolean, reason: string|null, cost: number, fullCost: number }}
    */
   validateRefuel(amount) {
-    const { discount } = this.capabilities.getBestServiceDiscount('refuel');
     const currentFuel = this.capabilities.getShipFuel();
     const credits = this.capabilities.getCredits();
-    const basePrice = this.getFuelPrice(this.capabilities.getCurrentSystem());
-    const pricePerUnit = discount > 0 ? basePrice * (1 - discount) : basePrice;
+    const { basePrice, pricePerUnit } = this.prices();
     const fullCost = ceilCredits(amount * basePrice);
     const totalCost = ceilCredits(amount * pricePerUnit);
     const maxFuel = this.capabilities.getFuelCapacity();

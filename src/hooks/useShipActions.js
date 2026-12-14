@@ -30,6 +30,7 @@ import { useGame } from '@context/GameContext.jsx';
  * @property {GameCoordinator['getHiddenCargoCapacity']} getHiddenCargoCapacity
  * @property {GameCoordinator['getHiddenCargoRemaining']} getHiddenCargoRemaining
  * @property {GameCoordinator['validateRefuel']} validateRefuel
+ * @property {GameCoordinator['getMaxRefuel']} getMaxRefuel
  * @property {GameCoordinator['getFuelPrice']} getFuelPrice
  */
 
@@ -73,6 +74,7 @@ export function useShipActions() {
       getHiddenCargoCapacity: () => game.getHiddenCargoCapacity(),
       getHiddenCargoRemaining: () => game.getHiddenCargoRemaining(),
       validateRefuel: (amount) => game.validateRefuel(amount),
+      getMaxRefuel: () => game.getMaxRefuel(),
       getFuelPrice: (systemId) => game.getFuelPrice(systemId),
     }),
     [game]

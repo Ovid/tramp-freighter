@@ -3,7 +3,7 @@ import {
   calculateMaxCapacity,
   calculateMaxRefuel,
   calculateMaxAffordable,
-} from '../../src/features/refuel/refuelUtils.js';
+} from '../../src/game/utils/refuel-limits.js';
 
 describe('Refuel Capacity Calculations', () => {
   describe('calculateMaxCapacity', () => {

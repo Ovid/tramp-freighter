@@ -134,6 +134,33 @@ describe('RefuelManager', () => {
     });
   });
 
+  describe('getMaxRefuel', () => {
+    // The largest amount validateRefuel accepts, so the slider's Max refuels
+    function maxAndNext(fuel, credits, price, discount) {
+      gsm.state.ship.fuel = fuel;
+      gsm.state.player.credits = credits;
+      vi.spyOn(gsm.refuelManager, 'getFuelPrice').mockReturnValue(price);
+      vi.spyOn(gsm, 'getBestServiceDiscount').mockReturnValue({
+        discount,
+        npcName: discount > 0 ? 'Test NPC' : null,
+      });
+      const max = gsm.getMaxRefuel();
+      return [max, gsm.validateRefuel(max), gsm.validateRefuel(max + 1)];
+    }
+
+    it.each([
+      // fuel, credits, price, discount
+      [20, 800, 20, 0.2], // credits limit, discounted
+      [20, 900, 1.1, 0.1], // float price
+      [99.5, 1000, 2, 0], // tank limit, partial unit left
+    ])('fuel %s, credits %s, price %s, discount %s', (...args) => {
+      const [max, atMax, pastMax] = maxAndNext(...args);
+      expect(max).toBeGreaterThanOrEqual(0);
+      if (max > 0) expect(atMax.valid).toBe(true);
+      expect(pastMax.valid).toBe(false);
+    });
+  });
+
   describe('refuel', () => {
     it('deducts credits and increases fuel on successful refuel', () => {
       // Start at Sol (id 0), price = 20 credits/unit

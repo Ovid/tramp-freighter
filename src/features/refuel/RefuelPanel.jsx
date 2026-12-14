@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
+import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useInGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -11,8 +12,6 @@ import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { TRADE_CONFIG } from '@components/ui-config.js';
-
-import { calculateMaxRefuel } from './refuelUtils';
 
 import styles from './RefuelPanel.module.css';
 
@@ -32,28 +31,23 @@ export function RefuelPanel({ onClose }) {
   // Subscribe to game state changes
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
-  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  useGameEvents(REFUEL_DISPLAY_EVENTS);
 
   // Get action methods
-  const { refuel, validateRefuel, getFuelPrice, getBestServiceDiscount } =
-    useGameAction();
+  const {
+    refuel,
+    validateRefuel,
+    getMaxRefuel,
+    getFuelPrice,
+    getBestServiceDiscount,
+  } = useGameAction();
   const fuelPrice = getFuelPrice(currentSystem);
 
+  // Shown only; the game applies the discount when it prices and charges
   const bestDiscount = getBestServiceDiscount('refuel');
 
-  // Derive effective price once, accounting for any NPC discount
-  const effectiveFuelPrice =
-    bestDiscount.discount > 0
-      ? fuelPrice * (1 - bestDiscount.discount)
-      : fuelPrice;
-
-  const maxRefuel = calculateMaxRefuel(
-    fuel,
-    credits,
-    effectiveFuelPrice,
-    fuelCapacity
-  );
+  const maxRefuel = getMaxRefuel();
 
   // Slider amount (UI-only state), starting at the quick-buy amount or the
   // most the player can take, whichever is less
