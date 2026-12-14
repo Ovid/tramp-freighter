@@ -38,22 +38,16 @@ import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import styles from './InspectionPanel.module.css';
 
 /**
- * The jobs whose cargo is among `stacks`, since losing it fails the job,
- * each with the reputation failing it costs
+ * The jobs whose cargo is among `stacks`, since losing it fails the job, in
+ * the order the game fails them
  *
  * @param {import('@game/state/game-state').CargoStack[]} stacks
  * @param {import('@game/state/game-state').Mission[]|undefined} activeJobs
- * @param {Record<string, number>|undefined} factions - Faction standings now
- * @param {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewCole
- * @returns {string[]}
+ * @returns {import('@game/state/game-state').Mission[]}
  */
-function jobsCarriedIn(stacks, activeJobs, factions, previewCole) {
+function jobsCarriedIn(stacks, activeJobs) {
   const ids = new Set(stacks.map((stack) => stack.missionId).filter(Boolean));
-  return failedJobsPreview(
-    (activeJobs ?? []).filter((job) => ids.has(job.id)),
-    factions,
-    previewCole
-  );
+  return (activeJobs ?? []).filter((job) => ids.has(job.id));
 }
 
 /**
@@ -119,20 +113,30 @@ export function InspectionPanel({ inspection, onChoice }) {
   const previewCole =
     (/** @type {number} */ addedDebt) => (/** @type {boolean} */ mandatory) =>
       game.previewColeFavorFailure(mandatory, addedDebt);
-  const jobsLostToConfiscation = jobsCarriedIn(
-    cargo.filter((stack) =>
-      isRestrictedStack(stack, dangerZone, currentSystem)
-    ),
-    missions.active,
+  const restrictedStacks = cargo.filter((stack) =>
+    isRestrictedStack(stack, dangerZone, currentSystem)
+  );
+  const confiscatedJobs = jobsCarriedIn(restrictedStacks, missions.active);
+  const jobsLostToConfiscation = failedJobsPreview(
+    confiscatedJobs,
     factions,
     previewCole(fineDebt.restricted)
   );
-  const jobsLostIfHiddenFound = jobsCarriedIn(
-    hiddenCargo,
-    missions.active,
+  // Found hidden cargo fails both holds' jobs in one pass, so each hidden
+  // job's cost follows the restricted jobs before it. Those are listed
+  // above, so this line names only the rest.
+  const jobsLostIfFound = jobsCarriedIn(
+    [...restrictedStacks, ...hiddenCargo],
+    missions.active
+  );
+  const alreadyListed = jobsLostIfFound.map((job) =>
+    confiscatedJobs.includes(job)
+  );
+  const jobsLostIfHiddenFound = failedJobsPreview(
+    jobsLostIfFound,
     factions,
     previewCole(fineDebt.restricted + fineDebt.hidden)
-  );
+  ).filter((_, i) => !alreadyListed[i]);
 
   // Finding hidden cargo fails the inspection too, so it rules out a
   // guaranteed success just as restricted goods do
