@@ -7,7 +7,7 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -38,12 +38,12 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const ref = useRef(null);
   useClickOutside(ref, onUndock);
 
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // No per-station data exists, so the exterior follows the security zone
   const dangerZone = useDangerZone(currentSystemId);
   const { getNPCsHere, dismissMissionFailureNotice } = useGameAction();
   const starData = useStarData();
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const pendingNotices = missions?.pendingFailureNotices ?? [];
   const currentNotice = pendingNotices[0] ?? null;
   const bannedStation = starData.find(

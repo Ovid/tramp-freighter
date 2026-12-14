@@ -29,11 +29,14 @@ const defaultHookValues = {
 
 let hookValues;
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    return hookValues[eventName] ?? null;
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn((eventName) => {
+      return hookValues[eventName] ?? null;
+    }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 // The panel asks the game whether each choice is allowed
 let choiceCheck;

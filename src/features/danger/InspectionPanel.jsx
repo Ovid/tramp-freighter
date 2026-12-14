@@ -15,7 +15,7 @@ import {
   pluralizeUnit,
   toPercent,
 } from '@game/utils/string-utils.js';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -71,15 +71,15 @@ function jobsCarriedIn(stacks, activeJobs, factions) {
 export function InspectionPanel({ inspection, onChoice }) {
   // Subscribe to relevant game events for inspection context
   const game = useGame();
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
   useGameEvents(INSPECTION_CHOICE_EVENTS);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone from the single source of truth
   const dangerZone = game.getDangerZone(currentSystem);

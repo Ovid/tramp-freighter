@@ -1,7 +1,7 @@
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -35,10 +35,10 @@ export function ShipStatusPanel({ onClose }) {
   const game = useGame();
 
   // Subscribe to game events
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
 
   /**
    * Render a single condition bar

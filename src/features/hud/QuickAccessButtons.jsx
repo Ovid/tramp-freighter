@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { useAnimationLock } from '@hooks/useAnimationLock';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ANIMATION_POLL_INTERVAL } from '@components/ui-config.js';
@@ -26,10 +26,10 @@ import styles from './QuickAccessButtons.module.css';
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const starData = useStarData();
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // The game refuses to dock or jump mid-encounter; say so instead of a dead
   // click or a map panel open beside the encounter
-  const encounterOpen = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
+  const encounterOpen = useInGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
   const animationLock = useAnimationLock();
   const [isAnimationRunning, setIsAnimationRunning] = useState(false);
 

@@ -19,7 +19,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useNPCActions } from '@hooks/useNPCActions';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
@@ -59,13 +59,13 @@ export function TradePanel({ onClose }) {
   const starData = useStarData();
 
   // Subscribe to relevant game events
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   useGameEvents(TRADE_DISPLAY_EVENTS);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
-  const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
   useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const game = useGame();
 
@@ -145,7 +145,7 @@ export function TradePanel({ onClose }) {
   const [hiddenCargoCollapsed, setHiddenCargoCollapsed] = useState(false);
 
   // Whether the player has dismissed the RESTRICTED explanation
-  const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const restrictedExplained = Boolean(preferences?.restrictedExplained);
 
   // The last trade's message: the game's reason for a refusal, or Cole's

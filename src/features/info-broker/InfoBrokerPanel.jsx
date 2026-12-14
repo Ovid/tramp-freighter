@@ -11,7 +11,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -49,8 +49,8 @@ export function InfoBrokerPanel({ onClose }) {
   const starData = useStarData();
   useGameEvents(INFO_BROKER_DISPLAY_EVENTS);
   useGameEvents(NPC_DISPLAY_EVENTS);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const priceKnowledge = useGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const priceKnowledge = useInGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {
     purchaseIntelligence,
     getIntelligenceCost,

@@ -19,7 +19,7 @@ import {
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
@@ -158,13 +158,13 @@ export function CargoManifestPanel({ onClose }) {
   const starData = useStarData();
 
   // Subscribe to game events
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
-  const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const dangerZone = useDangerZone(currentSystemId);
   const [openJettison, setOpenJettison] = useState(
     /** @type {{hidden: boolean, index: number, good: string}|null} */ (null)

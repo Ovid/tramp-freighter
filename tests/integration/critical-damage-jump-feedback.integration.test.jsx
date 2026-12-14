@@ -87,15 +87,18 @@ let mockCurrentSystemId = 0;
 let mockFuel = 100;
 let mockUpgrades = [];
 
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvents: () => {},
-  useGameEvent: (eventName) => {
-    if (eventName === 'locationChanged') return mockCurrentSystemId;
-    if (eventName === 'fuelChanged') return mockFuel;
-    if (eventName === 'upgradesChanged') return mockUpgrades;
-    return null;
-  },
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: (eventName) => {
+      if (eventName === 'locationChanged') return mockCurrentSystemId;
+      if (eventName === 'fuelChanged') return mockFuel;
+      if (eventName === 'upgradesChanged') return mockUpgrades;
+      return null;
+    },
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 let mockValidation = { valid: true, distance: 4.3, fuelCost: 15, jumpTime: 1 };
 

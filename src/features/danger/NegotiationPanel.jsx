@@ -13,7 +13,7 @@ import {
 } from '@game/utils/danger-utils.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
@@ -46,11 +46,11 @@ import styles from './NegotiationPanel.module.css';
  */
 export function NegotiationPanel({ encounter, onChoice }) {
   // Subscribe to relevant game events for negotiation context
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const intelligence = useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const intelligence = useInGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   const {
     selected: selectedOption,

@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
 
-import { useGameEvent } from './useGameEvent.js';
+import { useInGameEvent } from './useGameEvent.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 
@@ -11,7 +11,7 @@ import { useGameEvent } from './useGameEvent.js';
  * Custom hook for dialogue system interactions.
  *
  * This hook implements the Bridge Pattern for dialogue management by:
- * 1. Subscribing to dialogue state changes via useGameEvent
+ * 1. Subscribing to dialogue state changes via useInGameEvent
  * 2. Providing dialogue actions that report failures as results, not throws
  * 3. Ensuring React components never directly call GameCoordinator methods
  *
@@ -36,7 +36,7 @@ import { useGameEvent } from './useGameEvent.js';
  */
 export function useDialogue() {
   const game = useGame();
-  const dialogueState = useGameEvent(EVENT_NAMES.DIALOGUE_CHANGED);
+  const dialogueState = useInGameEvent(EVENT_NAMES.DIALOGUE_CHANGED);
 
   const startDialogue = useCallback(
     /**

@@ -33,9 +33,12 @@ const DEFAULT_EVENTS = {
   shipConditionChanged: { hull: 70, engine: 90, lifeSupport: 15 },
 };
 let mockEvents = DEFAULT_EVENTS;
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: (eventName) => mockEvents[eventName] ?? null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: (eventName) => mockEvents[eventName] ?? null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 describe('MobileHUD', () => {
   beforeEach(() => {

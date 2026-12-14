@@ -2,7 +2,7 @@ import { useGame } from '@context/GameContext.jsx';
 import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -29,11 +29,11 @@ import styles from './MechanicalFailurePanel.module.css';
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   // Subscribe to relevant game events for repair context
-  const { hull, engine, lifeSupport } = useGameEvent(
+  const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
   );
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // The delay lowers passenger satisfaction, and with it their fare
   const passengersAboard = missions?.active.some(
     (job) => job.type === 'passenger'

@@ -10,7 +10,7 @@ import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -39,11 +39,11 @@ import styles from './RepairPanel.module.css';
  */
 export function RepairPanel({ onClose }) {
   const starData = useStarData();
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   useGameEvents(REPAIR_DISPLAY_EVENTS);
   useGameEvents(NPC_DISPLAY_EVENTS);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const {
     repair,
     repairAll,

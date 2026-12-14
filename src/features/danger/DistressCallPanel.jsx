@@ -6,7 +6,7 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { conditionPercent } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -43,12 +43,12 @@ import styles from './DistressCallPanel.module.css';
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
   // Subscribe to relevant game events for moral choice context
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const { lifeSupport } = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const { lifeSupport } = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // Any delay lowers passenger satisfaction, and with it their fare
   const passengerDelayWarning = missions?.active.some(
     (job) => job.type === 'passenger'

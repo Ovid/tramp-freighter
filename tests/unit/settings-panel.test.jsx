@@ -34,9 +34,12 @@ vi.mock('../../src/hooks/useStarData', () => ({
 }));
 
 // Mock useGameEvent
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: () => ({ jumpWarningsEnabled: true }),
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: () => ({ jumpWarningsEnabled: true }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 // Mock MobileContext
 vi.mock('../../src/context/MobileContext', () => ({

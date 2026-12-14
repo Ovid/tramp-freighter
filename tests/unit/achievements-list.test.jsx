@@ -6,10 +6,13 @@ vi.mock('../../src/context/GameContext.jsx', () => ({
   useGame: vi.fn(),
 }));
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvents: () => {},
-  useGameEvent: vi.fn(),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: vi.fn(),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/game/data/achievements-data.js', () => ({
   ACHIEVEMENT_CATEGORIES: ['exploration', 'trading', 'survival'],

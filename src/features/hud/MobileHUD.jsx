@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { getConditionClass } from '@components/condition-class.js';
 import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
@@ -65,11 +65,11 @@ function getSeverityClass(value) {
  */
 export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
   const [expanded, setExpanded] = useState(false);
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
-  const condition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
+  const condition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
 
   // Opening a panel collapses the HUD; closing it leaves the HUD collapsed
   const [prevPanelActive, setPrevPanelActive] = useState(panelActive);

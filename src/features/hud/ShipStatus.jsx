@@ -2,7 +2,7 @@ import { NEW_GAME_DEFAULTS } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import barStyles from '@components/styles/condition-bar.module.css';
 import hudStyles from '@components/styles/hud-section.module.css';
@@ -22,13 +22,13 @@ import styles from './ShipStatus.module.css';
  * React Migration Spec: Requirements 7.4, 24.6
  */
 export function ShipStatus() {
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
-  const condition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
+  const condition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Null safety: Handle corrupted save data gracefully by providing defaults
   const safeFuelCapacity = fuelCapacity > 0 ? fuelCapacity : 100;

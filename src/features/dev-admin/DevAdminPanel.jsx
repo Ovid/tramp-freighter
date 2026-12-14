@@ -18,7 +18,7 @@ import {
 } from '@game/utils/ship-effects.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
@@ -146,21 +146,21 @@ export function DevAdminPanel({ onClose }) {
   const allNpcs = game.getAllNPCs();
 
   // Subscribe to game state changes
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const debt = useGameEvent(EVENT_NAMES.DEBT_CHANGED);
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const hiddenCargoEvent = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  const npcs = useGameEvent(EVENT_NAMES.NPCS_CHANGED);
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factionReps = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const debt = useInGameEvent(EVENT_NAMES.DEBT_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const hiddenCargoEvent = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
+  const npcs = useInGameEvent(EVENT_NAMES.NPCS_CHANGED);
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factionReps = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   // startEncounter refuses a second encounter, and a throw from a click
   // handler reaches no error boundary
-  const encounterOpen = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
+  const encounterOpen = useInGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
 
   // NPC reputation: selected NPC and input fields keyed by npcId
   const [selectedNpcId, setSelectedNpcId] = useState('');

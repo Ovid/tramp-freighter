@@ -5,7 +5,7 @@ import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Modal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -33,7 +33,7 @@ export function MissionCompleteNotifier() {
     useGameAction();
   const notificationCtx = useNotificationContext();
   // Re-render trigger only — getCompletableMissions() returns the derived view
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const [completable, setCompletable] = useState(
     /** @type {ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getCompletableMissions']>} */ ([])
   );

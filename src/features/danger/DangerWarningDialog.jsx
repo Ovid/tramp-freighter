@@ -8,7 +8,7 @@ import { getShipEffect } from '@game/utils/ship-effects.js';
 import { formatCargoDisplayName, toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useFocusTrap } from '@hooks/useFocusTrap';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -57,12 +57,12 @@ export function DangerWarningDialog({
 
   const game = useGame();
   // Subscriptions re-render the dialog when the odds' inputs change
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone classification using Bridge Pattern
   const dangerZone = useDangerZone(destinationSystemId);

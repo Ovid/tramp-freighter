@@ -20,7 +20,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -63,14 +63,14 @@ export function PirateEncounterPanel({
   // Subscribe to relevant game events for ship status display
   const game = useGame();
   const { hull, engine, lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+    useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(COMBAT_DISPLAY_EVENTS);
   useGameEvents(NEGOTIATION_ODDS_EVENTS);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
   const demandPercent =

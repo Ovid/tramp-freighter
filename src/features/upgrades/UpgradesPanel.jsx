@@ -8,7 +8,7 @@ import {
 } from '@game/utils/ship-effects.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -45,8 +45,8 @@ const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
  */
 export function UpgradesPanel({ onClose }) {
   const starData = useStarData();
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
 
   const [pendingUpgradeId, setPendingUpgradeId] = useState(
@@ -58,7 +58,7 @@ export function UpgradesPanel({ onClose }) {
   );
 
   // Subscribe to upgrades changes to get current upgrade state
-  const installedUpgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const installedUpgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
 
   // Calculate available and installed upgrades from events
   const availableUpgradeIds = getAvailableUpgrades({

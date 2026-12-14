@@ -2,10 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
 
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvents: () => {},
-  useGameEvent: vi.fn(),
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: vi.fn(),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: vi.fn(),

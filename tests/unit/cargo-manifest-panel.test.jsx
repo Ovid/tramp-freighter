@@ -10,28 +10,31 @@ let mockCargoCapacity = 100;
 let mockMissions = { active: [] };
 let mockHiddenCargo = [];
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    switch (eventName) {
-      case 'cargoChanged':
-        return mockCargo;
-      case 'shipNameChanged':
-        return mockShipName;
-      case 'timeChanged':
-        return mockCurrentDay;
-      case 'cargoCapacityChanged':
-        return mockCargoCapacity;
-      case 'missionsChanged':
-        return mockMissions;
-      case 'hiddenCargoChanged':
-        return mockHiddenCargo;
-      case 'locationChanged':
-        return 0;
-      default:
-        return null;
-    }
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn((eventName) => {
+      switch (eventName) {
+        case 'cargoChanged':
+          return mockCargo;
+        case 'shipNameChanged':
+          return mockShipName;
+        case 'timeChanged':
+          return mockCurrentDay;
+        case 'cargoCapacityChanged':
+          return mockCargoCapacity;
+        case 'missionsChanged':
+          return mockMissions;
+        case 'hiddenCargoChanged':
+          return mockHiddenCargo;
+        case 'locationChanged':
+          return 0;
+        default:
+          return null;
+      }
+    }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/hooks/useStarData.js', () => ({
   useStarData: vi.fn(() => [

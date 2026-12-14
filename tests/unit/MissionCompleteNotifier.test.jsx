@@ -5,9 +5,12 @@ vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: vi.fn(),
 }));
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn(),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn(),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 const showError = vi.fn();
 vi.mock('../../src/context/NotificationContext.jsx', () => ({

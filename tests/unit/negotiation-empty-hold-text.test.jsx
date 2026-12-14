@@ -8,16 +8,19 @@ import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants.js';
 // With an empty hold the pirates demand credits, and a won counter-proposal
 // costs a flat credit sum. The panel still described a 20% cargo demand cut
 // to 10%, contradicting the pirate panel the player had just read.
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvents: () => {},
-  useGameEvent: (eventName) =>
-    ({
-      cargoChanged: [],
-      karmaChanged: 0,
-      factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
-      intelligenceChanged: {},
-    })[eventName] ?? null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: (eventName) =>
+      ({
+        cargoChanged: [],
+        karmaChanged: 0,
+        factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
+        intelligenceChanged: {},
+      })[eventName] ?? null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/context/GameContext.jsx', async () => {
   const { realOddsGetters } = await import('../mock-odds.js');

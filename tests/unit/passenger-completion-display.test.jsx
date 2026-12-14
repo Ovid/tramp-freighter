@@ -7,9 +7,12 @@ vi.mock('../../src/hooks/useGameAction', () => ({
 }));
 
 const stableMissions = { active: [], completed: [] };
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn(() => stableMissions),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn(() => stableMissions),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 import { useGameAction } from '../../src/hooks/useGameAction';
 

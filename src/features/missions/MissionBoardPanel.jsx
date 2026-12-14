@@ -12,7 +12,7 @@ import {
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -56,7 +56,7 @@ function requirePassengerJob(mission) {
  * @param {() => void} props.onClose
  */
 export function MissionBoardPanel({ onClose }) {
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   useGameEvents(MISSION_BOARD_EVENTS);
   const { acceptMission, refreshMissionBoard, validateAcceptMission } =
     useGameAction();

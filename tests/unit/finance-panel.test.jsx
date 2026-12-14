@@ -11,9 +11,12 @@ const mockBorrowFromCole = vi.fn();
 const mockMakeDebtPayment = vi.fn();
 const mockValidateDebtPayment = vi.fn();
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn(),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn(),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/hooks/useGameAction.js', () => ({
   useGameAction: vi.fn(() => ({

@@ -17,7 +17,7 @@ import {
   formatCredits,
   toPercent,
 } from '@game/utils/string-utils.js';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import {
   conditionPercent,
@@ -64,16 +64,16 @@ const COMBAT_EFFECT_KEYS = [
 export function CombatPanel({ combat, onChoice, fleeContext }) {
   // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
-  const { hull, engine, lifeSupport } = useGameEvent(
+  const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
   );
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(COMBAT_DISPLAY_EVENTS);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const dumpCheck = game.validateCombatChoice('dump_cargo');
   const jobsLostToDump = jobsFailedByPercentLoss(
     cargo,

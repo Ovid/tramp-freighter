@@ -7,7 +7,7 @@ import {
   formatCargoDisplayName,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent.js';
+import { useInGameEvent } from '@hooks/useGameEvent.js';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import modalStyles from '@components/styles/modal.module.css';
@@ -46,8 +46,8 @@ export function CargoStoragePicker({
   onCancel,
 }) {
   const game = useGame();
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED) ?? [];
-  const npcs = useGameEvent(EVENT_NAMES.NPCS_CHANGED) ?? {};
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED) ?? [];
+  const npcs = useInGameEvent(EVENT_NAMES.NPCS_CHANGED) ?? {};
   const [quantities, setQuantities] = useState(
     /** @type {import('./cargoStorageUtils.js').Quantities} */ ({})
   );

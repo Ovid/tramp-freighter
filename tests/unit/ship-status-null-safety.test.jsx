@@ -59,6 +59,7 @@ describe('ShipStatus Null Safety', () => {
 
     mockGameCoordinator = {
       getState: vi.fn(() => mockState),
+      requireState: vi.fn(() => mockState),
       getShip: vi.fn(() => mockState.ship),
       subscribe: vi.fn(),
       unsubscribe: vi.fn(),

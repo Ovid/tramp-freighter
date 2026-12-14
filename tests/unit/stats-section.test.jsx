@@ -21,10 +21,13 @@ vi.mock('../../src/context/GameContext.jsx', () => ({
   }),
 }));
 
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvents: () => {},
-  useGameEvent: () => null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: () => null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 describe('StatsSection headings', () => {
   it('labels the counters section "Ship\'s Log"', () => {

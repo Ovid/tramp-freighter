@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -17,8 +17,8 @@ function hasIllegalCargo(cargo) {
 }
 
 export function RumorAlert() {
-  const location = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const location = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const [prevLocation, setPrevLocation] = useState(location);
   // Each arrival with illegal cargo raises alertCount; the timer catches
   // hiddenCount up to it. The timer depends only on alertCount, so a cargo

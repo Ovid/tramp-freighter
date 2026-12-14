@@ -1,6 +1,6 @@
 import { EVENT_NAMES } from '@game/event-names.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
@@ -13,7 +13,7 @@ import hudStyles from '@components/styles/hud-section.module.css';
  * React Migration Spec: Requirements 7.3, 24.5
  */
 export function DateDisplay() {
-  const daysElapsed = useGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const daysElapsed = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
 
   return (
     <div className={hudStyles.hudSection}>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -30,10 +30,10 @@ import styles from './RefuelPanel.module.css';
  */
 export function RefuelPanel({ onClose }) {
   // Subscribe to game state changes
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // Get action methods
   const { refuel, validateRefuel, getFuelPrice, getBestServiceDiscount } =

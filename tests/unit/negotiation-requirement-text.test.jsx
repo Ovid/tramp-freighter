@@ -5,15 +5,18 @@ import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx
 // The HUD styled .condition-text as an absolutely centred bar label, so a
 // "Requires:" note using that class escaped its option card and floated over
 // the Situation box.
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: (eventName) =>
-    ({
-      cargoChanged: [{ good: 'medicine', qty: 20, buyPrice: 33 }],
-      karmaChanged: 0,
-      factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
-      intelligenceChanged: {},
-    })[eventName] ?? null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: (eventName) =>
+      ({
+        cargoChanged: [{ good: 'medicine', qty: 20, buyPrice: 33 }],
+        karmaChanged: 0,
+        factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
+        intelligenceChanged: {},
+      })[eventName] ?? null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/context/GameContext.jsx', async () => {
   const { realOddsGetters } = await import('../mock-odds.js');

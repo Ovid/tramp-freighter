@@ -9,7 +9,7 @@ import { isFaction, isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ConfirmModal } from '@components/Modal';
@@ -37,9 +37,9 @@ function getCargoProgress(mission, cargo) {
 }
 
 export function ActiveMissions() {
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const daysElapsed = useGameEvent(EVENT_NAMES.TIME_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const daysElapsed = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const { abandonMission } = useGameAction();
   const [missionToAbandon, setMissionToAbandon] = useState(
     /** @type {import('@game/state/game-state').Mission|null} */ (null)
@@ -47,7 +47,7 @@ export function ActiveMissions() {
   const game = useGame();
   const starData = useStarData();
 
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
   const tanakaMission = game.getTanakaMissionDisplay();
 

@@ -20,18 +20,21 @@ const mockGameCoordinator = {
 };
 
 // Mock useGameEvent hook
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    switch (eventName) {
-      case 'karmaChanged':
-        return 0;
-      case 'factionRepChanged':
-        return { authorities: 0, traders: 0, outlaws: 0, civilians: 0 };
-      default:
-        return null;
-    }
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: vi.fn((eventName) => {
+      switch (eventName) {
+        case 'karmaChanged':
+          return 0;
+        case 'factionRepChanged':
+          return { authorities: 0, traders: 0, outlaws: 0, civilians: 0 };
+        default:
+          return null;
+      }
+    }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 describe('OutcomePanel', () => {
   const defaultOutcome = {

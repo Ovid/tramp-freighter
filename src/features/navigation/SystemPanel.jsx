@@ -13,7 +13,7 @@ import { eventTimeLeft } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useStarData } from '@hooks/useStarData';
 
@@ -69,17 +69,17 @@ export function SystemPanel({
 }) {
   const game = useGame();
   const starData = useStarData();
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(PREVIEW_JUMP_EVENTS);
   const { executeJump } = useGameAction();
   const notifications = useNotificationContext();
   const { selectStarById } = useStarmap();
   const dangerZone = useDangerZone(viewingSystemId);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED) ?? 0;
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED) ?? 0;
   useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
-  const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
   const headingId = useId();
   const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));

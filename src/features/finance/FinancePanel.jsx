@@ -4,7 +4,7 @@ import { COLE_DEBT_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -31,10 +31,10 @@ const HEAT_TIER_LABELS = {
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function FinancePanel({ onClose }) {
-  const debt = useGameEvent(EVENT_NAMES.DEBT_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const finance = useGameEvent(EVENT_NAMES.FINANCE_CHANGED);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const debt = useInGameEvent(EVENT_NAMES.DEBT_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const finance = useInGameEvent(EVENT_NAMES.FINANCE_CHANGED);
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
 
   const {
     getDebtInfo,
