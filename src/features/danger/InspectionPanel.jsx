@@ -22,7 +22,7 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import {
-  failedJobPreview,
+  failedJobsPreview,
   getReputationClass,
   getReputationTier,
   previewStandingChange,
@@ -49,9 +49,11 @@ import styles from './InspectionPanel.module.css';
  */
 function jobsCarriedIn(stacks, activeJobs, factions, previewCole) {
   const ids = new Set(stacks.map((stack) => stack.missionId).filter(Boolean));
-  return (activeJobs ?? [])
-    .filter((job) => ids.has(job.id))
-    .map((job) => failedJobPreview(job, factions, previewCole));
+  return failedJobsPreview(
+    (activeJobs ?? []).filter((job) => ids.has(job.id)),
+    factions,
+    previewCole
+  );
 }
 
 /**
@@ -115,8 +117,7 @@ export function InspectionPanel({ inspection, onChoice }) {
   // The fine lands before the jobs fail, so its unpaid rest is debt that
   // lets a failed mandatory favor raise heat even from no debt
   const previewCole =
-    (/** @type {number} */ addedDebt) =>
-    (/** @type {boolean} */ mandatory) =>
+    (/** @type {number} */ addedDebt) => (/** @type {boolean} */ mandatory) =>
       game.previewColeFavorFailure(mandatory, addedDebt);
   const jobsLostToConfiscation = jobsCarriedIn(
     (cargo ?? []).filter((stack) =>

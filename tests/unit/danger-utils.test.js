@@ -4,6 +4,7 @@ import {
   bribeFailureCredits,
   counterProposalCredits,
   standingChange,
+  failureFactionChanges,
 } from '../../src/game/utils/danger-utils.js';
 import {
   FACTION_CONFIG,
@@ -60,6 +61,27 @@ describe('danger-utils', () => {
       expect(standingChange(-95, -10, KARMA_CONFIG)).toBe(-5);
       expect(standingChange(-100, -10, FACTION_CONFIG)).toBe(0);
       expect(standingChange(0, -10, FACTION_CONFIG)).toBe(-10);
+    });
+  });
+
+  describe('failureFactionChanges', () => {
+    const job = (faction) => ({ penalties: { failure: { faction } } });
+
+    it('applies each job after the one before, as failing them does', () => {
+      expect(
+        failureFactionChanges(
+          [job({ authorities: -10 }), job({ authorities: -10 })],
+          { authorities: -95 }
+        )
+      ).toEqual([{ authorities: -5 }, { authorities: 0 }]);
+    });
+
+    it('skips names that are not factions, as failing does', () => {
+      expect(
+        failureFactionChanges([job({ bogus: -10, civilians: -3 })], {
+          civilians: 0,
+        })
+      ).toEqual([{ civilians: -3 }]);
     });
   });
 });

@@ -30,7 +30,7 @@ import portraitStyles from '@components/styles/portrait.module.css';
 import { COMBAT_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 import {
-  failedJobPreview,
+  failedJobsPreview,
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';
@@ -349,11 +349,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                     COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
                   )}
                   {jobsLostToBoarding.length > 0 &&
-                    `, jobs failed: ${jobsLostToBoarding
-                      .map((job) =>
-                        failedJobPreview(job, factions, previewCole)
-                      )
-                      .join(', ')}`}
+                    `, jobs failed: ${failedJobsPreview(jobsLostToBoarding, factions, previewCole).join(', ')}`}
                 </OutcomeLine>
               </div>
             </button>
@@ -407,11 +403,11 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                     kind={styles.failure}
                     label="Jobs failed:"
                   >
-                    {jobsLostToDump
-                      .map((job) =>
-                        failedJobPreview(job, factions, previewCole)
-                      )
-                      .join(', ')}
+                    {failedJobsPreview(
+                      jobsLostToDump,
+                      factions,
+                      previewCole
+                    ).join(', ')}
                   </OutcomeLine>
                 )}
               </div>

@@ -1,5 +1,8 @@
-import { FACTION_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
-import { standingChange } from '@game/utils/danger-utils.js';
+import { REPUTATION_BOUNDS } from '@game/constants';
+import {
+  failureFactionChanges,
+  standingChange,
+} from '@game/utils/danger-utils.js';
 import { formatFailedJob } from '@game/utils/string-utils.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
@@ -18,33 +21,26 @@ export function previewStandingChange(current, amount, bounds) {
 }
 
 /**
- * A job a choice would fail, with the faction reputation its failure
- * penalty would actually cost from the standings now, and for one of Cole's
- * favors what failing it costs with him.
+ * The jobs a choice would fail, each with the faction reputation its failure
+ * penalty would actually cost, worked out job after job from the standings
+ * now as failing them does, and for one of Cole's favors what failing it
+ * costs with him.
  *
- * @param {import('@game/state/game-state').Mission} job
+ * @param {readonly import('@game/state/game-state').Mission[]} jobs
  * @param {Record<string, number>|undefined} factions - Faction standings now
  * @param {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
- * @returns {string}
+ * @returns {string[]}
  */
-export function failedJobPreview(job, factions, previewColeFavorFailure) {
-  /** @type {Record<string, number>} */
-  const changes = {};
-  for (const [faction, amount] of Object.entries(
-    job.penalties?.failure?.faction ?? {}
-  )) {
-    changes[faction] = standingChange(
-      factions?.[faction] ?? 0,
-      amount,
-      FACTION_CONFIG
-    );
-  }
-  return formatFailedJob(
-    job.title,
-    changes,
-    job.source === 'cole'
-      ? previewColeFavorFailure(Boolean(job.mandatory))
-      : undefined
+export function failedJobsPreview(jobs, factions, previewColeFavorFailure) {
+  const changes = failureFactionChanges(jobs, factions);
+  return jobs.map((job, i) =>
+    formatFailedJob(
+      job.title,
+      changes[i] ?? {},
+      job.source === 'cole'
+        ? previewColeFavorFailure(Boolean(job.mandatory))
+        : undefined
+    )
   );
 }
 

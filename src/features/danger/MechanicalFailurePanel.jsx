@@ -10,7 +10,7 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
-import { failedJobPreview } from './dangerDisplayUtils.js';
+import { failedJobsPreview } from './dangerDisplayUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import { useOptionChoice } from './useOptionChoice.js';
 
@@ -44,14 +44,14 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   // A hull breach empties the hold
-  const jobsLostToBreach = jobsFailedByPercentLoss(
-    cargo,
-    missions?.active,
-    FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
-  ).map((job) =>
-    failedJobPreview(job, factions, (mandatory) =>
-      game.previewColeFavorFailure(mandatory)
-    )
+  const jobsLostToBreach = failedJobsPreview(
+    jobsFailedByPercentLoss(
+      cargo,
+      missions?.active,
+      FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
+    ),
+    factions,
+    (mandatory) => game.previewColeFavorFailure(mandatory)
   );
   /** @param {string} choice */
   const checkChoice = (choice) =>

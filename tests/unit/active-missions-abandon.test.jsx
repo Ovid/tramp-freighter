@@ -176,4 +176,38 @@ describe('ActiveMissions abandon button', () => {
       )
     ).toBeInTheDocument();
   });
+
+  // failMission stops standing at its bounds, so the dialog quotes the
+  // change that will happen, not the raw penalty
+  it('says what the standing will change by, stopping at its bound', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const game = createRealGame({ seed: 'hud-abandon' });
+    const today = game.state.player.daysElapsed;
+    game.state.player.factions.authorities = -95;
+    game.state.player.karma = -100;
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Cargo Run: Ore to Wolf 359',
+        rewards: {},
+        penalties: {
+          failure: { faction: { authorities: -10 }, karma: -5 },
+        },
+        deadlineDay: today + 5,
+      },
+    ];
+    render(
+      <GameProvider game={game}>
+        <ActiveMissions />
+      </GameProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }));
+
+    expect(
+      screen.getByText(
+        'Abandon "Cargo Run: Ore to Wolf 359"? Your authorities standing drops by 5.'
+      )
+    ).toBeInTheDocument();
+  });
 });

@@ -1,13 +1,21 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { MISSION_CONFIG } from '@game/constants.js';
+import {
+  KARMA_CONFIG,
+  MISSION_CONFIG,
+  REPUTATION_BOUNDS,
+} from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import { isFaction, isIllegalMissionCargo } from '@game/utils/danger-utils.js';
+import {
+  failureFactionChanges,
+  isIllegalMissionCargo,
+  standingChange,
+} from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
@@ -48,6 +56,8 @@ export function ActiveMissions() {
   const starData = useStarData();
 
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
   useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
   const tanakaMission = game.getTanakaMissionDisplay();
 
@@ -79,25 +89,39 @@ export function ActiveMissions() {
         `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
       );
     }
-    // The same penalties failMission applies, skipping the names it skips
+    // The changes failMission would make: it skips names it doesn't know
+    // and stops each standing at its bounds, so a change of 0 isn't listed
     const failure = missionToAbandon.penalties?.failure ?? {};
     /** @param {string} what @param {number} amount */
-    const change = (what, amount) =>
-      `${what} ${amount < 0 ? 'drops' : 'rises'} by ${Math.abs(amount)}`;
-    for (const [faction, amount] of Object.entries(failure.faction ?? {})) {
-      if (isFaction(faction))
-        terms.push(change(`your ${faction} standing`, amount));
+    const change = (what, amount) => {
+      if (amount !== 0)
+        terms.push(
+          `${what} ${amount < 0 ? 'drops' : 'rises'} by ${Math.abs(amount)}`
+        );
+    };
+    const [factionChanges = {}] = failureFactionChanges(
+      [missionToAbandon],
+      factions
+    );
+    for (const [faction, amount] of Object.entries(factionChanges)) {
+      change(`your ${faction} standing`, amount);
     }
     for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
       const npc = game.getAllNPCs().find((n) => n.id === npcId);
-      if (npc) terms.push(change(`${npc.name}'s opinion of you`, amount));
+      if (npc)
+        change(
+          `${npc.name}'s opinion of you`,
+          standingChange(game.getNPCRep(npcId), amount, REPUTATION_BOUNDS)
+        );
     }
-    if (failure.karma) terms.push(change('your karma', failure.karma));
+    if (failure.karma)
+      change('your karma', standingChange(karma, failure.karma, KARMA_CONFIG));
     const question = `Abandon "${missionToAbandon.title}"?`;
     if (!terms.length) return question;
-    const last = terms.pop();
+    // Non-empty, checked just above
+    const last = /** @type {string} */ (terms.pop());
     const list = terms.length ? `${terms.join(', ')}, and ${last}` : last;
-    return `${question} ${list}.`;
+    return `${question} ${capitalizeFirst(list)}.`;
   })();
 
   return (
