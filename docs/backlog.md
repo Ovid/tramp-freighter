@@ -6,38 +6,6 @@
 > as ₡10,000 today. They are left as recorded because several are worked
 > examples, such as rounding cases, that only hold at the old values.
 
-## Tanaka supply donation can take mission cargo
-
-`contributeSupply` in `src/game/state/managers/quest-manager.js` counts and
-removes goods by `good` alone, through `removeCargoForMission`
-(`src/game/state/managers/ship.js`), which ignores `missionId`. If an active
-cargo-run mission is carrying `electronics` or `medicine` (the
-`TANAKA_SUPPLY_CONFIG.GOODS`), donating can use up the mission cargo, and the
-mission then fails for lost cargo. The legacy branch of `completeMission` uses
-the same removal.
-
-Possible fix: skip stacks with a `missionId` when counting and removing in
-`canContributeSupply`, `contributeSupply` and `removeCargoForMission`.
-
-Found during pushback on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
-
-## Cargo-loss mission failures are silent and not saved
-
-`failMissionsDueToCargoLoss` in `src/game/state/managers/mission.js` never
-calls `markDirty()` and never adds an entry to `missions.pendingFailureNotices`.
-`checkMissionDeadlines` does both. A mission failed by an encounter is not
-saved until something else marks the state dirty, and the player gets no
-failure notice when they next dock.
-
-Possible fix: queue a notice and call `markDirty()`, the same way
-`checkMissionDeadlines` does.
-
-Update 2026-11-30: the encounter Outcome panel now lists "Job failed: <title>
-(its cargo is gone)" (commit 31b7f496). The missing `markDirty()` and the
-missing station notice are still open.
-
-Found during rethink on `docs/plans/2026-11-24-npc-cargo-storage-picker-design.md`.
-
 ## Job Complete dialog ignores a failed claim
 
 `handleComplete` in `src/features/missions/MissionCompleteNotifier.jsx` calls
@@ -104,24 +72,6 @@ Possible fix: name each after its panel, e.g. `Close trade panel`.
 
 Found while fixing the SystemPanel accessibility audit.
 
-## Loading a save can resume a stale active dialogue
-
-`state.dialogue` is saved and restored as-is, so a save written while a
-conversation was open loads with `isActive: true` and no panel showing it.
-No load path resets it; the NPC-recovery path in
-`src/game/state/managers/save-load.js` that used to was deleted with F-8.
-`clearDialogueState` in `src/game/state/managers/dialogue.js` also skips
-`markDirty()`, so a cleared dialogue isn't saved until something else dirties
-the state. `DialoguePanel` now tolerates the stale state (see `fb5f280`), so
-nothing visible breaks today, but anything else reading `dialogue.isActive`
-after a load would see a conversation that isn't happening.
-
-Possible fix: reset `dialogue` to its inactive defaults
-(`currentNpcId`/`currentNodeId`/`display` null, `isActive` false) on every
-load, in `restoreState` or `addStateDefaults`.
-
-Found while debugging NPC dialogue not opening under StrictMode on `ovid/images`.
-
 ## Dev admin panel hand-builds encounter payloads
 
 `DevAdminPanel.jsx` (~425-500) calls the danger chance calculators and passes
@@ -171,15 +121,6 @@ test `debt-payment-quote.property.test.js` pins the old formula and would need
 its oracle updated alongside.
 
 Found during the F-6 architecture fix (2026-11-27 report).
-
-## The coordinator's updateCredits does not mark state dirty
-
-`StateManager.updateCredits` (`src/game/state/managers/state.js`) sets credits
-and emits CREDITS_CHANGED but never calls `markDirty`; every current caller
-marks dirty itself. A new caller that relies on `game.updateCredits` alone
-would lose the change on reload unless something else marks dirty first.
-
-Found while writing the F-11 safety net (2026-11-27 report).
 
 ## Tests still reset lastSaveTime "to avoid debouncing"
 
@@ -403,16 +344,6 @@ Found during UAT on 2026-11-30.
 Same after the Stage 1 claim ("The field test data looks excellent") and after the Stage 2 claim at the start of
 Stage 3. Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
-## Jump fuel cost is rounded in JSX, not at the calculation layer
-
-`previewJump` / `NavigationSystem.calculateFuelCostWithCondition`
-(`src/game/game-navigation.js`) return raw float percentages, and
-`SystemPanel.jsx` rounds them in JSX (`Math.round(...fuelCost)`). The jump check
-compares raw fuel against the raw cost, so a shown "N% fuel" can be up to 0.5
-off the real threshold. CLAUDE.md says to round at the calculation layer.
-
-Found during /agentic-dedup on 2026-11-30.
-
 ## Danger warning hand-builds a partial game state
 
 `DangerWarningDialog.jsx` builds `{player:{factions}, ship:{cargo, engine,
@@ -422,20 +353,6 @@ preview silently gets `undefined`. A `game.previewEncounterChances(systemId)`
 getter (like `previewJump`) would remove the hand-built shape.
 
 Found during /agentic-dedup on 2026-11-30.
-
-## Intel-offer failure promises a threat increase that never happens
-
-`NegotiationPanel.jsx` tells the player a failed intel offer means
-"+15% threat" (`NEGOTIATION_CONFIG.INTEL_OFFER.SUSPICIOUS_STRENGTH_INCREASE`),
-but `resolveIntelOffer`'s failure outcome has no `escalate`, so nothing
-changes. Only a failed counter-proposal escalates: `escalateEncounter`
-raises the crew one tier, and the tier's `THREAT_STRENGTH` sets the odds
-(10 points per step, nothing against a Dangerous crew). A flat percentage
-like "+15%" no longer fits that model. `MEDICINE_CLAIM.LIE_STRENGTH_INCREASE`
-(20%) is read nowhere. Decide the rule (escalate per choice, or fix the
-text) before changing either.
-
-Found while fixing dedup finding I9 on 2026-11-30.
 
 ## Service managers still take the discount from the UI
 
@@ -681,19 +598,6 @@ Update 2026-12-14: the confirm now names the cost: "You'll pay a ₡170
 contract-breaking fee, and Sol won't offer you work for 30 days." Only the
 civilians penalty (if any) is still unstated; this entry may be closable.
 
-## Letting a doomed job expire is cheaper than abandoning it
-
-Abandoning costs a 10% contract-breaking fee plus a 30-day board ban at the
-job's origin. Letting the same job run out costs only the 30-day ban ("L 726-8
-won't offer you work for 30 days.", no fee). A player who sees they can't make a
-deadline is punished for doing the honest thing. Abandoning only frees the job
-slot and hold space sooner.
-
-Possible fix: make expiry at least as costly as abandoning (the same fee, or a
-larger rep hit), or drop the fee when abandoning while the deadline can't be met.
-
-Found during UAT of `ovid/uat` on 2026-12-14.
-
 ## Cole's check-in date drifts with arrival day
 
 `debt.js:424` sets the next check-in from the day it was processed
@@ -738,17 +642,6 @@ Possible fix: apply the reward on the choice that leads to the payout text.
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 Update: same on 2026-12-06 (`ovid/timeouts`) for all three claims (Stage 1 "What's next?", Stage 2 "What comes next?", Stage 3 "Name it.").
-
-## Tanaka's supply thanks names the wrong goods
-
-`research_supply` in `src/game/data/dialogue/tanaka-dialogue.js` (around line
-601) picks the line by trust tier, not by what was donated. At high trust a
-donation of electronics is thanked as "Medical-grade sealant compounds"; at
-low trust a medicine donation would be thanked as "Electronics".
-
-Possible fix: pick lines by the good actually taken.
-
-Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
 ## Looting a distress call with a full hold says you salvaged parts
 
@@ -959,19 +852,6 @@ Found during UAT of `ovid/backlog` on 2026-12-03. Still present during UAT of
 `ovid/customs-pirate-balancing` on 2026-12-04 (now "fine,-5" at -100 authority
 standing, since the preview shows the change that will actually apply).
 
-## Distress Call costs are styled by inspection.css
-
-`css/panel/inspection.css` (~line 461) styles the unscoped `.cost-label` and
-`.cost-value` (green, bold, `--font-size-medium`), and since every panel's CSS
-loads globally it also restyles the Distress Call panel's "Resource Costs"
-rows. They render large and green, unlike the small grey Rewards rows beside
-them, which follow `css/panel/distress-call.css`.
-
-Possible fix: scope the inspection rules under `.inspection-panel` (or
-whatever the panel's root class is).
-
-Found during UAT of `ovid/backlog` on 2026-12-03.
-
 ## Intel Offer copy promises effects the resolver never applies
 
 Adds to "The pirate Intel Offer option can never appear". If the option is
@@ -984,7 +864,14 @@ later-discovery mechanism, and `SUCCESS_REP_PENALTY` is used on the failure
 branch, against its name and comment. Fix together with the reachability
 entry.
 
-Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+A flat "+15%" no longer fits the threat model: only a failed
+counter-proposal escalates, raising the crew one tier, and the tier's
+`THREAT_STRENGTH` sets the odds (10 points per step, nothing against a
+Dangerous crew). Decide the rule (escalate per choice, or fix the text)
+before changing either.
+
+First found while fixing dedup finding I9 on 2026-11-30; found again during
+rethink of the customs/pirate reputation balance, 2026-12-03.
 
 ## Inspection severity treats any cargo as restricted
 
@@ -994,9 +881,11 @@ a hidden compartment shows a "thorough" inspection. Severity is display-only
 (`inspection.js` never reads it), so this mislabels the panel and changes no
 outcome.
 
-Possible fix: use `countRestrictedGoods` for the zone and system.
+Possible fix: use `countRestrictedGoods` (or `isRestrictedStack`) for the
+zone and system, or rename the variable if any-cargo is the intended rule.
 
-Found during rethink of the customs/pirate reputation balance, 2026-12-03.
+Found during rethink of the customs/pirate reputation balance, 2026-12-03;
+found again during the F-5 architecture fix on 2026-12-10.
 
 ## Panels' `visible` class toggles nothing
 
@@ -1075,17 +964,6 @@ that `strengthModifier` is gone) or delete the constant.
 
 Found during pushback on `docs/plans/2026-12-05-pirate-threat-tiers-design.md`.
 
-## Failed counter-proposal against a Dangerous crew says the threat rose
-
-After a failed counter-proposal, `src/hooks/encounter-outcome-display.js` adds
-"Pirates become more aggressive (threat level increased)" whenever the
-outcome escalates. A Dangerous crew can't escalate, and the negotiation
-panels now say failing there means "combat, no change in odds", so the
-outcome contradicts them. Possible fix: pass the old and new tier with the
-escalation, and only add the line when the tier changed.
-
-Found while implementing `docs/plans/2026-12-05-pirate-threat-tiers.md`.
-
 ## `MISSION_CONFIG.BOARD_REFRESH_DAYS` is dead
 
 `BOARD_REFRESH_DAYS` (`src/game/constants.js`) is read only by
@@ -1161,23 +1039,6 @@ Found during agentic-architecture review on 2026-12-06.
 narrative flags. No effect today, because the only NPC at Delta Pavonis is the
 one `post_credits` reveals, but an NPC revealed by any other flag would be
 dropped there.
-
-Found during agentic-architecture review on 2026-12-06.
-
-## PavonisRun marks the save dirty with no change of its own
-
-`handleConfirm` in `src/features/endgame/PavonisRun.jsx` (~line 51) calls
-`game.markDirty()` from the UI with no state change of its own just before it,
-so it is unclear what that call is meant to persist.
-
-Found during agentic-architecture review on 2026-12-06.
-
-## Dev-panel setters never mark the save dirty
-
-`setCredits`, `setDebt` and `setFuel` in `src/game/state/managers/state.js`
-(~lines 159-177) never call `markDirty`, and `DevAdminPanel.jsx` (~lines
-227-231) does not either. A dev-panel change is lost on reload unless another
-write marks the save dirty. Related to the `updateCredits` entry above.
 
 Found during agentic-architecture review on 2026-12-06.
 
@@ -1269,17 +1130,6 @@ Possible fix: derive the HUD's flag from the good type, or drop the stored flag.
 
 Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
 
-## determineInspectionSeverity calls any cargo restricted
-
-`determineInspectionSeverity` in `src/game/utils/danger-utils.js` sets
-`hasRestrictedGoods = gameState.ship.cargo.length > 0`, so a hold of grain
-counts as restricted goods when choosing inspection severity.
-
-Possible fix: use `isRestrictedStack` with the system's zone, or rename the
-variable if any-cargo is the intended rule.
-
-Found during the F-5 architecture fix (2026-12-06 report) on 2026-12-10.
-
 ## Saved missions' reward names are not validated, and outcome application is not atomic
 
 Structure validation checks `player.factions` values but not the faction or NPC
@@ -1334,16 +1184,6 @@ Possible fix: expose the needed NPC lookups on the facade or a hook, then add
 
 Found during the F-17 architecture fix (2026-12-06 report) on 2026-12-12.
 
-## A failed save write is not retried on page close
-
-The debounced save timer in `src/game/state/managers/save-load.js` (around
-:89-91) clears `_isDirty` before the write runs. If the write fails, the player
-sees SAVE_FAILED, but the `pagehide` flush finds nothing dirty and does not
-retry, so the last change before closing the tab is lost unless another change
-follows.
-
-Found during the agentic architecture review on 2026-12-12.
-
 ## A quest upgrade reward the player already owns is silently lost
 
 `QuestManager._applyRewards` (`src/game/state/managers/quest-manager.js:225-227`)
@@ -1391,3 +1231,51 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
+
+## Disabled Finance payment buttons look clickable
+
+With ₡5,000 in hand and ₡100,000 owed, "Pay ₡10,000" is disabled but renders
+exactly like the enabled buttons: same white text, green border, pointer
+cursor, full opacity. Clicking it does nothing and says nothing.
+`.finance-btn` composes `.station-btn`, which has no `:disabled` rule
+(`src/components/styles/button.module.css`; `.menu-btn` has one at line 77).
+Any other `.station-btn` that can be disabled has the same problem.
+
+With ₡0 in hand every payment button is disabled and all of them still look
+live.
+
+Possible fix: give `:where(.station-btn):disabled` the dimmed look and
+`not-allowed` cursor that `.menu-btn:disabled` already uses.
+
+Found during UAT of `ovid/backlog` on 2026-12-14.
+
+## A malformed saved dialogue rejects the whole save
+
+`findStructureProblem` in `src/game/state/state-validators.js` (~lines
+615-636) still checks the shape of `state.dialogue` and rejects the save as
+corrupt when, say, `dialogue.isActive` is not a boolean. Since commit
+fa1de62b, `addStateDefaults` throws the saved dialogue away on every load
+(`state.dialogue = createDefaultDialogueState()`), so a save can be refused
+over data the load never uses.
+
+Possible fix: drop the dialogue checks from `findStructureProblem`, and
+consider not saving `dialogue` at all.
+
+Found while validating the stale-dialogue fix on `ovid/backlog`, 2026-12-14.
+
+## A job lost with its cargo is reported twice
+
+When an encounter takes a job's cargo, the Outcome panel lists "Job failed:
+<title> (its cargo is gone)" (`src/hooks/encounter-outcome-display.js`), and
+since commit d337f7ba the next dock shows a Job Failed notice for the same
+job (`failMissionsDueToCargoLoss` in `src/game/state/managers/mission.js`,
+rendered by `src/features/station/StationMenu.jsx`). The dock notice adds
+which station's job board the failure closed, which the Outcome panel
+doesn't say. A missed deadline is reported only at the dock, so it isn't
+repeated.
+
+Possible fix: name the closed board in the Outcome panel and drop the dock
+notice for cargo-loss failures, or keep both if the reminder is wanted.
+
+Found while validating the cargo-loss notice fix on `ovid/backlog`,
+2026-12-14.

@@ -600,7 +600,7 @@ export const YUKI_TANAKA_DIALOGUE = {
       if (rep >= REPUTATION_BOUNDS.NEUTRAL_HIGH) {
         lines = [
           '"Every delivery gets me closer. I won\'t forget that."',
-          '"Medical-grade sealant compounds. Useful for the containment housing. Thank you."',
+          '"Exactly the grade I needed. Useful for the containment housing. Thank you."',
         ];
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MID) {
         lines = [
@@ -609,7 +609,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         ];
       } else {
         lines = [
-          '"Electronics. Good quality. These will work for the coupling array."',
+          '"Good quality. These will work for the coupling array."',
           '"I can use these. The drive prototype consumes components faster than I projected."',
         ];
       }

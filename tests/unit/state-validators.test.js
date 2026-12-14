@@ -493,14 +493,14 @@ describe('State Validators Module', () => {
     });
 
     // Stands in for a dialogue key added after the save was written.
-    it('fills dialogue keys missing from an older save', () => {
+    it("resets an older save's partial dialogue to the inactive defaults", () => {
       partialState.dialogue = {
         currentNpcId: 'chen',
         currentNodeId: null,
         isActive: false,
       };
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
-      expect(normalized.dialogue.currentNpcId).toBe('chen');
+      expect(normalized.dialogue.currentNpcId).toBeNull();
       expect(normalized.dialogue.display).toBeNull();
     });
 

@@ -25,7 +25,7 @@ function getCargoProgress(mission, cargo) {
     return null;
   }
   const held = (cargo || [])
-    .filter((c) => c.good === mission.requirements.cargo)
+    .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
     .reduce((sum, c) => sum + c.qty, 0);
   return {
     good: mission.requirements.cargo,

@@ -358,14 +358,15 @@ export class QuestManager extends BaseManager {
   }
 
   // The first Tanaka supply good the hold has enough of, or null. Both the
-  // eligibility check and the donation use it, so they always agree.
+  // eligibility check and the donation use it, so they always agree. Mission
+  // cargo isn't the player's to give, so it doesn't count.
   findSupplyGood() {
     const cargo = this.capabilities.getShipCargo();
     return (
       TANAKA_SUPPLY_CONFIG.GOODS.find(
         (goodType) =>
           cargo
-            .filter((c) => c.good === goodType)
+            .filter((c) => c.good === goodType && !c.missionId)
             .reduce((sum, c) => sum + c.qty, 0) >= TANAKA_SUPPLY_CONFIG.QUANTITY
       ) ?? null
     );

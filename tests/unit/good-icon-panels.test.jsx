@@ -161,6 +161,24 @@ describe('good icons in panels', () => {
     );
   });
 
+  it("the HUD's delivery progress leaves out another job's cargo", () => {
+    const game = createRealGame({ navigation: true });
+    game.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Tritium Run',
+        deadlineDay: game.state.player.daysElapsed + 5,
+        requirements: { destination: 1, cargo: 'tritium', quantity: 4 },
+      },
+    ];
+    game.state.ship.cargo = [
+      { good: 'tritium', qty: 4, buyPrice: 0, missionId: 'other_job' },
+    ];
+    render(<ActiveMissions />, { wrapper: createWrapper(game) });
+    expect(document.body.textContent).toContain('0/4 tritium');
+  });
+
   it('System Info shows the event scene on a connection row', () => {
     const game = createRealGame({ navigation: true });
     game.state.ship.upgrades.push('advanced_sensors');

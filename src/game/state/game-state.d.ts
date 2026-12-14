@@ -244,6 +244,10 @@ export interface MissionState {
     destination: string | null;
     /** System whose board the failure banned; absent in older saves */
     bannedFrom?: number | null;
+    /** Credits the missed deadline charged; absent in older saves */
+    fee?: number;
+    /** The job failed because its cargo was lost, not because time ran out */
+    cargoLost?: boolean;
   }>;
   /** System ID → day its job board opens again after a failed job */
   boardBans: Record<number, number>;

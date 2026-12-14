@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameAction } from '@hooks/useGameAction';
@@ -167,11 +168,19 @@ export function StationMenu({ onOpenPanel, onUndock }) {
           />
           <p>
             {currentNotice?.title}
-            {currentNotice?.destination
-              ? ` — delivery to ${currentNotice.destination} was not completed in time.`
-              : ' — the deadline has passed.'}
+            {currentNotice?.cargoLost
+              ? ' — its cargo was lost.'
+              : currentNotice?.destination
+                ? ` — delivery to ${currentNotice.destination} was not completed in time.`
+                : ' — the deadline has passed.'}
           </p>
         </div>
+        {/* Older saves' notices carry no fee; a ₡0 fee isn't worth a line */}
+        {currentNotice?.fee ? (
+          <p>
+            You paid a {formatCredits(currentNotice.fee)} contract-breaking fee.
+          </p>
+        ) : null}
         {bannedStation && (
           <p>
             {bannedStation} won&apos;t offer you work for{' '}

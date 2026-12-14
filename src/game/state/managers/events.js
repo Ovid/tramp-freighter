@@ -28,6 +28,7 @@ export class EventsManager extends BaseManager {
   updateActiveEvents(newEvents) {
     this.capabilities.setActiveEvents(newEvents);
     this.capabilities.emit(EVENT_NAMES.ACTIVE_EVENTS_CHANGED, newEvents);
+    this.capabilities.markDirty();
   }
 
   /**

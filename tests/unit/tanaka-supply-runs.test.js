@@ -275,6 +275,52 @@ describe('QuestManager.contributeSupply', () => {
     expect(result.goodDonated).toBe('medicine');
   });
 
+  it('donates only the player-owned stack, never mission cargo of the same good', () => {
+    manager.state.ship.cargo = [
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 30,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+      },
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 0,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+        missionId: 'cargo_run_1',
+      },
+    ];
+    const result = manager.contributeSupply();
+    expect(result.success).toBe(true);
+    expect(manager.state.ship.cargo).toEqual([
+      expect.objectContaining({ missionId: 'cargo_run_1', qty: 5 }),
+    ]);
+  });
+
+  it('is not eligible when the only qualifying goods are mission cargo', () => {
+    manager.state.ship.cargo = [
+      {
+        good: 'electronics',
+        qty: 5,
+        buyPrice: 0,
+        buySystem: 0,
+        buySystemName: 'Sol',
+        buyDate: 0,
+        missionId: 'cargo_run_1',
+      },
+    ];
+    const repBefore = manager.getNPCState('tanaka_barnards').rep;
+    expect(manager.canContributeSupply()).toBe(false);
+    expect(manager.contributeSupply().success).toBe(false);
+    expect(manager.getNPCState('tanaka_barnards').rep).toBe(repBefore);
+    expect(manager.state.ship.cargo[0].qty).toBe(5);
+  });
+
   it('fails when not eligible', () => {
     manager.state.ship.cargo = []; // No cargo
     const result = manager.contributeSupply();
@@ -292,6 +338,19 @@ describe('research_supply dialogue node', () => {
     const text = YUKI_TANAKA_DIALOGUE.research_supply.text(0, {});
     expect(typeof text).toBe('string');
     expect(text.length).toBeGreaterThan(0);
+  });
+
+  // Either good can be donated, and the line is picked before the donation
+  // without knowing which, so no line may name one.
+  it('never names a particular supply in its thanks', () => {
+    for (const rep of [0, 30, 60, 100]) {
+      for (let day = 0; day < 50; day++) {
+        const text = YUKI_TANAKA_DIALOGUE.research_supply.text(rep, {
+          daysElapsed: day,
+        });
+        expect(text).not.toMatch(/electronic|medic/i);
+      }
+    }
   });
 
   it('has a single choice that returns to greeting', () => {

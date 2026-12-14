@@ -287,6 +287,7 @@ export class ShipManager extends BaseManager {
         this.capabilities.emit(EVENT_NAMES.CONDITION_WARNING, warning);
       });
     }
+    this.capabilities.markDirty();
   }
 
   /**
@@ -499,6 +500,7 @@ export class ShipManager extends BaseManager {
     const hold = newHiddenCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().hiddenCargo = hold;
     this.capabilities.emit(EVENT_NAMES.HIDDEN_CARGO_CHANGED, hold);
+    this.capabilities.markDirty();
   }
 
   // Works on copies of both holds and their stacks, so neither the holds in
@@ -743,7 +745,11 @@ export class ShipManager extends BaseManager {
    */
   removeCargoForMission(goodType, quantity) {
     const ship = this.capabilities.getOwnState();
-    const relevantStacks = ship.cargo.filter((c) => c.good === goodType);
+    // A stack tagged with a missionId belongs to that job; taking from it
+    // fails the job for lost cargo.
+    const isOwnStack = (/** @type {CargoStack} */ c) =>
+      c.good === goodType && !c.missionId;
+    const relevantStacks = ship.cargo.filter(isOwnStack);
     const totalAvailable = relevantStacks.reduce((sum, c) => sum + c.qty, 0);
 
     if (totalAvailable < quantity) {
@@ -753,7 +759,7 @@ export class ShipManager extends BaseManager {
     const cargo = ship.cargo.map((s) => ({ ...s }));
     let remaining = quantity;
     for (let i = cargo.length - 1; i >= 0 && remaining > 0; i--) {
-      if (cargo[i].good === goodType) {
+      if (isOwnStack(cargo[i])) {
         const removeFromStack = Math.min(cargo[i].qty, remaining);
         cargo[i].qty -= removeFromStack;
         remaining -= removeFromStack;
@@ -807,7 +813,7 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * Update ship fuel with validation and emit event
+   * Update ship fuel with validation, emit the event and mark the save dirty
    * @param {number} newFuel - New fuel in units
    */
   updateFuel(newFuel) {
@@ -821,6 +827,7 @@ export class ShipManager extends BaseManager {
 
     this.capabilities.getOwnState().fuel = newFuel;
     this.capabilities.emit(EVENT_NAMES.FUEL_CHANGED, newFuel);
+    this.capabilities.markDirty();
   }
 
   /**
@@ -844,6 +851,7 @@ export class ShipManager extends BaseManager {
     const hold = newCargo.map((stack) => ({ ...stack }));
     this.capabilities.getOwnState().cargo = hold;
     this.capabilities.emit(EVENT_NAMES.CARGO_CHANGED, hold);
+    this.capabilities.markDirty();
   }
 
   /**

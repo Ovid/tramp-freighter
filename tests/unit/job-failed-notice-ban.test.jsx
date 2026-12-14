@@ -11,14 +11,18 @@ describe('Job Failed notice and the board ban', () => {
     cleanup();
   });
 
-  /** @param {number|null|undefined} bannedFrom */
-  const renderNotice = (bannedFrom) => {
+  /**
+   * @param {number|null|undefined} bannedFrom
+   * @param {number} [fee]
+   */
+  const renderNotice = (bannedFrom, fee) => {
     const game = createRealGame();
     game.state.missions.pendingFailureNotices.push({
       id: 'late_001',
       title: 'Cargo Run: parts to Sirius',
       destination: 'Sirius',
       bannedFrom,
+      fee,
     });
     render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
       wrapper: createWrapper(game),
@@ -34,6 +38,20 @@ describe('Job Failed notice and the board ban', () => {
     expect(screen.queryByText(/won't be working with you/)).toBeNull();
   });
 
+  it('names the fee the missed deadline charged', () => {
+    renderNotice(1, 321);
+
+    expect(
+      screen.getByText(/You paid a ₡321 contract-breaking fee\./)
+    ).toBeInTheDocument();
+  });
+
+  it('mentions no fee when none was charged', () => {
+    renderNotice(1, 0);
+
+    expect(screen.queryByText(/fee/)).toBeNull();
+  });
+
   // Cole's jobs ban no board, and older saves' notices never recorded one
   it.each([null, undefined])(
     'claims no ban when the notice names no station (%s)',
@@ -44,4 +62,27 @@ describe('Job Failed notice and the board ban', () => {
       expect(screen.queryByText(/offer you work/)).toBeNull();
     }
   );
+});
+
+describe('Job Failed notice for lost cargo', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('says the cargo was lost instead of blaming the deadline', () => {
+    const game = createRealGame();
+    game.state.missions.pendingFailureNotices.push({
+      id: 'lost_001',
+      title: 'Cargo Run: parts to Sirius',
+      destination: 'Sirius',
+      bannedFrom: 1,
+      cargoLost: true,
+    });
+    render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(screen.getByText(/its cargo was lost\./)).toBeInTheDocument();
+    expect(screen.queryByText(/in time|deadline/)).toBeNull();
+  });
 });

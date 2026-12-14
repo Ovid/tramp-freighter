@@ -143,5 +143,7 @@ If everything passed and fixes were applied, confirm that `make all` (or equival
 
 Once the report is written (and `make all` has run, if needed), stop the dev
 server you started in step 2: stop its background task by id, then confirm
-that nothing is listening on port 5173 (`lsof -ti tcp:5173` prints nothing).
+that nothing is listening on port 5173 (`lsof -nP -iTCP:5173 -sTCP:LISTEN`
+prints nothing; without `-sTCP:LISTEN` it also lists the browser's open
+connections to the port).
 Say in the report that the server is stopped.

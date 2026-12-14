@@ -295,6 +295,7 @@ export class DangerManager extends BaseManager {
       dangerFlags[flagName]++;
     }
     this.capabilities.checkAchievements();
+    this.capabilities.markDirty();
   }
 
   // ========================================================================

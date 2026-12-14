@@ -224,6 +224,29 @@ describe('MissionManager', () => {
       expect(result.reason).toContain('Not enough ore');
     });
 
+    it("does not count another job's cargo toward a legacy delivery", () => {
+      const currentSystem = gsm.state.player.currentSystem;
+      gsm.state.missions.active = [
+        {
+          id: 'm1',
+          type: 'delivery',
+          requirements: {
+            destination: currentSystem,
+            cargo: 'ore',
+            quantity: 5,
+          },
+          rewards: { credits: 500 },
+        },
+      ];
+      gsm.state.ship.cargo = [
+        { good: 'ore', qty: 5, buyPrice: 0, missionId: 'other_job' },
+      ];
+      const result = gsm.missionManager.completeMission('m1');
+      expect(result.success).toBe(false);
+      expect(result.reason).toContain('Not enough ore');
+      expect(gsm.state.ship.cargo[0].qty).toBe(5);
+    });
+
     it('completes delivery mission with sufficient legacy cargo', () => {
       const currentSystem = gsm.state.player.currentSystem;
       gsm.state.missions.active = [

@@ -21,6 +21,9 @@ Also: jobs say "Pays" or "Payment" instead of "Reward."
 - **Abandoning also costs a 10% fee.** The fee is 10% of the job's listed
   pay (`rewards.credits`), rounded up. Only abandoning charges it; the other
   failures cost the ban and the rep hit.
+  *Update 2026-12-14:* a missed deadline now charges the same fee, and the Job
+  Failed notice names it. Without it, waiting out a doomed job was cheaper than
+  abandoning it. Seized cargo and a kidnapped passenger still charge no fee.
 - **The rep hit still applies.** Every failure still goes through
   `failMission`.
 
@@ -119,7 +122,7 @@ TDD, one failing test at a time, in the existing files.
     satisfaction-adjusted payment.
   - The ban is set to the current day + 30, and a second abandon resets it.
   - The rep hit still applies.
-  - A missed deadline sets the ban and charges no fee.
+  - A missed deadline sets the ban and charges the fee (since 2026-12-14).
   - Seized cargo and a kidnapped passenger set the ban.
   - A Cole job that misses its deadline sets no ban.
 - `tests/unit/mission-board-refresh.test.js`:
