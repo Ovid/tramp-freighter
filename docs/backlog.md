@@ -435,3 +435,20 @@ notice for cargo-loss failures, or keep both if the reminder is wanted.
 
 Found while validating the cargo-loss notice fix on `ovid/backlog`,
 2026-12-14.
+
+## Exotic-matter scan roll ignores the per-game seed
+
+The Tanaka stage-2 exotic-matter scan in `QuestManager.onDock`
+(`src/game/state/managers/quest-manager.js:548`) seeds
+``new SeededRandom(`${day}_${systemId}_exotic`)`` with no game seed. Every
+game therefore gets the same hit or miss at a given station on a given day.
+Commit 3889e28b moved the other seeded rolls (combat, inspection, distress,
+arrival events, news) to `buildEncounterSeed`/`withGameSeed` with
+`state.meta.seed`, so each game rolls its own; this one was missed.
+
+Possible fix: seed with `buildEncounterSeed(day, systemId, 'exotic',
+gameSeed)` and add `getGameSeed` to the quest manager's capabilities. Old
+saves keep their rolls, since an empty seed leaves the string unchanged.
+
+Found by `/agentic-review` on `ovid/backlog` at 93ff0b6e, 2026-12-14
+(backlog id `12f72e97`).
