@@ -218,6 +218,19 @@ describe('CargoManifestPanel', () => {
     expect(screen.getAllByText(/Restricted here/)).toHaveLength(1);
   });
 
+  // Customs check only the main hold for these; a hidden stack is at risk only
+  // if the compartment is found, whatever it holds
+  it('does not flag restricted or illegal goods in the hidden compartment', () => {
+    mockHiddenCargo = [
+      { good: 'parts', qty: 5, buyPrice: 10 },
+      { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'm1' },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.queryByText(/Restricted here/)).toBeNull();
+    expect(screen.queryByText(/Illegal/)).toBeNull();
+  });
+
   it('shows the reason when a jettison is refused', () => {
     mockCargo = [{ good: 'grain', qty: 5, buyPrice: 10 }];
     mockJettison.mockReturnValueOnce({ success: false, reason: 'Nope' });

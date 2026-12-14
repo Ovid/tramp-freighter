@@ -214,17 +214,19 @@ export function CargoManifestPanel({ onClose }) {
           <GoodIcon good={cargoEntry.good} />
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
-        {isIllegalMissionCargo(cargoEntry) ? (
-          <div className={styles.restrictedFlag}>
-            Illegal: customs seize it in every system
-          </div>
-        ) : (
-          isRestrictedGood(cargoEntry.good, dangerZone, currentSystemId) && (
+        {/* Customs check only the main hold for these goods */}
+        {!hidden &&
+          (isIllegalMissionCargo(cargoEntry) ? (
             <div className={styles.restrictedFlag}>
-              Restricted here: customs may seize it
+              Illegal: customs seize it in every system
             </div>
-          )
-        )}
+          ) : (
+            isRestrictedGood(cargoEntry.good, dangerZone, currentSystemId) && (
+              <div className={styles.restrictedFlag}>
+                Restricted here: customs may seize it
+              </div>
+            )
+          ))}
         <div className={styles.cargoManifestDetails}>
           <div className={styles.cargoManifestDetail}>
             <span className={styles.detailLabel}>Quantity:</span>
