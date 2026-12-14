@@ -62,14 +62,9 @@ export function RefuelPanel({ onClose }) {
   );
 
   // The game prices the refuel, so the panel shows exactly what it charges
-  const finalValidation = validateRefuel(
-    fuel,
-    amount,
-    credits,
-    effectiveFuelPrice
-  );
+  const finalValidation = validateRefuel(amount);
   const finalTotalCost = finalValidation.cost;
-  const totalCost = validateRefuel(fuel, amount, credits, fuelPrice).cost;
+  const totalCost = finalValidation.fullCost;
 
   /**
    * Handle slider value changes

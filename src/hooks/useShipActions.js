@@ -72,8 +72,7 @@ export function useShipActions() {
         game.validateMoveToRegular(index, qty),
       getHiddenCargoCapacity: () => game.getHiddenCargoCapacity(),
       getHiddenCargoRemaining: () => game.getHiddenCargoRemaining(),
-      validateRefuel: (currentFuel, amount, credits, fuelPrice) =>
-        game.validateRefuel(currentFuel, amount, credits, fuelPrice),
+      validateRefuel: (amount) => game.validateRefuel(amount),
       getFuelPrice: (systemId) => game.getFuelPrice(systemId),
     }),
     [game]

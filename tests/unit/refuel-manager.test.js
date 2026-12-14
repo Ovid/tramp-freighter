@@ -47,42 +47,51 @@ describe('RefuelManager', () => {
   });
 
   describe('validateRefuel', () => {
+    // Sets the fuel, credits and price validateRefuel reads, then checks
+    function check(fuel, amount, credits, price) {
+      gsm.state.ship.fuel = fuel;
+      gsm.state.player.credits = credits;
+      vi.spyOn(gsm.refuelManager, 'getFuelPrice').mockReturnValue(price);
+      return gsm.validateRefuel(amount);
+    }
+
     it('returns valid with correct cost for a normal refuel', () => {
-      const result = gsm.validateRefuel(50, 20, 1000, 3);
+      const result = check(50, 20, 1000, 3);
       expect(result).toEqual({
         valid: true,
         reason: null,
         cost: 60,
+        fullCost: 60,
       });
     });
 
     it('rejects zero amount', () => {
-      const result = gsm.validateRefuel(50, 0, 1000, 3);
+      const result = check(50, 0, 1000, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/positive/i);
     });
 
     it('rejects negative amount', () => {
-      const result = gsm.validateRefuel(50, -10, 1000, 3);
+      const result = check(50, -10, 1000, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/positive/i);
     });
 
     it('rejects refuel that exceeds capacity', () => {
-      const result = gsm.validateRefuel(90, 20, 1000, 3);
+      const result = check(90, 20, 1000, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/capacity/i);
     });
 
     it('accepts refuel that exactly fills the tank', () => {
-      const result = gsm.validateRefuel(99, 1, 1000, 3);
+      const result = check(99, 1, 1000, 3);
       expect(result.valid).toBe(true);
       expect(result.reason).toBeNull();
       expect(result.cost).toBe(3);
     });
 
     it('rejects a fractional overage of capacity', () => {
-      const result = gsm.validateRefuel(99.5, 1, 1000, 3);
+      const result = check(99.5, 1, 1000, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/capacity/i);
     });
@@ -98,28 +107,28 @@ describe('RefuelManager', () => {
     });
 
     it('rejects refuel when credits are insufficient', () => {
-      const result = gsm.validateRefuel(50, 20, 10, 3);
+      const result = check(50, 20, 10, 3);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/insufficient credits/i);
       expect(result.cost).toBe(60);
     });
 
     it('calculates cost correctly as amount times price per unit', () => {
-      const result = gsm.validateRefuel(0, 40, 5000, 5);
+      const result = check(0, 40, 5000, 5);
       expect(result.cost).toBe(200);
       expect(result.valid).toBe(true);
     });
 
     it('rejects when cost exactly exceeds credits by 1', () => {
       // 10 * 5 = 50 cost, but only 49 credits
-      const result = gsm.validateRefuel(50, 10, 49, 5);
+      const result = check(50, 10, 49, 5);
       expect(result.valid).toBe(false);
       expect(result.reason).toMatch(/insufficient credits/i);
     });
 
     it('accepts when cost exactly equals credits', () => {
       // 10 * 5 = 50 cost, exactly 50 credits
-      const result = gsm.validateRefuel(50, 10, 50, 5);
+      const result = check(50, 10, 50, 5);
       expect(result.valid).toBe(true);
       expect(result.cost).toBe(50);
     });

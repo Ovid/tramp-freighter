@@ -593,14 +593,15 @@ describe('Property: check matches action', () => {
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: -5, max: 110 }),
         fc.integer({ min: 0, max: 2000 }),
+        fc.constantFrom(0, 0.1, 0.15, 0.2),
       ],
-      (fuel, amount, credits) => {
+      (fuel, amount, credits, discount) => {
         const game = createTestGame();
         game.state.ship.fuel = fuel;
         game.state.player.credits = credits;
-        const price = game.getFuelPrice(game.state.player.currentSystem);
+        offerDiscount(game, discount);
         return {
-          check: game.validateRefuel(fuel, amount, credits, price),
+          check: game.validateRefuel(amount),
           result: game.refuel(amount),
         };
       }

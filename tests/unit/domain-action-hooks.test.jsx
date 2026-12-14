@@ -319,8 +319,8 @@ describe('Domain Action Hooks', () => {
 
     it('delegates validateRefuel to game', () => {
       const { result } = renderHook(() => useShipActions(), { wrapper });
-      result.current.validateRefuel(50, 20, 1000, 10);
-      expect(mockGame.validateRefuel).toHaveBeenCalledWith(50, 20, 1000, 10);
+      result.current.validateRefuel(20);
+      expect(mockGame.validateRefuel).toHaveBeenCalledWith(20);
     });
 
     it('delegates getFuelPrice to game', () => {

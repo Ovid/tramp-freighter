@@ -61,4 +61,21 @@ describe('Refuel NPC discount', () => {
     const actualCreditsSpent = initialCredits - gsm.getState().player.credits;
     expect(actualCreditsSpent).toBe(expectedCost);
   });
+
+  // The check prices from the same lookup as the refuel, so no caller can
+  // hand it a price the action won't charge
+  it('prices the refuel check with the station discount by itself', () => {
+    const fuelPrice = gsm.getFuelPrice(gsm.getState().player.currentSystem);
+    const discount = 0.15;
+    vi.spyOn(gsm, 'getBestServiceDiscount').mockReturnValue({
+      discount,
+      npcName: 'Test NPC',
+    });
+
+    const check = gsm.validateRefuel(10);
+
+    expect(check.valid).toBe(true);
+    expect(check.cost).toBe(Math.ceil(10 * fuelPrice * (1 - discount)));
+    expect(check.fullCost).toBe(Math.ceil(10 * fuelPrice));
+  });
 });

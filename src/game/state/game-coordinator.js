@@ -1729,13 +1729,8 @@ export class GameCoordinator {
   }
 
   /** @type {RefuelManager['validateRefuel']} */
-  validateRefuel(currentFuel, amount, credits, pricePerUnit) {
-    return this.refuelManager.validateRefuel(
-      currentFuel,
-      amount,
-      credits,
-      pricePerUnit
-    );
+  validateRefuel(amount) {
+    return this.refuelManager.validateRefuel(amount);
   }
 
   /** @type {RefuelManager['refuel']} */
