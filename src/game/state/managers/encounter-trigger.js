@@ -8,7 +8,7 @@ import {
   determineThreatLevel,
   hullDrawsCrew,
 } from '@game/utils/danger-utils.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
@@ -190,7 +190,10 @@ export class EncounterTriggerManager extends BaseManager {
     const state = this.requireState();
     const day = Math.floor(state.player.daysElapsed);
     const rng = new SeededRandom(
-      `event-${eventType}-${day}-${state.player.currentSystem}`
+      withGameSeed(
+        state.meta.seed,
+        `event-${eventType}-${day}-${state.player.currentSystem}`
+      )
     );
     return this.capabilities.checkEvents(eventType, context, () => rng.next());
   }

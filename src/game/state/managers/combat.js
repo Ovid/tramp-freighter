@@ -83,7 +83,8 @@ export class CombatManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        `combat_${phase}`
+        `combat_${phase}`,
+        this.capabilities.getGameSeed()
       )
     );
     const rng = rolls.next();

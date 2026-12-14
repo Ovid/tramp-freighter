@@ -123,6 +123,18 @@ const LOCKS = [
       ['src/features/x/X.jsx', 'useGameEvents([EVENT_NAMES.X]);\n'],
     ],
   },
+  {
+    name: 'implicit coercion',
+    rule: 'no-implicit-coercion',
+    fail: [['src/game/x.js', 'export const f = (x) => !!x;\n']],
+    pass: [['src/game/x.js', 'export const f = (x) => Boolean(x);\n']],
+  },
+  {
+    name: 'shadowed names',
+    rule: 'no-shadow',
+    fail: [['src/game/x.js', 'const a = 0;\nexport const f = (a) => a;\n']],
+    pass: [['src/game/x.js', 'const a = 0;\nexport const f = (b) => a + b;\n']],
+  },
 ];
 
 describe('syntax and property locks', () => {

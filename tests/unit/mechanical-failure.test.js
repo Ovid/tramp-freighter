@@ -18,6 +18,7 @@ describe('MechanicalFailureManager', () => {
 
     capabilities = {
       getDaysElapsed: () => mockState.player.daysElapsed,
+      getGameSeed: () => '',
       getCurrentSystem: () => mockState.player.currentSystem,
       getShipCondition: () => ({
         hull: mockState.ship.hull,

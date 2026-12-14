@@ -229,6 +229,10 @@ describe('Panel Animation Hide Integration', () => {
       expect(screen.getAllByText(/Sol/i).length).toBeGreaterThan(0);
     });
 
+    // New Game seeds the encounters from the clock; an encounter at the
+    // first stop would refuse the second jump
+    game.state.meta.seed = '';
+
     // Execute first jump
     let result1;
     await act(async () => {

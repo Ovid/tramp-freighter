@@ -593,7 +593,12 @@ export const NARRATIVE_EVENTS = [
       const day = Math.floor(state.player.daysElapsed);
       return buildNewsBroadcast(
         new SeededRandom(
-          buildEncounterSeed(day, state.player.currentSystem, 'news')
+          buildEncounterSeed(
+            day,
+            state.player.currentSystem,
+            'news',
+            state.meta.seed
+          )
         )
       );
     },

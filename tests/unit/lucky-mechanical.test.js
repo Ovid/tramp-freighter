@@ -28,6 +28,7 @@ function luckyBreachDay() {
 function manager(day, quirks) {
   return new MechanicalFailureManager({
     getDaysElapsed: () => day,
+    getGameSeed: () => '',
     getCurrentSystem: () => 0,
     getShipCondition: () => ({ hull: 10, engine: 100, lifeSupport: 100 }),
     getCredits: () => 0,

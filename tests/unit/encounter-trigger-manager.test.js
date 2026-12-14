@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { THREAT_LEVEL_CONFIG } from '../../src/game/constants.js';
+import { STAR_DATA } from '@game/data/star-data.js';
+import { GameCoordinator } from '@game/state/game-coordinator.js';
+import { SeededRandom } from '@game/utils/seeded-random.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -327,5 +330,52 @@ describe('EncounterTriggerManager', () => {
     expect(emissionsOf(emitSpy, EVENT_NAMES.ENCOUNTER_TRIGGERED)).toHaveLength(
       0
     );
+  });
+});
+
+describe('encounter rolls per game', () => {
+  // Same day and system, so only the game can make the rolls differ
+  function jumpRollFires(game) {
+    onlyEvents(game, [
+      event('coin', 'jump', {
+        trigger: { system: null, condition: null, chance: 0.5 },
+      }),
+    ]);
+    return game.encounterTriggerManager.check('jump', { system: SOL }) !== null;
+  }
+
+  /** The game, saved and loaded, with its save edited by `edit` first */
+  function reloaded(game, edit = () => {}) {
+    const raw = JSON.parse(JSON.stringify(game.state));
+    edit(raw);
+    const loaded = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    expect(loaded.restoreState(raw).success).toBe(true);
+    return loaded;
+  }
+
+  const seeds = Array.from({ length: 20 }, (_, i) => `game-${i}`);
+
+  it('two new games roll their own jump events', () => {
+    const fired = new Set(
+      seeds.map((seed) => jumpRollFires(createRealGame({ seed })))
+    );
+    expect(fired).toEqual(new Set([true, false]));
+  });
+
+  it('a reloaded game rolls what it rolled before the reload', () => {
+    for (const seed of seeds) {
+      const game = createRealGame({ seed });
+      expect(jumpRollFires(reloaded(game)), seed).toBe(jumpRollFires(game));
+    }
+  });
+
+  it('a save from before games had a seed keeps its old rolls', () => {
+    const unsalted = new SeededRandom(`event-jump-0-${SOL}`).next() < 0.5;
+    for (const seed of seeds) {
+      const old = reloaded(createRealGame({ seed }), (raw) => {
+        delete raw.meta.seed;
+      });
+      expect(jumpRollFires(old), seed).toBe(unsalted);
+    }
   });
 });

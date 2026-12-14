@@ -61,7 +61,7 @@ export function evaluateCondition(condition, gameState, context = {}) {
       return gameState.ship.cargo.some((item) => item.good === condition.good);
 
     case CONDITION_TYPES.FLAG_SET:
-      return !!gameState.world.narrativeEvents.flags[condition.flag];
+      return Boolean(gameState.world.narrativeEvents.flags[condition.flag]);
 
     case CONDITION_TYPES.FLAG_NOT_SET:
       return !gameState.world.narrativeEvents.flags[condition.flag];

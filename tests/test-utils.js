@@ -27,6 +27,8 @@ export { TEST_STAR_DATA, TEST_WORMHOLE_DATA };
 export function createTestGame() {
   const manager = new GameCoordinator(TEST_STAR_DATA, TEST_WORMHOLE_DATA);
   manager.initNewGame();
+  // See createRealGame
+  manager.state.meta.seed = '';
   return manager;
 }
 
@@ -53,7 +55,9 @@ export function placeAtNPC(game, npcId) {
  * @param {boolean} [options.navigation=false] - Attach a NavigationSystem,
  *   reachable afterwards as game.navigationSystem
  * @param {string} [options.seed] - Game seed; defaults to the wall clock, so
- *   pass one when the test needs the same quirks, events or IDs every run
+ *   pass one when the test needs the same quirks, events or IDs every run.
+ *   Without one the encounter rolls are unsalted, as in a save from before
+ *   games had a seed, so they are the same every run.
  * @returns {GameCoordinator}
  */
 export function createRealGame({ navigation = false, seed } = {}) {
@@ -63,6 +67,7 @@ export function createRealGame({ navigation = false, seed } = {}) {
     navigation ? new NavigationSystem(STAR_DATA, WORMHOLE_DATA) : null
   );
   game.initNewGame(seed);
+  if (seed === undefined) game.state.meta.seed = '';
   return game;
 }
 
@@ -172,6 +177,7 @@ export function buildDebtCapabilities(gsm) {
       gsm.state.player.finance = financeObj;
     },
     getDaysElapsed: () => gsm.state.player.daysElapsed,
+    getGameSeed: () => '',
     getCredits: () => gsm.state.player.credits,
     getShipCargo: () => gsm.state.ship.cargo,
     getCurrentSystem: () => gsm.state.player.currentSystem,

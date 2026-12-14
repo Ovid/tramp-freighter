@@ -15,7 +15,8 @@ describe('pendingArrival', () => {
       clear: vi.fn(),
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    game = createRealGame({ navigation: true, seed: 'arrival' });
+    // A seed whose first jump opens no encounter, which would block docking
+    game = createRealGame({ navigation: true, seed: 'b' });
   });
 
   afterEach(() => {

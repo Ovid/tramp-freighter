@@ -302,4 +302,40 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
     );
     expect(finance.pendingFavor).toBeNull();
   });
+
+  describe('a bad outcome throws before it changes anything', () => {
+    function expectUnchanged(outcome) {
+      const before = JSON.stringify(game.state);
+      expect(() => game.applyEncounterOutcome(outcome)).toThrow();
+      expect(JSON.stringify(game.state)).toBe(before);
+    }
+
+    it('an unknown faction', () => {
+      expectUnchanged({
+        costs: { hull: 10 },
+        rewards: { credits: 50, factionRep: { guild: 5 } },
+      });
+    });
+
+    it('a fuel minimum above the tank', () => {
+      game.state.ship.fuel = 10;
+      expectUnchanged({
+        costs: { hull: 10 },
+        rewards: { credits: 50, fuelMinimum: game.getFuelCapacity() + 1 },
+      });
+    });
+
+    it('taking a Cole favor that has no deadline', () => {
+      const mission = game.debtManager.generateFavorMission();
+      delete mission.requirements.deadline;
+      game.debtManager.getFinance().pendingFavor = {
+        mission,
+        mandatory: false,
+      };
+      expectUnchanged({
+        costs: { hull: 10 },
+        rewards: { credits: 50, coleFavor: 'accept' },
+      });
+    });
+  });
 });

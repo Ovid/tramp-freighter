@@ -169,7 +169,7 @@ function createWormholeGraph(starData, wormholeData) {
    * @param {number} systemId - System ID to look up
    * @returns {number[]} Array of connected system IDs
    */
-  function getConnectedSystems(systemId) {
+  function connectedSystems(systemId) {
     const { adjacencyMap } = getGraph();
     const neighbors = adjacencyMap.get(systemId);
     return neighbors ? Array.from(neighbors) : [];
@@ -183,7 +183,7 @@ function createWormholeGraph(starData, wormholeData) {
    * @returns {{ hops: number, path: number[], systemNames: string[] } | null}
    *   null if no path exists between the systems
    */
-  function getShortestPath(fromId, toId) {
+  function shortestPath(fromId, toId) {
     const { starNameMap, shortestPaths } = getGraph();
 
     // Same system — zero-hop path
@@ -212,7 +212,7 @@ function createWormholeGraph(starData, wormholeData) {
    * @returns {{ systemId: number, hopCount: number, travelDays: number }[]}
    *   Array sorted by hopCount ascending, then systemId ascending
    */
-  function getReachableSystems(systemId, maxHops) {
+  function reachableSystems(systemId, maxHops) {
     const { adjacencyMap, shortestPaths } = getGraph();
 
     if (maxHops <= 0) return [];
@@ -242,7 +242,11 @@ function createWormholeGraph(starData, wormholeData) {
     return result;
   }
 
-  return { getConnectedSystems, getShortestPath, getReachableSystems };
+  return {
+    getConnectedSystems: connectedSystems,
+    getShortestPath: shortestPath,
+    getReachableSystems: reachableSystems,
+  };
 }
 
 /** @typedef {ReturnType<typeof createWormholeGraph>} WormholeGraphApi */

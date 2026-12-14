@@ -162,7 +162,7 @@ export function ActiveMissions() {
         );
       })}
       <ConfirmModal
-        isOpen={!!missionToAbandon}
+        isOpen={Boolean(missionToAbandon)}
         onConfirm={handleAbandonConfirm}
         onCancel={() => setMissionToAbandon(null)}
         title="Abandon Job?"

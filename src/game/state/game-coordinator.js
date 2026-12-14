@@ -175,6 +175,7 @@ export class GameCoordinator {
     this.npcManager = new NPCManager({
       getOwnState: () => this.requireState().npcs,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,
       getShipQuirks: () => this.requireState().ship.quirks,
@@ -407,6 +408,7 @@ export class GameCoordinator {
     });
     this.combatManager = new CombatManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
@@ -420,6 +422,7 @@ export class GameCoordinator {
     });
     this.negotiationManager = new NegotiationManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getKarma: () => this.requireState().player.karma,
       getShipCargo: () => this.requireState().ship.cargo,
@@ -434,6 +437,7 @@ export class GameCoordinator {
     });
     this.inspectionManager = new InspectionManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       getShipHiddenCargo: () => this.requireState().ship.hiddenCargo,
@@ -450,6 +454,7 @@ export class GameCoordinator {
     });
     this.distressManager = new DistressManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getFuel: () => this.requireState().ship.fuel,
       getLifeSupport: () => this.requireState().ship.lifeSupport,
@@ -461,6 +466,7 @@ export class GameCoordinator {
     });
     this.mechanicalFailureManager = new MechanicalFailureManager({
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCondition: () => ({
         hull: this.requireState().ship.hull,
@@ -528,7 +534,7 @@ export class GameCoordinator {
       getDebt: () => this.requireState().player.debt,
       getNarrativeFlags: () =>
         this.requireState().world?.narrativeEvents?.flags,
-      isVictory: () => !!this.requireState().meta?.victory,
+      isVictory: () => Boolean(this.requireState().meta?.victory),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       modifyRepRaw: (npcId, amount, reason) =>
         this.npcManager.modifyRepRaw(npcId, amount, reason),
@@ -572,6 +578,7 @@ export class GameCoordinator {
     this.outcomeManager = new OutcomeManager({
       getState: requireView,
       updateFuel: (...args) => this.updateFuel(...args),
+      getFuelCapacity: () => this.getFuelCapacity(),
       updateShipCondition: (...args) => this.updateShipCondition(...args),
       updateCredits: (...args) => this.updateCredits(...args),
       updateDebt: (...args) => this.updateDebt(...args),
@@ -601,6 +608,7 @@ export class GameCoordinator {
         this.requireState().player.finance = financeObj;
       },
       getDaysElapsed: () => this.requireState().player.daysElapsed,
+      getGameSeed: () => this.requireState().meta.seed,
       getCredits: () => this.requireState().player.credits,
       getShipCargo: () => this.requireState().ship.cargo,
       getCurrentSystem: () => this.requireState().player.currentSystem,
@@ -929,8 +937,8 @@ export class GameCoordinator {
   }
 
   /** @type {EventSystemManager['emit']} */
-  emit(eventType, data) {
-    return this.eventSystemManager.emit(eventType, data);
+  emit(eventType, ...args) {
+    return this.eventSystemManager.emit(eventType, ...args);
   }
 
   get subscribers() {

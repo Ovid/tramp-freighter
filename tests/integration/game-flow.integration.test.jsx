@@ -453,7 +453,8 @@ describe('Complete Game Flow Integration Tests (React)', () => {
 
   describe('Multi-System Trading Integration', () => {
     it('should complete a profitable multi-system trading route', async () => {
-      game.initNewGame();
+      // Fixed, so the jumps meet the same encounters every run
+      game.initNewGame('trade-route');
 
       // Step 1: Sell initial grain at Sol
       game.sellGood(0, 20);

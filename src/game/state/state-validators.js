@@ -8,11 +8,13 @@ import {
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
+import { ALL_NPCS } from '@game/data/npc-data.js';
 import { TradingSystem } from '@game/game-trading.js';
 import {
   SAVE_FORMAT_VERSION,
   SAVE_V6_CREDIT_MULTIPLIER,
 } from '@game/save-format.js';
+import { isFaction } from '@game/utils/danger-utils.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 
@@ -45,7 +47,9 @@ const MISSION_GOODS = [
 // be sold, delivered or jettisoned, so they would hold cargo space forever.
 /** @param {RawCargoStack} stack */
 const isOrphanedMissionGood = (stack) =>
-  !stack.missionId && !!stack.good && MISSION_GOODS.includes(stack.good);
+  !stack.missionId &&
+  typeof stack.good === 'string' &&
+  MISSION_GOODS.includes(stack.good);
 
 // Quest rewards live outside the shop list but are still real installed upgrades.
 const ALL_UPGRADES = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES };
@@ -582,6 +586,9 @@ export function findStructureProblem(state) {
   if (typeof state.meta.timestamp !== 'number') {
     return 'meta.timestamp is not a number';
   }
+  if (!isAbsentOr(state.meta.seed, (seed) => typeof seed === 'string')) {
+    return 'meta.seed is not a string';
+  }
 
   // Check NPC state structure (optional - will be initialized if missing)
   if (state.npcs !== undefined) {
@@ -679,6 +686,31 @@ function isValidMissions(missions) {
       /** @type {unknown[]} */ (active).every(
         (job) => isPlainObject(job) && isNumber(job.deadlineDay)
       )
+    ) &&
+    // Completing a job throws on a reward name the game doesn't know, which
+    // would leave the job stuck active
+    ['active', 'board'].every((key) =>
+      isOptional(missions[key], (jobs) =>
+        /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
+      )
+    )
+  );
+}
+
+/** @param {unknown} job */
+function hasKnownRewardNames(job) {
+  if (!isPlainObject(job) || !isPlainObject(job.rewards)) return true;
+  const { faction, rep } = job.rewards;
+  return (
+    isOptional(
+      faction,
+      (f) => isPlainObject(f) && Object.keys(f).every(isFaction)
+    ) &&
+    isOptional(
+      rep,
+      (r) =>
+        isPlainObject(r) &&
+        Object.keys(r).every((id) => ALL_NPCS.some((npc) => npc.id === id))
     )
   );
 }
@@ -766,6 +798,10 @@ function isValidFinance(finance) {
  * @returns {GameState} Normalized state
  */
 export function addStateDefaults(state, systemData) {
+  // Empty keeps the encounter seeds of saves from before games had a seed,
+  // so a loaded save rolls what it always rolled
+  state.meta.seed ??= '';
+
   // Add defaults for missing Phase 2 fields
   if (state.ship.hull === undefined) {
     state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;

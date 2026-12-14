@@ -107,6 +107,7 @@ const breakers = {
   'achievements not a plain object': (s) => (s.achievements = []),
   'preferences malformed': (s) => (s.preferences = 5),
   'player.finance malformed': (s) => (s.player.finance = 5),
+  'meta.seed not a string': (s) => (s.meta.seed = 5),
 };
 
 // Checks that restoreState answers before the validator runs
@@ -206,5 +207,32 @@ describe('restoreState says which structure check failed', () => {
     expect(game.restoreState(state).reason).toBe(
       'Save data failed structure validation: current system 999 is not in the star map'
     );
+  });
+});
+
+describe('a saved job names only real factions and NPCs in its rewards', () => {
+  function saveWithJob(rewards) {
+    const state = validSave();
+    state.missions.active = [{ id: 'job_1', deadlineDay: 12, rewards }];
+    return state;
+  }
+
+  it('accepts known names', () => {
+    const state = saveWithJob({
+      credits: 100,
+      faction: { civilians: 5 },
+      rep: { chen_barnards: 2 },
+    });
+    expect(findStructureProblem(state)).toBeNull();
+  });
+
+  it('rejects an unknown faction', () => {
+    const state = saveWithJob({ credits: 100, faction: { guild: 5 } });
+    expect(findStructureProblem(state)).toBe('missions is malformed');
+  });
+
+  it('rejects an unknown NPC', () => {
+    const state = saveWithJob({ credits: 100, rep: { nobody: 2 } });
+    expect(findStructureProblem(state)).toBe('missions is malformed');
   });
 });

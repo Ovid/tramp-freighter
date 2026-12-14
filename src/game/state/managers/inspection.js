@@ -61,7 +61,8 @@ export class InspectionManager extends BaseManager {
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
-      'inspection'
+      'inspection',
+      this.capabilities.getGameSeed()
     );
     const rolls = new SeededRandom(seed);
     const seededRng = rolls.next();

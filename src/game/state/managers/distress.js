@@ -27,7 +27,8 @@ export class DistressManager extends BaseManager {
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
-      'check_distress'
+      'check_distress',
+      this.capabilities.getGameSeed()
     );
     const seededRng = new SeededRandom(seed).next();
 

@@ -592,7 +592,8 @@ export class DebtManager extends BaseManager {
     const seed = buildEncounterSeed(
       daysElapsed,
       currentSystem,
-      'favor_mission'
+      'favor_mission',
+      this.capabilities.getGameSeed()
     );
     const rng = new SeededRandom(seed);
 

@@ -670,11 +670,11 @@ export class JumpAnimationSystem {
         this._jumpDestPos,
         distance
       );
-      const zoomDuration = AnimationTimingCalculator.calculateZoomDuration();
+      const zoomInDuration = AnimationTimingCalculator.calculateZoomDuration();
       await this.animateCameraTransition(
         sideView.position,
         sideView.lookAt,
-        zoomDuration
+        zoomInDuration
       );
 
       phase = 'ship travel';

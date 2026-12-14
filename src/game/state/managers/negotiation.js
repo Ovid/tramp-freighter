@@ -74,7 +74,8 @@ export class NegotiationManager extends BaseManager {
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
-      'negotiation'
+      'negotiation',
+      this.capabilities.getGameSeed()
     );
     const seededRng = new SeededRandom(seed);
     const rngValue = seededRng.next();
@@ -311,7 +312,8 @@ export class NegotiationManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        'negotiation_payment'
+        'negotiation_payment',
+        this.capabilities.getGameSeed()
       )
     );
 
@@ -349,14 +351,15 @@ export class NegotiationManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        'negotiation_payment'
+        'negotiation_payment',
+        this.capabilities.getGameSeed()
       )
     )
   ) {
     const activeMissions = this.capabilities.getActiveMissions() || [];
     const passengerMissions = activeMissions.filter(
       /** @returns {m is import('@game/state/game-state').PassengerMission} */
-      (m) => m.type === 'passenger' && !!m.passenger
+      (m) => m.type === 'passenger' && Boolean(m.passenger)
     );
 
     /** @type {Record<string, number>} */

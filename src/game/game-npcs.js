@@ -35,7 +35,7 @@ export function getNPCsAtSystem(systemId, narrativeFlags = {}) {
     if (npc.system !== systemId) return false;
     if (!npc.hidden) return true;
     if (npc.revealFlag) {
-      return !!narrativeFlags[npc.revealFlag];
+      return Boolean(narrativeFlags[npc.revealFlag]);
     }
     return false;
   });

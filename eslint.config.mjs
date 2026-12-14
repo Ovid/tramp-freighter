@@ -244,6 +244,12 @@ export default [
       // Reassigning a parameter hides the caller's value; mutating its
       // properties stays allowed, because managers update state in place.
       'no-param-reassign': ['error', { props: false }],
+      // `!!x` and `+x` hide a type conversion; Boolean(x) and Number(x) say it.
+      'no-implicit-coercion': 'error',
+      // A shadowed name makes a reader track which binding is meant.
+      'no-shadow': 'error',
+      // consistent-return stays off: its hits are useEffect bodies that
+      // return a cleanup on one path only, which React expects.
     },
   },
 

@@ -56,16 +56,17 @@ export function useFocusTrap(ref, active = true) {
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       // Null only in a document with no body, never while a dialog is open
-      const active = /** @type {Element} */ (document.activeElement);
-      const inside = ref.current.contains(active);
+      const focused = /** @type {Element} */ (document.activeElement);
+      const inside = ref.current.contains(focused);
       // Position, not identity: focus can sit on an untabbable element (a
       // tabIndex -1 text block), and the browser's own move from there
       // leaves the dialog when no control lies beyond it in that direction.
       const atOrBeforeFirst = !(
-        first.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING
+        first.compareDocumentPosition(focused) &
+        Node.DOCUMENT_POSITION_FOLLOWING
       );
       const atOrAfterLast = !(
-        last.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_PRECEDING
+        last.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_PRECEDING
       );
 
       if (event.shiftKey && (!inside || atOrBeforeFirst)) {

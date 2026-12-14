@@ -291,10 +291,10 @@ export default function App({ devMode = false }) {
     }
   };
 
-  /** @param {string} shipName */
-  const handleShipNamed = (shipName) => {
+  /** @param {string} newName */
+  const handleShipNamed = (newName) => {
     // Update ship name in game state
-    game.updateShipName(shipName);
+    game.updateShipName(newName);
     // Transition to game
     setViewMode(VIEW_MODES.ORBIT);
     setShowInstructions(true);

@@ -62,7 +62,7 @@ export class InitializationManager {
     const npcState = this.initializeNPCState();
     const dialogueState = this.initializeDialogueState();
     const missionState = this.initializeMissionState();
-    const metaState = this.initializeMetaState();
+    const metaState = this.initializeMetaState(gameSeed);
 
     return {
       player: playerState,
@@ -241,12 +241,14 @@ export class InitializationManager {
   /**
    * Initialize game metadata
    *
+   * @param {string} gameSeed
    * @returns {import('@game/state/game-state').GameState['meta']}
    */
-  initializeMetaState() {
+  initializeMetaState(gameSeed) {
     return {
       version: SAVE_FORMAT_VERSION,
       timestamp: now(),
+      seed: gameSeed,
     };
   }
 }

@@ -96,7 +96,7 @@ export class AchievementsManager extends BaseManager {
     return ACHIEVEMENTS.map((achievement) => ({
       ...achievement,
       current: this.resolveStatPath(achievement.statPath),
-      unlocked: !!achievements?.[achievement.id],
+      unlocked: Boolean(achievements?.[achievement.id]),
       unlockedOnDay: achievements?.[achievement.id]?.unlockedOnDay ?? null,
     }));
   }

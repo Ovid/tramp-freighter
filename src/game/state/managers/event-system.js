@@ -23,10 +23,13 @@ import { EVENT_NAMES } from '@game/event-names.js';
  * @typedef {(data: EventPayload<K>) => void} EventCallback
  */
 
-// The payload stays optional, so tsc catches a mapped event sent with the
-// wrong shape but not one sent with none. Requiring it takes a rest-tuple
-// signature that the coordinator's (...args) wrappers don't accept.
-/** @typedef {<K extends string>(eventName: K, data?: EventPayload<K>) => void} EmitFn */
+// A rest tuple, so a mapped event must carry its payload (a subscriber reads
+// it unchecked) while an unmapped one may still be sent with none.
+/**
+ * @template {string} K
+ * @typedef {K extends keyof EventPayloads ? [data: EventPayloads[K]] : [data?: unknown]} EmitArgs
+ */
+/** @typedef {<K extends string>(...args: [eventName: K, ...rest: EmitArgs<K>]) => void} EmitFn */
 /** @typedef {<K extends string>(eventName: K, callback: EventCallback<K>) => void} SubscribeFn */
 
 // The bus stores every event's callbacks in one table, so it forgets which
@@ -121,11 +124,9 @@ export class EventSystemManager {
   /**
    * Emit event to all registered subscribers
    *
-   * @template {string} K
-   * @param {K} eventType - Event type to emit
-   * @param {EventPayload<K>} [data] - Event data to pass to subscribers
+   * @type {EmitFn}
    */
-  emit(eventType, data) {
+  emit(eventType, ...[data]) {
     if (!this.subscribers[eventType]) {
       console.warn(
         `Unknown event type in emit(): ${eventType}. Check EVENT_NAMES in constants.js.`

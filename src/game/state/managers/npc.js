@@ -535,7 +535,12 @@ export class NPCManager extends BaseManager {
 
     const day = this.capabilities.getDaysElapsed();
     const rng = new SeededRandom(
-      buildEncounterSeed(day, systemId, 'okonkwo_gift')
+      buildEncounterSeed(
+        day,
+        systemId,
+        'okonkwo_gift',
+        this.capabilities.getGameSeed()
+      )
     );
     const roll = rng.next();
     let size = 1;

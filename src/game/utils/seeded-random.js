@@ -79,16 +79,31 @@ export class SeededRandom {
 }
 
 /**
+ * Salts `seed` with the game's own seed, so two games roll differently on
+ * the same day and system. An empty game seed (saves from before games had
+ * one) leaves `seed` as it was, so those saves keep their rolls.
+ *
+ * @param {string} gameSeed - state.meta.seed
+ * @param {string} seed
+ * @returns {string}
+ */
+export function withGameSeed(gameSeed, seed) {
+  return gameSeed ? `${gameSeed}|${seed}` : seed;
+}
+
+/**
  * Build a deterministic seed string from game context.
- * Same day + system + type always produces same RNG sequence.
+ * Same game + day + system + type always produces same RNG sequence, so a
+ * reload can't re-roll.
  *
  * @param {number} gameDay - Current game day (daysElapsed)
  * @param {number} systemId - Current star system ID
  * @param {string} encounterType - Type identifier (e.g., 'combat', 'negotiation')
+ * @param {string} gameSeed - state.meta.seed
  * @returns {string} Seed string for SeededRandom constructor
  */
-export function buildEncounterSeed(gameDay, systemId, encounterType) {
-  return `${gameDay}_${systemId}_${encounterType}`;
+export function buildEncounterSeed(gameDay, systemId, encounterType, gameSeed) {
+  return withGameSeed(gameSeed, `${gameDay}_${systemId}_${encounterType}`);
 }
 
 /**

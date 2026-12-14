@@ -310,7 +310,13 @@ export interface GameState {
   quests: Record<string, QuestState>;
   achievements: Record<string, AchievementRecord>;
   preferences: Preferences;
-  meta: { version: string; timestamp: number; victory?: boolean };
+  meta: {
+    version: string;
+    timestamp: number;
+    victory?: boolean;
+    /** Salts the encounter rolls; empty in saves from before games had one */
+    seed: string;
+  };
 }
 
 // Static data the managers read, from @game/data/star-data.js and

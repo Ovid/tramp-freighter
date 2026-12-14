@@ -59,6 +59,7 @@
  * @typedef {Object} CombatCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
@@ -76,6 +77,7 @@
  * @typedef {Object} NegotiationCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getKarma
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -93,6 +95,7 @@
  * @typedef {Object} InspectionCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
@@ -112,6 +115,7 @@
  * @typedef {Object} DistressCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getFuel
  * @property {function(): number} getLifeSupport
@@ -127,6 +131,7 @@
  * @typedef {Object} MechanicalFailureCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
  *   Returns: { hull: number, engine: number, lifeSupport: number }
@@ -245,6 +250,7 @@
  *   Returns: state.npcs (mutable reference)
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => string[]} getShipQuirks
@@ -500,6 +506,7 @@
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
@@ -643,6 +650,7 @@
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(number): void} updateFuel
+ * @property {function(): number} getFuelCapacity
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateDebt

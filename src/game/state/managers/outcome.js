@@ -1,5 +1,6 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
+import { assertFaction } from '@game/utils/danger-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -14,8 +15,9 @@ import { BaseManager } from './base-manager.js';
  * The writes run in a fixed order that later writes depend on: hidden and
  * restricted cargo are removed before missions are failed for lost cargo,
  * and rewards are applied after the time cost, whose tick can remove expired
- * mission cargo in place. The writes are not atomic: one that throws leaves
- * the earlier ones applied, and several writers already mark the save dirty.
+ * mission cargo in place. The writes are not atomic, so apply checks first
+ * the names and bounds a write would throw on; a write that throws anyway
+ * leaves the earlier ones applied.
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').OutcomeCapabilities>}
  */
@@ -36,6 +38,7 @@ export class OutcomeManager extends BaseManager {
    * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
    */
   apply(outcome) {
+    this.assertAppliable(outcome);
     const caps = this.capabilities;
     const state = caps.getState();
     /** @type {string[]} */
@@ -110,6 +113,33 @@ export class OutcomeManager extends BaseManager {
       karmaApplied,
       factionRepApplied,
     };
+  }
+
+  /**
+   * Throws on what a write below would reject, so a bad outcome changes
+   * nothing instead of leaving the writes before it applied.
+   *
+   * @param {import('@game/state/game-state').EncounterOutcome} outcome
+   */
+  assertAppliable(outcome) {
+    Object.keys(outcome.rewards?.factionRep ?? {}).forEach(assertFaction);
+    const fuelMinimum = outcome.rewards?.fuelMinimum;
+    if (fuelMinimum) {
+      const capacity = this.capabilities.getFuelCapacity();
+      if (fuelMinimum > capacity) {
+        throw new Error(
+          `Invalid fuel minimum: ${fuelMinimum}. The tank holds ${capacity}.`
+        );
+      }
+    }
+    const favor = this.capabilities.getState().player.finance?.pendingFavor;
+    if (
+      outcome.rewards?.coleFavor === 'accept' &&
+      favor &&
+      favor.mission.requirements.deadline === undefined
+    ) {
+      throw new Error(`Job ${favor.mission.id} has no deadline`);
+    }
   }
 
   /**
