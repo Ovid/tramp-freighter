@@ -17,6 +17,10 @@ import {
   SeededRandom,
   buildEncounterSeed,
 } from '../../src/game/utils/seeded-random.js';
+import {
+  hiddenCargoDiscoveryChance,
+  securityMultiplier as securityLevel,
+} from '../../src/game/utils/danger-utils.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -201,21 +205,7 @@ describe('Inspection Resolution Outcomes Properties', () => {
             systemId
           );
 
-          // Calculate expected discovery chance based on security level (same logic as implementation)
-          let securityMultiplier;
-          if (systemId === 0 || systemId === 1) {
-            // Core systems (0, 1) should use core multiplier regardless of zone
-            securityMultiplier =
-              INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
-          } else {
-            // Other systems use zone-based multiplier
-            securityMultiplier =
-              INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];
-          }
-
-          const discoveryChance =
-            INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
-            securityMultiplier;
+          const discoveryChance = hiddenCargoDiscoveryChance(zone, systemId, 1);
 
           if (seededRng < discoveryChance) {
             // Hidden cargo should be discovered (Requirement 5.5, 11.8)
@@ -365,21 +355,9 @@ describe('Inspection Resolution Outcomes Properties', () => {
             systemId
           );
 
-          // Calculate expected discovery chance based on security level (Requirement 11.8)
-          let securityMultiplier;
-          if (systemId === 0 || systemId === 1) {
-            // Core systems should use core multiplier (2x) regardless of zone
-            securityMultiplier =
-              INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
-          } else {
-            // Other systems use zone-based multiplier
-            securityMultiplier =
-              INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS[zone];
-          }
-
-          const discoveryChance =
-            INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
-            securityMultiplier;
+          // Expected discovery chance scales with security level (Requirement 11.8)
+          const securityMultiplier = securityLevel(zone, systemId);
+          const discoveryChance = hiddenCargoDiscoveryChance(zone, systemId, 1);
 
           // Verify security level scaling is applied correctly
           if (systemId === 0 || systemId === 1) {
@@ -460,12 +438,12 @@ describe('Inspection Resolution Outcomes Properties', () => {
           }
 
           // Hidden cargo discovery depends on seeded RNG and security level
-          // System 0 (Sol) is a core system, so use core multiplier
-          const securityMultiplier =
-            INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
-          const discoveryChance =
-            INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
-            securityMultiplier;
+          const systemId = gameState.player.currentSystem;
+          const discoveryChance = hiddenCargoDiscoveryChance(
+            game.getDangerZone(systemId),
+            systemId,
+            1
+          );
 
           if (hasHiddenCargo && seededRng < discoveryChance) {
             // Every penalty adds, as the Cooperate preview lists them (Requirement 5.11)

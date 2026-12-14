@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, act } from '@testing-library/react';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -31,6 +32,35 @@ describe('InspectionPanel cooperate option', () => {
 
     expect(screen.getByText(/goods confiscated/i)).toBeInTheDocument();
     expect(screen.getByText(/Quiet Delivery/)).toBeInTheDocument();
+  });
+
+  // Failing a job costs the reputation its failure penalty names
+  it('shows the reputation each failed job costs', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.player.currentSystem = 0;
+    game.state.ship.cargo = [
+      { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'job-1' },
+    ];
+    game.state.missions.active = [
+      {
+        id: 'job-1',
+        title: 'Quiet Delivery',
+        type: 'delivery',
+        penalties: { failure: { faction: { traders: -2 } } },
+      },
+    ];
+
+    render(
+      <InspectionPanel
+        inspection={{ securityLevel: 'standard' }}
+        onChoice={() => {}}
+      />,
+      { wrapper: createWrapper(game) }
+    );
+
+    expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
+      'Quiet Delivery (-2 Traders reputation)'
+    );
   });
 
   // Finding hidden cargo makes the outcome a failure, so a clean hold
@@ -72,5 +102,29 @@ describe('InspectionPanel cooperate option', () => {
         /full inspection, with Cooperate's fines and confiscation/i
       )
     ).toBeInTheDocument();
+  });
+
+  // The game announces a move with LOCATION_CHANGED, so a panel left open
+  // across a jump judges the cargo by the new system's rules
+  it('follows the current system when the location changes', () => {
+    const game = createRealGame({ navigation: true });
+    game.state.player.currentSystem = 0;
+    game.state.ship.cargo = [{ good: 'parts', qty: 5, buyPrice: 10 }];
+
+    render(
+      <InspectionPanel
+        inspection={{ securityLevel: 'standard' }}
+        onChoice={() => {}}
+      />,
+      { wrapper: createWrapper(game) }
+    );
+    expect(screen.getByText('RESTRICTED')).toBeInTheDocument();
+
+    act(() => {
+      game.state.player.currentSystem = 4;
+      game.emit(EVENT_NAMES.LOCATION_CHANGED, 4);
+    });
+
+    expect(screen.queryByText('RESTRICTED')).toBeNull();
   });
 });

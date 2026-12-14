@@ -618,6 +618,8 @@
  *   Delegates to DangerManager
  * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculateInspectionChance
  *   Delegates to DangerManager
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ *   Delegates to DangerManager
  * @property {() => import('@game/state/managers/mechanical-failure.js').MechanicalFailure|null} checkMechanicalFailure
  *   Delegates to MechanicalFailureManager (seeded roll)
  * @property {() => ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>} checkDistressCall
@@ -648,7 +650,7 @@
  * @property {function(): number} getCargoRemaining
  * @property {function(): void} clearHiddenCargo
  * @property {function(): void} removeRestrictedCargo
- * @property {function(): string[]} failMissionsDueToCargoLoss
+ * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
  * @property {function(string, string): void} failMissionById
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor

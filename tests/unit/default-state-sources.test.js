@@ -57,13 +57,10 @@ describe('default state sources agree', () => {
     expect(load(10000, 0)).toBe(false);
   });
 
-  it('a load re-emits every synced event except the ones nothing emits yet', () => {
-    // Nothing in the game emits these two at all (see docs/backlog.md), so
-    // re-emitting them on load would make a stale value look live.
-    const NEVER_EMITTED = [
-      EVENT_NAMES.CURRENT_SYSTEM_CHANGED,
-      EVENT_NAMES.INTELLIGENCE_CHANGED,
-    ];
+  it('a load re-emits every synced event except the one nothing emits yet', () => {
+    // Nothing in the game emits this one at all (see docs/backlog.md), so
+    // re-emitting it on load would make a stale value look live.
+    const NEVER_EMITTED = [EVENT_NAMES.INTELLIGENCE_CHANGED];
     const game = createRealGame();
     const emitted = new Set();
     vi.spyOn(game, 'emit').mockImplementation((name) => emitted.add(name));

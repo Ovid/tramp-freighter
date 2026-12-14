@@ -557,6 +557,7 @@ export class GameCoordinator {
         this.dangerManager.calculatePirateEncounterChance(systemId, gameState),
       calculateInspectionChance: (systemId, gameState) =>
         this.dangerManager.calculateInspectionChance(systemId, gameState),
+      getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       checkMechanicalFailure: () =>
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),

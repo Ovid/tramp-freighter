@@ -627,7 +627,8 @@ export class MissionManager extends BaseManager {
   }
 
   /**
-   * @returns {string[]} Titles of the jobs failed because their cargo is gone
+   * @returns {import('@game/state/game-state').FailedJob[]} The jobs failed
+   *   because their cargo is gone, with the faction reputation each cost
    */
   failMissionsDueToCargoLoss() {
     const missions = this.capabilities.getOwnState();
@@ -637,8 +638,24 @@ export class MissionManager extends BaseManager {
     );
     if (toFail.length === 0) return [];
 
+    /** @type {import('@game/state/game-state').FailedJob[]} */
+    const failed = [];
     for (const mission of toFail) {
+      // Standing stops at its bounds, so the cost is what actually changed
+      const factions = Object.keys(
+        mission.penalties?.failure?.faction ?? {}
+      ).filter(isFaction);
+      const before = factions.map((f) => this.capabilities.getFactionRep(f));
       const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
+      failed.push({
+        title: mission.title,
+        factionRep: Object.fromEntries(
+          factions.map((f, i) => [
+            f,
+            this.capabilities.getFactionRep(f) - before[i],
+          ])
+        ),
+      });
       missions.pendingFailureNotices.push({
         id: mission.id,
         title: mission.title,
@@ -650,7 +667,7 @@ export class MissionManager extends BaseManager {
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
-    return toFail.map((mission) => mission.title);
+    return failed;
   }
 
   getActiveMissions() {

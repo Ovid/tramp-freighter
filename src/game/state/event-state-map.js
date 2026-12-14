@@ -36,7 +36,6 @@ export const EVENT_STATE_MAP = {
 
   // Navigation & location
   [EVENT_NAMES.LOCATION_CHANGED]: (state) => state.player.currentSystem,
-  [EVENT_NAMES.CURRENT_SYSTEM_CHANGED]: (state) => state.player.currentSystem,
 
   // Time & events
   [EVENT_NAMES.TIME_CHANGED]: (state) => state.player.daysElapsed,

@@ -260,10 +260,14 @@ export function escalateEncounter(encounter) {
  * Determine inspection severity based on game state.
  *
  * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: Record<string, number>}}} gameState
+ * @param {DangerZone} zone - Zone of the system being inspected
+ * @param {number} systemId - System being inspected
  * @returns {string} 'thorough' | 'routine'
  */
-export function determineInspectionSeverity(gameState) {
-  const hasRestrictedGoods = gameState.ship.cargo.length > 0;
+export function determineInspectionSeverity(gameState, zone, systemId) {
+  const hasRestrictedGoods = gameState.ship.cargo.some((stack) =>
+    isRestrictedStack(stack, zone, systemId)
+  );
   const hasHiddenCargo =
     gameState.ship.hiddenCargo && gameState.ship.hiddenCargo.length > 0;
   const authorityRep = gameState.player.factions.authorities;

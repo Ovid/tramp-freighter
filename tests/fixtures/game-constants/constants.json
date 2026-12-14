@@ -398,7 +398,6 @@
     "FUEL_CAPACITY_CHANGED": "fuelCapacityChanged",
     "HIDDEN_CARGO_CHANGED": "hiddenCargoChanged",
     "LOCATION_CHANGED": "locationChanged",
-    "CURRENT_SYSTEM_CHANGED": "currentSystemChanged",
     "DOCKED": "docked",
     "UNDOCKED": "undocked",
     "JUMP_COMPLETED": "jumpCompleted",

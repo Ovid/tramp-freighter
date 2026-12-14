@@ -65,6 +65,25 @@ export function pluralizeDays(count) {
 }
 
 /**
+ * A failed job's title with the faction reputation failing it costs, as the
+ * encounter previews and outcomes show it: "Crates to Sol (-2 Traders
+ * reputation)". Changes of zero are left out.
+ *
+ * @param {string} title
+ * @param {Record<string, number>} factionChanges - Faction to applied change
+ * @returns {string}
+ */
+export function formatFailedJob(title, factionChanges) {
+  const costs = Object.entries(factionChanges)
+    .filter(([, change]) => change !== 0)
+    .map(
+      ([faction, change]) =>
+        `${change > 0 ? '+' : ''}${change} ${capitalizeFirst(faction)} reputation`
+    );
+  return costs.length > 0 ? `${title} (${costs.join(', ')})` : title;
+}
+
+/**
  * Convert an underscored cargo ID to a title-cased display name
  *
  * @param {string} id - Cargo type ID (e.g., 'registered_freight')

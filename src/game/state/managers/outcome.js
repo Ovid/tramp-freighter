@@ -33,7 +33,7 @@ export class OutcomeManager extends BaseManager {
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
    *   a resolver or a narrative choice's effects
-   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], cargoUnitsLost: number, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
    */
   apply(outcome) {
     const caps = this.capabilities;
@@ -115,13 +115,13 @@ export class OutcomeManager extends BaseManager {
   /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
    * @param {GameState} state - Live game state
-   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], cargoUnitsLost: number}}
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number}}
    */
   applyCosts(costs, state) {
     const caps = this.capabilities;
     let creditsPaid = 0;
     let fineAddedToDebt = 0;
-    /** @type {string[]} */
+    /** @type {import('@game/state/game-state').FailedJob[]} */
     let failedJobs = [];
 
     if (costs.fuel) {

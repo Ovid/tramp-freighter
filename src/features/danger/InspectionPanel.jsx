@@ -11,6 +11,7 @@ import { getShipEffect } from '@game/utils/ship-effects.js';
 import {
   formatCargoDisplayName,
   formatCredits,
+  pluralizeUnit,
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
@@ -22,6 +23,7 @@ import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import {
+  failedJobPreview,
   getReputationClass,
   getReputationTier,
   previewStandingChange,
@@ -29,24 +31,27 @@ import {
 import {
   calculateInspectionAnalysis,
   cooperateRepPreview,
+  debtNote,
+  fineDebtPreview,
 } from './inspectionUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 
 import styles from './InspectionPanel.module.css';
 
 /**
- * Titles of the jobs whose cargo is among `stacks`, since losing it fails
- * the job
+ * The jobs whose cargo is among `stacks`, since losing it fails the job,
+ * each with the reputation failing it costs
  *
  * @param {import('@game/state/game-state').CargoStack[]} stacks
  * @param {import('@game/state/game-state').Mission[]|undefined} activeJobs
+ * @param {Record<string, number>|undefined} factions - Faction standings now
  * @returns {string[]}
  */
-function jobsCarriedIn(stacks, activeJobs) {
+function jobsCarriedIn(stacks, activeJobs, factions) {
   const ids = new Set(stacks.map((stack) => stack.missionId).filter(Boolean));
   return (activeJobs ?? [])
     .filter((job) => ids.has(job.id))
-    .map((job) => job.title);
+    .map((job) => failedJobPreview(job, factions));
 }
 
 /**
@@ -68,9 +73,9 @@ export function InspectionPanel({ inspection, onChoice }) {
   const game = useGame();
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  // The bribe check reads credits, so re-render when they change
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystem = useGameEvent(EVENT_NAMES.CURRENT_SYSTEM_CHANGED);
+  // The bribe check and the debt notes read credits
+  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -99,6 +104,10 @@ export function InspectionPanel({ inspection, onChoice }) {
     factions?.outlaws || 0,
     inspectionAnalysis.restrictedItems.length > 0
   );
+  const fineDebt = fineDebtPreview(
+    credits,
+    inspectionAnalysis.restrictedItems.length > 0
+  );
   const bribeRep = previewStandingChange(
     authorityRep,
     INSPECTION_CONFIG.BRIBE.AUTHORITY_REP_PENALTY,
@@ -114,11 +123,13 @@ export function InspectionPanel({ inspection, onChoice }) {
     (cargo ?? []).filter((stack) =>
       isRestrictedStack(stack, dangerZone, currentSystem)
     ),
-    missions?.active
+    missions?.active,
+    factions
   );
   const jobsLostIfHiddenFound = jobsCarriedIn(
     hiddenCargo ?? [],
-    missions?.active
+    missions?.active,
+    factions
   );
 
   // Finding hidden cargo fails the inspection too, so it rules out a
@@ -204,7 +215,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                             {formatCargoDisplayName(item.good)}
                           </span>
                           <span className={styles.itemQuantity}>
-                            {item.qty} units
+                            {pluralizeUnit(item.qty)}
                           </span>
                         </div>
                         <div className={styles.itemStatus}>
@@ -256,7 +267,7 @@ export function InspectionPanel({ inspection, onChoice }) {
               <span
                 className={`${styles.summaryValue} ${inspectionAnalysis.restrictedItems.length > 0 ? styles.warning : styles.clear}`}
               >
-                {inspectionAnalysis.restrictedItems.length}
+                {inspectionAnalysis.restrictedUnits}
               </span>
             </div>
             <div className={styles.summaryItem}>
@@ -344,9 +355,8 @@ export function InspectionPanel({ inspection, onChoice }) {
                     label="Restricted Goods:"
                   >
                     {formatCredits(INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE)}{' '}
-                    fine,
-                    {cooperateRep.restricted} authority reputation, goods
-                    confiscated
+                    fine, {cooperateRep.restricted} authority reputation, goods
+                    confiscated{debtNote(fineDebt.restricted)}
                   </OutcomeLine>
                 )}
                 {jobsLostToConfiscation.length > 0 && (
@@ -365,12 +375,12 @@ export function InspectionPanel({ inspection, onChoice }) {
                     label="If Hidden Cargo Found:"
                   >
                     {formatCredits(INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE)}{' '}
-                    fine,
-                    {cooperateRep.hiddenAuthority} authority reputation,{' '}
+                    fine, {cooperateRep.hiddenAuthority} authority reputation,{' '}
                     {cooperateRep.hiddenOutlaw} outlaw reputation, hidden cargo
                     confiscated
                     {jobsLostIfHiddenFound.length > 0 &&
                       `, jobs failed: ${jobsLostIfHiddenFound.join(', ')}`}
+                    {debtNote(fineDebt.hidden)}
                   </OutcomeLine>
                 )}
               </div>
@@ -426,6 +436,7 @@ export function InspectionPanel({ inspection, onChoice }) {
                   Pay {formatCredits(bribeFailureCredits())}, then a full
                   inspection, with Cooperate&apos;s fines and confiscation,{' '}
                   {bribeRep} authority reputation
+                  {debtNote(fineDebt.bribeFailure)}
                 </OutcomeLine>
               </div>
             </button>

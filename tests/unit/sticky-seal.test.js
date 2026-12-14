@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  COMBAT_CONFIG,
-  INSPECTION_CONFIG,
-  SHIP_CONFIG,
-} from '@game/constants.js';
+import { COMBAT_CONFIG, SHIP_CONFIG } from '@game/constants.js';
+import { hiddenCargoDiscoveryChance } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { calculateInspectionAnalysis } from '@features/danger/inspectionUtils.js';
@@ -27,10 +24,12 @@ describe('Sticky Cargo Seal', () => {
   it('lowers the chance inspectors find hidden cargo', () => {
     const game = createTestGame();
     const system = 0;
-    const security = INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core;
-    const base = INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE * security;
-    const sealed =
-      base * SHIP_CONFIG.QUIRKS.sticky_seal.effects.hiddenCargoDiscovery;
+    const base = hiddenCargoDiscoveryChance('safe', system, 1);
+    const sealed = hiddenCargoDiscoveryChance(
+      'safe',
+      system,
+      SHIP_CONFIG.QUIRKS.sticky_seal.effects.hiddenCargoDiscovery
+    );
     // A roll an ordinary ship loses but a sealed ship wins
     const day = findDayForRng(system, (r) => r >= sealed && r < base);
 
@@ -48,17 +47,13 @@ describe('Sticky Cargo Seal', () => {
 
   it('the inspection panel shows the lowered discovery chance', () => {
     const seal = SHIP_CONFIG.QUIRKS.sticky_seal.effects.hiddenCargoDiscovery;
-    const { hiddenCargoDiscoveryChance } = calculateInspectionAnalysis(
+    const shown = calculateInspectionAnalysis(
       [],
       0,
       'safe',
       seal
-    );
-    expect(hiddenCargoDiscoveryChance).toBeCloseTo(
-      INSPECTION_CONFIG.HIDDEN_CARGO_DISCOVERY_CHANCE *
-        INSPECTION_CONFIG.SECURITY_LEVEL_MULTIPLIERS.core *
-        seal
-    );
+    ).hiddenCargoDiscoveryChance;
+    expect(shown).toBeCloseTo(hiddenCargoDiscoveryChance('safe', 0, 1) * seal);
   });
 
   it('makes Dump Cargo cost more fuel, and the odds show it', () => {

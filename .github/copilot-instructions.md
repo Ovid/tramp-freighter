@@ -351,7 +351,6 @@ Components can subscribe to these events via `useGameEvent()`:
 - `cargoCapacityChanged`: Ship cargo capacity in units (number)
 - `hiddenCargoChanged`: Ship hidden cargo array (Array)
 - `locationChanged`: Current system ID (number)
-- `currentSystemChanged`: Current system ID (number)
 - `timeChanged`: Days elapsed since game start (number)
 - `priceKnowledgeChanged`: Price knowledge database (Object)
 - `activeEventsChanged`: Active economic events (Array)

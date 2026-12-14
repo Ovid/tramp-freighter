@@ -97,11 +97,16 @@ describe('transformOutcomeForDisplay', () => {
     };
 
     const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
-      failedJobs: ['Cargo Run: Prohibited Tech to Ross 128'],
+      failedJobs: [
+        {
+          title: 'Cargo Run: Prohibited Tech to Ross 128',
+          factionRep: { traders: -2 },
+        },
+      ],
     });
 
     expect(result.consequences.additionalEffects).toContain(
-      'Job failed: Cargo Run: Prohibited Tech to Ross 128 (its cargo is gone)'
+      'Job failed, its cargo gone: Cargo Run: Prohibited Tech to Ross 128 (-2 Traders reputation)'
     );
   });
 

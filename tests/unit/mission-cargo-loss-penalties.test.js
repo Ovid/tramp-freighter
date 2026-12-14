@@ -313,7 +313,9 @@ describe('job cargo must be aboard in full', () => {
       costs: { cargoPercent: 50, includeJobCargo: true },
     });
 
-    expect(result.failedJobs).toEqual(['Crates to Sol']);
+    expect(result.failedJobs.map((job) => job.title)).toEqual([
+      'Crates to Sol',
+    ]);
     expect(gsm.state.missions.active).toHaveLength(0);
     expect(gsm.state.ship.cargo).toEqual([]);
   });

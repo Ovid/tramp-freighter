@@ -40,6 +40,26 @@ describe('CombatPanel Dump Cargo job warning', () => {
     expect(screen.getByText(/Crates to Sol/)).toBeInTheDocument();
   });
 
+  it('shows the reputation each failed job costs', () => {
+    renderPanel({
+      cargo: [
+        { good: 'unmarked_crates', qty: 7, buyPrice: 0, missionId: 'job_1' },
+      ],
+      active: [
+        {
+          id: 'job_1',
+          title: 'Crates to Sol',
+          type: 'delivery',
+          missionCargo: { good: 'unmarked_crates', quantity: 7 },
+          penalties: { failure: { faction: { traders: -2 } } },
+        },
+      ],
+    });
+    expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
+      'Crates to Sol (-2 Traders reputation)'
+    );
+  });
+
   it('shows no warning when no job would fail', () => {
     renderPanel({
       cargo: [{ good: 'grain', qty: 10, buyPrice: 10 }],

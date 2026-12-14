@@ -23,7 +23,7 @@ vi.mock('../../src/hooks/useGameEvent', () => ({
         civilians: 0,
         traders: 0,
       },
-      currentSystemChanged: 0,
+      locationChanged: 0,
       intelligenceChanged: {},
     };
     return defaults[eventName] ?? null;

@@ -1,10 +1,12 @@
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
 import {
+  bribeFailureCredits,
   hiddenCargoDiscoveryChance,
   isRestrictedStack,
   securityMultiplier,
   standingChange,
 } from '@game/utils/danger-utils.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 
 import {
   formatStandingChange,
@@ -12,24 +14,28 @@ import {
 } from './dangerDisplayUtils.js';
 
 /**
- * Returns the restricted goods in `cargo`, the hidden-cargo discovery chance
- * and the security multiplier for an inspection at `currentSystem`.
+ * Returns the restricted goods in `cargo` (each good once) and their total
+ * units, the hidden-cargo discovery chance and the security multiplier for an
+ * inspection at `currentSystem`.
  *
  * @param {import('@game/state/game-state').CargoStack[]} cargo - Current regular cargo
  * @param {number} currentSystem - Current system ID
  * @param {import('@game/state/game-state').DangerZone} dangerZone - Danger zone from DangerManager.getDangerZone()
- * @param {number} [discoveryMultiplier] - The ship's hiddenCargoDiscovery effect
+ * @param {number} discoveryMultiplier - The ship's hiddenCargoDiscovery effect,
+ *   required so the odds shown always match the ship the game rolls for
  */
 export function calculateInspectionAnalysis(
   cargo = [],
   currentSystem = 0,
   dangerZone = 'contested',
-  discoveryMultiplier = 1
+  discoveryMultiplier
 ) {
+  const restricted = cargo.filter((item) =>
+    isRestrictedStack(item, dangerZone, currentSystem)
+  );
   return {
-    restrictedItems: cargo
-      .filter((item) => isRestrictedStack(item, dangerZone, currentSystem))
-      .map((item) => item.good),
+    restrictedItems: [...new Set(restricted.map((item) => item.good))],
+    restrictedUnits: restricted.reduce((sum, item) => sum + item.qty, 0),
     hiddenCargoDiscoveryChance: hiddenCargoDiscoveryChance(
       dangerZone,
       currentSystem,
@@ -73,4 +79,37 @@ export function cooperateRepPreview(authorities, outlaws, hasRestricted) {
       FACTION_CONFIG
     ),
   };
+}
+
+/**
+ * Credits each fine line would add to the debt, since the game takes what the
+ * player has and puts the unpaid rest of a fine onto the debt. The Cooperate
+ * fines add together like the reputation lines, so the hidden-cargo line
+ * shows only what it adds to the restricted-goods line. A failed bribe is
+ * followed by the inspection, so its line counts the restricted-goods fine
+ * that inspection is sure to bring.
+ *
+ * @param {number} credits - Credits the player has now
+ * @param {boolean} hasRestricted - Whether restricted goods will be found
+ * @returns {{restricted: number, hidden: number, bribeFailure: number}}
+ */
+export function fineDebtPreview(credits, hasRestricted) {
+  const { RESTRICTED_FINE, HIDDEN_FINE } = INSPECTION_CONFIG.COOPERATE;
+  const unpaid = (/** @type {number} */ fine) => Math.max(0, fine - credits);
+  const restrictedFine = hasRestricted ? RESTRICTED_FINE : 0;
+  return {
+    restricted: unpaid(restrictedFine),
+    hidden: unpaid(restrictedFine + HIDDEN_FINE) - unpaid(restrictedFine),
+    bribeFailure: unpaid(bribeFailureCredits() + restrictedFine),
+  };
+}
+
+/**
+ * The note a fine line carries when part of the fine goes onto the debt.
+ *
+ * @param {number} debt - Credits the fine adds to the debt
+ * @returns {string}
+ */
+export function debtNote(debt) {
+  return debt > 0 ? ` (${formatCredits(debt)} added to debt)` : '';
 }

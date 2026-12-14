@@ -1,5 +1,6 @@
-import { REPUTATION_BOUNDS } from '@game/constants';
+import { FACTION_CONFIG, REPUTATION_BOUNDS } from '@game/constants';
 import { standingChange } from '@game/utils/danger-utils.js';
+import { formatFailedJob } from '@game/utils/string-utils.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
@@ -14,6 +15,29 @@ import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
  */
 export function previewStandingChange(current, amount, bounds) {
   return formatStandingChange(standingChange(current, amount, bounds));
+}
+
+/**
+ * A job a choice would fail, with the faction reputation its failure
+ * penalty would actually cost from the standings now.
+ *
+ * @param {import('@game/state/game-state').Mission} job
+ * @param {Record<string, number>|undefined} factions - Faction standings now
+ * @returns {string}
+ */
+export function failedJobPreview(job, factions) {
+  /** @type {Record<string, number>} */
+  const changes = {};
+  for (const [faction, amount] of Object.entries(
+    job.penalties?.failure?.faction ?? {}
+  )) {
+    changes[faction] = standingChange(
+      factions?.[faction] ?? 0,
+      amount,
+      FACTION_CONFIG
+    );
+  }
+  return formatFailedJob(job.title, changes);
 }
 
 /**

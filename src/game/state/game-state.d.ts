@@ -592,6 +592,12 @@ export interface OutcomeRewards {
   passengerSatisfaction?: number;
 }
 
+/** A job an encounter failed, and the faction reputation failing it cost */
+export interface FailedJob {
+  title: string;
+  factionRep: Record<string, number>;
+}
+
 /** The input OutcomeManager.apply takes */
 export interface EncounterOutcome {
   costs?: OutcomeCosts;

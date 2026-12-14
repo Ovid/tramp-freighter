@@ -4,7 +4,11 @@ import {
   THREAT_STRENGTH,
 } from '@game/constants.js';
 import { escalateEncounter } from '@game/utils/danger-utils.js';
-import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
+import {
+  capitalizeFirst,
+  formatFailedJob,
+  toPercent,
+} from '@game/utils/string-utils.js';
 
 /**
  * What a failed counter-proposal costs, worked out from the tier the crew
@@ -59,7 +63,7 @@ export function counterProposalFailureText(threatLevel) {
  * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
- * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
+ * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: import('@game/state/game-state').FailedJob[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
  *   What applying the outcome actually did. creditsPaid is less than the
  *   cost when the player couldn't cover it; fineAddedToDebt is the part of a
  *   fine that went onto the debt; failedJobs lost their cargo;
@@ -160,8 +164,10 @@ export function transformOutcomeForDisplay(
     additionalEffects.push('Hidden cargo discovered and confiscated');
   }
 
-  for (const title of failedJobs) {
-    additionalEffects.push(`Job failed: ${title} (its cargo is gone)`);
+  for (const { title, factionRep } of failedJobs) {
+    additionalEffects.push(
+      `Job failed, its cargo gone: ${formatFailedJob(title, factionRep)}`
+    );
   }
 
   if (additionalEffects.length > 0) {

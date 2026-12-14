@@ -282,7 +282,11 @@ export class EncounterTriggerManager extends BaseManager {
             id: `inspection_jump_${day}_${systemId}`,
             type: 'inspection',
             systemId,
-            severity: determineInspectionSeverity(state),
+            severity: determineInspectionSeverity(
+              state,
+              this.capabilities.getDangerZone(systemId),
+              systemId
+            ),
           },
         };
       case 'mechanical_failure': {

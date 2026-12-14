@@ -62,7 +62,9 @@ describe('jobsFailedByPercentLoss', () => {
       { good: 'unmarked_crates', qty: 7, buyPrice: 0, missionId: 'job_1' },
       { good: 'sealed_package', qty: 1, buyPrice: 0, missionId: 'job_2' },
     ];
-    expect(jobsFailedByPercentLoss(cargo, jobs, 50)).toEqual(['Crates to Sol']);
+    expect(
+      jobsFailedByPercentLoss(cargo, jobs, 50).map((job) => job.title)
+    ).toEqual(['Crates to Sol']);
   });
 
   it('returns an empty list when no job would lose a unit', () => {

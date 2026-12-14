@@ -87,7 +87,6 @@ export class EventSystemManager {
    *   - encounterTriggered: (Object) - Danger system encounter event with type and encounter data
    *   - karmaChanged: (number) - Player karma value for reputation and encounter outcomes
    *   - intelligenceChanged: (Object) - Information broker intelligence database
-   *   - currentSystemChanged: (number) - Current system ID (alias for locationChanged)
    * @param {EventCallback<K>} callback - Function to call when event occurs, receives event data as parameter
    */
   subscribe(eventType, callback) {

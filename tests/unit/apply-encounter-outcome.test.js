@@ -284,8 +284,38 @@ describe('applyEncounterOutcome', () => {
         costs: { restrictedGoodsConfiscated: true },
       });
 
-      expect(result.failedJobs).toEqual([
+      expect(result.failedJobs.map((job) => job.title)).toEqual([
         'Cargo Run: Prohibited Tech to Ross 128',
+      ]);
+    });
+
+    it('reports the reputation each failed job actually cost', () => {
+      // Traders stop at -100, so a -2 penalty from -99 costs only 1
+      gsm.state.player.factions.traders = -99;
+      gsm.state.missions.active = [
+        {
+          id: 'cargo_run_1',
+          type: 'delivery',
+          title: 'Crates to Sol',
+          missionCargo: { good: 'prohibited_tech', quantity: 5 },
+          penalties: { failure: { faction: { traders: -2 } } },
+        },
+      ];
+      gsm.updateCargo([
+        {
+          good: 'prohibited_tech',
+          qty: 5,
+          buyPrice: 0,
+          missionId: 'cargo_run_1',
+        },
+      ]);
+
+      const result = gsm.applyEncounterOutcome({
+        costs: { restrictedGoodsConfiscated: true },
+      });
+
+      expect(result.failedJobs).toEqual([
+        { title: 'Crates to Sol', factionRep: { traders: -1 } },
       ]);
     });
 
