@@ -489,11 +489,11 @@ export class QuestManager extends BaseManager {
   }
 
   onJump() {
-    for (const questId of Object.keys(this.questDefinitions)) {
+    for (const [questId, questDef] of Object.entries(this.questDefinitions)) {
       const questState = this.ensureQuestState(questId);
       if (!questState || questState.stage === 0) continue;
 
-      const stageDef = this.questDefinitions[questId].stages.find(
+      const stageDef = questDef.stages.find(
         (s) => s.stage === questState.stage
       );
       if (stageDef?.objectives?.jumpsCompleted != null) {

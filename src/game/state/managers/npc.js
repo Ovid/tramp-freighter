@@ -419,8 +419,7 @@ export class NPCManager extends BaseManager {
     const daysElapsed = this.capabilities.getDaysElapsed();
     const tipSeed = `tip-${npcId}-${daysElapsed}`;
     const rng = new SeededRandom(tipSeed);
-    const randomIndex = rng.nextInt(0, npcData.tips.length - 1);
-    const selectedTip = npcData.tips[randomIndex];
+    const selectedTip = rng.pickRandom(npcData.tips);
 
     // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;
@@ -805,9 +804,7 @@ export class NPCManager extends BaseManager {
     const npcs = this.capabilities.getOwnState();
 
     // Iterate through all NPCs with state
-    for (const npcId in npcs) {
-      const npcState = npcs[npcId];
-
+    for (const [npcId, npcState] of Object.entries(npcs)) {
       if (!getLoanStatus(npcState, currentDay)?.defaulted) continue;
       // Saves keep state for NPCs since removed from the game; modifyRepRaw
       // would throw for them and abort the day advance. The loan still ends,
@@ -823,15 +820,15 @@ export class NPCManager extends BaseManager {
       const tierIndex = TIERS_LOW_TO_HIGH.indexOf(this.getRepTier(oldRep));
       // A default drops the NPC to the top of the next tier down; Hostile
       // has no tier below, so it takes a flat penalty instead
-      const newRep =
-        tierIndex > 0
-          ? TIERS_LOW_TO_HIGH[tierIndex - 1].max
-          : Math.max(
-              oldRep -
-                NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
-                  NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
-              REPUTATION_BOUNDS.MIN
-            );
+      const lowerTier = tierIndex > 0 ? TIERS_LOW_TO_HIGH[tierIndex - 1] : null;
+      const newRep = lowerTier
+        ? lowerTier.max
+        : Math.max(
+            oldRep -
+              NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
+                NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
+            REPUTATION_BOUNDS.MIN
+          );
 
       npcState.loanAmount = null;
       npcState.loanDay = null;
@@ -901,7 +898,9 @@ export class NPCManager extends BaseManager {
     });
     const newTarget = target.map((stack) => ({ ...stack }));
     for (const { stackIndex, qty } of selections) {
-      this.capabilities.addToCargoArray(newTarget, source[stackIndex], qty);
+      const stack = source[stackIndex];
+      if (!stack) throw new Error(`No cargo stack at index ${stackIndex}`);
+      this.capabilities.addToCargoArray(newTarget, stack, qty);
     }
     return { newSource, newTarget };
   }

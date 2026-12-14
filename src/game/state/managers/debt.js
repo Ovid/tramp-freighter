@@ -169,7 +169,8 @@ export class DebtManager extends BaseManager {
   getAvailableDrawTiers() {
     const maxDraw = this.getMaxDraw();
     const tiers = COLE_DEBT_CONFIG.DRAW_TIERS.filter((t) => t <= maxDraw);
-    if (maxDraw > tiers[tiers.length - 1]) {
+    const topTier = tiers.at(-1);
+    if (topTier !== undefined && maxDraw > topTier) {
       tiers.push(maxDraw);
     }
     return tiers;
@@ -598,8 +599,7 @@ export class DebtManager extends BaseManager {
     const rng = new SeededRandom(seed);
 
     // Pick a random template
-    const templateIndex = Math.floor(rng.next() * COLE_FAVOR_MISSIONS.length);
-    const template = COLE_FAVOR_MISSIONS[templateIndex];
+    const template = rng.pickRandom(COLE_FAVOR_MISSIONS);
     const reachable = starData.filter(
       (s) => s.id !== currentSystem && s.r === 1
     );
@@ -608,7 +608,7 @@ export class DebtManager extends BaseManager {
         `No reachable systems found for favor mission from system ${currentSystem}`
       );
     }
-    const destStar = reachable[Math.floor(rng.next() * reachable.length)];
+    const destStar = rng.pickRandom(reachable);
 
     const deadline = template.requirements.deadline;
 

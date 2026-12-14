@@ -373,14 +373,12 @@ export class NegotiationManager extends BaseManager {
 
     /** @type {Record<string, number>} */
     const kidnapWeights = PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_WEIGHTS;
-    if (passengerMissions.length > 0) {
-      const sorted = [...passengerMissions].sort((a, b) => {
-        const wA = kidnapWeights[a.passenger.type] || 0;
-        const wB = kidnapWeights[b.passenger.type] || 0;
-        return wB - wA;
-      });
-
-      const target = sorted[0];
+    const target = [...passengerMissions].sort((a, b) => {
+      const wA = kidnapWeights[a.passenger.type] || 0;
+      const wB = kidnapWeights[b.passenger.type] || 0;
+      return wB - wA;
+    })[0];
+    if (target) {
       const weight = kidnapWeights[target.passenger.type] || 0;
       const rngValue = rng.next();
 

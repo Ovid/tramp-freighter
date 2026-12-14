@@ -280,9 +280,16 @@ export function createDefaultQuestState() {
   return { stage: 0, data: {}, startedDay: null, completedDay: null };
 }
 
+/** @returns {import('@game/state/game-state').Factions} */
 export function createDefaultFactions() {
-  return Object.fromEntries(
-    FACTION_CONFIG.FACTIONS.map((faction) => [faction, FACTION_CONFIG.INITIAL])
+  // One entry per faction, which tsc can't see through fromEntries
+  return /** @type {import('@game/state/game-state').Factions} */ (
+    Object.fromEntries(
+      FACTION_CONFIG.FACTIONS.map((faction) => [
+        faction,
+        FACTION_CONFIG.INITIAL,
+      ])
+    )
   );
 }
 
@@ -449,8 +456,8 @@ export function findStructureProblem(state) {
       return 'player.factions is not an object';
     }
     // Validate faction reputation values
-    for (const faction in state.player.factions) {
-      if (typeof state.player.factions[faction] !== 'number') {
+    for (const [faction, rep] of Object.entries(state.player.factions)) {
+      if (typeof rep !== 'number') {
         return `player.factions.${faction} is not a number`;
       }
     }

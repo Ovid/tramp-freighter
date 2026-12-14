@@ -74,7 +74,10 @@ export class SeededRandom {
    * @returns {T} A random element
    */
   pickRandom(array) {
-    return array[this.nextInt(0, array.length - 1)];
+    const item = array[this.nextInt(0, array.length - 1)];
+    if (item === undefined)
+      throw new Error('pickRandom needs a non-empty array');
+    return item;
   }
 }
 
@@ -119,7 +122,11 @@ export function buildEncounterSeed(gameDay, systemId, encounterType, gameSeed) {
  */
 export function pickRandomFrom(array, rngFn) {
   const index = Math.min(Math.floor(rngFn() * array.length), array.length - 1);
-  return array[index];
+  const item = array[index];
+  if (item === undefined) {
+    throw new Error('pickRandomFrom needs a non-empty array');
+  }
+  return item;
 }
 
 /**

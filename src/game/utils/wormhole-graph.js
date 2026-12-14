@@ -127,8 +127,9 @@ function buildShortestPaths(adjMap) {
 function calculatePathTravelDays(starByIdMap, path) {
   let totalDays = 0;
   for (let i = 0; i < path.length - 1; i++) {
-    const from = starByIdMap.get(path[i]);
-    const to = starByIdMap.get(path[i + 1]);
+    // Both indexes are inside the path, as the loop bound keeps i + 1 there
+    const from = starByIdMap.get(/** @type {number} */ (path[i]));
+    const to = starByIdMap.get(/** @type {number} */ (path[i + 1]));
     if (from && to) {
       totalDays += calculateBaseJumpTime(calculateDistanceBetween(from, to));
     } else {
@@ -227,7 +228,8 @@ function createWormholeGraph(starData, wormholeData) {
       // Keys are "fromId-toId" — only consider paths from our source
       if (!key.startsWith(prefix)) continue;
       if (value.hops <= maxHops) {
-        const destId = value.path[value.path.length - 1];
+        const destId = value.path.at(-1);
+        if (destId === undefined) throw new Error(`Empty path for ${key}`);
         const travelDays = calculatePathTravelDays(
           getGraph().starByIdMap,
           value.path

@@ -1360,7 +1360,12 @@ export const FACTION_CONFIG = {
   INITIAL: 0, // Starting reputation for new games (neutral standing)
 
   // List of all factions in the game
-  FACTIONS: ['authorities', 'traders', 'outlaws', 'civilians'],
+  FACTIONS: /** @type {import('@game/state/game-state').Faction[]} */ ([
+    'authorities',
+    'traders',
+    'outlaws',
+    'civilians',
+  ]),
 
   // Reputation thresholds for dialogue conditions
   REPUTATION_THRESHOLDS: {

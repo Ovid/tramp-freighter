@@ -32,6 +32,11 @@ export interface Finance {
   pendingFavor?: { mission: Mission; mandatory: boolean } | null;
 }
 
+export type Faction = 'authorities' | 'traders' | 'outlaws' | 'civilians';
+
+/** Every faction's standing; the loader fills in any a save lacks */
+export type Factions = Record<Faction, number>;
+
 export interface PlayerState {
   credits: number;
   debt: number;
@@ -39,7 +44,7 @@ export interface PlayerState {
   daysElapsed: number;
   pendingArrival: boolean;
   karma: number;
-  factions: Record<string, number>;
+  factions: Factions;
   /** The validator accepts saves without it; DebtManager.getFinance creates it on first use */
   finance?: Finance;
 }
@@ -531,7 +536,7 @@ export type DangerZone = 'safe' | 'contested' | 'dangerous';
  * jump not yet taken, so the odds cannot require a whole GameState.
  */
 export interface EncounterOddsState {
-  player: { factions: Record<string, number> };
+  player: { factions: Factions };
   ship: {
     cargo: CargoStack[];
     engine: number;

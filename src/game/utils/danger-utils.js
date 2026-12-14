@@ -259,7 +259,7 @@ export function escalateEncounter(encounter) {
 /**
  * Determine inspection severity based on game state.
  *
- * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: Record<string, number>}}} gameState
+ * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: import('@game/state/game-state').Factions}}} gameState
  * @param {DangerZone} zone - Zone of the system being inspected
  * @param {number} systemId - System being inspected
  * @returns {string} 'thorough' | 'routine'
@@ -282,16 +282,17 @@ export function determineInspectionSeverity(gameState, zone, systemId) {
  * Returns whether `faction` is one of FACTION_CONFIG.FACTIONS.
  *
  * @param {string} faction
- * @returns {boolean}
+ * @returns {faction is import('@game/state/game-state').Faction}
  */
 export function isFaction(faction) {
-  return FACTION_CONFIG.FACTIONS.includes(faction);
+  return FACTION_CONFIG.FACTIONS.some((f) => f === faction);
 }
 
 /**
  * Throws if `faction` is not one of FACTION_CONFIG.FACTIONS.
  *
  * @param {string} faction
+ * @returns {asserts faction is import('@game/state/game-state').Faction}
  */
 export function assertFaction(faction) {
   if (!isFaction(faction)) {

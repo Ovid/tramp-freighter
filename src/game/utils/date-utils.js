@@ -9,5 +9,6 @@ import { GAME_START_DATE } from '@game/constants.js';
 export function gameDayToDate(daysElapsed) {
   const start = new Date(GAME_START_DATE);
   start.setUTCDate(start.getUTCDate() + Math.floor(daysElapsed));
-  return start.toISOString().split('T')[0];
+  // An ISO timestamp always has a date before its 'T'
+  return /** @type {string} */ (start.toISOString().split('T')[0]);
 }

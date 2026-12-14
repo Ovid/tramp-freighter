@@ -187,14 +187,14 @@ export class MissionManager extends BaseManager {
     const missions = this.capabilities.getOwnState();
 
     const missionIndex = missions.active.findIndex((m) => m.id === missionId);
-    if (missionIndex === -1) {
+    const mission = missions.active[missionIndex];
+    if (mission === undefined) {
       return {
         success: false,
         reason: 'Job not found in active jobs.',
       };
     }
 
-    const mission = missions.active[missionIndex];
     const reason = this.completionBlocker(mission);
     if (reason) return { success: false, reason };
 
@@ -541,7 +541,8 @@ export class MissionManager extends BaseManager {
     // Before the same-day early return, so jobs generated before the failure
     // vanish. The panel draws missions.board from state, so clearing only the
     // return value would leave Accept buttons on a banned board.
-    if (missions.boardBans[currentSystem] > currentDay) {
+    const banLiftsOn = missions.boardBans[currentSystem];
+    if (banLiftsOn !== undefined && banLiftsOn > currentDay) {
       missions.board = [];
       this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
       return missions.board;
@@ -660,14 +661,17 @@ export class MissionManager extends BaseManager {
       const factions = Object.keys(
         mission.penalties?.failure?.faction ?? {}
       ).filter(isFaction);
-      const before = factions.map((f) => this.capabilities.getFactionRep(f));
+      const before = factions.map((f) => ({
+        faction: f,
+        rep: this.capabilities.getFactionRep(f),
+      }));
       const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
       failed.push({
         title: mission.title,
         factionRep: Object.fromEntries(
-          factions.map((f, i) => [
-            f,
-            this.capabilities.getFactionRep(f) - before[i],
+          before.map(({ faction, rep }) => [
+            faction,
+            this.capabilities.getFactionRep(faction) - rep,
           ])
         ),
       });

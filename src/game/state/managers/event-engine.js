@@ -93,8 +93,9 @@ export class EventEngineManager extends BaseManager {
       if (event.once && narrativeEvents.fired.includes(event.id)) return false;
 
       // Cooldown check
-      if (event.cooldown && narrativeEvents.cooldowns[event.id] != null) {
-        if (state.player.daysElapsed < narrativeEvents.cooldowns[event.id]) {
+      const cooldownEnd = narrativeEvents.cooldowns[event.id];
+      if (event.cooldown && cooldownEnd != null) {
+        if (state.player.daysElapsed < cooldownEnd) {
           return false;
         }
       }
@@ -118,12 +119,10 @@ export class EventEngineManager extends BaseManager {
       return true;
     });
 
-    if (eligible.length === 0) return null;
-
     // Sort by priority (descending) — highest priority wins
     eligible.sort((a, b) => (b.priority || 0) - (a.priority || 0));
 
-    return eligible[0];
+    return eligible[0] ?? null;
   }
 
   /**

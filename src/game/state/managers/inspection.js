@@ -171,7 +171,7 @@ export class InspectionManager extends BaseManager {
         'Inspection complete. Everything checks out. The inspector nods approvingly.';
     }
 
-    /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: Record<string, number>}, description: string}} */
+    /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: {authorities: number, outlaws?: number}}, description: string}} */
     const outcome = {
       // A fine and confiscation are a bad result, whatever the choice
       success: !(restrictedGoodsConfiscated || hiddenCargoConfiscated),

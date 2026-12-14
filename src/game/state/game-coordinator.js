@@ -317,7 +317,11 @@ export class GameCoordinator {
             }
             return [
               name,
-              (/** @type {unknown[]} */ ...args) => api[name](...args),
+              // Checked above, so the name is known to hold a function
+              (/** @type {unknown[]} */ ...args) =>
+                /** @type {(...args: unknown[]) => unknown} */ (api[name])(
+                  ...args
+                ),
             ];
           })
         )

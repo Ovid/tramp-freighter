@@ -276,7 +276,7 @@
  *   Returns: state.player.karma (read only — use setKarma to write)
  * @property {function(number): void} setKarma
  *   Sets state.player.karma to exact value
- * @property {() => {factions: Record<string, number>, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
+ * @property {() => {factions: import('@game/state/game-state').Factions, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
  *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
  * @property {() => import('@game/state/game-state').OpenEncounter|null} getOpenEncounter
  *   Returns: state.world.openEncounter

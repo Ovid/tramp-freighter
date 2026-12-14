@@ -277,8 +277,9 @@ export class OutcomeManager extends BaseManager {
           item.buySystem === state.player.currentSystem &&
           !item.missionId
       );
-      if (index >= 0) {
-        cargo[index] = { ...cargo[index], qty: cargo[index].qty + qtyToAdd };
+      const existing = cargo[index];
+      if (existing) {
+        cargo[index] = { ...existing, qty: existing.qty + qtyToAdd };
       } else {
         cargo.push({
           good: reward.good,
