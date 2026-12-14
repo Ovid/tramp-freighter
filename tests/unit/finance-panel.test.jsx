@@ -206,6 +206,21 @@ describe('FinancePanel', () => {
     });
   });
 
+  it('offers only the tiers below the debt, leaving the rest to Pay All', () => {
+    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ debt: 4373 }));
+    setDefaultHookValues({ debt: 4373 });
+
+    render(<FinancePanel onClose={vi.fn()} />);
+
+    const labels = screen
+      .getAllByRole('button', { name: /^Pay / })
+      .map((btn) => btn.textContent);
+    expect(labels).toEqual([
+      `Pay ${formatCredits(1000)}`,
+      `Pay All (${formatCredits(4373)})`,
+    ]);
+  });
+
   it('clicking a payment button calls makeDebtPayment and shows success message', () => {
     mockMakeDebtPayment.mockReturnValue({ success: true, amount: 5000 });
 
