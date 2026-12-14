@@ -2315,7 +2315,14 @@ export class GameCoordinator {
    * do it: nothing can show a toast yet, so an unlock would be saved unseen.
    */
   resumeGame() {
-    if (this.getNarrativeFlags().post_credits) this.enterPostCredits();
+    // A save made during the epilogue or credits has won too; it resumes past
+    // them, as finishing the credits would leave it
+    if (
+      this.getNarrativeFlags().post_credits ||
+      this.requireState().meta?.victory
+    ) {
+      this.enterPostCredits();
+    }
     // Catches up saves from before an achievement existed
     this.checkAchievements();
   }

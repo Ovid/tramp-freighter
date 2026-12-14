@@ -207,6 +207,25 @@ describe('App Load Game Integration', () => {
       expect(screen.queryByRole('button', { name: 'Trade' })).toBeNull();
     });
 
+    // A save made during the epilogue or credits has won but not yet set the
+    // post-credits flag; it is just as finished
+    it('opens the colony for a save made after victory but before the credits ended', async () => {
+      const state = JSON.parse(savedState);
+      state.meta.victory = true;
+      savedState = JSON.stringify(state);
+
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      fireEvent.click(await screen.findByText('Continue Game'));
+
+      expect(
+        await screen.findByRole('button', { name: 'Return to Title' })
+      ).toBeInTheDocument();
+    });
+
     it('opens the ordinary station for a save before the credits', async () => {
       await continueAndDock();
 
