@@ -985,7 +985,8 @@ export function addStateDefaults(state, systemData) {
     }
   }
 
-  state.dialogue = { ...createDefaultDialogueState(), ...state.dialogue };
+  // No panel is open after a load, so a conversation saved mid-way is over
+  state.dialogue = createDefaultDialogueState();
 
   // Initialize danger system fields if missing
   if (state.player.karma === undefined) {
