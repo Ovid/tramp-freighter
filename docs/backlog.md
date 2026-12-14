@@ -1378,3 +1378,20 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
+
+## Disabled Finance payment buttons look clickable
+
+With ₡5,000 in hand and ₡100,000 owed, "Pay ₡10,000" is disabled but renders
+exactly like the enabled buttons: same white text, green border, pointer
+cursor, full opacity. Clicking it does nothing and says nothing.
+`.finance-btn` composes `.station-btn`, which has no `:disabled` rule
+(`src/components/styles/button.module.css`; `.menu-btn` has one at line 77).
+Any other `.station-btn` that can be disabled has the same problem.
+
+With ₡0 in hand every payment button is disabled and all of them still look
+live.
+
+Possible fix: give `:where(.station-btn):disabled` the dimmed look and
+`not-allowed` cursor that `.menu-btn:disabled` already uses.
+
+Found during UAT of `ovid/backlog` on 2026-12-14.

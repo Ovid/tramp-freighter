@@ -203,22 +203,20 @@ export function FinancePanel({ onClose }) {
                   </button>
                 );
               })}
-              <button
-                className={styles.financeBtn}
-                disabled={payAllAmount <= 0 || debtInfo.debt === 0}
-                onClick={payAll}
-              >
-                Pay All ({formatCredits(payAllAmount)}
-                {payAllFee > 0 && (
-                  <>
-                    {' '}
-                    <span className={styles.financeFee}>
-                      +{formatCredits(payAllFee)} fee
-                    </span>
-                  </>
-                )}
-                )
-              </button>
+              {payAllAmount > 0 && (
+                <button className={styles.financeBtn} onClick={payAll}>
+                  Pay All ({formatCredits(payAllAmount)}
+                  {payAllFee > 0 && (
+                    <>
+                      {' '}
+                      <span className={styles.financeFee}>
+                        +{formatCredits(payAllFee)} fee
+                      </span>
+                    </>
+                  )}
+                  )
+                </button>
+              )}
             </div>
           </div>
         )}

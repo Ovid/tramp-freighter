@@ -237,6 +237,14 @@ describe('FinancePanel', () => {
     ]);
   });
 
+  it('offers no Pay All when there are no credits to pay with', () => {
+    setDefaultHookValues({ debt: 20000, credits: 0 });
+
+    render(<FinancePanel onClose={vi.fn()} />);
+
+    expect(screen.queryByRole('button', { name: /^Pay All/ })).toBeNull();
+  });
+
   it('clicking a payment button calls makeDebtPayment and shows success message', () => {
     mockMakeDebtPayment.mockReturnValue({ success: true, amount: 5000 });
 
