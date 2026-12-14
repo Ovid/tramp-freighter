@@ -1,13 +1,36 @@
-import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+import {
+  KARMA_CONFIG,
+  MISSION_CONFIG,
+  PASSENGER_CONFIG,
+} from '@game/constants.js';
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import { assertFaction, isFaction } from '@game/utils/danger-utils.js';
+import {
+  assertFaction,
+  failureFactionChanges,
+  isFaction,
+  standingChange,
+} from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * The station whose board failing this job bans. Cole's jobs carry a
+ * giverSystem too, but missing his deadline is his business, not the
+ * station's.
+ *
+ * @param {Mission} mission
+ * @returns {number|null}
+ */
+function boardBannedBy(mission) {
+  return mission.source !== 'cole' && mission.giverSystem !== undefined
+    ? mission.giverSystem
+    : null;
+}
 
 /**
  * Events that change what validateAcceptMission and getBoardBanDaysRemaining
@@ -411,6 +434,47 @@ export class MissionManager extends BaseManager {
   }
 
   /**
+   * What abandonMission would change now, for the confirm dialog: each
+   * standing change stops at its bound, and a change of 0 is still listed.
+   * Names failMission skips are left out.
+   *
+   * @param {string} missionId
+   * @returns {import('@game/state/game-state').AbandonPreview|null} null when
+   *   the job isn't active
+   */
+  previewAbandonMission(missionId) {
+    const mission = this.capabilities
+      .getOwnState()
+      .active.find((m) => m.id === missionId);
+    if (!mission) return null;
+    const failure = mission.penalties?.failure ?? {};
+    /** @type {Record<string, number>} */
+    const rep = {};
+    for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
+      if (!ALL_NPCS.some((npc) => npc.id === npcId)) continue;
+      rep[npcId] = this.capabilities.previewRepChange(npcId, amount);
+    }
+    const [faction = {}] = failureFactionChanges(
+      [mission],
+      this.capabilities.getFactions()
+    );
+    return {
+      fee: calculateAbandonFee(
+        mission.rewards?.credits ?? 0,
+        this.capabilities.getCredits()
+      ),
+      bannedFrom: boardBannedBy(mission),
+      rep,
+      faction,
+      karma: standingChange(
+        this.capabilities.getKarma(),
+        failure.karma ?? 0,
+        KARMA_CONFIG
+      ),
+    };
+  }
+
+  /**
    * Charges the contract-breaking fee for a job the player walked out on or
    * let run out. Waiting out a doomed job must cost what abandoning it does;
    * seized cargo and kidnapped passengers aren't the player's breach, so
@@ -465,20 +529,17 @@ export class MissionManager extends BaseManager {
     if (mission.source === 'cole') {
       this.capabilities.applyColeFavorFailure(Boolean(mission.mandatory));
     }
-    // Cole's jobs carry a giverSystem too, but missing his deadline is his
-    // business, not the station's
-    if (mission.source !== 'cole' && mission.giverSystem !== undefined) {
+    const bannedFrom = boardBannedBy(mission);
+    if (bannedFrom !== null) {
       const today = Math.floor(this.capabilities.getDaysElapsed());
-      missions.boardBans[mission.giverSystem] =
-        today + MISSION_CONFIG.BOARD_BAN_DAYS;
+      missions.boardBans[bannedFrom] = today + MISSION_CONFIG.BOARD_BAN_DAYS;
       // The board panel may be open: every caller emits MISSIONS_CHANGED, so
       // clearing it here takes the Accept buttons away at once
-      if (mission.giverSystem === this.capabilities.getCurrentSystem()) {
+      if (bannedFrom === this.capabilities.getCurrentSystem()) {
         missions.board = [];
       }
-      return mission.giverSystem;
     }
-    return null;
+    return bannedFrom;
   }
 
   /**

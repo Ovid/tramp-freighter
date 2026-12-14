@@ -84,6 +84,13 @@ vi.mock('../../src/hooks/useGameAction', () => ({
 vi.mock('../../src/context/GameContext', () => ({
   useGame: () => ({
     getTanakaMissionDisplay: () => null,
+    previewAbandonMission: () => ({
+      fee: 0,
+      bannedFrom: 0,
+      rep: {},
+      faction: {},
+      karma: 0,
+    }),
     starData: [{ id: 0, name: 'Sol' }],
   }),
 }));

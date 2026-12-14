@@ -1,19 +1,10 @@
 import { useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import {
-  KARMA_CONFIG,
-  MISSION_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants.js';
+import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
-import { calculateAbandonFee } from '@game/utils/credits.js';
-import {
-  failureFactionChanges,
-  isIllegalMissionCargo,
-  standingChange,
-} from '@game/utils/danger-utils.js';
+import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
@@ -24,6 +15,14 @@ import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 
 import styles from './ActiveMissions.module.css';
+
+// What previewAbandonMission reads, so the open dialog stays current
+const ABANDON_PREVIEW_EVENTS = [
+  EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.FACTION_REP_CHANGED,
+  EVENT_NAMES.KARMA_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
+];
 
 /**
  * @param {import('@game/state/game-state').Mission} mission
@@ -55,9 +54,7 @@ export function ActiveMissions() {
   const game = useGame();
   const starData = useStarData();
 
-  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  useGameEvents(ABANDON_PREVIEW_EVENTS);
   useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
   const tanakaMission = game.getTanakaMissionDisplay();
 
@@ -72,26 +69,20 @@ export function ActiveMissions() {
 
   const abandonMessage = (() => {
     if (!missionToAbandon) return '';
-    const fee = calculateAbandonFee(
-      missionToAbandon.rewards?.credits ?? 0,
-      credits
-    );
-    const giver = starData.find(
-      (s) => s.id === missionToAbandon.giverSystem
-    )?.name;
+    const preview = game.previewAbandonMission(missionToAbandon.id);
+    if (!preview) return '';
     const terms = [];
-    if (fee > 0) {
-      terms.push(`You'll pay a ${formatCredits(fee)} contract-breaking fee`);
+    if (preview.fee > 0) {
+      terms.push(
+        `You'll pay a ${formatCredits(preview.fee)} contract-breaking fee`
+      );
     }
-    // failMission bans only a known giving station
+    const giver = starData.find((s) => s.id === preview.bannedFrom)?.name;
     if (giver) {
       terms.push(
         `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
       );
     }
-    // The changes failMission would make: it skips names it doesn't know
-    // and stops each standing at its bounds, so a change of 0 isn't listed
-    const failure = missionToAbandon.penalties?.failure ?? {};
     /** @param {string} what @param {number} amount */
     const change = (what, amount) => {
       if (amount !== 0)
@@ -99,23 +90,14 @@ export function ActiveMissions() {
           `${what} ${amount < 0 ? 'drops' : 'rises'} by ${Math.abs(amount)}`
         );
     };
-    const [factionChanges = {}] = failureFactionChanges(
-      [missionToAbandon],
-      factions
-    );
-    for (const [faction, amount] of Object.entries(factionChanges)) {
+    for (const [faction, amount] of Object.entries(preview.faction)) {
       change(`your ${faction} standing`, amount);
     }
-    for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
+    for (const [npcId, amount] of Object.entries(preview.rep)) {
       const npc = game.getAllNPCs().find((n) => n.id === npcId);
-      if (npc)
-        change(
-          `${npc.name}'s opinion of you`,
-          standingChange(game.getNPCRep(npcId), amount, REPUTATION_BOUNDS)
-        );
+      if (npc) change(`${npc.name}'s opinion of you`, amount);
     }
-    if (failure.karma)
-      change('your karma', standingChange(karma, failure.karma, KARMA_CONFIG));
+    change('your karma', preview.karma);
     const question = `Abandon "${missionToAbandon.title}"?`;
     if (!terms.length) return question;
     // Non-empty, checked just above

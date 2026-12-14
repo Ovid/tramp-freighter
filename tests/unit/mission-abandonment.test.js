@@ -49,6 +49,40 @@ describe('Mission Abandonment', () => {
     expect(manager.getFactionRep('civilians')).toBe(before - 3);
   });
 
+  // The abandon dialog quotes this; trust scales a rise, so the preview must
+  // come from the game, not from the raw penalty
+  it('previews exactly what abandoning changes', () => {
+    manager.state.player.factions.civilians = 0;
+    manager.acceptMission({
+      ...testMission,
+      penalties: {
+        failure: {
+          rep: { vasquez_epsilon: 10, cole_sol: -2, nobody: -5 },
+          faction: { civilians: -3 },
+          karma: -1,
+        },
+      },
+    });
+    const credits = manager.state.player.credits;
+    const vasquez = manager.getNPCRep('vasquez_epsilon');
+    const cole = manager.getNPCRep('cole_sol');
+    const karma = manager.getKarma();
+    const preview = manager.previewAbandonMission(testMission.id);
+
+    manager.abandonMission(testMission.id);
+
+    expect(preview).toEqual({
+      fee: credits - manager.state.player.credits,
+      bannedFrom: testMission.giverSystem,
+      rep: {
+        vasquez_epsilon: manager.getNPCRep('vasquez_epsilon') - vasquez,
+        cole_sol: manager.getNPCRep('cole_sol') - cole,
+      },
+      faction: { civilians: manager.getFactionRep('civilians') },
+      karma: manager.getKarma() - karma,
+    });
+  });
+
   it('should fail if mission not found', () => {
     const result = manager.abandonMission('nonexistent');
     expect(result.success).toBe(false);

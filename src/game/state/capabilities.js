@@ -436,6 +436,10 @@
  * @property {function(): number} getCargoRemaining
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  * @property {function(string): number} getFactionRep
+ * @property {() => Record<string, number>} getFactions
+ * @property {function(): number} getKarma
+ * @property {(npcId: string, amount: number) => number} previewRepChange
+ *   The change modifyRep would make now, trust and bounds included
  *
  * @property {function(number): void} updateCredits
  * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding

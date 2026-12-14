@@ -772,3 +772,12 @@ export interface QuestDefinition {
   /** Reaching this stage completes the quest */
   victoryStage: number;
 }
+
+/** What abandoning a job would change now; standing changes stop at bounds. */
+export interface AbandonPreview {
+  fee: number;
+  bannedFrom: number | null;
+  rep: Record<string, number>;
+  faction: Record<string, number>;
+  karma: number;
+}

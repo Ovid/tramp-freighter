@@ -53,6 +53,13 @@ function totalUnits(stacks) {
 }
 
 /**
+ * @param {number} rep
+ * @returns {number}
+ */
+const clampRep = (rep) =>
+  Math.max(REPUTATION_BOUNDS.MIN, Math.min(REPUTATION_BOUNDS.MAX, rep));
+
+/**
  * NPCManager - Manages NPC reputation, benefits, loans, and storage
  *
  * Handles all NPC-related operations including:
@@ -266,21 +273,40 @@ export class NPCManager extends BaseManager {
    * @param {string} reason - Reason for reputation change (for logging)
    */
   modifyRep(npcId, amount, reason) {
+    this.modifyRepRaw(npcId, this.scaledRepAmount(npcId, amount), reason);
+  }
+
+  /**
+   * What modifyRep would change the NPC's reputation by now: the scaled
+   * amount, rounded and stopped at the bounds as modifyRepRaw does.
+   *
+   * @param {string} npcId - NPC identifier
+   * @param {number} amount - Base reputation change amount
+   * @returns {number}
+   */
+  previewRepChange(npcId, amount) {
+    const rep = this.getNPCRep(npcId);
+    return (
+      clampRep(Math.round(rep + this.scaledRepAmount(npcId, amount))) - rep
+    );
+  }
+
+  /**
+   * A rise is scaled by the NPC's trust and the ship's npcRepGain quirks; a
+   * drop is not.
+   *
+   * @param {string} npcId - NPC identifier
+   * @param {number} amount - Base reputation change amount
+   * @returns {number}
+   */
+  scaledRepAmount(npcId, amount) {
     const npcData = this.validateAndGetNPCData(npcId);
-
-    let modifiedAmount = amount;
-    if (amount > 0) {
-      modifiedAmount *= npcData.personality.trust;
-    }
-
-    if (amount > 0) {
-      modifiedAmount *= getShipEffect(
-        'npcRepGain',
-        this.capabilities.getShipQuirks()
-      );
-    }
-
-    this.modifyRepRaw(npcId, modifiedAmount, reason);
+    if (amount <= 0) return amount;
+    return (
+      amount *
+      npcData.personality.trust *
+      getShipEffect('npcRepGain', this.capabilities.getShipQuirks())
+    );
   }
 
   /**
@@ -300,10 +326,7 @@ export class NPCManager extends BaseManager {
     const npcState = this.ensureNPCState(npcId);
 
     const oldRep = npcState.rep;
-    const newRep = Math.max(
-      REPUTATION_BOUNDS.MIN,
-      Math.min(REPUTATION_BOUNDS.MAX, Math.round(oldRep + amount))
-    );
+    const newRep = clampRep(Math.round(oldRep + amount));
 
     if (
       oldRep + amount < REPUTATION_BOUNDS.MIN ||

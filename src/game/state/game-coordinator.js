@@ -515,6 +515,10 @@ export class GameCoordinator {
       getCargoRemaining: () => this.shipManager.getCargoRemaining(),
       getDangerZone: (systemId) => this.dangerManager.getDangerZone(systemId),
       getFactionRep: (faction) => this.dangerManager.getFactionRep(faction),
+      getFactions: () => this.requireState().player.factions,
+      getKarma: () => this.dangerManager.getKarma(),
+      previewRepChange: (npcId, amount) =>
+        this.npcManager.previewRepChange(npcId, amount),
       updateCredits: (value) => this.stateManager.updateCredits(value),
       applyTradeWithholding: (totalRevenue) =>
         this.debtManager.applyWithholding(totalRevenue),
@@ -2133,6 +2137,11 @@ export class GameCoordinator {
   /** @type {MissionManager['abandonMission']} */
   abandonMission(missionId) {
     return this.missionManager.abandonMission(missionId);
+  }
+
+  /** @type {MissionManager['previewAbandonMission']} */
+  previewAbandonMission(missionId) {
+    return this.missionManager.previewAbandonMission(missionId);
   }
 
   checkMissionDeadlines() {
