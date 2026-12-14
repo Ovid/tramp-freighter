@@ -4,6 +4,13 @@ import { EconomicEventsSystem } from '@game/game-events.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Events that change what getActiveEventForSystem reads: the active events.
+ */
+export const ACTIVE_EVENT_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.ACTIVE_EVENTS_CHANGED,
+]);
+
+/**
  * Events Manager - owns the active economic events: rolls them each new
  * day and answers which event, if any, a system has.
  *

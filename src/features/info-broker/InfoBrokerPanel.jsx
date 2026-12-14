@@ -3,13 +3,15 @@ import { useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
+import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import {
   capitalizeFirst,
   formatCredits,
   toPercent,
 } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -45,9 +47,8 @@ import styles from './InfoBrokerPanel.module.css';
 export function InfoBrokerPanel({ onClose }) {
   const game = useGame();
   const starData = useStarData();
-  // Unread, but the purchase checks below depend on credits, so a credit
-  // change has to re-render the panel
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  useGameEvents(INFO_BROKER_DISPLAY_EVENTS);
+  useGameEvents(NPC_DISPLAY_EVENTS);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const priceKnowledge = useGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {
@@ -67,8 +68,6 @@ export function InfoBrokerPanel({ onClose }) {
     /** @type {string|null} */ ('')
   );
   const [validationClass, setValidationClass] = useState('');
-  // One-shot read each render: location, price-knowledge and purchase
-  // updates all re-render the panel, so the list is never stale
   const intelligenceOptions = game.listAvailableIntelligence();
 
   const bestDiscount = game.getBestServiceDiscount('intel');

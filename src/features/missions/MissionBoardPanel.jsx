@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import {
@@ -11,7 +12,7 @@ import {
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -56,10 +57,7 @@ function requirePassengerJob(mission) {
  */
 export function MissionBoardPanel({ onClose }) {
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // validateAcceptMission reads these: the Tanaka quest takes a mission
-  // slot, and passengers and mission cargo need free cargo space
-  useGameEvent(EVENT_NAMES.QUEST_CHANGED);
-  useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  useGameEvents(MISSION_BOARD_EVENTS);
   const { acceptMission, refreshMissionBoard, validateAcceptMission } =
     useGameAction();
   const game = useGame();

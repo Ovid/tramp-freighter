@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 
 // Mock all hooks TradePanel depends on
 vi.mock('../../src/hooks/useGameEvent', () => ({
+  useGameEvents: () => {},
   useGameEvent: vi.fn((eventName) => {
     const defaults = {
       cargoChanged: [],

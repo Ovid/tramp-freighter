@@ -7,6 +7,8 @@ import {
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
@@ -18,7 +20,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 
 import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -66,8 +68,8 @@ export function PirateEncounterPanel({
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  // Karma moves the odds; subscribing redraws the panel when it changes
-  useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  useGameEvents(COMBAT_DISPLAY_EVENTS);
+  useGameEvents(NEGOTIATION_ODDS_EVENTS);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
@@ -86,7 +88,6 @@ export function PirateEncounterPanel({
     cancel: handleCancel,
   } = useOptionChoice(onChoice);
 
-  // Read each render, so the odds follow every ship and karma change
   const combatOdds = game.getCombatOdds(encounter);
   const negotiationOdds = game.getNegotiationOdds();
   const probabilities = {

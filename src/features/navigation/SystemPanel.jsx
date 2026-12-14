@@ -4,6 +4,8 @@ import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
+import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
@@ -11,7 +13,7 @@ import { eventTimeLeft } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useStarData } from '@hooks/useStarData';
 
@@ -70,15 +72,13 @@ export function SystemPanel({
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  // Subscribed so the connections list re-previews when jump inputs change
-  useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  useGameEvents(PREVIEW_JUMP_EVENTS);
   const { executeJump } = useGameAction();
   const notifications = useNotificationContext();
   const { selectStarById } = useStarmap();
   const dangerZone = useDangerZone(viewingSystemId);
   const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED) ?? 0;
-  useGameEvent(EVENT_NAMES.ACTIVE_EVENTS_CHANGED);
+  useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
   const headingId = useId();

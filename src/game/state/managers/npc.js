@@ -20,6 +20,17 @@ import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
+/**
+ * Events that change what getNPCRep, getNPCsHere and getBestServiceDiscount
+ * read: NPC records and location. The narrative flags that reveal hidden
+ * NPCs have no event; they are set on arrival or in dialogue, never while a
+ * station panel is open.
+ */
+export const NPC_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.LOCATION_CHANGED,
+]);
+
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-state').NPCState} NPCState */
 /** @typedef {import('@game/state/game-state').ReputationTier} ReputationTier */

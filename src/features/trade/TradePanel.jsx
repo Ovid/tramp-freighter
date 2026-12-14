@@ -8,6 +8,8 @@ import {
   RESTRICTED_GOODS_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
+import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import {
   capitalizeFirst,
@@ -17,7 +19,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useNPCActions } from '@hooks/useNPCActions';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
@@ -58,19 +60,13 @@ export function TradePanel({ onClose }) {
 
   // Subscribe to relevant game events
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  // Unread below, but the trade checks depend on credits and on passenger
-  // space, and outlaw standing decides whether Fence shows, so these changes
-  // have to re-render the panel
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  useGameEvents(TRADE_DISPLAY_EVENTS);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  // The banner shows the current event, so re-render when events change
-  useGameEvent(EVENT_NAMES.ACTIVE_EVENTS_CHANGED);
+  useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const game = useGame();
 
   // Get trade actions from domain hook

@@ -4,6 +4,19 @@ import { EVENT_NAMES } from '@game/event-names.js';
 
 import { BaseManager } from './base-manager.js';
 
+/**
+ * Events that change what getProgress reads: unlocks, jumps (jump count and
+ * visited systems), NPC trust and karma. Credits earned and danger flags have
+ * no event; the achievements modal cannot stay open across a trade or an
+ * encounter, so it reads them afresh when it next mounts.
+ */
+export const ACHIEVEMENT_PROGRESS_EVENTS = Object.freeze([
+  EVENT_NAMES.ACHIEVEMENTS_CHANGED,
+  EVENT_NAMES.JUMP_COMPLETED,
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.KARMA_CHANGED,
+]);
+
 /** @extends {BaseManager<import('@game/state/capabilities.js').AchievementsCapabilities>} */
 export class AchievementsManager extends BaseManager {
   /** @param {string} statPath - From an achievement definition */

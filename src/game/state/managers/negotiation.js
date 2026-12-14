@@ -3,6 +3,7 @@ import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
 import {
   calculateKarmaModifier,
@@ -12,6 +13,14 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what getNegotiationOdds reads: karma. A new read there
+ * needs its event here, or the shown odds go stale.
+ */
+export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
+  EVENT_NAMES.KARMA_CHANGED,
+]);
 
 /**
  * @typedef {import('@game/state/game-state').PirateEncounter} PirateEncounter

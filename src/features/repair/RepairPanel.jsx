@@ -6,9 +6,11 @@ import {
   SHIP_CONFIG,
 } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
+import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -38,13 +40,10 @@ import styles from './RepairPanel.module.css';
 export function RepairPanel({ onClose }) {
   const starData = useStarData();
   const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  // Unread, but the repair checks below depend on credits, so a credit
-  // change has to re-render the panel
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  useGameEvents(REPAIR_DISPLAY_EVENTS);
+  useGameEvents(NPC_DISPLAY_EVENTS);
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // Subscribed only to re-render free repair tiers when rep changes
-  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const {
     repair,
     repairAll,

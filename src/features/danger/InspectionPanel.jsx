@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
 import {
   bribeFailureCredits,
   isRestrictedStack,
@@ -14,7 +15,7 @@ import {
   pluralizeUnit,
   toPercent,
 } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -72,7 +73,7 @@ export function InspectionPanel({ inspection, onChoice }) {
   const game = useGame();
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  // The bribe check and the debt notes read credits
+  useGameEvents(INSPECTION_CHOICE_EVENTS);
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);

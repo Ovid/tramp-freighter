@@ -35,6 +35,7 @@ const mockGameCoordinator = {
 
 // Mock the custom hooks
 vi.mock('../../src/hooks/useGameEvent.js', () => ({
+  useGameEvents: () => {},
   useGameEvent: vi.fn((eventName) => {
     switch (eventName) {
       case 'shipConditionChanged':

@@ -9,6 +9,21 @@ import { SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+/**
+ * Events that change what validateAcceptMission and getBoardBanDaysRemaining
+ * read: jobs, the Tanaka quest (it takes a job slot), the hold and its
+ * capacity, location and the day. A new read there needs its event here, or
+ * the board goes stale.
+ */
+export const MISSION_BOARD_EVENTS = Object.freeze([
+  EVENT_NAMES.MISSIONS_CHANGED,
+  EVENT_NAMES.QUEST_CHANGED,
+  EVENT_NAMES.CARGO_CHANGED,
+  EVENT_NAMES.CARGO_CAPACITY_CHANGED,
+  EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.TIME_CHANGED,
+]);
+
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {NonNullable<Mission['passenger']>} Passenger */

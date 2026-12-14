@@ -1,4 +1,5 @@
 import { INSPECTION_CONFIG } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import {
   bribeFailureCredits,
   hiddenCargoDiscoveryChance,
@@ -7,6 +8,14 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what validateInspectionChoice reads: credits. A new
+ * read there needs its event here, or the bribe button goes stale.
+ */
+export const INSPECTION_CHOICE_EVENTS = Object.freeze([
+  EVENT_NAMES.CREDITS_CHANGED,
+]);
 
 const INSPECTION_CHOICES = Object.freeze(['cooperate', 'bribe', 'flee']);
 

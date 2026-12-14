@@ -7,6 +7,7 @@ import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
 import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx';
 
 vi.mock('../../src/hooks/useGameEvent', () => ({
+  useGameEvents: () => {},
   useGameEvent: (eventName) => {
     const defaults = {
       shipConditionChanged: { hull: 100, engine: 100, lifeSupport: 100 },

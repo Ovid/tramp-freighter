@@ -4,9 +4,24 @@ import {
   REPUTATION_BOUNDS,
   SHIP_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what the repair costs and checks read: ship condition,
+ * credits, NPC records, location (who is here) and the day (one free repair
+ * a day). A new read there needs its event here, or the repair panel goes
+ * stale.
+ */
+export const REPAIR_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.TIME_CHANGED,
+]);
 
 /** @typedef {import('@game/state/game-state').ShipSystem} ShipSystem */
 

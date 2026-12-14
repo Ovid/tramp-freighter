@@ -7,6 +7,7 @@ vi.mock('../../src/context/GameContext.jsx', () => ({
 }));
 
 vi.mock('../../src/hooks/useGameEvent.js', () => ({
+  useGameEvents: () => {},
   useGameEvent: vi.fn(),
 }));
 

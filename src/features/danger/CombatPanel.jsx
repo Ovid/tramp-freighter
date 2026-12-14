@@ -6,6 +6,7 @@ import {
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
@@ -16,7 +17,7 @@ import {
   formatCredits,
   toPercent,
 } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
 
 import {
   conditionPercent,
@@ -69,12 +70,10 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  // Karma moves the odds; subscribing redraws the panel when it changes
-  useGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  useGameEvents(COMBAT_DISPLAY_EVENTS);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // Reads the hold, so the cargo subscription above keeps it current
   const dumpCheck = game.validateCombatChoice('dump_cargo');
   const jobsLostToDump = jobsFailedByPercentLoss(
     cargo,
@@ -109,7 +108,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
     cancel: handleCancel,
   } = useOptionChoice(onChoice);
 
-  // Read each render, so the odds follow every ship and karma change
   const combatAnalysis = game.getCombatOdds(combat);
 
   // Hull upgrades and quirks change the damage each outcome deals

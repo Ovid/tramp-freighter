@@ -6,6 +6,7 @@ import { InspectionPanel } from '../../src/features/danger/InspectionPanel.jsx';
 import { DistressCallPanel } from '../../src/features/danger/DistressCallPanel.jsx';
 
 vi.mock('../../src/hooks/useGameEvent', () => ({
+  useGameEvents: () => {},
   useGameEvent: (eventName) => {
     const defaults = {
       shipConditionChanged: { hull: 100, engine: 100, lifeSupport: 100 },

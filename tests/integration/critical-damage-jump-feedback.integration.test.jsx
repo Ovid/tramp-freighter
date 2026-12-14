@@ -88,6 +88,7 @@ let mockFuel = 100;
 let mockUpgrades = [];
 
 vi.mock('../../src/hooks/useGameEvent', () => ({
+  useGameEvents: () => {},
   useGameEvent: (eventName) => {
     if (eventName === 'locationChanged') return mockCurrentSystemId;
     if (eventName === 'fuelChanged') return mockFuel;

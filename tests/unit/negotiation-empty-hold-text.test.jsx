@@ -9,6 +9,7 @@ import { PIRATE_CREDIT_DEMAND_CONFIG } from '../../src/game/constants.js';
 // costs a flat credit sum. The panel still described a 20% cargo demand cut
 // to 10%, contradicting the pirate panel the player had just read.
 vi.mock('../../src/hooks/useGameEvent', () => ({
+  useGameEvents: () => {},
   useGameEvent: (eventName) =>
     ({
       cargoChanged: [],
