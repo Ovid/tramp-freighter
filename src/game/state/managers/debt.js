@@ -40,12 +40,13 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Store the debt amount and announce it
+   * Store the debt amount, announce it and mark the save dirty
    * @param {number} newDebt - New debt amount
    */
   updateDebt(newDebt) {
     this.capabilities.setDebt(newDebt);
     this.capabilities.emit(EVENT_NAMES.DEBT_CHANGED, newDebt);
+    this.capabilities.markDirty();
   }
 
   /**

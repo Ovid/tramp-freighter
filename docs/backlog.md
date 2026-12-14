@@ -1053,19 +1053,6 @@ dropped there.
 
 Found during agentic-architecture review on 2026-12-06.
 
-## Dev-panel setters never mark the save dirty
-
-`setCredits`, `setDebt` and `setFuel` in `src/game/state/managers/state.js`
-(~lines 159-177) never call `markDirty`, and `DevAdminPanel.jsx` (~lines
-227-231) does not either. A dev-panel change is lost on reload unless another
-write marks the save dirty.
-
-Update 2026-12-14: `updateCredits` now marks the save dirty, so `setCredits`
-is fixed. `setDebt` (`debt.js`, through `updateDebt`) and `setFuel`
-(`ship.js`, through `updateFuel`) still don't.
-
-Found during agentic-architecture review on 2026-12-06.
-
 ## Queued narrative events are a single slot
 
 The queued `narrativeEvent` in `src/App.jsx` holds one item. If a third

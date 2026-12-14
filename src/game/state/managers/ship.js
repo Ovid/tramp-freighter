@@ -811,7 +811,7 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * Update ship fuel with validation and emit event
+   * Update ship fuel with validation, emit the event and mark the save dirty
    * @param {number} newFuel - New fuel in units
    */
   updateFuel(newFuel) {
@@ -825,6 +825,7 @@ export class ShipManager extends BaseManager {
 
     this.capabilities.getOwnState().fuel = newFuel;
     this.capabilities.emit(EVENT_NAMES.FUEL_CHANGED, newFuel);
+    this.capabilities.markDirty();
   }
 
   /**
