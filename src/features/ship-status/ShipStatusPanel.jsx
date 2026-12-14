@@ -45,7 +45,8 @@ export function ShipStatusPanel({ onClose }) {
    *
    * @param {string} label - Condition label (Hull, Engine, Life Support)
    * @param {number} value - Condition value (0-100)
-   * @param {string} fillClass
+   * @param {string | undefined} fillClass - A CSS Module class, which the
+   *   module types as possibly missing
    * @returns {JSX.Element} Condition bar element
    */
   const renderConditionBar = (label, value, fillClass) => {

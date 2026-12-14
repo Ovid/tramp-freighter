@@ -67,7 +67,10 @@ export function InfoBrokerPanel({ onClose }) {
   const [validationMessage, setValidationMessage] = useState(
     /** @type {string|null} */ ('')
   );
-  const [validationClass, setValidationClass] = useState('');
+  // Holds CSS Module classes, which the module types as possibly missing
+  const [validationClass, setValidationClass] = useState(
+    /** @type {string | undefined} */ ('')
+  );
   const intelligenceOptions = game.listAvailableIntelligence();
 
   const bestDiscount = game.getBestServiceDiscount('intel');

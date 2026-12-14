@@ -270,7 +270,8 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
  * the encounter that caused it.
  *
  * @param {Object} props
- * @param {string} props.kind - This panel's class for the change, such as `styles.karma`
+ * @param {string | undefined} props.kind - This panel's class for the change,
+ *   such as `styles.karma`; a CSS Module types every class as possibly missing
  * @param {string} props.label
  * @param {{amount: number}} props.change
  */

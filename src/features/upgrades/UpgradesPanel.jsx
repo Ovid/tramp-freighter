@@ -262,9 +262,10 @@ export function UpgradesPanel({ onClose }) {
   };
 
   // Sort available upgrades by cost (cheapest first)
-  const sortedAvailableUpgrades = [...availableUpgradeIds].sort(
-    (a, b) => SHOP_UPGRADES[a].cost - SHOP_UPGRADES[b].cost
-  );
+  const sortedAvailableUpgrades = Object.entries(SHOP_UPGRADES)
+    .filter(([id]) => availableUpgradeIds.includes(id))
+    .sort(([, a], [, b]) => a.cost - b.cost)
+    .map(([id]) => id);
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 

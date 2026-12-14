@@ -115,24 +115,14 @@ const hasPrices = (knowledge) => knowledge.prices !== null;
  * @returns Systems with their knowledge, current first
  */
 export function getKnownSystemsSortedByStaleness(priceKnowledge, starData) {
-  const knownSystemIds = Object.keys(priceKnowledge)
-    .map(Number)
-    .filter((id) => hasPrices(priceKnowledge[id]));
-
-  if (knownSystemIds.length === 0) {
-    return [];
-  }
-
-  // Sort by staleness (current first, then recent, then stale)
-  const sortedIds = knownSystemIds.sort((a, b) => {
-    const aLastVisit = priceKnowledge[a].lastVisit;
-    const bLastVisit = priceKnowledge[b].lastVisit;
-    return aLastVisit - bLastVisit;
-  });
-
-  return sortedIds.flatMap((systemId) => {
-    const system = starData.find((s) => s.id === systemId);
-    const knowledge = priceKnowledge[systemId];
-    return system && hasPrices(knowledge) ? [{ system, knowledge }] : [];
-  });
+  return (
+    Object.entries(priceKnowledge)
+      .flatMap(([systemId, knowledge]) => {
+        if (!hasPrices(knowledge)) return [];
+        const system = starData.find((s) => s.id === Number(systemId));
+        return system ? [{ system, knowledge }] : [];
+      })
+      // Sort by staleness (current first, then recent, then stale)
+      .sort((a, b) => a.knowledge.lastVisit - b.knowledge.lastVisit)
+  );
 }

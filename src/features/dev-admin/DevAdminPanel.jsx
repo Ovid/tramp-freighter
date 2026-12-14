@@ -64,7 +64,8 @@ function metNpcRepInputs(allNpcs, npcStates) {
   /** @type {Record<string, string>} */
   const inputs = {};
   allNpcs.forEach((npc) => {
-    if (npcStates[npc.id]) inputs[npc.id] = String(npcStates[npc.id].rep);
+    const npcState = npcStates[npc.id];
+    if (npcState) inputs[npc.id] = String(npcState.rep);
   });
   return inputs;
 }
@@ -313,7 +314,8 @@ export function DevAdminPanel({ onClose }) {
   // Handlers for faction reputation
   /** @param {string} faction */
   const handleSetFactionRep = (faction) => {
-    const amount = parseInt(factionInputs[faction]);
+    // A missing input parses as NaN, which the check below turns away
+    const amount = parseInt(factionInputs[faction] ?? '');
     if (
       !isNaN(amount) &&
       amount >= FACTION_CONFIG.MIN &&
@@ -335,7 +337,8 @@ export function DevAdminPanel({ onClose }) {
   // Handlers for NPC reputation
   /** @param {string} npcId */
   const handleSetNpcRep = (npcId) => {
-    const amount = parseInt(npcRepInputs[npcId]);
+    // A missing input parses as NaN, which the check below turns away
+    const amount = parseInt(npcRepInputs[npcId] ?? '');
     if (
       !isNaN(amount) &&
       amount >= REPUTATION_BOUNDS.MIN &&
@@ -668,7 +671,7 @@ export function DevAdminPanel({ onClose }) {
             const npc = allNpcs.find((n) => n.id === selectedNpcId);
             // The select lists only allNpcs, so a miss is a bug
             if (!npc) throw new Error(`Unknown NPC ${selectedNpcId}`);
-            const rep = parseInt(npcRepInputs[selectedNpcId]) || 0;
+            const rep = parseInt(npcRepInputs[selectedNpcId] ?? '') || 0;
             const tierName =
               Object.values(REPUTATION_TIERS).find(
                 (t) => rep >= t.min && rep <= t.max
@@ -705,7 +708,10 @@ export function DevAdminPanel({ onClose }) {
                       onClick={() =>
                         handleQuickNpcRep(
                           selectedNpcId,
-                          REPUTATION_TIER_PRESETS[tierKey]
+                          // The presets are built from REPUTATION_TIERS' keys
+                          /** @type {number} */ (
+                            REPUTATION_TIER_PRESETS[tierKey]
+                          )
                         )
                       }
                     >

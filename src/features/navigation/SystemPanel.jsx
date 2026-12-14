@@ -275,7 +275,7 @@ function SystemDetails({ system, starData, dangerZone }) {
   return (
     <div className={styles.systemDetails}>
       <Portrait
-        src={getPortraitUrl('star', system.type[0])}
+        src={getPortraitUrl('star', system.type.charAt(0))}
         className={`${portraitStyles.sceneBanner} ${portraitStyles.starBanner}`}
       />
       <div className={styles.systemProperty}>

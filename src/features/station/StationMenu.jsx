@@ -157,7 +157,9 @@ export function StationMenu({ onOpenPanel, onUndock }) {
       </div>
       <Modal
         isOpen={currentNotice !== null}
-        onClose={() => dismissMissionFailureNotice(currentNotice?.id)}
+        onClose={() =>
+          currentNotice && dismissMissionFailureNotice(currentNotice.id)
+        }
         title="Job Failed"
         showCloseButton={true}
       >

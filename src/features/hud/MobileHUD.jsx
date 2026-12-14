@@ -42,7 +42,7 @@ function getWorstResources(fuel, fuelCapacity, condition) {
   const poorThreshold = CONDITION_DISPLAY_THRESHOLDS.POOR;
   const severeResources = resources.filter((r) => r.value < poorThreshold);
   if (severeResources.length >= 2) return severeResources.slice(0, 2);
-  return [resources[0]];
+  return resources.slice(0, 1);
 }
 
 const CONDITION_TO_SEVERITY = {

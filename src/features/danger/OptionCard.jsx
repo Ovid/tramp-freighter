@@ -26,7 +26,8 @@ export function OptionHeader({ styles, name, type }) {
  *
  * @param {Object} props
  * @param {CSSModuleClasses} props.styles - Needs `outcome`, `outcomeLabel` and `outcomeText`
- * @param {string} props.kind - The panel's class for this outcome, such as `styles.success`
+ * @param {string | undefined} props.kind - The panel's class for this outcome,
+ *   such as `styles.success`; a CSS Module types every class as possibly missing
  * @param {import('react').ReactNode} props.label
  * @param {import('react').ReactNode} props.children - The consequence
  */

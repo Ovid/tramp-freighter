@@ -117,6 +117,7 @@ export function MissionBoardPanel({ onClose }) {
           const check = validateAcceptMission(mission);
           const passengerJob =
             mission.type === 'passenger' ? requirePassengerJob(mission) : null;
+          const route = routeIndicators[mission.id];
           return (
             <div key={mission.id} className={styles.missionCard}>
               <h3>
@@ -126,9 +127,9 @@ export function MissionBoardPanel({ onClose }) {
                 )}
               </h3>
               <p>{mission.description}</p>
-              {routeIndicators[mission.id] && (
+              {route && (
                 <div className={styles.missionRouteInfo}>
-                  {formatRouteIndicator(routeIndicators[mission.id])}
+                  {formatRouteIndicator(route)}
                 </div>
               )}
               <div className={styles.missionDetails}>

@@ -238,6 +238,10 @@ export function TradePanel({ onClose }) {
           <div id="market-goods" className={styles.goodsList}>
             {COMMODITY_TYPES.map((goodType) => {
               const price = currentSystemPrices[goodType];
+              // Every market prices every commodity
+              if (price === undefined) {
+                throw new Error(`No market price for ${goodType}`);
+              }
 
               const maxQuantity = getMaxBuyQuantity(goodType);
               const validation = validateBuy(goodType, 1);

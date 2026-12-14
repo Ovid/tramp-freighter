@@ -65,7 +65,10 @@ export function RepairPanel({ onClose }) {
   const [validationMessage, setValidationMessage] = useState(
     /** @type {string|null} */ ('')
   );
-  const [validationClass, setValidationClass] = useState('');
+  // Holds CSS Module classes, which the module types as possibly missing
+  const [validationClass, setValidationClass] = useState(
+    /** @type {string | undefined} */ ('')
+  );
   const [cannibalizeAllocation, setCannibalizeAllocation] = useState(
     // By target, then donor: two critical systems can draw on the same donor
     /** @type {Partial<Record<ShipSystem, Partial<Record<ShipSystem, number>>>>} */ ({})
@@ -181,7 +184,8 @@ export function RepairPanel({ onClose }) {
   /**
    * @param {ShipSystem} systemType
    * @param {string} label
-   * @param {string} barClass
+   * @param {string | undefined} barClass - A CSS Module class, which the
+   *   module types as possibly missing
    */
   const renderConditionItem = (systemType, label, barClass) => {
     const currentCondition = getSystemCondition(condition, systemType);
