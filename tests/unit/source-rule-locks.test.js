@@ -49,7 +49,7 @@ export function hookSuppressions(text) {
 /** Comments that mention a task number */
 export function taskNumbers(text) {
   return comments(text)
-    .filter((c) => /\btask\s*#?\d+/i.test(c.text))
+    .filter((c) => /\btasks?\s*[#:-]?\s*\d+/i.test(c.text))
     .map((c) => c.line);
 }
 
@@ -86,6 +86,13 @@ describe('taskNumbers', () => {
     // A hit is reported at the line its comment starts on
     expect(taskNumbers(text)).toEqual([1, 2]);
   });
+
+  it.each(['// Tasks 3-5', '// tasks 4 and 5', '// see task-3', '// Task: 7'])(
+    'flags %s',
+    (text) => {
+      expect(taskNumbers(text)).toEqual([1]);
+    }
+  );
 });
 
 const JSDOC_TYPE_TAG =
