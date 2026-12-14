@@ -148,6 +148,13 @@ describe('MechanicalFailureManager', () => {
         description: expect.stringContaining('Hull breach'),
       });
     });
+
+    // cargoLoss empties the hold, so the text must not promise a partial loss
+    it('says the whole hold was lost', () => {
+      expect(manager.resolveHullBreach().description).toMatch(
+        /all cargo was lost/
+      );
+    });
   });
 
   describe('resolveEngineFailure', () => {

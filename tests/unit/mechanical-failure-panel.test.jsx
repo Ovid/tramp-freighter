@@ -215,6 +215,19 @@ describe('MechanicalFailurePanel', () => {
     );
   });
 
+  // The breach empties the hold, so the preview must not promise a partial loss
+  it('hull breach says the whole hold is lost', () => {
+    render(
+      <MechanicalFailurePanel
+        failure={makeFailure('hull_breach')}
+        onChoice={onChoice}
+      />
+    );
+
+    const effects = screen.getByText('Immediate Effects:').nextSibling;
+    expect(effects.textContent).toMatch(/all cargo lost to space/);
+  });
+
   // 8. Hull breach Acknowledge calls onChoice to route through encounter resolution
   it('hull breach Acknowledge calls onChoice with acknowledge', () => {
     render(

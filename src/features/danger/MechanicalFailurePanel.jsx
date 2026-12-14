@@ -380,7 +380,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     type="Automatic"
                   />
                   <div className={styles.optionDescription}>
-                    The hull breach has caused immediate damage and cargo loss.
+                    The hull breach has caused immediate damage and lost the
+                    whole hold.
                   </div>
                   <div className={styles.optionOutcomes}>
                     <OutcomeLine
@@ -389,7 +390,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       label="Immediate Effects:"
                     >
                       -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull integrity,
-                      some cargo lost to space
+                      all cargo lost to space
                     </OutcomeLine>
                     {jobsLostToBreach.length > 0 && (
                       <OutcomeLine

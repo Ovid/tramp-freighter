@@ -203,7 +203,7 @@ export class MechanicalFailureManager extends BaseManager {
       },
       rewards: {},
       description:
-        'Hull breach detected! Emergency bulkheads sealed, but some cargo was lost to space.',
+        'Hull breach detected! Emergency bulkheads sealed, but all cargo was lost to space.',
     };
   }
 
