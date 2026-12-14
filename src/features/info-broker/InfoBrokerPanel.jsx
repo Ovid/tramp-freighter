@@ -4,7 +4,6 @@ import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
-import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import {
   capitalizeFirst,
   formatCredits,
@@ -48,7 +47,6 @@ export function InfoBrokerPanel({ onClose }) {
   const game = useGame();
   const starData = useStarData();
   useGameEvents(INFO_BROKER_DISPLAY_EVENTS);
-  useGameEvents(NPC_DISPLAY_EVENTS);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const priceKnowledge = useInGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {

@@ -6,7 +6,6 @@ import {
   SHIP_CONFIG,
 } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
@@ -41,7 +40,6 @@ export function RepairPanel({ onClose }) {
   const starData = useStarData();
   const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   useGameEvents(REPAIR_DISPLAY_EVENTS);
-  useGameEvents(NPC_DISPLAY_EVENTS);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const {

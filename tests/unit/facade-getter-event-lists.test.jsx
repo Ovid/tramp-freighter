@@ -20,6 +20,8 @@ import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 const SOL = 0;
 const LUYTENS_STAR = 34;
 const OSMAN = 'osman_luyten';
+const SIRIUS = 7;
+const WHISPER = 'whisper_sirius';
 
 // Re-renders on the list alone and shows the getter's result, so a read the
 // list misses leaves the text stale. The panels also subscribe to some of
@@ -149,6 +151,19 @@ describe('a getter result refreshes when one thing it reads changes', () => {
     act(() => game.setNpcRep(OSMAN, REPUTATION_BOUNDS.TRUSTED_MIN));
 
     expect(shown()).toBeGreaterThan(before);
+  });
+
+  it('the rumor price drops once the intel NPC warms', () => {
+    const game = setup(
+      INFO_BROKER_DISPLAY_EVENTS,
+      (g) => g.getRumorCost(),
+      (g) => (g.state.player.currentSystem = SIRIUS)
+    );
+    const before = shown();
+
+    act(() => game.setNpcRep(WHISPER, REPUTATION_BOUNDS.TRUSTED_MIN));
+
+    expect(shown()).toBeLessThan(before);
   });
 
   it('the broker lists a new economic event once sensors can see it', () => {

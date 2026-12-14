@@ -8,8 +8,8 @@ import { BaseManager } from './base-manager.js';
 
 /**
  * Events that change what the intelligence costs, checks and listing read:
- * price knowledge, credits, location, active events, and the quirks and
- * upgrades that reveal events. A new read there needs its event here, or the
+ * price knowledge, credits, location, active events, the NPC records behind
+ * the intel discount, and the quirks and upgrades that reveal events. A new read there needs its event here, or the
  * broker's offers go stale.
  */
 export const INFO_BROKER_DISPLAY_EVENTS = Object.freeze([
@@ -17,6 +17,7 @@ export const INFO_BROKER_DISPLAY_EVENTS = Object.freeze([
   EVENT_NAMES.CREDITS_CHANGED,
   EVENT_NAMES.LOCATION_CHANGED,
   EVENT_NAMES.ACTIVE_EVENTS_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
   EVENT_NAMES.QUIRKS_CHANGED,
   EVENT_NAMES.UPGRADES_CHANGED,
 ]);
