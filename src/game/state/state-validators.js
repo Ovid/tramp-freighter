@@ -287,6 +287,7 @@ export function createDefaultDialogueState() {
     currentNodeId: null,
     isActive: false,
     display: null,
+    interactionsAtOpen: null,
   };
 }
 

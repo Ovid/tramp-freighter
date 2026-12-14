@@ -22,6 +22,7 @@ describe('loading a save mid-conversation', () => {
       currentNodeId: null,
       isActive: false,
       display: null,
+      interactionsAtOpen: null,
     });
     vi.restoreAllMocks();
   });

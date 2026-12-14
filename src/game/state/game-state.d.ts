@@ -170,6 +170,12 @@ export interface DialogueState {
   currentNodeId: string | null;
   isActive: boolean;
   display: import('@game/game-dialogue.js').DialogueDisplay | null;
+  /**
+   * The NPC's interaction count when this conversation opened. Choices that
+   * change the NPC's opinion count at once, so the live count can't tell a
+   * first meeting from a later one mid-conversation.
+   */
+  interactionsAtOpen: number | null;
 }
 
 export interface Mission {

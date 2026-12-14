@@ -352,7 +352,7 @@ describe('NPC dialogue greetings', () => {
     it('gives no first impression to a captain met before', () => {
       const ctx = {
         karma: 100,
-        npcState: { interactions: 1 },
+        metBefore: true,
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);

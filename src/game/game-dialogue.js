@@ -80,11 +80,22 @@ const PICKER_OPERATIONS = {
 export function buildDialogueContext(game, npcId) {
   const player = game.getPlayer();
   const ship = game.getShip();
+  const npcState = game.getNPCState(npcId);
+  const dialogue = game.getDialogueState();
+  // Before startDialogue records it, the live count is still the opening one
+  const interactionsAtOpen =
+    dialogue.isActive &&
+    dialogue.currentNpcId === npcId &&
+    dialogue.interactionsAtOpen !== null
+      ? dialogue.interactionsAtOpen
+      : npcState.interactions;
   return {
     // Read-only data
     karma: game.getKarma(),
     heat: game.getHeatTier(),
-    npcState: game.getNPCState(npcId),
+    npcState,
+    // Talked before this conversation; fixed for the whole conversation
+    metBefore: interactionsAtOpen > 0,
     daysElapsed: player.daysElapsed,
     credits: player.credits,
     cargo: ship.cargo,

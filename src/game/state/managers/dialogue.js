@@ -115,6 +115,7 @@ export class DialogueManager extends BaseManager {
     dialogue.currentNodeId = null;
     dialogue.isActive = false;
     dialogue.display = null;
+    dialogue.interactionsAtOpen = null;
 
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
   }
@@ -141,6 +142,8 @@ export class DialogueManager extends BaseManager {
     dialogue.currentNodeId = nodeId;
     dialogue.isActive = true;
     dialogue.display = dialogueDisplay;
+    dialogue.interactionsAtOpen =
+      this.capabilities.dialogueApi.getNPCState(npcId).interactions;
 
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
 
@@ -182,6 +185,7 @@ export class DialogueManager extends BaseManager {
       dialogue.currentNodeId = null;
       dialogue.isActive = false;
       dialogue.display = null;
+      dialogue.interactionsAtOpen = null;
     }
 
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
