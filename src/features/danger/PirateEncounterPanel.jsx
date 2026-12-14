@@ -164,7 +164,7 @@ export function PirateEncounterPanel({
               <span
                 className={`${styles.statusValue} ${styles[getConditionClass(fuel)]}`}
               >
-                {fuel ?? 100}
+                {fuel}
               </span>
             </div>
             <ConditionStatus

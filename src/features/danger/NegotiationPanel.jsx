@@ -145,7 +145,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 className={`${styles.statusValue} ${styles[getKarmaClass(karma)]}`}
               >
                 {karma > 0 ? '+' : ''}
-                {karma || 0}
+                {karma}
               </span>
             </div>
             <div className={styles.statusItem}>

@@ -9,6 +9,8 @@ const PANELS = [
   'src/features/danger/CombatPanel.jsx',
   'src/features/danger/MechanicalFailurePanel.jsx',
   'src/features/danger/ConditionStatus.jsx',
+  'src/features/danger/PirateEncounterPanel.jsx',
+  'src/features/danger/NegotiationPanel.jsx',
 ];
 
 const FALLBACK =
