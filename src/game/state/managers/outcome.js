@@ -1,6 +1,6 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
-import { assertFaction } from '@game/utils/danger-utils.js';
+import { assertFaction, unpaidCredits } from '@game/utils/danger-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -176,9 +176,9 @@ export class OutcomeManager extends BaseManager {
       const currentCredits = state.player.credits;
       // A cost takes what the player has. A fine's unpaid rest goes onto
       // the debt; any other cost's unpaid rest is waived.
-      creditsPaid = Math.min(currentCredits, costs.credits);
+      const unpaid = unpaidCredits(costs.credits, currentCredits);
+      creditsPaid = costs.credits - unpaid;
       caps.updateCredits(currentCredits - creditsPaid);
-      const unpaid = costs.credits - creditsPaid;
       if (costs.isFine && unpaid > 0) {
         caps.updateDebt(state.player.debt + unpaid);
         fineAddedToDebt = unpaid;

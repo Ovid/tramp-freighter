@@ -212,6 +212,18 @@ export function counterProposalCredits() {
 }
 
 /**
+ * The part of a credit cost the player can't cover. A cost takes what the
+ * player has; the outcome puts a fine's unpaid rest onto the debt.
+ *
+ * @param {number} cost - Credits the cost asks for
+ * @param {number} credits - Credits the player has
+ * @returns {number}
+ */
+export function unpaidCredits(cost, credits) {
+  return Math.max(0, cost - credits);
+}
+
+/**
  * Credits a failed bribe costs: the bribe itself plus the inspector's fine.
  *
  * @returns {number}

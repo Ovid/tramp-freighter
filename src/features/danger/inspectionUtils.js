@@ -4,6 +4,7 @@ import {
   isRestrictedStack,
   securityMultiplier,
   standingChange,
+  unpaidCredits,
 } from '@game/utils/danger-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
@@ -85,7 +86,7 @@ export function cooperateRepPreview(authorities, outlaws, hasRestricted) {
  */
 export function fineDebtPreview(credits, hasRestricted) {
   const { RESTRICTED_FINE, HIDDEN_FINE } = INSPECTION_CONFIG.COOPERATE;
-  const unpaid = (/** @type {number} */ fine) => Math.max(0, fine - credits);
+  const unpaid = (/** @type {number} */ fine) => unpaidCredits(fine, credits);
   const restrictedFine = hasRestricted ? RESTRICTED_FINE : 0;
   return {
     restricted: unpaid(restrictedFine),
