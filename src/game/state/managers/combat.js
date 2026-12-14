@@ -317,7 +317,7 @@ export class CombatManager extends BaseManager {
    *
    * Success rate: RETURN_FIRE.BASE_CHANCE + modifiers
    * Success: -SUCCESS_HULL_DAMAGE% hull, +SUCCESS_OUTLAW_REP outlaw reputation
-   * Failure: -FAILURE_HULL_DAMAGE% hull, lose all cargo and FAILURE_CREDITS_LOSS credits
+   * Failure: -FAILURE_HULL_DAMAGE% hull, lose the hold's cargo (not hidden stacks) and FAILURE_CREDITS_LOSS credits
    *
    * @param {PirateEncounter} encounter
    * @param {CombatStateView} gameState

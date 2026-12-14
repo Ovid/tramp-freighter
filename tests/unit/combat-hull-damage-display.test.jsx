@@ -86,7 +86,7 @@ describe('Combat hull damage display', () => {
       `Success: Minor hull damage (-${reinforced(RETURN_FIRE.SUCCESS_HULL_DAMAGE)}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`
     );
     expect(text).toContain(
-      `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS.toLocaleString()}`
+      `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose the hold's cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS.toLocaleString()}`
     );
     expect(text).toContain(
       `Failure: Hull damage (-${reinforced(EVASIVE.FAILURE_HULL_DAMAGE)}%), and you are still engaged`

@@ -218,8 +218,8 @@ describe('MechanicalFailurePanel', () => {
     );
   });
 
-  // The breach empties the hold, so the preview must not promise a partial loss
-  it('hull breach says the whole hold is lost', () => {
+  // The breach empties the main hold but not hidden stacks, so the preview names the hold
+  it('hull breach says the main hold is lost', () => {
     render(
       <MechanicalFailurePanel
         failure={makeFailure('hull_breach')}
@@ -228,7 +228,7 @@ describe('MechanicalFailurePanel', () => {
     );
 
     const effects = screen.getByText('Immediate Effects:').nextSibling;
-    expect(effects.textContent).toMatch(/all cargo lost to space/);
+    expect(effects.textContent).toMatch(/the hold's cargo lost to space/);
   });
 
   // 8. Hull breach Acknowledge calls onChoice to route through encounter resolution

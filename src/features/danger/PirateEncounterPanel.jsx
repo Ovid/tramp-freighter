@@ -224,7 +224,7 @@ export function PirateEncounterPanel({
                   {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions.outlaws, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose all cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
+                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose the hold's cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
                 </div>
               </div>
             </button>

@@ -390,7 +390,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       label="Immediate Effects:"
                     >
                       -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull integrity,
-                      all cargo lost to space
+                      the hold's cargo lost to space
                     </OutcomeLine>
                     {jobsLostToBreach.length > 0 && (
                       <OutcomeLine

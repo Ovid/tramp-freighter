@@ -63,7 +63,7 @@ describe('PirateEncounterPanel outcome text', () => {
       'Success: Minor hull damage (-11%), drive off pirates, +6 outlaw reputation'
     );
     expect(text).toContain(
-      'Failure: Heavy hull damage (-31%), lose all cargo and ₡501'
+      "Failure: Heavy hull damage (-31%), lose the hold's cargo and ₡501"
     );
     expect(text).toContain(
       'Success: Escape safely, -16 fuel, -6% engine condition'
