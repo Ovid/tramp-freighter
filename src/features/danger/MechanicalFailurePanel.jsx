@@ -30,8 +30,9 @@ import styles from './MechanicalFailurePanel.module.css';
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   // Subscribe to relevant game events for repair context
-  const { hull, engine, lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
+  const { hull, engine, lifeSupport } = useGameEvent(
+    EVENT_NAMES.SHIP_CONDITION_CHANGED
+  );
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // The delay lowers passenger satisfaction, and with it their fare
@@ -117,7 +118,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               value={hull}
             >
               <span className={styles.statusImpact}>
-                {(hull ?? 100) < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
+                {hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
                   ? 'Structural weakness detected'
                   : 'Hull stable'}
               </span>
@@ -128,8 +129,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               value={engine}
             >
               <span className={styles.statusImpact}>
-                {(engine ?? 100) <
-                SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE
+                {engine < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE
                   ? 'Critical engine condition'
                   : 'Engine operational'}
               </span>
@@ -140,7 +140,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               value={lifeSupport}
             >
               <span className={styles.statusImpact}>
-                {(lifeSupport ?? 100) <
+                {lifeSupport <
                 SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT
                   ? 'Life support failing'
                   : 'Environment stable'}
@@ -149,7 +149,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Credits Available:</span>
               <span className={styles.statusValue}>
-                {formatCredits(credits || 0)}
+                {formatCredits(credits)}
               </span>
             </div>
           </div>

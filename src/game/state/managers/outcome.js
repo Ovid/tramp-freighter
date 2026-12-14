@@ -28,10 +28,12 @@ export class OutcomeManager extends BaseManager {
    * because their cargo was lost, and why taking Cole's favor was refused
    * (null when it wasn't). karmaApplied and factionRepApplied are the
    * changes actually made, smaller than asked when a standing hit its bound.
+   * cargoUnitsLost counts the units a cargo loss removed, 0 when the hold
+   * had none to lose.
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
    *   a resolver or a narrative choice's effects
-   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], cargoUnitsLost: number, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
    */
   apply(outcome) {
     const caps = this.capabilities;
@@ -42,9 +44,15 @@ export class OutcomeManager extends BaseManager {
     let karmaApplied = 0;
     /** @type {Record<string, number>} */
     const factionRepApplied = {};
-    const { creditsPaid, fineAddedToDebt, failedJobs } = outcome.costs
-      ? this.applyCosts(outcome.costs, state)
-      : { creditsPaid: 0, fineAddedToDebt: 0, failedJobs: [] };
+    const { creditsPaid, fineAddedToDebt, failedJobs, cargoUnitsLost } =
+      outcome.costs
+        ? this.applyCosts(outcome.costs, state)
+        : {
+            creditsPaid: 0,
+            fineAddedToDebt: 0,
+            failedJobs: [],
+            cargoUnitsLost: 0,
+          };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -97,6 +105,7 @@ export class OutcomeManager extends BaseManager {
       creditsPaid,
       fineAddedToDebt,
       failedJobs,
+      cargoUnitsLost,
       favorRefusal,
       karmaApplied,
       factionRepApplied,
@@ -106,7 +115,7 @@ export class OutcomeManager extends BaseManager {
   /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
    * @param {GameState} state - Live game state
-   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: string[]}}
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], cargoUnitsLost: number}}
    */
   applyCosts(costs, state) {
     const caps = this.capabilities;
@@ -141,6 +150,7 @@ export class OutcomeManager extends BaseManager {
       }
     }
 
+    const unitsBefore = countUnits(state.ship.cargo);
     if (costs.cargoLoss === true) {
       caps.updateCargo([]);
     } else if (costs.cargoPercent) {
@@ -155,6 +165,7 @@ export class OutcomeManager extends BaseManager {
           .filter((item) => item.qty > 0)
       );
     }
+    const cargoUnitsLost = unitsBefore - countUnits(state.ship.cargo);
 
     if (costs.hiddenCargoConfiscated) {
       caps.clearHiddenCargo();
@@ -195,7 +206,7 @@ export class OutcomeManager extends BaseManager {
       caps.modifyAllPassengerSatisfaction(-costs.passengerSatisfaction);
     }
 
-    return { creditsPaid, fineAddedToDebt, failedJobs };
+    return { creditsPaid, fineAddedToDebt, failedJobs, cargoUnitsLost };
   }
 
   /**
@@ -254,4 +265,9 @@ export class OutcomeManager extends BaseManager {
 
     return cargo;
   }
+}
+
+/** @param {CargoStack[]} cargo */
+function countUnits(cargo) {
+  return cargo.reduce((sum, item) => sum + item.qty, 0);
 }

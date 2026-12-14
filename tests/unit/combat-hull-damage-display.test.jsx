@@ -89,7 +89,7 @@ describe('Combat hull damage display', () => {
       `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS.toLocaleString()}`
     );
     expect(text).toContain(
-      `Failure: Hull damage (-${reinforced(EVASIVE.FAILURE_HULL_DAMAGE)}%)`
+      `Failure: Hull damage (-${reinforced(EVASIVE.FAILURE_HULL_DAMAGE)}%), and you are still engaged`
     );
   });
 });

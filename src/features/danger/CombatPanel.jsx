@@ -18,7 +18,10 @@ import {
 } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
-import { getConditionClass } from '@components/condition-class.js';
+import {
+  conditionPercent,
+  getConditionClass,
+} from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
@@ -60,8 +63,9 @@ const COMBAT_EFFECT_KEYS = [
 export function CombatPanel({ combat, onChoice, fleeContext }) {
   // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
-  const { hull, engine, lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
+  const { hull, engine, lifeSupport } = useGameEvent(
+    EVENT_NAMES.SHIP_CONDITION_CHANGED
+  );
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
@@ -182,10 +186,10 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(hull)]}`}
               >
-                {Math.round(hull ?? 100)}%
+                {conditionPercent(hull)}%
               </span>
               <span className={styles.conditionImpact}>
-                {(hull ?? 100) < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
+                {hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
                   ? 'Reduced maneuverability'
                   : 'Normal operation'}
               </span>
@@ -195,10 +199,10 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(engine)]}`}
               >
-                {Math.round(engine ?? 100)}%
+                {conditionPercent(engine)}%
               </span>
               <span className={styles.conditionImpact}>
-                {(engine ?? 100) < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
+                {engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
                   ? 'Reduced evasion capability'
                   : 'Full power available'}
               </span>
@@ -208,7 +212,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(fuel)]}`}
               >
-                {fuel ?? 100}
+                {fuel}
               </span>
               <span className={styles.conditionImpact}>
                 {fuel < COMBAT_DISPLAY_THRESHOLDS.LOW_FUEL
@@ -221,7 +225,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(lifeSupport)]}`}
               >
-                {Math.round(lifeSupport ?? 100)}%
+                {conditionPercent(lifeSupport)}%
               </span>
               <span className={styles.conditionImpact}>
                 {lifeSupport < COMBAT_DISPLAY_THRESHOLDS.LOW_LIFE_SUPPORT

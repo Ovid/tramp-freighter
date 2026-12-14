@@ -247,7 +247,7 @@ export function PirateEncounterPanel({
                   {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST} fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%)`}
+                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%), and you are still engaged`}
                 </div>
               </div>
             </button>

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRealGame } from '../test-utils.js';
+import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display.js';
 
 vi.mock('../../src/game/utils/dev-logger.js', () => ({
   devLog: (...args) => console.log(...args),
@@ -18,6 +19,25 @@ describe('applyEncounterOutcome', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('reports no cargo lost when the hold was already empty', () => {
+    gsm.updateCargo([]);
+    const outcome = {
+      success: false,
+      description: 'Hull breach.',
+      costs: { cargoLoss: true },
+    };
+
+    const applied = gsm.applyEncounterOutcome(outcome);
+    const display = transformOutcomeForDisplay(
+      outcome,
+      'mechanical_failure',
+      'patch',
+      applied
+    );
+
+    expect(display.resourceChanges.cargo).toBeUndefined();
   });
 
   describe('cargo percent loss', () => {

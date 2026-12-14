@@ -122,14 +122,10 @@ export const PREVIEW_PANELS = {
           explanation:
             'Your weapons found their mark. The pirate vessel broke off its attack and limped away.',
           consequences: {},
-          karmaChanges: [{ amount: 2, reason: 'Self-defense against pirates' }],
+          karmaChanges: [{ amount: 2 }],
           reputationChanges: [
-            { faction: 'outlaws', amount: -5, reason: 'Defeated pirate crew' },
-            {
-              faction: 'authorities',
-              amount: 3,
-              reason: 'Reduced pirate activity',
-            },
+            { faction: 'outlaws', amount: -5 },
+            { faction: 'authorities', amount: 3 },
           ],
           resourceChanges: {
             hull: -8,

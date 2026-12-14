@@ -612,6 +612,8 @@ export interface ResolvedOutcome extends EncounterOutcome {
   description: string;
   /** A failed counter-proposal forces combat */
   escalate?: boolean;
+  /** Shown in place of Success or Failure when neither fits the choice */
+  badge?: string;
 }
 
 /** A pirate crew's tier: the keys THREAT_STRENGTH prices in combat */

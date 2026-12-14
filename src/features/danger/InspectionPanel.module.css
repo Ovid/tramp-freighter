@@ -2,13 +2,13 @@
    showed rules merged from several of their stylesheets. Those merged
    values are copied here, so it looks the same without them. */
 
-/* Not full-screen on phones: its old id rule outranked the shared
-   full-screen rule, and this keeps that look. */
 .panel {
-  composes: panel-base from '../../components/styles/panel.module.css';
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-secondary);
   z-index: var(--z-modal);
+  /* Keeps the modal layer when full-screen on phones */
+  --z-fullscreen-mobile: var(--z-modal);
 }
 
 .panel h2 {
@@ -597,12 +597,10 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above. The height is all this panel ever took
-     from the shared full-screen rule; its own rule outranked the rest. */
+  /* Undo the 900px cap so the full-screen size holds */
   .panel {
     width: 100%;
     max-width: none;
-    height: calc(100% - var(--mobile-hud-height, 0px));
   }
 
   .hidden-cargo-indicator {

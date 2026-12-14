@@ -13,3 +13,13 @@ export function getConditionClass(condition) {
   if (condition >= thresholds.POOR) return 'poor';
   return 'critical';
 }
+
+/**
+ * A ship condition as the whole percentage the panels show
+ *
+ * @param {number} condition - Condition percentage, possibly fractional
+ * @returns {number}
+ */
+export function conditionPercent(condition) {
+  return Math.round(condition);
+}

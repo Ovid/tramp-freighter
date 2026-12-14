@@ -1,8 +1,11 @@
-import { getConditionClass } from '@components/condition-class.js';
+import {
+  conditionPercent,
+  getConditionClass,
+} from '@components/condition-class.js';
 
 /**
  * One ship condition in an encounter panel's status grid, as a rounded
- * percentage coloured by how worn it is. A missing condition shows as 100%.
+ * percentage coloured by how worn it is.
  *
  * @param {Object} props
  * @param {CSSModuleClasses} props.styles - The panel's own module; needs `statusItem`, `statusLabel`, `statusValue` and the condition classes
@@ -17,7 +20,7 @@ export function ConditionStatus({ styles, label, value, children }) {
       <span
         className={`${styles.statusValue} ${styles[getConditionClass(value)]}`}
       >
-        {Math.round(value ?? 100)}%
+        {conditionPercent(value)}%
       </span>
       {children}
     </div>

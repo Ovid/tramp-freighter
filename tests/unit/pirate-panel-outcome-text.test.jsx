@@ -68,7 +68,9 @@ describe('PirateEncounterPanel outcome text', () => {
     expect(text).toContain(
       'Success: Escape safely, -16 fuel, -6% engine condition'
     );
-    // A failed evasion ends the encounter; there is no further combat
-    expect(text).toContain('Failure: Hull damage (-21%)');
+    // A failed flee leaves the player in combat with the same pirates
+    expect(text).toContain(
+      'Failure: Hull damage (-21%), and you are still engaged'
+    );
   });
 });

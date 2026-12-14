@@ -81,6 +81,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       creditsPaid: 30,
       fineAddedToDebt: 0,
       failedJobs: [],
+      cargoUnitsLost: 0,
       favorRefusal: null,
       karmaApplied: 0,
       factionRepApplied: {},

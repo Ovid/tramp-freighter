@@ -142,9 +142,7 @@ describe('transformOutcomeForDisplay', () => {
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
 
-    expect(result.karmaChanges).toEqual([
-      { amount: 1, reason: 'distress_call' },
-    ]);
+    expect(result.karmaChanges).toEqual([{ amount: 1 }]);
   });
 
   it('should extract negative karma into karmaChanges array', () => {
@@ -157,9 +155,7 @@ describe('transformOutcomeForDisplay', () => {
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'loot');
 
-    expect(result.karmaChanges).toEqual([
-      { amount: -3, reason: 'distress_call' },
-    ]);
+    expect(result.karmaChanges).toEqual([{ amount: -3 }]);
   });
 
   it('should extract factionRep into reputationChanges array', () => {
@@ -178,8 +174,8 @@ describe('transformOutcomeForDisplay', () => {
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
 
     expect(result.reputationChanges).toEqual([
-      { faction: 'civilians', amount: 10, reason: 'distress_call' },
-      { faction: 'outlaws', amount: -5, reason: 'distress_call' },
+      { faction: 'civilians', amount: 10 },
+      { faction: 'outlaws', amount: -5 },
     ]);
   });
 
@@ -196,10 +192,10 @@ describe('transformOutcomeForDisplay', () => {
       factionRepApplied: { authorities: 0, civilians: 3 },
     });
 
-    expect(result.karmaChanges).toEqual([{ amount: 2, reason: 'inspection' }]);
+    expect(result.karmaChanges).toEqual([{ amount: 2 }]);
     // Already at the floor: a change of nothing is not reported
     expect(result.reputationChanges).toEqual([
-      { faction: 'civilians', amount: 3, reason: 'inspection' },
+      { faction: 'civilians', amount: 3 },
     ]);
   });
 

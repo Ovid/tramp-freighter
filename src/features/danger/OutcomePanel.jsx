@@ -44,6 +44,7 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 
     return {
       success: outcome.success || false,
+      badge: outcome.badge,
       encounterType: outcome.encounterType || 'unknown',
       choiceMade: outcome.choiceMade || 'unknown',
       explanation: outcome.explanation || 'Encounter resolved.',
@@ -93,11 +94,17 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                 <span className={styles.encounterType}>
                   {formatEncounterType(outcomeAnalysis.encounterType)}
                 </span>
-                <span
-                  className={`${styles.resultStatus} ${outcomeAnalysis.success ? styles.success : styles.failure}`}
-                >
-                  {outcomeAnalysis.success ? 'Success' : 'Failure'}
-                </span>
+                {outcomeAnalysis.badge ? (
+                  <span className={`${styles.resultStatus} ${styles.neutral}`}>
+                    {outcomeAnalysis.badge}
+                  </span>
+                ) : (
+                  <span
+                    className={`${styles.resultStatus} ${outcomeAnalysis.success ? styles.success : styles.failure}`}
+                  >
+                    {outcomeAnalysis.success ? 'Success' : 'Failure'}
+                  </span>
+                )}
               </div>
               {/* The ship's luck undid the failure; the player chose nothing */}
               {outcomeAnalysis.choiceMade !== 'lucky' && (
@@ -256,12 +263,13 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 }
 
 /**
- * One signed karma or reputation change and its reason.
+ * One signed karma or reputation change; the panel's title already names
+ * the encounter that caused it.
  *
  * @param {Object} props
  * @param {string} props.kind - This panel's class for the change, such as `styles.karma`
  * @param {string} props.label
- * @param {{amount: number, reason: string}} props.change
+ * @param {{amount: number}} props.change
  */
 function ChangeRow({ kind, label, change }) {
   return (
@@ -273,7 +281,6 @@ function ChangeRow({ kind, label, change }) {
         {change.amount >= 0 ? '+' : ''}
         {change.amount}
       </span>
-      <span className={styles.changeReason}>({change.reason})</span>
     </div>
   );
 }

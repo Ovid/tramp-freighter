@@ -124,18 +124,23 @@ export function useEncounterOrchestration(game, notificationCtx) {
           encounter: result.encounter,
         });
         return;
-      case 'resolved':
+      case 'resolved': {
         showSalvage(result.applied);
-        setOutcomeScreen({
-          display: transformOutcomeForDisplay(
-            result.outcome,
-            result.encounter.type,
-            choice,
-            result.applied
-          ),
-          encounter: result.encounter,
-        });
+        const display = transformOutcomeForDisplay(
+          result.outcome,
+          result.encounter.type,
+          choice,
+          result.applied
+        );
+        // The failed flee before this choice hit the hull too; the outcome
+        // covers the whole encounter, not only its last step
+        if (combatContext?.hullDamage) {
+          display.resourceChanges.hull =
+            (display.resourceChanges.hull ?? 0) - combatContext.hullDamage;
+        }
+        setOutcomeScreen({ display, encounter: result.encounter });
         return;
+      }
     }
   };
 

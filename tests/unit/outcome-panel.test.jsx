@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { OutcomePanel } from '../../src/features/danger/OutcomePanel.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
+import { transformOutcomeForDisplay } from '../../src/hooks/encounter-outcome-display.js';
+import { createTestGame } from '../test-utils.js';
 
 // Mock GameCoordinator
 const mockGameCoordinator = {
@@ -42,14 +44,12 @@ describe('OutcomePanel', () => {
     karmaChanges: [
       {
         amount: 1,
-        reason: 'peaceful resolution',
       },
     ],
     reputationChanges: [
       {
         faction: 'outlaws',
         amount: 5,
-        reason: 'negotiated with pirates',
       },
     ],
     resourceChanges: {
@@ -160,7 +160,6 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('Moral Standing')).toBeInTheDocument();
     expect(screen.getByText('Karma:')).toBeInTheDocument();
     expect(screen.getByText('+1')).toBeInTheDocument();
-    expect(screen.getByText('(peaceful resolution)')).toBeInTheDocument();
   });
 
   it('should display reputation changes', () => {
@@ -168,7 +167,6 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('Faction Standing')).toBeInTheDocument();
     expect(screen.getAllByText('Outlaws:')).toHaveLength(2); // One in changes, one in current standings
     expect(screen.getByText('+5')).toBeInTheDocument();
-    expect(screen.getByText('(negotiated with pirates)')).toBeInTheDocument();
   });
 
   it('should display resource changes', () => {
@@ -303,5 +301,33 @@ describe('OutcomePanel', () => {
     });
     expect(screen.getByText('Added to Debt:')).toBeInTheDocument();
     expect(screen.getByText('+₡645')).toHaveClass('negative');
+  });
+
+  it('names no internal encounter id beside a karma or reputation change', () => {
+    const outcome = transformOutcomeForDisplay(
+      {
+        success: true,
+        description: 'You helped.',
+        costs: {},
+        rewards: { karma: -1, factionRep: { authorities: 5 } },
+      },
+      'distress_call',
+      'ignore'
+    );
+    const { container } = renderWithContext({ outcome });
+    expect(container.textContent).not.toContain('(distress_call)');
+  });
+
+  it('shows ignoring a distress call as neither a success nor a failure', () => {
+    const raw = createTestGame().distressManager.resolveDistressCallEncounter(
+      { id: 'd', type: 'civilian_distress', description: '' },
+      'ignore'
+    );
+    renderWithContext({
+      outcome: transformOutcomeForDisplay(raw, 'distress_call', 'ignore'),
+    });
+    expect(screen.queryByText('Failure')).toBeNull();
+    expect(screen.queryByText('Success')).toBeNull();
+    expect(screen.getByText('Pragmatic')).toBeInTheDocument();
   });
 });

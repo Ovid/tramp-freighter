@@ -145,6 +145,8 @@ export class DistressManager extends BaseManager {
   resolveDistressIgnore() {
     return {
       success: false,
+      // A valid choice, not a failed attempt; matches its label on the panel
+      badge: 'Pragmatic',
       costs: {},
       rewards: {
         karma: DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
@@ -158,11 +160,13 @@ export class DistressManager extends BaseManager {
    * Resolve loot distress call choice
    *
    * Costs: 1 day, -3 karma, -15 civilian reputation
-   * Rewards: +5 outlaw reputation, cargo
+   * Rewards: +5 outlaw reputation, cargo when the hold has room
    *
    * @returns Distress call outcome
    */
   resolveDistressLoot() {
+    // The boarding still happens with a full hold, so the moral cost stands
+    const holdFull = this.capabilities.getCargoRemaining() <= 0;
     return {
       success: true,
       costs: {
@@ -174,17 +178,20 @@ export class DistressManager extends BaseManager {
           civilians: DISTRESS_CONFIG.LOOT.REP_PENALTY,
           outlaws: DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN,
         },
-        cargo: [
-          {
-            good: 'parts',
-            qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
-            buyPrice: 0,
-            buySystemName: 'Salvaged',
-          },
-        ],
+        cargo: holdFull
+          ? []
+          : [
+              {
+                good: 'parts',
+                qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
+                buyPrice: 0,
+                buySystemName: 'Salvaged',
+              },
+            ],
       },
-      description:
-        'You salvaged valuable parts from the distressed vessel. The crew will remember your betrayal.',
+      description: holdFull
+        ? 'You stripped the distressed vessel, but your hold was full and you left with nothing. The crew will remember your betrayal.'
+        : 'You salvaged valuable parts from the distressed vessel. The crew will remember your betrayal.',
     };
   }
 }

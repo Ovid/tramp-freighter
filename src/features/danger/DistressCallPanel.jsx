@@ -8,6 +8,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameEvent } from '@hooks/useGameEvent';
 
+import { conditionPercent } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import panelStyles from '@components/styles/panel.module.css';
@@ -44,8 +45,7 @@ import styles from './DistressCallPanel.module.css';
 export function DistressCallPanel({ distressCall, onChoice }) {
   // Subscribe to relevant game events for moral choice context
   const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const { lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
+  const { lifeSupport } = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
   const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
   const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
@@ -152,12 +152,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Fuel Reserves:</span>
               <span
-                className={`${styles.resourceValue} ${styles[getResourceClass(fuel ?? 100)]}`}
+                className={`${styles.resourceValue} ${styles[getResourceClass(fuel)]}`}
               >
-                {fuel ?? 100}
+                {fuel}
               </span>
               <span className={styles.resourceImpact}>
-                {(fuel ?? 100) >= DISTRESS_CONFIG.RESPOND.FUEL_COST
+                {fuel >= DISTRESS_CONFIG.RESPOND.FUEL_COST
                   ? 'Sufficient for rescue'
                   : 'Insufficient fuel reserves'}
               </span>
@@ -165,13 +165,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Life Support:</span>
               <span
-                className={`${styles.resourceValue} ${styles[getResourceClass(lifeSupport ?? 100)]}`}
+                className={`${styles.resourceValue} ${styles[getResourceClass(lifeSupport)]}`}
               >
-                {Math.round(lifeSupport ?? 100)}%
+                {conditionPercent(lifeSupport)}%
               </span>
               <span className={styles.resourceImpact}>
-                {(lifeSupport ?? 100) >=
-                DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
+                {lifeSupport >= DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
                   ? 'Can support additional crew'
                   : 'Limited life support capacity'}
               </span>
@@ -179,7 +178,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Credits:</span>
               <span className={styles.resourceValue}>
-                {formatCredits(credits ?? 0)}
+                {formatCredits(credits)}
               </span>
               <span className={styles.resourceImpact}>
                 Potential reward:{' '}
@@ -189,13 +188,13 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Current Karma:</span>
               <span
-                className={`${styles.resourceValue} ${styles[getKarmaClass(karma ?? 0)]}`}
+                className={`${styles.resourceValue} ${styles[getKarmaClass(karma)]}`}
               >
-                {(karma ?? 0) > 0 ? '+' : ''}
-                {karma ?? 0}
+                {karma > 0 ? '+' : ''}
+                {karma}
               </span>
               <span className={styles.resourceImpact}>
-                {getKarmaDescription(karma ?? 0)}
+                {getKarmaDescription(karma)}
               </span>
             </div>
           </div>
@@ -307,7 +306,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
                       {previewStandingChange(
-                        karma || 0,
+                        karma,
                         DISTRESS_CONFIG.RESPOND.KARMA_REWARD,
                         KARMA_CONFIG
                       )}
@@ -346,7 +345,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span className={styles.costLabel}>Karma:</span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
-                        karma || 0,
+                        karma,
                         DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
                         KARMA_CONFIG
                       )}
@@ -400,7 +399,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span className={styles.costLabel}>Karma:</span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
-                        karma || 0,
+                        karma,
                         DISTRESS_CONFIG.LOOT.KARMA_PENALTY,
                         KARMA_CONFIG
                       )}
@@ -426,7 +425,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
-                      Random goods
+                      {DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY} parts
                     </span>
                   </div>
                   <div className={styles.rewardItem}>
