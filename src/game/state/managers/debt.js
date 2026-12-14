@@ -573,9 +573,11 @@ export class DebtManager extends BaseManager {
    * heat doesn't rise with no debt, so this is the change, not the penalty.
    *
    * @param {boolean} mandatory
+   * @param {number} [addedDebt] - Debt the same outcome adds first, such as
+   *   a fine's unpaid rest, which lets heat rise from no debt
    * @returns {import('@game/state/game-state').ColeFavorFailureCost}
    */
-  previewFavorFailure(mandatory) {
+  previewFavorFailure(mandatory, addedDebt = 0) {
     const heat = this.getFinance().heat;
     return {
       rep: standingChange(
@@ -584,7 +586,7 @@ export class DebtManager extends BaseManager {
         REPUTATION_BOUNDS
       ),
       heat:
-        mandatory && this.getDebt() > 0
+        mandatory && this.getDebt() + addedDebt > 0
           ? this.clampHeat(heat + COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY) - heat
           : 0,
     };

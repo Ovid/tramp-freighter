@@ -193,9 +193,11 @@ export function buildDebtCapabilities(gsm) {
     },
     modifyRepRaw: (npcId, amount, reason) =>
       gsm.modifyRepRaw(npcId, amount, reason),
+    getNPCRep: (npcId) => gsm.npcManager.getNPCRep(npcId),
     updateStats: (key, delta) => gsm.stateManager.updateStats(key, delta),
     markDirty: () => {},
     emit: (...args) => gsm.emit(...args),
+    setNarrativeFlag: (flag) => gsm.setNarrativeFlag(flag),
     starData: STAR_DATA,
   };
 }

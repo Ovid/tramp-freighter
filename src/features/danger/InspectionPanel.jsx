@@ -112,21 +112,25 @@ export function InspectionPanel({ inspection, onChoice }) {
     FACTION_CONFIG
   );
 
-  const previewCole = (/** @type {boolean} */ mandatory) =>
-    game.previewColeFavorFailure(mandatory);
+  // The fine lands before the jobs fail, so its unpaid rest is debt that
+  // lets a failed mandatory favor raise heat even from no debt
+  const previewCole =
+    (/** @type {number} */ addedDebt) =>
+    (/** @type {boolean} */ mandatory) =>
+      game.previewColeFavorFailure(mandatory, addedDebt);
   const jobsLostToConfiscation = jobsCarriedIn(
     (cargo ?? []).filter((stack) =>
       isRestrictedStack(stack, dangerZone, currentSystem)
     ),
     missions?.active,
     factions,
-    previewCole
+    previewCole(fineDebt.restricted)
   );
   const jobsLostIfHiddenFound = jobsCarriedIn(
     hiddenCargo ?? [],
     missions?.active,
     factions,
-    previewCole
+    previewCole(fineDebt.restricted + fineDebt.hidden)
   );
 
   // Finding hidden cargo fails the inspection too, so it rules out a

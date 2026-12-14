@@ -2059,8 +2059,8 @@ export class GameCoordinator {
   }
 
   /** @type {DebtManager['previewFavorFailure']} */
-  previewColeFavorFailure(mandatory) {
-    return this.debtManager.previewFavorFailure(mandatory);
+  previewColeFavorFailure(mandatory, addedDebt) {
+    return this.debtManager.previewFavorFailure(mandatory, addedDebt);
   }
 
   /** @type {InspectionManager['getHiddenCargoDiscoveryChance']} */

@@ -479,6 +479,18 @@ describe('Cole Debt System', () => {
       });
     });
 
+    describe('previewFavorFailure', () => {
+      it('counts heat from debt the same outcome adds', () => {
+        gsm.state.player.debt = 0;
+        gsm.state.player.finance.heat = 0;
+
+        expect(debtManager.previewFavorFailure(true).heat).toBe(0);
+        expect(debtManager.previewFavorFailure(true, 500).heat).toBe(
+          COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY
+        );
+      });
+    });
+
     describe('checkCheckpoint', () => {
       it('does not trigger before checkpoint day', () => {
         gsm.state.player.finance.nextCheckpoint = 30;
