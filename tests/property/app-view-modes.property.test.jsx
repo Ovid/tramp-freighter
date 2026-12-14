@@ -96,7 +96,7 @@ afterEach(() => {
 
 /**
  * Feature: react-migration, Property 26: ORBIT mode displays starmap and HUD
- * Validates: Requirements 9.2, 25.1, 25.2
+ * Validates: Requirements 9.2
  *
  * For any view mode set to ORBIT, only the starmap and HUD should be displayed.
  * Station menu and panels should not be visible.
@@ -156,7 +156,7 @@ describe('Property: ORBIT mode displays starmap and HUD', () => {
 
 /**
  * Feature: react-migration, Property 27: STATION mode displays station menu
- * Validates: Requirements 9.3, 25.3
+ * Validates: Requirements 9.3
  *
  * For any view mode set to STATION, the station menu should be displayed.
  */
@@ -217,7 +217,7 @@ describe('Property: STATION mode displays station menu', () => {
 
 /**
  * Feature: react-migration, Property 28: PANEL mode displays active panel
- * Validates: Requirements 9.4, 25.4
+ * Validates: Requirements 9.4
  *
  * When a panel is opened from the station menu, both the station menu and
  * the panel are visible simultaneously (flattened view state).
@@ -286,7 +286,7 @@ describe('Property: Active panel displays alongside station menu', () => {
 
 /**
  * Feature: react-migration, Property 29: View mode changes update visibility
- * Validates: Requirements 9.5
+ * Validates: Requirements 9.5, 25.1, 25.2, 25.3, 25.4
  *
  * For any view mode change, the visible components should update to match
  * the new view mode.

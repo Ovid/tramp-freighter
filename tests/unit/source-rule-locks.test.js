@@ -211,22 +211,51 @@ function criteriaCount(requirements, n) {
   return section ? (section.match(/^\d+\. /gm) ?? []).length : 0;
 }
 
+/** "4.1-4.3, 5.2" as ["4.1", "4.2", "4.3", "5.2"] */
+function requirementIds(list) {
+  return list.split(/,\s*/).flatMap((id) => {
+    const r = id.match(/^(\d+)\.(\d+)-\1\.(\d+)$/);
+    if (!r) return [id];
+    const ids = [];
+    for (let y = Number(r[2]); y <= Number(r[3]); y++) ids.push(`${r[1]}.${y}`);
+    return ids;
+  });
+}
+
+const sameSet = (a, b) =>
+  new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
+
 /**
- * The titles design.md gives Property <n>. Its # heading is the definition
- * when it has one; summaries and Testing Strategy bullets repeat the title in
- * looser wording, so they count only for a spec with no heading, such as
+ * How design.md defines Property <n>: each definition's title, and the
+ * requirements on the first Validates line below it (null when there is
+ * none before the next property). Its # heading is the definition when it
+ * has one; summaries and Testing Strategy bullets repeat the title in looser
+ * wording, so they count only for a spec with no heading, such as
  * react-migration's bare "Property N: Title" lines.
  */
-function propertyTitles(design, n) {
+function propertyDefs(design, n) {
   const headings = [];
   const others = [];
+  let current = null;
   for (const raw of design.split('\n')) {
     const isHeading = /^#{1,6} /.test(raw);
     const line = raw.replace(/^(?:#{1,6}|-|\d+\.)\s+/, '');
-    const m =
-      line.match(new RegExp(`^\\*\\*Property ${n}: (.+?)\\*\\*`)) ??
-      line.match(new RegExp(`^Property ${n}: (.+)$`));
-    if (m) (isHeading ? headings : others).push(m[1].trim());
+    const def =
+      line.match(/^\*\*Property (\d+): (.+?)\*\*/) ??
+      line.match(/^Property (\d+): (.+)$/);
+    if (def) {
+      current = null;
+      if (def[1] !== String(n)) continue;
+      current = { title: def[2].trim(), validates: null };
+      (isHeading ? headings : others).push(current);
+      continue;
+    }
+    const v = line
+      .replace(/\*\*/g, '')
+      .match(/^Validates: Requirements? (.+)$/);
+    if (v && current && !current.validates) {
+      current.validates = requirementIds(v[1].trim());
+    }
   }
   return headings.length > 0 ? headings : others;
 }
@@ -241,6 +270,9 @@ function propertyTitles(design, n) {
 export function tagProblems(text, read = readOrNull) {
   const problems = [];
   let folder = null;
+  // What the Feature lines since the last Validates line list; null when one
+  // of them has no list to compare against
+  let listed = [];
   let resolved = 0;
   text.split('\n').forEach((raw, i) => {
     const line = raw
@@ -261,12 +293,15 @@ export function tagProblems(text, read = readOrNull) {
       const design = read(`.kiro/specs/${m[1]}/design.md`);
       if (design === null)
         return problems.push({ line: n, message: `no .kiro/specs/${m[1]}` });
-      if (!propertyTitles(design, m[2]).includes(m[3])) {
+      const def = propertyDefs(design, m[2]).find((d) => d.title === m[3]);
+      if (!def) {
         return problems.push({
           line: n,
           message: `design.md has no "Property ${m[2]}: ${m[3]}"`,
         });
       }
+      if (folder !== m[1]) listed = [];
+      listed = listed && def.validates ? [...listed, ...def.validates] : null;
       folder = m[1];
       return;
     }
@@ -290,6 +325,13 @@ export function tagProblems(text, read = readOrNull) {
           });
         }
       }
+      if (listed && !sameSet(req[1].split(/,\s*/), listed)) {
+        problems.push({
+          line: n,
+          message: `design.md lists Requirements ${[...new Set(listed)].join(', ')}`,
+        });
+      }
+      listed = [];
       resolved += 1;
       return;
     }
@@ -320,7 +362,8 @@ describe('tagProblems', () => {
     // The lowercase bullet mirrors a Testing Strategy list: a tag must match
     // the heading, not any line that happens to contain its text
     '.kiro/specs/feat/design.md':
-      '### Property 3: Save/Load State\n\n- Property 3: Save/load state (arbitrary saves)\n',
+      '### Property 3: Save/Load State\n\n**Validates: Requirements 2.2**\n\n' +
+      '- Property 3: Save/load state (arbitrary saves)\n',
     '.kiro/specs/bare/design.md':
       'Property 1: Round trip\n\n1. **Property 2: Bold list** - summary\n',
     '.kiro/specs/feat/requirements.md': '### Requirement 2\n\n1. a\n2. b\n',
@@ -362,6 +405,10 @@ describe('tagProblems', () => {
     [
       'shortened title',
       ' * Feature: feat, Property 3: Save\n * Validates: Requirements 2.1\n',
+    ],
+    [
+      'requirements the property does not list',
+      ' * Feature: feat, Property 3: Save/Load State\n * Validates: Requirements 2.1\n',
     ],
     [
       'missing criterion',

@@ -2,7 +2,7 @@
  * Property-based tests for zone-specific encounter rates
  *
  * Feature: danger-system, Property 2: Zone-Specific Encounter Rates
- * Validates: Requirements 1.4, 1.5, 1.6
+ * Validates: Requirements 1.4, 1.5, 1.6, 1.7, 1.8, 1.9
  */
 
 import { describe, it, expect } from 'vitest';

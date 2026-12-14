@@ -114,7 +114,7 @@ describe('Property: Scene initialization', () => {
 
   /**
    * Feature: react-migration, Property 16: Scene initialization once per mount
-   * Validates: Requirements 4.3, 14.1, 14.5
+   * Validates: Requirements 4.3, 14.1
    *
    * For any StarMapCanvas mount, the Three.js scene should be initialized exactly once.
    */

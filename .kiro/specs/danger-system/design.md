@@ -535,7 +535,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 *For any* inspection resolution, the outcomes SHALL match: cooperate with restricted goods costs ₡10,000 fine and -10 authority rep; hidden cargo discovery has 10% base chance scaled by security level (2x core, 1.5x safe, 1x contested, 0.5x dangerous) and adds a ₡20,000 fine and -20 authority rep to the inspection's other outcomes; bribery costs ₡5,000 with 60% success chance; bribery failure adds ₡15,000 penalty.
 
-**Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.11, 11.8**
+**Validates: Requirements 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.11, 11.8**
 
 ### Property 8: Inspection Probability Scaling
 
