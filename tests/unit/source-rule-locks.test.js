@@ -89,7 +89,7 @@ describe('taskNumbers', () => {
 });
 
 const JSDOC_TYPE_TAG =
-  /@(?:type|param|returns?|typedef|property|prop|satisfies|template)\s*\{/g;
+  /@(?:type|param|arg|argument|returns?|typedef|callback|property|prop|satisfies|template|extends|augments|implements|this|enum)\s*\{/g;
 
 /** The text inside each JSDoc tag's {…}, braces balanced, with its line */
 function jsdocTypes(text) {
@@ -130,9 +130,7 @@ export function dtsAny(text) {
     /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'[^'\n]*'|"[^"\n]*"|`[^`]*`/g,
     (c) => c.replace(/[^\n]/g, ' ')
   );
-  return code
-    .split('\n')
-    .flatMap((l, i) => (/\bany\b/.test(l) ? [i + 1] : []));
+  return code.split('\n').flatMap((l, i) => (/\bany\b/.test(l) ? [i + 1] : []));
 }
 
 describe('jsdocAny', () => {
@@ -150,6 +148,19 @@ describe('jsdocAny', () => {
       ' */',
     ].join('\n');
     expect(jsdocAny(text)).toEqual([1, 3, 4, 7]);
+  });
+
+  it.each([
+    'extends',
+    'augments',
+    'implements',
+    'this',
+    'enum',
+    'arg',
+    'argument',
+    'callback',
+  ])('reads @%s as a type tag', (tag) => {
+    expect(jsdocAny(`/** @${tag} {Foo<any>} */`)).toEqual([1]);
   });
 });
 
