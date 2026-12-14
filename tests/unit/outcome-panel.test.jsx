@@ -288,6 +288,15 @@ describe('OutcomePanel', () => {
     expect(screen.getByText('+3 days')).toBeInTheDocument();
   });
 
+  // A hull breach or failed Return Fire empties only the hold; hidden
+  // compartment cargo survives
+  it('says the hold was lost, not all cargo', () => {
+    renderWithContext({
+      outcome: { ...defaultOutcome, resourceChanges: { cargo: -100 } },
+    });
+    expect(screen.getByText("The hold's cargo lost")).toBeInTheDocument();
+  });
+
   it('shows a fuel gain in units', () => {
     renderWithContext({
       outcome: { ...defaultOutcome, resourceChanges: { fuel: 10 } },

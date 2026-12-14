@@ -452,19 +452,6 @@ intended. paad backlog id `137669b8`.
 
 Found during agentic review of `ovid/backlog`, 2026-12-14.
 
-## Outcome panel says "All cargo lost" when hidden cargo survives
-
-After a hull breach or failed Return Fire, `formatResourceChange`
-(`src/features/danger/OutcomePanel.jsx:383`) shows "All cargo lost", but
-`OutcomeManager.applyCosts` empties only the main hold; the hidden
-compartment survives. Commit 5445da70 fixed the same wording on the option
-cards but missed this panel.
-
-Possible fix: say the hold's cargo was lost, and test OutcomePanel with
-`resourceChanges.cargo = -100`. paad backlog id `416725e0`.
-
-Found during agentic review of `ovid/backlog`, 2026-12-14.
-
 ## Wei Chen gives a first impression on every low-reputation visit
 
 `src/game/data/dialogue/wei-chen.js:70` appends `getKarmaFirstImpression`

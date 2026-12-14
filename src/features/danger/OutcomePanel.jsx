@@ -380,7 +380,7 @@ function formatResourceChange(resource, change) {
 
   if (resource === 'cargo') {
     const percent = Math.abs(change);
-    if (percent >= 100) return 'All cargo lost';
+    if (percent >= 100) return "The hold's cargo lost";
     return `-${percent}% cargo`;
   }
 

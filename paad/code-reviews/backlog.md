@@ -21,18 +21,6 @@
 - **Last seen:** 2026-12-14 on branch `ovid/backlog` at `907b1471`
 - **Severity:** Suggestion
 
-## `416725e0` — Outcome panel says "All cargo lost" when hidden-compartment cargo survives
-- **File (at first sighting):** `src/features/danger/OutcomePanel.jsx:383`
-- **Symbol:** `formatResourceChange`
-- **Bug class:** Spec Compliance
-- **Description:** formatResourceChange returns 'All cargo lost' for a 100% cargo change, which encounter-outcome-display.js maps from `costs.cargoLoss === true`. OutcomeManager.applyCosts empties only the main hold (`updateCargo([])`); `ship.hiddenCargo` survives. Commit 5445da70 fixed this wording on the option cards but not on the Outcome panel.
-- **Suggested fix:** Label a 100% cargo change as the hold's cargo lost (matching MechanicalFailurePanel/PirateEncounterPanel), and add a test rendering OutcomePanel with `resourceChanges.cargo = -100`.
-- **Confidence:** Medium
-- **Found by:** Spec Compliance (`claude-opus-5-5`)
-- **First seen:** 2026-12-14 on branch `ovid/backlog` at `907b1471`
-- **Last seen:** 2026-12-14 on branch `ovid/backlog` at `907b1471`
-- **Severity:** Suggestion
-
 ## `ed382e3e` — Wei Chen repeats the karma first impression on every low-reputation visit
 - **File (at first sighting):** `src/game/data/dialogue/wei-chen.js:70`
 - **Symbol:** `WEI_CHEN_DIALOGUE.greeting.text`
