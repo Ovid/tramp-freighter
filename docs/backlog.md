@@ -677,6 +677,23 @@ before confirming.
 
 Found during UAT of `ovid/improved-typing` on 2026-12-02.
 
+Update 2026-12-14: the confirm now names the cost: "You'll pay a ₡170
+contract-breaking fee, and Sol won't offer you work for 30 days." Only the
+civilians penalty (if any) is still unstated; this entry may be closable.
+
+## Letting a doomed job expire is cheaper than abandoning it
+
+Abandoning costs a 10% contract-breaking fee plus a 30-day board ban at the
+job's origin. Letting the same job run out costs only the 30-day ban ("L 726-8
+won't offer you work for 30 days.", no fee). A player who sees they can't make a
+deadline is punished for doing the honest thing. Abandoning only frees the job
+slot and hold space sooner.
+
+Possible fix: make expiry at least as costly as abandoning (the same fee, or a
+larger rep hit), or drop the fee when abandoning while the deadline can't be met.
+
+Found during UAT of `ovid/uat` on 2026-12-14.
+
 ## Cole's check-in date drifts with arrival day
 
 `debt.js:424` sets the next check-in from the day it was processed
@@ -1043,7 +1060,9 @@ a completion is pending, whatever else is open.
 Possible fix: hold the completion until no narrative or dialogue is open, or
 queue the narrative behind it.
 
-Found during UAT of `ovid/css-fixes` on 2026-12-05.
+Found during UAT of `ovid/css-fixes` on 2026-12-05. Seen again on 2026-12-14
+(`ovid/uat`): a passenger drop-off at Barnard's opened Job Complete over the
+first-visit Chen narrative.
 
 ## Medicine-lie strength penalty is never applied
 
@@ -1372,3 +1391,16 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
+
+## Finance shows several identical payment buttons when the debt is small
+
+With ₡4,373 owed, Finance → Make Payment showed "Pay ₡1,000", "Pay ₡4,373",
+"Pay ₡4,373" and "Pay All (₡4,373)". Each tier in
+`COLE_DEBT_CONFIG.PAYMENT_TIERS` is clamped to the debt
+(`src/features/finance/FinancePanel.jsx:182`), so every tier above the debt
+renders as a copy of Pay All.
+
+Possible fix: render only the tiers below the remaining debt and let Pay All
+cover the rest.
+
+Found during UAT of `ovid/uat` on 2026-12-14.
