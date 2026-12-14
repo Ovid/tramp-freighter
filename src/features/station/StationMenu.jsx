@@ -31,8 +31,8 @@ import styles from './StationMenu.module.css';
  * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
  *
  * @param {Object} props
- * @param {Callback} props.onOpenPanel - Callback to open a specific panel
- * @param {Callback} props.onUndock - Callback to undock from station
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel - Callback to open a specific panel
+ * @param {() => void} props.onUndock - Callback to undock from station
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
   const ref = useRef(null);

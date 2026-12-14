@@ -55,9 +55,9 @@ function SystemStars({ star, starData }) {
  *
  * @param {Object} props
  * @param {number} props.viewingSystemId - ID of the system being viewed
- * @param {Callback} props.onClose - Callback to close the panel
- * @param {Callback} props.onJumpStart - Callback when jump starts (before animation)
- * @param {Callback} props.onJumpComplete - Callback after successful jump
+ * @param {(keepSelection?: boolean) => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onJumpStart - Callback when jump starts (before animation)
+ * @param {() => void} props.onJumpComplete - Callback after successful jump
  */
 export function SystemPanel({
   viewingSystemId,

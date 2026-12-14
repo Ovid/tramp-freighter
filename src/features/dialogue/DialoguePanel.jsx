@@ -29,7 +29,7 @@ const DIALOGUE_FAILED_MESSAGE =
  *
  * @param {Object} props
  * @param {string} props.npcId - NPC identifier to start dialogue with
- * @param {Callback} props.onClose - Callback to close the dialogue panel
+ * @param {() => void} props.onClose - Callback to close the dialogue panel
  */
 export function DialoguePanel({ npcId, onClose }) {
   // Bridge Pattern: Use dialogue hook for state and actions

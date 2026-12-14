@@ -28,7 +28,7 @@ const renderEffects = (effects) =>
  * Validates: Requirements 8.7
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function ShipStatusPanel({ onClose }) {
   // Access GameCoordinator

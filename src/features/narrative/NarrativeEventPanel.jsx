@@ -21,7 +21,7 @@ import styles from './NarrativeEventPanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').NarrativeStep} props.event
- * @param {Callback} props.onClose - Called when event is dismissed
+ * @param {() => void} props.onClose - Called when event is dismissed
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();

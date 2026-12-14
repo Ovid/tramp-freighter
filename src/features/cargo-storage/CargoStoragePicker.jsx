@@ -35,8 +35,8 @@ import styles from './CargoStoragePicker.module.css';
  * @param {'store'|'retrieve'} props.mode
  * @param {string} props.npcId
  * @param {string} props.npcName - Display name from npc-data
- * @param {Callback} props.onConfirm - Called with [{ stackIndex, qty }]
- * @param {Callback} props.onCancel
+ * @param {(selections: { stackIndex: number, qty: number }[]) => void} props.onConfirm
+ * @param {() => void} props.onCancel
  */
 export function CargoStoragePicker({
   mode,

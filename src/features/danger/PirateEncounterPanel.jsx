@@ -51,7 +51,7 @@ const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
- * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a choice
  * @param {boolean} [props.escalated] - Whether a failed negotiation escalated it
  */
 export function PirateEncounterPanel({

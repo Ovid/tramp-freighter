@@ -21,8 +21,8 @@ import styles from './QuickAccessButtons.module.css';
  * React Migration Spec: Requirements 46.1, 46.2, 46.3, 46.4, 46.5
  *
  * @param {Object} props
- * @param {Callback} props.onDock - Callback to trigger docking at a station
- * @param {Callback} props.onSystemInfo - Callback to open system info panel
+ * @param {() => void} props.onDock - Callback to trigger docking at a station
+ * @param {() => void} props.onSystemInfo - Callback to open system info panel
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const starData = useStarData();

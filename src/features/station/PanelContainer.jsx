@@ -23,7 +23,7 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
  * @param {Object} props
  * @param {string} props.activePanel - Name of the currently active panel
  * @param {string|null} [props.npcId] - NPC ID for dialogue panel (optional)
- * @param {Callback} props.onClose - Callback to close just this panel
+ * @param {() => void} props.onClose - Callback to close just this panel
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
   const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));

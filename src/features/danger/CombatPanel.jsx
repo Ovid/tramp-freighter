@@ -58,7 +58,7 @@ const COMBAT_EFFECT_KEYS = [
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.combat - The combat encounter object
- * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a choice
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {

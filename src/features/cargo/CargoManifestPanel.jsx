@@ -153,7 +153,7 @@ function JettisonControl({
  * Validates: Requirements 8.6
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function CargoManifestPanel({ onClose }) {
   const starData = useStarData();

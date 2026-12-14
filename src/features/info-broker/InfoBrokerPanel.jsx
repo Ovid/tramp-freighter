@@ -39,7 +39,7 @@ import styles from './InfoBrokerPanel.module.css';
  * React Migration Spec: Requirements 8.5
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Information broker panel component
  */
 export function InfoBrokerPanel({ onClose }) {

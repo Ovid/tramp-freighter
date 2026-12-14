@@ -26,8 +26,8 @@ import styles from './HUD.module.css';
  * React Migration Spec: Requirements 7.5, 24.1, 24.2, 24.3
  *
  * @param {Object} props
- * @param {Callback} props.onDock - Callback to trigger docking at a station
- * @param {Callback} props.onSystemInfo - Callback to open system info panel
+ * @param {() => void} props.onDock - Callback to trigger docking at a station
+ * @param {() => void} props.onSystemInfo - Callback to open system info panel
  * @param {boolean} props.panelActive - Whether a panel or encounter is currently active
  */
 export function HUD({ onDock, onSystemInfo, panelActive }) {

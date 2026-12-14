@@ -28,8 +28,8 @@ import styles from './OutcomePanel.module.css';
  *
  * @param {Object} props
  * @param {import('@hooks/encounter-outcome-display.js').DisplayOutcome} props.outcome - The encounter outcome object
- * @param {Callback} props.onClose - Callback to close the panel
- * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
+ * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onContinue - Callback to continue after reviewing outcome
  * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as
  *   `{ type, encounter }`, so the result shows who the player just faced
  */

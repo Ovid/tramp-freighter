@@ -26,7 +26,7 @@ import styles from './RefuelPanel.module.css';
  * React Migration Spec - Requirements 8.2, 27.1, 27.2, 27.3, 27.4, 27.5
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function RefuelPanel({ onClose }) {
   // Subscribe to game state changes

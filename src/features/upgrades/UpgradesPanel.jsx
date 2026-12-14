@@ -41,7 +41,7 @@ const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
  * React Migration Spec: Requirements 8.4
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Upgrades panel component
  */
 export function UpgradesPanel({ onClose }) {

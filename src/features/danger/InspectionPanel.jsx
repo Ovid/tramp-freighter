@@ -66,7 +66,7 @@ function jobsCarriedIn(stacks, activeJobs, factions) {
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').InspectionEncounter} props.inspection - The inspection encounter object
- * @param {Callback} props.onChoice - Callback when player makes an inspection choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes an inspection choice
  */
 export function InspectionPanel({ inspection, onChoice }) {
   // Subscribe to relevant game events for inspection context

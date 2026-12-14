@@ -13,7 +13,7 @@ import styles from './StationPeople.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').NPCDefinition[]} props.npcs
- * @param {Callback} props.onOpenPanel - Opens a panel; called as ('dialogue', npcId)
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
  */
 export function StationPeople({ npcs, onOpenPanel }) {
   const game = useGame();

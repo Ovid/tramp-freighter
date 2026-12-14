@@ -33,8 +33,8 @@ const POOR_ENGINE_THRESHOLD =
  * @param {Object} props
  * @param {number} props.destinationSystemId - The destination system ID
  * @param {string} props.destinationSystemName - The destination system name
- * @param {Callback} props.onProceed - Callback when player chooses to proceed
- * @param {Callback} props.onCancel - Callback when player chooses to cancel
+ * @param {() => void} props.onProceed - Callback when player chooses to proceed
+ * @param {() => void} props.onCancel - Callback when player chooses to cancel
  */
 export function DangerWarningDialog({
   destinationSystemId,

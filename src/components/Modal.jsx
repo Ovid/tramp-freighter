@@ -26,7 +26,7 @@ import styles from './Modal.module.css';
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Callback} props.onClose - Close handler
+ * @param {() => void} props.onClose - Close handler
  * @param {React.ReactNode} props.children - Modal content
  * @param {string} [props.title] - Modal title
  * @param {boolean} [props.showCloseButton] - Whether to show close button
@@ -128,8 +128,8 @@ export function Modal({
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Callback} props.onConfirm - Confirm handler
- * @param {Callback} props.onCancel - Cancel handler
+ * @param {() => void} props.onConfirm - Confirm handler
+ * @param {() => void} props.onCancel - Cancel handler
  * @param {string} props.title - Modal title
  * @param {string} props.message - Confirmation message
  * @param {string} props.confirmText - Confirm button text

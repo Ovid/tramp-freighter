@@ -26,7 +26,7 @@ import styles from './MechanicalFailurePanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure - The mechanical failure object
- * @param {Callback} props.onChoice - Callback when player makes a repair choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a repair choice
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   // Subscribe to relevant game events for repair context

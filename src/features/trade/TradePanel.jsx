@@ -51,7 +51,7 @@ const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
  * Validates: Requirements 8.1, 26.1, 26.2, 26.3, 26.5
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function TradePanel({ onClose }) {
   const starData = useStarData();

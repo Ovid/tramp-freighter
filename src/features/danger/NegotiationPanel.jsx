@@ -43,7 +43,7 @@ import styles from './NegotiationPanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
- * @param {Callback} props.onChoice - Callback when player makes a negotiation choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a negotiation choice
  */
 export function NegotiationPanel({ encounter, onChoice }) {
   // Subscribe to relevant game events for negotiation context

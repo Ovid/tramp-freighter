@@ -40,7 +40,7 @@ import styles from './DistressCallPanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').DistressCall} props.distressCall - The distress call encounter object
- * @param {Callback} props.onChoice - Callback when player makes a moral choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a moral choice
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
   // Subscribe to relevant game events for moral choice context
