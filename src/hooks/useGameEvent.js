@@ -25,11 +25,19 @@ import { EVENT_STATE_MAP } from '@game/state/event-state-map.js';
 const EXTRACTOR_BY_EVENT = EVENT_STATE_MAP;
 
 /**
- * What useGameEvent(K) returns: the state slice for a mapped event, the
- * payload (or null before the first emit) for a direct one.
+ * A mapped event's state slice, which exists once a game is loaded.
+ *
+ * @template {keyof typeof EVENT_STATE_MAP} K
+ * @typedef {ReturnType<(typeof EVENT_STATE_MAP)[K]>} MappedEventValue
+ */
+
+/**
+ * What useGameEvent(K) returns: the state slice for a mapped event, or null
+ * before a game is loaded (the title screen); the payload, or null before the
+ * first emit, for a direct one.
  *
  * @template {string} K
- * @typedef {K extends keyof typeof EVENT_STATE_MAP ? ReturnType<(typeof EVENT_STATE_MAP)[K]> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} EventValue
+ * @typedef {K extends keyof typeof EVENT_STATE_MAP ? MappedEventValue<K> : K extends keyof DirectEventPayloads ? DirectEventPayloads[K] | null : unknown} EventValue
  */
 
 /**
@@ -70,6 +78,21 @@ export function useGameEvent(eventName) {
       useSyncExternalStore(store.subscribe, store.getSnapshot)
     )
   );
+}
+
+/**
+ * useGameEvent for a component that only renders once a game is loaded, so
+ * the title screen's null never reaches it.
+ *
+ * @template {keyof typeof EVENT_STATE_MAP} K
+ * @param {K} eventName - An event with an EVENT_STATE_MAP entry
+ * @returns {MappedEventValue<K>} Current state value from the event
+ * @throws {Error} If no game is loaded, since rendering then is a sequencing bug
+ */
+export function useInGameEvent(eventName) {
+  const game = useGame();
+  game.requireState();
+  return /** @type {MappedEventValue<K>} */ (useGameEvent(eventName));
 }
 
 /**
