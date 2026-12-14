@@ -184,7 +184,8 @@ describe('InfoBrokerManager', () => {
         rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
-        (r) => r.includes('Tanaka') || r.includes('Barnard')
+        // A best-price rumor may name Barnard's Star; only the hint names Tanaka
+        (r) => r.includes('Tanaka')
       );
       expect(hasTanakaRumor).toBe(false);
     });
@@ -201,9 +202,7 @@ describe('InfoBrokerManager', () => {
         state.player.daysElapsed = day;
         rumors.add(gsm.infoBrokerManager.generateRumor());
       }
-      const hasTanakaRumor = [...rumors].some(
-        (r) => r.includes('Tanaka') || r.includes('Barnard')
-      );
+      const hasTanakaRumor = [...rumors].some((r) => r.includes('Tanaka'));
       expect(hasTanakaRumor).toBe(false);
     });
   });

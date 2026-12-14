@@ -177,9 +177,11 @@ export class InformationBroker {
     }
 
     // If there are active events the player can reach, 50% chance to hint
-    // about one (old saves may hold events on systems with no lanes)
-    const hintEvents = activeEvents.filter((e) =>
-      isWormholeConnected(e.systemId)
+    // about one (old saves may hold events on systems with no lanes). The
+    // player can already see the market they are docked at, so it is no tip.
+    const here = gameState.player.currentSystem;
+    const hintEvents = activeEvents.filter(
+      (e) => e.systemId !== here && isWormholeConnected(e.systemId)
     );
     if (
       hintEvents.length > 0 &&
@@ -213,7 +215,7 @@ export class InformationBroker {
     let bestPrice = Infinity;
 
     for (const system of starData) {
-      if (!isWormholeConnected(system.id)) continue;
+      if (system.id === here || !isWormholeConnected(system.id)) continue;
       const price = TradingSystem.calculatePrice(
         rumorCommodity,
         system,
