@@ -14,42 +14,54 @@ const pirate = {
   },
 };
 
+/** @param {ReturnType<typeof createRealGame>} game */
+const mountHook = (game) =>
+  renderHook(
+    () =>
+      useEncounterOrchestration(game, {
+        showError: () => {},
+        showInfo: () => {},
+      }),
+    { wrapper: createWrapper(game) }
+  ).result;
+
 describe('the outcome after a failed flee', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('includes the hull damage the flee took', () => {
+  // The game saves the open encounter, so a reload mid-combat must not
+  // drop the flee's damage from the final outcome
+  it('includes the hull damage the flee took, across a reload', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
     const game = createRealGame();
-    const { result } = renderHook(
-      () =>
-        useEncounterOrchestration(game, {
-          showError: () => {},
-          showInfo: () => {},
-        }),
-      { wrapper: createWrapper(game) }
-    );
-    const choose = vi.spyOn(game, 'chooseEncounterOption');
-    choose.mockReturnValueOnce({
-      kind: 'continued',
-      outcome: { success: false, description: 'Hit.', costs: { hull: 20 } },
-      applied: { salvageMessages: [] },
-      encounter: pirate,
-    });
-    choose.mockReturnValueOnce({
-      kind: 'resolved',
-      outcome: {
+    game.dangerManager.openEncounter(pirate);
+    vi.spyOn(game.combatManager, 'resolveCombatChoice')
+      .mockReturnValueOnce({
+        success: false,
+        description: 'Hit.',
+        costs: { hull: 20 },
+        rewards: {},
+      })
+      .mockReturnValueOnce({
         success: true,
         description: 'They took the cargo.',
-        costs: { cargoPercent: 50 },
-      },
-      applied: { salvageMessages: [], cargoUnitsLost: 5 },
-      encounter: pirate,
+        costs: {},
+        rewards: {},
+      });
+
+    const before = mountHook(game);
+    act(() => before.current.handleEncounterChoice('flee'));
+    expect(before.current.combatContext).toMatchObject({ hullDamage: 20 });
+
+    const after = mountHook(game);
+    expect(after.current.combatContext).toMatchObject({
+      fleeAttemptFailed: true,
+      hullDamage: 20,
+      description: 'Hit.',
     });
+    act(() => after.current.handleEncounterChoice('return_fire'));
 
-    act(() => result.current.handleEncounterChoice('flee'));
-    act(() => result.current.handleEncounterChoice('dump_cargo'));
-
-    expect(result.current.encounterOutcome.resourceChanges.hull).toBe(-20);
+    expect(after.current.encounterOutcome.resourceChanges.hull).toBe(-20);
   });
 });

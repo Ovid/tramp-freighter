@@ -65,13 +65,29 @@ describe('open encounter in the save', () => {
       'a non-boolean escalated',
       { encounter: PIRATE, phase: 'initial', escalated: 'yes' },
     ],
+    [
+      'a failed flee without its damage',
+      {
+        encounter: PIRATE,
+        phase: 'combat',
+        escalated: false,
+        fleeFailed: { description: 'Hit.' },
+      },
+    ],
   ])('rejects %s', (_label, value) => {
     expect(validateStateStructure(savedWith(value))).toBe(false);
   });
 
-  it('a saved open encounter survives a reload', () => {
+  it.each([
+    { encounter: PIRATE, phase: 'negotiation', escalated: true },
+    {
+      encounter: PIRATE,
+      phase: 'combat',
+      escalated: false,
+      fleeFailed: { hullDamage: 20, description: 'Hit.' },
+    },
+  ])('a saved open encounter survives a reload', (open) => {
     const game = createTestGame();
-    const open = { encounter: PIRATE, phase: 'negotiation', escalated: true };
     const result = game.restoreState(savedWith(open));
     expect(result.success).toBe(true);
     expect(game.getState().world.openEncounter).toEqual(open);

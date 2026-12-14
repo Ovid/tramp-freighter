@@ -81,7 +81,22 @@ function isValidOpenEncounter(value) {
     typeof data.encounter === 'object' &&
     data.encounter !== null &&
     ENCOUNTER_PHASES.includes(/** @type {string} */ (open.phase)) &&
-    typeof open.escalated === 'boolean'
+    typeof open.escalated === 'boolean' &&
+    isValidFleeFailed(open.fleeFailed)
+  );
+}
+
+/**
+ * @param {unknown} value - OpenEncounter.fleeFailed, absent before any
+ *   failed flee
+ * @returns {boolean}
+ */
+function isValidFleeFailed(value) {
+  if (value === undefined) return true;
+  if (typeof value !== 'object' || value === null) return false;
+  const flee = /** @type {Record<string, unknown>} */ (value);
+  return (
+    typeof flee.hullDamage === 'number' && typeof flee.description === 'string'
   );
 }
 

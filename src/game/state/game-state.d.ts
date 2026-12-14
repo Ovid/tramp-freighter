@@ -696,6 +696,8 @@ export interface OpenEncounter {
   phase: EncounterPhase;
   /** A failed counter-proposal escalated it; Negotiate is refused */
   escalated: boolean;
+  /** A failed flee put the player in combat; its damage joins the outcome */
+  fleeFailed?: { hullDamage: number; description: string };
 }
 
 /** What OutcomeManager.apply reports */
