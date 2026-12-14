@@ -151,4 +151,18 @@ describe('Finance change payload', () => {
 
     expect(finance.pendingFavor.mandatory).toBe(true);
   });
+
+  it('gives a copy on load too, when every state event is sent again', () => {
+    atCheckpoint(CRITICAL);
+    game.debtManager.checkCheckpoint();
+    let payload;
+    game.subscribe('financeChanged', (data) => {
+      payload = data;
+    });
+    game._emitAllStateEvents(game.state);
+
+    payload.pendingFavor.mandatory = false;
+
+    expect(finance.pendingFavor.mandatory).toBe(true);
+  });
 });

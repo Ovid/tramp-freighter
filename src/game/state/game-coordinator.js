@@ -906,7 +906,11 @@ export class GameCoordinator {
     this.emit(EVENT_NAMES.FACTION_REP_CHANGED, player.factions || {});
     this.emit(EVENT_NAMES.ENCOUNTER_CHANGED, world.openEncounter);
     if (player.finance) {
-      this.emit(EVENT_NAMES.FINANCE_CHANGED, player.finance);
+      // JSON, not structuredClone, which can't copy the read-only view's Proxy
+      this.emit(
+        EVENT_NAMES.FINANCE_CHANGED,
+        JSON.parse(JSON.stringify(player.finance))
+      );
     }
     if (state.missions) {
       this.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...state.missions });
