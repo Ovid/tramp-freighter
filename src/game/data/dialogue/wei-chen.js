@@ -66,8 +66,8 @@ export const WEI_CHEN_DIALOGUE = {
         baseText = "Don't want trouble. State your business and move along.";
       }
 
-      // Add karma-based first impression for new or low-reputation encounters
-      if (context && rep < REPUTATION_BOUNDS.WARM_MIN) {
+      // Add karma-based first impression for new encounters
+      if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
         baseText += karmaModifier;
       }

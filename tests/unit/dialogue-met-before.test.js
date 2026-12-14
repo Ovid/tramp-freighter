@@ -4,6 +4,7 @@ import { createTestGame } from '../test-utils.js';
 
 const VASQUEZ = 'vasquez_epsilon';
 const WHISPER = 'whisper_sirius';
+const WEI_CHEN = 'chen_barnards';
 
 /**
  * Walks a conversation by choosing, at each step, the choice that leads to the
@@ -69,5 +70,16 @@ describe('a first conversation stays a first meeting', () => {
     walk(game, WHISPER, []);
 
     expect(walk(game, VASQUEZ, [])).toMatch(/I'm Vasquez/);
+  });
+
+  it('Wei Chen gives a first impression only at the first meeting', () => {
+    game.state.player.karma = KARMA_CONFIG.THRESHOLDS.VERY_GOOD;
+
+    expect(
+      walk(game, WEI_CHEN, ['small_talk', 'boring_response', 'greeting'])
+    ).toMatch(/trustworthy air/);
+    game.clearDialogueState();
+
+    expect(walk(game, WEI_CHEN, [])).not.toMatch(/trustworthy air/);
   });
 });

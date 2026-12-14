@@ -21,14 +21,3 @@
 - **Last seen:** 2026-12-14 on branch `ovid/backlog` at `907b1471`
 - **Severity:** Suggestion
 
-## `ed382e3e` — Wei Chen repeats the karma first impression on every low-reputation visit
-- **File (at first sighting):** `src/game/data/dialogue/wei-chen.js:70`
-- **Symbol:** `WEI_CHEN_DIALOGUE.greeting.text`
-- **Bug class:** Logic
-- **Description:** The greeting appends getKarmaFirstImpression whenever rep < WARM_MIN, with no `context.metBefore` check, so a returning low-rep captain hears "You again..." followed by a first-impression line every visit. Whisper and Vasquez were gated on metBefore by 9e4842ec/ad6b89b1; Wei Chen is the remaining caller. Its comment ("new or low-reputation encounters") may mean this is deliberate.
-- **Suggested fix:** Add `&& !context.metBefore` to the condition, as whisper.js:79 does, or keep it and reword the comment to state the intent.
-- **Confidence:** Medium
-- **Found by:** Logic & Correctness (`claude-opus-5-5`)
-- **First seen:** 2026-12-14 on branch `ovid/backlog` at `907b1471`
-- **Last seen:** 2026-12-14 on branch `ovid/backlog` at `907b1471`
-- **Severity:** Suggestion

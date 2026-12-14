@@ -452,15 +452,3 @@ intended. paad backlog id `137669b8`.
 
 Found during agentic review of `ovid/backlog`, 2026-12-14.
 
-## Wei Chen gives a first impression on every low-reputation visit
-
-`src/game/data/dialogue/wei-chen.js:70` appends `getKarmaFirstImpression`
-whenever rep is below Warm, with no `context.metBefore` check, so a returning
-captain hears "You again…" followed by a first-meeting line. Whisper and
-Vasquez got the `metBefore` gate on `ovid/backlog`. The comment there ("new or
-low-reputation encounters") may mean this is deliberate.
-
-Possible fix: add `&& !context.metBefore`, or reword the comment to say it's
-intended. paad backlog id `ed382e3e`.
-
-Found during agentic review of `ovid/backlog`, 2026-12-14.
