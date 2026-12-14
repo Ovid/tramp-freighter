@@ -178,17 +178,19 @@ export function FinancePanel({ onClose }) {
               </p>
             )}
             <div className={styles.financeButtons}>
-              {COLE_DEBT_CONFIG.PAYMENT_TIERS.map((amount) => {
-                const payAmount = Math.min(amount, debtInfo.debt);
-                const fee = getDebtPaymentFee(payAmount);
+              {COLE_DEBT_CONFIG.PAYMENT_TIERS.filter(
+                // A tier at or above the debt would repeat Pay All
+                (amount) => amount < debtInfo.debt
+              ).map((amount) => {
+                const fee = getDebtPaymentFee(amount);
                 return (
                   <button
                     key={amount}
                     className={styles.financeBtn}
-                    disabled={!validateDebtPayment(payAmount).valid}
-                    onClick={() => handlePayment(payAmount)}
+                    disabled={!validateDebtPayment(amount).valid}
+                    onClick={() => handlePayment(amount)}
                   >
-                    Pay {formatCredits(payAmount)}
+                    Pay {formatCredits(amount)}
                     {fee > 0 && (
                       <>
                         {' '}

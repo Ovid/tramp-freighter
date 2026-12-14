@@ -1391,16 +1391,3 @@ in 31 files would each take a real signature such as
 (`SystemPanel.jsx:382`).
 
 Found during pushback on the rules-into-code design, 2026-12-13.
-
-## Finance shows several identical payment buttons when the debt is small
-
-With ₡4,373 owed, Finance → Make Payment showed "Pay ₡1,000", "Pay ₡4,373",
-"Pay ₡4,373" and "Pay All (₡4,373)". Each tier in
-`COLE_DEBT_CONFIG.PAYMENT_TIERS` is clamped to the debt
-(`src/features/finance/FinancePanel.jsx:182`), so every tier above the debt
-renders as a copy of Pay All.
-
-Possible fix: render only the tiers below the remaining debt and let Pay All
-cover the rest.
-
-Found during UAT of `ovid/uat` on 2026-12-14.
