@@ -324,7 +324,7 @@ export class EncounterTriggerManager extends BaseManager {
    * The payload a jump into the current system would bring for
    * `generator`, so encounters opened outside a jump (the dev panel) match
    * play. `rolls` stands in for the mechanical and distress rolls a jump
-   * makes first.
+   * makes first; a distress call left out is built as if its roll hit.
    *
    * @param {string} generator
    * @param {Pick<TriggerContext, 'mechanicalResult' | 'distressResult'>} [rolls]
@@ -333,7 +333,14 @@ export class EncounterTriggerManager extends BaseManager {
   buildEncounter(generator, rolls = {}) {
     return this.generateEncounter(
       { encounter: { generator } },
-      { system: this.requireState().player.currentSystem, ...rolls }
+      {
+        system: this.requireState().player.currentSystem,
+        distressResult:
+          generator === 'distress_call'
+            ? this.capabilities.buildDistressCall()
+            : undefined,
+        ...rolls,
+      }
     );
   }
 

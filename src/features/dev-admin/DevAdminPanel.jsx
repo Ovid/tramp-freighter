@@ -468,16 +468,7 @@ export function DevAdminPanel({ onClose }) {
     triggerEncounter('mechanical_failure', { mechanicalResult });
   };
 
-  const handleTriggerDistressCall = () => {
-    // Today's seeded roll may miss; then a call is built anyway
-    const distressResult = game.checkDistressCall() ?? {
-      id: `distress_dev_${Date.now()}`,
-      type: 'civilian_distress',
-      description: 'A civilian vessel is broadcasting a distress signal.',
-      options: ['respond', 'ignore', 'loot'],
-    };
-    triggerEncounter('distress_call', { distressResult });
-  };
+  const handleTriggerDistressCall = () => triggerEncounter('distress_call');
 
   return (
     <div

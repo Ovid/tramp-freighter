@@ -81,6 +81,21 @@ describe('EncounterTriggerManager', () => {
     ).toThrow('Distress call event with no distress call');
   });
 
+  it('a distress encounter built on demand is the call a jump would roll', () => {
+    const game = newGame();
+    const day = game.state.player.daysElapsed;
+    expect(game.buildEncounter('distress_call')).toEqual({
+      type: 'distress_call',
+      encounter: {
+        id: `distress_${day}_${SOL}`,
+        type: 'civilian_distress',
+        description:
+          'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
+        options: ['respond', 'ignore', 'loot'],
+      },
+    });
+  });
+
   it.each([
     [THREAT_LEVEL_CONFIG.HULL_CRITICAL - 1, 'hull'],
     [100, undefined],

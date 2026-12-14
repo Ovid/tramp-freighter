@@ -32,17 +32,23 @@ export class DistressManager extends BaseManager {
     );
     const seededRng = new SeededRandom(seed).next();
 
-    if (seededRng < DISTRESS_CONFIG.CHANCE) {
-      return {
-        id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
-        type: 'civilian_distress',
-        description:
-          'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
-        options: ['respond', 'ignore', 'loot'],
-      };
-    }
+    return seededRng < DISTRESS_CONFIG.CHANCE ? this.buildDistressCall() : null;
+  }
 
-    return null;
+  /**
+   * Today's distress call in the current system, without the roll, so a
+   * call opened outside a jump (the dev panel) is the one a jump would bring.
+   *
+   * @returns {import('@game/state/game-state').DistressCall}
+   */
+  buildDistressCall() {
+    return {
+      id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
+      type: 'civilian_distress',
+      description:
+        'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
+      options: ['respond', 'ignore', 'loot'],
+    };
   }
 
   /**

@@ -584,6 +584,7 @@ export class GameCoordinator {
       checkMechanicalFailure: () =>
         this.mechanicalFailureManager.checkMechanicalFailure(),
       checkDistressCall: () => this.distressManager.checkDistressCall(),
+      buildDistressCall: () => this.distressManager.buildDistressCall(),
       canOfferColeFavor: () => this.canOfferColeFavor(),
       startEncounter: (data) => this.startEncounter(data),
       emit: (...args) => this.emit(...args),

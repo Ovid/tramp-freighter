@@ -637,6 +637,8 @@
  *   Delegates to MechanicalFailureManager (seeded roll)
  * @property {() => ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>} checkDistressCall
  *   Delegates to DistressManager (seeded roll)
+ * @property {() => import('@game/state/game-state').DistressCall} buildDistressCall
+ *   Delegates to DistressManager (no roll)
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
  * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
