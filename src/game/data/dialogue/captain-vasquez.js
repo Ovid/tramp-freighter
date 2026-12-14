@@ -62,6 +62,10 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       let baseText;
+      // Carrying Yuki's letter means they have already met
+      const metBefore = Boolean(
+        context?.getQuestState?.('tanaka')?.data?.messageDelivered
+      );
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
         baseText =
           "Well hello there, family! Come, sit with me. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?";
@@ -74,8 +78,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText =
           "Oh, it's you again! Good to see you're still out there making runs. How's the trading life treating you?";
-      } else if (context?.getQuestState?.('tanaka')?.data?.messageDelivered) {
-        // Carrying Yuki's letter means they have already met
+      } else if (metBefore) {
         baseText =
           "Welcome back, captain. Yuki's letter is safe with me. What can I do for you?";
       } else {
@@ -96,7 +99,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       // Add karma-based first impression for new encounters
-      if (context && rep < REPUTATION_BOUNDS.WARM_MIN) {
+      if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'lawful');
         baseText += karmaModifier;
       }

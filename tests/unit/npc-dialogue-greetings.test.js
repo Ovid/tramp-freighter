@@ -476,6 +476,8 @@ describe('NPC dialogue greetings', () => {
         { exoticMaterials: ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED },
         'examines them carefully',
       ],
+      [3, {}, 'diagnostics came back clean'],
+      [4, { messageDelivered: true }, 'You delivered the message'],
     ])(
       'stage %i does not repeat its completion line once the reward is claimed',
       (stage, data, completionLine) => {
@@ -721,6 +723,14 @@ describe('NPC dialogue greetings', () => {
       gsm.updateQuestData('tanaka', 'messageDelivered', 1);
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       expect(result.text).not.toContain("I'm Vasquez");
+    });
+
+    it("does not give a first impression after Tanaka's letter is delivered", () => {
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 0;
+      gsm.updateQuestData('tanaka', 'messageDelivered', 1);
+      gsm.state.player.karma = 100;
+      const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
+      expect(result.text).not.toContain('honest look');
     });
 
     it('includes bad karma commentary for Vasquez at warm rep', () => {

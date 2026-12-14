@@ -46,7 +46,13 @@ export const YUKI_TANAKA_DIALOGUE = {
       if (stage >= 5) {
         return '"Everything is in place. The Range Extender is calibrated. Your ship is ready." She meets your eyes. "Are you?"';
       }
+      // A claimed stage has been thanked for already; its completion line
+      // would read as if the player had just finished it again
+      const claimed = context.hasClaimedStageRewards('tanaka');
       if (stage === 4) {
+        if (claimed) {
+          return '"Vasquez has my message. That is enough." She turns to the drive schematics. "When you are ready for the final preparations, we should talk."';
+        }
         const delivered =
           context.getQuestState('tanaka')?.data?.messageDelivered;
         if (delivered) {
@@ -55,11 +61,11 @@ export const YUKI_TANAKA_DIALOGUE = {
         return '"My message for Captain Vasquez — have you delivered it yet?" She meets your eyes briefly. "They\'re at Eridani Hub. Epsilon Eridani."';
       }
       if (stage === 3) {
+        if (claimed) {
+          return '"The prototype is holding steady." She sets down her tools. "About that personal request, captain..."';
+        }
         return '"The prototype integration is complete. The diagnostics came back clean." She pauses. "I have one more request. A personal one."';
       }
-      // A claimed stage has been thanked for already; its completion line
-      // would read as if the player had just finished it again
-      const claimed = context.hasClaimedStageRewards('tanaka');
       if (stage === 2) {
         if (claimed) {
           return '"The samples are holding stable. The reaction mass is ready." She glances at your ship. "The prototype is next."';
