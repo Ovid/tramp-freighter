@@ -77,7 +77,7 @@ export function SystemPanel({
   const notifications = useNotificationContext();
   const { selectStarById } = useStarmap();
   const dangerZone = useDangerZone(viewingSystemId);
-  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED) ?? 0;
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
   useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
   const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;

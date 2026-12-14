@@ -17,6 +17,11 @@ vi.mock('../../src/hooks/useGameEvent', () => {
         karmaChanged: 0,
         factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
         intelligenceChanged: {},
+        missionsChanged: { active: [] },
+        shipConditionChanged: { hull: 100, engine: 100, lifeSupport: 100 },
+        fuelChanged: 100,
+        upgradesChanged: [],
+        quirksChanged: [],
       })[eventName] ?? null,
   };
   return { ...hooks, useInGameEvent: hooks.useGameEvent };

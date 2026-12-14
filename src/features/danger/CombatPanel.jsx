@@ -81,22 +81,22 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   // A failed Return Fire takes the whole hold
   const jobsLostToBoarding = jobsFailedByPercentLoss(
     cargo,
-    missions?.active,
+    missions.active,
     FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
   );
   const jobsLostToDump = jobsFailedByPercentLoss(
     cargo,
-    missions?.active,
+    missions.active,
     COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT
   );
 
   const combatItems = [
-    ...(upgrades ?? []).map((id) => ({
+    ...upgrades.map((id) => ({
       kind: 'upgrade',
       id,
       def: getUpgradeDefinition(id),
     })),
-    ...(quirks ?? []).map((id) => ({
+    ...quirks.map((id) => ({
       kind: 'quirk',
       id,
       def: game.getQuirkDefinition(id),
@@ -332,7 +332,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 >
                   Drive off enemy, -{hullDamage.returnFire.success}% hull,{' '}
                   {previewStandingChange(
-                    factions?.outlaws || 0,
+                    factions.outlaws,
                     COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
                     FACTION_CONFIG
                   )}{' '}
@@ -443,7 +443,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 >
                   Rescue arrives, escape combat,{' '}
                   {previewStandingChange(
-                    factions?.authorities || 0,
+                    factions.authorities,
                     COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
                     FACTION_CONFIG
                   )}{' '}

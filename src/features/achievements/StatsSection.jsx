@@ -74,8 +74,8 @@ const DANGER_FLAG_LABELS = [
  */
 export function StatsSection() {
   const game = useGame();
-  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED) ?? 0;
-  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED) ?? {};
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   useGameEvents(STATS_SNAPSHOT_EVENTS);
 

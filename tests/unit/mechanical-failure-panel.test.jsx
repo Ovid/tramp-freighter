@@ -25,6 +25,9 @@ afterEach(() => {
 const defaultHookValues = {
   shipConditionChanged: { hull: 80, engine: 60, lifeSupport: 90 },
   creditsChanged: 5000,
+  cargoChanged: [],
+  factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
+  missionsChanged: { active: [] },
 };
 
 let hookValues;

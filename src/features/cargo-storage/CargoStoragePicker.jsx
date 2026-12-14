@@ -46,8 +46,8 @@ export function CargoStoragePicker({
   onCancel,
 }) {
   const game = useGame();
-  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED) ?? [];
-  const npcs = useInGameEvent(EVENT_NAMES.NPCS_CHANGED) ?? {};
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const npcs = useInGameEvent(EVENT_NAMES.NPCS_CHANGED);
   const [quantities, setQuantities] = useState(
     /** @type {import('./cargoStorageUtils.js').Quantities} */ ({})
   );

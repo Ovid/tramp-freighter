@@ -35,7 +35,7 @@ import styles from './OutcomePanel.module.css';
 export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   // Subscribe to current karma and faction reputation for display
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED) || {};
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Process outcome data for display
   const outcomeAnalysis = useMemo(() => {

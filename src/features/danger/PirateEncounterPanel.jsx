@@ -62,8 +62,9 @@ export function PirateEncounterPanel({
 }) {
   // Subscribe to relevant game events for ship status display
   const game = useGame();
-  const { hull, engine, lifeSupport } =
-    useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
+  const { hull, engine, lifeSupport } = useInGameEvent(
+    EVENT_NAMES.SHIP_CONDITION_CHANGED
+  );
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -175,11 +176,11 @@ export function PirateEncounterPanel({
           </div>
 
           {/* Active Modifiers Display */}
-          {(upgrades?.length > 0 || quirks?.length > 0) && (
+          {(upgrades.length > 0 || quirks.length > 0) && (
             <div className={styles.activeModifiers}>
               <h4>Active Modifiers</h4>
               <div className={styles.modifiersList}>
-                {upgrades?.map((upgrade) => (
+                {upgrades.map((upgrade) => (
                   <span
                     key={upgrade}
                     className={`${styles.modifier} ${styles.upgrade}`}
@@ -187,7 +188,7 @@ export function PirateEncounterPanel({
                     {formatModifierName(upgrade)}
                   </span>
                 ))}
-                {quirks?.map((quirk) => (
+                {quirks.map((quirk) => (
                   <span
                     key={quirk}
                     className={`${styles.modifier} ${styles.quirk}`}
@@ -220,7 +221,7 @@ export function PirateEncounterPanel({
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
-                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions?.outlaws || 0, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
+                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions.outlaws, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
                   {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose all cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
@@ -273,7 +274,7 @@ export function PirateEncounterPanel({
                 <ProbabilityRow styles={styles} label="Counter-Proposal:">
                   {toPercent(probabilities.counterProposal)}%
                 </ProbabilityRow>
-                {cargo?.some((item) => item.good === 'medicine') && (
+                {cargo.some((item) => item.good === 'medicine') && (
                   <ProbabilityRow styles={styles} label="Medicine Sympathy:">
                     {toPercent(probabilities.medicineClaim)}%
                   </ProbabilityRow>

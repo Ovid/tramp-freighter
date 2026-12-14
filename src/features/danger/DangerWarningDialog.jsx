@@ -70,7 +70,7 @@ export function DangerWarningDialog({
 
   const { pirateChance, inspectionChance } =
     game.previewEncounterChances(destinationSystemId);
-  const restrictedCargo = (cargo ?? []).filter((stack) =>
+  const restrictedCargo = cargo.filter((stack) =>
     isRestrictedStack(stack, dangerZone, destinationSystemId)
   );
   const shipLowersPirateChance =
@@ -170,16 +170,15 @@ export function DangerWarningDialog({
             </div>
 
             {/* Risk Factors */}
-            {(cargo?.length > 0 ||
-              (shipCondition?.engine != null &&
-                shipCondition.engine < POOR_ENGINE_THRESHOLD) ||
+            {(cargo.length > 0 ||
+              shipCondition.engine < POOR_ENGINE_THRESHOLD ||
               shipLowersPirateChance ||
-              (factions?.authorities && factions.authorities !== 0) ||
-              (factions?.outlaws && factions.outlaws !== 0)) && (
+              factions.authorities !== 0 ||
+              factions.outlaws !== 0) && (
               <div className={styles.riskFactors}>
                 <h4>Risk Modifiers</h4>
                 <div className={styles.factorsList}>
-                  {cargo?.length > 0 && (
+                  {cargo.length > 0 && (
                     <div className={styles.factor}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         📦
@@ -189,17 +188,16 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {shipCondition?.engine != null &&
-                    shipCondition.engine < POOR_ENGINE_THRESHOLD && (
-                      <div className={`${styles.factor} ${styles.warning}`}>
-                        <span className={styles.factorIcon} aria-hidden="true">
-                          ⚠️
-                        </span>
-                        <span className={styles.factorText}>
-                          Poor engine condition increases pirate risk
-                        </span>
-                      </div>
-                    )}
+                  {shipCondition.engine < POOR_ENGINE_THRESHOLD && (
+                    <div className={`${styles.factor} ${styles.warning}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
+                        ⚠️
+                      </span>
+                      <span className={styles.factorText}>
+                        Poor engine condition increases pirate risk
+                      </span>
+                    </div>
+                  )}
                   {shipLowersPirateChance && (
                     <div className={`${styles.factor} ${styles.positive}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
@@ -210,7 +208,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.authorities > 0 && (
+                  {factions.authorities > 0 && (
                     <div className={`${styles.factor} ${styles.positive}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🛡️
@@ -220,7 +218,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.authorities < 0 && (
+                  {factions.authorities < 0 && (
                     <div className={`${styles.factor} ${styles.warning}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🛡️
@@ -230,7 +228,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.outlaws > 0 && (
+                  {factions.outlaws > 0 && (
                     <div className={`${styles.factor} ${styles.positive}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🏴‍☠️
@@ -240,7 +238,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.outlaws < 0 && (
+                  {factions.outlaws < 0 && (
                     <div className={`${styles.factor} ${styles.warning}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🏴‍☠️

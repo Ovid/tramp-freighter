@@ -37,7 +37,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // The delay lowers passenger satisfaction, and with it their fare
-  const passengersAboard = missions?.active.some(
+  const passengersAboard = missions.active.some(
     (job) => job.type === 'passenger'
   );
   const game = useGame();
@@ -47,7 +47,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(
       cargo,
-      missions?.active,
+      missions.active,
       FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
     ),
     factions,

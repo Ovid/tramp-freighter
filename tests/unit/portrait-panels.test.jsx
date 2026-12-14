@@ -26,6 +26,7 @@ vi.mock('../../src/hooks/useGameEvent', () => {
         },
         locationChanged: 0,
         intelligenceChanged: {},
+        missionsChanged: { active: [] },
       };
       return defaults[eventName] ?? null;
     },

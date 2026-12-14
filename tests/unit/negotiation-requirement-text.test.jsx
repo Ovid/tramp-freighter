@@ -13,6 +13,7 @@ vi.mock('../../src/hooks/useGameEvent', () => {
         karmaChanged: 0,
         factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
         intelligenceChanged: {},
+        missionsChanged: { active: [] },
       })[eventName] ?? null,
   };
   return { ...hooks, useInGameEvent: hooks.useGameEvent };

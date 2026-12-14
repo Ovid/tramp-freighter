@@ -163,7 +163,7 @@ export function CargoManifestPanel({ onClose }) {
   const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
+  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const dangerZone = useDangerZone(currentSystemId);
   const [openJettison, setOpenJettison] = useState(

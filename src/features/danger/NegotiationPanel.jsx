@@ -65,7 +65,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const negotiationAnalysis = game.getNegotiationOdds();
 
   // Check for conditional options availability
-  const hasMedicine = cargo?.some((item) => item.good === 'medicine') || false;
+  const hasMedicine = cargo.some((item) => item.good === 'medicine');
   const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
@@ -133,9 +133,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Cargo value:</span>
               <span className={styles.statusValue}>
-                {formatCredits(
-                  pirateCargoValue(cargo || [], missions?.active ?? [])
-                )}
+                {formatCredits(pirateCargoValue(cargo, missions.active))}
               </span>
             </div>
             <div className={styles.statusItem}>
@@ -150,9 +148,9 @@ export function NegotiationPanel({ encounter, onChoice }) {
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Outlaw Standing:</span>
               <span
-                className={`${styles.statusValue} ${styles[getReputationClass(factions?.outlaws)]}`}
+                className={`${styles.statusValue} ${styles[getReputationClass(factions.outlaws)]}`}
               >
-                {getReputationTier(factions?.outlaws || 0)}
+                {getReputationTier(factions.outlaws)}
               </span>
             </div>
             <div className={styles.statusItem}>
@@ -298,7 +296,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   >
                     Pirates accept intel, allow passage,{' '}
                     {previewStandingChange(
-                      factions?.outlaws || 0,
+                      factions.outlaws,
                       NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
                       FACTION_CONFIG
                     )}{' '}

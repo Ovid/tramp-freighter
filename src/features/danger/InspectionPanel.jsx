@@ -93,10 +93,10 @@ export function InspectionPanel({ inspection, onChoice }) {
   );
 
   // Standing stops at ±100, so each line shows the change that would happen
-  const authorityRep = factions?.authorities || 0;
+  const authorityRep = factions.authorities;
   const cooperateRep = cooperateRepPreview(
     authorityRep,
-    factions?.outlaws || 0,
+    factions.outlaws,
     inspectionAnalysis.restrictedItems.length > 0
   );
   const fineDebt = fineDebtPreview(
@@ -120,16 +120,16 @@ export function InspectionPanel({ inspection, onChoice }) {
     (/** @type {number} */ addedDebt) => (/** @type {boolean} */ mandatory) =>
       game.previewColeFavorFailure(mandatory, addedDebt);
   const jobsLostToConfiscation = jobsCarriedIn(
-    (cargo ?? []).filter((stack) =>
+    cargo.filter((stack) =>
       isRestrictedStack(stack, dangerZone, currentSystem)
     ),
-    missions?.active,
+    missions.active,
     factions,
     previewCole(fineDebt.restricted)
   );
   const jobsLostIfHiddenFound = jobsCarriedIn(
-    hiddenCargo ?? [],
-    missions?.active,
+    hiddenCargo,
+    missions.active,
     factions,
     previewCole(fineDebt.restricted + fineDebt.hidden)
   );
@@ -139,7 +139,7 @@ export function InspectionPanel({ inspection, onChoice }) {
   let cooperateLabel = 'Guaranteed Success';
   if (inspectionAnalysis.restrictedItems.length > 0) {
     cooperateLabel = 'Compliance — fines apply for restricted goods';
-  } else if (hiddenCargo?.length) {
+  } else if (hiddenCargo.length) {
     cooperateLabel = 'Compliance — hidden cargo may be found';
   }
 
@@ -281,9 +281,9 @@ export function InspectionPanel({ inspection, onChoice }) {
             <div className={styles.summaryItem}>
               <span className={styles.summaryLabel}>Authority Standing:</span>
               <span
-                className={`${styles.summaryValue} ${styles[getReputationClass(factions?.authorities)]}`}
+                className={`${styles.summaryValue} ${styles[getReputationClass(factions.authorities)]}`}
               >
-                {getReputationTier(factions?.authorities || 0, 'authority')}
+                {getReputationTier(factions.authorities, 'authority')}
               </span>
             </div>
           </div>

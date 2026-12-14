@@ -24,7 +24,11 @@ vi.mock('../../src/context/GameContext.jsx', () => ({
 vi.mock('../../src/hooks/useGameEvent', () => {
   const hooks = {
     useGameEvents: () => {},
-    useGameEvent: () => null,
+    useGameEvent: (eventName) =>
+      ({
+        karmaChanged: 0,
+        factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
+      })[eventName] ?? null,
   };
   return { ...hooks, useInGameEvent: hooks.useGameEvent };
 });

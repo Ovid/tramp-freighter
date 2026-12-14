@@ -50,7 +50,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // Any delay lowers passenger satisfaction, and with it their fare
-  const passengerDelayWarning = missions?.active.some(
+  const passengerDelayWarning = missions.active.some(
     (job) => job.type === 'passenger'
   ) && (
     <div className={styles.costItem}>
@@ -205,17 +205,17 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               <div className={styles.repItem}>
                 <span className={styles.repLabel}>Civilians:</span>
                 <span
-                  className={`${styles.repValue} ${styles[getReputationClass(factions?.civilians ?? 0)]}`}
+                  className={`${styles.repValue} ${styles[getReputationClass(factions.civilians)]}`}
                 >
-                  {getReputationTier(factions?.civilians ?? 0)}
+                  {getReputationTier(factions.civilians)}
                 </span>
               </div>
               <div className={styles.repItem}>
                 <span className={styles.repLabel}>Outlaws:</span>
                 <span
-                  className={`${styles.repValue} ${styles[getReputationClass(factions?.outlaws ?? 0)]}`}
+                  className={`${styles.repValue} ${styles[getReputationClass(factions.outlaws)]}`}
                 >
-                  {getReputationTier(factions?.outlaws ?? 0)}
+                  {getReputationTier(factions.outlaws)}
                 </span>
               </div>
             </div>
@@ -293,7 +293,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
                       {previewStandingChange(
-                        factions?.civilians || 0,
+                        factions.civilians,
                         DISTRESS_CONFIG.RESPOND.REP_REWARD,
                         FACTION_CONFIG
                       )}
@@ -410,7 +410,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     </span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
-                        factions?.civilians || 0,
+                        factions.civilians,
                         DISTRESS_CONFIG.LOOT.REP_PENALTY,
                         FACTION_CONFIG
                       )}
@@ -435,7 +435,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
                       {previewStandingChange(
-                        factions?.outlaws || 0,
+                        factions.outlaws,
                         DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN,
                         FACTION_CONFIG
                       )}

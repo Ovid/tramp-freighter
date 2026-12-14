@@ -49,10 +49,8 @@ export function FinancePanel({ onClose }) {
     /** @type {{type: string, text: string}|null} */ (null)
   );
 
-  const debtInfo =
-    debt === undefined || !finance || credits === undefined
-      ? null
-      : getDebtInfo();
+  // Finance is optional in the save shape; debt and credits never are
+  const debtInfo = finance ? getDebtInfo() : null;
 
   if (!debtInfo) return null;
 

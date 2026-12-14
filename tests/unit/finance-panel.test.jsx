@@ -110,26 +110,6 @@ describe('FinancePanel', () => {
     expect(note.closest('.portrait-row')).toBeNull();
   });
 
-  it('returns null when debtInfo is null (debt undefined)', () => {
-    useGameEvent.mockImplementation((eventName) => {
-      switch (eventName) {
-        case 'debtChanged':
-          return undefined;
-        case 'creditsChanged':
-          return 50000;
-        case 'financeChanged':
-          return { heat: 10 };
-        case 'timeChanged':
-          return 15;
-        default:
-          return undefined;
-      }
-    });
-
-    const { container } = render(<FinancePanel onClose={vi.fn()} />);
-    expect(container.innerHTML).toBe('');
-  });
-
   it('returns null when finance is falsy', () => {
     useGameEvent.mockImplementation((eventName) => {
       switch (eventName) {
@@ -139,26 +119,6 @@ describe('FinancePanel', () => {
           return 50000;
         case 'financeChanged':
           return null;
-        case 'timeChanged':
-          return 15;
-        default:
-          return undefined;
-      }
-    });
-
-    const { container } = render(<FinancePanel onClose={vi.fn()} />);
-    expect(container.innerHTML).toBe('');
-  });
-
-  it('returns null when credits is undefined', () => {
-    useGameEvent.mockImplementation((eventName) => {
-      switch (eventName) {
-        case 'debtChanged':
-          return 20000;
-        case 'creditsChanged':
-          return undefined;
-        case 'financeChanged':
-          return { heat: 10 };
         case 'timeChanged':
           return 15;
         default:
