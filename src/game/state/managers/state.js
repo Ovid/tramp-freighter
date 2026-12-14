@@ -42,12 +42,13 @@ export class StateManager extends BaseManager {
   // ========================================================================
 
   /**
-   * Update player credits and emit event
+   * Update player credits, emit the event and mark the save dirty
    * @param {number} newCredits - New credit amount
    */
   updateCredits(newCredits) {
     this.capabilities.setPlayerCredits(newCredits);
     this.capabilities.emit(EVENT_NAMES.CREDITS_CHANGED, newCredits);
+    this.capabilities.markDirty();
   }
 
   /**

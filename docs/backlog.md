@@ -122,15 +122,6 @@ its oracle updated alongside.
 
 Found during the F-6 architecture fix (2026-11-27 report).
 
-## The coordinator's updateCredits does not mark state dirty
-
-`StateManager.updateCredits` (`src/game/state/managers/state.js`) sets credits
-and emits CREDITS_CHANGED but never calls `markDirty`; every current caller
-marks dirty itself. A new caller that relies on `game.updateCredits` alone
-would lose the change on reload unless something else marks dirty first.
-
-Found while writing the F-11 safety net (2026-11-27 report).
-
 ## Tests still reset lastSaveTime "to avoid debouncing"
 
 The 1 s save throttle is gone, so `lastSaveTime` is now only a record of the
@@ -1067,7 +1058,11 @@ Found during agentic-architecture review on 2026-12-06.
 `setCredits`, `setDebt` and `setFuel` in `src/game/state/managers/state.js`
 (~lines 159-177) never call `markDirty`, and `DevAdminPanel.jsx` (~lines
 227-231) does not either. A dev-panel change is lost on reload unless another
-write marks the save dirty. Related to the `updateCredits` entry above.
+write marks the save dirty.
+
+Update 2026-12-14: `updateCredits` now marks the save dirty, so `setCredits`
+is fixed. `setDebt` (`debt.js`, through `updateDebt`) and `setFuel`
+(`ship.js`, through `updateFuel`) still don't.
 
 Found during agentic-architecture review on 2026-12-06.
 

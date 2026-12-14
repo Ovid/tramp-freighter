@@ -676,6 +676,7 @@
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  *
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
+ * @property {function(): void} markDirty
  */
 
 /**

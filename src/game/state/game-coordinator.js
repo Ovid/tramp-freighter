@@ -121,6 +121,7 @@ export class GameCoordinator {
       getOwnState: () => ({ stats: this.requireState().stats }),
       getState: readState,
       emit: (...args) => this.emit(...args),
+      markDirty: () => this.markDirty(),
     });
     this.initializationManager = new InitializationManager({
       assignShipQuirks: (rng) => this.shipManager.assignShipQuirks(rng),
