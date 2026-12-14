@@ -10,6 +10,7 @@
 
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { pluralizeDays } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -72,9 +73,9 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*Your loan of ${amount.toLocaleString()} credits is due today, captain. Station policy requires repayment before the day is out.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Reminder: Your loan of ${amount.toLocaleString()} credits is due in ${daysRemaining} days. Station policy - no extensions.*`;
+            baseText += `\n\n*Reminder: Your loan of ${amount.toLocaleString()} credits is due in ${pluralizeDays(daysRemaining)}. Station policy - no extensions.*`;
           } else {
-            baseText += `\n\n*Outstanding loan: ${amount.toLocaleString()} credits, ${daysRemaining} days remaining per station policy.*`;
+            baseText += `\n\n*Outstanding loan: ${amount.toLocaleString()} credits, ${pluralizeDays(daysRemaining)} remaining per station policy.*`;
           }
         }
       }

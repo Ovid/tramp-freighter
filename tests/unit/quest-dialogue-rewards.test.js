@@ -1,45 +1,57 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
+import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
+import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { createTestGame } from '../test-utils.js';
+
+describe('Tanaka pays a stage reward when the payout text appears', () => {
+  const objectives = {
+    1: { jumpsCompleted: ENDGAME_CONFIG.STAGE_1_JUMPS },
+    2: { exoticMaterials: ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED },
+    3: {},
+    4: { messageDelivered: 1 },
+  };
+
+  it.each([1, 2, 3, 4])(
+    'stage %i: the choice into the completion node claims the reward',
+    (stage) => {
+      vi.spyOn(console, 'log').mockImplementation(() => {});
+      const game = createTestGame();
+      const quest = game.questManager.getQuestState('tanaka');
+      quest.stage = stage;
+      quest.data._rewardsClaimedStage = stage - 1;
+      Object.assign(quest.data, objectives[stage]);
+
+      const greeting = showDialogue('tanaka_barnards', 'greeting', game);
+      const choice = greeting.choices.find(
+        (c) =>
+          YUKI_TANAKA_DIALOGUE.greeting.choices[c.index].next ===
+          `mission_${stage}_complete`
+      );
+      const result = selectChoice('tanaka_barnards', choice.index, game);
+
+      expect(result.display.text).toBe(
+        YUKI_TANAKA_DIALOGUE[`mission_${stage}_complete`].text
+      );
+      expect(game.hasClaimedStageRewards('tanaka')).toBe(true);
+      vi.restoreAllMocks();
+    }
+  );
+
+  it('stage 5: accepting the final preparations installs the Range Extender', () => {
+    const accept = YUKI_TANAKA_DIALOGUE.mission_5_offer.choices.find(
+      (c) => c.next === 'mission_5_accepted'
+    );
+    const context = {
+      advanceQuest: vi.fn(() => ({ success: true })),
+      claimStageRewards: vi.fn(() => ({ success: true })),
+    };
+    accept.action(context);
+    expect(context.claimStageRewards).toHaveBeenCalledWith('tanaka');
+  });
+});
 
 describe('Quest dialogue reward timing', () => {
-  describe('completion dialogues claim rewards', () => {
-    it('mission_1_complete choices have claimStageRewards action', () => {
-      const node = YUKI_TANAKA_DIALOGUE.mission_1_complete;
-      for (const choice of node.choices) {
-        expect(choice.action).toBeTypeOf('function');
-      }
-    });
-
-    it('mission_2_complete choices have claimStageRewards action', () => {
-      const node = YUKI_TANAKA_DIALOGUE.mission_2_complete;
-      for (const choice of node.choices) {
-        expect(choice.action).toBeTypeOf('function');
-      }
-    });
-
-    it('mission_3_complete choices have claimStageRewards action', () => {
-      const node = YUKI_TANAKA_DIALOGUE.mission_3_complete;
-      for (const choice of node.choices) {
-        expect(choice.action).toBeTypeOf('function');
-      }
-    });
-
-    it('mission_5_accepted choices have claimStageRewards action', () => {
-      const node = YUKI_TANAKA_DIALOGUE.mission_5_accepted;
-      for (const choice of node.choices) {
-        expect(choice.action).toBeTypeOf('function');
-      }
-    });
-
-    it('mission_4_complete node exists with claimStageRewards action', () => {
-      const node = YUKI_TANAKA_DIALOGUE.mission_4_complete;
-      expect(node).toBeDefined();
-      for (const choice of node.choices) {
-        expect(choice.action).toBeTypeOf('function');
-      }
-    });
-  });
-
   describe('Design Note 1: mission_3_complete routes to greeting', () => {
     it('all mission_3_complete choices route to greeting, not mission_4_offer', () => {
       const node = YUKI_TANAKA_DIALOGUE.mission_3_complete;

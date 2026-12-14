@@ -15,7 +15,7 @@ import {
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { toPercent } from '@game/utils/string-utils.js';
+import { pluralizeDays, toPercent } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -78,9 +78,9 @@ export const ZARA_OSMAN_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*Hey, about that loan - ${amount.toLocaleString()} credits, and it's due today. Time to settle up, partner.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Quick reminder - you owe me ${amount.toLocaleString()} credits, due in ${daysRemaining} days. Don't let it slip, yeah?*`;
+            baseText += `\n\n*Quick reminder - you owe me ${amount.toLocaleString()} credits, due in ${pluralizeDays(daysRemaining)}. Don't let it slip, yeah?*`;
           } else {
-            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits - ${daysRemaining} days left on the clock.*`;
+            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits - ${pluralizeDays(daysRemaining)} left on the clock.*`;
           }
         }
       }

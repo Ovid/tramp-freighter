@@ -57,6 +57,7 @@ export const DIALOGUE_API = /** @type {const} */ ([
   'modifyRepRaw',
   'recordNPCInteraction',
   'repayLoan',
+  'reportUnexpectedError',
   'requestLoan',
   'retrieveCargo',
   'setDialogueState',

@@ -730,9 +730,9 @@
     }
   },
   "NPC_INITIAL_REPUTATION": {
-    "HOSTILE": -20,
+    "COLD": -20,
     "NEUTRAL": 0,
-    "FRIENDLY": 10
+    "WARM": 10
   },
   "NPC_PERSONALITY_VALUES": {
     "TRUST_VERY_LOW": 0.1,

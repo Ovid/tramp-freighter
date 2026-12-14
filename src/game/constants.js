@@ -871,9 +871,9 @@ export const NPC_PERSONALITY_VALUES = {
  * Starting reputation values for NPCs to establish initial relationships.
  */
 export const NPC_INITIAL_REPUTATION = {
-  HOSTILE: -20, // Marcus Cole - starts cold due to player debt
+  COLD: -20, // Marcus Cole - starts cold due to player debt
   NEUTRAL: 0, // Wei Chen - neutral starting relationship
-  FRIENDLY: 10, // Father Okonkwo - starts warm and welcoming
+  WARM: 10, // Father Okonkwo - starts warm and welcoming
 };
 
 /**

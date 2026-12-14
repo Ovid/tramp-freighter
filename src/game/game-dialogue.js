@@ -219,11 +219,13 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
         // Pass both reputation and context for more complex conditions
         isVisible = choice.condition(currentRep, context);
       } catch (error) {
-        // Log error and hide choice if condition function throws
+        // Hide the choice, and tell the player, who would otherwise just
+        // see an option missing
         console.error(
           `Error in condition function for choice ${i} in node ${nodeId} for NPC ${npcId}:`,
           error
         );
+        game.reportUnexpectedError();
         isVisible = false;
       }
     } else {
@@ -407,6 +409,13 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
           `Dialogue action failed for choice ${choiceIndex} in node ${currentNodeId} for NPC ${npcId}:`,
           warning || 'Unknown error'
         );
+      } else if (
+        actionResult &&
+        typeof actionResult === 'object' &&
+        'message' in actionResult &&
+        typeof actionResult.message === 'string'
+      ) {
+        message = actionResult.message;
       }
     } catch (error) {
       actionFailed = true;

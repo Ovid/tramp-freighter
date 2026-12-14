@@ -138,7 +138,9 @@ export const NARRATIVE_EVENTS = [
       const currentSystem = state.player.currentSystem;
       const reachable = getReachableSystems(currentSystem, RUMOR_MAX_HOPS);
       const reachableIds = new Set(reachable.map((r) => r.systemId));
-      reachableIds.add(currentSystem);
+      // A tip about the station the player is already docked at tells them
+      // nothing they can't see on the market screen
+      reachableIds.delete(currentSystem);
 
       const nearbyEvents = activeEvents.filter((e) =>
         reachableIds.has(e.systemId)

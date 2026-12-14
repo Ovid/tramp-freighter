@@ -10,7 +10,7 @@
 
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -77,9 +77,9 @@ export const DR_SARAH_KIM_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*Per Financial Regulation 12-A, your loan of ${formatCredits(amount)} is due today. Repayment is required by end of day.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Financial reminder: Your loan of ${formatCredits(amount)} is due in ${daysRemaining} days per standard terms.*`;
+            baseText += `\n\n*Financial reminder: Your loan of ${formatCredits(amount)} is due in ${pluralizeDays(daysRemaining)} per standard terms.*`;
           } else {
-            baseText += `\n\n*Outstanding financial obligation: ${formatCredits(amount)}, ${daysRemaining} days remaining per agreement.*`;
+            baseText += `\n\n*Outstanding financial obligation: ${formatCredits(amount)}, ${pluralizeDays(daysRemaining)} remaining per agreement.*`;
           }
         }
       }

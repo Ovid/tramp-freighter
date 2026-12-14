@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
 import { getNPCsAtSystem } from '../../src/game/game-npcs.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants.js';
+import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 describe('NPCs present, through the facade', () => {
   let game;
@@ -38,5 +39,22 @@ describe('NPCs present, through the facade', () => {
         post_credits: true,
       }).map((n) => n.id)
     );
+  });
+
+  it('getPostCreditsNPCs also shows colony NPCs revealed by other flags', () => {
+    const extra = {
+      ...ALL_NPCS.find((n) => n.revealFlag === 'post_credits'),
+      id: 'test_colony_npc',
+      revealFlag: 'test_colony_flag',
+    };
+    ALL_NPCS.push(extra);
+    try {
+      game.setNarrativeFlag('test_colony_flag');
+      expect(game.getPostCreditsNPCs().map((n) => n.id)).toContain(
+        'test_colony_npc'
+      );
+    } finally {
+      ALL_NPCS.splice(ALL_NPCS.indexOf(extra), 1);
+    }
   });
 });

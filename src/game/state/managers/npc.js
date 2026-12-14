@@ -473,7 +473,10 @@ export class NPCManager extends BaseManager {
    * @returns {import('@game/state/game-state').NPCDefinition[]}
    */
   getPostCreditsNPCs() {
+    // The real flags keep reveals other than post_credits, which this view
+    // assumes whatever the save says
     return getNPCsAtSystem(ENDGAME_CONFIG.DELTA_PAVONIS_ID, {
+      ...this.capabilities.getNarrativeFlags(),
       post_credits: true,
     });
   }

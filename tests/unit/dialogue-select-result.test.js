@@ -35,6 +35,16 @@ describe('selectChoice result shape', () => {
     });
   });
 
+  it('passes on the success message of a plain choice action', () => {
+    game.questManager.getQuestState('tanaka').stage = 4;
+    const greeting = showDialogue('vasquez_epsilon', 'greeting', game);
+    const choice = greeting.choices.find((c) =>
+      c.text.includes('message from Yuki Tanaka')
+    );
+    const result = selectChoice('vasquez_epsilon', choice.index, game);
+    expect(result.message).toBe('Message delivered.');
+  });
+
   it('startDialogue activates the dialogue, stores the display and emits it', async () => {
     const listener = vi.fn();
     game.subscribe(EVENT_NAMES.DIALOGUE_CHANGED, listener);

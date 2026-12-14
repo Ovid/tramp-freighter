@@ -5,6 +5,7 @@ import {
   buildDialogueContext,
 } from '../../src/game/game-dialogue.js';
 import { createTestGame } from '../test-utils.js';
+import { WEI_CHEN_DIALOGUE } from '../../src/game/data/dialogue/wei-chen.js';
 
 describe('game-dialogue coverage', () => {
   let gsm;
@@ -110,6 +111,24 @@ describe('game-dialogue coverage', () => {
         expect(choice).toHaveProperty('index');
         expect(choice).toHaveProperty('text');
       }
+    });
+
+    it('tells the player when a choice condition throws', () => {
+      const choices = WEI_CHEN_DIALOGUE.greeting.choices;
+      const original = choices[0];
+      choices[0] = {
+        ...original,
+        condition: () => {
+          throw new Error('condition failure');
+        },
+      };
+      const report = vi.spyOn(gsm, 'reportUnexpectedError');
+      try {
+        showDialogue('chen_barnards', 'greeting', gsm);
+      } finally {
+        choices[0] = original;
+      }
+      expect(report).toHaveBeenCalled();
     });
 
     it('sets dialogue state in GSM', () => {

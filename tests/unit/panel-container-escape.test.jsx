@@ -51,6 +51,21 @@ describe('PanelContainer Escape key', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('still closes a panel that is itself an aria-modal dialog', () => {
+    // The NPC dialogue panel renders inside the container as a modal dialog
+    const onClose = vi.fn();
+    const { container } = render(
+      <PanelContainer activePanel={EMPTY_PANEL} onClose={onClose} />
+    );
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    container.querySelector('[data-panel]').appendChild(dialog);
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves Escape to another panel that has focus', () => {
     // e.g. a CustomSelect dropdown inside the dev admin panel
     const onClose = vi.fn();

@@ -11,7 +11,7 @@ import { GameProvider } from '../../src/context/GameContext.jsx';
 import { NotificationProvider } from '../../src/context/NotificationContext.jsx';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
 
 const FAILED =
   /Something went wrong with this conversation, so it has been closed\./;
@@ -93,8 +93,29 @@ describe('DialoguePanel safety net', () => {
     });
     fireEvent.click(screen.getByText(FAREWELL));
     expect(await screen.findByText(FAILED)).toBeInTheDocument();
-    // Not pinned to once: today the handler and the auto-close effect both call it
-    expect(onClose).toHaveBeenCalled();
+    await act(async () => {});
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(game.getDialogueState().isActive).toBe(false);
+  });
+
+  it("a plain choice's success message is shown to the player", async () => {
+    placeAtNPC(game, 'vasquez_epsilon');
+    game.questManager.getQuestState('tanaka').stage = 4;
+    render(
+      <GameProvider game={game}>
+        <NotificationProvider>
+          <NotificationContainer />
+          <DialoguePanel npcId="vasquez_epsilon" onClose={onClose} />
+        </NotificationProvider>
+      </GameProvider>
+    );
+    fireEvent.click(await screen.findByText(/message from Yuki Tanaka/));
+    expect(await screen.findByText(/Message delivered\./)).toBeInTheDocument();
+  });
+
+  it('is announced as a modal dialog named after the NPC', async () => {
+    renderPanel();
+    const dialog = await screen.findByRole('dialog', { name: 'Wei Chen' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
   });
 });

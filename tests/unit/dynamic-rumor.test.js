@@ -73,9 +73,11 @@ describe('dock_generic_rumor', () => {
     expect(fullText).toContain('Markets are shifting');
   });
 
-  it('should reference an active event at the current system', () => {
-    // getReachableSystems excludes the origin; the fix adds currentSystem explicitly
-    vi.spyOn(wormholeGraph, 'getReachableSystems').mockReturnValue([]);
+  it('does not tip the player off about the station they are docked at', () => {
+    // The graph's own result may or may not list the origin
+    vi.spyOn(wormholeGraph, 'getReachableSystems').mockReturnValue([
+      { systemId: 5, hopCount: 0 },
+    ]);
 
     const state = {
       player: { currentSystem: 5 },
@@ -95,8 +97,8 @@ describe('dock_generic_rumor', () => {
     const content = rumor.generateContent(state, starData);
 
     const fullText = content.text.join(' ');
-    expect(fullText).toContain('Luyten 726-8');
-    expect(fullText.toLowerCase()).toMatch(/ore/i);
+    expect(fullText).not.toContain('Luyten 726-8');
+    expect(fullText).toContain('Markets are shifting');
   });
 
   it('should generate vague text when no active events', () => {

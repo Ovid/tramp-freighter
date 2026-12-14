@@ -57,7 +57,13 @@ export const YUKI_TANAKA_DIALOGUE = {
       if (stage === 3) {
         return '"The prototype integration is complete. The diagnostics came back clean." She pauses. "I have one more request. A personal one."';
       }
+      // A claimed stage has been thanked for already; its completion line
+      // would read as if the player had just finished it again
+      const claimed = context.hasClaimedStageRewards('tanaka');
       if (stage === 2) {
+        if (claimed) {
+          return '"The samples are holding stable. The reaction mass is ready." She glances at your ship. "The prototype is next."';
+        }
         const exotics =
           context.getQuestState('tanaka')?.data?.exoticMaterials || 0;
         if (exotics >= ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED) {
@@ -66,6 +72,9 @@ export const YUKI_TANAKA_DIALOGUE = {
         return `"The exotic materials search continues. You have ${exotics} of ${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples so far." She checks her instruments. "Keep searching stations beyond ${ENDGAME_CONFIG.STAGE_2_EXOTIC_DISTANCE} light-years from Sol."`;
       }
       if (stage === 1) {
+        if (claimed) {
+          return '"The drive modifications are holding up well." She taps her readouts. "I have another task for you."';
+        }
         const jumps =
           context.getQuestState('tanaka')?.data?.jumpsCompleted || 0;
         if (jumps >= ENDGAME_CONFIG.STAGE_1_JUMPS) {
@@ -120,6 +129,8 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 4 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
+        // Claimed here, so the payout is in hand when the payout text shows
+        action: (context) => context.claimStageRewards('tanaka'),
       },
       {
         text: '"About that personal request..."',
@@ -137,6 +148,8 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 3 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
+        // Claimed here, so the payout is in hand when the payout text shows
+        action: (context) => context.claimStageRewards('tanaka'),
       },
       {
         text: '"I\'m ready for the prototype installation."',
@@ -154,6 +167,8 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 2 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
+        // Claimed here, so the payout is in hand when the payout text shows
+        action: (context) => context.claimStageRewards('tanaka'),
       },
       {
         text: '"What do you need?"',
@@ -171,6 +186,8 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.getQuestStage('tanaka') === 1 &&
           context.checkQuestObjectives('tanaka') &&
           !context.hasClaimedStageRewards('tanaka'),
+        // Claimed here, so the payout is in hand when the payout text shows
+        action: (context) => context.claimStageRewards('tanaka'),
       },
       {
         text: '"You mentioned needing a field test?"',
@@ -373,17 +390,11 @@ export const YUKI_TANAKA_DIALOGUE = {
         text: '"What\'s next?"',
         next: 'greeting',
         repGain: 3,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
       {
         text: '"Pleasure doing business."',
         next: null,
         repGain: 1,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
     ],
   },
@@ -423,9 +434,6 @@ export const YUKI_TANAKA_DIALOGUE = {
         text: '"What comes next?"',
         next: 'greeting',
         repGain: 3,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
     ],
   },
@@ -466,16 +474,10 @@ export const YUKI_TANAKA_DIALOGUE = {
         text: '"Name it."',
         next: 'greeting',
         repGain: 2,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
       {
         text: '"I\'ll hear you out."',
         next: 'greeting',
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
     ],
   },
@@ -545,17 +547,11 @@ export const YUKI_TANAKA_DIALOGUE = {
         text: '"She would want to hear from you."',
         next: 'greeting',
         repGain: 3,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
       {
         text: '"Glad I could help."',
         next: null,
         repGain: 1,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
     ],
   },
@@ -569,8 +565,11 @@ export const YUKI_TANAKA_DIALOGUE = {
         repGain: 5,
         condition: (_rep, context) =>
           context && context.canAdvanceQuest('tanaka'),
+        // The next node says the Range Extender is installed, so it is
         action: (context) => {
-          return context.advanceQuest('tanaka');
+          const advanced = context.advanceQuest('tanaka');
+          if (!advanced.success) return advanced;
+          return context.claimStageRewards('tanaka');
         },
       },
       {
@@ -587,9 +586,6 @@ export const YUKI_TANAKA_DIALOGUE = {
         text: '"Together."',
         next: null,
         repGain: 5,
-        action: (context) => {
-          return context.claimStageRewards('tanaka');
-        },
       },
     ],
   },

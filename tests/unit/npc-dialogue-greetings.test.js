@@ -469,6 +469,27 @@ describe('NPC dialogue greetings', () => {
       expect(result).toContain('field test data looks excellent');
     });
 
+    it.each([
+      [1, { jumpsCompleted: ENDGAME_CONFIG.STAGE_1_JUMPS }, 'looks excellent'],
+      [
+        2,
+        { exoticMaterials: ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED },
+        'examines them carefully',
+      ],
+    ])(
+      'stage %i does not repeat its completion line once the reward is claimed',
+      (stage, data, completionLine) => {
+        const ctx = makeTanakaContext({
+          getQuestStage: () => stage,
+          getQuestState: () => ({ data }),
+          hasClaimedStageRewards: () => true,
+          canStartQuestStage: () => true,
+        });
+        const result = greeting.text(REPUTATION_BOUNDS.FRIENDLY_MIN, ctx);
+        expect(result).not.toContain(completionLine);
+      }
+    );
+
     it('shows stage 2 in-progress greeting with exotic materials count', () => {
       const ctx = makeTanakaContext({
         getQuestStage: () => 2,
@@ -571,24 +592,6 @@ describe('NPC dialogue greetings', () => {
       expect(advanceQuest).toHaveBeenCalledWith('tanaka');
     });
 
-    it('mission_1_complete action calls context.claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = YUKI_TANAKA_DIALOGUE.mission_1_complete.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
-    it('mission_1_complete second choice also calls claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoices =
-        YUKI_TANAKA_DIALOGUE.mission_1_complete.choices.filter((c) => c.action);
-      expect(actionChoices.length).toBe(2);
-      actionChoices[1].action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
     it('mission_2_offer action calls context.advanceQuest', () => {
       const advanceQuest = vi.fn().mockReturnValue({ success: true });
       const actionChoice = YUKI_TANAKA_DIALOGUE.mission_2_offer.choices.find(
@@ -598,15 +601,6 @@ describe('NPC dialogue greetings', () => {
       expect(advanceQuest).toHaveBeenCalledWith('tanaka');
     });
 
-    it('mission_2_complete action calls context.claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = YUKI_TANAKA_DIALOGUE.mission_2_complete.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
     it('mission_3_offer action calls context.advanceQuest', () => {
       const advanceQuest = vi.fn().mockReturnValue({ success: true });
       const actionChoice = YUKI_TANAKA_DIALOGUE.mission_3_offer.choices.find(
@@ -614,22 +608,6 @@ describe('NPC dialogue greetings', () => {
       );
       actionChoice.action({ advanceQuest });
       expect(advanceQuest).toHaveBeenCalledWith('tanaka');
-    });
-
-    it('mission_3_complete first choice calls claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoices =
-        YUKI_TANAKA_DIALOGUE.mission_3_complete.choices.filter((c) => c.action);
-      actionChoices[0].action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
-    it('mission_3_complete second choice calls claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoices =
-        YUKI_TANAKA_DIALOGUE.mission_3_complete.choices.filter((c) => c.action);
-      actionChoices[1].action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
     });
 
     it('mission_4_offer first choice calls advanceQuest', () => {
@@ -687,37 +665,12 @@ describe('NPC dialogue greetings', () => {
       expect(declineChoice.next).toBe('greeting');
     });
 
-    it('mission_4_complete first choice calls claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoices =
-        YUKI_TANAKA_DIALOGUE.mission_4_complete.choices.filter((c) => c.action);
-      actionChoices[0].action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
-    it('mission_4_complete second choice calls claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoices =
-        YUKI_TANAKA_DIALOGUE.mission_4_complete.choices.filter((c) => c.action);
-      actionChoices[1].action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
-    it('mission_5_accepted action calls claimStageRewards', () => {
-      const claimStageRewards = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = YUKI_TANAKA_DIALOGUE.mission_5_accepted.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ claimStageRewards });
-      expect(claimStageRewards).toHaveBeenCalledWith('tanaka');
-    });
-
     it('mission_5_offer action calls advanceQuest', () => {
       const advanceQuest = vi.fn().mockReturnValue({ success: true });
       const actionChoice = YUKI_TANAKA_DIALOGUE.mission_5_offer.choices.find(
         (c) => c.action
       );
-      actionChoice.action({ advanceQuest });
+      actionChoice.action({ advanceQuest, claimStageRewards: vi.fn() });
       expect(advanceQuest).toHaveBeenCalledWith('tanaka');
     });
 
@@ -763,6 +716,13 @@ describe('NPC dialogue greetings', () => {
   });
 
   describe('Vasquez context-dependent greeting text', () => {
+    it("does not introduce themselves again after Tanaka's letter is delivered", () => {
+      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 0;
+      gsm.updateQuestData('tanaka', 'messageDelivered', 1);
+      const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
+      expect(result.text).not.toContain("I'm Vasquez");
+    });
+
     it('includes bad karma commentary for Vasquez at warm rep', () => {
       gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 20;
       gsm.state.player.karma = -30;

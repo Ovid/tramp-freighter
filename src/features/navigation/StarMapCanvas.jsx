@@ -335,7 +335,8 @@ export const StarMapCanvas = forwardRef(
           camera,
           controls,
           starData,
-          () => reducedMotionRef.current
+          () => reducedMotionRef.current,
+          () => game.reportUnexpectedError()
         );
 
         // Register animation system with GameCoordinator for useAnimationLock hook

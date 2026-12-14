@@ -55,6 +55,16 @@ export function pluralizeUnit(count) {
 }
 
 /**
+ * Format a number of days as "1 day" or "3 days"
+ *
+ * @param {number} count
+ * @returns {string}
+ */
+export function pluralizeDays(count) {
+  return `${count} ${count === 1 ? 'day' : 'days'}`;
+}
+
+/**
  * Convert an underscored cargo ID to a title-cased display name
  *
  * @param {string} id - Cargo type ID (e.g., 'registered_freight')

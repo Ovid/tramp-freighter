@@ -10,6 +10,7 @@
 
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { pluralizeDays } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -72,9 +73,9 @@ export const LUCKY_LIU_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*About that stake I fronted you - ${amount.toLocaleString()} credits, due today, and the house always collects. Time to settle up, sport.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Quick reminder about your stake - ${amount.toLocaleString()} credits due in ${daysRemaining} days. Don't let it ride too long, yeah?*`;
+            baseText += `\n\n*Quick reminder about your stake - ${amount.toLocaleString()} credits due in ${pluralizeDays(daysRemaining)}. Don't let it ride too long, yeah?*`;
           } else {
-            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits from that stake - ${daysRemaining} days left on the clock.*`;
+            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits from that stake - ${pluralizeDays(daysRemaining)} left on the clock.*`;
           }
         }
       }

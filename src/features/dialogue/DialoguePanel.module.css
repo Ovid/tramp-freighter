@@ -183,6 +183,8 @@
   line-height: 1.6;
   font-size: var(--font-size-large);
   margin: 0;
+  /* Dialogue text separates paragraphs with blank lines, e.g. a loan reminder */
+  white-space: pre-line;
 }
 
 /* Dialogue Choices Section */
