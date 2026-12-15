@@ -456,15 +456,6 @@ const LEGACY = {
     'src/context/GameContext.jsx',
     'src/hooks/useGameEvent.js',
   ],
-  'tests/unit/trade-panel-a11y.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useDangerZone.js',
-    'src/hooks/useGameEvent.js',
-    'src/hooks/useNPCActions.js',
-    'src/hooks/useShipActions.js',
-    'src/hooks/useStarData.js',
-    'src/hooks/useTradeActions.js',
-  ],
   'tests/unit/wormhole-graph-coverage.test.js': [
     'src/game/data/star-data.js',
     'src/game/data/wormhole-data.js',
@@ -476,7 +467,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 137;
+const LEGACY_TARGET_COUNT = 130;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
