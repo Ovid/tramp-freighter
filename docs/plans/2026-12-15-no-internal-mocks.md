@@ -2,6 +2,11 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
+> **Superseded code.** This plan is done. Review fixes changed the lock after
+> it: comment stripping, the hidden-mock check and the `test.include` pin.
+> `tests/unit/no-internal-mocks.test.js` is the source of truth; do not
+> rebuild the lock from the code blocks below.
+
 **Goal:** A lock test rejects `vi.mock` / `vi.doMock` of our own `src/` modules
 (scene excepted, in spread form), holds the existing ones on a shrinking
 `LEGACY` map with a pinned count, and the 26 `useGameEvent` mocks are
