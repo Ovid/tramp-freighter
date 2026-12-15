@@ -504,7 +504,7 @@ const scanned = () =>
     testFiles().map((f) => [f, mockProblems(readFileSync(f, 'utf8'), f)])
   );
 
-it.only('prints LEGACY', () => {
+it('prints LEGACY', () => {
   const legacy = Object.fromEntries(
     Object.entries(scanned())
       .filter(([, { internal }]) => internal.length > 0)
@@ -514,7 +514,8 @@ it.only('prints LEGACY', () => {
 });
 ```
 
-Run: `npm test -- tests/unit/no-internal-mocks.test.js`. Paste the printed
+Run: `npm test -- tests/unit/no-internal-mocks.test.js --testNamePattern "prints LEGACY"`
+(plain `it`, not `.only`: `vitest.config.js` sets `allowOnly: false`). Paste the printed
 object into the file as `const LEGACY = { ... };` (expect 70 keys). Delete
 the printer.
 
