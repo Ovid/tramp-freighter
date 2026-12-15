@@ -11,7 +11,7 @@ import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { TradingSystem } from '@game/game-trading.js';
-import { missionText } from '@game/mission-text.js';
+import { missionText, passengerLine } from '@game/mission-text.js';
 import {
   SAVE_FORMAT_VERSION,
   SAVE_V6_CREDIT_MULTIPLIER,
@@ -757,7 +757,8 @@ function isValidMissions(missions) {
         /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
       )
     ) &&
-    // The board, HUD and notices throw on a mission they cannot name
+    // The board, HUD and notices throw on a mission they cannot name, and the
+    // board on a passenger line it cannot quote
     ['active', 'board', 'pendingFailureNotices'].every((key) =>
       isOptional(missions[key], (jobs) =>
         /** @type {unknown[]} */ (jobs).every(hasMissionText)
@@ -769,7 +770,9 @@ function isValidMissions(missions) {
 /** @param {unknown} job */
 function hasMissionText(job) {
   try {
-    missionText(/** @type {MissionTextFields} */ (job));
+    const fields = /** @type {MissionTextFields} */ (job);
+    missionText(fields);
+    if (fields.type === 'passenger') passengerLine(fields);
     return true;
   } catch {
     return false;

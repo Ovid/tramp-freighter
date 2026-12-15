@@ -243,3 +243,31 @@ describe('a saved job names only real factions and NPCs in its rewards', () => {
     expect(findStructureProblem(state)).toBe('missions is malformed');
   });
 });
+
+// The job board quotes a passenger's line, and throws on one it cannot find
+describe('a saved passenger job names a line the game has', () => {
+  function saveWithPassenger(passenger) {
+    const state = validSave();
+    state.missions.board = [
+      {
+        id: 'passenger_1',
+        type: 'passenger',
+        deadlineDay: 12,
+        requirements: { destination: 0, deadline: 7, cargoSpace: 1 },
+        rewards: { credits: 100 },
+        passenger: { name: 'Dr. Chen', satisfaction: 50, ...passenger },
+      },
+    ];
+    return state;
+  }
+
+  it('accepts a known type and line', () => {
+    const state = saveWithPassenger({ type: 'scientist', line: 0 });
+    expect(findStructureProblem(state)).toBeNull();
+  });
+
+  it('rejects a missing line', () => {
+    const state = saveWithPassenger({ type: 'scientist' });
+    expect(findStructureProblem(state)).toBe('missions is malformed');
+  });
+});
