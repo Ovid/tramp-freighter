@@ -406,10 +406,6 @@ const LEGACY = {
     'src/game/engine/starmap-math.js',
     'src/game/engine/wormholes.js',
   ],
-  'tests/unit/stats-section.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/wormhole-graph-coverage.test.js': [
     'src/game/data/star-data.js',
     'src/game/data/wormhole-data.js',
@@ -421,7 +417,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 100;
+const LEGACY_TARGET_COUNT = 98;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
