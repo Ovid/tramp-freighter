@@ -39,7 +39,7 @@ const LEGACY = {
   'src/game/data/npc-data.js': 142,
   'src/game/data/quest-definitions.js': 6,
   'src/game/data/star-data.js': 205,
-  'src/game/game-dialogue.js': 5,
+  'src/game/game-dialogue.js': 3,
   'src/game/game-information-broker.js': 12,
   'src/game/game-navigation.js': 11,
   'src/game/game-trading.js': 4,

@@ -27,6 +27,8 @@
  * @module DialogueEngine
  */
 
+import { t, translatorFor } from '@i18n/index.js';
+
 import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { getNPCData } from './data/npc-data.js';
@@ -44,7 +46,8 @@ const DIALOGUE_ACTION_ERROR_MESSAGE =
 /** @typedef {ReturnType<typeof showDialogue>} DialogueDisplay */
 /**
  * @typedef {object} DialogueChoice
- * @property {string} text
+ * @property {string} [text] - Text not yet in the catalog
+ * @property {import('@i18n/index.js').MessageKey} [textKey] - Its message
  * @property {string|null} next
  * @property {number} [repGain]
  * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
@@ -53,10 +56,21 @@ const DIALOGUE_ACTION_ERROR_MESSAGE =
  */
 /**
  * @typedef {object} DialogueNode
- * @property {string | ((rep: number, context: DialogueContext) => string)} text
+ * @property {string | ((rep: number, context: DialogueContext) => string)} [text]
+ *   - A function builds text that inserts values, calling t() inside
+ * @property {import('@i18n/index.js').MessageKey} [textKey] - Text with no values
  * @property {DialogueChoice[]} choices
  * @property {string[]} [flags]
  */
+
+/**
+ * A choice's text in the active language
+ * @param {DialogueChoice} choice
+ * @returns {string}
+ */
+function choiceText(choice) {
+  return choice.textKey ? t(choice.textKey) : (choice.text ?? '');
+}
 
 // Looked up by NPC and node ids from callers and saves: a miss is undefined.
 /** @type {Record<string, Record<string, DialogueNode|undefined>|undefined>} */
@@ -202,20 +216,18 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
   const context = buildDialogueContext(game, npcId);
 
   // Generate dialogue text (evaluate function if needed)
-  let dialogueText =
-    typeof dialogueNode.text === 'function'
+  let dialogueText = dialogueNode.textKey
+    ? t(dialogueNode.textKey)
+    : typeof dialogueNode.text === 'function'
       ? dialogueNode.text(currentRep, context)
-      : dialogueNode.text;
+      : (dialogueNode.text ?? '');
 
   // Special handling for tip nodes - append actual tip content
   if (nodeId === TIP_NODE_ID) {
     const tip = game.takeTip(npcId);
-    if (tip) {
-      dialogueText += `\n\n"${tip}"`;
-    } else {
-      // This shouldn't happen if dialogue conditions are correct, but handle gracefully
-      dialogueText += `\n\nActually, I don't have any tips for you right now.`;
-    }
+    // This shouldn't happen if dialogue conditions are correct, but handle gracefully
+    const line = tip ? t('dialogue.tip', { tip }) : t('dialogue.noTip');
+    dialogueText += `\n\n${line}`;
   }
 
   // Filter choices based on condition functions
@@ -246,7 +258,7 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
     if (isVisible) {
       availableChoices.push({
         index: i,
-        text: choice.text,
+        text: choiceText(choice),
         next: choice.next,
         repGain: choice.repGain || 0,
         ...(choice.picker && { picker: choice.picker }),
@@ -365,7 +377,11 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
       return true;
     // Keyed on text, not position, so reordering choices can't misattribute
     // claims in existing saves; rewording a choice just pays it once more.
-    return game.claimNPCRepGain(id, `${currentNodeId}:${choice.text}`);
+    // The English text, so a claim holds across languages and 6.x saves
+    const english = choice.textKey
+      ? translatorFor('en')(choice.textKey)
+      : choice.text;
+    return game.claimNPCRepGain(id, `${currentNodeId}:${english}`);
   };
 
   // The engine, not the UI, runs picker operations, so no caller can collect
