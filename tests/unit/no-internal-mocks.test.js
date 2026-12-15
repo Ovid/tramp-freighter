@@ -409,10 +409,6 @@ const LEGACY = {
     'src/features/hud/ShipStatus.jsx',
     'src/hooks/useGameEvent.js',
   ],
-  'tests/unit/mechanical-failure-panel.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/migration-version-bump.test.js': ['src/game/save-format.js'],
   'tests/unit/mobile-hud.test.jsx': [
     'src/features/hud/ActiveMissions.jsx',
@@ -522,7 +518,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 173;
+const LEGACY_TARGET_COUNT = 171;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
