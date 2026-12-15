@@ -321,13 +321,8 @@ const LEGACY = {
     'src/game/engine/game-animation.js',
   ],
   'tests/property/camera-controls.property.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/MobileContext.jsx',
-    'src/context/StarmapContext.jsx',
     'src/features/achievements/AchievementsModal.jsx',
     'src/features/instructions/InstructionsModal.jsx',
-    'src/hooks/useGameEvent.js',
-    'src/hooks/useStarData.js',
   ],
   'tests/property/starmap-resource-cleanup.property.test.jsx': [
     'src/context/MobileContext.jsx',
@@ -485,7 +480,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 144;
+const LEGACY_TARGET_COUNT = 139;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
