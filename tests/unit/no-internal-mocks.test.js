@@ -49,7 +49,9 @@ export function resolveTarget(target, fromFile) {
 
 // Strings are matched first and kept, so a // or /* inside one is not a
 // comment. ponytail: a quote inside a regex literal can still open a false
-// string, at most to the end of its line; a real tokenizer if that bites
+// string: a ' or " to the end of its line, a backtick across lines, which can
+// put a later /* outside any string and blank real code. mockProblems flags a
+// blanked mock that starts a line; a real tokenizer if that bites
 const withoutComments = (text) =>
   text.replace(
     /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
@@ -72,7 +74,16 @@ const lineAt = (text, index) => text.slice(0, index).split('\n').length;
 export function mockProblems(text, file) {
   const internal = new Set();
   const problems = [];
-  for (const { target, index } of mockCalls(text)) {
+  const calls = mockCalls(text);
+  const kept = new Set(calls.map((c) => c.index));
+  for (const m of text.matchAll(/^[ \t]*(vi\.(?:mock|doMock)\()/gm)) {
+    const index = m.index + m[0].length - m[1].length;
+    if (!kept.has(index))
+      problems.push(
+        `${file}:${lineAt(text, index)}: vi.mock starts a line but reads as a comment; reword the code around it`
+      );
+  }
+  for (const { target, index } of calls) {
     const at = `${file}:${lineAt(text, index)}`;
     if (target === null) {
       problems.push(
@@ -221,6 +232,20 @@ describe('mockProblems', () => {
       'scene mock must spread importOriginal()',
       "'../../src/nope' resolves to no file",
       'mock path is not a string literal; use one so this lock can check it',
+    ]);
+  });
+
+  // The backtick in the regex opens a false template that swallows the real
+  // one's opening backtick, so its /* reads as a comment over the mock
+  it('reports a mock the comment stripping hid', () => {
+    const text = [
+      'const re = /`/;',
+      'const s = `/*`;',
+      "vi.mock('../../src/game/constants.js');",
+      'const t = `*/`;',
+    ].join('\n');
+    expect(mockProblems(text, FROM).problems).toEqual([
+      `${FROM}:3: vi.mock starts a line but reads as a comment; reword the code around it`,
     ]);
   });
 });
