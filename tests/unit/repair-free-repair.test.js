@@ -208,6 +208,17 @@ describe('RepairManager free repair', () => {
       expect(getNpcState(TEST_NPC_ID).lastFreeRepairDay).toBe(dayBefore);
     });
 
+    it('refuses at full hull even when the caller names some damage', () => {
+      setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
+      gsm.state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
+      const dayBefore = getNpcState(TEST_NPC_ID).lastFreeRepairDay;
+
+      const result = gsm.repairManager.applyFreeRepair(TEST_NPC_ID, 10);
+
+      expect(result).toMatchObject({ success: false, repairedPercent: 0 });
+      expect(getNpcState(TEST_NPC_ID).lastFreeRepairDay).toBe(dayBefore);
+    });
+
     it('sets lastFreeRepairDay to current day after successful repair', () => {
       setNpcRep(TEST_NPC_ID, REPUTATION_BOUNDS.TRUSTED_MIN);
       gsm.state.ship.hull = 80;
@@ -245,9 +256,15 @@ describe('RepairManager free repair', () => {
       gsm.state.ship.hull = 90;
       const familyLimit = NPC_BENEFITS_CONFIG.FREE_REPAIR_LIMITS.family;
 
-      gsm.repairManager.applyFreeRepair(TEST_NPC_ID, familyLimit);
+      const result = gsm.repairManager.applyFreeRepair(
+        TEST_NPC_ID,
+        familyLimit
+      );
 
       expect(gsm.state.ship.hull).toBe(SHIP_CONFIG.CONDITION_BOUNDS.MAX);
+      expect(result.repairedPercent).toBe(
+        SHIP_CONFIG.CONDITION_BOUNDS.MAX - 90
+      );
     });
   });
 

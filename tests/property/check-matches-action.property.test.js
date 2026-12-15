@@ -671,13 +671,14 @@ describe('Property: check matches action', () => {
     });
   });
 
-  // The check is about the NPC; the damage argument, including 0%, is
-  // refused by the action alone, so only real damage is drawn here
+  // The check is about the NPC; an undamaged hull, including 0%, is refused
+  // by the action alone, so only real damage is drawn here
   it('canGetFreeRepair agrees with applyFreeRepair', () => {
     assertAgreement(
       [arbFavor, fc.boolean(), fc.integer({ min: 1, max: 100 })],
       (favor, repairedToday, damage) => {
         const game = gameForFavor(favor);
+        game.state.ship.hull = SHIP_CONFIG.CONDITION_BOUNDS.MAX - damage;
         if (repairedToday && favor.met) {
           game.npcManager.ensureNPCState(FAVOR_NPC).lastFreeRepairDay =
             game.state.player.daysElapsed;

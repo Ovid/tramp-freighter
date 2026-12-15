@@ -547,7 +547,7 @@ export class RepairManager extends BaseManager {
    * once-per-visit limitation.
    *
    * @param {string} npcId - NPC identifier
-   * @param {number} hullDamagePercent - Current hull damage percentage (0-100)
+   * @param {number} hullDamagePercent - Hull damage to repair (0-100); capped at the ship's real damage
    * @returns {{ success: boolean, repairedPercent: number, message?: string, reason?: string|null }}
    */
   applyFreeRepair(npcId, hullDamagePercent) {
@@ -574,8 +574,19 @@ export class RepairManager extends BaseManager {
       };
     }
 
+    const condition = this.capabilities.getShipCondition();
+    const currentHull = condition.hull;
+    // The ship's own damage caps the request, so a caller's stale or
+    // overstated figure can't repair, or report, more than is broken
+    const realDamage = SHIP_CONFIG.CONDITION_BOUNDS.MAX - currentHull;
+    const actualRepairPercent = Math.min(
+      hullDamagePercent,
+      realDamage,
+      availability.maxHullPercent
+    );
+
     // Refused before recordFreeRepair, so a 0% repair can't use up the day's
-    if (hullDamagePercent === 0) {
+    if (actualRepairPercent <= 0) {
       return {
         success: false,
         repairedPercent: 0,
@@ -583,18 +594,7 @@ export class RepairManager extends BaseManager {
       };
     }
 
-    const condition = this.capabilities.getShipCondition();
-
-    // Calculate repair amount (up to maxHullPercent of hull damage)
-    const maxRepairPercent = availability.maxHullPercent;
-    const actualRepairPercent = Math.min(hullDamagePercent, maxRepairPercent);
-
-    // Apply repair to ship hull
-    const currentHull = condition.hull;
-    const newHull = Math.min(
-      SHIP_CONFIG.CONDITION_BOUNDS.MAX,
-      currentHull + actualRepairPercent
-    );
+    const newHull = currentHull + actualRepairPercent;
 
     // Update ship condition
     this.capabilities.updateShipCondition(
