@@ -454,18 +454,3 @@ migration for job rewards. Optionally, drop board jobs with unknown reward
 names in `addStateDefaults` instead of rejecting the save.
 
 Found during the agentic code review of `ovid/backlog`, 2026-12-15.
-
-## Cole favor cost: debt change made no visible difference (unverified)
-
-While checking the mock policy, a scratch test rendered CombatPanel and
-MechanicalFailurePanel with a real game, set Cole's standing to the minimum,
-then called `updateDebt(5000)`. The Cole cost text did not change. Not
-investigated: it may be correct (debt may not affect the preview at minimum
-standing) or the preview may ignore debt. Check `previewFavorFailure`
-against what failing the job actually does with debt outstanding.
-
-InspectionPanel also has no real-game test of the Cole cost refresh; the
-scratch test's props didn't show Cole text. Copy the setup from
-`tests/unit/inspection-cooperate-preview.test.jsx`.
-
-Found during /rethink on the mock policy (2026-12-15).
