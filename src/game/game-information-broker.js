@@ -157,7 +157,7 @@ export class InformationBroker {
    * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
    * @param {number} purchaseCount - Number of rumors already purchased (for seed variation)
    * @param {string} gameSeed - state.meta.seed
-   * @returns {string} Rumor text
+   * @returns {import('@game/state/game-state').Rumor}
    */
   static generateRumor(gameState, starData, purchaseCount, gameSeed) {
     const currentDay = gameState.player.daysElapsed;
@@ -175,9 +175,10 @@ export class InformationBroker {
       visitedCount >= ENDGAME_CONFIG.BARNARDS_ENGINEER_RUMOR_SYSTEMS &&
       rng.next() < ENDGAME_CONFIG.INFO_BROKER_TANAKA_CHANCE
     ) {
-      return t('game.broker.rumor.tanaka', {
-        system: starName(ENDGAME_CONFIG.TANAKA_SYSTEM),
-      });
+      return {
+        key: 'game.broker.rumor.tanaka',
+        systemId: ENDGAME_CONFIG.TANAKA_SYSTEM,
+      };
     }
 
     // If there are active events the player can reach, 50% chance to hint
@@ -197,10 +198,11 @@ export class InformationBroker {
       if (system) {
         // The message picks the description by event type, with a generic
         // one for any other type
-        return t('game.broker.rumor.event', {
-          system: starName(system.id),
+        return {
+          key: 'game.broker.rumor.event',
+          systemId: system.id,
           event: marketDisruption.type,
-        });
+        };
       }
     }
 
@@ -229,14 +231,15 @@ export class InformationBroker {
 
     if (bestSystem) {
       // The message names the good itself: French needs its article
-      return t('game.broker.rumor.price', {
+      return {
+        key: 'game.broker.rumor.price',
         good: rumorCommodity,
-        system: starName(bestSystem.id),
-      });
+        systemId: bestSystem.id,
+      };
     }
 
     // Fallback generic rumor
-    return t('game.broker.rumor.generic');
+    return { key: 'game.broker.rumor.generic' };
   }
 
   /**
@@ -331,4 +334,16 @@ export class InformationBroker {
         return result;
       });
   }
+}
+
+/**
+ * A rumor's words in the active language
+ * @param {import('@game/state/game-state').Rumor} rumor
+ */
+export function rumorText({ key, systemId, good, event }) {
+  return t(key, {
+    good,
+    event,
+    ...(systemId !== undefined && { system: starName(systemId) }),
+  });
 }

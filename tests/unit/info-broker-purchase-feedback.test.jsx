@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
+import { setLocale } from '@i18n/index.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -118,6 +119,18 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
 
     // Verify the actual rumor text appears (look for specific rumor content)
     expect(screen.getByText(/Word on the street/)).toBeInTheDocument();
+  });
+
+  // The rumor stays on the panel, so it follows a language switch
+  it('retells a bought rumor in the new language', () => {
+    render(<InfoBrokerPanel onClose={mockOnClose} />, {
+      wrapper: createWrapper(game),
+    });
+    fireEvent.click(screen.getByText(/Buy Rumor/));
+
+    act(() => setLocale('fr'));
+
+    expect(screen.getByText(/Le bruit court/)).toBeInTheDocument();
   });
 
   it('should show error message when purchase fails', () => {

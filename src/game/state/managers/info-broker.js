@@ -146,7 +146,7 @@ export class InfoBrokerManager extends BaseManager {
   /**
    * Charges for a rumor and returns it as `rumor`.
    *
-   * @returns {{success: false, reason: string|null} | {success: true, reason: null, rumor: string}}
+   * @returns {{success: false, reason: string|null} | {success: true, reason: null, rumor: import('@game/state/game-state').Rumor}}
    */
   purchaseRumor() {
     const validation = this.validateRumorPurchase();
@@ -162,7 +162,7 @@ export class InfoBrokerManager extends BaseManager {
   /**
    * Generate a market rumor
    *
-   * @returns {string} Rumor text
+   * @returns {import('@game/state/game-state').Rumor}
    */
   generateRumor() {
     const state = this.capabilities.getState();

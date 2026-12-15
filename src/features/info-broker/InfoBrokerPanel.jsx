@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { rumorText } from '@game/game-information-broker.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils';
@@ -61,7 +62,9 @@ export function InfoBrokerPanel({ onClose }) {
   const [activeTab, setActiveTab] = useState('purchase');
   const purchaseTabRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const marketDataTabRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
-  const [rumor, setRumor] = useState('');
+  const [rumor, setRumor] = useState(
+    /** @type {import('@game/state/game-state').Rumor | null} */ (null)
+  );
   const [validationMessage, setValidationMessage] = useState(
     /** @type {string|null} */ ('')
   );
@@ -331,7 +334,7 @@ export function InfoBrokerPanel({ onClose }) {
             </div>
             {rumor && (
               <div id="rumor-text" className={styles.rumorText}>
-                {rumor}
+                {rumorText(rumor)}
               </div>
             )}
           </div>

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rumorText } from '@game/game-information-broker.js';
 import { starName } from '@game/utils/display-names.js';
 import {
   render,
@@ -96,7 +97,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
         expect(purchaseRumor).toHaveBeenCalledTimes(1);
         expect(game.state.player.credits).toBe(10000 - game.getRumorCost());
         expect(
-          screen.getByText(purchaseRumor.mock.results[0].value.rumor)
+          screen.getByText(rumorText(purchaseRumor.mock.results[0].value.rumor))
         ).toBeInTheDocument();
 
         return true;

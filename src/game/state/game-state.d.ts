@@ -499,6 +499,17 @@ export interface EventContext {
   coleFavorOfferable?: boolean;
 }
 
+/**
+ * A market rumor as a message key and the ids it names, so it reads in
+ * whichever language is active when shown
+ */
+export interface Rumor {
+  key: import('@i18n/index.js').MessageKey;
+  systemId?: number;
+  good?: string;
+  event?: string;
+}
+
 /** A connected system the information broker can sell prices for */
 export interface IntelligenceListing {
   systemId: number;

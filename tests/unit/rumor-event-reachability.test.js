@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
 import { isWormholeConnected } from '../../src/game/utils/wormhole-graph.js';
-import { InformationBroker } from '../../src/game/game-information-broker.js';
+import {
+  InformationBroker,
+  rumorText,
+} from '../../src/game/game-information-broker.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 
@@ -31,7 +34,9 @@ describe('rumors only name wormhole-connected systems', () => {
 
   it('the best-price rumor never names an unconnected system', () => {
     for (let day = 0; day < 200; day++) {
-      const rumor = InformationBroker.generateRumor(rumorState(day), STAR_DATA);
+      const rumor = rumorText(
+        InformationBroker.generateRumor(rumorState(day), STAR_DATA)
+      );
       for (const s of unconnected) {
         expect(rumor).not.toContain(` ${starName(s.id)} `);
       }
@@ -43,9 +48,8 @@ describe('rumors only name wormhole-connected systems', () => {
       { id: 'festival_8_0', type: 'festival', systemId: 8 }, // Sirius B
     ];
     for (let day = 0; day < 200; day++) {
-      const rumor = InformationBroker.generateRumor(
-        rumorState(day, onCompanion),
-        STAR_DATA
+      const rumor = rumorText(
+        InformationBroker.generateRumor(rumorState(day, onCompanion), STAR_DATA)
       );
       expect(rumor).not.toContain('Sirius B');
     }
@@ -107,9 +111,8 @@ describe('paid rumors never name the system the player is in', () => {
   it('the event hint skips an event where the player is docked', () => {
     const atSol = [{ id: 'festival_0_0', type: 'festival', systemId: 0 }];
     for (let day = 0; day < 200; day++) {
-      const rumor = InformationBroker.generateRumor(
-        stateAt(0, day, atSol),
-        STAR_DATA
+      const rumor = rumorText(
+        InformationBroker.generateRumor(stateAt(0, day, atSol), STAR_DATA)
       );
       expect(rumor).not.toContain('Sol is experiencing');
     }
@@ -119,15 +122,13 @@ describe('paid rumors never name the system the player is in', () => {
     const named = /prices are pretty good at (.+) right now/;
     let checked = 0;
     for (let day = 0; day < 200; day++) {
-      const elsewhere = InformationBroker.generateRumor(
-        stateAt(0, day),
-        STAR_DATA
+      const elsewhere = rumorText(
+        InformationBroker.generateRumor(stateAt(0, day), STAR_DATA)
       ).match(named);
       if (!elsewhere) continue;
       const best = STAR_DATA.find((s) => starName(s.id) === elsewhere[1]);
-      const rumor = InformationBroker.generateRumor(
-        stateAt(best.id, day),
-        STAR_DATA
+      const rumor = rumorText(
+        InformationBroker.generateRumor(stateAt(best.id, day), STAR_DATA)
       );
       expect(rumor).not.toContain(` ${starName(best.id)} right now`);
       checked++;
