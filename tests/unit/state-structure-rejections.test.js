@@ -206,6 +206,27 @@ describe('restoreState says which structure check failed', () => {
       'Save data failed structure validation: current system 999 is not in the star map'
     );
   });
+
+  // The Cargo Manifest names the origin, and throws on a star it lacks
+  it.each([
+    ['cargo', 'buySystem'],
+    ['hiddenCargo', 'buySystem'],
+    ['cargo', 'purchaseSystem'],
+  ])('names a %s origin (%s) missing from the star map', (hold, field) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    const stack = { ...state.ship.cargo[0] };
+    delete stack.buySystem;
+    stack[field] = 999;
+    state.ship.cargo = [];
+    state.ship.hiddenCargo = [];
+    state.ship[hold] = [stack];
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: cargo origin 999 is not in the star map'
+    );
+  });
 });
 
 describe('a saved job names only real factions and NPCs in its rewards', () => {

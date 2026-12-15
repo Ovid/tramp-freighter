@@ -470,6 +470,19 @@ export function checkSave(state, starData) {
       reason: `${structureFailure}: current system ${systemId} is not in the star map`,
     };
   }
+  // The Cargo Manifest names each stack's origin. Holds aren't normalized
+  // yet, so an old save may still hold the origin as purchaseSystem.
+  for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
+    for (const stack of /** @type {RawCargoStack[]} */ (hold ?? [])) {
+      const origin = stack.buySystem ?? stack.purchaseSystem;
+      if (origin !== undefined && !starData.some((s) => s.id === origin)) {
+        return {
+          valid: false,
+          reason: `${structureFailure}: cargo origin ${origin} is not in the star map`,
+        };
+      }
+    }
+  }
   return { valid: true, state };
 }
 
