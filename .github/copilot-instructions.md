@@ -84,8 +84,6 @@ src/
 │   ├── useStarData.js
 │   ├── useDialogue.js
 │   ├── useDangerZone.js
-│   ├── useEncounterProbabilities.js
-│   ├── useJumpEncounters.js
 │   └── useJumpValidation.js
 └── game/                 # Game logic (separate from UI)
     ├── constants.js      # ALL game configuration values
@@ -154,27 +152,25 @@ notes/                    # Specifications and documentation
 All components should follow this pattern:
 
 ```javascript
-import { useGameState } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent.js';
-import { useGameAction } from '@hooks/useGameAction.js';
+import { useInGameEvent } from '@hooks/useGameEvent';
+import { useTradeActions } from '@hooks/useTradeActions';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 /**
  * Example panel component using Bridge Pattern.
- * 
+ *
  * @param {Object} props
- * @param {Function} props.onClose - Close callback
+ * @param {() => void} props.onClose - Close callback
  */
 function TradePanel({ onClose }) {
-  // Access GameCoordinator via context (rarely needed directly)
-  const gameStateManager = useGameState();
-  
-  // Subscribe to state changes via events
-  const cargo = useGameEvent('cargoChanged');
-  const credits = useGameEvent('creditsChanged');
-  const currentSystem = useGameEvent('locationChanged');
-  
+  // Subscribe to state changes via events; a panel renders only in a game,
+  // so useInGameEvent never returns null
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+
   // Get action methods
-  const { buyGood, sellGood } = useGameAction();
+  const { buyGood, sellGood } = useTradeActions();
   
   // Component logic - NO manual DOM manipulation
   // All rendering is declarative with JSX
@@ -550,8 +546,7 @@ Example:
 ```javascript
 import { useState, useEffect } from 'react';
 import * as THREE from 'three';
-import { useGameState } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent.js';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import Button from '@components/Button.jsx';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { COMMODITY_TYPES } from '@game/constants.js';
