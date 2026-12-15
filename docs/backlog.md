@@ -436,3 +436,21 @@ notice for cargo-loss failures, or keep both if the reminder is wanted.
 Found while validating the cargo-loss notice fix on `ovid/backlog`,
 2026-12-14.
 
+
+## Renaming or removing a faction or NPC stops old saves loading
+
+`isValidMissions` (`src/game/state/state-validators.js`) rejects a save if
+any active or board job has a reward naming a faction not in
+`FACTION_CONFIG.FACTIONS` or an NPC id not in `ALL_NPCS`
+(`hasKnownRewardNames`). The check is deliberate: completing such a job
+throws, leaving it stuck active. Normal play can't trigger it. But if a
+faction or NPC is renamed or removed, every save holding a job that names it
+fails to load with "Save data failed structure validation", with no way to
+continue the game. Board jobs are the harsher case: the board regenerates
+daily, so they could be dropped on load instead.
+
+Possible fix: whoever renames or removes a faction or NPC writes a save
+migration for job rewards. Optionally, drop board jobs with unknown reward
+names in `addStateDefaults` instead of rejecting the save.
+
+Found during the agentic code review of `ovid/backlog`, 2026-12-15.
