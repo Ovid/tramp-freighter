@@ -16,8 +16,11 @@ export function callText(text, index) {
   return text.slice(index);
 }
 
+// The spread must open the object the factory returns: `=> ({ ...` or, in a
+// block body, `return { ...`. ponytail: any `return {` passes, so a nested
+// function that returns the spread would too; parse the factory if that bites
 export const spreadsOriginal = (call) =>
-  /^vi\.(?:mock|doMock)\(\s*(['"])[^'"]+\1\s*,\s*async\s*\(\s*(\w+)\s*\)\s*=>[\s\S]*\.\.\.\(\s*await\s+\2\s*\(\s*\)\s*\)/.test(
+  /^vi\.(?:mock|doMock)\(\s*(['"])[^'"]+\1\s*,\s*async\s*\(\s*(\w+)\s*\)\s*=>\s*(?:\(\s*\{|\{[\s\S]*\breturn\s*\{)\s*\.\.\.\(\s*await\s+\2\s*\(\s*\)\s*\)/.test(
     call
   );
 
@@ -100,7 +103,7 @@ export function mockProblems(text, file) {
     if (resolved.kind === 'missing')
       problems.push(`${at}: '${target}' resolves to no file`);
     else if (resolved.kind === 'internal' && resolved.path === SCENE) {
-      if (!spreadsOriginal(callText(text, index)))
+      if (!spreadsOriginal(callText(withoutComments(text), index)))
         problems.push(`${at}: scene mock must spread importOriginal()`);
     } else if (resolved.kind === 'internal') internal.add(resolved.path);
   }
@@ -226,9 +229,38 @@ describe('spreadsOriginal', () => {
 }));`;
     expect(spreadsOriginal(callText(text, 0))).toBe(false);
   });
+
+  it('accepts a block body that returns the spread', () => {
+    const text = `vi.mock(${scene}, async (importOriginal) => {
+  const initScene = vi.fn();
+  return {
+    ...(await importOriginal()),
+    initScene,
+  };
+});`;
+    expect(spreadsOriginal(callText(text, 0))).toBe(true);
+  });
+
+  it('rejects a spread the factory does not return', () => {
+    const text = `vi.mock(${scene}, async (importOriginal) => {
+  const unused = { ...(await importOriginal()) };
+  return { initScene: vi.fn() };
+});`;
+    expect(spreadsOriginal(callText(text, 0))).toBe(false);
+  });
 });
 
 describe('mockProblems', () => {
+  it('rejects a scene mock whose spread is commented out', () => {
+    const text = `vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
+  // ...(await importOriginal()),
+  initScene: vi.fn(),
+}));`;
+    expect(mockProblems(text, FROM).problems).toEqual([
+      `${FROM}:1: scene mock must spread importOriginal()`,
+    ]);
+  });
+
   it('lists internal targets and reports what the lock cannot accept', () => {
     const text = [
       "vi.mock('../../src/hooks/useGameEvent.js', () => ({}));",
