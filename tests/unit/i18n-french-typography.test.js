@@ -16,7 +16,8 @@ const LITERAL = 0;
 // Written as escapes: the characters themselves are invisible
 const NNBSP = ' ';
 const NBSP = ' ';
-// Stands for a placeholder, so a value never counts as missing a space
+// Stands for a placeholder: not a space, so a value right before ; ! ? :
+// still needs the message to write one
 const SLOT = '';
 
 /** The literal text of a parsed message, each placeholder as SLOT */
@@ -39,10 +40,10 @@ const RULES = [
   [/"/u, 'a straight double quote (use « »)'],
   [/[“”]/u, 'English quote marks (use « »)'],
   [
-    new RegExp(`[^${NNBSP}${SLOT}][;!?]`, 'u'),
+    new RegExp(`[^${NNBSP}][;!?]`, 'u'),
     'no narrow no-break space before ; ! or ?',
   ],
-  [new RegExp(`[^${NBSP}${SLOT}]:`, 'u'), 'no no-break space before :'],
+  [new RegExp(`[^${NBSP}]:`, 'u'), 'no no-break space before :'],
   [new RegExp(`«[^${NBSP}]`, 'u'), 'no no-break space after «'],
   [new RegExp(`[^${NBSP}]»`, 'u'), 'no no-break space before »'],
 ];
@@ -70,8 +71,13 @@ describe('French typography', () => {
     expect(typographyProblems('« oui »')).toHaveLength(2);
     expect(typographyProblems(`«${NBSP}oui${NBSP}»`)).toEqual([]);
     expect(typographyProblems('{d, number, ::.0} al')).toEqual([]);
-    // A placeholder before the punctuation leaves the space to the value
-    expect(typographyProblems('{count}?')).toEqual([]);
+    // A value never brings its own space, so the message writes it
+    expect(typographyProblems('{count}?')).toEqual([
+      'no narrow no-break space before ; ! or ?',
+    ]);
+    expect(typographyProblems('{system}:')).toEqual([
+      'no no-break space before :',
+    ]);
   });
 
   it('holds in every French message', () => {
