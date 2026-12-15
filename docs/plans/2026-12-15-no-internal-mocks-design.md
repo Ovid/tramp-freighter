@@ -22,7 +22,9 @@ the Cole cost when his standing changes. They stay stale when the
 
 1. **Ban `vi.mock` / `vi.doMock` of any module under `src/`**, with one
    exception: `@game/engine/scene`. Files that mock `src/` today go on a
-   legacy list that may only shrink.
+   legacy list that may only shrink. The list never allows
+   `src/hooks/useGameEvent.js`: that mock hides subscription wiring, the bug
+   this design exists for, so all 26 files that mock it are converted now.
 2. **The scene mock must start from the real module**: its factory spreads
    `importOriginal()` and overrides what it needs. If the real module renames
    or drops an export, the mock follows, and a test that calls the old name
@@ -58,7 +60,9 @@ literals). Resolve `<path>`:
 
 A target that resolves under `src/` is internal. Package names are skipped.
 A target that resolves to no file is reported too, so a typo can't hide a
-mock.
+mock. A call whose first argument is not a quoted string literal (a variable,
+a template literal, `vi.mock(import(...))`) is reported as well, with a message
+to use a string literal so the lock can check it.
 
 **Legacy list.** `LEGACY` maps test file → the internal targets it may mock,
 as resolved `src/` paths. The check is:
@@ -73,6 +77,18 @@ expect({ unclassified, stale }).toEqual({ unclassified: [], stale: [] });
   no longer exists. This makes converting a file remove its entry, so the list
   only shrinks.
 
+**Ratchet.** Adding a `LEGACY` entry would turn an unclassified failure green,
+so `LEGACY_TARGET_COUNT` pins the total number of allowed targets beside the
+map. The test fails if the real total differs from it, in either direction: a
+converted file forces the number down, and a new entry needs a second,
+visible edit. Its comment and the unclassified failure message both say:
+never raise it; convert the test instead.
+
+**What the lock does not stop.** A legacy file can still gain tests that sit
+behind its existing mocks. The convention: adding a test to a legacy file
+converts that file in the same change. Review enforces it, not the lock; the
+`useGameEvent` sweep (Work 5) removes the mock where this matters most.
+
 **Scene form.** Every mock of the scene module must have a factory whose
 parameter is used as `...(await <param>())`. Regex over the text from the
 `vi.mock(` call to its matching close paren. A scene mock without a factory is
@@ -81,13 +97,15 @@ rejected too.
 **Failure message.** Names the file and target, and says what to do: render
 with `createRealGame()` + `createWrapper()` from `tests/test-utils.js` and
 `tests/react-test-utils.jsx`; to force one answer, `vi.spyOn` the real game.
+It says not to add to `LEGACY` and not to raise `LEGACY_TARGET_COUNT`.
 
 ## Work
 
 1. Scanner and its unit tests (TDD: one case at a time: relative path, alias,
-   extension, package skipped, unresolvable reported, scene form).
-2. Generate `LEGACY` from the current tree (about 56 files) and land the lock
-   green.
+   extension, package skipped, unresolvable reported, non-literal reported,
+   scene form, count ratchet).
+2. Generate `LEGACY` from the current tree (70 files with a non-scene internal
+   mock) and land the lock green.
 3. Convert the 23 scene mocks to the spread form. The 16 that fake `zoomIn` and
    the others keep those overrides. Only `initScene` must be faked; anything
    else they override is their choice.
@@ -96,12 +114,18 @@ with `createRealGame()` + `createWrapper()` from `tests/test-utils.js` and
    MechanicalFailurePanel that change Cole's standing and assert that the cost
    text updates. These close the 440172a8 Risk note. InspectionPanel is in the
    backlog (it needs the setup from `inspection-cooperate-preview.test.jsx`).
-5. Docs: one line in CLAUDE.md under Testing ("Don't `vi.mock` our own
+5. Convert the other 25 files that mock `hooks/useGameEvent` (with or
+   without `.js`) to a real game, including `combat-panel.test.jsx`. Each
+   conversion removes that target from the file's `LEGACY` entry and lowers
+   `LEGACY_TARGET_COUNT`. Other targets in those files (`GameContext`,
+   `useGameAction`, child components) may stay on `LEGACY`.
+6. Docs: one line in CLAUDE.md under Testing ("Don't `vi.mock` our own
    modules; `no-internal-mocks.test.js` enforces it; use a real game"), and a
    short "Mocks" subsection in DEVELOPMENT.md's Testing section saying what is
-   allowed and why.
+   allowed and why, and the legacy-file convention above.
 
-The other legacy files get converted when someone next touches them; no sweep.
+Beyond `useGameEvent`, the other legacy files get converted when someone next
+adds a test to them; no sweep.
 
 ## Not doing
 
