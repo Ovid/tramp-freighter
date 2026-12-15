@@ -1166,3 +1166,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When citing an existing test as "the pattern", open it and confirm it has the feature you're borrowing (e.g. stale-entry checks).
 - Before proposing a sync/shape lock on mocks, check what already fails loudly (missing export, spyOn on a missing method), and lock only the gap left.
 - Explain option labels in plain words the first time they're offered ("swap out a whole file" vs "override one method on the real game"), not by API name.
+
+## 2026-12-15: i18n library (A own `t()` on intl-messageformat, B i18next + react-i18next + i18next-icu, C hand-rolled; Lingui dismissed)
+
+**Verdict:** Wrong reason, with Lucky alongside. A still holds, but two reasons for rejecting the others were false. "i18next typed keys are poor from JSDoc" is false: the repo already has `.d.ts` files, and one `CustomTypeOptions` declaration makes `t('typo.key')` fail tsc in a `.js` file. "Lingui requires a macro plugin and extraction CLI" is false: `i18n._('id', params)` with explicit IDs works without either, though production then needs `setMessagesCompiler`. The premises that held (intl-messageformat standalone and maintained, full ICU, JSDoc-typed catalog keys, i18next native format not ICU, ICU strings portable to i18next-icu, ~10 KB gz vs ~30 KB for B) were unchecked when stated. New fact the options missed: `vitest.config.js` runs game tests in the node environment, so an i18n module touching `document` must guard it.
+
+**Guidance for future sessions:**
+
+- Before rejecting a library for its TypeScript story, remember this repo has `.d.ts` files; check whether one declaration file solves it.
+- Distinguish a library's default workflow from its requirements; test the minimal path in scratch before calling something "required".
+- Before designing a module used by both game and UI code, check `vitest.config.js` for which test environment each runs in.
+- Give bundle sizes from a measured build, not from vendor blogs.
