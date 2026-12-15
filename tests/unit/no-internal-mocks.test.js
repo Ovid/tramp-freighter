@@ -114,6 +114,22 @@ export function mockProblems(text, file) {
   return { internal: [...internal], problems };
 }
 
+// The fixtures from this file's first top-level describe up to SELF are mock
+// calls on purpose. Blanking only them keeps line numbers and still scans the
+// imports and helpers above them, where a hoisted vi.mock would usually sit.
+// A missing marker throws, so a rename cannot silently blank the whole file
+function blankFixtures(text) {
+  const start = text.indexOf('\ndescribe(');
+  const end = text.indexOf('\nconst SELF');
+  if (start < 0 || end < start)
+    throw new Error('no-internal-mocks: fixture marker not found');
+  return (
+    text.slice(0, start) +
+    text.slice(start, end).replace(/[^\n]/g, ' ') +
+    text.slice(end)
+  );
+}
+
 describe('mockCalls', () => {
   it('returns the path of a vi.mock and a vi.doMock', () => {
     const text = [
@@ -334,6 +350,27 @@ describe('mockProblems', () => {
   });
 });
 
+describe('blankFixtures', () => {
+  it('blanks only from the first describe to SELF', () => {
+    const text = [
+      "vi.mock('../../src/game/constants.js');",
+      'describe(',
+      "vi.mock('fixture');",
+      'const SELF',
+    ].join('\n');
+    const lines = blankFixtures(text).split('\n');
+    expect(lines).toHaveLength(4);
+    expect(mockCalls(blankFixtures(text)).map((c) => c.target)).toEqual([
+      '../../src/game/constants.js',
+    ]);
+  });
+
+  it('throws when a marker is missing', () => {
+    expect(() => blankFixtures('\nconst SELF')).toThrow(/marker/);
+    expect(() => blankFixtures('\ndescribe(')).toThrow(/marker/);
+  });
+});
+
 const SELF = 'tests/unit/no-internal-mocks.test.js';
 
 const testFiles = () =>
@@ -343,13 +380,9 @@ const testFiles = () =>
     )
     .filter((f) => /\.jsx?$/.test(f));
 
-// This file's fixtures above SELF are mock calls on purpose. Blanking them
-// keeps line numbers and still scans the code below for a real mock
 const scanText = (f) => {
   const text = readFileSync(f, 'utf8');
-  if (f !== SELF) return text;
-  const start = text.indexOf('const SELF');
-  return text.slice(0, start).replace(/[^\n]/g, ' ') + text.slice(start);
+  return f === SELF ? blankFixtures(text) : text;
 };
 
 const scanned = () =>
@@ -599,7 +632,7 @@ describe('no internal mocks', () => {
     expect(vitestConfig.test?.include).toEqual(['tests/**/*.test.{js,jsx}']);
   });
 
-  it('scans its own file below the fixtures', () => {
+  it('scans its own file outside the fixtures', () => {
     expect(found[SELF]).toEqual({ internal: [], problems: [] });
   });
 
