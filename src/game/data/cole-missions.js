@@ -1,4 +1,6 @@
 import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+import { missionText } from '@game/mission-text.js';
+import { starName } from '@game/utils/display-names.js';
 
 export const COLE_FAVOR_MISSIONS = [
   {
@@ -7,8 +9,6 @@ export const COLE_FAVOR_MISSIONS = [
       '"A small package. It goes where I say, it arrives sealed, and you never wonder what\'s in it."',
     type: 'delivery',
     source: 'cole',
-    title: 'Sealed Package',
-    description: 'Cole needs a sealed package delivered. No questions asked.',
     requirements: {
       deadline: 21,
       cargoSpace: 1,
@@ -26,8 +26,6 @@ export const COLE_FAVOR_MISSIONS = [
     offer: '"A friend of mine needs a ride. He likes quiet, and so do I."',
     type: 'passenger',
     source: 'cole',
-    title: 'Discreet Passenger',
-    description: "One of Cole's associates needs quiet transport.",
     requirements: {
       deadline: 14,
       cargoSpace: 5,
@@ -36,13 +34,11 @@ export const COLE_FAVOR_MISSIONS = [
     abandonable: false,
     coleRepReward: 10,
     passenger: {
-      name: 'Mr. Lisle',
       type: 'business',
       satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
       satisfactionWeights: {
         ...PASSENGER_CONFIG.TYPES.business.satisfactionWeights,
       },
-      dialogue: "Mr. Cole said you'd be discreet.",
     },
   },
   {
@@ -51,8 +47,6 @@ export const COLE_FAVOR_MISSIONS = [
       '"Nothing to carry. Just dock where I tell you. They\'ll know who sent you."',
     type: 'delivery',
     source: 'cole',
-    title: 'Show of Presence',
-    description: 'Dock at the specified station. Your arrival is the message.',
     requirements: {
       deadline: 21,
       cargoSpace: 0,
@@ -98,9 +92,8 @@ export function buildColeFavorOffer({ mission, mandatory }) {
   return {
     text: [
       template.offer,
-      // A mission's description is optional; a favor's is copied from here
-      template.description,
-      `Destination: ${destination.name}. ${mission.requirements.deadline} days.`,
+      missionText(mission).description,
+      `Destination: ${starName(destination.systemId)}. ${mission.requirements.deadline} days.`,
       ...(mandatory ? ['"This isn\'t a request."'] : []),
     ],
     art: `scene/${mission.templateId}`,

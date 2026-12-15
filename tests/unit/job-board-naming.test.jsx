@@ -30,8 +30,9 @@ describe('Jobs, not missions, in player-facing text', () => {
     const game = createRealGame();
     game.state.missions.pendingFailureNotices.push({
       id: 'late_001',
-      title: 'Cargo Run: parts to Sirius A',
-      destination: 'Sirius A',
+      type: 'delivery',
+      missionCargo: { good: 'registered_freight', quantity: 5 },
+      requirements: { destination: 7 },
     });
     render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
       wrapper: createWrapper(game),

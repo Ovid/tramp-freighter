@@ -18,7 +18,7 @@ function gameWithColeJobInHold() {
   game.state.missions.active = [
     {
       id: 'cole_courier_0',
-      title: 'Cole Delivery',
+      templateId: 'cole_courier',
       source: 'cole',
       type: 'delivery',
       requirements: { destination: 1, deadline: 21 },
@@ -49,7 +49,7 @@ describe('Cole cost refresh', () => {
 
     dropColeToMinimum(game);
 
-    expect(jobs()).toBe('Cole Delivery');
+    expect(jobs()).toBe('Sealed Package');
   });
 
   it('the combat panel drops the Cole cost when his standing bottoms out', () => {
@@ -59,7 +59,7 @@ describe('Cole cost refresh', () => {
     });
     // The Return Fire failure line names the jobs a boarding fails
     const line = () =>
-      screen.getByText(/jobs failed: Cole Delivery/).textContent;
+      screen.getByText(/jobs failed: Sealed Package/).textContent;
     expect(line()).toMatch(/Cole reputation/);
 
     dropColeToMinimum(game);
@@ -82,7 +82,7 @@ describe('Cole cost refresh', () => {
       />,
       { wrapper: createWrapper(game) }
     );
-    const line = () => screen.getAllByText(/Cole Delivery/)[0].textContent;
+    const line = () => screen.getAllByText(/Sealed Package/)[0].textContent;
     expect(line()).not.toMatch(/heat/);
 
     act(() => game.updateDebt(5000));

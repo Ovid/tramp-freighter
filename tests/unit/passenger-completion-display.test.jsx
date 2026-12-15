@@ -13,22 +13,21 @@ const completable = (mission) =>
 const passengerMission = {
   id: 'passenger_001',
   type: 'passenger',
-  title: 'Passenger: Dr. Chen',
   requirements: { destination: 4, deadline: 10, cargoSpace: 2 },
   rewards: { credits: 800 },
   passenger: {
     name: 'Dr. Chen',
     type: 'scientist',
     satisfaction: 75,
-    dialogue: 'Fascinating ship you have.',
+    line: 0,
   },
 };
 
 const cargoMission = {
   id: 'cargo_001',
   type: 'delivery',
-  title: 'Cargo Run: grain to Sol',
-  requirements: { cargo: 'grain', quantity: 15, destination: 0, deadline: 7 },
+  missionCargo: { good: 'registered_freight', quantity: 15 },
+  requirements: { destination: 0, deadline: 7 },
   rewards: { credits: 200 },
 };
 

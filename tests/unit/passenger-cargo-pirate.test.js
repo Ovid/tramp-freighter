@@ -5,6 +5,8 @@ import {
 } from '../../src/game/constants.js';
 import { SeededRandom } from '../../src/game/utils/seeded-random.js';
 import { generatePassengerMission } from '../../src/game/mission-generator.js';
+import { missionText } from '@game/mission-text.js';
+import { starName } from '@game/utils/display-names.js';
 import { pluralizeUnit } from '../../src/game/utils/string-utils.js';
 import {
   createTestGame,
@@ -373,8 +375,8 @@ describe('applyEncounterOutcome - kidnap', () => {
 });
 
 describe('Passenger Display Bugs', () => {
-  describe('Bug 3: passenger mission stores destination name for display', () => {
-    it('should include destination name in generated passenger mission', () => {
+  describe('Bug 3: passenger mission shows its destination name', () => {
+    it('should name the destination in a generated passenger mission', () => {
       const mission = generatePassengerMission(
         0,
         TEST_STAR_DATA,
@@ -383,10 +385,9 @@ describe('Passenger Display Bugs', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.destination).toEqual(
-        expect.objectContaining({ name: expect.any(String) })
+      expect(missionText(mission).title).toContain(
+        `to ${starName(mission.destination.systemId)}`
       );
-      expect(mission.destination.name.length).toBeGreaterThan(0);
     });
   });
 

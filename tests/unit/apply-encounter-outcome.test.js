@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { missionText } from '@game/mission-text.js';
 import { createRealGame } from '../test-utils.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display.js';
 
@@ -266,8 +267,8 @@ describe('applyEncounterOutcome', () => {
         {
           id: 'cargo_run_1',
           type: 'delivery',
-          title: 'Cargo Run: Prohibited Tech to Ross 128',
           missionCargo: { good: 'prohibited_tech', quantity: 5 },
+          requirements: { destination: 15, deadline: 10 },
           penalties: { failure: {} },
         },
       ];
@@ -284,7 +285,7 @@ describe('applyEncounterOutcome', () => {
         costs: { restrictedGoodsConfiscated: true },
       });
 
-      expect(result.failedJobs.map((job) => job.title)).toEqual([
+      expect(result.failedJobs.map((job) => missionText(job).title)).toEqual([
         'Cargo Run: Prohibited Tech to Ross 128',
       ]);
     });
@@ -296,8 +297,8 @@ describe('applyEncounterOutcome', () => {
         {
           id: 'cargo_run_1',
           type: 'delivery',
-          title: 'Crates to Sol',
           missionCargo: { good: 'prohibited_tech', quantity: 5 },
+          requirements: { destination: 0, deadline: 10 },
           penalties: { failure: { faction: { traders: -2 } } },
         },
       ];
@@ -315,7 +316,12 @@ describe('applyEncounterOutcome', () => {
       });
 
       expect(result.failedJobs).toEqual([
-        { title: 'Crates to Sol', factionRep: { traders: -1 } },
+        {
+          type: 'delivery',
+          missionCargo: { good: 'prohibited_tech', quantity: 5 },
+          requirements: { destination: 0, deadline: 10 },
+          factionRep: { traders: -1 },
+        },
       ]);
     });
 

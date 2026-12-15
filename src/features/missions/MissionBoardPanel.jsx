@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { missionText, passengerLine } from '@game/mission-text.js';
 import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
@@ -88,7 +89,7 @@ export function MissionBoardPanel({ onClose }) {
     if (!result.success) {
       setFeedback(result.reason);
     } else {
-      setFeedback(`Accepted: ${mission.title}`);
+      setFeedback(`Accepted: ${missionText(mission).title}`);
     }
   };
 
@@ -118,12 +119,12 @@ export function MissionBoardPanel({ onClose }) {
           return (
             <div key={mission.id} className={styles.missionCard}>
               <h3>
-                {mission.title}
+                {missionText(mission).title}
                 {mission.priority && (
                   <span className={styles.priorityBadge}>PRIORITY</span>
                 )}
               </h3>
-              <p>{mission.description}</p>
+              <p>{missionText(mission).description}</p>
               {route && (
                 <div className={styles.missionRouteInfo}>
                   {formatRouteIndicator(route)}
@@ -144,9 +145,7 @@ export function MissionBoardPanel({ onClose }) {
                         <div>
                           {capitalizeFirst(passengerJob.passenger.type)}
                         </div>
-                        <div>
-                          &ldquo;{passengerJob.passenger.dialogue}&rdquo;
-                        </div>
+                        <div>&ldquo;{passengerLine(mission)}&rdquo;</div>
                       </div>
                     </div>
                     <div>

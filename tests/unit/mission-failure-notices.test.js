@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { missionText } from '@game/mission-text.js';
 import { createTestGame } from '../test-utils.js';
 
 describe('dismissMissionFailureNotice', () => {
@@ -10,10 +11,16 @@ describe('dismissMissionFailureNotice', () => {
     gsm.state.missions.pendingFailureNotices = [
       {
         id: 'mission_1',
-        title: 'Cargo Run: Tau Ceti',
-        destination: 'Tau Ceti',
+        type: 'delivery',
+        missionCargo: { good: 'grain', quantity: 5 },
+        requirements: { destination: 31 },
       },
-      { id: 'mission_2', title: 'Cargo Run: Procyon', destination: 'Procyon' },
+      {
+        id: 'mission_2',
+        type: 'delivery',
+        missionCargo: { good: 'ore', quantity: 5 },
+        requirements: { destination: 4 },
+      },
     ];
   });
 
@@ -55,8 +62,8 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     const mission = {
       id: 'expired_mission',
       type: 'delivery',
-      title: 'Cargo Run: Unmarked Crates to Tau Ceti',
-      destination: { systemId: 4, name: 'Tau Ceti' },
+      missionCargo: { good: 'unmarked_crates', quantity: 5 },
+      destination: { systemId: 4 },
       requirements: { destination: 4, deadline: 3 },
       rewards: { credits: 500 },
       penalties: {},
@@ -67,8 +74,10 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     const notices = gsm.state.missions.pendingFailureNotices;
     expect(notices).toHaveLength(1);
     expect(notices[0].id).toBe('expired_mission');
-    expect(notices[0].title).toBe('Cargo Run: Unmarked Crates to Tau Ceti');
-    expect(notices[0].destination).toBe('Tau Ceti');
+    expect(missionText(notices[0]).title).toBe(
+      "Cargo Run: Unmarked Crates to Barnard's Star"
+    );
+    expect(notices[0].requirements.destination).toBe(4);
   });
 
   it('records the fee the missed deadline charged', () => {
@@ -76,7 +85,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     gsm.acceptMission({
       id: 'late_fee',
       type: 'delivery',
-      title: 'Cargo Run: Tau Ceti',
+      missionCargo: { good: 'grain', quantity: 5 },
       requirements: { destination: 4, deadline: 3 },
       rewards: { credits: 500 },
       penalties: {},
@@ -86,11 +95,12 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     expect(gsm.state.missions.pendingFailureNotices[0].fee).toBe(50);
   });
 
-  it('handles missions without destination gracefully', () => {
+  // A save holds ids; the notice's text is built from them when shown
+  it('keeps no display text on the notice', () => {
     const mission = {
       id: 'no_dest_mission',
       type: 'delivery',
-      title: 'Intel Run',
+      missionCargo: { good: 'grain', quantity: 5 },
       requirements: { destination: 4, deadline: 2 },
       rewards: { credits: 200 },
       penalties: {},
@@ -100,7 +110,11 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
 
     const notices = gsm.state.missions.pendingFailureNotices;
     expect(notices).toHaveLength(1);
-    expect(notices[0].destination).toBeNull();
+    expect(notices[0]).not.toHaveProperty('title');
+    expect(notices[0]).not.toHaveProperty('destination');
+    expect(missionText(notices[0]).title).toBe(
+      "Cargo Run: Grain to Barnard's Star"
+    );
   });
 
   // The notice is where the player learns which board is now closed
@@ -108,7 +122,7 @@ describe('checkMissionDeadlines: pendingFailureNotices', () => {
     gsm.acceptMission({
       id: 'banned_mission',
       type: 'delivery',
-      title: 'Cargo Run: Tau Ceti',
+      missionCargo: { good: 'grain', quantity: 5 },
       giverSystem: 1,
       requirements: { destination: 4, deadline: 2 },
       rewards: { credits: 200 },

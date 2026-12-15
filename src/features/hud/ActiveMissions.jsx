@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { missionText } from '@game/mission-text.js';
 import { ABANDON_PREVIEW_EVENTS } from '@game/state/managers/mission.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
+import { starName } from '@game/utils/display-names.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
 import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
@@ -91,7 +93,7 @@ export function ActiveMissions() {
       if (npc) change(`${npc.name}'s opinion of you`, amount);
     }
     change('your karma', preview.karma);
-    const question = `Abandon "${missionToAbandon.title}"?`;
+    const question = `Abandon "${missionText(missionToAbandon).title}"?`;
     if (!terms.length) return question;
     // Non-empty, checked just above
     const last = /** @type {string} */ (terms.pop());
@@ -124,12 +126,12 @@ export function ActiveMissions() {
             key={mission.id}
             className={`${styles.missionHudItem}${isUrgent ? ` ${styles.urgent}` : ''}`}
           >
-            <div className={styles.missionHudTitle}>{mission.title}</div>
-            {mission.destination?.name && (
-              <div className={styles.missionHudDestination}>
-                → {mission.destination.name}
-              </div>
-            )}
+            <div className={styles.missionHudTitle}>
+              {missionText(mission).title}
+            </div>
+            <div className={styles.missionHudDestination}>
+              → {starName(mission.requirements.destination)}
+            </div>
             {cargo.some(
               (c) => c.missionId === mission.id && isIllegalMissionCargo(c)
             ) && <div className={styles.missionHudRumor}>Rumors spreading</div>}

@@ -19,8 +19,9 @@ describe('Job Failed notice and the board ban', () => {
     const game = createRealGame();
     game.state.missions.pendingFailureNotices.push({
       id: 'late_001',
-      title: 'Cargo Run: parts to Sirius',
-      destination: 'Sirius',
+      type: 'delivery',
+      missionCargo: { good: 'registered_freight', quantity: 5 },
+      requirements: { destination: 7 },
       bannedFrom,
       fee,
     });
@@ -73,8 +74,9 @@ describe('Job Failed notice for lost cargo', () => {
     const game = createRealGame();
     game.state.missions.pendingFailureNotices.push({
       id: 'lost_001',
-      title: 'Cargo Run: parts to Sirius',
-      destination: 'Sirius',
+      type: 'delivery',
+      missionCargo: { good: 'registered_freight', quantity: 5 },
+      requirements: { destination: 7 },
       bannedFrom: 1,
       cargoLost: true,
     });

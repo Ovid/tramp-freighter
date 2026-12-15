@@ -12,6 +12,7 @@ import {
   isIllegalMissionCargo,
   isRestrictedGood,
 } from '@game/utils/danger-utils.js';
+import { starName } from '@game/utils/display-names.js';
 import {
   capitalizeFirst,
   formatCargoDisplayName,
@@ -21,7 +22,6 @@ import {
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
-import { useStarData } from '@hooks/useStarData';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -155,8 +155,6 @@ function JettisonControl({
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function CargoManifestPanel({ onClose }) {
-  const starData = useStarData();
-
   // Subscribe to game events
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
@@ -324,12 +322,7 @@ export function CargoManifestPanel({ onClose }) {
             <h3>Passengers</h3>
             <div className={styles.cargoManifestList}>
               {passengerMissions.map((mission) => {
-                const destName =
-                  mission.destination?.name ||
-                  starData.find(
-                    (s) => s.id === mission.requirements?.destination
-                  )?.name ||
-                  'Unknown';
+                const destName = starName(mission.requirements.destination);
                 return (
                   <div key={mission.id} className={styles.cargoManifestItem}>
                     <div className={styles.cargoManifestName}>

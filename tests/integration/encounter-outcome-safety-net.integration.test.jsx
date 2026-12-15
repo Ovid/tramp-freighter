@@ -127,8 +127,8 @@ describe('Encounter outcome application safety net', () => {
       {
         id: 'cargo_run_1',
         type: 'delivery',
-        title: 'Cargo Run: Prohibited Tech to Ross 128',
         missionCargo: { good: 'prohibited_tech', quantity: 5 },
+        requirements: { destination: 15, deadline: 10 },
         penalties: { failure: {} },
       },
     ];

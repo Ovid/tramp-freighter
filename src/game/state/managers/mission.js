@@ -6,6 +6,7 @@ import {
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
+import { missionTextFields } from '@game/mission-text.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import {
   assertFaction,
@@ -588,8 +589,7 @@ export class MissionManager extends BaseManager {
       // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
-        title: mission.title,
-        destination: mission.destination ? mission.destination.name : null,
+        ...missionTextFields(mission),
         bannedFrom,
         fee,
       });
@@ -752,7 +752,7 @@ export class MissionManager extends BaseManager {
           : undefined;
       const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
       failed.push({
-        title: mission.title,
+        ...missionTextFields(mission),
         factionRep: Object.fromEntries(
           before.map(({ faction, rep }) => [
             faction,
@@ -763,8 +763,7 @@ export class MissionManager extends BaseManager {
       });
       missions.pendingFailureNotices.push({
         id: mission.id,
-        title: mission.title,
-        destination: mission.destination ? mission.destination.name : null,
+        ...missionTextFields(mission),
         bannedFrom,
         cargoLost: true,
       });

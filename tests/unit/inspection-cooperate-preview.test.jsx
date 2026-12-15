@@ -19,7 +19,12 @@ describe('InspectionPanel cooperate option', () => {
       { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'job-1' },
     ];
     game.state.missions.active = [
-      { id: 'job-1', title: 'Quiet Delivery', type: 'delivery' },
+      {
+        id: 'job-1',
+        type: 'delivery',
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
+        requirements: { destination: 0 },
+      },
     ];
 
     render(
@@ -31,7 +36,9 @@ describe('InspectionPanel cooperate option', () => {
     );
 
     expect(screen.getByText(/goods confiscated/i)).toBeInTheDocument();
-    expect(screen.getByText(/Quiet Delivery/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Cargo Run: Unmarked Crates to Sol/)
+    ).toBeInTheDocument();
   });
 
   // Failing a job costs the reputation its failure penalty names
@@ -44,8 +51,9 @@ describe('InspectionPanel cooperate option', () => {
     game.state.missions.active = [
       {
         id: 'job-1',
-        title: 'Quiet Delivery',
         type: 'delivery',
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
+        requirements: { destination: 0 },
         penalties: { failure: { faction: { traders: -2 } } },
       },
     ];
@@ -59,7 +67,7 @@ describe('InspectionPanel cooperate option', () => {
     );
 
     expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
-      'Quiet Delivery (-2 Traders reputation)'
+      'Cargo Run: Unmarked Crates to Sol (-2 Traders reputation)'
     );
   });
 
@@ -73,12 +81,29 @@ describe('InspectionPanel cooperate option', () => {
       { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'job-1' },
     ];
     game.state.ship.hiddenCargo = [
-      { good: 'grain', qty: 5, buyPrice: 0, missionId: 'job-2' },
+      {
+        good: 'registered_freight',
+        qty: 5,
+        buyPrice: 0,
+        missionId: 'job-2',
+      },
     ];
     const penalties = { failure: { faction: { traders: -10 } } };
     game.state.missions.active = [
-      { id: 'job-1', title: 'Quiet Delivery', type: 'delivery', penalties },
-      { id: 'job-2', title: 'Hidden Run', type: 'delivery', penalties },
+      {
+        id: 'job-1',
+        type: 'delivery',
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
+        requirements: { destination: 0 },
+        penalties,
+      },
+      {
+        id: 'job-2',
+        type: 'delivery',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 0 },
+        penalties,
+      },
     ];
 
     render(
@@ -90,7 +115,9 @@ describe('InspectionPanel cooperate option', () => {
     );
 
     const ifFound = screen.getByText('If Hidden Cargo Found:').nextSibling;
-    expect(ifFound.textContent).toContain('jobs failed: Hidden Run');
+    expect(ifFound.textContent).toContain(
+      'jobs failed: Cargo Run: Registered Freight to Sol'
+    );
     expect(ifFound.textContent).not.toContain('Traders');
   });
 
@@ -105,7 +132,12 @@ describe('InspectionPanel cooperate option', () => {
       { good: 'unmarked_crates', qty: 2, buyPrice: 0, missionId: 'job-1' },
     ];
     game.state.missions.active = [
-      { id: 'job-1', title: 'Quiet Delivery', type: 'delivery' },
+      {
+        id: 'job-1',
+        type: 'delivery',
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
+        requirements: { destination: 0 },
+      },
     ];
 
     render(
@@ -117,9 +149,11 @@ describe('InspectionPanel cooperate option', () => {
     );
 
     const ifFound = screen.getByText('If Hidden Cargo Found:').nextSibling;
-    expect(ifFound.textContent).not.toContain('Quiet Delivery');
+    expect(ifFound.textContent).not.toContain(
+      'Cargo Run: Unmarked Crates to Sol'
+    );
     expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
-      'Quiet Delivery'
+      'Cargo Run: Unmarked Crates to Sol'
     );
   });
 

@@ -22,7 +22,6 @@ describe('MissionCompleteNotifier', () => {
       {
         id: 'delivery_001',
         type: 'delivery',
-        title: 'Cargo Run: parts to Sirius A',
         requirements: { destination: SIRIUS },
         missionCargo: { good: 'parts', quantity: 24 },
         rewards: { credits: REWARD },
@@ -33,9 +32,7 @@ describe('MissionCompleteNotifier', () => {
   it('should auto-show completion dialog when completable missions exist on dock', () => {
     render(<MissionCompleteNotifier />);
     expect(screen.getByText('Job Complete!')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Cargo Run: parts to Sirius A/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Cargo Run: Parts to Sirius/)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(String(REWARD)))).toBeInTheDocument();
   });
 

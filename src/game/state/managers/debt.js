@@ -663,18 +663,13 @@ export class DebtManager extends BaseManager {
       templateId: template.id,
       type: template.type,
       source: template.source,
-      title: template.title,
-      description: template.description,
       giverSystem: currentSystem,
       requirements: {
         destination: destStar.id,
         deadline,
         cargoSpace: template.requirements.cargoSpace,
       },
-      destination: {
-        systemId: destStar.id,
-        name: destStar.name,
-      },
+      destination: { systemId: destStar.id },
       missionCargo: template.missionCargo || null,
       // Copied so satisfaction changes on one job never touch the template
       ...(template.passenger && {

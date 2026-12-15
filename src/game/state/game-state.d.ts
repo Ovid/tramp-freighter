@@ -181,8 +181,6 @@ export interface DialogueState {
 export interface Mission {
   id: string;
   type: string;
-  title: string;
-  description?: string;
   /** Who posted a generated job: 'station_master' or 'passenger' */
   giver?: string;
   giverSystem?: number;
@@ -204,7 +202,7 @@ export interface Mission {
     quantity?: number;
     cargoSpace?: number;
   };
-  destination?: { systemId: number; name: string };
+  destination?: { systemId: number };
   rewards: {
     credits?: number;
     rep?: Record<string, number>;
@@ -221,14 +219,26 @@ export interface Mission {
   /** Favor missions set null rather than omitting it */
   missionCargo?: { good: string; quantity: number } | null;
   passenger?: {
-    name: string;
+    /** A generated passenger's name; a Cole favor's comes from its template */
+    name?: string;
     type: string;
     satisfaction: number;
     satisfactionWeights: Record<string, number>;
-    /** One line, shown on the mission board */
-    dialogue: string;
+    /** A generated passenger's line on the board: an index into its type's lines */
+    line?: number;
   };
 }
+
+/** The fields a mission's text is built from (missionText) */
+export type MissionTextFields = Pick<
+  Mission,
+  | 'type'
+  | 'source'
+  | 'templateId'
+  | 'missionCargo'
+  | 'passenger'
+  | 'requirements'
+>;
 
 /** Something on the trip that passengers mind */
 export type PassengerSatisfactionEvent =
@@ -249,17 +259,17 @@ export interface MissionState {
     to: number;
     day: number;
   }>;
-  pendingFailureNotices: Array<{
-    id: string;
-    title: string;
-    destination: string | null;
-    /** System whose board the failure banned; absent in older saves */
-    bannedFrom?: number | null;
-    /** Credits the missed deadline charged; absent in older saves */
-    fee?: number;
-    /** The job failed because its cargo was lost, not because time ran out */
-    cargoLost?: boolean;
-  }>;
+  pendingFailureNotices: Array<
+    MissionTextFields & {
+      id: string;
+      /** System whose board the failure banned; absent in older saves */
+      bannedFrom?: number | null;
+      /** Credits the missed deadline charged; absent in older saves */
+      fee?: number;
+      /** The job failed because its cargo was lost, not because time ran out */
+      cargoLost?: boolean;
+    }
+  >;
   /** System ID → day its job board opens again after a failed job */
   boardBans: Record<number, number>;
 }
@@ -619,8 +629,7 @@ export interface ColeFavorFailureCost {
  * A job an encounter failed, and the faction reputation failing it cost;
  * `cole` is set for Cole's favors
  */
-export interface FailedJob {
-  title: string;
+export interface FailedJob extends MissionTextFields {
   factionRep: Record<string, number>;
   cole?: ColeFavorFailureCost;
 }

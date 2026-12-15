@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { missionText } from '@game/mission-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
@@ -94,7 +95,7 @@ export function MissionCompleteNotifier() {
       showCloseButton={false}
     >
       <div>
-        <p>{current.title}</p>
+        <p>{missionText(current).title}</p>
         {current.type === 'passenger' && current.passenger && (
           <div
             className={`${styles.passengerDeliveryInfo} ${portraitStyles.portraitRow}`}

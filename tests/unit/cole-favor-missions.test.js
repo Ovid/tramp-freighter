@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { COLE_DEBT_CONFIG } from '@game/constants.js';
+import { passengerLine } from '@game/mission-text.js';
 import { createRealGame } from '../test-utils.js';
 
 const MAX_TRIES = 200;
@@ -26,10 +27,10 @@ describe('Cole favor missions', () => {
     expect(result.success).toBe(true);
   });
 
-  // Generated passengers carry one line, and the Mission Board quotes it whole
-  it('gives Mr. Lisle one line of dialogue, as generated passengers have', () => {
+  // Generated passengers have one line, and the Mission Board quotes it whole
+  it('gives Mr. Lisle his own line, as generated passengers have', () => {
     const mission = favorFrom(createRealGame(), 'cole_passenger');
-    expect(typeof mission.passenger.dialogue).toBe('string');
+    expect(passengerLine(mission)).toBe("Mr. Cole said you'd be discreet.");
   });
 
   it('adds heat when a mandatory Cole job fails', () => {

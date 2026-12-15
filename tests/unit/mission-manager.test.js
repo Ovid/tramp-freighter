@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { missionText } from '@game/mission-text.js';
 import { createTestGame } from '../test-utils.js';
 import {
   PASSENGER_CONFIG,
@@ -715,17 +716,19 @@ describe('MissionManager', () => {
       gsm.state.missions.active = [
         {
           id: 'm1',
-          title: 'Expired Mission',
+          type: 'delivery',
+          missionCargo: { good: 'grain', quantity: 5 },
           deadlineDay: 100,
-          destination: { name: 'Sol' },
+          requirements: { destination: 0 },
+          destination: { systemId: 0 },
         },
       ];
       gsm.state.missions.failed = [];
       gsm.missionManager.checkMissionDeadlines();
       expect(gsm.state.missions.pendingFailureNotices).toHaveLength(1);
-      expect(gsm.state.missions.pendingFailureNotices[0].title).toBe(
-        'Expired Mission'
-      );
+      expect(
+        missionText(gsm.state.missions.pendingFailureNotices[0]).title
+      ).toBe('Cargo Run: Grain to Sol');
     });
 
     it('removes mission cargo on deadline expiry', () => {

@@ -2,14 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { creditText } from '../credit-text.js';
 
-vi.mock('../../src/hooks/useStarData.js', () => ({
-  useStarData: vi.fn(() => [
-    { id: 0, name: 'Sol' },
-    { id: 1, name: 'Alpha Centauri' },
-    { id: 2, name: 'Barnards Star' },
-  ]),
-}));
-
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -397,7 +389,7 @@ describe('CargoManifestPanel', () => {
         },
         requirements: {
           cargoSpace: 3,
-          destination: 2,
+          destination: 4,
         },
       },
     ];
@@ -407,7 +399,7 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('Lady Rothschild')).toBeTruthy();
     expect(screen.getByText('Wealthy')).toBeTruthy();
     expect(screen.getByText('3 units')).toBeTruthy();
-    expect(screen.getByText('Barnards Star')).toBeTruthy();
+    expect(screen.getByText("Barnard's Star")).toBeTruthy();
     expect(screen.getByText('82%')).toBeTruthy();
   });
 

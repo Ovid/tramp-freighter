@@ -627,40 +627,31 @@ export const PASSENGER_CONFIG = {
     refugee: {
       urgency: 'high',
       cargoSpace: 1,
-      dialogue: [
-        'Please, I need to get away from here.',
-        'Thank you for helping me.',
-      ],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.8, comfort: 0.2 },
     },
     business: {
       urgency: 'medium',
       cargoSpace: 2,
-      dialogue: ['Time is money.', 'I expect professional service.'],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.6, comfort: 0.4 },
     },
     wealthy: {
       urgency: 'low',
       cargoSpace: 3,
-      dialogue: [
-        'I trust the accommodations are adequate?',
-        'Money is no object.',
-      ],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.3, comfort: 0.7 },
     },
     scientist: {
       urgency: 'medium',
       cargoSpace: 2,
-      dialogue: [
-        'Fascinating ship you have.',
-        "I'm studying stellar phenomena.",
-      ],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.5, comfort: 0.3, safety: 0.2 },
     },
     family: {
       urgency: 'low',
       cargoSpace: 3,
-      dialogue: ['Are we there yet?', 'The children are excited.'],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.4, comfort: 0.4, safety: 0.2 },
     },
   },

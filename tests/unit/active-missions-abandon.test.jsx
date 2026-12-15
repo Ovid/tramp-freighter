@@ -17,11 +17,19 @@ describe('ActiveMissions abandon button', () => {
     const game = createRealGame({ seed: 'hud-abandon' });
     const today = game.state.player.daysElapsed;
     game.state.missions.active = [
-      { id: 'm1', type: 'delivery', title: 'Normal', deadlineDay: today + 5 },
+      {
+        id: 'm1',
+        type: 'delivery',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
+        deadlineDay: today + 5,
+      },
       {
         id: 'm2',
         type: 'passenger',
-        title: 'Cole Job',
+        source: 'cole',
+        templateId: 'cole_passenger',
+        requirements: { destination: 5, cargoSpace: 5 },
         deadlineDay: today + 5,
         abandonable: false,
       },
@@ -42,7 +50,8 @@ describe('ActiveMissions abandon button', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Cargo Run: Ore to Wolf 359',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
         giverSystem: 0,
         rewards: { credits: 3200 },
         deadlineDay: today + 5,
@@ -57,7 +66,7 @@ describe('ActiveMissions abandon button', () => {
 
     expect(
       screen.getByText(
-        'Abandon "Cargo Run: Ore to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
+        'Abandon "Cargo Run: Registered Freight to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
       )
     ).toBeInTheDocument();
   });
@@ -71,7 +80,8 @@ describe('ActiveMissions abandon button', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Cargo Run: Ore to Wolf 359',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
         giverSystem: 0,
         rewards: { credits: 3200 },
         deadlineDay: today + 5,
@@ -86,7 +96,7 @@ describe('ActiveMissions abandon button', () => {
 
     expect(
       screen.getByText(
-        'Abandon "Cargo Run: Ore to Wolf 359"? You\'ll pay a ₡100 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
+        'Abandon "Cargo Run: Registered Freight to Wolf 359"? You\'ll pay a ₡100 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
       )
     ).toBeInTheDocument();
   });
@@ -101,7 +111,8 @@ describe('ActiveMissions abandon button', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Cargo Run: Ore to Wolf 359',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
         rewards: { credits: 3200 },
         deadlineDay: today + 5,
       },
@@ -115,7 +126,7 @@ describe('ActiveMissions abandon button', () => {
 
     expect(
       screen.getByText(
-        'Abandon "Cargo Run: Ore to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee.'
+        'Abandon "Cargo Run: Registered Freight to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee.'
       )
     ).toBeInTheDocument();
   });
@@ -128,7 +139,8 @@ describe('ActiveMissions abandon button', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Cargo Run: Ore to Wolf 359',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
         giverSystem: 0,
         rewards: {},
         deadlineDay: today + 5,
@@ -143,7 +155,7 @@ describe('ActiveMissions abandon button', () => {
 
     expect(
       screen.getByText(
-        'Abandon "Cargo Run: Ore to Wolf 359"? Sol won\'t offer you work for 30 days.'
+        'Abandon "Cargo Run: Registered Freight to Wolf 359"? Sol won\'t offer you work for 30 days.'
       )
     ).toBeInTheDocument();
   });
@@ -156,7 +168,13 @@ describe('ActiveMissions abandon button', () => {
       {
         id: 'm1',
         type: 'passenger',
-        title: 'Passage to Wolf 359',
+        passenger: {
+          name: 'Ada Kim',
+          type: 'business',
+          satisfaction: 50,
+          line: 0,
+        },
+        requirements: { destination: 5, cargoSpace: 2 },
         giverSystem: 0,
         rewards: {},
         penalties: { failure: { faction: { civilians: -3 } } },
@@ -172,7 +190,7 @@ describe('ActiveMissions abandon button', () => {
 
     expect(
       screen.getByText(
-        'Abandon "Passage to Wolf 359"? Sol won\'t offer you work for 30 days, and your civilians standing drops by 3.'
+        'Abandon "Passenger: Ada Kim to Wolf 359"? Sol won\'t offer you work for 30 days, and your civilians standing drops by 3.'
       )
     ).toBeInTheDocument();
   });
@@ -189,7 +207,8 @@ describe('ActiveMissions abandon button', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Cargo Run: Ore to Wolf 359',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
         rewards: {},
         penalties: {
           failure: { faction: { authorities: -10 }, karma: -5 },
@@ -206,7 +225,7 @@ describe('ActiveMissions abandon button', () => {
 
     expect(
       screen.getByText(
-        'Abandon "Cargo Run: Ore to Wolf 359"? Your authorities standing drops by 5.'
+        'Abandon "Cargo Run: Registered Freight to Wolf 359"? Your authorities standing drops by 5.'
       )
     ).toBeInTheDocument();
   });

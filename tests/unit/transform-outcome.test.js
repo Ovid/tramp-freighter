@@ -99,7 +99,9 @@ describe('transformOutcomeForDisplay', () => {
     const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
       failedJobs: [
         {
-          title: 'Cargo Run: Prohibited Tech to Ross 128',
+          type: 'delivery',
+          missionCargo: { good: 'prohibited_tech', quantity: 5 },
+          requirements: { destination: 15 },
           factionRep: { traders: -2 },
         },
       ],
@@ -121,7 +123,11 @@ describe('transformOutcomeForDisplay', () => {
     const result = transformOutcomeForDisplay(raw, 'pirate', 'return_fire', {
       failedJobs: [
         {
-          title: 'Package for Cole',
+          type: 'delivery',
+          source: 'cole',
+          templateId: 'cole_courier',
+          missionCargo: { good: 'sealed_package', quantity: 1 },
+          requirements: { destination: 4 },
           factionRep: {},
           cole: { rep: -5, heat: 15 },
         },
@@ -129,7 +135,7 @@ describe('transformOutcomeForDisplay', () => {
     });
 
     expect(result.consequences.additionalEffects).toContain(
-      'Job failed, its cargo gone: Package for Cole (-5 Cole reputation, +15 heat)'
+      'Job failed, its cargo gone: Sealed Package (-5 Cole reputation, +15 heat)'
     );
   });
 

@@ -35,7 +35,7 @@ export function failedJobsPreview(jobs, factions, previewColeFavorFailure) {
   const changes = failureFactionChanges(jobs, factions);
   return jobs.map((job, i) =>
     formatFailedJob(
-      job.title,
+      job,
       changes[i] ?? {},
       job.source === 'cole'
         ? previewColeFavorFailure(Boolean(job.mandatory))

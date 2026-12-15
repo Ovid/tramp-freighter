@@ -3,6 +3,7 @@ import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialogue.js';
 import { buildDialogueContext } from '../../src/game/game-dialogue.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
+import { missionText } from '../../src/game/mission-text.js';
 import { createTestGame, setQuestStage } from '../test-utils.js';
 
 // Each game rolls its own: the same station on the same day must not give
@@ -55,7 +56,7 @@ describe('seeded rolls differ between games', () => {
       JSON.stringify(
         gameWithSeed(seed)
           .refreshMissionBoard()
-          .map((job) => job.title)
+          .map((job) => missionText(job).title)
       )
     );
 

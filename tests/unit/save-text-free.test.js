@@ -23,6 +23,8 @@ const ALLOWED = [
   /\.passenger\.name$/,
   // Good ids, on cargo and on a mission's cargo
   /\.good$/,
+  // The job a mission cargo stack belongs to
+  /\.missionId$/,
   // Quirk ids
   /^ship\.quirks\[\]$/,
   // Ids of failed missions
@@ -48,7 +50,11 @@ function strings(value, path = '', out = []) {
   if (typeof value === 'string') out.push(path);
   else if (value && typeof value === 'object') {
     for (const [k, v] of Object.entries(value)) {
-      const next = Array.isArray(value) ? `${path}[]` : path ? `${path}.${k}` : k;
+      const next = Array.isArray(value)
+        ? `${path}[]`
+        : path
+          ? `${path}.${k}`
+          : k;
       strings(v, next, out);
     }
   }
@@ -63,7 +69,8 @@ const saved = (game) => {
 /**
  * A session with every mission kind on the board, in an active slot, as a
  * pending Cole favor and as a failure notice; salvaged cargo; and an open
- * encounter after a failed flee. A second save holds an open distress call.
+ * encounter after a failed flee. Earlier saves hold the full board and an
+ * open distress call.
  */
 function sessionSaves(seed, seenTemplates) {
   const game = createRealGame({ seed });
@@ -72,6 +79,8 @@ function sessionSaves(seed, seenTemplates) {
   const passengerJob = board.find((m) => m.passenger);
   if (cargoRun) game.acceptMission(cargoRun);
   if (passengerJob) game.acceptMission(passengerJob);
+  // Before the failure below bans this system's board
+  const boardSave = saved(game);
 
   const favor = game.debtManager.generateFavorMission();
   seenTemplates.add(favor.templateId);
@@ -79,11 +88,10 @@ function sessionSaves(seed, seenTemplates) {
 
   // Past the first job's deadline, so its failure notice is pending
   const [first] = game.getActiveMissions();
-  game.updateTime(game.getPlayer().daysElapsed + first.requirements.deadline + 1);
+  game.updateTime(
+    game.getPlayer().daysElapsed + first.requirements.deadline + 1
+  );
   game.checkMissionDeadlines();
-  // The board refilled for the new day, with each kind on it again
-  game.refreshMissionBoard();
-
   game.startEncounter({
     type: 'distress_call',
     encounter: game.distressManager.buildDistressCall(),
@@ -93,7 +101,10 @@ function sessionSaves(seed, seenTemplates) {
 
   game.startEncounter(PIRATE);
   const fled = game.chooseEncounterOption('flee');
-  return { session: saved(game), distressSave, fleeFailed: fled.kind === 'continued' };
+  return {
+    saves: [boardSave, distressSave, saved(game)],
+    fleeFailed: fled.kind === 'continued',
+  };
 }
 
 describe('a save', () => {
@@ -106,7 +117,7 @@ describe('a save', () => {
     for (const seed of SEEDS) {
       const result = sessionSaves(seed, seen);
       fleeFailed ||= result.fleeFailed;
-      for (const save of [result.session, result.distressSave]) {
+      for (const save of result.saves) {
         for (const path of strings(save)) {
           if (!ALLOWED.some((re) => re.test(path))) offenders.add(path);
         }

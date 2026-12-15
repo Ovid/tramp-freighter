@@ -790,7 +790,7 @@ function isValidFavorMission(mission) {
     hasKnownRewardNames(mission) &&
     COLE_FAVOR_MISSIONS.some((t) => t.id === mission.templateId) &&
     isPlainObject(mission.destination) &&
-    typeof mission.destination.name === 'string' &&
+    isNumber(mission.destination.systemId) &&
     isPlainObject(mission.requirements) &&
     isNumber(mission.requirements.destination) &&
     isNumber(mission.requirements.deadline)

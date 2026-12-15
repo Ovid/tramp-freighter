@@ -134,7 +134,7 @@ export function generateCargoRun(
 ) {
   const route = pickMissionRoute(fromSystem, starData, wormholeData, rng);
   if (!route) return null;
-  const { toSystem, hopCount, destStar, deadline } = route;
+  const { toSystem, hopCount, deadline } = route;
 
   // Determine legal vs illegal based on origin zone
   const illegalChance =
@@ -189,17 +189,9 @@ export function generateCargoRun(
     failureFaction.outlaws = -2;
   }
 
-  const cargoLabel = good
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-
   return {
     id: `cargo_run_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'delivery',
-    title: `Cargo Run: ${cargoLabel} to ${destStar ? destStar.name : `System ${toSystem}`}`,
-    description: isIllegal
-      ? 'Discreet delivery. No questions asked. The cargo is illegal everywhere, and customs will seize it.'
-      : 'Standard delivery contract.',
     giver: 'station_master',
     giverSystem: fromSystem,
     hopCount,
@@ -207,10 +199,7 @@ export function generateCargoRun(
       destination: toSystem,
       deadline,
     },
-    destination: {
-      systemId: toSystem,
-      name: destStar ? destStar.name : `System ${toSystem}`,
-    },
+    destination: { systemId: toSystem },
     missionCargo: {
       good,
       quantity: qty,
@@ -259,7 +248,8 @@ export function generatePassengerMission(
   const typeConfig = PASSENGER_CONFIG.TYPES[typeName];
 
   const name = generatePersonName(rng);
-  const dialogue = pickRandomFrom(typeConfig.dialogue, rng);
+  // Same draw as picking from the lines, so a seed's board is unchanged
+  const line = pickRandomFrom([...Array(typeConfig.lineCount).keys()], rng);
 
   const saturationMultiplier = routeSaturation(
     completionHistory,
@@ -309,8 +299,6 @@ export function generatePassengerMission(
   return {
     id: `passenger_${currentDay}_${Math.floor(rng() * MISSION_CONFIG.ID_SUFFIX_RANGE)}`,
     type: 'passenger',
-    title: `Passenger: ${name} to ${destStar.name}`,
-    description: `Transport ${name} to ${destStar.name}.`,
     giver: 'passenger',
     giverSystem: fromSystem,
     hopCount,
@@ -319,10 +307,7 @@ export function generatePassengerMission(
       deadline,
       cargoSpace: typeConfig.cargoSpace,
     },
-    destination: {
-      systemId: toSystem,
-      name: destStar.name,
-    },
+    destination: { systemId: toSystem },
     rewards: { credits: reward, faction: { civilians: 5 } },
     penalties: { failure: { faction: { civilians: -3 } } },
     saturated: saturationMultiplier < 1.0,
@@ -331,7 +316,7 @@ export function generatePassengerMission(
       type: typeName,
       satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
       satisfactionWeights: { ...typeConfig.satisfactionWeights },
-      dialogue,
+      line,
     },
   };
 }

@@ -5,6 +5,8 @@ import {
 } from '../../src/game/mission-generator.js';
 import { PASSENGER_CONFIG } from '../../src/game/constants.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
+import { missionText, passengerLine } from '@game/mission-text.js';
+import { starName } from '@game/utils/display-names.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
 describe('Passenger Mission Generation', () => {
@@ -18,7 +20,7 @@ describe('Passenger Mission Generation', () => {
 
       expect(mission.id).toMatch(/^passenger_/);
       expect(mission.type).toBe('passenger');
-      expect(mission.title).toContain('Passenger:');
+      expect(missionText(mission).title).toContain('Passenger:');
       expect(mission.requirements.destination).toEqual(expect.any(Number));
       expect(mission.requirements.deadline).toBeGreaterThan(0);
       expect(mission.rewards.credits).toBeGreaterThan(0);
@@ -43,7 +45,7 @@ describe('Passenger Mission Generation', () => {
         mission.passenger.type
       );
       expect(mission.passenger).toHaveProperty('satisfactionWeights');
-      expect(mission.passenger).toHaveProperty('dialogue');
+      expect(passengerLine(mission).length).toBeGreaterThan(0);
     });
 
     it('should set cargoSpace requirement matching passenger type', () => {
@@ -65,8 +67,8 @@ describe('Passenger Mission Generation', () => {
         TEST_WORMHOLE_DATA
       );
 
-      const destName = mission.destination.name;
-      expect(mission.title).toContain(`to ${destName}`);
+      const destName = starName(mission.requirements.destination);
+      expect(missionText(mission).title).toContain(`to ${destName}`);
     });
 
     it('should generate destination that is a reachable system', () => {

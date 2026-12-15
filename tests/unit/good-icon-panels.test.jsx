@@ -47,10 +47,9 @@ describe('good icons in panels', () => {
     return {
       id: `board_${Object.keys(extra)[0]}`,
       type: 'delivery',
-      title: 'Cargo Run',
       giverSystem: game.state.player.currentSystem,
       requirements: { destination: 1, deadline: 9 },
-      destination: { systemId: 1, name: 'Alpha Centauri A' },
+      destination: { systemId: 1 },
       rewards: { credits: 100 },
       ...extra,
     };
@@ -80,7 +79,7 @@ describe('good icons in panels', () => {
 
   it("Job Board shows a trade delivery's good icon", () => {
     const game = createRealGame({ navigation: true });
-    const job = boardJob(game, { title: 'Grain Run' });
+    const job = boardJob(game, { rewards: { credits: 100 } });
     job.requirements = { ...job.requirements, cargo: 'grain', quantity: 5 };
     renderBoard(game, [job]);
     expect(srcs(document.body)).toContain(
@@ -151,7 +150,6 @@ describe('good icons in panels', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Tritium Run',
         deadlineDay: game.state.player.daysElapsed + 5,
         requirements: { destination: 1, cargo: 'tritium', quantity: 4 },
       },
@@ -168,7 +166,6 @@ describe('good icons in panels', () => {
       {
         id: 'm1',
         type: 'delivery',
-        title: 'Tritium Run',
         deadlineDay: game.state.player.daysElapsed + 5,
         requirements: { destination: 1, cargo: 'tritium', quantity: 4 },
       },

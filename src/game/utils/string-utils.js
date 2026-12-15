@@ -6,6 +6,7 @@
  */
 
 import { SHIP_CONFIG } from '@game/constants.js';
+import { missionText } from '@game/mission-text.js';
 
 /**
  * Sanitize ship name input
@@ -70,12 +71,13 @@ export function pluralizeDays(count) {
  * of Cole's favors "Package (-5 Cole reputation, +15 heat)". Changes of zero
  * are left out.
  *
- * @param {string} title
+ * @param {import('@game/state/game-state').MissionTextFields} job
  * @param {Record<string, number>} factionChanges - Faction to applied change
  * @param {import('@game/state/game-state').ColeFavorFailureCost} [cole]
  * @returns {string}
  */
-export function formatFailedJob(title, factionChanges, cole) {
+export function formatFailedJob(job, factionChanges, cole) {
+  const { title } = missionText(job);
   const costs = [
     ...Object.entries(factionChanges).map(([faction, change]) => ({
       change,

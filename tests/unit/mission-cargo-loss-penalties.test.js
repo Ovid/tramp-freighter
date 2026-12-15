@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { COLE_DEBT_CONFIG } from '../../src/game/constants.js';
+import { missionText } from '@game/mission-text.js';
 import { createTestGame } from '../test-utils.js';
 
 describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () => {
@@ -260,8 +261,8 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
       {
         id: 'cole_courier_2',
         type: 'delivery',
-        title: 'Package for Cole',
         source: 'cole',
+        templateId: 'cole_courier',
         mandatory: true,
         missionCargo: { good: 'sealed_package', quantity: 1 },
       },
@@ -288,7 +289,6 @@ describe('job cargo must be aboard in full', () => {
   const job = () => ({
     id: 'job_1',
     type: 'delivery',
-    title: 'Crates to Sol',
     missionCargo: { good: 'unmarked_crates', quantity: 7 },
     requirements: { destination: gsm.state.player.currentSystem, deadline: 10 },
     rewards: { credits: 200 },
@@ -339,8 +339,8 @@ describe('job cargo must be aboard in full', () => {
       costs: { cargoPercent: 50, includeJobCargo: true },
     });
 
-    expect(result.failedJobs.map((job) => job.title)).toEqual([
-      'Crates to Sol',
+    expect(result.failedJobs.map((job) => missionText(job).title)).toEqual([
+      'Cargo Run: Unmarked Crates to Sol',
     ]);
     expect(gsm.state.missions.active).toHaveLength(0);
     expect(gsm.state.ship.cargo).toEqual([]);
@@ -356,8 +356,8 @@ describe('MissionManager.failMissionsDueToCargoLoss – save and notice', () => 
       {
         id: 'cargo_run_1',
         type: 'delivery',
-        title: 'Cargo Run: Tau Ceti',
-        destination: { systemId: 5, name: 'Tau Ceti' },
+        destination: { systemId: 31 },
+        requirements: { destination: 31, deadline: 10 },
         missionCargo: { good: 'unmarked_crates', quantity: 5 },
         penalties: { failure: {} },
       },
@@ -378,12 +378,12 @@ describe('MissionManager.failMissionsDueToCargoLoss – save and notice', () => 
 
   it('queues a station notice that says the cargo was lost', () => {
     gsm.failMissionsDueToCargoLoss();
-    expect(gsm.state.missions.pendingFailureNotices).toEqual([
-      expect.objectContaining({
-        id: 'cargo_run_1',
-        title: 'Cargo Run: Tau Ceti',
-        cargoLost: true,
-      }),
+    const notices = gsm.state.missions.pendingFailureNotices;
+    expect(notices).toEqual([
+      expect.objectContaining({ id: 'cargo_run_1', cargoLost: true }),
     ]);
+    expect(missionText(notices[0]).title).toBe(
+      'Cargo Run: Unmarked Crates to Tau Ceti'
+    );
   });
 });
