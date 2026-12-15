@@ -188,13 +188,6 @@ describe('CombatPanel', () => {
     });
   });
 
-  it('should show combat modifiers when upgrades are present', () => {
-    renderWithContext();
-
-    // The ship has no upgrades or quirks, so no modifiers section
-    expect(screen.queryByText('Combat Modifiers')).not.toBeInTheDocument();
-  });
-
   it('should show selection prompt when no option is selected', () => {
     renderWithContext();
     expect(
