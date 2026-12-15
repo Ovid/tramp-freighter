@@ -276,10 +276,6 @@ const LEGACY = {
   'tests/integration/encounter-resolution.integration.test.jsx': [
     'src/game/engine/game-animation.js',
   ],
-  'tests/integration/mission-completion-dialog.integration.test.jsx': [
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/integration/mobile-provider-wiring.test.jsx': [
     'src/game/engine/game-animation.js',
   ],
@@ -432,7 +428,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 107;
+const LEGACY_TARGET_COUNT = 105;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

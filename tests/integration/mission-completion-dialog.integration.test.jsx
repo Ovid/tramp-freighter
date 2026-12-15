@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 const mockCompleteMission = vi.fn(() => ({
   success: true,
@@ -22,25 +24,20 @@ const mockCalculateTradeWithholding = vi.fn((amount) => ({
   playerReceives: amount,
 }));
 
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: () => ({
-    completeMission: mockCompleteMission,
-    getCompletableMissions: mockGetCompletableMissions,
-    calculateTradeWithholding: mockCalculateTradeWithholding,
-  }),
-}));
-
-const stableMissions = { active: [], completed: [] };
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvent: vi.fn(() => stableMissions),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 describe('MissionCompleteNotifier', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    game = createRealGame();
+    vi.spyOn(game, 'completeMission').mockImplementation(mockCompleteMission);
+    vi.spyOn(game, 'getCompletableMissions').mockImplementation(
+      mockGetCompletableMissions
+    );
+    vi.spyOn(game, 'calculateTradeWithholding').mockImplementation(
+      mockCalculateTradeWithholding
+    );
   });
 
   it('should auto-show completion dialog when completable missions exist on dock', () => {
