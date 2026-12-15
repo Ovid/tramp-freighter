@@ -18,7 +18,7 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 
 **Trouble finds you.** Pirates, customs inspections, distress calls in the dark, and breakdowns at the worst moment. Each one is a choice: fight, run, bribe, talk, or help, and each one has consequences.
 
-**There's a way out.** Get close to the right people and a longer story opens up: a series of missions for an engineer with a prototype and a plan to go somewhere no wormhole reaches.
+**There's a way out.** You want to retire. There's a path. You need to find it.
 
 ## What's In It
 
@@ -29,8 +29,6 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 - Pirate encounters, customs inspections, distress calls, and mechanical failures
 - Delivery, fetch, and passenger contracts
 - A multi-stage quest line with an endgame and epilogue
-
-**Honest warning:** this is alpha. Prices may be off, difficulty hasn't been tuned, and some encounters are rougher than others. It's playable, and it's a real game, but it isn't balanced yet.
 
 ## Play It
 
