@@ -508,7 +508,7 @@ describe('no internal mocks', () => {
     expect(vitestConfig.test?.include).toEqual(['tests/**/*.test.{js,jsx}']);
   });
 
-  it('LEGACY only shrinks', () => {
+  it('LEGACY matches LEGACY_TARGET_COUNT', () => {
     expect(Object.values(LEGACY).flat().length, HOW).toBe(LEGACY_TARGET_COUNT);
   });
 });

@@ -20,10 +20,11 @@ WebGL. That mock must spread `importOriginal()`. Mocks whose path is not a
 string literal are rejected, so the lock can resolve every target.
 
 Existing mocks sit on a `LEGACY` map (file → allowed targets) with a stale
-check and a pinned `LEGACY_TARGET_COUNT`, so the list only shrinks. The
-`useGameEvent` mocks are converted now and never allowed on `LEGACY`. Adding a
-test to a legacy file converts that file in the same change (review, not the
-lock).
+check and a pinned `LEGACY_TARGET_COUNT`. The count catches net growth, not a
+swap that removes one entry and adds another, so review rejects any added
+`LEGACY` line. The `useGameEvent` mocks are converted now and never allowed
+on `LEGACY`. Adding a test to a legacy file converts that file in the same
+change (review, not the lock).
 
 Tests use `createRealGame()` + `createWrapper()`; to force one answer, they
 `vi.spyOn` the real game.

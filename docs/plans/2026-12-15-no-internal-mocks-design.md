@@ -75,8 +75,7 @@ expect({ unclassified, stale }).toEqual({ unclassified: [], stale: [] });
 - `unclassified`: an internal mock not in `LEGACY` and not the scene exception.
   This covers a new file, and an old file adding a new target.
 - `stale`: a `LEGACY` entry that the file no longer mocks, or a file that
-  no longer exists. This makes converting a file remove its entry, so the list
-  only shrinks.
+  no longer exists. This makes converting a file remove its entry.
 
 **Ratchet.** Adding a `LEGACY` entry would turn an unclassified failure green,
 so `LEGACY_TARGET_COUNT` pins the total number of allowed targets beside the
