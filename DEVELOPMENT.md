@@ -485,6 +485,7 @@ Defined in `shared-config.js` and used by both Vite and Vitest:
 | `@hooks` | `src/hooks/` |
 | `@context` | `src/context/` |
 | `@game` | `src/game/` |
+| `@i18n` | `src/i18n/` |
 | `@assets` | `src/assets/` |
 | `@css` | `css/` (root) |
 
