@@ -9,13 +9,10 @@ import {
   bribeFailureCredits,
   isRestrictedStack,
 } from '@game/utils/danger-utils.js';
-import {
-  formatCargoDisplayName,
-  formatCredits,
-  pluralizeUnit,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { goodName } from '@game/utils/display-names.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useLocale, useT } from '@hooks/useLocale.js';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -31,7 +28,6 @@ import {
 import {
   calculateInspectionAnalysis,
   cooperateRepPreview,
-  debtNote,
   fineDebtPreview,
 } from './inspectionUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
@@ -66,6 +62,11 @@ function jobsCarriedIn(stacks, activeJobs) {
  * @param {(choice: string) => void} props.onChoice - Callback when player makes an inspection choice
  */
 export function InspectionPanel({ inspection, onChoice }) {
+  const t = useT();
+  const list = new Intl.ListFormat(useLocale(), {
+    style: 'short',
+    type: 'unit',
+  });
   // Subscribe to relevant game events for inspection context
   const game = useGame();
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
@@ -142,11 +143,11 @@ export function InspectionPanel({ inspection, onChoice }) {
 
   // Finding hidden cargo fails the inspection too, so it rules out a
   // guaranteed success just as restricted goods do
-  let cooperateLabel = 'Guaranteed Success';
+  let cooperateOutcome = 'guaranteed';
   if (inspectionAnalysis.restrictedItems.length > 0) {
-    cooperateLabel = 'Compliance — fines apply for restricted goods';
+    cooperateOutcome = 'restricted';
   } else if (hiddenCargo.length) {
-    cooperateLabel = 'Compliance — hidden cargo may be found';
+    cooperateOutcome = 'hidden';
   }
 
   // Determine inspection severity for display
@@ -164,37 +165,37 @@ export function InspectionPanel({ inspection, onChoice }) {
       <button
         className={styles.closeBtn}
         onClick={() => onChoice('flee')}
-        aria-label="Flee inspection"
+        aria-label={t('danger.inspection.fleeLabel')}
       >
         ×
       </button>
-      <h2 id="inspection-panel-title">Customs Inspection</h2>
+      <h2 id="inspection-panel-title">{t('danger.inspection.title')}</h2>
 
       <div className={styles.inspectionContent}>
         {/* Inspection Status Section */}
         <div
           className={`${styles.inspectionSection} ${styles.inspectionStatus}`}
         >
-          <h3>Inspection Status</h3>
+          <h3>{t('danger.inspection.statusHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPortraitUrl('encounter', 'inspection')} />
             <div className={styles.inspectionInfo}>
               <div className={styles.inspectionSeverity}>
-                <span className={styles.severityLabel}>Inspection Type:</span>
+                <span className={styles.severityLabel}>
+                  {t('danger.inspection.typeLabel')}
+                </span>
                 <span
                   className={`${styles.severityValue} ${styles[severity]}`}
                   style={{ color: severityColor }}
                 >
-                  {severity.charAt(0).toUpperCase() + severity.slice(1)}
+                  {t('danger.inspection.severity', { severity })}
                 </span>
               </div>
               <div className={styles.inspectionDescription}>
-                Customs officials are conducting a standard cargo inspection.
-                Cooperation is expected.
+                {t('danger.inspection.description')}
               </div>
               <div className={styles.inspectorDialogue}>
-                "Please prepare your cargo manifest for inspection. Any
-                restricted items must be declared."
+                {t('danger.inspection.dialogue')}
               </div>
             </div>
           </div>
@@ -202,11 +203,11 @@ export function InspectionPanel({ inspection, onChoice }) {
 
         {/* Cargo Manifest Section */}
         <div className={`${styles.inspectionSection} ${styles.cargoManifest}`}>
-          <h3>Cargo Manifest</h3>
+          <h3>{t('danger.inspection.manifestHeading')}</h3>
           <div className={styles.manifestContent}>
             {/* Regular Cargo Display */}
             <div className={styles.regularCargo}>
-              <h4>Declared Cargo</h4>
+              <h4>{t('danger.inspection.declaredHeading')}</h4>
               {cargo && cargo.length > 0 ? (
                 <div className={styles.cargoList}>
                   {cargo.map((item, index) => {
@@ -220,19 +221,21 @@ export function InspectionPanel({ inspection, onChoice }) {
                         <div className={styles.itemInfo}>
                           <span className={styles.itemName}>
                             <GoodIcon good={item.good} />
-                            {formatCargoDisplayName(item.good)}
+                            {goodName(item.good)}
                           </span>
                           <span className={styles.itemQuantity}>
-                            {pluralizeUnit(item.qty)}
+                            {t('cargo.units', { count: item.qty })}
                           </span>
                         </div>
                         <div className={styles.itemStatus}>
                           {isRestricted ? (
                             <span className={styles.statusRestricted}>
-                              RESTRICTED
+                              {t('danger.inspection.restricted')}
                             </span>
                           ) : (
-                            <span className={styles.statusLegal}>Legal</span>
+                            <span className={styles.statusLegal}>
+                              {t('danger.inspection.legal')}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -241,7 +244,9 @@ export function InspectionPanel({ inspection, onChoice }) {
                 </div>
               ) : (
                 <div className={styles.emptyCargo}>
-                  <span className={styles.emptyMessage}>No declared cargo</span>
+                  <span className={styles.emptyMessage}>
+                    {t('danger.inspection.noCargo')}
+                  </span>
                 </div>
               )}
             </div>
@@ -251,17 +256,22 @@ export function InspectionPanel({ inspection, onChoice }) {
               <div className={styles.hiddenCargoIndicator}>
                 <div className={styles.hiddenStatus}>
                   <span className={styles.hiddenLabel}>
-                    Hidden Compartments:
+                    {t('danger.inspection.hiddenLabel')}
                   </span>
                   <span className={styles.hiddenCount}>
-                    {hiddenCargo.length} concealed item
-                    {hiddenCargo.length !== 1 ? 's' : ''}
+                    {t('danger.inspection.concealedItems', {
+                      count: hiddenCargo.length,
+                    })}
                   </span>
                 </div>
                 <div className={styles.discoveryRisk}>
-                  <span className={styles.riskLabel}>Discovery Risk:</span>
+                  <span className={styles.riskLabel}>
+                    {t('danger.inspection.discoveryRiskLabel')}
+                  </span>
                   <span className={styles.riskValue}>
-                    {toPercent(hiddenCargoChance)}%
+                    {t('common.percent', {
+                      value: toPercent(hiddenCargoChance),
+                    })}
                   </span>
                 </div>
               </div>
@@ -271,7 +281,9 @@ export function InspectionPanel({ inspection, onChoice }) {
           {/* Inspection Summary */}
           <div className={styles.inspectionSummary}>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>Restricted Items:</span>
+              <span className={styles.summaryLabel}>
+                {t('danger.inspection.restrictedItemsLabel')}
+              </span>
               <span
                 className={`${styles.summaryValue} ${inspectionAnalysis.restrictedItems.length > 0 ? styles.warning : styles.clear}`}
               >
@@ -279,13 +291,19 @@ export function InspectionPanel({ inspection, onChoice }) {
               </span>
             </div>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>Security Level:</span>
+              <span className={styles.summaryLabel}>
+                {t('danger.warning.securityLabel')}
+              </span>
               <span className={styles.summaryValue}>
-                {getSecurityLevelName(inspectionAnalysis.securityLevel)}
+                {t('danger.inspection.securityLevel', {
+                  level: getSecurityLevel(inspectionAnalysis.securityLevel),
+                })}
               </span>
             </div>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryLabel}>Authority Standing:</span>
+              <span className={styles.summaryLabel}>
+                {t('danger.inspection.authorityStandingLabel')}
+              </span>
               <span
                 className={`${styles.summaryValue} ${styles[getReputationClass(factions.authorities)]}`}
               >
@@ -299,7 +317,7 @@ export function InspectionPanel({ inspection, onChoice }) {
         <div
           className={`${styles.inspectionSection} ${styles.inspectionOptions}`}
         >
-          <h3>Response Options</h3>
+          <h3>{t('danger.inspection.optionsHeading')}</h3>
           <div className={styles.optionsList}>
             {/* Cooperate Option */}
             <button
@@ -308,40 +326,46 @@ export function InspectionPanel({ inspection, onChoice }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Cooperate"
-                type="Compliance"
+                name={t('danger.inspection.cooperateName')}
+                type={t('danger.inspection.cooperateType')}
               />
               <div className={styles.optionDescription}>
-                Comply fully with the inspection and declare all cargo honestly.
+                {t('danger.inspection.cooperateDescription')}
               </div>
               <div className={styles.optionAnalysis}>
                 <div className={styles.guaranteedOutcome}>
-                  <span className={styles.outcomeLabel}>Outcome:</span>
+                  <span className={styles.outcomeLabel}>
+                    {t('danger.inspection.outcomeLabel')}
+                  </span>
                   <span
-                    className={`${styles.outcomeValue} ${cooperateLabel === 'Guaranteed Success' ? styles.guaranteed : styles.warning}`}
+                    className={`${styles.outcomeValue} ${cooperateOutcome === 'guaranteed' ? styles.guaranteed : styles.warning}`}
                   >
-                    {cooperateLabel}
+                    {t('danger.inspection.cooperateOutcome', {
+                      outcome: cooperateOutcome,
+                    })}
                   </span>
                 </div>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
                   <div className={styles.violationWarning}>
                     <span className={styles.warningLabel}>
-                      Restricted Goods Detected:
+                      {t('danger.inspection.detectedLabel')}
                     </span>
                     <span className={styles.warningText}>
-                      {inspectionAnalysis.restrictedItems
-                        .map(formatCargoDisplayName)
-                        .join(', ')}
+                      {list.format(
+                        inspectionAnalysis.restrictedItems.map(goodName)
+                      )}
                     </span>
                   </div>
                 )}
                 {hiddenCargo && hiddenCargo.length > 0 && (
                   <div className={styles.hiddenRisk}>
                     <span className={styles.riskLabel}>
-                      Hidden Cargo Discovery:
+                      {t('danger.inspection.hiddenDiscoveryLabel')}
                     </span>
                     <span className={styles.riskValue}>
-                      {toPercent(hiddenCargoChance)}% chance
+                      {t('danger.inspection.chance', {
+                        value: toPercent(hiddenCargoChance),
+                      })}
                     </span>
                   </div>
                 )}
@@ -350,44 +374,52 @@ export function InspectionPanel({ inspection, onChoice }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.base}
-                  label="Base Result:"
+                  label={t('danger.inspection.baseResultLabel')}
                 >
-                  {cooperateRep.cooperation} authority reputation for
-                  cooperation
+                  {t('danger.inspection.cooperateRep', {
+                    rep: cooperateRep.cooperation,
+                  })}
                 </OutcomeLine>
                 {inspectionAnalysis.restrictedItems.length > 0 && (
                   <OutcomeLine
                     styles={styles}
                     kind={styles.penalty}
-                    label="Restricted Goods:"
+                    label={t('danger.inspection.restrictedGoodsLabel')}
                   >
-                    {formatCredits(INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE)}{' '}
-                    fine, {cooperateRep.restricted} authority reputation, goods
-                    confiscated{debtNote(fineDebt.restricted)}
+                    {t('danger.inspection.restrictedPenalty', {
+                      fine: formatCredits(
+                        INSPECTION_CONFIG.COOPERATE.RESTRICTED_FINE
+                      ),
+                      rep: cooperateRep.restricted,
+                      ...debtParams(fineDebt.restricted),
+                    })}
                   </OutcomeLine>
                 )}
                 {jobsLostToConfiscation.length > 0 && (
                   <OutcomeLine
                     styles={styles}
                     kind={styles.penalty}
-                    label="Jobs failed:"
+                    label={t('danger.combat.jobsFailedLabel')}
                   >
-                    {jobsLostToConfiscation.join(', ')}
+                    {list.format(jobsLostToConfiscation)}
                   </OutcomeLine>
                 )}
                 {hiddenCargo && hiddenCargo.length > 0 && (
                   <OutcomeLine
                     styles={styles}
                     kind={styles.risk}
-                    label="If Hidden Cargo Found:"
+                    label={t('danger.inspection.hiddenFoundLabel')}
                   >
-                    {formatCredits(INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE)}{' '}
-                    fine, {cooperateRep.hiddenAuthority} authority reputation,{' '}
-                    {cooperateRep.hiddenOutlaw} outlaw reputation, hidden cargo
-                    confiscated
-                    {jobsLostIfHiddenFound.length > 0 &&
-                      `, jobs failed: ${jobsLostIfHiddenFound.join(', ')}`}
-                    {debtNote(fineDebt.hidden)}
+                    {t('danger.inspection.hiddenPenalty', {
+                      fine: formatCredits(
+                        INSPECTION_CONFIG.COOPERATE.HIDDEN_FINE
+                      ),
+                      authorityRep: cooperateRep.hiddenAuthority,
+                      outlawRep: cooperateRep.hiddenOutlaw,
+                      hasJobs: jobsLostIfHiddenFound.length > 0 ? 'yes' : 'no',
+                      jobs: list.format(jobsLostIfHiddenFound),
+                      ...debtParams(fineDebt.hidden),
+                    })}
                   </OutcomeLine>
                 )}
               </div>
@@ -401,18 +433,25 @@ export function InspectionPanel({ inspection, onChoice }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Attempt Bribery"
-                type="Corruption"
+                name={t('danger.inspection.bribeName')}
+                type={t('danger.inspection.bribeType')}
               />
               <div className={styles.optionDescription}>
-                Offer credits to the inspector to avoid a thorough inspection.
+                {t('danger.inspection.bribeDescription')}
               </div>
               <div className={styles.optionAnalysis}>
-                <ProbabilityRow styles={styles} label="Success Chance:">
-                  {toPercent(INSPECTION_CONFIG.BRIBE.BASE_CHANCE)}%
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.inspection.successChanceLabel')}
+                >
+                  {t('common.percent', {
+                    value: toPercent(INSPECTION_CONFIG.BRIBE.BASE_CHANCE),
+                  })}
                 </ProbabilityRow>
                 <div className={styles.costDisplay}>
-                  <span className={styles.costLabel}>Attempt Cost:</span>
+                  <span className={styles.costLabel}>
+                    {t('danger.inspection.attemptCostLabel')}
+                  </span>
                   <span className={styles.costValue}>
                     {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}
                   </span>
@@ -429,21 +468,23 @@ export function InspectionPanel({ inspection, onChoice }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.success}
-                  label="Success:"
+                  label={t('danger.combat.successLabel')}
                 >
-                  Avoid inspection, pay{' '}
-                  {formatCredits(INSPECTION_CONFIG.BRIBE.COST)}, {bribeRep}{' '}
-                  authority reputation
+                  {t('danger.inspection.bribeSuccess', {
+                    cost: formatCredits(INSPECTION_CONFIG.BRIBE.COST),
+                    rep: bribeRep,
+                  })}
                 </OutcomeLine>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}
-                  label="Failure:"
+                  label={t('danger.combat.failureLabel')}
                 >
-                  Pay {formatCredits(bribeFailureCredits())}, then a full
-                  inspection, with Cooperate&apos;s fines and confiscation,{' '}
-                  {bribeRep} authority reputation
-                  {debtNote(fineDebt.bribeFailure)}
+                  {t('danger.inspection.bribeFailure', {
+                    cost: formatCredits(bribeFailureCredits()),
+                    rep: bribeRep,
+                    ...debtParams(fineDebt.bribeFailure),
+                  })}
                 </OutcomeLine>
               </div>
             </button>
@@ -453,25 +494,31 @@ export function InspectionPanel({ inspection, onChoice }) {
               className={styles.inspectionOption}
               onClick={() => onChoice('flee')}
             >
-              <OptionHeader styles={styles} name="Flee" type="Evasion" />
+              <OptionHeader
+                styles={styles}
+                name={t('danger.inspection.fleeName')}
+                type={t('danger.inspection.fleeType')}
+              />
               <div className={styles.optionDescription}>
-                Attempt to escape the inspection by fleeing the area.
+                {t('danger.inspection.fleeDescription')}
               </div>
               <div className={styles.optionOutcomes}>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.guaranteed}
-                  label="Immediate Result:"
+                  label={t('danger.inspection.immediateLabel')}
                 >
-                  {fleeRep} authority reputation for resisting inspection
+                  {t('danger.inspection.fleeRep', { rep: fleeRep })}
                 </OutcomeLine>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}
-                  label="Emergency Burn:"
+                  label={t('danger.inspection.burnLabel')}
                 >
-                  -{INSPECTION_CONFIG.FLEE.FUEL_COST} fuel, -
-                  {INSPECTION_CONFIG.FLEE.HULL_COST}% hull
+                  {t('danger.inspection.fleeCost', {
+                    fuel: INSPECTION_CONFIG.FLEE.FUEL_COST,
+                    hull: INSPECTION_CONFIG.FLEE.HULL_COST,
+                  })}
                 </OutcomeLine>
               </div>
             </button>
@@ -502,17 +549,27 @@ function getInspectionSeverityColor(severity) {
 }
 
 /**
- * Get security level name for display
+ * The security tier a security multiplier falls in
  *
  * @param {number} securityLevel - Security level multiplier
- * @returns {string} Human-readable security level
+ * @returns {'maximum' | 'high' | 'standard' | 'minimal' | 'low'}
  */
-function getSecurityLevelName(securityLevel) {
+function getSecurityLevel(securityLevel) {
   const { MAXIMUM, HIGH, STANDARD, MINIMAL } =
     INSPECTION_CONFIG.SECURITY_LEVEL_THRESHOLDS;
-  if (securityLevel >= MAXIMUM) return 'Maximum';
-  if (securityLevel >= HIGH) return 'High';
-  if (securityLevel >= STANDARD) return 'Standard';
-  if (securityLevel >= MINIMAL) return 'Minimal';
-  return 'Low';
+  if (securityLevel >= MAXIMUM) return 'maximum';
+  if (securityLevel >= HIGH) return 'high';
+  if (securityLevel >= STANDARD) return 'standard';
+  if (securityLevel >= MINIMAL) return 'minimal';
+  return 'low';
+}
+
+/**
+ * The parameters a fine line's message takes for the part of the fine that
+ * goes onto the debt
+ *
+ * @param {number} debt - Credits the fine adds to the debt
+ */
+function debtParams(debt) {
+  return { hasDebt: debt > 0 ? 'yes' : 'no', debt: formatCredits(debt) };
 }

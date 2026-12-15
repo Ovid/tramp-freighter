@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
-import { previewStandingChange } from '@features/danger/dangerDisplayUtils.js';
+import {
+  getReputationTier,
+  previewStandingChange,
+} from '@features/danger/dangerDisplayUtils.js';
+import { setLocale } from '@i18n/index.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 
 describe('previewStandingChange', () => {
@@ -22,5 +26,15 @@ describe('counterProposalFailureText', () => {
     [undefined, 'crew escalates to Strong (−10% combat odds)'],
   ])('for a %s crew', (threatLevel, text) => {
     expect(counterProposalFailureText(threatLevel)).toBe(text);
+  });
+});
+
+describe('danger labels in French', () => {
+  it('reads reputation tiers in the active language', () => {
+    expect(getReputationTier(0, 'authority')).toBe('Neutral');
+    setLocale('fr');
+    expect(getReputationTier(FACTION_CONFIG.MIN, 'authority')).toBe(
+      'Avis de recherche'
+    );
   });
 });

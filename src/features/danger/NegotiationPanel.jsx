@@ -14,6 +14,7 @@ import {
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
@@ -45,6 +46,7 @@ import styles from './NegotiationPanel.module.css';
  * @param {(choice: string) => void} props.onChoice - Callback when player makes a negotiation choice
  */
 export function NegotiationPanel({ encounter, onChoice }) {
+  const t = useT();
   // Subscribe to relevant game events for negotiation context
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
@@ -77,14 +79,19 @@ export function NegotiationPanel({ encounter, onChoice }) {
 
   // Determine negotiation context for display
   const demandText = hasTradeCargo
-    ? `${demandPercent}% of cargo`
+    ? t('danger.negotiation.cargoDemand', { percent: demandPercent })
     : creditDemandRangeText();
   const pirateDescription = hasTradeCargo
-    ? `The pirates are demanding ${demandPercent}% of your cargo as tribute.`
-    : 'You have too little trade cargo, so the pirates are demanding credits.';
+    ? t('danger.negotiation.cargoDescription', { percent: demandPercent })
+    : t('danger.negotiation.creditsDescription');
   const counterSuccessText = counterTakesCargo
-    ? `Pay only ${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% of cargo instead of ${demandPercent}%`
-    : `Reduced credit demand (${formatCredits(counterProposalCredits())})`;
+    ? t('danger.negotiation.counterCargo', {
+        percent: NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT,
+        demand: demandPercent,
+      })
+    : t('danger.negotiation.counterCredits', {
+        credits: formatCredits(counterProposalCredits()),
+      });
 
   return (
     <div
@@ -97,30 +104,32 @@ export function NegotiationPanel({ encounter, onChoice }) {
       <button
         className={styles.closeBtn}
         onClick={() => onChoice('flee')}
-        aria-label="Flee negotiation"
+        aria-label={t('danger.negotiation.fleeLabel')}
       >
         ×
       </button>
-      <h2 id="negotiation-panel-title">Negotiation</h2>
+      <h2 id="negotiation-panel-title">{t('danger.negotiation.title')}</h2>
 
       <div className={styles.negotiationContent}>
         {/* Negotiation Context Section */}
         <div
           className={`${styles.negotiationSection} ${styles.contextSection}`}
         >
-          <h3>Situation</h3>
+          <h3>{t('danger.negotiation.situationHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPiratePortraitUrl(encounter.threatLevel)} />
             <div className={styles.contextInfo}>
               <div className={styles.pirateDemand}>
-                <span className={styles.demandLabel}>Pirate Demand:</span>
+                <span className={styles.demandLabel}>
+                  {t('danger.negotiation.demandLabel')}
+                </span>
                 <span className={styles.demandValue}>{demandText}</span>
               </div>
               <div className={styles.situationDescription}>
                 {pirateDescription}
               </div>
               <div className={styles.negotiationPrompt}>
-                "Perhaps we can come to a more... reasonable arrangement?"
+                {t('danger.negotiation.prompt')}
               </div>
             </div>
           </div>
@@ -128,16 +137,20 @@ export function NegotiationPanel({ encounter, onChoice }) {
 
         {/* Player Status Section */}
         <div className={`${styles.negotiationSection} ${styles.statusSection}`}>
-          <h3>Your Position</h3>
+          <h3>{t('danger.negotiation.positionHeading')}</h3>
           <div className={styles.statusGrid}>
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Cargo value:</span>
+              <span className={styles.statusLabel}>
+                {t('danger.negotiation.cargoValueLabel')}
+              </span>
               <span className={styles.statusValue}>
                 {formatCredits(pirateCargoValue(cargo, missions.active))}
               </span>
             </div>
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Karma:</span>
+              <span className={styles.statusLabel}>
+                {t('danger.distress.karmaShortLabel')}
+              </span>
               <span
                 className={`${styles.statusValue} ${styles[getKarmaClass(karma)]}`}
               >
@@ -146,7 +159,9 @@ export function NegotiationPanel({ encounter, onChoice }) {
               </span>
             </div>
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Outlaw Standing:</span>
+              <span className={styles.statusLabel}>
+                {t('danger.negotiation.outlawStandingLabel')}
+              </span>
               <span
                 className={`${styles.statusValue} ${styles[getReputationClass(factions.outlaws)]}`}
               >
@@ -154,9 +169,13 @@ export function NegotiationPanel({ encounter, onChoice }) {
               </span>
             </div>
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Available Intel:</span>
+              <span className={styles.statusLabel}>
+                {t('danger.negotiation.intelLabel')}
+              </span>
               <span className={styles.statusValue}>
-                {hasIntelligence ? 'Yes' : 'None'}
+                {hasIntelligence
+                  ? t('danger.negotiation.intelYes')
+                  : t('danger.negotiation.intelNone')}
               </span>
             </div>
           </div>
@@ -166,7 +185,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
         <div
           className={`${styles.negotiationSection} ${styles.optionsSection}`}
         >
-          <h3>Dialogue Options</h3>
+          <h3>{t('danger.negotiation.optionsHeading')}</h3>
           <div className={styles.optionsList}>
             {/* Counter-Proposal Option */}
             <button
@@ -175,26 +194,35 @@ export function NegotiationPanel({ encounter, onChoice }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Counter-Proposal"
-                type="Bargaining"
+                name={t('danger.negotiation.counterName')}
+                type={t('danger.negotiation.counterType')}
               />
               <div className={styles.optionDialogue}>
-                "Look, I understand you need to make a living, but that's a
-                steep price. How about we settle for something more reasonable?"
+                {t('danger.negotiation.counterQuote')}
               </div>
               <div className={styles.optionAnalysis}>
-                <ProbabilityRow styles={styles} label="Success Chance:">
-                  {toPercent(negotiationAnalysis.counterProposal.finalChance)}%
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.inspection.successChanceLabel')}
+                >
+                  {t('common.percent', {
+                    value: toPercent(
+                      negotiationAnalysis.counterProposal.finalChance
+                    ),
+                  })}
                 </ProbabilityRow>
                 {negotiationAnalysis.counterProposal.modifiers.map((mod) => (
                   <div
                     key={mod.name}
                     className={`${styles.modifierDisplay} ${styles[mod.type]}`}
                   >
-                    <span className={styles.modifierLabel}>{mod.name}:</span>
+                    <span className={styles.modifierLabel}>
+                      {t('danger.label', { label: mod.name })}
+                    </span>
                     <span className={styles.modifierValue}>
-                      {mod.value > 0 ? '+' : ''}
-                      {toPercent(mod.value)}%
+                      {t('danger.signedPercent', {
+                        value: toPercent(mod.value),
+                      })}
                     </span>
                   </div>
                 ))}
@@ -203,14 +231,14 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.success}
-                  label="Success:"
+                  label={t('danger.combat.successLabel')}
                 >
                   {counterSuccessText}
                 </OutcomeLine>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}
-                  label="Failure:"
+                  label={t('danger.combat.failureLabel')}
                 >
                   {counterProposalFailureText(encounter.threatLevel)}
                 </OutcomeLine>
@@ -225,21 +253,29 @@ export function NegotiationPanel({ encounter, onChoice }) {
               >
                 <OptionHeader
                   styles={styles}
-                  name="Medicine Claim"
-                  type="Humanitarian"
+                  name={t('danger.negotiation.medicineName')}
+                  type={t('danger.negotiation.medicineType')}
                 />
                 <div className={styles.optionDialogue}>
-                  "Wait! I'm carrying medical supplies for civilians in the
-                  outer systems. People will die if these don't get through."
+                  {t('danger.negotiation.medicineQuote')}
                 </div>
                 <div className={styles.optionAnalysis}>
-                  <ProbabilityRow styles={styles} label="Sympathy Chance:">
-                    {toPercent(negotiationAnalysis.medicineClaim.finalChance)}%
+                  <ProbabilityRow
+                    styles={styles}
+                    label={t('danger.negotiation.sympathyChanceLabel')}
+                  >
+                    {t('common.percent', {
+                      value: toPercent(
+                        negotiationAnalysis.medicineClaim.finalChance
+                      ),
+                    })}
                   </ProbabilityRow>
                   <div className={styles.conditionalNote}>
-                    <span className={styles.conditionLabel}>Requires:</span>
+                    <span className={styles.conditionLabel}>
+                      {t('danger.negotiation.requiresLabel')}
+                    </span>
                     <span className={styles.requirementText}>
-                      Medicine in cargo
+                      {t('danger.negotiation.medicineRequirement')}
                     </span>
                   </div>
                 </div>
@@ -247,16 +283,16 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   <OutcomeLine
                     styles={styles}
                     kind={styles.success}
-                    label="Success:"
+                    label={t('danger.combat.successLabel')}
                   >
-                    Pirates show sympathy, allow free passage
+                    {t('danger.negotiation.medicineSuccess')}
                   </OutcomeLine>
                   <OutcomeLine
                     styles={styles}
                     kind={styles.failure}
-                    label="Failure:"
+                    label={t('danger.combat.failureLabel')}
                   >
-                    Pirates don't believe you, demand original tribute
+                    {t('danger.negotiation.medicineFailure')}
                   </OutcomeLine>
                 </div>
               </button>
@@ -270,21 +306,29 @@ export function NegotiationPanel({ encounter, onChoice }) {
               >
                 <OptionHeader
                   styles={styles}
-                  name="Intelligence Offer"
-                  type="Information"
+                  name={t('danger.negotiation.intelName')}
+                  type={t('danger.negotiation.intelType')}
                 />
                 <div className={styles.optionDialogue}>
-                  "I might have information about other ships in the area...
-                  valuable cargo routes, if you're interested in a trade."
+                  {t('danger.negotiation.intelQuote')}
                 </div>
                 <div className={styles.optionAnalysis}>
-                  <ProbabilityRow styles={styles} label="Acceptance Chance:">
-                    {toPercent(negotiationAnalysis.intelOffer.finalChance)}%
+                  <ProbabilityRow
+                    styles={styles}
+                    label={t('danger.negotiation.acceptanceChanceLabel')}
+                  >
+                    {t('common.percent', {
+                      value: toPercent(
+                        negotiationAnalysis.intelOffer.finalChance
+                      ),
+                    })}
                   </ProbabilityRow>
                   <div className={styles.conditionalNote}>
-                    <span className={styles.conditionLabel}>Requires:</span>
+                    <span className={styles.conditionLabel}>
+                      {t('danger.negotiation.requiresLabel')}
+                    </span>
                     <span className={styles.requirementText}>
-                      Market intelligence data
+                      {t('danger.negotiation.intelRequirement')}
                     </span>
                   </div>
                 </div>
@@ -292,36 +336,36 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   <OutcomeLine
                     styles={styles}
                     kind={styles.success}
-                    label="Success:"
+                    label={t('danger.combat.successLabel')}
                   >
-                    Pirates accept intel, allow passage,{' '}
-                    {previewStandingChange(
-                      factions.outlaws,
-                      NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
-                      FACTION_CONFIG
-                    )}{' '}
-                    outlaw reputation
+                    {t('danger.negotiation.intelSuccess', {
+                      rep: previewStandingChange(
+                        factions.outlaws,
+                        NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
+                        FACTION_CONFIG
+                      ),
+                    })}
                   </OutcomeLine>
                   <OutcomeLine
                     styles={styles}
                     kind={styles.failure}
-                    label="Failure:"
+                    label={t('danger.combat.failureLabel')}
                   >
-                    Pirates suspicious of intel quality, +
-                    {toPercent(
-                      NEGOTIATION_CONFIG.INTEL_OFFER
-                        .SUSPICIOUS_STRENGTH_INCREASE
-                    )}
-                    % threat
+                    {t('danger.negotiation.intelFailure', {
+                      threat: toPercent(
+                        NEGOTIATION_CONFIG.INTEL_OFFER
+                          .SUSPICIOUS_STRENGTH_INCREASE
+                      ),
+                    })}
                   </OutcomeLine>
                   <OutcomeLine
                     styles={styles}
                     kind={styles.warning}
-                    label="Risk:"
+                    label={t('danger.failure.riskLabel')}
                   >
-                    If discovered later:{' '}
-                    {NEGOTIATION_CONFIG.INTEL_OFFER.SUCCESS_REP_PENALTY}{' '}
-                    reputation with authorities
+                    {t('danger.negotiation.intelRisk', {
+                      rep: NEGOTIATION_CONFIG.INTEL_OFFER.SUCCESS_REP_PENALTY,
+                    })}
                   </OutcomeLine>
                 </div>
               </button>
@@ -334,23 +378,27 @@ export function NegotiationPanel({ encounter, onChoice }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Accept Demand"
-                type="Compliance"
+                name={t('danger.negotiation.acceptName')}
+                type={t('danger.inspection.cooperateType')}
               />
               <div className={styles.optionDialogue}>
                 {hasTradeCargo
-                  ? '"Alright, you\'ve got me. I\'ll pay your tribute. Just let me get on with my business."'
-                  : '"Nothing aboard worth your while, but I can pay in credits..."'}
+                  ? t('danger.negotiation.acceptCargoQuote')
+                  : t('danger.negotiation.acceptCreditsQuote')}
               </div>
               <div className={styles.optionAnalysis}>
                 <div
                   className={`${styles.probabilityDisplay}${hasTradeCargo ? ` ${styles.guaranteed}` : ''}`}
                 >
-                  <span className={styles.probLabel}>Success Rate:</span>
+                  <span className={styles.probLabel}>
+                    {t('danger.combat.successRateLabel')}
+                  </span>
                   <span
                     className={`${styles.probValue}${hasTradeCargo ? ` ${styles.guaranteed}` : ''}`}
                   >
-                    {hasTradeCargo ? '100%' : 'Varies'}
+                    {hasTradeCargo
+                      ? t('common.percent', { value: 100 })
+                      : t('danger.negotiation.varies')}
                   </span>
                 </div>
               </div>
@@ -359,25 +407,27 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   <OutcomeLine
                     styles={styles}
                     kind={styles.guaranteed}
-                    label="Guaranteed:"
+                    label={t('danger.combat.guaranteedLabel')}
                   >
-                    Pay {demandPercent}% of cargo, safe passage
+                    {t('danger.negotiation.acceptOutcome', {
+                      percent: demandPercent,
+                    })}
                   </OutcomeLine>
                 ) : (
                   <>
                     <OutcomeLine
                       styles={styles}
                       kind={styles.guaranteed}
-                      label="Credit demand:"
+                      label={t('danger.negotiation.creditDemandLabel')}
                     >
                       {creditDemandRangeText()}
                     </OutcomeLine>
                     <OutcomeLine
                       styles={styles}
                       kind={styles.failure}
-                      label="If can't pay:"
+                      label={t('danger.negotiation.cantPayLabel')}
                     >
-                      Pirates may kidnap a passenger or damage the ship
+                      {t('danger.negotiation.cantPayOutcome')}
                     </OutcomeLine>
                   </>
                 )}
@@ -394,44 +444,23 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 className={`${styles.negotiationBtn} ${styles.primary}`}
                 onClick={handleConfirm}
               >
-                Say: "{getOptionDialogue(selectedOption)}"
+                {t('danger.negotiation.say', { option: selectedOption })}
               </button>
               <button
                 className={`${styles.negotiationBtn} ${styles.secondary}`}
                 onClick={handleCancel}
               >
-                Reconsider
+                {t('danger.distress.reconsider')}
               </button>
             </>
           )}
           {!selectedOption && (
             <div className={styles.selectionPrompt}>
-              Choose your words carefully - your life may depend on it
+              {t('danger.negotiation.selectPrompt')}
             </div>
           )}
         </div>
       </div>
     </div>
   );
-}
-
-/**
- * Get shortened dialogue text for button display
- *
- * @param {string} optionName - The selected option name
- * @returns {string} Shortened dialogue for button
- */
-function getOptionDialogue(optionName) {
-  switch (optionName) {
-    case 'counter_proposal':
-      return 'How about something more reasonable?';
-    case 'medicine_claim':
-      return "I'm carrying medical supplies...";
-    case 'intel_offer':
-      return 'I have information you might want...';
-    case 'accept_demand':
-      return "Alright, you've got me.";
-    default:
-      return 'Continue negotiation';
-  }
 }

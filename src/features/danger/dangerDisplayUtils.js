@@ -4,6 +4,7 @@ import {
   standingChange,
 } from '@game/utils/danger-utils.js';
 import { formatFailedJob } from '@game/utils/string-utils.js';
+import { keyOf, t } from '@i18n/index.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
@@ -66,24 +67,25 @@ export function getKarmaClass(karma = 0) {
   return 'very-bad';
 }
 
-const OUTLAW_TIER_LABELS = [
-  'Family',
-  'Trusted',
-  'Friendly',
-  'Warm',
-  'Neutral',
-  'Cold',
-  'Hostile',
+// Keys under danger.text.tier.<factionType>, in the order of TIER_MINIMUMS.
+const OUTLAW_TIERS = [
+  'family',
+  'trusted',
+  'friendly',
+  'warm',
+  'neutral',
+  'cold',
+  'hostile',
 ];
 
-const AUTHORITY_TIER_LABELS = [
-  'Exemplary',
-  'Trusted',
-  'Respected',
-  'Good Standing',
-  'Neutral',
-  'Suspicious',
-  'Wanted',
+const AUTHORITY_TIERS = [
+  'exemplary',
+  'trusted',
+  'respected',
+  'goodStanding',
+  'neutral',
+  'suspicious',
+  'wanted',
 ];
 
 /**
@@ -105,11 +107,12 @@ const TIER_MINIMUMS = [
 ];
 
 export function getReputationTier(reputation = 0, factionType = 'outlaw') {
-  const labels =
-    factionType === 'authority' ? AUTHORITY_TIER_LABELS : OUTLAW_TIER_LABELS;
+  const set = factionType === 'authority' ? 'authority' : 'outlaw';
+  const tiers = set === 'authority' ? AUTHORITY_TIERS : OUTLAW_TIERS;
 
   const tier = TIER_MINIMUMS.findIndex((min) => reputation >= min);
-  return labels[tier === -1 ? TIER_MINIMUMS.length : tier];
+  const id = tiers[tier === -1 ? TIER_MINIMUMS.length : tier];
+  return t(keyOf(`danger.text.tier.${set}`, String(id)));
 }
 
 /**

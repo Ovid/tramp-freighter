@@ -10,17 +10,14 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
-import {
-  capitalizeFirst,
-  formatCredits,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
-import { useT } from '@hooks/useLocale.js';
+import { useLocale, useT } from '@hooks/useLocale.js';
 
 import {
   conditionPercent,
@@ -66,6 +63,10 @@ const COMBAT_EFFECT_KEYS = [
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {
   const t = useT();
+  const list = new Intl.ListFormat(useLocale(), {
+    style: 'short',
+    type: 'unit',
+  });
   // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
   const { hull, engine, lifeSupport } = useInGameEvent(
@@ -109,7 +110,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
     .map(({ kind, id, def }) => ({
       kind,
       id,
-      name: def?.name ?? id,
+      name: kind === 'upgrade' ? upgradeText(id).name : quirkText(id).name,
       lines: formatShipEffects(def?.effects, COMBAT_EFFECT_KEYS),
     }))
     .filter((item) => item.lines.length > 0);
@@ -139,26 +140,26 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
       <button
         className={styles.closeBtn}
         onClick={() => onChoice('flee')}
-        aria-label="Flee combat"
+        aria-label={t('danger.combat.fleeLabel')}
       >
         ×
       </button>
-      <h2 id="combat-panel-title">Combat Resolution</h2>
+      <h2 id="combat-panel-title">{t('danger.combat.title')}</h2>
 
       <div className={styles.combatContent}>
         {/* Flee failed alert — shown when evasion was attempted and failed */}
         {fleeContext?.fleeAttemptFailed && (
           <div className={styles.fleeFailedAlert} role="alert">
             <div className={styles.fleeFailedTitle}>
-              EVASION FAILED — YOU COULD NOT FLEE
+              {t('danger.combat.fleeFailedTitle')}
             </div>
             <div className={styles.fleeFailedBody}>
               <p>{t('danger.combat.fleeFailed')}</p>
               {fleeContext.hullDamage > 0 && (
                 <p className={styles.fleeFailedDamage}>
-                  Hull took <strong>-{fleeContext.hullDamage}%</strong> damage
-                  during the failed escape attempt. You are still engaged —
-                  choose how to fight back.
+                  {t('danger.combat.fleeFailedDamage', {
+                    damage: fleeContext.hullDamage,
+                  })}
                 </p>
               )}
             </div>
@@ -167,22 +168,23 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
         {/* Combat Status Section */}
         <div className={`${styles.combatSection} ${styles.combatStatus}`}>
-          <h3>Combat Status</h3>
+          <h3>{t('danger.combat.statusHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPiratePortraitUrl(combat.threatLevel)} />
             <div className={styles.combatInfo}>
               <div className={styles.combatThreat}>
-                <span className={styles.threatLabel}>Threat Level:</span>
+                <span className={styles.threatLabel}>
+                  {t('danger.combat.threatLabel')}
+                </span>
                 <span
                   className={styles.threatValue}
                   style={{ color: getThreatLevelColor(threatLevel) }}
                 >
-                  {capitalizeFirst(threatLevel)}
+                  {t('danger.threatLevel', { level: threatLevel })}
                 </span>
               </div>
               <div className={styles.combatDescription}>
-                You are engaged in combat. Choose your tactical response
-                carefully.
+                {t('danger.combat.statusDescription')}
               </div>
             </div>
           </div>
@@ -190,36 +192,42 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
         {/* Ship Condition Section */}
         <div className={`${styles.combatSection} ${styles.shipCondition}`}>
-          <h3>Ship Condition</h3>
+          <h3>{t('danger.combat.conditionHeading')}</h3>
           <div className={styles.conditionGrid}>
             <div className={styles.conditionItem}>
-              <span className={styles.conditionLabel}>Hull Integrity:</span>
+              <span className={styles.conditionLabel}>
+                {t('danger.combat.hullLabel')}
+              </span>
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(hull)]}`}
               >
-                {conditionPercent(hull)}%
+                {t('common.percent', { value: conditionPercent(hull) })}
               </span>
               <span className={styles.conditionImpact}>
                 {hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
-                  ? 'Reduced maneuverability'
-                  : 'Normal operation'}
+                  ? t('danger.combat.hullReduced')
+                  : t('danger.combat.hullNormal')}
               </span>
             </div>
             <div className={styles.conditionItem}>
-              <span className={styles.conditionLabel}>Engine Status:</span>
+              <span className={styles.conditionLabel}>
+                {t('danger.combat.engineLabel')}
+              </span>
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(engine)]}`}
               >
-                {conditionPercent(engine)}%
+                {t('common.percent', { value: conditionPercent(engine) })}
               </span>
               <span className={styles.conditionImpact}>
                 {engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
-                  ? 'Reduced evasion capability'
-                  : 'Full power available'}
+                  ? t('danger.combat.engineReduced')
+                  : t('danger.combat.engineNormal')}
               </span>
             </div>
             <div className={styles.conditionItem}>
-              <span className={styles.conditionLabel}>Fuel Reserves:</span>
+              <span className={styles.conditionLabel}>
+                {t('danger.combat.fuelLabel')}
+              </span>
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(fuel)]}`}
               >
@@ -227,21 +235,23 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               </span>
               <span className={styles.conditionImpact}>
                 {fuel < COMBAT_DISPLAY_THRESHOLDS.LOW_FUEL
-                  ? 'Limited maneuvering'
-                  : 'Sufficient for combat'}
+                  ? t('danger.combat.fuelLow')
+                  : t('danger.combat.fuelNormal')}
               </span>
             </div>
             <div className={styles.conditionItem}>
-              <span className={styles.conditionLabel}>Life Support:</span>
+              <span className={styles.conditionLabel}>
+                {t('danger.combat.lifeSupportLabel')}
+              </span>
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(lifeSupport)]}`}
               >
-                {conditionPercent(lifeSupport)}%
+                {t('common.percent', { value: conditionPercent(lifeSupport) })}
               </span>
               <span className={styles.conditionImpact}>
                 {lifeSupport < COMBAT_DISPLAY_THRESHOLDS.LOW_LIFE_SUPPORT
-                  ? 'Emergency protocols active'
-                  : 'Stable environment'}
+                  ? t('danger.combat.lifeSupportLow')
+                  : t('danger.combat.lifeSupportNormal')}
               </span>
             </div>
           </div>
@@ -249,7 +259,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
           {/* Combat Modifiers Display */}
           {combatItems.length > 0 && (
             <div className={styles.combatModifiers}>
-              <h4>Combat Modifiers</h4>
+              <h4>{t('danger.combat.modifiersHeading')}</h4>
               <div className={styles.modifiersGrid}>
                 {combatItems.map((item) => (
                   <div
@@ -258,7 +268,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   >
                     <span className={styles.modifierName}>{item.name}</span>
                     <span className={styles.modifierEffects}>
-                      {item.lines.join(', ')}
+                      {list.format(item.lines)}
                     </span>
                   </div>
                 ))}
@@ -269,7 +279,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
 
         {/* Combat Options Section */}
         <div className={`${styles.combatSection} ${styles.combatOptions}`}>
-          <h3>Combat Options</h3>
+          <h3>{t('danger.combat.optionsHeading')}</h3>
           <div className={styles.optionsList}>
             {/* Evasive Maneuvers Option */}
             <button
@@ -278,12 +288,11 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Evasive Maneuvers"
-                type="Defensive"
+                name={t('danger.combat.evasiveName')}
+                type={t('danger.combat.evasiveType')}
               />
               <div className={styles.optionDescription}>
-                Use your ship's agility and engine power to avoid enemy fire and
-                escape.
+                {t('danger.combat.evasiveDescription')}
               </div>
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.EVASIVE.BASE_CHANCE}
@@ -293,20 +302,21 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.success}
-                  label="Success:"
+                  label={t('danger.combat.successLabel')}
                 >
-                  Escape combat, -{COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST}{' '}
-                  fuel, -{COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST}% engine
-                  condition
+                  {t('danger.combat.evasiveSuccess', {
+                    fuel: COMBAT_CONFIG.EVASIVE.SUCCESS_FUEL_COST,
+                    engine: COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST,
+                  })}
                 </OutcomeLine>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}
-                  label="Failure:"
+                  label={t('danger.combat.failureLabel')}
                 >
-                  Take hull damage (-
-                  {hullDamage.evasive.failure}
-                  %)
+                  {t('danger.combat.hullDamageOutcome', {
+                    damage: hullDamage.evasive.failure,
+                  })}
                 </OutcomeLine>
               </div>
             </button>
@@ -318,11 +328,11 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Return Fire"
-                type="Offensive"
+                name={t('danger.combat.returnFireName')}
+                type={t('danger.combat.returnFireType')}
               />
               <div className={styles.optionDescription}>
-                Engage the enemy directly with your ship's weapons systems.
+                {t('danger.combat.returnFireDescription')}
               </div>
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.RETURN_FIRE.BASE_CHANCE}
@@ -332,29 +342,42 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.success}
-                  label="Success:"
+                  label={t('danger.combat.successLabel')}
                 >
-                  Drive off enemy, -{hullDamage.returnFire.success}% hull,{' '}
-                  {previewStandingChange(
-                    factions.outlaws,
-                    COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
-                    FACTION_CONFIG
-                  )}{' '}
-                  outlaw reputation
+                  {t('danger.combat.returnFireSuccess', {
+                    hull: hullDamage.returnFire.success,
+                    rep: previewStandingChange(
+                      factions.outlaws,
+                      COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
+                      FACTION_CONFIG
+                    ),
+                  })}
                 </OutcomeLine>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}
-                  label="Failure:"
+                  label={t('danger.combat.failureLabel')}
                 >
-                  Heavy damage (-
-                  {hullDamage.returnFire.failure}% hull), lose the hold's cargo
-                  and{' '}
-                  {formatCredits(
-                    COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
-                  )}
-                  {jobsLostToBoarding.length > 0 &&
-                    `, jobs failed: ${failedJobsPreview(jobsLostToBoarding, factions, previewCole).join(', ')}`}
+                  {jobsLostToBoarding.length > 0
+                    ? t('danger.combat.returnFireFailureJobs', {
+                        hull: hullDamage.returnFire.failure,
+                        credits: formatCredits(
+                          COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
+                        ),
+                        jobs: list.format(
+                          failedJobsPreview(
+                            jobsLostToBoarding,
+                            factions,
+                            previewCole
+                          )
+                        ),
+                      })
+                    : t('danger.combat.returnFireFailure', {
+                        hull: hullDamage.returnFire.failure,
+                        credits: formatCredits(
+                          COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
+                        ),
+                      })}
                 </OutcomeLine>
               </div>
             </button>
@@ -367,27 +390,33 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Dump Cargo"
-                type="Sacrifice"
+                name={t('danger.combat.dumpCargoName')}
+                type={t('danger.combat.dumpCargoType')}
               />
               <div className={styles.optionDescription}>
-                Jettison cargo to distract the enemy and facilitate escape.
+                {t('danger.combat.dumpCargoDescription')}
               </div>
               <div className={styles.optionAnalysis}>
                 <div className={styles.probabilityBreakdown}>
                   <div className={styles.guaranteedSuccess}>
-                    <span className={styles.breakdownLabel}>Success Rate:</span>
+                    <span className={styles.breakdownLabel}>
+                      {t('danger.combat.successRateLabel')}
+                    </span>
                     <span
                       className={`${styles.breakdownValue} ${styles.guaranteed}`}
                     >
-                      100%
+                      {t('common.percent', { value: 100 })}
                     </span>
                   </div>
                   <div className={styles.cargoCost}>
-                    <span className={styles.breakdownLabel}>Cargo Lost:</span>
+                    <span className={styles.breakdownLabel}>
+                      {t('danger.combat.cargoLostLabel')}
+                    </span>
                     <span className={styles.breakdownValue}>
-                      {COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT}% of cargo,{' '}
-                      {combatAnalysis.dumpCargo.fuelCost} fuel
+                      {t('danger.combat.cargoLostValue', {
+                        percent: COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT,
+                        fuel: combatAnalysis.dumpCargo.fuelCost,
+                      })}
                     </span>
                   </div>
                 </div>
@@ -396,23 +425,21 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.guaranteed}
-                  label="Guaranteed:"
+                  label={t('danger.combat.guaranteedLabel')}
                 >
-                  Escape combat, lose{' '}
-                  {COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT}% of cargo, no
-                  hull damage
+                  {t('danger.combat.dumpCargoOutcome', {
+                    percent: COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT,
+                  })}
                 </OutcomeLine>
                 {jobsLostToDump.length > 0 && (
                   <OutcomeLine
                     styles={styles}
                     kind={styles.failure}
-                    label="Jobs failed:"
+                    label={t('danger.combat.jobsFailedLabel')}
                   >
-                    {failedJobsPreview(
-                      jobsLostToDump,
-                      factions,
-                      previewCole
-                    ).join(', ')}
+                    {list.format(
+                      failedJobsPreview(jobsLostToDump, factions, previewCole)
+                    )}
                   </OutcomeLine>
                 )}
               </div>
@@ -430,11 +457,11 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
             >
               <OptionHeader
                 styles={styles}
-                name="Distress Call"
-                type="Emergency"
+                name={t('danger.combat.distressName')}
+                type={t('danger.combat.distressType')}
               />
               <div className={styles.optionDescription}>
-                Broadcast an emergency signal hoping for rescue or intervention.
+                {t('danger.combat.distressDescription')}
               </div>
               <ProbabilityBreakdown
                 baseChance={COMBAT_CONFIG.DISTRESS_CALL.BASE_CHANCE}
@@ -444,23 +471,24 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 <OutcomeLine
                   styles={styles}
                   kind={styles.success}
-                  label="Success:"
+                  label={t('danger.combat.successLabel')}
                 >
-                  Rescue arrives, escape combat,{' '}
-                  {previewStandingChange(
-                    factions.authorities,
-                    COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
-                    FACTION_CONFIG
-                  )}{' '}
-                  authority reputation
+                  {t('danger.combat.distressSuccess', {
+                    rep: previewStandingChange(
+                      factions.authorities,
+                      COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
+                      FACTION_CONFIG
+                    ),
+                  })}
                 </OutcomeLine>
                 <OutcomeLine
                   styles={styles}
                   kind={styles.failure}
-                  label="Failure:"
+                  label={t('danger.combat.failureLabel')}
                 >
-                  No response, take hull damage (-
-                  {hullDamage.distressCall.failure}%)
+                  {t('danger.combat.distressFailure', {
+                    damage: hullDamage.distressCall.failure,
+                  })}
                 </OutcomeLine>
               </div>
             </button>
@@ -475,19 +503,19 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 className={`${styles.combatBtn} ${styles.primary}`}
                 onClick={handleConfirm}
               >
-                Execute {formatOptionName(selectedOption)}
+                {t('danger.combat.execute', { option: selectedOption })}
               </button>
               <button
                 className={`${styles.combatBtn} ${styles.secondary}`}
                 onClick={handleCancel}
               >
-                Change Option
+                {t('danger.combat.changeOption')}
               </button>
             </>
           )}
           {!selectedOption && (
             <div className={styles.selectionPrompt}>
-              Select a combat option to proceed
+              {t('danger.combat.selectPrompt')}
             </div>
           )}
         </div>
@@ -504,13 +532,16 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
  * @param {import('@game/state/managers/combat.js').Odds} props.odds - The option's entry from getCombatOdds
  */
 function ProbabilityBreakdown({ baseChance, odds }) {
+  const t = useT();
   return (
     <div className={styles.optionAnalysis}>
       <div className={styles.probabilityBreakdown}>
         <div className={styles.baseChance}>
-          <span className={styles.breakdownLabel}>Base Success Rate:</span>
+          <span className={styles.breakdownLabel}>
+            {t('danger.combat.baseRateLabel')}
+          </span>
           <span className={styles.breakdownValue}>
-            {toPercent(baseChance)}%
+            {t('common.percent', { value: toPercent(baseChance) })}
           </span>
         </div>
         {odds.modifiers.map((mod) => (
@@ -518,34 +549,23 @@ function ProbabilityBreakdown({ baseChance, odds }) {
             key={mod.name}
             className={`${styles.modifierBreakdown} ${styles[mod.type]}`}
           >
-            <span className={styles.breakdownLabel}>{mod.name}:</span>
+            <span className={styles.breakdownLabel}>
+              {t('danger.label', { label: mod.name })}
+            </span>
             <span className={styles.breakdownValue}>
-              {mod.value > 0 ? '+' : ''}
-              {toPercent(mod.value)}%
+              {t('danger.signedPercent', { value: toPercent(mod.value) })}
             </span>
           </div>
         ))}
         <div className={styles.finalChance}>
-          <span className={styles.breakdownLabel}>Final Success Rate:</span>
+          <span className={styles.breakdownLabel}>
+            {t('danger.combat.finalRateLabel')}
+          </span>
           <span className={`${styles.breakdownValue} ${styles.final}`}>
-            {toPercent(odds.finalChance)}%
+            {t('common.percent', { value: toPercent(odds.finalChance) })}
           </span>
         </div>
       </div>
     </div>
   );
-}
-
-/**
- * Format option names from snake_case to human-readable format for button labels.
- * Converts internal action identifiers to user-facing text.
- *
- * @param {string} optionName - The option name in snake_case format
- * @returns {string} Formatted display name for UI buttons
- */
-function formatOptionName(optionName) {
-  return optionName
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
 }

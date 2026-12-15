@@ -6,7 +6,6 @@ import {
   standingChange,
   unpaidCredits,
 } from '@game/utils/danger-utils.js';
-import { formatCredits } from '@game/utils/string-utils.js';
 
 import {
   formatStandingChange,
@@ -93,14 +92,4 @@ export function fineDebtPreview(credits, hasRestricted) {
     hidden: unpaid(restrictedFine + HIDDEN_FINE) - unpaid(restrictedFine),
     bribeFailure: unpaid(bribeFailureCredits() + restrictedFine),
   };
-}
-
-/**
- * The note a fine line carries when part of the fine goes onto the debt.
- *
- * @param {number} debt - Credits the fine adds to the debt
- * @returns {string}
- */
-export function debtNote(debt) {
-  return debt > 0 ? ` (${formatCredits(debt)} added to debt)` : '';
 }
