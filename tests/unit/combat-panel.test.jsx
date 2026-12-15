@@ -1,70 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CombatPanel } from '../../src/features/danger/CombatPanel.jsx';
-import { GameProvider } from '../../src/context/GameContext.jsx';
-import { realOddsGetters } from '../mock-odds.js';
 import { COMBAT_CONFIG } from '../../src/game/constants.js';
 import { creditText } from '../credit-text.js';
-import { useGameEvent } from '../../src/hooks/useGameEvent.js';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-// Mock the GameCoordinator
-const mockGameCoordinator = {
-  ...realOddsGetters(),
-  getState: vi.fn(() => ({
-    player: {
-      currentSystem: 0,
-      karma: 0,
-      factions: {
-        authorities: 0,
-        traders: 0,
-        outlaws: 0,
-        civilians: 0,
-      },
-    },
-    ship: {
-      hull: 100,
-      engine: 100,
-      fuel: 100,
-      lifeSupport: 100,
-      cargo: [],
-      upgrades: [],
-      quirks: [],
-    },
-  })),
-};
-
-// Mock the custom hooks
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvents: () => {},
-    useGameEvent: vi.fn((eventName) => {
-      switch (eventName) {
-        case 'shipConditionChanged':
-          return { hull: 100, engine: 100, lifeSupport: 100 };
-        case 'fuelChanged':
-          return 100;
-        case 'cargoChanged':
-          return [];
-        case 'upgradesChanged':
-          return [];
-        case 'quirksChanged':
-          return [];
-        case 'karmaChanged':
-          return 0;
-        case 'factionRepChanged':
-          return {
-            authorities: 0,
-            traders: 0,
-            outlaws: 0,
-            civilians: 0,
-          };
-        default:
-          return {};
-      }
-    }),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+let game;
 
 describe('CombatPanel', () => {
   const defaultProps = {
@@ -74,28 +16,31 @@ describe('CombatPanel', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    game = createRealGame();
+    Object.assign(game.state.ship, {
+      hull: 100,
+      engine: 100,
+      fuel: 100,
+      lifeSupport: 100,
+      // Something in the hold, so Dump Cargo is on
+      cargo: [{ good: 'grain', qty: 10, buyPrice: 100 }],
+      upgrades: [],
+      quirks: [],
+    });
+    game.state.player.karma = 0;
   });
 
   const renderWithContext = (props = {}) => {
-    return render(
-      <GameProvider game={mockGameCoordinator}>
-        <CombatPanel {...defaultProps} {...props} />
-      </GameProvider>
-    );
+    return render(<CombatPanel {...defaultProps} {...props} />, {
+      wrapper: createWrapper(game),
+    });
   };
 
   it('shows fuel reserves as units, past 100 with the Extended Tank', () => {
-    const base = useGameEvent.getMockImplementation();
-    vi.mocked(useGameEvent).mockImplementation((name) =>
-      name === 'fuelChanged' ? 120 : base(name)
-    );
-    try {
-      renderWithContext();
-      const label = screen.getByText('Fuel Reserves:');
-      expect(label.nextElementSibling.textContent).toBe('120');
-    } finally {
-      vi.mocked(useGameEvent).mockImplementation(base);
-    }
+    game.state.ship.fuel = 120;
+    renderWithContext();
+    const label = screen.getByText('Fuel Reserves:');
+    expect(label.nextElementSibling.textContent).toBe('120');
   });
 
   it('should display combat panel title', () => {
@@ -244,11 +189,9 @@ describe('CombatPanel', () => {
   });
 
   it('should show combat modifiers when upgrades are present', () => {
-    // This test would need to be restructured to work with the current mock setup
-    // For now, we'll test that the component renders without modifiers
     renderWithContext();
 
-    // Since we're mocking empty upgrades, we shouldn't see the modifiers section
+    // The ship has no upgrades or quirks, so no modifiers section
     expect(screen.queryByText('Combat Modifiers')).not.toBeInTheDocument();
   });
 
