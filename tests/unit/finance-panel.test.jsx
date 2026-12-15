@@ -48,13 +48,6 @@ describe('FinancePanel', () => {
     mockBorrowFromCole = vi.spyOn(game, 'borrowFromCole');
     mockMakeDebtPayment = vi.spyOn(game, 'makeDebtPayment');
     mockValidateDebtPayment = vi.spyOn(game, 'validateDebtPayment');
-    // No fee in these fixtures, so a quote pays what was asked
-    vi.spyOn(game, 'quoteDebtPayment').mockImplementation((amount) =>
-      amount > 0
-        ? { success: true, amount, fee: 0 }
-        : { success: false, reason: 'Invalid payment amount' }
-    );
-    vi.spyOn(game, 'getDebtPaymentFee').mockReturnValue(0);
     mockGetDebtInfo.mockReturnValue(makeDebtInfo());
     mockValidateDebtPayment.mockReturnValue({ valid: true, reason: null });
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});

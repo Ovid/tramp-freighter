@@ -35,10 +35,8 @@ const cargoMission = {
 describe('MissionCompleteNotifier passenger display', () => {
   beforeEach(() => {
     game = createRealGame();
-    // Pay the gross fare: these tests are about the passenger, not Cole's cut
-    vi.spyOn(game, 'calculateTradeWithholding').mockImplementation(
-      (amount) => ({ withheld: 0, playerReceives: amount })
-    );
+    // No debt, so Cole takes no cut and the fare shown is the gross fare
+    game.state.player.debt = 0;
     completable(passengerMission);
   });
 
