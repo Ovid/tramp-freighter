@@ -85,7 +85,17 @@ describe('Integration: Critical Damage Jump Feedback', () => {
   });
 
   it('does not show critical damage modal when viewing current system', () => {
-    damageHull();
+    // A real Sol-to-Sol preview fails on no_connection before it checks the
+    // hull, so force critical_damage to reach the panel's current-system guard
+    vi.spyOn(game, 'previewJump').mockReturnValue({
+      valid: false,
+      code: 'critical_damage',
+      reason: 'Ship is critically damaged',
+      distance: 0,
+      fuelCost: 0,
+      jumpTime: 0,
+    });
+    expect(game.previewJump(0).code).toBe('critical_damage');
 
     render(
       <SystemPanel
