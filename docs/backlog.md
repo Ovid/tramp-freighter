@@ -469,3 +469,15 @@ scratch test's props didn't show Cole text. Copy the setup from
 `tests/unit/inspection-cooperate-preview.test.jsx`.
 
 Found during /rethink on the mock policy (2026-12-15).
+
+## Finance panel tests stub `getDebtInfo` with a partial shape
+
+`makeDebtInfo` in `tests/unit/finance-panel.test.jsx` leaves out
+`nextCheckpoint`, `heat`, `heatTier` and `earlyRepaymentFeeRate`, which
+`FinancePanel.jsx` reads. So the panel renders "Next check-in: NaN days" and
+"undefined (undefined/100)" in every test with debt above zero. The tests pass
+because nothing asserts those rows. Build the stub from
+`game.debtManager.getDebtInfo()` plus overrides, or drop the spy.
+(paad backlog id `4a89acbc`.)
+
+Found during the agentic code review of `ovid/mock-me-amadeus`, 2026-12-15.
