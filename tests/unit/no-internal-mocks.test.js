@@ -393,7 +393,6 @@ const LEGACY = {
     'src/features/hud/QuickAccessButtons.jsx',
     'src/features/hud/ResourceBar.jsx',
     'src/features/hud/ShipStatus.jsx',
-    'src/hooks/useGameEvent.js',
   ],
   'tests/unit/narrative-event-panel.test.jsx': [
     'src/context/GameContext.jsx',
@@ -457,7 +456,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 124;
+const LEGACY_TARGET_COUNT = 123;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
