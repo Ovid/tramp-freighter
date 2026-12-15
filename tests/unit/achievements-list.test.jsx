@@ -70,7 +70,7 @@ describe('AchievementsList', () => {
     ]);
     render(<AchievementsList />);
 
-    const expected = `${(50050).toLocaleString()}/${(5000000).toLocaleString()}`;
+    const expected = `${(50050).toLocaleString('en')}/${(5000000).toLocaleString('en')}`;
     expect(screen.getByText(expected)).toBeDefined();
   });
 

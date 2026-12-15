@@ -38,7 +38,7 @@ describe('CargoManifestPanel', () => {
 
     expect(
       document.getElementById('cargo-manifest-total-value').textContent
-    ).toBe(`₡${(250).toLocaleString()}`);
+    ).toBe(`₡${(250).toLocaleString('en')}`);
   });
 
   it('opening a second jettison form closes the first', () => {

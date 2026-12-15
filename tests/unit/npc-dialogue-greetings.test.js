@@ -575,7 +575,9 @@ describe('NPC dialogue greetings', () => {
       });
       const result = greeting.text(REPUTATION_BOUNDS.FRIENDLY_MIN, ctx);
       expect(result).toContain('credits');
-      expect(result).toContain(ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString());
+      expect(result).toContain(
+        ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString('en')
+      );
     });
 
     it('shows rep requirement hint', () => {

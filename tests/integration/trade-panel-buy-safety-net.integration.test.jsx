@@ -46,7 +46,7 @@ describe('TradePanel buy safety net', () => {
     expect(game.getPlayer().credits).toBe(10000 - price);
     expect(cargoQty(name)).toBe(1);
     expect(screen.getByText(/Bought at: ₡[\d.,\s]+\/unit/)).toHaveTextContent(
-      `Qty: 1 | Bought at: ₡${price.toLocaleString()}/unit`
+      `Qty: 1 | Bought at: ₡${price.toLocaleString('en')}/unit`
     );
   });
 

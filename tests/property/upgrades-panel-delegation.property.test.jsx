@@ -237,7 +237,9 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
           '#upgrades-credits-value'
         );
         expect(creditsDisplay).toBeTruthy();
-        expect(creditsDisplay.textContent).toContain(credits.toLocaleString());
+        expect(creditsDisplay.textContent).toContain(
+          credits.toLocaleString('en')
+        );
 
         return true;
       }),

@@ -47,7 +47,7 @@ describe('Finance fee safety net', () => {
 
   const payButton = (amount) =>
     screen.getByRole('button', {
-      name: new RegExp(`^Pay ₡${amount.toLocaleString()}\\b`),
+      name: new RegExp(`^Pay ₡${amount.toLocaleString('en')}\\b`),
     });
   const payAllButton = () => screen.getByRole('button', { name: /^Pay All/ });
 

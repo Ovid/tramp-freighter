@@ -31,7 +31,7 @@ describe('Job cards state what failing costs', () => {
       const fee = Math.ceil(pay * MISSION_CONFIG.ABANDON_FEE_RATE);
       expect(card).toMatch(
         new RegExp(
-          `Miss the deadline or abandon: ₡${fee.toLocaleString()} fee, no work here for ${MISSION_CONFIG.BOARD_BAN_DAYS} days\\.`
+          `Miss the deadline or abandon: ₡${fee.toLocaleString('en')} fee, no work here for ${MISSION_CONFIG.BOARD_BAN_DAYS} days\\.`
         )
       );
     }

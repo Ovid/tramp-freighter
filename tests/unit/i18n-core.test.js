@@ -37,13 +37,28 @@ describe('t', () => {
     expect(calls).toEqual(['fr']);
   });
 
-  it('starts in the stored language, and in English for an unknown one', async () => {
+  // Pin the browser's languages: under Node they come from the OS locale
+  it("starts in the stored language, and in the browser's for an unknown one", async () => {
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['en-US']);
     localStorage.setItem('trampFreighterLocale', 'fr');
     vi.resetModules();
     expect((await import('@i18n/index.js')).getLocale()).toBe('fr');
     localStorage.setItem('trampFreighterLocale', 'klingon');
     vi.resetModules();
     expect((await import('@i18n/index.js')).getLocale()).toBe('en');
+    languages.mockRestore();
+  });
+
+  it('starts in English when the browser has no language the game has', async () => {
+    localStorage.removeItem('trampFreighterLocale');
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['de-DE']);
+    vi.resetModules();
+    expect((await import('@i18n/index.js')).getLocale()).toBe('en');
+    languages.mockRestore();
   });
 
   it('starts in the browser language when none was chosen', async () => {

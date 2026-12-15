@@ -32,7 +32,11 @@ class LocalStorageMock {
 global.localStorage = new LocalStorageMock();
 
 // Every test starts in English, so existing English text queries hold. The
-// switch writes the stored language, so it goes first and the clear removes it
+// switch writes the stored language, so it goes first and the clear removes it.
+// The first switch runs before the test file loads: the game's first language
+// follows the OS, and a test file can call t() at load time.
+setLocale('en');
+global.localStorage.clear();
 beforeEach(() => {
   setLocale('en');
   global.localStorage.clear();
