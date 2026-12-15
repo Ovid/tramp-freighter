@@ -15,13 +15,18 @@ const STORAGE_NPCS = [
 ];
 
 const lines = {
-  requestText: `Up to ${LIMIT} units.`,
+  requestTextKey: 'dialogue.whisper_sirius.request_storage',
   requestFlag: 'test_storage_discussed',
-  storeConfirmText: 'Yes please.',
-  storeDeclineText: 'No thanks.',
-  retrieveText: 'Here it is.',
+  storeConfirmKey: 'common.ok',
+  storeDeclineKey: 'common.cancel',
+  retrieveTextKey: 'dialogue.whisper_sirius.retrieve_cargo',
   retrieveFlag: 'test_cargo_retrieved',
-  retrieveDeclineText: 'Later.',
+  retrieveDeclineKey: 'common.cancel',
+};
+const RETRIEVE_CONFIRM = {
+  textKey: 'dialogue.storage.retrieveConfirm',
+  next: 'greeting',
+  picker: 'retrieve',
 };
 
 const ctx = ({ available = true, stored = [] } = {}) => ({
@@ -53,10 +58,10 @@ describe('buildStorageDialogue', () => {
 
   it('builds request_storage with a store picker and repGain 2', () => {
     const node = storage.nodes.request_storage;
-    expect(node.text).toBe(lines.requestText);
+    expect(node.text()).toContain(`Up to ${LIMIT} units`);
     expect(node.flags).toEqual(['test_storage_discussed']);
     expect(node.choices[0]).toEqual({
-      text: 'Yes please.',
+      textKey: 'common.ok',
       next: 'greeting',
       repGain: 2,
       picker: 'store',
@@ -67,12 +72,11 @@ describe('buildStorageDialogue', () => {
   it('builds retrieve_cargo with the shared text and no repGain', () => {
     const node = storage.nodes.retrieve_cargo;
     expect(node.flags).toEqual(['test_cargo_retrieved']);
-    expect(node.choices[0]).toEqual({
-      text: 'Let me choose what to take.',
+    expect(node.choices[0]).toEqual(RETRIEVE_CONFIRM);
+    expect(node.choices[1]).toEqual({
+      textKey: 'common.cancel',
       next: 'greeting',
-      picker: 'retrieve',
     });
-    expect(node.choices[1]).toEqual({ text: 'Later.', next: 'greeting' });
   });
 });
 
@@ -94,16 +98,13 @@ describe.each(STORAGE_NPCS)('%s storage dialogue', (npcId) => {
     // A converted file that kept its old retrieve confirm would show stale
     // text and grant farmable repGain on every retrieve
     expect(tree.request_storage.choices[0].repGain).toBe(2);
-    expect(tree.retrieve_cargo.choices[0]).toEqual({
-      text: 'Let me choose what to take.',
-      next: 'greeting',
-      picker: 'retrieve',
-    });
+    expect(tree.retrieve_cargo.choices[0]).toEqual(RETRIEVE_CONFIRM);
   });
 
   it('states the limit from CARGO_STORAGE_LIMIT', () => {
-    expect(tree.request_storage.text).toContain(String(LIMIT));
-    expect(tree.request_storage.text).not.toMatch(/\bten\b/i);
+    const text = tree.request_storage.text();
+    expect(text).toContain(String(LIMIT));
+    expect(text).not.toMatch(/\bten\b/i);
   });
 
   it('has both greeting choices from the helper', () => {

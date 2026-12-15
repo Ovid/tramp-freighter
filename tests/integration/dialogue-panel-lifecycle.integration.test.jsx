@@ -446,7 +446,7 @@ describe('DialoguePanel Lifecycle', () => {
       it("when a choice's action fails, and the conversation continues", async () => {
         const node = ALL_DIALOGUE_TREES.chen_barnards.greeting;
         const farewell = node.choices.find(
-          (c) => c.text === 'Nothing right now. Take care.'
+          (c) => c.textKey === 'dialogue.chen_barnards.greeting.leave'
         );
         const { action, next } = farewell;
         farewell.action = () => {

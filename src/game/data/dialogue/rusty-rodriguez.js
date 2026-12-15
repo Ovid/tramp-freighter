@@ -14,19 +14,18 @@ import {
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { pluralizeDays } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
-  requestText: `Cargo storage? Sure, I got secure space in the back of the shop. Up to ${NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT} units, safe from the elements and prying eyes. Consider it a favor between professionals - we mechanics gotta stick together, even if you're on the other side of the wrench.`,
+  requestTextKey: 'dialogue.rodriguez_procyon.request_storage',
   requestFlag: 'rusty_storage_discussed',
-  storeConfirmText: 'That would be a huge help.',
-  storeDeclineText: 'I appreciate the offer, Rusty.',
-  retrieveText:
-    "Retrieve your cargo? Sure thing, captain. *heads to the back* Got your stuff safe and sound. Let me get it loaded back onto your ship. If your hold's getting tight, just say the word - we can work something out.",
+  storeConfirmKey: 'dialogue.rodriguez_procyon.request_storage.confirm',
+  storeDeclineKey: 'dialogue.rodriguez_procyon.request_storage.decline',
+  retrieveTextKey: 'dialogue.rodriguez_procyon.retrieve_cargo',
   retrieveFlag: 'rusty_cargo_retrieved',
-  retrieveDeclineText: 'Let me make some room first.',
+  retrieveDeclineKey: 'dialogue.rodriguez_procyon.retrieve_cargo.decline',
 });
 
 /**
@@ -51,21 +50,16 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
     text: (rep, context) => {
       let baseText;
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
-        baseText =
-          "Well, well! Look who's back. Your ship's been treating you right, I hope? She's a good one - I can tell by how you care for her. What can old Rusty do for you today?";
+        baseText = t('dialogue.rodriguez_procyon.greeting.family');
       } else if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        baseText =
-          "Good to see you again, captain. Your ship's looking better each time I see her. You're learning to treat her right. What brings you to my shop?";
+        baseText = t('dialogue.rodriguez_procyon.greeting.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        baseText =
-          "Hey there! Your ship's been behaving herself, I hope? I can always tell when a captain knows what they're doing. How can I help you?";
+        baseText = t('dialogue.rodriguez_procyon.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        baseText =
-          "Back again, eh? Your ship's looking decent. Better than some of the rust buckets that limp in here. What do you need?";
+        baseText = t('dialogue.rodriguez_procyon.greeting.warm');
       } else {
         // Neutral, Cold, or Hostile
-        baseText =
-          "Another ship, another captain. Let me guess - something's broken and you need it fixed yesterday. What's the problem?";
+        baseText = t('dialogue.rodriguez_procyon.greeting.neutral');
       }
 
       // Add loan status if there's an outstanding loan (only if context provided)
@@ -73,14 +67,13 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
-          const { amount, daysRemaining } = loan;
-          if (loan.dueToday) {
-            baseText += `\n\n*About that loan, captain... ${amount.toLocaleString()} credits, and it's due today. Your ship needs you to be reliable.*`;
-          } else if (loan.dueSoon) {
-            baseText += `\n\n*Don't forget - you owe me ${amount.toLocaleString()} credits, due in ${pluralizeDays(daysRemaining)}. Your ship's counting on you.*`;
-          } else {
-            baseText += `\n\n*By the way, you still owe me ${amount.toLocaleString()} credits - ${pluralizeDays(daysRemaining)} left to pay up.*`;
-          }
+          const params = { amount: loan.amount, days: loan.daysRemaining };
+          const reminder = loan.dueToday
+            ? t('dialogue.rodriguez_procyon.greeting.loanDueToday', params)
+            : loan.dueSoon
+              ? t('dialogue.rodriguez_procyon.greeting.loanDueSoon', params)
+              : t('dialogue.rodriguez_procyon.greeting.loanOwed', params);
+          baseText += reminder;
         }
       }
 
@@ -88,11 +81,11 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
     },
     choices: [
       {
-        text: 'Tell me about ship maintenance.',
+        textKey: 'dialogue.rodriguez_procyon.greeting.shipTalk',
         next: 'ship_talk',
       },
       {
-        text: 'Any maintenance tips for me?',
+        textKey: 'dialogue.rodriguez_procyon.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
           // Check both reputation requirement and tip availability
@@ -101,7 +94,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         },
       },
       {
-        text: 'I need an emergency loan.',
+        textKey: 'dialogue.rodriguez_procyon.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
           // Check both reputation requirement and favor availability
@@ -111,7 +104,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
       },
       STORAGE.storeGreetingChoice,
       {
-        text: 'I want to repay my loan.',
+        textKey: 'dialogue.rodriguez_procyon.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
           // Check if NPC has an outstanding loan
@@ -121,32 +114,32 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
-        text: 'Nothing right now. Thanks, Rusty.',
+        textKey: 'dialogue.rodriguez_procyon.greeting.leave',
         next: null,
       },
     ],
   },
 
   ship_talk: {
-    text: "Ships are living things, you know. Not literally, but... they got personalities. Quirks. Moods. Treat 'em right, and they'll get you home safe. Neglect 'em, and they'll strand you in the void when you least expect it. Your ship talks to you - you just gotta learn to listen.",
+    textKey: 'dialogue.rodriguez_procyon.ship_talk',
     choices: [
       {
-        text: 'I try to take good care of my ship.',
+        textKey: 'dialogue.rodriguez_procyon.ship_talk.takeCare',
         next: 'ship_care',
         repGain: 3,
       },
       {
-        text: 'Regular maintenance is important.',
+        textKey: 'dialogue.rodriguez_procyon.ship_talk.maintenance',
         next: 'maintenance_matters',
         repGain: 2,
       },
       {
-        text: "It's just a machine to me.",
+        textKey: 'dialogue.rodriguez_procyon.ship_talk.justMachine',
         next: 'just_machine',
         repGain: -2,
       },
       {
-        text: 'Interesting perspective.',
+        textKey: 'dialogue.rodriguez_procyon.ship_talk.interesting',
         next: 'greeting',
         repGain: 1,
       },
@@ -154,15 +147,15 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   ship_care: {
-    text: "Now that's what I like to hear! A captain who respects their ship. She'll remember that kindness when things get rough out there. I've seen ships push beyond their limits for captains who treated 'em right. It's not just maintenance - it's partnership.",
+    textKey: 'dialogue.rodriguez_procyon.ship_care',
     choices: [
       {
-        text: 'My ship and I are a team.',
+        textKey: 'dialogue.rodriguez_procyon.ship_care.team',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'She deserves the best care I can give.',
+        textKey: 'dialogue.rodriguez_procyon.ship_care.deserves',
         next: 'greeting',
         repGain: 2,
       },
@@ -170,15 +163,15 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   maintenance_matters: {
-    text: "Exactly! Regular maintenance isn't just about preventing breakdowns - though that's important too. It's about understanding your ship's rhythms. When the engine sounds different, when the hull flexes under stress, when life support cycles change. Knowledge keeps you alive out there.",
+    textKey: 'dialogue.rodriguez_procyon.maintenance_matters',
     choices: [
       {
-        text: 'What should I watch for specifically?',
+        textKey: 'dialogue.rodriguez_procyon.maintenance_matters.whatToWatch',
         next: 'what_to_watch',
         repGain: 2,
       },
       {
-        text: 'Good advice. Thank you.',
+        textKey: 'dialogue.rodriguez_procyon.maintenance_matters.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -186,30 +179,35 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   what_to_watch: {
-    text: `Three numbers. Learn 'em by heart. Hull under ${FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD}% and she can spring a breach mid-jump - you'll lose cargo to vacuum. Engine under ${FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD}% and she can quit on you between systems. Life support under ${FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD}% and she'll start choking on you. Keep her above all three and she'll never let you down.`,
+    text: () =>
+      t('dialogue.rodriguez_procyon.what_to_watch', {
+        hull: FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD,
+        engine: FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD,
+        lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD,
+      }),
     choices: [
       {
-        text: "I'll keep an eye on her gauges.",
+        textKey: 'dialogue.rodriguez_procyon.what_to_watch.gauges',
         next: 'greeting',
       },
     ],
   },
 
   just_machine: {
-    text: "Just a machine? *shakes head* That's where you're wrong, captain. Machines don't develop quirks that save your life. Machines don't push past their specs when you need 'em most. Your ship's more than metal and circuits - she's your lifeline. Better start treating her like one.",
+    textKey: 'dialogue.rodriguez_procyon.just_machine',
     choices: [
       {
-        text: "Maybe you're right about that.",
+        textKey: 'dialogue.rodriguez_procyon.just_machine.maybeRight',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: "I'll think about what you said.",
+        textKey: 'dialogue.rodriguez_procyon.just_machine.thinkAboutIt',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: 'Still just a machine to me.',
+        textKey: 'dialogue.rodriguez_procyon.just_machine.stillMachine',
         next: 'greeting',
         repGain: -1,
       },
@@ -217,16 +215,16 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   ask_tip: {
-    text: "Sure thing, captain. Been working on ships for twenty years - learned a thing or two about keeping 'em healthy. Here's something that might save you some trouble down the line...",
+    textKey: 'dialogue.rodriguez_procyon.ask_tip',
     flags: ['rusty_tip_requested'],
     choices: [
       {
-        text: 'That could save me a lot of trouble.',
+        textKey: 'dialogue.rodriguez_procyon.ask_tip.saveTrouble',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Thanks for the maintenance advice.',
+        textKey: 'dialogue.rodriguez_procyon.ask_tip.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -234,11 +232,15 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan, eh? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... *wipes hands on coveralls* Look, I know what it's like when your ship needs work and your wallet's empty. I can spot you the credits, but I expect it back in ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Fair enough?`,
+    text: () =>
+      t('dialogue.rodriguez_procyon.request_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
+      }),
     flags: ['rusty_loan_discussed'],
     choices: [
       {
-        text: 'I accept those terms. Thank you.',
+        textKey: 'dialogue.rodriguez_procyon.request_loan.accept',
         next: 'greeting',
         repGain: 3,
         action: (context) => {
@@ -246,18 +248,21 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         },
       },
       {
-        text: 'Let me think about it first.',
+        textKey: 'dialogue.rodriguez_procyon.request_loan.think',
         next: 'greeting',
       },
     ],
   },
 
   repay_loan: {
-    text: `Loan repayment? *wipes hands on coveralls* Good to see you're keeping your word, captain. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, right? Your ship'll be proud - she likes it when her captain's reliable.`,
+    text: () =>
+      t('dialogue.rodriguez_procyon.repay_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+      }),
     flags: ['rusty_loan_repaid'],
     choices: [
       {
-        text: 'Here are the credits. Thanks for the help.',
+        textKey: 'dialogue.rodriguez_procyon.repay_loan.pay',
         next: 'greeting',
         repGain: 2,
         action: (context) => {
@@ -265,7 +270,7 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
         },
       },
       {
-        text: 'I need a bit more time to get the credits.',
+        textKey: 'dialogue.rodriguez_procyon.repay_loan.moreTime',
         next: 'greeting',
       },
     ],

@@ -14,9 +14,10 @@ import {
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
+import { formatCredits } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
-import { SAFE_SYSTEM_NAMES } from './danger-facts.js';
+import { safeSystemNames } from './danger-facts.js';
 import {
   getKarmaFirstImpression,
   hasMixedReputation,
@@ -27,14 +28,13 @@ import {
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
-  requestText: `Cargo storage... I maintain secure facilities for valued clients. Up to ${NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT} units, held safely until you return. Consider it a service between associates.`,
+  requestTextKey: 'dialogue.whisper_sirius.request_storage',
   requestFlag: 'whisper_storage_discussed',
-  storeConfirmText: 'That would be very helpful.',
-  storeDeclineText: 'Good to know that option exists.',
-  retrieveText:
-    'Cargo retrieval... Yes, I have your items secured. Let me transfer them back to your ship. Note that if your cargo hold is full, some items may need to remain in storage.',
+  storeConfirmKey: 'dialogue.whisper_sirius.request_storage.confirm',
+  storeDeclineKey: 'dialogue.whisper_sirius.request_storage.decline',
+  retrieveTextKey: 'dialogue.whisper_sirius.retrieve_cargo',
   retrieveFlag: 'whisper_cargo_retrieved',
-  retrieveDeclineText: 'Let me make some space first.',
+  retrieveDeclineKey: 'dialogue.whisper_sirius.retrieve_cargo.decline',
 });
 
 /**
@@ -63,16 +63,16 @@ export const WHISPER_DIALOGUE = {
 
       let baseText;
       if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        baseText = "I've been expecting you. We need to talk.";
+        baseText = t('dialogue.whisper_sirius.greeting.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        baseText = 'Good to see you. I have something interesting.';
+        baseText = t('dialogue.whisper_sirius.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        baseText = 'Ah, a familiar face. Looking for intel?';
+        baseText = t('dialogue.whisper_sirius.greeting.warm');
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MIN) {
-        baseText = 'Welcome. I deal in information. What do you need?';
+        baseText = t('dialogue.whisper_sirius.greeting.neutral');
       } else {
         // Cold or Hostile
-        baseText = 'Information costs credits.';
+        baseText = t('dialogue.whisper_sirius.greeting.cold');
       }
 
       // Add karma-based first impression for new encounters
@@ -87,18 +87,17 @@ export const WHISPER_DIALOGUE = {
           isWantedByAuthorities(context) &&
           rep >= REPUTATION_BOUNDS.WARM_MIN
         ) {
-          baseText += ' I hear the authorities have taken an interest in you.';
+          baseText += ` ${t('dialogue.whisper_sirius.greeting.wanted')}`;
         } else if (
           isKnownToOutlaws(context) &&
           rep >= REPUTATION_BOUNDS.WARM_MIN
         ) {
-          baseText +=
-            " Word is you've made some interesting connections in the underworld.";
+          baseText += ` ${t('dialogue.whisper_sirius.greeting.outlaws')}`;
         } else if (
           isTrustedByAuthorities(context) &&
           rep >= REPUTATION_BOUNDS.WARM_MIN
         ) {
-          baseText += ' Your clean record opens certain doors, you know.';
+          baseText += ` ${t('dialogue.whisper_sirius.greeting.clean')}`;
         }
       }
 
@@ -107,14 +106,16 @@ export const WHISPER_DIALOGUE = {
         const npcState = context.npcState;
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
-          const { amount, daysRemaining } = loan;
-          if (loan.dueToday) {
-            baseText += `\n\n*Your loan of ${formatCredits(amount)} is due today. Repayment is expected.*`;
-          } else if (loan.dueSoon) {
-            baseText += `\n\n*Reminder: Your loan of ${formatCredits(amount)} is due in ${pluralizeDays(daysRemaining)}.*`;
-          } else {
-            baseText += `\n\n*Outstanding loan: ${formatCredits(amount)}, ${pluralizeDays(daysRemaining)} remaining.*`;
-          }
+          const params = {
+            credits: formatCredits(loan.amount),
+            days: loan.daysRemaining,
+          };
+          const reminder = loan.dueToday
+            ? t('dialogue.whisper_sirius.greeting.loanDueToday', params)
+            : loan.dueSoon
+              ? t('dialogue.whisper_sirius.greeting.loanDueSoon', params)
+              : t('dialogue.whisper_sirius.greeting.loanOutstanding', params);
+          baseText += reminder;
         }
       }
 
@@ -122,11 +123,11 @@ export const WHISPER_DIALOGUE = {
     },
     choices: [
       {
-        text: 'Tell me about your information services.',
+        textKey: 'dialogue.whisper_sirius.greeting.intel',
         next: 'intel_business',
       },
       {
-        text: 'Any trading tips for me?',
+        textKey: 'dialogue.whisper_sirius.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
           // Check both reputation requirement and tip availability
@@ -135,7 +136,7 @@ export const WHISPER_DIALOGUE = {
         },
       },
       {
-        text: 'I need an emergency loan.',
+        textKey: 'dialogue.whisper_sirius.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
           // Check both reputation requirement and favor availability
@@ -145,7 +146,7 @@ export const WHISPER_DIALOGUE = {
       },
       STORAGE.storeGreetingChoice,
       {
-        text: 'I want to repay my loan.',
+        textKey: 'dialogue.whisper_sirius.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
           // Check if NPC has an outstanding loan
@@ -155,7 +156,7 @@ export const WHISPER_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
-        text: 'I need information about authority patrol patterns.',
+        textKey: 'dialogue.whisper_sirius.greeting.patrols',
         next: 'authority_intel',
         condition: (rep, context) => {
           // Available if player is wanted by authorities and has warm+ reputation
@@ -167,7 +168,7 @@ export const WHISPER_DIALOGUE = {
         },
       },
       {
-        text: 'Any intel on outlaw activities?',
+        textKey: 'dialogue.whisper_sirius.greeting.outlawIntel',
         next: 'outlaw_intel',
         condition: (rep, context) => {
           // Available if player is trusted by authorities and has friendly+ reputation
@@ -179,7 +180,7 @@ export const WHISPER_DIALOGUE = {
         },
       },
       {
-        text: 'I hear you deal with all kinds of people.',
+        textKey: 'dialogue.whisper_sirius.greeting.allKinds',
         next: 'mixed_reputation_comment',
         condition: (rep, context) => {
           // Available if player has mixed reputation (high with one faction, low with opposing)
@@ -192,26 +193,26 @@ export const WHISPER_DIALOGUE = {
         },
       },
       {
-        text: 'Nothing right now. Until next time.',
+        textKey: 'dialogue.whisper_sirius.greeting.leave',
         next: null,
       },
     ],
   },
 
   intel_business: {
-    text: 'Information is the most valuable commodity in the sector. Market conditions, shipping schedules, customs patterns... I know what moves where, and when. Knowledge properly applied becomes profit.',
+    textKey: 'dialogue.whisper_sirius.intel_business',
     choices: [
       {
-        text: 'What kind of information do you have?',
+        textKey: 'dialogue.whisper_sirius.intel_business.whatKind',
         next: 'intel_details',
         repGain: 1,
       },
       {
-        text: 'How much do your services cost?',
+        textKey: 'dialogue.whisper_sirius.intel_business.cost',
         next: 'intel_prices',
       },
       {
-        text: 'Interesting. I may be back.',
+        textKey: 'dialogue.whisper_sirius.intel_business.maybeBack',
         next: 'greeting',
       },
     ],
@@ -220,21 +221,21 @@ export const WHISPER_DIALOGUE = {
   intel_details: {
     text: (rep) => {
       if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        return 'For trusted clients, I provide advance warnings. Customs sweeps, inspection schedules, enforcement patterns. Information that keeps cargo manifests... flexible.';
+        return t('dialogue.whisper_sirius.intel_details.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        return 'Market intelligence, shipping manifests, price trends. I also hear rumors - some more reliable than others. For established clients, I share the better sources.';
+        return t('dialogue.whisper_sirius.intel_details.friendly');
       } else {
-        return 'Basic market data, shipping schedules, general sector news. Standard intelligence package. Build a relationship with me, and access to... deeper information becomes available.';
+        return t('dialogue.whisper_sirius.intel_details.basic');
       }
     },
     choices: [
       {
-        text: 'That could be very useful.',
+        textKey: 'dialogue.whisper_sirius.intel_details.useful',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'I prefer to gather my own information.',
+        textKey: 'dialogue.whisper_sirius.intel_details.ownInfo',
         next: 'greeting',
         repGain: -1,
       },
@@ -244,39 +245,39 @@ export const WHISPER_DIALOGUE = {
   intel_prices: {
     text: (rep) => {
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
-        return 'For family... information flows freely. Consider it an investment in our mutual success.';
+        return t('dialogue.whisper_sirius.intel_prices.family');
       } else if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        return 'Trusted clients receive preferential rates. Fifteen percent below standard pricing. Trust is a rare commodity - I reward it accordingly.';
+        return t('dialogue.whisper_sirius.intel_prices.trusted');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        return 'Regular clients enjoy a modest discount. Ten percent below posted rates. Loyalty has its privileges, even in the information trade.';
+        return t('dialogue.whisper_sirius.intel_prices.warm');
       } else {
-        return 'Standard rates apply. Credits for information, information for credits. Simple transaction.';
+        return t('dialogue.whisper_sirius.intel_prices.standard');
       }
     },
     choices: [
       {
-        text: 'Fair enough. I may need your services.',
+        textKey: 'dialogue.whisper_sirius.intel_prices.fair',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: "I'll keep that in mind.",
+        textKey: 'dialogue.whisper_sirius.intel_prices.keepInMind',
         next: 'greeting',
       },
     ],
   },
 
   ask_tip: {
-    text: 'Knowledge shared is knowledge multiplied. I have something that might interest you...',
+    textKey: 'dialogue.whisper_sirius.ask_tip',
     flags: ['whisper_tip_requested'],
     choices: [
       {
-        text: 'I appreciate the information.',
+        textKey: 'dialogue.whisper_sirius.ask_tip.appreciate',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Useful. Thank you.',
+        textKey: 'dialogue.whisper_sirius.ask_tip.useful',
         next: 'greeting',
         repGain: 1,
       },
@@ -284,11 +285,15 @@ export const WHISPER_DIALOGUE = {
   },
 
   request_loan: {
-    text: `An emergency loan... ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits is a significant sum. But trust, once established, must be honored. I can arrange this, with the understanding that repayment is expected within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days.`,
+    text: () =>
+      t('dialogue.whisper_sirius.request_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
+      }),
     flags: ['whisper_loan_discussed'],
     choices: [
       {
-        text: 'I accept those terms.',
+        textKey: 'dialogue.whisper_sirius.request_loan.accept',
         next: 'greeting',
         repGain: 3,
         action: (context) => {
@@ -296,18 +301,21 @@ export const WHISPER_DIALOGUE = {
         },
       },
       {
-        text: 'Let me think about it.',
+        textKey: 'dialogue.whisper_sirius.request_loan.think',
         next: 'greeting',
       },
     ],
   },
 
   repay_loan: {
-    text: `Loan repayment... Yes, I see the record. ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, as agreed. Your prompt attention to obligations is noted and appreciated.`,
+    text: () =>
+      t('dialogue.whisper_sirius.repay_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+      }),
     flags: ['whisper_loan_repaid'],
     choices: [
       {
-        text: 'Here are the credits.',
+        textKey: 'dialogue.whisper_sirius.repay_loan.pay',
         next: 'greeting',
         repGain: 2,
         action: (context) => {
@@ -315,23 +323,23 @@ export const WHISPER_DIALOGUE = {
         },
       },
       {
-        text: 'I need more time to gather the credits.',
+        textKey: 'dialogue.whisper_sirius.repay_loan.moreTime',
         next: 'greeting',
       },
     ],
   },
 
   authority_intel: {
-    text: 'Patrol patterns... Sensitive information. But for someone in your position, it could be vital. The authorities follow predictable routes - they have to, for efficiency. I can share what I know, but this information comes at a premium.',
+    textKey: 'dialogue.whisper_sirius.authority_intel',
     flags: ['whisper_authority_intel'],
     choices: [
       {
-        text: 'I need all the help I can get.',
+        textKey: 'dialogue.whisper_sirius.authority_intel.needHelp',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Maybe I should lay low instead.',
+        textKey: 'dialogue.whisper_sirius.authority_intel.layLow',
         next: 'greeting',
         repGain: 1,
       },
@@ -339,16 +347,16 @@ export const WHISPER_DIALOGUE = {
   },
 
   outlaw_intel: {
-    text: 'Outlaw activities... Your clean record makes this request interesting. The authorities would pay well for such information. I can provide details on known smuggling routes and pirate havens, but consider carefully - knowledge like this changes how others see you.',
+    textKey: 'dialogue.whisper_sirius.outlaw_intel',
     flags: ['whisper_outlaw_intel'],
     choices: [
       {
-        text: 'I need to know what threats are out there.',
+        textKey: 'dialogue.whisper_sirius.outlaw_intel.threats',
         next: 'threats_out_there',
         repGain: 2,
       },
       {
-        text: 'Perhaps ignorance is safer.',
+        textKey: 'dialogue.whisper_sirius.outlaw_intel.ignorance',
         next: 'greeting',
         repGain: 1,
       },
@@ -356,41 +364,55 @@ export const WHISPER_DIALOGUE = {
   },
 
   threats_out_there: {
-    text: `Then listen carefully. Pirates choose their prey; they do not stumble on it. ${SAFE_SYSTEM_NAMES} are the safest lanes, though not even they are certain. Within ${DANGER_CONFIG.ZONES.dangerous.distanceThreshold} light-years of Sol, the lanes are contested, and pirates hunt them often. Beyond that, they belong to the pirates.`,
+    text: () =>
+      t('dialogue.whisper_sirius.threats_out_there', {
+        systems: safeSystemNames(),
+        distance: DANGER_CONFIG.ZONES.dangerous.distanceThreshold,
+      }),
     choices: [
       {
-        text: 'What else draws them?',
+        textKey: 'dialogue.whisper_sirius.threats_out_there.whatElse',
         next: 'what_draws_them',
       },
     ],
   },
 
   what_draws_them: {
-    text: `They read manifests: a hold worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD)} draws their eye, and one worth ${formatCredits(DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD)} holds it. An engine below ${DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD}% tells them you cannot run. And a discreet delivery in your hold... they always seem to know. A good sensor array helps; you see them before they see you. Run with outlaws and the lanes turn friendlier; earn the authorities' trust and their patrols stay close.`,
+    text: () =>
+      t('dialogue.whisper_sirius.what_draws_them', {
+        low: formatCredits(
+          DANGER_CONFIG.CARGO_VALUE_MODIFIERS.LOW_VALUE_THRESHOLD
+        ),
+        high: formatCredits(
+          DANGER_CONFIG.CARGO_VALUE_MODIFIERS.HIGH_VALUE_THRESHOLD
+        ),
+        engine:
+          DANGER_CONFIG.ENGINE_CONDITION_MODIFIER.POOR_CONDITION_THRESHOLD,
+      }),
     choices: [
       {
-        text: 'Then I know what to watch for.',
+        textKey: 'dialogue.whisper_sirius.what_draws_them.watchFor',
         next: 'greeting',
       },
     ],
   },
 
   mixed_reputation_comment: {
-    text: 'Indeed. Information flows from all corners of the sector. Your... complex reputation opens doors that remain closed to others. Some see you as a friend, others as an enemy. In my business, that makes you very interesting.',
+    textKey: 'dialogue.whisper_sirius.mixed_reputation_comment',
     flags: ['whisper_mixed_reputation'],
     choices: [
       {
-        text: 'I try to keep all my options open.',
+        textKey: 'dialogue.whisper_sirius.mixed_reputation_comment.options',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Sometimes you have to pick a side.',
+        textKey: 'dialogue.whisper_sirius.mixed_reputation_comment.pickSide',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: 'Reputation is just another tool.',
+        textKey: 'dialogue.whisper_sirius.mixed_reputation_comment.tool',
         next: 'greeting',
         repGain: 3,
       },

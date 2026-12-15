@@ -65,7 +65,7 @@ describe('Captain Vasquez dialogue coverage', () => {
   describe('tanaka message action callback (lines 178-179)', () => {
     it('calls updateQuestData and returns success', () => {
       const tanakaChoice = CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.find(
-        (c) => c.text && c.text.includes('message from Yuki Tanaka')
+        (c) => c.textKey === 'dialogue.vasquez_epsilon.greeting.yukiMessage'
       );
       expect(tanakaChoice).toBeDefined();
       expect(tanakaChoice.action).toBeDefined();
@@ -86,7 +86,7 @@ describe('Captain Vasquez dialogue coverage', () => {
   describe('request_loan action callback (line 430)', () => {
     it('calls context.requestLoan()', () => {
       const acceptChoice = CAPTAIN_VASQUEZ_DIALOGUE.request_loan.choices.find(
-        (c) => c.text && c.text.includes('accept')
+        (c) => c.textKey === 'dialogue.vasquez_epsilon.request_loan.accept'
       );
       expect(acceptChoice).toBeDefined();
       expect(acceptChoice.action).toBeDefined();
@@ -103,7 +103,7 @@ describe('Captain Vasquez dialogue coverage', () => {
   describe('repay_loan action callback (line 469)', () => {
     it('calls context.repayLoan()', () => {
       const repayChoice = CAPTAIN_VASQUEZ_DIALOGUE.repay_loan.choices.find(
-        (c) => c.text && c.text.includes('Here are the credits')
+        (c) => c.textKey === 'dialogue.vasquez_epsilon.repay_loan.pay'
       );
       expect(repayChoice).toBeDefined();
       expect(repayChoice.action).toBeDefined();
@@ -216,7 +216,7 @@ describe('Whisper dialogue coverage', () => {
   describe('request_loan action callback (line 299)', () => {
     it('calls context.requestLoan()', () => {
       const acceptChoice = WHISPER_DIALOGUE.request_loan.choices.find(
-        (c) => c.text && c.text.includes('accept')
+        (c) => c.textKey === 'dialogue.whisper_sirius.request_loan.accept'
       );
       expect(acceptChoice).toBeDefined();
       expect(acceptChoice.action).toBeDefined();
@@ -233,7 +233,7 @@ describe('Whisper dialogue coverage', () => {
   describe('repay_loan action callback (line 338)', () => {
     it('calls context.repayLoan()', () => {
       const repayChoice = WHISPER_DIALOGUE.repay_loan.choices.find(
-        (c) => c.text && c.text.includes('Here are the credits')
+        (c) => c.textKey === 'dialogue.whisper_sirius.repay_loan.pay'
       );
       expect(repayChoice).toBeDefined();
       expect(repayChoice.action).toBeDefined();
