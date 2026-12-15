@@ -3,11 +3,9 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { NPC_BENEFITS_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import {
-  formatCargoDisplayName,
-  pluralizeUnit,
-} from '@game/utils/string-utils.js';
+import { goodName } from '@game/utils/display-names.js';
 import { useInGameEvent } from '@hooks/useGameEvent.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import modalStyles from '@components/styles/modal.module.css';
@@ -45,6 +43,7 @@ export function CargoStoragePicker({
   onConfirm,
   onCancel,
 }) {
+  const t = useT();
   const game = useGame();
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const npcs = useInGameEvent(EVENT_NAMES.NPCS_CHANGED);
@@ -53,7 +52,6 @@ export function CargoStoragePicker({
   );
 
   const isStore = mode === 'store';
-  const verb = isStore ? 'Store' : 'Retrieve';
   const storedCargo = npcs[npcId]?.storedCargo ?? [];
   const storedUnits = totalUnits(storedCargo);
   const stacks = isStore ? cargo : storedCargo;
@@ -66,9 +64,9 @@ export function CargoStoragePicker({
 
   let emptyMessage = null;
   if (isStore && (limit === 0 || !stacks.some(canMove))) {
-    emptyMessage = 'No cargo you can store';
+    emptyMessage = t('cargo.storage.emptyStore');
   } else if (!isStore && limit === 0) {
-    emptyMessage = 'No room in your hold';
+    emptyMessage = t('cargo.storage.emptyRetrieve');
   }
 
   /**
@@ -88,9 +86,12 @@ export function CargoStoragePicker({
       ) : (
         <div className={styles.cargoList}>
           {stacks.map((stack, index) => {
-            const name = formatCargoDisplayName(stack.good);
-            const price = stack.buyPrice ?? 0;
-            const label = `${name} bought at ${price.toLocaleString()} credits`;
+            const name = goodName(stack.good);
+            const labelParams = {
+              mode,
+              good: name,
+              price: stack.buyPrice ?? 0,
+            };
             const qty = quantities[index] ?? 0;
             const max = rowMax(stack, index, quantities, limit);
             return (
@@ -110,7 +111,7 @@ export function CargoStoragePicker({
                   >
                     <button
                       type="button"
-                      aria-label={`${verb} one less ${label}`}
+                      aria-label={t('cargo.storage.oneLess', labelParams)}
                       disabled={qty === 0}
                       onClick={() => change(index, stack, qty - 1)}
                     >
@@ -119,7 +120,7 @@ export function CargoStoragePicker({
                     <span className={styles.pickerQty}>{qty}</span>
                     <button
                       type="button"
-                      aria-label={`${verb} one more ${label}`}
+                      aria-label={t('cargo.storage.oneMore', labelParams)}
                       disabled={qty >= max}
                       onClick={() => change(index, stack, qty + 1)}
                     >
@@ -127,15 +128,15 @@ export function CargoStoragePicker({
                     </button>
                     <button
                       type="button"
-                      aria-label={`${verb} as many ${label} as fit`}
+                      aria-label={t('cargo.storage.asManyAsFit', labelParams)}
                       disabled={qty >= max}
                       onClick={() => change(index, stack, max)}
                     >
-                      Max
+                      {t('cargo.storage.max')}
                     </button>
                   </div>
                 ) : (
-                  <span>Job Cargo (cannot be stored)</span>
+                  <span>{t('cargo.storage.jobCargo')}</span>
                 )}
               </div>
             );
@@ -146,12 +147,19 @@ export function CargoStoragePicker({
       <div className={styles.cargoStorageFooter}>
         <p aria-live="polite">
           {isStore
-            ? `Selected: ${selected} / ${limit} (${storedUnits} already stored)`
-            : `Selected: ${selected} / ${limit} (hold space)`}
+            ? t('cargo.storage.selectedStore', {
+                selected,
+                limit,
+                stored: storedUnits,
+              })
+            : t('cargo.storage.selectedRetrieve', { selected, limit })}
         </p>
         {isStore && (
           <p className={styles.cargoStorageWarning}>
-            {`Storing uses ${npcName}'s favor: no more storage or loans from them for ${NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS} days.`}
+            {t('cargo.storage.favorWarning', {
+              npc: npcName,
+              days: NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS,
+            })}
           </p>
         )}
         <div className={modalStyles.modalActions}>
@@ -160,7 +168,7 @@ export function CargoStoragePicker({
             className={modalStyles.modalCancel}
             onClick={onCancel}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -168,7 +176,7 @@ export function CargoStoragePicker({
             disabled={selected === 0}
             onClick={() => onConfirm(buildSelections(quantities))}
           >
-            {`${verb} ${pluralizeUnit(selected)}`}
+            {t('cargo.storage.confirm', { mode, count: selected })}
           </button>
         </div>
       </div>

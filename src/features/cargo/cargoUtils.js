@@ -10,6 +10,7 @@
  */
 
 import { formatCredits } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Format the age of cargo purchase
@@ -23,15 +24,7 @@ export function formatCargoAge(currentDay, purchaseDay) {
     return '';
   }
 
-  const daysSincePurchase = currentDay - purchaseDay;
-
-  if (daysSincePurchase === 0) {
-    return 'today';
-  } else if (daysSincePurchase === 1) {
-    return '1 day ago';
-  } else {
-    return `${daysSincePurchase} days ago`;
-  }
+  return t('cargo.age', { days: currentDay - purchaseDay });
 }
 
 /**
@@ -42,6 +35,9 @@ export function formatCargoAge(currentDay, purchaseDay) {
  * @returns {string} e.g. "Qty: 3 | Bought at: ₡100/unit"
  */
 export function formatStackQtyAndPrice(stack) {
-  if (stack.missionId) return `Qty: ${stack.qty}`;
-  return `Qty: ${stack.qty} | Bought at: ${formatCredits(stack.buyPrice ?? 0)}/unit`;
+  if (stack.missionId) return t('cargo.stack.qty', { qty: stack.qty });
+  return t('cargo.stack.qtyAndPrice', {
+    qty: stack.qty,
+    price: formatCredits(stack.buyPrice ?? 0),
+  });
 }

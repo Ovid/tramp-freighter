@@ -1,6 +1,7 @@
 import { useGame } from '@context/GameContext';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { useGameEvents } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -16,6 +17,7 @@ import styles from './StationPeople.module.css';
  * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
  */
 export function StationPeople({ npcs, onOpenPanel }) {
+  const t = useT();
   const game = useGame();
   useGameEvents(NPC_DISPLAY_EVENTS);
 
@@ -23,7 +25,7 @@ export function StationPeople({ npcs, onOpenPanel }) {
 
   return (
     <div className={styles.stationPeople}>
-      <h3>PEOPLE</h3>
+      <h3>{t('station.people.title')}</h3>
       <div className={styles.npcList}>
         {npcs.map((npc) => {
           const tierName = game.getRepTier(game.getNPCRep(npc.id)).name;

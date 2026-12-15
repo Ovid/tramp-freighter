@@ -50,9 +50,8 @@ export function StationMenu({ onOpenPanel, onUndock }) {
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const pendingNotices = missions.pendingFailureNotices;
   const currentNotice = pendingNotices[0] ?? null;
-  const bannedStation = starData.find(
-    (s) => s.id === currentNotice?.bannedFrom
-  )?.name;
+  const bannedSystem = starData.find((s) => s.id === currentNotice?.bannedFrom);
+  const bannedStation = bannedSystem && starName(bannedSystem.id);
 
   // Get current system data
   const system = starData.find((s) => s.id === currentSystemId);
@@ -80,11 +79,11 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         <button
           className={styles.closeBtn}
           onClick={onUndock}
-          aria-label="Close station menu"
+          aria-label={t('station.menu.close')}
         >
           ×
         </button>
-        <h2>{system.name} Station</h2>
+        <h2>{t('station.menu.title', { system: starName(system.id) })}</h2>
       </div>
       <Portrait
         src={getPortraitUrl('scene', `station_${dangerZone}`)}
@@ -92,11 +91,13 @@ export function StationMenu({ onOpenPanel, onUndock }) {
       />
       <div className={styles.stationInfo}>
         <div className={styles.infoRow}>
-          <span className={styles.label}>System:</span>
-          <span>{system.name}</span>
+          <span className={styles.label}>{t('station.menu.system')}</span>
+          <span>{starName(system.id)}</span>
         </div>
         <div className={styles.infoRow}>
-          <span className={styles.label}>Distance from Sol:</span>
+          <span className={styles.label}>
+            {t('station.menu.distanceFromSol')}
+          </span>
           <span>{t('nav.distanceLy', { distance })}</span>
         </div>
       </div>
@@ -108,55 +109,55 @@ export function StationMenu({ onOpenPanel, onUndock }) {
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('mission-board')}
         >
-          Job Board
+          {t('station.menu.jobBoard')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('finance')}
         >
-          Finance
+          {t('station.menu.finance')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('trade')}
         >
-          Trade
+          {t('station.menu.trade')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('refuel')}
         >
-          Refuel
+          {t('station.menu.refuel')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('repair')}
         >
-          Repairs
+          {t('station.menu.repairs')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('info-broker')}
         >
-          Info Broker
+          {t('station.menu.infoBroker')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('upgrades')}
         >
-          Upgrades
+          {t('station.menu.upgrades')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('cargo-manifest')}
         >
-          Cargo Manifest
+          {t('station.menu.cargoManifest')}
         </button>
         <button
           className={buttonStyles.stationBtn}
           onClick={() => onOpenPanel('ship-status')}
         >
-          Ship Status
+          {t('station.menu.shipStatus')}
         </button>
       </div>
       <Modal
@@ -164,7 +165,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         onClose={() =>
           currentNotice && dismissMissionFailureNotice(currentNotice.id)
         }
-        title="Job Failed"
+        title={t('station.jobFailed.title')}
         showCloseButton={true}
       >
         <div className={portraitStyles.portraitRow}>
@@ -173,23 +174,33 @@ export function StationMenu({ onOpenPanel, onUndock }) {
             className={portraitStyles.portraitThumb}
           />
           <p>
-            {currentNotice && missionText(currentNotice).title}
-            {currentNotice?.cargoLost
-              ? ' — its cargo was lost.'
-              : currentNotice &&
-                ` — delivery to ${starName(currentNotice.requirements.destination)} was not completed in time.`}
+            {currentNotice &&
+              (currentNotice.cargoLost
+                ? t('station.jobFailed.cargoLost', {
+                    title: missionText(currentNotice).title,
+                  })
+                : t('station.jobFailed.late', {
+                    title: missionText(currentNotice).title,
+                    destination: starName(
+                      currentNotice.requirements.destination
+                    ),
+                  }))}
           </p>
         </div>
         {/* Older saves' notices carry no fee; a ₡0 fee isn't worth a line */}
         {currentNotice?.fee ? (
           <p>
-            You paid a {formatCredits(currentNotice.fee)} contract-breaking fee.
+            {t('station.jobFailed.fee', {
+              fee: formatCredits(currentNotice.fee),
+            })}
           </p>
         ) : null}
         {bannedStation && (
           <p>
-            {bannedStation} won&apos;t offer you work for{' '}
-            {MISSION_CONFIG.BOARD_BAN_DAYS} days.
+            {t('station.jobFailed.ban', {
+              station: bannedStation,
+              days: MISSION_CONFIG.BOARD_BAN_DAYS,
+            })}
           </p>
         )}
       </Modal>

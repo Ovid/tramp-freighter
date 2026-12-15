@@ -176,28 +176,15 @@
   margin-right: 8px;
 }
 
-.cargo-capacity-display .capacity-units {
-  color: #aaaaaa;
-  margin-left: 4px;
-}
-
 .cargo-capacity-display .cargo-used {
   color: #ffffff;
   font-weight: bold;
-}
-
-.cargo-capacity-display .cargo-capacity {
-  color: #ffffff;
 }
 
 .cargo-capacity-display .capacity-remaining {
   color: rgba(255, 255, 255, 0.7);
   font-size: var(--font-size-medium);
   margin-left: 8px;
-}
-
-.cargo-capacity-display .cargo-remaining {
-  color: #00ff88;
 }
 
 .cargo-list {
@@ -380,10 +367,6 @@
 
 .hidden-cargo-section .cargo-capacity-display .capacity-label {
   color: #ffaa00;
-}
-
-.hidden-cargo-section .cargo-capacity-display .capacity-units {
-  color: rgba(255, 255, 255, 0.7);
 }
 
 /* Mobile responsive adjustments */

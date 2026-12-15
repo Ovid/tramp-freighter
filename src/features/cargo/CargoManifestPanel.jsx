@@ -12,13 +12,8 @@ import {
   isIllegalMissionCargo,
   isRestrictedGood,
 } from '@game/utils/danger-utils.js';
-import { starName } from '@game/utils/display-names.js';
-import {
-  capitalizeFirst,
-  formatCargoDisplayName,
-  formatCredits,
-  pluralizeUnit,
-} from '@game/utils/string-utils.js';
+import { goodName, starName } from '@game/utils/display-names.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
@@ -43,7 +38,7 @@ import styles from './CargoManifestPanel.module.css';
  * @param {number} props.stackIndex
  * @param {number} props.maxQty
  * @param {boolean} props.hidden
- * @param {string} props.goodName
+ * @param {string} props.good
  * @param {boolean} props.open
  * @param {() => void} props.onOpen
  * @param {(closed: {removedStack: boolean}) => void} props.onClose
@@ -52,18 +47,24 @@ function JettisonControl({
   stackIndex,
   maxQty,
   hidden,
-  goodName,
+  good,
   open,
   onOpen,
   onClose,
 }) {
+  const t = useT();
   const { jettisonCargo } = useShipActions();
   const [qty, setQty] = useState(1);
   const [error, setError] = useState(/** @type {string|null} */ (null));
   const inputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
   const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const refocusButton = useRef(false);
-  const label = `Jettison ${goodName}${hidden ? ' from hidden compartment' : ''}`;
+  const label = t(
+    hidden ? 'cargo.jettison.labelHidden' : 'cargo.jettison.label',
+    {
+      good,
+    }
+  );
 
   // Swapping the button for the form, or back, would drop keyboard focus to
   // the page body. Only this row's own cancel or partial jettison refocuses
@@ -93,7 +94,7 @@ function JettisonControl({
           onOpen();
         }}
       >
-        Jettison
+        {t('cargo.jettison.button')}
       </button>
     );
   }
@@ -118,7 +119,7 @@ function JettisonControl({
       onSubmit={confirm}
     >
       <label>
-        Units to jettison
+        {t('cargo.jettison.units')}
         <input
           ref={inputRef}
           type="number"
@@ -129,14 +130,14 @@ function JettisonControl({
         />
       </label>
       <button type="submit" className={styles.actionBtn}>
-        Confirm jettison
+        {t('cargo.jettison.confirm')}
       </button>
       <button
         type="button"
         className={`${styles.actionBtn} ${styles.secondary}`}
         onClick={close}
       >
-        Cancel
+        {t('common.cancel')}
       </button>
       {error && <div role="alert">{error}</div>}
     </form>
@@ -216,49 +217,61 @@ export function CargoManifestPanel({ onClose }) {
       >
         <div className={styles.cargoManifestName}>
           <GoodIcon good={cargoEntry.good} />
-          {formatCargoDisplayName(cargoEntry.good)}
+          {goodName(cargoEntry.good)}
         </div>
         {/* Customs check only the main hold for these goods */}
         {!hidden &&
           (isIllegalMissionCargo(cargoEntry) ? (
             <div className={styles.restrictedFlag}>
-              Illegal: customs seize it in every system
+              {t('cargo.manifest.illegal')}
             </div>
           ) : (
             isRestrictedGood(cargoEntry.good, dangerZone, currentSystemId) && (
               <div className={styles.restrictedFlag}>
-                Restricted here: customs may seize it
+                {t('cargo.manifest.restricted')}
               </div>
             )
           ))}
         <div className={styles.cargoManifestDetails}>
           <div className={styles.cargoManifestDetail}>
-            <span className={styles.detailLabel}>Quantity:</span>
+            <span className={styles.detailLabel}>
+              {t('cargo.manifest.quantity')}
+            </span>
             <span className={styles.detailValue}>
-              {pluralizeUnit(cargoEntry.qty)}
+              {t('cargo.units', { count: cargoEntry.qty })}
             </span>
           </div>
           {/* Job cargo was never bought, so it has no price, date or value */}
           {!cargoEntry.missionId && (
             <>
               <div className={styles.cargoManifestDetail}>
-                <span className={styles.detailLabel}>Purchased at:</span>
+                <span className={styles.detailLabel}>
+                  {t('cargo.manifest.purchasedAt')}
+                </span>
                 <span className={styles.detailValue}>{locationName}</span>
               </div>
               <div className={styles.cargoManifestDetail}>
-                <span className={styles.detailLabel}>Purchase price:</span>
+                <span className={styles.detailLabel}>
+                  {t('cargo.manifest.purchasePrice')}
+                </span>
                 <span className={styles.detailValue}>
-                  {formatCredits(cargoEntry.buyPrice ?? 0)}/unit
+                  {t('cargo.perUnit', {
+                    price: formatCredits(cargoEntry.buyPrice ?? 0),
+                  })}
                 </span>
               </div>
               <div className={styles.cargoManifestDetail}>
-                <span className={styles.detailLabel}>Purchased:</span>
+                <span className={styles.detailLabel}>
+                  {t('cargo.manifest.purchased')}
+                </span>
                 <span className={styles.detailValue}>{ageText}</span>
               </div>
               <div
                 className={`${styles.cargoManifestDetail} ${styles.cargoManifestValue}`}
               >
-                <span className={styles.detailLabel}>Current value:</span>
+                <span className={styles.detailLabel}>
+                  {t('cargo.manifest.currentValue')}
+                </span>
                 <span className={styles.detailValue}>
                   {formatCredits(stackValue)}
                 </span>
@@ -271,7 +284,7 @@ export function CargoManifestPanel({ onClose }) {
             stackIndex={index}
             maxQty={cargoEntry.qty}
             hidden={hidden}
-            goodName={formatCargoDisplayName(cargoEntry.good)}
+            good={goodName(cargoEntry.good)}
             open={
               openJettison?.hidden === hidden &&
               openJettison.index === index &&
@@ -292,7 +305,7 @@ export function CargoManifestPanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close cargo manifest"
+        aria-label={t('cargo.manifest.close')}
       >
         ×
       </button>
@@ -301,22 +314,26 @@ export function CargoManifestPanel({ onClose }) {
           src={getPortraitUrl('ship', 'tanaka_mk3')}
           className={portraitStyles.portraitThumb}
         />
-        CARGO MANIFEST — <span id="cargo-manifest-ship-name">{shipName}</span>
+        {t('cargo.manifest.title', { ship: shipName })}
       </h2>
 
       <div className={styles.cargoManifestContent}>
         {/* Capacity Display */}
         <div className={styles.cargoManifestSection}>
           <div className={styles.cargoCapacityDisplay}>
-            <span className={styles.capacityLabel}>Capacity:</span>
-            <span id="cargo-manifest-used">{cargoUsed}</span>
-            <span> / </span>
-            <span id="cargo-manifest-capacity">{cargoCapacity}</span>
-            <span className={styles.capacityUnits}> units</span>
+            <span className={styles.capacityLabel}>{t('cargo.capacity')}</span>
+            <span>
+              {t('cargo.usedOfCapacityUnits', {
+                used: cargoUsed,
+                capacity: cargoCapacity,
+              })}
+            </span>
             {passengerTotal > 0 && (
               <span>
-                {' '}
-                ({tradeCargo} cargo + {passengerTotal} passengers)
+                {t('cargo.manifest.capacitySplit', {
+                  cargo: tradeCargo,
+                  passengers: passengerTotal,
+                })}
               </span>
             )}
           </div>
@@ -325,7 +342,7 @@ export function CargoManifestPanel({ onClose }) {
         {/* Passenger Manifest */}
         {passengerMissions.length > 0 && (
           <div className={styles.cargoManifestSection}>
-            <h3>Passengers</h3>
+            <h3>{t('cargo.manifest.passengers')}</h3>
             <div className={styles.cargoManifestList}>
               {passengerMissions.map((mission) => {
                 const destName = starName(mission.requirements.destination);
@@ -342,37 +359,47 @@ export function CargoManifestPanel({ onClose }) {
                           className={styles.passengerThumb}
                         />
                       )}
-                      {mission.passenger?.name || 'Unknown Passenger'}
+                      {mission.passenger?.name ||
+                        t('cargo.manifest.unknownPassenger')}
                     </div>
                     <div className={styles.cargoManifestDetails}>
                       <div className={styles.cargoManifestDetail}>
-                        <span className={styles.detailLabel}>Type:</span>
+                        <span className={styles.detailLabel}>
+                          {t('cargo.manifest.type')}
+                        </span>
                         <span className={styles.detailValue}>
-                          {capitalizeFirst(
-                            mission.passenger?.type || 'unknown'
-                          )}
+                          {t('cargo.manifest.passengerType', {
+                            type: mission.passenger?.type || 'unknown',
+                          })}
                         </span>
                       </div>
                       <div className={styles.cargoManifestDetail}>
-                        <span className={styles.detailLabel}>Cargo space:</span>
+                        <span className={styles.detailLabel}>
+                          {t('cargo.manifest.cargoSpace')}
+                        </span>
                         <span className={styles.detailValue}>
-                          {pluralizeUnit(passengerSpace(mission))}
+                          {t('cargo.units', {
+                            count: passengerSpace(mission),
+                          })}
                         </span>
                       </div>
                       <div className={styles.cargoManifestDetail}>
-                        <span className={styles.detailLabel}>Destination:</span>
+                        <span className={styles.detailLabel}>
+                          {t('cargo.manifest.destination')}
+                        </span>
                         <span className={styles.detailValue}>{destName}</span>
                       </div>
                       <div className={styles.cargoManifestDetail}>
                         <span className={styles.detailLabel}>
-                          Satisfaction:
+                          {t('cargo.manifest.satisfaction')}
                         </span>
                         <span className={styles.detailValue}>
-                          {Math.round(
-                            mission.passenger?.satisfaction ??
-                              PASSENGER_CONFIG.INITIAL_SATISFACTION
-                          )}
-                          %
+                          {t('common.percent', {
+                            value: Math.round(
+                              mission.passenger?.satisfaction ??
+                                PASSENGER_CONFIG.INITIAL_SATISFACTION
+                            ),
+                          })}
                         </span>
                       </div>
                     </div>
@@ -385,10 +412,12 @@ export function CargoManifestPanel({ onClose }) {
 
         {/* Cargo List */}
         <div className={styles.cargoManifestSection}>
-          <h3>Cargo</h3>
+          <h3>{t('cargo.manifest.cargo')}</h3>
           <div id="cargo-manifest-list" className={styles.cargoManifestList}>
             {cargo.length === 0 ? (
-              <div className={styles.cargoManifestEmpty}>No cargo</div>
+              <div className={styles.cargoManifestEmpty}>
+                {t('cargo.empty')}
+              </div>
             ) : (
               cargo.map((cargoEntry, index) =>
                 renderCargoItem(cargoEntry, index)
@@ -399,7 +428,7 @@ export function CargoManifestPanel({ onClose }) {
 
         {hiddenCargo.length > 0 && (
           <div className={styles.cargoManifestSection}>
-            <h3>Hidden compartment</h3>
+            <h3>{t('cargo.manifest.hiddenCompartment')}</h3>
             <div className={styles.cargoManifestList}>
               {hiddenCargo.map((entry, index) =>
                 renderCargoItem(entry, index, true)
@@ -411,7 +440,9 @@ export function CargoManifestPanel({ onClose }) {
         {/* Total Value */}
         <div className={styles.cargoManifestSection}>
           <div className={styles.cargoManifestTotal}>
-            <span className={styles.totalLabel}>Total Value:</span>
+            <span className={styles.totalLabel}>
+              {t('cargo.manifest.totalValue')}
+            </span>
             <span id="cargo-manifest-total-value" className={styles.totalValue}>
               {formatCredits(totalValue)}
             </span>

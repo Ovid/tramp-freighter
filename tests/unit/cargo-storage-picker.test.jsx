@@ -54,7 +54,7 @@ describe('CargoStoragePicker', () => {
 
   it('shows mission cargo as not storable, without controls', () => {
     game.updateCargo([
-      { good: 'sealed_containers', qty: 2, buyPrice: 0, missionId: 'm1' },
+      { good: 'sealed_package', qty: 2, buyPrice: 0, missionId: 'm1' },
       { good: 'grain', qty: 2, buyPrice: 10 },
     ]);
     renderPicker('store');
@@ -62,13 +62,13 @@ describe('CargoStoragePicker', () => {
       screen.getByText('Job Cargo (cannot be stored)')
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /Sealed Containers/ })
+      screen.queryByRole('button', { name: /Sealed Package/ })
     ).not.toBeInTheDocument();
   });
 
   it('shows no purchase price for job cargo', () => {
     game.updateCargo([
-      { good: 'sealed_containers', qty: 2, buyPrice: 0, missionId: 'm1' },
+      { good: 'sealed_package', qty: 2, buyPrice: 0, missionId: 'm1' },
       { good: 'grain', qty: 3, buyPrice: 10 },
     ]);
     renderPicker('store');
@@ -178,7 +178,7 @@ describe('CargoStoragePicker', () => {
 
   it('shows "No cargo you can store" when nothing is storable', () => {
     game.updateCargo([
-      { good: 'sealed_containers', qty: 2, buyPrice: 0, missionId: 'm1' },
+      { good: 'sealed_package', qty: 2, buyPrice: 0, missionId: 'm1' },
     ]);
     renderPicker('store');
     expect(screen.getByText('No cargo you can store')).toBeInTheDocument();

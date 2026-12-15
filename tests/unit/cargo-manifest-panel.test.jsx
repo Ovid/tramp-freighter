@@ -280,15 +280,16 @@ describe('CargoManifestPanel', () => {
     game.state.ship.name = 'Stellar Wanderer';
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    expect(screen.getByText('Stellar Wanderer')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'CARGO MANIFEST — Stellar Wanderer' })
+    ).toBeTruthy();
   });
 
   it('shows cargo capacity (used / total)', () => {
     game.state.ship.cargoCapacity = 80;
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    expect(screen.getByText('80')).toBeTruthy();
-    expect(screen.getByText('0')).toBeTruthy();
+    expect(screen.getByText('0 / 80 units')).toBeTruthy();
   });
 
   it('renders empty cargo message when no cargo', () => {

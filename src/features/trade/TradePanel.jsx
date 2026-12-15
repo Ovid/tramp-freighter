@@ -1,24 +1,20 @@
 import { useEffect, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import {
-  BLACK_MARKET_CONFIG,
-  COMMODITY_TYPES,
-  RESTRICTED_GOODS_CONFIG,
-} from '@game/constants.js';
+import { BLACK_MARKET_CONFIG, COMMODITY_TYPES } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 import { isRestrictedGood } from '@game/utils/danger-utils.js';
+import { goodName, starName } from '@game/utils/display-names.js';
 import {
-  capitalizeFirst,
   eventTimeLeft,
-  formatCargoDisplayName,
   formatCredits,
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useNPCActions } from '@hooks/useNPCActions';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
@@ -55,6 +51,7 @@ const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function TradePanel({ onClose }) {
+  const t = useT();
   const starData = useStarData();
 
   // Subscribe to relevant game events
@@ -169,7 +166,10 @@ export function TradePanel({ onClose }) {
     reportTrade(
       saleOutcome,
       saleOutcome.success && saleOutcome.withheld > 0
-        ? `Revenue: ${formatCredits(saleOutcome.totalRevenue)} · ${formatWithholding(saleOutcome)}`
+        ? t('trade.feedback.saleWithheld', {
+            revenue: formatCredits(saleOutcome.totalRevenue),
+            ...withholdingParams(saleOutcome),
+          })
         : null
     );
   };
@@ -183,8 +183,12 @@ export function TradePanel({ onClose }) {
     reportTrade(
       outcome,
       outcome.success
-        ? `Fenced for ${formatCredits(outcome.totalRevenue)}${formatAuthorityLoss(outcome.authorityCost)}` +
-            (outcome.withheld > 0 ? ` · ${formatWithholding(outcome)}` : '')
+        ? t('trade.feedback.fenced', {
+            revenue: formatCredits(outcome.totalRevenue),
+            authority: authorityLoss(outcome.authorityCost),
+            cut: Math.max(0, outcome.withheld),
+            ...withholdingParams(outcome),
+          })
         : null
     );
   };
@@ -201,13 +205,11 @@ export function TradePanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close trade panel"
+        aria-label={t('trade.panel.close')}
       >
         ×
       </button>
-      <h2>
-        Trade - <span id="trade-system-name">{system.name}</span>
-      </h2>
+      <h2>{t('trade.panel.title', { system: starName(system.id) })}</h2>
       <Portrait
         src={getPortraitUrl(
           'scene',
@@ -217,15 +219,20 @@ export function TradePanel({ onClose }) {
       />
       {showEvent && (
         <p className={styles.tradeEvent}>
-          <strong>{eventType.name}:</strong> {eventType.description} ({timeLeft}
-          )
+          <strong>
+            {t('trade.panel.eventName', { name: eventType.name })}
+          </strong>{' '}
+          {t('trade.panel.eventDetail', {
+            description: eventType.description,
+            timeLeft,
+          })}
         </p>
       )}
 
       <div className={styles.tradeContent}>
         {/* Market Goods Section */}
         <div className={styles.tradeSection}>
-          <h3>Market Goods</h3>
+          <h3>{t('trade.panel.marketGoods')}</h3>
           <div id="market-goods" className={styles.goodsList}>
             {COMMODITY_TYPES.map((goodType) => {
               const price = currentSystemPrices[goodType];
@@ -248,28 +255,30 @@ export function TradePanel({ onClose }) {
                   <div className={styles.goodInfo}>
                     <div className={styles.goodName}>
                       <GoodIcon good={goodType} />
-                      {capitalizeFirst(goodType)}
+                      {goodName(goodType)}
                     </div>
                     <div className={styles.goodPrice}>
-                      {formatCredits(price)}/unit
+                      {t('cargo.perUnit', { price: formatCredits(price) })}
                       {isRestricted && (
                         <span className={styles.restrictedBadgeWrapper}>
                           <span
                             className={styles.restrictedBadge}
-                            title={RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP}
-                            aria-label={`Restricted: ${RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP}`}
+                            title={t('trade.panel.restrictedTooltip')}
+                            aria-label={t('trade.panel.restrictedLabel', {
+                              tooltip: t('trade.panel.restrictedTooltip'),
+                            })}
                           >
-                            RESTRICTED
+                            {t('trade.panel.restricted')}
                           </span>
                           {showHint && (
                             <span className={styles.restrictedHint}>
-                              {RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP}
+                              {t('trade.panel.restrictedTooltip')}
                               <button
                                 className={styles.restrictedHintDismiss}
                                 onClick={dismissRestrictedHint}
-                                aria-label="Dismiss restricted goods explanation"
+                                aria-label={t('trade.panel.dismissHint')}
                               >
-                                Got it
+                                {t('trade.panel.gotIt')}
                               </button>
                             </span>
                           )}
@@ -284,7 +293,7 @@ export function TradePanel({ onClose }) {
                       disabled={!validation.valid}
                       onClick={() => reportTrade(buyGood(goodType, 1))}
                     >
-                      Buy 1
+                      {t('trade.panel.buy', { count: 1 })}
                     </button>
                     <button
                       className={styles.buyBtn}
@@ -298,7 +307,9 @@ export function TradePanel({ onClose }) {
                         )
                       }
                     >
-                      Buy {TRADE_CONFIG.QUICK_BUY_QUANTITY}
+                      {t('trade.panel.buy', {
+                        count: TRADE_CONFIG.QUICK_BUY_QUANTITY,
+                      })}
                     </button>
                     <button
                       className={styles.buyBtn}
@@ -307,7 +318,7 @@ export function TradePanel({ onClose }) {
                         reportTrade(buyGood(goodType, maxQuantity))
                       }
                     >
-                      Buy Max
+                      {t('trade.panel.buyMax')}
                     </button>
                   </div>
 
@@ -327,25 +338,17 @@ export function TradePanel({ onClose }) {
 
         {/* Cargo Section */}
         <div className={styles.tradeSection}>
-          <h3>Your Cargo</h3>
+          <h3>{t('trade.panel.yourCargo')}</h3>
           <div className={styles.cargoCapacityDisplay}>
-            <span className={styles.capacityLabel}>Capacity:</span>
-            <span id="trade-cargo-used" className={styles.cargoUsed}>
-              {cargoUsed}
-            </span>{' '}
-            /
-            <span id="trade-cargo-capacity" className={styles.cargoCapacity}>
-              {cargoCapacity}
+            <span className={styles.capacityLabel}>{t('cargo.capacity')}</span>
+            <span className={styles.cargoUsed}>
+              {t('cargo.usedOfCapacity', {
+                used: cargoUsed,
+                capacity: cargoCapacity,
+              })}
             </span>
             <span className={styles.capacityRemaining}>
-              (
-              <span
-                id="trade-cargo-remaining"
-                className={styles.cargoRemaining}
-              >
-                {cargoRemaining}
-              </span>{' '}
-              remaining)
+              {t('trade.panel.remaining', { remaining: cargoRemaining })}
             </span>
           </div>
           {tradeFeedback && (
@@ -358,12 +361,15 @@ export function TradePanel({ onClose }) {
           )}
           {tradeBonus.discount > 0 && (
             <div>
-              {`${tradeBonus.npcName} pays +${toPercent(tradeBonus.discount)}% for imports`}
+              {t('trade.panel.importBonus', {
+                npc: tradeBonus.npcName,
+                percent: toPercent(tradeBonus.discount),
+              })}
             </div>
           )}
           <div id="cargo-stacks" className={styles.cargoList}>
             {cargo.length === 0 ? (
-              <div className={styles.cargoEmpty}>No cargo</div>
+              <div className={styles.cargoEmpty}>{t('cargo.empty')}</div>
             ) : (
               cargo.map((stack, index) => {
                 const currentPrice = getStackSalePrice(stack);
@@ -381,7 +387,7 @@ export function TradePanel({ onClose }) {
 
                     <div className={styles.stackActions}>
                       {stack.missionId ? (
-                        <span>Job Cargo</span>
+                        <span>{t('trade.panel.jobCargo')}</span>
                       ) : (
                         hasMarket && (
                           <>
@@ -390,14 +396,14 @@ export function TradePanel({ onClose }) {
                               disabled={!validateSell(index, 1).valid}
                               onClick={() => handleSellStack(index, 1)}
                             >
-                              Sell 1
+                              {t('trade.panel.sell', { count: 1 })}
                             </button>
                             <button
                               className={styles.sellBtn}
                               disabled={!validateSell(index, stack.qty).valid}
                               onClick={() => handleSellStack(index, stack.qty)}
                             >
-                              Sell All ({stack.qty})
+                              {t('trade.panel.sellAll', { count: stack.qty })}
                             </button>
                             {[
                               // One authority point buys this many units, so a
@@ -406,13 +412,17 @@ export function TradePanel({ onClose }) {
                               ...(stack.qty > FENCE_UNITS_PER_AUTHORITY_POINT
                                 ? [
                                     {
-                                      label: `Fence ${FENCE_UNITS_PER_AUTHORITY_POINT}`,
+                                      label: t('trade.panel.fence', {
+                                        count: FENCE_UNITS_PER_AUTHORITY_POINT,
+                                      }),
                                       quantity: FENCE_UNITS_PER_AUTHORITY_POINT,
                                     },
                                   ]
                                 : []),
                               {
-                                label: `Fence All (${stack.qty})`,
+                                label: t('trade.panel.fenceAll', {
+                                  count: stack.qty,
+                                }),
                                 quantity: stack.qty,
                               },
                             ].map(({ label, quantity }) => {
@@ -454,7 +464,7 @@ export function TradePanel({ onClose }) {
                             )
                           }
                         >
-                          Move to Hidden
+                          {t('trade.panel.moveToHidden')}
                         </button>
                       )}
                     </div>
@@ -472,7 +482,7 @@ export function TradePanel({ onClose }) {
             className={`${styles.tradeSection} ${styles.hiddenCargoSection}`}
           >
             <div className={styles.hiddenCargoHeader}>
-              <h3>Hidden Cargo</h3>
+              <h3>{t('trade.panel.hiddenCargo')}</h3>
               <button
                 id="toggle-hidden-cargo-btn"
                 className={styles.toggleHiddenCargoBtn}
@@ -480,7 +490,9 @@ export function TradePanel({ onClose }) {
                 aria-expanded={!hiddenCargoCollapsed}
                 aria-controls="hidden-cargo-content"
               >
-                {hiddenCargoCollapsed ? 'Show' : 'Hide'}
+                {hiddenCargoCollapsed
+                  ? t('trade.panel.show')
+                  : t('trade.panel.hide')}
               </button>
             </div>
             <div
@@ -490,14 +502,21 @@ export function TradePanel({ onClose }) {
               }`}
             >
               <div className={styles.cargoCapacityDisplay}>
-                <span className={styles.capacityLabel}>Hidden Capacity:</span>
-                <span id="hidden-cargo-used">{hiddenCargoUsed}</span> /
-                <span id="hidden-cargo-capacity">{hiddenCargoCapacity}</span>
-                <span className={styles.capacityUnits}>units</span>
+                <span className={styles.capacityLabel}>
+                  {t('trade.panel.hiddenCapacity')}
+                </span>
+                <span>
+                  {t('cargo.usedOfCapacityUnits', {
+                    used: hiddenCargoUsed,
+                    capacity: hiddenCargoCapacity,
+                  })}
+                </span>
               </div>
               <div id="hidden-cargo-stacks" className={styles.cargoList}>
                 {hiddenCargo.length === 0 ? (
-                  <div className={styles.cargoEmpty}>No hidden cargo</div>
+                  <div className={styles.cargoEmpty}>
+                    {t('trade.panel.noHiddenCargo')}
+                  </div>
                 ) : (
                   hiddenCargo.map((stack, index) => (
                     <div key={index} className={styles.cargoStack}>
@@ -526,7 +545,7 @@ export function TradePanel({ onClose }) {
                             )
                           }
                         >
-                          Move to Regular
+                          {t('trade.panel.moveToRegular')}
                         </button>
                       </div>
                     </div>
@@ -553,16 +572,23 @@ export function TradePanel({ onClose }) {
  * @param {number} props.currentDay
  */
 function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
+  const t = useT();
   let detailsText = formatStackQtyAndPrice(stack);
   // Job cargo was never bought, so it has no price, place or date
-  if (!stack.missionId) {
-    if (stack.buySystem !== undefined && stack.buyDate !== undefined) {
-      const purchaseSystem = starData.find((s) => s.id === stack.buySystem);
-      const systemName = purchaseSystem
-        ? purchaseSystem.name
-        : 'Unknown System';
-      detailsText += ` in ${systemName} (${formatCargoAge(currentDay, stack.buyDate)})`;
-    }
+  if (
+    !stack.missionId &&
+    stack.buySystem !== undefined &&
+    stack.buyDate !== undefined
+  ) {
+    const purchaseSystem = starData.find((s) => s.id === stack.buySystem);
+    detailsText = t('trade.stack.details', {
+      qty: stack.qty,
+      price: formatCredits(stack.buyPrice ?? 0),
+      system: purchaseSystem
+        ? starName(purchaseSystem.id)
+        : t('trade.stack.unknownSystem'),
+      age: formatCargoAge(currentDay, stack.buyDate),
+    });
   }
   const profit = calculateProfit(stack, currentPrice);
 
@@ -570,7 +596,7 @@ function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
     <div className={styles.stackInfo}>
       <div className={styles.stackName}>
         <GoodIcon good={stack.good} />
-        {formatCargoDisplayName(stack.good)}
+        {goodName(stack.good)}
       </div>
       <div className={styles.stackDetails}>{detailsText}</div>
       {!stack.missionId && (
@@ -587,21 +613,22 @@ function CargoStackInfo({ stack, currentPrice, starData, currentDay }) {
  * receipt says it doesn't.
  *
  * @param {{withheld: number, playerReceives: number}} sale
- * @returns {string}
  */
-function formatWithholding({ withheld, playerReceives }) {
-  return `Cole's cut: -${formatCredits(withheld)} · You receive: ${formatCredits(playerReceives)} (does not reduce your debt)`;
+function withholdingParams({ withheld, playerReceives }) {
+  return {
+    withheld: formatCredits(withheld),
+    receives: formatCredits(playerReceives),
+  };
 }
 
 /**
  * At -100 there is no standing left to lose, so a fence sale costs nothing and
- * a "−0 Authorities" would only confuse.
+ * a "−0 Authorities" would only confuse: the messages show no loss for 0.
  *
  * @param {number} authorityCost
- * @returns {string}
  */
-function formatAuthorityLoss(authorityCost) {
-  return authorityCost > 0 ? ` · −${authorityCost} Authorities` : '';
+function authorityLoss(authorityCost) {
+  return Math.max(0, authorityCost);
 }
 
 /**
@@ -614,17 +641,19 @@ function formatAuthorityLoss(authorityCost) {
  * @param {() => void} props.onFence
  */
 function FenceButton({ label, total, authorityCost, onFence }) {
-  const credits = formatCredits(total);
-  const lossDescription =
-    authorityCost > 0 ? `, losing ${authorityCost} authority standing` : '';
+  const t = useT();
+  const params = {
+    label,
+    credits: formatCredits(total),
+    authority: authorityLoss(authorityCost),
+  };
   return (
     <button
       className={`${styles.sellBtn} ${styles.fenceBtn}`}
       onClick={onFence}
-      aria-label={`${label} to a fence for ${credits}${lossDescription}`}
+      aria-label={t('trade.fence.buttonLabel', params)}
     >
-      {label} · {credits}
-      {formatAuthorityLoss(authorityCost)}
+      {t('trade.fence.button', params)}
     </button>
   );
 }
