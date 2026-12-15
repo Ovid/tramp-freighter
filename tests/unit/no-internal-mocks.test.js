@@ -3,6 +3,23 @@ import { dirname, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { aliases } from '../../shared-config.js';
 
+// ponytail: counts parens without skipping strings; a ( or ) inside a
+// string in a scene mock would cut the call short
+export function callText(text, index) {
+  let depth = 0;
+  for (let i = text.indexOf('(', index); i < text.length; i += 1) {
+    if (text[i] === '(') depth += 1;
+    if (text[i] === ')') depth -= 1;
+    if (depth === 0) return text.slice(index, i + 1);
+  }
+  return text.slice(index);
+}
+
+export const spreadsOriginal = (call) =>
+  /^vi\.(?:mock|doMock)\(\s*(['"])[^'"]+\1\s*,\s*async\s*\(\s*(\w+)\s*\)\s*=>[\s\S]*\.\.\.\(\s*await\s+\2\s*\(\s*\)\s*\)/.test(
+    call
+  );
+
 const EXTENSIONS = ['', '.js', '.jsx'];
 
 // Vite matches a string alias only when the import equals it or continues
@@ -116,5 +133,33 @@ describe('resolveTarget', () => {
 
   it('leaves a file outside src alone', () => {
     expect(resolveTarget('../test-utils', FROM)).toEqual({ kind: 'other' });
+  });
+});
+
+describe('spreadsOriginal', () => {
+  const scene = "'../../src/game/engine/scene'";
+
+  it('accepts a factory that spreads its importOriginal', () => {
+    const text = `vi.mock(${scene}, async (importOriginal) => ({
+  ...(await importOriginal()),
+  initScene: vi.fn(),
+}));`;
+    expect(spreadsOriginal(callText(text, 0))).toBe(true);
+  });
+
+  it('rejects a factory that does not spread the real module', () => {
+    const text = `vi.mock(${scene}, () => ({ initScene: vi.fn() }));`;
+    expect(spreadsOriginal(callText(text, 0))).toBe(false);
+  });
+
+  it('rejects a scene mock with no factory', () => {
+    expect(spreadsOriginal(callText(`vi.mock(${scene});`, 0))).toBe(false);
+  });
+
+  it('rejects a spread of something other than its own parameter', () => {
+    const text = `vi.mock(${scene}, async (orig) => ({
+  ...(await importOriginal()),
+}));`;
+    expect(spreadsOriginal(callText(text, 0))).toBe(false);
   });
 });
