@@ -56,7 +56,8 @@ literals). Resolve `<path>`:
 - relative paths against the test file's directory;
 - alias paths through `aliases` from `shared-config.js`, the same map Vite
   uses;
-- add `.js` / `.jsx` / `/index.js` when needed.
+- add `.js` / `.jsx` when needed. No `src/**/index.js` exists, so `/index.js`
+  is left out; a directory path resolves to no file and is reported.
 
 A target that resolves under `src/` is internal. Package names are skipped.
 A target that resolves to no file is reported too, so a typo can't hide a
