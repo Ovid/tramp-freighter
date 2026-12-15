@@ -91,10 +91,9 @@ describe('Dialogue Export Equivalence Properties', () => {
           expect(dialogueTree.greeting.text).toBeDefined();
           expect(Array.isArray(dialogueTree.greeting.choices)).toBe(true);
 
-          // Every choice must have text property
+          // Every choice has a message key or text
           dialogueTree.greeting.choices.forEach((choice) => {
-            expect(choice.text).toBeDefined();
-            expect(typeof choice.text).toBe('string');
+            expect(typeof (choice.textKey ?? choice.text)).toBe('string');
           });
         }
       ),

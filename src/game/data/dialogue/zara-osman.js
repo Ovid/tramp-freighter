@@ -16,18 +16,18 @@ import {
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays, toPercent } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
-  requestText: `Cargo storage? Yeah, I can swing that. Got secure space here at the outpost - up to ${NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT} units, climate controlled, the works. Consider it professional courtesy between traders. We gotta look out for each other in this business.`,
+  requestTextKey: 'dialogue.osman_luyten.request_storage',
   requestFlag: 'osman_storage_discussed',
-  storeConfirmText: 'That would really help me out.',
-  storeDeclineText: 'Professional courtesy appreciated.',
-  retrieveText:
-    "Retrieve your cargo? No problem, sport. *heads to storage* Got your stuff locked up tight - climate controlled, security monitored, the full package. Let me get it transferred back to your ship. If your hold's getting cramped, we can work something out.",
+  storeConfirmKey: 'dialogue.osman_luyten.request_storage.confirm',
+  storeDeclineKey: 'dialogue.osman_luyten.request_storage.decline',
+  retrieveTextKey: 'dialogue.osman_luyten.retrieve_cargo',
   retrieveFlag: 'osman_cargo_retrieved',
-  retrieveDeclineText: 'Let me clear some space first.',
+  retrieveDeclineKey: 'dialogue.osman_luyten.retrieve_cargo.decline',
 });
 
 /**
@@ -52,21 +52,16 @@ export const ZARA_OSMAN_DIALOGUE = {
     text: (rep, context) => {
       let baseText;
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
-        baseText =
-          'Hey there, partner! Always good to see family in the trade. Business has been solid - how about you? Ready to make some serious credits together?';
+        baseText = t('dialogue.osman_luyten.greeting.family');
       } else if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        baseText =
-          "Well, well! Look who's back. You've really got the hang of this trading game, haven't you? What's the play today, hotshot?";
+        baseText = t('dialogue.osman_luyten.greeting.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        baseText =
-          "Hey, good to see you again! You're starting to get a real feel for the markets. I like that in a trader. What brings you by?";
+        baseText = t('dialogue.osman_luyten.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        baseText =
-          "Back for more action, eh? I can respect that. The markets have been interesting lately. What's your angle?";
+        baseText = t('dialogue.osman_luyten.greeting.warm');
       } else {
         // Neutral, Cold, or Hostile
-        baseText =
-          "Another trader looking to make their fortune. The sector's got room for everyone... if you know what you're doing. What do you need?";
+        baseText = t('dialogue.osman_luyten.greeting.neutral');
       }
 
       // Add loan status if there's an outstanding loan (only if context provided)
@@ -75,13 +70,16 @@ export const ZARA_OSMAN_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (loan.dueToday) {
-            baseText += `\n\n*Hey, about that loan - ${amount.toLocaleString()} credits, and it's due today. Time to settle up, partner.*`;
-          } else if (loan.dueSoon) {
-            baseText += `\n\n*Quick reminder - you owe me ${amount.toLocaleString()} credits, due in ${pluralizeDays(daysRemaining)}. Don't let it slip, yeah?*`;
-          } else {
-            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits - ${pluralizeDays(daysRemaining)} left on the clock.*`;
-          }
+          const params = {
+            amount,
+            days: pluralizeDays(daysRemaining),
+          };
+          const reminder = loan.dueToday
+            ? t('dialogue.osman_luyten.greeting.loanDueToday', params)
+            : loan.dueSoon
+              ? t('dialogue.osman_luyten.greeting.loanDueSoon', params)
+              : t('dialogue.osman_luyten.greeting.loanActive', params);
+          baseText = [baseText, reminder].join('\n\n');
         }
       }
 
@@ -89,11 +87,11 @@ export const ZARA_OSMAN_DIALOGUE = {
     },
     choices: [
       {
-        text: 'Tell me about the trading business.',
+        textKey: 'dialogue.osman_luyten.greeting.tradingBusiness',
         next: 'trading_business',
       },
       {
-        text: 'Got any market tips for me?',
+        textKey: 'dialogue.osman_luyten.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
           // Check both reputation requirement and tip availability
@@ -102,7 +100,7 @@ export const ZARA_OSMAN_DIALOGUE = {
         },
       },
       {
-        text: 'I need an emergency loan.',
+        textKey: 'dialogue.osman_luyten.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
           // Check both reputation requirement and favor availability
@@ -112,7 +110,7 @@ export const ZARA_OSMAN_DIALOGUE = {
       },
       STORAGE.storeGreetingChoice,
       {
-        text: 'I want to repay my loan.',
+        textKey: 'dialogue.osman_luyten.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
           // Check if NPC has an outstanding loan
@@ -122,47 +120,47 @@ export const ZARA_OSMAN_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
-        text: 'Nothing right now. Catch you later.',
+        textKey: 'dialogue.osman_luyten.greeting.leave',
         next: null,
       },
     ],
   },
 
   trading_business: {
-    text: "Trading's all about reading the flow, you know? Markets breathe - they expand, contract, shift with the currents. Smart money follows the patterns, but smarter money gets ahead of them. It's not just buy low, sell high - it's knowing when the tide's about to turn.",
+    textKey: 'dialogue.osman_luyten.trading_business',
     choices: [
       {
-        text: 'How do you read market patterns?',
+        textKey: 'dialogue.osman_luyten.trading_business.readPatterns',
         next: 'market_knowledge',
         repGain: 2,
       },
       {
-        text: 'Sounds like tough competition out there.',
+        textKey: 'dialogue.osman_luyten.trading_business.competition',
         next: 'competition_talk',
         repGain: 1,
       },
       {
-        text: 'The markets can be unpredictable.',
+        textKey: 'dialogue.osman_luyten.trading_business.unpredictable',
         next: 'market_unpredictable',
         repGain: 1,
       },
       {
-        text: 'Interesting perspective.',
+        textKey: 'dialogue.osman_luyten.trading_business.interesting',
         next: 'greeting',
       },
     ],
   },
 
   market_knowledge: {
-    text: "Now you're asking the right questions! It's all about connections, intel, and timing. Watch the mining stations - when they're flush with ore, luxury systems are your goldmine. Economic events ripple through the sector like waves. Catch the wave right, and you ride it to profit city.",
+    textKey: 'dialogue.osman_luyten.market_knowledge',
     choices: [
       {
-        text: 'Where do you get your market intel?',
+        textKey: 'dialogue.osman_luyten.market_knowledge.askIntel',
         next: 'market_intel',
         repGain: 2,
       },
       {
-        text: 'That makes a lot of sense.',
+        textKey: 'dialogue.osman_luyten.market_knowledge.makesSense',
         next: 'greeting',
         repGain: 1,
       },
@@ -170,20 +168,20 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   competition_talk: {
-    text: "Competition keeps us sharp, keeps the markets honest. I don't mind other traders making credits - sector's big enough for everyone who's got the skills. But I do mind amateurs crashing prices with panic selling. That hurts everyone's bottom line.",
+    textKey: 'dialogue.osman_luyten.competition_talk',
     choices: [
       {
-        text: 'How do you deal with price crashes?',
+        textKey: 'dialogue.osman_luyten.competition_talk.askCrashes',
         next: 'price_crashes',
         repGain: 2,
       },
       {
-        text: 'Fair competition benefits everyone.',
+        textKey: 'dialogue.osman_luyten.competition_talk.fairCompetition',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Every trader for themselves, I say.',
+        textKey: 'dialogue.osman_luyten.competition_talk.everyoneForThemselves',
         next: 'greeting',
         repGain: -1,
       },
@@ -191,35 +189,41 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   market_intel: {
-    text: `Two ways, friend. Fly there and read the price board yourself - nothing beats your own eyes. Or buy it from an information broker when you can't be everywhere at once. Either way, check the date. Prices more than ${INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE} days old aren't intel, they're history.`,
+    text: () =>
+      t('dialogue.osman_luyten.market_intel', {
+        days: INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE,
+      }),
     choices: [
       {
-        text: "I'll keep my data fresh.",
+        textKey: 'dialogue.osman_luyten.market_intel.keepFresh',
         next: 'greeting',
       },
     ],
   },
 
   price_crashes: {
-    text: `Easy - I don't sell into one! Dump too much cargo in one market and the price tanks. But markets heal: about ${toPercent(1 - ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR)}% of the glut clears every day. Flood one hard enough, though, and the price sits at rock bottom for a while before it starts climbing. So sit on your cargo and let it recover, or haul it somewhere that's still hungry. Panic selling is for amateurs.`,
+    text: () =>
+      t('dialogue.osman_luyten.price_crashes', {
+        percent: toPercent(1 - ECONOMY_CONFIG.DAILY_RECOVERY_FACTOR),
+      }),
     choices: [
       {
-        text: 'Wait it out or sell elsewhere. Smart.',
+        textKey: 'dialogue.osman_luyten.price_crashes.waitOrMove',
         next: 'greeting',
       },
     ],
   },
 
   market_unpredictable: {
-    text: "True that! Markets can flip faster than a ship in a gravity well. That's why you need multiple angles - diversified cargo, flexible routes, solid contacts. Never put all your credits in one trade, no matter how sweet it looks. The void's full of traders who learned that lesson the hard way.",
+    textKey: 'dialogue.osman_luyten.market_unpredictable',
     choices: [
       {
-        text: 'Diversification is smart strategy.',
+        textKey: 'dialogue.osman_luyten.market_unpredictable.diversify',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Good advice. Thanks.',
+        textKey: 'dialogue.osman_luyten.market_unpredictable.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -227,16 +231,16 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   ask_tip: {
-    text: "Sure thing! Always happy to share market wisdom with a fellow trader. Information flows both ways in this business - what goes around, comes around. Here's something hot off the trade networks...",
+    textKey: 'dialogue.osman_luyten.ask_tip',
     flags: ['osman_tip_requested'],
     choices: [
       {
-        text: 'That intel could be worth serious credits.',
+        textKey: 'dialogue.osman_luyten.ask_tip.worthCredits',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Thanks for the market tip, Zara.',
+        textKey: 'dialogue.osman_luyten.ask_tip.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -244,11 +248,15 @@ export const ZARA_OSMAN_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... *leans back in chair* Look, I've been where you are - sometimes the markets throw you a curveball and you need capital fast. I can front you the credits, but standard terms apply - ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days, no extensions. Deal?`,
+    text: () =>
+      t('dialogue.osman_luyten.request_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
+      }),
     flags: ['osman_loan_discussed'],
     choices: [
       {
-        text: 'Deal. I appreciate this, Zara.',
+        textKey: 'dialogue.osman_luyten.request_loan.accept',
         next: 'greeting',
         repGain: 3,
         action: (context) => {
@@ -256,18 +264,21 @@ export const ZARA_OSMAN_DIALOGUE = {
         },
       },
       {
-        text: 'Let me think about those terms.',
+        textKey: 'dialogue.osman_luyten.request_loan.decline',
         next: 'greeting',
       },
     ],
   },
 
   repay_loan: {
-    text: `Loan repayment? *checks her ledger* Right, ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits. Good to see you're keeping your word - that's what separates the pros from the amateurs in this business. Reputation's everything in the trade.`,
+    text: () =>
+      t('dialogue.osman_luyten.repay_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+      }),
     flags: ['osman_loan_repaid'],
     choices: [
       {
-        text: 'Here are the credits. Thanks for the stake.',
+        textKey: 'dialogue.osman_luyten.repay_loan.pay',
         next: 'greeting',
         repGain: 2,
         action: (context) => {
@@ -275,7 +286,7 @@ export const ZARA_OSMAN_DIALOGUE = {
         },
       },
       {
-        text: 'I need more time to get the credits together.',
+        textKey: 'dialogue.osman_luyten.repay_loan.later',
         next: 'greeting',
       },
     ],
