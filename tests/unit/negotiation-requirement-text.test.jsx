@@ -1,30 +1,21 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render as rtlRender, screen } from '@testing-library/react';
 import { NegotiationPanel } from '../../src/features/danger/NegotiationPanel.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
+
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
+
+beforeEach(() => {
+  game = createRealGame();
+  game.state.ship.cargo = [{ good: 'medicine', qty: 20, buyPrice: 33 }];
+  game.state.player.karma = 0;
+});
 
 // The HUD styled .condition-text as an absolutely centred bar label, so a
 // "Requires:" note using that class escaped its option card and floated over
 // the Situation box.
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: (eventName) =>
-      ({
-        cargoChanged: [{ good: 'medicine', qty: 20, buyPrice: 33 }],
-        karmaChanged: 0,
-        factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
-        intelligenceChanged: {},
-        missionsChanged: { active: [] },
-      })[eventName] ?? null,
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-
-vi.mock('../../src/context/GameContext.jsx', async () => {
-  const { realOddsGetters } = await import('../mock-odds.js');
-  const odds = realOddsGetters();
-  return { useGame: () => odds };
-});
-
 describe('NegotiationPanel requirement notes', () => {
   it('do not use the HUD condition-text class', () => {
     render(

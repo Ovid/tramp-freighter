@@ -1,14 +1,24 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
-  render,
+  render as rtlRender,
   screen,
   fireEvent,
   waitFor,
   cleanup,
 } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-const mobile = vi.hoisted(() => ({ isMobile: false }));
+let isMobile = false;
+const render = (ui) => {
+  return rtlRender(ui, {
+    wrapper: createWrapper(createRealGame(), {
+      isMobile,
+      starmap: noopStarmap,
+    }),
+  });
+};
 
 vi.mock('../../src/features/instructions/InstructionsModal', () => ({
   InstructionsModal: () => null,
@@ -16,30 +26,6 @@ vi.mock('../../src/features/instructions/InstructionsModal', () => ({
 vi.mock('../../src/features/achievements/AchievementsModal', () => ({
   AchievementsModal: () => null,
 }));
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
-    getPreference: vi.fn(() => true),
-    setPreference: vi.fn(),
-    getVisitedSystems: vi.fn(() => []),
-  }),
-}));
-vi.mock('../../src/context/StarmapContext', () => ({
-  useStarmap: () => ({ selectStarById: vi.fn() }),
-}));
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: () => ({ jumpWarningsEnabled: true }),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => mobile,
-}));
-vi.mock('../../src/hooks/useStarData', async () => {
-  const { STAR_DATA } = await import('../../src/game/data/star-data.js');
-  return { useStarData: () => STAR_DATA };
-});
-
 const props = {
   cameraState: { boundaryVisible: true },
   onZoomIn: vi.fn(),
@@ -56,7 +42,7 @@ function expectSystems(labels) {
 describe('Find Star lists systems, not stars', () => {
   afterEach(() => {
     cleanup();
-    mobile.isMobile = false;
+    isMobile = false;
   });
 
   it('desktop', async () => {
@@ -86,7 +72,7 @@ describe('Find Star lists systems, not stars', () => {
   });
 
   it('mobile', () => {
-    mobile.isMobile = true;
+    isMobile = true;
     render(<CameraControls {...props} />);
 
     fireEvent.click(screen.getByRole('combobox', { name: /find star/i }));

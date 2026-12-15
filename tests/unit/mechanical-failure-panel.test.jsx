@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { MechanicalFailurePanel } from '../../src/features/danger/MechanicalFailurePanel.jsx';
 import { FAILURE_CONFIG } from '../../src/game/constants.js';
 import { CONDITION_DISPLAY_THRESHOLDS } from '../../src/components/ui-config.js';
 import { creditText } from '../credit-text.js';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Suppress console warnings/errors during tests
 let consoleSpy;
@@ -21,37 +23,8 @@ afterEach(() => {
   consoleSpy.log.mockRestore();
 });
 
-// Mock useGameEvent with configurable return values
-const defaultHookValues = {
-  shipConditionChanged: { hull: 80, engine: 60, lifeSupport: 90 },
-  creditsChanged: 5000,
-  cargoChanged: [],
-  factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
-  missionsChanged: { active: [] },
-};
-
-let hookValues;
-
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvent: vi.fn((eventName) => {
-      return hookValues[eventName] ?? null;
-    }),
-  };
-  return {
-    ...hooks,
-    useInGameEvent: hooks.useGameEvent,
-    useGameEvents: vi.fn(),
-  };
-});
-
-// The panel asks the game whether each choice is allowed
-let choiceCheck;
-vi.mock('../../src/context/GameContext.jsx', () => ({
-  useGame: () => ({
-    validateMechanicalFailureChoice: (_type, choice) => choiceCheck(choice),
-  }),
-}));
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 const makeFailure = (type, severity) => ({ type, severity });
 
@@ -59,8 +32,14 @@ describe('MechanicalFailurePanel', () => {
   let onChoice;
 
   beforeEach(() => {
-    hookValues = { ...defaultHookValues };
-    choiceCheck = () => ({ valid: true, reason: null });
+    game = createRealGame();
+    Object.assign(game.state.ship, {
+      hull: 80,
+      engine: 60,
+      lifeSupport: 90,
+      cargo: [],
+    });
+    game.state.player.credits = 5000;
     onChoice = vi.fn();
   });
 
@@ -155,10 +134,12 @@ describe('MechanicalFailurePanel', () => {
 
   // 6. Call for Help is disabled when the game refuses it
   it('Call for Help is disabled, with the reason, when the game refuses it', () => {
-    choiceCheck = (choice) =>
-      choice === 'call_for_help'
-        ? { valid: false, reason: 'Not enough credits to call for help' }
-        : { valid: true, reason: null };
+    vi.spyOn(game, 'validateMechanicalFailureChoice').mockImplementation(
+      (_type, choice) =>
+        choice === 'call_for_help'
+          ? { valid: false, reason: 'Not enough credits to call for help' }
+          : { valid: true, reason: null }
+    );
 
     render(
       <MechanicalFailurePanel
@@ -195,21 +176,19 @@ describe('MechanicalFailurePanel', () => {
 
   // The breach empties the hold, so every job with cargo there fails
   it('hull breach names the jobs it fails', () => {
-    hookValues.cargoChanged = [
+    game.state.ship.cargo = [
       { good: 'unmarked_crates', qty: 1, buyPrice: 0, missionId: 'job_1' },
     ];
-    hookValues.missionsChanged = {
-      active: [
-        {
-          id: 'job_1',
-          title: 'Crates to Sol',
-          type: 'delivery',
-          missionCargo: { good: 'unmarked_crates', quantity: 1 },
-          penalties: { failure: { faction: { traders: -2 } } },
-        },
-      ],
-    };
-    hookValues.factionRepChanged = { traders: 10 };
+    game.state.missions.active = [
+      {
+        id: 'job_1',
+        title: 'Crates to Sol',
+        type: 'delivery',
+        missionCargo: { good: 'unmarked_crates', quantity: 1 },
+        penalties: { failure: { faction: { traders: -2 } } },
+      },
+    ];
+    game.state.player.factions.traders = 10;
     render(
       <MechanicalFailurePanel
         failure={makeFailure('hull_breach')}
@@ -417,11 +396,11 @@ describe('MechanicalFailurePanel', () => {
     // Hull at 80 >= EXCELLENT (75) -> 'good'
     // Engine at 60 >= FAIR (50) -> 'fair'
     // Life support at 90 >= EXCELLENT (75) -> 'good'
-    hookValues.shipConditionChanged = {
+    Object.assign(game.state.ship, {
       hull: CONDITION_DISPLAY_THRESHOLDS.EXCELLENT,
       engine: CONDITION_DISPLAY_THRESHOLDS.FAIR,
       lifeSupport: CONDITION_DISPLAY_THRESHOLDS.POOR - 1,
-    };
+    });
 
     const { container } = render(
       <MechanicalFailurePanel

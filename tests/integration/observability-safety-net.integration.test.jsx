@@ -14,7 +14,7 @@ import { createRealGame } from '../test-utils.js';
 const sceneControl = vi.hoisted(() => ({ fail: false }));
 
 // jsdom has no WebGL; the flag lets one test make scene init fail
-vi.mock('../../src/game/engine/scene', () => {
+vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockStars = [
     {
       data: { id: 1 },
@@ -24,6 +24,7 @@ vi.mock('../../src/game/engine/scene', () => {
     },
   ];
   return {
+    ...(await importOriginal()),
     initScene: vi.fn(() => {
       if (sceneControl.fail) {
         throw new Error('WebGL context unavailable');

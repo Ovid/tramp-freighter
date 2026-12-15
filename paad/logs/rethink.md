@@ -1155,3 +1155,14 @@ Two premises held without being checked first. The coordinator's pirate branches
 - Before claiming a type can't be written, grep the repo for one already written that way.
 - Count type uses with the annotation form (`{Callback}`), not the bare word.
 - When the claim is "no replacement compiles", run tsc on a scratch copy; don't reason from memory about variance.
+
+## 2026-12-15: mock policy (ban internal `vi.mock` with a shrinking legacy list, plus a shape lock on boundary mocks; scope A `vi.mock` only vs B also `vi.spyOn`)
+
+**Verdict:** Wrong reason, with Lucky alongside. The ban-plus-ratchet still holds, but two of the reasons behind it were wrong. "scene, game-animation and three are boundaries" is wrong: in jsdom only `initScene` fails ("WebGL not supported"), while game-animation and three import and run, and 7 test files already use them unmocked. The pattern cited, `source-rule-locks.test.js`, has no legacy list; the one with stale-entry checks is `mutators-mark-dirty.test.js:545`. Once the boundary list shrinks to scene, the shape lock has little left to guard, and a missing mock export already fails loudly (21/21 tests failed when the 440172a8 mock entry was removed). The premises that held (counts, all mock paths literal, tests not type-checked, the real-game panel test catches a dropped subscription) had not been checked when stated. `vi.spyOn` on game objects (250 calls in 88 files, 97 direct stubs) is a bigger channel than `vi.mock`, but spyOn already fails on a renamed method.
+
+**Guidance for future sessions:**
+
+- Before calling a mocked module a "boundary", import it in the test environment and call it; label it a boundary only if that fails.
+- When citing an existing test as "the pattern", open it and confirm it has the feature you're borrowing (e.g. stale-entry checks).
+- Before proposing a sync/shape lock on mocks, check what already fails loudly (missing export, spyOn on a missing method), and lock only the gap left.
+- Explain option labels in plain words the first time they're offered ("swap out a whole file" vs "override one method on the real game"), not by API name.

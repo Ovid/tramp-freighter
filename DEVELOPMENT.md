@@ -468,7 +468,7 @@ project-root/
     ├── unit/                     # Unit tests
     ├── property/                 # Property-based tests (fast-check)
     ├── integration/              # Integration tests
-    ├── setup.js / setup-three-mock.js
+    ├── setup.js
     ├── react-test-utils.jsx
     └── test-utils.js / test-data.js
 ```
@@ -567,6 +567,31 @@ Conventions to follow:
 
 Shared test helpers live in `tests/react-test-utils.jsx` (React rendering wrappers) and `tests/test-utils.js` (game-state factories and DOM setup). For a started game, use `createRealGame()` (the real starmap; pass `{ navigation: true }` for anything that jumps or shows routes, `{ seed }` for repeatable runs) or `createTestGame()` (a small test starmap). Build a `GameCoordinator` by hand only when the test needs a game that has not started yet, for example to load a save into it.
 
+### Mocks
+
+A test that mocks one of our modules can't see that module's behaviour: in
+440172a8 a panel test mocked `useGameEvent`, so dropping the panel's event
+subscription passed. `tests/unit/no-internal-mocks.test.js` enforces:
+
+- **No `vi.mock` / `vi.doMock` of anything under `src/`.** Render with
+  `createRealGame()` (`tests/test-utils.js`) and `createWrapper()`
+  (`tests/react-test-utils.jsx`), and change state through the game. A
+  component that reads the starmap also needs
+  `createWrapper(game, { starmap: noopStarmap })` (`noopStarmap` is in
+  `tests/react-test-utils.jsx`).
+- **Except the scene** (`@game/engine/scene`): `initScene` needs WebGL, which
+  jsdom lacks. The mock spreads the real module and overrides what it must:
+  `async (importOriginal) => ({ ...(await importOriginal()), initScene: ... })`.
+- **Mock paths are string literals**, so the lock can resolve them.
+- **`vi.spyOn` on the real game is fine** for forcing one answer (a "not
+  allowed" check, a roll). It fails loudly if the method is renamed.
+- **Packages** (`three`, `node:child_process`) may be mocked.
+
+Older files sit on the lock's `LEGACY` list. It must only shrink: a pinned
+count fails if it grows, but not if one change removes an entry and adds
+another, so reject any added `LEGACY` line in review. When you add a test to a
+legacy file, convert the file in the same change and remove its entry.
+
 ## Troubleshooting
 
 ### Port already in use
@@ -602,7 +627,6 @@ npm run dev
 1. Run `npm run test:watch` and read the first failing assertion.
 2. Check that Bridge Pattern hooks haven't been bypassed (no direct `getState()` in UI code).
 3. Confirm subscriptions are cleaned up (`useGameEvent` does this automatically; custom listeners must too).
-4. Check `tests/setup-three-mock.js` if a Three.js mock is missing.
 
 ## Performance
 

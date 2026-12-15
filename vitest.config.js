@@ -11,6 +11,9 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // The no-internal-mocks lock scans only these; a test file it never
+    // reads could mock our own modules unchecked
+    include: ['tests/**/*.test.{js,jsx}'],
     // A stray .only would silently skip the rest of the suite
     allowOnly: false,
     environment: 'node',

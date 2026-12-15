@@ -13,7 +13,8 @@ vi.mock('../../src/context/MobileContext', () => ({
   useMobile: () => ({ isMobile: false }),
 }));
 
-vi.mock('../../src/game/engine/scene', () => ({
+vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
+  ...(await importOriginal()),
   initScene: vi.fn(),
   onWindowResize: vi.fn(),
 }));

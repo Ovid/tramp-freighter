@@ -1,6 +1,12 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  render as rtlRender,
+  fireEvent,
+  waitFor,
+} from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 import * as fc from 'fast-check';
 import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 
@@ -27,41 +33,22 @@ vi.mock('../../src/features/achievements/AchievementsModal', () => ({
     isOpen ? <div data-testid="achievements-modal">Achievements</div> : null,
 }));
 
-// Mock GameContext
-// One shared object so tests can assert on setPreference calls
-const mockGame = vi.hoisted(() => ({
-  getPreference: vi.fn(() => true),
-  setPreference: vi.fn(),
-  getVisitedSystems: vi.fn(() => [0]),
-}));
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => mockGame,
-}));
+let game;
+const render = (ui) => {
+  return rtlRender(ui, {
+    wrapper: createWrapper(game, { starmap: noopStarmap }),
+  });
+};
 
-// Mock StarmapContext
-vi.mock('../../src/context/StarmapContext', () => ({
-  useStarmap: () => ({ selectStarById: vi.fn() }),
-}));
-
-// Mock useStarData
-vi.mock('../../src/hooks/useStarData', () => ({
-  useStarData: () => [{ id: 0, name: 'Sol', x: 0, y: 0, z: 0 }],
-}));
-
-// Mock useGameEvent
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: () => ({ jumpWarningsEnabled: true }),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-
-// Mock MobileContext
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
+/** A fresh game, so a speed saved by one run doesn't become the next run's default */
+function newGame() {
+  game = createRealGame();
+  vi.spyOn(game, 'setPreference');
+}
 
 describe('Property: Settings Panel', () => {
+  beforeEach(newGame);
+
   it('should start in collapsed state by default', () => {
     const mockHandlers = {
       onZoomIn: vi.fn(),
@@ -155,7 +142,7 @@ describe('Property: Settings Panel', () => {
     expect(rotationSlider.value).toBe('3');
 
     fireEvent.change(rotationSlider, { target: { value: '6' } });
-    expect(mockGame.setPreference).toHaveBeenCalledWith('autoRotationSpeed', 6);
+    expect(game.setPreference).toHaveBeenCalledWith('autoRotationSpeed', 6);
   });
 
   it('should reflect Boundary toggle state from props', async () => {
@@ -212,7 +199,7 @@ describe('Property: Settings Panel', () => {
         // The slider is controlled and shows the default, so choosing the
         // default fires no change event
         fc.pre(value !== VISUAL_CONFIG.autoRotationDefaultSpeed);
-        mockGame.setPreference.mockClear();
+        newGame();
 
         const { container, unmount } = render(
           <CameraControls
@@ -228,7 +215,7 @@ describe('Property: Settings Panel', () => {
         );
         fireEvent.change(slider, { target: { value: String(value) } });
 
-        expect(mockGame.setPreference).toHaveBeenLastCalledWith(
+        expect(game.setPreference).toHaveBeenLastCalledWith(
           'autoRotationSpeed',
           value
         );

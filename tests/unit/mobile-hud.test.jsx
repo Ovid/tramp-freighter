@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { MobileHUD } from '../../src/features/hud/MobileHUD';
 import { MobileProvider } from '../../src/context/MobileContext';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/features/hud/ResourceBar', () => ({
   ResourceBar: () => <div data-testid="resource-bar">ResourceBar</div>,
@@ -26,23 +28,20 @@ vi.mock('../../src/features/hud/QuickAccessButtons', () => ({
 vi.mock('../../src/features/hud/ActiveMissions', () => ({
   ActiveMissions: () => <div data-testid="active-missions">ActiveMissions</div>,
 }));
-const DEFAULT_EVENTS = {
-  shipNameChanged: 'Test Ship',
-  creditsChanged: 500,
-  fuelChanged: 80,
-  shipConditionChanged: { hull: 70, engine: 90, lifeSupport: 15 },
-};
-let mockEvents = DEFAULT_EVENTS;
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: (eventName) => mockEvents[eventName] ?? null,
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 describe('MobileHUD', () => {
   beforeEach(() => {
-    mockEvents = DEFAULT_EVENTS;
+    game = createRealGame();
+    game.state.ship.name = 'Test Ship';
+    game.state.player.credits = 500;
+    Object.assign(game.state.ship, {
+      fuel: 80,
+      hull: 70,
+      engine: 90,
+      lifeSupport: 15,
+    });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
   afterEach(() => {
@@ -137,12 +136,13 @@ describe('MobileHUD', () => {
 
   describe('fuel chip with the Extended Fuel Tank', () => {
     const withFuel = (fuel, hull) => {
-      mockEvents = {
-        ...DEFAULT_EVENTS,
-        fuelChanged: fuel,
-        fuelCapacityChanged: 150,
-        shipConditionChanged: { hull, engine: 90, lifeSupport: 90 },
-      };
+      Object.assign(game.state.ship, {
+        fuel,
+        fuelCapacity: 150,
+        hull,
+        engine: 90,
+        lifeSupport: 90,
+      });
     };
 
     it('shows fuel in units and judges it by units', () => {

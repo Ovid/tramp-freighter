@@ -70,10 +70,9 @@ describe('RepairPanel emergency patch', () => {
     game.state.missions.active = [
       { id: 'p-1', title: 'Ride to Sirius', type: 'passenger' },
     ];
-    vi.spyOn(game, 'validateEmergencyPatch').mockReturnValue({
-      valid: true,
-      reason: null,
-    });
+    // A broke ship with a critical engine is one the game offers a patch to
+    game.state.player.credits = 0;
+    game.state.ship.engine = 10;
     render(<RepairPanel onClose={() => {}} />, {
       wrapper: createWrapper(game),
     });

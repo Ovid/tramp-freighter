@@ -1,68 +1,36 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
 // Accessible names keep a no-break space that text matching collapses, so
 // role lookups use the raw amount and text lookups use creditText.
 import { creditText } from '../credit-text.js';
 import { formatCredits } from '../../src/game/utils/string-utils.js';
 
-const mockGetDebtInfo = vi.fn();
-const mockBorrowFromCole = vi.fn();
-const mockMakeDebtPayment = vi.fn();
-const mockValidateDebtPayment = vi.fn();
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvent: vi.fn(),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
+
+let mockGetDebtInfo;
+let mockBorrowFromCole;
+let mockMakeDebtPayment;
+let mockValidateDebtPayment;
+
+// The real info with a few fields forced, so the panel never reads a field
+// the stub left out
+const makeDebtInfo = (overrides = {}) => ({
+  ...game.debtManager.getDebtInfo(),
+  ...overrides,
 });
 
-vi.mock('../../src/hooks/useGameAction.js', () => ({
-  useGameAction: vi.fn(() => ({
-    getDebtInfo: mockGetDebtInfo,
-    borrowFromCole: mockBorrowFromCole,
-    makeDebtPayment: mockMakeDebtPayment,
-    // No fee in these fixtures, so a quote pays what was asked
-    quoteDebtPayment: (amount) =>
-      amount > 0
-        ? { success: true, amount, fee: 0 }
-        : { success: false, reason: 'Invalid payment amount' },
-    getDebtPaymentFee: () => 0,
-    validateDebtPayment: mockValidateDebtPayment,
-  })),
-}));
-
-const { useGameEvent } = await import('../../src/hooks/useGameEvent.js');
-
-function makeDebtInfo(overrides = {}) {
-  return {
-    debt: 20000,
-    lienRate: 0.05,
-    interestRate: 0.03,
-    interestDiscount: 0,
-    nextInterestDay: 45,
-    maxDraw: 5000,
-    availableDrawTiers: [1000, 2500, 5000],
-    ...overrides,
-  };
-}
-
-function setDefaultHookValues({ debt = 20000, credits = 50000 } = {}) {
-  useGameEvent.mockImplementation((eventName) => {
-    switch (eventName) {
-      case 'debtChanged':
-        return debt;
-      case 'creditsChanged':
-        return credits;
-      case 'financeChanged':
-        return { heat: 10 };
-      case 'timeChanged':
-        return 15;
-      default:
-        return undefined;
-    }
-  });
+// Credits of 100000 against 20000 debt let Cole lend every draw tier
+function setDefaultHookValues({ debt = 20000, credits = 100000 } = {}) {
+  game.state.player.debt = debt;
+  game.state.player.credits = credits;
+  game.state.player.finance.heat = 10;
+  game.state.player.finance.lastInterestDay = 15;
+  game.state.player.daysElapsed = 15;
 }
 
 describe('FinancePanel', () => {
@@ -70,10 +38,12 @@ describe('FinancePanel', () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    game = createRealGame();
     setDefaultHookValues();
-    mockGetDebtInfo.mockReturnValue(makeDebtInfo());
-    mockValidateDebtPayment.mockReturnValue({ valid: true, reason: null });
+    mockGetDebtInfo = vi.spyOn(game, 'getDebtInfo');
+    mockBorrowFromCole = vi.spyOn(game, 'borrowFromCole');
+    mockMakeDebtPayment = vi.spyOn(game, 'makeDebtPayment');
+    mockValidateDebtPayment = vi.spyOn(game, 'validateDebtPayment');
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -111,20 +81,7 @@ describe('FinancePanel', () => {
   });
 
   it('returns null when finance is falsy', () => {
-    useGameEvent.mockImplementation((eventName) => {
-      switch (eventName) {
-        case 'debtChanged':
-          return 20000;
-        case 'creditsChanged':
-          return 50000;
-        case 'financeChanged':
-          return null;
-        case 'timeChanged':
-          return 15;
-        default:
-          return undefined;
-      }
-    });
+    game.state.player.finance = null;
 
     const { container } = render(<FinancePanel onClose={vi.fn()} />);
     expect(container.innerHTML).toBe('');
@@ -139,6 +96,7 @@ describe('FinancePanel', () => {
     expect(screen.getByText('3% every 30 days')).toBeTruthy();
     // nextInterestDay 45, currentDay 15 => 30 days
     expect(screen.getByText('30 days')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/);
   });
 
   it('close button calls onClose', () => {
@@ -170,7 +128,6 @@ describe('FinancePanel', () => {
   });
 
   it('offers only the tiers below the debt, leaving the rest to Pay All', () => {
-    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ debt: 4373 }));
     setDefaultHookValues({ debt: 4373 });
 
     render(<FinancePanel onClose={vi.fn()} />);
@@ -185,7 +142,6 @@ describe('FinancePanel', () => {
   });
 
   it('drops a tier that Pay All, capped by credits, already pays', () => {
-    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ debt: 100000 }));
     setDefaultHookValues({ debt: 100000, credits: 5000 });
 
     render(<FinancePanel onClose={vi.fn()} />);
@@ -273,7 +229,7 @@ describe('FinancePanel', () => {
   });
 
   it('Pay All button works correctly', () => {
-    // credits=50000, debt=20000 => payAll pays min(50000,20000) = 20000
+    // credits=100000, debt=20000 => payAll pays min(100000,20000) = 20000
     mockMakeDebtPayment.mockReturnValue({ success: true, amount: 20000 });
 
     render(<FinancePanel onClose={vi.fn()} />);
@@ -297,7 +253,6 @@ describe('FinancePanel', () => {
   });
 
   it('does not render payment section when debt is 0', () => {
-    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ debt: 0 }));
     setDefaultHookValues({ debt: 0 });
 
     render(<FinancePanel onClose={vi.fn()} />);
@@ -307,14 +262,8 @@ describe('FinancePanel', () => {
   });
 
   it("shows Cole's attention and the next check-in with payment status", () => {
-    mockGetDebtInfo.mockReturnValue(
-      makeDebtInfo({
-        heat: 25,
-        heatTier: 'medium',
-        nextCheckpoint: 21,
-        paidSinceCheckpoint: false,
-      })
-    );
+    game.state.player.finance.heat = 25;
+    game.state.player.finance.nextCheckpoint = 21;
 
     render(<FinancePanel onClose={vi.fn()} />);
 
@@ -325,7 +274,6 @@ describe('FinancePanel', () => {
   });
 
   it('shows next interest as N/A when debt is 0', () => {
-    mockGetDebtInfo.mockReturnValue(makeDebtInfo({ debt: 0 }));
     setDefaultHookValues({ debt: 0 });
 
     render(<FinancePanel onClose={vi.fn()} />);

@@ -17,7 +17,8 @@ vi.mock('../../src/context/MobileContext', () => ({
 
 // jsdom has no WebGL, so the renderer is a stub; the scene, camera and
 // sprites are real Three.js objects so selection state lands on them
-vi.mock('../../src/game/engine/scene', () => ({
+vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
+  ...(await importOriginal()),
   initScene: vi.fn(),
   onWindowResize: vi.fn(),
 }));

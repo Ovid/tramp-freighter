@@ -89,9 +89,10 @@ vi.mock('../../src/context/MobileContext', () => ({
 }));
 
 // Mock the scene module before tests run
-vi.mock('../../src/game/engine/scene', () => {
+vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockComponents = createMockSceneComponents();
   return {
+    ...(await importOriginal()),
     initScene: vi.fn(() => mockComponents),
     onWindowResize: vi.fn(),
     _mockComponents: mockComponents, // Export for test access

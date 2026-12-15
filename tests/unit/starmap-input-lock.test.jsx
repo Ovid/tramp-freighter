@@ -10,7 +10,7 @@ vi.mock('../../src/context/MobileContext', () => ({
   useMobile: () => ({ isMobile: false }),
 }));
 
-vi.mock('../../src/game/engine/scene', () => {
+vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const components = {
     scene: { background: null, fog: null, add: vi.fn(), traverse: vi.fn() },
     camera: {
@@ -43,7 +43,11 @@ vi.mock('../../src/game/engine/scene', () => {
     ],
     sectorBoundary: { visible: true },
   };
-  return { initScene: vi.fn(() => components), onWindowResize: vi.fn() };
+  return {
+    ...(await importOriginal()),
+    initScene: vi.fn(() => components),
+    onWindowResize: vi.fn(),
+  };
 });
 
 vi.mock('../../src/game/engine/game-animation', () => ({

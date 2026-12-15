@@ -1,40 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { OutcomePanel } from '../../src/features/danger/OutcomePanel.jsx';
-import { GameProvider } from '../../src/context/GameContext.jsx';
 import { transformOutcomeForDisplay } from '../../src/hooks/encounter-outcome-display.js';
-import { createTestGame } from '../test-utils.js';
-
-// Mock GameCoordinator
-const mockGameCoordinator = {
-  getState: vi.fn(() => ({
-    player: {
-      karma: 0,
-      factions: { authorities: 0, traders: 0, outlaws: 0, civilians: 0 },
-    },
-    ship: { hull: 100, engine: 100, fuel: 100, lifeSupport: 100 },
-  })),
-  on: vi.fn(),
-  off: vi.fn(),
-  emit: vi.fn(),
-};
-
-// Mock useGameEvent hook
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: vi.fn((eventName) => {
-      switch (eventName) {
-        case 'karmaChanged':
-          return 0;
-        case 'factionRepChanged':
-          return { authorities: 0, traders: 0, outlaws: 0, civilians: 0 };
-        default:
-          return null;
-      }
-    }),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+import { createRealGame, createTestGame } from '../test-utils.js';
+import { createWrapper } from '../react-test-utils.jsx';
 
 describe('OutcomePanel', () => {
   const defaultOutcome = {
@@ -67,16 +36,24 @@ describe('OutcomePanel', () => {
     onContinue: vi.fn(),
   };
 
+  let game;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    game = createRealGame();
+    game.state.player.karma = 0;
+    Object.assign(game.state.player.factions, {
+      authorities: 0,
+      traders: 0,
+      outlaws: 0,
+      civilians: 0,
+    });
   });
 
   const renderWithContext = (props = {}) => {
-    return render(
-      <GameProvider game={mockGameCoordinator}>
-        <OutcomePanel {...defaultProps} {...props} />
-      </GameProvider>
-    );
+    return render(<OutcomePanel {...defaultProps} {...props} />, {
+      wrapper: createWrapper(game),
+    });
   };
 
   it('should display outcome panel title', () => {

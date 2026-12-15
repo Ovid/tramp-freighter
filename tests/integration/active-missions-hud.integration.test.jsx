@@ -1,99 +1,76 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvents: () => {},
-    useGameEvent: (eventName) => {
-      if (eventName === 'missionsChanged')
-        return {
-          active: [
-            {
-              id: 'delivery_001',
-              type: 'delivery',
-              title: 'Cargo Run: parts to Sirius A',
-              giverSystem: 0,
-              deadlineDay: 27,
-              requirements: {
-                cargo: 'parts',
-                quantity: 24,
-                destination: 4,
-                deadline: 21,
-              },
-              destination: { systemId: 4, name: 'Sirius A' },
-              rewards: { credits: 216 },
-            },
-            {
-              id: 'delivery_002',
-              type: 'passenger',
-              title: 'Passenger: Niko Garcia',
-              deadlineDay: 30,
-              requirements: {
-                destination: 7,
-                deadline: 24,
-              },
-              destination: { systemId: 7, name: 'Tau Ceti' },
-              rewards: { credits: 300 },
-            },
-            {
-              id: 'delivery_003',
-              type: 'delivery',
-              title: 'Cargo Run: Unmarked Crates to Tau Ceti',
-              deadlineDay: 35,
-              requirements: {
-                destination: 7,
-                deadline: 28,
-              },
-              destination: { systemId: 7, name: 'Tau Ceti' },
-              missionCargo: {
-                good: 'unmarked_crates',
-                quantity: 5,
-              },
-              rewards: { credits: 400 },
-            },
-          ],
-          completed: [],
-          failed: [],
-          board: [],
-        };
-      if (eventName === 'timeChanged') return 6;
-      if (eventName === 'cargoChanged')
-        return [
-          { good: 'parts', qty: 10 },
-          { good: 'tritium', qty: 5 },
-          {
-            good: 'unmarked_crates',
-            qty: 5,
-            buyPrice: 0,
-            missionId: 'delivery_003',
-          },
-        ];
-      return null;
-    },
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
+
+beforeEach(() => {
+  game = createRealGame();
+  game.state.missions = {
+    active: [
+      {
+        id: 'delivery_001',
+        type: 'delivery',
+        title: 'Cargo Run: parts to Sirius A',
+        giverSystem: 0,
+        deadlineDay: 27,
+        requirements: {
+          cargo: 'parts',
+          quantity: 24,
+          destination: 4,
+          deadline: 21,
+        },
+        destination: { systemId: 4, name: 'Sirius A' },
+        rewards: { credits: 216 },
+      },
+      {
+        id: 'delivery_002',
+        type: 'passenger',
+        title: 'Passenger: Niko Garcia',
+        deadlineDay: 30,
+        requirements: {
+          destination: 7,
+          deadline: 24,
+        },
+        destination: { systemId: 7, name: 'Tau Ceti' },
+        rewards: { credits: 300 },
+      },
+      {
+        id: 'delivery_003',
+        type: 'delivery',
+        title: 'Cargo Run: Unmarked Crates to Tau Ceti',
+        deadlineDay: 35,
+        requirements: {
+          destination: 7,
+          deadline: 28,
+        },
+        destination: { systemId: 7, name: 'Tau Ceti' },
+        missionCargo: {
+          good: 'unmarked_crates',
+          quantity: 5,
+        },
+        rewards: { credits: 400 },
+      },
+    ],
+    completed: [],
+    failed: [],
+    board: [],
   };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+  game.state.player.daysElapsed = 6;
+  game.state.ship.cargo = [
+    { good: 'parts', qty: 10 },
+    { good: 'tritium', qty: 5 },
+    {
+      good: 'unmarked_crates',
+      qty: 5,
+      buyPrice: 0,
+      missionId: 'delivery_003',
+    },
+  ];
 });
-
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: () => ({
-    abandonMission: vi.fn(() => ({ success: true })),
-  }),
-}));
-
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
-    getTanakaMissionDisplay: () => null,
-    previewAbandonMission: () => ({
-      fee: 0,
-      bannedFrom: 0,
-      rep: {},
-      faction: {},
-      karma: 0,
-    }),
-    starData: [{ id: 0, name: 'Sol' }],
-  }),
-}));
 
 describe('ActiveMissions HUD - Cargo Progress', () => {
   beforeEach(() => {

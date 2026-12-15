@@ -48,7 +48,8 @@ describe('Integration: App StarmapProvider Integration', () => {
     }));
 
     // Mock scene initialization to avoid Three.js setup
-    vi.mock('../../src/game/engine/scene', () => ({
+    vi.mock('../../src/game/engine/scene', async (importOriginal) => ({
+      ...(await importOriginal()),
       initScene: vi.fn(() => ({
         scene: { add: vi.fn(), remove: vi.fn(), traverse: vi.fn() },
         camera: { position: { copy: vi.fn(), add: vi.fn() }, lookAt: vi.fn() },

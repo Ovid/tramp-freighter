@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/features/instructions/InstructionsModal', () => ({
   InstructionsModal: () => null,
@@ -8,28 +10,6 @@ vi.mock('../../src/features/instructions/InstructionsModal', () => ({
 vi.mock('../../src/features/achievements/AchievementsModal', () => ({
   AchievementsModal: () => null,
 }));
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => ({
-    getPreference: vi.fn(() => true),
-    setPreference: vi.fn(),
-    getVisitedSystems: vi.fn(() => []),
-  }),
-}));
-vi.mock('../../src/context/StarmapContext', () => ({
-  useStarmap: () => ({ selectStarById: vi.fn() }),
-}));
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: () => ({ jumpWarningsEnabled: true }),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-
-// Mock MobileContext
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
-
 // Stars where alphabetical order differs from distance order:
 // By distance: Sol (0), Zeta (5), Alpha (10)
 // By name:     Alpha, Sol, Zeta
@@ -43,13 +23,17 @@ vi.mock('../../src/hooks/useStarData', () => ({
 
 describe('Star finder dropdown sort order', () => {
   it('should list stars in alphabetical order by name', async () => {
+    const game = createRealGame();
+    // A visited star's label gains a check mark; only the order is under test
+    game.state.world.visitedSystems = [];
     const { container } = render(
       <CameraControls
         cameraState={{ boundaryVisible: true }}
         onZoomIn={vi.fn()}
         onZoomOut={vi.fn()}
         onToggleBoundary={vi.fn()}
-      />
+      />,
+      { wrapper: createWrapper(game, { starmap: noopStarmap }) }
     );
 
     // Open settings panel

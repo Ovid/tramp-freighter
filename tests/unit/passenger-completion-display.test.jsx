@@ -1,20 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: vi.fn(),
-}));
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
-const stableMissions = { active: [], completed: [] };
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvent: vi.fn(() => stableMissions),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-
-import { useGameAction } from '../../src/hooks/useGameAction';
+const completable = (mission) =>
+  vi.spyOn(game, 'getCompletableMissions').mockReturnValue([mission]);
 
 const passengerMission = {
   id: 'passenger_001',
@@ -40,14 +34,10 @@ const cargoMission = {
 
 describe('MissionCompleteNotifier passenger display', () => {
   beforeEach(() => {
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions: vi.fn(() => [passengerMission]),
-      calculateTradeWithholding: vi.fn((amount) => ({
-        withheld: 0,
-        playerReceives: amount,
-      })),
-    });
+    game = createRealGame();
+    // No debt, so Cole takes no cut and the fare shown is the gross fare
+    game.state.player.debt = 0;
+    completable(passengerMission);
   });
 
   it('should show passenger name in delivery info', () => {
@@ -74,14 +64,7 @@ describe('MissionCompleteNotifier passenger display', () => {
       ...passengerMission,
       passenger: { ...passengerMission.passenger, satisfaction: 85 },
     };
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions: vi.fn(() => [highSatMission]),
-      calculateTradeWithholding: vi.fn((amount) => ({
-        withheld: 0,
-        playerReceives: amount,
-      })),
-    });
+    completable(highSatMission);
 
     render(<MissionCompleteNotifier />);
     expect(screen.getByText(/Very Satisfied/)).toBeDefined();
@@ -101,14 +84,7 @@ describe('MissionCompleteNotifier passenger display', () => {
       ...passengerMission,
       passenger: { ...passengerMission.passenger, satisfaction },
     };
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions: vi.fn(() => [mission]),
-      calculateTradeWithholding: vi.fn((amount) => ({
-        withheld: 0,
-        playerReceives: amount,
-      })),
-    });
+    completable(mission);
 
     render(<MissionCompleteNotifier />);
     const text = document
@@ -119,14 +95,7 @@ describe('MissionCompleteNotifier passenger display', () => {
   });
 
   it('should not show passenger info for cargo missions', () => {
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions: vi.fn(() => [cargoMission]),
-      calculateTradeWithholding: vi.fn((amount) => ({
-        withheld: 0,
-        playerReceives: amount,
-      })),
-    });
+    completable(cargoMission);
 
     render(<MissionCompleteNotifier />);
     expect(screen.queryByText(/disembarks/)).toBeNull();
@@ -135,16 +104,7 @@ describe('MissionCompleteNotifier passenger display', () => {
 
   // The board quotes the fare without the bonus, so the higher pay needs a reason
   it('says the payment includes the on-time bonus', () => {
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions: vi.fn(() => [
-        { ...passengerMission, grossCredits: 880, onTime: true },
-      ]),
-      calculateTradeWithholding: vi.fn((amount) => ({
-        withheld: 0,
-        playerReceives: amount,
-      })),
-    });
+    completable({ ...passengerMission, grossCredits: 880, onTime: true });
 
     render(<MissionCompleteNotifier />);
     expect(screen.getByText('Includes on-time bonus')).toBeInTheDocument();
