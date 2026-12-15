@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 
 const rule = (file, selector) =>
   readFileSync(file, 'utf-8').match(
@@ -47,5 +47,36 @@ describe('station panels fit a 375px phone', () => {
   it('Repairs: an NPC status line wraps', () => {
     const css = 'src/features/repair/RepairPanel.module.css';
     expect(rule(css, 'npc-status-item')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  // Encounter panels lay out "label … value" rows with space-between; on a
+  // phone a French label and its value did not fit side by side
+  it('encounter panels: every label-and-value row wraps', () => {
+    const dir = 'src/features/danger';
+    const stuck = readdirSync(dir)
+      .filter((name) => name.endsWith('.css'))
+      .flatMap((name) =>
+        [
+          ...readFileSync(`${dir}/${name}`, 'utf-8').matchAll(
+            /([^{}]+)\{([^{}]*)\}/g
+          ),
+        ]
+          .filter(
+            ([, , body]) =>
+              /display:\s*flex/.test(body) &&
+              /justify-content:\s*space-between/.test(body) &&
+              !/flex-direction:\s*column/.test(body) &&
+              !/flex-wrap:\s*wrap/.test(body)
+          )
+          .map(([, selector]) => `${name} ${selector.trim()}`)
+      );
+    expect(stuck).toEqual([]);
+  });
+
+  // "Cargaison : -20 % de cargaison" could not shrink, and the phone layout's
+  // single 1fr column grew to fit it
+  it('Outcome: a consequence line wraps', () => {
+    const css = 'src/features/danger/OutcomePanel.module.css';
+    expect(rule(css, 'change-item')).toMatch(/flex-wrap:\s*wrap/);
   });
 });

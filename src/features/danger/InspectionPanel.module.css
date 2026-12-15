@@ -142,6 +142,8 @@
 
 .cargo-item {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 10px 12px;
@@ -220,6 +222,8 @@
   border: 1px solid rgba(255, 170, 0, 0.3);
   border-radius: 5px;
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
@@ -368,6 +372,8 @@
 
 .option-header {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
@@ -409,12 +415,16 @@
 
 .guaranteed-outcome {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
 
 .probability-display {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 6px 10px;
@@ -426,6 +436,8 @@
 
 .cost-display {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }

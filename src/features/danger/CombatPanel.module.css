@@ -302,6 +302,8 @@
 
 .option-header {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
@@ -349,6 +351,8 @@
 
 .base-chance {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 4px 8px;
@@ -358,6 +362,8 @@
 
 .modifier-breakdown {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 4px 8px;
@@ -366,6 +372,8 @@
 
 .final-chance {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 4px 8px;
@@ -381,12 +389,16 @@
   background-color: rgba(0, 255, 136, 0.1);
   border: 1px solid rgba(0, 255, 136, 0.3);
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
 
 .cargo-cost {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 4px 8px;
