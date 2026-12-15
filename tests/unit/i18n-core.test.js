@@ -46,6 +46,17 @@ describe('t', () => {
     expect((await import('@i18n/index.js')).getLocale()).toBe('en');
   });
 
+  it('starts in the browser language when none was chosen', async () => {
+    localStorage.removeItem('trampFreighterLocale');
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['de-DE', 'fr-CA', 'en']);
+    vi.resetModules();
+    // The first one the game has wins; a region such as -CA is ignored
+    expect((await import('@i18n/index.js')).getLocale()).toBe('fr');
+    languages.mockRestore();
+  });
+
   it('switches even when the browser refuses to store the choice', () => {
     vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');

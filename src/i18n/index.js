@@ -10,9 +10,6 @@ import FR from './locales/fr/index.js';
 /** Each language named in its own language, so a player can find theirs. */
 export const LOCALES = { en: 'English', fr: 'Français' };
 
-/** Shown on the picker in both languages: a player who can't read the current one still finds it. */
-export const PICKER_LABEL = 'Language / Langue';
-
 // Not part of the save: the language belongs to the browser, not the game
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
 
@@ -24,14 +21,27 @@ function isLocale(value) {
   return typeof value === 'string' && Object.hasOwn(LOCALES, value);
 }
 
+/**
+ * The first of the browser's languages the game has, so most players never
+ * need the picker; a region (fr-CA) counts as its language.
+ * @returns {Locale}
+ */
+function browserLocale() {
+  const preferred = globalThis.navigator?.languages ?? [];
+  const found = preferred
+    .map((tag) => tag.split('-')[0]?.toLowerCase())
+    .find(isLocale);
+  return found ?? 'en';
+}
+
 /** @returns {Locale} */
 function readStoredLocale() {
   try {
     const stored = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY);
-    return isLocale(stored) ? stored : 'en';
+    return isLocale(stored) ? stored : browserLocale();
   } catch {
-    // Storage can be disabled (private browsing, site settings): start in English
-    return 'en';
+    // Storage can be disabled (private browsing, site settings)
+    return browserLocale();
   }
 }
 
