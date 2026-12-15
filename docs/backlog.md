@@ -454,3 +454,20 @@ migration for job rewards. Optionally, drop board jobs with unknown reward
 names in `addStateDefaults` instead of rejecting the save.
 
 Found during the agentic code review of `ovid/backlog`, 2026-12-15.
+
+## UI tests time out under `make all` coverage load
+
+On 2026-12-13 (`ovid/rules-into-code-impl`, at the `advanceQuest` gate
+commit) one `make all` run failed six tests on the 5000 ms default timeout:
+`app-endgame-flow.integration.test.jsx`, two in
+`app-load-game.integration.test.jsx`, `hud-condition-updates.property.test.jsx`
+and two in `info-broker-panel-delegation.property.test.jsx`. All six pass when
+run alone, and the next `make all` with no code change passed. The change
+under test did not touch them.
+
+`app-endgame-flow` now has a 15 s timeout (499a1b92); the other five don't.
+
+Possible fix: find what makes these slow under coverage (render cost, fast-check
+runs inside RTL) and speed them up, or give the slow files an explicit timeout.
+
+Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
