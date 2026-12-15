@@ -87,6 +87,8 @@
 
 .intelligence-item {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 10px;
@@ -135,7 +137,6 @@
   font-family: 'Courier New', monospace;
   cursor: pointer;
   transition: all 0.2s;
-  white-space: nowrap;
 }
 
 .info-broker-btn:hover:not(:disabled) {
@@ -165,6 +166,9 @@
 
 .info-broker-tab {
   flex: 1;
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
   padding: 12px 20px;
   background-color: transparent;
   color: rgba(0, 255, 136, 0.7);

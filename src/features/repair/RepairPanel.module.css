@@ -292,6 +292,8 @@
 
 .npc-status-item {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
