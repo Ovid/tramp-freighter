@@ -28,7 +28,8 @@ This file provides comprehensive custom instructions for GitHub Copilot when wor
 The app uses a **Bridge Pattern** to connect the imperative `GameCoordinator` singleton to React's declarative model:
 
 - **GameContext** (`src/context/GameContext.jsx`): Provides GameCoordinator via React Context
-- **useGameEvent(eventName)** (`src/hooks/useGameEvent.js`): Subscribe to state changes, auto-cleanup on unmount
+- **useGameEvent(eventName)** (`src/hooks/useGameEvent.js`): Subscribe to state changes, auto-cleanup on unmount. Returns null for a mapped event before a game exists, so use it only on the title screen and ship naming, or for direct-data events
+- **useInGameEvent(eventName)** (same file): `useGameEvent` for components that render only once a game exists; never null. Every panel, HUD and encounter component uses it
 - **useGameAction()** (`src/hooks/useGameAction.js`): Trigger game actions (jump, buyGood, sellGood, refuel, etc.)
 
 **CRITICAL RULE**: Components must **NEVER** call `GameCoordinator.getState()` directly or duplicate game state in React state. All state flows through Bridge Pattern hooks.
