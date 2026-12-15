@@ -1,14 +1,14 @@
 .language-select {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
 }
 
-.label {
-  /* The list beside it is full width and would squeeze it onto two lines */
+.globe {
+  /* The list beside it is full width and would squeeze it */
   flex-shrink: 0;
-  color: var(--color-white);
-  font-size: var(--font-size-large);
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
 }

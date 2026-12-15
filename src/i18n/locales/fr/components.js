@@ -3,6 +3,7 @@ const FR = {
   'components.customSelect.placeholder': '-- Choisir --',
   'components.customSelect.filter': 'Filtrer',
   'components.customSelect.noMatches': 'Aucun résultat',
+  'components.languageSelect.label': 'Langue',
   'components.errorBoundary.heading': 'Une erreur est survenue',
   'components.errorBoundary.message':
     'Une erreur s’est produite dans l’application. Rechargez la page pour reprendre.',

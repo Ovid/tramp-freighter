@@ -3,6 +3,7 @@ export default {
   'components.customSelect.placeholder': '-- Select --',
   'components.customSelect.filter': 'Filter',
   'components.customSelect.noMatches': 'No matches',
+  'components.languageSelect.label': 'Language',
   'components.errorBoundary.heading': 'Something went wrong',
   'components.errorBoundary.message':
     'An error occurred in the application. You can try reloading the page to recover.',

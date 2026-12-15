@@ -27,7 +27,7 @@ const LOCALE_BOUND = [
 ];
 // Attributes a player never sees or hears
 const SILENT_ATTR =
-  '/^(className|type|role|href|id|htmlFor|name|src|key|autoComplete|inputMode|lang|rel|target|method|variant|size|tone|position|tabIndex|tabindex|loading|decoding|data-.*|aria-(?!label$|valuetext$|description$|roledescription$|placeholder$).*)$/';
+  '/^(className|type|role|href|id|htmlFor|name|src|key|autoComplete|inputMode|lang|rel|target|method|variant|size|tone|position|tabIndex|tabindex|loading|decoding|fill|stroke|d|data-.*|aria-(?!label$|valuetext$|description$|roledescription$|placeholder$).*)$/';
 // Text for developers or the browser, not players: errors, logs, keys, DOM
 // queries, key names compared with event.key, canvas fonts, CSS
 const NOT_SHOWN =

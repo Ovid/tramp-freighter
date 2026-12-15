@@ -71,6 +71,10 @@ describe('the selectors', () => {
       'a canvas font',
       "const a = (c, f) => { c.font = `${f}px 'Courier New'`; };",
     ],
+    [
+      'SVG paint and path data',
+      'const a = <svg fill="none" stroke="currentColor"><path d="M2 12h20" /></svg>;',
+    ],
     ['a re-export', "export { a } from './Panel.jsx';"],
     ['an import', "import a from './Panel.jsx';"],
     ['a CSS width', 'const a = (p) => <i style={{ width: `${p}%` }} />;'],
