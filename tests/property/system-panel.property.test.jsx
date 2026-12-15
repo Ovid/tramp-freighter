@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
@@ -41,7 +42,7 @@ describe('Property: System Panel', () => {
 
       // Should display system name
       const currentSystem = STAR_DATA.find((s) => s.id === currentSystemId);
-      expect(screen.getByText(currentSystem.name)).toBeInTheDocument();
+      expect(screen.getByText(starName(currentSystem.id))).toBeInTheDocument();
 
       // Should display system properties
       expect(screen.getByText(/Spectral Class:/i)).toBeInTheDocument();
@@ -81,7 +82,9 @@ describe('Property: System Panel', () => {
         const firstConnectedSystem = STAR_DATA.find(
           (s) => s.id === connectedIds[0]
         );
-        expect(screen.getByText(firstConnectedSystem.name)).toBeInTheDocument();
+        expect(
+          screen.getByText(starName(firstConnectedSystem.id))
+        ).toBeInTheDocument();
       } else {
         // Should show "no connections" message
         expect(
@@ -141,7 +144,7 @@ describe('Property: System Panel', () => {
       const firstConnectedSystem = STAR_DATA.find(
         (s) => s.id === connectedIds[0]
       );
-      const systemButton = screen.getByText(firstConnectedSystem.name);
+      const systemButton = screen.getByText(starName(firstConnectedSystem.id));
 
       fireEvent.click(systemButton);
 
@@ -198,7 +201,7 @@ describe('Property: System Panel', () => {
       // Should display target system name
       const targetSystem = STAR_DATA.find((s) => s.id === targetSystemId);
       expect(
-        screen.getByRole('heading', { name: targetSystem.name })
+        screen.getByRole('heading', { name: starName(targetSystem.id) })
       ).toBeInTheDocument();
 
       // Should display jump information

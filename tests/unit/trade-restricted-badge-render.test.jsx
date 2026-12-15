@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
@@ -6,7 +7,7 @@ import { SOL_SYSTEM_ID } from '../../src/game/constants.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-const SIRIUS_SYSTEM_ID = STAR_DATA.find((s) => s.name === 'Sirius').id;
+const SIRIUS_SYSTEM_ID = STAR_DATA.find((s) => starName(s.id) === 'Sirius').id;
 
 /**
  * Render test for the RESTRICTED badge in TradePanel.

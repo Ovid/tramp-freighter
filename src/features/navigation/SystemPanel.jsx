@@ -45,8 +45,7 @@ function SystemStars({ star, starData }) {
         {[star, ...companions].map((s) => (
           <li key={s.id}>
             {t('navigation.systemPanel.starEntry', {
-              name:
-                s.starName === undefined ? starName(s.id) : ownStarName(s.id),
+              name: ownStarName(s.id),
               type: s.type,
               kind: starKind(s.type),
             })}

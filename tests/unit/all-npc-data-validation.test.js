@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import * as fc from 'fast-check';
 import {
   ALL_NPCS,
@@ -140,7 +141,7 @@ describe('Cross-NPC Data Validation', () => {
     fc.assert(
       fc.property(invalidNPCArb, (npc) => {
         // For all invalid NPC objects, validation should throw
-        if (!npc.id || !npc.name) {
+        if (!npc.id) {
           expect(() => validateNPCDefinition(npc)).toThrow(
             /Invalid NPC definition/
           );
@@ -189,8 +190,8 @@ describe('NPC System Reachability', () => {
     }).map((npc) => {
       const star = starById.get(npc.system);
       return star
-        ? `"${npc.name}" is in unreachable system "${star.name}" (id ${star.id})`
-        : `"${npc.name}" references unknown system ${npc.system}`;
+        ? `"${npc.id}" is in unreachable system "${starName(star.id)}" (id ${star.id})`
+        : `"${npc.id}" references unknown system ${npc.system}`;
     });
     expect(problems).toEqual([]);
   });
@@ -204,8 +205,8 @@ describe('NPC System Reachability', () => {
     }).map((npc) => {
       const star = starById.get(npc.system);
       return star
-        ? `"${npc.name}" is in system "${star.name}" (id ${star.id}) which is not reachable from Sol`
-        : `"${npc.name}" references unknown system ${npc.system}`;
+        ? `"${npc.id}" is in system "${starName(star.id)}" (id ${star.id}) which is not reachable from Sol`
+        : `"${npc.id}" references unknown system ${npc.system}`;
     });
     expect(problems).toEqual([]);
   });
@@ -215,7 +216,7 @@ describe('NPC System Reachability', () => {
       return (star.r === 1) !== reachableFromSol.has(star.id);
     }).map((star) => {
       const graphReachable = reachableFromSol.has(star.id);
-      return `"${star.name}" (id ${star.id}): r=${star.r} but graph says ${graphReachable ? 'reachable' : 'unreachable'}`;
+      return `"${starName(star.id)}" (id ${star.id}): r=${star.r} but graph says ${graphReachable ? 'reachable' : 'unreachable'}`;
     });
     expect(mismatches).toEqual([]);
   });
@@ -231,14 +232,14 @@ describe('NPC System Reachability', () => {
       const star = starById.get(npc.system);
       if (!star) return true;
       const idSuffix = normalize(npc.id.substring(npc.id.indexOf('_') + 1));
-      const starName = normalize(star.name);
-      return !starName.startsWith(idSuffix) && !idSuffix.startsWith(starName);
+      const name = normalize(starName(star.id));
+      return !name.startsWith(idSuffix) && !idSuffix.startsWith(name);
     }).map((npc) => {
       const star = starById.get(npc.system);
       const idSuffix = normalize(npc.id.substring(npc.id.indexOf('_') + 1));
       return star
-        ? `"${npc.name}" (id "${npc.id}"): suffix "${idSuffix}" does not match "${star.name}" (id ${star.id})`
-        : `"${npc.name}" references unknown system ${npc.system}`;
+        ? `"${npc.id}": suffix "${idSuffix}" does not match "${starName(star.id)}" (id ${star.id})`
+        : `"${npc.id}" references unknown system ${npc.system}`;
     });
     expect(mismatches).toEqual([]);
   });

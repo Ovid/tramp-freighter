@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { QuickAccessButtons } from '../../src/features/hud/QuickAccessButtons';
 import { STAR_DATA } from '../../src/game/data/star-data';
@@ -48,7 +49,7 @@ describe('Quick Access Buttons Integration', () => {
 
     it('should allow reopening station interface after closing it', () => {
       // User is at Sol (has station)
-      const sol = STAR_DATA.find((s) => s.name === 'Sol');
+      const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       game.updateLocation(sol.id);
 
       const wrapper = createWrapper(game);
@@ -100,7 +101,7 @@ describe('Quick Access Buttons Integration', () => {
   describe('Button State Synchronization', () => {
     it('should keep buttons enabled across system changes', () => {
       // Start at Sol (has station)
-      const sol = STAR_DATA.find((s) => s.name === 'Sol');
+      const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       game.updateLocation(sol.id);
 
       const wrapper = createWrapper(game);
@@ -134,7 +135,7 @@ describe('Quick Access Buttons Integration', () => {
       const systemInfoBtn = screen.getByText('System Info');
 
       // Check at Sol
-      const sol = STAR_DATA.find((s) => s.name === 'Sol');
+      const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       act(() => {
         game.updateLocation(sol.id);
       });
@@ -142,7 +143,9 @@ describe('Quick Access Buttons Integration', () => {
       expect(systemInfoBtn).not.toBeDisabled();
 
       // Check at Alpha Centauri
-      const alphaCentauri = STAR_DATA.find((s) => s.name === 'Alpha Centauri');
+      const alphaCentauri = STAR_DATA.find(
+        (s) => starName(s.id) === 'Alpha Centauri'
+      );
       if (alphaCentauri) {
         act(() => {
           game.updateLocation(alphaCentauri.id);
@@ -234,7 +237,7 @@ describe('Quick Access Buttons Integration', () => {
     });
 
     it('should enable Dock button at system with station', () => {
-      const sol = STAR_DATA.find((s) => s.name === 'Sol');
+      const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       game.updateLocation(sol.id);
 
       const wrapper = createWrapper(game);
@@ -269,7 +272,7 @@ describe('Quick Access Buttons Integration', () => {
     });
 
     it('should enable buttons with proper enabled state', () => {
-      const sol = STAR_DATA.find((s) => s.name === 'Sol');
+      const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
       game.updateLocation(sol.id);
 
       const wrapper = createWrapper(game);

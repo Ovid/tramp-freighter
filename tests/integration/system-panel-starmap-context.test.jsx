@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
@@ -68,13 +69,13 @@ describe('Integration: SystemPanel Starmap Context', () => {
 
     // Should render without errors
     const currentSystem = STAR_DATA.find((s) => s.id === currentSystemId);
-    expect(screen.getByText(currentSystem.name)).toBeInTheDocument();
+    expect(screen.getByText(starName(currentSystem.id))).toBeInTheDocument();
 
     // Should be able to click connected systems
     const firstConnectedSystem = STAR_DATA.find(
       (s) => s.id === connectedIds[0]
     );
-    const systemButton = screen.getByText(firstConnectedSystem.name);
+    const systemButton = screen.getByText(starName(firstConnectedSystem.id));
 
     fireEvent.click(systemButton);
 
@@ -112,13 +113,13 @@ describe('Integration: SystemPanel Starmap Context', () => {
 
     // Should render without errors
     const currentSystem = STAR_DATA.find((s) => s.id === currentSystemId);
-    expect(screen.getByText(currentSystem.name)).toBeInTheDocument();
+    expect(screen.getByText(starName(currentSystem.id))).toBeInTheDocument();
 
     // Should handle missing methods gracefully
     const firstConnectedSystem = STAR_DATA.find(
       (s) => s.id === connectedIds[0]
     );
-    const systemButton = screen.getByText(firstConnectedSystem.name);
+    const systemButton = screen.getByText(starName(firstConnectedSystem.id));
 
     // Should not throw error when clicking with undefined methods
     expect(() => {

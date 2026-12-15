@@ -8,6 +8,7 @@ import {
   VISUAL_CONFIG,
 } from '@game/render-config.js';
 import { devLog } from '@game/utils/dev-logger.js';
+import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems.js';
 import { getStarVisuals } from '@game/utils/star-visuals.js';
 
@@ -94,12 +95,12 @@ export function createStarTexture() {
 }
 
 /**
- * Create text sprite for star label.
+ * Draw label text on a canvas sized to fit it.
  * @param {string} text - The label text
  * @param {number} fontSize - The font size
- * @returns {THREE.Sprite} The label sprite
+ * @returns {THREE.CanvasTexture} The texture; its image is the canvas
  */
-function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
+function createLabelTexture(text, fontSize) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
@@ -131,12 +132,18 @@ function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   ctx.shadowBlur = LABEL_CONFIG.glowBlur;
   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
 
-  // Create texture from canvas
-  const texture = new THREE.CanvasTexture(canvas);
+  return new THREE.CanvasTexture(canvas);
+}
 
-  // Create sprite material
+/**
+ * Create text sprite for star label.
+ * @param {string} text - The label text
+ * @param {number} fontSize - The font size
+ * @returns {THREE.Sprite} The label sprite
+ */
+function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   const spriteMaterial = new THREE.SpriteMaterial({
-    map: texture,
+    map: createLabelTexture(text, fontSize),
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -149,6 +156,20 @@ function createLabel(text, fontSize = LABEL_CONFIG.maxFontSize) {
   sprite.center.set(LABEL_CONFIG.anchorCenterX, LABEL_CONFIG.anchorCenterY);
 
   return sprite;
+}
+
+/**
+ * Redraw every label in the active language, after a language switch
+ * @param {StarObject[]} stars
+ */
+export function relabelStars(stars) {
+  for (const star of stars) {
+    star.label.material.map?.dispose();
+    star.label.material.map = createLabelTexture(
+      starName(star.data.id),
+      LABEL_CONFIG.maxFontSize
+    );
+  }
 }
 
 /**
@@ -212,7 +233,7 @@ export function createStarSystems(scene, starData) {
     scene.add(sprite);
 
     // Create label for star system
-    const label = createLabel(data.name, LABEL_CONFIG.maxFontSize);
+    const label = createLabel(starName(data.id), LABEL_CONFIG.maxFontSize);
 
     // At the star; the screen-space offset above it lives in sprite.center
     label.position.set(data.x, data.y, data.z);
@@ -443,7 +464,7 @@ export function updateLabels(
       : calculateLabelOpacity(distance);
     const labelTexture = star.label.material.map;
     if (!labelTexture) {
-      throw new Error(`Label for ${star.data.name} has no texture`);
+      throw new Error(`Label for star ${star.data.id} has no texture`);
     }
     const canvas = labelTexture.image;
     const aspect = canvas.width / canvas.height;

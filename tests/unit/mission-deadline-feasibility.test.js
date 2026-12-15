@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { MISSION_CONFIG, NAVIGATION_CONFIG } from '../../src/game/constants.js';
@@ -82,7 +83,7 @@ describe('Mission deadline feasibility (production data)', () => {
         if (independentTravelDays > deadline) {
           const destStar = starById.get(dest.systemId);
           failures.push(
-            `${origin.name} -> ${destStar.name}: ` +
+            `${starName(origin.id)} -> ${starName(destStar.id)}: ` +
               `${dest.hopCount}-hop, travel=${independentTravelDays}d, deadline=${deadline}d`
           );
         }
@@ -108,7 +109,7 @@ describe('Mission deadline feasibility (production data)', () => {
         if (dest.travelDays !== independent) {
           const destStar = starById.get(dest.systemId);
           mismatches.push(
-            `${origin.name} -> ${destStar.name}: ` +
+            `${starName(origin.id)} -> ${starName(destStar.id)}: ` +
               `getReachable=${dest.travelDays}d, independent=${independent}d`
           );
         }

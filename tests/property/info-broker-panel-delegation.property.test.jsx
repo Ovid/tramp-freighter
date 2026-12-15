@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import {
   render,
   screen,
@@ -159,16 +160,14 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
           });
 
           // Get initial system name
-          const initialSystemName = STAR_DATA.find((s) => s.id === 0).name;
+          const initialSystemName = starName(0);
           expect(container.textContent).toContain(initialSystemName);
 
           // Update location
           game.updateLocation(newSystemId);
 
           // New system name should be displayed after re-render
-          const newSystemName = STAR_DATA.find(
-            (s) => s.id === newSystemId
-          ).name;
+          const newSystemName = starName(newSystemId);
           await waitFor(() => {
             expect(container.textContent).toContain(newSystemName);
           });

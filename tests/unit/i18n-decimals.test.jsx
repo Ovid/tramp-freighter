@@ -1,4 +1,5 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { starName } from '@game/utils/display-names.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { GameProvider } from '@context/GameContext.jsx';
@@ -16,7 +17,7 @@ import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 // French writes a decimal comma and puts a space before % and the unit
-const barnards = STAR_DATA.find((s) => s.name === "Barnard's Star");
+const barnards = STAR_DATA.find((s) => starName(s.id) === "Barnard's Star");
 const frenchDistance = new Intl.NumberFormat('fr', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,

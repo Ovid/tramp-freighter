@@ -1,4 +1,5 @@
 import { it, expect } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import {
   isCompanion,
   getCompanions,
@@ -6,7 +7,7 @@ import {
 } from '../../src/game/utils/star-systems.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 
-const byName = (n) => STAR_DATA.find((s) => s.name === n);
+const byName = (n) => STAR_DATA.find((s) => starName(s.id) === n);
 
 it('isCompanion', () => {
   expect(isCompanion(byName('Sirius B'))).toBe(true);
@@ -15,7 +16,7 @@ it('isCompanion', () => {
 });
 
 it('getCompanions', () => {
-  expect(getCompanions(STAR_DATA, 99).map((s) => s.name)).toEqual([
+  expect(getCompanions(STAR_DATA, 99).map((s) => starName(s.id))).toEqual([
     'Lalande 27173 B',
     'Lalande 27173 C',
     'Lalande 27173 D',

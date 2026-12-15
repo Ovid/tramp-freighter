@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { GameProvider } from '../../src/context/GameContext';
@@ -49,7 +50,7 @@ describe('Integration: SystemPanel accessibility', () => {
   it('is a region named by an h2 of the system name', () => {
     const id = game.state.player.currentSystem;
     render(panel(id));
-    const name = STAR_DATA.find((s) => s.id === id).name;
+    const name = starName(id);
     const region = screen.getByRole('region', { name });
     expect(region.querySelector('h2').textContent).toBe(name);
   });
@@ -63,7 +64,7 @@ describe('Integration: SystemPanel accessibility', () => {
     rerender(panel(targetId));
     const target = STAR_DATA.find((s) => s.id === targetId);
     expect(document.activeElement).toBe(
-      screen.getByRole('heading', { name: target.name })
+      screen.getByRole('heading', { name: starName(target.id) })
     );
   });
 
@@ -85,7 +86,7 @@ describe('Integration: SystemPanel accessibility', () => {
     render(panel(currentId));
     const button = document.querySelector('.connection-item');
     const name = button.querySelector('.connection-name').textContent;
-    const target = STAR_DATA.find((s) => s.name === name);
+    const target = STAR_DATA.find((s) => starName(s.id) === name);
     const v = game.navigationSystem.validateJump(
       currentId,
       target.id,
