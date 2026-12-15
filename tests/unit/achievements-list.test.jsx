@@ -1,24 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
 import { AchievementsList } from '../../src/features/achievements/AchievementsList.jsx';
-
-vi.mock('../../src/context/GameContext.jsx', () => ({
-  useGame: vi.fn(),
-}));
-
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvents: () => {},
-    useGameEvent: vi.fn(),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 vi.mock('../../src/game/data/achievements-data.js', () => ({
   ACHIEVEMENT_CATEGORIES: ['exploration', 'trading', 'survival'],
 }));
 
-import { useGame } from '../../src/context/GameContext.jsx';
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 function buildAchievement(overrides = {}) {
   return {
@@ -38,10 +29,13 @@ describe('AchievementsList', () => {
   let mockGSM;
 
   beforeEach(() => {
+    game = createRealGame();
+    // Fixed progress rows, so each test controls exactly what is listed
     mockGSM = {
-      getAchievementProgress: vi.fn(() => []),
+      getAchievementProgress: vi
+        .spyOn(game, 'getAchievementProgress')
+        .mockReturnValue([]),
     };
-    useGame.mockReturnValue(mockGSM);
   });
 
   it('renders category titles for each category', () => {

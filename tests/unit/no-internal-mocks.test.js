@@ -315,9 +315,7 @@ const LEGACY = {
     'src/context/NotificationContext.jsx',
   ],
   'tests/unit/achievements-list.test.jsx': [
-    'src/context/GameContext.jsx',
     'src/game/data/achievements-data.js',
-    'src/hooks/useGameEvent.js',
   ],
   'tests/unit/apply-encounter-outcome.test.js': [
     'src/game/utils/dev-logger.js',
@@ -423,7 +421,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 102;
+const LEGACY_TARGET_COUNT = 100;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
