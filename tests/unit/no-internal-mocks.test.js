@@ -417,10 +417,6 @@ const LEGACY = {
     'src/context/GameContext.jsx',
     'src/context/NotificationContext.jsx',
   ],
-  'tests/unit/negotiation-empty-hold-text.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/notification-container.test.jsx': [
     'src/context/NotificationContext.jsx',
   ],
@@ -507,7 +503,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 164;
+const LEGACY_TARGET_COUNT = 162;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
