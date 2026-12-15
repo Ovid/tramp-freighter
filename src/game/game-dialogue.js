@@ -32,6 +32,7 @@ import { t, translatorFor } from '@i18n/index.js';
 import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { getNPCData } from './data/npc-data.js';
+import { questStageName } from './data/quest-definitions.js';
 import { devWarn } from './utils/dev-logger.js';
 
 // Dialogue state is now managed by GameCoordinator
@@ -286,7 +287,9 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
         currentRep,
         questStage,
         nextRepThreshold,
-        stageName: nextStage?.name ?? null,
+        stageName: nextStage
+          ? questStageName(npcData.questId, nextStage.stage)
+          : null,
         allRequirementsMet,
       };
     }

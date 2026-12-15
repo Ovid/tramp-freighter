@@ -17,6 +17,15 @@ import {
   validateAllDialogueTrees,
 } from '../../src/game/data/dialogue-trees.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
+import { translatorFor } from '../../src/i18n/index.js';
+
+/** A node's or choice's English, from its message key or its text */
+const shownText = (item) =>
+  item.textKey
+    ? translatorFor('en')(item.textKey)
+    : typeof item.text === 'function'
+      ? item.text(0)
+      : item.text;
 
 /**
  * Unit tests for dialogue tree structure validation
@@ -78,7 +87,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should have backstory choice with condition function requiring rep >= 30', () => {
       const backstoryChoice = WEI_CHEN_DIALOGUE.greeting.choices.find(
-        (choice) => choice.text === 'Tell me about yourself.'
+        (choice) => shownText(choice) === 'Tell me about yourself.'
       );
 
       expect(backstoryChoice).toBeDefined();
@@ -97,7 +106,7 @@ describe('Dialogue Tree Structure', () => {
       const storyChoiceAt = (rep) =>
         WEI_CHEN_DIALOGUE.honest_work.choices.find(
           (c) =>
-            c.text === "Sounds like there's a story there." &&
+            shownText(c) === "Sounds like there's a story there." &&
             (!c.condition || c.condition(rep, null))
         );
 
@@ -122,14 +131,14 @@ describe('Dialogue Tree Structure', () => {
       // Sharing a node with "I'm sorry that happened to you." meant the
       // question got "Appreciate that." and no answer
       const ask = WEI_CHEN_DIALOGUE.backstory.choices.find(
-        (c) => c.text === 'What kind of bad deal?'
+        (c) => shownText(c) === 'What kind of bad deal?'
       );
       expect(ask.next).not.toBe('backstory_2');
 
       const answer = WEI_CHEN_DIALOGUE[ask.next];
-      expect(answer.text).toMatch(/deal/i);
-      expect(answer.choices.map((c) => c.text)).toEqual(
-        WEI_CHEN_DIALOGUE.backstory_2.choices.map((c) => c.text)
+      expect(shownText(answer)).toMatch(/deal/i);
+      expect(answer.choices.map(shownText)).toEqual(
+        WEI_CHEN_DIALOGUE.backstory_2.choices.map(shownText)
       );
     });
 
@@ -145,7 +154,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(WEI_CHEN_DIALOGUE[nodeId]).toBeDefined();
-        expect(WEI_CHEN_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(WEI_CHEN_DIALOGUE[nodeId])).toBeDefined();
         expect(Array.isArray(WEI_CHEN_DIALOGUE[nodeId].choices)).toBe(true);
       });
     });
@@ -225,7 +234,7 @@ describe('Dialogue Tree Structure', () => {
     it('should have business choice with reputation condition', () => {
       const businessChoice = MARCUS_COLE_DIALOGUE.greeting.choices.find(
         (choice) =>
-          choice.text === 'I wanted to discuss business opportunities.'
+          shownText(choice) === 'I wanted to discuss business opportunities.'
       );
 
       expect(businessChoice).toBeDefined();
@@ -250,7 +259,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(MARCUS_COLE_DIALOGUE[nodeId]).toBeDefined();
-        expect(MARCUS_COLE_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(MARCUS_COLE_DIALOGUE[nodeId])).toBeDefined();
         expect(Array.isArray(MARCUS_COLE_DIALOGUE[nodeId].choices)).toBe(true);
       });
     });
@@ -309,7 +318,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should have help choice with reputation condition', () => {
       const helpChoice = FATHER_OKONKWO_DIALOGUE.greeting.choices.find(
-        (choice) => choice.text === 'I could use some help.'
+        (choice) => shownText(choice) === 'I could use some help.'
       );
 
       expect(helpChoice).toBeDefined();
@@ -334,7 +343,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(FATHER_OKONKWO_DIALOGUE[nodeId]).toBeDefined();
-        expect(FATHER_OKONKWO_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(FATHER_OKONKWO_DIALOGUE[nodeId])).toBeDefined();
         expect(Array.isArray(FATHER_OKONKWO_DIALOGUE[nodeId].choices)).toBe(
           true
         );
@@ -429,7 +438,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should have tip choice with reputation condition', () => {
       const tipChoice = WHISPER_DIALOGUE.greeting.choices.find(
-        (choice) => choice.text === 'Any trading tips for me?'
+        (choice) => shownText(choice) === 'Any trading tips for me?'
       );
 
       expect(tipChoice).toBeDefined();
@@ -455,7 +464,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should have loan choice with reputation condition', () => {
       const loanChoice = WHISPER_DIALOGUE.greeting.choices.find(
-        (choice) => choice.text === 'I need an emergency loan.'
+        (choice) => shownText(choice) === 'I need an emergency loan.'
       );
 
       expect(loanChoice).toBeDefined();
@@ -509,7 +518,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(WHISPER_DIALOGUE[nodeId]).toBeDefined();
-        expect(WHISPER_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(WHISPER_DIALOGUE[nodeId])).toBeDefined();
         expect(Array.isArray(WHISPER_DIALOGUE[nodeId].choices)).toBe(true);
       });
     });
@@ -683,7 +692,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(CAPTAIN_VASQUEZ_DIALOGUE[nodeId]).toBeDefined();
-        expect(CAPTAIN_VASQUEZ_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(CAPTAIN_VASQUEZ_DIALOGUE[nodeId])).toBeDefined();
         expect(Array.isArray(CAPTAIN_VASQUEZ_DIALOGUE[nodeId].choices)).toBe(
           true
         );
@@ -785,7 +794,7 @@ describe('Dialogue Tree Structure', () => {
 
       // Should have tip choice with reputation condition
       const tipChoice = choices.find((choice) =>
-        choice.text.includes('operational tips')
+        shownText(choice).includes('operational tips')
       );
       expect(tipChoice).toBeDefined();
       expect(tipChoice.condition).toBeDefined();
@@ -799,7 +808,7 @@ describe('Dialogue Tree Structure', () => {
 
       // Should have loan choice with Trusted tier condition
       const loanChoice = choices.find((choice) =>
-        choice.text.includes('emergency loan')
+        shownText(choice).includes('emergency loan')
       );
       expect(loanChoice).toBeDefined();
       expect(loanChoice.condition).toBeDefined();
@@ -813,7 +822,7 @@ describe('Dialogue Tree Structure', () => {
 
       // Should have storage choice gated on canRequestStorage
       const storageChoice = choices.find((choice) =>
-        choice.text.includes('store some cargo')
+        shownText(choice).includes('store some cargo')
       );
       expect(storageChoice).toBeDefined();
       expect(storageChoice.condition).toBeDefined();
@@ -837,7 +846,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(DR_SARAH_KIM_DIALOGUE[nodeId]).toBeDefined();
-        expect(DR_SARAH_KIM_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(DR_SARAH_KIM_DIALOGUE[nodeId])).toBeDefined();
         expect(DR_SARAH_KIM_DIALOGUE[nodeId].choices).toBeDefined();
       });
     });
@@ -862,16 +871,22 @@ describe('Dialogue Tree Structure', () => {
 
     it('should reflect professional administrator personality', () => {
       // Check that dialogue reflects formal, technical vocabulary and regulation citations
-      const stationOpsText = DR_SARAH_KIM_DIALOGUE.station_operations.text;
+      const stationOpsText = shownText(
+        DR_SARAH_KIM_DIALOGUE.station_operations
+      );
       expect(stationOpsText).toContain('Regulation');
       expect(stationOpsText).toContain('protocols');
       expect(stationOpsText).toContain('procedures');
 
-      const proceduresText = DR_SARAH_KIM_DIALOGUE.procedures_important.text;
+      const proceduresText = shownText(
+        DR_SARAH_KIM_DIALOGUE.procedures_important
+      );
       expect(proceduresText).toContain('Regulation');
       expect(proceduresText).toContain('systematic');
 
-      const efficiencyText = DR_SARAH_KIM_DIALOGUE.efficiency_matters.text;
+      const efficiencyText = shownText(
+        DR_SARAH_KIM_DIALOGUE.efficiency_matters
+      );
       expect(efficiencyText).toContain('efficiency');
       expect(efficiencyText).toContain('metrics');
     });
@@ -925,7 +940,7 @@ describe('Dialogue Tree Structure', () => {
 
       // Check for tip choice with reputation condition
       const tipChoice = choices.find((choice) =>
-        choice.text.includes('market tips')
+        shownText(choice).includes('market tips')
       );
       expect(tipChoice).toBeDefined();
       expect(tipChoice.condition).toBeDefined();
@@ -939,7 +954,7 @@ describe('Dialogue Tree Structure', () => {
 
       // Check for loan choice with reputation condition
       const loanChoice = choices.find((choice) =>
-        choice.text.includes('emergency loan')
+        shownText(choice).includes('emergency loan')
       );
       expect(loanChoice).toBeDefined();
       expect(loanChoice.condition).toBeDefined();
@@ -953,7 +968,7 @@ describe('Dialogue Tree Structure', () => {
 
       // Check for storage choice with reputation condition
       const storageChoice = choices.find((choice) =>
-        choice.text.includes('store some cargo')
+        shownText(choice).includes('store some cargo')
       );
       expect(storageChoice).toBeDefined();
       expect(storageChoice.condition).toBeDefined();
@@ -977,7 +992,7 @@ describe('Dialogue Tree Structure', () => {
 
       requiredNodes.forEach((nodeId) => {
         expect(ZARA_OSMAN_DIALOGUE[nodeId]).toBeDefined();
-        expect(ZARA_OSMAN_DIALOGUE[nodeId].text).toBeDefined();
+        expect(shownText(ZARA_OSMAN_DIALOGUE[nodeId])).toBeDefined();
         expect(ZARA_OSMAN_DIALOGUE[nodeId].choices).toBeDefined();
       });
     });
@@ -1001,17 +1016,17 @@ describe('Dialogue Tree Structure', () => {
 
     it('should reflect trader personality with casual speech and trading jargon', () => {
       // Check that dialogue reflects casual greeting style and trading jargon
-      const tradingText = ZARA_OSMAN_DIALOGUE.trading_business.text;
+      const tradingText = shownText(ZARA_OSMAN_DIALOGUE.trading_business);
       expect(tradingText).toContain('flow');
       expect(tradingText).toContain('Markets');
       expect(tradingText).toContain('patterns');
 
-      const marketText = ZARA_OSMAN_DIALOGUE.market_knowledge.text;
+      const marketText = shownText(ZARA_OSMAN_DIALOGUE.market_knowledge);
       expect(marketText).toContain('connections');
       expect(marketText).toContain('intel');
       expect(marketText).toContain('profit');
 
-      const competitionText = ZARA_OSMAN_DIALOGUE.competition_talk.text;
+      const competitionText = shownText(ZARA_OSMAN_DIALOGUE.competition_talk);
       expect(competitionText).toContain('sharp');
       expect(competitionText).toContain('credits');
       expect(competitionText).toContain('bottom line');
@@ -1263,24 +1278,25 @@ describe('Dialogue Tree Structure', () => {
     it('should have appropriate reputation changes for dialogue choices', () => {
       // Wei Chen small_talk choices
       const boringChoice = WEI_CHEN_DIALOGUE.small_talk.choices.find(
-        (choice) => choice.text === 'Sounds boring.'
+        (choice) => shownText(choice) === 'Sounds boring.'
       );
       expect(boringChoice.repGain).toBe(-2);
 
       const honestWorkChoice = WEI_CHEN_DIALOGUE.small_talk.choices.find(
-        (choice) => choice.text === 'Honest work is good work.'
+        (choice) => shownText(choice) === 'Honest work is good work.'
       );
       expect(honestWorkChoice.repGain).toBe(3);
 
       // Marcus Cole debt_talk choices
       const defiantChoice = MARCUS_COLE_DIALOGUE.debt_talk.choices.find(
-        (choice) => choice.text === "I'll pay when I can. Don't threaten me."
+        (choice) =>
+          shownText(choice) === "I'll pay when I can. Don't threaten me."
       );
       expect(defiantChoice.repGain).toBe(-5);
 
       // Father Okonkwo faith_talk choices
       const agreeChoice = FATHER_OKONKWO_DIALOGUE.faith_talk.choices.find(
-        (choice) => choice.text === "That's a beautiful way to put it."
+        (choice) => shownText(choice) === "That's a beautiful way to put it."
       );
       expect(agreeChoice.repGain).toBe(3);
     });
@@ -1303,10 +1319,11 @@ describe('Dialogue dead ends', () => {
       for (const [nodeId, node] of Object.entries(tree)) {
         if (ANSWERED_BY_GREETING.has(`${npcId}:${nodeId}`)) continue;
         for (const choice of node.choices) {
-          if (typeof choice.text !== 'string') continue;
-          if (!QUESTION.test(choice.text)) continue;
+          const text = shownText(choice);
+          if (typeof text !== 'string') continue;
+          if (!QUESTION.test(text)) continue;
           if (choice.next === 'greeting' || choice.next === null) {
-            deadEnds.push(`${npcId} ${nodeId}: ${choice.text}`);
+            deadEnds.push(`${npcId} ${nodeId}: ${text}`);
           }
         }
       }

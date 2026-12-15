@@ -422,6 +422,10 @@ export type TriggerCondition =
 
 export interface NarrativeChoice {
   text: string;
+  /** The catalog key for text; when present the panel shows it instead */
+  textKey?: import('@i18n/index.js').MessageKey;
+  /** Values textKey and costLabelKey insert, as ICU parameters */
+  params?: Record<string, string | number>;
   /** Id of the authored event this choice chains to */
   next?: string | null;
   /** A generated chain's next step, carried inline instead of by id */
@@ -430,10 +434,20 @@ export interface NarrativeChoice {
   effects?: EncounterOutcome | null;
   /** Shown when the choice has no paid cost to show */
   costLabel?: string;
+  /** The catalog key for costLabel, shown instead of it when present */
+  costLabelKey?: import('@i18n/index.js').MessageKey;
 }
 
 export interface NarrativeContent {
   text: string[];
+  /**
+   * Catalog keys parallel to text. Content is never saved, so it is
+   * translated when shown: when present the panel shows these, read in the
+   * active language, instead of text.
+   */
+  textKeys?: import('@i18n/index.js').MessageKey[];
+  /** Values every textKeys line may insert, as ICU parameters */
+  params?: Record<string, string | number>;
   /** An NPC's display name, which picks their portrait */
   speaker?: string | null;
   /** A 'category/key' portrait path, for events without an NPC speaker */
@@ -575,8 +589,6 @@ export interface DockedEvent {
 /** Payload of the ACHIEVEMENT_UNLOCKED event */
 export interface AchievementUnlockedEvent {
   id: string;
-  name: string;
-  description: string;
   category: string;
   tier: number;
 }
@@ -756,7 +768,6 @@ export type TanakaRequirementKey =
 
 export interface QuestStage {
   stage: number;
-  name: string;
   /** All must hold before the quest giver offers the stage */
   requirements?: {
     npcRep?: [npcId: string, minRep: number];
@@ -773,7 +784,6 @@ export interface QuestStage {
 
 export interface QuestDefinition {
   id: string;
-  name: string;
   npcId: string;
   unlockConditions?: { systemsVisited: number; system: number };
   stages: QuestStage[];
