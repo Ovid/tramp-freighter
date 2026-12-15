@@ -11,6 +11,7 @@ import {
 } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -147,8 +148,7 @@ export class NegotiationManager extends BaseManager {
             cargoPercent: COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT,
           },
           rewards: {},
-          description:
-            'Successfully negotiated a reduced payment with the pirates.',
+          description: t('game.negotiation.counterCargo'),
         };
       }
 
@@ -159,7 +159,9 @@ export class NegotiationManager extends BaseManager {
           credits: reducedCredits,
         },
         rewards: {},
-        description: `Talked the pirates down to ${formatCredits(reducedCredits)} in credits.`,
+        description: t('game.negotiation.counterCredits', {
+          amount: formatCredits(reducedCredits),
+        }),
       };
     } else {
       return {
@@ -167,7 +169,7 @@ export class NegotiationManager extends BaseManager {
         escalate: true,
         costs: {},
         rewards: {},
-        description: "The pirates don't take kindly to your offer.",
+        description: t('game.negotiation.counterFailed'),
       };
     }
   }
@@ -194,8 +196,7 @@ export class NegotiationManager extends BaseManager {
         success: false,
         costs: {},
         rewards: {},
-        description:
-          'Pirates discovered you have no medicine. They see through the lie.',
+        description: t('game.negotiation.medicineLie'),
       };
     }
 
@@ -206,8 +207,7 @@ export class NegotiationManager extends BaseManager {
         success: true,
         costs: {},
         rewards: {},
-        description:
-          'Pirates showed sympathy for your medical mission and let you pass.',
+        description: t('game.negotiation.medicineSympathy'),
       };
     } else {
       const demandPercent =
@@ -218,15 +218,16 @@ export class NegotiationManager extends BaseManager {
         return {
           ...demand,
           success: false,
-          description: `Pirates acknowledged your medicine but still demanded payment. ${demand.description}`,
+          description: t('game.negotiation.medicineThenDemand', {
+            demand: demand.description,
+          }),
         };
       }
       return {
         success: false,
         costs: { cargoPercent: demandPercent },
         rewards: {},
-        description:
-          'Pirates acknowledged your medicine but still demanded payment.',
+        description: t('game.negotiation.medicineDemand'),
       };
     }
   }
@@ -252,7 +253,7 @@ export class NegotiationManager extends BaseManager {
         success: false,
         costs: {},
         rewards: {},
-        description: 'You have nothing the pirates want.',
+        description: t('game.negotiation.noIntel'),
       };
     }
 
@@ -267,8 +268,7 @@ export class NegotiationManager extends BaseManager {
             outlaws: INTEL_OFFER.OUTLAW_REP_GAIN,
           },
         },
-        description:
-          'Pirates accepted your intelligence and let you pass. Your cooperation was noted.',
+        description: t('game.negotiation.intelAccepted'),
       };
     } else {
       return {
@@ -279,8 +279,7 @@ export class NegotiationManager extends BaseManager {
             authorities: INTEL_OFFER.SUCCESS_REP_PENALTY,
           },
         },
-        description:
-          'Pirates rejected your intelligence offer and became suspicious.',
+        description: t('game.negotiation.intelRejected'),
       };
     }
   }
@@ -312,8 +311,7 @@ export class NegotiationManager extends BaseManager {
         success: true,
         costs: { cargoPercent: demandPercent },
         rewards: {},
-        description:
-          'Paid the pirates their demanded tribute and continued safely.',
+        description: t('game.negotiation.tributePaid'),
       };
     }
 
@@ -339,7 +337,9 @@ export class NegotiationManager extends BaseManager {
           credits: creditDemand,
         },
         rewards: {},
-        description: `The pirates have no use for your cargo. They demanded ${formatCredits(creditDemand)} in credits instead.`,
+        description: t('game.negotiation.creditDemand', {
+          amount: formatCredits(creditDemand),
+        }),
       };
     }
 
@@ -389,7 +389,9 @@ export class NegotiationManager extends BaseManager {
             kidnappedPassengerId: target.id,
           },
           rewards: {},
-          description: `You couldn't pay. The pirates seized your passenger, ${target.passenger.name}.`,
+          description: t('game.negotiation.passengerSeized', {
+            name: target.passenger.name,
+          }),
         };
       }
     }
@@ -414,7 +416,7 @@ export class NegotiationManager extends BaseManager {
       costs,
       rewards: {},
       combat: targetSystem === 'hull',
-      description: `You couldn't pay. Pirates damaged your ${targetSystem === 'lifeSupport' ? 'life support' : targetSystem} before leaving.`,
+      description: t('game.negotiation.shipDamaged', { system: targetSystem }),
     };
   }
 }
@@ -433,8 +435,8 @@ function karmaModifiers(karma) {
   if (Math.abs(value) <= COMBAT_CONFIG.MIN_DISPLAYED_MODIFIER) return [];
   return [
     karma > 0
-      ? { name: 'Good Karma', value, type: 'bonus' }
-      : { name: 'Bad Karma', value, type: 'penalty' },
+      ? { name: t('game.combat.modifier.goodKarma'), value, type: 'bonus' }
+      : { name: t('game.combat.modifier.badKarma'), value, type: 'penalty' },
   ];
 }
 

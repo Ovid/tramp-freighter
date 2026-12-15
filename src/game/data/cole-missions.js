@@ -1,12 +1,11 @@
 import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { missionText } from '@game/mission-text.js';
 import { starName } from '@game/utils/display-names.js';
+import { keyOf, t } from '@i18n/index.js';
 
 export const COLE_FAVOR_MISSIONS = [
   {
     id: 'cole_courier',
-    offer:
-      '"A small package. It goes where I say, it arrives sealed, and you never wonder what\'s in it."',
     type: 'delivery',
     source: 'cole',
     requirements: {
@@ -23,7 +22,6 @@ export const COLE_FAVOR_MISSIONS = [
   },
   {
     id: 'cole_passenger',
-    offer: '"A friend of mine needs a ride. He likes quiet, and so do I."',
     type: 'passenger',
     source: 'cole',
     requirements: {
@@ -43,8 +41,6 @@ export const COLE_FAVOR_MISSIONS = [
   },
   {
     id: 'cole_intimidation',
-    offer:
-      '"Nothing to carry. Just dock where I tell you. They\'ll know who sent you."',
     type: 'delivery',
     source: 'cole',
     requirements: {
@@ -64,7 +60,9 @@ export const COLE_FAVOR_MISSIONS = [
  * @param {{mission: import('@game/state/game-state').Mission, mandatory: boolean}} pendingFavor
  */
 export function buildColeFavorOffer({ mission, mandatory }) {
-  const template = COLE_FAVOR_MISSIONS.find((t) => t.id === mission.templateId);
+  const template = COLE_FAVOR_MISSIONS.find(
+    (favor) => favor.id === mission.templateId
+  );
   if (!template) {
     throw new Error(`Unknown Cole favor template: ${mission.templateId}`);
   }
@@ -75,26 +73,32 @@ export function buildColeFavorOffer({ mission, mandatory }) {
   /** @type {import('@game/state/game-state').NarrativeChoice[]} */
   const choices = [
     {
-      text: 'Take the job.',
+      text: t('game.mission.cole.accept'),
       next: null,
       effects: { costs: {}, rewards: { coleFavor: 'accept' } },
     },
   ];
   if (!mandatory) {
     choices.push({
-      text: 'Not this time.',
+      text: t('game.mission.cole.decline'),
       // Display only: declineFavor applies these, not the outcome's costs
-      costLabel: `+${COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR} heat · Cole rep −${Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR)}`,
+      costLabel: t('game.mission.cole.declineCost', {
+        heat: COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR,
+        rep: Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR),
+      }),
       next: null,
       effects: { costs: {}, rewards: { coleFavor: 'decline' } },
     });
   }
   return {
     text: [
-      template.offer,
+      t(keyOf('game.mission.cole', `${template.id}.offer`)),
       missionText(mission).description,
-      `Destination: ${starName(destination.systemId)}. ${mission.requirements.deadline} days.`,
-      ...(mandatory ? ['"This isn\'t a request."'] : []),
+      t('game.mission.cole.destination', {
+        system: starName(destination.systemId),
+        days: mission.requirements.deadline,
+      }),
+      ...(mandatory ? [t('game.mission.cole.mandatory')] : []),
     ],
     art: `scene/${mission.templateId}`,
     choices,

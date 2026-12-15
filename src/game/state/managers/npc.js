@@ -17,9 +17,23 @@ import {
   withGameSeed,
 } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
-import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
+import { formatCredits } from '@game/utils/string-utils.js';
+import { keyOf, t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * A reputation tier's name in the active language
+ * @param {{ min: number }} tier - One of REPUTATION_TIERS
+ */
+function tierName(tier) {
+  const id = Object.keys(REPUTATION_TIERS).find(
+    (key) =>
+      REPUTATION_TIERS[/** @type {keyof typeof REPUTATION_TIERS} */ (key)] ===
+      tier
+  );
+  return t(keyOf('game.npc.tier', /** @type {string} */ (id)));
+}
 
 /**
  * Events that change what getNPCRep, getNPCsHere and getBestServiceDiscount
@@ -386,7 +400,7 @@ export class NPCManager extends BaseManager {
     if (npcState.rep < REPUTATION_BOUNDS.WARM_MIN) {
       return {
         available: false,
-        reason: `Requires Warm relationship (currently ${repTier.name})`,
+        reason: t('game.npc.requiresWarm', { tier: tierName(repTier) }),
       };
     }
 
@@ -394,7 +408,7 @@ export class NPCManager extends BaseManager {
     if (!npcData.tips || npcData.tips.length === 0) {
       return {
         available: false,
-        reason: 'NPC has no tips available',
+        reason: t('game.npc.noTips'),
       };
     }
 
@@ -407,7 +421,7 @@ export class NPCManager extends BaseManager {
           NPC_BENEFITS_CONFIG.TIP_COOLDOWN_DAYS - daysSinceLastTip;
         return {
           available: false,
-          reason: `Tip cooldown active (${daysRemaining} days remaining)`,
+          reason: t('game.npc.tipCooldown', { days: daysRemaining }),
         };
       }
     }
@@ -535,7 +549,9 @@ export class NPCManager extends BaseManager {
     const here = this.getNPCsHere().some((npc) => npc.id === npcId);
     return here
       ? null
-      : `${this.validateAndGetNPCData(npcId).name} is not here`;
+      : t('game.npc.notHere', {
+          name: this.validateAndGetNPCData(npcId).name,
+        });
   }
 
   /**
@@ -600,7 +616,7 @@ export class NPCManager extends BaseManager {
     let lines = GAVE;
     if (qty === 0) lines = NO_ROOM;
     else if (qty > 1) lines = GAVE_EXTRA;
-    const line = pickRandomFrom(lines, () => rng.next());
+    const line = t(pickRandomFrom(lines, () => rng.next()));
 
     if (qty > 0) {
       const cargo = this.capabilities.getShipCargo().map((s) => ({ ...s }));
@@ -649,7 +665,7 @@ export class NPCManager extends BaseManager {
     if (!npcs[npcId]) {
       return {
         available: false,
-        reason: 'NPC not met',
+        reason: t('game.npc.notMet'),
       };
     }
 
@@ -662,7 +678,7 @@ export class NPCManager extends BaseManager {
         const repTier = this.getRepTier(npcState.rep);
         return {
           available: false,
-          reason: `Requires Trusted relationship (currently ${repTier.name})`,
+          reason: t('game.npc.requiresTrusted', { tier: tierName(repTier) }),
         };
       }
     } else if (favorType === 'storage') {
@@ -671,18 +687,20 @@ export class NPCManager extends BaseManager {
         const repTier = this.getRepTier(npcState.rep);
         return {
           available: false,
-          reason: `Requires Friendly relationship (currently ${repTier.name})`,
+          reason: t('game.npc.requiresFriendly', {
+            tier: tierName(repTier),
+          }),
         };
       }
       // >= because older saves can already hold more than the cap
       const storedUnits = totalUnits(npcState.storedCargo ?? []);
       if (storedUnits >= NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT) {
-        return { available: false, reason: 'Storage full' };
+        return { available: false, reason: t('game.npc.storageFull') };
       }
     } else {
       return {
         available: false,
-        reason: `Unknown favor type: ${favorType}`,
+        reason: t('game.npc.unknownFavor', { favor: favorType }),
       };
     }
 
@@ -695,7 +713,7 @@ export class NPCManager extends BaseManager {
           NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS - daysSinceLastFavor;
         return {
           available: false,
-          reason: `Favor used recently (wait ${daysRemaining} days)`,
+          reason: t('game.npc.favorCooldown', { days: daysRemaining }),
           daysRemaining: daysRemaining,
         };
       }
@@ -705,7 +723,7 @@ export class NPCManager extends BaseManager {
     if (favorType === 'loan' && npcState.loanAmount !== null) {
       return {
         available: false,
-        reason: 'Outstanding loan must be repaid first',
+        reason: t('game.npc.loanOutstanding'),
       };
     }
 
@@ -755,7 +773,9 @@ export class NPCManager extends BaseManager {
 
     return {
       success: true,
-      message: `Received ${formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT)} emergency loan`,
+      message: t('game.npc.loanReceived', {
+        amount: formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT),
+      }),
     };
   }
 
@@ -783,7 +803,7 @@ export class NPCManager extends BaseManager {
     if (npcState.loanAmount === null) {
       return {
         success: false,
-        reason: 'No outstanding loan',
+        reason: t('game.npc.noLoan'),
       };
     }
 
@@ -793,7 +813,7 @@ export class NPCManager extends BaseManager {
     ) {
       return {
         success: false,
-        reason: 'Insufficient credits',
+        reason: t('game.npc.insufficientCredits'),
       };
     }
 
@@ -813,7 +833,9 @@ export class NPCManager extends BaseManager {
 
     return {
       success: true,
-      message: `Repaid ${formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT)} loan`,
+      message: t('game.npc.loanRepaid', {
+        amount: formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT),
+      }),
     };
   }
 
@@ -874,7 +896,7 @@ export class NPCManager extends BaseManager {
    */
   _checkSelections(selections, source, rejectMissionCargo) {
     if (!Array.isArray(selections) || selections.length === 0) {
-      return { reason: 'Nothing selected' };
+      return { reason: t('game.npc.nothingSelected') };
     }
     // Integer check first: 0 and '0' differ in a Set but name the same slot
     const seen = new Set();
@@ -882,24 +904,24 @@ export class NPCManager extends BaseManager {
     for (const selection of selections) {
       const { stackIndex, qty } = selection ?? {};
       if (!Number.isInteger(stackIndex) || stackIndex < 0) {
-        return { reason: 'Invalid cargo stack' };
+        return { reason: t('game.npc.invalidStack') };
       }
       if (seen.has(stackIndex)) {
-        return { reason: 'Cargo stack selected twice' };
+        return { reason: t('game.npc.stackTwice') };
       }
       seen.add(stackIndex);
       if (!Number.isInteger(qty) || qty <= 0) {
-        return { reason: 'Quantity must be a positive whole number' };
+        return { reason: t('game.npc.badQuantity') };
       }
       const stack = source[stackIndex];
       if (!stack) {
-        return { reason: 'Invalid cargo stack' };
+        return { reason: t('game.npc.invalidStack') };
       }
       if (rejectMissionCargo && stack.missionId) {
-        return { reason: 'Job cargo cannot be stored' };
+        return { reason: t('game.npc.jobCargo') };
       }
       if (qty > stack.qty) {
-        return { reason: 'Not enough quantity in stack' };
+        return { reason: t('game.npc.notEnoughInStack') };
       }
       total += qty;
     }
@@ -969,7 +991,7 @@ export class NPCManager extends BaseManager {
       return {
         success: false,
         stored: 0,
-        reason: `Only ${pluralizeUnit(room)} of storage left`,
+        reason: t('game.npc.storageLeft', { count: room }),
       };
     }
 
@@ -991,7 +1013,10 @@ export class NPCManager extends BaseManager {
     return {
       success: true,
       stored: check.total,
-      message: `Stored ${pluralizeUnit(check.total)} with ${this.validateAndGetNPCData(npcId).name}`,
+      message: t('game.npc.stored', {
+        count: check.total,
+        name: this.validateAndGetNPCData(npcId).name,
+      }),
     };
   }
 
@@ -1027,7 +1052,7 @@ export class NPCManager extends BaseManager {
       return {
         success: false,
         retrieved: 0,
-        reason: 'Not enough cargo space',
+        reason: t('game.npc.noCargoSpace'),
       };
     }
 
@@ -1047,7 +1072,10 @@ export class NPCManager extends BaseManager {
     return {
       success: true,
       retrieved: check.total,
-      message: `Retrieved ${pluralizeUnit(check.total)} from ${this.validateAndGetNPCData(npcId).name}`,
+      message: t('game.npc.retrieved', {
+        count: check.total,
+        name: this.validateAndGetNPCData(npcId).name,
+      }),
     };
   }
 }

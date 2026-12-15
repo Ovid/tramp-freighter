@@ -1,3 +1,5 @@
+import { t } from '@i18n/index.js';
+
 import {
   COMMODITY_TYPES,
   ENDGAME_CONFIG,
@@ -5,6 +7,7 @@ import {
 } from './constants.js';
 import { EconomicEventsSystem } from './game-events.js';
 import { TradingSystem } from './game-trading.js';
+import { starName } from './utils/display-names.js';
 import { SeededRandom, withGameSeed } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
@@ -172,7 +175,9 @@ export class InformationBroker {
       visitedCount >= ENDGAME_CONFIG.BARNARDS_ENGINEER_RUMOR_SYSTEMS &&
       rng.next() < ENDGAME_CONFIG.INFO_BROKER_TANAKA_CHANCE
     ) {
-      return "There's an engineer at Barnard's Star — Tanaka. Works on drive tech that could push ships beyond the known lanes. Doesn't talk to just anyone, though.";
+      return t('game.broker.rumor.tanaka', {
+        system: starName(ENDGAME_CONFIG.TANAKA_SYSTEM),
+      });
     }
 
     // If there are active events the player can reach, 50% chance to hint
@@ -190,18 +195,12 @@ export class InformationBroker {
       const system = starData.find((s) => s.id === marketDisruption.systemId);
 
       if (system) {
-        // Get event type name from the event object or use generic description
-        /** @type {Record<string, string|undefined>} */
-        const eventDescriptions = {
-          mining_strike: 'labor troubles',
-          medical_emergency: 'a health crisis',
-          festival: 'celebrations',
-        };
-
-        const description =
-          eventDescriptions[marketDisruption.type] ||
-          'unusual market conditions';
-        return `I heard ${system.name} is experiencing ${description}. Might be worth checking out.`;
+        // The message picks the description by event type, with a generic
+        // one for any other type
+        return t('game.broker.rumor.event', {
+          system: starName(system.id),
+          event: marketDisruption.type,
+        });
       }
     }
 
@@ -229,11 +228,15 @@ export class InformationBroker {
     }
 
     if (bestSystem) {
-      return `Word on the street is that ${rumorCommodity} prices are pretty good at ${bestSystem.name} right now.`;
+      // The message names the good itself: French needs its article
+      return t('game.broker.rumor.price', {
+        good: rumorCommodity,
+        system: starName(bestSystem.id),
+      });
     }
 
     // Fallback generic rumor
-    return `The markets are always changing. Keep your eyes open for opportunities.`;
+    return t('game.broker.rumor.generic');
   }
 
   /**
@@ -247,7 +250,7 @@ export class InformationBroker {
     if (credits < cost) {
       return {
         valid: false,
-        reason: 'Insufficient credits for intelligence',
+        reason: t('game.broker.cannotAffordIntelligence'),
       };
     }
 
@@ -297,7 +300,7 @@ export class InformationBroker {
         /** @type {import('@game/state/game-state').IntelligenceListing} */
         const result = {
           systemId: system.id,
-          systemName: system.name,
+          systemName: starName(system.id),
           cost: cost,
           lastVisit: lastVisit,
           source: knowledge ? knowledge.source : null,

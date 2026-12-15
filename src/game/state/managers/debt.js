@@ -9,6 +9,7 @@ import { cargoValue } from '@game/utils/cargo-space.js';
 import { ceilCredits, floorCredits } from '@game/utils/credits.js';
 import { standingChange } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -184,7 +185,7 @@ export class DebtManager extends BaseManager {
 
   getAvailableDrawTiers() {
     const maxDraw = this.getMaxDraw();
-    const tiers = COLE_DEBT_CONFIG.DRAW_TIERS.filter((t) => t <= maxDraw);
+    const tiers = COLE_DEBT_CONFIG.DRAW_TIERS.filter((tier) => tier <= maxDraw);
     const topTier = tiers.at(-1);
     if (topTier !== undefined && maxDraw > topTier) {
       tiers.push(maxDraw);
@@ -201,11 +202,11 @@ export class DebtManager extends BaseManager {
     const maxDraw = this.getMaxDraw();
 
     if (amount > maxDraw) {
-      return { success: false, reason: 'Amount exceeds maximum draw' };
+      return { success: false, reason: t('game.debt.aboveMaxDraw') };
     }
 
     if (amount < COLE_DEBT_CONFIG.MIN_DRAW) {
-      return { success: false, reason: 'Amount below minimum draw' };
+      return { success: false, reason: t('game.debt.belowMinDraw') };
     }
 
     const credits = this.capabilities.getCredits();
@@ -272,13 +273,13 @@ export class DebtManager extends BaseManager {
     const debt = this.getDebt();
 
     if (debt === 0) {
-      return { success: false, reason: 'No outstanding debt' };
+      return { success: false, reason: t('game.debt.noDebt') };
     }
 
     let actualPayment = Math.min(amount, debt);
 
     if (actualPayment <= 0) {
-      return { success: false, reason: 'Invalid payment amount' };
+      return { success: false, reason: t('game.debt.invalidPayment') };
     }
 
     const credits = this.capabilities.getCredits();
@@ -295,11 +296,11 @@ export class DebtManager extends BaseManager {
           debt
         );
         if (actualPayment <= 0) {
-          return { success: false, reason: 'Insufficient credits' };
+          return { success: false, reason: t('game.debt.insufficientCredits') };
         }
         fee = this.getPaymentFee(actualPayment);
       } else {
-        return { success: false, reason: 'Insufficient credits' };
+        return { success: false, reason: t('game.debt.insufficientCredits') };
       }
     }
 
@@ -323,7 +324,7 @@ export class DebtManager extends BaseManager {
     if (quote.amount < Math.min(amount, this.getDebt())) {
       return {
         valid: false,
-        reason: 'Not enough credits for this payment and its fee',
+        reason: t('game.debt.cannotAffordFee'),
       };
     }
     return { valid: true, reason: null };
@@ -514,14 +515,14 @@ export class DebtManager extends BaseManager {
    */
   favorRefusal() {
     const pending = this.getPendingFavor();
-    if (!pending) return 'No favor pending.';
+    if (!pending) return t('game.debt.noFavorPending');
     // Its destination was picked at the checkpoint, before the jump that
     // brought us here, so a job taken at its destination is done on the spot
     if (
       this.capabilities.getCurrentSystem() ===
       pending.mission.requirements.destination
     ) {
-      return "Cole's job can't start at its own destination.";
+      return t('game.debt.favorAtDestination');
     }
     return null;
   }

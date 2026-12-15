@@ -6,6 +6,7 @@ import { InstructionsModal } from '@features/instructions/InstructionsModal.jsx'
 import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { MARCUS_COLE_DIALOGUE } from '@game/data/dialogue-trees.js';
 import { REPUTATION_BOUNDS, MISSION_CONFIG } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame, createTestGame } from '../test-utils.js';
 
@@ -58,7 +59,7 @@ describe('Jobs, not missions, in player-facing text', () => {
   it('Cole sends the player to their active jobs', () => {
     const { comply, comply_demand } = MARCUS_COLE_DIALOGUE;
     const lines = [
-      comply.text,
+      t(comply.textKey),
       comply_demand.text(REPUTATION_BOUNDS.NEUTRAL_MIN),
       comply_demand.text(REPUTATION_BOUNDS.NEUTRAL_MIN - 1),
     ];
