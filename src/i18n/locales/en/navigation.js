@@ -4,6 +4,7 @@ export default {
     '3D Star Map — use arrow keys to rotate, plus and minus to zoom',
   'navigation.rotationSpeed.valueText':
     '{value, plural, =0 {Off} other {{value} degrees per second}}',
+  'navigation.cameraControls.github': 'GitHub',
   'navigation.cameraControls.achievements': 'Achievements',
   'navigation.cameraControls.toggleSettings': 'Toggle settings',
   'navigation.cameraControls.settings': 'Settings',

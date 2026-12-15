@@ -87,6 +87,15 @@ function format(lang, key, params) {
 }
 
 /**
+ * Whether English has a message for the key: for the optional member of a
+ * family keyed by id (an upgrade with no tradeoff)
+ * @param {MessageKey} key
+ */
+export function hasMessage(key) {
+  return EN[key] !== undefined;
+}
+
+/**
  * Text in the active language. React components use useT() instead, so
  * they re-render on a switch.
  * @param {MessageKey} key

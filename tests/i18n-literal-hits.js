@@ -9,12 +9,13 @@ import { ESLint } from 'eslint';
  * converting a file: node tests/i18n-literal-hits.js
  */
 
-// Not text: ids and keys (cargo_run, title.newGame), CONSTANTS, colours and
-// strings with no letters. Anything else with a letter is text until
+// Not text: ids, keys and asset paths (cargo_run, title.newGame,
+// keyart/epilogue_good), CONSTANTS and codes (M3.5), colours and strings
+// with no letters. '/' is spelt \u002F: a selector regex ends at a '/'. Anything else with a letter is text until
 // NOT_DISPLAY says otherwise: the lock fails closed, so a shape nobody
 // predicted ("Goodbye.", "Wolf 359", "Passenger: ") is still caught.
 const NOT_TEXT =
-  '/^([a-z][A-Za-z0-9_.-]*|[A-Z0-9_]+|#[0-9a-fA-F]+|rgba?[(].*|[^A-Za-z]*)$/';
+  '/^([a-z][A-Za-z0-9_.\\u002F-]*|[A-Z0-9_]+([.][0-9]+)?|#[0-9a-fA-F]+|rgba?[(].*|[^A-Za-z]*)$/';
 // Punctuation joining pieces of text; it differs per language
 // (French ' :' and '45 %', German „…“, Chinese '：' '、', Arabic '،')
 const GLUE = '/^[\\s:;,·|"“”«»%→−()+-]*[:;,·"“”«»%→][\\s:;,·|"“”«»%→−()+-]*$/';
@@ -25,6 +26,9 @@ const LOCALE_BOUND = [
   "NewExpression[callee.object.name='Intl'][arguments.length=0]",
   "NewExpression[callee.object.name='Intl'][arguments.0.type='Literal']",
 ];
+// Attributes a player never sees or hears
+const SILENT_ATTR =
+  '/^(className|type|role|href|id|htmlFor|name|src|key|autoComplete|inputMode|lang|rel|target|method|variant|size|tone|position|tabIndex|tabindex|loading|decoding|data-.*|aria-(?!label$|valuetext$|description$|roledescription$|placeholder$).*)$/';
 // Text for developers or the browser, not players: errors, logs, keys, DOM
 // queries, key names compared with event.key, canvas fonts, CSS
 const NOT_SHOWN =
@@ -32,7 +36,17 @@ const NOT_SHOWN =
   [
     'ThrowStatement',
     'NewExpression[callee.name=/Error$/]',
-    'CallExpression[callee.name=/^(devLog|devWarn|devError|t|keyOf)$/]',
+    'CallExpression[callee.name=/^(devLog|devWarn|devError|t|keyOf|Symbol|useMediaQuery)$/]',
+    // Reputation reasons and guard labels are logged, never shown
+    'CallExpression[callee.property.name=/^(modifyRep|modifyRepRaw|modifyFactionRep|claimNPCRepGain|guarded)$/]',
+    // Generated passenger names and the ship's default name are names, kept
+    // in every language; the ship's name is also saved
+    'Property[key.name=/^(FIRST_NAMES|LAST_NAMES|DEFAULT_NAME)$/]',
+    // Notes for writers on how an NPC talks; nothing displays them
+    'Property[key.name="speechStyle"]',
+    // Keys, id lists and DOM selectors built from pieces
+    'VariableDeclarator[id.name=/(^ids?|Key|Ids?|SELECTOR)$/]',
+    `JSXAttribute[name.name=${SILENT_ATTR}]`,
     'CallExpression[callee.object.name="console"]',
     'CallExpression[callee.property.name=/^(log|warn|error|info|debug|querySelector|querySelectorAll|closest|matches|matchMedia)$/]',
     'CallExpression[callee.property.name="includes"][arguments.0.property.name="key"]',
@@ -46,19 +60,17 @@ const NOT_SHOWN =
   ':not(SwitchStatement[discriminant.property.name="key"] > SwitchCase > Literal)' +
   // Only an export's module path: an exported declaration's own text counts
   ':not(:matches(ExportAllDeclaration, ExportNamedDeclaration) > Literal)';
-// Attributes a player never sees or hears
-const SILENT_ATTR =
-  '/^(className|type|role|href|id|htmlFor|name|src|key|autoComplete|inputMode|lang|rel|target|method|variant|size|tone|position|tabIndex|tabindex|loading|decoding|data-.*|aria-(?!label$|valuetext$|description$|roledescription$|placeholder$).*)$/';
 
 const SELECTORS = [
   // An attribute's own string goes through the JSXAttribute selector only,
   // so SILENT_ATTR holds and a visible attribute counts once
   `Literal[value=/[A-Za-z]/]:not([value=${NOT_TEXT}]):not(JSXAttribute > Literal)${NOT_SHOWN}`,
-  `TemplateElement[value.raw=/[A-Za-z]/]:not([value.raw=${NOT_TEXT}])${NOT_SHOWN}`,
+  // Cooked, so an escape such as \n is not a letter
+  `TemplateElement[value.cooked=/[A-Za-z]/]:not([value.cooked=${NOT_TEXT}])${NOT_SHOWN}`,
   'JSXText[value=/[A-Za-z]/]',
   `JSXAttribute[name.name!=${SILENT_ATTR}] > Literal[value=/[A-Za-z]/]`,
   `TemplateLiteral[expressions.length>0] > TemplateElement[value.raw=${GLUE}]${NOT_SHOWN}`,
-  `CallExpression[callee.property.name='join'] > Literal[value=${GLUE}]`,
+  `CallExpression[callee.property.name='join'] > Literal[value=${GLUE}]${NOT_SHOWN}`,
   `JSXText[value=${GLUE}]`,
   ...LOCALE_BOUND,
 ];
@@ -99,6 +111,8 @@ export const eslint = new ESLint({
       ignores: [
         'src/i18n/locales/**',
         'src/features/dev-admin/**',
+        // Language names are endonyms, the same in every language
+        'src/i18n/index.js',
         // Validator reasons go to the console; the title screen shows a
         // translated message instead
         'src/game/state/state-validators.js',
@@ -135,6 +149,8 @@ const NOT_DISPLAY = new Set([
   '(max-width:',
   "'text/html'",
   "getContext('2d')",
+  // Fetched to detect dev mode
+  '`.dev?t=',
   // Names an animation phase in a console error
   "phase = 'ship travel'",
 ]);

@@ -144,15 +144,16 @@ export const NAVIGATION_CONFIG = {
 export const SHIP_CONFIG = {
   DEFAULT_NAME: 'Serendipity',
   MAX_NAME_LENGTH: 50, // Maximum characters allowed in ship name
+  // Names in the catalog: title.shipNaming.suggestion.<id>
   NAME_SUGGESTIONS: [
-    'Serendipity',
-    'Lucky Break',
-    'Second Chance',
-    'Wanderer',
-    'Free Spirit',
-    "Horizon's Edge",
-    'Stardust Runner',
-    'Cosmic Drifter',
+    'serendipity',
+    'lucky_break',
+    'second_chance',
+    'wanderer',
+    'free_spirit',
+    'horizons_edge',
+    'stardust_runner',
+    'cosmic_drifter',
   ],
   FUEL_CAPACITY: 100,
   DEGRADATION: {
@@ -182,73 +183,48 @@ export const SHIP_CONFIG = {
   },
   QUIRKS: {
     sticky_seal: {
-      name: 'Sticky Cargo Seal',
-      description: 'The main cargo hatch sticks. Every. Single. Time.',
       effects: {
         hiddenCargoDiscovery: 0.7, // 0.7x chance inspectors find hidden cargo
         dumpCargoFuel: 5, // Extra fuel to force the hatch for Dump Cargo
       },
-      flavor: "You've learned to kick it in just the right spot.",
     },
     hot_thruster: {
-      name: 'Hot Thruster',
-      description: 'Port thruster runs hot. Burns extra fuel but responsive.',
       effects: {
         fuelConsumption: 1.05, // +5% fuel use
         evasiveChance: 0.1, // +10% evasive maneuvers chance
       },
-      flavor: "The engineers say it's 'within tolerances.' Barely.",
     },
     sensitive_sensors: {
-      name: 'Sensitive Sensors',
-      description:
-        'Sensor array picks up everything. Wreckage, distress beacons, the lot.',
       effects: {
         distressChance: 0.05, // +5% distress call chance
         salvageChance: 1.5, // 1.5x jump salvage chance
       },
-      flavor: "You've learned to tell the difference. Mostly.",
     },
     cramped_quarters: {
-      name: 'Cramped Quarters',
-      description: 'Living space is... cozy. Very cozy.',
       effects: {
         lifeSupportDrain: 0.9, // -10% drain
       },
-      flavor: "At least you don't have to share.",
     },
     lucky_ship: {
-      name: 'Lucky Ship',
-      description: 'This ship has a history of beating the odds.',
       effects: {
         luckyNegate: 0.05, // Base chance; karma shifts it
       },
-      flavor: 'Knock on hull plating.',
     },
     fuel_sipper: {
-      name: 'Fuel Sipper',
-      description: 'Efficient drive core. Previous owner was meticulous.',
       effects: {
         fuelConsumption: 0.85, // -15% fuel use
       },
-      flavor: 'One of the few things that actually works better than spec.',
     },
     leaky_seals: {
-      name: 'Leaky Seals',
-      description: "Hull seals aren't quite right. Slow degradation.",
       effects: {
         hullDegradation: 1.5, // +50% hull damage
         combatHullDamage: 1.1, // +10% combat hull damage
       },
-      flavor: "You can hear the whistle when you're in the cargo bay.",
     },
     smooth_talker: {
-      name: "Smooth Talker's Ride",
-      description: 'Previous owner had a reputation. It rubs off.',
       effects: {
         npcRepGain: 1.05, // +5% reputation gains
       },
-      flavor: 'People remember this ship. Usually fondly.',
     },
   },
   // A tradeoff is 'None', describes an effect in the generated effect list,
@@ -257,86 +233,60 @@ export const SHIP_CONFIG = {
   // Extender's single use is the Pavonis run.
   UPGRADES: {
     extended_tank: {
-      name: 'Extended Fuel Tank',
       cost: 30000,
-      description: 'Auxiliary tank for longer hauls between refuels.',
       effects: {
         fuelCapacity: 50,
         combatHullDamage: 1.1, // Bigger tank, bigger target
       },
-      tradeoff: 'Larger tank is more vulnerable to weapons fire.',
     },
     reinforced_hull: {
-      name: 'Reinforced Hull Plating',
       cost: 50000,
-      description: 'Extra plating against wear and weapons fire.',
       effects: {
         hullDegradation: 0.5, // Half degradation
         cargoCapacity: -5, // Costs 5 cargo space
         combatHullDamage: 0.75, // -25% combat hull damage
       },
-      tradeoff: 'Extra plating takes up cargo space.',
     },
     efficient_drive: {
-      name: 'Efficient Drive System',
       cost: 40000,
-      description: 'Tuned drive core that burns less fuel per jump.',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
         evasiveChance: -0.1, // Tuned for economy, not bursts of speed
       },
-      tradeoff: 'Optimized for efficiency, not speed.',
     },
     expanded_hold: {
-      name: 'Expanded Cargo Hold',
       cost: 60000,
-      description: 'More room in the hold for cargo.',
       effects: {
         cargoCapacity: 25,
         evasiveChance: -0.1, // Heavier ship evades worse
       },
-      tradeoff: 'Heavier ship is less maneuverable.',
     },
     smuggler_panels: {
-      name: "Smuggler's Panels",
       cost: 45000,
-      description: 'Hidden compartment that inspectors may miss.',
       effects: {
         hiddenCargoCapacity: 10,
       },
-      tradeoff: 'If discovered, reputation loss with authorities.',
     },
     advanced_sensors: {
-      name: 'Advanced Sensor Array',
       cost: 35000,
-      description:
-        'Long-range array. You see trouble coming, and markets moving next door.',
       effects: {
         eventVisibility: true, // Can see events in connected systems
         pirateEncounterChance: 0.8, // 0.8x pirate chance
       },
-      tradeoff: 'None',
     },
     medical_bay: {
-      name: 'Medical Bay',
       cost: 25000,
-      description: 'Slower life support degradation.',
       effects: {
         lifeSupportDrain: 0.7, // -30% drain
         cargoCapacity: -5, // Costs 5 cargo space
       },
-      tradeoff: 'Takes up cargo space.',
     },
   },
 
   // Quest rewards. Kept out of UPGRADES so the shop never offers them.
   QUEST_UPGRADES: {
     range_extender: {
-      name: 'Range Extender',
-      description:
-        'One-way jump to Delta Pavonis, beyond the wormhole network.',
       effects: {},
-      tradeoff: 'Single use. There is no coming back.',
     },
   },
 };
@@ -769,37 +719,37 @@ export const REPUTATION_TIERS = {
   hostile: {
     min: REPUTATION_BOUNDS.MIN,
     max: REPUTATION_BOUNDS.HOSTILE_MAX,
-    name: 'Hostile',
+    id: 'hostile',
   },
   cold: {
     min: REPUTATION_BOUNDS.COLD_MIN,
     max: REPUTATION_BOUNDS.COLD_MAX,
-    name: 'Cold',
+    id: 'cold',
   },
   neutral: {
     min: REPUTATION_BOUNDS.NEUTRAL_MIN,
     max: REPUTATION_BOUNDS.NEUTRAL_MAX,
-    name: 'Neutral',
+    id: 'neutral',
   },
   warm: {
     min: REPUTATION_BOUNDS.WARM_MIN,
     max: REPUTATION_BOUNDS.WARM_MAX,
-    name: 'Warm',
+    id: 'warm',
   },
   friendly: {
     min: REPUTATION_BOUNDS.FRIENDLY_MIN,
     max: REPUTATION_BOUNDS.FRIENDLY_MAX,
-    name: 'Friendly',
+    id: 'friendly',
   },
   trusted: {
     min: REPUTATION_BOUNDS.TRUSTED_MIN,
     max: REPUTATION_BOUNDS.TRUSTED_MAX,
-    name: 'Trusted',
+    id: 'trusted',
   },
   family: {
     min: REPUTATION_BOUNDS.FAMILY_MIN,
     max: REPUTATION_BOUNDS.MAX,
-    name: 'Family',
+    id: 'family',
   },
 };
 
@@ -811,21 +761,14 @@ export const REPUTATION_TIERS = {
 export const NPC_VALIDATION = {
   REQUIRED_FIELDS: [
     'id',
-    'name',
-    'role',
     'system',
-    'station',
     'personality',
     'speechStyle',
-    'description',
     'initialRep',
-    'tips',
     'discountService',
-    'tierBenefits',
   ],
   REQUIRED_PERSONALITY_TRAITS: ['trust', 'greed', 'loyalty', 'morality'],
   REQUIRED_SPEECH_PROPERTIES: ['greeting', 'vocabulary', 'quirk'],
-  REQUIRED_TIER_BENEFITS: ['warm', 'friendly', 'trusted', 'family'],
 };
 
 /**

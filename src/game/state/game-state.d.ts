@@ -132,22 +132,18 @@ export interface NPCState {
 export type ShipEffects = Record<string, number | boolean>;
 
 /** A shop or quest upgrade, as defined in SHIP_CONFIG */
+/** Its name, description and tradeoff come from upgradeText(id) */
 export interface UpgradeDefinition {
-  name: string;
-  description: string;
   effects: ShipEffects;
-  tradeoff: string;
   /** Quest upgrades are not sold, so have no price */
   cost?: number;
 }
 
 /** A character, as defined in npc-data.js */
 export interface NPCDefinition {
+  /** Names the NPC's words in the catalog: npc.<id>.name, .role, .station, .tip.N */
   id: string;
-  name: string;
-  role: string;
   system: number;
-  station: string;
   personality: {
     trust: number;
     greed: number;
@@ -155,11 +151,8 @@ export interface NPCDefinition {
     morality: number;
   };
   speechStyle: { greeting: string; vocabulary: string; quirk: string };
-  description: string;
   initialRep: number;
-  tips: string[];
   discountService: string | null;
-  tierBenefits: Record<string, { benefit: string }>;
   questId?: string;
   /** Hidden NPCs appear once their reveal flag is set */
   hidden?: boolean;
@@ -349,9 +342,6 @@ export interface StarSystem {
   x: number;
   y: number;
   z: number;
-  name: string;
-  /** A primary's own star name, when its system is named for the group */
-  starName?: string;
   /** Spectral type */
   type: string;
   /** Wormhole count */
@@ -375,7 +365,8 @@ export interface ShipCondition {
 export interface ReputationTier {
   min: number;
   max: number;
-  name: string;
+  /** Its name is the message game.npc.tier.<id> */
+  id: string;
 }
 
 export type PassengerMission = Mission & {
@@ -448,7 +439,7 @@ export interface NarrativeContent {
   textKeys?: import('@i18n/index.js').MessageKey[];
   /** Values every textKeys line may insert, as ICU parameters */
   params?: Record<string, string | number>;
-  /** An NPC's display name, which picks their portrait */
+  /** The speaking NPC's id, which picks their name and portrait */
   speaker?: string | null;
   /** A 'category/key' portrait path, for events without an NPC speaker */
   art?: string;

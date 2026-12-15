@@ -12,6 +12,7 @@ import { SHIP_CONFIG } from '@game/constants';
 import { sanitizeShipName } from '@game/utils/string-utils';
 import { useFocusTrap } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
+import { keyOf } from '@i18n/index.js';
 
 import modalStyles from '@components/styles/modal.module.css';
 
@@ -88,15 +89,18 @@ export function ShipNamingDialog({ onSubmit }) {
               {t('title.shipNaming.suggestions')}
             </p>
             <div className={styles.suggestionsList}>
-              {SHIP_CONFIG.NAME_SUGGESTIONS.map((name) => (
-                <button
-                  key={name}
-                  className={styles.suggestionBtn}
-                  onClick={() => handleSuggestionClick(name)}
-                >
-                  {name}
-                </button>
-              ))}
+              {SHIP_CONFIG.NAME_SUGGESTIONS.map((id) => {
+                const name = t(keyOf('title.shipNaming.suggestion', id));
+                return (
+                  <button
+                    key={id}
+                    className={styles.suggestionBtn}
+                    onClick={() => handleSuggestionClick(name)}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

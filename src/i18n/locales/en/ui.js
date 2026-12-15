@@ -1,5 +1,6 @@
 /** English messages for screens and controls. Keys are permanent. */
 export default {
+  'title.gameName': 'Tramp Freighter Blues',
   'title.subtitle': 'Sol Sector Trading Simulation',
   'view.shipNaming': 'Name Your Ship',
   'view.orbit': 'Starmap',
@@ -15,6 +16,14 @@ export default {
   'title.confirmNewGame.title': 'Start New Game',
   'title.confirmNewGame.message':
     'Starting a new game will overwrite your existing save. Continue?',
+  'title.shipNaming.suggestion.serendipity': 'Serendipity',
+  'title.shipNaming.suggestion.lucky_break': 'Lucky Break',
+  'title.shipNaming.suggestion.second_chance': 'Second Chance',
+  'title.shipNaming.suggestion.wanderer': 'Wanderer',
+  'title.shipNaming.suggestion.free_spirit': 'Free Spirit',
+  'title.shipNaming.suggestion.horizons_edge': "Horizon's Edge",
+  'title.shipNaming.suggestion.stardust_runner': 'Stardust Runner',
+  'title.shipNaming.suggestion.cosmic_drifter': 'Cosmic Drifter',
   'title.shipNaming.title': 'Name Your Ship',
   'title.shipNaming.description': 'What will you call your vessel?',
   'title.shipNaming.placeholder': 'Enter ship name...',

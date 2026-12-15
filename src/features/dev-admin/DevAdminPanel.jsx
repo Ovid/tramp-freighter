@@ -12,6 +12,12 @@ import {
   SHIP_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { quirkText, starName, upgradeText } from '@game/utils/display-names.js';
+import {
+  npcName,
+  npcRole,
+  tierName as npcTierName,
+} from '@game/utils/npc-text.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
@@ -653,13 +659,13 @@ export function DevAdminPanel({ onClose }) {
             aria-label="NPC"
             options={[...allNpcs]
               .sort((a, b) =>
-                a.name.localeCompare(b.name, undefined, {
+                npcName(a.id).localeCompare(npcName(b.id), undefined, {
                   sensitivity: 'base',
                 })
               )
               .map((npc) => ({
                 value: npc.id,
-                label: `${npc.name} — ${npc.role}`,
+                label: `${npcName(npc.id)} — ${npcRole(npc.id)}`,
               }))}
           />
         </div>
@@ -669,16 +675,16 @@ export function DevAdminPanel({ onClose }) {
             // The select lists only allNpcs, so a miss is a bug
             if (!npc) throw new Error(`Unknown NPC ${selectedNpcId}`);
             const rep = parseInt(npcRepInputs[selectedNpcId] ?? '') || 0;
-            const tierName =
-              Object.values(REPUTATION_TIERS).find(
-                (t) => rep >= t.min && rep <= t.max
-              )?.name || 'Unknown';
+            const current = Object.values(REPUTATION_TIERS).find(
+              (t) => rep >= t.min && rep <= t.max
+            );
+            const tierLabel = current ? npcTierName(current) : 'Unknown';
             return (
               <div className={styles.devAdminFactionRow}>
                 <div className={styles.devAdminNpcLabel}>
-                  {npc.name}{' '}
+                  {npcName(npc.id)}{' '}
                   <span className={styles.devAdminNpcTier}>
-                    {rep} ({tierName})
+                    {rep} ({tierLabel})
                   </span>
                 </div>
                 <div className={styles.devAdminControl}>
@@ -712,7 +718,7 @@ export function DevAdminPanel({ onClose }) {
                         )
                       }
                     >
-                      {tier.name}
+                      {npcTierName(tier)}
                     </button>
                   ))}
                 </div>
@@ -736,13 +742,13 @@ export function DevAdminPanel({ onClose }) {
                 (s) => s.r === 1 || s.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID
               )
               .sort((a, b) =>
-                a.name.localeCompare(b.name, undefined, {
+                starName(a.id).localeCompare(starName(b.id), undefined, {
                   sensitivity: 'base',
                 })
               )
               .map((star) => ({
                 value: String(star.id),
-                label: `${star.name}${star.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID ? ' (endgame)' : ''}`,
+                label: `${starName(star.id)}${star.id === ENDGAME_CONFIG.DELTA_PAVONIS_ID ? ' (endgame)' : ''}`,
               }))}
           />
           <button
@@ -767,13 +773,13 @@ export function DevAdminPanel({ onClose }) {
               <div key={quirkId} className={styles.devAdminListItem}>
                 <span
                   title={[
-                    quirk?.description,
+                    quirkText(quirkId).description,
                     ...formatShipEffects(quirk?.effects),
                   ]
                     .filter(Boolean)
                     .join('\n')}
                 >
-                  {quirk?.name || quirkId}
+                  {quirkText(quirkId).name}
                 </span>
                 <button onClick={() => handleRemoveQuirk(quirkId)}>×</button>
               </div>
@@ -791,9 +797,9 @@ export function DevAdminPanel({ onClose }) {
               onChange={(val) => setSelectedQuirk(val)}
               placeholder="Select quirk..."
               aria-label="Quirk"
-              options={availableQuirks.map(([quirkId, quirk]) => ({
+              options={availableQuirks.map(([quirkId]) => ({
                 value: quirkId,
-                label: quirk.name,
+                label: quirkText(quirkId).name,
               }))}
             />
             <button onClick={handleAddQuirk} disabled={!selectedQuirk}>
@@ -813,13 +819,13 @@ export function DevAdminPanel({ onClose }) {
               <div key={upgradeId} className={styles.devAdminListItem}>
                 <span
                   title={[
-                    upgrade?.description,
+                    upgradeText(upgradeId).description,
                     ...formatShipEffects(upgrade?.effects),
                   ]
                     .filter(Boolean)
                     .join('\n')}
                 >
-                  {upgrade?.name || upgradeId}
+                  {upgradeText(upgradeId).name}
                 </span>
                 <button onClick={() => handleRemoveUpgrade(upgradeId)}>
                   ×
@@ -839,9 +845,9 @@ export function DevAdminPanel({ onClose }) {
               onChange={(val) => setSelectedUpgrade(val)}
               placeholder="Select upgrade..."
               aria-label="Upgrade"
-              options={availableUpgrades.map(([upgradeId, upgrade]) => ({
+              options={availableUpgrades.map(([upgradeId]) => ({
                 value: upgradeId,
-                label: upgrade.name,
+                label: upgradeText(upgradeId).name,
               }))}
             />
             <button onClick={handleAddUpgrade} disabled={!selectedUpgrade}>

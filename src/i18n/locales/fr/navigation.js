@@ -4,6 +4,7 @@ const FR = {
     'Carte stellaire 3D — flèches pour pivoter, plus et moins pour zoomer',
   'navigation.rotationSpeed.valueText':
     '{value, plural, =0 {Arrêtée} one {# degré par seconde} other {# degrés par seconde}}',
+  'navigation.cameraControls.github': 'GitHub',
   'navigation.cameraControls.achievements': 'Succès',
   'navigation.cameraControls.toggleSettings': 'Afficher les réglages',
   'navigation.cameraControls.settings': 'Réglages',

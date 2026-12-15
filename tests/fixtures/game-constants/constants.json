@@ -749,21 +749,14 @@
   "NPC_VALIDATION": {
     "REQUIRED_FIELDS": [
       "id",
-      "name",
-      "role",
       "system",
-      "station",
       "personality",
       "speechStyle",
-      "description",
       "initialRep",
-      "tips",
-      "discountService",
-      "tierBenefits"
+      "discountService"
     ],
     "REQUIRED_PERSONALITY_TRAITS": ["trust", "greed", "loyalty", "morality"],
-    "REQUIRED_SPEECH_PROPERTIES": ["greeting", "vocabulary", "quirk"],
-    "REQUIRED_TIER_BENEFITS": ["warm", "friendly", "trusted", "family"]
+    "REQUIRED_SPEECH_PROPERTIES": ["greeting", "vocabulary", "quirk"]
   },
   "OKONKWO_GIFT_CONFIG": {
     "EXTRA_ODDS": {
@@ -991,37 +984,37 @@
     "hostile": {
       "min": -100,
       "max": -50,
-      "name": "Hostile"
+      "id": "hostile"
     },
     "cold": {
       "min": -49,
       "max": -10,
-      "name": "Cold"
+      "id": "cold"
     },
     "neutral": {
       "min": -9,
       "max": 9,
-      "name": "Neutral"
+      "id": "neutral"
     },
     "warm": {
       "min": 10,
       "max": 29,
-      "name": "Warm"
+      "id": "warm"
     },
     "friendly": {
       "min": 30,
       "max": 59,
-      "name": "Friendly"
+      "id": "friendly"
     },
     "trusted": {
       "min": 60,
       "max": 89,
-      "name": "Trusted"
+      "id": "trusted"
     },
     "family": {
       "min": 90,
       "max": 100,
-      "name": "Family"
+      "id": "family"
     }
   },
   "REPUTATION_TIER_PRESETS": {
@@ -1064,14 +1057,14 @@
     "DEFAULT_NAME": "Serendipity",
     "MAX_NAME_LENGTH": 50,
     "NAME_SUGGESTIONS": [
-      "Serendipity",
-      "Lucky Break",
-      "Second Chance",
-      "Wanderer",
-      "Free Spirit",
-      "Horizon's Edge",
-      "Stardust Runner",
-      "Cosmic Drifter"
+      "serendipity",
+      "lucky_break",
+      "second_chance",
+      "wanderer",
+      "free_spirit",
+      "horizons_edge",
+      "stardust_runner",
+      "cosmic_drifter"
     ],
     "FUEL_CAPACITY": 100,
     "DEGRADATION": {
@@ -1105,152 +1098,104 @@
     },
     "QUIRKS": {
       "sticky_seal": {
-        "name": "Sticky Cargo Seal",
-        "description": "The main cargo hatch sticks. Every. Single. Time.",
         "effects": {
           "hiddenCargoDiscovery": 0.7,
           "dumpCargoFuel": 5
-        },
-        "flavor": "You've learned to kick it in just the right spot."
+        }
       },
       "hot_thruster": {
-        "name": "Hot Thruster",
-        "description": "Port thruster runs hot. Burns extra fuel but responsive.",
         "effects": {
           "fuelConsumption": 1.05,
           "evasiveChance": 0.1
-        },
-        "flavor": "The engineers say it's 'within tolerances.' Barely."
+        }
       },
       "sensitive_sensors": {
-        "name": "Sensitive Sensors",
-        "description": "Sensor array picks up everything. Wreckage, distress beacons, the lot.",
         "effects": {
           "distressChance": 0.05,
           "salvageChance": 1.5
-        },
-        "flavor": "You've learned to tell the difference. Mostly."
+        }
       },
       "cramped_quarters": {
-        "name": "Cramped Quarters",
-        "description": "Living space is... cozy. Very cozy.",
         "effects": {
           "lifeSupportDrain": 0.9
-        },
-        "flavor": "At least you don't have to share."
+        }
       },
       "lucky_ship": {
-        "name": "Lucky Ship",
-        "description": "This ship has a history of beating the odds.",
         "effects": {
           "luckyNegate": 0.05
-        },
-        "flavor": "Knock on hull plating."
+        }
       },
       "fuel_sipper": {
-        "name": "Fuel Sipper",
-        "description": "Efficient drive core. Previous owner was meticulous.",
         "effects": {
           "fuelConsumption": 0.85
-        },
-        "flavor": "One of the few things that actually works better than spec."
+        }
       },
       "leaky_seals": {
-        "name": "Leaky Seals",
-        "description": "Hull seals aren't quite right. Slow degradation.",
         "effects": {
           "hullDegradation": 1.5,
           "combatHullDamage": 1.1
-        },
-        "flavor": "You can hear the whistle when you're in the cargo bay."
+        }
       },
       "smooth_talker": {
-        "name": "Smooth Talker's Ride",
-        "description": "Previous owner had a reputation. It rubs off.",
         "effects": {
           "npcRepGain": 1.05
-        },
-        "flavor": "People remember this ship. Usually fondly."
+        }
       }
     },
     "UPGRADES": {
       "extended_tank": {
-        "name": "Extended Fuel Tank",
         "cost": 30000,
-        "description": "Auxiliary tank for longer hauls between refuels.",
         "effects": {
           "fuelCapacity": 50,
           "combatHullDamage": 1.1
-        },
-        "tradeoff": "Larger tank is more vulnerable to weapons fire."
+        }
       },
       "reinforced_hull": {
-        "name": "Reinforced Hull Plating",
         "cost": 50000,
-        "description": "Extra plating against wear and weapons fire.",
         "effects": {
           "hullDegradation": 0.5,
           "cargoCapacity": -5,
           "combatHullDamage": 0.75
-        },
-        "tradeoff": "Extra plating takes up cargo space."
+        }
       },
       "efficient_drive": {
-        "name": "Efficient Drive System",
         "cost": 40000,
-        "description": "Tuned drive core that burns less fuel per jump.",
         "effects": {
           "fuelConsumption": 0.8,
           "evasiveChance": -0.1
-        },
-        "tradeoff": "Optimized for efficiency, not speed."
+        }
       },
       "expanded_hold": {
-        "name": "Expanded Cargo Hold",
         "cost": 60000,
-        "description": "More room in the hold for cargo.",
         "effects": {
           "cargoCapacity": 25,
           "evasiveChance": -0.1
-        },
-        "tradeoff": "Heavier ship is less maneuverable."
+        }
       },
       "smuggler_panels": {
-        "name": "Smuggler's Panels",
         "cost": 45000,
-        "description": "Hidden compartment that inspectors may miss.",
         "effects": {
           "hiddenCargoCapacity": 10
-        },
-        "tradeoff": "If discovered, reputation loss with authorities."
+        }
       },
       "advanced_sensors": {
-        "name": "Advanced Sensor Array",
         "cost": 35000,
-        "description": "Long-range array. You see trouble coming, and markets moving next door.",
         "effects": {
           "eventVisibility": true,
           "pirateEncounterChance": 0.8
-        },
-        "tradeoff": "None"
+        }
       },
       "medical_bay": {
-        "name": "Medical Bay",
         "cost": 25000,
-        "description": "Slower life support degradation.",
         "effects": {
           "lifeSupportDrain": 0.7,
           "cargoCapacity": -5
-        },
-        "tradeoff": "Takes up cargo space."
+        }
       }
     },
     "QUEST_UPGRADES": {
       "range_extender": {
-        "name": "Range Extender",
-        "description": "One-way jump to Delta Pavonis, beyond the wormhole network.",
-        "effects": {},
-        "tradeoff": "Single use. There is no coming back."
+        "effects": {}
       }
     }
   },

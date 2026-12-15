@@ -71,7 +71,7 @@ export function TitleScreen({ onStartGame }) {
         className={styles.titleScreenArt}
       />
       <div className={styles.menuContent}>
-        <h1 className={styles.menuTitle}>Tramp Freighter Blues</h1>
+        <h1 className={styles.menuTitle}>{t('title.gameName')}</h1>
         <div className={styles.menuSubtitle}>{t('title.subtitle')}</div>
 
         {loadError && (

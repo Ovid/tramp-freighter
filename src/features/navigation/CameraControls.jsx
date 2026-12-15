@@ -282,7 +282,7 @@ export function CameraControls({
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub
+              {t('navigation.cameraControls.github')}
             </a>
 
             <div className={styles.settingsDivider} />

@@ -7,32 +7,7 @@ import { eslint, hits, LOCK_RULES } from '../i18n-literal-hits.js';
  * Shrink-only: lower a count as you convert, delete the entry at zero,
  * never add one.
  */
-const LEGACY = {
-  'src/features/endgame/Epilogue.jsx': 1,
-  'src/features/missions/MissionCompleteNotifier.jsx': 2,
-  'src/features/narrative/NarrativeEventPanel.jsx': 1,
-  'src/features/navigation/CameraControls.jsx': 1,
-  'src/features/navigation/SystemPanel.jsx': 11,
-  'src/features/title-screen/TitleScreen.jsx': 1,
-  'src/game/constants.js': 104,
-  'src/game/data/cole-missions.js': 1,
-  'src/game/data/epilogue-data.js': 5,
-  'src/game/data/narrative-events.js': 25,
-  'src/game/data/news-snippets.js': 1,
-  'src/game/data/npc-data.js': 142,
-  'src/game/data/star-data.js': 205,
-  'src/game/game-dialogue.js': 3,
-  'src/game/state/game-coordinator.js': 9,
-  'src/game/state/managers/encounter-trigger.js': 6,
-  'src/game/state/managers/npc.js': 2,
-  'src/game/state/managers/ship.js': 1,
-  'src/game/state/managers/trading.js': 1,
-  'src/game/utils/danger-utils.js': 1,
-  'src/game/utils/dev-mode.js': 1,
-  'src/hooks/useFocusTrap.js': 1,
-  'src/hooks/useMediaQuery.js': 1,
-  'src/i18n/index.js': 4,
-};
+const LEGACY = {};
 
 describe('no English shown to the player outside the catalogs', () => {
   it('matches LEGACY exactly', async () => {
@@ -107,6 +82,40 @@ describe('the selectors', () => {
     ['a re-export', "export { a } from './Panel.jsx';"],
     ['an import', "import a from './Panel.jsx';"],
     ['a CSS width', 'const a = (p) => <i style={{ width: `${p}%` }} />;'],
+    ['an asset path', "const a = { art: 'keyart/epilogue_good' };"],
+    ['an asset path in a template', 'const a = (id) => `npc/${id}`;'],
+    ['line breaks before inserted text', 'const a = (l) => `\\n\\n${l}`;'],
+    [
+      'a DOM id built in a template',
+      'const a = (p) => <h3 id={`${p}-heading`} />;',
+    ],
+    ['a key joined from ids', 'const modalKey = (a, b) => `${a}:${b}`;'],
+    ['ids joined into a key', "const ids = (x) => x.join(',');"],
+    ['a join inside an error', "throw new Error(`Bad: ${['a'].join(', ')}`);"],
+    [
+      'a reputation change reason',
+      "const a = (g) => g.modifyRepRaw('x', 1, 'loan default');",
+    ],
+    [
+      'a guarded check label',
+      "const a = (g) => g.guarded('Dock event check failed:', f);",
+    ],
+    ['a symbol description', "const a = Symbol('not seen');"],
+    [
+      'a media query',
+      "const a = () => useMediaQuery('(prefers-reduced-motion: reduce)');",
+    ],
+    [
+      'a DOM selector constant',
+      "const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href]';",
+    ],
+    ['a spectral class', "const a = { type: 'M3.5' };"],
+    ['generated personal names', "const a = { FIRST_NAMES: ['Ava', 'Ben'] };"],
+    ['the default ship name', "const a = { DEFAULT_NAME: 'Serendipity' };"],
+    [
+      'a writer note on how an NPC speaks',
+      "const a = { speechStyle: { quirk: 'Talks in short bursts' } };",
+    ],
   ])('ignores %s', async (_name, code) => {
     expect(await lint(code)).toBe(0);
   });
