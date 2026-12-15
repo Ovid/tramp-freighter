@@ -7,6 +7,7 @@
 
 import { SHIP_CONFIG } from '@game/constants.js';
 import { missionText } from '@game/mission-text.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Sanitize ship name input
@@ -56,13 +57,13 @@ export function pluralizeUnit(count) {
 }
 
 /**
- * Format a number of days as "1 day" or "3 days"
+ * A number of days in the active language: "1 day", "3 days", "0 jour"
  *
  * @param {number} count
  * @returns {string}
  */
 export function pluralizeDays(count) {
-  return `${count} ${count === 1 ? 'day' : 'days'}`;
+  return t('common.days', { count });
 }
 
 /**
@@ -121,16 +122,16 @@ export function eventTimeLeft(event, currentDay) {
 }
 
 /**
- * A credit amount as the player sees it: ₡, then the amount grouped by the
- * browser's locale, matching the HUD. A signed display puts its + or - before
- * the call and passes the absolute amount, so the sign never lands between ₡
- * and the digits.
+ * A credit amount as the player sees it, grouped and placed as the active
+ * language writes it: "₡1,234", "1 234 ₡". A signed display puts its + or -
+ * before the call and passes the absolute amount, so the sign never lands
+ * between ₡ and the digits.
  *
  * @param {number} amount
  * @returns {string}
  */
 export function formatCredits(amount) {
-  return `₡${amount.toLocaleString()}`;
+  return t('common.credits', { amount });
 }
 
 /**

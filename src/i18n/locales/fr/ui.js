@@ -26,6 +26,8 @@ const FR = {
   'nav.connection.details':
     '{distance, number, ::.0} années-lumière, {fuel} de carburant, {days}',
   'common.percent': '{value, number} %',
+  'common.credits': '{amount, number} ₡',
+  'common.days': '{count, plural, one {# jour} other {# jours}}',
   'cargo.salvaged': 'Récupéré',
   'cargo.unknownOrigin': 'Inconnue',
   'danger.distress.description':

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { getLocale, keyOf, setLocale, subscribe, t } from '@i18n/index.js';
 
 describe('t', () => {
@@ -52,5 +53,21 @@ describe('t', () => {
     setLocale('fr');
     expect(getLocale()).toBe('fr');
     vi.mocked(localStorage.setItem).mockRestore();
+  });
+});
+
+describe('credits and day counts', () => {
+  it('follow the language', () => {
+    expect(formatCredits(1234)).toBe('₡1,234');
+    expect(pluralizeDays(0)).toBe('0 days');
+    expect(pluralizeDays(1)).toBe('1 day');
+    setLocale('fr');
+    expect(formatCredits(1234)).toMatch(/^1\s234\s₡$/u);
+    expect(pluralizeDays(0)).toBe('0 jour');
+    expect(pluralizeDays(2)).toBe('2 jours');
+  });
+
+  it('throw on a missing parameter', () => {
+    expect(() => t('common.credits')).toThrow();
   });
 });

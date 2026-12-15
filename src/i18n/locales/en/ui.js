@@ -26,6 +26,8 @@ export default {
   'nav.connection.details':
     '{distance, number, ::.0} light-years, {fuel} fuel, {days}',
   'common.percent': '{value, number}%',
+  'common.credits': '₡{amount, number}',
+  'common.days': '{count, plural, one {# day} other {# days}}',
   'cargo.salvaged': 'Salvaged',
   'cargo.unknownOrigin': 'Unknown',
   'danger.distress.description':

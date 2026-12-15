@@ -125,7 +125,7 @@ const LEGACY = {
   'src/game/utils/dev-mode.js': 1,
   'src/game/utils/ship-effects.js': 22,
   'src/game/utils/star-systems.js': 11,
-  'src/game/utils/string-utils.js': 7,
+  'src/game/utils/string-utils.js': 6,
   'src/game/utils/wormhole-graph.js': 2,
   'src/hooks/encounter-outcome-display.js': 6,
   'src/hooks/useEncounterOrchestration.js': 1,
