@@ -7,7 +7,7 @@ export default {
   'danger.combat.title': 'Résolution du combat',
   'danger.combat.fleeFailedTitle': 'ÉVASION RATÉE — IMPOSSIBLE DE FUIR',
   'danger.combat.fleeFailedDamage':
-    'La coque a subi -{damage} % de dégâts pendant la tentative de fuite. Le combat continue — choisissez comment riposter.',
+    'La coque a subi {damage} de dégâts pendant la tentative de fuite. Le combat continue — choisissez comment riposter.',
   'danger.combat.statusHeading': 'État du combat',
   'danger.combat.threatLabel': 'Niveau de menace :',
   'danger.combat.statusDescription':

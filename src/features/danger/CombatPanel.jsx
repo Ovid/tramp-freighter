@@ -18,6 +18,7 @@ import {
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
+import { withElements } from '@i18n/with-elements.jsx';
 
 import {
   conditionPercent,
@@ -157,8 +158,14 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <p>{t('danger.combat.fleeFailed')}</p>
               {fleeContext.hullDamage > 0 && (
                 <p className={styles.fleeFailedDamage}>
-                  {t('danger.combat.fleeFailedDamage', {
-                    damage: fleeContext.hullDamage,
+                  {withElements(t, 'danger.combat.fleeFailedDamage', {
+                    damage: (
+                      <strong>
+                        {t('common.percent', {
+                          value: -fleeContext.hullDamage,
+                        })}
+                      </strong>
+                    ),
                   })}
                 </p>
               )}

@@ -7,7 +7,7 @@ export default {
   'danger.combat.title': 'Combat Resolution',
   'danger.combat.fleeFailedTitle': 'EVASION FAILED — YOU COULD NOT FLEE',
   'danger.combat.fleeFailedDamage':
-    'Hull took -{damage}% damage during the failed escape attempt. You are still engaged — choose how to fight back.',
+    'Hull took {damage} damage during the failed escape attempt. You are still engaged — choose how to fight back.',
   'danger.combat.statusHeading': 'Combat Status',
   'danger.combat.threatLabel': 'Threat Level:',
   'danger.combat.statusDescription':

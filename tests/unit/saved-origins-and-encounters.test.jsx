@@ -98,5 +98,7 @@ describe('open encounters', () => {
     expect(
       screen.getByText(/Les manœuvres d’évitement ont échoué/)
     ).toBeInTheDocument();
+    // The damage stays bold inside the translated sentence
+    expect(screen.getByText(/^-10\s%$/u).tagName).toBe('STRONG');
   });
 });

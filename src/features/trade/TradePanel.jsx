@@ -19,6 +19,7 @@ import { useNPCActions } from '@hooks/useNPCActions';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 import { useTradeActions } from '@hooks/useTradeActions';
+import { withElements } from '@i18n/with-elements.jsx';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -341,14 +342,22 @@ export function TradePanel({ onClose }) {
           <h3>{t('trade.panel.yourCargo')}</h3>
           <div className={styles.cargoCapacityDisplay}>
             <span className={styles.capacityLabel}>{t('cargo.capacity')}</span>
-            <span className={styles.cargoUsed}>
-              {t('cargo.usedOfCapacity', {
-                used: cargoUsed,
-                capacity: cargoCapacity,
+            <span>
+              {withElements(t, 'cargo.usedOfCapacity', {
+                used: <span className={styles.cargoUsed}>{cargoUsed}</span>,
+                capacity: (
+                  <span className={styles.cargoCapacity}>{cargoCapacity}</span>
+                ),
               })}
             </span>
             <span className={styles.capacityRemaining}>
-              {t('trade.panel.remaining', { remaining: cargoRemaining })}
+              {withElements(t, 'trade.panel.remaining', {
+                remaining: (
+                  <span className={styles.cargoRemaining}>
+                    {cargoRemaining}
+                  </span>
+                ),
+              })}
             </span>
           </div>
           {tradeFeedback && (

@@ -40,7 +40,7 @@ export default {
   'repair.panel.cannibalizeButton': 'Cannibalize ({allocated}/{required}%)',
   'repair.panel.npcDiscountHeading': 'NPC Discount Applied',
   'repair.panel.npcDiscount':
-    '{npc} is providing a {percent}% discount on repair services.',
+    '{npc} is providing a {percent} discount on repair services.',
   'repair.panel.discountIncluded':
     'All repair prices shown above include this discount.',
   'repair.panel.freeRepair': 'Free Repair',
@@ -50,7 +50,7 @@ export default {
   'repair.panel.tierLimitPerVisit':
     'Up to {percent}% hull damage repair (once per visit)',
   'repair.panel.oncePerVisit': 'Once per visit limitation',
-  'repair.panel.willRepair': 'Will repair: {percent}% hull damage',
+  'repair.panel.willRepair': 'Will repair: {percent} hull damage',
   'repair.panel.noDamage': 'No hull damage to repair',
   'repair.panel.getFreeRepair': 'Get Free Repair',
   'repair.panel.requirementsHeading': 'Free Repair Requirements',

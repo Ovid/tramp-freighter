@@ -43,7 +43,7 @@ export default {
   'repair.panel.cannibalizeButton': 'Cannibaliser ({allocated}/{required} %)',
   'repair.panel.npcDiscountHeading': 'Remise PNJ appliquée',
   'repair.panel.npcDiscount':
-    '{npc} vous accorde une remise de {percent} % sur les réparations.',
+    '{npc} vous accorde une remise de {percent} sur les réparations.',
   'repair.panel.discountIncluded':
     'Tous les prix de réparation ci-dessus incluent cette remise.',
   'repair.panel.freeRepair': 'Réparation gratuite',
@@ -53,8 +53,7 @@ export default {
   'repair.panel.tierLimitPerVisit':
     'Jusqu’à {percent} % de dégâts de coque réparés (une fois par visite)',
   'repair.panel.oncePerVisit': 'Une fois par visite',
-  'repair.panel.willRepair':
-    'Réparation prévue : {percent} % de dégâts de coque',
+  'repair.panel.willRepair': 'Réparation prévue : {percent} de dégâts de coque',
   'repair.panel.noDamage': 'Aucun dégât de coque à réparer',
   'repair.panel.getFreeRepair': 'Obtenir la réparation gratuite',
   'repair.panel.requirementsHeading': 'Conditions de réparation gratuite',

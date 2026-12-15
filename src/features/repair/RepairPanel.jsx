@@ -13,6 +13,7 @@ import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
+import { withElements } from '@i18n/with-elements.jsx';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -511,9 +512,15 @@ export function RepairPanel({ onClose }) {
             <div>
               <div>
                 <p>
-                  {t('repair.panel.npcDiscount', {
-                    npc: bestDiscount.npcName,
-                    percent: toPercent(bestDiscount.discount),
+                  {withElements(t, 'repair.panel.npcDiscount', {
+                    npc: <strong>{bestDiscount.npcName}</strong>,
+                    percent: (
+                      <strong>
+                        {t('common.percent', {
+                          value: toPercent(bestDiscount.discount),
+                        })}
+                      </strong>
+                    ),
                   })}
                 </p>
                 <p>
@@ -562,8 +569,14 @@ export function RepairPanel({ onClose }) {
                         </p>
                         {actualRepairPercent > 0 ? (
                           <p className={styles.repairAmount}>
-                            {t('repair.panel.willRepair', {
-                              percent: actualRepairPercent,
+                            {withElements(t, 'repair.panel.willRepair', {
+                              percent: (
+                                <strong>
+                                  {t('common.percent', {
+                                    value: actualRepairPercent,
+                                  })}
+                                </strong>
+                              ),
                             })}
                           </p>
                         ) : (

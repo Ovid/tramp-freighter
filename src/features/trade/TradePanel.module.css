@@ -181,6 +181,14 @@
   font-weight: bold;
 }
 
+.cargo-capacity-display .cargo-capacity {
+  color: #ffffff;
+}
+
+.cargo-capacity-display .cargo-remaining {
+  color: #00ff88;
+}
+
 .cargo-capacity-display .capacity-remaining {
   color: rgba(255, 255, 255, 0.7);
   font-size: var(--font-size-medium);
