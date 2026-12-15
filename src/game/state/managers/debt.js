@@ -12,6 +12,17 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
 
+/**
+ * Events that change what previewFavorFailure reads: Cole's standing, heat
+ * and the debt. A new read there needs its event here, or an open encounter
+ * panel shows a stale Cole cost.
+ */
+export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.FINANCE_CHANGED,
+  EVENT_NAMES.DEBT_CHANGED,
+]);
+
 /** @extends {BaseManager<import('@game/state/capabilities.js').DebtCapabilities>} */
 export class DebtManager extends BaseManager {
   /** @returns {import('@game/state/game-state').Finance} */

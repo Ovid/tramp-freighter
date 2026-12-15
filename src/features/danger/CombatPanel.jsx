@@ -8,6 +8,7 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
@@ -72,6 +73,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
   const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
   useGameEvents(COMBAT_DISPLAY_EVENTS);
+  useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);

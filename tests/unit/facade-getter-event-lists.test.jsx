@@ -3,10 +3,11 @@ import { render, screen, act, cleanup } from '@testing-library/react';
 import { GameProvider, useGame } from '../../src/context/GameContext.jsx';
 import { useGameEvents } from '../../src/hooks/useGameEvent.js';
 import { createRealGame } from '../test-utils.js';
-import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { STATS_SNAPSHOT_EVENTS } from '@game/state/game-coordinator.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
@@ -67,6 +68,7 @@ describe('each facade getter event list re-renders on each of its events', () =>
     NPC_DISPLAY_EVENTS,
     MISSION_BOARD_EVENTS,
     ABANDON_PREVIEW_EVENTS,
+    COLE_FAVOR_PREVIEW_EVENTS,
     ACTIVE_EVENT_DISPLAY_EVENTS,
     PREVIEW_JUMP_EVENTS,
     REPAIR_DISPLAY_EVENTS,
@@ -88,6 +90,32 @@ describe('each facade getter event list re-renders on each of its events', () =>
 });
 
 describe('a getter result refreshes when one thing it reads changes', () => {
+  it("the Cole favor preview follows Cole's standing", () => {
+    const game = setup(COLE_FAVOR_PREVIEW_EVENTS, (g) =>
+      g.previewColeFavorFailure(true)
+    );
+    const before = shown();
+
+    act(() =>
+      game.setNpcRep(COLE_DEBT_CONFIG.COLE_NPC_ID, REPUTATION_BOUNDS.MIN)
+    );
+
+    expect(shown()).not.toEqual(before);
+  });
+
+  it('the Cole favor preview adds heat once there is debt', () => {
+    const game = setup(
+      COLE_FAVOR_PREVIEW_EVENTS,
+      (g) => g.previewColeFavorFailure(true),
+      (g) => g.updateDebt(0)
+    );
+    const before = shown();
+
+    act(() => game.updateDebt(1000));
+
+    expect(shown()).not.toEqual(before);
+  });
+
   it('achievement progress counts karma as it changes', () => {
     const game = setup(ACHIEVEMENT_PROGRESS_EVENTS, (g) =>
       g.getAchievementProgress().map((a) => a.current)

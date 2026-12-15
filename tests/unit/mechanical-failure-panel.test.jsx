@@ -38,7 +38,11 @@ vi.mock('../../src/hooks/useGameEvent.js', () => {
       return hookValues[eventName] ?? null;
     }),
   };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+  return {
+    ...hooks,
+    useInGameEvent: hooks.useGameEvent,
+    useGameEvents: vi.fn(),
+  };
 });
 
 // The panel asks the game whether each choice is allowed

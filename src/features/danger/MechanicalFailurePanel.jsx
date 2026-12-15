@@ -1,9 +1,10 @@
 import { useGame } from '@context/GameContext.jsx';
 import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
-import { useInGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -43,6 +44,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   const game = useGame();
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   // A hull breach empties the hold
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(

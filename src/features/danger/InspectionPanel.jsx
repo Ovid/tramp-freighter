@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { FACTION_CONFIG, INSPECTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
 import {
   bribeFailureCredits,
@@ -70,6 +71,7 @@ export function InspectionPanel({ inspection, onChoice }) {
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
   useGameEvents(INSPECTION_CHOICE_EVENTS);
+  useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
