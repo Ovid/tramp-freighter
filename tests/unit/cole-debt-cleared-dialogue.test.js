@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { MARCUS_COLE_DIALOGUE } from '../../src/game/data/dialogue-trees.js';
+import { translatorFor } from '../../src/i18n/index.js';
+/** A node's or choice's English, from its message key or its text */
+const shown = (item) =>
+  item.textKey ? translatorFor('en')(item.textKey) : item.text;
 
 /**
  * Tests for Marcus Cole debt-cleared dialogue branch.
@@ -143,14 +147,14 @@ describe('Marcus Cole Debt-Cleared Dialogue', () => {
     it('should exist with correct structure', () => {
       const node = MARCUS_COLE_DIALOGUE.debt_cleared;
       expect(node).toBeDefined();
-      expect(typeof node.text).toBe('string');
+      expect(typeof shown(node)).toBe('string');
       expect(Array.isArray(node.choices)).toBe(true);
       expect(node.choices.length).toBeGreaterThanOrEqual(2);
     });
 
     it('should mention an engineer or Barnards Star', () => {
       const node = MARCUS_COLE_DIALOGUE.debt_cleared;
-      const text = node.text;
+      const text = shown(node);
       expect(text.includes('engineer') || text.includes('Barnard')).toBe(true);
     });
 
@@ -179,20 +183,20 @@ describe('Marcus Cole Debt-Cleared Dialogue', () => {
     it('should exist with correct structure', () => {
       const node = MARCUS_COLE_DIALOGUE.tanaka_detail;
       expect(node).toBeDefined();
-      expect(typeof node.text).toBe('string');
+      expect(typeof shown(node)).toBe('string');
       expect(Array.isArray(node.choices)).toBe(true);
     });
 
     it('should mention Tanaka by name', () => {
-      expect(MARCUS_COLE_DIALOGUE.tanaka_detail.text).toContain('Tanaka');
+      expect(shown(MARCUS_COLE_DIALOGUE.tanaka_detail)).toContain('Tanaka');
     });
 
     it('should mention Barnards Star', () => {
-      expect(MARCUS_COLE_DIALOGUE.tanaka_detail.text).toContain('Barnard');
+      expect(shown(MARCUS_COLE_DIALOGUE.tanaka_detail)).toContain('Barnard');
     });
 
     it('should mention jump drive or jump tech', () => {
-      const text = MARCUS_COLE_DIALOGUE.tanaka_detail.text;
+      const text = shown(MARCUS_COLE_DIALOGUE.tanaka_detail);
       expect(text.includes('jump drive') || text.includes('jump')).toBe(true);
     });
 
@@ -215,12 +219,12 @@ describe('Marcus Cole Debt-Cleared Dialogue', () => {
     it('should exist with correct structure', () => {
       const node = MARCUS_COLE_DIALOGUE.tanaka_motive;
       expect(node).toBeDefined();
-      expect(typeof node.text).toBe('string');
+      expect(typeof shown(node)).toBe('string');
       expect(Array.isArray(node.choices)).toBe(true);
     });
 
     it('should reference debt or professional courtesy', () => {
-      const text = MARCUS_COLE_DIALOGUE.tanaka_motive.text;
+      const text = shown(MARCUS_COLE_DIALOGUE.tanaka_motive);
       expect(
         text.includes('debt') ||
           text.includes('courtesy') ||
@@ -240,12 +244,12 @@ describe('Marcus Cole Debt-Cleared Dialogue', () => {
     it('should exist with correct structure', () => {
       const node = MARCUS_COLE_DIALOGUE.future_business;
       expect(node).toBeDefined();
-      expect(typeof node.text).toBe('string');
+      expect(typeof shown(node)).toBe('string');
       expect(Array.isArray(node.choices)).toBe(true);
     });
 
     it('should reference reliability or demonstrated value', () => {
-      const text = MARCUS_COLE_DIALOGUE.future_business.text;
+      const text = shown(MARCUS_COLE_DIALOGUE.future_business);
       expect(
         text.includes('reliab') ||
           text.includes('value') ||
