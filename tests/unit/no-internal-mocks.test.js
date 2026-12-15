@@ -63,11 +63,14 @@ const withoutComments = (text) =>
     (c) => (c.startsWith('/') ? c.replace(/[^\n]/g, ' ') : c)
   );
 
-/** Every vi.mock / vi.doMock call: `target` is its path, `index` where it starts */
+/**
+ * Every vi.mock / vi.doMock call: `target` is its path, `index` where it
+ * starts. A literal that does not end the argument, as in 'a' + 'b', is no path
+ */
 export function mockCalls(text) {
   return [
     ...withoutComments(text).matchAll(
-      /\bvi\.(?:mock|doMock)\(\s*(?:(['"])([^'"\n]+)\1)?/g
+      /\bvi\.(?:mock|doMock)\(\s*(?:(['"])([^'"\n]+)\1(?=\s*[,)]))?/g
     ),
   ].map((m) => ({ target: m[2] ?? null, index: m.index }));
 }
@@ -127,8 +130,14 @@ describe('mockCalls', () => {
       'vi.mock(path, () => ({}));',
       'vi.mock(`../../src/${name}`);',
       "vi.mock(import('../../src/a.js'), () => ({}));",
+      "vi.mock('@hook' + 's/useGameEvent', () => ({}));",
     ].join('\n');
-    expect(mockCalls(text).map((c) => c.target)).toEqual([null, null, null]);
+    expect(mockCalls(text).map((c) => c.target)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('ignores mocks inside comments', () => {
