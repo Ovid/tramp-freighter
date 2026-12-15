@@ -4,14 +4,13 @@ import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
-import {
-  capitalizeFirst,
-  formatCredits,
-  toPercent,
-} from '@game/utils/string-utils';
+import { goodName, starName } from '@game/utils/display-names.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
+import { withElements } from '@i18n/with-elements.jsx';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -44,6 +43,7 @@ import styles from './InfoBrokerPanel.module.css';
  * @returns {JSX.Element} Information broker panel component
  */
 export function InfoBrokerPanel({ onClose }) {
+  const t = useT();
   const game = useGame();
   const starData = useStarData();
   useGameEvents(INFO_BROKER_DISPLAY_EVENTS);
@@ -94,7 +94,7 @@ export function InfoBrokerPanel({ onClose }) {
     }
     setRumor(rumorOutcome.rumor);
     // Persists until the next user action
-    setValidationMessage('Rumor purchased successfully');
+    setValidationMessage(t('infoBroker.panel.rumorPurchased'));
     setValidationClass(validationStyles.info);
   };
 
@@ -109,9 +109,12 @@ export function InfoBrokerPanel({ onClose }) {
     }
 
     // Show success message — persists until next user action
-    const systemName =
-      starData.find((s) => s.id === systemId)?.name || 'Unknown System';
-    setValidationMessage(`Intelligence purchased for ${systemName}`);
+    const systemName = starData.some((s) => s.id === systemId)
+      ? starName(systemId)
+      : t('infoBroker.panel.unknownSystem');
+    setValidationMessage(
+      t('infoBroker.panel.intelligencePurchased', { systemName })
+    );
     setValidationClass(validationStyles.info);
   };
 
@@ -150,7 +153,7 @@ export function InfoBrokerPanel({ onClose }) {
       <div key={option.systemId} className={styles.intelligenceItem}>
         <div className={styles.intelligenceInfo}>
           <div className={styles.intelligenceSystemName}>
-            {option.systemName}
+            {starName(option.systemId)}
           </div>
           <div className={styles.intelligenceVisitInfo}>
             {formatVisitInfo(option.lastVisit, option.source)}
@@ -160,7 +163,11 @@ export function InfoBrokerPanel({ onClose }) {
           <div className={styles.intelligenceCost}>
             {formatCredits(finalCost)}
             {bestDiscount.discount > 0 && baseCost !== finalCost && (
-              <span> (was {formatCredits(baseCost)})</span>
+              <span>
+                {t('infoBroker.panel.wasCost', {
+                  cost: formatCredits(baseCost),
+                })}
+              </span>
             )}
           </div>
           <button
@@ -168,7 +175,9 @@ export function InfoBrokerPanel({ onClose }) {
             onClick={() => handlePurchaseIntelligence(option.systemId)}
             disabled={!validation.valid}
           >
-            {isCurrentSystem ? 'Current' : 'Purchase'}
+            {isCurrentSystem
+              ? t('infoBroker.panel.current')
+              : t('infoBroker.panel.purchase')}
           </button>
         </div>
       </div>
@@ -184,8 +193,7 @@ export function InfoBrokerPanel({ onClose }) {
     if (knownSystems.length === 0) {
       return (
         <div className={styles.marketDataEmpty}>
-          No market data available. Purchase intelligence or visit systems to
-          gather price information.
+          {t('infoBroker.panel.noMarketData')}
         </div>
       );
     }
@@ -193,7 +201,9 @@ export function InfoBrokerPanel({ onClose }) {
     return knownSystems.map(({ system, knowledge }) => (
       <div key={system.id} className={styles.marketDataSystem}>
         <div className={styles.marketDataHeader}>
-          <div className={styles.marketDataSystemName}>{system.name}</div>
+          <div className={styles.marketDataSystemName}>
+            {starName(system.id)}
+          </div>
           <div className={styles.marketDataMeta}>
             <div className={styles.marketDataSource}>
               {formatSource(knowledge.source)}
@@ -215,7 +225,7 @@ export function InfoBrokerPanel({ onClose }) {
             <div key={commodity} className={styles.marketDataPriceItem}>
               <span className={styles.marketDataCommodity}>
                 <GoodIcon good={commodity} />
-                {capitalizeFirst(commodity)}
+                {goodName(commodity)}
               </span>
               <span className={styles.marketDataPrice}>
                 {knowledge.prices[commodity] != null
@@ -245,12 +255,14 @@ export function InfoBrokerPanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close info broker panel"
+        aria-label={t('infoBroker.panel.close')}
       >
         ×
       </button>
       <h2>
-        Information Broker - <span>{currentSystem.name}</span>
+        {withElements(t, 'infoBroker.panel.title', {
+          systemName: <span>{starName(currentSystem.id)}</span>,
+        })}
       </h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_info_broker')}
@@ -261,7 +273,7 @@ export function InfoBrokerPanel({ onClose }) {
       <div
         className={styles.infoBrokerTabs}
         role="tablist"
-        aria-label="Information broker sections"
+        aria-label={t('infoBroker.panel.sections')}
       >
         <button
           ref={purchaseTabRef}
@@ -274,7 +286,7 @@ export function InfoBrokerPanel({ onClose }) {
           onKeyDown={handleTabKeyDown}
           tabIndex={activeTab === 'purchase' ? 0 : -1}
         >
-          Purchase Intelligence
+          {t('infoBroker.panel.purchaseTab')}
         </button>
         <button
           ref={marketDataTabRef}
@@ -287,7 +299,7 @@ export function InfoBrokerPanel({ onClose }) {
           onKeyDown={handleTabKeyDown}
           tabIndex={activeTab === 'marketData' ? 0 : -1}
         >
-          Market Data
+          {t('infoBroker.panel.marketDataTab')}
         </button>
       </div>
 
@@ -301,9 +313,9 @@ export function InfoBrokerPanel({ onClose }) {
         >
           {/* Rumor Section */}
           <div>
-            <h3>Market Rumors</h3>
+            <h3>{t('infoBroker.panel.rumors')}</h3>
             <p className={styles.rumorDescription}>
-              Buy a rumor for hints about market conditions and opportunities.
+              {t('infoBroker.panel.rumorsDescription')}
             </p>
             <div>
               <button
@@ -312,7 +324,9 @@ export function InfoBrokerPanel({ onClose }) {
                 onClick={handleBuyRumor}
                 disabled={!rumorValidation.valid}
               >
-                Buy Rumor ({formatCredits(finalRumorCost)})
+                {t('infoBroker.panel.buyRumor', {
+                  cost: formatCredits(finalRumorCost),
+                })}
               </button>
             </div>
             {rumor && (
@@ -324,13 +338,13 @@ export function InfoBrokerPanel({ onClose }) {
 
           {/* Intelligence List */}
           <div>
-            <h3>System Intelligence</h3>
+            <h3>{t('infoBroker.panel.intelligence')}</h3>
             <p className={styles.intelligenceDescription}>
-              Purchase current market prices for connected systems.
+              {t('infoBroker.panel.intelligenceDescription')}
             </p>
             <div id="intelligence-list" className={styles.intelligenceList}>
               {sortedIntelligence.length === 0 ? (
-                <div>No systems available for intelligence purchase.</div>
+                <div>{t('infoBroker.panel.noIntelligence')}</div>
               ) : (
                 sortedIntelligence.map(renderIntelligenceItem)
               )}
@@ -340,16 +354,23 @@ export function InfoBrokerPanel({ onClose }) {
           {/* NPC Discount Section */}
           {bestDiscount.discount > 0 && (
             <div>
-              <h3>NPC Discount Applied</h3>
+              <h3>{t('infoBroker.panel.discountApplied')}</h3>
               <div>
                 <div>
                   <p>
-                    <strong>{bestDiscount.npcName}</strong> is providing a{' '}
-                    <strong>{toPercent(bestDiscount.discount)}%</strong>{' '}
-                    discount on intelligence services.
+                    {withElements(t, 'infoBroker.panel.discount', {
+                      npcName: <strong>{bestDiscount.npcName}</strong>,
+                      percent: (
+                        <strong>
+                          {t('common.percent', {
+                            value: toPercent(bestDiscount.discount),
+                          })}
+                        </strong>
+                      ),
+                    })}
                   </p>
                   <p>
-                    <em>All prices shown above include this discount.</em>
+                    <em>{t('infoBroker.panel.discountIncluded')}</em>
                   </p>
                 </div>
               </div>
@@ -377,7 +398,7 @@ export function InfoBrokerPanel({ onClose }) {
           className={styles.infoBrokerContent}
         >
           <div>
-            <h3>Known Market Prices</h3>
+            <h3>{t('infoBroker.panel.knownPrices')}</h3>
             <div id="market-data-list" className={styles.marketDataList}>
               {renderMarketData()}
             </div>
@@ -387,7 +408,7 @@ export function InfoBrokerPanel({ onClose }) {
 
       <div className={styles.infoBrokerActions}>
         <button className={buttonStyles.stationBtn} onClick={onClose}>
-          Back to Station
+          {t('infoBroker.panel.back')}
         </button>
       </div>
     </div>

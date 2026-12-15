@@ -3,23 +3,25 @@ import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
 import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents } from '@hooks/useGameEvent.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 
 import styles from './AchievementsList.module.css';
 
-/** @type {Record<string, string>} */
-const CATEGORY_DISPLAY_NAMES = {
-  exploration: 'Exploration',
-  trading: 'Trading',
-  social: 'Social',
-  survival: 'Survival',
-  danger: 'Danger',
-  moral: 'Moral',
+/** @type {Record<string, import('@i18n/index.js').MessageKey>} */
+const CATEGORY_KEYS = {
+  exploration: 'achievements.category.exploration',
+  trading: 'achievements.category.trading',
+  social: 'achievements.category.social',
+  survival: 'achievements.category.survival',
+  danger: 'achievements.category.danger',
+  moral: 'achievements.category.moral',
 };
 
 export function AchievementsList() {
+  const t = useT();
   const game = useGame();
   useGameEvents(ACHIEVEMENT_PROGRESS_EVENTS);
 
@@ -32,6 +34,7 @@ export function AchievementsList() {
           .filter((a) => a.category === category)
           .sort((a, b) => a.tier - b.tier);
         // Tier 0 means nothing unlocked yet; the CSS greys the badge out
+        const categoryKey = CATEGORY_KEYS[category];
         const topTier = Math.max(
           0,
           ...categoryAchievements.filter((a) => a.unlocked).map((a) => a.tier)
@@ -44,7 +47,7 @@ export function AchievementsList() {
                 src={getPortraitUrl('badge', category)}
                 className={`${styles.badge} ${styles[`badge-tier-${topTier}`]}`}
               />
-              {CATEGORY_DISPLAY_NAMES[category]}
+              {categoryKey && t(categoryKey)}
             </h3>
             {categoryAchievements.map((achievement) => {
               const percent = Math.min(
@@ -61,8 +64,10 @@ export function AchievementsList() {
                       {achievement.name}
                     </span>
                     <span className={styles.achievementProgressText}>
-                      {achievement.current.toLocaleString()}/
-                      {achievement.target.toLocaleString()}
+                      {t('achievements.list.progress', {
+                        current: achievement.current,
+                        target: achievement.target,
+                      })}
                     </span>
                   </div>
                   <div className={styles.achievementDescription}>

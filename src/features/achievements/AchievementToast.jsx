@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -23,6 +24,7 @@ import styles from './AchievementToast.module.css';
  */
 export function AchievementToast() {
   const game = useGame();
+  const t = useT();
   const [toast, setToast] = useState(
     /** @type {{name: string, category: string, tier: number}|null} */ (null)
   );
@@ -96,7 +98,7 @@ export function AchievementToast() {
       />
       <div>
         <div className={styles.achievementToastTitle}>
-          Achievement Unlocked!
+          {t('achievements.toast.unlocked')}
         </div>
         <div className={styles.achievementToastName}>{toast.name}</div>
       </div>

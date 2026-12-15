@@ -15,6 +15,13 @@ const FR = {
   'title.confirmNewGame.title': 'Nouvelle partie',
   'title.confirmNewGame.message':
     'Une nouvelle partie écrasera votre sauvegarde existante. Continuer ?',
+  'title.shipNaming.title': 'Baptisez votre vaisseau',
+  'title.shipNaming.description':
+    'Quel nom allez-vous donner à votre vaisseau ?',
+  'title.shipNaming.placeholder': 'Nom du vaisseau…',
+  'title.shipNaming.inputLabel': 'Nom du vaisseau',
+  'title.shipNaming.suggestions': 'Suggestions :',
+  'title.shipNaming.confirm': 'Valider',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
   'nav.distance': '{distance, number, ::.0}',

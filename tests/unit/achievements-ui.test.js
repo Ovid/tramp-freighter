@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getKarmaLabel,
   getFactionLabel,
-} from '../../src/features/achievements/StatsSection';
+} from '../../src/features/achievements/standing-labels.js';
 
 describe('getKarmaLabel', () => {
   it('returns Saint for karma >= 75', () => {

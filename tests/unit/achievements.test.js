@@ -18,7 +18,7 @@ import { addStateDefaults } from '../../src/game/state/state-validators.js';
 import {
   getKarmaLabel,
   getFactionLabel,
-} from '../../src/features/achievements/StatsSection';
+} from '../../src/features/achievements/standing-labels.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Achievement Constants', () => {

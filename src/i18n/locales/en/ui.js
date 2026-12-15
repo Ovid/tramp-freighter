@@ -15,6 +15,12 @@ export default {
   'title.confirmNewGame.title': 'Start New Game',
   'title.confirmNewGame.message':
     'Starting a new game will overwrite your existing save. Continue?',
+  'title.shipNaming.title': 'Name Your Ship',
+  'title.shipNaming.description': 'What will you call your vessel?',
+  'title.shipNaming.placeholder': 'Enter ship name...',
+  'title.shipNaming.inputLabel': 'Ship name',
+  'title.shipNaming.suggestions': 'Suggestions:',
+  'title.shipNaming.confirm': 'Confirm',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
   'nav.distance': '{distance, number, ::.0}',

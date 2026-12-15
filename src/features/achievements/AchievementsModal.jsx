@@ -1,3 +1,5 @@
+import { useT } from '@hooks/useLocale.js';
+
 import { Modal } from '@components/Modal';
 
 import { AchievementsList } from './AchievementsList';
@@ -9,8 +11,13 @@ import { StatsSection } from './StatsSection';
  * @param {() => void} props.onClose
  */
 export function AchievementsModal({ isOpen, onClose }) {
+  const t = useT();
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Achievements & Stats">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t('achievements.modal.title')}
+    >
       <div id="achievements-modal">
         <StatsSection />
         <hr
