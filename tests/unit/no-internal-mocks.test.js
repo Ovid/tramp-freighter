@@ -356,12 +356,7 @@ const LEGACY = {
     'src/features/navigation/MobileCameraToolbar.jsx',
     'src/hooks/useClickOutside.js',
   ],
-  'tests/unit/cargo-manifest-panel.test.jsx': [
-    'src/hooks/useDangerZone.js',
-    'src/hooks/useGameEvent.js',
-    'src/hooks/useShipActions.js',
-    'src/hooks/useStarData.js',
-  ],
+  'tests/unit/cargo-manifest-panel.test.jsx': ['src/hooks/useStarData.js'],
   'tests/unit/dev-logger.test.js': ['src/game/utils/dev-mode.js'],
   'tests/unit/encounter-orchestration-display-failure.test.jsx': [
     'src/hooks/encounter-outcome-display.js',
@@ -467,7 +462,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 130;
+const LEGACY_TARGET_COUNT = 127;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
