@@ -126,9 +126,12 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       fireEvent.click(screen.getByRole('button', { name: /collect payment/i }));
       expect(completeMission).toHaveBeenCalledWith('m1');
 
-      getCompletableMissions.mockReturnValue([m2]);
+      // A job the queue never held, so only the re-read can put it on screen
+      getCompletableMissions.mockReturnValue([
+        { id: 'm3', title: 'Haul Medicine', grossCredits: 0 },
+      ]);
       emitMissionsChanged();
-      expect(screen.getByText('Carry Grain')).toBeInTheDocument();
+      expect(screen.getByText('Haul Medicine')).toBeInTheDocument();
     });
 
     // State can change between listing and clicking; the player must see why
