@@ -38,7 +38,7 @@ export default {
   'game.ship.repair.donationShort':
     'Total donné insuffisant ({donated, number}) — il faut au moins {required, number}',
   'game.ship.repair.requiresTrusted':
-    'Relation de confiance requise (actuellement : {tier, select, Hostile {Hostile} Cold {Froid} Neutral {Neutre} Warm {Cordial} Friendly {Amical} Trusted {De confiance} Family {Famille} other {{tier}}})',
+    'Relation de confiance requise (actuellement : {tier})',
   'game.ship.repair.freeUsed':
     'Réparation gratuite déjà utilisée pour cette visite',
   'game.ship.repair.invalidHullPercent':
@@ -65,6 +65,9 @@ export default {
   'game.ship.cargo.noRegularSpace': 'Pas assez de place dans la soute normale',
   'game.ship.cargo.abandonMission': 'Abandonnez plutôt la mission',
   'game.ship.cargo.notEnoughGood': 'Quantité insuffisante : {good}.',
+  'game.nav.alreadyJumping': 'Saut déjà en cours',
+  'game.unexpectedError':
+    'Une erreur est survenue. Si le jeu se comporte bizarrement, rechargez la page.',
   'game.nav.encounterBeforeJump': 'Terminez la rencontre avant de sauter',
   'game.nav.encounterBeforeDock': 'Terminez la rencontre avant d’accoster',
   'game.nav.noConnection':

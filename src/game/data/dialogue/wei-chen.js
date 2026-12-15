@@ -69,13 +69,17 @@ export const WEI_CHEN_DIALOGUE = {
 
       // Add karma-based first impression for new encounters
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
-        const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
+        const karmaModifier = getKarmaFirstImpression(
+          context.karma,
+          'neutral',
+          'tu'
+        );
         baseText += karmaModifier;
       }
 
       // Add faction attitude modifier if player has strong civilian reputation
       if (context && hasFactionRep('civilians', 50, context)) {
-        baseText += getFactionAttitudeModifier('civilians', context);
+        baseText += getFactionAttitudeModifier('civilians', context, 'tu');
       }
 
       return baseText;

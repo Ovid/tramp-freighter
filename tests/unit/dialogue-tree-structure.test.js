@@ -1354,9 +1354,16 @@ describe('Dialogue dead ends', () => {
     const tooLong = [];
     for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
       for (const [nodeId, node] of Object.entries(tree)) {
-        if (typeof node.text !== 'string') continue;
-        if (node.text.length > MAX_REPLY_CHARS) {
-          tooLong.push(`${npcId} ${nodeId}: ${node.text.length}`);
+        // Static replies: a message key, or text not yet in the catalog
+        const replies = node.textKey
+          ? ['en', 'fr'].map((lang) => translatorFor(lang)(node.textKey))
+          : typeof node.text === 'string'
+            ? [node.text]
+            : [];
+        for (const reply of replies) {
+          if (reply.length > MAX_REPLY_CHARS) {
+            tooLong.push(`${npcId} ${nodeId}: ${reply.length}`);
+          }
         }
       }
     }

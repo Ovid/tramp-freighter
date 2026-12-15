@@ -269,7 +269,7 @@ const FR = {
     'Pourquoi avoir pris votre retraite ?',
   'dialogue.vasquez_epsilon.backstory.career': 'Quelle carrière !',
   'dialogue.vasquez_epsilon.pavonis_hints':
-    'Pavonis… voilà un nom que je n’avais pas prononcé depuis des années. C’est là-bas, au-delà des routes connues. On dit que c’est riche en minerais rares, mais le voyage… il te faudrait une Extension de portée rien que pour tenter le coup. La plupart des marchands pensent que c’est un mythe, mais j’ai vu les vieilles cartes. Un jour, quelqu’un avec le bon équipement et assez de courage fera ce voyage.',
+    'Pavonis… voilà un nom que je n’avais pas prononcé depuis des années. C’est là-bas, au-delà des routes connues. On dit que c’est riche en minerais rares, mais le voyage… il te faudrait une Extension de portée rien que pour essayer. La plupart des marchands y voient un mythe, mais j’ai vu les vieilles cartes. Un jour, quelqu’un avec le bon équipement et assez de courage fera ce voyage.',
   'dialogue.vasquez_epsilon.pavonis_hints.whereExtender':
     'Où trouver une Extension de portée ?',
   'dialogue.vasquez_epsilon.pavonis_hints.dangerous':

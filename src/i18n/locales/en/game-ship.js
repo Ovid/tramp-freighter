@@ -33,7 +33,7 @@ export default {
   'game.ship.repair.donationShort':
     'Total donated ({donated}) is insufficient — need at least {required}',
   'game.ship.repair.requiresTrusted':
-    'Requires Trusted relationship (currently {tier, select, Hostile {Hostile} Cold {Cold} Neutral {Neutral} Warm {Warm} Friendly {Friendly} Trusted {Trusted} Family {Family} other {{tier}}})',
+    'Requires Trusted relationship (currently {tier})',
   'game.ship.repair.freeUsed': 'Free repair already used once per visit',
   'game.ship.repair.invalidHullPercent': 'Invalid hull damage percentage',
   'game.ship.repair.noHullDamage': 'No hull damage to repair',
@@ -56,6 +56,9 @@ export default {
   'game.ship.cargo.noRegularSpace': 'Not enough regular cargo space',
   'game.ship.cargo.abandonMission': 'Abandon the mission instead',
   'game.ship.cargo.notEnoughGood': 'Not enough {good}.',
+  'game.nav.alreadyJumping': 'Already jumping',
+  'game.unexpectedError':
+    'Something went wrong. If the game misbehaves, reload the page.',
   'game.nav.encounterBeforeJump': 'Finish the encounter before jumping',
   'game.nav.encounterBeforeDock': 'Finish the encounter before docking',
   'game.nav.noConnection':

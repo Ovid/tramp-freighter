@@ -19,6 +19,7 @@ import {
 import { isFaction } from '@game/utils/danger-utils.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
+import { keyOf, translatorFor } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 
 /**
@@ -425,6 +426,51 @@ function findStackProblem(value, at) {
     return `${at}.missionId is not a string`;
   }
   return null;
+}
+
+/**
+ * Why a save can't be migrated, or null. The reason goes to the log; the
+ * player sees a translated message.
+ *
+ * @param {RawSave|null|undefined} rawState
+ * @returns {string|null}
+ */
+export function findUnreadableSave(rawState) {
+  if (!rawState) return 'No state data provided';
+  // No version at all means the data isn't a save, not an old one
+  if (!rawState.meta?.version) {
+    return 'Save data is corrupted and could not be read';
+  }
+  if (!isVersionCompatible(rawState.meta.version)) {
+    return `Incompatible save version: ${rawState.meta.version}`;
+  }
+  return null;
+}
+
+/**
+ * Checks a migrated save is playable. A rejection's reason names the check,
+ * so a report of a rejected save can say why.
+ *
+ * @param {RawSave} state - Migrated state
+ * @param {readonly {id: number}[]} starData
+ * @returns {{valid: true, state: ValidatedSave} | {valid: false, reason: string}}
+ */
+export function checkSave(state, starData) {
+  const structureFailure = 'Save data failed structure validation';
+  if (!validateStateStructure(state)) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: ${findStructureProblem(state)}`,
+    };
+  }
+  const systemId = state.player.currentSystem;
+  if (!starData.some((s) => s.id === systemId)) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: current system ${systemId} is not in the star map`,
+    };
+  }
+  return { valid: true, state };
 }
 
 /**
@@ -1388,7 +1434,8 @@ function originAsId(stack) {
   if (name === 'Salvaged') {
     stack.salvaged = true;
   } else if (stack.buySystem === undefined) {
-    const star = STAR_DATA.find((s) => s.name === name);
+    const english = translatorFor('en');
+    const star = STAR_DATA.find((s) => english(keyOf('star', s.id)) === name);
     if (star) stack.buySystem = star.id;
   }
 }

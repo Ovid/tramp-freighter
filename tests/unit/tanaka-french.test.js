@@ -45,4 +45,23 @@ describe('Tanaka dialogue in French', () => {
       })
     ).toBe(' Notre cause n’a pas de meilleur soutien que vous.');
   });
+
+  it('asides follow the speaker: tu for an NPC who says tu', () => {
+    setLocale('fr');
+    expect(getKarmaFirstImpression(100, 'lawful', 'tu')).toBe(
+      ' Tu as l’air honnête.'
+    );
+    expect(
+      getFactionAttitudeModifier(
+        'traders',
+        { karma: 0, factionReps: { traders: 100 } },
+        'tu'
+      )
+    ).toBe(' Notre cause n’a pas de meilleur soutien que toi.');
+    // English has one form
+    setLocale('en');
+    expect(getKarmaFirstImpression(100, 'lawful', 'tu')).toBe(
+      getKarmaFirstImpression(100, 'lawful')
+    );
+  });
 });

@@ -158,48 +158,54 @@ export function hasMixedReputation(highFaction, lowFaction, context) {
  *
  * @param {number} karma - Player's current karma
  * @param {string} npcPersonality - NPC personality type ('lawful', 'neutral', 'chaotic')
+ * @param {'tu'|'vous'} [register] - How the NPC addresses the captain, in
+ *   languages that distinguish it, so the aside matches their greeting
  * @returns {string} Text modifier to append to greeting
  */
-export function getKarmaFirstImpression(karma, npcPersonality = 'neutral') {
+export function getKarmaFirstImpression(
+  karma,
+  npcPersonality = 'neutral',
+  register = 'vous'
+) {
   if (karma >= KARMA_CONFIG.THRESHOLDS.VERY_GOOD) {
     // Very good karma
     switch (npcPersonality) {
       case 'lawful':
-        return t('dialogue.faction.karma.veryGood.lawful');
+        return t('dialogue.faction.karma.veryGood.lawful', { register });
       case 'chaotic':
-        return t('dialogue.faction.karma.veryGood.chaotic');
+        return t('dialogue.faction.karma.veryGood.chaotic', { register });
       default:
-        return t('dialogue.faction.karma.veryGood.neutral');
+        return t('dialogue.faction.karma.veryGood.neutral', { register });
     }
   } else if (karma >= KARMA_CONFIG.THRESHOLDS.GOOD) {
     // Good karma
     switch (npcPersonality) {
       case 'lawful':
-        return t('dialogue.faction.karma.good.lawful');
+        return t('dialogue.faction.karma.good.lawful', { register });
       case 'chaotic':
-        return t('dialogue.faction.karma.good.chaotic');
+        return t('dialogue.faction.karma.good.chaotic', { register });
       default:
-        return t('dialogue.faction.karma.good.neutral');
+        return t('dialogue.faction.karma.good.neutral', { register });
     }
   } else if (karma <= KARMA_CONFIG.THRESHOLDS.VERY_BAD) {
     // Very bad karma
     switch (npcPersonality) {
       case 'lawful':
-        return t('dialogue.faction.karma.veryBad.lawful');
+        return t('dialogue.faction.karma.veryBad.lawful', { register });
       case 'chaotic':
-        return t('dialogue.faction.karma.veryBad.chaotic');
+        return t('dialogue.faction.karma.veryBad.chaotic', { register });
       default:
-        return t('dialogue.faction.karma.veryBad.neutral');
+        return t('dialogue.faction.karma.veryBad.neutral', { register });
     }
   } else if (karma <= KARMA_CONFIG.THRESHOLDS.BAD) {
     // Bad karma
     switch (npcPersonality) {
       case 'lawful':
-        return t('dialogue.faction.karma.bad.lawful');
+        return t('dialogue.faction.karma.bad.lawful', { register });
       case 'chaotic':
-        return t('dialogue.faction.karma.bad.chaotic');
+        return t('dialogue.faction.karma.bad.chaotic', { register });
       default:
-        return t('dialogue.faction.karma.bad.neutral');
+        return t('dialogue.faction.karma.bad.neutral', { register });
     }
   }
 
@@ -215,19 +221,24 @@ export function getKarmaFirstImpression(karma, npcPersonality = 'neutral') {
  *
  * @param {string} npcFaction - The faction this NPC belongs to or sympathizes with
  * @param {KarmaContext} context - Context object with karma and factionReps
+ * @param {'tu'|'vous'} [register] - As for getKarmaFirstImpression
  * @returns {string} Text modifier to append to dialogue
  */
-export function getFactionAttitudeModifier(npcFaction, context) {
+export function getFactionAttitudeModifier(
+  npcFaction,
+  context,
+  register = 'vous'
+) {
   const factionRep = context.factionReps[npcFaction] || 0;
 
   if (factionRep >= FACTION_CONFIG.REPUTATION_THRESHOLDS.VERY_HIGH) {
-    return t('dialogue.faction.attitude.veryHigh');
+    return t('dialogue.faction.attitude.veryHigh', { register });
   } else if (factionRep >= FACTION_CONFIG.REPUTATION_THRESHOLDS.HIGH) {
-    return t('dialogue.faction.attitude.high');
+    return t('dialogue.faction.attitude.high', { register });
   } else if (factionRep <= FACTION_CONFIG.REPUTATION_THRESHOLDS.EXTREME_LOW) {
-    return t('dialogue.faction.attitude.extremeLow');
+    return t('dialogue.faction.attitude.extremeLow', { register });
   } else if (factionRep <= FACTION_CONFIG.REPUTATION_THRESHOLDS.VERY_LOW) {
-    return t('dialogue.faction.attitude.veryLow');
+    return t('dialogue.faction.attitude.veryLow', { register });
   }
 
   return '';

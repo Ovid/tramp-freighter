@@ -124,7 +124,7 @@ export default {
   'dialogue.tanaka_barnards.mission_4_offer.notHeadingThere':
     '« Je ne vais pas dans cette direction pour l’instant. »',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory':
-    '« Yumi est — était — biologiste. Brillante. Elle a rejoint la mission coloniale du Meridian il y a dix ans. Aller simple pour Delta du Paon. » Tanaka maîtrise soigneusement sa voix. « Elle est partie sans dire au revoir. Juste un mot. » Un silence. « Ce message contient tout ce que je ne lui ai jamais dit. Si Vasquez peut le faire parvenir à la colonie d’une façon ou d’une autre… » Elle laisse sa phrase en suspens. « C’est important pour moi. Plus que le propulseur. Plus que tout le reste. »',
+    '« Yumi est — était — biologiste. Brillante. Partie avec la colonie du Meridian il y a dix ans. Aller simple pour Delta du Paon. » Tanaka maîtrise sa voix. « Partie sans dire au revoir. Juste un mot. » Un silence. « Ce message, c’est tout ce que je ne lui ai jamais dit. Si Vasquez peut le lui faire parvenir… » Elle s’interrompt. « Ça compte pour moi. Plus que le propulseur. Plus que tout. »',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.getItThere':
     '« Il arrivera à destination. »',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.thinkAboutIt':
@@ -256,28 +256,36 @@ export default {
     '« Sérieusement ? Qu’est-ce que tu fais encore là ? Tu vis dans les menus, c’est ça ? C’est ton truc ? »',
   'dialogue.yumi_delta_pavonis.greeting.line.later':
     '« Encore toi. Je commence à croire que t’as nulle part ailleurs où aller. …Enfin, littéralement, t’as nulle part où aller. Le jeu est terminé. »',
-  'dialogue.faction.karma.veryGood.lawful': ' Vous avez l’air honnête.',
+  'dialogue.faction.karma.veryGood.lawful':
+    '{register, select, tu { Tu as l’air honnête.} other { Vous avez l’air honnête.}}',
   'dialogue.faction.karma.veryGood.chaotic':
-    ' Vous avez l’air… un peu trop propre pour le coin.',
-  'dialogue.faction.karma.veryGood.neutral': ' Vous inspirez confiance.',
+    '{register, select, tu { Tu as l’air… un peu trop propre pour le coin.} other { Vous avez l’air… un peu trop propre pour le coin.}}',
+  'dialogue.faction.karma.veryGood.neutral':
+    '{register, select, tu { Tu inspires confiance.} other { Vous inspirez confiance.}}',
   'dialogue.faction.karma.good.lawful':
-    ' Vous m’avez l’air d’une personne correcte.',
+    '{register, select, tu { Tu m’as l’air d’une personne correcte.} other { Vous m’avez l’air d’une personne correcte.}}',
   'dialogue.faction.karma.good.chaotic':
-    ' Vous avez l’air de suivre les règles.',
-  'dialogue.faction.karma.good.neutral': ' Vous semblez fiable.',
-  'dialogue.faction.karma.veryBad.lawful': ' Je lis les ennuis dans vos yeux.',
+    '{register, select, tu { Tu as l’air de suivre les règles.} other { Vous avez l’air de suivre les règles.}}',
+  'dialogue.faction.karma.good.neutral':
+    '{register, select, tu { Tu sembles fiable.} other { Vous semblez fiable.}}',
+  'dialogue.faction.karma.veryBad.lawful':
+    '{register, select, tu { Je lis les ennuis dans tes yeux.} other { Je lis les ennuis dans vos yeux.}}',
   'dialogue.faction.karma.veryBad.chaotic':
-    ' Enfin quelqu’un qui sait comment marche vraiment le secteur.',
-  'dialogue.faction.karma.veryBad.neutral': ' Vous avez un air dangereux.',
+    '{register, select, other { Enfin quelqu’un qui sait comment marche vraiment le secteur.}}',
+  'dialogue.faction.karma.veryBad.neutral':
+    '{register, select, tu { Tu as un air dangereux.} other { Vous avez un air dangereux.}}',
   'dialogue.faction.karma.bad.lawful':
-    ' Vous avez l’air de quelqu’un dont je devrais me méfier.',
+    '{register, select, tu { Tu as l’air de quelqu’un dont je devrais me méfier.} other { Vous avez l’air de quelqu’un dont je devrais me méfier.}}',
   'dialogue.faction.karma.bad.chaotic':
-    ' Vous avez l’air de savoir contourner les règles.',
-  'dialogue.faction.karma.bad.neutral': ' Vous semblez en avoir vu de dures.',
+    '{register, select, tu { Tu as l’air de savoir contourner les règles.} other { Vous avez l’air de savoir contourner les règles.}}',
+  'dialogue.faction.karma.bad.neutral':
+    '{register, select, tu { Tu sembles en avoir vu de dures.} other { Vous semblez en avoir vu de dures.}}',
   'dialogue.faction.attitude.veryHigh':
-    ' Notre cause n’a pas de meilleur soutien que vous.',
-  'dialogue.faction.attitude.high': ' Nous apprécions votre soutien.',
+    '{register, select, tu { Notre cause n’a pas de meilleur soutien que toi.} other { Notre cause n’a pas de meilleur soutien que vous.}}',
+  'dialogue.faction.attitude.high':
+    '{register, select, tu { Nous apprécions ton soutien.} other { Nous apprécions votre soutien.}}',
   'dialogue.faction.attitude.extremeLow':
-    ' Votre réputation vous précède, et elle n’est pas bonne.',
-  'dialogue.faction.attitude.veryLow': ' Vos activités nous… préoccupent.',
+    '{register, select, tu { Ta réputation te précède, et elle n’est pas bonne.} other { Votre réputation vous précède, et elle n’est pas bonne.}}',
+  'dialogue.faction.attitude.veryLow':
+    '{register, select, tu { Tes activités nous… préoccupent.} other { Vos activités nous… préoccupent.}}',
 };

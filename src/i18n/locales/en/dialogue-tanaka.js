@@ -253,29 +253,35 @@ export default {
   'dialogue.yumi_delta_pavonis.greeting.line.later':
     "\"You again. I'm starting to think you don't have anywhere else to be. ...I mean, you literally don't. The game is over.\"",
   'dialogue.faction.karma.veryGood.lawful':
-    ' You have an honest look about you.',
+    '{register, select, other { You have an honest look about you.}}',
   'dialogue.faction.karma.veryGood.chaotic':
-    ' You seem... too clean for these parts.',
+    '{register, select, other { You seem... too clean for these parts.}}',
   'dialogue.faction.karma.veryGood.neutral':
-    ' You have a trustworthy air about you.',
-  'dialogue.faction.karma.good.lawful': ' You seem like a decent sort.',
-  'dialogue.faction.karma.good.chaotic': ' You look like you follow the rules.',
-  'dialogue.faction.karma.good.neutral': ' You seem reliable.',
-  'dialogue.faction.karma.veryBad.lawful': ' I can see trouble in your eyes.',
+    '{register, select, other { You have a trustworthy air about you.}}',
+  'dialogue.faction.karma.good.lawful':
+    '{register, select, other { You seem like a decent sort.}}',
+  'dialogue.faction.karma.good.chaotic':
+    '{register, select, other { You look like you follow the rules.}}',
+  'dialogue.faction.karma.good.neutral':
+    '{register, select, other { You seem reliable.}}',
+  'dialogue.faction.karma.veryBad.lawful':
+    '{register, select, other { I can see trouble in your eyes.}}',
   'dialogue.faction.karma.veryBad.chaotic':
-    " Now here's someone who knows how the sector really works.",
+    "{register, select, other { Now here's someone who knows how the sector really works.}}",
   'dialogue.faction.karma.veryBad.neutral':
-    ' You have a dangerous look about you.',
+    '{register, select, other { You have a dangerous look about you.}}',
   'dialogue.faction.karma.bad.lawful':
-    ' You look like someone I should be careful around.',
+    '{register, select, other { You look like someone I should be careful around.}}',
   'dialogue.faction.karma.bad.chaotic':
-    ' You look like you know how to bend the rules.',
+    '{register, select, other { You look like you know how to bend the rules.}}',
   'dialogue.faction.karma.bad.neutral':
-    " You seem like you've seen some rough times.",
-  'dialogue.faction.attitude.veryHigh': " You're a true friend to our cause.",
-  'dialogue.faction.attitude.high': ' We appreciate your support.',
+    "{register, select, other { You seem like you've seen some rough times.}}",
+  'dialogue.faction.attitude.veryHigh':
+    "{register, select, other { You're a true friend to our cause.}}",
+  'dialogue.faction.attitude.high':
+    '{register, select, other { We appreciate your support.}}',
   'dialogue.faction.attitude.extremeLow':
-    " Your reputation precedes you, and it's not good.",
+    "{register, select, other { Your reputation precedes you, and it's not good.}}",
   'dialogue.faction.attitude.veryLow':
-    ' We have... concerns about your activities.',
+    '{register, select, other { We have... concerns about your activities.}}',
 };
