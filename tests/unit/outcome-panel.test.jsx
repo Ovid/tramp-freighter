@@ -294,7 +294,7 @@ describe('OutcomePanel', () => {
     renderWithContext({
       outcome: { ...defaultOutcome, resourceChanges: { cargo: -100 } },
     });
-    expect(screen.getByText("The hold's cargo lost")).toBeInTheDocument();
+    expect(screen.getByText('Hold emptied')).toBeInTheDocument();
   });
 
   it('shows a fuel gain in units', () => {
