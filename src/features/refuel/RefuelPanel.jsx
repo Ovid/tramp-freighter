@@ -5,6 +5,7 @@ import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -28,6 +29,7 @@ import styles from './RefuelPanel.module.css';
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function RefuelPanel({ onClose }) {
+  const t = useT();
   // Subscribe to game state changes
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
@@ -92,7 +94,7 @@ export function RefuelPanel({ onClose }) {
   let validationClass = validationStyles.validationMessage;
 
   if (amount <= 0) {
-    validationMessage = 'Enter an amount to refuel';
+    validationMessage = t('refuel.panel.enterAmount');
     validationClass = `${validationStyles.validationMessage} ${validationStyles.info}`;
   } else if (!finalValidation.valid) {
     validationMessage = finalValidation.reason;
@@ -104,11 +106,11 @@ export function RefuelPanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close refuel panel"
+        aria-label={t('refuel.panel.close')}
       >
         ×
       </button>
-      <h2>Refuel</h2>
+      <h2>{t('refuel.panel.title')}</h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_refuel')}
         className={portraitStyles.sceneBanner}
@@ -116,23 +118,32 @@ export function RefuelPanel({ onClose }) {
 
       <div className={styles.refuelContent}>
         <div className={`${styles.refuelSection} ${styles.refuelStatus}`}>
-          <h3>Current Status</h3>
+          <h3>{t('refuel.panel.currentStatus')}</h3>
           <div className={styles.infoRow}>
-            <span className={styles.label}>Current Fuel:</span>
+            <span className={styles.label}>
+              {t('refuel.panel.currentFuel')}
+            </span>
             <span className={styles.value}>
-              {fuel} / {fuelCapacity}
+              {t('refuel.panel.fuelOfCapacity', {
+                fuel,
+                capacity: fuelCapacity,
+              })}
             </span>
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.label}>Price per fuel:</span>
+            <span className={styles.label}>
+              {t('refuel.panel.pricePerFuel')}
+            </span>
             <span className={styles.value}>{formatCredits(fuelPrice)}</span>
           </div>
         </div>
 
         <div className={`${styles.refuelSection} ${styles.refuelControls}`}>
-          <h3>Refuel Amount</h3>
+          <h3>{t('refuel.panel.amountHeading')}</h3>
           <div className={styles.refuelInputGroup}>
-            <label htmlFor="refuel-amount">Amount:</label>
+            <label htmlFor="refuel-amount">
+              {t('refuel.panel.amountLabel')}
+            </label>
             <input
               id="refuel-amount"
               type="range"
@@ -141,7 +152,9 @@ export function RefuelPanel({ onClose }) {
               value={amount}
               onChange={handleAmountChange}
             />
-            <span className={styles.value}>{amount} fuel</span>
+            <span className={styles.value}>
+              {t('refuel.panel.amountFuel', { amount })}
+            </span>
           </div>
 
           <div className={styles.refuelButtons}>
@@ -150,13 +163,15 @@ export function RefuelPanel({ onClose }) {
               className={styles.refuelPresetBtn}
               onClick={handleMaxClick}
             >
-              Max ({maxRefuel} fuel)
+              {t('refuel.panel.max', { max: maxRefuel })}
             </button>
           </div>
 
           <div className={styles.refuelCostDisplay}>
             <div className={styles.costRow}>
-              <span className={styles.costLabel}>Total Cost:</span>
+              <span className={styles.costLabel}>
+                {t('refuel.panel.totalCost')}
+              </span>
               <span className={styles.costValue}>
                 {formatCredits(finalTotalCost)}
               </span>
@@ -164,8 +179,10 @@ export function RefuelPanel({ onClose }) {
             {bestDiscount.discount > 0 && (
               <div>
                 <span>
-                  Discount ({toPercent(bestDiscount.discount)}% from{' '}
-                  {bestDiscount.npcName}):
+                  {t('refuel.panel.discount', {
+                    percent: toPercent(bestDiscount.discount),
+                    npc: bestDiscount.npcName,
+                  })}
                 </span>
                 <span>-{formatCredits(totalCost - finalTotalCost)}</span>
               </div>
@@ -185,13 +202,13 @@ export function RefuelPanel({ onClose }) {
             onClick={handleConfirm}
             disabled={!finalValidation.valid || amount <= 0}
           >
-            Confirm Refuel
+            {t('refuel.panel.confirm')}
           </button>
           <button
             className={`${buttonStyles.stationBtn} ${buttonStyles.secondary}`}
             onClick={onClose}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       </div>

@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { COMMODITY_TYPES, MISSION_CARGO_TYPES } from '@game/constants.js';
+import {
+  COMMODITY_TYPES,
+  MISSION_CARGO_TYPES,
+  SHIP_CONFIG,
+} from '@game/constants.js';
 import { STAR_DATA } from '@game/data/star-data.js';
-import { goodName, ownStarName, starName } from '@game/utils/display-names.js';
+import {
+  goodName,
+  ownStarName,
+  quirkText,
+  starName,
+  upgradeText,
+} from '@game/utils/display-names.js';
 import { setLocale } from '@i18n/index.js';
 
 const ALL_GOODS = [
@@ -37,5 +47,36 @@ describe('display names', () => {
     setLocale('fr');
     expect(starName(BARNARDS_ID)).toBe('Étoile de Barnard');
     expect(goodName('grain')).toBe('Céréales');
+  });
+});
+
+describe('upgrade and quirk text', () => {
+  const upgradeIds = [
+    ...Object.keys(SHIP_CONFIG.UPGRADES),
+    ...Object.keys(SHIP_CONFIG.QUEST_UPGRADES),
+  ];
+  const quirkIds = Object.keys(SHIP_CONFIG.QUIRKS);
+
+  it('matches the English the data held, for every id', () => {
+    for (const id of upgradeIds) {
+      const data = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES }[
+        id
+      ];
+      expect(upgradeText(id)).toEqual({
+        name: data.name,
+        description: data.description,
+        tradeoff: data.tradeoff,
+      });
+    }
+    for (const id of quirkIds) {
+      const { name, description, flavor } = SHIP_CONFIG.QUIRKS[id];
+      expect(quirkText(id)).toEqual({ name, description, flavor });
+    }
+  });
+
+  it('is French after a switch', () => {
+    setLocale('fr');
+    expect(upgradeText('medical_bay').name).toBe('Infirmerie');
+    expect(quirkText('lucky_ship').name).toBe('Vaisseau chanceux');
   });
 });

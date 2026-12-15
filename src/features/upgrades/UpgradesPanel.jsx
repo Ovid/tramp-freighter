@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { SHIP_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { starName, upgradeText } from '@game/utils/display-names.js';
 import {
   formatShipEffects,
   getUpgradeDefinition,
@@ -9,6 +10,7 @@ import {
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -44,6 +46,7 @@ const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
  * @returns {JSX.Element} Upgrades panel component
  */
 export function UpgradesPanel({ onClose }) {
+  const t = useT();
   const starData = useStarData();
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
@@ -103,7 +106,8 @@ export function UpgradesPanel({ onClose }) {
     if (!upgrade) return null;
 
     const effectsText = formatShipEffects(upgrade.effects);
-    const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
+    const text = upgradeText(upgradeId);
+    const hasTradeoff = text.tradeoff !== t('upgrades.panel.noTradeoff');
     const validation = validateUpgradePurchase(upgradeId);
 
     return (
@@ -114,7 +118,7 @@ export function UpgradesPanel({ onClose }) {
               src={getPortraitUrl('icon', `upgrade_${upgradeId}`)}
               className={portraitStyles.portraitThumb}
             />
-            <span className={styles.upgradeName}>{upgrade.name}</span>
+            <span className={styles.upgradeName}>{text.name}</span>
             {hasTradeoff && (
               <span className={styles.upgradeWarningSymbol} aria-hidden="true">
                 {' '}
@@ -129,11 +133,13 @@ export function UpgradesPanel({ onClose }) {
           )}
         </div>
 
-        <div className={styles.upgradeDescription}>{upgrade.description}</div>
+        <div className={styles.upgradeDescription}>{text.description}</div>
 
         {effectsText.length > 0 && (
           <div className={styles.upgradeEffects}>
-            <div className={styles.upgradeEffectsLabel}>Effects:</div>
+            <div className={styles.upgradeEffectsLabel}>
+              {t('upgrades.panel.effects')}
+            </div>
             <ul className={styles.upgradeEffectsList}>
               {effectsText.map((effect, index) => (
                 <li key={index}>{effect}</li>
@@ -144,8 +150,10 @@ export function UpgradesPanel({ onClose }) {
 
         {hasTradeoff && (
           <div className={styles.upgradeTradeoff}>
-            <div className={styles.upgradeTradeoffLabel}>Tradeoff:</div>
-            <div className={styles.upgradeTradeoffText}>{upgrade.tradeoff}</div>
+            <div className={styles.upgradeTradeoffLabel}>
+              {t('upgrades.panel.tradeoff')}
+            </div>
+            <div className={styles.upgradeTradeoffText}>{text.tradeoff}</div>
           </div>
         )}
 
@@ -157,7 +165,7 @@ export function UpgradesPanel({ onClose }) {
                 onClick={() => handlePurchaseClick(upgradeId)}
                 disabled={!validation.valid}
               >
-                Purchase
+                {t('upgrades.panel.purchase')}
               </button>
             </div>
             {!validation.valid && (
@@ -180,7 +188,8 @@ export function UpgradesPanel({ onClose }) {
     if (!upgrade) return null;
 
     const effectsText = formatShipEffects(upgrade.effects);
-    const hasTradeoff = upgrade.tradeoff && upgrade.tradeoff !== 'None';
+    const text = upgradeText(pendingUpgradeId);
+    const hasTradeoff = text.tradeoff !== t('upgrades.panel.noTradeoff');
     const creditsAfter = calculateCreditsAfterPurchase(
       pendingUpgradeId,
       credits
@@ -190,7 +199,7 @@ export function UpgradesPanel({ onClose }) {
       <Modal
         isOpen
         onClose={handleCancelPurchase}
-        title={upgrade.name}
+        title={text.name}
         showCloseButton={false}
       >
         <div className={styles.upgradeConfirmationSection}>
@@ -204,7 +213,7 @@ export function UpgradesPanel({ onClose }) {
               className={`${styles.upgradeEffectItem} ${styles.upgradeTradeoffItem}`}
             >
               <span aria-hidden="true">⚠ </span>
-              {upgrade.tradeoff}
+              {text.tradeoff}
             </div>
           )}
         </div>
@@ -213,17 +222,21 @@ export function UpgradesPanel({ onClose }) {
           className={`${styles.upgradeConfirmationSection} ${styles.upgradeCostDisplay}`}
         >
           <div className={styles.costRow}>
-            <span className={styles.costLabel}>Current Credits:</span>
+            <span className={styles.costLabel}>
+              {t('upgrades.panel.currentCredits')}
+            </span>
             <span className={styles.costValue}>{formatCredits(credits)}</span>
           </div>
           <div className={styles.costRow}>
-            <span className={styles.costLabel}>Cost:</span>
+            <span className={styles.costLabel}>{t('upgrades.panel.cost')}</span>
             <span className={styles.costValue}>
               -{formatCredits(upgrade.cost)}
             </span>
           </div>
           <div className={`${styles.costRow} ${styles.totalRow}`}>
-            <span className={styles.costLabel}>After Purchase:</span>
+            <span className={styles.costLabel}>
+              {t('upgrades.panel.afterPurchase')}
+            </span>
             <span className={styles.costValue}>
               {formatCredits(creditsAfter)}
             </span>
@@ -231,7 +244,7 @@ export function UpgradesPanel({ onClose }) {
         </div>
 
         <div className={styles.upgradeWarning}>
-          ⚠ Upgrades are permanent and cannot be removed
+          {t('upgrades.panel.permanent')}
         </div>
 
         {purchaseError && (
@@ -248,13 +261,13 @@ export function UpgradesPanel({ onClose }) {
             className={modalStyles.modalCancel}
             onClick={handleCancelPurchase}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             className={modalStyles.modalConfirm}
             onClick={handleConfirmPurchase}
           >
-            Confirm Purchase
+            {t('upgrades.panel.confirm')}
           </button>
         </div>
       </Modal>
@@ -275,20 +288,18 @@ export function UpgradesPanel({ onClose }) {
     );
   }
 
-  const currentSystemName = currentSystem.name;
+  const currentSystemName = starName(currentSystem.id);
 
   return (
     <div id="upgrades-panel" className={styles.panel}>
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close upgrades panel"
+        aria-label={t('upgrades.panel.close')}
       >
         ×
       </button>
-      <h2>
-        Ship Upgrades - <span>{currentSystemName}</span>
-      </h2>
+      <h2>{t('upgrades.panel.title', { system: currentSystemName })}</h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_upgrades')}
         className={portraitStyles.sceneBanner}
@@ -297,16 +308,18 @@ export function UpgradesPanel({ onClose }) {
       <div className={styles.upgradesContent}>
         {/* Credits Display */}
         <div className={styles.upgradesCredits}>
-          Credits:{' '}
+          {t('upgrades.panel.credits')}{' '}
           <span id="upgrades-credits-value">{formatCredits(credits)}</span>
         </div>
 
         {/* Available Upgrades Section */}
         <div className={styles.upgradesSection}>
-          <h3>Available Upgrades</h3>
+          <h3>{t('upgrades.panel.available')}</h3>
           <div id="available-upgrades-list" className={styles.upgradesList}>
             {sortedAvailableUpgrades.length === 0 ? (
-              <div className={styles.upgradesEmpty}>All upgrades installed</div>
+              <div className={styles.upgradesEmpty}>
+                {t('upgrades.panel.allInstalled')}
+              </div>
             ) : (
               sortedAvailableUpgrades.map((upgradeId) =>
                 renderUpgradeCard(upgradeId, false)
@@ -317,10 +330,12 @@ export function UpgradesPanel({ onClose }) {
 
         {/* Installed Upgrades Section */}
         <div className={styles.upgradesSection}>
-          <h3>Installed Upgrades</h3>
+          <h3>{t('upgrades.panel.installed')}</h3>
           <div id="installed-upgrades-list" className={styles.upgradesList}>
             {installedUpgradeIds.length === 0 ? (
-              <div className={styles.upgradesEmpty}>No upgrades installed</div>
+              <div className={styles.upgradesEmpty}>
+                {t('upgrades.panel.noneInstalled')}
+              </div>
             ) : (
               installedUpgradeIds.map((upgradeId) =>
                 renderUpgradeCard(upgradeId, true)
@@ -332,7 +347,7 @@ export function UpgradesPanel({ onClose }) {
 
       <div className={styles.upgradesActions}>
         <button className={buttonStyles.stationBtn} onClick={onClose}>
-          Back to Station
+          {t('upgrades.panel.back')}
         </button>
       </div>
 

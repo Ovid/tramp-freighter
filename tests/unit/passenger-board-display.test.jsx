@@ -119,8 +119,8 @@ describe('MissionBoardPanel passenger rendering', () => {
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Deliver:/)).toBeInTheDocument();
     expect(screen.getByText(/15/)).toBeInTheDocument();
-    // "grain" appears in title and details; verify at least one exists
-    expect(screen.getAllByText(/grain/).length).toBeGreaterThanOrEqual(1);
+    // The good is named as the player sees it, not by its id
+    expect(screen.getByText(/Deliver: 15 Grain/)).toBeInTheDocument();
   });
 
   it('should not render Deliver text for passenger missions', () => {
