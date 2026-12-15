@@ -1,30 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render as rtlRender, screen, cleanup } from '@testing-library/react';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvents: () => {},
-    useGameEvent: vi.fn(),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: vi.fn(),
-}));
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 const mockGetRouteIndicator = vi.fn(() => ({ hops: 2, totalDays: 6 }));
-
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: vi.fn(() => ({
-    getRouteIndicator: mockGetRouteIndicator,
-    getBoardBanDaysRemaining: () => 0,
-  })),
-}));
-
-import { useGameEvent } from '../../src/hooks/useGameEvent';
-import { useGameAction } from '../../src/hooks/useGameAction';
 
 const passengerMission = {
   id: 'passenger_001',
@@ -60,21 +43,27 @@ const routedMission = {
 describe('MissionBoardPanel passenger rendering', () => {
   beforeEach(() => {
     cleanup();
-    useGameAction.mockReturnValue({
-      acceptMission: vi.fn(() => ({ success: true })),
-      validateAcceptMission: vi.fn(() => ({ valid: true, reason: null })),
-      refreshMissionBoard: vi.fn(),
+    game = createRealGame();
+    // The panel refreshes the board on mount; keep the jobs each test posts
+    vi.spyOn(game, 'refreshMissionBoard').mockImplementation(() => {});
+    vi.spyOn(game, 'validateAcceptMission').mockReturnValue({
+      valid: true,
+      reason: null,
     });
+    // A fixed route, so the card text does not depend on the star map
+    vi.spyOn(game, 'getRouteIndicator').mockImplementation(
+      mockGetRouteIndicator
+    );
   });
 
   it('should render passenger type capitalized', () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText('Scientist')).toBeInTheDocument();
   });
 
   it("shows the passenger's portrait thumbnail", () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     const { container } = render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(
       container.querySelector('img.portrait-thumb')?.getAttribute('src')
@@ -83,38 +72,38 @@ describe('MissionBoardPanel passenger rendering', () => {
 
   // Delivery pays more than the quoted fare when on time; say so up front
   it('notes the on-time bonus on a passenger card', () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText('+10% if delivered on time')).toBeInTheDocument();
   });
 
   it('should not note an on-time bonus on a cargo card', () => {
-    useGameEvent.mockReturnValue({ board: [cargoMission] });
+    game.state.missions.board = [cargoMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.queryByText(/on time/)).not.toBeInTheDocument();
   });
 
   it('should render passenger dialogue in quotes', () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Fascinating ship you have/)).toBeInTheDocument();
   });
 
   it('should render cargo space requirement for passengers', () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Space Required: 2 units/)).toBeInTheDocument();
   });
 
   it('should render deadline and reward for passenger missions', () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Deadline: 10 days/)).toBeInTheDocument();
     expect(screen.getByText(/800/)).toBeInTheDocument();
   });
 
   it('should render cargo details for delivery missions', () => {
-    useGameEvent.mockReturnValue({ board: [cargoMission] });
+    game.state.missions.board = [cargoMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Deliver:/)).toBeInTheDocument();
     expect(screen.getByText(/15/)).toBeInTheDocument();
@@ -123,15 +112,13 @@ describe('MissionBoardPanel passenger rendering', () => {
   });
 
   it('should not render Deliver text for passenger missions', () => {
-    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    game.state.missions.board = [passengerMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.queryByText(/Deliver:/)).not.toBeInTheDocument();
   });
 
   it('should render mixed board with both mission types', () => {
-    useGameEvent.mockReturnValue({
-      board: [passengerMission, cargoMission],
-    });
+    game.state.missions.board = [passengerMission, cargoMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     // Passenger elements
     expect(screen.getByText('Scientist')).toBeInTheDocument();
@@ -142,14 +129,12 @@ describe('MissionBoardPanel passenger rendering', () => {
 
   it('names a passenger job that has no cargo space', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    useGameEvent.mockReturnValue({
-      board: [
-        {
-          ...passengerMission,
-          requirements: { destination: 13, deadline: 10 },
-        },
-      ],
-    });
+    game.state.missions.board = [
+      {
+        ...passengerMission,
+        requirements: { destination: 13, deadline: 10 },
+      },
+    ];
     expect(() => render(<MissionBoardPanel onClose={vi.fn()} />)).toThrow(
       'Passenger job passenger_001 has no passenger or cargo space'
     );
@@ -157,7 +142,7 @@ describe('MissionBoardPanel passenger rendering', () => {
   });
 
   it('should show the route from the giver to the destination', () => {
-    useGameEvent.mockReturnValue({ board: [routedMission] });
+    game.state.missions.board = [routedMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(mockGetRouteIndicator).toHaveBeenCalledWith(0, 13);
     expect(screen.getByText(/2 hops .* ~6 days travel/)).toBeInTheDocument();
