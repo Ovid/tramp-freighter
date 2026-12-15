@@ -8,7 +8,7 @@ import { isRestrictedStack } from '@game/utils/danger-utils.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { formatCargoDisplayName, toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useFocusTrap } from '@hooks/useFocusTrap';
+import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -46,11 +46,11 @@ export function DangerWarningDialog({
   useFocusTrap(dialogRef);
 
   // Other panels stand down on Escape while a modal overlay is open, so this
-  // dialog has to handle it itself.
+  // dialog has to handle it itself, unless a dialog stacked over it has it.
   useEffect(() => {
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === 'Escape' && isTopFocusTrap(dialogRef)) onCancel();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);

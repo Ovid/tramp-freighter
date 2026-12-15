@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDialog';
 import { GameProvider } from '../../src/context/GameContext';
+import { Modal } from '../../src/components/Modal.jsx';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
@@ -387,6 +388,29 @@ describe('DangerWarningDialog', () => {
       fireEvent.keyDown(document, { key: 'Escape' });
 
       expect(mockOnCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves Escape to a modal stacked over it', () => {
+      const mockOnCancel = vi.fn();
+      const onModalClose = vi.fn();
+      render(
+        <GameProvider game={game}>
+          <DangerWarningDialog
+            destinationSystemId={73}
+            destinationSystemName="70 Ophiuchi A"
+            onProceed={vi.fn()}
+            onCancel={mockOnCancel}
+          />
+          <Modal isOpen onClose={onModalClose} title="On top">
+            <button type="button">OK</button>
+          </Modal>
+        </GameProvider>
+      );
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
+      expect(mockOnCancel).not.toHaveBeenCalled();
     });
 
     it('should call onCancel when close button (×) is clicked', () => {
