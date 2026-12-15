@@ -1,4 +1,5 @@
 import { ceilCredits } from '@game/utils/credits.js';
+import { t } from '@i18n/index.js';
 
 import { BASE_PRICES, COMMODITY_TYPES, ECONOMY_CONFIG } from './constants.js';
 import { calculateDistanceFromSol } from './utils/navigation-formulas.js';
@@ -360,14 +361,14 @@ export class TradingSystem {
     if (totalCost > credits) {
       return {
         valid: false,
-        reason: 'Insufficient credits',
+        reason: t('game.trade.insufficientCredits'),
       };
     }
 
     if (quantity > cargoSpace) {
       return {
         valid: false,
-        reason: 'Not enough cargo space',
+        reason: t('game.trade.noCargoSpace'),
       };
     }
 
@@ -385,13 +386,13 @@ export class TradingSystem {
     if (!stack) {
       return {
         valid: false,
-        reason: 'Invalid cargo stack',
+        reason: t('game.trade.invalidStack'),
       };
     }
     if (quantity > stack.qty) {
       return {
         valid: false,
-        reason: 'Not enough quantity in stack',
+        reason: t('game.trade.notEnoughInStack'),
       };
     }
 

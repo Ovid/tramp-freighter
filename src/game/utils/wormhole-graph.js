@@ -10,7 +10,6 @@ import {
  * @typedef {object} WormholeGraph
  * @property {Map<number, Set<number>>} adjacencyMap
  * @property {Map<string, {hops: number, path: number[]}>} shortestPaths
- * @property {Map<number, string>} starNameMap
  * @property {Map<number, import('@game/state/game-state').StarSystem>} starByIdMap
  */
 
@@ -38,20 +37,6 @@ function buildAdjacencyMap(wormholeData) {
     neighbours(b).add(a);
   }
 
-  return map;
-}
-
-/**
- * Build a Map<systemId, string> for fast name lookups.
- *
- * @param {import('@game/state/game-state').StarSystem[]} starData
- */
-function buildStarNameMap(starData) {
-  /** @type {Map<number, string>} */
-  const map = new Map();
-  for (const star of starData) {
-    map.set(star.id, star.name);
-  }
   return map;
 }
 
@@ -157,7 +142,6 @@ function createWormholeGraph(starData, wormholeData) {
       graph = {
         adjacencyMap,
         shortestPaths: buildShortestPaths(adjacencyMap),
-        starNameMap: buildStarNameMap(starData),
         starByIdMap: new Map(starData.map((s) => [s.id, s])),
       };
     }
@@ -181,27 +165,19 @@ function createWormholeGraph(starData, wormholeData) {
    *
    * @param {number} fromId - Origin system ID
    * @param {number} toId - Destination system ID
-   * @returns {{ hops: number, path: number[], systemNames: string[] } | null}
+   * @returns {{ hops: number, path: number[] } | null}
    *   null if no path exists between the systems
    */
   function shortestPath(fromId, toId) {
-    const { starNameMap, shortestPaths } = getGraph();
+    const { shortestPaths } = getGraph();
 
     // Same system — zero-hop path
-    if (fromId === toId) {
-      const name = starNameMap.get(fromId) || `System ${fromId}`;
-      return { hops: 0, path: [fromId], systemNames: [name] };
-    }
+    if (fromId === toId) return { hops: 0, path: [fromId] };
 
-    const key = `${fromId}-${toId}`;
-    const cached = shortestPaths.get(key);
+    const cached = shortestPaths.get(`${fromId}-${toId}`);
     if (!cached) return null;
 
-    const systemNames = cached.path.map(
-      (id) => starNameMap.get(id) || `System ${id}`
-    );
-
-    return { hops: cached.hops, path: [...cached.path], systemNames };
+    return { hops: cached.hops, path: [...cached.path] };
   }
 
   /**
@@ -299,7 +275,7 @@ export function getConnectedSystems(systemId) {
  *
  * @param {number} fromId
  * @param {number} toId
- * @returns {{ hops: number, path: number[], systemNames: string[] } | null}
+ * @returns {{ hops: number, path: number[] } | null}
  */
 export function getShortestPath(fromId, toId) {
   return getDefaultGraph().getShortestPath(fromId, toId);

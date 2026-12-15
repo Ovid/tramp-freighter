@@ -7,7 +7,7 @@
 
 import { SHIP_CONFIG } from '@game/constants.js';
 import { missionText } from '@game/mission-text.js';
-import { t } from '@i18n/index.js';
+import { getLocale, t } from '@i18n/index.js';
 
 /**
  * Sanitize ship name input
@@ -47,13 +47,13 @@ export function capitalizeFirst(str) {
 }
 
 /**
- * Format a quantity with "unit" or "units" based on count
+ * A quantity of cargo in the active language: "1 unit", "3 units"
  *
  * @param {number} count - The quantity
- * @returns {string} Formatted string like "1 unit" or "3 units"
+ * @returns {string}
  */
 export function pluralizeUnit(count) {
-  return `${count} ${count === 1 ? 'unit' : 'units'}`;
+  return t('cargo.units', { count });
 }
 
 /**
@@ -82,28 +82,29 @@ export function formatFailedJob(job, factionChanges, cole) {
   const costs = [
     ...Object.entries(factionChanges).map(([faction, change]) => ({
       change,
-      what: `${capitalizeFirst(faction)} reputation`,
+      what: () => t('game.ship.failedJob.factionRep', { change, faction }),
     })),
-    { change: cole?.rep ?? 0, what: 'Cole reputation' },
-    { change: cole?.heat ?? 0, what: 'heat' },
+    {
+      change: cole?.rep ?? 0,
+      what: () => t('game.ship.failedJob.coleRep', { change: cole?.rep }),
+    },
+    {
+      change: cole?.heat ?? 0,
+      what: () => t('game.ship.failedJob.heat', { change: cole?.heat }),
+    },
   ]
     .filter(({ change }) => change !== 0)
-    .map(({ change, what }) => `${change > 0 ? '+' : ''}${change} ${what}`);
-  return costs.length > 0 ? `${title} (${costs.join(', ')})` : title;
-}
-
-/**
- * Convert an underscored cargo ID to a title-cased display name
- *
- * @param {string} id - Cargo type ID (e.g., 'registered_freight')
- * @returns {string} Display name (e.g., 'Registered Freight')
- */
-export function formatCargoDisplayName(id) {
-  if (!id || typeof id !== 'string') return '';
-  return id
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    .map(({ what }) => what());
+  if (costs.length === 0) return title;
+  // 'unit' lists join with commas alone in English: "-5 Cole reputation, +15 heat"
+  const list = new Intl.ListFormat(getLocale(), {
+    type: 'unit',
+    style: 'short',
+  });
+  return t('game.ship.failedJob.withCosts', {
+    title,
+    costs: list.format(costs),
+  });
 }
 
 /**
@@ -117,8 +118,7 @@ export function eventTimeLeft(event, currentDay) {
   if (!event) return null;
   const daysLeft = event.endDay - currentDay;
   if (daysLeft < 0) return null;
-  if (daysLeft === 0) return 'Final day';
-  return `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`;
+  return t('game.ship.eventTimeLeft', { days: daysLeft });
 }
 
 /**

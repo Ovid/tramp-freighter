@@ -1,14 +1,19 @@
 import { GAME_START_DATE } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 
 /**
- * Converts a game day offset into a calendar date string.
+ * Converts a game day offset into a calendar date as the active language
+ * writes it: "2167-06-20" in English, "20/06/2167" in French.
  * Day 0 = GAME_START_DATE. Handles month/year boundaries correctly.
  * @param {number} daysElapsed - Days since game start (may be fractional)
- * @returns {string} ISO date string "YYYY-MM-DD"
+ * @returns {string}
  */
 export function gameDayToDate(daysElapsed) {
   const start = new Date(GAME_START_DATE);
   start.setUTCDate(start.getUTCDate() + Math.floor(daysElapsed));
-  // An ISO timestamp always has a date before its 'T'
-  return /** @type {string} */ (start.toISOString().split('T')[0]);
+  // Parts as strings, so the message keeps their zero padding and no grouping
+  const [year, month, day] = String(start.toISOString().split('T')[0]).split(
+    '-'
+  );
+  return t('game.ship.date', { year, month, day });
 }

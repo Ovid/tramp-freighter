@@ -6,6 +6,7 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -105,7 +106,7 @@ export class RepairManager extends BaseManager {
    */
   validateRepair(systemType, amount) {
     if (!REPAIR_CONFIG.SYSTEMS.includes(systemType)) {
-      return { valid: false, reason: 'Invalid system type' };
+      return { valid: false, reason: t('game.ship.repair.invalidSystem') };
     }
 
     const currentCondition = this.capabilities.getShipCondition()[systemType];
@@ -121,21 +122,24 @@ export class RepairManager extends BaseManager {
     // Fractional amounts are fine (conditions are fractional), but NaN
     // passes every comparison below
     if (!Number.isFinite(amount) || amount <= 0) {
-      return { valid: false, reason: 'Repair amount must be positive' };
+      return { valid: false, reason: t('game.ship.repair.notPositive') };
     }
 
     if (currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
-      return { valid: false, reason: 'System already at maximum condition' };
+      return { valid: false, reason: t('game.ship.repair.atMax') };
     }
 
     if (cost > credits) {
-      return { valid: false, reason: 'Insufficient credits for repair' };
+      return {
+        valid: false,
+        reason: t('game.ship.repair.insufficientCredits'),
+      };
     }
 
     if (currentCondition + amount > SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
       return {
         valid: false,
-        reason: 'Repair would exceed maximum condition',
+        reason: t('game.ship.repair.exceedsMax'),
       };
     }
 
@@ -205,11 +209,14 @@ export class RepairManager extends BaseManager {
     if (cost === 0) {
       return {
         valid: false,
-        reason: 'All systems already at maximum condition',
+        reason: t('game.ship.repair.allAtMax'),
       };
     }
     if (this.capabilities.getCredits() < cost) {
-      return { valid: false, reason: 'Insufficient credits for full repair' };
+      return {
+        valid: false,
+        reason: t('game.ship.repair.insufficientCreditsAll'),
+      };
     }
     return { valid: true, reason: null };
   }
@@ -271,7 +278,7 @@ export class RepairManager extends BaseManager {
    */
   validateEmergencyPatch(systemType) {
     if (!REPAIR_CONFIG.SYSTEMS.includes(systemType)) {
-      return { valid: false, reason: 'Invalid system type' };
+      return { valid: false, reason: t('game.ship.repair.invalidSystem') };
     }
 
     if (
@@ -280,12 +287,12 @@ export class RepairManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: `${systemType} is not critically damaged`,
+        reason: t('game.ship.repair.notCritical', { system: systemType }),
       };
     }
 
     if (this.canAffordStandardRepair(systemType)) {
-      return { valid: false, reason: 'You can afford standard repair' };
+      return { valid: false, reason: t('game.ship.repair.canAffordStandard') };
     }
 
     return { valid: true, reason: null };
@@ -367,14 +374,8 @@ export class RepairManager extends BaseManager {
    * @returns {{valid: boolean, reason: string|null}}
    */
   validateCannibalize(targetType, donations) {
-    const systemDisplayNames = {
-      hull: 'Hull',
-      engine: 'Engine',
-      lifeSupport: 'Life Support',
-    };
-
     if (!REPAIR_CONFIG.SYSTEMS.includes(targetType)) {
-      return { valid: false, reason: 'Invalid system type' };
+      return { valid: false, reason: t('game.ship.repair.invalidSystem') };
     }
 
     const condition = this.capabilities.getShipCondition();
@@ -383,7 +384,7 @@ export class RepairManager extends BaseManager {
     if (currentTargetCondition > REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
       return {
         valid: false,
-        reason: `${targetType} is not critically damaged`,
+        reason: t('game.ship.repair.notCritical', { system: targetType }),
       };
     }
 
@@ -391,23 +392,28 @@ export class RepairManager extends BaseManager {
     // Each donation is checked against the donor's condition alone, so a
     // repeated donor could take it below the floor
     if (donorSystems.size < donations.length) {
-      return { valid: false, reason: 'Each system can donate only once' };
+      return { valid: false, reason: t('game.ship.repair.donateOnce') };
     }
 
     for (const donation of donations) {
       if (!REPAIR_CONFIG.SYSTEMS.includes(donation.system)) {
-        return { valid: false, reason: 'Invalid donor system type' };
+        return { valid: false, reason: t('game.ship.repair.invalidDonor') };
       }
 
       if (donation.system === targetType) {
         return {
           valid: false,
-          reason: `${systemDisplayNames[donation.system]} cannot donate to itself`,
+          reason: t('game.ship.repair.donateToItself', {
+            system: donation.system,
+          }),
         };
       }
 
       if (!Number.isFinite(donation.amount) || donation.amount <= 0) {
-        return { valid: false, reason: 'Donation amount must be positive' };
+        return {
+          valid: false,
+          reason: t('game.ship.repair.donationNotPositive'),
+        };
       }
 
       const donorCondition = condition[donation.system];
@@ -415,14 +421,18 @@ export class RepairManager extends BaseManager {
       if (donorCondition <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
         return {
           valid: false,
-          reason: `${systemDisplayNames[donation.system]} is critically damaged and cannot donate`,
+          reason: t('game.ship.repair.donorCritical', {
+            system: donation.system,
+          }),
         };
       }
 
       if (donation.amount > maxDonation(donorCondition)) {
         return {
           valid: false,
-          reason: `${systemDisplayNames[donation.system]} would fall below minimum safe condition`,
+          reason: t('game.ship.repair.donorBelowMin', {
+            system: donation.system,
+          }),
         };
       }
     }
@@ -433,7 +443,10 @@ export class RepairManager extends BaseManager {
     if (totalDonated < required) {
       return {
         valid: false,
-        reason: `Total donated (${totalDonated}) is insufficient — need at least ${required}`,
+        reason: t('game.ship.repair.donationShort', {
+          donated: totalDonated,
+          required,
+        }),
       };
     }
 
@@ -510,7 +523,7 @@ export class RepairManager extends BaseManager {
       return {
         available: false,
         maxHullPercent: 0,
-        reason: `Requires Trusted relationship (currently ${repTier.name})`,
+        reason: t('game.ship.repair.requiresTrusted', { tier: repTier.name }),
       };
     }
 
@@ -522,7 +535,7 @@ export class RepairManager extends BaseManager {
       return {
         available: false,
         maxHullPercent: 0,
-        reason: 'Free repair already used once per visit',
+        reason: t('game.ship.repair.freeUsed'),
       };
     }
 
@@ -570,7 +583,7 @@ export class RepairManager extends BaseManager {
       return {
         success: false,
         repairedPercent: 0,
-        reason: 'Invalid hull damage percentage',
+        reason: t('game.ship.repair.invalidHullPercent'),
       };
     }
 
@@ -590,7 +603,7 @@ export class RepairManager extends BaseManager {
       return {
         success: false,
         repairedPercent: 0,
-        reason: 'No hull damage to repair',
+        reason: t('game.ship.repair.noHullDamage'),
       };
     }
 
@@ -608,7 +621,9 @@ export class RepairManager extends BaseManager {
     return {
       success: true,
       repairedPercent: actualRepairPercent,
-      message: `Repaired ${actualRepairPercent}% hull damage`,
+      message: t('game.ship.repair.freeRepaired', {
+        percent: actualRepairPercent,
+      }),
     };
   }
 }

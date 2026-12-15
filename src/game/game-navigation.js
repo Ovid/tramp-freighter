@@ -1,3 +1,5 @@
+import { getLocale, t } from '@i18n/index.js';
+
 import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
 import {
   calculateBaseJumpTime,
@@ -282,8 +284,7 @@ export class NavigationSystem {
       return {
         valid: false,
         code: 'no_connection',
-        reason:
-          'No wormhole connection to this system. Jump to a connected system first.',
+        reason: t('game.nav.noConnection'),
         fuelCost: 0,
         distance: 0,
         jumpTime: 0,
@@ -298,7 +299,7 @@ export class NavigationSystem {
       return {
         valid: false,
         code: 'invalid_system',
-        reason: 'Invalid system ID',
+        reason: t('game.nav.invalidSystem'),
         fuelCost: 0,
         distance: 0,
         jumpTime: 0,
@@ -324,7 +325,7 @@ export class NavigationSystem {
       return {
         valid: false,
         code: 'insufficient_fuel',
-        reason: 'Insufficient fuel for this jump. Refuel at a station.',
+        reason: t('game.nav.insufficientFuel'),
         fuelCost,
         distance,
         jumpTime,
@@ -333,18 +334,21 @@ export class NavigationSystem {
 
     // Check for critically damaged systems
     if (shipCondition) {
+      /** @param {string} system @param {number} condition */
+      const critical = (system, condition) =>
+        t('game.nav.criticalSystem', { system, value: Math.round(condition) });
       const criticalSystems = [];
       if (shipCondition.hull <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-        criticalSystems.push(`Hull (${Math.round(shipCondition.hull)}%)`);
+        criticalSystems.push(critical('hull', shipCondition.hull));
       }
       if (shipCondition.engine <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD) {
-        criticalSystems.push(`Engine (${Math.round(shipCondition.engine)}%)`);
+        criticalSystems.push(critical('engine', shipCondition.engine));
       }
       if (
         shipCondition.lifeSupport <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD
       ) {
         criticalSystems.push(
-          `Life Support (${Math.round(shipCondition.lifeSupport)}%)`
+          critical('lifeSupport', shipCondition.lifeSupport)
         );
       }
 
@@ -352,7 +356,13 @@ export class NavigationSystem {
         return {
           valid: false,
           code: 'critical_damage',
-          reason: `${criticalSystems.join(', ')} critically damaged. Repairs required before departure.`,
+          reason: t('game.nav.criticalDamage', {
+            // 'unit' lists join with commas alone in English: "Hull (10%), Engine (5%)"
+            systems: new Intl.ListFormat(getLocale(), {
+              type: 'unit',
+              style: 'short',
+            }).format(criticalSystems),
+          }),
           fuelCost,
           distance,
           jumpTime,
