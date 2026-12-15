@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { aliases } from '../../shared-config.js';
+import vitestConfig from '../../vitest.config.js';
 
 // ponytail: counts parens without skipping strings; a ( or ) inside a
 // string in a scene mock would cut the call short
@@ -458,6 +459,11 @@ describe('no internal mocks', () => {
         .filter(([, targets]) => targets.includes(FORBIDDEN))
         .map(([f]) => f)
     ).toEqual([]);
+  });
+
+  // A test file Vitest runs but this lock never reads could mock anything
+  it('Vitest runs only test files this lock scans', () => {
+    expect(vitestConfig.test?.include).toEqual(['tests/**/*.test.{js,jsx}']);
   });
 
   it('LEGACY only shrinks', () => {
