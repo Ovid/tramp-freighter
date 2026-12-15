@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls.jsx';
+import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 // Mock the modal components
 vi.mock('../../src/features/instructions/InstructionsModal', () => ({
@@ -12,39 +15,17 @@ vi.mock('../../src/features/achievements/AchievementsModal', () => ({
     isOpen ? <div data-testid="achievements-modal">Achievements</div> : null,
 }));
 
-// Mock GameContext
-// One shared object so tests can assert on setPreference calls
-const mockGame = vi.hoisted(() => ({
-  getPreference: vi.fn(() => true),
-  setPreference: vi.fn(),
-  getVisitedSystems: vi.fn(() => [0]),
-}));
-vi.mock('../../src/context/GameContext', () => ({
-  useGame: () => mockGame,
-}));
-
-// Mock StarmapContext
-vi.mock('../../src/context/StarmapContext', () => ({
-  useStarmap: () => ({ selectStarById: vi.fn() }),
-}));
-
-// Mock useStarData
-vi.mock('../../src/hooks/useStarData', () => ({
-  useStarData: () => [{ id: 0, name: 'Sol', x: 0, y: 0, z: 0 }],
-}));
-
-// Mock useGameEvent
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: () => ({ jumpWarningsEnabled: true }),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
-
-// Mock MobileContext
-vi.mock('../../src/context/MobileContext', () => ({
-  useMobile: () => ({ isMobile: false }),
-}));
+let game;
+const render = (ui) => {
+  const GameWrapper = createWrapper(game);
+  return rtlRender(ui, {
+    wrapper: ({ children }) => (
+      <GameWrapper>
+        <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
+      </GameWrapper>
+    ),
+  });
+};
 
 describe('Settings Panel', () => {
   const defaultProps = {
@@ -56,6 +37,8 @@ describe('Settings Panel', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    game = createRealGame();
+    vi.spyOn(game, 'setPreference');
   });
 
   it('renders gear toggle button', () => {
@@ -123,7 +106,7 @@ describe('Settings Panel', () => {
     fireEvent.change(screen.getByLabelText('Star Rotation'), {
       target: { value: '6' },
     });
-    expect(mockGame.setPreference).toHaveBeenCalledWith('autoRotationSpeed', 6);
+    expect(game.setPreference).toHaveBeenCalledWith('autoRotationSpeed', 6);
   });
 
   it('should collapse when clicking outside the settings panel', () => {

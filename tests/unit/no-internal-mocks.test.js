@@ -440,13 +440,8 @@ const LEGACY = {
   ],
   'tests/unit/scene-init-failure.test.jsx': ['src/game/engine/stars.js'],
   'tests/unit/settings-panel.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/MobileContext.jsx',
-    'src/context/StarmapContext.jsx',
     'src/features/achievements/AchievementsModal.jsx',
     'src/features/instructions/InstructionsModal.jsx',
-    'src/hooks/useGameEvent.js',
-    'src/hooks/useStarData.js',
   ],
   'tests/unit/star-finder-sort-order.test.jsx': [
     'src/context/GameContext.jsx',
@@ -503,7 +498,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 162;
+const LEGACY_TARGET_COUNT = 157;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
