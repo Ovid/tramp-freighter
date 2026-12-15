@@ -44,8 +44,11 @@ describe('MissionBoardPanel passenger rendering', () => {
   beforeEach(() => {
     cleanup();
     game = createRealGame();
-    // The panel refreshes the board on mount; keep the jobs each test posts
-    vi.spyOn(game, 'refreshMissionBoard').mockImplementation(() => {});
+    // The panel refreshes the board on mount. A board already refreshed
+    // today is kept, so the jobs each test posts stay
+    game.state.missions.boardLastRefresh = Math.floor(
+      game.state.player.daysElapsed
+    );
     vi.spyOn(game, 'validateAcceptMission').mockReturnValue({
       valid: true,
       reason: null,
