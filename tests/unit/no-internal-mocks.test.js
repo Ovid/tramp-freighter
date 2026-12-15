@@ -341,12 +341,19 @@ const testFiles = () =>
     .flatMap((dir) =>
       readdirSync(dir, { recursive: true }).map((f) => join(dir, String(f)))
     )
-    .filter((f) => /\.jsx?$/.test(f) && f !== SELF);
+    .filter((f) => /\.jsx?$/.test(f));
+
+// This file's fixtures above SELF are mock calls on purpose. Blanking them
+// keeps line numbers and still scans the code below for a real mock
+const scanText = (f) => {
+  const text = readFileSync(f, 'utf8');
+  if (f !== SELF) return text;
+  const start = text.indexOf('const SELF');
+  return text.slice(0, start).replace(/[^\n]/g, ' ') + text.slice(start);
+};
 
 const scanned = () =>
-  Object.fromEntries(
-    testFiles().map((f) => [f, mockProblems(readFileSync(f, 'utf8'), f)])
-  );
+  Object.fromEntries(testFiles().map((f) => [f, mockProblems(scanText(f), f)]));
 
 // The mock that hid a dropped subscription in 440172a8: it hides exactly the
 // wiring a panel test exists to check
@@ -590,6 +597,10 @@ describe('no internal mocks', () => {
   // A test file Vitest runs but this lock never reads could mock anything
   it('Vitest runs only test files this lock scans', () => {
     expect(vitestConfig.test?.include).toEqual(['tests/**/*.test.{js,jsx}']);
+  });
+
+  it('scans its own file below the fixtures', () => {
+    expect(found[SELF]).toEqual({ internal: [], problems: [] });
   });
 
   it('LEGACY matches LEGACY_TARGET_COUNT', () => {
