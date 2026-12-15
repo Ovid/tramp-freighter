@@ -5,7 +5,6 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
-import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 import * as fc from 'fast-check';
@@ -36,13 +35,8 @@ vi.mock('../../src/features/achievements/AchievementsModal', () => ({
 
 let game;
 const render = (ui) => {
-  const GameWrapper = createWrapper(game);
   return rtlRender(ui, {
-    wrapper: ({ children }) => (
-      <GameWrapper>
-        <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
-      </GameWrapper>
-    ),
+    wrapper: createWrapper(game, { starmap: noopStarmap }),
   });
 };
 

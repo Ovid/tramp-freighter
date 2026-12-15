@@ -7,19 +7,16 @@ import {
   cleanup,
 } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
-import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 let isMobile = false;
 const render = (ui) => {
-  const GameWrapper = createWrapper(createRealGame(), { isMobile });
   return rtlRender(ui, {
-    wrapper: ({ children }) => (
-      <GameWrapper>
-        <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
-      </GameWrapper>
-    ),
+    wrapper: createWrapper(createRealGame(), {
+      isMobile,
+      starmap: noopStarmap,
+    }),
   });
 };
 

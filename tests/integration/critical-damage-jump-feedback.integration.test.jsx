@@ -1,17 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { SystemPanel } from '../../src/features/navigation/SystemPanel.jsx';
-import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 let game;
-const GameWrapper = (props) => createWrapper(game)(props);
-const Wrapper = ({ children }) => (
-  <GameWrapper>
-    <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
-  </GameWrapper>
-);
+const Wrapper = (props) => createWrapper(game, { starmap: noopStarmap })(props);
 const render = (ui) => rtlRender(ui, { wrapper: Wrapper });
 
 // Hull at 5% is below the critical threshold, so every jump is refused

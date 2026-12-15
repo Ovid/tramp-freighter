@@ -1,5 +1,6 @@
 import { GameProvider } from '../src/context/GameContext.jsx';
 import { MobileProvider } from '../src/context/MobileContext.jsx';
+import { StarmapProvider } from '../src/context/StarmapContext.jsx';
 
 /**
  * React Testing Library utilities for testing React components and hooks.
@@ -20,6 +21,8 @@ import { MobileProvider } from '../src/context/MobileContext.jsx';
  * @param {GameCoordinator} game - The GameCoordinator instance to provide
  * @param {object} [options] - Optional configuration
  * @param {boolean} [options.isMobile=false] - Whether to simulate mobile mode
+ * @param {import('../src/context/StarmapContext.jsx').StarmapApi} [options.starmap] -
+ *   Starmap methods for a component that reads the starmap (usually noopStarmap)
  * @returns {Function} Wrapper component that provides GameContext and MobileContext
  *
  * @example
@@ -29,11 +32,17 @@ import { MobileProvider } from '../src/context/MobileContext.jsx';
  *   wrapper: createWrapper(game),
  * });
  */
-export function createWrapper(game, { isMobile = false } = {}) {
+export function createWrapper(game, { isMobile = false, starmap } = {}) {
   return function Wrapper({ children }) {
     return (
       <GameProvider game={game}>
-        <MobileProvider isMobile={isMobile}>{children}</MobileProvider>
+        <MobileProvider isMobile={isMobile}>
+          {starmap ? (
+            <StarmapProvider value={starmap}>{children}</StarmapProvider>
+          ) : (
+            children
+          )}
+        </MobileProvider>
       </GameProvider>
     );
   };

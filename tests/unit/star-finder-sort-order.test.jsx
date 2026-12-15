@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
-import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -27,7 +26,6 @@ describe('Star finder dropdown sort order', () => {
     const game = createRealGame();
     // A visited star's label gains a check mark; only the order is under test
     game.state.world.visitedSystems = [];
-    const GameWrapper = createWrapper(game);
     const { container } = render(
       <CameraControls
         cameraState={{ boundaryVisible: true }}
@@ -35,13 +33,7 @@ describe('Star finder dropdown sort order', () => {
         onZoomOut={vi.fn()}
         onToggleBoundary={vi.fn()}
       />,
-      {
-        wrapper: ({ children }) => (
-          <GameWrapper>
-            <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
-          </GameWrapper>
-        ),
-      }
+      { wrapper: createWrapper(game, { starmap: noopStarmap }) }
     );
 
     // Open settings panel

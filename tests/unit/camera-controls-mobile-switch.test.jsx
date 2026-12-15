@@ -2,7 +2,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render as rtlRender } from '@testing-library/react';
 import { MobileProvider } from '../../src/context/MobileContext';
-import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -26,13 +25,8 @@ afterEach(() => vi.restoreAllMocks());
 
 // The inner MobileProvider in each test overrides the wrapper's
 const render = (ui) => {
-  const GameWrapper = createWrapper(createRealGame());
   return rtlRender(ui, {
-    wrapper: ({ children }) => (
-      <GameWrapper>
-        <StarmapProvider value={noopStarmap}>{children}</StarmapProvider>
-      </GameWrapper>
-    ),
+    wrapper: createWrapper(createRealGame(), { starmap: noopStarmap }),
   });
 };
 

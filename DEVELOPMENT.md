@@ -577,7 +577,7 @@ subscription passed. `tests/unit/no-internal-mocks.test.js` enforces:
   `createRealGame()` (`tests/test-utils.js`) and `createWrapper()`
   (`tests/react-test-utils.jsx`), and change state through the game. A
   component that reads the starmap also needs
-  `<StarmapProvider value={noopStarmap}>` (`noopStarmap` is in
+  `createWrapper(game, { starmap: noopStarmap })` (`noopStarmap` is in
   `tests/react-test-utils.jsx`).
 - **Except the scene** (`@game/engine/scene`): `initScene` needs WebGL, which
   jsdom lacks. The mock spreads the real module and overrides what it must:
