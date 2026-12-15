@@ -72,7 +72,7 @@ describe('Ship status, finance, info broker, achievements and briefing in French
     renderFr(<AchievementToast />, game);
     act(() =>
       game.emit(EVENT_NAMES.ACHIEVEMENT_UNLOCKED, {
-        name: 'First Steps',
+        id: 'exploration_1',
         category: 'exploration',
         tier: 1,
       })

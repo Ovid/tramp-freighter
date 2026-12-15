@@ -40,8 +40,9 @@ export function Epilogue({ onCreditsComplete }) {
   const { getEpilogueData, getEpilogueStats } = useGameAction();
   const [phase, setPhase] = useState('epilogue');
 
-  // Computed once — the game is over by the time Epilogue renders
-  const sections = useMemo(() => getEpilogueData(), [getEpilogueData]);
+  // Built each render, not memoized: the text is translated when generated,
+  // so a language switch needs a fresh call
+  const sections = getEpilogueData();
   const stats = useMemo(() => getEpilogueStats(), [getEpilogueStats]);
   const hero = sections.find(isHero);
 

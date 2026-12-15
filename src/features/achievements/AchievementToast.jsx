@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { useT } from '@hooks/useLocale.js';
+import { keyOf } from '@i18n/index.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -26,11 +27,11 @@ export function AchievementToast() {
   const game = useGame();
   const t = useT();
   const [toast, setToast] = useState(
-    /** @type {{name: string, category: string, tier: number}|null} */ (null)
+    /** @type {{id: string, category: string, tier: number}|null} */ (null)
   );
   const [fadeOut, setFadeOut] = useState(false);
   const queueRef = useRef(
-    /** @type {Array<{name: string, category: string, tier: number}>} */ ([])
+    /** @type {Array<{id: string, category: string, tier: number}>} */ ([])
   );
   const showingRef = useRef(false);
 
@@ -69,7 +70,7 @@ export function AchievementToast() {
       timers = [fadeTimer, removeTimer];
     }
 
-    /** @param {{name: string, category: string, tier: number}} data */
+    /** @param {{id: string, category: string, tier: number}} data */
     const handler = (data) => {
       queueRef.current.push(data);
       if (!showingRef.current) {
@@ -100,7 +101,9 @@ export function AchievementToast() {
         <div className={styles.achievementToastTitle}>
           {t('achievements.toast.unlocked')}
         </div>
-        <div className={styles.achievementToastName}>{toast.name}</div>
+        <div className={styles.achievementToastName}>
+          {t(keyOf('achievement', `${toast.id}.name`))}
+        </div>
       </div>
     </div>
   );

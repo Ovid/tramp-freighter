@@ -4,6 +4,7 @@ import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.j
 import { toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents } from '@hooks/useGameEvent.js';
 import { useT } from '@hooks/useLocale.js';
+import { keyOf } from '@i18n/index.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -50,6 +51,7 @@ export function AchievementsList() {
               {categoryKey && t(categoryKey)}
             </h3>
             {categoryAchievements.map((achievement) => {
+              const name = t(keyOf('achievement', `${achievement.id}.name`));
               const percent = Math.min(
                 100,
                 toPercent(achievement.current / achievement.target)
@@ -61,7 +63,7 @@ export function AchievementsList() {
                       className={`${styles.achievementName}${achievement.unlocked ? ` ${styles.unlocked}` : ''}`}
                     >
                       {achievement.unlocked ? '\u2713 ' : ''}
-                      {achievement.name}
+                      {name}
                     </span>
                     <span className={styles.achievementProgressText}>
                       {t('achievements.list.progress', {
@@ -71,12 +73,14 @@ export function AchievementsList() {
                     </span>
                   </div>
                   <div className={styles.achievementDescription}>
-                    {achievement.description}
+                    {t(keyOf('achievement', `${achievement.id}.description`), {
+                      target: achievement.target,
+                    })}
                   </div>
                   <div
                     className={styles.achievementProgressBar}
                     role="progressbar"
-                    aria-label={achievement.name}
+                    aria-label={name}
                     aria-valuenow={achievement.current}
                     aria-valuemin={0}
                     aria-valuemax={achievement.target}
