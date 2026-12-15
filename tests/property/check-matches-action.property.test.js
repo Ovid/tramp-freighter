@@ -752,8 +752,11 @@ describe('Property: check matches action', () => {
         fc.integer({ min: 0, max: 100 }),
         fc.integer({ min: 0, max: ENDGAME_CONFIG.VICTORY_CREDITS * 2 }),
         fc.constantFrom(0, 1000),
-        // Old saves can carry a completedDay, which advanceQuest refuses
-        fc.option(fc.integer({ min: 1, max: 100 })),
+        // Old saves can carry a completedDay, which advanceQuest refuses.
+        // Only a null one can be allowed, and few inputs pass every
+        // requirement, so null comes up half the time or some seeds
+        // never reach an allowed case
+        fc.option(fc.integer({ min: 1, max: 100 }), { freq: 2 }),
       ],
       (stage, claimed, rep, hull, engine, credits, debt, completedDay) => {
         const game = createTestGame();
