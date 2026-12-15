@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { narrativeLine } from '@game/data/narrative-text.js';
 import { npcName } from '@game/utils/npc-text.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
@@ -66,7 +67,8 @@ export function NarrativeEventPanel({ event, onClose }) {
   // Keys are read now, so the words follow a language switch; content
   // copied at emit holds text in the language of that moment.
   const paragraphs =
-    content.textKeys?.map((key) => t(key, content.params)) ?? content.text;
+    content.textKeys?.map((key) => narrativeLine(key, content.params)) ??
+    content.text;
   // An NPC speaker is named by id, which also picks their portrait. Events
   // without one name their art as 'category/key' instead.
   const art = content.art ?? (content.speaker && `npc/${content.speaker}`);
@@ -101,9 +103,8 @@ export function NarrativeEventPanel({ event, onClose }) {
           {content.choices.map((choice, i) => {
             const cost =
               formatChoiceCosts(choice.effects?.costs) ||
-              (choice.costLabelKey
-                ? t(choice.costLabelKey, choice.params)
-                : choice.costLabel);
+              (choice.costLabelKey &&
+                narrativeLine(choice.costLabelKey, choice.params));
             return (
               <button
                 key={i}
@@ -112,7 +113,7 @@ export function NarrativeEventPanel({ event, onClose }) {
               >
                 <span>
                   {choice.textKey
-                    ? t(choice.textKey, choice.params)
+                    ? narrativeLine(choice.textKey, choice.params)
                     : choice.text}
                 </span>
                 {cost && <span className={styles.eventChoiceCost}>{cost}</span>}

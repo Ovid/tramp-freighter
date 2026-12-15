@@ -69,10 +69,13 @@ describe('NarrativeEventPanel', () => {
 
   it("shows a choice's cost label when it has no paid cost", () => {
     const event = makeEvent();
-    event.content.choices[1].costLabel = '+5 heat';
+    event.content.choices[1].costLabelKey = 'game.mission.cole.declineCost';
+    event.content.choices[1].params = { heat: 5, rep: 2 };
     render(<NarrativeEventPanel event={event} onClose={onClose} />);
     const button = screen.getByRole('button', { name: /Walk away/ });
-    expect(within(button).getByText('+5 heat')).toBeInTheDocument();
+    expect(
+      within(button).getByText('+5 heat · Cole rep −2')
+    ).toBeInTheDocument();
   });
 
   it('shows no cost tag for a choice without effects', () => {

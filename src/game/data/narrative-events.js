@@ -7,7 +7,6 @@ import {
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
-import { starName } from '@game/utils/display-names.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
@@ -171,7 +170,7 @@ export const NARRATIVE_EVENTS = [
               'narrative.dock_generic_rumor.tip',
             ],
             {},
-            { good: commodity, system: starName(system.id) }
+            { good: commodity, systemId: system.id }
           );
         }
       }

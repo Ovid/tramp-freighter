@@ -6,6 +6,7 @@ import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx
 import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
 import { STAR_DATA } from '@game/data/star-data.js';
+import { starName } from '@game/utils/display-names.js';
 
 import { createRealGame } from '../test-utils.js';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -53,6 +54,32 @@ describe('Narrative and economic events in French', () => {
     );
     setLocale('fr');
     expect(content.text?.[1]).toMatch(/les prix du minerai crèvent le plafond/);
+    expect(content.text?.[1]).toMatch(/Alpha du Centaure/);
+  });
+
+  // The offer is built when it fires; a switch while it is open retells it
+  it("Cole's favor offer, built in English, reads in French", () => {
+    const game = createRealGame();
+    const mission = game.debtManager.generateFavorMission();
+    game.debtManager.getFinance().pendingFavor = { mission, mandatory: false };
+    const content = eventById('cole_favor_offer').generateContent(game.state);
+    const emitted = { ...content, choices: [...content.choices] };
+    const event = { id: 'cole_favor_offer', content: { ...emitted } };
+
+    setLocale('fr');
+    render(<NarrativeEventPanel event={event} onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(screen.getByText(/^Destination\s:\s/)).toHaveTextContent(
+      starName(mission.requirements.destination)
+    );
+    expect(
+      screen.getByRole('button', { name: /Accepter le boulot/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('+5 d’attention · réputation Cole −2')
+    ).toBeInTheDocument();
   });
 
   it('Trade names the economic event in French', () => {

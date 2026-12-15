@@ -423,9 +423,7 @@ export interface NarrativeChoice {
   nextEvent?: NarrativeStep;
   flags?: string[] | null;
   effects?: EncounterOutcome | null;
-  /** Shown when the choice has no paid cost to show */
-  costLabel?: string;
-  /** The catalog key for costLabel, shown instead of it when present */
+  /** The catalog key for a label shown when the choice has no paid cost */
   costLabelKey?: import('@i18n/index.js').MessageKey;
 }
 

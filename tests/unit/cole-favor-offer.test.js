@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
+import { narrativeLine } from '@game/data/narrative-text.js';
 import { createRealGame } from '../test-utils.js';
 
 const BARNARDS_STAR = 4;
@@ -73,7 +74,9 @@ describe('Cole favor offer', () => {
 
   it('says what declining costs', () => {
     const [, decline] = dock(withPendingFavor().game)[0].content.choices;
-    expect(decline.costLabel).toBe('+5 heat · Cole rep −2');
+    expect(narrativeLine(decline.costLabelKey, decline.params)).toBe(
+      '+5 heat · Cole rep −2'
+    );
   });
 
   it("shows the job's scene", () => {

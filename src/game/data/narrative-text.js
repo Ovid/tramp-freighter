@@ -1,3 +1,4 @@
+import { starName } from '@game/utils/display-names.js';
 import { t } from '@i18n/index.js';
 
 /**
@@ -5,6 +6,23 @@ import { t } from '@i18n/index.js';
  * @typedef {import('@game/state/game-state').NarrativeContent} NarrativeContent
  * @typedef {import('@game/state/game-state').NarrativeChoice} NarrativeChoice
  */
+
+/**
+ * A narrative line in the active language. A star is held as `systemId` and
+ * inserted as `system`, so its name follows a switch too.
+ *
+ * @param {MessageKey} key
+ * @param {Record<string, string | number>} [params]
+ */
+export function narrativeLine(key, params) {
+  const systemId = params?.systemId;
+  return t(
+    key,
+    typeof systemId === 'number'
+      ? { ...params, system: starName(systemId) }
+      : params
+  );
+}
 
 /**
  * Narrative lines held as catalog keys. `text` reads them in the active
@@ -23,7 +41,7 @@ export function keyedContent(textKeys, rest, params) {
     textKeys,
     ...(params && { params }),
     get text() {
-      return textKeys.map((key) => t(key, params));
+      return textKeys.map((key) => narrativeLine(key, params));
     },
   };
 }
@@ -42,7 +60,7 @@ export function keyedChoice(textKey, rest, params) {
     textKey,
     ...(params && { params }),
     get text() {
-      return t(textKey, params);
+      return narrativeLine(textKey, params);
     },
   };
 }

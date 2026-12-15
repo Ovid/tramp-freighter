@@ -1,7 +1,6 @@
 import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
-import { missionText } from '@game/mission-text.js';
-import { starName } from '@game/utils/display-names.js';
-import { keyOf, t } from '@i18n/index.js';
+import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
+import { keyOf } from '@i18n/index.js';
 
 export const COLE_FAVOR_MISSIONS = [
   {
@@ -70,37 +69,44 @@ export function buildColeFavorOffer({ mission, mandatory }) {
     throw new Error(`Cole favor ${mission.id} has no destination`);
   }
   const destination = mission.destination;
+  const days = mission.requirements.deadline;
+  if (days === undefined) {
+    throw new Error(`Cole favor ${mission.id} has no deadline`);
+  }
   /** @type {import('@game/state/game-state').NarrativeChoice[]} */
   const choices = [
-    {
-      text: t('game.mission.cole.accept'),
+    keyedChoice('game.mission.cole.accept', {
       next: null,
       effects: { costs: {}, rewards: { coleFavor: 'accept' } },
-    },
+    }),
   ];
   if (!mandatory) {
-    choices.push({
-      text: t('game.mission.cole.decline'),
-      // Display only: declineFavor applies these, not the outcome's costs
-      costLabel: t('game.mission.cole.declineCost', {
-        heat: COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR,
-        rep: Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR),
-      }),
-      next: null,
-      effects: { costs: {}, rewards: { coleFavor: 'decline' } },
-    });
+    choices.push(
+      keyedChoice(
+        'game.mission.cole.decline',
+        {
+          // Display only: declineFavor applies these, not the outcome's costs
+          costLabelKey: 'game.mission.cole.declineCost',
+          next: null,
+          effects: { costs: {}, rewards: { coleFavor: 'decline' } },
+        },
+        {
+          heat: COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR,
+          rep: Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR),
+        }
+      )
+    );
   }
-  return {
-    text: [
-      t(keyOf('game.mission.cole', `${template.id}.offer`)),
-      missionText(mission).description,
-      t('game.mission.cole.destination', {
-        system: starName(destination.systemId),
-        days: mission.requirements.deadline,
-      }),
-      ...(mandatory ? [t('game.mission.cole.mandatory')] : []),
+  return keyedContent(
+    [
+      keyOf('game.mission.cole', `${template.id}.offer`),
+      keyOf('mission.cole', `${template.id}.description`),
+      'game.mission.cole.destination',
+      ...(mandatory
+        ? /** @type {const} */ (['game.mission.cole.mandatory'])
+        : []),
     ],
-    art: `scene/${mission.templateId}`,
-    choices,
-  };
+    { art: `scene/${mission.templateId}`, choices },
+    { systemId: destination.systemId, days }
+  );
 }
