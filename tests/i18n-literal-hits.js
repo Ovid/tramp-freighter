@@ -141,24 +141,42 @@ const NOT_DISPLAY = new Set([
 
 export const LOCK_RULES = new Set(['no-restricted-syntax', 'i18n/slash-glue']);
 
-export async function hits() {
-  const results = await eslint.lintFiles(['src']);
+/**
+ * Lock hits per file
+ *
+ * @param {string[]} [paths] - Files or directories to lint; all of src by default
+ * @param {boolean} [detail] - Also list each hit's line and message
+ */
+export async function hits(paths = ['src'], detail = false) {
+  const results = await eslint.lintFiles(paths);
   /** @type {Record<string, number>} */
   const counts = {};
   for (const result of results) {
     const lines = (result.source ?? '').split('\n');
-    const n = result.messages.filter((m) => {
+    const found = result.messages.filter((m) => {
       if (!LOCK_RULES.has(m.ruleId ?? '')) return false;
       const line = lines[m.line - 1] ?? '';
       return ![...NOT_DISPLAY].some((s) => line.includes(s));
-    }).length;
-    if (n > 0) counts[result.filePath.slice(process.cwd().length + 1)] = n;
+    });
+    const file = result.filePath.slice(process.cwd().length + 1);
+    if (found.length > 0) counts[file] = found.length;
+    if (detail) {
+      for (const m of found) {
+        console.log(
+          `${file}:${m.line}:${m.column} ${(lines[m.line - 1] ?? '').trim()}`
+        );
+      }
+    }
   }
   return counts;
 }
 
+// node tests/i18n-literal-hits.js [--detail] [path...]
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const counts = await hits();
+  const args = process.argv.slice(2);
+  const detail = args.includes('--detail');
+  const paths = args.filter((a) => a !== '--detail');
+  const counts = await hits(paths.length ? paths : undefined, detail);
   for (const file of Object.keys(counts).sort()) {
     console.log(`  '${file}': ${counts[file]},`);
   }
