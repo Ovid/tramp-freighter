@@ -224,6 +224,10 @@ const scanned = () =>
     testFiles().map((f) => [f, mockProblems(readFileSync(f, 'utf8'), f)])
   );
 
+// The mock that hid a dropped subscription in 440172a8: it hides exactly the
+// wiring a panel test exists to check
+const FORBIDDEN = 'src/hooks/useGameEvent.js';
+
 /**
  * Test files that mocked our own modules before this lock, and the targets
  * each may still mock. Converting a file removes its targets here and lowers
@@ -446,6 +450,14 @@ describe('no internal mocks', () => {
       unclassified: [],
       stale: [],
     });
+  });
+
+  it('LEGACY never allows the useGameEvent mock', () => {
+    expect(
+      Object.entries(LEGACY)
+        .filter(([, targets]) => targets.includes(FORBIDDEN))
+        .map(([f]) => f)
+    ).toEqual([]);
   });
 
   it('LEGACY only shrinks', () => {
