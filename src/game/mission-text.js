@@ -70,7 +70,7 @@ export function missionText(mission) {
  * character from the template.
  * @param {MissionTextFields} mission
  */
-function passengerName(mission) {
+export function passengerName(mission) {
   if (mission.source === 'cole') {
     return t(keyOf('mission.cole', `${mission.templateId}.passengerName`));
   }

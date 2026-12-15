@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { missionText } from '@game/mission-text.js';
+import { missionText, passengerName } from '@game/mission-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
@@ -119,7 +119,7 @@ export function MissionCompleteNotifier() {
             <div>
               <p>
                 {t('jobs.complete.disembarks', {
-                  name: current.passenger.name,
+                  name: passengerName(current),
                 })}
               </p>
               <div className="passenger-satisfaction">

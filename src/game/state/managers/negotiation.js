@@ -4,6 +4,7 @@ import {
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { passengerName } from '@game/mission-text.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
 import {
   calculateKarmaModifier,
@@ -390,7 +391,7 @@ export class NegotiationManager extends BaseManager {
           },
           rewards: {},
           description: t('game.negotiation.passengerSeized', {
-            name: target.passenger.name,
+            name: passengerName(target),
           }),
         };
       }

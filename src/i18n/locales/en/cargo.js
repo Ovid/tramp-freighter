@@ -13,7 +13,6 @@ export default {
   'cargo.manifest.title': 'CARGO MANIFEST — {ship}',
   'cargo.manifest.capacitySplit': '({cargo} cargo + {passengers} passengers)',
   'cargo.manifest.passengers': 'Passengers',
-  'cargo.manifest.unknownPassenger': 'Unknown Passenger',
   'cargo.manifest.type': 'Type:',
   'cargo.manifest.passengerType':
     '{type, select, refugee {Refugee} business {Business} wealthy {Wealthy} scientist {Scientist} family {Family} other {Unknown}}',

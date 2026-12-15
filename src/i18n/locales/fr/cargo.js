@@ -15,7 +15,6 @@ const FR = {
   'cargo.manifest.capacitySplit':
     '({cargo} cargaison + {passengers} passagers)',
   'cargo.manifest.passengers': 'Passagers',
-  'cargo.manifest.unknownPassenger': 'Personne inconnue',
   'cargo.manifest.type': 'Type :',
   'cargo.manifest.passengerType':
     '{type, select, refugee {Réfugié·e} business {Affaires} wealthy {Personne fortunée} scientist {Scientifique} family {Famille} other {Inconnu}}',

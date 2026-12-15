@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { coleFavorMission, createTestGame } from '../test-utils.js';
 import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
@@ -483,6 +483,17 @@ describe('NegotiationManager', () => {
       });
       expect(result.costs.kidnappedPassengerId).toBe('p1');
       expect(result.combat).toBeUndefined();
+    });
+
+    // Cole's favor passenger is named by the template, not the saved job
+    it("names Cole's favor passenger when pirates seize him", () => {
+      const mission = coleFavorMission(gsm, 'cole_passenger');
+      gsm.state.missions = { active: [mission], completed: [] };
+      const result = gsm.negotiationManager.resolveCannotPayPirates({
+        next: () => 0,
+        pickRandom: (s) => s[0],
+      });
+      expect(result.description).toContain('Mr. Lisle');
     });
 
     it('may kidnap a high-weight passenger when passenger missions exist', () => {

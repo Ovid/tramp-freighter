@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { passengerName } from '@game/mission-text.js';
 import {
   cargoValue,
   passengerCargoUsed,
@@ -349,7 +350,6 @@ export function CargoManifestPanel({ onClose }) {
                 return (
                   <div key={mission.id} className={styles.cargoManifestItem}>
                     <div className={styles.cargoManifestName}>
-                      {/* Cole's associate has no passenger profile */}
                       {mission.passenger?.type && (
                         <Portrait
                           src={getPortraitUrl(
@@ -359,8 +359,7 @@ export function CargoManifestPanel({ onClose }) {
                           className={styles.passengerThumb}
                         />
                       )}
-                      {mission.passenger?.name ||
-                        t('cargo.manifest.unknownPassenger')}
+                      {passengerName(mission)}
                     </div>
                     <div className={styles.cargoManifestDetails}>
                       <div className={styles.cargoManifestDetail}>

@@ -201,3 +201,18 @@ export function buildDebtCapabilities(gsm) {
     starData: STAR_DATA,
   };
 }
+
+const MAX_FAVOR_DAYS = 200;
+
+/**
+ * A real Cole favor job from the given template. The template is a seeded
+ * pick by day, so this steps the day until it lands.
+ */
+export function coleFavorMission(game, templateId) {
+  for (let day = 0; day < MAX_FAVOR_DAYS; day++) {
+    game.state.player.daysElapsed = day;
+    const mission = game.debtManager.generateFavorMission();
+    if (mission.id.startsWith(templateId)) return mission;
+  }
+  throw new Error(`No ${templateId} favor in ${MAX_FAVOR_DAYS} days`);
+}

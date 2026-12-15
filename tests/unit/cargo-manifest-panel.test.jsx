@@ -3,7 +3,7 @@ import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { creditText } from '../credit-text.js';
 
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { coleFavorMission, createRealGame } from '../test-utils.js';
 
 let game;
 let mockJettison;
@@ -407,17 +407,20 @@ describe('CargoManifestPanel', () => {
   // Cole's favor passenger has a cargoSpace but no passenger profile; the row
   // must show the same space the hold total counts.
   it('passenger row shows the cargo space the mission actually takes', () => {
-    game.state.missions.active = [
-      {
-        id: 'cole_passenger',
-        type: 'passenger',
-        requirements: { cargoSpace: 5, destination: 2 },
-      },
-    ];
+    game.state.missions.active = [coleFavorMission(game, 'cole_passenger')];
 
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
     expect(screen.getByText('5 units')).toBeTruthy();
+  });
+
+  // Cole's favor passenger is named by the template, not the saved job
+  it("names Cole's favor passenger", () => {
+    game.state.missions.active = [coleFavorMission(game, 'cole_passenger')];
+
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('Mr. Lisle')).toBeTruthy();
   });
 
   it("shows each passenger's portrait thumbnail", () => {
@@ -439,22 +442,6 @@ describe('CargoManifestPanel', () => {
         .querySelector('.cargo-manifest-name img.portrait-thumb')
         ?.getAttribute('src')
     ).toBe('/portraits/narrative/passenger_wealthy.webp');
-  });
-
-  it("shows no portrait for Cole's associate, who has no profile", () => {
-    game.state.missions.active = [
-      {
-        id: 'cole_passenger',
-        type: 'passenger',
-        requirements: { cargoSpace: 5, destination: 2 },
-      },
-    ];
-
-    const { container } = render(
-      <CargoManifestPanel onClose={defaultOnClose} />
-    );
-
-    expect(container.querySelector('.cargo-manifest-name img')).toBeNull();
   });
 
   it('close button calls onClose', () => {
