@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { REPUTATION_BOUNDS } from '@game/constants.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
@@ -100,5 +101,15 @@ describe('ship, trade and navigation messages in French', () => {
     expect(formatFailedJob(job, { traders: -2 }, { rep: -5, heat: 0 })).toMatch(
       /\(-2 de réputation auprès des marchands et -5 de réputation auprès de Cole\)$/
     );
+  });
+
+  it('names the tier in French when a free repair needs more trust', () => {
+    game.npcManager.ensureNPCState('cole_sol').rep =
+      REPUTATION_BOUNDS.TRUSTED_MIN - 1;
+
+    const { reason } = game.repairManager.canGetFreeRepair('cole_sol');
+
+    expect(reason).toContain('Amical');
+    expect(reason).not.toContain('Friendly');
   });
 });

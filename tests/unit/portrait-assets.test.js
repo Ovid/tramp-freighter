@@ -75,12 +75,13 @@ describe('portrait assets', () => {
     expect(portraitExists('encounter', key)).toBe(true);
   });
 
-  // NPC speakers get their art from npc-data; every other event names it.
-  const npcNames = new Set(ALL_NPCS.map((npc) => npc.name));
+  // NPC speakers, named by id, get their NPC portrait; every other event names its art.
+  const npcIds = new Set(ALL_NPCS.map((npc) => npc.id));
   it.each(
-    NARRATIVE_EVENTS.filter((e) => !npcNames.has(e.content.speaker)).map(
-      (e) => [e.id, e.content.art]
-    )
+    NARRATIVE_EVENTS.filter((e) => !npcIds.has(e.content.speaker)).map((e) => [
+      e.id,
+      e.content.art,
+    ])
   )('has art for narrative event %s', (id, art) => {
     expect(art, id).toBeTruthy();
     expect(portraitExists(...art.split('/'))).toBe(true);

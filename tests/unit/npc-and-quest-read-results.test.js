@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { npcTips } from '../../src/game/utils/npc-text.js';
 import { createTestGame } from '../test-utils.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
@@ -47,7 +48,7 @@ describe('NPC and quest reads', () => {
 
     const tip = game.takeTip(NPC_ID);
 
-    expect(NPC.tips).toContain(tip);
+    expect(npcTips(NPC.id)).toContain(tip);
     expect(game.canGetTip(NPC_ID).available).toBe(false);
     expect(game.takeTip(NPC_ID)).toBeNull();
   });

@@ -34,13 +34,12 @@ import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { getNPCData } from './data/npc-data.js';
 import { questStageName } from './data/quest-definitions.js';
 import { devWarn } from './utils/dev-logger.js';
+import { npcName, npcRole, npcStation } from './utils/npc-text.js';
 
 // Dialogue state is now managed by GameCoordinator
 
 // Special dialogue node identifiers
 const TIP_NODE_ID = 'ask_tip';
-const DIALOGUE_ACTION_ERROR_MESSAGE =
-  'Something went wrong with that request. It may not have gone through.';
 
 /** @typedef {import('@game/state/managers/dialogue.js').DialogueApi} DialogueApi */
 /** @typedef {ReturnType<typeof buildDialogueContext>} DialogueContext */
@@ -297,9 +296,9 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
 
   return {
     npcId,
-    npcName: npcData.name,
-    npcRole: npcData.role,
-    npcStation: npcData.station,
+    npcName: npcName(npcId),
+    npcRole: npcRole(npcId),
+    npcStation: npcStation(npcId),
     reputationTier: game.getRepTier(currentRep),
     text: dialogueText,
     choices: availableChoices,
@@ -453,7 +452,7 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
         error
       );
       // The conversation carries on, so the panel shows this to the player
-      warning = DIALOGUE_ACTION_ERROR_MESSAGE;
+      warning = t('dialogue.actionFailed');
     }
   }
 

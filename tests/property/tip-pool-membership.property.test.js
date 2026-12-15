@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { npcTips } from '../../src/game/utils/npc-text.js';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createRealGame } from '../test-utils.js';
@@ -44,7 +45,7 @@ describe('Tip Pool Membership Property Tests', () => {
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
         // Only test NPCs that have tips
-        if (npcData.tips && npcData.tips.length > 0) {
+        if (npcTips(npcData.id) && npcTips(npcData.id).length > 0) {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state for successful tip
@@ -59,7 +60,7 @@ describe('Tip Pool Membership Property Tests', () => {
           expect(tip).toBeTruthy();
           expect(typeof tip).toBe('string');
           expect(tip.length).toBeGreaterThan(0);
-          expect(npcData.tips).toContain(tip);
+          expect(npcTips(npcData.id)).toContain(tip);
         }
       }),
       { numRuns: 100 }
@@ -76,7 +77,7 @@ describe('Tip Pool Membership Property Tests', () => {
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
         // Only test NPCs that don't have tips
-        if (!npcData.tips || npcData.tips.length === 0) {
+        if (!npcTips(npcData.id) || npcTips(npcData.id).length === 0) {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state with high reputation (other conditions met)
@@ -108,7 +109,7 @@ describe('Tip Pool Membership Property Tests', () => {
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
         // Only test NPCs that have empty tips array
-        if (npcData.tips && npcData.tips.length === 0) {
+        if (npcTips(npcData.id) && npcTips(npcData.id).length === 0) {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state with high reputation (other conditions met)
@@ -140,7 +141,7 @@ describe('Tip Pool Membership Property Tests', () => {
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
         // Only test NPCs that have multiple tips (to test selection logic)
-        if (npcData.tips && npcData.tips.length > 1) {
+        if (npcTips(npcData.id) && npcTips(npcData.id).length > 1) {
           testGameCoordinator.updateTime(currentDay);
 
           // Set up NPC state for successful tips
@@ -150,13 +151,13 @@ describe('Tip Pool Membership Property Tests', () => {
 
           const tip1 = testGameCoordinator.takeTip(npcId);
           expect(tip1).toBeTruthy();
-          expect(npcData.tips).toContain(tip1);
+          expect(npcTips(npcData.id)).toContain(tip1);
 
           // Reset cooldown and get another tip on the same day
           npcState.lastTipDay = null;
           const tip2 = testGameCoordinator.takeTip(npcId);
           expect(tip2).toBeTruthy();
-          expect(npcData.tips).toContain(tip2);
+          expect(npcTips(npcData.id)).toContain(tip2);
 
           // The tip is seeded by NPC and day, so the same day gives the same tip
           expect(tip2).toBe(tip1);

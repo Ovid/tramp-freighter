@@ -9,6 +9,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { npcName, npcTips } from '../../src/game/utils/npc-text.js';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
@@ -174,7 +175,7 @@ describe('Dialogue Tips Integration', () => {
 
       // Verify that actual tip content is displayed (should be one of Whisper's tips)
       const whisperNPC = ALL_NPCS.find((npc) => npc.id === npcId);
-      const tipTexts = whisperNPC.tips;
+      const tipTexts = npcTips(whisperNPC.id);
 
       // Check if any of the tip texts appear in the dialogue
       const hasValidTip = tipTexts.some((tip) =>
@@ -216,7 +217,7 @@ describe('Dialogue Tips Integration', () => {
 
       // Verify Wei Chen's tip content appears
       const weiChenNPC = ALL_NPCS.find((npc) => npc.id === weiChenId);
-      const weiTipTexts = weiChenNPC.tips;
+      const weiTipTexts = npcTips(weiChenNPC.id);
       const hasWeiTip = weiTipTexts.some((tip) =>
         screen.queryByText(
           new RegExp(tip.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -254,7 +255,7 @@ describe('Dialogue Tips Integration', () => {
 
       // Verify Marcus Cole's tip content appears (different from Wei Chen's)
       const marcusNPC = ALL_NPCS.find((npc) => npc.id === marcusId);
-      const marcusTipTexts = marcusNPC.tips;
+      const marcusTipTexts = npcTips(marcusNPC.id);
       const hasMarcusTip = marcusTipTexts.some((tip) =>
         screen.queryByText(
           new RegExp(tip.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -363,7 +364,7 @@ describe('Dialogue Tips Integration', () => {
         // Wait for dialogue to initialize
         await waitFor(() => {
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-          expect(screen.getByText(npcData.name)).toBeInTheDocument();
+          expect(screen.getByText(npcName(npcData.id))).toBeInTheDocument();
         });
 
         // Verify the specific tip option text appears

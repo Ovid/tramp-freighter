@@ -31,7 +31,8 @@ export function EndCredits({ onCreditsComplete }) {
     () => game.getShip()?.name || t('endgame.endCredits.yourShip'),
     [game, t]
   );
-  const cast = useMemo(() => buildCastList(game.getAllNPCs()), [game]);
+  // Built during render so the names follow a language switch
+  const cast = buildCastList(game.getAllNPCs());
 
   const handleSkip = useCallback(() => {
     if (animationRef.current) {

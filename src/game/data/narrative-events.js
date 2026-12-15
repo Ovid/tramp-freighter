@@ -65,7 +65,8 @@ function happiestWealthyPassenger(state) {
  * - trigger: { system, condition, chance }
  * - content: { text[], speaker, art, mood, choices[] }, built by
  *   keyedContent and keyedChoice so its words come from the catalog
- *   art is a 'category/key' portrait path, for events without an NPC speaker
+ *   speaker is an NPC id, or null; art is a 'category/key' portrait path,
+ *   for events without an NPC speaker
  * - choices[].effects: { costs: {}, rewards: {} }
  */
 /** @type {import('@game/state/game-state').EventDefinition[]} */
@@ -488,7 +489,7 @@ export const NARRATIVE_EVENTS = [
     content: keyedContent(
       ['narrative.cole.message', 'narrative.time_debt_warning.1'],
       {
-        speaker: 'Marcus Cole',
+        speaker: 'cole_sol',
         mood: 'threatening',
         choices: [
           keyedChoice('narrative.time_debt_warning.choice.delete', {
@@ -517,7 +518,7 @@ export const NARRATIVE_EVENTS = [
     content: keyedContent(
       ['narrative.cole.message', 'narrative.cole_first_payment_hint.1'],
       {
-        speaker: 'Marcus Cole',
+        speaker: 'cole_sol',
         mood: 'neutral',
         choices: [
           keyedChoice('narrative.cole_first_payment_hint.choice.keepInMind', {
@@ -550,7 +551,7 @@ export const NARRATIVE_EVENTS = [
     },
     // Shown only if generation is skipped; the data tests require content
     content: keyedContent(['narrative.cole_favor_offer.0'], {
-      speaker: 'Marcus Cole',
+      speaker: 'cole_sol',
       art: 'scene/cole_courier',
       mood: 'neutral',
       choices: [
@@ -967,7 +968,7 @@ export const NARRATIVE_EVENTS = [
         'narrative.tanaka_intro.3',
       ],
       {
-        speaker: 'Yuki Tanaka',
+        speaker: 'tanaka_barnards',
         mood: 'mysterious',
         choices: [
           keyedChoice('narrative.tanaka_intro.choice.goodDrive', {

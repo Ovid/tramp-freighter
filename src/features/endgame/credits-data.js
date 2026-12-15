@@ -1,11 +1,14 @@
+import { npcName, npcRole } from '@game/utils/npc-text.js';
 import { t } from '@i18n/index.js';
 
-/** @param {readonly import('@game/state/game-state').NPCDefinition[]} npcs */
+/**
+ * The cast in the active language
+ * @param {readonly import('@game/state/game-state').NPCDefinition[]} npcs */
 export function buildCastList(npcs) {
   return npcs.map((npc) => ({
     id: npc.id,
-    name: npc.name,
-    role: npc.role,
+    name: npcName(npc.id),
+    role: npcRole(npc.id),
   }));
 }
 

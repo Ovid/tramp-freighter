@@ -9,6 +9,7 @@ import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manage
 import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { goodName, starName } from '@game/utils/display-names.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
+import { npcName } from '@game/utils/npc-text.js';
 import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -101,7 +102,7 @@ export function ActiveMissions() {
       if (!npc || amount === 0) continue;
       terms.push(
         t('hud.activeMissions.abandon.npc', {
-          name: npc.name,
+          name: npcName(npc.id),
           direction: directionOf(amount),
           amount: Math.abs(amount),
         })

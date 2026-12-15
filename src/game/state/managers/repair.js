@@ -6,6 +6,7 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
+import { tierName } from '@game/utils/npc-text.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -523,7 +524,9 @@ export class RepairManager extends BaseManager {
       return {
         available: false,
         maxHullPercent: 0,
-        reason: t('game.ship.repair.requiresTrusted', { tier: repTier.name }),
+        reason: t('game.ship.repair.requiresTrusted', {
+          tier: tierName(repTier),
+        }),
       };
     }
 

@@ -17,28 +17,18 @@ describe('Tip Cooldown Tracking Property Tests', () => {
   // Test-specific NPC data without modifying global state
   const testNPCs = [
     {
-      id: 'test_npc_with_tips_1',
-      name: 'Test NPC 1',
-      role: 'Test NPC',
+      id: 'chen_barnards',
       system: 0,
-      station: 'Test Station',
       personality: { trust: 0.5, greed: 0.5, loyalty: 0.5, morality: 0.5 },
       speechStyle: { greeting: 'casual', vocabulary: 'simple', quirk: 'none' },
-      description: 'Test NPC 1 for testing',
       initialRep: 0,
-      tips: ['Test tip 1A', 'Test tip 2A', 'Test tip 3A'],
     },
     {
-      id: 'test_npc_with_tips_2',
-      name: 'Test NPC 2',
-      role: 'Test NPC',
+      id: 'cole_sol',
       system: 1,
-      station: 'Test Station 2',
       personality: { trust: 0.5, greed: 0.5, loyalty: 0.5, morality: 0.5 },
       speechStyle: { greeting: 'casual', vocabulary: 'simple', quirk: 'none' },
-      description: 'Test NPC 2 for testing',
       initialRep: 0,
-      tips: ['Test tip 1B', 'Test tip 2B', 'Test tip 3B'],
     },
   ];
 
@@ -78,7 +68,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
   // Generator for test NPCs that have tips
   const arbNPCWithTips = () => {
-    return fc.constantFrom('test_npc_with_tips_1', 'test_npc_with_tips_2');
+    return fc.constantFrom('chen_barnards', 'cole_sol');
   };
 
   // Generator for day values
@@ -267,8 +257,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         };
 
         // Use our test NPCs
-        const npcId1 = 'test_npc_with_tips_1';
-        const npcId2 = 'test_npc_with_tips_2';
+        const npcId1 = 'chen_barnards';
+        const npcId2 = 'cole_sol';
 
         // Set current day
         testGameCoordinator.updateTime(currentDay);

@@ -8,6 +8,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { starName } from '@game/utils/display-names.js';
+import { npcName, npcRole } from '@game/utils/npc-text.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -555,7 +556,10 @@ export function RepairPanel({ onClose }) {
                   <div key={npc.id} className={styles.freeRepairOption}>
                     <div className={styles.freeRepairInfo}>
                       <h4>
-                        {npc.name} ({npc.role})
+                        {t('npc.nameWithRole', {
+                          name: npcName(npc.id),
+                          role: npcRole(npc.id),
+                        })}
                       </h4>
                       <div className={styles.freeRepairDetails}>
                         <p className={styles.tierInfo}>
@@ -608,7 +612,14 @@ export function RepairPanel({ onClose }) {
                       return (
                         <div key={npc.id} className={styles.npcStatusItem}>
                           <div className={styles.npcInfo}>
-                            <strong>{npc.name}</strong> ({npc.role})
+                            {withElements(
+                              t,
+                              'npc.nameWithRole',
+                              {
+                                name: <strong>{npcName(npc.id)}</strong>,
+                              },
+                              { role: npcRole(npc.id) }
+                            )}
                           </div>
                           <div className={styles.statusMessage}>
                             {availability.reason ||

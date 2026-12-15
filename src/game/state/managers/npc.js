@@ -10,6 +10,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { npcName, npcTips, tierName } from '@game/utils/npc-text.js';
 import {
   buildEncounterSeed,
   pickRandomFrom,
@@ -18,22 +19,9 @@ import {
 } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { keyOf, t } from '@i18n/index.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
-
-/**
- * A reputation tier's name in the active language
- * @param {{ min: number }} tier - One of REPUTATION_TIERS
- */
-function tierName(tier) {
-  const id = Object.keys(REPUTATION_TIERS).find(
-    (key) =>
-      REPUTATION_TIERS[/** @type {keyof typeof REPUTATION_TIERS} */ (key)] ===
-      tier
-  );
-  return t(keyOf('game.npc.tier', /** @type {string} */ (id)));
-}
 
 /**
  * Events that change what getNPCRep, getNPCsHere and getBestServiceDiscount
@@ -390,8 +378,7 @@ export class NPCManager extends BaseManager {
    * @returns {{ available: boolean, reason: string | null }}
    */
   canGetTip(npcId) {
-    // Validate NPC ID and get NPC data
-    const npcData = this.validateAndGetNPCData(npcId);
+    this.validateAndGetNPCData(npcId);
 
     const npcState = this.getNPCState(npcId);
 
@@ -405,7 +392,7 @@ export class NPCManager extends BaseManager {
     }
 
     // Check NPC has non-empty tips array
-    if (!npcData.tips || npcData.tips.length === 0) {
+    if (npcTips(npcId).length === 0) {
       return {
         available: false,
         reason: t('game.npc.noTips'),
@@ -439,7 +426,7 @@ export class NPCManager extends BaseManager {
    * from the NPC's tips array and updates lastTipDay to current game day.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {string | null} Tip text or null if unavailable
+   * @returns {string | null} Tip text in the active language, or null if unavailable
    */
   takeTip(npcId) {
     // Check if tip is available
@@ -448,8 +435,7 @@ export class NPCManager extends BaseManager {
       return null;
     }
 
-    // Get NPC data and state (validation already done in canGetTip)
-    const npcData = this.validateAndGetNPCData(npcId);
+    // Validation already done in canGetTip
     const npcState = this.ensureNPCState(npcId);
 
     // Seeded by game, NPC and day, so the same day's tip doesn't change on
@@ -461,7 +447,7 @@ export class NPCManager extends BaseManager {
         `tip-${npcId}-${daysElapsed}`
       )
     );
-    const selectedTip = rng.pickRandom(npcData.tips);
+    const selectedTip = rng.pickRandom(npcTips(npcId));
 
     // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;
@@ -497,11 +483,11 @@ export class NPCManager extends BaseManager {
     const repTier = this.getRepTier(this.getNPCRep(npcId));
 
     // Get discount percentage based on tier
-    const discountPercentage = TIER_DISCOUNTS[repTier.name.toLowerCase()] || 0;
+    const discountPercentage = TIER_DISCOUNTS[repTier.id] || 0;
 
     return {
       discount: discountPercentage,
-      npcName: discountPercentage > 0 ? npcData.name : null,
+      npcName: discountPercentage > 0 ? npcName(npcId) : null,
     };
   }
 
@@ -550,7 +536,7 @@ export class NPCManager extends BaseManager {
     return here
       ? null
       : t('game.npc.notHere', {
-          name: this.validateAndGetNPCData(npcId).name,
+          name: npcName(npcId),
         });
   }
 
@@ -584,7 +570,7 @@ export class NPCManager extends BaseManager {
     if (systemId !== FATHER_OKONKWO.system) return null;
 
     const tier = this.getRepTier(this.getNPCRep(FATHER_OKONKWO.id));
-    const extraOdds = OKONKWO_EXTRA_ODDS[tier.name.toLowerCase()];
+    const extraOdds = OKONKWO_EXTRA_ODDS[tier.id];
     if (!extraOdds) return null;
 
     const day = this.capabilities.getDaysElapsed();
@@ -1015,7 +1001,7 @@ export class NPCManager extends BaseManager {
       stored: check.total,
       message: t('game.npc.stored', {
         count: check.total,
-        name: this.validateAndGetNPCData(npcId).name,
+        name: npcName(npcId),
       }),
     };
   }
@@ -1074,7 +1060,7 @@ export class NPCManager extends BaseManager {
       retrieved: check.total,
       message: t('game.npc.retrieved', {
         count: check.total,
-        name: this.validateAndGetNPCData(npcId).name,
+        name: npcName(npcId),
       }),
     };
   }

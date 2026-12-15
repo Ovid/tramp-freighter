@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { npcName } from '@game/utils/npc-text.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
 
@@ -66,12 +67,9 @@ export function NarrativeEventPanel({ event, onClose }) {
   // copied at emit holds text in the language of that moment.
   const paragraphs =
     content.textKeys?.map((key) => t(key, content.params)) ?? content.text;
-  // Events name their speaker by display name, so match it to an NPC for art.
-  // Events without an NPC speaker name their art as 'category/key' instead.
-  const speakerNpc = game
-    .getAllNPCs()
-    .find((npc) => npc.name === content.speaker);
-  const art = content.art ?? (speakerNpc && `npc/${speakerNpc.id}`);
+  // An NPC speaker is named by id, which also picks their portrait. Events
+  // without one name their art as 'category/key' instead.
+  const art = content.art ?? (content.speaker && `npc/${content.speaker}`);
 
   // Backdrop blocks the starmap and station: the player must choose before
   // undocking or jumping. Deliberately not click-to-dismiss. Portalled like
@@ -89,7 +87,7 @@ export function NarrativeEventPanel({ event, onClose }) {
         aria-label={t('app.narrative.label')}
       >
         {content.speaker && (
-          <div className={styles.eventSpeaker}>{content.speaker}</div>
+          <div className={styles.eventSpeaker}>{npcName(content.speaker)}</div>
         )}
         <div className={portraitStyles.portraitRow}>
           {art && <Portrait src={getArtUrl(art)} />}

@@ -40,7 +40,7 @@ function makeEvent(overrides = {}) {
     id: 'test-event-1',
     cooldown: null,
     content: {
-      speaker: 'Captain Renn',
+      speaker: 'whisper_sirius',
       text: ['First paragraph.', 'Second paragraph.'],
       choices: [
         { text: 'Accept the deal', effects: null, flags: null, next: null },
@@ -90,12 +90,12 @@ describe('NarrativeEventPanel', () => {
 
   it('renders speaker name when present', () => {
     render(<NarrativeEventPanel event={makeEvent()} onClose={onClose} />);
-    expect(screen.getByText('Captain Renn')).toBeInTheDocument();
+    expect(screen.getByText('Whisper')).toBeInTheDocument();
   });
 
   it('shows the portrait of an NPC speaker', () => {
     const event = makeEvent();
-    event.content.speaker = 'Marcus Cole';
+    event.content.speaker = 'cole_sol';
     const { baseElement: container } = render(
       <NarrativeEventPanel event={event} onClose={onClose} />
     );
@@ -116,13 +116,6 @@ describe('NarrativeEventPanel', () => {
       'src',
       expect.stringContaining('portraits/narrative/news_anchor.webp')
     );
-  });
-
-  it('shows no portrait for a speaker who is not an NPC', () => {
-    const { baseElement: container } = render(
-      <NarrativeEventPanel event={makeEvent()} onClose={onClose} />
-    );
-    expect(container.querySelector('img.portrait')).toBeNull();
   });
 
   it('does not render speaker element when speaker is absent', () => {
@@ -321,7 +314,7 @@ describe('NarrativeEventPanel', () => {
       category: 'narrative',
       cooldown: null,
       content: {
-        speaker: 'Captain Renn',
+        speaker: 'whisper_sirius',
         text: ['The follow-up event.'],
         choices: [{ text: 'Continue', effects: null, flags: null, next: null }],
       },
@@ -330,7 +323,7 @@ describe('NarrativeEventPanel', () => {
 
     const event = makeEvent({
       content: {
-        speaker: 'Captain Renn',
+        speaker: 'whisper_sirius',
         text: ['First event.'],
         choices: [
           { text: 'Next', effects: null, flags: null, next: 'test-event-2' },

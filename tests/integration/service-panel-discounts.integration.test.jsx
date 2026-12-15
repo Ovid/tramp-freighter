@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel';
@@ -75,7 +76,7 @@ describe('Service Panel Discounts Integration', () => {
 
       // Check for discount information in cost display
       expect(screen.getByText(/Discount.*10%.*from/)).toBeTruthy();
-      expect(screen.getByText(refuelNPC.name)).toBeTruthy();
+      expect(screen.getByText(npcName(refuelNPC.id))).toBeTruthy();
     });
 
     it('should not display discount information when no discounts available', () => {
@@ -120,7 +121,7 @@ describe('Service Panel Discounts Integration', () => {
       expect(discountSection).toBeTruthy();
 
       // Check for NPC name and discount percentage
-      expect(screen.getByText(intelNPC.name)).toBeTruthy();
+      expect(screen.getByText(npcName(intelNPC.id))).toBeTruthy();
       expect(discountSection.parentElement.textContent).toMatch(
         /10%\s*discount on intelligence services/
       );

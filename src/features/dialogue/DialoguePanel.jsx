@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { tierName } from '@game/utils/npc-text.js';
 import { useDialogue } from '@hooks/useDialogue';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 import { useT } from '@hooks/useLocale.js';
@@ -210,9 +211,9 @@ export function DialoguePanel({ npcId, onClose }) {
             {dialogueDisplay.npcStation}
           </span>
           <span
-            className={`${styles.reputationTier} ${styles[`tier-${dialogueDisplay.reputationTier.name.toLowerCase()}`]}`}
+            className={`${styles.reputationTier} ${styles[`tier-${dialogueDisplay.reputationTier.id}`]}`}
           >
-            {dialogueDisplay.reputationTier.name}
+            {tierName(dialogueDisplay.reputationTier)}
           </span>
         </div>
       </div>
@@ -235,7 +236,7 @@ export function DialoguePanel({ npcId, onClose }) {
                       : dialogueDisplay.questProgress.allRequirementsMet
                         ? 'ready'
                         : 'tier',
-                  tier: dialogueDisplay.reputationTier.name,
+                  tier: tierName(dialogueDisplay.reputationTier),
                   stage: dialogueDisplay.questProgress.stageName,
                   threshold: dialogueDisplay.questProgress.nextRepThreshold,
                 })}

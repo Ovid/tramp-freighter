@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createRealGame } from '../test-utils.js';
@@ -83,7 +84,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
           if (npcData.discountService === serviceType) {
             // Should provide discount and NPC name
             expect(result.discount).toBeGreaterThan(0);
-            expect(result.npcName).toBe(npcData.name);
+            expect(result.npcName).toBe(npcName(npcData.id));
           } else {
             // Should not provide discount
             expect(result.discount).toBe(0);
@@ -154,7 +155,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
 
           // The NPC name should only be provided when a discount is actually applied
           if (result.discount > 0) {
-            expect(result.npcName).toBe(npcData.name);
+            expect(result.npcName).toBe(npcName(npcData.id));
             expect(typeof result.npcName).toBe('string');
             expect(result.npcName.length).toBeGreaterThan(0);
           } else {
@@ -192,7 +193,7 @@ describe('NPC-Specific Discount Application Property Tests', () => {
             npcsWithMatchingService.push({ npc, result });
             // Should provide discount
             expect(result.discount).toBeGreaterThan(0);
-            expect(result.npcName).toBe(npc.name);
+            expect(result.npcName).toBe(npcName(npc.id));
           } else {
             npcsWithNonMatchingService.push({ npc, result });
             // Should not provide discount

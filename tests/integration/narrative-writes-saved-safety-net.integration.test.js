@@ -66,7 +66,7 @@ describe('Narrative-event writes and dock order', () => {
       once: false,
       cooldown: 0,
       priority: 1,
-      content: { speaker: 'Dock hand', text: ['static'] },
+      content: { speaker: 'chen_barnards', text: ['static'] },
     });
     const order = [];
     for (const name of [

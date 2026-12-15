@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import {
   render,
   screen,
@@ -16,12 +17,11 @@ import { NotificationContainer } from '../../src/components/NotificationContaine
 import { DialoguePanel } from '../../src/features/dialogue/DialoguePanel.jsx';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
-import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 const NPC_ID = 'rodriguez_procyon';
 // The dialogue panel is a dialog too, so the picker is found by its title
 const PICKER = { name: /^(Store cargo with|Retrieve cargo from) / };
-const NPC_NAME = ALL_NPCS.find((npc) => npc.id === NPC_ID).name;
+const NPC_NAME = npcName(NPC_ID);
 
 describe('DialoguePanel cargo storage picker', () => {
   let game;
