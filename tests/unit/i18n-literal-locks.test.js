@@ -2,17 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { eslint, hits, LOCK_RULES } from '../i18n-literal-hits.js';
 
-/**
- * Files not yet converted, with how many literals each still shows.
- * Shrink-only: lower a count as you convert, delete the entry at zero,
- * never add one.
- */
-const LEGACY = {};
-
 describe('no English shown to the player outside the catalogs', () => {
-  it('matches LEGACY exactly', async () => {
-    const counts = await hits();
-    expect(counts).toEqual(LEGACY);
+  it('finds none in src', async () => {
+    expect(await hits()).toEqual({});
   }, 120_000);
 });
 

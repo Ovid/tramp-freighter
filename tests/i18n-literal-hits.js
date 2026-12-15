@@ -5,8 +5,7 @@ import { ESLint } from 'eslint';
 /*
  * The literal lock: an ESLint config that finds English shown to the
  * player, and a per-file count of its hits. tests/unit/i18n-literal-locks
- * checks the count against its LEGACY ratchet. To see the counts after
- * converting a file: node tests/i18n-literal-hits.js
+ * fails on any hit. To see where: node tests/i18n-literal-hits.js --detail
  */
 
 // Not text: ids, keys and asset paths (cargo_run, title.newGame,
