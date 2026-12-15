@@ -114,11 +114,18 @@ export function validateDialogueNode(nodeId, node) {
   }
   const fields = /** @type {Record<string, unknown>} */ (node);
 
-  if (!fields.text) {
+  // A message key stands in for text
+  const keyed = typeof fields.textKey === 'string' && fields.textKey !== '';
+
+  if (!keyed && !fields.text) {
     throw new Error(`Dialogue node '${nodeId}' must have text property`);
   }
 
-  if (typeof fields.text !== 'string' && typeof fields.text !== 'function') {
+  if (
+    !keyed &&
+    typeof fields.text !== 'string' &&
+    typeof fields.text !== 'function'
+  ) {
     throw new Error(
       `Dialogue node '${nodeId}' text must be string or function`
     );
@@ -149,7 +156,8 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
   }
   const fields = /** @type {Record<string, unknown>} */ (choice);
 
-  if (!fields.text || typeof fields.text !== 'string') {
+  const keyed = typeof fields.textKey === 'string' && fields.textKey !== '';
+  if (!keyed && (!fields.text || typeof fields.text !== 'string')) {
     throw new Error(
       `Choice ${choiceIndex} in node '${nodeId}' must have text string`
     );

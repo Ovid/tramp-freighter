@@ -3,6 +3,10 @@ import { YUKI_TANAKA_DIALOGUE } from '../../src/game/data/dialogue/tanaka-dialog
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants.js';
 import { createTestGame } from '../test-utils.js';
+import { t as translate } from '@i18n/index.js';
+
+// A node or choice's English text, whether inline or a catalog key
+const textOf = (x) => (x.textKey ? translate(x.textKey) : x.text);
 
 describe('Tanaka pays a stage reward when the payout text appears', () => {
   const objectives = {
@@ -31,7 +35,7 @@ describe('Tanaka pays a stage reward when the payout text appears', () => {
       const result = selectChoice('tanaka_barnards', choice.index, game);
 
       expect(result.display.text).toBe(
-        YUKI_TANAKA_DIALOGUE[`mission_${stage}_complete`].text
+        textOf(YUKI_TANAKA_DIALOGUE[`mission_${stage}_complete`])
       );
       expect(game.hasClaimedStageRewards('tanaka')).toBe(true);
       vi.restoreAllMocks();
@@ -64,14 +68,14 @@ describe('Quest dialogue reward timing', () => {
   describe('Tanaka backstory consistency with spec', () => {
     it('dialogue references sister leaving ten years ago, not fifteen', () => {
       const whyPavonis = YUKI_TANAKA_DIALOGUE.why_pavonis;
-      expect(whyPavonis.text).toContain('ten years ago');
-      expect(whyPavonis.text).not.toContain('fifteen years ago');
+      expect(textOf(whyPavonis)).toContain('ten years ago');
+      expect(textOf(whyPavonis)).not.toContain('fifteen years ago');
     });
 
     it('sister dialogue references ten years, not fifteen', () => {
       const sister = YUKI_TANAKA_DIALOGUE.sister;
-      expect(sister.text).toContain('ten years');
-      expect(sister.text).not.toContain('fifteen years');
+      expect(textOf(sister)).toContain('ten years');
+      expect(textOf(sister)).not.toContain('fifteen years');
     });
   });
 
@@ -85,7 +89,7 @@ describe('Quest dialogue reward timing', () => {
     it('completion greeting choices have condition checking hasClaimedStageRewards', () => {
       const greetingChoices = YUKI_TANAKA_DIALOGUE.greeting.choices;
       for (const text of completionChoiceTexts) {
-        const choice = greetingChoices.find((c) => c.text === text);
+        const choice = greetingChoices.find((c) => textOf(c) === text);
         expect(choice, `choice "${text}" should exist`).toBeDefined();
         expect(
           choice.condition,
@@ -113,7 +117,7 @@ describe('Quest dialogue reward timing', () => {
     it('mission_4_complete greeting choice exists', () => {
       const greetingChoices = YUKI_TANAKA_DIALOGUE.greeting.choices;
       const choice = greetingChoices.find((c) =>
-        c.text.includes('Vasquez understood')
+        textOf(c).includes('Vasquez understood')
       );
       expect(choice).toBeDefined();
       expect(choice.next).toBe('mission_4_complete');

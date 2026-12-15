@@ -8,6 +8,10 @@ import { ENDGAME_CONFIG } from '../../src/game/constants.js';
 import { YUMI_TANAKA_POSTCREDITS_DIALOGUE } from '../../src/game/data/dialogue/yumi-tanaka.js';
 import { validateDialogueTree } from '../../src/game/data/dialogue/validation.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
+import { t as translate } from '@i18n/index.js';
+
+// A node or choice's English text, whether inline or a catalog key
+const textOf = (x) => (x.textKey ? translate(x.textKey) : x.text);
 
 describe('Yumi Tanaka NPC definition', () => {
   it('passes NPC validation', () => {
@@ -71,8 +75,8 @@ describe('Yumi Tanaka dialogue tree', () => {
       (c) => c.condition && c.condition(10, { npcState: { interactions: 1 } })
     );
     expect(round1Choices.length).toBe(3);
-    const r1Texts = round1Choices.map((c) => c.text);
-    const r2Texts = round1ChoicesAtRound2.map((c) => c.text);
+    const r1Texts = round1Choices.map(textOf);
+    const r2Texts = round1ChoicesAtRound2.map(textOf);
     expect(r1Texts.some((t) => r2Texts.includes(t))).toBe(false);
   });
 
@@ -88,7 +92,7 @@ describe('Yumi Tanaka dialogue tree', () => {
   it('goodbye choice in greeting increments interactions', () => {
     const choices = YUMI_TANAKA_POSTCREDITS_DIALOGUE.greeting.choices;
     const goodbye = choices.find(
-      (c) => !c.condition && c.text.includes('Goodbye')
+      (c) => !c.condition && textOf(c).includes('Goodbye')
     );
     expect(goodbye).toBeDefined();
     const mockCtx = { recordInteraction: vi.fn() };

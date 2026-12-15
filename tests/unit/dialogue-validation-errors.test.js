@@ -78,6 +78,12 @@ describe('validateDialogueChoice error paths', () => {
       })
     ).not.toThrow();
   });
+
+  it('accepts a choice with a message key instead of text', () => {
+    expect(() =>
+      validateDialogueChoice('node1', 0, { textKey: 'common.ok', next: null })
+    ).not.toThrow();
+  });
 });
 
 describe('validateDialogueNode error paths', () => {
@@ -108,6 +114,12 @@ describe('validateDialogueNode error paths', () => {
   it('accepts node with function text', () => {
     expect(() =>
       validateDialogueNode('test', { text: () => 'Hello', choices: [] })
+    ).not.toThrow();
+  });
+
+  it('accepts a node with a message key instead of text', () => {
+    expect(() =>
+      validateDialogueNode('test', { textKey: 'common.ok', choices: [] })
     ).not.toThrow();
   });
 });

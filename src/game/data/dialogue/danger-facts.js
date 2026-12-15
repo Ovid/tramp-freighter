@@ -6,20 +6,16 @@
  */
 
 import { DANGER_CONFIG } from '@game/constants.js';
-import { STAR_DATA } from '@game/data/star-data.js';
+import { starName } from '@game/utils/display-names.js';
+import { getLocale } from '@i18n/index.js';
 
 /**
- * The safe-zone systems as an English list. Every other system within
- * DANGER_CONFIG.ZONES.dangerous.distanceThreshold LY of Sol is contested.
+ * The safe-zone systems as a list in the active language. Every other system
+ * within DANGER_CONFIG.ZONES.dangerous.distanceThreshold LY of Sol is contested.
+ * @returns {string}
  */
-export const SAFE_SYSTEM_NAMES = new Intl.ListFormat('en', {
-  type: 'conjunction',
-}).format(
-  DANGER_CONFIG.ZONES.safe.systems.map((id) => {
-    const star = STAR_DATA.find((s) => s.id === id);
-    if (!star) {
-      throw new Error(`Safe-zone system ${id} is not in STAR_DATA`);
-    }
-    return star.name;
-  })
-);
+export function safeSystemNames() {
+  return new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(
+    DANGER_CONFIG.ZONES.safe.systems.map(starName)
+  );
+}

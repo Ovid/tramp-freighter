@@ -56,15 +56,17 @@ describe('dialogue text keys', () => {
   });
 
   it('shows a keyed node in the active language', () => {
-    const { text } = node;
+    const saved = { text: node.text, textKey: node.textKey };
     node.textKey = 'common.cancel';
     delete node.text;
     try {
       setLocale('fr');
       expect(showDialogue(NPC, NODE, game).text).toBe('Annuler');
     } finally {
-      delete node.textKey;
-      node.text = text;
+      Object.assign(node, saved);
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete node[k];
+      }
     }
   });
 });

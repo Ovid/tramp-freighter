@@ -14,6 +14,7 @@
  */
 
 import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 
 /**
  * @typedef {{karma: number, factionReps: Record<string, number|undefined>}} KarmaContext
@@ -164,41 +165,41 @@ export function getKarmaFirstImpression(karma, npcPersonality = 'neutral') {
     // Very good karma
     switch (npcPersonality) {
       case 'lawful':
-        return ' You have an honest look about you.';
+        return t('dialogue.faction.karma.veryGood.lawful');
       case 'chaotic':
-        return ' You seem... too clean for these parts.';
+        return t('dialogue.faction.karma.veryGood.chaotic');
       default:
-        return ' You have a trustworthy air about you.';
+        return t('dialogue.faction.karma.veryGood.neutral');
     }
   } else if (karma >= KARMA_CONFIG.THRESHOLDS.GOOD) {
     // Good karma
     switch (npcPersonality) {
       case 'lawful':
-        return ' You seem like a decent sort.';
+        return t('dialogue.faction.karma.good.lawful');
       case 'chaotic':
-        return ' You look like you follow the rules.';
+        return t('dialogue.faction.karma.good.chaotic');
       default:
-        return ' You seem reliable.';
+        return t('dialogue.faction.karma.good.neutral');
     }
   } else if (karma <= KARMA_CONFIG.THRESHOLDS.VERY_BAD) {
     // Very bad karma
     switch (npcPersonality) {
       case 'lawful':
-        return ' I can see trouble in your eyes.';
+        return t('dialogue.faction.karma.veryBad.lawful');
       case 'chaotic':
-        return " Now here's someone who knows how the sector really works.";
+        return t('dialogue.faction.karma.veryBad.chaotic');
       default:
-        return ' You have a dangerous look about you.';
+        return t('dialogue.faction.karma.veryBad.neutral');
     }
   } else if (karma <= KARMA_CONFIG.THRESHOLDS.BAD) {
     // Bad karma
     switch (npcPersonality) {
       case 'lawful':
-        return ' You look like someone I should be careful around.';
+        return t('dialogue.faction.karma.bad.lawful');
       case 'chaotic':
-        return ' You look like you know how to bend the rules.';
+        return t('dialogue.faction.karma.bad.chaotic');
       default:
-        return " You seem like you've seen some rough times.";
+        return t('dialogue.faction.karma.bad.neutral');
     }
   }
 
@@ -220,13 +221,13 @@ export function getFactionAttitudeModifier(npcFaction, context) {
   const factionRep = context.factionReps[npcFaction] || 0;
 
   if (factionRep >= FACTION_CONFIG.REPUTATION_THRESHOLDS.VERY_HIGH) {
-    return " You're a true friend to our cause.";
+    return t('dialogue.faction.attitude.veryHigh');
   } else if (factionRep >= FACTION_CONFIG.REPUTATION_THRESHOLDS.HIGH) {
-    return ' We appreciate your support.';
+    return t('dialogue.faction.attitude.high');
   } else if (factionRep <= FACTION_CONFIG.REPUTATION_THRESHOLDS.EXTREME_LOW) {
-    return " Your reputation precedes you, and it's not good.";
+    return t('dialogue.faction.attitude.extremeLow');
   } else if (factionRep <= FACTION_CONFIG.REPUTATION_THRESHOLDS.VERY_LOW) {
-    return ' We have... concerns about your activities.';
+    return t('dialogue.faction.attitude.veryLow');
   }
 
   return '';
