@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -12,13 +14,37 @@ import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 describe('LanguageSelect', () => {
-  it('switches the game to French', () => {
-    render(<LanguageSelect />);
-    fireEvent.change(screen.getByLabelText('Language / Langue'), {
-      target: { value: 'fr' },
-    });
+  it('switches the game to French from the game-styled list', () => {
+    const { container } = render(<LanguageSelect />);
+    // A native select opens as an OS-styled menu that CSS cannot reach
+    expect(container.querySelector('select')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Language / Langue' })
+    );
+    fireEvent.click(screen.getByRole('option', { name: 'Français' }));
     expect(getLocale()).toBe('fr');
-    expect(screen.getByLabelText('Language / Langue')).toHaveValue('fr');
+    expect(
+      screen.getByRole('combobox', { name: 'Language / Langue' })
+    ).toHaveTextContent('Français');
+  });
+
+  it('names each language in its own language for screen readers', () => {
+    render(<LanguageSelect />);
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Language / Langue' })
+    );
+    expect(screen.getByRole('option', { name: 'Français' })).toHaveAttribute(
+      'lang',
+      'fr'
+    );
+  });
+
+  it('keeps its label on one line beside the full-width list', () => {
+    const css = readFileSync(
+      'src/components/LanguageSelect.module.css',
+      'utf8'
+    );
+    expect(css).toMatch(/\.label\s*\{[^}]*flex-shrink:\s*0/);
   });
 
   describe('is offered', () => {
@@ -65,9 +91,10 @@ describe('LanguageSelect', () => {
     render(<TitleScreen onStartGame={vi.fn()} />, {
       wrapper: createWrapper(createRealGame()),
     });
-    fireEvent.change(screen.getByLabelText('Language / Langue'), {
-      target: { value: 'fr' },
-    });
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Language / Langue' })
+    );
+    fireEvent.click(screen.getByRole('option', { name: 'Français' }));
     expect(screen.getByText('Nouvelle partie')).toBeInTheDocument();
     expect(
       screen.getByText('Simulation commerciale du secteur Sol')

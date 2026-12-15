@@ -7,10 +7,8 @@
 }
 
 .label {
+  /* The list beside it is full width and would squeeze it onto two lines */
+  flex-shrink: 0;
   color: var(--color-white);
   font-size: var(--font-size-large);
-}
-
-.select {
-  font: inherit;
 }

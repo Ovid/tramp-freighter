@@ -20,7 +20,7 @@ const VARIANT_CLASS = {
  */
 /**
  * @param {{
- *   options: Array<{value: string, label: string}>,
+ *   options: Array<{value: string, label: string, lang?: string}>,
  *   value: string,
  *   onChange: (value: string) => void,
  *   placeholder?: string,
@@ -238,6 +238,7 @@ export function CustomSelect({
                   .filter(Boolean)
                   .join(' ')}
                 role="option"
+                lang={opt.lang}
                 aria-selected={opt.value === value}
                 data-selected={opt.value === value ? 'true' : undefined}
                 onClick={() => handleSelect(opt.value)}
