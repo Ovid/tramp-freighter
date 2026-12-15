@@ -24,10 +24,11 @@ export const spreadsOriginal = (call) =>
 const EXTENSIONS = ['', '.js', '.jsx'];
 
 // Vite matches a string alias only when the import equals it or continues
-// with a slash, so '@' does not swallow '@game/...' or '@testing-library/...'
+// with a slash, so '@' does not swallow '@game/...' or '@testing-library/...'.
+// Vite reads a leading / as the project root, not the filesystem root
 function basePath(target, fromFile) {
-  if (target.startsWith('.') || target.startsWith('/'))
-    return resolve(dirname(fromFile), target);
+  if (target.startsWith('/')) return join(process.cwd(), target);
+  if (target.startsWith('.')) return resolve(dirname(fromFile), target);
   const alias = aliases.find(
     ({ find }) => target === find || target.startsWith(`${find}/`)
   );
@@ -184,6 +185,13 @@ describe('resolveTarget', () => {
   it('reports a path that resolves to no file', () => {
     expect(resolveTarget('../../src/no-such-module', FROM)).toEqual({
       kind: 'missing',
+    });
+  });
+
+  it('resolves a root-relative path against the project root', () => {
+    expect(resolveTarget('/src/game/constants', FROM)).toEqual({
+      kind: 'internal',
+      path: 'src/game/constants.js',
     });
   });
 
