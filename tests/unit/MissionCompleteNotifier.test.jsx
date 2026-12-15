@@ -1,37 +1,39 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, fireEvent } from '@testing-library/react';
-
-vi.mock('../../src/hooks/useGameAction', () => ({
-  useGameAction: vi.fn(),
-}));
-
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvent: vi.fn(),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+import {
+  render as rtlRender,
+  screen,
+  act,
+  fireEvent,
+} from '@testing-library/react';
+import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
 const showError = vi.fn();
 vi.mock('../../src/context/NotificationContext.jsx', () => ({
   useNotificationContext: () => ({ showError }),
 }));
 
-import { useGameAction } from '../../src/hooks/useGameAction';
-import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
+
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
+
+// What the mission manager emits after any change to the mission set
+const emitMissionsChanged = () =>
+  act(() => {
+    game.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...game.state.missions });
+  });
 
 describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
   let getCompletableMissions;
 
   beforeEach(() => {
-    getCompletableMissions = vi.fn().mockReturnValue([]);
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions,
-    });
-    // Initial missions state
-    useGameEvent.mockReturnValue({ active: [], completed: [] });
+    game = createRealGame();
+    getCompletableMissions = vi
+      .spyOn(game, 'getCompletableMissions')
+      .mockReturnValue([]);
+    vi.spyOn(game, 'completeMission').mockReturnValue({ success: true });
   });
 
   afterEach(() => {
@@ -42,14 +44,6 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     getCompletableMissions.mockReturnValue([
       { id: 'm1', title: 'Deliver Ore', grossCredits: 500 },
     ]);
-    useGameAction.mockReturnValue({
-      completeMission: vi.fn(() => ({ success: true })),
-      getCompletableMissions,
-      calculateTradeWithholding: (amount) => ({
-        withheld: 0,
-        playerReceives: amount,
-      }),
-    });
 
     render(<MissionCompleteNotifier />);
 
@@ -81,21 +75,13 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
   });
 
   it('re-checks completable missions when MISSIONS_CHANGED fires', () => {
-    const { rerender } = render(<MissionCompleteNotifier />);
+    render(<MissionCompleteNotifier />);
 
     // Called once on mount
     const callsAfterMount = getCompletableMissions.mock.calls.length;
     expect(callsAfterMount).toBeGreaterThanOrEqual(1);
 
-    // Simulate MISSIONS_CHANGED by returning a new missions reference
-    useGameEvent.mockReturnValue({
-      active: [{ id: 'mission-1' }],
-      completed: [],
-    });
-
-    act(() => {
-      rerender(<MissionCompleteNotifier />);
-    });
+    emitMissionsChanged();
 
     // Should have been called again after the missions reference changed
     expect(getCompletableMissions.mock.calls.length).toBeGreaterThan(
@@ -109,16 +95,10 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     let completeMission;
 
     beforeEach(() => {
-      completeMission = vi.fn(() => ({ success: true }));
+      completeMission = vi
+        .spyOn(game, 'completeMission')
+        .mockReturnValue({ success: true });
       getCompletableMissions.mockReturnValue([m1, m2]);
-      useGameAction.mockReturnValue({
-        completeMission,
-        getCompletableMissions,
-        calculateTradeWithholding: (amount) => ({
-          withheld: 0,
-          playerReceives: amount,
-        }),
-      });
     });
 
     const later = () =>
@@ -142,13 +122,12 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     });
 
     it('after claiming, shows what is still completable once missions change', () => {
-      const { rerender } = render(<MissionCompleteNotifier />);
+      render(<MissionCompleteNotifier />);
       fireEvent.click(screen.getByRole('button', { name: /collect payment/i }));
       expect(completeMission).toHaveBeenCalledWith('m1');
 
       getCompletableMissions.mockReturnValue([m2]);
-      useGameEvent.mockReturnValue({ active: [m2], completed: [m1] });
-      rerender(<MissionCompleteNotifier />);
+      emitMissionsChanged();
       expect(screen.getByText('Carry Grain')).toBeInTheDocument();
     });
 
