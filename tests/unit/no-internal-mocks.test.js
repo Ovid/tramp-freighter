@@ -286,9 +286,6 @@ const LEGACY = {
   'tests/integration/observability-safety-net.integration.test.jsx': [
     'src/game/engine/game-animation.js',
   ],
-  'tests/integration/rumor-alert.integration.test.jsx': [
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/integration/starmap-frame-error.integration.test.jsx': [
     'src/context/MobileContext.jsx',
     'src/game/engine/game-animation.js',
@@ -446,7 +443,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 115;
+const LEGACY_TARGET_COUNT = 114;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

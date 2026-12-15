@@ -1,53 +1,44 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, render as rtlRender, screen } from '@testing-library/react';
 import { NOTIFICATION_CONFIG } from '@components/ui-config.js';
 import { RumorAlert } from '../../src/features/hud/RumorAlert.jsx';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-let mockGameEventValues = {};
-
-vi.mock('../../src/hooks/useGameEvent', () => {
-  const hooks = {
-    useGameEvent: (eventName) => mockGameEventValues[eventName] ?? null,
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 describe('RumorAlert', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGameEventValues = {
-      locationChanged: 0,
-      cargoChanged: [
-        {
-          good: 'unmarked_crates',
-          qty: 5,
-          buyPrice: 0,
-          missionId: 'mission_1',
-        },
-      ],
-    };
+    game = createRealGame();
+    game.state.player.currentSystem = 0;
+    game.state.ship.cargo = [
+      {
+        good: 'unmarked_crates',
+        qty: 5,
+        buyPrice: 0,
+        missionId: 'mission_1',
+      },
+    ];
   });
 
   it('should display rumor alert when arriving with illegal cargo', () => {
-    const { rerender } = render(<RumorAlert />);
+    render(<RumorAlert />);
     // Simulate a jump to a new system
-    mockGameEventValues.locationChanged = 4;
-    rerender(<RumorAlert />);
+    act(() => game.updateLocation(4));
     expect(screen.getByText(/illicit cargo/i)).toBeInTheDocument();
   });
 
   it('should not display rumor alert when no illegal cargo', () => {
-    mockGameEventValues.cargoChanged = [
-      { good: 'parts', qty: 5, buyPrice: 10 },
-    ];
-    const { rerender } = render(<RumorAlert />);
-    mockGameEventValues.locationChanged = 4;
-    rerender(<RumorAlert />);
+    game.state.ship.cargo = [{ good: 'parts', qty: 5, buyPrice: 10 }];
+    render(<RumorAlert />);
+    act(() => game.updateLocation(4));
     expect(screen.queryByText(/illicit cargo/i)).not.toBeInTheDocument();
   });
 
   it('should not display rumor alert on initial mount without a jump', () => {
-    mockGameEventValues.locationChanged = 4;
+    game.state.player.currentSystem = 4;
     render(<RumorAlert />);
     expect(screen.queryByText(/illicit cargo/i)).not.toBeInTheDocument();
   });
@@ -56,14 +47,11 @@ describe('RumorAlert', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    const arrive = (rerender, systemId) => {
-      mockGameEventValues.locationChanged = systemId;
-      rerender(<RumorAlert />);
-    };
+    const arrive = (systemId) => act(() => game.updateLocation(systemId));
 
     it('hides after the alert duration', () => {
-      const { rerender } = render(<RumorAlert />);
-      arrive(rerender, 4);
+      render(<RumorAlert />);
+      arrive(4);
       act(() =>
         vi.advanceTimersByTime(NOTIFICATION_CONFIG.RUMOR_ALERT_DURATION)
       );
@@ -71,13 +59,14 @@ describe('RumorAlert', () => {
     });
 
     it('still hides when the cargo changes while it is showing', () => {
-      const { rerender } = render(<RumorAlert />);
-      arrive(rerender, 4);
-      mockGameEventValues.cargoChanged = [
-        ...mockGameEventValues.cargoChanged,
-        { good: 'parts', qty: 1, buyPrice: 10 },
-      ];
-      rerender(<RumorAlert />);
+      render(<RumorAlert />);
+      arrive(4);
+      act(() =>
+        game.updateCargo([
+          ...game.state.ship.cargo,
+          { good: 'parts', qty: 1, buyPrice: 10 },
+        ])
+      );
       act(() =>
         vi.advanceTimersByTime(NOTIFICATION_CONFIG.RUMOR_ALERT_DURATION)
       );
