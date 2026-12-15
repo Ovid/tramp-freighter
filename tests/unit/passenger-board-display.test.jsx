@@ -49,10 +49,6 @@ describe('MissionBoardPanel passenger rendering', () => {
     game.state.missions.boardLastRefresh = Math.floor(
       game.state.player.daysElapsed
     );
-    vi.spyOn(game, 'validateAcceptMission').mockReturnValue({
-      valid: true,
-      reason: null,
-    });
     // A fixed route, so the card text does not depend on the star map
     vi.spyOn(game, 'getRouteIndicator').mockImplementation(
       mockGetRouteIndicator
