@@ -29,10 +29,11 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 - Pirate encounters, customs inspections, distress calls, and mechanical failures
 - Delivery, fetch, and passenger contracts
 - A multi-stage quest line with an endgame and epilogue
+- Fully playable in English and French, with more languages planned
 
 ## Play It
 
-You [can play for free online](https://curtispoe.org/paad/tramp-freighter/). It runs in your browser. No server, no account; saves live in your browser.
+You [can play for free online](https://curtispoe.org/paad/tramp-freighter/). It runs in your browser. No server, no account; saves live in your browser. The game starts in your browser's language; switch any time with the globe on the title screen.
 
 If you'd rather play locally, you can clone the repo and run it yourself.
 You'll need Node.js 20 or later.
@@ -63,7 +64,7 @@ Many thanks to [myrrhlin](https://github.com/myrrhlin) for excellent feedback an
 
 ## How It Was Built
 
-Tramp Freighter Blues was built entirely with AI. It's the test bed for [PAAD](https://curtispoe.org/paad/tramp-freighter/), a set of tools for the four places AI coding breaks down: Pushback, Alignment, Architecture, and Discipline.
+Tramp Freighter Blues was built entirely with AI. It's the test bed for [PAAD](https://github.com/Ovid/paad), a set of tools for the four places AI coding breaks down: Pushback, Alignment, Architecture, and Discipline. To learn how to use it, read the [PAAD tutorial](https://curtispoe.org/paad/).
 
 ## License
 

@@ -488,3 +488,17 @@ translate in `encounter-outcome-display.js`, as the narrative panel does
 with `textKeys`.
 
 Found during UAT of `ovid/i18n-impl` on 2026-12-15.
+
+## DEVELOPMENT.md says nothing about translation
+
+Every string the player sees now comes from the catalogs in
+`src/i18n/locales/{en,fr}/`, and the literal locks
+(`tests/unit/i18n-literal-locks.test.js`) fail on English anywhere else, but
+`DEVELOPMENT.md` never mentions i18n, `t()`, the catalogs, message keys in
+dialogue nodes, or the French typography lock. A contributor adding text
+learns the rules only from a failing test.
+
+Possible fix: add an i18n section to `DEVELOPMENT.md` covering where keys
+live, how to add one in both languages, and which tests enforce it.
+
+Found during a pushback review of `README.md` on 2026-12-16.
