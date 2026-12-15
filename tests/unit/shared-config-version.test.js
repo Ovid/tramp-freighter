@@ -18,3 +18,13 @@ describe('build version without git', () => {
     expect(JSON.parse(define.__APP_VERSION__)).toBe(`${major}.${minor}.0`);
   });
 });
+
+describe('app version', () => {
+  // A new save-format major changes what old saves hold, and the release
+  // that ships it is bumped by hand; this catches the forgotten bump
+  it('shares its major with the save format', async () => {
+    const { SAVE_FORMAT_VERSION } = await import('@game/save-format.js');
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(version.split('.')[0]).toBe(SAVE_FORMAT_VERSION.split('.')[0]);
+  });
+});

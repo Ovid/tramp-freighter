@@ -1,6 +1,6 @@
 {
   "name": "tramp-freighter-blues",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "A space trading survival game built on the Sol Sector Starmap",
   "type": "module",
   "scripts": {
