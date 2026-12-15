@@ -1,39 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { FinancePanel } from '../../src/features/finance/FinancePanel.jsx';
 // Accessible names keep a no-break space that text matching collapses, so
 // role lookups use the raw amount and text lookups use creditText.
 import { creditText } from '../credit-text.js';
 import { formatCredits } from '../../src/game/utils/string-utils.js';
 
-const mockGetDebtInfo = vi.fn();
-const mockBorrowFromCole = vi.fn();
-const mockMakeDebtPayment = vi.fn();
-const mockValidateDebtPayment = vi.fn();
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-vi.mock('../../src/hooks/useGameEvent.js', () => {
-  const hooks = {
-    useGameEvent: vi.fn(),
-  };
-  return { ...hooks, useInGameEvent: hooks.useGameEvent };
-});
+let game;
+const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
-vi.mock('../../src/hooks/useGameAction.js', () => ({
-  useGameAction: vi.fn(() => ({
-    getDebtInfo: mockGetDebtInfo,
-    borrowFromCole: mockBorrowFromCole,
-    makeDebtPayment: mockMakeDebtPayment,
-    // No fee in these fixtures, so a quote pays what was asked
-    quoteDebtPayment: (amount) =>
-      amount > 0
-        ? { success: true, amount, fee: 0 }
-        : { success: false, reason: 'Invalid payment amount' },
-    getDebtPaymentFee: () => 0,
-    validateDebtPayment: mockValidateDebtPayment,
-  })),
-}));
-
-const { useGameEvent } = await import('../../src/hooks/useGameEvent.js');
+let mockGetDebtInfo;
+let mockBorrowFromCole;
+let mockMakeDebtPayment;
+let mockValidateDebtPayment;
 
 function makeDebtInfo(overrides = {}) {
   return {
@@ -49,20 +31,10 @@ function makeDebtInfo(overrides = {}) {
 }
 
 function setDefaultHookValues({ debt = 20000, credits = 50000 } = {}) {
-  useGameEvent.mockImplementation((eventName) => {
-    switch (eventName) {
-      case 'debtChanged':
-        return debt;
-      case 'creditsChanged':
-        return credits;
-      case 'financeChanged':
-        return { heat: 10 };
-      case 'timeChanged':
-        return 15;
-      default:
-        return undefined;
-    }
-  });
+  game.state.player.debt = debt;
+  game.state.player.credits = credits;
+  game.state.player.finance.heat = 10;
+  game.state.player.daysElapsed = 15;
 }
 
 describe('FinancePanel', () => {
@@ -70,8 +42,19 @@ describe('FinancePanel', () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    game = createRealGame();
     setDefaultHookValues();
+    mockGetDebtInfo = vi.spyOn(game, 'getDebtInfo');
+    mockBorrowFromCole = vi.spyOn(game, 'borrowFromCole');
+    mockMakeDebtPayment = vi.spyOn(game, 'makeDebtPayment');
+    mockValidateDebtPayment = vi.spyOn(game, 'validateDebtPayment');
+    // No fee in these fixtures, so a quote pays what was asked
+    vi.spyOn(game, 'quoteDebtPayment').mockImplementation((amount) =>
+      amount > 0
+        ? { success: true, amount, fee: 0 }
+        : { success: false, reason: 'Invalid payment amount' }
+    );
+    vi.spyOn(game, 'getDebtPaymentFee').mockReturnValue(0);
     mockGetDebtInfo.mockReturnValue(makeDebtInfo());
     mockValidateDebtPayment.mockReturnValue({ valid: true, reason: null });
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -111,20 +94,7 @@ describe('FinancePanel', () => {
   });
 
   it('returns null when finance is falsy', () => {
-    useGameEvent.mockImplementation((eventName) => {
-      switch (eventName) {
-        case 'debtChanged':
-          return 20000;
-        case 'creditsChanged':
-          return 50000;
-        case 'financeChanged':
-          return null;
-        case 'timeChanged':
-          return 15;
-        default:
-          return undefined;
-      }
-    });
+    game.state.player.finance = null;
 
     const { container } = render(<FinancePanel onClose={vi.fn()} />);
     expect(container.innerHTML).toBe('');

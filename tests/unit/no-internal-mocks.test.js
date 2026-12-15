@@ -376,10 +376,6 @@ const LEGACY = {
     'src/game/utils/dev-mode.js',
   ],
   'tests/unit/event-emission.test.js': ['src/game/utils/dev-logger.js'],
-  'tests/unit/finance-panel.test.jsx': [
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/game-constants.test.js': ['src/game/utils/dev-logger.js'],
   'tests/unit/game-missions.test.js': ['src/game/utils/dev-logger.js'],
   'tests/unit/game-npc.test.js': ['src/game/utils/dev-logger.js'],
@@ -480,7 +476,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 139;
+const LEGACY_TARGET_COUNT = 137;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
