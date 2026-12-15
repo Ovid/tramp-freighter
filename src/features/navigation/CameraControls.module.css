@@ -68,6 +68,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 6px 8px;
   cursor: pointer;
   border-radius: 3px;
@@ -83,6 +84,7 @@
 }
 
 .settings-label {
+  min-width: 0;
   color: var(--color-white);
   font-size: var(--font-size-large);
 }
