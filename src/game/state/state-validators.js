@@ -9,7 +9,9 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { STAR_DATA } from '@game/data/star-data.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { missionText } from '@game/mission-text.js';
 import {
   SAVE_FORMAT_VERSION,
   SAVE_V6_CREDIT_MULTIPLIER,
@@ -17,6 +19,7 @@ import {
 import { isFaction } from '@game/utils/danger-utils.js';
 import { devLog } from '@game/utils/dev-logger.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
+import EN from '@i18n/locales/en/index.js';
 
 /**
  * State Validators Module
@@ -33,6 +36,7 @@ import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
  * @typedef {import('@game/state/game-state').VersionedSave} VersionedSave
  * @typedef {import('@game/state/game-state').ValidatedSave} ValidatedSave
  * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
+ * @typedef {import('@game/state/game-state').MissionTextFields} MissionTextFields
  * @typedef {import('@game/state/game-state').StarSystem} StarSystem
  * @typedef {import('@game/state/game-state').EconomicEvent} EconomicEvent
  * @typedef {import('@game/state/game-state').NPCState} NPCState
@@ -95,9 +99,7 @@ function isValidFleeFailed(value) {
   if (value === undefined) return true;
   if (typeof value !== 'object' || value === null) return false;
   const flee = /** @type {Record<string, unknown>} */ (value);
-  return (
-    typeof flee.hullDamage === 'number' && typeof flee.description === 'string'
-  );
+  return typeof flee.hullDamage === 'number';
 }
 
 /**
@@ -161,18 +163,13 @@ function renameOldCargoFields(cargoStack) {
  *
  * @param {RawCargoStack} cargoStack - Cargo stack to normalize
  * @param {number} currentSystemId - System ID to use if buySystem is missing
- * @param {StarSystem[]} systemData - Star system data for system name lookups
  */
-function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
+function normalizeCargoStack(cargoStack, currentSystemId) {
   renameOldCargoFields(cargoStack);
 
   // Add defaults for missing fields
   if (cargoStack.buySystem === undefined) {
     cargoStack.buySystem = currentSystemId;
-  }
-  if (cargoStack.buySystemName === undefined) {
-    const system = systemData.find((s) => s.id === cargoStack.buySystem);
-    cargoStack.buySystemName = system ? system.name : 'Unknown';
   }
   if (cargoStack.buyDate === undefined) {
     cargoStack.buyDate = 0;
@@ -217,6 +214,7 @@ const MIGRATIONS = [
   ['4.0.0', migrateFromV4ToV4_1],
   ['4.1.0', migrateFromV4_1ToV5],
   ['5.0.0', migrateFromV5ToV6],
+  ['6.0.0', migrateFromV6ToV7],
 ];
 
 export const MIGRATABLE_VERSIONS = MIGRATIONS.map(([version]) => version);
@@ -411,11 +409,8 @@ function findStackProblem(value, at) {
   ) {
     return `${at}.purchaseSystem is not a number`;
   }
-  if (
-    stack.buySystemName !== undefined &&
-    typeof stack.buySystemName !== 'string'
-  ) {
-    return `${at}.buySystemName is not a string`;
+  if (stack.salvaged !== undefined && stack.salvaged !== true) {
+    return `${at}.salvaged is not true`;
   }
   if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
     return `${at}.buyDate is not a number`;
@@ -715,8 +710,24 @@ function isValidMissions(missions) {
       isOptional(missions[key], (jobs) =>
         /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
       )
+    ) &&
+    // The board, HUD and notices throw on a mission they cannot name
+    ['active', 'board', 'pendingFailureNotices'].every((key) =>
+      isOptional(missions[key], (jobs) =>
+        /** @type {unknown[]} */ (jobs).every(hasMissionText)
+      )
     )
   );
+}
+
+/** @param {unknown} job */
+function hasMissionText(job) {
+  try {
+    missionText(/** @type {MissionTextFields} */ (job));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** @param {unknown} job */
@@ -842,7 +853,7 @@ export function addStateDefaults(state, systemData) {
   // hold, so every hold is normalized
   /** @param {RawCargoStack} cargoStack */
   const normalize = (cargoStack) =>
-    normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
+    normalizeCargoStack(cargoStack, state.player.currentSystem);
   for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
     if (Array.isArray(hold)) hold.forEach(normalize);
   }
@@ -1278,4 +1289,106 @@ export function migrateFromV5ToV6(state) {
 
   state.meta.version = '6.0.0';
   return state;
+}
+
+/**
+ * Migrate save data from v6.0.0 to v7.0.0
+ *
+ * Saves hold ids, not display text, so a game saved in one language reads in
+ * another. Mission text is rebuilt from the mission's ids when shown; a
+ * passenger's line becomes an index into its type's lines, found by its
+ * English text. Old text is matched against the English catalog, never the
+ * active language, since 6.x saves were only ever written in English.
+ *
+ * @param {VersionedSave} state - v6.0.0 state
+ * @returns {VersionedSave} Migrated v7.0.0 state
+ */
+export function migrateFromV6ToV7(state) {
+  devLog('Migrating save from v6.0.0 to v7.0.0');
+  const { player, ship, npcs, world, missions } = state;
+
+  const jobs = [
+    ...listOrEmpty(missions?.active),
+    ...listOrEmpty(missions?.board),
+    player?.finance?.pendingFavor?.mission,
+  ];
+  for (const job of jobs) {
+    if (job) dropMissionText(/** @type {Record<string, unknown>} */ (job));
+  }
+  // A 6.x notice kept only its text, not the good, passenger or template
+  // that would rebuild it; its fee and ban were already applied.
+  if (missions?.pendingFailureNotices) missions.pendingFailureNotices = [];
+
+  const stacks = [
+    ...listOrEmpty(ship?.cargo),
+    ...listOrEmpty(ship?.hiddenCargo),
+    ...Object.values(npcs ?? {}).flatMap((npc) =>
+      listOrEmpty(npc?.storedCargo)
+    ),
+  ];
+  for (const stack of stacks) {
+    if (stack) originAsId(/** @type {Record<string, unknown>} */ (stack));
+  }
+
+  // 6.x kept a distress call's and a failed flee's text with them
+  const open = world?.openEncounter;
+  const call = /** @type {Record<string, unknown> | null | undefined} */ (
+    open?.encounter?.encounter
+  );
+  if (call) delete call.description;
+  const flee = /** @type {Record<string, unknown> | undefined} */ (
+    open?.fleeFailed
+  );
+  if (flee) delete flee.description;
+
+  state.meta.version = '7.0.0';
+  return state;
+}
+
+/** @param {Record<string, unknown>} job - A 6.x mission */
+function dropMissionText(job) {
+  delete job.title;
+  delete job.description;
+  const destination = /** @type {Record<string, unknown> | undefined} */ (
+    job.destination
+  );
+  if (destination) delete destination.name;
+  const passenger = /** @type {Record<string, unknown> | undefined} */ (
+    job.passenger
+  );
+  if (!passenger) return;
+  if (job.source === 'cole') {
+    // A Cole passenger's name and line come from the template
+    delete passenger.name;
+  } else {
+    passenger.line = englishLineIndex(passenger.type, passenger.dialogue);
+  }
+  delete passenger.dialogue;
+}
+
+/**
+ * @param {unknown} type - Passenger type
+ * @param {unknown} dialogue - The English line a 6.x save holds
+ * @returns {number} Its index among the type's lines, or the first line
+ */
+function englishLineIndex(type, dialogue) {
+  for (let line = 0; ; line++) {
+    const text = /** @type {Record<string, string>} */ (EN)[
+      `passenger.${type}.line.${line}`
+    ];
+    if (text === undefined) return 0;
+    if (text === dialogue) return line;
+  }
+}
+
+/** @param {Record<string, unknown>} stack - A 6.x cargo stack */
+function originAsId(stack) {
+  const name = stack.buySystemName;
+  delete stack.buySystemName;
+  if (name === 'Salvaged') {
+    stack.salvaged = true;
+  } else if (stack.buySystem === undefined) {
+    const star = STAR_DATA.find((s) => s.name === name);
+    if (star) stack.buySystem = star.id;
+  }
 }

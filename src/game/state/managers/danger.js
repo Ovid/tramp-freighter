@@ -511,10 +511,7 @@ export class DangerManager extends BaseManager {
       this._writeOpenEncounter({
         ...this._requireOpenEncounter(),
         phase: 'combat',
-        fleeFailed: {
-          hullDamage: outcome.costs?.hull ?? 0,
-          description: outcome.description,
-        },
+        fleeFailed: { hullDamage: outcome.costs?.hull ?? 0 },
       });
       return { kind: 'continued', outcome, applied, encounter: data };
     }

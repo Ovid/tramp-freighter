@@ -60,12 +60,18 @@ describe('state shape safety net', () => {
       }
     );
 
-    it.each(['0.9.0', '3.0.0', '4.2.0', '5.0.1', '7.0.0', '', undefined])(
-      'rejects %s',
-      (version) => {
-        expect(isVersionCompatible(version)).toBe(false);
-      }
-    );
+    it.each([
+      '0.9.0',
+      '3.0.0',
+      '4.2.0',
+      '5.0.1',
+      '6.0.1',
+      '8.0.0',
+      '',
+      undefined,
+    ])('rejects %s', (version) => {
+      expect(isVersionCompatible(version)).toBe(false);
+    });
   });
 
   describe('default missions shape', () => {

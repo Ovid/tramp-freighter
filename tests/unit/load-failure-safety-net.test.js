@@ -144,7 +144,6 @@ describe('Load failure safety net', () => {
       qty: 3,
       buyPrice: 10,
       buySystem: 0,
-      buySystemName: 'Sol',
       buyDate: 0,
     };
     const state = JSON.parse(validSaveJson());

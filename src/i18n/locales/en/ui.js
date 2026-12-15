@@ -26,4 +26,10 @@ export default {
   'nav.connection.details':
     '{distance, number, ::.0} light-years, {fuel} fuel, {days}',
   'common.percent': '{value, number}%',
+  'cargo.salvaged': 'Salvaged',
+  'cargo.unknownOrigin': 'Unknown',
+  'danger.distress.description':
+    'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
+  'danger.combat.fleeFailed':
+    'Evasive maneuvers failed. Pirates scored hits on your hull.',
 };

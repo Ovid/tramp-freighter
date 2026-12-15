@@ -67,7 +67,7 @@ describe('encounter panels follow the game checks', () => {
 
     render(
       <DistressCallPanel
-        distressCall={{ description: 'Help!', type: 'stranded' }}
+        distressCall={{ type: 'stranded' }}
         onChoice={() => {}}
       />,
       { wrapper: createWrapper(game) }

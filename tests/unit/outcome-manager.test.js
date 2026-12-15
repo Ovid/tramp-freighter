@@ -107,7 +107,6 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
         qty: 5,
         buyPrice: 50,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ]);
@@ -130,7 +129,6 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
         qty: 5,
         buyPrice: 50,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ]);
@@ -152,7 +150,6 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
         qty: 5,
         buyPrice: 10,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ]);
@@ -200,7 +197,6 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
         qty: 4,
         buyPrice: 0,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: day,
         missionId: 'expiring_run',
       },

@@ -34,7 +34,6 @@ describe('Mission Flow Integration', () => {
         qty: activeMission.requirements.quantity,
         buyPrice: 10,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       });
     }

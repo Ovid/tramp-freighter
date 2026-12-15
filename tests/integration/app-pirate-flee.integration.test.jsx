@@ -207,8 +207,13 @@ describe('Pirate Flee Path Integration', () => {
       screen.getByText('EVASION FAILED — YOU COULD NOT FLEE')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('The pirates caught up to you!')
+      screen.getByText(
+        'Evasive maneuvers failed. Pirates scored hits on your hull.'
+      )
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText('The pirates caught up to you!')
+    ).not.toBeInTheDocument();
   });
 
   it('should return to orbit when flee resolution throws an error', async () => {

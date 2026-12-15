@@ -402,7 +402,6 @@ export const NARRATIVE_EVENTS = [
                   good: 'parts',
                   qty: 3,
                   buyPrice: 0,
-                  buySystemName: 'Salvaged',
                 },
               ],
             },

@@ -304,7 +304,7 @@ describe('CargoManifestPanel', () => {
         good: 'registered_freight',
         qty: 5,
         buyPrice: 200,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 7,
       },
     ];
@@ -328,7 +328,7 @@ describe('CargoManifestPanel', () => {
         good: 'grain',
         qty: 10,
         buyPrice: 50,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 5,
       },
     ];
@@ -473,7 +473,7 @@ describe('CargoManifestPanel', () => {
         good: 'grain',
         qty: 10,
         buyPrice: 50,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 5,
       },
     ];
@@ -505,14 +505,14 @@ describe('CargoManifestPanel', () => {
         good: 'grain',
         qty: 10,
         buyPrice: 50,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 5,
       },
       {
         good: 'medicine',
         qty: 3,
         buyPrice: 300,
-        buySystemName: 'Alpha Centauri',
+        buySystem: 1,
         buyDate: 9,
       },
     ];

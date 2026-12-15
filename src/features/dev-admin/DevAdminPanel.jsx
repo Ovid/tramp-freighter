@@ -393,7 +393,6 @@ export function DevAdminPanel({ onClose }) {
         qty,
         buyPrice: 50, // Default price for testing
         buySystem: currentSystem.id,
-        buySystemName: currentSystem.name,
         buyDate: daysElapsed,
       };
 

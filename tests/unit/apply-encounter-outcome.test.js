@@ -174,20 +174,19 @@ describe('applyEncounterOutcome', () => {
       expect(cargo[1].buyPrice).toBe(80);
     });
 
-    it('passes through buySystemName for salvaged cargo', () => {
+    it('marks reward cargo as salvaged, bought at the current system', () => {
       gsm.updateCargo([]);
 
       gsm.applyEncounterOutcome({
         rewards: {
-          cargo: [
-            { good: 'parts', qty: 2, buyPrice: 0, buySystemName: 'Salvaged' },
-          ],
+          cargo: [{ good: 'parts', qty: 2, buyPrice: 0 }],
         },
       });
 
       const cargo = gsm.state.ship.cargo;
       expect(cargo).toHaveLength(1);
-      expect(cargo[0].buySystemName).toBe('Salvaged');
+      expect(cargo[0].salvaged).toBe(true);
+      expect(cargo[0].buySystem).toBe(gsm.state.player.currentSystem);
     });
   });
 

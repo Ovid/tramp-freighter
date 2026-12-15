@@ -10,7 +10,8 @@ export interface CargoStack {
   // Mission cargo is loaded without a purchase record. A reload fills these
   // in, so only a hold from this session can lack them.
   buySystem?: number;
-  buySystemName?: string;
+  /** Taken from a wreck or a derelict, not bought */
+  salvaged?: true;
   buyDate?: number;
   /** Present only on mission cargo */
   missionId?: string;
@@ -605,7 +606,6 @@ export interface SalvageReward {
   good: string;
   qty: number;
   buyPrice: number;
-  buySystemName?: string;
 }
 
 /** What a resolved encounter or narrative choice gives the player */
@@ -691,7 +691,6 @@ export interface MechanicalFailureEncounter {
 export interface DistressCall {
   id: string;
   type: string;
-  description: string;
   options: string[];
 }
 
@@ -712,7 +711,7 @@ export interface OpenEncounter {
   /** A failed counter-proposal escalated it; Negotiate is refused */
   escalated: boolean;
   /** A failed flee put the player in combat; its damage joins the outcome */
-  fleeFailed?: { hullDamage: number; description: string };
+  fleeFailed?: { hullDamage: number };
 }
 
 /** What OutcomeManager.apply reports */

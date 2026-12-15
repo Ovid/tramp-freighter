@@ -45,8 +45,6 @@ export class DistressManager extends BaseManager {
     return {
       id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
       type: 'civilian_distress',
-      description:
-        'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
       options: ['respond', 'ignore', 'loot'],
     };
   }
@@ -191,7 +189,6 @@ export class DistressManager extends BaseManager {
             good: 'parts',
             qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
             buyPrice: 0,
-            buySystemName: 'Salvaged',
           },
         ],
       },

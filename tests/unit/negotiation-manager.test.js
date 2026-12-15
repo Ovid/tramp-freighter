@@ -43,7 +43,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -61,7 +60,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -109,7 +107,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -155,7 +152,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -194,7 +190,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -231,7 +226,6 @@ describe('NegotiationManager', () => {
           qty: 5,
           buyPrice: 30,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -256,7 +250,6 @@ describe('NegotiationManager', () => {
           qty: 5,
           buyPrice: 30,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -281,7 +274,6 @@ describe('NegotiationManager', () => {
           qty: 5,
           buyPrice: 30,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -376,7 +368,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -398,7 +389,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -725,7 +715,6 @@ describe('NegotiationManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];
@@ -756,7 +745,6 @@ describe('NegotiationManager', () => {
           qty: 0,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];

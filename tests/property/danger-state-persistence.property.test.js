@@ -105,7 +105,6 @@ describe('Danger System State Persistence', () => {
             qty: fc.integer({ min: 1, max: 10 }),
             buyPrice: fc.integer({ min: 100, max: 1000 }),
             buySystem: fc.integer({ min: 0, max: 20 }),
-            buySystemName: fc.string({ minLength: 3, maxLength: 20 }),
             buyDate: fc.integer({ min: 0, max: 100 }),
           }),
           { maxLength: 5 }
@@ -190,7 +189,6 @@ describe('Danger System State Persistence', () => {
               qty: fc.integer({ min: 1, max: 10 }),
               buyPrice: fc.integer({ min: 100, max: 1000 }),
               buySystem: fc.integer({ min: 0, max: 20 }),
-              buySystemName: fc.string({ minLength: 3, maxLength: 20 }),
               buyDate: fc.integer({ min: 0, max: 100 }),
             }),
             { maxLength: 3 }

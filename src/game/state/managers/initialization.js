@@ -154,7 +154,6 @@ export class InitializationManager {
           qty: NEW_GAME_DEFAULTS.STARTING_GRAIN_QUANTITY,
           buyPrice: solGrainPrice,
           buySystem: SOL_SYSTEM_ID,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ],

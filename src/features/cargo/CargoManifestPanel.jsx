@@ -21,6 +21,7 @@ import {
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useShipActions } from '@hooks/useShipActions';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -155,6 +156,7 @@ function JettisonControl({
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function CargoManifestPanel({ onClose }) {
+  const t = useT();
   // Subscribe to game events
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
@@ -200,7 +202,11 @@ export function CargoManifestPanel({ onClose }) {
    */
   const renderCargoItem = (cargoEntry, index, hidden = false) => {
     const stackValue = cargoValue([cargoEntry]);
-    const locationName = cargoEntry.buySystemName || 'Unknown';
+    const locationName = cargoEntry.salvaged
+      ? t('cargo.salvaged')
+      : cargoEntry.buySystem === undefined
+        ? t('cargo.unknownOrigin')
+        : starName(cargoEntry.buySystem);
     const ageText = formatCargoAge(currentDay, cargoEntry.buyDate || 0);
 
     return (

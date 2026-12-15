@@ -31,7 +31,6 @@ const stack = (good, qty, extra = {}) => ({
   qty,
   buyPrice: 10,
   buySystem: 0,
-  buySystemName: 'Sol',
   buyDate: 0,
   ...extra,
 });

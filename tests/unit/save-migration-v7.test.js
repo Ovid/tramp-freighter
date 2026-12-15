@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  findStructureProblem,
+  migrateFromV6ToV7,
+} from '@game/state/state-validators.js';
+
+import { createRealGame } from '../test-utils.js';
+
+const BARNARDS = 4;
+
+/** A 6.x save's mission: its text was saved with it */
+const cargoRun = () => ({
+  id: 'cargo_run_3_12',
+  type: 'delivery',
+  title: 'Cargo Run: Grain to Sol',
+  description: 'Standard delivery contract.',
+  requirements: { destination: 0, deadline: 7 },
+  destination: { systemId: 0, name: 'Sol' },
+  missionCargo: { good: 'grain', quantity: 5 },
+  rewards: { credits: 200 },
+});
+const passengerJob = (dialogue) => ({
+  id: 'passenger_3_40',
+  type: 'passenger',
+  title: 'Passenger: Ada to Sol',
+  description: 'Transport Ada to Sol.',
+  requirements: { destination: 0, deadline: 7, cargoSpace: 2 },
+  destination: { systemId: 0, name: 'Sol' },
+  rewards: { credits: 800 },
+  passenger: { name: 'Ada', type: 'scientist', satisfaction: 50, dialogue },
+});
+const coleFavor = () => ({
+  id: 'cole_passenger_3_7',
+  templateId: 'cole_passenger',
+  type: 'passenger',
+  source: 'cole',
+  title: 'Discreet Passenger',
+  description: "One of Cole's associates needs quiet transport.",
+  requirements: { destination: BARNARDS, deadline: 14, cargoSpace: 5 },
+  destination: { systemId: BARNARDS, name: "Barnard's Star" },
+  rewards: { credits: 0 },
+  passenger: {
+    name: 'Mr. Lisle',
+    type: 'business',
+    satisfaction: 50,
+    dialogue: "Mr. Cole said you'd be discreet.",
+  },
+});
+
+// Built as a function because the migration changes the save in place
+const v6Save = (openEncounter) => ({
+  meta: { version: '6.0.0' },
+  player: {
+    finance: { pendingFavor: { mission: coleFavor(), mandatory: false } },
+  },
+  ship: {
+    cargo: [
+      // Bought before stacks kept their system id
+      { good: 'grain', qty: 5, buyPrice: 12, buySystemName: "Barnard's Star" },
+      {
+        good: 'parts',
+        qty: 2,
+        buyPrice: 0,
+        buySystem: 0,
+        buySystemName: 'Salvaged',
+      },
+      { good: 'ore', qty: 1, buyPrice: 9, buySystem: 0, buySystemName: 'Sol' },
+    ],
+    hiddenCargo: [
+      { good: 'ore', qty: 1, buyPrice: 9, buySystemName: 'Atlantis' },
+    ],
+  },
+  npcs: {
+    wei_chen: {
+      storedCargo: [
+        { good: 'ore', qty: 3, buyPrice: 14, buySystemName: 'Sol' },
+      ],
+    },
+  },
+  world: { openEncounter },
+  missions: {
+    active: [cargoRun(), passengerJob("I'm studying stellar phenomena.")],
+    board: [passengerJob('Lines change between releases.')],
+    pendingFailureNotices: [
+      {
+        id: 'cargo_run_1_3',
+        title: 'Cargo Run: Ore to Sol',
+        destination: 'Sol',
+        bannedFrom: 0,
+        fee: 50,
+      },
+    ],
+  },
+});
+
+const DISTRESS = {
+  type: 'distress_call',
+  encounter: {
+    id: 'distress_3_0',
+    type: 'civilian_distress',
+    description: 'A civilian vessel is broadcasting a distress signal.',
+    options: ['respond', 'ignore', 'loot'],
+  },
+};
+const DISTRESS_OPEN = {
+  encounter: DISTRESS,
+  phase: 'initial',
+  escalated: false,
+};
+const PIRATE = {
+  type: 'pirate',
+  encounter: { id: 'p1', type: 'pirate', systemId: 0, threatLevel: 'moderate' },
+};
+
+describe('migrateFromV6ToV7', () => {
+  it('stamps 7.0.0', () => {
+    expect(migrateFromV6ToV7(v6Save(null)).meta.version).toBe('7.0.0');
+  });
+
+  it('drops the text saved with each mission', () => {
+    const s = migrateFromV6ToV7(v6Save(null));
+    const missions = [
+      ...s.missions.active,
+      ...s.missions.board,
+      s.player.finance.pendingFavor.mission,
+    ];
+    for (const mission of missions) {
+      expect(mission, mission.id).not.toHaveProperty('title');
+      expect(mission, mission.id).not.toHaveProperty('description');
+      expect(mission.destination, mission.id).toEqual({
+        systemId: mission.requirements.destination,
+      });
+      if (mission.passenger) {
+        expect(mission.passenger, mission.id).not.toHaveProperty('dialogue');
+      }
+    }
+  });
+
+  it("finds a passenger's line by its English text, or takes the first", () => {
+    const s = migrateFromV6ToV7(v6Save(null));
+    expect(s.missions.active[1].passenger.line).toBe(1);
+    expect(s.missions.board[0].passenger.line).toBe(0);
+  });
+
+  it("keeps no name or line on a Cole favor's passenger", () => {
+    const { passenger } = migrateFromV6ToV7(v6Save(null)).player.finance
+      .pendingFavor.mission;
+    expect(passenger).not.toHaveProperty('name');
+    expect(passenger).not.toHaveProperty('line');
+  });
+
+  it('drops pending failure notices, whose text cannot be rebuilt', () => {
+    expect(
+      migrateFromV6ToV7(v6Save(null)).missions.pendingFailureNotices
+    ).toEqual([]);
+  });
+
+  it('keeps where cargo came from as an id, never a name', () => {
+    const s = migrateFromV6ToV7(v6Save(null));
+    const [bought, salvaged, sol] = s.ship.cargo;
+    expect(bought).toMatchObject({ buySystem: BARNARDS });
+    expect(salvaged).toMatchObject({ buySystem: 0, salvaged: true });
+    expect(sol).toMatchObject({ buySystem: 0 });
+    expect(sol).not.toHaveProperty('salvaged');
+    const [unknown] = s.ship.hiddenCargo;
+    expect(unknown).not.toHaveProperty('buySystem');
+    const stacks = [
+      ...s.ship.cargo,
+      ...s.ship.hiddenCargo,
+      ...s.npcs.wei_chen.storedCargo,
+    ];
+    for (const stack of stacks)
+      expect(stack).not.toHaveProperty('buySystemName');
+  });
+
+  it('drops the text saved with an open distress call', () => {
+    const s = migrateFromV6ToV7(v6Save(structuredClone(DISTRESS_OPEN)));
+    expect(s.world.openEncounter.encounter.encounter).not.toHaveProperty(
+      'description'
+    );
+  });
+
+  it("keeps a failed flee's damage and drops its text", () => {
+    const s = migrateFromV6ToV7(
+      v6Save({
+        encounter: PIRATE,
+        phase: 'combat',
+        escalated: false,
+        fleeFailed: {
+          hullDamage: 20,
+          description: 'Evasive maneuvers failed.',
+        },
+      })
+    );
+    expect(s.world.openEncounter.fleeFailed).toEqual({ hullDamage: 20 });
+  });
+});
+
+describe('a 7.x save', () => {
+  it('is refused when a mission has no text the game can build', () => {
+    const game = createRealGame();
+    const save = structuredClone(game.state);
+    save.missions.board = [
+      { id: 'odd_1', type: 'unknown', requirements: { destination: 0 } },
+    ];
+    expect(findStructureProblem(save)).toBe('missions is malformed');
+  });
+});

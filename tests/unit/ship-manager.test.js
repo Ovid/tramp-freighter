@@ -542,7 +542,6 @@ describe('ShipManager', () => {
           qty: 20,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];
@@ -572,7 +571,6 @@ describe('ShipManager', () => {
           qty: 20,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];
@@ -677,7 +675,6 @@ describe('ShipManager', () => {
           qty: 5,
           buyPrice: 15,
           buySystem: 1,
-          buySystemName: 'Alpha Centauri',
           buyDate: 1,
         },
       ];
@@ -705,7 +702,6 @@ describe('ShipManager', () => {
           qty: 5,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];
@@ -715,7 +711,6 @@ describe('ShipManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 1,
-          buySystemName: 'Alpha Centauri',
           buyDate: 1,
         },
       ];
@@ -888,7 +883,6 @@ describe('ShipManager', () => {
           qty: 10,
           buyPrice: 8,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
         {
@@ -896,7 +890,6 @@ describe('ShipManager', () => {
           qty: 5,
           buyPrice: 12,
           buySystem: 1,
-          buySystemName: 'Alpha Centauri',
           buyDate: 3,
         },
       ];
@@ -919,7 +912,6 @@ describe('ShipManager', () => {
           qty: 3,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];

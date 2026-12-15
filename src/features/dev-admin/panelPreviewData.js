@@ -92,8 +92,6 @@ export const PREVIEW_PANELS = {
           id: 'distress_preview',
           type: 'civilian_distress',
           options: ['respond', 'ignore', 'loot'],
-          description:
-            'A civilian freighter is broadcasting an emergency beacon. Their life support is failing.',
         },
       }),
   },

@@ -140,7 +140,15 @@ describe('State Validators Module', () => {
 
     it('accepts an active job with a deadline day', () => {
       validState.missions = {
-        active: [{ id: 'job_1', type: 'delivery', deadlineDay: 12 }],
+        active: [
+          {
+            id: 'job_1',
+            type: 'delivery',
+            deadlineDay: 12,
+            missionCargo: { good: 'registered_freight', quantity: 5 },
+            requirements: { destination: 0, deadline: 7 },
+          },
+        ],
       };
       expect(validateStateStructure(validState)).toBe(true);
     });
@@ -225,7 +233,6 @@ describe('State Validators Module', () => {
 
       migrated.ship.cargo.forEach((stack) => {
         expect(stack.buySystem).toBe(0);
-        expect(stack.buySystemName).toBe('Sol');
         expect(stack.buyDate).toBe(0);
       });
     });
@@ -642,7 +649,6 @@ describe('State Validators Module', () => {
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
 
       expect(normalized.ship.cargo[0].buySystem).toBe(0);
-      expect(normalized.ship.cargo[0].buySystemName).toBe('Sol');
       expect(normalized.ship.cargo[0].buyDate).toBe(0);
     });
 

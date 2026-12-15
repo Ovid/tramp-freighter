@@ -406,7 +406,6 @@ export class TradingSystem {
    * - qty: Quantity purchased
    * - buyPrice: Price per unit
    * - buySystem: System ID where purchased
-   * - buySystemName: System name where purchased
    * - buyDate: Game day when purchased
    *
    * Stack consolidation: Cargo with matching good type, price and buy system is
@@ -423,19 +422,10 @@ export class TradingSystem {
    * @param {number} quantity - Quantity purchased
    * @param {number} price - Price per unit
    * @param {number} systemId - System ID where purchased
-   * @param {string} systemName - System name where purchased
    * @param {number} day - Game day when purchased
    * @returns {import('@game/state/game-state').CargoStack[]} Updated cargo array
    */
-  static recordCargoPurchase(
-    cargo,
-    goodType,
-    quantity,
-    price,
-    systemId,
-    systemName,
-    day
-  ) {
+  static recordCargoPurchase(cargo, goodType, quantity, price, systemId, day) {
     // Stack consolidation: match on good type, price and buy system.
     // The buy date is preserved from the first purchase that created the stack.
     const existingStackIndex = cargo.findIndex(
@@ -462,7 +452,6 @@ export class TradingSystem {
       qty: quantity,
       buyPrice: price,
       buySystem: systemId,
-      buySystemName: systemName,
       buyDate: day,
     };
 

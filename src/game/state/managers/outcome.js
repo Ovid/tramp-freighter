@@ -291,7 +291,7 @@ export class OutcomeManager extends BaseManager {
           qty: qtyToAdd,
           buyPrice: reward.buyPrice,
           buySystem: state.player.currentSystem,
-          buySystemName: reward.buySystemName || 'Salvaged',
+          salvaged: true,
           buyDate: state.player.daysElapsed,
         });
       }

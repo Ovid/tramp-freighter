@@ -154,7 +154,14 @@ describe('save loading compatibility', () => {
     save.missions.failed = ['mission_failed_1'];
     save.missions.completionHistory = [{ from: 0, to: 1, day: 2 }];
     save.missions.pendingFailureNotices = [
-      { id: 'mission_failed_1', title: 'Late cargo', destination: 'Sol' },
+      {
+        id: 'mission_failed_1',
+        type: 'delivery',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 0 },
+        bannedFrom: 0,
+        fee: 50,
+      },
     ];
     expect(save.missions.board.length).toBeGreaterThan(0);
 

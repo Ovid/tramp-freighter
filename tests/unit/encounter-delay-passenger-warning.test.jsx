@@ -18,7 +18,7 @@ describe('DistressCallPanel delay previews', () => {
     game.state.missions.active = activeJobs;
     render(
       <DistressCallPanel
-        distressCall={{ description: 'Help!', type: 'stranded' }}
+        distressCall={{ type: 'stranded' }}
         onChoice={() => {}}
       />,
       { wrapper: createWrapper(game) }

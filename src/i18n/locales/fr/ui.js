@@ -26,5 +26,11 @@ const FR = {
   'nav.connection.details':
     '{distance, number, ::.0} années-lumière, {fuel} de carburant, {days}',
   'common.percent': '{value, number} %',
+  'cargo.salvaged': 'Récupéré',
+  'cargo.unknownOrigin': 'Inconnue',
+  'danger.distress.description':
+    'Un vaisseau civil émet un signal de détresse. Ses moteurs sont en panne et il a besoin d’aide.',
+  'danger.combat.fleeFailed':
+    'Les manœuvres d’évitement ont échoué. Les pirates ont touché votre coque.',
 };
 export default FR;

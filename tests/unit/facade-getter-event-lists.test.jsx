@@ -170,7 +170,6 @@ describe('a getter result refreshes when one thing it reads changes', () => {
       qty: 1,
       buyPrice: 1,
       buySystem: SOL,
-      buySystemName: 'Sol',
       buyDate: 0,
     };
     const game = setup(

@@ -285,7 +285,9 @@ describe('Open encounter safety net', () => {
     fireEvent.click(screen.getByText('Confirm Flee'));
     await waitFor(() => {
       expect(
-        screen.getByText('The pirates caught up to you!')
+        screen.getByText(
+          'Evasive maneuvers failed. Pirates scored hits on your hull.'
+        )
       ).toBeInTheDocument();
     });
     fireEvent.click(screen.getByText('Return Fire'));
@@ -301,7 +303,9 @@ describe('Open encounter safety net', () => {
       expect(screen.getByText('Combat Resolution')).toBeInTheDocument();
     });
     expect(
-      screen.queryByText('The pirates caught up to you!')
+      screen.queryByText(
+        'Evasive maneuvers failed. Pirates scored hits on your hull.'
+      )
     ).not.toBeInTheDocument();
   });
 

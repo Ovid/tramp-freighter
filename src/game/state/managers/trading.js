@@ -126,7 +126,6 @@ export class TradingManager extends BaseManager {
     if (!currentSystemObj) {
       throw new Error(`Unknown current system: ${currentSystemId}`);
     }
-    const currentSystemName = currentSystemObj.name;
     const currentDay = this.capabilities.getDaysElapsed();
 
     const newCargo = TradingSystem.recordCargoPurchase(
@@ -135,7 +134,6 @@ export class TradingManager extends BaseManager {
       quantity,
       price,
       currentSystemId,
-      currentSystemName,
       currentDay
     );
     this.capabilities.updateCredits(credits - totalCost);

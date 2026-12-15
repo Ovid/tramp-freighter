@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { SAVE_KEY } from '@game/save-format.js';
+import { setLocale } from '@i18n/index.js';
 
 import { createRealGame } from '../test-utils.js';
 
@@ -108,9 +109,7 @@ function sessionSaves(seed, seenTemplates) {
 }
 
 describe('a save', () => {
-  // Red until missions, notices, cargo and encounters store ids, not text
-  // (docs/plans/2026-12-15-i18n-plan.md, Phase 2)
-  it.fails('holds no display text', () => {
+  it('holds no display text', () => {
     const seen = new Set();
     const offenders = new Set();
     let fleeFailed = false;
@@ -126,5 +125,16 @@ describe('a save', () => {
     expect(seen).toEqual(new Set(COLE_FAVOR_MISSIONS.map((m) => m.id)));
     expect(fleeFailed).toBe(true);
     expect([...offenders].sort()).toEqual([]);
+  });
+
+  // Guards text a later change sends through t() and then saves
+  it('is the same in English and French', () => {
+    const save = (lang) => {
+      setLocale(lang);
+      const saves = sessionSaves(SEEDS[0], new Set()).saves;
+      for (const s of saves) delete s.meta.timestamp;
+      return saves;
+    };
+    expect(save('fr')).toEqual(save('en'));
   });
 });

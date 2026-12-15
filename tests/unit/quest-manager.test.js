@@ -47,7 +47,6 @@ describe('Stats tracking', () => {
         qty: 10,
         buyPrice: 50,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];

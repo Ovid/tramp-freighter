@@ -72,7 +72,6 @@ describe('Passenger Mission Lifecycle', () => {
         qty: 50,
         buyPrice: 10,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];

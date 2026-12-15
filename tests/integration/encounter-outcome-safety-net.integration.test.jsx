@@ -162,7 +162,6 @@ describe('Encounter outcome application safety net', () => {
         qty: capacity - 5,
         buyPrice: 50,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ]);
@@ -186,7 +185,7 @@ describe('Encounter outcome application safety net', () => {
       ['food', capacity - 3, 50],
       ['ore', 3, 10],
     ]);
-    expect(cargo[1].buySystemName).toBe('Salvaged');
+    expect(cargo[1].salvaged).toBe(true);
     expect(notificationCtx.showInfo).toHaveBeenCalledWith(
       'Could only fit 3 of 5 units.'
     );

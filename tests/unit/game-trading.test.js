@@ -66,7 +66,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
       5,
       100,
       3,
-      'Alpha Centauri',
       10
     );
     expect(result).toEqual([
@@ -75,7 +74,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
         qty: 5,
         buyPrice: 100,
         buySystem: 3,
-        buySystemName: 'Alpha Centauri',
         buyDate: 10,
       },
     ]);
@@ -88,7 +86,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
         qty: 5,
         buyPrice: 100,
         buySystem: 3,
-        buySystemName: 'Alpha Centauri',
         buyDate: 10,
       },
     ];
@@ -98,14 +95,12 @@ describe('TradingSystem.recordCargoPurchase', () => {
       3,
       100,
       3,
-      'Alpha Centauri',
       20
     );
     expect(result).toHaveLength(1);
     expect(result[0].qty).toBe(8);
     // Preserves original metadata
     expect(result[0].buySystem).toBe(3);
-    expect(result[0].buySystemName).toBe('Alpha Centauri');
     expect(result[0].buyDate).toBe(10);
   });
 
@@ -116,7 +111,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
         qty: 5,
         buyPrice: 100,
         buySystem: 3,
-        buySystemName: 'Alpha Centauri',
         buyDate: 10,
       },
     ];
@@ -126,7 +120,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
       3,
       100,
       7,
-      'Barnards Star',
       20
     );
     expect(result).toHaveLength(2);
@@ -140,7 +133,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
         qty: 5,
         buyPrice: 100,
         buySystem: 3,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -150,7 +142,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
       3,
       200,
       5,
-      'Proxima',
       5
     );
     expect(result).toHaveLength(2);
@@ -165,7 +156,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
         qty: 5,
         buyPrice: 100,
         buySystem: 3,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -175,7 +165,6 @@ describe('TradingSystem.recordCargoPurchase', () => {
       3,
       100,
       5,
-      'Proxima',
       5
     );
     expect(result).toHaveLength(2);
@@ -190,11 +179,10 @@ describe('TradingSystem.recordCargoPurchase', () => {
         qty: 5,
         buyPrice: 100,
         buySystem: 3,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
-    TradingSystem.recordCargoPurchase(cargo, 'ore', 3, 100, 5, 'Proxima', 5);
+    TradingSystem.recordCargoPurchase(cargo, 'ore', 3, 100, 5, 5);
     expect(cargo).toHaveLength(1);
     expect(cargo[0].qty).toBe(5);
   });

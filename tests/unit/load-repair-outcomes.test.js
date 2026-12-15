@@ -72,7 +72,6 @@ describe('Load-time repair outcomes', () => {
       const stack = readBack[hold](addStateDefaults(state, STAR_DATA));
 
       expect(stack.buySystem).toBe(HERE.id);
-      expect(stack.buySystemName).toBe(HERE.name);
       expect(stack.buyDate).toBe(0);
     });
   }

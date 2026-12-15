@@ -7,6 +7,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { conditionPercent } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -42,6 +43,7 @@ import styles from './DistressCallPanel.module.css';
  * @param {(choice: string) => void} props.onChoice - Callback when player makes a moral choice
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
+  const t = useT();
   // Subscribe to relevant game events for moral choice context
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const { lifeSupport } = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
@@ -118,8 +120,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               <div className={styles.distressMessage}>
                 <div className={styles.messageHeader}>Transmission:</div>
                 <div className={styles.messageText}>
-                  {distressCall.description ||
-                    '"Mayday, mayday! This is civilian transport vessel requesting immediate assistance. We have suffered critical system failures and are stranded. Please respond if you can hear this transmission."'}
+                  {t('danger.distress.description')}
                 </div>
               </div>
               <div className={styles.signalAnalysis}>

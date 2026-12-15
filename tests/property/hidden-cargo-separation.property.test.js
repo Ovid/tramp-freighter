@@ -32,7 +32,6 @@ describe('Hidden Cargo Separation Property Tests', () => {
             qty: fc.integer({ min: 1, max: 10 }),
             buyPrice: fc.integer({ min: 1, max: 100 }),
             buySystem: fc.integer({ min: 0, max: 20 }),
-            buySystemName: fc.string({ minLength: 1, maxLength: 20 }),
             buyDate: fc.integer({ min: 0, max: 100 }),
           }),
           { minLength: 0, maxLength: 5 }
@@ -43,7 +42,6 @@ describe('Hidden Cargo Separation Property Tests', () => {
             qty: fc.integer({ min: 1, max: 10 }),
             buyPrice: fc.integer({ min: 1, max: 100 }),
             buySystem: fc.integer({ min: 0, max: 20 }),
-            buySystemName: fc.string({ minLength: 1, maxLength: 20 }),
             buyDate: fc.integer({ min: 0, max: 100 }),
           }),
           { minLength: 0, maxLength: 5 }
@@ -70,7 +68,6 @@ describe('Hidden Cargo Separation Property Tests', () => {
             qty: 1,
             buyPrice: 10,
             buySystem: 0,
-            buySystemName: 'Sol',
             buyDate: 0,
           });
           expect(retrievedHiddenCargo).toEqual(originalHiddenCargo);
@@ -84,7 +81,6 @@ describe('Hidden Cargo Separation Property Tests', () => {
             qty: 1,
             buyPrice: 20,
             buySystem: 1,
-            buySystemName: 'Alpha Centauri',
             buyDate: 1,
           });
           expect(retrievedRegularCargo).toEqual(originalRegularCargo);
@@ -126,7 +122,6 @@ describe('Hidden Cargo Separation Property Tests', () => {
             qty: fc.integer({ min: 1, max: 10 }),
             buyPrice: fc.integer({ min: 1, max: 100 }),
             buySystem: fc.integer({ min: 0, max: 20 }),
-            buySystemName: fc.string({ minLength: 1, maxLength: 20 }),
             buyDate: fc.integer({ min: 0, max: 100 }),
           }),
           { minLength: 1, maxLength: 5 }
@@ -137,7 +132,6 @@ describe('Hidden Cargo Separation Property Tests', () => {
             qty: fc.integer({ min: 1, max: 10 }),
             buyPrice: fc.integer({ min: 1, max: 100 }),
             buySystem: fc.integer({ min: 0, max: 20 }),
-            buySystemName: fc.string({ minLength: 1, maxLength: 20 }),
             buyDate: fc.integer({ min: 0, max: 100 }),
           }),
           { minLength: 1, maxLength: 5 }

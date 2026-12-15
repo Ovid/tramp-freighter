@@ -89,8 +89,6 @@ describe('EncounterTriggerManager', () => {
       encounter: {
         id: `distress_${day}_${SOL}`,
         type: 'civilian_distress',
-        description:
-          'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
         options: ['respond', 'ignore', 'loot'],
       },
     });

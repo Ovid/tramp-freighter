@@ -151,7 +151,6 @@ describe('slice owner writes', () => {
       qty: 5,
       buyPrice: 10,
       buySystem: 0,
-      buySystemName: 'Sol',
       buyDate: 0,
     };
 

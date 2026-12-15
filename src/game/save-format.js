@@ -16,8 +16,9 @@
  * - 4.1.0: NPC benefits system with tips, favors, loans, and storage
  * - 5.0.0: Mission system
  * - 6.0.0: Every credit amount ×10
+ * - 7.0.0: Ids, not display text, so a save reads in any language
  */
-export const SAVE_FORMAT_VERSION = '6.0.0';
+export const SAVE_FORMAT_VERSION = '7.0.0';
 
 // The v5 → v6 save migration multiplies saved credit amounts by this. It
 // records what that release did to old saves, so it must not change when

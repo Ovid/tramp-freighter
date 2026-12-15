@@ -23,7 +23,6 @@ function validSave() {
       qty: 3,
       buyPrice: 10,
       buySystem: 0,
-      buySystemName: 'Sol',
       buyDate: 0,
     },
   ];
@@ -73,8 +72,7 @@ const breakers = {
     (s.ship.cargo[0].buySystem = '0'),
   'cargo stack purchaseSystem not a number': (s) =>
     (s.ship.cargo[0].purchaseSystem = '0'),
-  'cargo stack buySystemName not a string': (s) =>
-    (s.ship.cargo[0].buySystemName = 0),
+  'cargo stack salvaged not true': (s) => (s.ship.cargo[0].salvaged = 'yes'),
   'cargo stack buyDate not a number': (s) => (s.ship.cargo[0].buyDate = '0'),
   'cargo stack purchaseDay not a number': (s) =>
     (s.ship.cargo[0].purchaseDay = '0'),
@@ -213,7 +211,16 @@ describe('restoreState says which structure check failed', () => {
 describe('a saved job names only real factions and NPCs in its rewards', () => {
   function saveWithJob(rewards) {
     const state = validSave();
-    state.missions.active = [{ id: 'job_1', deadlineDay: 12, rewards }];
+    state.missions.active = [
+      {
+        id: 'job_1',
+        type: 'delivery',
+        deadlineDay: 12,
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 0, deadline: 7 },
+        rewards,
+      },
+    ];
     return state;
   }
 

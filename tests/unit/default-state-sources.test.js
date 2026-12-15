@@ -120,6 +120,7 @@ describe('default state sources agree', () => {
       '4.0.0',
       '4.1.0',
       '5.0.0',
+      '6.0.0',
     ]);
     expect(isVersionCompatible('toString')).toBe(false);
   });

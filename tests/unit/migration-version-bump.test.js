@@ -3,6 +3,7 @@ import {
   applyMigrations,
   migrateFromV4_1ToV5,
   migrateFromV5ToV6,
+  migrateFromV6ToV7,
 } from '@game/state/state-validators.js';
 
 // Simulates the next save-format bump before its migration step exists. Each
@@ -10,7 +11,7 @@ import {
 // step keyed on that version would be skipped for every older save.
 vi.mock('@game/save-format.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  SAVE_FORMAT_VERSION: '7.0.0',
+  SAVE_FORMAT_VERSION: '8.0.0',
 }));
 
 describe('migration chain after a save-format bump', () => {
@@ -26,9 +27,15 @@ describe('migration chain after a save-format bump', () => {
     expect(result.meta.version).toBe('6.0.0');
   });
 
+  it('the v6 step stamps 7.0.0, not the current version', () => {
+    const result = migrateFromV6ToV7({ meta: { version: '6.0.0' } });
+
+    expect(result.meta.version).toBe('7.0.0');
+  });
+
   it('refuses a save the chain cannot bring to the current version', () => {
     expect(() => applyMigrations({ meta: { version: '4.1.0' } })).toThrow(
-      '7.0.0'
+      '8.0.0'
     );
   });
 });

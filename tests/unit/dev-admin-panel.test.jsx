@@ -181,10 +181,9 @@ describe('DevAdminPanel', () => {
       });
       fireEvent.click(getByRole('button', { name: 'Add cargo' }));
 
-      const { id, name } = game.getCurrentSystem();
+      const { id } = game.getCurrentSystem();
       const stack = game.getShip().cargo.at(-1);
       expect(stack.buySystem).toBe(id);
-      expect(stack.buySystemName).toBe(name);
     });
   });
 

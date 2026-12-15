@@ -21,7 +21,6 @@ describe('ShipManager.addToCargoArray is a public API', () => {
       good: 'ore',
       buyPrice: 10,
       buySystem: 1,
-      buySystemName: 'Alpha Centauri',
       buyDate: 5,
     };
 
@@ -32,7 +31,6 @@ describe('ShipManager.addToCargoArray is a public API', () => {
         qty: 3,
         buyPrice: 10,
         buySystem: 1,
-        buySystemName: 'Alpha Centauri',
         buyDate: 5,
       },
     ]);

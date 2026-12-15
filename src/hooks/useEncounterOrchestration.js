@@ -13,7 +13,7 @@ const ENCOUNTER_FAILED_MESSAGE =
 /**
  * Why combat started other than by choice: a failed flee, saved with the
  * open encounter.
- * @typedef {{fleeAttemptFailed: true, hullDamage: number, description: string}} CombatContext
+ * @typedef {{fleeAttemptFailed: true, hullDamage: number}} CombatContext
  */
 
 /**

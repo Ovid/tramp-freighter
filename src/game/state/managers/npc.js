@@ -612,7 +612,6 @@ export class NPCManager extends BaseManager {
           good: 'medicine',
           buyPrice: 0,
           buySystem: systemId,
-          buySystemName: system.name,
           buyDate: day,
         },
         qty

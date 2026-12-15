@@ -20,6 +20,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import {
   conditionPercent,
@@ -64,6 +65,7 @@ const COMBAT_EFFECT_KEYS = [
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {
+  const t = useT();
   // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
   const { hull, engine, lifeSupport } = useInGameEvent(
@@ -151,7 +153,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               EVASION FAILED — YOU COULD NOT FLEE
             </div>
             <div className={styles.fleeFailedBody}>
-              <p>{fleeContext.description}</p>
+              <p>{t('danger.combat.fleeFailed')}</p>
               {fleeContext.hullDamage > 0 && (
                 <p className={styles.fleeFailedDamage}>
                   Hull took <strong>-{fleeContext.hullDamage}%</strong> damage
