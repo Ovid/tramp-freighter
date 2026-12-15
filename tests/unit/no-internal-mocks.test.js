@@ -372,11 +372,6 @@ const LEGACY = {
     'src/hooks/useStarData.js',
   ],
   'tests/unit/dev-logger.test.js': ['src/game/utils/dev-mode.js'],
-  'tests/unit/encounter-dismiss-flee.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/encounter-orchestration-display-failure.test.jsx': [
     'src/hooks/encounter-outcome-display.js',
   ],
@@ -516,7 +511,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 169;
+const LEGACY_TARGET_COUNT = 166;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
