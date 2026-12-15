@@ -17,5 +17,14 @@ const FR = {
     'Une nouvelle partie écrasera votre sauvegarde existante. Continuer ?',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
+  'nav.distance': '{distance, number, ::.0}',
+  'nav.distanceLy': '{distance, number, ::.0} al',
+  'nav.lightYears': 'années-lumière',
+  'nav.lightYearsAbbr': 'al',
+  'nav.connection.summary':
+    '{distance, number, ::.0} al • {fuel} de carburant • {days}',
+  'nav.connection.details':
+    '{distance, number, ::.0} années-lumière, {fuel} de carburant, {days}',
+  'common.percent': '{value, number} %',
 };
 export default FR;

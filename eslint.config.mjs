@@ -77,6 +77,11 @@ const RENDER_IN_STATE = {
   regex: '^@/?game/render-config(\\.js)?$',
   message: 'Game state does not depend on how the map is drawn.',
 };
+const TO_FIXED_IN_UI = {
+  selector: "CallExpression[callee.property.name='toFixed']",
+  message:
+    "toFixed always writes '.'. Show decimals through an ICU message: {n, number, ::.0}.",
+};
 const BARE_T_IN_JSX = {
   regex: '^@i18n(/index(\\.js)?)?$',
   importNames: ['t'],
@@ -305,6 +310,17 @@ export default [
       'src/main.jsx',
     ],
     ignores: ['src/hooks/useGameEvent.js'],
+    rules: {
+      'no-restricted-syntax': srcSyntax(
+        GET_STATE_IN_UI,
+        STATE_COPY_IN_UI,
+        TO_FIXED_IN_UI
+      ),
+    },
+  },
+  {
+    // Developer tools stay in English, with English decimals
+    files: ['src/features/dev-admin/**'],
     rules: {
       'no-restricted-syntax': srcSyntax(GET_STATE_IN_UI, STATE_COPY_IN_UI),
     },

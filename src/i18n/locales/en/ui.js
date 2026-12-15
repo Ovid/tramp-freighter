@@ -17,4 +17,13 @@ export default {
     'Starting a new game will overwrite your existing save. Continue?',
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
+  'nav.distance': '{distance, number, ::.0}',
+  'nav.distanceLy': '{distance, number, ::.0} LY',
+  'nav.lightYears': 'light-years',
+  'nav.lightYearsAbbr': 'LY',
+  'nav.connection.summary':
+    '{distance, number, ::.0} LY • {fuel} fuel • {days}',
+  'nav.connection.details':
+    '{distance, number, ::.0} light-years, {fuel} fuel, {days}',
+  'common.percent': '{value, number}%',
 };

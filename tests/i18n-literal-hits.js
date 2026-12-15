@@ -1,0 +1,165 @@
+import { pathToFileURL } from 'node:url';
+
+import { ESLint } from 'eslint';
+
+/*
+ * The literal lock: an ESLint config that finds English shown to the
+ * player, and a per-file count of its hits. tests/unit/i18n-literal-locks
+ * checks the count against its LEGACY ratchet. To see the counts after
+ * converting a file: node tests/i18n-literal-hits.js
+ */
+
+// Not text: ids and keys (cargo_run, title.newGame), CONSTANTS, colours and
+// strings with no letters. Anything else with a letter is text until
+// NOT_DISPLAY says otherwise: the lock fails closed, so a shape nobody
+// predicted ("Goodbye.", "Wolf 359", "Passenger: ") is still caught.
+const NOT_TEXT =
+  '/^([a-z][A-Za-z0-9_.-]*|[A-Z0-9_]+|#[0-9a-fA-F]+|rgba?[(].*|[^A-Za-z]*)$/';
+// Punctuation joining pieces of text; it differs per language
+// (French ' :' and '45 %', German „…“, Chinese '：' '、', Arabic '،')
+const GLUE = '/^[\\s:;,·|"“”«»%→−()+-]*[:;,·"“”«»%→][\\s:;,·|"“”«»%→−()+-]*$/';
+// Formats in the browser's language or a fixed one, not the game's
+const LOCALE_BOUND = [
+  "CallExpression[callee.property.name='toLocaleString'][arguments.length=0]",
+  "CallExpression[callee.property.name='toLocaleString'][arguments.0.type='Literal']",
+  "NewExpression[callee.object.name='Intl'][arguments.length=0]",
+  "NewExpression[callee.object.name='Intl'][arguments.0.type='Literal']",
+];
+// Text for developers or the browser, not players: errors, logs, keys, DOM
+// queries, key names compared with event.key, canvas fonts, CSS
+const NOT_SHOWN =
+  ':not(:matches(' +
+  [
+    'ThrowStatement',
+    'NewExpression[callee.name=/Error$/]',
+    'CallExpression[callee.name=/^(devLog|devWarn|devError|t|keyOf)$/]',
+    'CallExpression[callee.object.name="console"]',
+    'CallExpression[callee.property.name=/^(log|warn|error|info|debug|querySelector|querySelectorAll|closest|matches|matchMedia)$/]',
+    'CallExpression[callee.property.name="includes"][arguments.0.property.name="key"]',
+    'BinaryExpression[left.property.name="key"]',
+    'AssignmentExpression[left.property.name="font"]',
+    'Property[key.name="transform"]',
+    'ImportDeclaration',
+    'JSXAttribute[name.name="style"]',
+  ].join(', ') +
+  ') *)' +
+  ':not(SwitchStatement[discriminant.property.name="key"] > SwitchCase > Literal)' +
+  // Only an export's module path: an exported declaration's own text counts
+  ':not(:matches(ExportAllDeclaration, ExportNamedDeclaration) > Literal)';
+// Attributes a player never sees or hears
+const SILENT_ATTR =
+  '/^(className|type|role|href|id|htmlFor|name|src|key|autoComplete|inputMode|lang|rel|target|method|variant|size|tone|position|tabIndex|tabindex|loading|decoding|data-.*|aria-(?!label$|valuetext$|description$|roledescription$|placeholder$).*)$/';
+
+const SELECTORS = [
+  // An attribute's own string goes through the JSXAttribute selector only,
+  // so SILENT_ATTR holds and a visible attribute counts once
+  `Literal[value=/[A-Za-z]/]:not([value=${NOT_TEXT}]):not(JSXAttribute > Literal)${NOT_SHOWN}`,
+  `TemplateElement[value.raw=/[A-Za-z]/]:not([value.raw=${NOT_TEXT}])${NOT_SHOWN}`,
+  'JSXText[value=/[A-Za-z]/]',
+  `JSXAttribute[name.name!=${SILENT_ATTR}] > Literal[value=/[A-Za-z]/]`,
+  `TemplateLiteral[expressions.length>0] > TemplateElement[value.raw=${GLUE}]${NOT_SHOWN}`,
+  `CallExpression[callee.property.name='join'] > Literal[value=${GLUE}]`,
+  `JSXText[value=${GLUE}]`,
+  ...LOCALE_BOUND,
+];
+
+// A selector regex ends at its first '/', so '/' as glue ('{fuel} / {capacity}')
+// needs a rule of its own
+const SLASH_GLUE = /^[\s/:;,·|%→−()+-]*\/[\s/:;,·|%→−()+-]*$/;
+const isDevText = (node) =>
+  node.type === 'ThrowStatement' ||
+  (node.type === 'NewExpression' && /Error$/.test(node.callee.name ?? '')) ||
+  (node.type === 'CallExpression' &&
+    (/^(devLog|t|keyOf)$/.test(node.callee.name ?? '') ||
+      node.callee.object?.name === 'console')) ||
+  (node.type === 'JSXAttribute' && node.name.name === 'style') ||
+  node.type === 'ImportDeclaration';
+const slashGlue = {
+  create(context) {
+    const check = (node, text) => {
+      if (!SLASH_GLUE.test(text)) return;
+      if (context.sourceCode.getAncestors(node).some(isDevText)) return;
+      context.report({ node, message: 'English shown to the player' });
+    };
+    return {
+      JSXText: (node) => check(node, node.value),
+      TemplateElement(node) {
+        if (node.parent.expressions.length > 0) check(node, node.value.raw);
+      },
+    };
+  },
+};
+
+export const eslint = new ESLint({
+  cwd: process.cwd(),
+  overrideConfigFile: true,
+  overrideConfig: [
+    {
+      files: ['src/**/*.js', 'src/**/*.jsx'],
+      ignores: [
+        'src/i18n/locales/**',
+        'src/features/dev-admin/**',
+        // Validator reasons go to the console; the title screen shows a
+        // translated message instead
+        'src/game/state/state-validators.js',
+      ],
+      // An eslint-disable comment cannot switch the lock off
+      linterOptions: {
+        noInlineConfig: true,
+        reportUnusedDisableDirectives: 'off',
+      },
+      languageOptions: {
+        ecmaVersion: 2022,
+        sourceType: 'module',
+        parserOptions: { ecmaFeatures: { jsx: true } },
+      },
+      plugins: { i18n: { rules: { 'slash-glue': slashGlue } } },
+      rules: {
+        'i18n/slash-glue': 'error',
+        'no-restricted-syntax': [
+          'error',
+          ...SELECTORS.map((selector) => ({
+            selector,
+            message: 'English shown to the player',
+          })),
+        ],
+      },
+    },
+  ],
+});
+
+/** Strings that read as words but are never shown, with why */
+const NOT_DISPLAY = new Set([
+  // Asset paths, media queries, MIME types and canvas contexts
+  '.webp`',
+  '(max-width:',
+  "'text/html'",
+  "getContext('2d')",
+  // Names an animation phase in a console error
+  "phase = 'ship travel'",
+]);
+
+export const LOCK_RULES = new Set(['no-restricted-syntax', 'i18n/slash-glue']);
+
+export async function hits() {
+  const results = await eslint.lintFiles(['src']);
+  /** @type {Record<string, number>} */
+  const counts = {};
+  for (const result of results) {
+    const lines = (result.source ?? '').split('\n');
+    const n = result.messages.filter((m) => {
+      if (!LOCK_RULES.has(m.ruleId ?? '')) return false;
+      const line = lines[m.line - 1] ?? '';
+      return ![...NOT_DISPLAY].some((s) => line.includes(s));
+    }).length;
+    if (n > 0) counts[result.filePath.slice(process.cwd().length + 1)] = n;
+  }
+  return counts;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const counts = await hits();
+  for (const file of Object.keys(counts).sort()) {
+    console.log(`  '${file}': ${counts[file]},`);
+  }
+}

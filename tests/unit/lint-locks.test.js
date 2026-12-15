@@ -137,6 +137,15 @@ const LOCKS = [
     pass: [['src/game/x.js', 'const a = 0;\nexport const f = (b) => a + b;\n']],
   },
   {
+    name: 'toFixed in display code',
+    rule: SYNTAX,
+    fail: [
+      ['src/features/x/X.jsx', 'n.toFixed(1);\n'],
+      ['src/components/X.jsx', 'n.toFixed(1);\n'],
+    ],
+    pass: [['src/features/dev-admin/X.jsx', 'n.toFixed(1);\n']],
+  },
+  {
     name: 'bare t in a component',
     rule: 'no-restricted-imports',
     fail: [

@@ -15,6 +15,7 @@ import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -272,6 +273,7 @@ export function SystemPanel({
  * @param {import('@game/state/game-state').DangerZone} props.dangerZone
  */
 function SystemDetails({ system, starData, dangerZone }) {
+  const t = useT();
   return (
     <div className={styles.systemDetails}>
       <Portrait
@@ -292,8 +294,8 @@ function SystemDetails({ system, starData, dangerZone }) {
       <div className={styles.systemProperty}>
         <span className={styles.label}>Distance from Sol:</span>
         <span className={styles.value}>
-          {calculateDistanceFromSol(system).toFixed(1)}{' '}
-          <abbr title="light-years">LY</abbr>
+          {t('nav.distance', { distance: calculateDistanceFromSol(system) })}{' '}
+          <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
         </span>
       </div>
       <div className={styles.systemProperty}>
@@ -327,6 +329,7 @@ function SystemDetails({ system, starData, dangerZone }) {
  */
 function JumpSection({ validation, onJump }) {
   const errorId = useId();
+  const t = useT();
   return (
     <>
       <div className={styles.systemDivider}></div>
@@ -337,8 +340,8 @@ function JumpSection({ validation, onJump }) {
           <div className={styles.jumpInfoRow}>
             <span className={styles.label}>Jump Distance:</span>
             <span className={styles.value}>
-              {validation.distance.toFixed(1)}{' '}
-              <abbr title="light-years">LY</abbr>
+              {t('nav.distance', { distance: validation.distance })}{' '}
+              <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
             </span>
           </div>
           <div className={styles.jumpInfoRow}>
@@ -392,6 +395,7 @@ function ConnectedSystems({
   selectStarById,
 }) {
   const idPrefix = useId();
+  const t = useT();
 
   const connectedSystems = game
     .getConnectedSystems(currentSystem.id)
@@ -449,11 +453,18 @@ function ConnectedSystems({
                     {system.name}
                   </span>
                   <span className={styles.connectionDetails} aria-hidden="true">
-                    {system.distance.toFixed(1)} LY • {system.fuelCost} fuel •{' '}
-                    {days}
+                    {t('nav.connection.summary', {
+                      distance: system.distance,
+                      fuel: system.fuelCost,
+                      days,
+                    })}
                   </span>
                   <span id={`${ids}-details`} hidden>
-                    {`${system.distance.toFixed(1)} light-years, ${system.fuelCost} fuel, ${days}`}
+                    {t('nav.connection.details', {
+                      distance: system.distance,
+                      fuel: system.fuelCost,
+                      days,
+                    })}
                   </span>
                   {hasEvent && (
                     <span

@@ -2,6 +2,7 @@ import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -31,6 +32,7 @@ const renderEffects = (effects) =>
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function ShipStatusPanel({ onClose }) {
+  const t = useT();
   // Access GameCoordinator
   const game = useGame();
 
@@ -58,7 +60,9 @@ export function ShipStatusPanel({ onClose }) {
             className={`${styles.conditionFill} ${fillClass}`}
             style={{ width: `${value}%` }}
           >
-            <span className={styles.conditionValue}>{value.toFixed(0)}%</span>
+            <span className={styles.conditionValue}>
+              {t('common.percent', { value: Math.round(value) })}
+            </span>
           </div>
         </div>
       </div>

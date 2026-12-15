@@ -8,6 +8,7 @@ import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -35,6 +36,7 @@ import styles from './StationMenu.module.css';
  * @param {() => void} props.onUndock - Callback to undock from station
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
+  const t = useT();
   const ref = useRef(null);
   useClickOutside(ref, onUndock);
 
@@ -93,7 +95,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         </div>
         <div className={styles.infoRow}>
           <span className={styles.label}>Distance from Sol:</span>
-          <span>{distance.toFixed(1)} LY</span>
+          <span>{t('nav.distanceLy', { distance })}</span>
         </div>
       </div>
 
