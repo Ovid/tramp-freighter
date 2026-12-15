@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { useAnimationLock } from '@hooks/useAnimationLock';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
 import { ANIMATION_POLL_INTERVAL } from '@components/ui-config.js';
@@ -25,6 +26,7 @@ import styles from './QuickAccessButtons.module.css';
  * @param {() => void} props.onSystemInfo - Callback to open system info panel
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
+  const t = useT();
   const starData = useStarData();
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // The game refuses to dock or jump mid-encounter; say so instead of a dead
@@ -90,21 +92,23 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
 
   return (
     <div className={styles.hudQuickAccess}>
-      <div className={styles.hudQuickAccessLabel}>Quick Access:</div>
+      <div className={styles.hudQuickAccessLabel}>
+        {t('hud.quickAccess.label')}
+      </div>
       <div className={styles.hudQuickAccessButtons}>
         <button
           className={styles.quickAccessBtn}
           onClick={handleDock}
           disabled={!canDock || isAnimationRunning}
         >
-          Dock
+          {t('hud.quickAccess.dock')}
         </button>
         <button
           className={styles.quickAccessBtn}
           onClick={handleSystemInfo}
           disabled={encounterOpen}
         >
-          System Info
+          {t('hud.quickAccess.systemInfo')}
         </button>
       </div>
     </div>

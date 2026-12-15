@@ -5,11 +5,14 @@ import { useMobile } from '@context/MobileContext';
 import { useStarmap } from '@context/StarmapContext';
 import { resolveAutoRotationSpeed } from '@game/engine/starmap-math';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { starName } from '@game/utils/display-names.js';
 import { isCompanion } from '@game/utils/star-systems';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
+import { getLocale } from '@i18n/index.js';
 
 import { CustomSelect } from '@components/CustomSelect';
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
@@ -38,6 +41,7 @@ export function CameraControls({
   onToggleBoundary,
 }) {
   const game = useGame();
+  const t = useT();
   const { selectStarById } = useStarmap();
   const starData = useStarData();
   const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
@@ -68,17 +72,17 @@ export function CameraControls({
   }, [game, currentLocation]);
 
   // One list for the desktop and mobile pickers, so their filters match the
-  // same label text
-  const starOptions = useMemo(() => {
-    if (!starData) return [];
-    return starData
-      .filter((s) => !isCompanion(s))
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((star) => ({
-        value: String(star.id),
-        label: `${visitedSet.has(star.id) ? '\u2713 ' : '  '}${star.name}`,
-      }));
-  }, [starData, visitedSet]);
+  // same label text. Built each render: names and their order follow the
+  // language.
+  const locale = getLocale();
+  const starOptions = (starData ?? [])
+    .filter((s) => !isCompanion(s))
+    .map((star) => ({ id: star.id, name: starName(star.id) }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale))
+    .map(({ id, name }) => ({
+      value: String(id),
+      label: `${visitedSet.has(id) ? '\u2713 ' : '  '}${name}`,
+    }));
 
   /** @param {string} val */
   const findStar = (val) => {
@@ -160,8 +164,8 @@ export function CameraControls({
       <button
         className={styles.achievementsToggle}
         onClick={() => setShowAchievements(true)}
-        aria-label="Achievements"
-        title="Achievements"
+        aria-label={t('navigation.cameraControls.achievements')}
+        title={t('navigation.cameraControls.achievements')}
       >
         <Portrait
           src={getPortraitUrl('icon', 'achievements')}
@@ -172,7 +176,7 @@ export function CameraControls({
       <button
         className={styles.cameraControlsToggle}
         onClick={toggleExpanded}
-        aria-label="Toggle settings"
+        aria-label={t('navigation.cameraControls.toggleSettings')}
       >
         <Portrait
           src={getPortraitUrl('icon', 'settings')}
@@ -182,11 +186,15 @@ export function CameraControls({
 
       {isExpanded && (
         <div className={styles.settingsPanel}>
-          <div className={styles.settingsHeader}>Settings</div>
+          <div className={styles.settingsHeader}>
+            {t('navigation.cameraControls.settings')}
+          </div>
 
           <div className={styles.settingsList}>
             <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>Star Rotation</span>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.starRotation')}
+              </span>
               <RotationSpeedSlider
                 className={styles.settingsRangeInput}
                 value={autoRotationSpeed}
@@ -197,37 +205,43 @@ export function CameraControls({
             {/* Toggle switches */}
 
             <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>Boundary</span>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.boundary')}
+              </span>
               <input
                 type="checkbox"
                 className={styles.settingsToggleInput}
                 checked={cameraState.boundaryVisible}
                 onChange={onToggleBoundary}
-                aria-label="Boundary"
+                aria-label={t('navigation.cameraControls.boundary')}
               />
               <span className={styles.settingsToggleSlider} />
             </label>
 
             <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>Antimatter</span>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.antimatter')}
+              </span>
               <input
                 type="checkbox"
                 className={styles.settingsToggleInput}
                 checked={antimatter}
                 onChange={toggleAntimatter}
-                aria-label="Antimatter"
+                aria-label={t('navigation.cameraControls.antimatter')}
               />
               <span className={styles.settingsToggleSlider} />
             </label>
 
             <label className={styles.settingsToggleRow}>
-              <span className={styles.settingsLabel}>Jump Warnings</span>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.jumpWarnings')}
+              </span>
               <input
                 type="checkbox"
                 className={styles.settingsToggleInput}
                 checked={jumpWarningsEnabled}
                 onChange={toggleJumpWarnings}
-                aria-label="Jump Warnings"
+                aria-label={t('navigation.cameraControls.jumpWarnings')}
               />
               <span className={styles.settingsToggleSlider} />
             </label>
@@ -235,13 +249,14 @@ export function CameraControls({
             <div className={styles.settingsDivider} />
 
             <div className={styles.settingsStarFinder}>
-              <span className={styles.settingsLabel}>Find Star</span>
+              <span className={styles.settingsLabel}>
+                {t('navigation.cameraControls.findStar')}
+              </span>
               <CustomSelect
                 options={starOptions}
                 value=""
                 onChange={findStar}
-                placeholder="-- Select --"
-                aria-label="Find star system"
+                aria-label={t('navigation.cameraControls.findStarSystem')}
                 filterable
               />
             </div>
@@ -250,16 +265,16 @@ export function CameraControls({
 
             {/* Action buttons */}
             <button className={styles.settingsActionBtn} onClick={onZoomIn}>
-              Zoom In
+              {t('navigation.cameraControls.zoomIn')}
             </button>
             <button className={styles.settingsActionBtn} onClick={onZoomOut}>
-              Zoom Out
+              {t('navigation.cameraControls.zoomOut')}
             </button>
             <button
               className={styles.settingsActionBtn}
               onClick={() => setShowInstructions(true)}
             >
-              Instructions
+              {t('navigation.cameraControls.instructions')}
             </button>
             <a
               className={styles.settingsActionBtn}

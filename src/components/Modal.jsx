@@ -13,6 +13,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
+import { useT } from '@hooks/useLocale.js';
 
 import modalStyles from '@components/styles/modal.module.css';
 
@@ -39,6 +40,7 @@ export function Modal({
   title,
   showCloseButton = true,
 }) {
+  const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -108,7 +110,7 @@ export function Modal({
             <button
               className={styles.modalClose}
               onClick={onClose}
-              aria-label="Close modal"
+              aria-label={t('components.modal.close')}
             >
               ×
             </button>
@@ -130,35 +132,36 @@ export function Modal({
  * @param {boolean} props.isOpen - Whether modal is visible
  * @param {() => void} props.onConfirm - Confirm handler
  * @param {() => void} props.onCancel - Cancel handler
- * @param {string} props.title - Modal title
+ * @param {string} [props.title] - Modal title
  * @param {string} props.message - Confirmation message
- * @param {string} props.confirmText - Confirm button text
- * @param {string} props.cancelText - Cancel button text
+ * @param {string} [props.confirmText] - Confirm button text
+ * @param {string} [props.cancelText] - Cancel button text
  * @returns {JSX.Element} Confirmation modal
  */
 export function ConfirmModal({
   isOpen,
   onConfirm,
   onCancel,
-  title = 'Confirm',
+  title,
   message,
-  confirmText = 'OK',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
 }) {
+  const t = useT();
   return (
     <Modal
       isOpen={isOpen}
       onClose={onCancel}
-      title={title}
+      title={title ?? t('components.confirmModal.title')}
       showCloseButton={false}
     >
       <p className={styles.modalMessage}>{message}</p>
       <div className={modalStyles.modalActions}>
         <button className={modalStyles.modalCancel} onClick={onCancel}>
-          {cancelText}
+          {cancelText ?? t('common.cancel')}
         </button>
         <button className={modalStyles.modalConfirm} onClick={onConfirm}>
-          {confirmText}
+          {confirmText ?? t('common.ok')}
         </button>
       </div>
     </Modal>

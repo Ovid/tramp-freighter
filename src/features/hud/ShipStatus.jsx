@@ -2,6 +2,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
 import { toPercent } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import barStyles from '@components/styles/condition-bar.module.css';
 import hudStyles from '@components/styles/hud-section.module.css';
@@ -21,6 +22,7 @@ import styles from './ShipStatus.module.css';
  * React Migration Spec: Requirements 7.4, 24.6
  */
 export function ShipStatus() {
+  const t = useT();
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
@@ -44,31 +46,34 @@ export function ShipStatus() {
         </span>
       </div>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>Fuel:</span>
+        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.fuel')}</span>
         <div
           className={styles.fuelBarContainer}
           role="meter"
-          aria-label="Fuel"
+          aria-label={t('hud.shipStatus.fuelMeter')}
           aria-valuenow={fuel}
           aria-valuemin={0}
           aria-valuemax={fuelCapacity}
-          aria-valuetext={`${fuel} of ${fuelCapacity} fuel`}
+          aria-valuetext={t('hud.shipStatus.fuelValueText', {
+            fuel,
+            capacity: fuelCapacity,
+          })}
         >
           <div
             className={styles.fuelBar}
             style={{ width: `${fuelBarPercent}%` }}
           />
           <span className={styles.conditionText}>
-            {fuel} / {fuelCapacity}
+            {t('hud.shipStatus.fuelAmount', { fuel, capacity: fuelCapacity })}
           </span>
         </div>
       </div>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>Hull:</span>
+        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.hull')}</span>
         <div
           className={styles.hullBarContainer}
           role="meter"
-          aria-label="Hull"
+          aria-label={t('hud.shipStatus.hullMeter')}
           aria-valuenow={Math.round(condition.hull)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -78,16 +83,16 @@ export function ShipStatus() {
             style={{ width: `${condition.hull}%` }}
           />
           <span className={styles.conditionText}>
-            {Math.round(condition.hull)}%
+            {t('common.percent', { value: Math.round(condition.hull) })}
           </span>
         </div>
       </div>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>Engine:</span>
+        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.engine')}</span>
         <div
           className={styles.engineBarContainer}
           role="meter"
-          aria-label="Engine"
+          aria-label={t('hud.shipStatus.engineMeter')}
           aria-valuenow={Math.round(condition.engine)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -97,16 +102,18 @@ export function ShipStatus() {
             style={{ width: `${condition.engine}%` }}
           />
           <span className={styles.conditionText}>
-            {Math.round(condition.engine)}%
+            {t('common.percent', { value: Math.round(condition.engine) })}
           </span>
         </div>
       </div>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>Life Sup:</span>
+        <span className={hudStyles.hudLabel}>
+          {t('hud.shipStatus.lifeSupport')}
+        </span>
         <div
           className={styles.lifeSupportBarContainer}
           role="meter"
-          aria-label="Life support"
+          aria-label={t('hud.shipStatus.lifeSupportMeter')}
           aria-valuenow={Math.round(condition.lifeSupport)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -116,14 +123,19 @@ export function ShipStatus() {
             style={{ width: `${condition.lifeSupport}%` }}
           />
           <span className={styles.conditionText}>
-            {Math.round(condition.lifeSupport)}%
+            {t('common.percent', {
+              value: Math.round(condition.lifeSupport),
+            })}
           </span>
         </div>
       </div>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>Cargo:</span>
+        <span className={hudStyles.hudLabel}>{t('hud.shipStatus.cargo')}</span>
         <span id="hud-cargo" className={hudStyles.hudValue}>
-          {cargoUsed}/{cargoCapacity}
+          {t('hud.shipStatus.cargoAmount', {
+            used: cargoUsed,
+            capacity: cargoCapacity,
+          })}
         </span>
       </div>
     </div>

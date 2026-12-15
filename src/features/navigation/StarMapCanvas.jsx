@@ -33,6 +33,7 @@ import { updateConnectionColors } from '@game/engine/wormholes';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { VISUAL_CONFIG } from '@game/render-config.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
@@ -78,6 +79,7 @@ export const StarMapCanvas = forwardRef(
       propsRef.current = props;
     });
     const game = useGame();
+    const t = useT();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
     // Rethrows a frame's error during render so the ErrorBoundary catches it
@@ -587,7 +589,7 @@ export const StarMapCanvas = forwardRef(
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="application"
-          aria-label="3D Star Map — use arrow keys to rotate, plus and minus to zoom"
+          aria-label={t('navigation.starMap.label')}
           onKeyDown={handleKeyDown}
         />
         <CameraControls

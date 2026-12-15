@@ -11,13 +11,13 @@ vi.mock('../../src/features/achievements/AchievementsModal', () => ({
   AchievementsModal: () => null,
 }));
 // Stars where alphabetical order differs from distance order:
-// By distance: Sol (0), Zeta (5), Alpha (10)
-// By name:     Alpha, Sol, Zeta
+// By distance: Sol (0), Wolf (5), Barnard (10)
+// By name:     Barnard, Sol, Wolf
 vi.mock('../../src/hooks/useStarData', () => ({
   useStarData: () => [
     { id: 0, name: 'Sol', x: 0, y: 0, z: 0 },
-    { id: 1, name: 'Zeta Reticuli', x: 3, y: 4, z: 0 },
-    { id: 2, name: 'Alpha Centauri A', x: 6, y: 8, z: 0 },
+    { id: 5, name: 'Wolf 359', x: 3, y: 4, z: 0 },
+    { id: 4, name: "Barnard's Star", x: 6, y: 8, z: 0 },
   ],
 }));
 
@@ -53,6 +53,6 @@ describe('Star finder dropdown sort order', () => {
     const options = container.querySelectorAll('[role="option"]');
     const labels = Array.from(options).map((opt) => opt.textContent.trim());
 
-    expect(labels).toEqual(['Alpha Centauri A', 'Sol', 'Zeta Reticuli']);
+    expect(labels).toEqual(["Barnard's Star", 'Sol', 'Wolf 359']);
   });
 });

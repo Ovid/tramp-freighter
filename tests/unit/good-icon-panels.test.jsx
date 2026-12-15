@@ -174,7 +174,7 @@ describe('good icons in panels', () => {
       { good: 'tritium', qty: 4, buyPrice: 0, missionId: 'other_job' },
     ];
     render(<ActiveMissions />, { wrapper: createWrapper(game) });
-    expect(document.body.textContent).toContain('0/4 tritium');
+    expect(document.body.textContent).toContain('0/4 Tritium');
   });
 
   it('System Info shows the event scene on a connection row', () => {

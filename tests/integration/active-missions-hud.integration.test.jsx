@@ -103,8 +103,8 @@ describe('ActiveMissions HUD - Cargo Progress', () => {
 
   it('should display cargo progress for delivery missions with cargo requirements', () => {
     render(<ActiveMissions />);
-    // Mission with cargo requirement should show progress: 10/24 parts
-    expect(screen.getByText(/10\/24 parts/)).toBeInTheDocument();
+    // Mission with cargo requirement should show progress: 10/24 Parts
+    expect(screen.getByText(/10\/24 Parts/)).toBeInTheDocument();
   });
 
   it('should not display cargo progress for missions without cargo requirements', () => {

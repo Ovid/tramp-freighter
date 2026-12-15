@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import { useT } from '@hooks/useLocale.js';
+
 import styles from './CustomSelect.module.css';
 
 const VARIANT_CLASS = {
@@ -31,11 +33,12 @@ export function CustomSelect({
   options,
   value,
   onChange,
-  placeholder = '-- Select --',
+  placeholder,
   variant,
   'aria-label': ariaLabel,
   filterable = false,
 }) {
+  const t = useT();
   const [isOpen, setIsOpenState] = useState(false);
   // null until the user moves focus; until then focus sits on the selection
   const [movedIndex, setMovedIndex] = useState(
@@ -49,7 +52,9 @@ export function CustomSelect({
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
-  const displayText = selectedOption ? selectedOption.label : placeholder;
+  const displayText = selectedOption
+    ? selectedOption.label
+    : (placeholder ?? t('components.customSelect.placeholder'));
   const needle = query.trim().toLowerCase();
   const shown = needle
     ? options.filter((opt) => opt.label.toLowerCase().includes(needle))
@@ -192,7 +197,7 @@ export function CustomSelect({
               ref={filterRef}
               className={styles.customSelectFilter}
               type="text"
-              aria-label="Filter"
+              aria-label={t('components.customSelect.filter')}
               value={query}
               aria-controls={listId}
               aria-activedescendant={activeId}
@@ -243,7 +248,7 @@ export function CustomSelect({
           </ul>
           {shown.length === 0 && (
             <p className={styles.customSelectEmpty} role="status">
-              No matches
+              {t('components.customSelect.noMatches')}
             </p>
           )}
         </div>

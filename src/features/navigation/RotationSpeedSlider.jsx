@@ -1,4 +1,5 @@
 import { VISUAL_CONFIG } from '@game/render-config.js';
+import { useT } from '@hooks/useLocale.js';
 
 /**
  * @param {Object} props
@@ -7,6 +8,7 @@ import { VISUAL_CONFIG } from '@game/render-config.js';
  * @param {string} [props.className]
  */
 export function RotationSpeedSlider({ value, onChange, className }) {
+  const t = useT();
   return (
     <input
       type="range"
@@ -16,8 +18,8 @@ export function RotationSpeedSlider({ value, onChange, className }) {
       step={VISUAL_CONFIG.autoRotationStep}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      aria-label="Star Rotation"
-      aria-valuetext={value === 0 ? 'Off' : `${value} degrees per second`}
+      aria-label={t('navigation.cameraControls.starRotation')}
+      aria-valuetext={t('navigation.rotationSpeed.valueText', { value })}
     />
   );
 }

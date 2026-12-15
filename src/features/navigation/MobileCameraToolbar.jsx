@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { useClickOutside } from '@hooks/useClickOutside';
+import { useT } from '@hooks/useLocale.js';
 
 import { CustomSelect } from '@components/CustomSelect';
 import { LanguageSelect } from '@components/LanguageSelect.jsx';
@@ -11,6 +12,13 @@ import buttonStyles from '@components/styles/button.module.css';
 import { RotationSpeedSlider } from './RotationSpeedSlider';
 
 import styles from './MobileCameraToolbar.module.css';
+
+/** @type {Record<string, import('@i18n/index.js').MessageKey | undefined>} */
+const TOGGLE_LABELS = {
+  showAntimatter: 'navigation.cameraControls.antimatter',
+  showJumpWarnings: 'navigation.cameraControls.jumpWarnings',
+  showBoundary: 'navigation.cameraControls.boundary',
+};
 
 /**
  * @param {object} props
@@ -37,6 +45,7 @@ export function MobileCameraToolbar({
   onShowInstructions,
   onShowAchievements,
 }) {
+  const t = useT();
   const [showSettings, setShowSettings] = useState(false);
   const toolbarRef = useRef(null);
   const collapseSettings = useCallback(() => setShowSettings(false), []);
@@ -47,19 +56,19 @@ export function MobileCameraToolbar({
       className={styles.mobileCameraToolbar}
       ref={toolbarRef}
       role="toolbar"
-      aria-label="Starmap controls"
+      aria-label={t('navigation.mobileToolbar.label')}
     >
       <button
         className={styles.mobileToolbarBtn}
         onClick={onZoomOut}
-        aria-label="Zoom out"
+        aria-label={t('navigation.mobileToolbar.zoomOut')}
       >
         −
       </button>
       <button
         className={styles.mobileToolbarBtn}
         onClick={onZoomIn}
-        aria-label="Zoom in"
+        aria-label={t('navigation.mobileToolbar.zoomIn')}
       >
         +
       </button>
@@ -68,17 +77,17 @@ export function MobileCameraToolbar({
           options={starOptions}
           value=""
           onChange={onFindStar}
-          placeholder="Find..."
+          placeholder={t('navigation.mobileToolbar.findPlaceholder')}
           filterable
           variant="toolbar"
-          aria-label="Find star"
+          aria-label={t('navigation.mobileToolbar.findStar')}
         />
       </div>
       {onShowAchievements && (
         <button
           className={styles.mobileToolbarBtn}
           onClick={onShowAchievements}
-          aria-label="Achievements"
+          aria-label={t('navigation.cameraControls.achievements')}
         >
           <Portrait
             src={getPortraitUrl('icon', 'achievements')}
@@ -89,7 +98,7 @@ export function MobileCameraToolbar({
       <button
         className={styles.mobileToolbarBtn}
         onClick={() => setShowSettings(!showSettings)}
-        aria-label="Settings"
+        aria-label={t('navigation.cameraControls.settings')}
         aria-expanded={showSettings}
       >
         <Portrait
@@ -102,7 +111,7 @@ export function MobileCameraToolbar({
         <div className={styles.mobileToolbarPopover}>
           {onRotationSpeedChange && (
             <label className={styles.mobileToolbarToggle}>
-              Star Rotation
+              {t('navigation.cameraControls.starRotation')}
               <RotationSpeedSlider
                 value={rotationSpeed}
                 onChange={onRotationSpeedChange}
@@ -110,10 +119,8 @@ export function MobileCameraToolbar({
             </label>
           )}
           {Object.entries(toggles).map(([key, value]) => {
-            const label = key
-              .replace(/^show/, '')
-              .replace(/([A-Z])/g, ' $1')
-              .trim();
+            const labelKey = TOGGLE_LABELS[key];
+            if (!labelKey) throw new Error(`No label for toggle: ${key}`);
             return (
               <label key={key} className={styles.mobileToolbarToggle}>
                 <input
@@ -121,7 +128,7 @@ export function MobileCameraToolbar({
                   checked={value}
                   onChange={() => onToggle(key)}
                 />
-                {label}
+                {t(labelKey)}
               </label>
             );
           })}
@@ -133,7 +140,7 @@ export function MobileCameraToolbar({
                 onShowInstructions();
               }}
             >
-              Instructions
+              {t('navigation.cameraControls.instructions')}
             </button>
           )}
           <LanguageSelect />

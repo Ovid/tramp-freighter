@@ -14,7 +14,48 @@
  */
 import React from 'react';
 
+import { useT } from '@hooks/useLocale.js';
+
 import styles from './ErrorBoundary.module.css';
+
+/**
+ * A class component can't call hooks, so the translated fallback lives here.
+ *
+ * @param {object} props
+ * @param {Error|null} props.error
+ * @param {React.ErrorInfo|null} props.errorInfo
+ * @param {() => void} props.onReload
+ */
+function ErrorFallback({ error, errorInfo, onReload }) {
+  const t = useT();
+  return (
+    <div className={styles.fallback}>
+      <h2 className={styles.heading}>
+        {t('components.errorBoundary.heading')}
+      </h2>
+      <p className={styles.message}>{t('components.errorBoundary.message')}</p>
+      {error && (
+        <div className={styles.errorBox}>
+          <strong>{t('components.errorBoundary.errorLabel')}</strong>{' '}
+          {error.toString()}
+          {errorInfo && (
+            <details className={styles.stack}>
+              <summary className={styles.stackSummary}>
+                {t('components.errorBoundary.componentStack')}
+              </summary>
+              <pre className={styles.stackTrace}>
+                {errorInfo.componentStack}
+              </pre>
+            </details>
+          )}
+        </div>
+      )}
+      <button onClick={onReload} className={styles.reload}>
+        {t('components.errorBoundary.reload')}
+      </button>
+    </div>
+  );
+}
 
 /**
  * Error Boundary component to catch and handle React errors gracefully.
@@ -74,31 +115,11 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className={styles.fallback}>
-          <h2 className={styles.heading}>Something went wrong</h2>
-          <p className={styles.message}>
-            An error occurred in the application. You can try reloading the page
-            to recover.
-          </p>
-          {this.state.error && (
-            <div className={styles.errorBox}>
-              <strong>Error:</strong> {this.state.error.toString()}
-              {this.state.errorInfo && (
-                <details className={styles.stack}>
-                  <summary className={styles.stackSummary}>
-                    Component Stack
-                  </summary>
-                  <pre className={styles.stackTrace}>
-                    {this.state.errorInfo.componentStack}
-                  </pre>
-                </details>
-              )}
-            </div>
-          )}
-          <button onClick={this.handleReload} className={styles.reload}>
-            Reload Application
-          </button>
-        </div>
+        <ErrorFallback
+          error={this.state.error}
+          errorInfo={this.state.errorInfo}
+          onReload={this.handleReload}
+        />
       );
     }
 

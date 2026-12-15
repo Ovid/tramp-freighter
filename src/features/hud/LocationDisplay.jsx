@@ -1,4 +1,5 @@
 import { EVENT_NAMES } from '@game/event-names.js';
+import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
 import { useT } from '@hooks/useLocale.js';
@@ -33,13 +34,15 @@ export function LocationDisplay() {
   return (
     <div className={hudStyles.hudSection}>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>System:</span>
+        <span className={hudStyles.hudLabel}>{t('hud.location.system')}</span>
         <span id="hud-system" className={hudStyles.hudValue}>
-          {system.name}
+          {starName(system.id)}
         </span>
       </div>
       <div className={hudStyles.hudRow}>
-        <span className={hudStyles.hudLabel}>Distance from Sol:</span>
+        <span className={hudStyles.hudLabel}>
+          {t('hud.location.distanceFromSol')}
+        </span>
         <span id="hud-distance" className={hudStyles.hudValue}>
           {t('nav.distanceLy', { distance })}
         </span>
