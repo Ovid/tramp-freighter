@@ -269,15 +269,6 @@ const LEGACY = {
     'src/game/state/game-coordinator.js',
     'src/game/utils/dev-mode.js',
   ],
-  'tests/integration/critical-damage-jump-feedback.integration.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/StarmapContext.jsx',
-    'src/hooks/useDangerZone.js',
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-    'src/hooks/useJumpValidation.js',
-    'src/hooks/useStarData.js',
-  ],
   'tests/integration/encounter-buffering.integration.test.jsx': [
     'src/features/navigation/SystemPanel.jsx',
     'src/game/engine/game-animation.js',
@@ -455,7 +446,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 122;
+const LEGACY_TARGET_COUNT = 115;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
