@@ -47,10 +47,14 @@ export function resolveTarget(target, fromFile) {
     : { kind: 'other' };
 }
 
-// ponytail: a // inside a string blanks the rest of its line; fine while no
-// mock call shares a line with a URL
+// Strings are matched first and kept, so a // or /* inside one is not a
+// comment. ponytail: a quote inside a regex literal can still open a false
+// string, at most to the end of its line; a real tokenizer if that bites
 const withoutComments = (text) =>
-  text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) => c.replace(/[^\n]/g, ' '));
+  text.replace(
+    /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+    (c) => (c.startsWith('/') ? c.replace(/[^\n]/g, ' ') : c)
+  );
 
 /** Every vi.mock / vi.doMock call: `target` is its path, `index` where it starts */
 export function mockCalls(text) {
@@ -115,6 +119,16 @@ describe('mockCalls', () => {
       "vi.mock('three');",
     ].join('\n');
     expect(mockCalls(text).map((c) => c.target)).toEqual(['three']);
+  });
+
+  it('does not read comment markers inside strings', () => {
+    const text = [
+      "const glob = 'src/*.js';",
+      "const url = 'https://example.test';",
+      "vi.mock('../../src/a.js');",
+      "const end = '*/';",
+    ].join('\n');
+    expect(mockCalls(text).map((c) => c.target)).toEqual(['../../src/a.js']);
   });
 });
 
