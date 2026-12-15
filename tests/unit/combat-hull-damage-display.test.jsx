@@ -55,7 +55,7 @@ describe('Combat hull damage display', () => {
       `Drive off enemy, -${reinforced(RETURN_FIRE.SUCCESS_HULL_DAMAGE)}% hull, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`
     );
     expect(text).toContain(
-      `Heavy damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}% hull), lose cargo and ${creditText(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`
+      `Heavy damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}% hull), lose the hold's cargo and ${creditText(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`
     );
     expect(text).toContain(
       `No response, take hull damage (-${reinforced(DISTRESS_CALL.FAILURE_HULL_DAMAGE)}%)`

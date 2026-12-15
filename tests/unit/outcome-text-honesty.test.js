@@ -31,6 +31,23 @@ describe('Outcome text honesty', () => {
     });
   });
 
+  describe('combat return fire failure', () => {
+    // Boarders empty the main hold; hidden-compartment cargo survives
+    it('says the hold was emptied, not everything taken', () => {
+      const manager = new CombatManager({ state: {}, getState: () => ({}) });
+      const gameState = {
+        player: { karma: 0 },
+        ship: { quirks: [], upgrades: [] },
+      };
+
+      const result = manager.resolveReturnFire({}, gameState, 0.99, 0.99);
+
+      expect(result.success).toBe(false);
+      expect(result.description).toMatch(/hold/);
+      expect(result.description).not.toMatch(/everything/);
+    });
+  });
+
   describe('inspection bribe success', () => {
     it('should hint at reputation consequences', () => {
       const manager = new InspectionManager({

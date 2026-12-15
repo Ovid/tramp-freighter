@@ -344,7 +344,8 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   label="Failure:"
                 >
                   Heavy damage (-
-                  {hullDamage.returnFire.failure}% hull), lose cargo and{' '}
+                  {hullDamage.returnFire.failure}% hull), lose the hold's cargo
+                  and{' '}
                   {formatCredits(
                     COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
                   )}

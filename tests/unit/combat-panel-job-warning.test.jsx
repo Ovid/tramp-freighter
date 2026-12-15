@@ -112,7 +112,7 @@ describe('CombatPanel Return Fire job warning', () => {
         },
       ],
     });
-    expect(screen.getByText(/lose cargo and/).textContent).toMatch(
+    expect(screen.getByText(/lose the hold's cargo and/).textContent).toMatch(
       /, jobs failed: Crates to Sol \(-2 Traders reputation\)$/
     );
   });

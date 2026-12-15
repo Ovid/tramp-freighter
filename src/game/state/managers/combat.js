@@ -362,7 +362,8 @@ export class CombatManager extends BaseManager {
           cargoLoss: true,
         },
         rewards: {},
-        description: 'Return fire failed. Pirates boarded and took everything.',
+        description:
+          'Return fire failed. Pirates boarded and stripped the hold.',
       };
     }
   }
