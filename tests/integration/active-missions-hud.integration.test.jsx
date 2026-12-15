@@ -70,15 +70,6 @@ beforeEach(() => {
       missionId: 'delivery_003',
     },
   ];
-  // The ban line must end the abandon message, so the preview carries no
-  // fee or reputation terms
-  vi.spyOn(game, 'previewAbandonMission').mockReturnValue({
-    fee: 0,
-    bannedFrom: 0,
-    rep: {},
-    faction: {},
-    karma: 0,
-  });
 });
 
 describe('ActiveMissions HUD - Cargo Progress', () => {
