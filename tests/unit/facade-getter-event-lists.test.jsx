@@ -10,7 +10,10 @@ import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
 import { INSPECTION_CHOICE_EVENTS } from '@game/state/managers/inspection.js';
-import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
+import {
+  ABANDON_PREVIEW_EVENTS,
+  MISSION_BOARD_EVENTS,
+} from '@game/state/managers/mission.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
@@ -63,6 +66,7 @@ describe('each facade getter event list re-renders on each of its events', () =>
     INFO_BROKER_DISPLAY_EVENTS,
     NPC_DISPLAY_EVENTS,
     MISSION_BOARD_EVENTS,
+    ABANDON_PREVIEW_EVENTS,
     ACTIVE_EVENT_DISPLAY_EVENTS,
     PREVIEW_JUMP_EVENTS,
     REPAIR_DISPLAY_EVENTS,

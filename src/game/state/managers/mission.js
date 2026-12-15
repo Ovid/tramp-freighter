@@ -47,6 +47,21 @@ export const MISSION_BOARD_EVENTS = Object.freeze([
   EVENT_NAMES.TIME_CHANGED,
 ]);
 
+/**
+ * Events that change what previewAbandonMission reads: the job itself,
+ * credits for the fee, faction and karma standing, and NPC records plus the
+ * ship's quirks, which scale a rep rise. A new read there needs its event
+ * here, or the open abandon dialog goes stale.
+ */
+export const ABANDON_PREVIEW_EVENTS = Object.freeze([
+  EVENT_NAMES.MISSIONS_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.FACTION_REP_CHANGED,
+  EVENT_NAMES.KARMA_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.QUIRKS_CHANGED,
+]);
+
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {NonNullable<Mission['passenger']>} Passenger */

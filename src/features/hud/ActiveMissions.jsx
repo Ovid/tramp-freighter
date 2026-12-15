@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ABANDON_PREVIEW_EVENTS } from '@game/state/managers/mission.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
@@ -15,14 +16,6 @@ import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 
 import styles from './ActiveMissions.module.css';
-
-// What previewAbandonMission reads, so the open dialog stays current
-const ABANDON_PREVIEW_EVENTS = [
-  EVENT_NAMES.CREDITS_CHANGED,
-  EVENT_NAMES.FACTION_REP_CHANGED,
-  EVENT_NAMES.KARMA_CHANGED,
-  EVENT_NAMES.NPCS_CHANGED,
-];
 
 /**
  * @param {import('@game/state/game-state').Mission} mission
