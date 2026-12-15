@@ -11,6 +11,7 @@ import { NavigationSystem } from './game/game-navigation';
 import { GameCoordinator } from './game/state/game-coordinator';
 import { devLog } from './game/utils/dev-logger';
 import { initDevMode } from './game/utils/dev-mode.js';
+import { useT } from './hooks/useLocale.js';
 import { registerPersistenceLifecycle } from './persistence-lifecycle';
 
 import '@css/base.css';
@@ -48,6 +49,27 @@ function initializeGame() {
 }
 
 /**
+ * What the player sees when initialization fails
+ *
+ * @param {{error: unknown}} props
+ */
+function BootFailure({ error }) {
+  const t = useT();
+  return (
+    <div className={styles.bootFailure}>
+      <h1>{t('app.boot.title')}</h1>
+      <p>{t('app.boot.message')}</p>
+      <p className={styles.bootError}>
+        {error instanceof Error ? error.message : String(error)}
+      </p>
+      <button onClick={() => window.location.reload()} className={styles.retry}>
+        {t('app.boot.retry')}
+      </button>
+    </div>
+  );
+}
+
+/**
  * Render error UI when initialization fails.
  *
  * React Migration Spec: Requirements 23.5, 32.5, 36.4
@@ -59,21 +81,7 @@ function renderErrorUI(error) {
 
   ReactDOM.createRoot(
     /** @type {HTMLElement} */ (document.getElementById('root'))
-  ).render(
-    <div className={styles.bootFailure}>
-      <h1>Failed to Load Game</h1>
-      <p>
-        The game hit an error while starting. Retrying may help; if it keeps
-        happening, please report the error below.
-      </p>
-      <p className={styles.bootError}>
-        {error instanceof Error ? error.message : String(error)}
-      </p>
-      <button onClick={() => window.location.reload()} className={styles.retry}>
-        Retry
-      </button>
-    </div>
-  );
+  ).render(<BootFailure error={error} />);
 }
 
 /**

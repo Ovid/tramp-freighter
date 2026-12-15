@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { useT } from '@hooks/useLocale.js';
+
 import { Button } from '@components/Button.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -12,27 +14,29 @@ const TANAKA_PORTRAIT = getPortraitUrl('npc', 'tanaka_barnards');
 /** @param {string} key */
 const scene = (key) => getPortraitUrl('scene', key);
 
+// Each text is a message key, translated when the beat shows.
 // Tanaka is on the comm, so the beat shows her face rather than the cockpit
+/** @type {{text: import('@i18n/index.js').MessageKey, art: string, className?: string}[]} */
 const JUMP_SEQUENCE = [
   {
-    text: "The Range Extender hums to life. Your ship vibrates in a way you've never felt before.",
+    text: 'endgame.pavonisRun.beatHum',
     art: scene('pavonis_hum'),
   },
   {
-    text: 'Tanaka\'s voice crackles over the comm. "Coordinates locked. Delta Pavonis. 19.89 light-years. Initiating jump in three... two... one..."',
+    text: 'endgame.pavonisRun.beatComm',
     art: TANAKA_PORTRAIT,
     className: endgameStyles.endgamePortrait,
   },
   {
-    text: 'The stars stretch. Reality bends. Your ship screams through space in ways it was never meant to.',
+    text: 'endgame.pavonisRun.beatStretch',
     art: scene('pavonis_stretch'),
   },
-  { text: 'And then... silence.', art: scene('pavonis_silence') },
+  { text: 'endgame.pavonisRun.beatSilence', art: scene('pavonis_silence') },
   {
-    text: 'Delta Pavonis burns ahead of you. Orange. Warm. Home.',
+    text: 'endgame.pavonisRun.beatArrival',
     art: scene('pavonis_arrival'),
   },
-  { text: 'You made it.', art: scene('pavonis_arrival') },
+  { text: 'endgame.pavonisRun.beatMadeIt', art: scene('pavonis_arrival') },
 ];
 
 /**
@@ -41,6 +45,7 @@ const JUMP_SEQUENCE = [
  * @param {() => void} props.onCancel
  */
 export function PavonisRun({ onComplete, onCancel }) {
+  const t = useT();
   const [phase, setPhase] = useState('confirm');
   const [textIndex, setTextIndex] = useState(0);
 
@@ -65,26 +70,21 @@ export function PavonisRun({ onComplete, onCancel }) {
     return (
       <div id="pavonis-run" className={styles.pavonisRun}>
         <div className={endgameStyles.endgamePanel}>
-          <h2>POINT OF NO RETURN</h2>
+          <h2>{t('endgame.pavonisRun.title')}</h2>
           <Portrait
             src={TANAKA_PORTRAIT}
             className={endgameStyles.endgamePortrait}
           />
-          <p>Tanaka stands beside your ship, tools in hand.</p>
-          <p>
-            &quot;Once we do this, there&apos;s no coming back. The Range
-            Extender is one-way. You&apos;ll reach Delta Pavonis, but you
-            won&apos;t return to the network. Not unless they&apos;ve built
-            wormhole infrastructure there.&quot;
-          </p>
-          <p>She pauses.</p>
-          <p>&quot;Are you sure?&quot;</p>
+          <p>{t('endgame.pavonisRun.tanakaStands')}</p>
+          <p>{t('endgame.pavonisRun.warning')}</p>
+          <p>{t('endgame.pavonisRun.pauses')}</p>
+          <p>{t('endgame.pavonisRun.areYouSure')}</p>
           <div className={styles.endgameChoices}>
             <Button compact onClick={handleConfirm}>
-              YES, I&apos;M READY
+              {t('endgame.pavonisRun.confirm')}
             </Button>
             <Button compact onClick={onCancel}>
-              NOT YET
+              {t('endgame.pavonisRun.notYet')}
             </Button>
           </div>
         </div>
@@ -99,11 +99,11 @@ export function PavonisRun({ onComplete, onCancel }) {
           src={beat.art}
           className={beat.className ?? styles.endgameScene}
         />
-        <p className={styles.jumpText}>{beat.text}</p>
+        <p className={styles.jumpText}>{t(beat.text)}</p>
         <Button onClick={handleContinue}>
           {textIndex < JUMP_SEQUENCE.length - 1
-            ? 'Continue'
-            : 'Arrive at Delta Pavonis'}
+            ? t('endgame.pavonisRun.continue')
+            : t('endgame.pavonisRun.arrive')}
         </Button>
       </div>
     </div>

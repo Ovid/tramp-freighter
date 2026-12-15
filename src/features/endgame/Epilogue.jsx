@@ -10,6 +10,7 @@ import {
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Button } from '@components/Button.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -35,6 +36,7 @@ const isHero = (section) => section.art?.startsWith('keyart/') === true;
  * @param {() => void} props.onCreditsComplete
  */
 export function Epilogue({ onCreditsComplete }) {
+  const t = useT();
   const { getEpilogueData, getEpilogueStats } = useGameAction();
   const [phase, setPhase] = useState('epilogue');
 
@@ -83,39 +85,41 @@ export function Epilogue({ onCreditsComplete }) {
         {isFading && <div className={styles.creditsBlackout} />}
         <div id="epilogue" className={styles.epilogue}>
           <div className={styles.epiloguePanel}>
-            <h2>VOYAGE STATISTICS</h2>
+            <h2>{t('endgame.epilogue.statsTitle')}</h2>
             <div className={styles.statsGrid}>
               <div className={styles.statRow}>
-                <span>Final date:</span>
+                <span>{t('endgame.epilogue.finalDate')}</span>
                 <span>{gameDayToDate(stats.daysElapsed ?? 0)}</span>
               </div>
               <div className={styles.statRow}>
-                <span>Systems visited:</span>
+                <span>{t('endgame.epilogue.systemsVisited')}</span>
                 <span>{stats.systemsVisited}</span>
               </div>
               <div className={styles.statRow}>
-                <span>Credits earned:</span>
+                <span>{t('endgame.epilogue.creditsEarned')}</span>
                 <span>{formatCredits(stats.creditsEarned)}</span>
               </div>
               <div className={styles.statRow}>
-                <span>Jobs completed:</span>
+                <span>{t('endgame.epilogue.jobsCompleted')}</span>
                 <span>{stats.missionsCompleted}</span>
               </div>
               <div className={styles.statRow}>
-                <span>NPCs at Trusted or higher:</span>
+                <span>{t('endgame.epilogue.trustedNpcs')}</span>
                 <span>{stats.trustedNPCs}</span>
               </div>
               <div className={styles.statRow}>
-                <span>Cargo hauled:</span>
-                <span>{stats.cargoHauled} units</span>
+                <span>{t('endgame.epilogue.cargoHauled')}</span>
+                <span>
+                  {t('endgame.epilogue.units', { count: stats.cargoHauled })}
+                </span>
               </div>
               <div className={styles.statRow}>
-                <span>Jumps made:</span>
+                <span>{t('endgame.epilogue.jumpsMade')}</span>
                 <span>{stats.jumpsCompleted}</span>
               </div>
             </div>
             <Button onClick={handleCreditsClick} disabled={isFading}>
-              Credits
+              {t('endgame.epilogue.credits')}
             </Button>
           </div>
         </div>
@@ -132,7 +136,7 @@ export function Epilogue({ onCreditsComplete }) {
             className={endgameStyles.endgameHero}
           />
         )}
-        <h2>EPILOGUE</h2>
+        <h2>{t('endgame.epilogue.title')}</h2>
         {sections.map((section) => (
           <Fragment key={section.id}>
             {section.art && !isHero(section) && (
@@ -144,7 +148,9 @@ export function Epilogue({ onCreditsComplete }) {
             <p className={styles.epilogueText}>{section.text}</p>
           </Fragment>
         ))}
-        <Button onClick={() => setPhase('stats')}>Continue</Button>
+        <Button onClick={() => setPhase('stats')}>
+          {t('endgame.epilogue.continue')}
+        </Button>
       </div>
     </div>
   );

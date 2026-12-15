@@ -9,6 +9,7 @@ import {
   formatFailedJob,
   toPercent,
 } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 /**
  * What a failed counter-proposal costs, worked out from the tier the crew
@@ -22,8 +23,11 @@ export function counterProposalFailureText(threatLevel) {
   const current = threatLevel || THREAT_ESCALATION_DEFAULT;
   const next = escalateEncounter({ threatLevel: current }).threatLevel;
   const cost = THREAT_STRENGTH[next] - THREAT_STRENGTH[current];
-  if (cost <= 0) return 'combat, no change in odds';
-  return `crew escalates to ${capitalizeFirst(next)} (−${toPercent(cost)}% combat odds)`;
+  if (cost <= 0) return t('app.encounterOutcome.noChangeInOdds');
+  return t('app.encounterOutcome.crewEscalates', {
+    tier: next,
+    percent: toPercent(cost),
+  });
 }
 
 /**
@@ -157,17 +161,19 @@ export function transformOutcomeForDisplay(
   }
 
   if (costs.restrictedGoodsConfiscated) {
-    additionalEffects.push('Restricted goods confiscated by customs');
+    additionalEffects.push(t('app.encounterOutcome.restrictedConfiscated'));
   }
 
   if (costs.hiddenCargoConfiscated) {
-    additionalEffects.push('Hidden cargo discovered and confiscated');
+    additionalEffects.push(t('app.encounterOutcome.hiddenConfiscated'));
   }
 
   for (const job of failedJobs) {
     const { factionRep, cole } = job;
     additionalEffects.push(
-      `Job failed, its cargo gone: ${formatFailedJob(job, factionRep, cole)}`
+      t('app.encounterOutcome.jobFailed', {
+        job: formatFailedJob(job, factionRep, cole),
+      })
     );
   }
 

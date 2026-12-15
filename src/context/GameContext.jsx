@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react';
 
+import { useT } from '@hooks/useLocale.js';
+
 /**
  * React Context for providing the game coordinator instance to all components.
  *
@@ -20,10 +22,11 @@ const GameContext = createContext(
  * @param {React.ReactNode} props.children - Child components
  */
 export function GameProvider({ game, children }) {
+  const t = useT();
   if (!game) {
     return (
       <div className="game-loading">
-        <p>Loading game...</p>
+        <p>{t('app.loading')}</p>
       </div>
     );
   }

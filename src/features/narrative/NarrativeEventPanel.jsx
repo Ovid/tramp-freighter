@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getArtUrl } from '@components/portraits/portrait-url.js';
@@ -26,6 +27,7 @@ import styles from './NarrativeEventPanel.module.css';
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
+  const t = useT();
   const notificationCtx = useNotificationContext();
   const [currentEvent, setCurrentEvent] = useState(event);
   const panelRef = useRef(null);
@@ -80,7 +82,7 @@ export function NarrativeEventPanel({ event, onClose }) {
         data-panel
         role="dialog"
         aria-modal="true"
-        aria-label="Narrative event"
+        aria-label={t('app.narrative.label')}
       >
         {content.speaker && (
           <div className={styles.eventSpeaker}>{content.speaker}</div>

@@ -1,3 +1,5 @@
+import { t } from '@i18n/index.js';
+
 /** @param {readonly import('@game/state/game-state').NPCDefinition[]} npcs */
 export function buildCastList(npcs) {
   return npcs.map((npc) => ({
@@ -8,173 +10,134 @@ export function buildCastList(npcs) {
 }
 
 /**
- * @typedef {{type: 'separator'}
+ * @typedef {{type: 'separator' | 'cast'}
  *   | {type: 'credit-pair', pairs: [string, string][]}
  *   | {type: 'title' | 'heading' | 'role' | 'thankyou' | 'quote' | 'location'
  *       | 'thanks' | 'humor' | 'disclaimer', lines: string[]}} CreditsSection
  */
 
-/** @type {CreditsSection[]} */
-export const CREDITS_SECTIONS = [
-  {
-    type: 'title',
-    lines: ['TRAMP FREIGHTER BLUES'],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'role',
-    lines: ['Directed by', 'Curtis "Ovid" Poe'],
-  },
-  {
-    type: 'role',
-    lines: ['Screenplay by', 'Claude'],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'heading',
-    lines: ['CAST', '(All NPCs played by themselves)'],
-  },
-  // NPC cast list is built dynamically by the component via buildCastList()
-  {
-    type: 'separator',
-  },
-  {
-    type: 'heading',
-    lines: ['PRODUCTION'],
-  },
-  {
-    type: 'role',
-    lines: ['Produced by', 'Curtis "Ovid" Poe'],
-  },
-  {
-    type: 'role',
-    lines: ['Executive Producer', 'Claude'],
-  },
-  {
-    type: 'role',
-    lines: ['Art Director', 'Claude'],
-  },
-  {
-    type: 'role',
-    lines: ['Concept Art & Matte Paintings', 'ChatGPT'],
-  },
-  {
-    type: 'role',
-    lines: ['Sound Design', 'The Void of Space'],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'heading',
-    lines: ['ENGINEERING'],
-  },
-  {
-    type: 'credit-pair',
-    pairs: [
-      ['Game Engine', 'React 18'],
-      ['3D Starmap', 'Three.js'],
-      ['Build System', 'Vite'],
-      ['Test Framework', 'Vitest'],
-      ['Property Testing', 'fast-check'],
-    ],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'heading',
-    lines: ['NAVIGATION'],
-  },
-  {
-    type: 'credit-pair',
-    pairs: [
-      ['Star Catalogue', 'HYG Stellar Database'],
-      ['Wormhole Cartography', 'Purely Fictional'],
-      ['Stars Featured', 'All 132 known within 20 ly, plus 3 beyond'],
-      ['Nearest Star to Sol', 'Proxima Centauri \u2014 4.25 ly'],
-      ['Longest Route', 'Sol to Delta Pavonis \u2014 19.89 ly'],
-    ],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'heading',
-    lines: ['FILMED ON LOCATION'],
-  },
-  {
-    type: 'location',
-    lines: [
-      "Sol \u00b7 Alpha Centauri \u00b7 Barnard's Star",
-      'Sirius \u00b7 Wolf 359 \u00b7 Tau Ceti',
-      'Epsilon Eridani \u00b7 Procyon \u00b7 Ross 154',
-      "Luyten's Star",
-      'and 89 other star systems',
-      'that were kind enough not to move',
-    ],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'heading',
-    lines: ['SPECIAL THANKS'],
-  },
-  {
-    type: 'thanks',
-    lines: [
-      'The real stars within 20 light-years of Sol,',
-      'for existing in convenient locations.',
-      '(And to the brown dwarfs, for showing up.)',
-    ],
-  },
-  {
-    type: 'thanks',
-    lines: [
-      'Every freighter captain who kept flying',
-      'when the numbers said to quit.',
-    ],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'humor',
-    lines: [
-      'No NPCs were harmed during the making of this game.',
-      '(Except by pirates. And customs officers. And occasionally you.)',
-    ],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'disclaimer',
-    lines: [
-      'All characters appearing in this work are fictitious.',
-      'Any resemblance to real persons, living or dead,',
-      'is purely coincidental.',
-    ],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'thankyou',
-    lines: ['THANK YOU FOR PLAYING'],
-  },
-  {
-    type: 'separator',
-  },
-  {
-    type: 'quote',
-    lines: [
-      '\u201cThe stars don\u2019t remember you. The people between them might.\u201d',
-    ],
-  },
-];
+/**
+ * The credits in the active language. 'cast' marks where the component
+ * lists the NPCs and the player's ship.
+ * @returns {CreditsSection[]}
+ */
+export function creditsSections() {
+  return [
+    { type: 'title', lines: [t('endgame.credits.title')] },
+    { type: 'separator' },
+    {
+      type: 'role',
+      lines: [t('endgame.credits.directedBy'), t('endgame.credits.ovid')],
+    },
+    {
+      type: 'role',
+      lines: [t('endgame.credits.screenplayBy'), t('endgame.credits.claude')],
+    },
+    { type: 'separator' },
+    {
+      type: 'heading',
+      lines: [t('endgame.credits.cast'), t('endgame.credits.castNote')],
+    },
+    { type: 'cast' },
+    { type: 'separator' },
+    { type: 'heading', lines: [t('endgame.credits.production')] },
+    {
+      type: 'role',
+      lines: [t('endgame.credits.producedBy'), t('endgame.credits.ovid')],
+    },
+    {
+      type: 'role',
+      lines: [
+        t('endgame.credits.executiveProducer'),
+        t('endgame.credits.claude'),
+      ],
+    },
+    {
+      type: 'role',
+      lines: [t('endgame.credits.artDirector'), t('endgame.credits.claude')],
+    },
+    {
+      type: 'role',
+      lines: [t('endgame.credits.conceptArt'), t('endgame.credits.chatgpt')],
+    },
+    {
+      type: 'role',
+      lines: [t('endgame.credits.soundDesign'), t('endgame.credits.void')],
+    },
+    { type: 'separator' },
+    { type: 'heading', lines: [t('endgame.credits.engineering')] },
+    {
+      type: 'credit-pair',
+      pairs: [
+        [t('endgame.credits.gameEngine'), t('endgame.credits.react')],
+        [t('endgame.credits.starmap3d'), t('endgame.credits.threejs')],
+        [t('endgame.credits.buildSystem'), t('endgame.credits.vite')],
+        [t('endgame.credits.testFramework'), t('endgame.credits.vitest')],
+        [t('endgame.credits.propertyTesting'), t('endgame.credits.fastCheck')],
+      ],
+    },
+    { type: 'separator' },
+    { type: 'heading', lines: [t('endgame.credits.navigation')] },
+    {
+      type: 'credit-pair',
+      pairs: [
+        [t('endgame.credits.starCatalogue'), t('endgame.credits.hyg')],
+        [
+          t('endgame.credits.wormholeCartography'),
+          t('endgame.credits.fictional'),
+        ],
+        [t('endgame.credits.starsFeatured'), t('endgame.credits.starsCount')],
+        [t('endgame.credits.nearestStar'), t('endgame.credits.proxima')],
+        [t('endgame.credits.longestRoute'), t('endgame.credits.solToPavonis')],
+      ],
+    },
+    { type: 'separator' },
+    { type: 'heading', lines: [t('endgame.credits.filmedOnLocation')] },
+    {
+      type: 'location',
+      lines: [
+        t('endgame.credits.location1'),
+        t('endgame.credits.location2'),
+        t('endgame.credits.location3'),
+        t('endgame.credits.location4'),
+        t('endgame.credits.location5'),
+        t('endgame.credits.location6'),
+      ],
+    },
+    { type: 'separator' },
+    { type: 'heading', lines: [t('endgame.credits.specialThanks')] },
+    {
+      type: 'thanks',
+      lines: [
+        t('endgame.credits.thanksStars1'),
+        t('endgame.credits.thanksStars2'),
+        t('endgame.credits.thanksStars3'),
+      ],
+    },
+    {
+      type: 'thanks',
+      lines: [
+        t('endgame.credits.thanksCaptains1'),
+        t('endgame.credits.thanksCaptains2'),
+      ],
+    },
+    { type: 'separator' },
+    {
+      type: 'humor',
+      lines: [t('endgame.credits.humor1'), t('endgame.credits.humor2')],
+    },
+    { type: 'separator' },
+    {
+      type: 'disclaimer',
+      lines: [
+        t('endgame.credits.disclaimer1'),
+        t('endgame.credits.disclaimer2'),
+        t('endgame.credits.disclaimer3'),
+      ],
+    },
+    { type: 'separator' },
+    { type: 'thankyou', lines: [t('endgame.credits.thankYou')] },
+    { type: 'separator' },
+    { type: 'quote', lines: [t('endgame.credits.quote')] },
+  ];
+}

@@ -14,8 +14,6 @@ export const VIEW_MODES = {
   EPILOGUE: 'EPILOGUE',
 };
 
-const BASE_TITLE = 'Tramp Freighter Blues';
-
 // TITLE has no entry: the title screen shows the bare game name.
 const VIEW_MODE_TITLE_KEYS = /** @type {const} */ ({
   [VIEW_MODES.SHIP_NAMING]: 'view.shipNaming',
@@ -36,5 +34,7 @@ export function getPageTitle(viewMode, translate = t) {
     /** @type {Record<string, import('@i18n/index.js').MessageKey>} */ (
       VIEW_MODE_TITLE_KEYS
     )[viewMode];
-  return key ? `${translate(key)} - ${BASE_TITLE}` : BASE_TITLE;
+  return key
+    ? translate('app.pageTitle', { view: translate(key) })
+    : translate('app.gameTitle');
 }
