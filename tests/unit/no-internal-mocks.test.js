@@ -415,11 +415,6 @@ const LEGACY = {
     'src/components/Button.jsx',
     'src/context/GameContext.jsx',
   ],
-  'tests/unit/portrait-panels.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/scene-init-failure.test.jsx': ['src/game/engine/stars.js'],
   'tests/unit/settings-panel.test.jsx': [
     'src/features/achievements/AchievementsModal.jsx',
@@ -462,7 +457,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 127;
+const LEGACY_TARGET_COUNT = 124;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
