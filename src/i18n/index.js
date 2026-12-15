@@ -1,0 +1,103 @@
+import { IntlMessageFormat } from 'intl-messageformat';
+
+import EN from './locales/en/index.js';
+import FR from './locales/fr/index.js';
+
+/** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
+/** @typedef {keyof typeof LOCALES} Locale */
+
+/** Each language named in its own language, so a player can find theirs. */
+const LOCALES = { en: 'English', fr: 'Français' };
+
+// Not part of the save: the language belongs to the browser, not the game
+const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
+
+/** @type {Record<Locale, Partial<Record<MessageKey, string>>>} */
+const CATALOGS = { en: EN, fr: FR };
+
+/** @param {unknown} value @returns {value is Locale} */
+function isLocale(value) {
+  return typeof value === 'string' && Object.hasOwn(LOCALES, value);
+}
+
+/** @returns {Locale} */
+function readStoredLocale() {
+  try {
+    const stored = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY);
+    return isLocale(stored) ? stored : 'en';
+  } catch {
+    // Storage can be disabled (private browsing, site settings): start in English
+    return 'en';
+  }
+}
+
+let locale = readStoredLocale();
+/** @type {Set<() => void>} */
+const listeners = new Set();
+/** @type {Map<string, IntlMessageFormat>} */
+const formatters = new Map();
+
+/** @returns {Locale} */
+export function getLocale() {
+  return locale;
+}
+
+/** @param {string} next */
+export function setLocale(next) {
+  if (!isLocale(next)) throw new Error(`Unknown locale: ${next}`);
+  try {
+    globalThis.localStorage?.setItem(LOCALE_STORAGE_KEY, next);
+  } catch {
+    // Full or disabled storage only costs remembering the choice next visit;
+    // the switch itself still happens
+  }
+  if (next === locale) return;
+  locale = next;
+  for (const listener of listeners) listener();
+}
+
+/** @param {() => void} listener @returns {() => void} */
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * @param {Locale} lang
+ * @param {MessageKey} key
+ * @param {Record<string, unknown>} [params]
+ */
+function format(lang, key, params) {
+  // French may lag English while a task is in progress; English never may
+  const message = CATALOGS[lang][key] ?? EN[key];
+  if (message === undefined) throw new Error(`No English message: ${key}`);
+  const cacheKey = `${lang}\u0000${key}`;
+  let formatter = formatters.get(cacheKey);
+  if (!formatter) {
+    formatter = new IntlMessageFormat(message, lang);
+    formatters.set(cacheKey, formatter);
+  }
+  return String(formatter.format(params));
+}
+
+/**
+ * Text in the active language. React components use useT() instead, so
+ * they re-render on a switch.
+ * @param {MessageKey} key
+ * @param {Record<string, unknown>} [params]
+ */
+export function t(key, params) {
+  return format(locale, key, params);
+}
+
+/**
+ * The key for one member of a family named by id (`star.0`, `good.grain`).
+ * Not checked by tsc; t() throws if English lacks it, and the tests walk
+ * every id of each family.
+ * @param {string} prefix
+ * @param {string | number} id
+ * @returns {MessageKey}
+ */
+export function keyOf(prefix, id) {
+  return /** @type {MessageKey} */ (`${prefix}.${id}`);
+}
