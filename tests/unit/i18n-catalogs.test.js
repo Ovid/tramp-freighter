@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
 
@@ -21,6 +24,37 @@ function argumentNames(elements, names = new Set()) {
   return names;
 }
 
+// Families whose keys are built from an id with keyOf, so no file names
+// each key in full; the tests that walk each family's ids cover them
+const DYNAMIC = [
+  'achievement.',
+  'achievements.factionStanding.',
+  'achievements.karma.',
+  'danger.text.tier.',
+  'game.mission.cole.',
+  'game.npc.tier.',
+  'good.',
+  'mission.cole.',
+  'npc.',
+  'passenger.',
+  'quest.',
+  'quirk.',
+  'star.',
+  'title.shipNaming.suggestion.',
+  'upgrade.',
+];
+
+/** Every source file outside the catalogs, concatenated */
+function source(dir = 'src') {
+  return readdirSync(dir, { withFileTypes: true })
+    .map((e) => {
+      const path = join(dir, e.name);
+      if (e.isDirectory()) return path.endsWith('locales') ? '' : source(path);
+      return /\.jsx?$/.test(e.name) ? readFileSync(path, 'utf8') : '';
+    })
+    .join('\n');
+}
+
 const ast = (message, locale) =>
   new IntlMessageFormat(message, locale).getAst();
 
@@ -42,5 +76,15 @@ describe('catalogs', () => {
 
   it('French has every English key', () => {
     expect(Object.keys(EN).filter((key) => !(key in FR))).toEqual([]);
+  });
+
+  it('has no English message that nothing uses', () => {
+    const code = source();
+    const unused = Object.keys(EN).filter(
+      (key) =>
+        !DYNAMIC.some((prefix) => key.startsWith(prefix)) &&
+        !["'", '"', '`'].some((q) => code.includes(`${q}${key}${q}`))
+    );
+    expect(unused).toEqual([]);
   });
 });
