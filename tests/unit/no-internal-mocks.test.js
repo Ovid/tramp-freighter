@@ -388,10 +388,6 @@ const LEGACY = {
   'tests/unit/notification-container.test.jsx': [
     'src/context/NotificationContext.jsx',
   ],
-  'tests/unit/passenger-completion-display.test.jsx': [
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/unit/pavonis-run.test.jsx': [
     'src/components/Button.jsx',
     'src/context/GameContext.jsx',
@@ -438,7 +434,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 111;
+const LEGACY_TARGET_COUNT = 109;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
