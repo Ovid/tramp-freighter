@@ -51,7 +51,8 @@ export function resolveTarget(target, fromFile) {
 // comment. ponytail: a quote inside a regex literal can still open a false
 // string: a ' or " to the end of its line, a backtick across lines, which can
 // put a later /* outside any string and blank real code. mockProblems flags a
-// blanked mock that starts a line; a real tokenizer if that bites
+// blanked mock unless its line looks like a comment; a real tokenizer if that
+// bites
 const withoutComments = (text) =>
   text.replace(
     /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
@@ -76,12 +77,15 @@ export function mockProblems(text, file) {
   const problems = [];
   const calls = mockCalls(text);
   const kept = new Set(calls.map((c) => c.index));
-  for (const m of text.matchAll(/^[ \t]*(vi\.(?:mock|doMock)\()/gm)) {
-    const index = m.index + m[0].length - m[1].length;
-    if (!kept.has(index))
-      problems.push(
-        `${file}:${lineAt(text, index)}: vi.mock starts a line but reads as a comment; reword the code around it`
-      );
+  // A mock the stripping dropped is real code unless its own line shows the
+  // comment: a // before it, or a line that opens with /* or *
+  for (const { index } of text.matchAll(/\bvi\.(?:mock|doMock)\(/g)) {
+    const before = text.slice(text.lastIndexOf('\n', index) + 1, index);
+    if (kept.has(index) || before.includes('//') || /^\s*\/?\*/.test(before))
+      continue;
+    problems.push(
+      `${file}:${lineAt(text, index)}: vi.mock reads as a comment; reword the code around it`
+    );
   }
   for (const { target, index } of calls) {
     const at = `${file}:${lineAt(text, index)}`;
@@ -245,8 +249,32 @@ describe('mockProblems', () => {
       'const t = `*/`;',
     ].join('\n');
     expect(mockProblems(text, FROM).problems).toEqual([
-      `${FROM}:3: vi.mock starts a line but reads as a comment; reword the code around it`,
+      `${FROM}:3: vi.mock reads as a comment; reword the code around it`,
     ]);
+  });
+
+  // The /* inside the regex reads as a comment that runs to the next */,
+  // over a mock in the middle of its line
+  it('reports a hidden mock that does not start its line', () => {
+    const text = [
+      'const re = /src\\/*/;',
+      "beforeEach(() => vi.doMock('../../src/game/constants.js'));",
+      '/** a later doc comment */',
+    ].join('\n');
+    expect(mockProblems(text, FROM).problems).toEqual([
+      `${FROM}:2: vi.mock reads as a comment; reword the code around it`,
+    ]);
+  });
+
+  it('accepts mocks in real comments', () => {
+    const text = [
+      '// avoids undoing vi.mock() calls',
+      '/* vi.mock(x) */',
+      '/**',
+      ' * vi.doMock(y)',
+      ' */',
+    ].join('\n');
+    expect(mockProblems(text, FROM).problems).toEqual([]);
   });
 });
 
