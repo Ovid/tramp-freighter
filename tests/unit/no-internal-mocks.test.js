@@ -230,11 +230,6 @@ const scanned = () =>
  * LEGACY_TARGET_COUNT. Never add an entry: render with a real game instead.
  */
 const LEGACY = {
-  'tests/integration/active-missions-hud.integration.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/hooks/useGameAction.js',
-    'src/hooks/useGameEvent.js',
-  ],
   'tests/integration/app-encounter-resolution-paths.integration.test.jsx': [
     'src/game/engine/game-animation.js',
   ],
@@ -428,7 +423,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 105;
+const LEGACY_TARGET_COUNT = 102;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
