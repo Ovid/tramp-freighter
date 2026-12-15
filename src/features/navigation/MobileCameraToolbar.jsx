@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@hooks/useClickOutside';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { Portrait } from '@components/portraits/Portrait';
 import { getPortraitUrl } from '@components/portraits/portrait-url';
 import buttonStyles from '@components/styles/button.module.css';
@@ -135,6 +136,7 @@ export function MobileCameraToolbar({
               Instructions
             </button>
           )}
+          <LanguageSelect />
         </div>
       )}
     </div>

@@ -12,6 +12,7 @@ import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
 import { CustomSelect } from '@components/CustomSelect';
+import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { Portrait } from '@components/portraits/Portrait';
 import { getPortraitUrl } from '@components/portraits/portrait-url';
 import buttonStyles from '@components/styles/button.module.css';
@@ -268,6 +269,9 @@ export function CameraControls({
             >
               GitHub
             </a>
+
+            <div className={styles.settingsDivider} />
+            <LanguageSelect />
           </div>
         </div>
       )}

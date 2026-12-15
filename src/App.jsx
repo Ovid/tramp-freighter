@@ -38,6 +38,7 @@ import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent } from './hooks/useGameEvent';
+import { useLocale, useT } from './hooks/useLocale.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
@@ -72,6 +73,8 @@ export default function App({ devMode = false }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
+  const locale = useLocale();
+  const t = useT();
 
   const {
     currentEncounter,
@@ -202,10 +205,15 @@ export default function App({ devMode = false }) {
     return () => cancelAnimationFrame(id);
   }, [viewMode]);
 
-  // Update page title when view mode changes (a11y: WCAG 2.4.2)
+  // Screen readers pick their voice from lang; RTL languages will set dir here too
   useEffect(() => {
-    document.title = getPageTitle(viewMode);
-  }, [viewMode]);
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  // Update page title when view mode or language changes (a11y: WCAG 2.4.2)
+  useEffect(() => {
+    document.title = getPageTitle(viewMode, t);
+  }, [viewMode, t]);
 
   // Exotic matter scanner feedback during docking
   useEffect(() => {

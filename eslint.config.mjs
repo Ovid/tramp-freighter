@@ -77,11 +77,23 @@ const RENDER_IN_STATE = {
   regex: '^@/?game/render-config(\\.js)?$',
   message: 'Game state does not depend on how the map is drawn.',
 };
+const BARE_T_IN_JSX = {
+  regex: '^@i18n(/index(\\.js)?)?$',
+  importNames: ['t'],
+  message:
+    'Components call useT() from @hooks/useLocale.js; a bare t() does not re-render on a language switch.',
+};
+const T_AT_MODULE_SCOPE = {
+  selector: "CallExpression[callee.name='t']:not(:function *)",
+  message:
+    't() at module scope runs once, at import, in whatever language is active then. Call it where the text is read.',
+};
 const NUMERIC_HOME =
   'Numeric values belong in a config module: src/game/constants.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers.';
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
   EVENT_NAME_LITERAL,
+  T_AT_MODULE_SCOPE,
   {
     // no-magic-numbers ignores `const X = 5`, so ban numeric declarators too.
     selector:
@@ -321,6 +333,26 @@ export default [
     },
   },
   {
+    files: ['src/**/*.jsx'],
+    ignores: ['src/main.jsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, GAME_DATA_IN_UI, BARE_T_IN_JSX] },
+      ],
+    },
+  },
+  {
+    // The entry point wires game data to the app, so it keeps that import
+    files: ['src/main.jsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, BARE_T_IN_JSX] },
+      ],
+    },
+  },
+  {
     files: ['src/game/state/managers/**'],
     ignores: ['src/game/state/managers/save-load.js'],
     rules: { 'no-restricted-syntax': srcSyntax(SAVE_GAME_IN_MANAGER) },
@@ -365,6 +397,7 @@ export default [
         'error',
         PARENT_DYNAMIC_IMPORT,
         EVENT_NAME_LITERAL,
+        T_AT_MODULE_SCOPE,
       ],
     },
   },

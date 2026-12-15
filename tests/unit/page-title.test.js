@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { setLocale } from '@i18n/index.js';
 import { getPageTitle } from '../../src/view-modes.js';
 
 describe('getPageTitle', () => {
@@ -30,5 +31,12 @@ describe('getPageTitle', () => {
 
   it('returns base title for unknown view mode', () => {
     expect(getPageTitle('UNKNOWN')).toBe('Tramp Freighter Blues');
+  });
+
+  it('titles the page in the active language', () => {
+    setLocale('fr');
+    expect(getPageTitle('ORBIT')).toBe(
+      'Carte stellaire - Tramp Freighter Blues'
+    );
   });
 });

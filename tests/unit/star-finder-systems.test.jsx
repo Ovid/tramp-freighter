@@ -3,6 +3,7 @@ import {
   render as rtlRender,
   screen,
   fireEvent,
+  within,
   waitFor,
   cleanup,
 } from '@testing-library/react';
@@ -67,7 +68,9 @@ describe('Find Star lists systems, not stars', () => {
       target: { value: 'sir' },
     });
     expect(
-      screen.getAllByRole('option').map((o) => o.textContent.trim())
+      within(screen.getByRole('listbox'))
+        .getAllByRole('option')
+        .map((o) => o.textContent.trim())
     ).toEqual(['Sirius']);
   });
 

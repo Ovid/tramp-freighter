@@ -5,9 +5,13 @@ import FR from './locales/fr/index.js';
 
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
 /** @typedef {keyof typeof LOCALES} Locale */
+/** @typedef {(key: MessageKey, params?: Record<string, unknown>) => string} Translator */
 
 /** Each language named in its own language, so a player can find theirs. */
-const LOCALES = { en: 'English', fr: 'Français' };
+export const LOCALES = { en: 'English', fr: 'Français' };
+
+/** Shown on the picker in both languages: a player who can't read the current one still finds it. */
+export const PICKER_LABEL = 'Language / Langue';
 
 // Not part of the save: the language belongs to the browser, not the game
 const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
@@ -36,6 +40,8 @@ let locale = readStoredLocale();
 const listeners = new Set();
 /** @type {Map<string, IntlMessageFormat>} */
 const formatters = new Map();
+/** @type {Map<Locale, Translator>} */
+const translators = new Map();
 
 /** @returns {Locale} */
 export function getLocale() {
@@ -88,6 +94,21 @@ function format(lang, key, params) {
  */
 export function t(key, params) {
   return format(locale, key, params);
+}
+
+/**
+ * A translator bound to one language, with one identity per language, so
+ * a hook's dependents re-run on a switch and on nothing else.
+ * @param {Locale} lang
+ * @returns {Translator}
+ */
+export function translatorFor(lang) {
+  let translator = translators.get(lang);
+  if (!translator) {
+    translator = (key, params) => format(lang, key, params);
+    translators.set(lang, translator);
+  }
+  return translator;
 }
 
 /**
