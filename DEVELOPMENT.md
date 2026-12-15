@@ -468,7 +468,7 @@ project-root/
     ├── unit/                     # Unit tests
     ├── property/                 # Property-based tests (fast-check)
     ├── integration/              # Integration tests
-    ├── setup.js / setup-three-mock.js
+    ├── setup.js
     ├── react-test-utils.jsx
     └── test-utils.js / test-data.js
 ```
@@ -626,7 +626,6 @@ npm run dev
 1. Run `npm run test:watch` and read the first failing assertion.
 2. Check that Bridge Pattern hooks haven't been bypassed (no direct `getState()` in UI code).
 3. Confirm subscriptions are cleaned up (`useGameEvent` does this automatically; custom listeners must too).
-4. Check `tests/setup-three-mock.js` if a Three.js mock is missing.
 
 ## Performance
 
