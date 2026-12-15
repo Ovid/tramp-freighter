@@ -452,7 +452,8 @@ export class DebtManager extends BaseManager {
 
     // Counted from the due day, not the arrival day, so a late arrival
     // doesn't push every later check-in back; a long absence skips the
-    // missed ones rather than firing them back to back
+    // missed ones rather than firing them back to back. A late arrival
+    // leaves less than a full interval to pay before the next; that's its cost.
     const interval = this.getCheckpointInterval();
     let next = finance.nextCheckpoint + interval;
     while (next <= daysElapsed) next += interval;
