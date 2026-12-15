@@ -253,7 +253,7 @@ export default {
   'dialogue.liu_wolf359.greeting.leave':
     'Rien pour l’instant. À la prochaine, Lucky.',
   'dialogue.liu_wolf359.gambling_talk':
-    'Le jeu ? Nan, ça, c’est le mot des amateurs. Moi, je préfère « évaluation calculée du risque avec potentiel de profit ». Tu vois, la plupart des gens jouent la sécurité : petites mises, coups sûrs, rendements réguliers. Mais le vrai fric ? Il est dans les cotes auxquelles tout le monde a trop la trouille de toucher. Gros risque, gros gain, mon pote !',
+    'Le jeu ? Nan, ça, c’est le mot des amateurs. Moi, je préfère « évaluation calculée du risque avec potentiel de profit ». Tu vois, la plupart des gens jouent la sécurité : petites mises, coups sûrs, rendements réguliers. Mais le vrai fric ? Il est dans les cotes auxquelles tout le monde a trop la trouille de toucher. Gros risque, gros gain, et que ça saute !',
   'dialogue.liu_wolf359.gambling_talk.philosophy':
     'C’est quoi ta philosophie du risque ?',
   'dialogue.liu_wolf359.gambling_talk.calculateOdds':
@@ -268,7 +268,7 @@ export default {
   'dialogue.liu_wolf359.risk_philosophy.courage': 'Faut du cran.',
   'dialogue.liu_wolf359.risk_philosophy.goBroke': 'Bon moyen de tout perdre.',
   'dialogue.liu_wolf359.right_moment':
-    'Ha ! Personne sonne la cloche, mon pote. Ça se lit. Compte ce que tu sais, devine ce qu’ils savent, et regarde qui transpire. Quand les cotes sont bonnes et que personne l’a encore remarqué : c’est ton moment. Si tout le monde en parle déjà, t’arrives trop tard à la table.',
+    'Ha ! Personne sonne la cloche, partenaire. Ça se lit. Compte ce que tu sais, devine ce qu’ils savent, et regarde qui transpire. Quand les cotes sont bonnes et que personne l’a encore remarqué : c’est ton moment. Si tout le monde en parle déjà, t’arrives trop tard à la table.',
   'dialogue.liu_wolf359.right_moment.earlyOrOut':
     'Arriver tôt, ou pas du tout.',
   'dialogue.liu_wolf359.odds_discussion':
@@ -306,13 +306,13 @@ export default {
   'dialogue.liu_wolf359.greeting.trusted':
     'Tiens, tiens ! Regarde qui a appris à jouer les probabilités. Tu y prends vraiment goût, au jeu, pas vrai ? Qu’est-ce qui t’amène dans le coin de Lucky ?',
   'dialogue.liu_wolf359.greeting.friendly':
-    'Salut, mon pote ! Ça fait plaisir de voir quelqu’un qui a pas peur de tenter sa chance. La maison gagne toujours, mais les joueurs malins savent quand miser gros. C’est quoi, ton coup ?',
+    'Salut, l’artiste ! Ça fait plaisir de voir quelqu’un qui a pas peur de tenter sa chance. La maison gagne toujours, mais les joueurs malins savent quand miser gros. C’est quoi, ton coup ?',
   'dialogue.liu_wolf359.greeting.warm':
     'De retour pour un peu d’action, hein ? J’aime ça. La fortune sourit aux audacieux, comme on dit. Qu’est-ce que Lucky peut faire pour toi ?',
   'dialogue.liu_wolf359.greeting.neutral':
     'Une nouvelle tête à la table. Reste à savoir : tu viens jouer, ou juste regarder depuis la touche ? C’est quoi, ton jeu, capitaine ?',
   'dialogue.liu_wolf359.greeting.loanDueToday':
-    '*À propos de la mise que je t’ai avancée : {amount, number} crédits, à rendre aujourd’hui, et la maison encaisse toujours. L’heure de régler, mon pote.*',
+    '*À propos de la mise que je t’ai avancée : {amount, number} crédits, à rendre aujourd’hui, et la maison encaisse toujours. L’heure de régler, partenaire.*',
   'dialogue.liu_wolf359.greeting.loanDueSoon':
     '*Petit rappel pour ta mise : {amount, number} crédits à rendre dans {days}. Laisse pas courir trop longtemps, hein ?*',
   'dialogue.liu_wolf359.greeting.loanActive':
@@ -322,13 +322,13 @@ export default {
   'dialogue.liu_wolf359.repay_loan':
     'Un remboursement ? *sourit et vérifie son registre* {amount, number} crédits, pile à l’heure. J’aime les joueurs qui savent quand encaisser et régler leurs dettes. Ça montre que tu comprends le jeu : c’est pas que les gros gains, c’est rester dans la partie.',
   'dialogue.liu_wolf359.request_storage':
-    'Entreposer ta cargaison ? Pas de problème, mon pote. J’ai de la place sécurisée dans l’arrière-salle : jusqu’à {limit, number} unités, à l’abri des doigts collants et des regards indiscrets. Vois ça comme un service entre joueurs. Faut parfois planquer ses gains avant la prochaine grosse partie, pas vrai ?',
+    'Entreposer ta cargaison ? Pas de problème, l’artiste. J’ai de la place sécurisée dans l’arrière-salle : jusqu’à {limit, number} unités, à l’abri des doigts collants et des regards indiscrets. Vois ça comme un service entre joueurs. Faut parfois planquer ses gains avant la prochaine grosse partie, pas vrai ?',
   'dialogue.liu_wolf359.request_storage.confirm':
     'Ça m’aiderait vraiment dans mon jeu.',
   'dialogue.liu_wolf359.request_storage.decline':
     'Merci de veiller sur un autre joueur.',
   'dialogue.liu_wolf359.retrieve_cargo':
-    'Récupérer ta planque ? *file vers l’arrière-salle* Pas de souci, mon pote. Tes marchandises sont sous clé : mieux gardées que dans la plupart des banques, et deux fois plus discrètement. Je te fais transférer ta cargaison sur ton vaisseau. Si ta soute déborde, on s’arrangera pour les détails.',
+    'Récupérer ta planque ? *file vers l’arrière-salle* Pas de souci, partenaire. Tes marchandises sont sous clé : mieux gardées que dans la plupart des banques, et deux fois plus discrètement. Je te fais transférer ta cargaison sur ton vaisseau. Si ta soute déborde, on s’arrangera pour les détails.',
   'dialogue.liu_wolf359.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
 };

@@ -223,7 +223,7 @@ export default {
   'dialogue.yumi_delta_pavonis.greeting.job':
     '« Et vous faites quoi, au juste, ici ? »',
   'dialogue.yumi_delta_pavonis.greeting.advice':
-    '« Un conseil pour un capitaine de cargo ? »',
+    '« Un conseil pour qui pilote un cargo ? »',
   'dialogue.yumi_delta_pavonis.greeting.like': '« Je me plais bien ici. »',
   'dialogue.yumi_delta_pavonis.greeting.meridian':
     '« Parlez-moi du voyage du Meridian. »',

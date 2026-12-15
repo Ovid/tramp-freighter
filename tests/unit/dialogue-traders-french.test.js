@@ -16,7 +16,7 @@ describe('Rusty, Wei Chen and Whisper in French', () => {
 
   it('Rusty greets in French', () => {
     const shown = showDialogue('rodriguez_procyon', 'greeting', game);
-    expect(shown.text).toContain('Encore un vaisseau, encore un capitaine.');
+    expect(shown.text).toContain('Encore un vaisseau, encore un équipage.');
     expect(shown.choices.map((c) => c.text)).toContain(
       'Rien pour l’instant. Merci, Rusty.'
     );

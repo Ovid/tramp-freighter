@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'vitest';
+
+import { ALL_DIALOGUE_TREES } from '@game/data/dialogue-trees.js';
+import FR from '@i18n/locales/fr/index.js';
+
+/**
+ * The player has no gender in the game, so no French line may give them one.
+ * French marks gender on adjectives, past participles, articles and forms of
+ * address, so a careless "tu es prêt" or "mon pote" tells a female captain the
+ * game assumed she is a man. Heuristic: it catches the common shapes, not
+ * every possible one; a line that trips it but is fine goes in ALLOWED.
+ */
+
+// Words that change with the gender of who they describe; ending checks below
+// catch most participles, this list holds the irregular ones
+const AGREEING = new Set([
+  'prêt',
+  'prête',
+  'seul',
+  'seule',
+  'sûr',
+  'sûre',
+  'content',
+  'contente',
+  'ravi',
+  'ravie',
+  'mort',
+  'morte',
+  'fou',
+  'folle',
+  'bienvenu',
+  'bienvenue',
+  'certain',
+  'certaine',
+]);
+const AGREEING_ENDING = /(é|ée|és|ées|eux|euse|if|ive|ien|ienne|eur|euse)$/u;
+
+// Adverbs that sit between the verb and the word that agrees
+const ADVERBS = String.raw`(?:\s+(?:pas|plus|bien|très|trop|vraiment|déjà|toujours|si|aussi|encore|enfin|donc|jamais))*`;
+
+/** A word that follows one of the verb forms */
+const after = (verbs) =>
+  new RegExp(
+    String.raw`(?<![\p{L}])(?:${verbs.join('|')})${ADVERBS}\s+([\p{L}]+)`,
+    'giu'
+  );
+
+// "You are …": a word after it agrees with the player
+const TO_PLAYER = after([
+  'tu es',
+  't’es',
+  'es-tu',
+  'tu étais',
+  'tu seras',
+  'tu sembles',
+  'tu as l’air',
+  'tu te sens',
+  'tu restes',
+  'sois',
+  'vous êtes',
+  'êtes-vous',
+  'vous étiez',
+  'vous serez',
+  'vous semblez',
+  'vous avez l’air',
+  'vous vous sentez',
+  'vous restez',
+  'soyez',
+]);
+
+// "I am …", checked only in the player's own lines
+const BY_PLAYER = after([
+  'je suis',
+  'suis-je',
+  'j’étais',
+  'je serai',
+  'je me sens',
+  'je reste',
+]);
+
+// Forms of address that name a gender, when used to address someone
+const ADDRESS =
+  /(?<![\p{L}])(?:mon|ma) (?:pote|gars|grand|grande|beau|belle|cher|chère|vieux|vieille|petit|petite|ami|amie)(?=\s*[,!?.;…»]|$)/giu;
+
+// "A captain", "a pilot": the masculine article on the player's own trade
+const TRADE = /(?<![\p{L}])(?:un|une) (?:capitaine|pilote)(?![\p{L}])/giu;
+
+/** Every word in text that agrees with whoever a verb in pattern describes */
+const agreeing = (pattern, text) =>
+  [...text.matchAll(pattern)]
+    .filter(([, word]) => {
+      const lower = word.toLowerCase();
+      return AGREEING.has(lower) || AGREEING_ENDING.test(lower);
+    })
+    .map(([match]) => match);
+
+/** The gendered phrases in one message; player lines also check "je suis" */
+export function playerGenderProblems(message, isPlayerLine) {
+  return [
+    ...agreeing(TO_PLAYER, message),
+    ...(isPlayerLine ? agreeing(BY_PLAYER, message) : []),
+    ...(message.match(ADDRESS) ?? []),
+    ...(message.match(TRADE) ?? []),
+  ];
+}
+
+/** Message keys of what the player says: every dialogue choice */
+function playerLineKeys() {
+  const keys = new Set();
+  for (const tree of Object.values(ALL_DIALOGUE_TREES)) {
+    for (const node of Object.values(tree)) {
+      for (const choice of node.choices ?? []) {
+        if (choice.textKey) keys.add(choice.textKey);
+      }
+    }
+  }
+  return keys;
+}
+
+// Lines the heuristic flags that do not describe the player, each with why
+/** @type {Map<string, string>} */
+const ALLOWED = new Map();
+
+describe('French never gives the player a gender', () => {
+  it('catches each shape', () => {
+    expect(playerGenderProblems('Tu es prêt ?', false)).toEqual(['Tu es prêt']);
+    expect(playerGenderProblems('Vous êtes vraiment fatiguée.', false)).toEqual(
+      ['Vous êtes vraiment fatiguée']
+    );
+    expect(playerGenderProblems('Salut, mon pote !', false)).toEqual([
+      'mon pote',
+    ]);
+    expect(
+      playerGenderProblems('Un conseil pour un capitaine ?', false)
+    ).toEqual(['un capitaine']);
+    expect(playerGenderProblems('Je suis désolé.', true)).toEqual([
+      'Je suis désolé',
+    ]);
+    // An NPC may describe themselves; only the player's own lines are checked
+    expect(playerGenderProblems('Je suis désolée.', false)).toEqual([]);
+    // Words that do not agree pass
+    expect(
+      playerGenderProblems('Tu es fiable, et vous êtes là.', false)
+    ).toEqual([]);
+    expect(playerGenderProblems('Mon pote Kowalski dit oui.', false)).toEqual(
+      []
+    );
+  });
+
+  it('holds in every French message', () => {
+    const playerLines = playerLineKeys();
+    const problems = Object.entries(FR)
+      .filter(([key]) => !ALLOWED.has(key))
+      .flatMap(([key, message]) =>
+        playerGenderProblems(message, playerLines.has(key)).map(
+          (p) => `${key}: ${p}`
+        )
+      );
+    expect(problems).toEqual([]);
+  });
+
+  it('allows only lines that still need it', () => {
+    const playerLines = playerLineKeys();
+    const stale = [...ALLOWED.keys()].filter(
+      (key) =>
+        !(key in FR) ||
+        playerGenderProblems(FR[key], playerLines.has(key)).length === 0
+    );
+    expect(stale).toEqual([]);
+  });
+});

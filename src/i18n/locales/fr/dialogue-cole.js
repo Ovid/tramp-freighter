@@ -341,7 +341,7 @@ const FR = {
   'dialogue.vasquez_epsilon.barnards_engineer.thanks':
     '« Merci du tuyau, Capitaine. »',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint':
-    'Tu as remboursé ta dette ? Ce n’est pas rien, par ici. Écoute, il y a quelqu’un que tu devrais rencontrer. Une ingénieure, Tanaka, à l’Étoile de Barnard. Elle travaille sur un propulseur de saut expérimental — il lui faut un pilote de confiance. Avec ton ardoise effacée, tu es exactement la personne qu’elle cherche.',
+    'Tu as remboursé ta dette ? Ce n’est pas rien, par ici. Écoute, il y a quelqu’un que tu devrais rencontrer. Une ingénieure, Tanaka, à l’Étoile de Barnard. Elle travaille sur un propulseur de saut expérimental — il lui faut quelqu’un de confiance aux commandes. Avec ton ardoise effacée, tu es exactement la personne qu’elle cherche.',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.checkOut':
     '« Intéressant. J’irai voir. »',
   'dialogue.vasquez_epsilon.debt_cleared_tanaka_hint.why':
