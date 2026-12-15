@@ -444,12 +444,8 @@ const LEGACY = {
     'src/features/instructions/InstructionsModal.jsx',
   ],
   'tests/unit/star-finder-sort-order.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/MobileContext.jsx',
-    'src/context/StarmapContext.jsx',
     'src/features/achievements/AchievementsModal.jsx',
     'src/features/instructions/InstructionsModal.jsx',
-    'src/hooks/useGameEvent.js',
     'src/hooks/useStarData.js',
   ],
   'tests/unit/star-finder-systems.test.jsx': [
@@ -493,7 +489,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 152;
+const LEGACY_TARGET_COUNT = 148;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
