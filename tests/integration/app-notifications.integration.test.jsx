@@ -15,7 +15,7 @@ import App from '../../src/App';
 import { createRealGame } from '../test-utils.js';
 
 // Mock scene to avoid WebGL in jsdom
-vi.mock('../../src/game/engine/scene', () => {
+vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -52,6 +52,7 @@ vi.mock('../../src/game/engine/scene', () => {
   ];
 
   return {
+    ...(await importOriginal()),
     initScene: vi.fn(() => ({
       scene: mockScene,
       camera: mockCamera,

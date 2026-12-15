@@ -8,7 +8,7 @@ import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
 
 // Mock the scene module to avoid WebGL errors in jsdom
-vi.mock('../../src/game/engine/scene', () => {
+vi.mock('../../src/game/engine/scene', async (importOriginal) => {
   const mockRenderer = {
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
@@ -53,6 +53,7 @@ vi.mock('../../src/game/engine/scene', () => {
   ];
 
   return {
+    ...(await importOriginal()),
     initScene: vi.fn(() => ({
       scene: mockScene,
       camera: mockCamera,
