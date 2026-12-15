@@ -453,13 +453,8 @@ const LEGACY = {
     'src/hooks/useStarData.js',
   ],
   'tests/unit/star-finder-systems.test.jsx': [
-    'src/context/GameContext.jsx',
-    'src/context/MobileContext.jsx',
-    'src/context/StarmapContext.jsx',
     'src/features/achievements/AchievementsModal.jsx',
     'src/features/instructions/InstructionsModal.jsx',
-    'src/hooks/useGameEvent.js',
-    'src/hooks/useStarData.js',
   ],
   'tests/unit/starmap-drag-click.test.jsx': [
     'src/context/MobileContext.jsx',
@@ -498,7 +493,7 @@ const LEGACY = {
 };
 
 /** Never raise this: convert the test instead. */
-const LEGACY_TARGET_COUNT = 157;
+const LEGACY_TARGET_COUNT = 152;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +
