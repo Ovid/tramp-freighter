@@ -40,6 +40,15 @@ describe('Panel titles keep clear of the close button', () => {
     );
   });
 
+  // On a phone "Améliorations" is one word wider than the room between the
+  // reserves, so it ran under the ×; it breaks at a hyphen instead
+  it('hyphenates a title word too long for the room beside the ×', () => {
+    const rules = [
+      ...variables.matchAll(/\.close-btn \+ h2\)\s*\{([^}]*)\}/g),
+    ].map((m) => m[1]);
+    expect(rules.some((r) => /hyphens:\s*auto/.test(r))).toBe(true);
+  });
+
   it('leaves no per-panel title padding that would override the shared rule', () => {
     for (const file of [
       'src/features/trade/TradePanel.module.css',

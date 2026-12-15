@@ -38,6 +38,8 @@
   padding-inline: calc(
     var(--close-button-size) + 2 * var(--close-button-padding)
   );
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 /* Touch-friendly close buttons on mobile (44px minimum per WCAG 2.5.5) */
