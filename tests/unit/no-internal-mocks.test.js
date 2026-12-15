@@ -28,22 +28,23 @@ const EXTENSIONS = ['', '.js', '.jsx'];
 
 // Vite matches a string alias only when the import equals it or continues
 // with a slash, so '@' does not swallow '@game/...' or '@testing-library/...'.
-// Vite reads a leading / as the project root, not the filesystem root
-function basePath(target, fromFile) {
-  if (target.startsWith('/')) return join(process.cwd(), target);
-  if (target.startsWith('.')) return resolve(dirname(fromFile), target);
+// Vite reads a leading / as the project root first, and as a filesystem path
+// only when the root holds no such file
+function basePaths(target, fromFile) {
+  if (target.startsWith('/')) return [join(process.cwd(), target), target];
+  if (target.startsWith('.')) return [resolve(dirname(fromFile), target)];
   const alias = aliases.find(
     ({ find }) => target === find || target.startsWith(`${find}/`)
   );
-  return alias ? alias.replacement + target.slice(alias.find.length) : null;
+  return alias ? [alias.replacement + target.slice(alias.find.length)] : null;
 }
 
 export function resolveTarget(target, fromFile) {
-  const base = basePath(target, fromFile);
-  if (base === null) return { kind: 'package' };
-  const file = EXTENSIONS.map((ext) => base + ext).find(
-    (f) => existsSync(f) && statSync(f).isFile()
-  );
+  const bases = basePaths(target, fromFile);
+  if (bases === null) return { kind: 'package' };
+  const file = bases
+    .flatMap((base) => EXTENSIONS.map((ext) => base + ext))
+    .find((f) => existsSync(f) && statSync(f).isFile());
   if (!file) return { kind: 'missing' };
   const path = relative(process.cwd(), file);
   return path.startsWith('src/')
@@ -205,6 +206,12 @@ describe('resolveTarget', () => {
       kind: 'internal',
       path: 'src/game/constants.js',
     });
+  });
+
+  it('falls back to a filesystem path when the root has no such file', () => {
+    expect(
+      resolveTarget(join(process.cwd(), 'src/game/constants'), FROM)
+    ).toEqual({ kind: 'internal', path: 'src/game/constants.js' });
   });
 
   it('leaves a file outside src alone', () => {
