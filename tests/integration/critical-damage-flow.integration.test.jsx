@@ -40,6 +40,7 @@ describe('Integration: Critical Damage Confinement Flow', () => {
         lifeSupport: mockState.ship.lifeSupport,
       }),
       getCredits: () => mockState.player.credits,
+      getBestServiceDiscount: () => ({ discount: 0, npcName: null }),
       getDaysElapsed: () => mockState.player.daysElapsed,
       updateShipCondition: vi.fn((h, e, ls) => {
         mockState.ship.hull = h;
@@ -103,6 +104,7 @@ describe('Integration: Critical Damage Confinement Flow', () => {
         lifeSupport: mockState.ship.lifeSupport,
       }),
       getCredits: () => mockState.player.credits,
+      getBestServiceDiscount: () => ({ discount: 0, npcName: null }),
       getDaysElapsed: () => mockState.player?.daysElapsed ?? 0,
       updateShipCondition: vi.fn((h, e, ls) => {
         mockState.ship.hull = h;

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
+import { REFUEL_DISPLAY_EVENTS } from '@game/state/managers/refuel.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -11,8 +12,6 @@ import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 import { TRADE_CONFIG } from '@components/ui-config.js';
-
-import { calculateMaxRefuel } from './refuelUtils';
 
 import styles from './RefuelPanel.module.css';
 
@@ -26,34 +25,29 @@ import styles from './RefuelPanel.module.css';
  * React Migration Spec - Requirements 8.2, 27.1, 27.2, 27.3, 27.4, 27.5
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function RefuelPanel({ onClose }) {
   // Subscribe to game state changes
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const fuelCapacity = useGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const fuelCapacity = useInGameEvent(EVENT_NAMES.FUEL_CAPACITY_CHANGED);
+  const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  useGameEvents(REFUEL_DISPLAY_EVENTS);
 
   // Get action methods
-  const { refuel, validateRefuel, getFuelPrice, getBestServiceDiscount } =
-    useGameAction();
+  const {
+    refuel,
+    validateRefuel,
+    getMaxRefuel,
+    getFuelPrice,
+    getBestServiceDiscount,
+  } = useGameAction();
   const fuelPrice = getFuelPrice(currentSystem);
 
+  // Shown only; the game applies the discount when it prices and charges
   const bestDiscount = getBestServiceDiscount('refuel');
 
-  // Derive effective price once, accounting for any NPC discount
-  const effectiveFuelPrice =
-    bestDiscount.discount > 0
-      ? fuelPrice * (1 - bestDiscount.discount)
-      : fuelPrice;
-
-  const maxRefuel = calculateMaxRefuel(
-    fuel,
-    credits,
-    effectiveFuelPrice,
-    fuelCapacity
-  );
+  const maxRefuel = getMaxRefuel();
 
   // Slider amount (UI-only state), starting at the quick-buy amount or the
   // most the player can take, whichever is less
@@ -62,14 +56,9 @@ export function RefuelPanel({ onClose }) {
   );
 
   // The game prices the refuel, so the panel shows exactly what it charges
-  const finalValidation = validateRefuel(
-    fuel,
-    amount,
-    credits,
-    effectiveFuelPrice
-  );
+  const finalValidation = validateRefuel(amount);
   const finalTotalCost = finalValidation.cost;
-  const totalCost = validateRefuel(fuel, amount, credits, fuelPrice).cost;
+  const totalCost = finalValidation.fullCost;
 
   /**
    * Handle slider value changes
@@ -91,7 +80,7 @@ export function RefuelPanel({ onClose }) {
    */
   const handleConfirm = () => {
     if (finalValidation.valid && amount > 0) {
-      refuel(amount, bestDiscount.discount);
+      refuel(amount);
       // Reset amount after successful refuel
       setAmount(0);
     }
@@ -111,8 +100,12 @@ export function RefuelPanel({ onClose }) {
   }
 
   return (
-    <div id="refuel-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="refuel-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close refuel panel"
+      >
         ×
       </button>
       <h2>Refuel</h2>

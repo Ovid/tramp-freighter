@@ -24,7 +24,7 @@ import styles from './TitleScreen.module.css';
  * TitleScreen component that displays the game title and menu options.
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onStartGame - Callback when starting a game (isNewGame: boolean)
+ * @param {(isNewGame: boolean) => void} props.onStartGame - Callback when starting a game
  * @returns {JSX.Element} Title screen component
  */
 export function TitleScreen({ onStartGame }) {

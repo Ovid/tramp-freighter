@@ -30,10 +30,10 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 
 **Read `DEVELOPMENT.md` for architecture**: view-mode diagram, Bridge Pattern example, manager table, save system, mobile. The rules below are the ones that break things when ignored.
 
-- **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useGameEvent(eventName)` or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). UI code can't call `game.getState()` (lint). Never copy game state into React `useState` (lint).
+- **Bridge Pattern.** `GameCoordinator` (`src/game/state/game-coordinator.js`) is the imperative singleton. React reads via `useInGameEvent(eventName)` in components that render only once a game exists (`useGameEvent` before a game exists or for a direct-data event), or one-shot getters like `game.getCurrentSystem()`, and writes via action hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, etc.). UI code can't call `game.getState()` (lint). Never copy game state into React `useState` (lint).
 - **Managers.** `GameCoordinator` is a thin facade over the domain managers in `src/game/state/managers/`. Most extend `BaseManager`; all receive a capabilities object (`src/game/state/capabilities.js`). After a mutation, call `this.capabilities.markDirty()` (lint bans `saveGame()` in managers). `SaveLoadManager` debounces the write to `localStorage`.
 - Gate a game action in its `GameCoordinator`/manager method, not only in the UI that triggers it — a UI-only gate leaves every other caller open. `check-matches-action.property.test.js` fails on a `validate*`/`can*` check that isn't pinned to its action.
-- **Randomness.** Lint bans `Math.random` outside `scene.js`. Use `SeededRandom` (`src/game/utils/seeded-random.js`); encounter paths seed with `buildEncounterSeed(gameDay, systemId, encounterType)`.
+- **Randomness.** Lint bans `Math.random` outside `scene.js`. Use `SeededRandom` (`src/game/utils/seeded-random.js`); encounter paths seed with `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`, so each game rolls its own encounters.
 - **Wall clock.** Game code (`src/game/`) reads it only through `now()` in `src/game/utils/clock.js` (lint), and the IDs it creates use the game day, never the time.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`.
 
@@ -45,7 +45,7 @@ Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, 
 Lint (`no-magic-numbers` plus a declarator rule) keeps numeric values in config modules: game rules in `src/game/constants.js`; rendering, the save format and UI-only settings in `src/game/render-config.js`, `src/game/save-format.js` and `src/components/ui-config.js`. Event names are in `src/game/event-names.js`. The rule can't see object properties, so don't park a number in a local object literal.
 
 ### Types
-JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns` and `noFallthroughCasesInSwitch` on.
+JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns`, `noFallthroughCasesInSwitch` and `noUncheckedIndexedAccess` on.
 - Don't type with `any` (tested), bare `Object` or bare `Array`. Use a real shape; use `unknown` for untrusted input and narrow it.
 - Shared shapes live in `src/game/state/game-state.d.ts`. Raw save data is `RawSave`, never `GameState`, until validated.
 - When a type exposes a possible null, keep the existing behaviour; don't add a silent fallback.

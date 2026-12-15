@@ -20,7 +20,7 @@ import styles from './ShipNamingDialog.module.css';
  * ShipNamingDialog component that allows the player to name their ship.
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onSubmit - Callback when ship name is submitted (sanitizedName: string)
+ * @param {(sanitizedName: string) => void} props.onSubmit - Callback when ship name is submitted
  * @returns {JSX.Element} Ship naming dialog component
  */
 export function ShipNamingDialog({ onSubmit }) {

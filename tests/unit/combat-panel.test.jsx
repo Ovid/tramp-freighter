@@ -34,33 +34,37 @@ const mockGameCoordinator = {
 };
 
 // Mock the custom hooks
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    switch (eventName) {
-      case 'shipConditionChanged':
-        return { hull: 100, engine: 100, lifeSupport: 100 };
-      case 'fuelChanged':
-        return 100;
-      case 'cargoChanged':
-        return [];
-      case 'upgradesChanged':
-        return [];
-      case 'quirksChanged':
-        return [];
-      case 'karmaChanged':
-        return 0;
-      case 'factionRepChanged':
-        return {
-          authorities: 0,
-          traders: 0,
-          outlaws: 0,
-          civilians: 0,
-        };
-      default:
-        return {};
-    }
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: vi.fn((eventName) => {
+      switch (eventName) {
+        case 'shipConditionChanged':
+          return { hull: 100, engine: 100, lifeSupport: 100 };
+        case 'fuelChanged':
+          return 100;
+        case 'cargoChanged':
+          return [];
+        case 'upgradesChanged':
+          return [];
+        case 'quirksChanged':
+          return [];
+        case 'karmaChanged':
+          return 0;
+        case 'factionRepChanged':
+          return {
+            authorities: 0,
+            traders: 0,
+            outlaws: 0,
+            civilians: 0,
+          };
+        default:
+          return {};
+      }
+    }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 describe('CombatPanel', () => {
   const defaultProps = {
@@ -266,7 +270,7 @@ describe('CombatPanel', () => {
       screen.getByText(/Drive off enemy, -10% hull, \+5 outlaw reputation/)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Heavy damage \(-30% hull\), lose cargo and/)
+      screen.getByText(/Heavy damage \(-30% hull\), lose the hold's cargo and/)
     ).toHaveTextContent(creditText(5000));
   });
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createRealGame } from '../test-utils.js';
+import { createDefaultDialogueState } from '@game/state/state-validators.js';
 
 const REFUSED = {
   success: false,
@@ -75,11 +76,13 @@ describe('Save section shapes on load', () => {
     );
   });
 
-  it('refuses dialogue keys of the wrong type', () => {
-    expect(loadWith((s) => (s.dialogue.currentNpcId = 7))).toEqual(REFUSED);
-    expect(loadWith((s) => (s.dialogue.currentNodeId = 7))).toEqual(REFUSED);
-    expect(loadWith((s) => (s.dialogue.isActive = 'yes'))).toEqual(REFUSED);
-    expect(loadWith((s) => (s.dialogue.display = 'x'))).toEqual(REFUSED);
+  // Load replaces the saved dialogue, so its shape can't break anything
+  it('loads a save whose dialogue is malformed and resets it', () => {
+    const game = createRealGame();
+    const save = JSON.parse(JSON.stringify(game.state));
+    save.dialogue = { currentNpcId: 7, isActive: 'yes', display: 'x' };
+    expect(game.restoreState(save).success).toBe(true);
+    expect(game.state.dialogue).toEqual(createDefaultDialogueState());
   });
 
   // Stands in for a dialogue key added after the save was written

@@ -404,6 +404,24 @@ describe('DistressManager', () => {
       expect(result.rewards.factionRep.outlaws).toBe(5);
     });
 
+    // The day the looting takes passes before the salvage is stowed, and it
+    // can free space (expiring job cargo), so the merge decides what fits
+    it('offers the parts even when the hold is full now', () => {
+      vi.spyOn(gsm.shipManager, 'getCargoRemaining').mockReturnValue(0);
+
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
+
+      expect(result.rewards.cargo).toEqual([
+        expect.objectContaining({
+          good: 'parts',
+          qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
+        }),
+      ]);
+    });
+
     it('includes cargo reward with parts at buyPrice 0', () => {
       const result = gsm.distressManager.resolveDistressCallEncounter(
         distressCall,
@@ -421,6 +439,19 @@ describe('DistressManager', () => {
       expect(partsItem.buyPrice).toBe(0);
       expect(partsItem.qty).toBeGreaterThan(0);
       expect(partsItem.buySystemName).toBe('Salvaged');
+    });
+
+    it('does not claim salvaged parts when the hold is full', () => {
+      gsm.updateCargo([
+        { good: 'grain', qty: gsm.state.ship.cargoCapacity, buyPrice: 10 },
+      ]);
+
+      const result = gsm.distressManager.resolveDistressCallEncounter(
+        distressCall,
+        'loot'
+      );
+
+      expect(result.description).not.toMatch(/salvaged/i);
     });
 
     it('includes a description string', () => {

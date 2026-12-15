@@ -97,11 +97,39 @@ describe('transformOutcomeForDisplay', () => {
     };
 
     const result = transformOutcomeForDisplay(raw, 'inspection', 'cooperate', {
-      failedJobs: ['Cargo Run: Prohibited Tech to Ross 128'],
+      failedJobs: [
+        {
+          title: 'Cargo Run: Prohibited Tech to Ross 128',
+          factionRep: { traders: -2 },
+        },
+      ],
     });
 
     expect(result.consequences.additionalEffects).toContain(
-      'Job failed: Cargo Run: Prohibited Tech to Ross 128 (its cargo is gone)'
+      'Job failed, its cargo gone: Cargo Run: Prohibited Tech to Ross 128 (-2 Traders reputation)'
+    );
+  });
+
+  it("lists a failed Cole favor's cost to Cole's reputation and heat", () => {
+    const raw = {
+      success: false,
+      costs: { cargoLoss: true },
+      rewards: {},
+      description: 'Boarded.',
+    };
+
+    const result = transformOutcomeForDisplay(raw, 'pirate', 'return_fire', {
+      failedJobs: [
+        {
+          title: 'Package for Cole',
+          factionRep: {},
+          cole: { rep: -5, heat: 15 },
+        },
+      ],
+    });
+
+    expect(result.consequences.additionalEffects).toContain(
+      'Job failed, its cargo gone: Package for Cole (-5 Cole reputation, +15 heat)'
     );
   });
 
@@ -142,9 +170,7 @@ describe('transformOutcomeForDisplay', () => {
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
 
-    expect(result.karmaChanges).toEqual([
-      { amount: 1, reason: 'distress_call' },
-    ]);
+    expect(result.karmaChanges).toEqual([{ amount: 1 }]);
   });
 
   it('should extract negative karma into karmaChanges array', () => {
@@ -157,9 +183,7 @@ describe('transformOutcomeForDisplay', () => {
 
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'loot');
 
-    expect(result.karmaChanges).toEqual([
-      { amount: -3, reason: 'distress_call' },
-    ]);
+    expect(result.karmaChanges).toEqual([{ amount: -3 }]);
   });
 
   it('should extract factionRep into reputationChanges array', () => {
@@ -178,8 +202,8 @@ describe('transformOutcomeForDisplay', () => {
     const result = transformOutcomeForDisplay(raw, 'distress_call', 'respond');
 
     expect(result.reputationChanges).toEqual([
-      { faction: 'civilians', amount: 10, reason: 'distress_call' },
-      { faction: 'outlaws', amount: -5, reason: 'distress_call' },
+      { faction: 'civilians', amount: 10 },
+      { faction: 'outlaws', amount: -5 },
     ]);
   });
 
@@ -196,10 +220,10 @@ describe('transformOutcomeForDisplay', () => {
       factionRepApplied: { authorities: 0, civilians: 3 },
     });
 
-    expect(result.karmaChanges).toEqual([{ amount: 2, reason: 'inspection' }]);
+    expect(result.karmaChanges).toEqual([{ amount: 2 }]);
     // Already at the floor: a change of nothing is not reported
     expect(result.reputationChanges).toEqual([
-      { faction: 'civilians', amount: 3, reason: 'inspection' },
+      { faction: 'civilians', amount: 3 },
     ]);
   });
 

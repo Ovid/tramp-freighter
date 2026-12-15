@@ -9,7 +9,7 @@ import {
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { INTELLIGENCE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 
 /**
  * Unit tests for InfoBrokerManager
@@ -184,7 +184,8 @@ describe('InfoBrokerManager', () => {
         rumors.add(gsm.infoBrokerManager.generateRumor());
       }
       const hasTanakaRumor = [...rumors].some(
-        (r) => r.includes('Tanaka') || r.includes('Barnard')
+        // A best-price rumor may name Barnard's Star; only the hint names Tanaka
+        (r) => r.includes('Tanaka')
       );
       expect(hasTanakaRumor).toBe(false);
     });
@@ -201,29 +202,34 @@ describe('InfoBrokerManager', () => {
         state.player.daysElapsed = day;
         rumors.add(gsm.infoBrokerManager.generateRumor());
       }
-      const hasTanakaRumor = [...rumors].some(
-        (r) => r.includes('Tanaka') || r.includes('Barnard')
-      );
+      const hasTanakaRumor = [...rumors].some((r) => r.includes('Tanaka'));
       expect(hasTanakaRumor).toBe(false);
     });
   });
 
+  // Stands in for an intel NPC at the station
+  const offerIntelDiscount = (discount) =>
+    vi
+      .spyOn(gsm, 'getBestServiceDiscount')
+      .mockReturnValue({ discount, npcName: 'Test Broker' });
+
   describe('validateIntelligencePurchase', () => {
     it('prices the purchase with the discount, rounded up', () => {
-      expect(gsm.getIntelligenceCost(1, 0.15)).toBe(
-        Math.ceil(gsm.getIntelligenceCost(1) * 0.85)
-      );
+      const fullPrice = gsm.getIntelligenceCost(1);
+      offerIntelDiscount(0.15);
+      expect(gsm.getIntelligenceCost(1)).toBe(Math.ceil(fullPrice * 0.85));
     });
 
     it('refuses when the credits are one short of the discounted price', () => {
-      gsm.state.player.credits = gsm.getIntelligenceCost(1, 0.15) - 1;
+      offerIntelDiscount(0.15);
+      gsm.state.player.credits = gsm.getIntelligenceCost(1) - 1;
 
-      expect(gsm.validateIntelligencePurchase(1, 0.15)).toEqual({
+      expect(gsm.validateIntelligencePurchase(1)).toEqual({
         valid: false,
         reason: 'Insufficient credits for intelligence',
       });
       gsm.state.player.credits += 1;
-      expect(gsm.validateIntelligencePurchase(1, 0.15).valid).toBe(true);
+      expect(gsm.validateIntelligencePurchase(1).valid).toBe(true);
     });
 
     it('refuses a system that is not on the star map', () => {
@@ -261,7 +267,8 @@ describe('InfoBrokerManager', () => {
       gsm.state.player.credits = 1000;
       const before = gsm.state.stats.rumorsPurchased || 0;
 
-      const result = gsm.purchaseRumor(0.15);
+      offerIntelDiscount(0.15);
+      const result = gsm.purchaseRumor();
 
       expect(result.success).toBe(true);
       expect(typeof result.rumor).toBe('string');
@@ -275,7 +282,7 @@ describe('InfoBrokerManager', () => {
       gsm.state.player.credits = INTELLIGENCE_CONFIG.PRICES.RUMOR - 1;
       const before = gsm.state.stats.rumorsPurchased || 0;
 
-      const result = gsm.purchaseRumor(0);
+      const result = gsm.purchaseRumor();
 
       expect(result).toEqual({
         success: false,
@@ -288,12 +295,13 @@ describe('InfoBrokerManager', () => {
     });
 
     it('validateRumorPurchase gives the same answer purchaseRumor acts on', () => {
-      const cost = gsm.getRumorCost(0.15);
+      offerIntelDiscount(0.15);
+      const cost = gsm.getRumorCost();
       gsm.state.player.credits = cost;
-      expect(gsm.validateRumorPurchase(0.15).valid).toBe(true);
+      expect(gsm.validateRumorPurchase().valid).toBe(true);
 
       gsm.state.player.credits = cost - 1;
-      expect(gsm.validateRumorPurchase(0.15)).toEqual({
+      expect(gsm.validateRumorPurchase()).toEqual({
         valid: false,
         reason: 'Insufficient credits for rumor',
       });
@@ -370,6 +378,37 @@ describe('InfoBrokerManager', () => {
       expect(alphaCentauri.event.name).toBe('Mining Strike');
       expect(alphaCentauri.event.commodities).toEqual(['ore', 'tritium']);
       expect(alphaCentauri.event.modifiers).toEqual({ ore: 1.5, tritium: 1.3 });
+    });
+
+    // System Info reads the same effect, so the two can't disagree
+    it('a quirk with event visibility shows connected events too', () => {
+      SHIP_CONFIG.QUIRKS.test_long_ears = {
+        name: 'Long Ears',
+        description: 'Test quirk',
+        flavor: '',
+        effects: { eventVisibility: true },
+      };
+      try {
+        gsm.state.ship.quirks = ['test_long_ears'];
+        gsm.state.world.activeEvents = [
+          {
+            id: 'mining_strike_1_10',
+            type: 'mining_strike',
+            systemId: 1,
+            startDay: 10,
+            endDay: 50,
+            modifiers: { ore: 1.5 },
+          },
+        ];
+
+        const available = gsm.listAvailableIntelligence();
+
+        expect(
+          available.find((item) => item.systemId === 1).event
+        ).toBeDefined();
+      } finally {
+        delete SHIP_CONFIG.QUIRKS.test_long_ears;
+      }
     });
   });
 });

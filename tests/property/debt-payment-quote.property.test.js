@@ -3,11 +3,10 @@ import fc from 'fast-check';
 import { COLE_DEBT_CONFIG } from '@game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
-// Property: the "Pay All" quote equals the
-// formula FinancePanel used before the quote moved into DebtManager, and the
-// payment charges exactly what was quoted.
+// Property: the "Pay All" quote is the largest payment whose fee still fits
+// the player's credits, and the payment charges exactly what was quoted.
 // Validates: docs/plans/2026-03-12-miscellaneous-nits-design.md#3-cole-early-repayment-fee
-describe('Property: Pay All quote matches the panel formula it replaced', () => {
+describe('Property: Pay All quote is the largest affordable payment', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', {
       getItem: vi.fn(() => null),
@@ -23,7 +22,7 @@ describe('Property: Pay All quote matches the panel formula it replaced', () => 
     vi.restoreAllMocks();
   });
 
-  it('quote, old formula and actual charge agree', () => {
+  it('quote, brute-force search and actual charge agree', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 20000 }),
@@ -38,17 +37,23 @@ describe('Property: Pay All quote matches the panel formula it replaced', () => 
             : null;
 
           const rate = early ? COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE : 0;
-          const oldAmount =
-            rate > 0
-              ? Math.min(Math.floor(credits / (1 + rate)), debt)
-              : Math.min(credits, debt);
-          const oldFee = rate > 0 ? Math.ceil(oldAmount * rate) : 0;
+          // Whole-number percent, so a float boundary can't skew the oracle
+          const percent = Math.round(rate * 100);
+          const feeOf = (a) => Math.ceil((a * percent) / 100);
+          let expectedAmount = Math.min(credits, debt);
+          while (
+            expectedAmount > 0 &&
+            expectedAmount + feeOf(expectedAmount) > credits
+          ) {
+            expectedAmount--;
+          }
+          const expectedFee = feeOf(expectedAmount);
 
           const quote = game.quoteDebtPayment(Math.min(credits, debt));
           const quotedAmount = quote.success ? quote.amount : 0;
           const quotedFee = quote.success ? quote.fee : 0;
-          expect(quotedAmount).toBe(oldAmount);
-          if (oldAmount > 0) expect(quotedFee).toBe(oldFee);
+          expect(quotedAmount).toBe(expectedAmount);
+          if (expectedAmount > 0) expect(quotedFee).toBe(expectedFee);
 
           if (quote.success) {
             const paid = game.makeDebtPayment(Math.min(credits, debt));

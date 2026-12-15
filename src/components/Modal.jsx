@@ -12,7 +12,7 @@ let openModalCount = 0;
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-import { useFocusTrap } from '@hooks/useFocusTrap';
+import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 
 import modalStyles from '@components/styles/modal.module.css';
 
@@ -26,7 +26,7 @@ import styles from './Modal.module.css';
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Callback} props.onClose - Close handler
+ * @param {() => void} props.onClose - Close handler
  * @param {React.ReactNode} props.children - Modal content
  * @param {string} [props.title] - Modal title
  * @param {boolean} [props.showCloseButton] - Whether to show close button
@@ -50,7 +50,8 @@ export function Modal({
 
     /** @param {KeyboardEvent} event */
     const handleEscape = (event) => {
-      if (event.key === 'Escape') {
+      // A modal stacked over this one takes the key
+      if (event.key === 'Escape' && isTopFocusTrap(dialogRef)) {
         onClose();
       }
     };
@@ -127,8 +128,8 @@ export function Modal({
  *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Whether modal is visible
- * @param {Callback} props.onConfirm - Confirm handler
- * @param {Callback} props.onCancel - Cancel handler
+ * @param {() => void} props.onConfirm - Confirm handler
+ * @param {() => void} props.onCancel - Cancel handler
  * @param {string} props.title - Modal title
  * @param {string} props.message - Confirmation message
  * @param {string} props.confirmText - Confirm button text

@@ -138,14 +138,16 @@ export const NARRATIVE_EVENTS = [
       const currentSystem = state.player.currentSystem;
       const reachable = getReachableSystems(currentSystem, RUMOR_MAX_HOPS);
       const reachableIds = new Set(reachable.map((r) => r.systemId));
-      reachableIds.add(currentSystem);
+      // A tip about the station the player is already docked at tells them
+      // nothing they can't see on the market screen
+      reachableIds.delete(currentSystem);
 
       const nearbyEvents = activeEvents.filter((e) =>
         reachableIds.has(e.systemId)
       );
 
-      if (nearbyEvents.length > 0) {
-        const event = nearbyEvents[0];
+      const event = nearbyEvents[0];
+      if (event) {
         const system = starData.find((s) => s.id === event.systemId);
         const commodity = Object.keys(event.modifiers || {})[0];
 
@@ -591,7 +593,12 @@ export const NARRATIVE_EVENTS = [
       const day = Math.floor(state.player.daysElapsed);
       return buildNewsBroadcast(
         new SeededRandom(
-          buildEncounterSeed(day, state.player.currentSystem, 'news')
+          buildEncounterSeed(
+            day,
+            state.player.currentSystem,
+            'news',
+            state.meta.seed
+          )
         )
       );
     },

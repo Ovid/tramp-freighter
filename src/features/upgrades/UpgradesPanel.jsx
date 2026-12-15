@@ -8,7 +8,7 @@ import {
 } from '@game/utils/ship-effects.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -16,7 +16,6 @@ import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 import modalStyles from '@components/styles/modal.module.css';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import validationStyles from '@components/styles/validation.module.css';
 
@@ -41,13 +40,13 @@ const SHOP_UPGRADES = SHIP_CONFIG.UPGRADES;
  * React Migration Spec: Requirements 8.4
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Upgrades panel component
  */
 export function UpgradesPanel({ onClose }) {
   const starData = useStarData();
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const { purchaseUpgrade, validateUpgradePurchase } = useGameAction();
 
   const [pendingUpgradeId, setPendingUpgradeId] = useState(
@@ -59,14 +58,14 @@ export function UpgradesPanel({ onClose }) {
   );
 
   // Subscribe to upgrades changes to get current upgrade state
-  const installedUpgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const installedUpgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
 
   // Calculate available and installed upgrades from events
   const availableUpgradeIds = getAvailableUpgrades({
-    ship: { upgrades: installedUpgrades || [] },
+    ship: { upgrades: installedUpgrades },
   });
   const installedUpgradeIds = getInstalledUpgrades({
-    ship: { upgrades: installedUpgrades || [] },
+    ship: { upgrades: installedUpgrades },
   });
 
   /** @param {string} upgradeId */
@@ -263,9 +262,10 @@ export function UpgradesPanel({ onClose }) {
   };
 
   // Sort available upgrades by cost (cheapest first)
-  const sortedAvailableUpgrades = [...availableUpgradeIds].sort(
-    (a, b) => SHOP_UPGRADES[a].cost - SHOP_UPGRADES[b].cost
-  );
+  const sortedAvailableUpgrades = Object.entries(SHOP_UPGRADES)
+    .filter(([id]) => availableUpgradeIds.includes(id))
+    .sort(([, a], [, b]) => a.cost - b.cost)
+    .map(([id]) => id);
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 
@@ -278,11 +278,12 @@ export function UpgradesPanel({ onClose }) {
   const currentSystemName = currentSystem.name;
 
   return (
-    <div
-      id="upgrades-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
-    >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="upgrades-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close upgrades panel"
+      >
         ×
       </button>
       <h2>

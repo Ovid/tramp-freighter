@@ -10,26 +10,31 @@ let mockCargoCapacity = 100;
 let mockMissions = { active: [] };
 let mockHiddenCargo = [];
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    switch (eventName) {
-      case 'cargoChanged':
-        return mockCargo;
-      case 'shipNameChanged':
-        return mockShipName;
-      case 'timeChanged':
-        return mockCurrentDay;
-      case 'cargoCapacityChanged':
-        return mockCargoCapacity;
-      case 'missionsChanged':
-        return mockMissions;
-      case 'hiddenCargoChanged':
-        return mockHiddenCargo;
-      default:
-        return null;
-    }
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn((eventName) => {
+      switch (eventName) {
+        case 'cargoChanged':
+          return mockCargo;
+        case 'shipNameChanged':
+          return mockShipName;
+        case 'timeChanged':
+          return mockCurrentDay;
+        case 'cargoCapacityChanged':
+          return mockCargoCapacity;
+        case 'missionsChanged':
+          return mockMissions;
+        case 'hiddenCargoChanged':
+          return mockHiddenCargo;
+        case 'locationChanged':
+          return 0;
+        default:
+          return null;
+      }
+    }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/hooks/useStarData.js', () => ({
   useStarData: vi.fn(() => [
@@ -37,6 +42,10 @@ vi.mock('../../src/hooks/useStarData.js', () => ({
     { id: 1, name: 'Alpha Centauri' },
     { id: 2, name: 'Barnards Star' },
   ]),
+}));
+
+vi.mock('../../src/hooks/useDangerZone.js', () => ({
+  useDangerZone: vi.fn(() => 'safe'),
 }));
 
 const mockJettison = vi.fn(() => ({ success: true, reason: null }));
@@ -185,6 +194,41 @@ describe('CargoManifestPanel', () => {
     expect(screen.queryByText('Purchase price:')).toBeNull();
     expect(screen.queryByText('Purchased:')).toBeNull();
     expect(screen.queryByText('Current value:')).toBeNull();
+  });
+
+  // Otherwise the first sign a job's cargo is illegal is a customs fine
+  it('flags illegal job cargo', () => {
+    mockCargo = [
+      { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'm1' },
+      { good: 'registered_freight', qty: 5, buyPrice: 0, missionId: 'm2' },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getAllByText(/Illegal/)).toHaveLength(1);
+  });
+
+  it('flags goods restricted in the current system', () => {
+    // Sol is a core system, where parts are restricted
+    mockCargo = [
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'parts', qty: 5, buyPrice: 10 },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getAllByText(/Restricted here/)).toHaveLength(1);
+  });
+
+  // Customs check only the main hold for these; a hidden stack is at risk only
+  // if the compartment is found, whatever it holds
+  it('does not flag restricted or illegal goods in the hidden compartment', () => {
+    mockHiddenCargo = [
+      { good: 'parts', qty: 5, buyPrice: 10 },
+      { good: 'unmarked_crates', qty: 5, buyPrice: 0, missionId: 'm1' },
+    ];
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.queryByText(/Restricted here/)).toBeNull();
+    expect(screen.queryByText(/Illegal/)).toBeNull();
   });
 
   it('shows the reason when a jettison is refused', () => {
@@ -472,7 +516,9 @@ describe('CargoManifestPanel', () => {
   it('close button calls onClose', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    const closeButton = screen.getByRole('button', { name: 'Close' });
+    const closeButton = screen.getByRole('button', {
+      name: 'Close cargo manifest',
+    });
     fireEvent.click(closeButton);
 
     expect(defaultOnClose).toHaveBeenCalledTimes(1);

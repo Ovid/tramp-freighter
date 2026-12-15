@@ -14,11 +14,23 @@ import {
   buildEncounterSeed,
   pickRandomFrom,
   SeededRandom,
+  withGameSeed,
 } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
 import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what getNPCRep, getNPCsHere and getBestServiceDiscount
+ * read: NPC records and location. The narrative flags that reveal hidden
+ * NPCs have no event; they are set on arrival or in dialogue, never while a
+ * station panel is open.
+ */
+export const NPC_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.LOCATION_CHANGED,
+]);
 
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
 /** @typedef {import('@game/state/game-state').NPCState} NPCState */
@@ -39,6 +51,13 @@ const TIERS_LOW_TO_HIGH = Object.values(REPUTATION_TIERS).sort(
 function totalUnits(stacks) {
   return stacks.reduce((total, stack) => total + stack.qty, 0);
 }
+
+/**
+ * @param {number} rep
+ * @returns {number}
+ */
+const clampRep = (rep) =>
+  Math.max(REPUTATION_BOUNDS.MIN, Math.min(REPUTATION_BOUNDS.MAX, rep));
 
 /**
  * NPCManager - Manages NPC reputation, benefits, loans, and storage
@@ -254,21 +273,40 @@ export class NPCManager extends BaseManager {
    * @param {string} reason - Reason for reputation change (for logging)
    */
   modifyRep(npcId, amount, reason) {
+    this.modifyRepRaw(npcId, this.scaledRepAmount(npcId, amount), reason);
+  }
+
+  /**
+   * What modifyRep would change the NPC's reputation by now: the scaled
+   * amount, rounded and stopped at the bounds as modifyRepRaw does.
+   *
+   * @param {string} npcId - NPC identifier
+   * @param {number} amount - Base reputation change amount
+   * @returns {number}
+   */
+  previewRepChange(npcId, amount) {
+    const rep = this.getNPCRep(npcId);
+    return (
+      clampRep(Math.round(rep + this.scaledRepAmount(npcId, amount))) - rep
+    );
+  }
+
+  /**
+   * A rise is scaled by the NPC's trust and the ship's npcRepGain quirks; a
+   * drop is not.
+   *
+   * @param {string} npcId - NPC identifier
+   * @param {number} amount - Base reputation change amount
+   * @returns {number}
+   */
+  scaledRepAmount(npcId, amount) {
     const npcData = this.validateAndGetNPCData(npcId);
-
-    let modifiedAmount = amount;
-    if (amount > 0) {
-      modifiedAmount *= npcData.personality.trust;
-    }
-
-    if (amount > 0) {
-      modifiedAmount *= getShipEffect(
-        'npcRepGain',
-        this.capabilities.getShipQuirks()
-      );
-    }
-
-    this.modifyRepRaw(npcId, modifiedAmount, reason);
+    if (amount <= 0) return amount;
+    return (
+      amount *
+      npcData.personality.trust *
+      getShipEffect('npcRepGain', this.capabilities.getShipQuirks())
+    );
   }
 
   /**
@@ -288,10 +326,7 @@ export class NPCManager extends BaseManager {
     const npcState = this.ensureNPCState(npcId);
 
     const oldRep = npcState.rep;
-    const newRep = Math.max(
-      REPUTATION_BOUNDS.MIN,
-      Math.min(REPUTATION_BOUNDS.MAX, Math.round(oldRep + amount))
-    );
+    const newRep = clampRep(Math.round(oldRep + amount));
 
     if (
       oldRep + amount < REPUTATION_BOUNDS.MIN ||
@@ -403,13 +438,16 @@ export class NPCManager extends BaseManager {
     const npcData = this.validateAndGetNPCData(npcId);
     const npcState = this.ensureNPCState(npcId);
 
-    // Select random tip from NPC's tips array using deterministic RNG
-    // Use game day + npcId as seed for consistent but varied tip selection
+    // Seeded by game, NPC and day, so the same day's tip doesn't change on
+    // reload but differs between games
     const daysElapsed = this.capabilities.getDaysElapsed();
-    const tipSeed = `tip-${npcId}-${daysElapsed}`;
-    const rng = new SeededRandom(tipSeed);
-    const randomIndex = rng.nextInt(0, npcData.tips.length - 1);
-    const selectedTip = npcData.tips[randomIndex];
+    const rng = new SeededRandom(
+      withGameSeed(
+        this.capabilities.getGameSeed(),
+        `tip-${npcId}-${daysElapsed}`
+      )
+    );
+    const selectedTip = rng.pickRandom(npcData.tips);
 
     // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;
@@ -466,6 +504,11 @@ export class NPCManager extends BaseManager {
     );
   }
 
+  /** @returns {readonly import('@game/state/game-state').NPCDefinition[]} */
+  getAllNPCs() {
+    return ALL_NPCS;
+  }
+
   /**
    * The colony's NPCs as they stand once the credits have rolled, for the
    * post-credits station, which shows them wherever the save left the player.
@@ -473,7 +516,10 @@ export class NPCManager extends BaseManager {
    * @returns {import('@game/state/game-state').NPCDefinition[]}
    */
   getPostCreditsNPCs() {
+    // The real flags keep reveals other than post_credits, which this view
+    // assumes whatever the save says
     return getNPCsAtSystem(ENDGAME_CONFIG.DELTA_PAVONIS_ID, {
+      ...this.capabilities.getNarrativeFlags(),
       post_credits: true,
     });
   }
@@ -527,7 +573,12 @@ export class NPCManager extends BaseManager {
 
     const day = this.capabilities.getDaysElapsed();
     const rng = new SeededRandom(
-      buildEncounterSeed(day, systemId, 'okonkwo_gift')
+      buildEncounterSeed(
+        day,
+        systemId,
+        'okonkwo_gift',
+        this.capabilities.getGameSeed()
+      )
     );
     const roll = rng.next();
     let size = 1;
@@ -781,9 +832,7 @@ export class NPCManager extends BaseManager {
     const npcs = this.capabilities.getOwnState();
 
     // Iterate through all NPCs with state
-    for (const npcId in npcs) {
-      const npcState = npcs[npcId];
-
+    for (const [npcId, npcState] of Object.entries(npcs)) {
       if (!getLoanStatus(npcState, currentDay)?.defaulted) continue;
       // Saves keep state for NPCs since removed from the game; modifyRepRaw
       // would throw for them and abort the day advance. The loan still ends,
@@ -799,15 +848,15 @@ export class NPCManager extends BaseManager {
       const tierIndex = TIERS_LOW_TO_HIGH.indexOf(this.getRepTier(oldRep));
       // A default drops the NPC to the top of the next tier down; Hostile
       // has no tier below, so it takes a flat penalty instead
-      const newRep =
-        tierIndex > 0
-          ? TIERS_LOW_TO_HIGH[tierIndex - 1].max
-          : Math.max(
-              oldRep -
-                NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
-                  NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
-              REPUTATION_BOUNDS.MIN
-            );
+      const lowerTier = tierIndex > 0 ? TIERS_LOW_TO_HIGH[tierIndex - 1] : null;
+      const newRep = lowerTier
+        ? lowerTier.max
+        : Math.max(
+            oldRep -
+              NPC_BENEFITS_CONFIG.LOAN_DEFAULT_TIER_PENALTY *
+                NPC_BENEFITS_CONFIG.LOAN_DEFAULT_HOSTILE_MULTIPLIER,
+            REPUTATION_BOUNDS.MIN
+          );
 
       npcState.loanAmount = null;
       npcState.loanDay = null;
@@ -877,7 +926,9 @@ export class NPCManager extends BaseManager {
     });
     const newTarget = target.map((stack) => ({ ...stack }));
     for (const { stackIndex, qty } of selections) {
-      this.capabilities.addToCargoArray(newTarget, source[stackIndex], qty);
+      const stack = source[stackIndex];
+      if (!stack) throw new Error(`No cargo stack at index ${stackIndex}`);
+      this.capabilities.addToCargoArray(newTarget, stack, qty);
     }
     return { newSource, newTarget };
   }

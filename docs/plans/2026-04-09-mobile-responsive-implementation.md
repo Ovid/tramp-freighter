@@ -34,8 +34,8 @@ describe('Mobile z-index scale', () => {
 
   const layers = [
     { name: '--z-camera-toolbar', expected: 10 },
-    { name: '--z-hud-collapsed', expected: 20 },
-    { name: '--z-panel-fullscreen', expected: 30 },
+    { name: '--z-panel-fullscreen', expected: 20 },
+    { name: '--z-hud-collapsed', expected: 30 },
     { name: '--z-hud-expanded', expected: 40 },
   ];
 
@@ -78,8 +78,8 @@ In `css/variables.css`, after line 87 (`--z-background: 1;`), add:
 ```css
   /* Mobile z-index scale (used for mobile layout stacking order) */
   --z-camera-toolbar: 10;
-  --z-hud-collapsed: 20;
-  --z-panel-fullscreen: 30;
+  --z-panel-fullscreen: 20;
+  --z-hud-collapsed: 30;
   --z-hud-expanded: 40;
 ```
 
@@ -1042,7 +1042,7 @@ Run: `npm test` — All tests pass (desktop unchanged — `.centered-panel` prov
 #### REFACTOR
 
 Look for:
-- Does `#narrative-event-panel` still have `z-index: var(--z-modal)` (1100)? That's higher than `--z-panel-fullscreen` (30). On mobile, the `.centered-panel` override makes it full-screen but the z-index stays at 1100. This is correct — narrative events should appear above other panels, same as on desktop.
+- Does `#narrative-event-panel` still have `z-index: var(--z-modal)` (1100)? That's higher than `--z-panel-fullscreen` (20). On mobile, the `.centered-panel` override makes it full-screen but the z-index stays at 1100. This is correct — narrative events should appear above other panels, same as on desktop.
 - The `display: none` / `.visible` toggle in narrative-event.css still works independently from `.centered-panel`. Verify: `.centered-panel` doesn't set `display`. Correct — it only sets positioning.
 
 Commit: `git commit -m "refactor: NarrativeEventPanel adopts .centered-panel, removes duplicate positioning"`

@@ -59,6 +59,7 @@
  * @typedef {Object} CombatCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
@@ -76,6 +77,7 @@
  * @typedef {Object} NegotiationCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getKarma
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -93,6 +95,7 @@
  * @typedef {Object} InspectionCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
@@ -112,6 +115,7 @@
  * @typedef {Object} DistressCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getFuel
  * @property {function(): number} getLifeSupport
@@ -126,6 +130,7 @@
  * @typedef {Object} MechanicalFailureCapabilities
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
  *   Returns: { hull: number, engine: number, lifeSupport: number }
@@ -171,6 +176,7 @@
  *   Returns: state.quests
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -244,6 +250,7 @@
  *   Returns: state.npcs (mutable reference)
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => string[]} getShipQuirks
@@ -269,7 +276,7 @@
  *   Returns: state.player.karma (read only — use setKarma to write)
  * @property {function(number): void} setKarma
  *   Sets state.player.karma to exact value
- * @property {() => {factions: Record<string, number>, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
+ * @property {() => {factions: import('@game/state/game-state').Factions, dangerFlags: import('@game/state/game-state').DangerFlags}} getOwnState
  *   Returns: { factions: state.player.factions, dangerFlags: state.world.dangerFlags }
  * @property {() => import('@game/state/game-state').OpenEncounter|null} getOpenEncounter
  *   Returns: state.world.openEncounter
@@ -308,6 +315,8 @@
  * @property {function(): number} getCredits
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getFuelCapacity
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  *
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateFuel
@@ -336,6 +345,8 @@
  *   Returns reputation tier object for given rep value
  * @property {(npcId: string) => string|null} notHereReason
  *   Why the NPC can't help because they are elsewhere, or null when present
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  *
  * @property {function(number): void} updateCredits
  * @property {function(number, number, number): void} updateShipCondition
@@ -357,7 +368,10 @@
  * @property {() => import('@game/state/game-state').EconomicEvent[]} getActiveEvents
  *   Returns: state.world.activeEvents
  * @property {function(): number} getCurrentSystem
+ * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
+ * @property {function(string): {discount: number, npcName: string|null}} getBestServiceDiscount
+ *   Best discount from an NPC at the current system
  *
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
@@ -414,6 +428,7 @@
  *   Returns: state.missions
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
@@ -421,6 +436,10 @@
  * @property {function(): number} getCargoRemaining
  * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
  * @property {function(string): number} getFactionRep
+ * @property {() => Record<string, number>} getFactions
+ * @property {function(): number} getKarma
+ * @property {(npcId: string, amount: number) => number} previewRepChange
+ *   The change modifyRep would make now, trust and bounds included
  *
  * @property {function(number): void} updateCredits
  * @property {(totalRevenue: number) => {withheld: number}} applyTradeWithholding
@@ -432,6 +451,7 @@
  *   Direct Cole reputation delta (bypasses trust modifier)
  * @property {function(boolean): void} applyColeFavorFailure
  *   Cole's penalties for a failed favor; heat only when it was mandatory
+ * @property {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
  * @property {function(string, number): void} removeCargoForMission
  * @property {(cargo: import('@game/state/game-state').CargoStack[]) => void} updateCargo
  *   Replaces the regular hold; pass a new array (see STATE OWNERSHIP MODEL)
@@ -456,6 +476,7 @@
  *   Returns: state.world.priceKnowledge (read-only for event processing)
  * @property {() => import('@game/state/game-state').WorldState['marketConditions']} getMarketConditions
  *   Returns: state.world.marketConditions (read-only for event processing)
+ * @property {function(): string} getGameSeed
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
  * @property {import('@game/state/game-state').StarSystem[]} starData
@@ -498,6 +519,7 @@
  *   Returns: { debt: state.player.debt, finance: state.player.finance }
  *
  * @property {function(): number} getDaysElapsed
+ * @property {function(): string} getGameSeed
  * @property {function(): number} getCredits
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {function(): number} getCurrentSystem
@@ -513,6 +535,7 @@
  * @property {function(number): void} updateCredits
  * @property {function(string, number, string): void} modifyRepRaw
  *   For Cole reputation changes
+ * @property {function(string): number} getNPCRep
  * @property {(key: keyof import('@game/state/game-state').Stats, delta: number) => void} updateStats
  * @property {function(): void} markDirty
  * @property {import('@game/state/managers/event-system.js').EmitFn} emit
@@ -616,10 +639,14 @@
  *   Delegates to DangerManager
  * @property {(systemId: number, gameState: import('@game/state/game-state').EncounterOddsState) => number} calculateInspectionChance
  *   Delegates to DangerManager
+ * @property {(systemId: number) => import('@game/state/game-state').DangerZone} getDangerZone
+ *   Delegates to DangerManager
  * @property {() => import('@game/state/managers/mechanical-failure.js').MechanicalFailure|null} checkMechanicalFailure
  *   Delegates to MechanicalFailureManager (seeded roll)
  * @property {() => ReturnType<import('@game/state/managers/distress.js').DistressManager['checkDistressCall']>} checkDistressCall
  *   Delegates to DistressManager (seeded roll)
+ * @property {() => import('@game/state/game-state').DistressCall} buildDistressCall
+ *   Delegates to DistressManager (no roll)
  * @property {function(): boolean} canOfferColeFavor
  *   Whether a pending Cole favor would be accepted now
  * @property {(data: import('@game/state/game-state').EncounterData) => void} startEncounter
@@ -639,6 +666,7 @@
  * @property {() => import('@game/state/game-state').GameState} getState
  *   Returns: readOnlyView of the whole state (read-only-view.js)
  * @property {function(number): void} updateFuel
+ * @property {function(): number} getFuelCapacity
  * @property {function(number, number, number): void} updateShipCondition
  * @property {function(number): void} updateCredits
  * @property {function(number): void} updateDebt
@@ -646,7 +674,7 @@
  * @property {function(): number} getCargoRemaining
  * @property {function(): void} clearHiddenCargo
  * @property {function(): void} removeRestrictedCargo
- * @property {function(): string[]} failMissionsDueToCargoLoss
+ * @property {function(): import('@game/state/game-state').FailedJob[]} failMissionsDueToCargoLoss
  * @property {function(number): void} updateTime
  * @property {function(string, string): void} failMissionById
  * @property {function('accept'|'decline'): (string|null)} resolveColeFavor

@@ -70,7 +70,6 @@ export default function App({ devMode = false }) {
   const { isMobile } = useMobileLayout();
   const notificationCtx = useNotificationContext();
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const narrativeEvent = useGameEvent(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
 
@@ -108,15 +107,8 @@ export default function App({ devMode = false }) {
   const [viewingSystemId, setViewingSystemId] = useState(
     /** @type {number|null} */ (null)
   );
-  const [activeNarrativeEvent, setActiveNarrativeEvent] = useState(
-    /** @type {import('@game/state/game-state').NarrativeEventDefinition|null} */ (
-      null
-    )
-  );
-  const [lastHandledNarrative, setLastHandledNarrative] = useState(
-    /** @type {import('@game/state/game-state').NarrativeEventDefinition|null} */ (
-      null
-    )
+  const [narrativeQueue, setNarrativeQueue] = useState(
+    /** @type {import('@game/state/game-state').NarrativeEventDefinition[]} */ ([])
   );
   const [narrativeCount, setNarrativeCount] = useState(0);
 
@@ -272,10 +264,10 @@ export default function App({ devMode = false }) {
       );
   }, [game, showInfo]);
 
-  // Determine if system panel should be shown
-  // Show when a system is selected (regardless of view mode)
-  // System Info should always be accessible, even when panels are open
-  const showSystemPanel = viewingSystemId !== null;
+  // Shown when a system is selected, even over other panels, but not beside
+  // an encounter: a star clicked on the map would offer a jump the game refuses
+  const showSystemPanel =
+    viewingSystemId !== null && viewMode !== VIEW_MODES.ENCOUNTER;
 
   /** @param {boolean} isNewGame */
   const handleStartGame = (isNewGame) => {
@@ -287,17 +279,22 @@ export default function App({ devMode = false }) {
     } else {
       // TitleScreen has already reloaded the save
       game.resumeGame();
-      // A reload during an encounter returns to it (no toast: the screen says it)
-      setViewMode(
-        game.getOpenEncounter() ? VIEW_MODES.ENCOUNTER : VIEW_MODES.ORBIT
-      );
+      // A reload during an encounter returns to it (no toast: the screen says
+      // it). A finished game returns to the colony, as the credits leave it.
+      if (game.getOpenEncounter()) {
+        setViewMode(VIEW_MODES.ENCOUNTER);
+      } else if (game.getNarrativeFlags().post_credits) {
+        setViewMode(VIEW_MODES.STATION);
+      } else {
+        setViewMode(VIEW_MODES.ORBIT);
+      }
     }
   };
 
-  /** @param {string} shipName */
-  const handleShipNamed = (shipName) => {
+  /** @param {string} newName */
+  const handleShipNamed = (newName) => {
     // Update ship name in game state
-    game.updateShipName(shipName);
+    game.updateShipName(newName);
     // Transition to game
     setViewMode(VIEW_MODES.ORBIT);
     setShowInstructions(true);
@@ -406,20 +403,26 @@ export default function App({ devMode = false }) {
   };
 
   // Narrative events are an overlay, not a view mode. One that arrives while
-  // another is open waits until that one closes. Adjusting state during
-  // render (not in an effect) avoids an extra render with the stale overlay.
-  if (
-    narrativeEvent &&
-    !activeNarrativeEvent &&
-    narrativeEvent !== lastHandledNarrative
-  ) {
-    setLastHandledNarrative(narrativeEvent);
-    setActiveNarrativeEvent(narrativeEvent);
-    setNarrativeCount(narrativeCount + 1);
-  }
+  // another is open waits its turn. Subscribed directly: useGameEvent keeps
+  // only the latest, so a third event would overwrite one still waiting.
+  useEffect(() => {
+    /** @param {unknown} data */
+    const enqueue = (data) => {
+      const event =
+        /** @type {import('@game/state/game-state').NarrativeEventDefinition} */ (
+          data
+        );
+      setNarrativeQueue((queue) => [...queue, event]);
+    };
+    game.subscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, enqueue);
+    return () =>
+      game.unsubscribe(EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED, enqueue);
+  }, [game]);
+  const activeNarrativeEvent = narrativeQueue[0] ?? null;
 
   const handleNarrativeClose = () => {
-    setActiveNarrativeEvent(null);
+    setNarrativeQueue((queue) => queue.slice(1));
+    setNarrativeCount((count) => count + 1);
   };
 
   // The run is launched from Tanaka's dialogue; closing it here stops that
@@ -554,18 +557,21 @@ export default function App({ devMode = false }) {
                   )}
 
                   {/* The build-flag check repeats initDevMode's so production
-                      builds drop the dev admin code, not just hide it */}
-                  {import.meta.env.DEV && devMode && (
-                    <button
-                      id="dev-admin-btn"
-                      className={styles.devAdminBtn}
-                      onClick={handleOpenDevAdmin}
-                      style={{ display: 'flex' }}
-                      aria-label="Developer admin panel"
-                    >
-                      ⚙
-                    </button>
-                  )}
+                      builds drop the dev admin code, not just hide it. The
+                      gear would cover the credits' Skip button. */}
+                  {import.meta.env.DEV &&
+                    devMode &&
+                    viewMode !== VIEW_MODES.EPILOGUE && (
+                      <button
+                        id="dev-admin-btn"
+                        className={styles.devAdminBtn}
+                        onClick={handleOpenDevAdmin}
+                        style={{ display: 'flex' }}
+                        aria-label="Developer admin panel"
+                      >
+                        ⚙
+                      </button>
+                    )}
 
                   {/* Dev admin panel (only rendered in dev mode when open) */}
                   {import.meta.env.DEV && devMode && showDevAdmin && (

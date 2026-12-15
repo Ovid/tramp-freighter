@@ -23,10 +23,10 @@ import { UpgradesPanel } from '@features/upgrades/UpgradesPanel';
  * @param {Object} props
  * @param {string} props.activePanel - Name of the currently active panel
  * @param {string|null} [props.npcId] - NPC ID for dialogue panel (optional)
- * @param {Callback} props.onClose - Callback to close just this panel
+ * @param {() => void} props.onClose - Callback to close just this panel
  */
 export function PanelContainer({ activePanel, npcId, onClose }) {
-  const containerRef = useRef(null);
+  const containerRef = useRef(/** @type {HTMLDivElement|null} */ (null));
 
   useEffect(() => {
     /** @param {KeyboardEvent} e */
@@ -35,7 +35,15 @@ export function PanelContainer({ activePanel, npcId, onClose }) {
       // A modal over the panel (cargo storage picker, upgrade confirmation,
       // narrative event) owns Escape
       if (document.querySelector('[data-modal-overlay]')) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
+      // The dialogue panel is itself an aria-modal dialog inside this
+      // container; only a modal outside it owns Escape
+      const modals = document.querySelectorAll('[aria-modal="true"]');
+      if (
+        Array.from(modals).some(
+          (modal) => !containerRef.current?.contains(modal)
+        )
+      )
+        return;
       // Focus in another panel (dev admin, camera controls) means Escape is
       // for it. The station menu is exempt: focus stays on the menu button
       // that opened this panel.

@@ -27,7 +27,6 @@ export const EVENT_NAMES = Object.freeze({
 
   // Navigation & location
   LOCATION_CHANGED: 'locationChanged',
-  CURRENT_SYSTEM_CHANGED: 'currentSystemChanged',
   DOCKED: 'docked',
   UNDOCKED: 'undocked',
   JUMP_COMPLETED: 'jumpCompleted',

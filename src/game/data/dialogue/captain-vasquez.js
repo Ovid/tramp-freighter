@@ -12,7 +12,7 @@ import {
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 
 import { SAFE_SYSTEM_NAMES } from './danger-facts.js';
 import {
@@ -62,6 +62,12 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       let baseText;
+      // Carrying Yuki's letter means they have already met, as does an
+      // earlier conversation that changed Vasquez's opinion
+      const deliveredLetter = Boolean(
+        context?.getQuestState?.('tanaka')?.data?.messageDelivered
+      );
+      const metBefore = deliveredLetter || Boolean(context?.metBefore);
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
         baseText =
           "Well hello there, family! Come, sit with me. I was just thinking about the old days when traders looked out for each other. How's your ship treating you?";
@@ -74,6 +80,11 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
         baseText =
           "Oh, it's you again! Good to see you're still out there making runs. How's the trading life treating you?";
+      } else if (deliveredLetter) {
+        baseText =
+          "Welcome back, captain. Yuki's letter is safe with me. What can I do for you?";
+      } else if (metBefore) {
+        baseText = 'Welcome back, captain. What can I do for you?';
       } else {
         // Neutral (starts at rep 5, so likely Neutral)
         baseText =
@@ -92,7 +103,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
       }
 
       // Add karma-based first impression for new encounters
-      if (context && rep < REPUTATION_BOUNDS.WARM_MIN) {
+      if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'lawful');
         baseText += karmaModifier;
       }
@@ -114,9 +125,9 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*Captain, your loan of ${formatCredits(amount)} is due today. I trust you haven't forgotten?*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Just a friendly reminder - your loan of ${formatCredits(amount)} is due in ${daysRemaining} days.*`;
+            baseText += `\n\n*Just a friendly reminder - your loan of ${formatCredits(amount)} is due in ${pluralizeDays(daysRemaining)}.*`;
           } else {
-            baseText += `\n\n*By the way, you still owe me ${formatCredits(amount)} - ${daysRemaining} days left to repay.*`;
+            baseText += `\n\n*By the way, you still owe me ${formatCredits(amount)} - ${pluralizeDays(daysRemaining)} left to repay.*`;
           }
         }
       }

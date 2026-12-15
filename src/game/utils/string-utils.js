@@ -55,6 +55,41 @@ export function pluralizeUnit(count) {
 }
 
 /**
+ * Format a number of days as "1 day" or "3 days"
+ *
+ * @param {number} count
+ * @returns {string}
+ */
+export function pluralizeDays(count) {
+  return `${count} ${count === 1 ? 'day' : 'days'}`;
+}
+
+/**
+ * A failed job's title with what failing it costs, as the encounter previews
+ * and outcomes show it: "Crates to Sol (-2 Traders reputation)", or for one
+ * of Cole's favors "Package (-5 Cole reputation, +15 heat)". Changes of zero
+ * are left out.
+ *
+ * @param {string} title
+ * @param {Record<string, number>} factionChanges - Faction to applied change
+ * @param {import('@game/state/game-state').ColeFavorFailureCost} [cole]
+ * @returns {string}
+ */
+export function formatFailedJob(title, factionChanges, cole) {
+  const costs = [
+    ...Object.entries(factionChanges).map(([faction, change]) => ({
+      change,
+      what: `${capitalizeFirst(faction)} reputation`,
+    })),
+    { change: cole?.rep ?? 0, what: 'Cole reputation' },
+    { change: cole?.heat ?? 0, what: 'heat' },
+  ]
+    .filter(({ change }) => change !== 0)
+    .map(({ change, what }) => `${change > 0 ? '+' : ''}${change} ${what}`);
+  return costs.length > 0 ? `${title} (${costs.join(', ')})` : title;
+}
+
+/**
  * Convert an underscored cargo ID to a title-cased display name
  *
  * @param {string} id - Cargo type ID (e.g., 'registered_freight')

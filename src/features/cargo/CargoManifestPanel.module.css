@@ -91,6 +91,13 @@
   margin-bottom: 10px;
 }
 
+.restricted-flag {
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
 .passenger-thumb {
   composes: portrait-thumb from '../../components/styles/portrait.module.css';
   vertical-align: middle;

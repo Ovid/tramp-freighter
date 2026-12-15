@@ -21,7 +21,7 @@ describe('Credits data', () => {
   });
 
   it('buildCastList returns one entry per NPC from ALL_NPCS', () => {
-    const cast = buildCastList();
+    const cast = buildCastList(ALL_NPCS);
     expect(cast).toHaveLength(ALL_NPCS.length);
     for (const entry of cast) {
       expect(entry).toHaveProperty('name');

@@ -233,6 +233,7 @@ describe('Narrative Event Data', () => {
     const news = NARRATIVE_EVENTS.find((e) => e.id === 'time_news_broadcast');
     const stateOn = (day, system = 0) => ({
       player: { daysElapsed: day, currentSystem: system },
+      meta: { seed: '' },
     });
 
     it('generates a broadcast where Keep listening plays the next snippet', () => {

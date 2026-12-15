@@ -506,7 +506,16 @@ export class DangerManager extends BaseManager {
       if ('refused' in outcome) return outcome;
       if (outcome.success) return this._finish(data, outcome);
       const applied = caps.applyEncounterOutcome(outcome);
-      this.setEncounterPhase('combat');
+      // Saved with the encounter, so a reload mid-combat still shows why
+      // combat started and counts the flee's damage in the final outcome
+      this._writeOpenEncounter({
+        ...this._requireOpenEncounter(),
+        phase: 'combat',
+        fleeFailed: {
+          hullDamage: outcome.costs?.hull ?? 0,
+          description: outcome.description,
+        },
+      });
       return { kind: 'continued', outcome, applied, encounter: data };
     }
 

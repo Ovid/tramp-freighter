@@ -117,29 +117,30 @@ Key transitions (all live in `src/App.jsx`):
 The single most important pattern in this codebase. It connects the imperative `GameCoordinator` singleton to React's declarative model. Three pieces:
 
 - **`GameContext`** (`src/context/GameContext.jsx`) — exposes `GameCoordinator` via React Context.
-- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (encounters, narrative), the raw payload the manager emitted.
+- **`useGameEvent(eventName)`** (`src/hooks/useGameEvent.js`) — subscribes to a `GameCoordinator` event, triggers a re-render on fire, auto-unsubscribes on unmount. Returns the event's payload — for state-tracked events, the value extracted via `EVENT_STATE_MAP` in `src/game/state/event-state-map.js`; for direct-data events (such as `SAVES_SUSPENDED`), the raw payload the manager emitted. It keeps only the latest payload, so `App.jsx` subscribes to `NARRATIVE_EVENT_TRIGGERED` directly and queues each event; through `useGameEvent`, an event arriving while another waited would overwrite it. A mapped event reads null before a game is loaded, so only code that renders on the title screen or ship naming (`App.jsx`, `useEncounterOrchestration`) calls it for one.
+- **`useInGameEvent(eventName)`** (same file) — `useGameEvent` for a mapped event in a component that renders only once a game exists. It throws if no game is loaded and returns the slice without null. Every panel, HUD and encounter component uses it.
 - **`useGameAction()`** (`src/hooks/useGameAction.js`) — returns action methods composed from 7 domain-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, `useQuestActions`, `useNPCActions`, `useDebtActions`) plus a few `GameCoordinator` lifecycle pass-throughs (`dock`, `undock`, `updateCredits`). Use whichever fits: `useGameAction()` for convenience, or the feature-specific hooks when you want a narrower surface and clearer dependencies.
 
-**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
+**Critical rule:** UI code must never call `GameCoordinator.getState()`, and must never copy game state into React `useState`. `getState()` returns a snapshot, not a subscription — values read during render won't update when the underlying state changes, so the UI silently goes stale. Copying game state into `useState` creates a second source of truth that drifts from the coordinator as soon as the coordinator mutates without going through your setter. Lint bans zero-argument `getState()` calls in `src/features/`, `src/components/`, `src/hooks/`, `src/context/`, `src/App.jsx` and `src/main.jsx`, including inside `useEffect` and action handlers; use a specific getter. Lint also bans `useState(game.x())`, `useState(() => game.x())` and `useState(useGameEvent(...))` (or `useInGameEvent`) in the same files. `getState()` and every facade getter that returns a state object (`getPlayer()`, `getShip()`, `getNPCState()`, `getActiveMissions()` and the like) return read-only views: a write through them throws, so change state through an action hook. Tests that set up fixtures write `game.state` directly, or write through `game.npcManager.ensureNPCState(id)` or `game.questManager.ensureQuestState(id)`. Use the `ensure` methods because the manager getters store nothing for an NPC the player hasn't met or a quest without a record. For those, they return a read-only default that throws on write.
 
 #### The three-tier read/write pattern
 
 | Tier | Use for | How |
 |---|---|---|
-| **Reactive read** | Values that must trigger a re-render when they change (credits, cargo, fuel, current system) | `useGameEvent(EVENT_NAMES.CARGO_CHANGED)` |
+| **Reactive read** | Values that must trigger a re-render when they change (credits, cargo, fuel, current system) | `useInGameEvent(EVENT_NAMES.CARGO_CHANGED)` (`useGameEvent` before a game exists or for a direct-data event) |
 | **One-shot read** | Values needed *once* per render that don't need to re-render on change, or where the relevant event already triggers the re-render | Specific getter methods: `game.getCurrentSystem()`, `game.getCurrentSystemPrices()`, `game.getShip()`, `game.getAchievementProgress()` |
 | **Write / action** | Any state mutation | `useGameAction()` for convenience, or feature-specific hooks (`useTradeActions`, `useShipActions`, `useNavigationActions`, `useMissionActions`, etc.) for a narrower surface. |
 
 **Never** call `game.getState()` in UI code — use a specific getter instead.
 
-A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand; see `docs/backlog.md`.
+A one-shot getter read during render is only as fresh as the events that re-render the component. When the getter's manager exports the list of events its reads depend on (`PREVIEW_JUMP_EVENTS` beside `previewJump`, `TANAKA_MISSION_DISPLAY_EVENTS` beside `getTanakaMissionDisplay`), subscribe with `useGameEvents(LIST)` from `src/hooks/useGameEvent.js`. A new read in the getter then needs its event added in the same file. Some components still list the events by hand, such as `DangerWarningDialog`.
 
 #### Example
 
 ```javascript
 import { useState } from 'react';
 import { useGame } from '@context/GameContext';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useTradeActions } from '@hooks/useTradeActions';
 import { EVENT_NAMES } from '@game/event-names.js';
 
@@ -149,9 +150,9 @@ function TradePanel({ onClose }) {
   const [quantity, setQuantity] = useState(1);
 
   // Reactive reads — these re-render the panel when state changes
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // Actions
   const { buyGood, sellGood } = useTradeActions();
@@ -167,7 +168,7 @@ function TradePanel({ onClose }) {
 
 **Why it works:**
 
-1. `useGameEvent(EVENT_NAMES.CREDITS_CHANGED)` subscribes to the event.
+1. `useInGameEvent(EVENT_NAMES.CREDITS_CHANGED)` subscribes to the event through `useGameEvent`.
 2. When credits change, `EventSystemManager` fires the event.
 3. The hook keeps each event's latest value in a `useSyncExternalStore` store. The event's payload replaces the stored value and triggers a re-render. Before the first event, the value is a top-level copy of state. On subscribe, the hook re-reads state with a shallow comparison, so a change made only below the top level between render and subscribe is not caught until the next event.
 4. Unmount cleans up the subscription automatically.
@@ -212,7 +213,7 @@ Encounter choices differ in one way. An encounter result's `success` already say
 
 The finance panel's payment buttons follow a variant. `makeDebtPayment` does not refuse a payment the player can't cover with its fee; it shrinks the payment to fit. A tier button must pay the amount on its label, so it uses `validateDebtPayment`, which says yes only when the payment would go through in full. The property test pins that meaning.
 
-Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. Repair and info broker panels also work out the NPC discount themselves and pass it in; the game trusts that value.
+Two kinds of panel logic sit beside the checks by design. Some panels hide a button the check would refuse anyway: the trade panel hides Sell for mission cargo and for goods with no market price, and hides the hidden-cargo controls without Smuggler's Panels. A drift there can only hide a button the check would allow. The repair, refuel and info broker panels read the NPC discount only to show it; each manager looks the discount up itself when it prices and charges, as trading and docking do.
 
 Because a check reads the game directly, a panel must still subscribe to every event its checks depend on (credits, cargo, missions, ship condition), even when it doesn't display that value.
 
@@ -262,7 +263,7 @@ A pending write is flushed when the page is hidden (`pagehide`, or `visibilitych
 
 #### Encounter RNG
 
-Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`src/game/utils/seeded-random.js`) with deterministic seeds shaped like `gameDay_systemId_encounterType`. **Never use `Math.random()` in gameplay paths** — same game day + same system + same encounter type must produce the same outcome.
+Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`src/game/utils/seeded-random.js`) with deterministic seeds from `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`. **Never use `Math.random()` in gameplay paths** — within one game, the same game day + same system + same encounter type must produce the same outcome; each game rolls its own.
 
 ### Three.js Engine
 
@@ -284,7 +285,7 @@ The save system is the only persistence mechanism. Treat it as load-bearing.
 
 **Backend:** `localStorage`, single key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). No remote sync, no IndexedDB, no file export. Private browsing breaks saves.
 
-**Format:** The full state tree is serialized as JSON. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/save-format.js`).
+**Format:** The state tree is serialized as JSON, except `dialogue`: a load always starts with no conversation open, so it is never written. Each save includes `meta.timestamp` (epoch ms) and is tagged with the current `SAVE_FORMAT_VERSION` (see `src/game/save-format.js`).
 
 **Versioning and migration:** Save schema versioning is real. The `MIGRATIONS` table in `src/game/state/state-validators.js` maps each old version to the step that upgrades it. Each step stamps the literal version it produces. `restoreState()` runs `applyMigrations()`, which applies the steps in order and throws if the chain does not end at `SAVE_FORMAT_VERSION`. Saves before 4.0.0 differ from it only by missing sections, so their one step (`migratePreV4`) just drops null sections and restamps; `addStateDefaults` fills the rest. When a change must transform data that old saves already hold (rename, rescale, restructure), you must (a) bump `SAVE_FORMAT_VERSION`, (b) write a step function in `state-validators.js`, and (c) add a `[previousVersion, step]` row to `MIGRATIONS` so existing saves don't break. When a change only adds a field, don't bump: give it a default in `addStateDefaults` and validate it like the rest (see `paad/adrs/0014-save-version-bumps-only-for-transforms.md`).
 
@@ -390,7 +391,7 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useTradeActions.js / useShipActions.js / useNavigationActions.js
 │   │   ├── useMissionActions.js / useQuestActions.js / useNPCActions.js
-│   │   ├── useDangerZone.js / useEncounterProbabilities.js / useJumpValidation.js
+│   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
 │   │   ├── useAnimationLock.js / useNotification.js
 │   │   └── useMobileLayout.js / useClickOutside.js / useDebtActions.js

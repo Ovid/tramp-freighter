@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
-import { ALL_NPCS } from '@game/data/npc-data.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -22,7 +22,7 @@ import styles from './NarrativeEventPanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').NarrativeStep} props.event
- * @param {Callback} props.onClose - Called when event is dismissed
+ * @param {() => void} props.onClose - Called when event is dismissed
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
@@ -62,17 +62,21 @@ export function NarrativeEventPanel({ event, onClose }) {
   const { content } = currentEvent;
   // Events name their speaker by display name, so match it to an NPC for art.
   // Events without an NPC speaker name their art as 'category/key' instead.
-  const speakerNpc = ALL_NPCS.find((npc) => npc.name === content.speaker);
+  const speakerNpc = game
+    .getAllNPCs()
+    .find((npc) => npc.name === content.speaker);
   const art = content.art ?? (speakerNpc && `npc/${speakerNpc.id}`);
 
   // Backdrop blocks the starmap and station: the player must choose before
-  // undocking or jumping. Deliberately not click-to-dismiss.
-  return (
+  // undocking or jumping. Deliberately not click-to-dismiss. Portalled like
+  // Modal: they share a z-index, so the later in the DOM paints on top, and
+  // that has to be the one whose focus trap (pushed last) takes the keys.
+  return createPortal(
     <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={panelRef}
         id="narrative-event-panel"
-        className={`${styles.panel} ${styles.visible}`}
+        className={styles.panel}
         data-panel
         role="dialog"
         aria-modal="true"
@@ -106,6 +110,7 @@ export function NarrativeEventPanel({ event, onClose }) {
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

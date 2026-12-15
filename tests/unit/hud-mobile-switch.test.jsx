@@ -25,9 +25,12 @@ vi.mock('../../src/features/hud/ActiveMissions', () => ({
 vi.mock('../../src/features/hud/MobileHUD', () => ({
   MobileHUD: () => <div data-testid="mobile-hud" />,
 }));
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: () => null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: () => null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 afterEach(() => vi.restoreAllMocks());
 

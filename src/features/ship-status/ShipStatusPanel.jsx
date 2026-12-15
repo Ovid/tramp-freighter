@@ -1,7 +1,7 @@
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -28,24 +28,25 @@ const renderEffects = (effects) =>
  * Validates: Requirements 8.7
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function ShipStatusPanel({ onClose }) {
   // Access GameCoordinator
   const game = useGame();
 
   // Subscribe to game events
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
 
   /**
    * Render a single condition bar
    *
    * @param {string} label - Condition label (Hull, Engine, Life Support)
    * @param {number} value - Condition value (0-100)
-   * @param {string} fillClass
+   * @param {string | undefined} fillClass - A CSS Module class, which the
+   *   module types as possibly missing
    * @returns {JSX.Element} Condition bar element
    */
   const renderConditionBar = (label, value, fillClass) => {
@@ -125,8 +126,12 @@ export function ShipStatusPanel({ onClose }) {
   };
 
   return (
-    <div id="ship-status-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="ship-status-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close ship status panel"
+      >
         ×
       </button>
       <h2>

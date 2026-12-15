@@ -99,7 +99,7 @@ describe('applyEncounterOutcome: restrictedGoodsConfiscated', () => {
       requirements: { destination: 4, deadline: 20 },
       rewards: { credits: 500 },
       penalties: {},
-      missionCargo: { good: 'unmarked_crates', quantity: 2, isIllegal: true },
+      missionCargo: { good: 'unmarked_crates', quantity: 2 },
     };
     gsm.acceptMission(mission);
 

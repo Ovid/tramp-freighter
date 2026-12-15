@@ -289,9 +289,6 @@ describe('NPC System Extensibility', () => {
         // Chen: 5 * 0.3 (trust) = 1.5, rounded = 2, so 0 + 2 = 2
         game.modifyRep('chen_barnards', 5, 'test');
 
-        // Reset lastSaveTime to ensure save is not debounced
-        game.lastSaveTime = 0;
-
         // Test NPC: 8 * 0.5 (trust) = 4, so 5 + 4 = 9
         game.modifyRep(TEST_NPC.id, 8, 'test');
 
@@ -408,14 +405,8 @@ describe('NPC System Extensibility', () => {
         // Chen: 10 * 0.3 (trust) = 3, so 0 + 3 = 3
         game.modifyRep('chen_barnards', 10, 'test');
 
-        // Reset lastSaveTime to ensure save is not debounced
-        game.lastSaveTime = 0;
-
         // Cole: -5 (negative, no trust modifier), so -20 + (-5) = -25
         game.modifyRep('cole_sol', -5, 'test');
-
-        // Reset lastSaveTime to ensure save is not debounced
-        game.lastSaveTime = 0;
 
         // Test NPC: 7 * 0.5 (trust) = 3.5, rounded = 4, so 5 + 4 = 9
         game.modifyRep(TEST_NPC.id, 7, 'test');

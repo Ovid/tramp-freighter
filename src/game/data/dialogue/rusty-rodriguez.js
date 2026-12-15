@@ -14,6 +14,7 @@ import {
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { pluralizeDays } from '@game/utils/string-utils.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
@@ -76,9 +77,9 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*About that loan, captain... ${amount.toLocaleString()} credits, and it's due today. Your ship needs you to be reliable.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Don't forget - you owe me ${amount.toLocaleString()} credits, due in ${daysRemaining} days. Your ship's counting on you.*`;
+            baseText += `\n\n*Don't forget - you owe me ${amount.toLocaleString()} credits, due in ${pluralizeDays(daysRemaining)}. Your ship's counting on you.*`;
           } else {
-            baseText += `\n\n*By the way, you still owe me ${amount.toLocaleString()} credits - ${daysRemaining} days left to pay up.*`;
+            baseText += `\n\n*By the way, you still owe me ${amount.toLocaleString()} credits - ${pluralizeDays(daysRemaining)} left to pay up.*`;
           }
         }
       }

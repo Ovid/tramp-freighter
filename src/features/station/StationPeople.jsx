@@ -1,6 +1,6 @@
 import { useGame } from '@context/GameContext';
-import { EVENT_NAMES } from '@game/event-names.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
+import { useGameEvents } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -13,12 +13,11 @@ import styles from './StationPeople.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').NPCDefinition[]} props.npcs
- * @param {Callback} props.onOpenPanel - Opens a panel; called as ('dialogue', npcId)
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
  */
 export function StationPeople({ npcs, onOpenPanel }) {
   const game = useGame();
-  // Subscribed only to re-render tier badges when rep changes
-  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
+  useGameEvents(NPC_DISPLAY_EVENTS);
 
   if (npcs.length === 0) return null;
 

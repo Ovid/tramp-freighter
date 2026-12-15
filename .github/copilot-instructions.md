@@ -28,7 +28,8 @@ This file provides comprehensive custom instructions for GitHub Copilot when wor
 The app uses a **Bridge Pattern** to connect the imperative `GameCoordinator` singleton to React's declarative model:
 
 - **GameContext** (`src/context/GameContext.jsx`): Provides GameCoordinator via React Context
-- **useGameEvent(eventName)** (`src/hooks/useGameEvent.js`): Subscribe to state changes, auto-cleanup on unmount
+- **useGameEvent(eventName)** (`src/hooks/useGameEvent.js`): Subscribe to state changes, auto-cleanup on unmount. Returns null for a mapped event before a game exists, so use it only on the title screen and ship naming, or for direct-data events
+- **useInGameEvent(eventName)** (same file): `useGameEvent` for components that render only once a game exists; never null. Every panel, HUD and encounter component uses it
 - **useGameAction()** (`src/hooks/useGameAction.js`): Trigger game actions (jump, buyGood, sellGood, refuel, etc.)
 
 **CRITICAL RULE**: Components must **NEVER** call `GameCoordinator.getState()` directly or duplicate game state in React state. All state flows through Bridge Pattern hooks.
@@ -83,8 +84,6 @@ src/
 │   ├── useStarData.js
 │   ├── useDialogue.js
 │   ├── useDangerZone.js
-│   ├── useEncounterProbabilities.js
-│   ├── useJumpEncounters.js
 │   └── useJumpValidation.js
 └── game/                 # Game logic (separate from UI)
     ├── constants.js      # ALL game configuration values
@@ -153,27 +152,25 @@ notes/                    # Specifications and documentation
 All components should follow this pattern:
 
 ```javascript
-import { useGameState } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent.js';
-import { useGameAction } from '@hooks/useGameAction.js';
+import { useInGameEvent } from '@hooks/useGameEvent';
+import { useTradeActions } from '@hooks/useTradeActions';
+import { EVENT_NAMES } from '@game/event-names.js';
 
 /**
  * Example panel component using Bridge Pattern.
- * 
+ *
  * @param {Object} props
- * @param {Function} props.onClose - Close callback
+ * @param {() => void} props.onClose - Close callback
  */
 function TradePanel({ onClose }) {
-  // Access GameCoordinator via context (rarely needed directly)
-  const gameStateManager = useGameState();
-  
-  // Subscribe to state changes via events
-  const cargo = useGameEvent('cargoChanged');
-  const credits = useGameEvent('creditsChanged');
-  const currentSystem = useGameEvent('locationChanged');
-  
+  // Subscribe to state changes via events; a panel renders only in a game,
+  // so useInGameEvent never returns null
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+
   // Get action methods
-  const { buyGood, sellGood } = useGameAction();
+  const { buyGood, sellGood } = useTradeActions();
   
   // Component logic - NO manual DOM manipulation
   // All rendering is declarative with JSX
@@ -336,9 +333,9 @@ GameCoordinator is the **single source of truth** with this state structure:
 - **DistressManager**: Civilian distress call encounters (respond, ignore, loot)
 - **MechanicalFailureManager**: Ship system failure checks and repair options
 
-**Save pattern:** Managers call `this.gameStateManager.markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces saves with a 500ms trailing timer.
+**Save pattern:** Managers call `this.capabilities.markDirty()` after mutations (not `saveGame()` directly). SaveLoadManager debounces saves with a 500ms trailing timer.
 
-**Encounter RNG:** Combat/encounter paths use `SeededRandom` with deterministic seeds (`gameDay_systemId_encounterType`). Do not use `Math.random()` in gameplay paths.
+**Encounter RNG:** Combat/encounter paths use `SeededRandom` with seeds from `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`, so each game rolls its own encounters. Do not use `Math.random()` in gameplay paths.
 
 ### Event Types
 
@@ -351,7 +348,6 @@ Components can subscribe to these events via `useGameEvent()`:
 - `cargoCapacityChanged`: Ship cargo capacity in units (number)
 - `hiddenCargoChanged`: Ship hidden cargo array (Array)
 - `locationChanged`: Current system ID (number)
-- `currentSystemChanged`: Current system ID (number)
 - `timeChanged`: Days elapsed since game start (number)
 - `priceKnowledgeChanged`: Price knowledge database (Object)
 - `activeEventsChanged`: Active economic events (Array)
@@ -550,8 +546,7 @@ Example:
 ```javascript
 import { useState, useEffect } from 'react';
 import * as THREE from 'three';
-import { useGameState } from '@context/GameContext.jsx';
-import { useGameEvent } from '@hooks/useGameEvent.js';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import Button from '@components/Button.jsx';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { COMMODITY_TYPES } from '@game/constants.js';

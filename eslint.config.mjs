@@ -16,7 +16,7 @@ const GET_STATE_IN_UI = {
 };
 const STATE_COPY_IN_UI = {
   selector:
-    "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name='useGameEvent'])",
+    "CallExpression[callee.name='useState'] :matches(MemberExpression[object.name='game'], CallExpression[callee.name=/^use(In)?GameEvent$/])",
   message:
     'Never copy game state into useState. Read the getter during render; re-render on its event with useGameEvent/useGameEvents.',
 };
@@ -59,9 +59,9 @@ const PARENT_IMPORT = {
 // Each lock is a regex so the `@/` spelling of an alias (and `./` from files
 // at the src root) cannot slip past it.
 const GAME_DATA_IN_UI = {
-  regex: '^(@/?|\\./)game/(data/star-data|game-npcs)(\\.js)?$',
+  regex: '^(@/?|\\./)game/(data/star-data|data/npc-data|game-npcs)(\\.js)?$',
   message:
-    'UI reads stars through useStarData and NPCs through the facade (getNPCsHere, getPostCreditsNPCs).',
+    'UI reads stars through useStarData and NPCs through the facade (getAllNPCs, getNPCsHere, getPostCreditsNPCs).',
 };
 const FEATURE_IN_HOOK = {
   regex: '^@/?features/',
@@ -244,6 +244,12 @@ export default [
       // Reassigning a parameter hides the caller's value; mutating its
       // properties stays allowed, because managers update state in place.
       'no-param-reassign': ['error', { props: false }],
+      // `!!x` and `+x` hide a type conversion; Boolean(x) and Number(x) say it.
+      'no-implicit-coercion': 'error',
+      // A shadowed name makes a reader track which binding is meant.
+      'no-shadow': 'error',
+      // consistent-return stays off: its hits are useEffect bodies that
+      // return a cleanup on one path only, which React expects.
     },
   },
 

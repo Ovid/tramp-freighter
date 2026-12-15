@@ -95,6 +95,7 @@ const LOCKS = [
       ['src/features/x/X.jsx', 'useState(game.hasSavedGame());\n'],
       ['src/features/x/X.jsx', 'useState(() => game.hasSavedGame());\n'],
       ['src/hooks/useX.js', 'useState(useGameEvent(EVENT_NAMES.X));\n'],
+      ['src/features/x/X.jsx', 'useState(useInGameEvent(EVENT_NAMES.X));\n'],
       ['src/App.jsx', 'useState(game.getShip().name);\n'],
     ],
     pass: [
@@ -123,6 +124,18 @@ const LOCKS = [
       ['src/features/x/X.jsx', 'useGameEvents([EVENT_NAMES.X]);\n'],
     ],
   },
+  {
+    name: 'implicit coercion',
+    rule: 'no-implicit-coercion',
+    fail: [['src/game/x.js', 'export const f = (x) => !!x;\n']],
+    pass: [['src/game/x.js', 'export const f = (x) => Boolean(x);\n']],
+  },
+  {
+    name: 'shadowed names',
+    rule: 'no-shadow',
+    fail: [['src/game/x.js', 'const a = 0;\nexport const f = (a) => a;\n']],
+    pass: [['src/game/x.js', 'const a = 0;\nexport const f = (b) => a + b;\n']],
+  },
 ];
 
 describe('syntax and property locks', () => {
@@ -143,6 +156,8 @@ describe('layer import locks', () => {
     ['src/features/x/X.jsx', '@game/data/star-data.js'],
     ['src/features/x/X.jsx', '@/game/data/star-data.js'],
     ['src/features/x/X.jsx', '@/game/game-npcs'],
+    ['src/features/x/X.jsx', '@game/data/npc-data.js'],
+    ['src/components/X.jsx', '@/game/data/npc-data'],
     ['src/components/X.jsx', '@/game/data/star-data'],
     ['src/hooks/useX.js', '@/game/game-npcs.js'],
     ['src/context/XContext.jsx', '@game/data/star-data'],

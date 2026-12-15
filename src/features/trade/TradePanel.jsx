@@ -4,10 +4,11 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   BLACK_MARKET_CONFIG,
   COMMODITY_TYPES,
-  NEW_GAME_DEFAULTS,
   RESTRICTED_GOODS_CONFIG,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
+import { TRADE_DISPLAY_EVENTS } from '@game/state/managers/trading.js';
 import { isRestrictedGood } from '@game/utils/danger-utils.js';
 import {
   capitalizeFirst,
@@ -17,7 +18,7 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useNPCActions } from '@hooks/useNPCActions';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
@@ -51,26 +52,20 @@ const { FENCE_UNITS_PER_AUTHORITY_POINT } = BLACK_MARKET_CONFIG;
  * Validates: Requirements 8.1, 26.1, 26.2, 26.3, 26.5
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function TradePanel({ onClose }) {
   const starData = useStarData();
 
   // Subscribe to relevant game events
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  // Unread below, but the trade checks depend on credits and on passenger
-  // space, and outlaw standing decides whether Fence shows, so these changes
-  // have to re-render the panel
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
-  const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
-  // The banner shows the current event, so re-render when events change
-  useGameEvent(EVENT_NAMES.ACTIVE_EVENTS_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  useGameEvents(TRADE_DISPLAY_EVENTS);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
+  useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
   const game = useGame();
 
   // Get trade actions from domain hook
@@ -124,21 +119,13 @@ export function TradePanel({ onClose }) {
     );
   }
 
-  // Use Bridge Pattern events exclusively - no direct state access
-  // Use centralized defaults to handle cases where events haven't fired yet
-  const safeCargoCapacity =
-    cargoCapacity ?? NEW_GAME_DEFAULTS.STARTING_CARGO_CAPACITY;
-  const safeUpgrades = upgrades ?? [];
-  const safeHiddenCargo = hiddenCargo ?? [];
-  const safeCargo = cargo ?? [];
-
   // Passenger space counts against the hold
   const cargoUsed = getCargoUsed();
   const cargoRemaining = getCargoRemaining();
 
   // Check for Smuggler's Panels upgrade
-  const hasSmugglersPanel = safeUpgrades.includes('smuggler_panels');
-  const hiddenCargoUsed = safeHiddenCargo.reduce(
+  const hasSmugglersPanel = upgrades.includes('smuggler_panels');
+  const hiddenCargoUsed = hiddenCargo.reduce(
     (sum, stack) => sum + stack.qty,
     0
   );
@@ -149,8 +136,8 @@ export function TradePanel({ onClose }) {
   const [hiddenCargoCollapsed, setHiddenCargoCollapsed] = useState(false);
 
   // Whether the player has dismissed the RESTRICTED explanation
-  const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
-  const restrictedExplained = Boolean(preferences?.restrictedExplained);
+  const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const restrictedExplained = Boolean(preferences.restrictedExplained);
 
   // The last trade's message: the game's reason for a refusal, or Cole's
   // withholding receipt. Persists until the next trade or panel close, with
@@ -210,8 +197,12 @@ export function TradePanel({ onClose }) {
       );
 
   return (
-    <div id="trade-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="trade-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close trade panel"
+      >
         ×
       </button>
       <h2>
@@ -238,6 +229,10 @@ export function TradePanel({ onClose }) {
           <div id="market-goods" className={styles.goodsList}>
             {COMMODITY_TYPES.map((goodType) => {
               const price = currentSystemPrices[goodType];
+              // Every market prices every commodity
+              if (price === undefined) {
+                throw new Error(`No market price for ${goodType}`);
+              }
 
               const maxQuantity = getMaxBuyQuantity(goodType);
               const validation = validateBuy(goodType, 1);
@@ -340,7 +335,7 @@ export function TradePanel({ onClose }) {
             </span>{' '}
             /
             <span id="trade-cargo-capacity" className={styles.cargoCapacity}>
-              {safeCargoCapacity}
+              {cargoCapacity}
             </span>
             <span className={styles.capacityRemaining}>
               (
@@ -367,10 +362,10 @@ export function TradePanel({ onClose }) {
             </div>
           )}
           <div id="cargo-stacks" className={styles.cargoList}>
-            {safeCargo.length === 0 ? (
+            {cargo.length === 0 ? (
               <div className={styles.cargoEmpty}>No cargo</div>
             ) : (
-              safeCargo.map((stack, index) => {
+              cargo.map((stack, index) => {
                 const currentPrice = getStackSalePrice(stack);
                 // Untagged mission cargo from old saves has no market price
                 const hasMarket = Number.isFinite(currentPrice);
@@ -501,10 +496,10 @@ export function TradePanel({ onClose }) {
                 <span className={styles.capacityUnits}>units</span>
               </div>
               <div id="hidden-cargo-stacks" className={styles.cargoList}>
-                {safeHiddenCargo.length === 0 ? (
+                {hiddenCargo.length === 0 ? (
                   <div className={styles.cargoEmpty}>No hidden cargo</div>
                 ) : (
-                  safeHiddenCargo.map((stack, index) => (
+                  hiddenCargo.map((stack, index) => (
                     <div key={index} className={styles.cargoStack}>
                       <CargoStackInfo
                         stack={stack}

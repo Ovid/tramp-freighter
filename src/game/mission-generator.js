@@ -25,14 +25,17 @@ const DANGER_MULTIPLIER_BY_ZONE = MISSION_CONFIG.DANGER_MULTIPLIERS;
  * @returns {ReachableSystem}
  */
 function pickWeightedDestination(reachable, rng) {
-  const weights = reachable.map((r) => 1 / (r.hopCount * r.hopCount));
-  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  const [first] = reachable;
+  if (!first) throw new Error('No reachable destination to pick from');
+  /** @param {ReachableSystem} r */
+  const weight = (r) => 1 / (r.hopCount * r.hopCount);
+  const totalWeight = reachable.reduce((sum, r) => sum + weight(r), 0);
   let roll = rng() * totalWeight;
-  let chosen = reachable[0];
-  for (let i = 0; i < reachable.length; i++) {
-    roll -= weights[i];
+  let chosen = first;
+  for (const r of reachable) {
+    roll -= weight(r);
     if (roll <= 0) {
-      chosen = reachable[i];
+      chosen = r;
       break;
     }
   }
@@ -195,7 +198,7 @@ export function generateCargoRun(
     type: 'delivery',
     title: `Cargo Run: ${cargoLabel} to ${destStar ? destStar.name : `System ${toSystem}`}`,
     description: isIllegal
-      ? 'Discreet delivery. No questions asked.'
+      ? 'Discreet delivery. No questions asked. The cargo is illegal everywhere, and customs will seize it.'
       : 'Standard delivery contract.',
     giver: 'station_master',
     giverSystem: fromSystem,
@@ -211,7 +214,6 @@ export function generateCargoRun(
     missionCargo: {
       good,
       quantity: qty,
-      isIllegal,
     },
     rewards: { credits: reward, faction },
     penalties: { failure: { faction: failureFaction } },
@@ -289,7 +291,12 @@ export function generatePassengerMission(
   );
   const bestMargin = Math.max(
     MISSION_CONFIG.PASSENGER_MARGIN_FLOOR,
-    ...COMMODITY_TYPES.map((good) => destPrices[good] - originPrices[good])
+    // calculateSystemPrices prices every commodity
+    ...COMMODITY_TYPES.map(
+      (good) =>
+        /** @type {number} */ (destPrices[good]) -
+        /** @type {number} */ (originPrices[good])
+    )
   );
   const hopMultiplier = MISSION_CONFIG.HOP_MULTIPLIERS[hopCount] || 1.0;
   const reward = Math.ceil(

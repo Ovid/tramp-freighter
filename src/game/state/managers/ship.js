@@ -515,6 +515,7 @@ export class ShipManager extends BaseManager {
     const from = fromHold.map((s) => ({ ...s }));
     const to = toHold.map((s) => ({ ...s }));
     const moved = from[index];
+    if (!moved) throw new Error(`No cargo stack at index ${index}`);
     moved.qty -= qty;
     if (moved.qty <= 0) {
       from.splice(index, 1);
@@ -719,7 +720,7 @@ export class ShipManager extends BaseManager {
   addToCargoArray(cargoArray, sourceStack, qty) {
     // Match buySystem too, so goods bought at a trade NPC's station can't
     // join an imported stack and earn the import bonus
-    const existingIndex = cargoArray.findIndex(
+    const existing = cargoArray.find(
       (stack) =>
         stack.good === sourceStack.good &&
         stack.buyPrice === sourceStack.buyPrice &&
@@ -727,9 +728,8 @@ export class ShipManager extends BaseManager {
         stack.buySystem === sourceStack.buySystem
     );
 
-    if (existingIndex !== -1) {
-      // Add to existing stack
-      cargoArray[existingIndex].qty += qty;
+    if (existing) {
+      existing.qty += qty;
     } else {
       // Create new stack
       // Spread so missionId survives; dropping it turns mission cargo into
@@ -759,11 +759,12 @@ export class ShipManager extends BaseManager {
     const cargo = ship.cargo.map((s) => ({ ...s }));
     let remaining = quantity;
     for (let i = cargo.length - 1; i >= 0 && remaining > 0; i--) {
-      if (isOwnStack(cargo[i])) {
-        const removeFromStack = Math.min(cargo[i].qty, remaining);
-        cargo[i].qty -= removeFromStack;
+      const stack = /** @type {CargoStack} */ (cargo[i]);
+      if (isOwnStack(stack)) {
+        const removeFromStack = Math.min(stack.qty, remaining);
+        stack.qty -= removeFromStack;
         remaining -= removeFromStack;
-        if (cargo[i].qty <= 0) {
+        if (stack.qty <= 0) {
           cargo.splice(i, 1);
         }
       }

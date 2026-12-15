@@ -5,8 +5,16 @@ vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: vi.fn(),
 }));
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn(),
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn(),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
+
+const showError = vi.fn();
+vi.mock('../../src/context/NotificationContext.jsx', () => ({
+  useNotificationContext: () => ({ showError }),
 }));
 
 import { useGameAction } from '../../src/hooks/useGameAction';
@@ -19,7 +27,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
   beforeEach(() => {
     getCompletableMissions = vi.fn().mockReturnValue([]);
     useGameAction.mockReturnValue({
-      completeMission: vi.fn(),
+      completeMission: vi.fn(() => ({ success: true })),
       getCompletableMissions,
     });
     // Initial missions state
@@ -35,7 +43,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       { id: 'm1', title: 'Deliver Ore', grossCredits: 500 },
     ]);
     useGameAction.mockReturnValue({
-      completeMission: vi.fn(),
+      completeMission: vi.fn(() => ({ success: true })),
       getCompletableMissions,
       calculateTradeWithholding: (amount) => ({
         withheld: 0,
@@ -101,7 +109,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     let completeMission;
 
     beforeEach(() => {
-      completeMission = vi.fn();
+      completeMission = vi.fn(() => ({ success: true }));
       getCompletableMissions.mockReturnValue([m1, m2]);
       useGameAction.mockReturnValue({
         completeMission,
@@ -142,6 +150,20 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       useGameEvent.mockReturnValue({ active: [m2], completed: [m1] });
       rerender(<MissionCompleteNotifier />);
       expect(screen.getByText('Carry Grain')).toBeInTheDocument();
+    });
+
+    // State can change between listing and clicking; the player must see why
+    it('shows the reason and stays on the job when the claim fails', () => {
+      completeMission.mockReturnValue({
+        success: false,
+        reason: 'Job cargo is no longer in your hold.',
+      });
+      render(<MissionCompleteNotifier />);
+      fireEvent.click(screen.getByRole('button', { name: /collect payment/i }));
+      expect(showError).toHaveBeenCalledWith(
+        'Job cargo is no longer in your hold.'
+      );
+      expect(screen.getByText('Deliver Ore')).toBeInTheDocument();
     });
   });
 });

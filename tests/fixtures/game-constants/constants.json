@@ -157,7 +157,6 @@
     "COLE_NPC_ID": "cole_sol",
     "REP_PER_CREDIT_DIVISOR": 5000,
     "REP_MISSED_CHECKPOINT": -3,
-    "REP_WITHHOLDING_THRESHOLD": 5000,
     "REP_FAVOR_FAIL": -5,
     "REP_DECLINE_FAVOR": -2,
     "REP_DEBT_CLEARED_BONUS": 15,
@@ -399,7 +398,6 @@
     "FUEL_CAPACITY_CHANGED": "fuelCapacityChanged",
     "HIDDEN_CARGO_CHANGED": "hiddenCargoChanged",
     "LOCATION_CHANGED": "locationChanged",
-    "CURRENT_SYSTEM_CHANGED": "currentSystemChanged",
     "DOCKED": "docked",
     "UNDOCKED": "undocked",
     "JUMP_COMPLETED": "jumpCompleted",
@@ -607,7 +605,6 @@
   "MISSION_CONFIG": {
     "MAX_ACTIVE": 3,
     "BOARD_SIZE": 6,
-    "BOARD_REFRESH_DAYS": 1,
     "DEADLINE_BUFFER_DAYS": 3,
     "REWARD_MARKUP": 0.3,
     "CARGO_RUN_BASE_FEE": 2500,
@@ -732,9 +729,9 @@
     }
   },
   "NPC_INITIAL_REPUTATION": {
-    "HOSTILE": -20,
+    "COLD": -20,
     "NEUTRAL": 0,
-    "FRIENDLY": 10
+    "WARM": 10
   },
   "NPC_PERSONALITY_VALUES": {
     "TRUST_VERY_LOW": 0.1,

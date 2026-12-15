@@ -32,7 +32,7 @@ describe('Property: useGameAction delegates to GameCoordinator', () => {
         result.current.refuel(refuelAmount);
 
         // Verify GameCoordinator method was called
-        expect(refuelSpy).toHaveBeenCalledWith(refuelAmount, undefined);
+        expect(refuelSpy).toHaveBeenCalledWith(refuelAmount);
 
         refuelSpy.mockRestore();
         return true;

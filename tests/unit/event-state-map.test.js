@@ -158,9 +158,6 @@ describe('EVENT_STATE_MAP', () => {
     ).toEqual({
       pirateBase: 'Tau Ceti',
     });
-    expect(EVENT_STATE_MAP[EVENT_NAMES.CURRENT_SYSTEM_CHANGED](mockState)).toBe(
-      SOL_SYSTEM_ID
-    );
     expect(EVENT_STATE_MAP[EVENT_NAMES.FACTION_REP_CHANGED](mockState)).toEqual(
       {
         traders: 10,

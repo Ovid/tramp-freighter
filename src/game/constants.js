@@ -493,7 +493,6 @@ export const COLE_DEBT_CONFIG = {
   COLE_NPC_ID: 'cole_sol',
   REP_PER_CREDIT_DIVISOR: 5000,
   REP_MISSED_CHECKPOINT: -3,
-  REP_WITHHOLDING_THRESHOLD: 5000,
   REP_FAVOR_FAIL: -5,
   REP_DECLINE_FAVOR: -2,
   REP_DEBT_CLEARED_BONUS: 15,
@@ -524,7 +523,6 @@ export const GAME_START_DATE = '2167-06-20';
 export const MISSION_CONFIG = {
   MAX_ACTIVE: 3,
   BOARD_SIZE: 6,
-  BOARD_REFRESH_DAYS: 1,
   DEADLINE_BUFFER_DAYS: 3,
   REWARD_MARKUP: 0.3,
   CARGO_RUN_BASE_FEE: 2500,
@@ -873,9 +871,9 @@ export const NPC_PERSONALITY_VALUES = {
  * Starting reputation values for NPCs to establish initial relationships.
  */
 export const NPC_INITIAL_REPUTATION = {
-  HOSTILE: -20, // Marcus Cole - starts cold due to player debt
+  COLD: -20, // Marcus Cole - starts cold due to player debt
   NEUTRAL: 0, // Wei Chen - neutral starting relationship
-  FRIENDLY: 10, // Father Okonkwo - starts warm and welcoming
+  WARM: 10, // Father Okonkwo - starts warm and welcoming
 };
 
 /**
@@ -1362,7 +1360,12 @@ export const FACTION_CONFIG = {
   INITIAL: 0, // Starting reputation for new games (neutral standing)
 
   // List of all factions in the game
-  FACTIONS: ['authorities', 'traders', 'outlaws', 'civilians'],
+  FACTIONS: /** @type {import('@game/state/game-state').Faction[]} */ ([
+    'authorities',
+    'traders',
+    'outlaws',
+    'civilians',
+  ]),
 
   // Reputation thresholds for dialogue conditions
   REPUTATION_THRESHOLDS: {

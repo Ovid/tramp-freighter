@@ -62,10 +62,8 @@ describe('SaveLoadManager coverage gaps', () => {
   });
 
   describe('saveGame failure notification path', () => {
-    it('emits save failed when save fails after debounce period', () => {
+    it('emits save failed when save fails', () => {
       const emitSpy = vi.spyOn(gsm, 'emit');
-      // Set lastSaveTime far in the past so debounce is exceeded
-      gsm.saveLoadManager.lastSaveTime = 0;
       // Make getState return something that fails to serialize
       const circular = {};
       circular.self = circular;
@@ -88,13 +86,6 @@ describe('SaveLoadManager coverage gaps', () => {
       });
       const result = gsm.saveLoadManager.loadGame();
       expect(result).toBeNull();
-    });
-  });
-
-  describe('setLastSaveTime', () => {
-    it('updates lastSaveTime', () => {
-      gsm.saveLoadManager.setLastSaveTime(12345);
-      expect(gsm.saveLoadManager.getLastSaveTime()).toBe(12345);
     });
   });
 

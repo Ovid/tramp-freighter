@@ -15,7 +15,8 @@ function makeSystem(prefersReducedMotion) {
     new THREE.PerspectiveCamera(),
     controls,
     STAR_DATA,
-    () => prefersReducedMotion
+    () => prefersReducedMotion,
+    () => {}
   );
   vi.spyOn(system, 'animateCameraTransition').mockResolvedValue();
   vi.spyOn(system, 'animateShipTravel').mockResolvedValue();

@@ -3,7 +3,7 @@ import {
   ECONOMIC_EVENTS,
   MINING_SPECTRAL_CLASSES,
 } from './data/economic-events.js';
-import { SeededRandom } from './utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
 /** @typedef {import('@game/state/game-state').EconomicEvent} EconomicEvent */
@@ -12,7 +12,7 @@ import { isWormholeConnected } from './utils/wormhole-graph.js';
  * @typedef {object} EconomicEventType
  * @property {string} name
  * @property {string} description
- * @property {number[]} duration - [min, max] days
+ * @property {[number, number]} duration - [min, max] days
  * @property {Record<string, number>} modifiers - Price multiplier per good
  * @property {number} chance - Daily chance per eligible system
  * @property {'any'|'core'|'mining'} targetSystems
@@ -37,9 +37,10 @@ export class EconomicEventsSystem {
    *
    * @param {{player: {daysElapsed: number}, world: {activeEvents: EconomicEvent[]}}|null|undefined} gameState
    * @param {StarSystem[]|null|undefined} starData - Star system data
+   * @param {string} gameSeed - state.meta.seed
    * @returns {EconomicEvent[]} Updated active events array
    */
-  static updateEvents(gameState, starData) {
+  static updateEvents(gameState, starData, gameSeed) {
     if (!gameState || !starData) {
       return [];
     }
@@ -54,9 +55,9 @@ export class EconomicEventsSystem {
     );
 
     // Try to trigger new events
-    for (const eventTypeKey in EconomicEventsSystem.EVENT_TYPES) {
-      const eventType = EconomicEventsSystem.EVENT_TYPES[eventTypeKey];
-
+    for (const [eventTypeKey, eventType] of Object.entries(
+      EconomicEventsSystem.EVENT_TYPES
+    )) {
       // Check each system for potential event trigger
       for (const system of starData) {
         // Events only matter where the player can trade (ADR 0002)
@@ -73,7 +74,10 @@ export class EconomicEventsSystem {
         }
 
         // Roll for event trigger using seeded random
-        const seed = `event_${eventTypeKey}_${system.id}_${currentDay}`;
+        const seed = withGameSeed(
+          gameSeed,
+          `event_${eventTypeKey}_${system.id}_${currentDay}`
+        );
         const rng = new SeededRandom(seed);
         const roll = rng.next();
 
@@ -82,7 +86,8 @@ export class EconomicEventsSystem {
           const newEvent = EconomicEventsSystem.createEvent(
             eventTypeKey,
             system.id,
-            currentDay
+            currentDay,
+            gameSeed
           );
           activeEvents.push(newEvent);
 
@@ -131,9 +136,10 @@ export class EconomicEventsSystem {
    * @param {string} eventTypeKey - Event type identifier
    * @param {number} systemId - Target system ID
    * @param {number} currentDay - Current game day
+   * @param {string} gameSeed - state.meta.seed
    * @returns {EconomicEvent} Event instance
    */
-  static createEvent(eventTypeKey, systemId, currentDay) {
+  static createEvent(eventTypeKey, systemId, currentDay, gameSeed) {
     const eventType = EconomicEventsSystem.EVENT_TYPES[eventTypeKey];
 
     if (!eventType) {
@@ -144,7 +150,7 @@ export class EconomicEventsSystem {
     const id = `${eventTypeKey}_${systemId}_${currentDay}`;
 
     // Randomize duration within range using seeded random
-    const seed = `duration_${id}`;
+    const seed = withGameSeed(gameSeed, `duration_${id}`);
     const rng = new SeededRandom(seed);
     const [minDuration, maxDuration] = eventType.duration;
     const duration =
@@ -189,13 +195,16 @@ export class EconomicEventsSystem {
       .map((event) => {
         // Sanitize modifiers to match current EVENT_TYPES definition (old saves
         // may carry stale modifier keys from previous versions)
-        const typeDef = EconomicEventsSystem.EVENT_TYPES[event.type];
+        // The filter above dropped events whose type no longer exists
+        const typeDef = /** @type {EconomicEventType} */ (
+          EconomicEventsSystem.EVENT_TYPES[event.type]
+        );
         const validModifiers = typeDef.modifiers;
         /** @type {Record<string, number>} */
         const sanitized = {};
-        for (const key of Object.keys(event.modifiers || {})) {
+        for (const [key, modifier] of Object.entries(event.modifiers || {})) {
           if (key in validModifiers) {
-            sanitized[key] = event.modifiers[key];
+            sanitized[key] = modifier;
           }
         }
         // If all stored modifiers were stale, fall back to canonical modifiers

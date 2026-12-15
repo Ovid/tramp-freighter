@@ -1,6 +1,6 @@
 import { EVENT_NAMES } from '@game/event-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import hudStyles from '@components/styles/hud-section.module.css';
@@ -14,7 +14,7 @@ import hudStyles from '@components/styles/hud-section.module.css';
  * React Migration Spec: Requirements 7.1, 7.2, 24.4
  */
 export function LocationDisplay() {
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   // Get current system data
   const system = useStarData().find((s) => s.id === currentSystemId);

@@ -7,9 +7,12 @@ vi.mock('../../src/hooks/useGameAction', () => ({
 }));
 
 const stableMissions = { active: [], completed: [] };
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn(() => stableMissions),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn(() => stableMissions),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 import { useGameAction } from '../../src/hooks/useGameAction';
 
@@ -128,5 +131,22 @@ describe('MissionCompleteNotifier passenger display', () => {
     render(<MissionCompleteNotifier />);
     expect(screen.queryByText(/disembarks/)).toBeNull();
     expect(screen.queryByText(/Satisfaction/)).toBeNull();
+  });
+
+  // The board quotes the fare without the bonus, so the higher pay needs a reason
+  it('says the payment includes the on-time bonus', () => {
+    useGameAction.mockReturnValue({
+      completeMission: vi.fn(() => ({ success: true })),
+      getCompletableMissions: vi.fn(() => [
+        { ...passengerMission, grossCredits: 880, onTime: true },
+      ]),
+      calculateTradeWithholding: vi.fn((amount) => ({
+        withheld: 0,
+        playerReceives: amount,
+      })),
+    });
+
+    render(<MissionCompleteNotifier />);
+    expect(screen.getByText('Includes on-time bonus')).toBeInTheDocument();
   });
 });

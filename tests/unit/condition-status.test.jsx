@@ -15,11 +15,4 @@ describe('ConditionStatus', () => {
     render(<ConditionStatus styles={styles} label="Hull:" value={30.4} />);
     expect(screen.getByText('30%')).toHaveClass('value', 'poor-class');
   });
-
-  it('shows a missing condition as 100%', () => {
-    render(
-      <ConditionStatus styles={styles} label="Engine:" value={undefined} />
-    );
-    expect(screen.getByText('100%')).toBeInTheDocument();
-  });
 });

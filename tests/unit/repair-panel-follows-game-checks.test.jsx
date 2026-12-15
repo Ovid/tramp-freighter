@@ -86,4 +86,37 @@ describe('RepairPanel follows the game checks', () => {
       { system: 'hull', amount: 3 },
     ]);
   });
+
+  it('says a system at full condition is fully repaired instead of offering ₡0 repairs', () => {
+    const game = renderDamagedShip();
+    game.state.ship.hull = 100;
+
+    render(<RepairPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    expect(screen.getAllByRole('button', { name: /^\+10%/ })).toHaveLength(2);
+    expect(screen.getByText('Fully repaired')).toBeInTheDocument();
+  });
+
+  it('keeps a separate cannibalize allocation for each system being patched', () => {
+    const game = renderDamagedShip();
+    vi.spyOn(game, 'getCannibalizePlan').mockImplementation((system) =>
+      system === 'hull'
+        ? null
+        : { required: 7, donors: [{ system: 'hull', max: 9 }] }
+    );
+
+    render(<RepairPanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+
+    const [first, second] = screen.getAllByRole('slider', {
+      name: 'Cannibalize Hull',
+    });
+    fireEvent.change(first, { target: { value: '3' } });
+
+    expect(first).toHaveValue('3');
+    expect(second).toHaveValue('0');
+  });
 });

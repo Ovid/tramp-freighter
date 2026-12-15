@@ -3,6 +3,7 @@ import {
   NEGOTIATION_CONFIG,
   PIRATE_CREDIT_DEMAND_CONFIG,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { hasTradeCargo } from '@game/utils/cargo-space.js';
 import {
   calculateKarmaModifier,
@@ -12,6 +13,14 @@ import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what getNegotiationOdds reads: karma. A new read there
+ * needs its event here, or the shown odds go stale.
+ */
+export const NEGOTIATION_ODDS_EVENTS = Object.freeze([
+  EVENT_NAMES.KARMA_CHANGED,
+]);
 
 /**
  * @typedef {import('@game/state/game-state').PirateEncounter} PirateEncounter
@@ -74,7 +83,8 @@ export class NegotiationManager extends BaseManager {
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
-      'negotiation'
+      'negotiation',
+      this.capabilities.getGameSeed()
     );
     const seededRng = new SeededRandom(seed);
     const rngValue = seededRng.next();
@@ -311,7 +321,8 @@ export class NegotiationManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        'negotiation_payment'
+        'negotiation_payment',
+        this.capabilities.getGameSeed()
       )
     );
 
@@ -349,26 +360,25 @@ export class NegotiationManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        'negotiation_payment'
+        'negotiation_payment',
+        this.capabilities.getGameSeed()
       )
     )
   ) {
     const activeMissions = this.capabilities.getActiveMissions() || [];
     const passengerMissions = activeMissions.filter(
       /** @returns {m is import('@game/state/game-state').PassengerMission} */
-      (m) => m.type === 'passenger' && !!m.passenger
+      (m) => m.type === 'passenger' && Boolean(m.passenger)
     );
 
     /** @type {Record<string, number>} */
     const kidnapWeights = PIRATE_CREDIT_DEMAND_CONFIG.KIDNAP_WEIGHTS;
-    if (passengerMissions.length > 0) {
-      const sorted = [...passengerMissions].sort((a, b) => {
-        const wA = kidnapWeights[a.passenger.type] || 0;
-        const wB = kidnapWeights[b.passenger.type] || 0;
-        return wB - wA;
-      });
-
-      const target = sorted[0];
+    const target = [...passengerMissions].sort((a, b) => {
+      const wA = kidnapWeights[a.passenger.type] || 0;
+      const wB = kidnapWeights[b.passenger.type] || 0;
+      return wB - wA;
+    })[0];
+    if (target) {
       const weight = kidnapWeights[target.passenger.type] || 0;
       const rngValue = rng.next();
 

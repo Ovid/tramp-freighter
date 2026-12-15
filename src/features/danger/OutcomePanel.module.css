@@ -1,10 +1,11 @@
-/* Outcome Panel Styling. Not full-screen on phones: its old id rule
-   outranked the shared full-screen rule, and this keeps that look. */
+/* Outcome Panel Styling */
 .panel {
-  composes: panel-base from '../../components/styles/panel.module.css';
+  composes: panel-base fullscreen-mobile from '../../components/styles/panel.module.css';
   width: var(--panel-width-large);
   border-color: var(--color-secondary);
   z-index: var(--z-modal);
+  /* Keeps the modal layer when full-screen on phones */
+  --z-fullscreen-mobile: var(--z-modal);
 }
 
 .panel h2 {
@@ -105,6 +106,12 @@
   color: #ff6b6b;
   background-color: rgba(255, 107, 107, 0.2);
   border: 1px solid #ff6b6b;
+}
+
+.result-status.neutral {
+  color: var(--color-secondary);
+  background-color: rgba(255, 170, 0, 0.2);
+  border: 1px solid var(--color-secondary);
 }
 
 .choice-made {
@@ -210,12 +217,6 @@
 .change-value.negative {
   color: #ff6b6b;
   border: 1px solid #ff6b6b;
-}
-
-.change-reason {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: var(--font-size-small);
-  font-style: italic;
 }
 
 /* Current Status Displays */
@@ -398,12 +399,10 @@
 }
 
 @media (max-width: 600px) {
-  /* Undo the 900px cap above. The height is all this panel ever took
-     from the shared full-screen rule; its own rule outranked the rest. */
+  /* Undo the 900px cap so the full-screen size holds */
   .panel {
     width: 100%;
     max-width: none;
-    height: calc(100% - var(--mobile-hud-height, 0px));
   }
 
   .result-header {

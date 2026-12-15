@@ -7,7 +7,6 @@ import { SystemPanel } from '../../src/features/navigation/SystemPanel';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel';
 import { formatRouteIndicator } from '../../src/features/missions/missionRouteUtils';
 import { useDangerZone } from '../../src/hooks/useDangerZone';
-import { useEncounterProbabilities } from '../../src/hooks/useEncounterProbabilities';
 import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
@@ -125,26 +124,19 @@ describe('UI game reads safety net', () => {
   });
 
   it('encounter chances read by the UI match a new game in each zone', () => {
-    const chancesAt = (id, state) =>
-      renderHook(() => useEncounterProbabilities(id, state), { wrapper }).result
-        .current;
-    const state = game.getState();
+    const chancesAt = (id) => game.previewEncounterChances(id);
 
-    expect(chancesAt(SOL, state)).toEqual({
+    expect(chancesAt(SOL)).toEqual({
       pirateChance: 0.05,
       inspectionChance: 0.2,
     });
-    expect(chancesAt(CONTESTED, state)).toEqual({
+    expect(chancesAt(CONTESTED)).toEqual({
       pirateChance: 0.2,
       inspectionChance: 0.15,
     });
-    expect(chancesAt(DANGEROUS, state)).toEqual({
+    expect(chancesAt(DANGEROUS)).toEqual({
       pirateChance: 0.35,
       inspectionChance: 0.05,
-    });
-    expect(chancesAt(SOL, null)).toEqual({
-      pirateChance: 0,
-      inspectionChance: 0,
     });
   });
 });

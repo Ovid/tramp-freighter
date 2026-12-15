@@ -58,6 +58,8 @@ export function PavonisRun({ onComplete, onCancel }) {
   };
 
   const beat = JUMP_SEQUENCE[textIndex];
+  // handleContinue never moves textIndex past the last beat
+  if (!beat) throw new Error(`No jump beat at ${textIndex}`);
 
   if (phase === 'confirm') {
     return (

@@ -32,6 +32,7 @@ describe('CombatManager coverage', () => {
     const state = makeGameState();
     capabilities = {
       getDaysElapsed: () => state.player.daysElapsed,
+      getGameSeed: () => '',
       getCurrentSystem: () => state.player.currentSystem,
       getShipQuirks: () => state.ship.quirks,
       getShipUpgrades: () => state.ship.upgrades,
@@ -390,6 +391,7 @@ describe('CombatManager coverage', () => {
       new CombatManager({
         ...capabilities,
         getDaysElapsed: () => day,
+        getGameSeed: () => '',
         getShipQuirks: () => quirks,
       });
 

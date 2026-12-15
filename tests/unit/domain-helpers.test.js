@@ -127,11 +127,14 @@ describe('determineInspectionSeverity', () => {
     },
   });
 
-  it('returns "thorough" when cargo and hidden cargo both present', () => {
+  it('returns "thorough" when restricted and hidden cargo both present', () => {
     const state = makeState({
-      ship: { cargo: [{ id: 'g1' }], hiddenCargo: [{ id: 'h1' }] },
+      ship: {
+        cargo: [{ good: 'medicine', qty: 1 }],
+        hiddenCargo: [{ good: 'grain', qty: 1 }],
+      },
     });
-    expect(determineInspectionSeverity(state)).toBe('thorough');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('thorough');
   });
 
   it('returns "thorough" when authority reputation below threshold', () => {
@@ -140,16 +143,28 @@ describe('determineInspectionSeverity', () => {
         authorities: INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH - 1,
       },
     });
-    expect(determineInspectionSeverity(state)).toBe('thorough');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('thorough');
   });
 
   it('defaults to "routine" with neutral state', () => {
     const state = makeState();
-    expect(determineInspectionSeverity(state)).toBe('routine');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('routine');
+  });
+
+  it('returns "routine" when hidden cargo sits beside legal cargo only', () => {
+    const state = makeState({
+      ship: {
+        cargo: [{ good: 'grain', qty: 5 }],
+        hiddenCargo: [{ good: 'grain', qty: 1 }],
+      },
+    });
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('routine');
   });
 
   it('returns "routine" when cargo present but no hidden cargo', () => {
-    const state = makeState({ ship: { cargo: [{ id: 'g1' }] } });
-    expect(determineInspectionSeverity(state)).toBe('routine');
+    const state = makeState({
+      ship: { cargo: [{ good: 'medicine', qty: 1 }] },
+    });
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('routine');
   });
 });

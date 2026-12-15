@@ -4,7 +4,7 @@ import { COLE_DEBT_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -28,13 +28,13 @@ const HEAT_TIER_LABELS = {
  * subscribe to debt, credit, finance, and time changes.
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function FinancePanel({ onClose }) {
-  const debt = useGameEvent(EVENT_NAMES.DEBT_CHANGED);
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const finance = useGameEvent(EVENT_NAMES.FINANCE_CHANGED);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const debt = useInGameEvent(EVENT_NAMES.DEBT_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const finance = useInGameEvent(EVENT_NAMES.FINANCE_CHANGED);
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
 
   const {
     getDebtInfo,
@@ -49,10 +49,8 @@ export function FinancePanel({ onClose }) {
     /** @type {{type: string, text: string}|null} */ (null)
   );
 
-  const debtInfo =
-    debt === undefined || !finance || credits === undefined
-      ? null
-      : getDebtInfo();
+  // Finance is optional in the save shape; debt and credits never are
+  const debtInfo = finance ? getDebtInfo() : null;
 
   if (!debtInfo) return null;
 
@@ -98,8 +96,12 @@ export function FinancePanel({ onClose }) {
   const daysUntilCheckpoint = Math.max(0, debtInfo.nextCheckpoint - currentDay);
 
   return (
-    <div id="finance-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="finance-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close finance panel"
+      >
         ×
       </button>
       <h2>Cole Credit Line</h2>
@@ -122,15 +124,17 @@ export function FinancePanel({ onClose }) {
                   {lienPercent}% of trade sales
                 </span>
               </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}>Interest:</span>
-                <span className={styles.value}>
-                  {interestPercent}% every{' '}
-                  {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
-                  {debtInfo.interestDiscount > 0 &&
-                    ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
-                </span>
-              </div>
+              {debtInfo.debt > 0 && (
+                <div className={styles.infoRow}>
+                  <span className={styles.label}>Interest:</span>
+                  <span className={styles.value}>
+                    {interestPercent}% every{' '}
+                    {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
+                    {debtInfo.interestDiscount > 0 &&
+                      ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
+                  </span>
+                </div>
+              )}
               <div className={styles.infoRow}>
                 <span className={styles.label}>Next interest:</span>
                 <span className={styles.value}>

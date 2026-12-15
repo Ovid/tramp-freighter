@@ -26,7 +26,7 @@ export function EndCredits({ onCreditsComplete }) {
 
   // Direct access acceptable: read-only mount-time value that never changes during credits
   const shipName = useMemo(() => game.getShip()?.name || 'Your Ship', [game]);
-  const cast = useMemo(() => buildCastList(), []);
+  const cast = useMemo(() => buildCastList(game.getAllNPCs()), [game]);
 
   const handleSkip = useCallback(() => {
     if (animationRef.current) {

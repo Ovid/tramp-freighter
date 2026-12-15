@@ -256,16 +256,19 @@ export class JumpAnimationSystem {
    * @param {THREE.Camera} camera - Three.js camera
    * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls} controls - Three.js OrbitControls instance
    * @param {import('@game/state/game-state').StarSystem[]} starData - Array of star system data
-   * @param {() => boolean} [prefersReducedMotion] - Returns the live OS reduce-motion setting
+   * @param {() => boolean} prefersReducedMotion - Returns the live OS reduce-motion setting
+   * @param {() => void} onUnexpectedError - Tells the player a jump animation failed
    */
   constructor(
     scene,
     camera,
     controls,
     starData,
-    prefersReducedMotion = () => false
+    prefersReducedMotion,
+    onUnexpectedError
   ) {
     this.scene = scene;
+    this.onUnexpectedError = onUnexpectedError;
     this.camera = camera;
     this.controls = controls;
     this.starData = starData;
@@ -667,11 +670,11 @@ export class JumpAnimationSystem {
         this._jumpDestPos,
         distance
       );
-      const zoomDuration = AnimationTimingCalculator.calculateZoomDuration();
+      const zoomInDuration = AnimationTimingCalculator.calculateZoomDuration();
       await this.animateCameraTransition(
         sideView.position,
         sideView.lookAt,
-        zoomDuration
+        zoomInDuration
       );
 
       phase = 'ship travel';
@@ -696,6 +699,8 @@ export class JumpAnimationSystem {
       this._restoreCameraState();
     } catch (error) {
       console.error(`Jump animation error during ${phase}:`, error);
+      // Otherwise the player just sees the animation skip, with no reason
+      this.onUnexpectedError();
 
       // Clean up animation state
       this._cleanup();

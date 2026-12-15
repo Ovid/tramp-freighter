@@ -781,6 +781,17 @@ describe('State Validators Module', () => {
       ).toBe(false);
     });
 
+    // Taking the favor would throw on the unknown name when the job is done
+    it('rejects a favor whose mission rewards a faction the game lacks', () => {
+      const mission = {
+        ...favorMission(),
+        rewards: { credits: 100, faction: { pirates_guild: 5 } },
+      };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
     it('rejects a favor whose mission is not an object', () => {
       expect(
         validateStateStructure(stateWith({ mission: 'x', mandatory: true }))

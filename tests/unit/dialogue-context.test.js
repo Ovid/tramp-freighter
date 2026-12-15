@@ -11,8 +11,17 @@ describe('buildDialogueContext', () => {
     }),
     getVisitedSystems: () => [0, 1, 4],
     getKarma: () => 15,
+    getGameSeed: () => '',
     getHeatTier: () => 'low',
+    getDialogueState: () => ({
+      currentNpcId: null,
+      currentNodeId: null,
+      isActive: false,
+      display: null,
+      interactionsAtOpen: null,
+    }),
     getNPCState: (_id) => ({
+      interactions: 0,
       rep: 50,
       loanAmount: 0,
       loanDay: null,

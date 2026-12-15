@@ -6,7 +6,6 @@ describe('Mission Constants', () => {
     expect(MISSION_CONFIG).toBeDefined();
     expect(MISSION_CONFIG.MAX_ACTIVE).toBeGreaterThan(0);
     expect(MISSION_CONFIG.BOARD_SIZE).toBeGreaterThan(0);
-    expect(MISSION_CONFIG.BOARD_REFRESH_DAYS).toBeGreaterThan(0);
     expect(MISSION_CONFIG.DEADLINE_BUFFER_DAYS).toBeGreaterThan(0);
     expect(MISSION_CONFIG.REWARD_MARKUP).toBeGreaterThan(0);
   });

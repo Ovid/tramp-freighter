@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DangerWarningDialog } from '../../src/features/danger/DangerWarningDialog';
 import { GameProvider } from '../../src/context/GameContext';
+import { Modal } from '../../src/components/Modal.jsx';
+import { SHIP_CONFIG } from '../../src/game/constants.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -100,7 +102,9 @@ describe('DangerWarningDialog', () => {
       [73, 'dangerous'],
       [7, 'contested'],
     ])('shows the %i zone scene (%s)', (destinationSystemId, zone) => {
-      const { container } = renderDangerWarningDialog({ destinationSystemId });
+      const { baseElement: container } = renderDangerWarningDialog({
+        destinationSystemId,
+      });
 
       expect(container.querySelector('img.portrait')?.getAttribute('src')).toBe(
         `/portraits/scene/warning_${zone}.webp`
@@ -145,6 +149,29 @@ describe('DangerWarningDialog', () => {
       renderDangerWarningDialog();
 
       expect(screen.getByText(`${expected}%`)).toBeInTheDocument();
+    });
+
+    // The preview reads the real ship, so a field the odds start reading
+    // (here quirks) can't be left out of a hand-copied state
+    it('shows the pirate chance the jump rolls when a quirk changes it', () => {
+      SHIP_CONFIG.QUIRKS.test_pirate_magnet = {
+        name: 'Pirate Magnet',
+        description: 'Test quirk',
+        flavor: '',
+        effects: { pirateEncounterChance: 2 },
+      };
+      try {
+        game.state.ship.quirks = ['test_pirate_magnet'];
+        const expected = Math.round(
+          game.calculatePirateEncounterChance(73) * 100
+        );
+
+        renderDangerWarningDialog();
+
+        expect(screen.getByText(`${expected}%`)).toBeInTheDocument();
+      } finally {
+        delete SHIP_CONFIG.QUIRKS.test_pirate_magnet;
+      }
     });
 
     it('should display pirate encounter probability as percentage', () => {
@@ -229,9 +256,51 @@ describe('DangerWarningDialog', () => {
 
       expect(screen.getByText('Risk Modifiers')).toBeInTheDocument();
       expect(
-        screen.getByText('Advanced sensors reduce pirate detection')
+        screen.getByText('Your ship reduces pirate encounter chance')
       ).toBeInTheDocument();
     });
+  });
+
+  // Otherwise the player learns a destination's rules only from a fine
+  it('lists hold cargo customs would seize at the destination', () => {
+    game.state.ship.cargo = [
+      { good: 'medicine', qty: 5, buyPrice: 10 },
+      { good: 'grain', qty: 5, buyPrice: 10 },
+      { good: 'unmarked_crates', qty: 2, buyPrice: 0, missionId: 'job1' },
+    ];
+
+    renderDangerWarningDialog({
+      destinationSystemId: 7, // Sirius, contested: medicine is restricted
+      destinationSystemName: 'Sirius',
+    });
+
+    const section = screen.getByRole('region', {
+      name: 'Restricted at destination',
+    });
+    expect(section.textContent).toContain('Medicine');
+    expect(section.textContent).toContain('Unmarked Crates');
+    expect(section.textContent).not.toContain('Grain');
+  });
+
+  // The odds come from the ship effect, so the modifier line must too
+  it('shows the pirate-chance benefit from a quirk with that effect', () => {
+    SHIP_CONFIG.QUIRKS.test_quiet_hull = {
+      name: 'Quiet Hull',
+      description: 'Test quirk',
+      flavor: '',
+      effects: { pirateEncounterChance: 0.5 },
+    };
+    try {
+      game.state.ship.quirks = ['test_quiet_hull'];
+
+      renderDangerWarningDialog();
+
+      expect(
+        screen.getByText('Your ship reduces pirate encounter chance')
+      ).toBeInTheDocument();
+    } finally {
+      delete SHIP_CONFIG.QUIRKS.test_quiet_hull;
+    }
   });
 
   describe('Safety Recommendations', () => {
@@ -321,6 +390,29 @@ describe('DangerWarningDialog', () => {
       expect(mockOnCancel).toHaveBeenCalledTimes(1);
     });
 
+    it('leaves Escape to a modal stacked over it', () => {
+      const mockOnCancel = vi.fn();
+      const onModalClose = vi.fn();
+      render(
+        <GameProvider game={game}>
+          <DangerWarningDialog
+            destinationSystemId={73}
+            destinationSystemName="70 Ophiuchi A"
+            onProceed={vi.fn()}
+            onCancel={mockOnCancel}
+          />
+          <Modal isOpen onClose={onModalClose} title="On top">
+            <button type="button">OK</button>
+          </Modal>
+        </GameProvider>
+      );
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(onModalClose).toHaveBeenCalledTimes(1);
+      expect(mockOnCancel).not.toHaveBeenCalled();
+    });
+
     it('should call onCancel when close button (×) is clicked', () => {
       const mockOnCancel = vi.fn();
       renderDangerWarningDialog({ onCancel: mockOnCancel });
@@ -362,19 +454,6 @@ describe('DangerWarningDialog', () => {
   });
 
   describe('Data Handling', () => {
-    it('should handle null faction data gracefully', () => {
-      // Corrupt faction data
-      const state = game.state;
-      state.player.factions = null;
-
-      // Should not crash
-      expect(() => {
-        renderDangerWarningDialog();
-      }).not.toThrow();
-
-      expect(screen.getByText('Jump Warning')).toBeInTheDocument();
-    });
-
     it('should handle missing ship condition data gracefully', () => {
       // Should not crash with default ship condition
       expect(() => {
@@ -406,7 +485,7 @@ describe('DangerWarningDialog', () => {
 
       // Should not show advanced sensors benefit
       expect(
-        screen.queryByText('Advanced sensors reduce pirate detection')
+        screen.queryByText('Your ship reduces pirate encounter chance')
       ).not.toBeInTheDocument();
     });
   });
@@ -418,7 +497,6 @@ describe('DangerWarningDialog', () => {
       // Should have dialog container with proper ID
       const dialog = document.getElementById('danger-warning-dialog');
       expect(dialog).toBeInTheDocument();
-      expect(dialog).toHaveClass('visible');
     });
 
     it('should have proper heading hierarchy', () => {

@@ -4,7 +4,11 @@ import {
   THREAT_STRENGTH,
 } from '@game/constants.js';
 import { escalateEncounter } from '@game/utils/danger-utils.js';
-import { capitalizeFirst, toPercent } from '@game/utils/string-utils.js';
+import {
+  capitalizeFirst,
+  formatFailedJob,
+  toPercent,
+} from '@game/utils/string-utils.js';
 
 /**
  * What a failed counter-proposal costs, worked out from the tier the crew
@@ -28,18 +32,20 @@ export function counterProposalFailureText(threatLevel) {
  *   success: boolean,
  *   description: string,
  *   escalate?: boolean,
+ *   badge?: string,
  * }} RawOutcome
  */
 /**
  * What OutcomePanel shows
  * @typedef {object} DisplayOutcome
  * @property {boolean} success
+ * @property {string} [badge] - Shown in place of Success or Failure
  * @property {string} encounterType
  * @property {string} choiceMade
  * @property {string} explanation
  * @property {{additionalEffects?: string[]}} consequences
- * @property {{amount: number, reason: string}[]} karmaChanges
- * @property {{faction: string, amount: number, reason: string}[]} reputationChanges
+ * @property {{amount: number}[]} karmaChanges
+ * @property {{faction: string, amount: number}[]} reputationChanges
  * @property {Record<string, number>} resourceChanges - Resource name to
  *   signed change; days and debt are positive when they grow
  * @property {string|null} outcomeKey - Result scene, or null for the
@@ -57,10 +63,11 @@ export function counterProposalFailureText(threatLevel) {
  * @param {RawOutcome} rawOutcome - Raw outcome from DangerManager resolution
  * @param {string} encounterType - Encounter type (pirate, inspection, etc.)
  * @param {string} choice - Player's choice string
- * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: string[], karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
+ * @param {{creditsPaid?: number, fineAddedToDebt?: number, failedJobs?: import('@game/state/game-state').FailedJob[], cargoUnitsLost?: number, karmaApplied?: number, factionRepApplied?: Record<string, number>, threatLevel?: import('@game/state/game-state').ThreatTier}} [applied] -
  *   What applying the outcome actually did. creditsPaid is less than the
  *   cost when the player couldn't cover it; fineAddedToDebt is the part of a
- *   fine that went onto the debt; failedJobs lost their cargo; karmaApplied
+ *   fine that went onto the debt; failedJobs lost their cargo;
+ *   cargoUnitsLost is 0 when the hold had nothing to lose; karmaApplied
  *   and factionRepApplied fall short of the rewards at a standing's bound.
  *   threatLevel is the crew's tier before an escalation, so the outcome
  *   repeats the cost the counter-proposal's Failure line promised.
@@ -74,6 +81,7 @@ export function transformOutcomeForDisplay(
     creditsPaid,
     fineAddedToDebt = 0,
     failedJobs = [],
+    cargoUnitsLost,
     karmaApplied,
     factionRepApplied,
     threatLevel,
@@ -90,12 +98,14 @@ export function transformOutcomeForDisplay(
   if (costs.lifeSupport) resourceChanges.lifeSupport = -costs.lifeSupport;
   if (costs.days) resourceChanges.days = costs.days;
 
-  // Cargo loss tracking
-  if (costs.cargoLoss === true) {
-    resourceChanges.cargo =
-      -FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT;
-  } else if (costs.cargoPercent) {
-    resourceChanges.cargo = -costs.cargoPercent;
+  // A hold with nothing to lose shows no cargo line
+  if (cargoUnitsLost !== 0) {
+    if (costs.cargoLoss === true) {
+      resourceChanges.cargo =
+        -FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT;
+    } else if (costs.cargoPercent) {
+      resourceChanges.cargo = -costs.cargoPercent;
+    }
   }
 
   // Credit costs (negative). Without an applied result (the outcome was
@@ -121,7 +131,7 @@ export function transformOutcomeForDisplay(
   // full change was made
   const karma = karmaApplied ?? rewards.karma;
   if (karma) {
-    karmaChanges.push({ amount: karma, reason: encounterType });
+    karmaChanges.push({ amount: karma });
   }
 
   // Extract faction reputation changes
@@ -130,7 +140,7 @@ export function transformOutcomeForDisplay(
   Object.entries(factionRepApplied ?? rewards.factionRep ?? {}).forEach(
     ([faction, amount]) => {
       if (amount) {
-        reputationChanges.push({ faction, amount, reason: encounterType });
+        reputationChanges.push({ faction, amount });
       }
     }
   );
@@ -154,8 +164,10 @@ export function transformOutcomeForDisplay(
     additionalEffects.push('Hidden cargo discovered and confiscated');
   }
 
-  for (const title of failedJobs) {
-    additionalEffects.push(`Job failed: ${title} (its cargo is gone)`);
+  for (const { title, factionRep, cole } of failedJobs) {
+    additionalEffects.push(
+      `Job failed, its cargo gone: ${formatFailedJob(title, factionRep, cole)}`
+    );
   }
 
   if (additionalEffects.length > 0) {
@@ -164,6 +176,7 @@ export function transformOutcomeForDisplay(
 
   return {
     success: rawOutcome.success,
+    badge: rawOutcome.badge,
     encounterType,
     choiceMade: choice,
     explanation: rawOutcome.description,

@@ -9,7 +9,7 @@ import styles from './InstructionsModal.module.css';
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {() => void} props.onClose
- * @param {string} props.shipName
+ * @param {string|null} props.shipName - App reads it on the title screen too, so its type allows null
  */
 export function InstructionsModal({ isOpen, onClose, shipName }) {
   return (

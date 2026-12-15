@@ -17,7 +17,7 @@ describe('Station menu title and close button', () => {
       wrapper: createWrapper(createRealGame()),
     });
 
-    const close = screen.getByRole('button', { name: 'Close' });
+    const close = screen.getByRole('button', { name: 'Close station menu' });
     expect(close.nextElementSibling?.tagName).toBe('H2');
   });
 });

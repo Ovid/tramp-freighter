@@ -1,7 +1,23 @@
+import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
+import { calculateMaxRefuel } from '@game/utils/refuel-limits.js';
 
 import { BaseManager } from './base-manager.js';
+import { NPC_DISPLAY_EVENTS } from './npc.js';
+
+/**
+ * Events that change what validateRefuel and getMaxRefuel read: fuel, tank
+ * size, credits, location (the price) and NPC records (the discount). A new
+ * read there needs its event here, or the refuel panel goes stale.
+ */
+export const REFUEL_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.FUEL_CHANGED,
+  EVENT_NAMES.FUEL_CAPACITY_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+  // Location (the price) comes with the NPC events
+  ...NPC_DISPLAY_EVENTS,
+]);
 
 /**
  * RefuelManager - Manages ship refueling operations
@@ -31,6 +47,36 @@ export class RefuelManager extends BaseManager {
   }
 
   /**
+   * The local price per unit, before and after the best NPC discount. Both
+   * validateRefuel and getMaxRefuel price from here, so they can't disagree.
+   *
+   * @returns {{basePrice: number, pricePerUnit: number}}
+   */
+  prices() {
+    const { discount } = this.capabilities.getBestServiceDiscount('refuel');
+    const basePrice = this.getFuelPrice(this.capabilities.getCurrentSystem());
+    return {
+      basePrice,
+      pricePerUnit: discount > 0 ? basePrice * (1 - discount) : basePrice,
+    };
+  }
+
+  /**
+   * The most fuel the player can take here now: whole units that fit the
+   * tank and that the credits cover at the discounted price.
+   *
+   * @returns {number}
+   */
+  getMaxRefuel() {
+    return calculateMaxRefuel(
+      this.capabilities.getShipFuel(),
+      this.capabilities.getCredits(),
+      this.prices().pricePerUnit,
+      this.capabilities.getFuelCapacity()
+    );
+  }
+
+  /**
    * Validate refuel transaction
    *
    * Checks:
@@ -38,13 +84,18 @@ export class RefuelManager extends BaseManager {
    * - Refuel won't exceed fuel capacity
    * - Player has sufficient credits
    *
-   * @param {number} currentFuel - Current fuel in units
+   * Fuel, credits and the NPC discount are read here, the same way refuel()
+   * reads them, so the check prices exactly what the refuel charges.
+   * fullCost is the price before the discount, for display.
+   *
    * @param {number} amount - Units of fuel to add
-   * @param {number} credits - Player's current credits
-   * @param {number} pricePerUnit - Fuel price per unit of fuel
-   * @returns {{ valid: boolean, reason: string|null, cost: number }}
+   * @returns {{ valid: boolean, reason: string|null, cost: number, fullCost: number }}
    */
-  validateRefuel(currentFuel, amount, credits, pricePerUnit) {
+  validateRefuel(amount) {
+    const currentFuel = this.capabilities.getShipFuel();
+    const credits = this.capabilities.getCredits();
+    const { basePrice, pricePerUnit } = this.prices();
+    const fullCost = ceilCredits(amount * basePrice);
     const totalCost = ceilCredits(amount * pricePerUnit);
     const maxFuel = this.capabilities.getFuelCapacity();
 
@@ -53,6 +104,7 @@ export class RefuelManager extends BaseManager {
         valid: false,
         reason: 'Refuel amount must be positive',
         cost: totalCost,
+        fullCost,
       };
     }
 
@@ -61,6 +113,7 @@ export class RefuelManager extends BaseManager {
         valid: false,
         reason: `Cannot refuel beyond ${maxFuel} fuel capacity`,
         cost: totalCost,
+        fullCost,
       };
     }
 
@@ -69,6 +122,7 @@ export class RefuelManager extends BaseManager {
         valid: false,
         reason: 'Insufficient credits for refuel',
         cost: totalCost,
+        fullCost,
       };
     }
 
@@ -76,6 +130,7 @@ export class RefuelManager extends BaseManager {
       valid: true,
       reason: null,
       cost: totalCost,
+      fullCost,
     };
   }
 
@@ -85,25 +140,17 @@ export class RefuelManager extends BaseManager {
    * Validates the transaction, updates credits and fuel, and saves the game.
    * Includes safety checks to prevent fuel reduction bugs.
    *
+   * validateRefuel looks the NPC discount up, not the caller, so no
+   * caller can name its own price. Cost is ceiled after the discount.
+   *
    * @param {number} amount - Units of fuel to add
-   * @param {number} discount - Discount fraction (0-1), e.g. 0.1 for 10% off. Cost is ceiled after discount.
    * @returns {{ success: boolean, reason: string|null }}
    * @throws {Error} If refuel would reduce fuel (critical bug detection)
    */
-  refuel(amount, discount = 0) {
+  refuel(amount) {
     const currentFuel = this.capabilities.getShipFuel();
     const credits = this.capabilities.getCredits();
-    const systemId = this.capabilities.getCurrentSystem();
-    const pricePerUnit = this.getFuelPrice(systemId);
-    const effectivePrice =
-      discount > 0 ? pricePerUnit * (1 - discount) : pricePerUnit;
-
-    const validation = this.validateRefuel(
-      currentFuel,
-      amount,
-      credits,
-      effectivePrice
-    );
+    const validation = this.validateRefuel(amount);
 
     if (!validation.valid) {
       return { success: false, reason: validation.reason };

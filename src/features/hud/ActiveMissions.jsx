@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ABANDON_PREVIEW_EVENTS } from '@game/state/managers/mission.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
-import { calculateAbandonFee } from '@game/utils/credits.js';
+import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent, useGameEvents } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ConfirmModal } from '@components/Modal';
@@ -18,13 +19,13 @@ import styles from './ActiveMissions.module.css';
 
 /**
  * @param {import('@game/state/game-state').Mission} mission
- * @param {readonly import('@game/state/game-state').CargoStack[] | undefined} cargo
+ * @param {readonly import('@game/state/game-state').CargoStack[]} cargo
  */
 function getCargoProgress(mission, cargo) {
   if (!mission.requirements?.cargo || !mission.requirements?.quantity) {
     return null;
   }
-  const held = (cargo || [])
+  const held = cargo
     .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
     .reduce((sum, c) => sum + c.qty, 0);
   return {
@@ -36,9 +37,9 @@ function getCargoProgress(mission, cargo) {
 }
 
 export function ActiveMissions() {
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const daysElapsed = useGameEvent(EVENT_NAMES.TIME_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const daysElapsed = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const { abandonMission } = useGameAction();
   const [missionToAbandon, setMissionToAbandon] = useState(
     /** @type {import('@game/state/game-state').Mission|null} */ (null)
@@ -46,11 +47,11 @@ export function ActiveMissions() {
   const game = useGame();
   const starData = useStarData();
 
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  useGameEvents(ABANDON_PREVIEW_EVENTS);
   useGameEvents(TANAKA_MISSION_DISPLAY_EVENTS);
   const tanakaMission = game.getTanakaMissionDisplay();
 
-  if (!missions?.active?.length && !tanakaMission) return null;
+  if (!missions.active.length && !tanakaMission) return null;
 
   const handleAbandonConfirm = () => {
     if (missionToAbandon) {
@@ -61,25 +62,41 @@ export function ActiveMissions() {
 
   const abandonMessage = (() => {
     if (!missionToAbandon) return '';
-    const fee = calculateAbandonFee(
-      missionToAbandon.rewards?.credits ?? 0,
-      credits
-    );
-    const giver = starData.find(
-      (s) => s.id === missionToAbandon.giverSystem
-    )?.name;
+    const preview = game.previewAbandonMission(missionToAbandon.id);
+    if (!preview) return '';
     const terms = [];
-    if (fee > 0) {
-      terms.push(`You'll pay a ${formatCredits(fee)} contract-breaking fee`);
+    if (preview.fee > 0) {
+      terms.push(
+        `You'll pay a ${formatCredits(preview.fee)} contract-breaking fee`
+      );
     }
-    // failMission bans only a known giving station
+    const giver = starData.find((s) => s.id === preview.bannedFrom)?.name;
     if (giver) {
       terms.push(
         `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
       );
     }
+    /** @param {string} what @param {number} amount */
+    const change = (what, amount) => {
+      if (amount !== 0)
+        terms.push(
+          `${what} ${amount < 0 ? 'drops' : 'rises'} by ${Math.abs(amount)}`
+        );
+    };
+    for (const [faction, amount] of Object.entries(preview.faction)) {
+      change(`your ${faction} standing`, amount);
+    }
+    for (const [npcId, amount] of Object.entries(preview.rep)) {
+      const npc = game.getAllNPCs().find((n) => n.id === npcId);
+      if (npc) change(`${npc.name}'s opinion of you`, amount);
+    }
+    change('your karma', preview.karma);
     const question = `Abandon "${missionToAbandon.title}"?`;
-    return terms.length ? `${question} ${terms.join(', and ')}.` : question;
+    if (!terms.length) return question;
+    // Non-empty, checked just above
+    const last = /** @type {string} */ (terms.pop());
+    const list = terms.length ? `${terms.join(', ')}, and ${last}` : last;
+    return `${question} ${capitalizeFirst(list)}.`;
   })();
 
   return (
@@ -97,7 +114,7 @@ export function ActiveMissions() {
           <div className={styles.missionHudDeadline}>Ongoing</div>
         </div>
       )}
-      {missions?.active?.map((mission) => {
+      {missions.active.map((mission) => {
         const daysRemaining = daysUntilDeadline(mission, daysElapsed);
         const isUrgent = daysRemaining <= 2;
         const cargoProgress = getCargoProgress(mission, cargo);
@@ -113,10 +130,9 @@ export function ActiveMissions() {
                 → {mission.destination.name}
               </div>
             )}
-            {mission.missionCargo?.isIllegal &&
-              (cargo || []).some((c) => c.missionId === mission.id) && (
-                <div className={styles.missionHudRumor}>Rumors spreading</div>
-              )}
+            {cargo.some(
+              (c) => c.missionId === mission.id && isIllegalMissionCargo(c)
+            ) && <div className={styles.missionHudRumor}>Rumors spreading</div>}
             {cargoProgress && (
               <div
                 className={`${styles.missionHudCargo}${cargoProgress.complete ? ` ${styles.complete}` : ''}`}
@@ -145,7 +161,7 @@ export function ActiveMissions() {
         );
       })}
       <ConfirmModal
-        isOpen={!!missionToAbandon}
+        isOpen={Boolean(missionToAbandon)}
         onConfirm={handleAbandonConfirm}
         onCancel={() => setMissionToAbandon(null)}
         title="Abandon Job?"

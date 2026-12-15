@@ -3,14 +3,13 @@ import { useMemo } from 'react';
 import { FACTION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import {
   getPiratePortraitUrl,
   getPortraitUrl,
 } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { getKarmaClass, getReputationClass } from './dangerDisplayUtils';
@@ -28,15 +27,15 @@ import styles from './OutcomePanel.module.css';
  *
  * @param {Object} props
  * @param {import('@hooks/encounter-outcome-display.js').DisplayOutcome} props.outcome - The encounter outcome object
- * @param {Callback} props.onClose - Callback to close the panel
- * @param {Callback} props.onContinue - Callback to continue after reviewing outcome
+ * @param {() => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onContinue - Callback to continue after reviewing outcome
  * @param {import('@hooks/useEncounterOrchestration.js').EncounterData|null} [props.encounter] - The resolved encounter, as
  *   `{ type, encounter }`, so the result shows who the player just faced
  */
 export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   // Subscribe to current karma and faction reputation for display
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED) || {};
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Process outcome data for display
   const outcomeAnalysis = useMemo(() => {
@@ -44,6 +43,7 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 
     return {
       success: outcome.success || false,
+      badge: outcome.badge,
       encounterType: outcome.encounterType || 'unknown',
       choiceMade: outcome.choiceMade || 'unknown',
       explanation: outcome.explanation || 'Encounter resolved.',
@@ -72,12 +72,16 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
   return (
     <div
       id="outcome-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="outcome-panel-title"
     >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close encounter outcome"
+      >
         ×
       </button>
       <h2 id="outcome-panel-title">Encounter Outcome</h2>
@@ -93,11 +97,17 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
                 <span className={styles.encounterType}>
                   {formatEncounterType(outcomeAnalysis.encounterType)}
                 </span>
-                <span
-                  className={`${styles.resultStatus} ${outcomeAnalysis.success ? styles.success : styles.failure}`}
-                >
-                  {outcomeAnalysis.success ? 'Success' : 'Failure'}
-                </span>
+                {outcomeAnalysis.badge ? (
+                  <span className={`${styles.resultStatus} ${styles.neutral}`}>
+                    {outcomeAnalysis.badge}
+                  </span>
+                ) : (
+                  <span
+                    className={`${styles.resultStatus} ${outcomeAnalysis.success ? styles.success : styles.failure}`}
+                  >
+                    {outcomeAnalysis.success ? 'Success' : 'Failure'}
+                  </span>
+                )}
               </div>
               {/* The ship's luck undid the failure; the player chose nothing */}
               {outcomeAnalysis.choiceMade !== 'lucky' && (
@@ -256,12 +266,14 @@ export function OutcomePanel({ outcome, onClose, onContinue, encounter }) {
 }
 
 /**
- * One signed karma or reputation change and its reason.
+ * One signed karma or reputation change; the panel's title already names
+ * the encounter that caused it.
  *
  * @param {Object} props
- * @param {string} props.kind - This panel's class for the change, such as `styles.karma`
+ * @param {string | undefined} props.kind - This panel's class for the change,
+ *   such as `styles.karma`; a CSS Module types every class as possibly missing
  * @param {string} props.label
- * @param {{amount: number, reason: string}} props.change
+ * @param {{amount: number}} props.change
  */
 function ChangeRow({ kind, label, change }) {
   return (
@@ -273,7 +285,6 @@ function ChangeRow({ kind, label, change }) {
         {change.amount >= 0 ? '+' : ''}
         {change.amount}
       </span>
-      <span className={styles.changeReason}>({change.reason})</span>
     </div>
   );
 }
@@ -369,7 +380,7 @@ function formatResourceChange(resource, change) {
 
   if (resource === 'cargo') {
     const percent = Math.abs(change);
-    if (percent >= 100) return 'All cargo lost';
+    if (percent >= 100) return 'Hold emptied';
     return `-${percent}% cargo`;
   }
 

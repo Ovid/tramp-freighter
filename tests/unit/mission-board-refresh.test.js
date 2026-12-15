@@ -26,6 +26,17 @@ describe('MissionManager.refreshMissionBoard – passes dangerZone', () => {
     expect(board).toEqual(expect.any(Array));
   });
 
+  it('does not re-offer accepted jobs when an emptied board regenerates', () => {
+    const board = manager.refreshMissionBoard();
+    game.state.missions.active = board.map((m) => ({ ...m }));
+    game.state.missions.board = [];
+
+    const again = manager.refreshMissionBoard();
+
+    const acceptedIds = new Set(board.map((m) => m.id));
+    expect(again.filter((m) => acceptedIds.has(m.id))).toEqual([]);
+  });
+
   it("empties a banned station's board in state, even one generated today", () => {
     manager.refreshMissionBoard();
     expect(game.state.missions.board.length).toBeGreaterThan(0);

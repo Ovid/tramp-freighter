@@ -66,10 +66,13 @@ export const NEWS_SNIPPETS = [
  */
 export function buildNewsBroadcast(rng) {
   const pool = [...NEWS_SNIPPETS];
-  const picks = Array.from(
-    { length: NEWS_BROADCAST_LENGTH },
-    () => pool.splice(rng.nextInt(0, pool.length - 1), 1)[0]
-  );
+  const picks = Array.from({ length: NEWS_BROADCAST_LENGTH }, () => {
+    const [pick] = pool.splice(rng.nextInt(0, pool.length - 1), 1);
+    if (pick === undefined) {
+      throw new Error('A news broadcast needs more snippets than it has');
+    }
+    return pick;
+  });
   // "And finally" reads wrong anywhere but the end; a stable sort keeps the rest in order.
   picks.sort(
     (a, b) => Number(a === NEWS_SIGN_OFF) - Number(b === NEWS_SIGN_OFF)

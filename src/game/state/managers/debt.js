@@ -1,11 +1,27 @@
-import { COLE_DEBT_CONFIG, MISSION_CONFIG } from '@game/constants.js';
+import {
+  COLE_DEBT_CONFIG,
+  MISSION_CONFIG,
+  REPUTATION_BOUNDS,
+} from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
-import { ceilCredits } from '@game/utils/credits.js';
+import { ceilCredits, floorCredits } from '@game/utils/credits.js';
+import { standingChange } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what previewFavorFailure reads: Cole's standing, heat
+ * and the debt. A new read there needs its event here, or an open encounter
+ * panel shows a stale Cole cost.
+ */
+export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.FINANCE_CHANGED,
+  EVENT_NAMES.DEBT_CHANGED,
+]);
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').DebtCapabilities>} */
 export class DebtManager extends BaseManager {
@@ -169,7 +185,8 @@ export class DebtManager extends BaseManager {
   getAvailableDrawTiers() {
     const maxDraw = this.getMaxDraw();
     const tiers = COLE_DEBT_CONFIG.DRAW_TIERS.filter((t) => t <= maxDraw);
-    if (maxDraw > tiers[tiers.length - 1]) {
+    const topTier = tiers.at(-1);
+    if (topTier !== undefined && maxDraw > topTier) {
       tiers.push(maxDraw);
     }
     return tiers;
@@ -270,8 +287,11 @@ export class DebtManager extends BaseManager {
     // If can't afford payment + fee, reduce payment to fit
     if (credits < actualPayment + fee) {
       if (fee > 0) {
+        // Snapped so 3300 / 1.1 = 2999.99… still offers 3000
         actualPayment = Math.min(
-          Math.floor(credits / (1 + COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)),
+          floorCredits(
+            credits / (1 + COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE)
+          ),
           debt
         );
         if (actualPayment <= 0) {
@@ -420,7 +440,12 @@ export class DebtManager extends BaseManager {
     const debt = this.getDebt();
     const daysElapsed = this.capabilities.getDaysElapsed();
 
-    if (debt === 0) return null;
+    // With no debt the due day would go stale, and debt taken back on later
+    // (a borrow, a fine's unpaid rest) would face a check-in within days
+    if (debt === 0) {
+      finance.nextCheckpoint = daysElapsed + this.getCheckpointInterval();
+      return null;
+    }
     if (daysElapsed < finance.nextCheckpoint) return null;
 
     // Before the missed-payment check, so its heat counts toward this tier
@@ -436,9 +461,14 @@ export class DebtManager extends BaseManager {
     // Record repayment level at this checkpoint
     finance.lastCheckpointRepaid = finance.totalRepaid;
 
-    // Schedule next checkpoint
+    // Counted from the due day, not the arrival day, so a late arrival
+    // doesn't push every later check-in back; a long absence skips the
+    // missed ones rather than firing them back to back. A late arrival
+    // leaves less than a full interval to pay before the next; that's its cost.
     const interval = this.getCheckpointInterval();
-    finance.nextCheckpoint = daysElapsed + interval;
+    let next = finance.nextCheckpoint + interval;
+    while (next <= daysElapsed) next += interval;
+    finance.nextCheckpoint = next;
 
     const tier = this.getHeatTier();
     const requiresFavor = tier === 'high' || tier === 'critical';
@@ -550,6 +580,30 @@ export class DebtManager extends BaseManager {
     if (mandatory) this.addHeat(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
   }
 
+  /**
+   * What applyFavorFailure would change now. Both stop at their bounds, and
+   * heat doesn't rise with no debt, so this is the change, not the penalty.
+   *
+   * @param {boolean} mandatory
+   * @param {number} [addedDebt] - Debt the same outcome adds first, such as
+   *   a fine's unpaid rest, which lets heat rise from no debt
+   * @returns {import('@game/state/game-state').ColeFavorFailureCost}
+   */
+  previewFavorFailure(mandatory, addedDebt = 0) {
+    const heat = this.getFinance().heat;
+    return {
+      rep: standingChange(
+        this.capabilities.getNPCRep(COLE_DEBT_CONFIG.COLE_NPC_ID),
+        COLE_DEBT_CONFIG.REP_FAVOR_FAIL,
+        REPUTATION_BOUNDS
+      ),
+      heat:
+        mandatory && this.getDebt() + addedDebt > 0
+          ? this.clampHeat(heat + COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY) - heat
+          : 0,
+    };
+  }
+
   getDebtInfo() {
     const finance = this.getFinance();
     const debt = this.getDebt();
@@ -585,13 +639,13 @@ export class DebtManager extends BaseManager {
     const seed = buildEncounterSeed(
       daysElapsed,
       currentSystem,
-      'favor_mission'
+      'favor_mission',
+      this.capabilities.getGameSeed()
     );
     const rng = new SeededRandom(seed);
 
     // Pick a random template
-    const templateIndex = Math.floor(rng.next() * COLE_FAVOR_MISSIONS.length);
-    const template = COLE_FAVOR_MISSIONS[templateIndex];
+    const template = rng.pickRandom(COLE_FAVOR_MISSIONS);
     const reachable = starData.filter(
       (s) => s.id !== currentSystem && s.r === 1
     );
@@ -600,7 +654,7 @@ export class DebtManager extends BaseManager {
         `No reachable systems found for favor mission from system ${currentSystem}`
       );
     }
-    const destStar = reachable[Math.floor(rng.next() * reachable.length)];
+    const destStar = rng.pickRandom(reachable);
 
     const deadline = template.requirements.deadline;
 
@@ -676,9 +730,11 @@ export class DebtManager extends BaseManager {
     return { paid, addedToDebt };
   }
 
+  // Deep, because pendingFavor is nested and payloads skip readOnlyView
   emitFinanceChanged() {
-    this.capabilities.emit(EVENT_NAMES.FINANCE_CHANGED, {
-      ...this.getFinance(),
-    });
+    this.capabilities.emit(
+      EVENT_NAMES.FINANCE_CHANGED,
+      structuredClone(this.getFinance())
+    );
   }
 }

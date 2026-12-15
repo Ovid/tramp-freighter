@@ -9,19 +9,23 @@ import {
   tradeCargoUsed,
 } from '@game/utils/cargo-space.js';
 import {
+  isIllegalMissionCargo,
+  isRestrictedGood,
+} from '@game/utils/danger-utils.js';
+import {
   capitalizeFirst,
   formatCargoDisplayName,
   formatCredits,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useDangerZone } from '@hooks/useDangerZone';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useShipActions } from '@hooks/useShipActions';
 import { useStarData } from '@hooks/useStarData';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { formatCargoAge } from './cargoUtils';
@@ -148,18 +152,20 @@ function JettisonControl({
  * Validates: Requirements 8.6
  *
  * @param {Object} props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  */
 export function CargoManifestPanel({ onClose }) {
   const starData = useStarData();
 
   // Subscribe to game events
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED);
-  const cargoCapacity = useGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const hiddenCargo = useGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED) ?? [];
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  const cargoCapacity = useInGameEvent(EVENT_NAMES.CARGO_CAPACITY_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const hiddenCargo = useInGameEvent(EVENT_NAMES.HIDDEN_CARGO_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const dangerZone = useDangerZone(currentSystemId);
   const [openJettison, setOpenJettison] = useState(
     /** @type {{hidden: boolean, index: number, good: string}|null} */ (null)
   );
@@ -177,7 +183,6 @@ export function CargoManifestPanel({ onClose }) {
 
   // Get active passenger missions
   const passengerMissions = useMemo(() => {
-    if (!missions || !missions.active) return [];
     return missions.active.filter((m) => m.type === 'passenger');
   }, [missions]);
 
@@ -185,7 +190,7 @@ export function CargoManifestPanel({ onClose }) {
 
   const cargoUsed = tradeCargo + passengerTotal;
 
-  const totalValue = cargoValue([...(cargo ?? []), ...hiddenCargo]);
+  const totalValue = cargoValue([...cargo, ...hiddenCargo]);
 
   /**
    * Render a single cargo manifest item
@@ -209,6 +214,19 @@ export function CargoManifestPanel({ onClose }) {
           <GoodIcon good={cargoEntry.good} />
           {formatCargoDisplayName(cargoEntry.good)}
         </div>
+        {/* Customs check only the main hold for these goods */}
+        {!hidden &&
+          (isIllegalMissionCargo(cargoEntry) ? (
+            <div className={styles.restrictedFlag}>
+              Illegal: customs seize it in every system
+            </div>
+          ) : (
+            isRestrictedGood(cargoEntry.good, dangerZone, currentSystemId) && (
+              <div className={styles.restrictedFlag}>
+                Restricted here: customs may seize it
+              </div>
+            )
+          ))}
         <div className={styles.cargoManifestDetails}>
           <div className={styles.cargoManifestDetail}>
             <span className={styles.detailLabel}>Quantity:</span>
@@ -266,11 +284,12 @@ export function CargoManifestPanel({ onClose }) {
   };
 
   return (
-    <div
-      id="cargo-manifest-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
-    >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="cargo-manifest-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close cargo manifest"
+      >
         ×
       </button>
       <h2 ref={headingRef} tabIndex={-1}>

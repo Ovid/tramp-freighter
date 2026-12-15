@@ -28,7 +28,7 @@ import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
  * @returns {boolean} True if player meets minimum faction reputation
  */
 export function hasFactionRep(faction, minRep, context) {
-  if (!FACTION_CONFIG.FACTIONS.includes(faction)) {
+  if (!FACTION_CONFIG.FACTIONS.some((f) => f === faction)) {
     console.warn(`Invalid faction in dialogue condition: ${faction}`);
     return false;
   }

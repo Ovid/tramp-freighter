@@ -10,6 +10,7 @@ import {
   MISSION_CONFIG,
   PASSENGER_CONFIG,
 } from '../../src/game/constants.js';
+import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
@@ -212,7 +213,7 @@ describe('Mission Generator', () => {
       }
     });
 
-    it('should include missionCargo object with good, quantity, and isIllegal', () => {
+    it('should include missionCargo object with good and quantity only', () => {
       const mission = generateCargoRun(
         0,
         TEST_STAR_DATA,
@@ -223,9 +224,10 @@ describe('Mission Generator', () => {
         expect.objectContaining({
           good: expect.any(String),
           quantity: expect.any(Number),
-          isIllegal: expect.any(Boolean),
         })
       );
+      // Legality comes from the good alone, so a stored flag can't disagree
+      expect(mission.missionCargo).not.toHaveProperty('isIllegal');
       expect(mission.missionCargo.quantity).toBeGreaterThan(0);
     });
 
@@ -238,7 +240,7 @@ describe('Mission Generator', () => {
         'safe',
         rng
       );
-      if (!mission.missionCargo.isIllegal) {
+      if (!isIllegalMissionGood(mission.missionCargo.good)) {
         expect(mission.missionCargo.quantity).toBeGreaterThanOrEqual(
           MISSION_CONFIG.CARGO_RUN_LEGAL_QUANTITY.MIN
         );
@@ -257,7 +259,7 @@ describe('Mission Generator', () => {
         'dangerous',
         rng
       );
-      if (mission.missionCargo.isIllegal) {
+      if (isIllegalMissionGood(mission.missionCargo.good)) {
         expect(mission.missionCargo.quantity).toBeGreaterThanOrEqual(
           MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MIN
         );
@@ -302,7 +304,7 @@ describe('Mission Generator', () => {
         'dangerous',
         rng
       );
-      if (mission.missionCargo.isIllegal) {
+      if (isIllegalMissionGood(mission.missionCargo.good)) {
         expect(mission.rewards.faction.outlaws).toBe(3);
       }
     });
@@ -348,7 +350,7 @@ describe('Mission Generator', () => {
           'dangerous',
           () => r.next()
         );
-        if (mission.missionCargo.isIllegal) illegalCount++;
+        if (isIllegalMissionGood(mission.missionCargo.good)) illegalCount++;
       }
       // dangerous zone = 75% illegal chance, expect at least 50% to account for randomness
       expect(illegalCount).toBeGreaterThan(runs * 0.5);
@@ -369,7 +371,7 @@ describe('Mission Generator', () => {
         rng
       );
       if (mission) {
-        expect(mission.missionCargo.isIllegal).toBe(false);
+        expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(false);
       }
     });
   });
@@ -631,7 +633,7 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.missionCargo.isIllegal).toBe(true);
+      expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(true);
       expect(MISSION_CARGO_TYPES.illegal).toContain(mission.missionCargo.good);
       expect(mission.missionCargo.quantity).toBeGreaterThanOrEqual(
         MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MIN
@@ -639,9 +641,9 @@ describe('Mission Generator', () => {
       expect(mission.missionCargo.quantity).toBeLessThanOrEqual(
         MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MAX
       );
-      expect(mission.description).toBe(
-        'Discreet delivery. No questions asked.'
-      );
+      // The card is the player's only warning before customs finds it
+      expect(mission.description).toMatch(/illegal/i);
+      expect(mission.description).toMatch(/customs/i);
     });
 
     it('should include outlaws in failure penalties for illegal cargo', () => {
@@ -655,7 +657,7 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.missionCargo.isIllegal).toBe(true);
+      expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(true);
       expect(mission.penalties.failure.faction.outlaws).toBe(-2);
       expect(mission.penalties.failure.faction.traders).toBe(-2);
     });
@@ -671,7 +673,7 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.missionCargo.isIllegal).toBe(true);
+      expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(true);
       expect(mission.rewards.faction.outlaws).toBe(3);
       expect(mission.rewards.faction.traders).toBe(2);
     });
@@ -691,7 +693,7 @@ describe('Mission Generator', () => {
           'dangerous',
           rng
         );
-        if (mission && mission.missionCargo.isIllegal) {
+        if (mission && isIllegalMissionGood(mission.missionCargo.good)) {
           found = true;
           expect(mission.rewards.credits).toBeGreaterThan(0);
           expect(mission.penalties.failure.faction.outlaws).toBeDefined();
@@ -741,7 +743,6 @@ describe('Mission Generator', () => {
       expect(mission.destination.systemId).toBe(2);
       expect(mission.missionCargo.good).toBeDefined();
       expect(mission.missionCargo.quantity).toBeGreaterThan(0);
-      expect(typeof mission.missionCargo.isIllegal).toBe('boolean');
       expect(mission.rewards.credits).toBeGreaterThan(0);
       expect(mission.rewards.faction.traders).toBe(2);
       expect(mission.penalties.failure.faction.traders).toBe(-2);
@@ -759,7 +760,7 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.missionCargo.isIllegal).toBe(true);
+      expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(true);
       expect(mission.rewards.credits).toBeGreaterThanOrEqual(
         Math.ceil(MISSION_CONFIG.CARGO_RUN_ILLEGAL_BASE_FEE)
       );
@@ -779,7 +780,8 @@ describe('Mission Generator', () => {
           'unknown_zone',
           () => r.next()
         );
-        if (mission && mission.missionCargo.isIllegal) illegalCount++;
+        if (mission && isIllegalMissionGood(mission.missionCargo.good))
+          illegalCount++;
       }
       expect(illegalCount).toBeGreaterThanOrEqual(runs * 0.03);
       expect(illegalCount).toBeLessThanOrEqual(runs * 0.4);

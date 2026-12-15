@@ -26,9 +26,12 @@ vi.mock('../../src/context/GameContext', () => ({
 vi.mock('../../src/context/StarmapContext', () => ({
   useStarmap: () => ({ selectStarById: vi.fn() }),
 }));
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: () => ({ jumpWarningsEnabled: true }),
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: () => ({ jumpWarningsEnabled: true }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 vi.mock('../../src/context/MobileContext', () => ({
   useMobile: () => mobile,
 }));

@@ -2,10 +2,13 @@ import { useGame } from '@context/GameContext.jsx';
 import {
   COMBAT_CONFIG,
   FACTION_CONFIG,
+  FAILURE_CONFIG,
   SHIP_CONFIG,
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import {
   formatShipEffects,
@@ -16,16 +19,19 @@ import {
   formatCredits,
   toPercent,
 } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
-import { getConditionClass } from '@components/condition-class.js';
+import {
+  conditionPercent,
+  getConditionClass,
+} from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import { COMBAT_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
 import {
+  failedJobsPreview,
   getThreatLevelColor,
   previewStandingChange,
 } from './dangerDisplayUtils';
@@ -54,37 +60,45 @@ const COMBAT_EFFECT_KEYS = [
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.combat - The combat encounter object
- * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a choice
  * @param {import('@hooks/useEncounterOrchestration.js').CombatContext|null} [props.fleeContext] - Set when combat follows a failed flee
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {
   // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
-  const { hull, engine, lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  // Karma moves the odds; subscribing redraws the panel when it changes
-  useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // Reads the hold, so the cargo subscription above keeps it current
+  const { hull, engine, lifeSupport } = useInGameEvent(
+    EVENT_NAMES.SHIP_CONDITION_CHANGED
+  );
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  useGameEvents(COMBAT_DISPLAY_EVENTS);
+  useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const dumpCheck = game.validateCombatChoice('dump_cargo');
+  const previewCole = (/** @type {boolean} */ mandatory) =>
+    game.previewColeFavorFailure(mandatory);
+  // A failed Return Fire takes the whole hold
+  const jobsLostToBoarding = jobsFailedByPercentLoss(
+    cargo,
+    missions.active,
+    FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
+  );
   const jobsLostToDump = jobsFailedByPercentLoss(
     cargo,
-    missions?.active,
+    missions.active,
     COMBAT_CONFIG.DUMP_CARGO.CARGO_LOSS_PERCENT
   );
 
   const combatItems = [
-    ...(upgrades ?? []).map((id) => ({
+    ...upgrades.map((id) => ({
       kind: 'upgrade',
       id,
       def: getUpgradeDefinition(id),
     })),
-    ...(quirks ?? []).map((id) => ({
+    ...quirks.map((id) => ({
       kind: 'quirk',
       id,
       def: game.getQuirkDefinition(id),
@@ -105,7 +119,6 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
     cancel: handleCancel,
   } = useOptionChoice(onChoice);
 
-  // Read each render, so the odds follow every ship and karma change
   const combatAnalysis = game.getCombatOdds(combat);
 
   // Hull upgrades and quirks change the damage each outcome deals
@@ -116,7 +129,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
   return (
     <div
       id="combat-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="combat-panel-title"
@@ -182,10 +195,10 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(hull)]}`}
               >
-                {Math.round(hull ?? 100)}%
+                {conditionPercent(hull)}%
               </span>
               <span className={styles.conditionImpact}>
-                {(hull ?? 100) < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
+                {hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
                   ? 'Reduced maneuverability'
                   : 'Normal operation'}
               </span>
@@ -195,10 +208,10 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(engine)]}`}
               >
-                {Math.round(engine ?? 100)}%
+                {conditionPercent(engine)}%
               </span>
               <span className={styles.conditionImpact}>
-                {(engine ?? 100) < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
+                {engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD
                   ? 'Reduced evasion capability'
                   : 'Full power available'}
               </span>
@@ -208,7 +221,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(fuel)]}`}
               >
-                {fuel ?? 100}
+                {fuel}
               </span>
               <span className={styles.conditionImpact}>
                 {fuel < COMBAT_DISPLAY_THRESHOLDS.LOW_FUEL
@@ -221,7 +234,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
               <span
                 className={`${styles.conditionValue} ${styles[getConditionClass(lifeSupport)]}`}
               >
-                {Math.round(lifeSupport ?? 100)}%
+                {conditionPercent(lifeSupport)}%
               </span>
               <span className={styles.conditionImpact}>
                 {lifeSupport < COMBAT_DISPLAY_THRESHOLDS.LOW_LIFE_SUPPORT
@@ -321,7 +334,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 >
                   Drive off enemy, -{hullDamage.returnFire.success}% hull,{' '}
                   {previewStandingChange(
-                    factions?.outlaws || 0,
+                    factions.outlaws,
                     COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP,
                     FACTION_CONFIG
                   )}{' '}
@@ -333,10 +346,13 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                   label="Failure:"
                 >
                   Heavy damage (-
-                  {hullDamage.returnFire.failure}% hull), lose cargo and{' '}
+                  {hullDamage.returnFire.failure}% hull), lose the hold's cargo
+                  and{' '}
                   {formatCredits(
                     COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
                   )}
+                  {jobsLostToBoarding.length > 0 &&
+                    `, jobs failed: ${failedJobsPreview(jobsLostToBoarding, factions, previewCole).join(', ')}`}
                 </OutcomeLine>
               </div>
             </button>
@@ -390,7 +406,11 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                     kind={styles.failure}
                     label="Jobs failed:"
                   >
-                    {jobsLostToDump.join(', ')}
+                    {failedJobsPreview(
+                      jobsLostToDump,
+                      factions,
+                      previewCole
+                    ).join(', ')}
                   </OutcomeLine>
                 )}
               </div>
@@ -426,7 +446,7 @@ export function CombatPanel({ combat, onChoice, fleeContext }) {
                 >
                   Rescue arrives, escape combat,{' '}
                   {previewStandingChange(
-                    factions?.authorities || 0,
+                    factions.authorities,
                     COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN,
                     FACTION_CONFIG
                   )}{' '}

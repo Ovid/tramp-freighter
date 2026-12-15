@@ -27,7 +27,8 @@ export function getPortraitUrl(category, key) {
  * @param {string} art - A 'category/key' portrait path
  */
 export function getArtUrl(art) {
-  const [category, key] = art.split('/');
+  // The 'category/key' contract gives both parts
+  const [category, key] = /** @type {[string, string]} */ (art.split('/'));
   return getPortraitUrl(category, key);
 }
 

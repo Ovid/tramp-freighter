@@ -1,10 +1,6 @@
 /**
- * Refuel utility functions - Pure functions for refuel calculations and validation
- *
- * These functions are extracted from the RefuelPanel component to separate
- * business logic from UI concerns, making them easier to test and reuse.
- *
- * React Migration Spec - Requirements 15.2, 15.5
+ * How much fuel a refuel can take, by credits and by tank room. Whole units
+ * only, rounded down, so the amount never exceeds what validateRefuel accepts.
  */
 
 /**

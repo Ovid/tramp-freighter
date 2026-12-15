@@ -32,7 +32,6 @@ describe('Cargo confiscation – mission failure', () => {
             missionCargo: {
               good: 'unmarked_crates',
               quantity: 5,
-              isIllegal: true,
             },
             penalties: { failure: { faction: { traders: -2, outlaws: -2 } } },
           },

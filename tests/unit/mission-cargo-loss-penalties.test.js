@@ -72,7 +72,6 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
         missionCargo: {
           good: 'registered_freight',
           quantity: 5,
-          isIllegal: false,
         },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 200 },
@@ -104,7 +103,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
       {
         id: 'cargo_run_2',
         type: 'delivery',
-        missionCargo: { good: 'unmarked_crates', quantity: 5, isIllegal: true },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 300 },
         penalties: { failure: { faction: { outlaws: -3 } } },
@@ -125,7 +124,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
       {
         id: 'cargo_run_3',
         type: 'delivery',
-        missionCargo: { good: 'unmarked_crates', quantity: 5, isIllegal: true },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 300 },
         penalties: { failure: { faction: { traders: -2, outlaws: -5 } } },
@@ -159,7 +158,6 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
         missionCargo: {
           good: 'registered_freight',
           quantity: 3,
-          isIllegal: false,
         },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 100 },
@@ -183,7 +181,7 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
       {
         id: 'cargo_run_5',
         type: 'delivery',
-        missionCargo: { good: 'unmarked_crates', quantity: 5, isIllegal: true },
+        missionCargo: { good: 'unmarked_crates', quantity: 5 },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 300 },
         penalties: { failure: { faction: { outlaws: -3 } } },
@@ -201,7 +199,6 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
         missionCargo: {
           good: 'registered_freight',
           quantity: 3,
-          isIllegal: false,
         },
         requirements: { destination: 5, deadline: 10 },
         rewards: { credits: 200 },
@@ -256,6 +253,32 @@ describe('MissionManager.failMissionsDueToCargoLoss – faction penalties', () =
     gsm.failMissionsDueToCargoLoss();
 
     expect(coleSpy).toHaveBeenCalledWith(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+  });
+
+  it("lists a mandatory Cole job's Cole rep and heat cost as it applies them", () => {
+    gsm.state.missions.active = [
+      {
+        id: 'cole_courier_2',
+        type: 'delivery',
+        title: 'Package for Cole',
+        source: 'cole',
+        mandatory: true,
+        missionCargo: { good: 'sealed_package', quantity: 1 },
+      },
+    ];
+    gsm.state.ship.cargo = [];
+    const coleRep = () => gsm.getNPCRep(COLE_DEBT_CONFIG.COLE_NPC_ID);
+    const heat = () => gsm.debtManager.getFinance().heat;
+    const [repBefore, heatBefore] = [coleRep(), heat()];
+
+    const [failed] = gsm.failMissionsDueToCargoLoss();
+
+    expect(failed.cole).toEqual({
+      rep: coleRep() - repBefore,
+      heat: heat() - heatBefore,
+    });
+    expect(failed.cole.rep).toBe(COLE_DEBT_CONFIG.REP_FAVOR_FAIL);
+    expect(failed.cole.heat).toBe(COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY);
   });
 });
 
@@ -316,7 +339,9 @@ describe('job cargo must be aboard in full', () => {
       costs: { cargoPercent: 50, includeJobCargo: true },
     });
 
-    expect(result.failedJobs).toEqual(['Crates to Sol']);
+    expect(result.failedJobs.map((job) => job.title)).toEqual([
+      'Crates to Sol',
+    ]);
     expect(gsm.state.missions.active).toHaveLength(0);
     expect(gsm.state.ship.cargo).toEqual([]);
   });

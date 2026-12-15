@@ -18,6 +18,7 @@ describe('MechanicalFailureManager', () => {
 
     capabilities = {
       getDaysElapsed: () => mockState.player.daysElapsed,
+      getGameSeed: () => '',
       getCurrentSystem: () => mockState.player.currentSystem,
       getShipCondition: () => ({
         hull: mockState.ship.hull,
@@ -146,6 +147,15 @@ describe('MechanicalFailureManager', () => {
         rewards: {},
         description: expect.stringContaining('Hull breach'),
       });
+    });
+
+    // cargoLoss empties the hold, so the text must not promise a partial
+    // loss; but the hold may be empty and a hidden compartment survives, so
+    // it must not claim "all cargo" either
+    it('says the hold was lost, not all cargo', () => {
+      const { description } = manager.resolveHullBreach();
+      expect(description).toMatch(/hold vented to space/);
+      expect(description).not.toMatch(/all cargo/);
     });
   });
 

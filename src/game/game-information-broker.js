@@ -5,7 +5,7 @@ import {
 } from './constants.js';
 import { EconomicEventsSystem } from './game-events.js';
 import { TradingSystem } from './game-trading.js';
-import { SeededRandom } from './utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from './utils/seeded-random.js';
 import { isWormholeConnected } from './utils/wormhole-graph.js';
 
 /**
@@ -65,9 +65,10 @@ export class InformationBroker {
    * @param {import('@game/state/game-state').GameState} gameState - Current game state (read only)
    * @param {number} systemId - Target system ID, which must be in `starData`
    * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
+   * @param {string} gameSeed - state.meta.seed
    * @returns {{lastVisit: number, prices: Record<string, number>, source: string}}
    */
-  static buildIntelligencePriceEntry(gameState, systemId, starData) {
+  static buildIntelligencePriceEntry(gameState, systemId, starData, gameSeed) {
     const system = starData.find((s) => s.id === systemId);
     if (!system) {
       throw new Error(`No star system with id ${systemId}`);
@@ -79,9 +80,8 @@ export class InformationBroker {
     /** @type {Record<string, number>} */
     const currentPrices = {};
 
-    // Use seeded random for deterministic price manipulation
-    // Seed includes system ID and day to ensure consistency
-    const seed = `intel_${systemId}_${currentDay}`;
+    // Seeded by game, system and day, so a reload can't re-roll the noise
+    const seed = withGameSeed(gameSeed, `intel_${systemId}_${currentDay}`);
     const rng = new SeededRandom(seed);
     const marketConditions = gameState.world.marketConditions || {};
 
@@ -130,14 +130,12 @@ export class InformationBroker {
   static cleanupOldIntelligence(priceKnowledge) {
     let cleanedCount = 0;
 
-    for (const systemId in priceKnowledge) {
-      const knowledge = priceKnowledge[systemId];
-
+    for (const [systemId, knowledge] of Object.entries(priceKnowledge)) {
       if (
         knowledge.lastVisit > INTELLIGENCE_CONFIG.MAX_AGE &&
         knowledge.source !== INTELLIGENCE_CONFIG.SOURCES.ORBIT
       ) {
-        delete priceKnowledge[systemId];
+        delete priceKnowledge[Number(systemId)];
         cleanedCount++;
       }
     }
@@ -155,14 +153,15 @@ export class InformationBroker {
    * @param {import('@game/state/game-state').GameState} gameState - Current game state
    * @param {import('@game/state/game-state').StarSystem[]} starData - Star system data
    * @param {number} purchaseCount - Number of rumors already purchased (for seed variation)
+   * @param {string} gameSeed - state.meta.seed
    * @returns {string} Rumor text
    */
-  static generateRumor(gameState, starData, purchaseCount = 0) {
+  static generateRumor(gameState, starData, purchaseCount, gameSeed) {
     const currentDay = gameState.player.daysElapsed;
     const activeEvents = gameState.world.activeEvents || [];
 
     // Use seeded random for deterministic rumor generation
-    const seed = `rumor_${currentDay}_${purchaseCount}`;
+    const seed = withGameSeed(gameSeed, `rumor_${currentDay}_${purchaseCount}`);
     const rng = new SeededRandom(seed);
 
     // Conditional Tanaka hint for mid-game players
@@ -177,9 +176,11 @@ export class InformationBroker {
     }
 
     // If there are active events the player can reach, 50% chance to hint
-    // about one (old saves may hold events on systems with no lanes)
-    const hintEvents = activeEvents.filter((e) =>
-      isWormholeConnected(e.systemId)
+    // about one (old saves may hold events on systems with no lanes). The
+    // player can already see the market they are docked at, so it is no tip.
+    const here = gameState.player.currentSystem;
+    const hintEvents = activeEvents.filter(
+      (e) => e.systemId !== here && isWormholeConnected(e.systemId)
     );
     if (
       hintEvents.length > 0 &&
@@ -213,7 +214,7 @@ export class InformationBroker {
     let bestPrice = Infinity;
 
     for (const system of starData) {
-      if (!isWormholeConnected(system.id)) continue;
+      if (system.id === here || !isWormholeConnected(system.id)) continue;
       const price = TradingSystem.calculatePrice(
         rumorCommodity,
         system,

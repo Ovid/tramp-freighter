@@ -1,9 +1,10 @@
 import { useGame } from '@context/GameContext.jsx';
 import { ACHIEVEMENTS_CONFIG, FACTION_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { STATS_SNAPSHOT_EVENTS } from '@game/state/game-coordinator.js';
 import { gameDayToDate } from '@game/utils/date-utils.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import styles from './StatsSection.module.css';
 
@@ -73,15 +74,10 @@ const DANGER_FLAG_LABELS = [
  */
 export function StatsSection() {
   const game = useGame();
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED) ?? 0;
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED) ?? {};
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
-  // These two events cover all remaining stats: jump counters, visited
-  // systems, days elapsed, and danger flags (encounters resolve pre-jump).
-  // Trade stats (creditsEarned, cargoHauled) don't need subscriptions
-  // because the modal must be closed to trade, and it remounts fresh.
-  useGameEvent(EVENT_NAMES.JUMP_COMPLETED);
-  useGameEvent(EVENT_NAMES.TIME_CHANGED);
+  useGameEvents(STATS_SNAPSHOT_EVENTS);
 
   const snapshot = game.getStatsSnapshot();
 

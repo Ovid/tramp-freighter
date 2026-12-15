@@ -1,5 +1,6 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
+import { assertFaction, unpaidCredits } from '@game/utils/danger-utils.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -14,8 +15,9 @@ import { BaseManager } from './base-manager.js';
  * The writes run in a fixed order that later writes depend on: hidden and
  * restricted cargo are removed before missions are failed for lost cargo,
  * and rewards are applied after the time cost, whose tick can remove expired
- * mission cargo in place. The writes are not atomic: one that throws leaves
- * the earlier ones applied, and several writers already mark the save dirty.
+ * mission cargo in place. The writes are not atomic, so apply checks first
+ * the names and bounds a write would throw on; a write that throws anyway
+ * leaves the earlier ones applied.
  *
  * @extends {BaseManager<import('@game/state/capabilities.js').OutcomeCapabilities>}
  */
@@ -28,12 +30,15 @@ export class OutcomeManager extends BaseManager {
    * because their cargo was lost, and why taking Cole's favor was refused
    * (null when it wasn't). karmaApplied and factionRepApplied are the
    * changes actually made, smaller than asked when a standing hit its bound.
+   * cargoUnitsLost counts the units a cargo loss removed, 0 when the hold
+   * had none to lose.
    *
    * @param {import('@game/state/game-state').EncounterOutcome} outcome - From
    *   a resolver or a narrative choice's effects
-   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: string[], favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
+   * @returns {{ salvageMessages: string[], creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number, favorRefusal: string|null, karmaApplied: number, factionRepApplied: Record<string, number> }}
    */
   apply(outcome) {
+    this.assertAppliable(outcome);
     const caps = this.capabilities;
     const state = caps.getState();
     /** @type {string[]} */
@@ -42,9 +47,15 @@ export class OutcomeManager extends BaseManager {
     let karmaApplied = 0;
     /** @type {Record<string, number>} */
     const factionRepApplied = {};
-    const { creditsPaid, fineAddedToDebt, failedJobs } = outcome.costs
-      ? this.applyCosts(outcome.costs, state)
-      : { creditsPaid: 0, fineAddedToDebt: 0, failedJobs: [] };
+    const { creditsPaid, fineAddedToDebt, failedJobs, cargoUnitsLost } =
+      outcome.costs
+        ? this.applyCosts(outcome.costs, state)
+        : {
+            creditsPaid: 0,
+            fineAddedToDebt: 0,
+            failedJobs: [],
+            cargoUnitsLost: 0,
+          };
 
     if (outcome.rewards) {
       const { rewards } = outcome;
@@ -97,6 +108,7 @@ export class OutcomeManager extends BaseManager {
       creditsPaid,
       fineAddedToDebt,
       failedJobs,
+      cargoUnitsLost,
       favorRefusal,
       karmaApplied,
       factionRepApplied,
@@ -104,15 +116,47 @@ export class OutcomeManager extends BaseManager {
   }
 
   /**
+   * Throws on what a write below would reject, so a bad outcome changes
+   * nothing instead of leaving the writes before it applied.
+   *
+   * @param {import('@game/state/game-state').EncounterOutcome} outcome
+   */
+  assertAppliable(outcome) {
+    Object.keys(outcome.rewards?.factionRep ?? {}).forEach(assertFaction);
+    const fuelMinimum = outcome.rewards?.fuelMinimum;
+    if (fuelMinimum) {
+      const capacity = this.capabilities.getFuelCapacity();
+      if (fuelMinimum > capacity) {
+        throw new Error(
+          `Invalid fuel minimum: ${fuelMinimum}. The tank holds ${capacity}.`
+        );
+      }
+    }
+    // The days tick before the favor is answered, and a checkpoint in them
+    // can replace the favor checked here with one nobody checked
+    if (outcome.rewards?.coleFavor && outcome.costs?.days) {
+      throw new Error('A Cole favor answer cannot also cost days');
+    }
+    const favor = this.capabilities.getState().player.finance?.pendingFavor;
+    if (
+      outcome.rewards?.coleFavor === 'accept' &&
+      favor &&
+      favor.mission.requirements.deadline === undefined
+    ) {
+      throw new Error(`Job ${favor.mission.id} has no deadline`);
+    }
+  }
+
+  /**
    * @param {import('@game/state/game-state').OutcomeCosts} costs
    * @param {GameState} state - Live game state
-   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: string[]}}
+   * @returns {{creditsPaid: number, fineAddedToDebt: number, failedJobs: import('@game/state/game-state').FailedJob[], cargoUnitsLost: number}}
    */
   applyCosts(costs, state) {
     const caps = this.capabilities;
     let creditsPaid = 0;
     let fineAddedToDebt = 0;
-    /** @type {string[]} */
+    /** @type {import('@game/state/game-state').FailedJob[]} */
     let failedJobs = [];
 
     if (costs.fuel) {
@@ -132,15 +176,16 @@ export class OutcomeManager extends BaseManager {
       const currentCredits = state.player.credits;
       // A cost takes what the player has. A fine's unpaid rest goes onto
       // the debt; any other cost's unpaid rest is waived.
-      creditsPaid = Math.min(currentCredits, costs.credits);
+      const unpaid = unpaidCredits(costs.credits, currentCredits);
+      creditsPaid = costs.credits - unpaid;
       caps.updateCredits(currentCredits - creditsPaid);
-      const unpaid = costs.credits - creditsPaid;
       if (costs.isFine && unpaid > 0) {
         caps.updateDebt(state.player.debt + unpaid);
         fineAddedToDebt = unpaid;
       }
     }
 
+    const unitsBefore = countUnits(state.ship.cargo);
     if (costs.cargoLoss === true) {
       caps.updateCargo([]);
     } else if (costs.cargoPercent) {
@@ -155,6 +200,7 @@ export class OutcomeManager extends BaseManager {
           .filter((item) => item.qty > 0)
       );
     }
+    const cargoUnitsLost = unitsBefore - countUnits(state.ship.cargo);
 
     if (costs.hiddenCargoConfiscated) {
       caps.clearHiddenCargo();
@@ -195,7 +241,7 @@ export class OutcomeManager extends BaseManager {
       caps.modifyAllPassengerSatisfaction(-costs.passengerSatisfaction);
     }
 
-    return { creditsPaid, fineAddedToDebt, failedJobs };
+    return { creditsPaid, fineAddedToDebt, failedJobs, cargoUnitsLost };
   }
 
   /**
@@ -236,8 +282,9 @@ export class OutcomeManager extends BaseManager {
           item.buySystem === state.player.currentSystem &&
           !item.missionId
       );
-      if (index >= 0) {
-        cargo[index] = { ...cargo[index], qty: cargo[index].qty + qtyToAdd };
+      const existing = cargo[index];
+      if (existing) {
+        cargo[index] = { ...existing, qty: existing.qty + qtyToAdd };
       } else {
         cargo.push({
           good: reward.good,
@@ -254,4 +301,9 @@ export class OutcomeManager extends BaseManager {
 
     return cargo;
   }
+}
+
+/** @param {CargoStack[]} cargo */
+function countUnits(cargo) {
+  return cargo.reduce((sum, item) => sum + item.qty, 0);
 }

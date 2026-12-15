@@ -7,6 +7,8 @@ import {
   THREAT_ESCALATION_DEFAULT,
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COMBAT_DISPLAY_EVENTS } from '@game/state/managers/combat.js';
+import { NEGOTIATION_ODDS_EVENTS } from '@game/state/managers/negotiation.js';
 import { hasTradeCargo as hasTradeCargoFor } from '@game/utils/cargo-space.js';
 import {
   counterProposalCredits,
@@ -18,12 +20,11 @@ import {
   toPercent,
 } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
@@ -51,7 +52,7 @@ const { RETURN_FIRE, EVASIVE } = COMBAT_CONFIG;
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
- * @param {Callback} props.onChoice - Callback when player makes a choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a choice
  * @param {boolean} [props.escalated] - Whether a failed negotiation escalated it
  */
 export function PirateEncounterPanel({
@@ -61,15 +62,16 @@ export function PirateEncounterPanel({
 }) {
   // Subscribe to relevant game events for ship status display
   const game = useGame();
-  const { hull, engine, lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  // Karma moves the odds; subscribing redraws the panel when it changes
-  useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const { hull, engine, lifeSupport } = useInGameEvent(
+    EVENT_NAMES.SHIP_CONDITION_CHANGED
+  );
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  useGameEvents(COMBAT_DISPLAY_EVENTS);
+  useGameEvents(NEGOTIATION_ODDS_EVENTS);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
 
   // Determine if ship has trade cargo for pirate tribute
   const demandPercent =
@@ -87,7 +89,6 @@ export function PirateEncounterPanel({
     cancel: handleCancel,
   } = useOptionChoice(onChoice);
 
-  // Read each render, so the odds follow every ship and karma change
   const combatOdds = game.getCombatOdds(encounter);
   const negotiationOdds = game.getNegotiationOdds();
   const probabilities = {
@@ -107,7 +108,7 @@ export function PirateEncounterPanel({
   return (
     <div
       id="pirate-encounter-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pirate-encounter-title"
@@ -164,7 +165,7 @@ export function PirateEncounterPanel({
               <span
                 className={`${styles.statusValue} ${styles[getConditionClass(fuel)]}`}
               >
-                {fuel ?? 100}
+                {fuel}
               </span>
             </div>
             <ConditionStatus
@@ -175,11 +176,11 @@ export function PirateEncounterPanel({
           </div>
 
           {/* Active Modifiers Display */}
-          {(upgrades?.length > 0 || quirks?.length > 0) && (
+          {(upgrades.length > 0 || quirks.length > 0) && (
             <div className={styles.activeModifiers}>
               <h4>Active Modifiers</h4>
               <div className={styles.modifiersList}>
-                {upgrades?.map((upgrade) => (
+                {upgrades.map((upgrade) => (
                   <span
                     key={upgrade}
                     className={`${styles.modifier} ${styles.upgrade}`}
@@ -187,7 +188,7 @@ export function PirateEncounterPanel({
                     {formatModifierName(upgrade)}
                   </span>
                 ))}
-                {quirks?.map((quirk) => (
+                {quirks.map((quirk) => (
                   <span
                     key={quirk}
                     className={`${styles.modifier} ${styles.quirk}`}
@@ -220,10 +221,10 @@ export function PirateEncounterPanel({
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
-                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions?.outlaws || 0, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
+                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions.outlaws, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose all cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
+                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose the hold's cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
                 </div>
               </div>
             </button>
@@ -247,7 +248,7 @@ export function PirateEncounterPanel({
                   {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST} fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%)`}
+                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%), and you are still engaged`}
                 </div>
               </div>
             </button>
@@ -273,7 +274,7 @@ export function PirateEncounterPanel({
                 <ProbabilityRow styles={styles} label="Counter-Proposal:">
                   {toPercent(probabilities.counterProposal)}%
                 </ProbabilityRow>
-                {cargo?.some((item) => item.good === 'medicine') && (
+                {cargo.some((item) => item.good === 'medicine') && (
                   <ProbabilityRow styles={styles} label="Medicine Sympathy:">
                     {toPercent(probabilities.medicineClaim)}%
                   </ProbabilityRow>

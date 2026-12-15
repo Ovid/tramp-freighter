@@ -226,9 +226,10 @@ export function getLuckyNegateChance(quirks, upgrades, karma) {
 export function formatShipEffects(effects, keys = Object.keys(SHIP_EFFECTS)) {
   return keys.flatMap((key) => {
     const value = effects?.[key];
+    if (value === undefined) return [];
+    const effect = SHIP_EFFECTS[key];
+    if (!effect) throw new Error(`Unknown ship effect: ${key}`);
     // Flag keys are the only booleans, and their labels ignore the value
-    return value === undefined
-      ? []
-      : [SHIP_EFFECTS[key].label(/** @type {number} */ (value))];
+    return [effect.label(/** @type {number} */ (value))];
   });
 }

@@ -14,7 +14,7 @@ import {
   REPUTATION_BOUNDS,
 } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { formatCredits } from '@game/utils/string-utils.js';
+import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 
 import { SAFE_SYSTEM_NAMES } from './danger-facts.js';
 import {
@@ -76,7 +76,7 @@ export const WHISPER_DIALOGUE = {
       }
 
       // Add karma-based first impression for new encounters
-      if (context && rep < REPUTATION_BOUNDS.WARM_MIN) {
+      if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !context.metBefore) {
         const karmaModifier = getKarmaFirstImpression(context.karma, 'neutral');
         baseText += karmaModifier;
       }
@@ -111,9 +111,9 @@ export const WHISPER_DIALOGUE = {
           if (loan.dueToday) {
             baseText += `\n\n*Your loan of ${formatCredits(amount)} is due today. Repayment is expected.*`;
           } else if (loan.dueSoon) {
-            baseText += `\n\n*Reminder: Your loan of ${formatCredits(amount)} is due in ${daysRemaining} days.*`;
+            baseText += `\n\n*Reminder: Your loan of ${formatCredits(amount)} is due in ${pluralizeDays(daysRemaining)}.*`;
           } else {
-            baseText += `\n\n*Outstanding loan: ${formatCredits(amount)}, ${daysRemaining} days remaining.*`;
+            baseText += `\n\n*Outstanding loan: ${formatCredits(amount)}, ${pluralizeDays(daysRemaining)} remaining.*`;
           }
         }
       }

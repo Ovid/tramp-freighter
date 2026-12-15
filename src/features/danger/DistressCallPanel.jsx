@@ -6,11 +6,11 @@ import {
 } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
+import { conditionPercent } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import {
   CONDITION_DISPLAY_THRESHOLDS,
@@ -39,19 +39,18 @@ import styles from './DistressCallPanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').DistressCall} props.distressCall - The distress call encounter object
- * @param {Callback} props.onChoice - Callback when player makes a moral choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a moral choice
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
   // Subscribe to relevant game events for moral choice context
-  const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  const { lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+  const { lifeSupport } = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // Any delay lowers passenger satisfaction, and with it their fare
-  const passengerDelayWarning = missions?.active.some(
+  const passengerDelayWarning = missions.active.some(
     (job) => job.type === 'passenger'
   ) && (
     <div className={styles.costItem}>
@@ -78,7 +77,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
   return (
     <div
       id="distress-call-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="distress-call-title"
@@ -152,12 +151,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Fuel Reserves:</span>
               <span
-                className={`${styles.resourceValue} ${styles[getResourceClass(fuel ?? 100)]}`}
+                className={`${styles.resourceValue} ${styles[getResourceClass(fuel)]}`}
               >
-                {fuel ?? 100}
+                {fuel}
               </span>
               <span className={styles.resourceImpact}>
-                {(fuel ?? 100) >= DISTRESS_CONFIG.RESPOND.FUEL_COST
+                {fuel >= DISTRESS_CONFIG.RESPOND.FUEL_COST
                   ? 'Sufficient for rescue'
                   : 'Insufficient fuel reserves'}
               </span>
@@ -165,13 +164,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Life Support:</span>
               <span
-                className={`${styles.resourceValue} ${styles[getResourceClass(lifeSupport ?? 100)]}`}
+                className={`${styles.resourceValue} ${styles[getResourceClass(lifeSupport)]}`}
               >
-                {Math.round(lifeSupport ?? 100)}%
+                {conditionPercent(lifeSupport)}%
               </span>
               <span className={styles.resourceImpact}>
-                {(lifeSupport ?? 100) >=
-                DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
+                {lifeSupport >= DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
                   ? 'Can support additional crew'
                   : 'Limited life support capacity'}
               </span>
@@ -179,7 +177,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Credits:</span>
               <span className={styles.resourceValue}>
-                {formatCredits(credits ?? 0)}
+                {formatCredits(credits)}
               </span>
               <span className={styles.resourceImpact}>
                 Potential reward:{' '}
@@ -189,13 +187,13 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             <div className={styles.resourceItem}>
               <span className={styles.resourceLabel}>Current Karma:</span>
               <span
-                className={`${styles.resourceValue} ${styles[getKarmaClass(karma ?? 0)]}`}
+                className={`${styles.resourceValue} ${styles[getKarmaClass(karma)]}`}
               >
-                {(karma ?? 0) > 0 ? '+' : ''}
-                {karma ?? 0}
+                {karma > 0 ? '+' : ''}
+                {karma}
               </span>
               <span className={styles.resourceImpact}>
-                {getKarmaDescription(karma ?? 0)}
+                {getKarmaDescription(karma)}
               </span>
             </div>
           </div>
@@ -207,17 +205,17 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               <div className={styles.repItem}>
                 <span className={styles.repLabel}>Civilians:</span>
                 <span
-                  className={`${styles.repValue} ${styles[getReputationClass(factions?.civilians ?? 0)]}`}
+                  className={`${styles.repValue} ${styles[getReputationClass(factions.civilians)]}`}
                 >
-                  {getReputationTier(factions?.civilians ?? 0)}
+                  {getReputationTier(factions.civilians)}
                 </span>
               </div>
               <div className={styles.repItem}>
                 <span className={styles.repLabel}>Outlaws:</span>
                 <span
-                  className={`${styles.repValue} ${styles[getReputationClass(factions?.outlaws ?? 0)]}`}
+                  className={`${styles.repValue} ${styles[getReputationClass(factions.outlaws)]}`}
                 >
-                  {getReputationTier(factions?.outlaws ?? 0)}
+                  {getReputationTier(factions.outlaws)}
                 </span>
               </div>
             </div>
@@ -295,7 +293,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
                       {previewStandingChange(
-                        factions?.civilians || 0,
+                        factions.civilians,
                         DISTRESS_CONFIG.RESPOND.REP_REWARD,
                         FACTION_CONFIG
                       )}
@@ -307,7 +305,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
                       {previewStandingChange(
-                        karma || 0,
+                        karma,
                         DISTRESS_CONFIG.RESPOND.KARMA_REWARD,
                         KARMA_CONFIG
                       )}
@@ -346,7 +344,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span className={styles.costLabel}>Karma:</span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
-                        karma || 0,
+                        karma,
                         DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
                         KARMA_CONFIG
                       )}
@@ -400,7 +398,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span className={styles.costLabel}>Karma:</span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
-                        karma || 0,
+                        karma,
                         DISTRESS_CONFIG.LOOT.KARMA_PENALTY,
                         KARMA_CONFIG
                       )}
@@ -412,7 +410,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     </span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
-                        factions?.civilians || 0,
+                        factions.civilians,
                         DISTRESS_CONFIG.LOOT.REP_PENALTY,
                         FACTION_CONFIG
                       )}
@@ -426,7 +424,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
-                      Random goods
+                      {DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY} parts
                     </span>
                   </div>
                   <div className={styles.rewardItem}>
@@ -437,7 +435,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
                       {previewStandingChange(
-                        factions?.outlaws || 0,
+                        factions.outlaws,
                         DISTRESS_CONFIG.LOOT.OUTLAW_REP_GAIN,
                         FACTION_CONFIG
                       )}

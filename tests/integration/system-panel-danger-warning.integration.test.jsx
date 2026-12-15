@@ -429,30 +429,6 @@ describe('SystemPanel Danger Warning Integration', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle null faction data gracefully', async () => {
-      // Arrange: Corrupt faction data to test null handling
-      game.updateLocation(4); // Barnard's Star
-      game.updateFuel(100);
-
-      // Temporarily corrupt faction data
-      const state = game.state;
-      const originalFactions = state.player.factions;
-      state.player.factions = null;
-
-      renderSystemPanel(73); // 70 Ophiuchi A
-
-      const jumpButton = screen.getByText('Jump to System');
-      fireEvent.click(jumpButton);
-
-      // Should not crash and should show dialog
-      await waitFor(() => {
-        expect(screen.getByText('Jump Warning')).toBeInTheDocument();
-      });
-
-      // Restore faction data
-      state.player.factions = originalFactions;
-    });
-
     it('should handle missing ship condition data gracefully', async () => {
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { JumpAnimationSystem } from '../../src/game/engine/game-animation';
 import { STAR_DATA } from '../../src/game/data/star-data';
 
-function makeSystem() {
+function makeSystem(onUnexpectedError = () => {}) {
   const controls = {
     enabled: true,
     target: new THREE.Vector3(),
@@ -15,7 +15,8 @@ function makeSystem() {
     new THREE.PerspectiveCamera(),
     controls,
     STAR_DATA,
-    () => false
+    () => false,
+    onUnexpectedError
   );
 }
 
@@ -50,6 +51,22 @@ describe('JumpAnimationSystem frame errors', () => {
 
     expect(system.isAnimating).toBe(false);
     expect(system.inputLockManager.isInputLocked()).toBe(false);
+  });
+
+  it('a frame that throws tells the player something went wrong', async () => {
+    const onUnexpectedError = vi.fn();
+    const system = makeSystem(onUnexpectedError);
+    let broken = true;
+    system.controls.update = () => {
+      if (broken) {
+        broken = false;
+        throw new Error('frame broke');
+      }
+    };
+
+    await system.playJumpAnimation(0, 1);
+
+    expect(onUnexpectedError).toHaveBeenCalledTimes(1);
   });
 
   it('a ship travel frame that throws rejects its phase', async () => {

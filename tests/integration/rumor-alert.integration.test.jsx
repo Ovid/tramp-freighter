@@ -5,9 +5,12 @@ import { RumorAlert } from '../../src/features/hud/RumorAlert.jsx';
 
 let mockGameEventValues = {};
 
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: (eventName) => mockGameEventValues[eventName] ?? null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: (eventName) => mockGameEventValues[eventName] ?? null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 describe('RumorAlert', () => {
   beforeEach(() => {

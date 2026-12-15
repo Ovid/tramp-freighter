@@ -3,13 +3,14 @@ import { useRef, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { COMMODITY_TYPES } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { INFO_BROKER_DISPLAY_EVENTS } from '@game/state/managers/info-broker.js';
 import {
   capitalizeFirst,
   formatCredits,
   toPercent,
 } from '@game/utils/string-utils';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -39,17 +40,15 @@ import styles from './InfoBrokerPanel.module.css';
  * React Migration Spec: Requirements 8.5
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Information broker panel component
  */
 export function InfoBrokerPanel({ onClose }) {
   const game = useGame();
   const starData = useStarData();
-  // Unread, but the purchase checks below depend on credits, so a credit
-  // change has to re-render the panel
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const priceKnowledge = useGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
+  useGameEvents(INFO_BROKER_DISPLAY_EVENTS);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const priceKnowledge = useInGameEvent(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED);
   const {
     purchaseIntelligence,
     getIntelligenceCost,
@@ -66,9 +65,10 @@ export function InfoBrokerPanel({ onClose }) {
   const [validationMessage, setValidationMessage] = useState(
     /** @type {string|null} */ ('')
   );
-  const [validationClass, setValidationClass] = useState('');
-  // One-shot read each render: location, price-knowledge and purchase
-  // updates all re-render the panel, so the list is never stale
+  // Holds CSS Module classes, which the module types as possibly missing
+  const [validationClass, setValidationClass] = useState(
+    /** @type {string | undefined} */ ('')
+  );
   const intelligenceOptions = game.listAvailableIntelligence();
 
   const bestDiscount = game.getBestServiceDiscount('intel');
@@ -86,7 +86,7 @@ export function InfoBrokerPanel({ onClose }) {
       buyingRumorRef.current = false;
     });
 
-    const rumorOutcome = purchaseRumor(bestDiscount.discount);
+    const rumorOutcome = purchaseRumor();
     if (!rumorOutcome.success) {
       setValidationMessage(rumorOutcome.reason);
       setValidationClass(validationStyles.error);
@@ -100,10 +100,7 @@ export function InfoBrokerPanel({ onClose }) {
 
   /** @param {number} systemId */
   const handlePurchaseIntelligence = (systemId) => {
-    const intelligenceOutcome = purchaseIntelligence(
-      systemId,
-      bestDiscount.discount
-    );
+    const intelligenceOutcome = purchaseIntelligence(systemId);
 
     if (!intelligenceOutcome.success) {
       setValidationMessage(intelligenceOutcome.reason);
@@ -145,14 +142,8 @@ export function InfoBrokerPanel({ onClose }) {
   /** @param {import('@game/state/game-state').IntelligenceListing} option */
   const renderIntelligenceItem = (option) => {
     const baseCost = option.cost;
-    const finalCost = getIntelligenceCost(
-      option.systemId,
-      bestDiscount.discount
-    );
-    const validation = validateIntelligencePurchase(
-      option.systemId,
-      bestDiscount.discount
-    );
+    const finalCost = getIntelligenceCost(option.systemId);
+    const validation = validateIntelligencePurchase(option.systemId);
     const isCurrentSystem = option.lastVisit === 0;
 
     return (
@@ -186,7 +177,7 @@ export function InfoBrokerPanel({ onClose }) {
 
   const renderMarketData = () => {
     const knownSystems = getKnownSystemsSortedByStaleness(
-      priceKnowledge || {},
+      priceKnowledge,
       starData
     );
 
@@ -238,8 +229,8 @@ export function InfoBrokerPanel({ onClose }) {
     ));
   };
 
-  const finalRumorCost = getRumorCost(bestDiscount.discount);
-  const rumorValidation = validateRumorPurchase(bestDiscount.discount);
+  const finalRumorCost = getRumorCost();
+  const rumorValidation = validateRumorPurchase();
 
   const currentSystem = starData.find((s) => s.id === currentSystemId);
 
@@ -250,8 +241,12 @@ export function InfoBrokerPanel({ onClose }) {
   }
 
   return (
-    <div id="info-broker-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="info-broker-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close info broker panel"
+      >
         ×
       </button>
       <h2>
@@ -321,10 +316,7 @@ export function InfoBrokerPanel({ onClose }) {
               </button>
             </div>
             {rumor && (
-              <div
-                id="rumor-text"
-                className={`${styles.rumorText} ${styles.visible}`}
-              >
+              <div id="rumor-text" className={styles.rumorText}>
                 {rumor}
               </div>
             )}

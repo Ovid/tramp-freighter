@@ -8,7 +8,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
+import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
@@ -489,11 +489,11 @@ export class QuestManager extends BaseManager {
   }
 
   onJump() {
-    for (const questId of Object.keys(this.questDefinitions)) {
+    for (const [questId, questDef] of Object.entries(this.questDefinitions)) {
       const questState = this.ensureQuestState(questId);
       if (!questState || questState.stage === 0) continue;
 
-      const stageDef = this.questDefinitions[questId].stages.find(
+      const stageDef = questDef.stages.find(
         (s) => s.stage === questState.stage
       );
       if (stageDef?.objectives?.jumpsCompleted != null) {
@@ -545,7 +545,14 @@ export class QuestManager extends BaseManager {
       rngFn ??
       (() => {
         const day = Math.floor(this.capabilities.getDaysElapsed());
-        const rng = new SeededRandom(`${day}_${systemId}_exotic`);
+        const rng = new SeededRandom(
+          buildEncounterSeed(
+            day,
+            systemId,
+            'exotic',
+            this.capabilities.getGameSeed()
+          )
+        );
         return rng.next();
       });
     const chance =

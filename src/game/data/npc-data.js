@@ -170,7 +170,7 @@ export const MARCUS_COLE = {
   },
   description:
     'Impeccably dressed financier with cold eyes and a calculating smile. Your creditor.',
-  initialRep: NPC_INITIAL_REPUTATION.HOSTILE, // Starts cold due to player debt
+  initialRep: NPC_INITIAL_REPUTATION.COLD, // Starts cold due to player debt
   tips: [
     'Debt compounds. Pay early when you can.',
     'Credit is a tool. Use it wisely, not desperately.',
@@ -223,7 +223,7 @@ export const FATHER_OKONKWO = {
   },
   description:
     'Gentle chaplain with kind eyes and a warm smile. Offers comfort to weary travelers.',
-  initialRep: NPC_INITIAL_REPUTATION.FRIENDLY, // Starts warm and welcoming
+  initialRep: NPC_INITIAL_REPUTATION.WARM, // Starts warm and welcoming
   tips: [
     'The frontier stations pay more for medicine than you might think. Compassion and commerce are not always at odds.',
     'Many traders overlook grain as unprofitable. But hungry miners at the outer systems will pay what they must.',

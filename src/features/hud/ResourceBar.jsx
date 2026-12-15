@@ -1,6 +1,6 @@
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import hudStyles from '@components/styles/hud-section.module.css';
 
@@ -14,8 +14,8 @@ import hudStyles from '@components/styles/hud-section.module.css';
  * React Migration Spec: Requirements 7.1, 7.2, 24.4
  */
 export function ResourceBar() {
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const debt = useGameEvent(EVENT_NAMES.DEBT_CHANGED);
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const debt = useInGameEvent(EVENT_NAMES.DEBT_CHANGED);
 
   return (
     <div className={hudStyles.hudSection}>

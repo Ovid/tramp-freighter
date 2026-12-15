@@ -11,8 +11,8 @@ const ENCOUNTER_FAILED_MESSAGE =
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
 /**
- * Why combat started other than by choice: a failed flee. Not saved, so a
- * reload shows the combat screen without it.
+ * Why combat started other than by choice: a failed flee, saved with the
+ * open encounter.
  * @typedef {{fleeAttemptFailed: true, hullDamage: number, description: string}} CombatContext
  */
 
@@ -32,9 +32,10 @@ export function useEncounterOrchestration(game, notificationCtx) {
       null
     )
   );
-  const [combatContext, setCombatContext] = useState(
-    /** @type {CombatContext|null} */ (null)
-  );
+  /** @type {CombatContext|null} */
+  const combatContext = openEncounter?.fleeFailed
+    ? { fleeAttemptFailed: true, ...openEncounter.fleeFailed }
+    : null;
 
   const jumpInProgressRef = useRef(false);
   const revealPendingRef = useRef(false);
@@ -59,7 +60,6 @@ export function useEncounterOrchestration(game, notificationCtx) {
     revealPendingRef.current = false;
     // The last outcome can still be up: the player may jump or dock from it
     setOutcomeScreen(null);
-    setCombatContext(null);
     setViewModeRef.current?.(VIEW_MODES.ENCOUNTER);
   }, []);
 
@@ -71,7 +71,6 @@ export function useEncounterOrchestration(game, notificationCtx) {
   /** Leave the encounter view after the game has closed the encounter */
   const leaveEncounter = () => {
     setOutcomeScreen(null);
-    setCombatContext(null);
     setViewMode(VIEW_MODES.ORBIT);
   };
 
@@ -103,12 +102,8 @@ export function useEncounterOrchestration(game, notificationCtx) {
       case 'phase':
         return;
       case 'continued':
+        // The game saved the failed flee on the open encounter
         showSalvage(result.applied);
-        setCombatContext({
-          fleeAttemptFailed: true,
-          hullDamage: result.outcome.costs?.hull ?? 0,
-          description: result.outcome.description,
-        });
         return;
       case 'escalated':
         // Shows the pirate the player negotiated with, before escalation
@@ -124,18 +119,23 @@ export function useEncounterOrchestration(game, notificationCtx) {
           encounter: result.encounter,
         });
         return;
-      case 'resolved':
+      case 'resolved': {
         showSalvage(result.applied);
-        setOutcomeScreen({
-          display: transformOutcomeForDisplay(
-            result.outcome,
-            result.encounter.type,
-            choice,
-            result.applied
-          ),
-          encounter: result.encounter,
-        });
+        const display = transformOutcomeForDisplay(
+          result.outcome,
+          result.encounter.type,
+          choice,
+          result.applied
+        );
+        // The failed flee before this choice hit the hull too; the outcome
+        // covers the whole encounter, not only its last step
+        if (combatContext?.hullDamage) {
+          display.resourceChanges.hull =
+            (display.resourceChanges.hull ?? 0) - combatContext.hullDamage;
+        }
+        setOutcomeScreen({ display, encounter: result.encounter });
         return;
+      }
     }
   };
 

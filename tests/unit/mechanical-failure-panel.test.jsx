@@ -25,15 +25,25 @@ afterEach(() => {
 const defaultHookValues = {
   shipConditionChanged: { hull: 80, engine: 60, lifeSupport: 90 },
   creditsChanged: 5000,
+  cargoChanged: [],
+  factionRepChanged: { authorities: 0, outlaws: 0, civilians: 0 },
+  missionsChanged: { active: [] },
 };
 
 let hookValues;
 
-vi.mock('../../src/hooks/useGameEvent.js', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    return hookValues[eventName] ?? null;
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent.js', () => {
+  const hooks = {
+    useGameEvent: vi.fn((eventName) => {
+      return hookValues[eventName] ?? null;
+    }),
+  };
+  return {
+    ...hooks,
+    useInGameEvent: hooks.useGameEvent,
+    useGameEvents: vi.fn(),
+  };
+});
 
 // The panel asks the game whether each choice is allowed
 let choiceCheck;
@@ -183,6 +193,48 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.queryByText('Emergency Restart')).toBeNull();
   });
 
+  // The breach empties the hold, so every job with cargo there fails
+  it('hull breach names the jobs it fails', () => {
+    hookValues.cargoChanged = [
+      { good: 'unmarked_crates', qty: 1, buyPrice: 0, missionId: 'job_1' },
+    ];
+    hookValues.missionsChanged = {
+      active: [
+        {
+          id: 'job_1',
+          title: 'Crates to Sol',
+          type: 'delivery',
+          missionCargo: { good: 'unmarked_crates', quantity: 1 },
+          penalties: { failure: { faction: { traders: -2 } } },
+        },
+      ],
+    };
+    hookValues.factionRepChanged = { traders: 10 };
+    render(
+      <MechanicalFailurePanel
+        failure={makeFailure('hull_breach')}
+        onChoice={onChoice}
+      />
+    );
+
+    expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
+      'Crates to Sol (-2 Traders reputation)'
+    );
+  });
+
+  // The breach empties the main hold but not hidden stacks, so the preview names the hold
+  it('hull breach says the main hold is lost', () => {
+    render(
+      <MechanicalFailurePanel
+        failure={makeFailure('hull_breach')}
+        onChoice={onChoice}
+      />
+    );
+
+    const effects = screen.getByText('Immediate Effects:').nextSibling;
+    expect(effects.textContent).toMatch(/the hold's cargo lost to space/);
+  });
+
   // 8. Hull breach Acknowledge calls onChoice to route through encounter resolution
   it('hull breach Acknowledge calls onChoice with acknowledge', () => {
     render(
@@ -221,7 +273,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
 
-    expect(screen.queryByLabelText('Close')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Close/)).not.toBeInTheDocument();
   });
 
   // 11. Ship status displays hull/engine/lifeSupport/credits correctly

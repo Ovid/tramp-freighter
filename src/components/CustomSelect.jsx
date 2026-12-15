@@ -141,12 +141,12 @@ export function CustomSelect({
         setMovedIndex(focusedIndex > 0 ? focusedIndex - 1 : focusedIndex);
         break;
       case 'Enter':
-      case ' ':
+      case ' ': {
         e.preventDefault();
-        if (focusedIndex >= 0 && focusedIndex < shown.length) {
-          handleSelect(shown[focusedIndex].value);
-        }
+        const focused = shown[focusedIndex];
+        if (focused) handleSelect(focused.value);
         break;
+      }
       case 'Tab':
         setIsOpen(false);
         break;

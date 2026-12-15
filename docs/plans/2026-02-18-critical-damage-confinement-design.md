@@ -22,7 +22,7 @@ Available when a system is at or below 20% and the player cannot afford to repai
 - Brings the system to exactly 21%
 - Time penalty: +3 days (`EMERGENCY_PATCH_DAYS_PENALTY = 3`)
 - Available per-system (patching hull and engine costs 6 days total)
-- Days advance through normal day-advance logic (triggers degradation, loan checks, etc.)
+- Days advance through normal day-advance logic (loan, debt, market and mission-deadline checks; ship degradation happens only on jumps)
 - New method: `RepairManager.applyEmergencyPatch(systemType)`
 - UI: amber-styled option in RepairPanel, shown only when system is critical and player can't afford minimum repair
 

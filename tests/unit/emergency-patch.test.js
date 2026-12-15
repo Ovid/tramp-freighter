@@ -10,6 +10,7 @@ describe('Emergency Patch', () => {
   beforeEach(() => {
     mockState = {
       player: { credits: 0, daysElapsed: 10 },
+      repairDiscount: 0,
       ship: { hull: 5, engine: 80, lifeSupport: 90 },
     };
 
@@ -21,6 +22,10 @@ describe('Emergency Patch', () => {
       }),
       getCredits: () => mockState.player.credits,
       getDaysElapsed: () => mockState.player.daysElapsed,
+      getBestServiceDiscount: () => ({
+        discount: mockState.repairDiscount,
+        npcName: null,
+      }),
       updateShipCondition: vi.fn(),
       advanceTime: vi.fn(),
       updatePassengerSatisfaction: vi.fn(),
@@ -93,7 +98,8 @@ describe('Emergency Patch', () => {
   it('should reject patch when the discount makes standard repair affordable', () => {
     // Hull 5% needs +25 (₡1,250); with 20% off that is ₡1,000
     mockState.player.credits = 1000;
-    const result = repairManager.applyEmergencyPatch('hull', 0.2);
+    mockState.repairDiscount = 0.2;
+    const result = repairManager.applyEmergencyPatch('hull');
 
     expect(result.success).toBe(false);
     expect(result.reason).toContain('afford');

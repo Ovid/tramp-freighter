@@ -81,6 +81,7 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       creditsPaid: 30,
       fineAddedToDebt: 0,
       failedJobs: [],
+      cargoUnitsLost: 0,
       favorRefusal: null,
       karmaApplied: 0,
       factionRepApplied: {},
@@ -300,5 +301,54 @@ describe('GameCoordinator.applyEncounterOutcome', () => {
       coleRep + COLE_DEBT_CONFIG.REP_DECLINE_FAVOR
     );
     expect(finance.pendingFavor).toBeNull();
+  });
+
+  describe('a bad outcome throws before it changes anything', () => {
+    function expectUnchanged(outcome) {
+      const before = JSON.stringify(game.state);
+      expect(() => game.applyEncounterOutcome(outcome)).toThrow();
+      expect(JSON.stringify(game.state)).toBe(before);
+    }
+
+    it('an unknown faction', () => {
+      expectUnchanged({
+        costs: { hull: 10 },
+        rewards: { credits: 50, factionRep: { guild: 5 } },
+      });
+    });
+
+    it('a fuel minimum above the tank', () => {
+      game.state.ship.fuel = 10;
+      expectUnchanged({
+        costs: { hull: 10 },
+        rewards: { credits: 50, fuelMinimum: game.getFuelCapacity() + 1 },
+      });
+    });
+
+    it('taking a Cole favor that has no deadline', () => {
+      const mission = game.debtManager.generateFavorMission();
+      delete mission.requirements.deadline;
+      game.debtManager.getFinance().pendingFavor = {
+        mission,
+        mandatory: false,
+      };
+      expectUnchanged({
+        costs: { hull: 10 },
+        rewards: { credits: 50, coleFavor: 'accept' },
+      });
+    });
+
+    // The days pass before the favor is answered, and a checkpoint in them
+    // can replace the favor the check looked at
+    it('answering a Cole favor after a days cost', () => {
+      game.debtManager.getFinance().pendingFavor = {
+        mission: game.debtManager.generateFavorMission(),
+        mandatory: false,
+      };
+      expectUnchanged({
+        costs: { days: 3 },
+        rewards: { coleFavor: 'accept' },
+      });
+    });
   });
 });

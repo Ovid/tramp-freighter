@@ -2,9 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MissionBoardPanel } from '../../src/features/missions/MissionBoardPanel.jsx';
 
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: vi.fn(),
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: vi.fn(),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/hooks/useGameAction', () => ({
   useGameAction: vi.fn(),
@@ -75,6 +79,19 @@ describe('MissionBoardPanel passenger rendering', () => {
     expect(
       container.querySelector('img.portrait-thumb')?.getAttribute('src')
     ).toBe('/portraits/narrative/passenger_scientist.webp');
+  });
+
+  // Delivery pays more than the quoted fare when on time; say so up front
+  it('notes the on-time bonus on a passenger card', () => {
+    useGameEvent.mockReturnValue({ board: [passengerMission] });
+    render(<MissionBoardPanel onClose={vi.fn()} />);
+    expect(screen.getByText('+10% if delivered on time')).toBeInTheDocument();
+  });
+
+  it('should not note an on-time bonus on a cargo card', () => {
+    useGameEvent.mockReturnValue({ board: [cargoMission] });
+    render(<MissionBoardPanel onClose={vi.fn()} />);
+    expect(screen.queryByText(/on time/)).not.toBeInTheDocument();
   });
 
   it('should render passenger dialogue in quotes', () => {

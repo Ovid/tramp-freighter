@@ -1,5 +1,9 @@
 import { REPUTATION_BOUNDS } from '@game/constants';
-import { standingChange } from '@game/utils/danger-utils.js';
+import {
+  failureFactionChanges,
+  standingChange,
+} from '@game/utils/danger-utils.js';
+import { formatFailedJob } from '@game/utils/string-utils.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
@@ -14,6 +18,30 @@ import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
  */
 export function previewStandingChange(current, amount, bounds) {
   return formatStandingChange(standingChange(current, amount, bounds));
+}
+
+/**
+ * The jobs a choice would fail, each with the faction reputation its failure
+ * penalty would actually cost, worked out job after job from the standings
+ * now as failing them does, and for one of Cole's favors what failing it
+ * costs with him.
+ *
+ * @param {readonly import('@game/state/game-state').Mission[]} jobs
+ * @param {Record<string, number>|undefined} factions - Faction standings now
+ * @param {(mandatory: boolean) => import('@game/state/game-state').ColeFavorFailureCost} previewColeFavorFailure
+ * @returns {string[]}
+ */
+export function failedJobsPreview(jobs, factions, previewColeFavorFailure) {
+  const changes = failureFactionChanges(jobs, factions);
+  return jobs.map((job, i) =>
+    formatFailedJob(
+      job.title,
+      changes[i] ?? {},
+      job.source === 'cole'
+        ? previewColeFavorFailure(Boolean(job.mandatory))
+        : undefined
+    )
+  );
 }
 
 /**

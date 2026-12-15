@@ -32,7 +32,7 @@ import { resetStarCaches, updateLabels } from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { VISUAL_CONFIG } from '@game/render-config.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
@@ -58,8 +58,8 @@ const _keyboardSpherical = new THREE.Spherical();
  */
 /**
  * @typedef {Object} StarMapCanvasProps
- * @property {Callback} [onSystemSelected]
- * @property {Callback} [onSystemDeselected]
+ * @property {(systemId: number) => void} [onSystemSelected]
+ * @property {() => void} [onSystemDeselected]
  * @property {(methods: import('@context/StarmapContext.jsx').StarmapApi) => void} [onStarmapMethodsReady]
  */
 /** @typedef {import('three').Material & {map?: import('three').Texture|null}} DisposableMaterial */
@@ -84,8 +84,8 @@ export const StarMapCanvas = forwardRef(
     const [, setFrameError] = useState(null);
 
     // Subscribe to fuel changes to update wormhole connection colors
-    const fuel = useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-    const currentSystem = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+    const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
+    const currentSystem = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
     // The scene reads the location once at setup; later moves go through the
     // indicator effect below, so a jump never rebuilds the scene
     const currentSystemRef = useRef(currentSystem);
@@ -93,14 +93,14 @@ export const StarMapCanvas = forwardRef(
       currentSystemRef.current = currentSystem;
     }, [currentSystem]);
     // Engine wear, quirks and upgrades all change what a jump costs
-    const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-    const quirks = useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-    const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-    const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+    const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+    const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+    const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+    const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
     // The animation loop is set up once, so it reads the latest preference via a ref
-    const autoRotationPrefRef = useRef(preferences?.autoRotationSpeed);
+    const autoRotationPrefRef = useRef(preferences.autoRotationSpeed);
     useLayoutEffect(() => {
-      autoRotationPrefRef.current = preferences?.autoRotationSpeed;
+      autoRotationPrefRef.current = preferences.autoRotationSpeed;
     }, [preferences]);
     // Same live OS setting the rotation slider shows, so the two never disagree
     const reducedMotion = useReducedMotion();
@@ -335,7 +335,8 @@ export const StarMapCanvas = forwardRef(
           camera,
           controls,
           starData,
-          () => reducedMotionRef.current
+          () => reducedMotionRef.current,
+          () => game.reportUnexpectedError()
         );
 
         // Register animation system with GameCoordinator for useAnimationLock hook

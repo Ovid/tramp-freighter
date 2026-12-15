@@ -33,6 +33,22 @@
   color: #ffffff;
 }
 
+/* Without these a refused button looked and hovered like a live one */
+:where(.station-btn):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:where(.station-btn):disabled:hover {
+  background-color: var(--bg-button);
+  color: #ffffff;
+}
+
+:where(.station-btn.secondary):disabled:hover {
+  background-color: transparent;
+}
+
 /* Breakpoint: 600px matches --breakpoint-mobile (CSS vars can't be used in @media) */
 @media (max-width: 600px) {
   :where(.station-btn) {

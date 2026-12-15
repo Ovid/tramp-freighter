@@ -6,9 +6,10 @@ import {
   SHIP_CONFIG,
 } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { REPAIR_DISPLAY_EVENTS } from '@game/state/managers/repair.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -32,19 +33,15 @@ import styles from './RepairPanel.module.css';
  * React Migration Spec: Requirements 8.3
  *
  * @param {Object} props - Component props
- * @param {Callback} props.onClose - Callback to close the panel
+ * @param {() => void} props.onClose - Callback to close the panel
  * @returns {JSX.Element} Repair panel component
  */
 export function RepairPanel({ onClose }) {
   const starData = useStarData();
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  // Unread, but the repair checks below depend on credits, so a credit
-  // change has to re-render the panel
-  useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // Subscribed only to re-render free repair tiers when rep changes
-  useGameEvent(EVENT_NAMES.NPCS_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  useGameEvents(REPAIR_DISPLAY_EVENTS);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const {
     repair,
     repairAll,
@@ -66,9 +63,13 @@ export function RepairPanel({ onClose }) {
   const [validationMessage, setValidationMessage] = useState(
     /** @type {string|null} */ ('')
   );
-  const [validationClass, setValidationClass] = useState('');
+  // Holds CSS Module classes, which the module types as possibly missing
+  const [validationClass, setValidationClass] = useState(
+    /** @type {string | undefined} */ ('')
+  );
   const [cannibalizeAllocation, setCannibalizeAllocation] = useState(
-    /** @type {Partial<Record<ShipSystem, number>>} */ ({})
+    // By target, then donor: two critical systems can draw on the same donor
+    /** @type {Partial<Record<ShipSystem, Partial<Record<ShipSystem, number>>>>} */ ({})
   );
 
   // Use Bridge Pattern to get ship condition
@@ -105,7 +106,7 @@ export function RepairPanel({ onClose }) {
     }
 
     // Execute repair
-    const repairOutcome = repair(systemType, amount, bestDiscount.discount);
+    const repairOutcome = repair(systemType, amount);
 
     if (!repairOutcome.success) {
       setValidationMessage(`Repair failed: ${repairOutcome.reason}`);
@@ -137,7 +138,7 @@ export function RepairPanel({ onClose }) {
 
   /** @param {ShipSystem} systemType */
   const handleEmergencyPatch = (systemType) => {
-    const result = applyEmergencyPatch(systemType, bestDiscount.discount);
+    const result = applyEmergencyPatch(systemType);
     if (result.success) {
       setValidationMessage(
         `Emergency patch applied to ${getSystemName(systemType)}. +${REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days.`
@@ -168,7 +169,7 @@ export function RepairPanel({ onClose }) {
   };
 
   const handleRepairAll = () => {
-    const repairOutcome = repairAll(bestDiscount.discount);
+    const repairOutcome = repairAll();
     if (repairOutcome.success) {
       setValidationMessage('');
       setValidationClass('');
@@ -181,7 +182,8 @@ export function RepairPanel({ onClose }) {
   /**
    * @param {ShipSystem} systemType
    * @param {string} label
-   * @param {string} barClass
+   * @param {string | undefined} barClass - A CSS Module class, which the
+   *   module types as possibly missing
    */
   const renderConditionItem = (systemType, label, barClass) => {
     const currentCondition = getSystemCondition(condition, systemType);
@@ -212,6 +214,15 @@ export function RepairPanel({ onClose }) {
     const currentCondition = getSystemCondition(condition, systemType);
     const repairAmounts = REPAIR_CONFIG.REPAIR_AMOUNTS;
 
+    if (currentCondition >= SHIP_CONFIG.CONDITION_BOUNDS.MAX) {
+      return (
+        <div className={styles.repairSystemGroup}>
+          <h4>{label}</h4>
+          <p>Fully repaired</p>
+        </div>
+      );
+    }
+
     return (
       <div className={styles.repairSystemGroup}>
         <h4>{label}</h4>
@@ -224,18 +235,13 @@ export function RepairPanel({ onClose }) {
             const finalCost = getRepairCost(
               systemType,
               amount,
-              currentCondition,
-              bestDiscount.discount
+              currentCondition
             );
             const buttonText = isFull
               ? `Full (${formatCredits(finalCost)})`
               : `+${amount}% (${formatCredits(finalCost)})`;
 
-            const disabled = !validateRepair(
-              systemType,
-              amount,
-              bestDiscount.discount
-            ).valid;
+            const disabled = !validateRepair(systemType, amount).valid;
 
             return (
               <button
@@ -253,11 +259,11 @@ export function RepairPanel({ onClose }) {
     );
   };
 
-  const finalTotalCost = getRepairAllCost(bestDiscount.discount);
+  const finalTotalCost = getRepairAllCost();
 
-  const repairAllDisabled = !validateRepairAll(bestDiscount.discount).valid;
+  const repairAllDisabled = !validateRepairAll().valid;
   const patchableSystems = REPAIR_CONFIG.SYSTEMS.filter(
-    (sys) => validateEmergencyPatch(sys, bestDiscount.discount).valid
+    (sys) => validateEmergencyPatch(sys).valid
   );
   const cannibalizePlans = REPAIR_CONFIG.SYSTEMS.flatMap((target) => {
     const plan = getCannibalizePlan(target);
@@ -268,11 +274,11 @@ export function RepairPanel({ onClose }) {
 
   if (!currentSystem) {
     return (
-      <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
+      <div id="repair-panel" className={styles.panel}>
         <button
           className={styles.closeBtn}
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Close repair panel"
         >
           ×
         </button>
@@ -300,8 +306,12 @@ export function RepairPanel({ onClose }) {
   const currentSystemName = currentSystem.name;
 
   return (
-    <div id="repair-panel" className={`${styles.panel} ${styles.visible}`}>
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="repair-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close repair panel"
+      >
         ×
       </button>
       <h2>
@@ -356,7 +366,7 @@ export function RepairPanel({ onClose }) {
               Jury-rig repairs to minimum flight condition. Takes{' '}
               {REPAIR_CONFIG.EMERGENCY_PATCH_DAYS_PENALTY} days per system.
               {/* The delay lowers passenger satisfaction, and their fare */}
-              {missions?.active.some((job) => job.type === 'passenger') &&
+              {missions.active.some((job) => job.type === 'passenger') &&
                 ' Your passengers will be upset by the delay (lower fare).'}
             </p>
             {patchableSystems.map((sys) => (
@@ -381,10 +391,11 @@ export function RepairPanel({ onClose }) {
             </p>
             {cannibalizePlans.map(({ target, required, donors }) => {
               const targetCond = getSystemCondition(condition, target);
+              const allocation = cannibalizeAllocation[target] ?? {};
               const donations = donors
                 .map(({ system }) => ({
                   system,
-                  amount: cannibalizeAllocation[system] || 0,
+                  amount: allocation[system] || 0,
                 }))
                 .filter(({ amount }) => amount > 0);
               const totalAllocated = donations.reduce(
@@ -401,7 +412,7 @@ export function RepairPanel({ onClose }) {
                   <p>Need {required}% from donors:</p>
                   {donors.map(({ system: donorSys, max: maxDonation }) => {
                     const donorCond = getSystemCondition(condition, donorSys);
-                    const currentAlloc = cannibalizeAllocation[donorSys] || 0;
+                    const currentAlloc = allocation[donorSys] || 0;
 
                     return (
                       <div key={donorSys} className={styles.donorRow}>
@@ -419,7 +430,10 @@ export function RepairPanel({ onClose }) {
                             onChange={(e) =>
                               setCannibalizeAllocation((prev) => ({
                                 ...prev,
-                                [donorSys]: parseInt(e.target.value),
+                                [target]: {
+                                  ...prev[target],
+                                  [donorSys]: parseInt(e.target.value),
+                                },
                               }))
                             }
                           />

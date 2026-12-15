@@ -2,21 +2,30 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 // Mock all hooks TradePanel depends on
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: vi.fn((eventName) => {
-    const defaults = {
-      cargoChanged: [],
-      creditsChanged: 1000,
-      locationChanged: 'sol',
-      timeChanged: 1,
-      cargoCapacityChanged: 20,
-      upgradesChanged: ['smuggler_panels'],
-      hiddenCargoChanged: [],
-      missionsChanged: { active: [] },
-    };
-    return defaults[eventName] ?? null;
-  }),
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvents: () => {},
+    useGameEvent: vi.fn((eventName) => {
+      const defaults = {
+        cargoChanged: [],
+        creditsChanged: 1000,
+        locationChanged: 'sol',
+        timeChanged: 1,
+        cargoCapacityChanged: 20,
+        upgradesChanged: ['smuggler_panels'],
+        hiddenCargoChanged: [],
+        missionsChanged: { active: [] },
+        preferencesChanged: {
+          jumpWarningsEnabled: true,
+          autoRotationSpeed: null,
+          restrictedExplained: false,
+        },
+      };
+      return defaults[eventName] ?? null;
+    }),
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 
 vi.mock('../../src/hooks/useTradeActions', () => ({
   useTradeActions: () => ({

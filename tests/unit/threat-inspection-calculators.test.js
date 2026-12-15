@@ -183,19 +183,19 @@ describe('determineInspectionSeverity', () => {
     vi.restoreAllMocks();
   });
 
-  it('returns "thorough" when ship has cargo AND hidden cargo', () => {
+  it('returns "thorough" when ship has restricted cargo AND hidden cargo', () => {
     const state = makeGameState({
-      cargo: [{ qty: 5, buyPrice: 10 }],
+      cargo: [{ good: 'medicine', qty: 5, buyPrice: 10 }],
       hiddenCargo: [{ id: 'contraband' }],
     });
-    expect(determineInspectionSeverity(state)).toBe('thorough');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('thorough');
   });
 
   it('returns "thorough" when authority rep is below AUTHORITY_REP_THOROUGH', () => {
     const state = makeGameState({
       authorityRep: INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH - 1,
     });
-    expect(determineInspectionSeverity(state)).toBe('thorough');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('thorough');
   });
 
   it('returns "thorough" when no cargo but authority rep is below threshold', () => {
@@ -205,7 +205,7 @@ describe('determineInspectionSeverity', () => {
       cargo: [],
       authorityRep: INSPECTION_SEVERITY_CONFIG.AUTHORITY_REP_THOROUGH - 1,
     });
-    expect(determineInspectionSeverity(state)).toBe('thorough');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('thorough');
   });
 
   it('returns "routine" when has cargo but no hidden cargo and good authority rep', () => {
@@ -213,7 +213,7 @@ describe('determineInspectionSeverity', () => {
       cargo: [{ qty: 1, buyPrice: 10 }],
       authorityRep: 0,
     });
-    expect(determineInspectionSeverity(state)).toBe('routine');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('routine');
   });
 
   it('returns "routine" with empty hiddenCargo array', () => {
@@ -222,7 +222,7 @@ describe('determineInspectionSeverity', () => {
       hiddenCargo: [],
       authorityRep: 0,
     });
-    expect(determineInspectionSeverity(state)).toBe('routine');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('routine');
   });
 
   it('returns "routine" with null hiddenCargo', () => {
@@ -231,6 +231,6 @@ describe('determineInspectionSeverity', () => {
       hiddenCargo: null,
       authorityRep: 0,
     });
-    expect(determineInspectionSeverity(state)).toBe('routine');
+    expect(determineInspectionSeverity(state, 'contested', 5)).toBe('routine');
   });
 });

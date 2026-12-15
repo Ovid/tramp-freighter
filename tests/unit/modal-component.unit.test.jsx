@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Modal, ConfirmModal } from '../../src/components/Modal.jsx';
 
@@ -114,6 +114,26 @@ describe('Modal Component', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
 
     expect(closeCalled).toBe(true);
+  });
+
+  it('closes only the top modal on Escape when modals stack', () => {
+    const closeBottom = vi.fn();
+    const closeTop = vi.fn();
+    render(
+      <>
+        <Modal isOpen={true} onClose={closeBottom} title="Bottom">
+          <button>b</button>
+        </Modal>
+        <Modal isOpen={true} onClose={closeTop} title="Top">
+          <button>t</button>
+        </Modal>
+      </>
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(closeTop).toHaveBeenCalledTimes(1);
+    expect(closeBottom).not.toHaveBeenCalled();
   });
 
   it('should prevent body scroll when modal is open', () => {

@@ -55,7 +55,7 @@ describe('Combat hull damage display', () => {
       `Drive off enemy, -${reinforced(RETURN_FIRE.SUCCESS_HULL_DAMAGE)}% hull, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`
     );
     expect(text).toContain(
-      `Heavy damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}% hull), lose cargo and ${creditText(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`
+      `Heavy damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}% hull), lose the hold's cargo and ${creditText(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`
     );
     expect(text).toContain(
       `No response, take hull damage (-${reinforced(DISTRESS_CALL.FAILURE_HULL_DAMAGE)}%)`
@@ -86,10 +86,10 @@ describe('Combat hull damage display', () => {
       `Success: Minor hull damage (-${reinforced(RETURN_FIRE.SUCCESS_HULL_DAMAGE)}%), drive off pirates, +${RETURN_FIRE.SUCCESS_OUTLAW_REP} outlaw reputation`
     );
     expect(text).toContain(
-      `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose all cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS.toLocaleString()}`
+      `Failure: Heavy hull damage (-${reinforced(RETURN_FIRE.FAILURE_HULL_DAMAGE)}%), lose the hold's cargo and ₡${RETURN_FIRE.FAILURE_CREDITS_LOSS.toLocaleString()}`
     );
     expect(text).toContain(
-      `Failure: Hull damage (-${reinforced(EVASIVE.FAILURE_HULL_DAMAGE)}%)`
+      `Failure: Hull damage (-${reinforced(EVASIVE.FAILURE_HULL_DAMAGE)}%), and you are still engaged`
     );
   });
 });

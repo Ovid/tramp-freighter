@@ -16,6 +16,22 @@ import { isRestrictedGood, standingChange } from '@game/utils/danger-utils.js';
 import { BaseManager } from './base-manager.js';
 
 /**
+ * Events that change what the trade checks, quotes and sale prices read:
+ * credits, the hold and its capacity, passenger space (jobs), location,
+ * faction standing (the fence) and NPC records (the trade discount). A new
+ * read there needs its event here, or the trade panel goes stale.
+ */
+export const TRADE_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.CARGO_CHANGED,
+  EVENT_NAMES.CARGO_CAPACITY_CHANGED,
+  EVENT_NAMES.MISSIONS_CHANGED,
+  EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.FACTION_REP_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
+]);
+
+/**
  * Trading Manager - Handles all trading operations and market conditions
  *
  * Responsibilities:
@@ -45,7 +61,7 @@ export class TradingManager extends BaseManager {
 
     const price = this.getCurrentSystemPrices()[goodType];
     // A missing price would write NaN into credits permanently
-    if (!Number.isFinite(price)) {
+    if (price === undefined || !Number.isFinite(price)) {
       return { valid: false, reason: 'This good has no market price' };
     }
 
@@ -69,7 +85,7 @@ export class TradingManager extends BaseManager {
    */
   getMaxBuyQuantity(goodType) {
     const price = this.getCurrentSystemPrices()[goodType];
-    if (!Number.isFinite(price) || price <= 0) return 0;
+    if (price === undefined || !Number.isFinite(price) || price <= 0) return 0;
     return Math.max(
       0,
       Math.min(
@@ -96,6 +112,8 @@ export class TradingManager extends BaseManager {
     }
 
     const price = this.getCurrentSystemPrices()[goodType];
+    // validateBuy has already turned away a good with no price
+    if (price === undefined) throw new Error(`No market price for ${goodType}`);
     const credits = this.capabilities.getCredits();
     const totalCost = quantity * price;
 
@@ -143,11 +161,10 @@ export class TradingManager extends BaseManager {
   validateSell(stackIndex, quantity) {
     const cargo = this.capabilities.getShipCargo();
 
-    if (!Number.isInteger(stackIndex) || !cargo[stackIndex]) {
+    const stack = cargo[stackIndex];
+    if (!Number.isInteger(stackIndex) || !stack) {
       return { valid: false, reason: 'Invalid cargo stack' };
     }
-
-    const stack = cargo[stackIndex];
 
     // Prevent players from selling cargo assigned to active missions
     if (stack.missionId) {
@@ -179,11 +196,26 @@ export class TradingManager extends BaseManager {
    * goodwill raises it for goods bought at another system. Goods bought
    * here never qualify, so buy-and-resell can't loop.
    *
-   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @param {number} stackIndex - Index in the ship's regular cargo, of a
+   *   stack validateSell accepts
    * @returns {number} Credits per unit, rounded down
    */
   getSalePrice(stackIndex) {
-    return this.getStackSalePrice(this.capabilities.getShipCargo()[stackIndex]);
+    const price = this.getStackSalePrice(this._stackAt(stackIndex));
+    if (price === undefined) {
+      throw new Error(`No market price for cargo stack ${stackIndex}`);
+    }
+    return price;
+  }
+
+  /**
+   * @param {number} stackIndex - Index in the ship's regular cargo
+   * @returns {import('@game/state/game-state').CargoStack}
+   */
+  _stackAt(stackIndex) {
+    const stack = this.capabilities.getShipCargo()[stackIndex];
+    if (!stack) throw new Error(`No cargo stack at index ${stackIndex}`);
+    return stack;
   }
 
   /**
@@ -191,11 +223,16 @@ export class TradingManager extends BaseManager {
    * quote what its goods will earn once moved to the regular hold.
    *
    * @param {import('@game/state/game-state').CargoStack} stack - A cargo stack
-   * @returns {number} Credits per unit, rounded down
+   * @returns {number|undefined} Credits per unit, rounded down; undefined
+   *   when the good has no market here
    */
   getStackSalePrice(stack) {
     const marketPrice = this.getCurrentSystemPrices()[stack.good];
-    if (!this._isImportedStack(stack) || !Number.isFinite(marketPrice)) {
+    if (
+      marketPrice === undefined ||
+      !this._isImportedStack(stack) ||
+      !Number.isFinite(marketPrice)
+    ) {
       return marketPrice;
     }
     const { discount } = this.capabilities.getBestServiceDiscount('trade');
@@ -251,7 +288,7 @@ export class TradingManager extends BaseManager {
    */
   getFenceQuote(stackIndex, quantity) {
     if (!this.validateSell(stackIndex, quantity).valid) return null;
-    const stack = this.capabilities.getShipCargo()[stackIndex];
+    const stack = this._stackAt(stackIndex);
     const multiplier = fenceMultiplier(
       this.capabilities.getFactionRep('outlaws')
     );
@@ -263,7 +300,7 @@ export class TradingManager extends BaseManager {
       return null;
     }
     return {
-      pricePerUnit: floorCredits(this.getStackSalePrice(stack) * multiplier),
+      pricePerUnit: floorCredits(this.getSalePrice(stackIndex) * multiplier),
       // Standing stops at the floor, so quote only what can actually be lost
       authorityCost: -standingChange(
         this.capabilities.getFactionRep('authorities'),
@@ -311,7 +348,7 @@ export class TradingManager extends BaseManager {
    */
   _completeSale(stackIndex, quantity, unitPrice) {
     const cargo = this.capabilities.getShipCargo();
-    const stack = cargo[stackIndex];
+    const stack = this._stackAt(stackIndex);
 
     const totalRevenue = quantity * unitPrice;
     const profitMargin = unitPrice - stack.buyPrice;
@@ -445,26 +482,24 @@ export class TradingManager extends BaseManager {
     );
 
     // Iterate over all systems
-    for (const systemId in ownState.marketConditions) {
-      const systemConditions = ownState.marketConditions[systemId];
-
-      // Iterate over all commodities in this system
-      for (const goodType in systemConditions) {
-        // Apply exponential decay
-        systemConditions[goodType] *= recoveryFactor;
-
-        // Prune insignificant entries
+    for (const [systemId, systemConditions] of Object.entries(
+      ownState.marketConditions
+    )) {
+      for (const [goodType, condition] of Object.entries(systemConditions)) {
+        // Exponential decay; insignificant entries are pruned
+        const decayed = condition * recoveryFactor;
         if (
-          Math.abs(systemConditions[goodType]) <
-          ECONOMY_CONFIG.MARKET_CONDITION_PRUNE_THRESHOLD
+          Math.abs(decayed) < ECONOMY_CONFIG.MARKET_CONDITION_PRUNE_THRESHOLD
         ) {
           delete systemConditions[goodType];
+        } else {
+          systemConditions[goodType] = decayed;
         }
       }
 
       // Remove empty system entries
       if (Object.keys(systemConditions).length === 0) {
-        delete ownState.marketConditions[systemId];
+        delete ownState.marketConditions[Number(systemId)];
       }
     }
     this.capabilities.markDirty();
@@ -549,8 +584,8 @@ export class TradingManager extends BaseManager {
       throw new Error('Invalid state: priceKnowledge missing from world state');
     }
 
-    for (const systemId in ownState.priceKnowledge) {
-      ownState.priceKnowledge[systemId].lastVisit += days;
+    for (const knowledge of Object.values(ownState.priceKnowledge)) {
+      knowledge.lastVisit += days;
     }
 
     this.capabilities.emit(EVENT_NAMES.PRICE_KNOWLEDGE_CHANGED, {
@@ -584,19 +619,20 @@ export class TradingManager extends BaseManager {
     const starData = this.capabilities.starData;
 
     // Recalculate prices for each system in price knowledge
-    for (const systemIdStr in ownState.priceKnowledge) {
+    for (const [systemIdStr, knowledge] of Object.entries(
+      ownState.priceKnowledge
+    )) {
       const systemId = parseInt(systemIdStr);
       const system = starData.find((s) => s.id === systemId);
 
-      if (system && ownState.priceKnowledge[systemId].prices !== null) {
+      if (system && knowledge.prices !== null) {
         // Update prices while preserving lastVisit
-        ownState.priceKnowledge[systemId].prices =
-          TradingSystem.calculateSystemPrices(
-            system,
-            currentDay,
-            activeEvents,
-            marketConditions
-          );
+        knowledge.prices = TradingSystem.calculateSystemPrices(
+          system,
+          currentDay,
+          activeEvents,
+          marketConditions
+        );
       }
     }
 

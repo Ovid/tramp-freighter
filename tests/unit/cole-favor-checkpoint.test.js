@@ -137,3 +137,32 @@ describe('Cole favor at checkpoints', () => {
     expect(finance.pendingFavor).toBeNull();
   });
 });
+
+describe('Finance change payload', () => {
+  it('gives subscribers a copy of the pending favor, not the live one', () => {
+    let payload;
+    game.subscribe('financeChanged', (data) => {
+      payload = data;
+    });
+    atCheckpoint(CRITICAL);
+    game.debtManager.checkCheckpoint();
+
+    payload.pendingFavor.mandatory = false;
+
+    expect(finance.pendingFavor.mandatory).toBe(true);
+  });
+
+  it('gives a copy on load too, when every state event is sent again', () => {
+    atCheckpoint(CRITICAL);
+    game.debtManager.checkCheckpoint();
+    let payload;
+    game.subscribe('financeChanged', (data) => {
+      payload = data;
+    });
+    game._emitAllStateEvents(game.state);
+
+    payload.pendingFavor.mandatory = false;
+
+    expect(finance.pendingFavor.mandatory).toBe(true);
+  });
+});

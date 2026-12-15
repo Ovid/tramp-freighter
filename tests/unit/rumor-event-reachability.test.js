@@ -89,3 +89,48 @@ describe('economic events only start on wormhole-connected systems', () => {
     expect(after.find((e) => e.id === old.id)).toBeUndefined();
   });
 });
+
+describe('paid rumors never name the system the player is in', () => {
+  function stateAt(currentSystem, day, activeEvents = []) {
+    return {
+      player: { daysElapsed: day, currentSystem },
+      world: {
+        activeEvents,
+        visitedSystems: [0],
+        marketConditions: {},
+        narrativeEvents: { flags: { tanaka_met: true } },
+      },
+    };
+  }
+
+  it('the event hint skips an event where the player is docked', () => {
+    const atSol = [{ id: 'festival_0_0', type: 'festival', systemId: 0 }];
+    for (let day = 0; day < 200; day++) {
+      const rumor = InformationBroker.generateRumor(
+        stateAt(0, day, atSol),
+        STAR_DATA
+      );
+      expect(rumor).not.toContain('Sol is experiencing');
+    }
+  });
+
+  it('the best-price hint names somewhere other than where the player is', () => {
+    const named = /prices are pretty good at (.+) right now/;
+    let checked = 0;
+    for (let day = 0; day < 200; day++) {
+      const elsewhere = InformationBroker.generateRumor(
+        stateAt(0, day),
+        STAR_DATA
+      ).match(named);
+      if (!elsewhere) continue;
+      const best = STAR_DATA.find((s) => s.name === elsewhere[1]);
+      const rumor = InformationBroker.generateRumor(
+        stateAt(best.id, day),
+        STAR_DATA
+      );
+      expect(rumor).not.toContain(` ${best.name} right now`);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});

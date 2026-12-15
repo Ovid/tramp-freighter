@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
-import { MISSION_CONFIG } from '@game/constants.js';
+import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
+import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import {
   capitalizeFirst,
   formatCredits,
   pluralizeUnit,
 } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -26,6 +28,10 @@ import {
 import styles from './MissionBoardPanel.module.css';
 
 /** @typedef {import('@game/state/game-state').Mission} Mission */
+
+const ON_TIME_BONUS_PERCENT = Math.round(
+  PASSENGER_CONFIG.PAYMENT_MULTIPLIERS.ON_TIME_BONUS * 100
+);
 
 /**
  * The passenger and berth size a passenger job's card shows.
@@ -50,11 +56,8 @@ function requirePassengerJob(mission) {
  * @param {() => void} props.onClose
  */
 export function MissionBoardPanel({ onClose }) {
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // validateAcceptMission reads these: the Tanaka quest takes a mission
-  // slot, and passengers and mission cargo need free cargo space
-  useGameEvent(EVENT_NAMES.QUEST_CHANGED);
-  useGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  useGameEvents(MISSION_BOARD_EVENTS);
   const { acceptMission, refreshMissionBoard, validateAcceptMission } =
     useGameAction();
   const game = useGame();
@@ -67,9 +70,6 @@ export function MissionBoardPanel({ onClose }) {
 
   // Pre-compute route indicators for all board missions
   const routeIndicators = useMemo(() => {
-    if (!missions?.board) {
-      return {};
-    }
     /** @type {Record<string, ReturnType<import('@game/state/game-coordinator.js').GameCoordinator['getRouteIndicator']>>} */
     const indicators = {};
     for (const mission of missions.board) {
@@ -93,11 +93,12 @@ export function MissionBoardPanel({ onClose }) {
   };
 
   return (
-    <div
-      id="mission-board-panel"
-      className={`${styles.panel} ${styles.visible}`}
-    >
-      <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+    <div id="mission-board-panel" className={styles.panel}>
+      <button
+        className={styles.closeBtn}
+        onClick={onClose}
+        aria-label="Close mission board"
+      >
         &times;
       </button>
       <h2>Job Board</h2>
@@ -109,10 +110,11 @@ export function MissionBoardPanel({ onClose }) {
         <div className={styles.missionFeedback}>{feedback}</div>
       )}
       <div className={styles.missionList}>
-        {missions?.board?.map((mission) => {
+        {missions.board.map((mission) => {
           const check = validateAcceptMission(mission);
           const passengerJob =
             mission.type === 'passenger' ? requirePassengerJob(mission) : null;
+          const route = routeIndicators[mission.id];
           return (
             <div key={mission.id} className={styles.missionCard}>
               <h3>
@@ -122,9 +124,9 @@ export function MissionBoardPanel({ onClose }) {
                 )}
               </h3>
               <p>{mission.description}</p>
-              {routeIndicators[mission.id] && (
+              {route && (
                 <div className={styles.missionRouteInfo}>
-                  {formatRouteIndicator(routeIndicators[mission.id])}
+                  {formatRouteIndicator(route)}
                 </div>
               )}
               <div className={styles.missionDetails}>
@@ -160,7 +162,7 @@ export function MissionBoardPanel({ onClose }) {
                         .replace(/_/g, ' ')
                         .replace(/\b\w/g, (c) => c.toUpperCase())}
                     </div>
-                    {mission.missionCargo.isIllegal && (
+                    {isIllegalMissionGood(mission.missionCargo.good) && (
                       <div className={styles.illegalWarning}>
                         Discreet Delivery
                       </div>
@@ -206,6 +208,9 @@ export function MissionBoardPanel({ onClose }) {
                     </span>
                   )}
                 </div>
+                {passengerJob && (
+                  <div>{`+${ON_TIME_BONUS_PERCENT}% if delivered on time`}</div>
+                )}
                 <div>
                   {/* The fee before any shortfall waiver: the most it can cost */}
                   Miss the deadline or abandon:{' '}
@@ -230,7 +235,7 @@ export function MissionBoardPanel({ onClose }) {
             </div>
           );
         })}
-        {(!missions?.board || missions.board.length === 0) &&
+        {missions.board.length === 0 &&
           (banDays > 0 ? (
             <p>
               The station master remembers the contract you didn&apos;t finish.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { EVENT_NAMES } from '@game/event-names.js';
 import { useAnimationLock } from '@hooks/useAnimationLock';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { ANIMATION_POLL_INTERVAL } from '@components/ui-config.js';
@@ -21,14 +21,15 @@ import styles from './QuickAccessButtons.module.css';
  * React Migration Spec: Requirements 46.1, 46.2, 46.3, 46.4, 46.5
  *
  * @param {Object} props
- * @param {Callback} props.onDock - Callback to trigger docking at a station
- * @param {Callback} props.onSystemInfo - Callback to open system info panel
+ * @param {() => void} props.onDock - Callback to trigger docking at a station
+ * @param {() => void} props.onSystemInfo - Callback to open system info panel
  */
 export function QuickAccessButtons({ onDock, onSystemInfo }) {
   const starData = useStarData();
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  // The game refuses to dock mid-encounter; say so instead of a dead click
-  const encounterOpen = useGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  // The game refuses to dock or jump mid-encounter; say so instead of a dead
+  // click or a map panel open beside the encounter
+  const encounterOpen = useInGameEvent(EVENT_NAMES.ENCOUNTER_CHANGED) !== null;
   const animationLock = useAnimationLock();
   const [isAnimationRunning, setIsAnimationRunning] = useState(false);
 
@@ -71,8 +72,8 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
   }, [currentSystemId, animationLock]);
 
   const handleSystemInfo = () => {
-    // System Info should always be accessible, even during animations
-    // This allows players to view system information at any time
+    // Accessible even during animations, but not over an encounter
+    if (encounterOpen) return;
     if (onSystemInfo) {
       onSystemInfo();
     }
@@ -101,7 +102,7 @@ export function QuickAccessButtons({ onDock, onSystemInfo }) {
         <button
           className={styles.quickAccessBtn}
           onClick={handleSystemInfo}
-          disabled={false}
+          disabled={encounterOpen}
         >
           System Info
         </button>

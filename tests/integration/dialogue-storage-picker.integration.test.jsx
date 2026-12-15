@@ -19,6 +19,8 @@ import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 const NPC_ID = 'rodriguez_procyon';
+// The dialogue panel is a dialog too, so the picker is found by its title
+const PICKER = { name: /^(Store cargo with|Retrieve cargo from) / };
 const NPC_NAME = ALL_NPCS.find((npc) => npc.id === NPC_ID).name;
 
 describe('DialoguePanel cargo storage picker', () => {
@@ -72,7 +74,7 @@ describe('DialoguePanel cargo storage picker', () => {
     const repBefore = npcState.rep;
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog', PICKER)).not.toBeInTheDocument()
     );
     expect(game.getDialogueState().currentNodeId).toBe('request_storage');
     expect(npcState.rep).toBe(repBefore);
@@ -94,7 +96,7 @@ describe('DialoguePanel cargo storage picker', () => {
       })
     ).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog', PICKER)).not.toBeInTheDocument()
     );
     expect(game.getDialogueState().currentNodeId).toBe('greeting');
     expect(npcState.rep).toBe(repBefore + 2);
@@ -116,7 +118,7 @@ describe('DialoguePanel cargo storage picker', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /Favor used recently/
     );
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', PICKER)).toBeInTheDocument();
     expect(game.getDialogueState().currentNodeId).toBe('request_storage');
   });
   it('retrieving shows the retrieve message', async () => {
@@ -159,7 +161,7 @@ describe('DialoguePanel cargo storage picker', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Something went wrong. Please try again.'
     );
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', PICKER)).toBeInTheDocument();
   });
   it('closes the picker when the dialogue switches to another NPC', async () => {
     const { rerender } = renderPanel();
@@ -167,7 +169,7 @@ describe('DialoguePanel cargo storage picker', () => {
       await screen.findByText('Can you store some cargo for me?')
     );
     fireEvent.click(await screen.findByText('That would be a huge help.'));
-    await screen.findByRole('dialog');
+    await screen.findByRole('dialog', PICKER);
 
     rerender(
       <GameProvider game={game}>
@@ -181,14 +183,14 @@ describe('DialoguePanel cargo storage picker', () => {
     await waitFor(() =>
       expect(game.getDialogueState().currentNpcId).toBe('kim_tau_ceti')
     );
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', PICKER)).not.toBeInTheDocument();
   });
   it('Escape closes the picker and keeps the dialogue on the same node', async () => {
     await openStorePicker();
     fireEvent.keyDown(document, { key: 'Escape' });
 
     await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog', PICKER)).not.toBeInTheDocument()
     );
     expect(game.getDialogueState().currentNodeId).toBe('request_storage');
     expect(screen.getByText('That would be a huge help.')).toBeInTheDocument();
@@ -215,13 +217,13 @@ describe('DialoguePanel cargo storage picker', () => {
       await screen.findByText('Can you store some cargo for me?')
     );
     fireEvent.click(await screen.findByText('That would be a huge help.'));
-    await screen.findByRole('dialog');
+    await screen.findByRole('dialog', PICKER);
 
     await act(async () => {
       notificationCtx.showSuccess('Unrelated toast');
     });
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', PICKER)).toBeInTheDocument();
     expect(game.getDialogueState().currentNodeId).toBe('request_storage');
   });
 });

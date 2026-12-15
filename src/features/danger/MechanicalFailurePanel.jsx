@@ -1,15 +1,17 @@
 import { useGame } from '@context/GameContext.jsx';
 import { FAILURE_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
+import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import { ConditionStatus } from './ConditionStatus.jsx';
+import { failedJobsPreview } from './dangerDisplayUtils.js';
 import { OptionHeader, OutcomeLine, ProbabilityRow } from './OptionCard.jsx';
 import { useOptionChoice } from './useOptionChoice.js';
 
@@ -26,19 +28,33 @@ import styles from './MechanicalFailurePanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').MechanicalFailureEncounter} props.failure - The mechanical failure object
- * @param {Callback} props.onChoice - Callback when player makes a repair choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a repair choice
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   // Subscribe to relevant game events for repair context
-  const { hull, engine, lifeSupport } =
-    useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED) ?? {};
-  const credits = useGameEvent(EVENT_NAMES.CREDITS_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const { hull, engine, lifeSupport } = useInGameEvent(
+    EVENT_NAMES.SHIP_CONDITION_CHANGED
+  );
+  const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   // The delay lowers passenger satisfaction, and with it their fare
-  const passengersAboard = missions?.active.some(
+  const passengersAboard = missions.active.some(
     (job) => job.type === 'passenger'
   );
   const game = useGame();
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
+  // A hull breach empties the hold
+  const jobsLostToBreach = failedJobsPreview(
+    jobsFailedByPercentLoss(
+      cargo,
+      missions.active,
+      FAILURE_CONFIG.DAMAGE_AMOUNTS.TOTAL_CARGO_LOSS_PERCENT
+    ),
+    factions,
+    (mandatory) => game.previewColeFavorFailure(mandatory)
+  );
   /** @param {string} choice */
   const checkChoice = (choice) =>
     game.validateMechanicalFailureChoice(failure.type, choice);
@@ -58,7 +74,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   return (
     <div
       id="mechanical-failure-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="mechanical-failure-title"
@@ -117,7 +133,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               value={hull}
             >
               <span className={styles.statusImpact}>
-                {(hull ?? 100) < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
+                {hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
                   ? 'Structural weakness detected'
                   : 'Hull stable'}
               </span>
@@ -128,8 +144,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               value={engine}
             >
               <span className={styles.statusImpact}>
-                {(engine ?? 100) <
-                SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE
+                {engine < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE
                   ? 'Critical engine condition'
                   : 'Engine operational'}
               </span>
@@ -140,7 +155,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               value={lifeSupport}
             >
               <span className={styles.statusImpact}>
-                {(lifeSupport ?? 100) <
+                {lifeSupport <
                 SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT
                   ? 'Life support failing'
                   : 'Environment stable'}
@@ -149,7 +164,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Credits Available:</span>
               <span className={styles.statusValue}>
-                {formatCredits(credits || 0)}
+                {formatCredits(credits)}
               </span>
             </div>
           </div>
@@ -367,7 +382,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     type="Automatic"
                   />
                   <div className={styles.optionDescription}>
-                    The hull breach has caused immediate damage and cargo loss.
+                    The hull breach has caused immediate damage and vented the
+                    hold to space.
                   </div>
                   <div className={styles.optionOutcomes}>
                     <OutcomeLine
@@ -376,8 +392,17 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       label="Immediate Effects:"
                     >
                       -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull integrity,
-                      some cargo lost to space
+                      the hold's cargo lost to space
                     </OutcomeLine>
+                    {jobsLostToBreach.length > 0 && (
+                      <OutcomeLine
+                        styles={styles}
+                        kind={styles.damage}
+                        label="Jobs failed:"
+                      >
+                        {jobsLostToBreach.join(', ')}
+                      </OutcomeLine>
+                    )}
                     <OutcomeLine
                       styles={styles}
                       kind={styles.warning}
@@ -548,7 +573,7 @@ function formatFailureType(failureType) {
 function getFailureDescription(failureType) {
   switch (failureType) {
     case 'hull_breach':
-      return 'A breach in the hull has been detected. Structural integrity is compromised and cargo may be lost to space.';
+      return 'A breach in the hull has been detected. Structural integrity is compromised and the hold is open to space.';
     case 'engine_failure':
       return 'The main engine has suffered a critical failure and is no longer operational. The ship is stranded until repairs are completed.';
     case 'life_support':

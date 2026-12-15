@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { InformationBroker } from '@game/game-information-broker.js';
-import { createTestGame } from '../test-utils.js';
-import { INTELLIGENCE_CONFIG } from '@game/constants.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
+import { INTELLIGENCE_CONFIG, NPC_BENEFITS_CONFIG } from '@game/constants.js';
+
+const WHISPER = 'whisper_sirius';
+const FRIENDLY_REP = 30;
 
 describe('Intelligence NPC discount', () => {
   beforeEach(() => {
@@ -37,18 +40,31 @@ describe('Intelligence NPC discount', () => {
 
   // The pure function only quotes the cost; the manager does the debit, so
   // the discount has to be checked against the real balance.
-  it('debits the discounted cost from the player balance', () => {
+  it("debits Whisper's discounted cost from the player balance", () => {
     const game = createTestGame();
     game.state.player.credits = 10000;
-    const discount = 0.15;
-    const expectedDebit = Math.ceil(
-      game.getIntelligenceCost(1) * (1 - discount)
-    );
+    const fullCost = game.getIntelligenceCost(1);
+    placeAtNPC(game, WHISPER);
+    game.npcManager.ensureNPCState(WHISPER).rep = FRIENDLY_REP;
+    const discount = NPC_BENEFITS_CONFIG.TIER_DISCOUNTS.friendly;
+    const expectedDebit = Math.ceil(fullCost * (1 - discount));
 
-    const result = game.purchaseIntelligence(1, discount);
+    const result = game.purchaseIntelligence(1);
 
     expect(result.success).toBe(true);
     expect(10000 - game.state.player.credits).toBe(expectedDebit);
+  });
+
+  it('ignores a discount the caller passes', () => {
+    const game = createTestGame();
+    game.state.player.credits = 10000;
+    const fullCost = game.getIntelligenceCost(1);
+
+    // @ts-expect-error -- a stale caller still passing a discount
+    const result = game.purchaseIntelligence(1, 0.5);
+
+    expect(result.success).toBe(true);
+    expect(10000 - game.state.player.credits).toBe(fullCost);
   });
 
   it('charges full price when no discount', () => {

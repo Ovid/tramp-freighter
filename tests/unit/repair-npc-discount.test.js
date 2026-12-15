@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
-import { REPAIR_CONFIG } from '@game/constants.js';
+import { createTestGame, placeAtNPC } from '../test-utils.js';
+import { NPC_BENEFITS_CONFIG, REPAIR_CONFIG } from '@game/constants.js';
+
+const RODRIGUEZ = 'rodriguez_procyon';
+const FRIENDLY_REP = 30;
 
 describe('Repair NPC discount', () => {
   let gsm;
@@ -18,12 +21,14 @@ describe('Repair NPC discount', () => {
     vi.restoreAllMocks();
   });
 
-  it('applies discount to repair cost when discount is provided', () => {
+  it("applies the repair NPC's discount at their station without being told", () => {
+    placeAtNPC(gsm, RODRIGUEZ);
+    gsm.npcManager.ensureNPCState(RODRIGUEZ).rep = FRIENDLY_REP;
     const initialCredits = gsm.getState().player.credits;
     const amount = 20;
-    const discount = 0.15;
+    const discount = NPC_BENEFITS_CONFIG.TIER_DISCOUNTS.friendly;
 
-    const result = gsm.repairShipSystem('hull', amount, discount);
+    const result = gsm.repairShipSystem('hull', amount);
     expect(result.success).toBe(true);
 
     const fullCost = amount * REPAIR_CONFIG.COST_PER_PERCENT;
@@ -32,11 +37,12 @@ describe('Repair NPC discount', () => {
     expect(actualCreditsSpent).toBe(expectedCost);
   });
 
-  it('charges full price when no discount provided', () => {
+  it('charges full price with no discounting NPC present, whatever the caller passes', () => {
     const initialCredits = gsm.getState().player.credits;
     const amount = 20;
 
-    const result = gsm.repairShipSystem('hull', amount);
+    // @ts-expect-error -- a stale caller still passing a discount
+    const result = gsm.repairShipSystem('hull', amount, 0.5);
     expect(result.success).toBe(true);
 
     const expectedCost = amount * REPAIR_CONFIG.COST_PER_PERCENT;

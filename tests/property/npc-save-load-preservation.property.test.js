@@ -70,9 +70,6 @@ describe('NPC Save/Load Preservation Property Tests', () => {
           },
         };
 
-        // Reset lastSaveTime to ensure save is not debounced
-        game.lastSaveTime = 0;
-
         // Save the game
         const saveResult = game.saveGame();
         expect(saveResult).toBe(true);
@@ -124,9 +121,6 @@ describe('NPC Save/Load Preservation Property Tests', () => {
             storedData = null;
           },
         };
-
-        // Reset lastSaveTime to ensure save is not debounced
-        game.lastSaveTime = 0;
 
         // Save the game
         const saveResult = game.saveGame();
@@ -184,9 +178,6 @@ describe('NPC Save/Load Preservation Property Tests', () => {
               storedData = null;
             },
           };
-
-          // Reset lastSaveTime to ensure save is not debounced
-          game.lastSaveTime = 0;
 
           // Save the game
           const saveResult = game.saveGame();

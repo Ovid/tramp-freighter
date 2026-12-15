@@ -9,6 +9,9 @@ const MODAL_PANELS = [
   'src/features/danger/DangerWarningDialog.module.css',
   'src/features/danger/NegotiationPanel.module.css',
   'src/features/danger/PirateEncounterPanel.module.css',
+  'src/features/danger/OutcomePanel.module.css',
+  'src/features/danger/InspectionPanel.module.css',
+  'src/features/danger/DistressCallPanel.module.css',
 ];
 
 describe('modal danger panels stay above the System Panel on phones', () => {
@@ -16,6 +19,7 @@ describe('modal danger panels stay above the System Panel on phones', () => {
     const css = readFileSync(resolve(file), 'utf-8');
     const panelRule = css.match(/^\.panel\s*\{([^}]*)\}/m)?.[1];
     expect(panelRule).toBeDefined();
+    expect(panelRule).toMatch(/composes:[^;]*\bfullscreen-mobile\b/);
     expect(panelRule).toMatch(/--z-fullscreen-mobile:\s*var\(--z-modal\)/);
   });
 });

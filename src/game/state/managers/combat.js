@@ -4,6 +4,7 @@ import {
   THREAT_ESCALATION_DEFAULT,
   THREAT_STRENGTH,
 } from '@game/constants.js';
+import { EVENT_NAMES } from '@game/event-names.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -15,6 +16,20 @@ import {
 import { capitalizeFirst } from '@game/utils/string-utils.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * Events that change what getCombatOdds, getCombatHullDamage and
+ * validateCombatChoice read: karma, quirks, upgrades, engine condition and
+ * the hold. A new read there needs its event here, or a shown choice goes
+ * stale.
+ */
+export const COMBAT_DISPLAY_EVENTS = Object.freeze([
+  EVENT_NAMES.KARMA_CHANGED,
+  EVENT_NAMES.QUIRKS_CHANGED,
+  EVENT_NAMES.UPGRADES_CHANGED,
+  EVENT_NAMES.SHIP_CONDITION_CHANGED,
+  EVENT_NAMES.CARGO_CHANGED,
+]);
 
 /**
  * CombatManager - Handles pirate combat resolution
@@ -83,7 +98,8 @@ export class CombatManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        `combat_${phase}`
+        `combat_${phase}`,
+        this.capabilities.getGameSeed()
       )
     );
     const rng = rolls.next();
@@ -301,7 +317,7 @@ export class CombatManager extends BaseManager {
    *
    * Success rate: RETURN_FIRE.BASE_CHANCE + modifiers
    * Success: -SUCCESS_HULL_DAMAGE% hull, +SUCCESS_OUTLAW_REP outlaw reputation
-   * Failure: -FAILURE_HULL_DAMAGE% hull, lose all cargo and FAILURE_CREDITS_LOSS credits
+   * Failure: -FAILURE_HULL_DAMAGE% hull, lose the hold's cargo (not hidden stacks) and FAILURE_CREDITS_LOSS credits
    *
    * @param {PirateEncounter} encounter
    * @param {CombatStateView} gameState
@@ -346,7 +362,8 @@ export class CombatManager extends BaseManager {
           cargoLoss: true,
         },
         rewards: {},
-        description: 'Return fire failed. Pirates boarded and took everything.',
+        description:
+          'Return fire failed. Pirates boarded and stripped the hold.',
       };
     }
   }

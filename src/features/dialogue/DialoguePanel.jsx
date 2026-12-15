@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { useDialogue } from '@hooks/useDialogue';
+import { useFocusTrap } from '@hooks/useFocusTrap.js';
 
 import { Modal } from '@components/Modal.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -28,7 +29,7 @@ const DIALOGUE_FAILED_MESSAGE =
  *
  * @param {Object} props
  * @param {string} props.npcId - NPC identifier to start dialogue with
- * @param {Callback} props.onClose - Callback to close the dialogue panel
+ * @param {() => void} props.onClose - Callback to close the dialogue panel
  */
 export function DialoguePanel({ npcId, onClose }) {
   // Bridge Pattern: Use dialogue hook for state and actions
@@ -66,6 +67,15 @@ export function DialoguePanel({ npcId, onClose }) {
   // render's inactive state, which must not read as "ended"
   const wasActiveRef = useRef(false);
 
+  const panelRef = useRef(/** @type {HTMLDivElement|null} */ (null));
+  const nameId = useId();
+  // The panel renders only once the display arrives; the picker runs its own
+  // trap, and two document-level traps would fight over Tab
+  useFocusTrap(
+    panelRef,
+    dialogueState.isActive && dialogueState.display !== null && picker === null
+  );
+
   // Initialize dialogue when component mounts or npcId changes
   useEffect(() => {
     if (!npcId) {
@@ -85,6 +95,14 @@ export function DialoguePanel({ npcId, onClose }) {
   // stale active dialogue would be saved and flash on the next open
   useEffect(() => clearDialogue, [clearDialogue]);
 
+  const handleClose = () => {
+    // This closes the panel itself, so the auto-close effect must not
+    // read the cleared dialogue as "ended" and close it a second time
+    wasActiveRef.current = false;
+    clearDialogue();
+    onClose();
+  };
+
   /** @param {import('@game/game-dialogue.js').DialogueDisplay['choices'][number]} choice */
   const handleChoiceSelection = (choice) => {
     if (!dialogueState.display || !npcId) return;
@@ -102,12 +120,14 @@ export function DialoguePanel({ npcId, onClose }) {
     const result = selectChoice(npcId, choice.index);
     if (!result.success) {
       notificationCtx?.showError(DIALOGUE_FAILED_MESSAGE);
-      clearDialogue();
-      onClose();
+      handleClose();
       return;
     }
     if (result.warning) {
       notificationCtx?.showError(result.warning);
+    }
+    if (result.message !== undefined) {
+      notificationCtx?.showSuccess(result.message);
     }
   };
 
@@ -124,7 +144,7 @@ export function DialoguePanel({ npcId, onClose }) {
       return;
     }
     // Picker operations always report a message; the result type is shared
-    // with plain choices, which have none
+    // with plain choices, where it is optional
     if (result.message === undefined) {
       throw new Error(`Picker choice for ${npcId} reported no message`);
     }
@@ -135,12 +155,6 @@ export function DialoguePanel({ npcId, onClose }) {
   const handlePickerCancel = () => {
     setPicker(null);
     setPickerError(null);
-  };
-
-  const handleClose = () => {
-    // Clear dialogue state when manually closing
-    clearDialogue();
-    onClose();
   };
 
   // Auto-close panel when dialogue ends (was active, now inactive)
@@ -159,40 +173,36 @@ export function DialoguePanel({ npcId, onClose }) {
     }
   }, [dialogueState.isActive, dialogueState.display, onClose]);
 
-  // Loading state - dialogue not yet initialized
-  // Keep panel hidden (no 'visible' class) until data arrives so the
-  // dialogueFadeIn animation fires on the full-content panel, avoiding
-  // a positional jump from the small loading content to the taller dialogue.
+  // Render nothing until data arrives so the dialogueFadeIn animation fires
+  // on the full-content panel, avoiding a positional jump from small
+  // loading content to the taller dialogue.
   if (!dialogueState.isActive || !dialogueState.display) {
-    return (
-      <div className={styles.panel}>
-        <button
-          className={styles.closeBtn}
-          onClick={handleClose}
-          aria-label="Close"
-        >
-          ×
-        </button>
-        <div className={styles.dialogueLoading}>Loading dialogue...</div>
-      </div>
-    );
+    return null;
   }
 
   const dialogueDisplay = dialogueState.display;
 
   return (
-    <div className={`${styles.panel} ${styles.visible}`}>
+    <div
+      ref={panelRef}
+      className={styles.panel}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={nameId}
+    >
       <button
         className={styles.closeBtn}
         onClick={handleClose}
-        aria-label="Close"
+        aria-label="Close dialogue"
       >
         ×
       </button>
 
       {/* NPC Header with name, role, station, and reputation tier */}
       <div className={styles.dialogueHeader}>
-        <h2 className={styles.npcName}>{dialogueDisplay.npcName}</h2>
+        <h2 id={nameId} className={styles.npcName}>
+          {dialogueDisplay.npcName}
+        </h2>
         <div className={styles.npcInfo}>
           <span className={styles.npcRole}>{dialogueDisplay.npcRole}</span>
           <span className={styles.npcStation}>

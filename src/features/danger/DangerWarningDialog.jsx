@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
+import { useGame } from '@context/GameContext';
 import { DANGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { toPercent } from '@game/utils/string-utils.js';
+import { isRestrictedStack } from '@game/utils/danger-utils.js';
+import { getShipEffect } from '@game/utils/ship-effects.js';
+import { formatCargoDisplayName, toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
-import { useEncounterProbabilities } from '@hooks/useEncounterProbabilities';
-import { useFocusTrap } from '@hooks/useFocusTrap';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import modalStyles from '@components/styles/modal.module.css';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import styles from './DangerWarningDialog.module.css';
@@ -31,8 +33,8 @@ const POOR_ENGINE_THRESHOLD =
  * @param {Object} props
  * @param {number} props.destinationSystemId - The destination system ID
  * @param {string} props.destinationSystemName - The destination system name
- * @param {Callback} props.onProceed - Callback when player chooses to proceed
- * @param {Callback} props.onCancel - Callback when player chooses to cancel
+ * @param {() => void} props.onProceed - Callback when player chooses to proceed
+ * @param {() => void} props.onCancel - Callback when player chooses to cancel
  */
 export function DangerWarningDialog({
   destinationSystemId,
@@ -44,45 +46,35 @@ export function DangerWarningDialog({
   useFocusTrap(dialogRef);
 
   // Other panels stand down on Escape while a modal overlay is open, so this
-  // dialog has to handle it itself.
+  // dialog has to handle it itself, unless a dialog stacked over it has it.
   useEffect(() => {
     /** @param {KeyboardEvent} e */
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === 'Escape' && isTopFocusTrap(dialogRef)) onCancel();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onCancel]);
 
-  // Subscribe to relevant game events for probability calculations
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const shipCondition = useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const game = useGame();
+  // Subscriptions re-render the dialog when the odds' inputs change
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const shipCondition = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   // Get danger zone classification using Bridge Pattern
   const dangerZone = useDangerZone(destinationSystemId);
 
-  // Build game state object for encounter calculations
-  const gameStateForDanger = {
-    player: {
-      currentSystem: destinationSystemId,
-      factions,
-    },
-    ship: {
-      cargo: cargo || [],
-      engine: shipCondition?.engine ?? 100,
-      upgrades: upgrades || [],
-    },
-    missions: { active: missions?.active ?? [] },
-  };
-
-  // Calculate encounter probabilities using Bridge Pattern
-  const { pirateChance, inspectionChance } = useEncounterProbabilities(
-    destinationSystemId,
-    gameStateForDanger
+  const { pirateChance, inspectionChance } =
+    game.previewEncounterChances(destinationSystemId);
+  const restrictedCargo = cargo.filter((stack) =>
+    isRestrictedStack(stack, dangerZone, destinationSystemId)
   );
+  const shipLowersPirateChance =
+    getShipEffect('pirateEncounterChance', quirks, upgrades) < 1;
 
   const handleProceedClick = () => {
     onProceed();
@@ -93,12 +85,14 @@ export function DangerWarningDialog({
 
   // Backdrop blocks the starmap so stars can't be clicked mid-decision.
   // Deliberately not click-to-dismiss: the player picks Proceed or Cancel.
-  return (
+  // Portalled so DOM order (paint order at a shared z-index) matches the
+  // order focus traps stack in, as NarrativeEventPanel and Modal are.
+  return createPortal(
     <div className={modalStyles.modalOverlay} data-modal-overlay>
       <div
         ref={dialogRef}
         id="danger-warning-dialog"
-        className={`${styles.panel} ${panelStyles.visible}`}
+        className={styles.panel}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="danger-warning-title"
@@ -106,7 +100,7 @@ export function DangerWarningDialog({
         <button
           className={styles.closeBtn}
           onClick={onCancel}
-          aria-label="Close"
+          aria-label="Close jump warning"
         >
           ×
         </button>
@@ -176,16 +170,15 @@ export function DangerWarningDialog({
             </div>
 
             {/* Risk Factors */}
-            {(cargo?.length > 0 ||
-              (shipCondition?.engine != null &&
-                shipCondition.engine < POOR_ENGINE_THRESHOLD) ||
-              upgrades?.includes('advanced_sensors') ||
-              (factions?.authorities && factions.authorities !== 0) ||
-              (factions?.outlaws && factions.outlaws !== 0)) && (
+            {(cargo.length > 0 ||
+              shipCondition.engine < POOR_ENGINE_THRESHOLD ||
+              shipLowersPirateChance ||
+              factions.authorities !== 0 ||
+              factions.outlaws !== 0) && (
               <div className={styles.riskFactors}>
                 <h4>Risk Modifiers</h4>
                 <div className={styles.factorsList}>
-                  {cargo?.length > 0 && (
+                  {cargo.length > 0 && (
                     <div className={styles.factor}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         📦
@@ -195,28 +188,27 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {shipCondition?.engine != null &&
-                    shipCondition.engine < POOR_ENGINE_THRESHOLD && (
-                      <div className={`${styles.factor} ${styles.warning}`}>
-                        <span className={styles.factorIcon} aria-hidden="true">
-                          ⚠️
-                        </span>
-                        <span className={styles.factorText}>
-                          Poor engine condition increases pirate risk
-                        </span>
-                      </div>
-                    )}
-                  {upgrades?.includes('advanced_sensors') && (
+                  {shipCondition.engine < POOR_ENGINE_THRESHOLD && (
+                    <div className={`${styles.factor} ${styles.warning}`}>
+                      <span className={styles.factorIcon} aria-hidden="true">
+                        ⚠️
+                      </span>
+                      <span className={styles.factorText}>
+                        Poor engine condition increases pirate risk
+                      </span>
+                    </div>
+                  )}
+                  {shipLowersPirateChance && (
                     <div className={`${styles.factor} ${styles.positive}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         📡
                       </span>
                       <span className={styles.factorText}>
-                        Advanced sensors reduce pirate detection
+                        Your ship reduces pirate encounter chance
                       </span>
                     </div>
                   )}
-                  {factions?.authorities > 0 && (
+                  {factions.authorities > 0 && (
                     <div className={`${styles.factor} ${styles.positive}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🛡️
@@ -226,7 +218,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.authorities < 0 && (
+                  {factions.authorities < 0 && (
                     <div className={`${styles.factor} ${styles.warning}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🛡️
@@ -236,7 +228,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.outlaws > 0 && (
+                  {factions.outlaws > 0 && (
                     <div className={`${styles.factor} ${styles.positive}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🏴‍☠️
@@ -246,7 +238,7 @@ export function DangerWarningDialog({
                       </span>
                     </div>
                   )}
-                  {factions?.outlaws < 0 && (
+                  {factions.outlaws < 0 && (
                     <div className={`${styles.factor} ${styles.warning}`}>
                       <span className={styles.factorIcon} aria-hidden="true">
                         🏴‍☠️
@@ -260,6 +252,31 @@ export function DangerWarningDialog({
               </div>
             )}
           </div>
+
+          {restrictedCargo.length > 0 && (
+            <section
+              className={styles.warningSection}
+              aria-labelledby="danger-warning-restricted"
+            >
+              <h3 id="danger-warning-restricted">Restricted at destination</h3>
+              <div className={styles.factorsList}>
+                {restrictedCargo.map((stack, index) => (
+                  <div
+                    key={`${stack.good}-${index}`}
+                    className={`${styles.factor} ${styles.warning}`}
+                  >
+                    <span className={styles.factorIcon} aria-hidden="true">
+                      🚫
+                    </span>
+                    <span className={styles.factorText}>
+                      {formatCargoDisplayName(stack.good)}: customs may seize it
+                      if you are inspected
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Safety Recommendations */}
           {dangerZone !== 'safe' && (
@@ -338,7 +355,8 @@ export function DangerWarningDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

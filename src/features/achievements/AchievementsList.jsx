@@ -1,8 +1,8 @@
 import { useGame } from '@context/GameContext.jsx';
 import { ACHIEVEMENT_CATEGORIES } from '@game/data/achievements-data.js';
-import { EVENT_NAMES } from '@game/event-names.js';
+import { ACHIEVEMENT_PROGRESS_EVENTS } from '@game/state/managers/achievements.js';
 import { toPercent } from '@game/utils/string-utils.js';
-import { useGameEvent } from '@hooks/useGameEvent.js';
+import { useGameEvents } from '@hooks/useGameEvent.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -21,10 +21,7 @@ const CATEGORY_DISPLAY_NAMES = {
 
 export function AchievementsList() {
   const game = useGame();
-  // Subscribe to trigger re-renders when achievements change.
-  // The return value is not used directly because getAchievementProgress()
-  // returns a computed view that cannot be reconstructed from raw event data alone.
-  useGameEvent(EVENT_NAMES.ACHIEVEMENTS_CHANGED);
+  useGameEvents(ACHIEVEMENT_PROGRESS_EVENTS);
 
   const progress = game.getAchievementProgress();
 

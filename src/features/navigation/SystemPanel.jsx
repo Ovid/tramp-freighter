@@ -4,13 +4,16 @@ import { useGame } from '@context/GameContext';
 import { useNotificationContext } from '@context/NotificationContext';
 import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
+import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
+import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
 import { eventTimeLeft } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
 import { useStarData } from '@hooks/useStarData';
 
@@ -54,9 +57,9 @@ function SystemStars({ star, starData }) {
  *
  * @param {Object} props
  * @param {number} props.viewingSystemId - ID of the system being viewed
- * @param {Callback} props.onClose - Callback to close the panel
- * @param {Callback} props.onJumpStart - Callback when jump starts (before animation)
- * @param {Callback} props.onJumpComplete - Callback after successful jump
+ * @param {(keepSelection?: boolean) => void} props.onClose - Callback to close the panel
+ * @param {() => void} props.onJumpStart - Callback when jump starts (before animation)
+ * @param {() => void} props.onJumpComplete - Callback after successful jump
  */
 export function SystemPanel({
   viewingSystemId,
@@ -66,20 +69,18 @@ export function SystemPanel({
 }) {
   const game = useGame();
   const starData = useStarData();
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
-  const upgrades = useGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
-  // Subscribed so the connections list re-previews when jump inputs change
-  useGameEvent(EVENT_NAMES.FUEL_CHANGED);
-  useGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
-  useGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
+  const quirks = useInGameEvent(EVENT_NAMES.QUIRKS_CHANGED);
+  useGameEvents(PREVIEW_JUMP_EVENTS);
   const { executeJump } = useGameAction();
   const notifications = useNotificationContext();
   const { selectStarById } = useStarmap();
   const dangerZone = useDangerZone(viewingSystemId);
-  const currentDay = useGameEvent(EVENT_NAMES.TIME_CHANGED) ?? 0;
-  useGameEvent(EVENT_NAMES.ACTIVE_EVENTS_CHANGED);
-  const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
-  const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
+  const currentDay = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
+  useGameEvents(ACTIVE_EVENT_DISPLAY_EVENTS);
+  const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const jumpWarningsEnabled = preferences.jumpWarningsEnabled ?? true;
   const headingId = useId();
   const headingRef = useRef(/** @type {HTMLHeadingElement|null} */ (null));
 
@@ -251,7 +252,7 @@ export function SystemPanel({
               game={game}
               currentSystem={currentSystem}
               starData={starData}
-              upgrades={upgrades}
+              showEvents={hasShipEffect('eventVisibility', quirks, upgrades)}
               currentDay={currentDay}
               selectStarById={selectStarById}
             />
@@ -274,7 +275,7 @@ function SystemDetails({ system, starData, dangerZone }) {
   return (
     <div className={styles.systemDetails}>
       <Portrait
-        src={getPortraitUrl('star', system.type[0])}
+        src={getPortraitUrl('star', system.type.charAt(0))}
         className={`${portraitStyles.sceneBanner} ${portraitStyles.starBanner}`}
       />
       <div className={styles.systemProperty}>
@@ -377,7 +378,8 @@ function JumpSection({ validation, onJump }) {
  * @param {import('@game/state/game-coordinator.js').GameCoordinator} props.game
  * @param {import('@game/state/game-state').StarSystem} props.currentSystem
  * @param {import('@game/state/game-state').StarSystem[]} props.starData
- * @param {string[]} props.upgrades - Installed upgrade ids
+ * @param {boolean} props.showEvents - Whether the ship sees events in
+ *   connected systems
  * @param {number} props.currentDay
  * @param {(systemId: number) => void} props.selectStarById
  */
@@ -385,11 +387,10 @@ function ConnectedSystems({
   game,
   currentSystem,
   starData,
-  upgrades,
+  showEvents,
   currentDay,
   selectStarById,
 }) {
-  const hasAdvancedSensors = upgrades.includes('advanced_sensors');
   const idPrefix = useId();
 
   const connectedSystems = game
@@ -415,7 +416,7 @@ function ConnectedSystems({
           aria-labelledby={`${idPrefix}-heading`}
         >
           {connectedSystems.map((system) => {
-            const destinationEvent = hasAdvancedSensors
+            const destinationEvent = showEvents
               ? game.getActiveEventForSystem(system.id)
               : null;
             const destinationEventType = destinationEvent

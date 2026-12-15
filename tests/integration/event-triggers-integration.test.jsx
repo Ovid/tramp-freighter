@@ -136,23 +136,4 @@ describe('Encounter trigger integration', () => {
     );
     expect(encounterEmissions).toHaveLength(0);
   });
-
-  it('should ignore docked events with no systemId', () => {
-    emitSpy.mockClear();
-
-    game.emit('docked', {});
-
-    game.emit('docked', null);
-
-    // No emissions should occur for malformed dock events
-    const narrativeEmissions = emitSpy.mock.calls.filter(
-      ([event]) => event === 'narrativeEventTriggered'
-    );
-    const encounterEmissions = emitSpy.mock.calls.filter(
-      ([event]) => event === 'encounterTriggered'
-    );
-
-    expect(narrativeEmissions).toHaveLength(0);
-    expect(encounterEmissions).toHaveLength(0);
-  });
 });

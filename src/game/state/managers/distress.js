@@ -27,21 +27,28 @@ export class DistressManager extends BaseManager {
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
-      'check_distress'
+      'check_distress',
+      this.capabilities.getGameSeed()
     );
     const seededRng = new SeededRandom(seed).next();
 
-    if (seededRng < DISTRESS_CONFIG.CHANCE) {
-      return {
-        id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
-        type: 'civilian_distress',
-        description:
-          'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
-        options: ['respond', 'ignore', 'loot'],
-      };
-    }
+    return seededRng < DISTRESS_CONFIG.CHANCE ? this.buildDistressCall() : null;
+  }
 
-    return null;
+  /**
+   * Today's distress call in the current system, without the roll, so a
+   * call opened outside a jump (the dev panel) is the one a jump would bring.
+   *
+   * @returns {import('@game/state/game-state').DistressCall}
+   */
+  buildDistressCall() {
+    return {
+      id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
+      type: 'civilian_distress',
+      description:
+        'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
+      options: ['respond', 'ignore', 'loot'],
+    };
   }
 
   /**
@@ -145,6 +152,8 @@ export class DistressManager extends BaseManager {
   resolveDistressIgnore() {
     return {
       success: false,
+      // A valid choice, not a failed attempt; matches its label on the panel
+      badge: 'Pragmatic',
       costs: {},
       rewards: {
         karma: DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
@@ -158,11 +167,14 @@ export class DistressManager extends BaseManager {
    * Resolve loot distress call choice
    *
    * Costs: 1 day, -3 karma, -15 civilian reputation
-   * Rewards: +5 outlaw reputation, cargo
+   * Rewards: +5 outlaw reputation, cargo when the hold has room
    *
    * @returns Distress call outcome
    */
   resolveDistressLoot() {
+    // Always offered: the looting's day passes before the parts are stowed
+    // and can free space, so the salvage merge says what fit. The moral cost
+    // stands either way.
     return {
       success: true,
       costs: {
@@ -184,7 +196,7 @@ export class DistressManager extends BaseManager {
         ],
       },
       description:
-        'You salvaged valuable parts from the distressed vessel. The crew will remember your betrayal.',
+        'You stripped the distressed vessel for parts. The crew will remember your betrayal.',
     };
   }
 }

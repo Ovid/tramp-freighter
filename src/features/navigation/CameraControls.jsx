@@ -7,7 +7,7 @@ import { resolveAutoRotationSpeed } from '@game/engine/starmap-math';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { isCompanion } from '@game/utils/star-systems';
 import { useClickOutside } from '@hooks/useClickOutside';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
@@ -39,9 +39,9 @@ export function CameraControls({
   const game = useGame();
   const { selectStarById } = useStarmap();
   const starData = useStarData();
-  const preferences = useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
-  const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
-  const currentLocation = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const preferences = useInGameEvent(EVENT_NAMES.PREFERENCES_CHANGED);
+  const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
+  const currentLocation = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [antimatter, setAntimatter] = useState(false);
@@ -51,9 +51,9 @@ export function CameraControls({
 
   const { isMobile } = useMobile();
   const reducedMotion = useReducedMotion();
-  const jumpWarningsEnabled = preferences?.jumpWarningsEnabled ?? true;
+  const jumpWarningsEnabled = preferences.jumpWarningsEnabled ?? true;
   const autoRotationSpeed = resolveAutoRotationSpeed(
-    preferences?.autoRotationSpeed,
+    preferences.autoRotationSpeed,
     reducedMotion
   );
   /** @param {number} value */

@@ -127,8 +127,9 @@ function buildShortestPaths(adjMap) {
 function calculatePathTravelDays(starByIdMap, path) {
   let totalDays = 0;
   for (let i = 0; i < path.length - 1; i++) {
-    const from = starByIdMap.get(path[i]);
-    const to = starByIdMap.get(path[i + 1]);
+    // Both indexes are inside the path, as the loop bound keeps i + 1 there
+    const from = starByIdMap.get(/** @type {number} */ (path[i]));
+    const to = starByIdMap.get(/** @type {number} */ (path[i + 1]));
     if (from && to) {
       totalDays += calculateBaseJumpTime(calculateDistanceBetween(from, to));
     } else {
@@ -169,7 +170,7 @@ function createWormholeGraph(starData, wormholeData) {
    * @param {number} systemId - System ID to look up
    * @returns {number[]} Array of connected system IDs
    */
-  function getConnectedSystems(systemId) {
+  function connectedSystems(systemId) {
     const { adjacencyMap } = getGraph();
     const neighbors = adjacencyMap.get(systemId);
     return neighbors ? Array.from(neighbors) : [];
@@ -183,7 +184,7 @@ function createWormholeGraph(starData, wormholeData) {
    * @returns {{ hops: number, path: number[], systemNames: string[] } | null}
    *   null if no path exists between the systems
    */
-  function getShortestPath(fromId, toId) {
+  function shortestPath(fromId, toId) {
     const { starNameMap, shortestPaths } = getGraph();
 
     // Same system — zero-hop path
@@ -212,7 +213,7 @@ function createWormholeGraph(starData, wormholeData) {
    * @returns {{ systemId: number, hopCount: number, travelDays: number }[]}
    *   Array sorted by hopCount ascending, then systemId ascending
    */
-  function getReachableSystems(systemId, maxHops) {
+  function reachableSystems(systemId, maxHops) {
     const { adjacencyMap, shortestPaths } = getGraph();
 
     if (maxHops <= 0) return [];
@@ -227,7 +228,8 @@ function createWormholeGraph(starData, wormholeData) {
       // Keys are "fromId-toId" — only consider paths from our source
       if (!key.startsWith(prefix)) continue;
       if (value.hops <= maxHops) {
-        const destId = value.path[value.path.length - 1];
+        const destId = value.path.at(-1);
+        if (destId === undefined) throw new Error(`Empty path for ${key}`);
         const travelDays = calculatePathTravelDays(
           getGraph().starByIdMap,
           value.path
@@ -242,7 +244,11 @@ function createWormholeGraph(starData, wormholeData) {
     return result;
   }
 
-  return { getConnectedSystems, getShortestPath, getReachableSystems };
+  return {
+    getConnectedSystems: connectedSystems,
+    getShortestPath: shortestPath,
+    getReachableSystems: reachableSystems,
+  };
 }
 
 /** @typedef {ReturnType<typeof createWormholeGraph>} WormholeGraphApi */

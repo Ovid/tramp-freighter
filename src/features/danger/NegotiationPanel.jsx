@@ -13,11 +13,10 @@ import {
 } from '@game/utils/danger-utils.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPiratePortraitUrl } from '@components/portraits/portrait-url.js';
-import panelStyles from '@components/styles/panel.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 
 import {
@@ -43,15 +42,15 @@ import styles from './NegotiationPanel.module.css';
  *
  * @param {Object} props
  * @param {import('@game/state/game-state').PirateEncounter} props.encounter - The pirate encounter object
- * @param {Callback} props.onChoice - Callback when player makes a negotiation choice
+ * @param {(choice: string) => void} props.onChoice - Callback when player makes a negotiation choice
  */
 export function NegotiationPanel({ encounter, onChoice }) {
   // Subscribe to relevant game events for negotiation context
-  const cargo = useGameEvent(EVENT_NAMES.CARGO_CHANGED);
-  const karma = useGameEvent(EVENT_NAMES.KARMA_CHANGED);
-  const factions = useGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
-  const intelligence = useGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
+  const karma = useInGameEvent(EVENT_NAMES.KARMA_CHANGED);
+  const factions = useInGameEvent(EVENT_NAMES.FACTION_REP_CHANGED);
+  const intelligence = useInGameEvent(EVENT_NAMES.INTELLIGENCE_CHANGED);
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
 
   const {
     selected: selectedOption,
@@ -66,7 +65,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   const negotiationAnalysis = game.getNegotiationOdds();
 
   // Check for conditional options availability
-  const hasMedicine = cargo?.some((item) => item.good === 'medicine') || false;
+  const hasMedicine = cargo.some((item) => item.good === 'medicine');
   const hasIntelligence = intelligence && Object.keys(intelligence).length > 0;
   const demandPercent =
     encounter.demandPercent ?? PIRATE_CREDIT_DEMAND_CONFIG.CARGO_DEMAND_PERCENT;
@@ -90,7 +89,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
   return (
     <div
       id="negotiation-panel"
-      className={`${styles.panel} ${panelStyles.visible}`}
+      className={styles.panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="negotiation-panel-title"
@@ -134,9 +133,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Cargo value:</span>
               <span className={styles.statusValue}>
-                {formatCredits(
-                  pirateCargoValue(cargo || [], missions?.active ?? [])
-                )}
+                {formatCredits(pirateCargoValue(cargo, missions.active))}
               </span>
             </div>
             <div className={styles.statusItem}>
@@ -145,15 +142,15 @@ export function NegotiationPanel({ encounter, onChoice }) {
                 className={`${styles.statusValue} ${styles[getKarmaClass(karma)]}`}
               >
                 {karma > 0 ? '+' : ''}
-                {karma || 0}
+                {karma}
               </span>
             </div>
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Outlaw Standing:</span>
               <span
-                className={`${styles.statusValue} ${styles[getReputationClass(factions?.outlaws)]}`}
+                className={`${styles.statusValue} ${styles[getReputationClass(factions.outlaws)]}`}
               >
-                {getReputationTier(factions?.outlaws || 0)}
+                {getReputationTier(factions.outlaws)}
               </span>
             </div>
             <div className={styles.statusItem}>
@@ -299,7 +296,7 @@ export function NegotiationPanel({ encounter, onChoice }) {
                   >
                     Pirates accept intel, allow passage,{' '}
                     {previewStandingChange(
-                      factions?.outlaws || 0,
+                      factions.outlaws,
                       NEGOTIATION_CONFIG.INTEL_OFFER.OUTLAW_REP_GAIN,
                       FACTION_CONFIG
                     )}{' '}

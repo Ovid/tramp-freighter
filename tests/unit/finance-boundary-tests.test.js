@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { buildDebtCapabilities, createTestGame } from '../test-utils.js';
 import {
   NEW_GAME_DEFAULTS,
   SHIP_CONFIG,
@@ -7,34 +7,6 @@ import {
   COLE_DEBT_CONFIG,
 } from '@game/constants.js';
 import { DebtManager } from '@game/state/managers/debt.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
-
-function buildDebtCapabilities(gsm) {
-  return {
-    getOwnState: () => ({
-      debt: gsm.state.player.debt,
-      finance: gsm.state.player.finance,
-    }),
-    initFinance: (financeObj) => {
-      gsm.state.player.finance = financeObj;
-    },
-    getDaysElapsed: () => gsm.state.player.daysElapsed,
-    getCredits: () => gsm.state.player.credits,
-    getShipCargo: () => gsm.state.ship.cargo,
-    getCurrentSystem: () => gsm.state.player.currentSystem,
-    setDebt: (amount) => {
-      gsm.state.player.debt = amount;
-    },
-    updateCredits: (value) => {
-      gsm.state.player.credits = value;
-    },
-    modifyRepRaw: (npcId, amount, reason) =>
-      gsm.modifyRepRaw(npcId, amount, reason),
-    markDirty: () => {},
-    emit: (...args) => gsm.emit(...args),
-    starData: STAR_DATA,
-  };
-}
 
 describe('Finance Boundary Tests', () => {
   let gsm;

@@ -188,17 +188,42 @@ describe('App Load Game Integration', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Dock' }));
     }
 
-    it('opens the post-credits station for a save past the credits', async () => {
+    // The game is over: orbit offers nothing but the dock back to the colony
+    it('opens the post-credits station without docking for a save past the credits', async () => {
       const state = JSON.parse(savedState);
       state.world.narrativeEvents.flags.post_credits = true;
       savedState = JSON.stringify(state);
 
-      await continueAndDock();
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      fireEvent.click(await screen.findByText('Continue Game'));
 
       expect(
         await screen.findByRole('button', { name: 'Return to Title' })
       ).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Trade' })).toBeNull();
+    });
+
+    // A save made during the epilogue or credits has won but not yet set the
+    // post-credits flag; it is just as finished
+    it('opens the colony for a save made after victory but before the credits ended', async () => {
+      const state = JSON.parse(savedState);
+      state.meta.victory = true;
+      savedState = JSON.stringify(state);
+
+      render(
+        <GameProvider game={game}>
+          <App devMode={true} />
+        </GameProvider>
+      );
+      fireEvent.click(await screen.findByText('Continue Game'));
+
+      expect(
+        await screen.findByRole('button', { name: 'Return to Title' })
+      ).toBeInTheDocument();
     });
 
     it('opens the ordinary station for a save before the credits', async () => {

@@ -6,9 +6,19 @@ import { MobileProvider } from '../../src/context/MobileContext';
 vi.mock('../../src/features/navigation/MobileCameraToolbar', () => ({
   MobileCameraToolbar: () => <div data-testid="mobile-camera-toolbar" />,
 }));
-vi.mock('../../src/hooks/useGameEvent', () => ({
-  useGameEvent: () => null,
-}));
+vi.mock('../../src/hooks/useGameEvent', () => {
+  const hooks = {
+    useGameEvent: (eventName) =>
+      eventName === 'preferencesChanged'
+        ? {
+            jumpWarningsEnabled: true,
+            autoRotationSpeed: null,
+            restrictedExplained: false,
+          }
+        : null,
+  };
+  return { ...hooks, useInGameEvent: hooks.useGameEvent };
+});
 vi.mock('../../src/hooks/useStarData', () => ({
   useStarData: () => [],
 }));

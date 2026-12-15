@@ -7,7 +7,7 @@ import { formatCredits } from '@game/utils/string-utils.js';
 import { useClickOutside } from '@hooks/useClickOutside';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { useGameAction } from '@hooks/useGameAction';
-import { useGameEvent } from '@hooks/useGameEvent';
+import { useInGameEvent } from '@hooks/useGameEvent';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -31,20 +31,20 @@ import styles from './StationMenu.module.css';
  * NPC Foundation Spec: Requirements 1.1, 1.2, 1.3, 1.4, 1.5
  *
  * @param {Object} props
- * @param {Callback} props.onOpenPanel - Callback to open a specific panel
- * @param {Callback} props.onUndock - Callback to undock from station
+ * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel - Callback to open a specific panel
+ * @param {() => void} props.onUndock - Callback to undock from station
  */
 export function StationMenu({ onOpenPanel, onUndock }) {
   const ref = useRef(null);
   useClickOutside(ref, onUndock);
 
-  const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
+  const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   // No per-station data exists, so the exterior follows the security zone
   const dangerZone = useDangerZone(currentSystemId);
   const { getNPCsHere, dismissMissionFailureNotice } = useGameAction();
   const starData = useStarData();
-  const missions = useGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  const pendingNotices = missions?.pendingFailureNotices ?? [];
+  const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
+  const pendingNotices = missions.pendingFailureNotices;
   const currentNotice = pendingNotices[0] ?? null;
   const bannedStation = starData.find(
     (s) => s.id === currentNotice?.bannedFrom
@@ -76,7 +76,7 @@ export function StationMenu({ onOpenPanel, onUndock }) {
         <button
           className={styles.closeBtn}
           onClick={onUndock}
-          aria-label="Close"
+          aria-label="Close station menu"
         >
           ×
         </button>
@@ -157,7 +157,9 @@ export function StationMenu({ onOpenPanel, onUndock }) {
       </div>
       <Modal
         isOpen={currentNotice !== null}
-        onClose={() => dismissMissionFailureNotice(currentNotice?.id)}
+        onClose={() =>
+          currentNotice && dismissMissionFailureNotice(currentNotice.id)
+        }
         title="Job Failed"
         showCloseButton={true}
       >

@@ -29,6 +29,17 @@ export function isCoreSystem(systemId) {
 }
 
 /**
+ * Returns whether `good` is one of the illegal job cargo types. The good is
+ * the only record of a job's legality, so every check goes through here.
+ *
+ * @param {string} good
+ * @returns {boolean}
+ */
+export function isIllegalMissionGood(good) {
+  return MISSION_CARGO_TYPES.illegal.includes(good);
+}
+
+/**
  * Returns whether a stack is a job's illegal cargo, which customs seize in
  * every zone.
  *
@@ -36,9 +47,7 @@ export function isCoreSystem(systemId) {
  * @returns {boolean}
  */
 export function isIllegalMissionCargo(stack) {
-  return Boolean(
-    stack.missionId && MISSION_CARGO_TYPES.illegal.includes(stack.good)
-  );
+  return Boolean(stack.missionId && isIllegalMissionGood(stack.good));
 }
 
 /**
@@ -147,6 +156,38 @@ export function standingChange(current, amount, { MIN, MAX }) {
 }
 
 /**
+ * The faction standing each job's failure penalty would change, jobs taken
+ * in order as failMission applies them: each starts from where the one
+ * before left the standing, so a second penalty at a bound changes nothing.
+ * Names that aren't factions are skipped, as failMission skips them.
+ *
+ * @param {readonly import('@game/state/game-state').Mission[]} jobs
+ * @param {Readonly<Record<string, number>>|undefined} factions - Standings now
+ * @returns {Record<string, number>[]} One entry per job
+ */
+export function failureFactionChanges(jobs, factions) {
+  /** @type {Record<string, number>} */
+  const standing = { ...factions };
+  return jobs.map((job) => {
+    /** @type {Record<string, number>} */
+    const changes = {};
+    for (const [faction, amount] of Object.entries(
+      job.penalties?.failure?.faction ?? {}
+    )) {
+      if (!isFaction(faction)) continue;
+      const change = standingChange(
+        standing[faction] ?? 0,
+        amount,
+        FACTION_CONFIG
+      );
+      changes[faction] = change;
+      standing[faction] = (standing[faction] ?? 0) + change;
+    }
+    return changes;
+  });
+}
+
+/**
  * Calculate karma modifier for success rates.
  * Karma provides a hidden +-5% modifier at extreme values.
  *
@@ -168,6 +209,18 @@ export function counterProposalCredits() {
     PIRATE_CREDIT_DEMAND_CONFIG.MIN_CREDIT_DEMAND *
       PIRATE_CREDIT_DEMAND_CONFIG.COUNTER_PROPOSAL_DISCOUNT
   );
+}
+
+/**
+ * The part of a credit cost the player can't cover. A cost takes what the
+ * player has; the outcome puts a fine's unpaid rest onto the debt.
+ *
+ * @param {number} cost - Credits the cost asks for
+ * @param {number} credits - Credits the player has
+ * @returns {number}
+ */
+export function unpaidCredits(cost, credits) {
+  return Math.max(0, cost - credits);
 }
 
 /**
@@ -250,11 +303,15 @@ export function escalateEncounter(encounter) {
 /**
  * Determine inspection severity based on game state.
  *
- * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: Record<string, number>}}} gameState
+ * @param {{ship: {cargo: CargoStack[], hiddenCargo?: CargoStack[]}, player: {factions: import('@game/state/game-state').Factions}}} gameState
+ * @param {DangerZone} zone - Zone of the system being inspected
+ * @param {number} systemId - System being inspected
  * @returns {string} 'thorough' | 'routine'
  */
-export function determineInspectionSeverity(gameState) {
-  const hasRestrictedGoods = gameState.ship.cargo.length > 0;
+export function determineInspectionSeverity(gameState, zone, systemId) {
+  const hasRestrictedGoods = gameState.ship.cargo.some((stack) =>
+    isRestrictedStack(stack, zone, systemId)
+  );
   const hasHiddenCargo =
     gameState.ship.hiddenCargo && gameState.ship.hiddenCargo.length > 0;
   const authorityRep = gameState.player.factions.authorities;
@@ -269,16 +326,17 @@ export function determineInspectionSeverity(gameState) {
  * Returns whether `faction` is one of FACTION_CONFIG.FACTIONS.
  *
  * @param {string} faction
- * @returns {boolean}
+ * @returns {faction is import('@game/state/game-state').Faction}
  */
 export function isFaction(faction) {
-  return FACTION_CONFIG.FACTIONS.includes(faction);
+  return FACTION_CONFIG.FACTIONS.some((f) => f === faction);
 }
 
 /**
  * Throws if `faction` is not one of FACTION_CONFIG.FACTIONS.
  *
  * @param {string} faction
+ * @returns {asserts faction is import('@game/state/game-state').Faction}
  */
 export function assertFaction(faction) {
   if (!isFaction(faction)) {

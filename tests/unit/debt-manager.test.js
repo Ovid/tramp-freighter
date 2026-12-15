@@ -1,43 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import {
   COLE_DEBT_CONFIG,
   NEW_GAME_DEFAULTS,
 } from '../../src/game/constants.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
-import { createRealGame } from '../test-utils.js';
-
-function buildDebtCapabilities(gsm) {
-  return {
-    getOwnState: () => ({
-      debt: gsm.state.player.debt,
-      finance: gsm.state.player.finance,
-    }),
-    initFinance: (financeObj) => {
-      gsm.state.player.finance = financeObj;
-    },
-    getDaysElapsed: () => gsm.state.player.daysElapsed,
-    getCredits: () => gsm.state.player.credits,
-    getShipCargo: () => gsm.state.ship.cargo,
-    getCurrentSystem: () => gsm.state.player.currentSystem,
-    getActiveMissions: () => gsm.state.missions?.active ?? [],
-    acceptMission: (mission) => gsm.missionManager.acceptMission(mission),
-    getServiceDiscount: (npcId, serviceType) =>
-      gsm.getServiceDiscount(npcId, serviceType),
-    setDebt: (amount) => {
-      gsm.state.player.debt = amount;
-    },
-    updateCredits: (value) => {
-      gsm.state.player.credits = value;
-    },
-    modifyRepRaw: (npcId, amount, reason) =>
-      gsm.modifyRepRaw(npcId, amount, reason),
-    updateStats: (key, delta) => gsm.stateManager.updateStats(key, delta),
-    markDirty: () => {},
-    emit: (...args) => gsm.emit(...args),
-    starData: STAR_DATA,
-  };
-}
+import { buildDebtCapabilities, createRealGame } from '../test-utils.js';
 
 describe('Cole Debt System', () => {
   let gsm;
@@ -512,6 +479,18 @@ describe('Cole Debt System', () => {
       });
     });
 
+    describe('previewFavorFailure', () => {
+      it('counts heat from debt the same outcome adds', () => {
+        gsm.state.player.debt = 0;
+        gsm.state.player.finance.heat = 0;
+
+        expect(debtManager.previewFavorFailure(true).heat).toBe(0);
+        expect(debtManager.previewFavorFailure(true, 500).heat).toBe(
+          COLE_DEBT_CONFIG.HEAT_FAIL_MANDATORY
+        );
+      });
+    });
+
     describe('checkCheckpoint', () => {
       it('does not trigger before checkpoint day', () => {
         gsm.state.player.finance.nextCheckpoint = 30;
@@ -570,6 +549,47 @@ describe('Cole Debt System', () => {
 
         // low tier: +30 days
         expect(gsm.state.player.finance.nextCheckpoint).toBe(60);
+      });
+
+      it('keeps the checkpoint schedule when processed after its due day', () => {
+        gsm.state.player.debt = 10000;
+        gsm.state.player.finance.nextCheckpoint = 60;
+        gsm.state.player.finance.totalRepaid = 500;
+        gsm.state.player.finance.lastCheckpointRepaid = 0;
+        gsm.state.player.finance.heat = 10; // low tier
+        gsm.state.player.daysElapsed = 62;
+
+        debtManager.checkCheckpoint();
+
+        expect(gsm.state.player.finance.nextCheckpoint).toBe(90);
+      });
+
+      it('skips to the next due day after a long absence', () => {
+        gsm.state.player.debt = 10000;
+        gsm.state.player.finance.nextCheckpoint = 60;
+        gsm.state.player.finance.totalRepaid = 500;
+        gsm.state.player.finance.lastCheckpointRepaid = 0;
+        gsm.state.player.finance.heat = 10; // low tier
+        gsm.state.player.daysElapsed = 125;
+
+        debtManager.checkCheckpoint();
+
+        expect(gsm.state.player.finance.nextCheckpoint).toBe(150);
+      });
+
+      it('gives a full interval after debt returns from zero', () => {
+        gsm.state.player.debt = 0;
+        gsm.state.player.finance.nextCheckpoint = 30;
+        gsm.state.player.finance.heat = 10; // low tier
+        gsm.state.player.daysElapsed = 85;
+
+        expect(debtManager.checkCheckpoint()).toBeNull();
+        // A fine's unpaid rest lands as debt without touching the schedule
+        debtManager.updateDebt(500);
+        gsm.state.player.daysElapsed = 90;
+
+        expect(debtManager.checkCheckpoint()).toBeNull();
+        expect(gsm.state.player.finance.nextCheckpoint).toBe(115);
       });
 
       it('reduces Cole rep by 3 when no payments made at checkpoint', () => {
@@ -809,7 +829,6 @@ describe('Cole Debt System', () => {
       expect(COLE_DEBT_CONFIG.COLE_NPC_ID).toBe('cole_sol');
       expect(COLE_DEBT_CONFIG.REP_PER_CREDIT_DIVISOR).toBe(5000);
       expect(COLE_DEBT_CONFIG.REP_MISSED_CHECKPOINT).toBe(-3);
-      expect(COLE_DEBT_CONFIG.REP_WITHHOLDING_THRESHOLD).toBe(5000);
       expect(COLE_DEBT_CONFIG.REP_FAVOR_FAIL).toBe(-5);
     });
   });

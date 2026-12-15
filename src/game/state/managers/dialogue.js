@@ -39,6 +39,7 @@ export const DIALOGUE_API = /** @type {const} */ ([
   'contributeSupply',
   'getDialogueState',
   'getFactionRep',
+  'getGameSeed',
   'getHeatTier',
   'getKarma',
   'getNarrativeFlags',
@@ -57,6 +58,7 @@ export const DIALOGUE_API = /** @type {const} */ ([
   'modifyRepRaw',
   'recordNPCInteraction',
   'repayLoan',
+  'reportUnexpectedError',
   'requestLoan',
   'retrieveCargo',
   'setDialogueState',
@@ -114,6 +116,7 @@ export class DialogueManager extends BaseManager {
     dialogue.currentNodeId = null;
     dialogue.isActive = false;
     dialogue.display = null;
+    dialogue.interactionsAtOpen = null;
 
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
   }
@@ -129,13 +132,17 @@ export class DialogueManager extends BaseManager {
    * @returns {import('@game/game-dialogue.js').DialogueDisplay} Dialogue display object with text, choices, and NPC info
    */
   startDialogue(npcId, nodeId = 'greeting') {
+    const dialogue = this.capabilities.getOwnState();
+    // The greeting reads it, and the panel can switch NPCs without a clear
+    dialogue.interactionsAtOpen =
+      this.capabilities.dialogueApi.getNPCState(npcId).interactions;
+
     const dialogueDisplay = showDialogue(
       npcId,
       nodeId,
       this.capabilities.dialogueApi
     );
 
-    const dialogue = this.capabilities.getOwnState();
     dialogue.currentNpcId = npcId;
     dialogue.currentNodeId = nodeId;
     dialogue.isActive = true;
@@ -181,6 +188,7 @@ export class DialogueManager extends BaseManager {
       dialogue.currentNodeId = null;
       dialogue.isActive = false;
       dialogue.display = null;
+      dialogue.interactionsAtOpen = null;
     }
 
     this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });

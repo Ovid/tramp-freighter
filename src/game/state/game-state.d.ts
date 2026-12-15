@@ -32,6 +32,11 @@ export interface Finance {
   pendingFavor?: { mission: Mission; mandatory: boolean } | null;
 }
 
+export type Faction = 'authorities' | 'traders' | 'outlaws' | 'civilians';
+
+/** Every faction's standing; the loader fills in any a save lacks */
+export type Factions = Record<Faction, number>;
+
 export interface PlayerState {
   credits: number;
   debt: number;
@@ -39,7 +44,7 @@ export interface PlayerState {
   daysElapsed: number;
   pendingArrival: boolean;
   karma: number;
-  factions: Record<string, number>;
+  factions: Factions;
   /** The validator accepts saves without it; DebtManager.getFinance creates it on first use */
   finance?: Finance;
 }
@@ -165,6 +170,12 @@ export interface DialogueState {
   currentNodeId: string | null;
   isActive: boolean;
   display: import('@game/game-dialogue.js').DialogueDisplay | null;
+  /**
+   * The NPC's interaction count when this conversation opened. Choices that
+   * change the NPC's opinion count at once, so the live count can't tell a
+   * first meeting from a later one mid-conversation.
+   */
+  interactionsAtOpen: number | null;
 }
 
 export interface Mission {
@@ -208,7 +219,7 @@ export interface Mission {
     };
   };
   /** Favor missions set null rather than omitting it */
-  missionCargo?: { good: string; quantity: number; isIllegal?: boolean } | null;
+  missionCargo?: { good: string; quantity: number } | null;
   passenger?: {
     name: string;
     type: string;
@@ -310,7 +321,13 @@ export interface GameState {
   quests: Record<string, QuestState>;
   achievements: Record<string, AchievementRecord>;
   preferences: Preferences;
-  meta: { version: string; timestamp: number; victory?: boolean };
+  meta: {
+    version: string;
+    timestamp: number;
+    victory?: boolean;
+    /** Salts the encounter rolls; empty in saves from before games had one */
+    seed: string;
+  };
 }
 
 // Static data the managers read, from @game/data/star-data.js and
@@ -525,7 +542,7 @@ export type DangerZone = 'safe' | 'contested' | 'dangerous';
  * jump not yet taken, so the odds cannot require a whole GameState.
  */
 export interface EncounterOddsState {
-  player: { factions: Record<string, number> };
+  player: { factions: Factions };
   ship: {
     cargo: CargoStack[];
     engine: number;
@@ -592,6 +609,22 @@ export interface OutcomeRewards {
   passengerSatisfaction?: number;
 }
 
+/** What failing one of Cole's favors costs: his reputation and the heat */
+export interface ColeFavorFailureCost {
+  rep: number;
+  heat: number;
+}
+
+/**
+ * A job an encounter failed, and the faction reputation failing it cost;
+ * `cole` is set for Cole's favors
+ */
+export interface FailedJob {
+  title: string;
+  factionRep: Record<string, number>;
+  cole?: ColeFavorFailureCost;
+}
+
 /** The input OutcomeManager.apply takes */
 export interface EncounterOutcome {
   costs?: OutcomeCosts;
@@ -612,6 +645,8 @@ export interface ResolvedOutcome extends EncounterOutcome {
   description: string;
   /** A failed counter-proposal forces combat */
   escalate?: boolean;
+  /** Shown in place of Success or Failure when neither fits the choice */
+  badge?: string;
 }
 
 /** A pirate crew's tier: the keys THREAT_STRENGTH prices in combat */
@@ -667,6 +702,8 @@ export interface OpenEncounter {
   phase: EncounterPhase;
   /** A failed counter-proposal escalated it; Negotiate is refused */
   escalated: boolean;
+  /** A failed flee put the player in combat; its damage joins the outcome */
+  fleeFailed?: { hullDamage: number; description: string };
 }
 
 /** What OutcomeManager.apply reports */
@@ -734,4 +771,13 @@ export interface QuestDefinition {
   stages: QuestStage[];
   /** Reaching this stage completes the quest */
   victoryStage: number;
+}
+
+/** What abandoning a job would change now; standing changes stop at bounds. */
+export interface AbandonPreview {
+  fee: number;
+  bannedFrom: number | null;
+  rep: Record<string, number>;
+  faction: Record<string, number>;
+  karma: number;
 }

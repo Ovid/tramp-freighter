@@ -64,13 +64,14 @@ export function validateRequiredConstants() {
     REPUTATION_BOUNDS.FAMILY_MIN,
   ];
 
-  for (let i = 1; i < tierMins.length; i++) {
-    if (tierMins[i] <= tierMins[i - 1]) {
+  tierMins.reduce((previous, min) => {
+    if (min <= previous) {
       throw new Error(
-        `Reputation tier minimums must be in ascending order. ${tierMins[i]} <= ${tierMins[i - 1]}`
+        `Reputation tier minimums must be in ascending order. ${min} <= ${previous}`
       );
     }
-  }
+    return min;
+  });
 
   // Validate that MAX is greater than all other bounds
   if (REPUTATION_BOUNDS.MAX <= REPUTATION_BOUNDS.FAMILY_MIN) {

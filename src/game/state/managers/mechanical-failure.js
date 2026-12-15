@@ -43,7 +43,8 @@ export class MechanicalFailureManager extends BaseManager {
       buildEncounterSeed(
         this.capabilities.getDaysElapsed(),
         this.capabilities.getCurrentSystem(),
-        'check_mechanical'
+        'check_mechanical',
+        this.capabilities.getGameSeed()
       )
     );
     const failure = this._rollFailure(rng.next());
@@ -171,7 +172,8 @@ export class MechanicalFailureManager extends BaseManager {
     const seed = buildEncounterSeed(
       this.capabilities.getDaysElapsed(),
       this.capabilities.getCurrentSystem(),
-      'resolve_mechanical'
+      'resolve_mechanical',
+      this.capabilities.getGameSeed()
     );
     const seededRng = new SeededRandom(seed).next();
 
@@ -201,7 +203,7 @@ export class MechanicalFailureManager extends BaseManager {
       },
       rewards: {},
       description:
-        'Hull breach detected! Emergency bulkheads sealed, but some cargo was lost to space.',
+        'Hull breach detected! Emergency bulkheads sealed, but the hold vented to space.',
     };
   }
 

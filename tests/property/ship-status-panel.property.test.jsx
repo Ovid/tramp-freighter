@@ -44,7 +44,6 @@ describe('ShipStatusPanel Property Tests', () => {
         const panel = container.querySelector('#ship-status-panel');
         expect(panel).toBeTruthy();
         expect(panel.classList.contains('panel')).toBe(true);
-        expect(panel.classList.contains('visible')).toBe(true);
 
         // Verify all main sections exist
         expect(panel.querySelector('h2')).toBeTruthy();

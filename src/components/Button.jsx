@@ -15,7 +15,7 @@ import styles from './Button.module.css';
  *
  * @param {Object} props - Component props
  * @param {React.ReactNode} props.children - Button content
- * @param {Callback} [props.onClick] - Click handler
+ * @param {React.MouseEventHandler<HTMLButtonElement>} [props.onClick] - Click handler
  * @param {boolean} [props.disabled] - Whether button is disabled
  * @param {'button' | 'submit' | 'reset'} [props.type] - Button type
  * @param {boolean} [props.compact] - Size to the label instead of filling the row

@@ -12,13 +12,7 @@
   border-radius: var(--panel-border-radius);
   color: var(--color-white);
   font-size: var(--font-size-large);
-  display: none;
   z-index: var(--z-panel);
-}
-
-/* Not composed from panel-base, so this panel owns its visibility */
-.panel.visible {
-  display: block;
 }
 
 .panel h2 {

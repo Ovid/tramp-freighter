@@ -1,13 +1,66 @@
-import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+import {
+  KARMA_CONFIG,
+  MISSION_CONFIG,
+  PASSENGER_CONFIG,
+} from '@game/constants.js';
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
-import { assertFaction, isFaction } from '@game/utils/danger-utils.js';
+import {
+  assertFaction,
+  failureFactionChanges,
+  isFaction,
+  standingChange,
+} from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
-import { SeededRandom } from '@game/utils/seeded-random.js';
+import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
 
 import { BaseManager } from './base-manager.js';
+
+/**
+ * The station whose board failing this job bans. Cole's jobs carry a
+ * giverSystem too, but missing his deadline is his business, not the
+ * station's.
+ *
+ * @param {Mission} mission
+ * @returns {number|null}
+ */
+function boardBannedBy(mission) {
+  return mission.source !== 'cole' && mission.giverSystem !== undefined
+    ? mission.giverSystem
+    : null;
+}
+
+/**
+ * Events that change what validateAcceptMission and getBoardBanDaysRemaining
+ * read: jobs, the Tanaka quest (it takes a job slot), the hold and its
+ * capacity, location and the day. A new read there needs its event here, or
+ * the board goes stale.
+ */
+export const MISSION_BOARD_EVENTS = Object.freeze([
+  EVENT_NAMES.MISSIONS_CHANGED,
+  EVENT_NAMES.QUEST_CHANGED,
+  EVENT_NAMES.CARGO_CHANGED,
+  EVENT_NAMES.CARGO_CAPACITY_CHANGED,
+  EVENT_NAMES.LOCATION_CHANGED,
+  EVENT_NAMES.TIME_CHANGED,
+]);
+
+/**
+ * Events that change what previewAbandonMission reads: the job itself,
+ * credits for the fee, faction and karma standing, and NPC records plus the
+ * ship's quirks, which scale a rep rise. A new read there needs its event
+ * here, or the open abandon dialog goes stale.
+ */
+export const ABANDON_PREVIEW_EVENTS = Object.freeze([
+  EVENT_NAMES.MISSIONS_CHANGED,
+  EVENT_NAMES.CREDITS_CHANGED,
+  EVENT_NAMES.FACTION_REP_CHANGED,
+  EVENT_NAMES.KARMA_CHANGED,
+  EVENT_NAMES.NPCS_CHANGED,
+  EVENT_NAMES.QUIRKS_CHANGED,
+]);
 
 /** @typedef {import('@game/state/game-state').Mission} Mission */
 /** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
@@ -38,7 +91,10 @@ export class MissionManager extends BaseManager {
     if (effectiveCount >= MISSION_CONFIG.MAX_ACTIVE) {
       return {
         valid: false,
-        reason: 'You have the maximum number of active jobs.',
+        reason:
+          missions.active.length < MISSION_CONFIG.MAX_ACTIVE
+            ? "You have the maximum number of active jobs (Yuki Tanaka's research counts as one)."
+            : 'You have the maximum number of active jobs.',
       };
     }
 
@@ -169,14 +225,14 @@ export class MissionManager extends BaseManager {
     const missions = this.capabilities.getOwnState();
 
     const missionIndex = missions.active.findIndex((m) => m.id === missionId);
-    if (missionIndex === -1) {
+    const mission = missions.active[missionIndex];
+    if (mission === undefined) {
       return {
         success: false,
         reason: 'Job not found in active jobs.',
       };
     }
 
-    const mission = missions.active[missionIndex];
     const reason = this.completionBlocker(mission);
     if (reason) return { success: false, reason };
 
@@ -348,14 +404,20 @@ export class MissionManager extends BaseManager {
       multiplier = multipliers.DISSATISFIED;
     else multiplier = multipliers.VERY_DISSATISFIED;
 
-    if (
-      mission.deadlineDay !== undefined &&
-      this.capabilities.getDaysElapsed() <= mission.deadlineDay
-    ) {
-      multiplier += multipliers.ON_TIME_BONUS;
-    }
+    if (this.isOnTime(mission)) multiplier += multipliers.ON_TIME_BONUS;
 
     return Math.round(base * multiplier);
+  }
+
+  /**
+   * @param {Mission} mission
+   * @returns {boolean} Whether delivering now earns the on-time bonus
+   */
+  isOnTime(mission) {
+    return (
+      mission.deadlineDay !== undefined &&
+      this.capabilities.getDaysElapsed() <= mission.deadlineDay
+    );
   }
 
   /**
@@ -384,6 +446,47 @@ export class MissionManager extends BaseManager {
     this.capabilities.markDirty();
 
     return { success: true };
+  }
+
+  /**
+   * What abandonMission would change now, for the confirm dialog: each
+   * standing change stops at its bound, and a change of 0 is still listed.
+   * Names failMission skips are left out.
+   *
+   * @param {string} missionId
+   * @returns {import('@game/state/game-state').AbandonPreview|null} null when
+   *   the job isn't active
+   */
+  previewAbandonMission(missionId) {
+    const mission = this.capabilities
+      .getOwnState()
+      .active.find((m) => m.id === missionId);
+    if (!mission) return null;
+    const failure = mission.penalties?.failure ?? {};
+    /** @type {Record<string, number>} */
+    const rep = {};
+    for (const [npcId, amount] of Object.entries(failure.rep ?? {})) {
+      if (!ALL_NPCS.some((npc) => npc.id === npcId)) continue;
+      rep[npcId] = this.capabilities.previewRepChange(npcId, amount);
+    }
+    const [faction = {}] = failureFactionChanges(
+      [mission],
+      this.capabilities.getFactions()
+    );
+    return {
+      fee: calculateAbandonFee(
+        mission.rewards?.credits ?? 0,
+        this.capabilities.getCredits()
+      ),
+      bannedFrom: boardBannedBy(mission),
+      rep,
+      faction,
+      karma: standingChange(
+        this.capabilities.getKarma(),
+        failure.karma ?? 0,
+        KARMA_CONFIG
+      ),
+    };
   }
 
   /**
@@ -441,20 +544,17 @@ export class MissionManager extends BaseManager {
     if (mission.source === 'cole') {
       this.capabilities.applyColeFavorFailure(Boolean(mission.mandatory));
     }
-    // Cole's jobs carry a giverSystem too, but missing his deadline is his
-    // business, not the station's
-    if (mission.source !== 'cole' && mission.giverSystem !== undefined) {
+    const bannedFrom = boardBannedBy(mission);
+    if (bannedFrom !== null) {
       const today = Math.floor(this.capabilities.getDaysElapsed());
-      missions.boardBans[mission.giverSystem] =
-        today + MISSION_CONFIG.BOARD_BAN_DAYS;
+      missions.boardBans[bannedFrom] = today + MISSION_CONFIG.BOARD_BAN_DAYS;
       // The board panel may be open: every caller emits MISSIONS_CHANGED, so
       // clearing it here takes the Accept buttons away at once
-      if (mission.giverSystem === this.capabilities.getCurrentSystem()) {
+      if (bannedFrom === this.capabilities.getCurrentSystem()) {
         missions.board = [];
       }
-      return mission.giverSystem;
     }
-    return null;
+    return bannedFrom;
   }
 
   /**
@@ -517,7 +617,8 @@ export class MissionManager extends BaseManager {
     // Before the same-day early return, so jobs generated before the failure
     // vanish. The panel draws missions.board from state, so clearing only the
     // return value would leave Accept buttons on a banned board.
-    if (missions.boardBans[currentSystem] > currentDay) {
+    const banLiftsOn = missions.boardBans[currentSystem];
+    if (banLiftsOn !== undefined && banLiftsOn > currentDay) {
       missions.board = [];
       this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
       return missions.board;
@@ -543,7 +644,10 @@ export class MissionManager extends BaseManager {
       this.capabilities.getDangerZone(systemId);
 
     const rng = new SeededRandom(
-      `mission-board-${currentDay}-${currentSystem}`
+      withGameSeed(
+        this.capabilities.getGameSeed(),
+        `mission-board-${currentDay}-${currentSystem}`
+      )
     );
     const factionReps = {
       traders: this.capabilities.getFactionRep('traders'),
@@ -562,12 +666,15 @@ export class MissionManager extends BaseManager {
       factionReps
     );
 
-    missions.board = board;
+    // The seed is per day and system, so a board emptied by accepting every
+    // job regenerates the same jobs; don't offer one the player already holds
+    const activeIds = new Set(missions.active.map((m) => m.id));
+    missions.board = board.filter((m) => !activeIds.has(m.id));
     missions.boardLastRefresh = currentDay;
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
 
     this.capabilities.markDirty();
-    return board;
+    return missions.board;
   }
 
   // Smuggled mission cargo in the hidden compartment still counts, and a
@@ -610,11 +717,13 @@ export class MissionManager extends BaseManager {
           mission.type === 'passenger'
             ? this.calculatePassengerPayment(mission)
             : mission.rewards?.credits || 0,
+        onTime: mission.type === 'passenger' && this.isOnTime(mission),
       }));
   }
 
   /**
-   * @returns {string[]} Titles of the jobs failed because their cargo is gone
+   * @returns {import('@game/state/game-state').FailedJob[]} The jobs failed
+   *   because their cargo is gone, with the faction reputation each cost
    */
   failMissionsDueToCargoLoss() {
     const missions = this.capabilities.getOwnState();
@@ -624,8 +733,34 @@ export class MissionManager extends BaseManager {
     );
     if (toFail.length === 0) return [];
 
+    /** @type {import('@game/state/game-state').FailedJob[]} */
+    const failed = [];
     for (const mission of toFail) {
+      // Standing stops at its bounds, so the cost is what actually changed
+      const factions = Object.keys(
+        mission.penalties?.failure?.faction ?? {}
+      ).filter(isFaction);
+      const before = factions.map((f) => ({
+        faction: f,
+        rep: this.capabilities.getFactionRep(f),
+      }));
+      const cole =
+        mission.source === 'cole'
+          ? this.capabilities.previewColeFavorFailure(
+              Boolean(mission.mandatory)
+            )
+          : undefined;
       const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
+      failed.push({
+        title: mission.title,
+        factionRep: Object.fromEntries(
+          before.map(({ faction, rep }) => [
+            faction,
+            this.capabilities.getFactionRep(faction) - rep,
+          ])
+        ),
+        ...(cole && { cole }),
+      });
       missions.pendingFailureNotices.push({
         id: mission.id,
         title: mission.title,
@@ -637,7 +772,7 @@ export class MissionManager extends BaseManager {
 
     this.capabilities.emit(EVENT_NAMES.MISSIONS_CHANGED, { ...missions });
     this.capabilities.markDirty();
-    return toFail.map((mission) => mission.title);
+    return failed;
   }
 
   getActiveMissions() {
