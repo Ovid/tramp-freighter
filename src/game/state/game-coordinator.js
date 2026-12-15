@@ -1554,6 +1554,11 @@ export class GameCoordinator {
     return this.dialogueManager.startDialogue(npcId, nodeId);
   }
 
+  /** @type {DialogueManager['retellDialogue']} */
+  retellDialogue() {
+    this.dialogueManager.retellDialogue();
+  }
+
   /** @type {DialogueManager['selectDialogueChoice']} */
   selectDialogueChoice(npcId, choiceIndex, options) {
     return this.dialogueManager.selectDialogueChoice(

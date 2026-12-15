@@ -34,7 +34,7 @@ import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { getNPCData } from './data/npc-data.js';
 import { questStageName } from './data/quest-definitions.js';
 import { devWarn } from './utils/dev-logger.js';
-import { npcName, npcRole, npcStation } from './utils/npc-text.js';
+import { npcName, npcRole, npcStation, npcTips } from './utils/npc-text.js';
 
 // Dialogue state is now managed by GameCoordinator
 
@@ -178,18 +178,20 @@ export function buildDialogueContext(game, npcId) {
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
  * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {{tipIndex?: number|null}} [retold] - The node's display, when it is
+ *   shown again in another language: its tip is repeated, not taken again
  * @returns Dialogue display object with the following properties:
  *   - npcId: string - The NPC identifier
  *   - npcName: string - Display name of the NPC
  *   - npcRole: string - Role/title of the NPC
  *   - npcStation: string - Station where NPC is located
- *   - reputationTier: Object - Current reputation tier { name: string, min: number, max: number }
+ *   - reputationTier: Object - Current reputation tier { id: string, min: number, max: number }
  *   - text: string - Dialogue text to display (may include dynamic content)
  *   - choices: Array<Object> - Available dialogue choices with index, text, next, and repGain
  *   - questProgress: Object|null - Quest progress info for quest NPCs { currentRep, questStage, nextRepThreshold, stageName, allRequirementsMet }
  * @throws {Error} If NPC ID or dialogue node is invalid
  */
-export function showDialogue(npcId, nodeId = 'greeting', game) {
+export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
   // Validate NPC ID exists in NPC data
   const npcData = getNPCData(npcId);
 
@@ -223,8 +225,16 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
       : (dialogueNode.text ?? '');
 
   // Special handling for tip nodes - append actual tip content
+  /** @type {number|null|undefined} */
+  let tipIndex;
   if (nodeId === TIP_NODE_ID) {
-    const tip = game.takeTip(npcId);
+    if (retold) {
+      tipIndex = retold.tipIndex ?? null;
+    } else {
+      const taken = game.takeTip(npcId);
+      tipIndex = taken === null ? null : npcTips(npcId).indexOf(taken);
+    }
+    const tip = tipIndex === null ? undefined : npcTips(npcId)[tipIndex];
     // This shouldn't happen if dialogue conditions are correct, but handle gracefully
     const line = tip ? t('dialogue.tip', { tip }) : t('dialogue.noTip');
     dialogueText += `\n\n${line}`;
@@ -303,6 +313,7 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
     text: dialogueText,
     choices: availableChoices,
     questProgress,
+    tipIndex,
   };
 }
 

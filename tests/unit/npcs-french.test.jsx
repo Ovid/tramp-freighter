@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 
 import { DialoguePanel } from '@features/dialogue/DialoguePanel.jsx';
 import { EndCredits } from '@features/endgame/EndCredits.jsx';
@@ -56,6 +56,34 @@ describe('NPCs in French', () => {
       screen.getByText('Administratrice de la station')
     ).toBeInTheDocument();
     expect(screen.getByText('Station de Tau Ceti')).toBeInTheDocument();
+  });
+
+  it('an open conversation follows a language switch', async () => {
+    render(<DialoguePanel npcId="kim_tau_ceti" onClose={() => {}} />, {
+      wrapper: createWrapper(createRealGame()),
+    });
+    await waitFor(() =>
+      expect(screen.getByText('Dr. Sarah Kim')).toBeInTheDocument()
+    );
+
+    act(() => setLocale('fr'));
+
+    expect(screen.getByText('Dr Sarah Kim')).toBeInTheDocument();
+    expect(screen.getByText('Station de Tau Ceti')).toBeInTheDocument();
+  });
+
+  it('a switch repeats the tip in the new language, without taking another', () => {
+    const game = createRealGame();
+    game.npcManager.ensureNPCState('rodriguez_procyon').rep = 50;
+    game.startDialogue('rodriguez_procyon', 'ask_tip');
+    const english = game.getDialogueState().display;
+    expect(english.tipIndex).not.toBeNull();
+
+    setLocale('fr');
+    game.retellDialogue();
+
+    const french = npcTips('rodriguez_procyon')[english.tipIndex];
+    expect(game.getDialogueState().display.text).toContain(french);
   });
 
   it('a tip is given in French', () => {
