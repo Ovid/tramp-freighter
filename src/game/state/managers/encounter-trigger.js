@@ -352,9 +352,14 @@ export class EncounterTriggerManager extends BaseManager {
         this.requireState(),
         this.capabilities.starData
       );
+      // Generated lines replace the authored ones, keys and all
+      const authored =
+        'text' in dynamicContent
+          ? { ...emitted.content, textKeys: undefined, params: undefined }
+          : emitted.content;
       emitted = {
         ...emitted,
-        content: { ...emitted.content, ...dynamicContent },
+        content: { ...authored, ...dynamicContent },
       };
     }
     // A fresh object on every emit, so a repeatable event re-fires in React.

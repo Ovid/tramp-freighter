@@ -1,12 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { SeededRandom } from '../../src/game/utils/seeded-random.js';
 import {
-  NEWS_SNIPPETS,
+  NEWS_SNIPPET_KEYS,
   buildNewsBroadcast,
 } from '../../src/game/data/news-snippets.js';
+import { t } from '../../src/i18n/index.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { getShortestPath } from '../../src/game/utils/wormhole-graph.js';
+
+// The rules are about the words, so check them in English
+const NEWS_SNIPPETS = NEWS_SNIPPET_KEYS.map((key) => t(key));
 
 /**
  * Feature: news feed. The newsfeed is flavor only, so it must not leak the

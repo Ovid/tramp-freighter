@@ -37,13 +37,14 @@ describe('dock_generic_rumor', () => {
         priceKnowledge: {},
       },
     };
-    const starData = [{ id: 3, name: 'Tau Ceti' }];
+    // The tip names the system by its id, as the starmap does
+    const starData = [{ id: 3, name: 'Proxima Centauri' }];
 
     const content = rumor.generateContent(state, starData);
 
     expect(content.text.length).toBeGreaterThan(0);
     const fullText = content.text.join(' ');
-    expect(fullText).toContain('Tau Ceti');
+    expect(fullText).toContain('Proxima Centauri');
     expect(fullText.toLowerCase()).toMatch(/ore/i);
   });
 

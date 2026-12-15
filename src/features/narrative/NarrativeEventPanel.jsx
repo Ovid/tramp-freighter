@@ -62,6 +62,10 @@ export function NarrativeEventPanel({ event, onClose }) {
   );
 
   const { content } = currentEvent;
+  // Keys are read now, so the words follow a language switch; content
+  // copied at emit holds text in the language of that moment.
+  const paragraphs =
+    content.textKeys?.map((key) => t(key, content.params)) ?? content.text;
   // Events name their speaker by display name, so match it to an NPC for art.
   // Events without an NPC speaker name their art as 'category/key' instead.
   const speakerNpc = game
@@ -90,7 +94,7 @@ export function NarrativeEventPanel({ event, onClose }) {
         <div className={portraitStyles.portraitRow}>
           {art && <Portrait src={getArtUrl(art)} />}
           <div className={styles.eventText} ref={textRef} tabIndex={-1}>
-            {content.text.map((paragraph, i) => (
+            {paragraphs.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
           </div>
@@ -98,14 +102,21 @@ export function NarrativeEventPanel({ event, onClose }) {
         <div className={styles.eventChoices}>
           {content.choices.map((choice, i) => {
             const cost =
-              formatChoiceCosts(choice.effects?.costs) || choice.costLabel;
+              formatChoiceCosts(choice.effects?.costs) ||
+              (choice.costLabelKey
+                ? t(choice.costLabelKey, choice.params)
+                : choice.costLabel);
             return (
               <button
                 key={i}
                 className={styles.eventChoiceBtn}
                 onClick={() => handleChoice(choice)}
               >
-                <span>{choice.text}</span>
+                <span>
+                  {choice.textKey
+                    ? t(choice.textKey, choice.params)
+                    : choice.text}
+                </span>
                 {cost && <span className={styles.eventChoiceCost}>{cost}</span>}
               </button>
             );
