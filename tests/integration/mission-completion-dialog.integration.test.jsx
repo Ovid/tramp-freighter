@@ -4,7 +4,7 @@ import { MissionCompleteNotifier } from '../../src/features/missions/MissionComp
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-const SIRIUS = 5;
+const SIRIUS = 7;
 const REWARD = 216;
 
 let game;
