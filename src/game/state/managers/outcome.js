@@ -1,6 +1,7 @@
 import { PIRATE_CREDIT_DEMAND_CONFIG } from '@game/constants.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { assertFaction, unpaidCredits } from '@game/utils/danger-utils.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -261,15 +262,14 @@ export class OutcomeManager extends BaseManager {
 
     for (const reward of rewardCargo) {
       if (availableSpace <= 0) {
-        salvageMessages.push('Your hold is full — nothing salvaged.');
+        salvageMessages.push(t('game.outcome.holdFull'));
         break;
       }
 
       const qtyToAdd = Math.min(reward.qty, availableSpace);
       if (qtyToAdd < reward.qty) {
-        const unitWord = reward.qty === 1 ? 'unit' : 'units';
         salvageMessages.push(
-          `Could only fit ${qtyToAdd} of ${reward.qty} ${unitWord}.`
+          t('game.outcome.partialFit', { fitted: qtyToAdd, total: reward.qty })
         );
       }
 

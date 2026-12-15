@@ -926,20 +926,19 @@ export const OKONKWO_GIFT_CONFIG = {
       { qty: 2, chance: 0.25 },
     ],
   },
+  // Message keys: the lines are spoken in the player's language
+  /** @type {Record<'GAVE' | 'GAVE_EXTRA' | 'NO_ROOM', import('@i18n/index.js').MessageKey[]>} */
   LINES: {
     GAVE: [
-      'They call it hoarding. I call it mercy. Carry it to someone who needs it, and keep it out of the inspectors’ sight.',
-      'Take this. The sick do not ask which zone they were born in.',
-      'A little medicine for the road. Go with God, and go carefully.',
+      'game.config.okonkwo.gave.0',
+      'game.config.okonkwo.gave.1',
+      'game.config.okonkwo.gave.2',
     ],
     GAVE_EXTRA: [
-      'More than usual today. The Lord provides, and so, it seems, do the donors.',
-      'Take what we can spare. Someone out there needs it more than our shelves do.',
+      'game.config.okonkwo.gaveExtra.0',
+      'game.config.okonkwo.gaveExtra.1',
     ],
-    NO_ROOM: [
-      'I had medicine for you, but your hold is full. Next time, make a little room for mercy.',
-      'No space? Then the supplies stay here, where they will do good all the same.',
-    ],
+    NO_ROOM: ['game.config.okonkwo.noRoom.0', 'game.config.okonkwo.noRoom.1'],
   },
 };
 
@@ -1215,9 +1214,6 @@ export const INSPECTION_CONFIG = {
  * All thresholds, chances, and costs are centralized for balance tuning.
  */
 export const FAILURE_CONFIG = {
-  LUCKY_DESCRIPTION:
-    'Lucky ship. The fault clears itself before it does any damage.',
-
   // Damage amounts for failures
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // Percentage representing complete cargo loss
@@ -1415,9 +1411,6 @@ export const RESTRICTED_GOODS_CONFIG = {
     dangerous: ['tritium'], // Fuel restricted in dangerous zones (pirate supply concerns)
   },
 
-  RESTRICTED_TOOLTIP:
-    'Regulated in this zone. Risk of fines and confiscation during customs inspections. Fences here pay more if outlaws know you, and the authorities notice.',
-
   // Core systems (Sol, Alpha Centauri) have additional restrictions
   CORE_SYSTEM_RESTRICTED: ['parts'], // Manufactured parts restricted to protect local industry
 };
@@ -1545,25 +1538,26 @@ export const ACHIEVEMENTS_CONFIG = {
     MORAL_TIER_4: 85,
   },
 
-  // Karma display labels (evaluated top-to-bottom, first match wins)
+  // Karma label ids, each an achievements.karma.* message (evaluated top-to-bottom, first match wins)
   KARMA_LABELS: [
-    { min: 75, label: 'Saint' },
-    { min: 50, label: 'Virtuous' },
-    { min: 25, label: 'Decent' },
-    { min: -24, label: 'Neutral' },
-    { min: -49, label: 'Shady' },
-    { min: -74, label: 'Ruthless' },
-    { min: -100, label: 'Villain' },
+    { min: 75, label: 'saint' },
+    { min: 50, label: 'virtuous' },
+    { min: 25, label: 'decent' },
+    { min: -24, label: 'neutral' },
+    { min: -49, label: 'shady' },
+    { min: -74, label: 'ruthless' },
+    { min: -100, label: 'villain' },
   ],
 
-  // Faction standing labels (evaluated top-to-bottom, first match wins)
+  // Faction standing label ids, each an achievements.factionStanding.*
+  // message (evaluated top-to-bottom, first match wins)
   FACTION_LABELS: [
-    { min: 75, label: 'Allied' },
-    { min: 50, label: 'Respected' },
-    { min: 25, label: 'Favorable' },
-    { min: -24, label: 'Neutral' },
-    { min: -49, label: 'Suspicious' },
-    { min: -74, label: 'Hostile' },
-    { min: -100, label: 'Enemy' },
+    { min: 75, label: 'allied' },
+    { min: 50, label: 'respected' },
+    { min: 25, label: 'favorable' },
+    { min: -24, label: 'neutral' },
+    { min: -49, label: 'suspicious' },
+    { min: -74, label: 'hostile' },
+    { min: -100, label: 'enemy' },
   ],
 };

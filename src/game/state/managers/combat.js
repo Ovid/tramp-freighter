@@ -7,13 +7,14 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { percentLossUnits } from '@game/utils/cargo-space.js';
 import { calculateKarmaModifier } from '@game/utils/danger-utils.js';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import {
   getLuckyNegateChance,
   getShipEffect,
   getShipEffectSources,
 } from '@game/utils/ship-effects.js';
-import { capitalizeFirst } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -63,7 +64,7 @@ export class CombatManager extends BaseManager {
       .getShipCargo()
       .some((stack) => percentLossUnits(stack.qty, CARGO_LOSS_PERCENT) > 0);
     if (choice === 'dump_cargo' && !wouldJettison) {
-      return { valid: false, reason: 'Nothing in the hold to jettison' };
+      return { valid: false, reason: t('game.combat.nothingToJettison') };
     }
     return { valid: true, reason: null };
   }
@@ -213,7 +214,10 @@ export class CombatManager extends BaseManager {
     const engine = gameState.ship.engine ?? SHIP_CONFIG.CONDITION_BOUNDS.MAX;
     if (engine < COMBAT_CONFIG.ENGINE_PENALTY_THRESHOLD) {
       modifiers.push(
-        penalty('Poor Engine Condition', COMBAT_CONFIG.ENGINE_PENALTY_VALUE)
+        penalty(
+          t('game.combat.modifier.poorEngine'),
+          COMBAT_CONFIG.ENGINE_PENALTY_VALUE
+        )
       );
     }
     const { quirks, upgrades } = gameState.ship;
@@ -293,8 +297,8 @@ export class CombatManager extends BaseManager {
         },
         rewards: {},
         description: success
-          ? 'Successfully evaded the pirates using evasive maneuvers.'
-          : 'Lucky ship systems helped evade the pirates at the last moment.',
+          ? t('game.combat.evasive.success')
+          : t('game.combat.evasive.lucky'),
       };
     } else {
       let hullDamage = EVASIVE.FAILURE_HULL_DAMAGE;
@@ -306,8 +310,7 @@ export class CombatManager extends BaseManager {
           hull: hullDamage,
         },
         rewards: {},
-        description:
-          'Evasive maneuvers failed. Pirates scored hits on your hull.',
+        description: t('game.combat.evasive.failure'),
       };
     }
   }
@@ -347,8 +350,8 @@ export class CombatManager extends BaseManager {
           },
         },
         description: success
-          ? 'You drove off the pirates, but not before taking some hits. Your hull shows fresh scoring.'
-          : 'Lucky ship systems turned the tide of battle in your favor.',
+          ? t('game.combat.returnFire.success')
+          : t('game.combat.returnFire.lucky'),
       };
     } else {
       let hullDamage = RETURN_FIRE.FAILURE_HULL_DAMAGE;
@@ -362,8 +365,7 @@ export class CombatManager extends BaseManager {
           cargoLoss: true,
         },
         rewards: {},
-        description:
-          'Return fire failed. Pirates boarded and stripped the hold.',
+        description: t('game.combat.returnFire.failure'),
       };
     }
   }
@@ -387,7 +389,7 @@ export class CombatManager extends BaseManager {
         fuel: this.getDumpCargoFuelCost(),
       },
       rewards: {},
-      description: 'Dumped cargo to distract pirates and escaped safely.',
+      description: t('game.combat.dumpCargo'),
     };
   }
 
@@ -421,8 +423,8 @@ export class CombatManager extends BaseManager {
           },
         },
         description: success
-          ? 'Patrol responded to distress call and drove off the pirates.'
-          : 'Lucky ship systems boosted the distress signal at the last moment.',
+          ? t('game.combat.distressCall.success')
+          : t('game.combat.distressCall.lucky'),
       };
     } else {
       let hullDamage = DISTRESS_CALL.FAILURE_HULL_DAMAGE;
@@ -434,7 +436,7 @@ export class CombatManager extends BaseManager {
           hull: hullDamage,
         },
         rewards: {},
-        description: 'No patrol response. Pirates attacked while you waited.',
+        description: t('game.combat.distressCall.failure'),
       };
     }
   }
@@ -478,7 +480,10 @@ const sourceModifier = (s) => {
   // Combat odds keys are all add keys, so their values are numbers
   const value = Number(s.value);
   return (value >= 0 ? bonus : penalty)(
-    `${s.name} ${s.kind === 'quirk' ? 'Quirk' : 'Upgrade'}`,
+    t('game.combat.modifier.source', {
+      name: (s.kind === 'quirk' ? quirkText : upgradeText)(s.id).name,
+      kind: s.kind,
+    }),
     value
   );
 };
@@ -508,12 +513,12 @@ function finishOdds(baseChance, modifiers, encounter, gameState) {
   if (Math.abs(karmaModifier) > COMBAT_CONFIG.MIN_DISPLAYED_MODIFIER) {
     modifiers.push(
       karma > 0
-        ? bonus('Good Karma', karmaModifier)
-        : penalty('Bad Karma', karmaModifier)
+        ? bonus(t('game.combat.modifier.goodKarma'), karmaModifier)
+        : penalty(t('game.combat.modifier.badKarma'), karmaModifier)
     );
   }
   if (crew) {
-    const name = `${capitalizeFirst(tier)} Crew`;
+    const name = t('game.combat.modifier.crew', { tier });
     modifiers.push(crew < 0 ? bonus(name, -crew) : penalty(name, -crew));
   }
   return { finalChance: Math.max(0, Math.min(1, total)), modifiers };

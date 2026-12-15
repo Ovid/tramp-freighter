@@ -6,6 +6,7 @@ import {
 } from '@game/utils/danger-utils.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -43,13 +44,13 @@ export class InspectionManager extends BaseManager {
    */
   validateInspectionChoice(choice) {
     if (!INSPECTION_CHOICES.includes(choice)) {
-      return { valid: false, reason: `"${choice}" is not a choice here` };
+      return { valid: false, reason: t('game.danger.notAChoice', { choice }) };
     }
     if (
       choice === 'bribe' &&
       this.capabilities.getCredits() < INSPECTION_CONFIG.BRIBE.COST
     ) {
-      return { valid: false, reason: 'Not enough credits for the bribe' };
+      return { valid: false, reason: t('game.inspection.bribeUnaffordable') };
     }
     return { valid: true, reason: null };
   }
@@ -172,19 +173,12 @@ export class InspectionManager extends BaseManager {
       }
     }
 
-    let description;
-    if (restrictedGoodsConfiscated || hiddenCargoConfiscated) {
-      if (hiddenCargoConfiscated) {
-        description =
-          'They found the hidden compartment. This is going to be expensive.';
-      } else {
-        description =
-          "The inspector's expression hardens. Restricted goods. There will be a fine.";
-      }
-    } else {
-      description =
-        'Inspection complete. Everything checks out. The inspector nods approvingly.';
-    }
+    const description = t('game.inspection.cooperate', {
+      finding: inspectionFinding(
+        hiddenCargoConfiscated,
+        restrictedGoodsConfiscated
+      ),
+    });
 
     /** @type {{success: boolean, costs: {credits: number, isFine: boolean, restrictedGoodsConfiscated?: boolean, hiddenCargoConfiscated?: boolean}, rewards: {factionRep: {authorities: number, outlaws?: number}}, description: string}} */
     const outcome = {
@@ -238,8 +232,7 @@ export class InspectionManager extends BaseManager {
         success,
         costs: { credits: INSPECTION_CONFIG.BRIBE.COST },
         rewards: { factionRep: { authorities: bribeRep } },
-        description:
-          'The inspector pockets your credits and waves you through. You doubt this stays off the books.',
+        description: t('game.inspection.bribeAccepted'),
       };
     }
 
@@ -260,7 +253,12 @@ export class InspectionManager extends BaseManager {
         },
       },
       // The clean-cargo text approves of a player who just tried a bribe
-      description: `The inspector refuses your credits, fines you for the attempt, and orders a full inspection. ${inspection.success ? 'It turns up nothing else.' : inspection.description}`,
+      description: t('game.inspection.bribeRefused', {
+        finding: inspectionFinding(
+          inspection.costs.hiddenCargoConfiscated,
+          inspection.costs.restrictedGoodsConfiscated
+        ),
+      }),
     };
   }
 
@@ -285,8 +283,18 @@ export class InspectionManager extends BaseManager {
           authorities: INSPECTION_CONFIG.FLEE.AUTHORITY_REP_PENALTY,
         },
       },
-      description:
-        'You punch the throttle and break away. The emergency burn costs fuel and rattles the hull.',
+      description: t('game.inspection.flee'),
     };
   }
+}
+
+/**
+ * What an inspection turned up, which picks its line; hidden cargo outranks
+ * restricted goods
+ * @param {boolean | undefined} hidden
+ * @param {boolean | undefined} restricted
+ */
+function inspectionFinding(hidden, restricted) {
+  if (hidden) return 'hidden';
+  return restricted ? 'restricted' : 'clean';
 }

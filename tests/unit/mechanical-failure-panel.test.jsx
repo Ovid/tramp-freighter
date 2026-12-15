@@ -442,7 +442,7 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.queryByText(/stranded/)).not.toBeInTheDocument();
     expect(screen.queryByText(/ALERT/)).not.toBeInTheDocument();
     expect(container.querySelector('.failure-status')).toHaveTextContent(
-      FAILURE_CONFIG.LUCKY_DESCRIPTION
+      'Lucky ship. The fault clears itself before it does any damage.'
     );
   });
 });

@@ -29,61 +29,61 @@
     "KARMA_LABELS": [
       {
         "min": 75,
-        "label": "Saint"
+        "label": "saint"
       },
       {
         "min": 50,
-        "label": "Virtuous"
+        "label": "virtuous"
       },
       {
         "min": 25,
-        "label": "Decent"
+        "label": "decent"
       },
       {
         "min": -24,
-        "label": "Neutral"
+        "label": "neutral"
       },
       {
         "min": -49,
-        "label": "Shady"
+        "label": "shady"
       },
       {
         "min": -74,
-        "label": "Ruthless"
+        "label": "ruthless"
       },
       {
         "min": -100,
-        "label": "Villain"
+        "label": "villain"
       }
     ],
     "FACTION_LABELS": [
       {
         "min": 75,
-        "label": "Allied"
+        "label": "allied"
       },
       {
         "min": 50,
-        "label": "Respected"
+        "label": "respected"
       },
       {
         "min": 25,
-        "label": "Favorable"
+        "label": "favorable"
       },
       {
         "min": -24,
-        "label": "Neutral"
+        "label": "neutral"
       },
       {
         "min": -49,
-        "label": "Suspicious"
+        "label": "suspicious"
       },
       {
         "min": -74,
-        "label": "Hostile"
+        "label": "hostile"
       },
       {
         "min": -100,
-        "label": "Enemy"
+        "label": "enemy"
       }
     ],
     "TOAST_DURATION": 4000
@@ -446,7 +446,6 @@
     }
   },
   "FAILURE_CONFIG": {
-    "LUCKY_DESCRIPTION": "Lucky ship. The fault clears itself before it does any damage.",
     "DAMAGE_AMOUNTS": {
       "TOTAL_CARGO_LOSS_PERCENT": 100
     },
@@ -788,17 +787,17 @@
     },
     "LINES": {
       "GAVE": [
-        "They call it hoarding. I call it mercy. Carry it to someone who needs it, and keep it out of the inspectors’ sight.",
-        "Take this. The sick do not ask which zone they were born in.",
-        "A little medicine for the road. Go with God, and go carefully."
+        "game.config.okonkwo.gave.0",
+        "game.config.okonkwo.gave.1",
+        "game.config.okonkwo.gave.2"
       ],
       "GAVE_EXTRA": [
-        "More than usual today. The Lord provides, and so, it seems, do the donors.",
-        "Take what we can spare. Someone out there needs it more than our shelves do."
+        "game.config.okonkwo.gaveExtra.0",
+        "game.config.okonkwo.gaveExtra.1"
       ],
       "NO_ROOM": [
-        "I had medicine for you, but your hold is full. Next time, make a little room for mercy.",
-        "No space? Then the supplies stay here, where they will do good all the same."
+        "game.config.okonkwo.noRoom.0",
+        "game.config.okonkwo.noRoom.1"
       ]
     }
   },
@@ -1040,7 +1039,6 @@
       "contested": ["medicine"],
       "dangerous": ["tritium"]
     },
-    "RESTRICTED_TOOLTIP": "Regulated in this zone. Risk of fines and confiscation during customs inspections. Fences here pay more if outlaws know you, and the authorities notice.",
     "CORE_SYSTEM_RESTRICTED": ["parts"]
   },
   "RETICLE_TEXTURE_CONFIG": {

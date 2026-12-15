@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as domainConstants from '../../src/game/constants.js';
 import * as renderConfig from '../../src/game/render-config.js';
-import { STAR_KINDS } from '../../src/game/utils/star-systems.js';
+import { STAR_KINDS, starKind } from '../../src/game/utils/star-systems.js';
 import * as saveFormat from '../../src/game/save-format.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import * as uiConfig from '../../src/components/ui-config.js';
@@ -28,7 +28,10 @@ function reassembleFrozenShape() {
     JSON.stringify({
       ...domainConstants,
       ...renderConfig,
-      STAR_KINDS,
+      // Star kinds moved to the English catalog; the table keeps their ids
+      STAR_KINDS: Object.fromEntries(
+        Object.keys(STAR_KINDS).map((letter) => [letter, starKind(letter)])
+      ),
       ...saveFormat,
       EVENT_NAMES,
       ...uiConfig,
