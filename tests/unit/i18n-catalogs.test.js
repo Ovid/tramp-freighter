@@ -11,7 +11,8 @@ const LITERAL = 0;
 /** Argument and tag names in an ICU AST, nested plural/select options included. */
 function argumentNames(elements, names = new Set()) {
   for (const el of elements) {
-    if (typeof el.value === 'string' && el.type !== LITERAL) names.add(el.value);
+    if (typeof el.value === 'string' && el.type !== LITERAL)
+      names.add(el.value);
     for (const option of Object.values(el.options ?? {})) {
       argumentNames(option.value, names);
     }
@@ -20,7 +21,8 @@ function argumentNames(elements, names = new Set()) {
   return names;
 }
 
-const ast = (message, locale) => new IntlMessageFormat(message, locale).getAst();
+const ast = (message, locale) =>
+  new IntlMessageFormat(message, locale).getAst();
 
 describe('catalogs', () => {
   it('every English message parses', () => {
