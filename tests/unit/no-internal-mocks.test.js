@@ -460,7 +460,10 @@ const LEGACY = {
   ],
 };
 
-/** Never raise this: convert the test instead. */
+/**
+ * Never raise this: convert the test instead. It catches net growth only; a
+ * change that drops one target and adds another keeps the count.
+ */
 const LEGACY_TARGET_COUNT = 98;
 
 const HOW =

@@ -81,9 +81,11 @@ expect({ unclassified, stale }).toEqual({ unclassified: [], stale: [] });
 **Ratchet.** Adding a `LEGACY` entry would turn an unclassified failure green,
 so `LEGACY_TARGET_COUNT` pins the total number of allowed targets beside the
 map. The test fails if the real total differs from it, in either direction: a
-converted file forces the number down, and a new entry needs a second,
+converted file forces the number down, and net growth needs a second,
 visible edit. Its comment and the unclassified failure message both say:
-never raise it; convert the test instead.
+never raise it; convert the test instead. The count does not catch a swap:
+one change that converts a target and adds a new one keeps the total. Review
+catches that, from the added `LEGACY` line in the diff.
 
 **What the lock does not stop.** A legacy file can still gain tests that sit
 behind its existing mocks. The convention: adding a test to a legacy file

@@ -587,9 +587,10 @@ subscription passed. `tests/unit/no-internal-mocks.test.js` enforces:
   allowed" check, a roll). It fails loudly if the method is renamed.
 - **Packages** (`three`, `node:child_process`) may be mocked.
 
-Older files sit on the lock's `LEGACY` list. It only shrinks: a pinned
-count fails if it grows. When you add a test to a legacy file, convert the
-file in the same change and remove its entry.
+Older files sit on the lock's `LEGACY` list. It must only shrink: a pinned
+count fails if it grows, but not if one change removes an entry and adds
+another, so reject any added `LEGACY` line in review. When you add a test to a
+legacy file, convert the file in the same change and remove its entry.
 
 ## Troubleshooting
 
