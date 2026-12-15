@@ -24,7 +24,7 @@ const amount = (key) => (value) => t(key, { value });
 const UPGRADES = SHIP_CONFIG.UPGRADES;
 /** @type {Record<string, UpgradeDefinition|undefined>} */
 const QUEST_UPGRADES = SHIP_CONFIG.QUEST_UPGRADES;
-/** @type {Record<string, {name: string, effects: ShipEffects}|undefined>} */
+/** @type {Record<string, {effects: ShipEffects}|undefined>} */
 const QUIRKS = SHIP_CONFIG.QUIRKS;
 
 /**
@@ -131,7 +131,7 @@ export function getUpgradeDefinition(upgradeId) {
  * @param {string} key - A SHIP_EFFECTS key
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
- * @returns {Array<{id: string, kind: 'quirk'|'upgrade', name: string, value: number|boolean}>}
+ * @returns {Array<{id: string, kind: 'quirk'|'upgrade', value: number|boolean}>}
  */
 export function getShipEffectSources(key, quirks, upgrades) {
   const items = [
@@ -148,9 +148,7 @@ export function getShipEffectSources(key, quirks, upgrades) {
   ];
   return items.flatMap(({ id, kind, def }) => {
     const value = def?.effects?.[key];
-    return def && value !== undefined
-      ? [{ id, kind, name: def.name, value }]
-      : [];
+    return def && value !== undefined ? [{ id, kind, value }] : [];
   });
 }
 

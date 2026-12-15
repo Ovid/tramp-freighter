@@ -22,6 +22,7 @@ const ALL_GOODS = [
   'sealed_package',
 ];
 const BARNARDS_ID = 4;
+const SIRIUS_ID = 7;
 
 describe('display names', () => {
   it('names every star and good in both languages', () => {
@@ -29,17 +30,18 @@ describe('display names', () => {
       setLocale(lang);
       for (const star of STAR_DATA) {
         expect(starName(star.id)).not.toBe('');
-        if (star.starName) expect(ownStarName(star.id)).not.toBe('');
+        expect(ownStarName(star.id)).not.toBe('');
       }
       for (const good of ALL_GOODS) expect(goodName(good)).not.toBe('');
     }
   });
 
   it('matches the English names the game showed before', () => {
-    for (const star of STAR_DATA) {
-      expect(starName(star.id)).toBe(star.name);
-      if (star.starName) expect(ownStarName(star.id)).toBe(star.starName);
-    }
+    expect(starName(BARNARDS_ID)).toBe("Barnard's Star");
+    expect(starName(SIRIUS_ID)).toBe('Sirius');
+    expect(ownStarName(SIRIUS_ID)).toBe('Sirius A');
+    // A star with no group name is its own name
+    expect(ownStarName(BARNARDS_ID)).toBe("Barnard's Star");
     expect(goodName('registered_freight')).toBe('Registered Freight');
   });
 
@@ -57,21 +59,22 @@ describe('upgrade and quirk text', () => {
   ];
   const quirkIds = Object.keys(SHIP_CONFIG.QUIRKS);
 
-  it('matches the English the data held, for every id', () => {
+  it('has text for every id, and a tradeoff only where one exists', () => {
     for (const id of upgradeIds) {
-      const data = { ...SHIP_CONFIG.UPGRADES, ...SHIP_CONFIG.QUEST_UPGRADES }[
-        id
-      ];
-      expect(upgradeText(id)).toEqual({
-        name: data.name,
-        description: data.description,
-        tradeoff: data.tradeoff,
-      });
+      const { name, description, tradeoff } = upgradeText(id);
+      expect(name, id).toBeTruthy();
+      expect(description, id).toBeTruthy();
+      expect(tradeoff === null, id).toBe(id === 'advanced_sensors');
     }
     for (const id of quirkIds) {
-      const { name, description, flavor } = SHIP_CONFIG.QUIRKS[id];
-      expect(quirkText(id)).toEqual({ name, description, flavor });
+      const { name, description, flavor } = quirkText(id);
+      expect([name, description, flavor].every(Boolean), id).toBe(true);
     }
+    expect(upgradeText('medical_bay')).toEqual({
+      name: 'Medical Bay',
+      description: 'Slower life support degradation.',
+      tradeoff: 'Takes up cargo space.',
+    });
   });
 
   it('is French after a switch', () => {

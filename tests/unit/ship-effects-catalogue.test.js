@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -15,6 +16,9 @@ const ITEMS = [
   ...Object.entries(SHIP_CONFIG.UPGRADES),
   ...Object.entries(SHIP_CONFIG.QUEST_UPGRADES),
 ];
+/** @param {string} id */
+const text = (id) =>
+  id in SHIP_CONFIG.QUIRKS ? quirkText(id) : upgradeText(id);
 
 function gameSource(dir = 'src/game') {
   return readdirSync(dir, { withFileTypes: true })
@@ -65,18 +69,19 @@ describe('ship effect catalogue', () => {
   });
 
   it('keeps numbers out of hand-written text', () => {
-    for (const [id, def] of ITEMS) {
+    for (const [id] of ITEMS) {
       for (const field of ['description', 'tradeoff', 'flavor']) {
-        if (def[field] !== undefined) {
-          expect(def[field], `${id}.${field}`).not.toMatch(/\d/);
+        const value = text(id)[field];
+        if (value != null) {
+          expect(value, `${id}.${field}`).not.toMatch(/\d/);
         }
       }
     }
   });
 
   it('writes every description as a full sentence', () => {
-    for (const [id, def] of ITEMS) {
-      expect(def.description, `${id}.description`).toMatch(/[.!?]$/);
+    for (const [id] of ITEMS) {
+      expect(text(id).description, `${id}.description`).toMatch(/[.!?]$/);
     }
   });
 

@@ -64,7 +64,6 @@ export default {
   'upgrade.advanced_sensors.name': 'Capteurs avancés',
   'upgrade.advanced_sensors.description':
     'Capteurs longue portée. Vous voyez venir les ennuis, et bouger les marchés voisins.',
-  'upgrade.advanced_sensors.tradeoff': 'Aucun',
   'upgrade.medical_bay.name': 'Infirmerie',
   'upgrade.medical_bay.description':
     'Le support vital se dégrade plus lentement.',
@@ -83,7 +82,6 @@ export default {
   'upgrades.panel.back': 'Retour à la station',
   'upgrades.panel.effects': 'Effets :',
   'upgrades.panel.tradeoff': 'Contrepartie :',
-  'upgrades.panel.noTradeoff': 'Aucun',
   'upgrades.panel.purchase': 'Acheter',
   'upgrades.panel.currentCredits': 'Crédits actuels :',
   'upgrades.panel.cost': 'Coût :',

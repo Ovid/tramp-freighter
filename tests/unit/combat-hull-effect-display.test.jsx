@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { upgradeText } from '@game/utils/display-names.js';
 import { render, screen, cleanup, within } from '@testing-library/react';
 import { UpgradesPanel } from '@features/upgrades/UpgradesPanel.jsx';
 import { ShipStatusPanel } from '@features/ship-status/ShipStatusPanel.jsx';
@@ -24,7 +25,7 @@ describe('combat hull damage effects are shown from ship effects', () => {
     });
 
     const card = screen
-      .getByText(SHIP_CONFIG.UPGRADES.reinforced_hull.name)
+      .getByText(upgradeText('reinforced_hull').name)
       .closest('.upgrade-card');
     expect(
       within(card).getByText(hullLine(SHIP_CONFIG.UPGRADES.reinforced_hull))

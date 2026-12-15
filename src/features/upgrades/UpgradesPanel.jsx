@@ -107,7 +107,7 @@ export function UpgradesPanel({ onClose }) {
 
     const effectsText = formatShipEffects(upgrade.effects);
     const text = upgradeText(upgradeId);
-    const hasTradeoff = text.tradeoff !== t('upgrades.panel.noTradeoff');
+    const hasTradeoff = text.tradeoff !== null;
     const validation = validateUpgradePurchase(upgradeId);
 
     return (
@@ -189,7 +189,7 @@ export function UpgradesPanel({ onClose }) {
 
     const effectsText = formatShipEffects(upgrade.effects);
     const text = upgradeText(pendingUpgradeId);
-    const hasTradeoff = text.tradeoff !== t('upgrades.panel.noTradeoff');
+    const hasTradeoff = text.tradeoff !== null;
     const creditsAfter = calculateCreditsAfterPurchase(
       pendingUpgradeId,
       credits

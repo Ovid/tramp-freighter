@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { upgradeText } from '@game/utils/display-names.js';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SHIP_CONFIG } from '@game/constants.js';
@@ -35,7 +36,7 @@ describe('quirk and upgrade effects come from the catalogue', () => {
       wrapper: createWrapper(game),
     });
     const card = screen
-      .getByText(SHIP_CONFIG.UPGRADES.extended_tank.name)
+      .getByText(upgradeText('extended_tank').name)
       .closest('.upgrade-card');
     expect(within(card).getByText('Fuel capacity: +50')).toBeInTheDocument();
   });

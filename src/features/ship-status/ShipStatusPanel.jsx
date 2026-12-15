@@ -125,7 +125,7 @@ export function ShipStatusPanel({ onClose }) {
         </div>
         <div className={styles.quirkDescription}>{text.description}</div>
         {renderEffects(upgrade.effects)}
-        {upgrade.tradeoff && (
+        {text.tradeoff && (
           <div className={styles.quirkFlavor}>
             {t('shipStatus.panel.tradeoff', { tradeoff: text.tradeoff })}
           </div>

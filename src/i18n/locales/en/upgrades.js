@@ -59,7 +59,6 @@ export default {
   'upgrade.advanced_sensors.name': 'Advanced Sensor Array',
   'upgrade.advanced_sensors.description':
     'Long-range array. You see trouble coming, and markets moving next door.',
-  'upgrade.advanced_sensors.tradeoff': 'None',
   'upgrade.medical_bay.name': 'Medical Bay',
   'upgrade.medical_bay.description': 'Slower life support degradation.',
   'upgrade.medical_bay.tradeoff': 'Takes up cargo space.',
@@ -77,7 +76,6 @@ export default {
   'upgrades.panel.back': 'Back to Station',
   'upgrades.panel.effects': 'Effects:',
   'upgrades.panel.tradeoff': 'Tradeoff:',
-  'upgrades.panel.noTradeoff': 'None',
   'upgrades.panel.purchase': 'Purchase',
   'upgrades.panel.currentCredits': 'Current Credits:',
   'upgrades.panel.cost': 'Cost:',
