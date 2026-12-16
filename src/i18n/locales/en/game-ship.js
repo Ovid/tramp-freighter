@@ -19,7 +19,8 @@ export default {
   'game.ship.repair.allAtMax': 'All systems already at maximum condition',
   'game.ship.repair.insufficientCreditsAll':
     'Insufficient credits for full repair',
-  'game.ship.repair.notCritical': '{system} is not critically damaged',
+  'game.ship.repair.notCritical':
+    '{system, select, hull {Hull} engine {Engine} other {Life Support}} is not critically damaged',
   'game.ship.repair.canAffordStandard': 'You can afford standard repair',
   'game.ship.repair.donateOnce': 'Each system can donate only once',
   'game.ship.repair.invalidDonor': 'Invalid donor system type',
