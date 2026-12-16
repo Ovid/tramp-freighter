@@ -84,7 +84,8 @@ export function subscribe(listener) {
  * @param {Record<string, unknown>} [params]
  */
 function format(lang, key, params) {
-  // French may lag English while a task is in progress; English never may
+  // A test keeps French complete, so the English fallback is a safety net;
+  // English itself must have every key
   const message = CATALOGS[lang][key] ?? EN[key];
   if (message === undefined) throw new Error(`No English message: ${key}`);
   const cacheKey = `${lang}\u0000${key}`;
