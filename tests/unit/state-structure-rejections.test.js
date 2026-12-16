@@ -182,6 +182,17 @@ describe('a saved stack quantity must be a whole number of units', () => {
   }
 });
 
+describe('a saved stack holds a good the game can name', () => {
+  it('rejects an unknown good', () => {
+    const state = validSave();
+    state.ship.cargo[0].good = 'moon_cheese';
+
+    expect(findStructureProblem(state)).toBe(
+      'ship.cargo[0].good moon_cheese is not a known good'
+    );
+  });
+});
+
 describe('restoreState says which structure check failed', () => {
   afterEach(() => vi.restoreAllMocks());
 

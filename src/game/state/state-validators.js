@@ -382,6 +382,11 @@ function findStackProblem(value, at) {
   }
   const stack = /** @type {RawCargoStack} */ (value);
   if (!stack.good) return `${at}.good is missing`;
+  // Every screen that shows the hold names its goods, and throws on one
+  // without a name
+  if (!Object.hasOwn(EN, keyOf('good', stack.good))) {
+    return `${at}.good ${stack.good} is not a known good`;
+  }
   if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
   // A negative stored qty would raise NPC storage room past its limit
   if (!Number.isInteger(stack.qty) || stack.qty < 0) {
