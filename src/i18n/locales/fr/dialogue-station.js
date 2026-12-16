@@ -3,7 +3,7 @@ export default {
   'dialogue.kim_tau_ceti.greeting.stationOperations':
     'Parlez-moi des opérations de la station.',
   'dialogue.kim_tau_ceti.greeting.askTip':
-    'Auriez-vous des conseils opérationnels pour moi ?',
+    '{captainRegister, select, tu {Aurais-tu des conseils opérationnels pour moi ?} other {Auriez-vous des conseils opérationnels pour moi ?}}',
   'dialogue.kim_tau_ceti.greeting.requestLoan':
     'J’ai besoin d’un prêt d’urgence.',
   'dialogue.kim_tau_ceti.greeting.repayLoan': 'Je veux rembourser mon prêt.',
@@ -18,7 +18,7 @@ export default {
     'Les règlements ralentissent parfois les choses.',
   'dialogue.kim_tau_ceti.station_operations.understand': 'Je comprends. Merci.',
   'dialogue.kim_tau_ceti.procedures_important':
-    'Exactement ! Vous comprenez l’importance d’opérations méthodiques. Le règlement 23-C l’établit clairement : des procédures correctes préviennent 94 % des incidents opérationnels. Des professionnels comme vous me facilitent grandement la tâche.',
+    '{register, select, tu {Exactement ! Tu comprends l’importance d’opérations méthodiques. Le règlement 23-C l’établit clairement : des procédures correctes préviennent 94 % des incidents opérationnels. Des professionnels comme toi me facilitent grandement la tâche.} other {Exactement ! Vous comprenez l’importance d’opérations méthodiques. Le règlement 23-C l’établit clairement : des procédures correctes préviennent 94 % des incidents opérationnels. Des professionnels comme vous me facilitent grandement la tâche.}}',
   'dialogue.kim_tau_ceti.procedures_important.wellRun':
     'J’apprécie les stations bien tenues.',
   'dialogue.kim_tau_ceti.procedures_important.goodSystems':
@@ -38,7 +38,7 @@ export default {
   'dialogue.kim_tau_ceti.regulation_defense.excessive':
     'Ça me semble quand même excessif.',
   'dialogue.kim_tau_ceti.ask_tip':
-    'Certainement. Une bonne planification et le respect des protocoles établis améliorent l’efficacité opérationnelle. Voici quelque chose qui devrait vous aider à optimiser vos opérations commerciales…',
+    '{register, select, tu {Certainement. Une bonne planification et le respect des protocoles établis améliorent l’efficacité opérationnelle. Voici quelque chose qui devrait t’aider à optimiser tes opérations commerciales…} other {Certainement. Une bonne planification et le respect des protocoles établis améliorent l’efficacité opérationnelle. Voici quelque chose qui devrait vous aider à optimiser vos opérations commerciales…}}',
   'dialogue.kim_tau_ceti.ask_tip.useful': 'Cette information est très utile.',
   'dialogue.kim_tau_ceti.ask_tip.thanks':
     'Merci pour ces conseils opérationnels.',
@@ -49,7 +49,7 @@ export default {
   'dialogue.kim_tau_ceti.repay_loan.later':
     'Il me faut plus de temps pour réunir les crédits.',
   'dialogue.kim_tau_ceti.greeting.family':
-    'Ravie de vous revoir ! C’est toujours un plaisir de traiter avec quelqu’un d’aussi professionnel. Vos standards opérationnels sont exemplaires. Comment puis-je vous aider aujourd’hui ?',
+    'Ravie de te revoir ! C’est toujours un plaisir de traiter avec quelqu’un d’aussi professionnel. Tes standards opérationnels sont exemplaires. Comment puis-je t’aider aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.trusted':
     'Ravie de vous revoir. Votre respect constant des protocoles de la station a été noté, et il est apprécié. Que puis-je faire pour vous ?',
   'dialogue.kim_tau_ceti.greeting.friendly':
@@ -59,22 +59,22 @@ export default {
   'dialogue.kim_tau_ceti.greeting.neutral':
     'Bienvenue à la station Tau de la Baleine. Veuillez vous assurer que tous vos documents sont en règle. Où puis-je vous orienter ?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
-    '*Conformément au règlement financier 12-A, votre prêt de {amount} arrive à échéance aujourd’hui. Le remboursement est exigé avant la fin de la journée.*',
+    '{register, select, tu {*Conformément au règlement financier 12-A, ton prêt de {amount} arrive à échéance aujourd’hui. Le remboursement est exigé avant la fin de la journée.*} other {*Conformément au règlement financier 12-A, votre prêt de {amount} arrive à échéance aujourd’hui. Le remboursement est exigé avant la fin de la journée.*}}',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
-    '*Rappel financier : votre prêt de {amount} arrive à échéance dans {days}, selon les conditions standard.*',
+    '{register, select, tu {*Rappel financier : ton prêt de {amount} arrive à échéance dans {days}, selon les conditions standard.*} other {*Rappel financier : votre prêt de {amount} arrive à échéance dans {days}, selon les conditions standard.*}}',
   'dialogue.kim_tau_ceti.greeting.loanActive':
     '*Obligation financière en cours : {amount}, encore {days} selon l’accord.*',
   'dialogue.kim_tau_ceti.request_loan':
     'Une demande de prêt d’urgence… Conformément au règlement financier 12-A, je peux autoriser une avance d’urgence de {amount, number} crédits aux négociants de confiance dont le dossier opérationnel est établi. Les conditions standard de remboursement sous {days, number} jours s’appliquent.',
   'dialogue.kim_tau_ceti.repay_loan':
-    'Traitement du remboursement… Conformément au règlement financier 12-A, je confirme la réception de votre remboursement de {amount, number} crédits. Transaction enregistrée : votre compte est à jour. Merci de votre diligence à honorer vos obligations financières.',
+    '{register, select, tu {Traitement du remboursement… Conformément au règlement financier 12-A, je confirme la réception de ton remboursement de {amount, number} crédits. Transaction enregistrée : ton compte est à jour. Merci de ta diligence à honorer tes obligations financières.} other {Traitement du remboursement… Conformément au règlement financier 12-A, je confirme la réception de votre remboursement de {amount, number} crédits. Transaction enregistrée : votre compte est à jour. Merci de votre diligence à honorer vos obligations financières.}}',
   'dialogue.kim_tau_ceti.request_storage':
     'Des services d’entreposage sont proposés aux négociants établis en vertu du protocole de station 8-C. Notre entrepôt sécurisé peut accueillir jusqu’à {limit, number} unités. Chaque article est enregistré et suivi selon les procédures d’inventaire standard.',
   'dialogue.kim_tau_ceti.request_storage.confirm': 'Ce serait très utile.',
   'dialogue.kim_tau_ceti.request_storage.decline':
     'Bon à savoir que ce service existe.',
   'dialogue.kim_tau_ceti.retrieve_cargo':
-    'Demande de retrait de cargaison enregistrée. Conformément au protocole de station 8-C, je peux transférer vos articles entreposés vers votre vaisseau. Veuillez noter que le transfert est limité par la place disponible dans votre soute.',
+    '{register, select, tu {Demande de retrait de cargaison enregistrée. Conformément au protocole de station 8-C, je peux transférer tes articles entreposés vers ton vaisseau. Note que le transfert est limité par la place disponible dans ta soute.} other {Demande de retrait de cargaison enregistrée. Conformément au protocole de station 8-C, je peux transférer vos articles entreposés vers votre vaisseau. Veuillez noter que le transfert est limité par la place disponible dans votre soute.}}',
   'dialogue.kim_tau_ceti.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.osman_luyten.greeting.tradingBusiness': 'Parle-moi du commerce.',
@@ -182,13 +182,13 @@ export default {
   'dialogue.kowalski_alpha_centauri.station_business.understand':
     'Je comprends. Merci.',
   'dialogue.kowalski_alpha_centauri.competence_matters':
-    'Exactement. Votre âge, votre espèce, je m’en fiche. Vous savez vous amarrer sans érafler la coque ? Vous suivez les protocoles de sécurité ? Vous payez vos frais à l’heure ? C’est ça qui compte. Ici, la compétence force le respect.',
+    '{register, select, tu {Exactement. Ton âge, ton espèce, je m’en fiche. Tu sais t’amarrer sans érafler la coque ? Tu suis les protocoles de sécurité ? Tu paies tes frais à l’heure ? C’est ça qui compte. Ici, la compétence force le respect.} other {Exactement. Votre âge, votre espèce, je m’en fiche. Vous savez vous amarrer sans érafler la coque ? Vous suivez les protocoles de sécurité ? Vous payez vos frais à l’heure ? C’est ça qui compte. Ici, la compétence force le respect.}}',
   'dialogue.kowalski_alpha_centauri.competence_matters.professional':
     'J’essaie d’agir en pro dans toutes mes affaires.',
   'dialogue.kowalski_alpha_centauri.competence_matters.goodStandards':
     'De bonnes normes profitent à tous.',
   'dialogue.kowalski_alpha_centauri.standards_important':
-    'Exact. Les normes, ce n’est pas pour vous compliquer la vie : c’est pour garder les gens en vie. J’ai vu trop d’accidents dus à des procédures bâclées, des amarrages précipités, des contrôles de sécurité ignorés. Chaque règlement ici est écrit avec le sang de quelqu’un. Souvenez-vous-en.',
+    '{register, select, tu {Exact. Les normes, ce n’est pas pour te compliquer la vie : c’est pour garder les gens en vie. J’ai vu trop d’accidents dus à des procédures bâclées, des amarrages précipités, des contrôles de sécurité ignorés. Chaque règlement ici est écrit avec le sang de quelqu’un. Souviens-t’en.} other {Exact. Les normes, ce n’est pas pour vous compliquer la vie : c’est pour garder les gens en vie. J’ai vu trop d’accidents dus à des procédures bâclées, des amarrages précipités, des contrôles de sécurité ignorés. Chaque règlement ici est écrit avec le sang de quelqu’un. Souvenez-vous-en.}}',
   'dialogue.kowalski_alpha_centauri.standards_important.neverThought':
     'Je ne l’avais jamais vu sous cet angle.',
   'dialogue.kowalski_alpha_centauri.standards_important.safetyFirst':
@@ -196,7 +196,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.bureaucracy_response':
     'De la bureaucratie ? *plisse les yeux* C’est comme ça que les amateurs appellent les procédures. Le jour où votre support vital lâche et qu’il vous faut un amarrage d’urgence, vous la bénirez, notre « bureaucratie ». C’est elle qui fait tourner cette station quand tout le reste part en vrille.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.apologize':
-    'Vous avez raison. Je retire ce que j’ai dit.',
+    '{captainRegister, select, tu {Tu as raison. Je retire ce que j’ai dit.} other {Vous avez raison. Je retire ce que j’ai dit.}}',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.notDismissive':
     'Je ne voulais pas manquer de respect.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.redTape':
@@ -225,15 +225,15 @@ export default {
   'dialogue.kowalski_alpha_centauri.greeting.neutral':
     'Encore un vaisseau marchand. Frais d’amarrage réglés ? Bien. Restons professionnels et on n’aura pas de problème. Vous venez pour quoi ?',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueToday':
-    '*Votre prêt de {amount, number} crédits arrive à échéance aujourd’hui, capitaine. Le règlement de la station exige le remboursement avant la fin de la journée.*',
+    '{register, select, tu {*Ton prêt de {amount, number} crédits arrive à échéance aujourd’hui, capitaine. Le règlement de la station exige le remboursement avant la fin de la journée.*} other {*Votre prêt de {amount, number} crédits arrive à échéance aujourd’hui, capitaine. Le règlement de la station exige le remboursement avant la fin de la journée.*}}',
   'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon':
-    '*Rappel : votre prêt de {amount, number} crédits arrive à échéance dans {days}. Règlement de la station : pas de prolongation.*',
+    '{register, select, tu {*Rappel : ton prêt de {amount, number} crédits arrive à échéance dans {days}. Règlement de la station : pas de prolongation.*} other {*Rappel : votre prêt de {amount, number} crédits arrive à échéance dans {days}. Règlement de la station : pas de prolongation.*}}',
   'dialogue.kowalski_alpha_centauri.greeting.loanActive':
     '*Prêt en cours : {amount, number} crédits, encore {days} selon le règlement de la station.*',
   'dialogue.kowalski_alpha_centauri.request_loan':
-    'Un prêt d’urgence ? {amount, number} crédits… *consulte les registres* Votre dossier montre de la compétence et de la fiabilité. Je peux autoriser l’avance, mais j’attends le remboursement sous {days, number} jours. Règlement de la station : pas d’exception.',
+    '{register, select, tu {Un prêt d’urgence ? {amount, number} crédits… *consulte les registres* Ton dossier montre de la compétence et de la fiabilité. Je peux autoriser l’avance, mais j’attends le remboursement sous {days, number} jours. Règlement de la station : pas d’exception.} other {Un prêt d’urgence ? {amount, number} crédits… *consulte les registres* Votre dossier montre de la compétence et de la fiabilité. Je peux autoriser l’avance, mais j’attends le remboursement sous {days, number} jours. Règlement de la station : pas d’exception.}}',
   'dialogue.kowalski_alpha_centauri.repay_loan':
-    'Remboursement enregistré. *consulte les registres de la station* {amount, number} crédits, comme convenu. Votre ponctualité à honorer vos obligations est notée. C’est ce genre de conduite professionnelle qui fait tourner la station.',
+    '{register, select, tu {Remboursement enregistré. *consulte les registres de la station* {amount, number} crédits, comme convenu. Ta ponctualité à honorer tes obligations est notée. C’est ce genre de conduite professionnelle qui fait tourner la station.} other {Remboursement enregistré. *consulte les registres de la station* {amount, number} crédits, comme convenu. Votre ponctualité à honorer vos obligations est notée. C’est ce genre de conduite professionnelle qui fait tourner la station.}}',
   'dialogue.kowalski_alpha_centauri.request_storage':
     'De l’entreposage ? Nous avons un stockage sécurisé pour les négociants établis. Jusqu’à {limit, number} unités dans notre entrepôt sous douane. Un service professionnel pour des pros. Protocoles de sécurité standard.',
   'dialogue.kowalski_alpha_centauri.request_storage.confirm':
@@ -241,7 +241,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.request_storage.decline':
     'J’apprécie ce service professionnel.',
   'dialogue.kowalski_alpha_centauri.retrieve_cargo':
-    'Demande de retrait traitée. *consulte l’inventaire de la station* Vos articles sont en sécurité dans l’entrepôt sous douane, selon les protocoles standard. Transfert vers votre vaisseau en cours. Le transfert reste limité par la place disponible dans votre soute.',
+    '{register, select, tu {Demande de retrait traitée. *consulte l’inventaire de la station* Tes articles sont en sécurité dans l’entrepôt sous douane, selon les protocoles standard. Transfert vers ton vaisseau en cours. Le transfert reste limité par la place disponible dans ta soute.} other {Demande de retrait traitée. *consulte l’inventaire de la station* Vos articles sont en sécurité dans l’entrepôt sous douane, selon les protocoles standard. Transfert vers votre vaisseau en cours. Le transfert reste limité par la place disponible dans votre soute.}}',
   'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline':
     'Je vais d’abord faire de la place dans ma soute.',
   'dialogue.liu_wolf359.greeting.gamblingTalk': 'Parle-moi du business du jeu.',

@@ -22,9 +22,9 @@ const FR = {
   'npc.cole_sol.role': 'Usurier',
   'npc.cole_sol.station': 'Sol Central',
   'npc.cole_sol.tip.0':
-    'Les intérêts se composent. Remboursez tôt quand vous le pouvez.',
+    '{register, select, tu {Les intérêts se composent. Rembourse tôt quand tu le peux.} other {Les intérêts se composent. Remboursez tôt quand vous le pouvez.}}',
   'npc.cole_sol.tip.1':
-    'Le crédit est un outil. Servez-vous-en avec sagesse, pas par désespoir.',
+    '{register, select, tu {Le crédit est un outil. Sers-t’en avec sagesse, pas par désespoir.} other {Le crédit est un outil. Servez-vous-en avec sagesse, pas par désespoir.}}',
   'npc.cole_sol.tip.2':
     'Certains négociants s’endettent pour de plus grosses cargaisons. Risqué, mais efficace.',
 
@@ -36,7 +36,7 @@ const FR = {
   'npc.okonkwo_ross154.tip.1':
     'Beaucoup de négociants dédaignent les céréales, faute de profit. Mais les mineurs affamés des systèmes extérieurs paieront ce qu’il faudra.',
   'npc.okonkwo_ross154.tip.2':
-    'S’il vous faut transporter des marchandises réglementées, sachez que les autorités surveillent moins au-delà des systèmes centraux.',
+    '{register, select, tu {S’il te faut transporter des marchandises réglementées, sache que les autorités surveillent moins au-delà des systèmes centraux.} other {S’il vous faut transporter des marchandises réglementées, sachez que les autorités surveillent moins au-delà des systèmes centraux.}}',
 
   'npc.whisper_sirius.name': 'Whisper',
   'npc.whisper_sirius.role': 'Courtière en renseignements',
@@ -62,11 +62,11 @@ const FR = {
   'npc.kim_tau_ceti.role': 'Administratrice de la station',
   'npc.kim_tau_ceti.station': 'Station Tau de la Baleine',
   'npc.kim_tau_ceti.tip.0':
-    'Nos douanes sont strictes. Tenez votre manifeste de cargaison exact.',
+    '{register, select, tu {Nos douanes sont strictes. Tiens ton manifeste de cargaison exact.} other {Nos douanes sont strictes. Tenez votre manifeste de cargaison exact.}}',
   'npc.kim_tau_ceti.tip.1':
     'Les prix des médicaments sont stables à Ross 154. Utile pour planifier.',
   'npc.kim_tau_ceti.tip.2':
-    'Le rendement du carburant compte sur les longs trajets. Améliorez votre moteur.',
+    '{register, select, tu {Le rendement du carburant compte sur les longs trajets. Améliore ton moteur.} other {Le rendement du carburant compte sur les longs trajets. Améliorez votre moteur.}}',
 
   'npc.rodriguez_procyon.name': '« Rusty » Rodriguez',
   'npc.rodriguez_procyon.role': 'Mécanicien',
@@ -96,7 +96,7 @@ const FR = {
   'npc.kowalski_alpha_centauri.tip.1':
     'Beaucoup de trafic ici. Les prix sont serrés.',
   'npc.kowalski_alpha_centauri.tip.2':
-    'Gardez votre vaisseau en bon état. On a des normes, ici.',
+    '{register, select, tu {Garde ton vaisseau en bon état. On a des normes, ici.} other {Gardez votre vaisseau en bon état. On a des normes, ici.}}',
 
   'npc.liu_wolf359.name': '« Lucky » Liu',
   'npc.liu_wolf359.role': 'Flambeur',
@@ -112,11 +112,11 @@ const FR = {
   'npc.tanaka_barnards.role': 'Ingénieure',
   'npc.tanaka_barnards.station': 'Bore Station 7',
   'npc.tanaka_barnards.tip.0':
-    'Votre propulseur est plus efficace quand l’intégrité de la coque est élevée. Un vaisseau endommagé gaspille du carburant à compenser la traînée structurelle.',
+    '{register, select, tu {Ton propulseur est plus efficace quand l’intégrité de la coque est élevée. Un vaisseau endommagé gaspille du carburant à compenser la traînée structurelle.} other {Votre propulseur est plus efficace quand l’intégrité de la coque est élevée. Un vaisseau endommagé gaspille du carburant à compenser la traînée structurelle.}}',
   'npc.tanaka_barnards.tip.1':
     'Le réseau de trous de ver a ses régularités. Certaines routes sont moins fréquentées : moins de pirates, mais aussi moins de secours.',
   'npc.tanaka_barnards.tip.2':
-    'Les pièces sont bon marché dans les systèmes centraux, où on les fabrique. Plus vous vous éloignez, plus elles coûtent cher.',
+    '{register, select, tu {Les pièces sont bon marché dans les systèmes centraux, où on les fabrique. Plus tu t’éloignes, plus elles coûtent cher.} other {Les pièces sont bon marché dans les systèmes centraux, où on les fabrique. Plus vous vous éloignez, plus elles coûtent cher.}}',
 
   'npc.yumi_delta_pavonis.name': 'Yumi Tanaka',
   'npc.yumi_delta_pavonis.role': 'Directrice de la colonie',

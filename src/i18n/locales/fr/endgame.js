@@ -92,9 +92,9 @@ const FR = {
   'endgame.pavonisRun.tanakaStands':
     'Tanaka se tient près de votre vaisseau, outils en main.',
   'endgame.pavonisRun.warning':
-    '« Une fois lancé, on ne revient pas en arrière. L’extenseur de portée ne fonctionne qu’à l’aller. Vous atteindrez Delta du Paon, mais vous ne retrouverez pas le réseau. À moins qu’ils n’y aient construit des infrastructures de trous de ver. »',
+    '« Une fois lancé, on ne revient pas en arrière. L’extenseur de portée ne fonctionne qu’à l’aller. Tu atteindras Delta du Paon, mais tu ne retrouveras pas le réseau. À moins qu’ils n’y aient construit des infrastructures de trous de ver. »',
   'endgame.pavonisRun.pauses': 'Elle marque une pause.',
-  'endgame.pavonisRun.areYouSure': '« C’est votre dernier mot ? »',
+  'endgame.pavonisRun.areYouSure': '« C’est ton dernier mot ? »',
   'endgame.pavonisRun.confirm': 'OUI, ALLONS-Y',
   'endgame.pavonisRun.notYet': 'PAS ENCORE',
   'endgame.pavonisRun.continue': 'Continuer',

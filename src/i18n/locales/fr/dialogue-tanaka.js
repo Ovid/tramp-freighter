@@ -9,25 +9,25 @@ export default {
   'dialogue.tanaka_barnards.greeting.personalRequest':
     '« À propos de cette requête personnelle… »',
   'dialogue.tanaka_barnards.greeting.impressiveWork':
-    '« Votre travail est impressionnant, Tanaka. Le vaisseau n’est plus le même. »',
+    '{captainRegister, select, tu {« Ton travail est impressionnant, Tanaka. Le vaisseau n’est plus le même. »} other {« Votre travail est impressionnant, Tanaka. Le vaisseau n’est plus le même. »}}',
   'dialogue.tanaka_barnards.greeting.readyPrototype':
     '« On peut installer le prototype. »',
   'dialogue.tanaka_barnards.greeting.worthTheTrip':
     '« Il a fallu chercher, mais le voyage en valait la peine. »',
   'dialogue.tanaka_barnards.greeting.whatDoYouNeed':
-    '« De quoi avez-vous besoin ? »',
+    '{captainRegister, select, tu {« De quoi as-tu besoin ? »} other {« De quoi avez-vous besoin ? »}}',
   'dialogue.tanaka_barnards.greeting.dataWorkedOut':
-    '« Tant mieux si les données vous servent. Le vaisseau s’est bien tenu, là-bas. »',
+    '{captainRegister, select, tu {« Tant mieux si les données te servent. Le vaisseau s’est bien tenu, là-bas. »} other {« Tant mieux si les données vous servent. Le vaisseau s’est bien tenu, là-bas. »}}',
   'dialogue.tanaka_barnards.greeting.fieldTest':
-    '« Vous parliez d’un essai en conditions réelles ? »',
+    '{captainRegister, select, tu {« Tu parlais d’un essai en conditions réelles ? »} other {« Vous parliez d’un essai en conditions réelles ? »}}',
   'dialogue.tanaka_barnards.greeting.bringSupplies':
-    '« J’ai apporté des fournitures pour vos recherches. »',
-  'dialogue.tanaka_barnards.greeting.askWork': 'Parlez-moi de votre travail.',
-  'dialogue.tanaka_barnards.greeting.askYourself': 'Parlez-moi de vous.',
+    '{captainRegister, select, tu {« J’ai apporté des fournitures pour tes recherches. »} other {« J’ai apporté des fournitures pour vos recherches. »}}',
+  'dialogue.tanaka_barnards.greeting.askWork': '{captainRegister, select, tu {Parle-moi de ton travail.} other {Parlez-moi de votre travail.}}',
+  'dialogue.tanaka_barnards.greeting.askYourself': '{captainRegister, select, tu {Parle-moi de toi.} other {Parlez-moi de vous.}}',
   'dialogue.tanaka_barnards.greeting.goodbye':
-    'Toujours un plaisir. Prenez soin de vous.',
+    '{captainRegister, select, tu {Toujours un plaisir. Prends soin de toi.} other {Toujours un plaisir. Prenez soin de vous.}}',
   'dialogue.tanaka_barnards.about_work':
-    '« Je conçois des systèmes de propulsion. Mon père a créé le propulseur Tanaka d’origine — celui de votre vaisseau. Je travaille à l’améliorer. Plus précisément, à un extenseur de portée capable de mener un vaisseau au-delà du réseau de trous de ver. » Elle marque une pause. « Bien au-delà. »',
+    '{register, select, tu {« Je conçois des systèmes de propulsion. Mon père a créé le propulseur Tanaka d’origine — celui de ton vaisseau. Je travaille à l’améliorer. Plus précisément, à un extenseur de portée capable de mener un vaisseau au-delà du réseau de trous de ver. » Elle marque une pause. « Bien au-delà. »} other {« Je conçois des systèmes de propulsion. Mon père a créé le propulseur Tanaka d’origine — celui de votre vaisseau. Je travaille à l’améliorer. Plus précisément, à un extenseur de portée capable de mener un vaisseau au-delà du réseau de trous de ver. » Elle marque une pause. « Bien au-delà. »}}',
   'dialogue.tanaka_barnards.about_work.howFar': '« Jusqu’où ? »',
   'dialogue.tanaka_barnards.about_work.ambitious': '« Ambitieux. »',
   'dialogue.tanaka_barnards.range_extender':
@@ -41,7 +41,7 @@ export default {
   'dialogue.tanaka_barnards.why_pavonis':
     '« Les données suggèrent des conditions habitables. Mais surtout… ma sœur est partie là-bas. À bord du vaisseau colonial Meridian, il y a dix ans. Un aller simple. » Elle détourne le regard. « Je veux la retrouver. »',
   'dialogue.tanaka_barnards.why_pavonis.hopeYouFind':
-    '« J’espère que vous la retrouverez. »',
+    '{captainRegister, select, tu {« J’espère que tu la retrouveras. »} other {« J’espère que vous la retrouverez. »}}',
   'dialogue.tanaka_barnards.why_pavonis.mightNot':
     '« Ça fait longtemps. Elle n’est peut-être plus— »',
   'dialogue.tanaka_barnards.might_not':
@@ -52,13 +52,13 @@ export default {
   'dialogue.tanaka_barnards.one_way':
     '« Oui. L’extenseur de portée ne sert qu’une fois. L’énergie nécessaire à un saut de 20 années-lumière est… considérable. Aucun retour possible, à moins que Delta du Paon ne dispose d’une infrastructure de trous de ver. » Elle hausse les épaules. « Ce n’est probablement pas le cas. »',
   'dialogue.tanaka_barnards.one_way.wouldYouJump':
-    '« Et vous feriez ce saut ? »',
+    '{captainRegister, select, tu {« Et tu ferais ce saut ? »} other {« Et vous feriez ce saut ? »}}',
   'dialogue.tanaka_barnards.one_way.goodLuck': '« Eh bien, bonne chance. »',
   'dialogue.tanaka_barnards.backstory':
     '« Mon père s’appelait Kenji Tanaka. Il a inventé le propulseur qui porte notre nom. Mort lors d’un vol d’essai quand j’avais douze ans. » Elle parle sans émotion. « J’ai poursuivi ses travaux. Amélioré le rendement de trente-deux pour cent. Mais l’extenseur de portée est entièrement de ma conception. »',
-  'dialogue.tanaka_barnards.backstory.proud': '« Il serait fier de vous. »',
+  'dialogue.tanaka_barnards.backstory.proud': '{captainRegister, select, tu {« Il serait fier de toi. »} other {« Il serait fier de vous. »}}',
   'dialogue.tanaka_barnards.backstory.askSister':
-    '« Qu’est-il arrivé à votre sœur ? »',
+    '{captainRegister, select, tu {« Qu’est-il arrivé à ta sœur ? »} other {« Qu’est-il arrivé à votre sœur ? »}}',
   'dialogue.tanaka_barnards.backstory.thanks':
     '« Je vois. Merci de me l’avoir dit. »',
   'dialogue.tanaka_barnards.proud':
@@ -69,39 +69,39 @@ export default {
   'dialogue.tanaka_barnards.sister':
     '« Yumi. Trois ans de plus que moi. Biologiste brillante. Elle s’est engagée dans la mission coloniale du Meridian sans prévenir personne. Elle a laissé un mot. » La mâchoire de Tanaka se crispe. « Je ne lui ai pas parlé depuis dix ans. Le Meridian n’a aucun relais de communication vers Sol. »',
   'dialogue.tanaka_barnards.sister.reachPavonis':
-    '« C’est pour ça que vous voulez atteindre Delta du Paon. »',
+    '{captainRegister, select, tu {« C’est pour ça que tu veux atteindre Delta du Paon. »} other {« C’est pour ça que vous voulez atteindre Delta du Paon. »}}',
   'dialogue.tanaka_barnards.sister.sympathy': '« Je compatis. »',
   'dialogue.tanaka_barnards.mission_1_offer':
-    '« J’ai besoin de quelqu’un pour tester en conditions réelles mon dernier étalonnage du propulseur. Trois sauts avec le micrologiciel modifié. Votre vaisseau, votre itinéraire. Il me faut seulement les données de télémétrie. » Elle brandit une puce de données. « Rémunération : dix mille crédits et une remise à neuf complète du moteur. »',
+    '{register, select, tu {« J’ai besoin de quelqu’un pour tester en conditions réelles mon dernier étalonnage du propulseur. Trois sauts avec le micrologiciel modifié. Ton vaisseau, ton itinéraire. Il me faut seulement les données de télémétrie. » Elle brandit une puce de données. « Rémunération : dix mille crédits et une remise à neuf complète du moteur. »} other {« J’ai besoin de quelqu’un pour tester en conditions réelles mon dernier étalonnage du propulseur. Trois sauts avec le micrologiciel modifié. Votre vaisseau, votre itinéraire. Il me faut seulement les données de télémétrie. » Elle brandit une puce de données. « Rémunération : dix mille crédits et une remise à neuf complète du moteur. »}}',
   'dialogue.tanaka_barnards.mission_1_offer.accept':
     '« J’accepte. Trois sauts, données de télémétrie. »',
   'dialogue.tanaka_barnards.mission_1_offer.later':
     '« Pas maintenant. Plus tard, peut-être. »',
   'dialogue.tanaka_barnards.mission_1_accepted':
-    '« Bien. Le micrologiciel est déjà en cours de chargement. Suivez simplement vos itinéraires habituels — la puce enregistrera tout automatiquement. » Elle se retourne vers son poste de travail. « Trois sauts. Ensuite, revenez. »',
+    '{register, select, tu {« Bien. Le micrologiciel est déjà en cours de chargement. Suis simplement tes itinéraires habituels — la puce enregistrera tout automatiquement. » Elle se retourne vers son poste de travail. « Trois sauts. Ensuite, reviens. »} other {« Bien. Le micrologiciel est déjà en cours de chargement. Suivez simplement vos itinéraires habituels — la puce enregistrera tout automatiquement. » Elle se retourne vers son poste de travail. « Trois sauts. Ensuite, revenez. »}}',
   'dialogue.tanaka_barnards.mission_1_accepted.done':
     '« Considérez que c’est fait. »',
   'dialogue.tanaka_barnards.mission_1_complete':
-    '« Excellentes données. Les oscillations harmoniques sont à moins de deux pour cent des valeurs prévues. » Elle télécharge la télémétrie et vous verse votre paiement. « Votre moteur a été entièrement remis à neuf, comme promis. »',
+    '{register, select, tu {« Excellentes données. Les oscillations harmoniques sont à moins de deux pour cent des valeurs prévues. » Elle télécharge la télémétrie et vous verse votre paiement. « Ton moteur a été entièrement remis à neuf, comme promis. »} other {« Excellentes données. Les oscillations harmoniques sont à moins de deux pour cent des valeurs prévues. » Elle télécharge la télémétrie et vous verse votre paiement. « Votre moteur a été entièrement remis à neuf, comme promis. »}}',
   'dialogue.tanaka_barnards.mission_1_complete.whatsNext': '« Et ensuite ? »',
   'dialogue.tanaka_barnards.mission_1_complete.pleasure':
-    '« Un plaisir de faire affaire avec vous. »',
+    '{captainRegister, select, tu {« Un plaisir de faire affaire avec toi. »} other {« Un plaisir de faire affaire avec vous. »}}',
   'dialogue.tanaka_barnards.mission_2_offer':
-    '« L’extenseur de portée a besoin de matière exotique — des isotopes précis qu’on ne trouve que dans les stations situées à plus de quinze années-lumière de Sol. Il me faut cinq échantillons. » Elle vous tend un module scanner. « Toutes les stations lointaines n’en ont pas. Ce scanner vous préviendra quand vous accosterez. »',
+    '{register, select, tu {« L’extenseur de portée a besoin de matière exotique — des isotopes précis qu’on ne trouve que dans les stations situées à plus de quinze années-lumière de Sol. Il me faut cinq échantillons. » Elle vous tend un module scanner. « Toutes les stations lointaines n’en ont pas. Ce scanner te préviendra quand tu accosteras. »} other {« L’extenseur de portée a besoin de matière exotique — des isotopes précis qu’on ne trouve que dans les stations situées à plus de quinze années-lumière de Sol. Il me faut cinq échantillons. » Elle vous tend un module scanner. « Toutes les stations lointaines n’en ont pas. Ce scanner vous préviendra quand vous accosterez. »}}',
   'dialogue.tanaka_barnards.mission_2_offer.keepEyesOpen':
     '« J’ouvrirai l’œil pendant mes voyages. »',
   'dialogue.tanaka_barnards.mission_2_offer.lotOfSearching':
     '« Ça fait beaucoup de recherches. »',
   'dialogue.tanaka_barnards.mission_2_accepted':
-    '« Le scanner se connecte aux capteurs de votre vaisseau. Quand vous accosterez à des stations lointaines, il vous signalera tout échantillon exploitable. » Elle marque une pause. « Paiement à la livraison : trente mille crédits et une amélioration avancée des capteurs. »',
+    '{register, select, tu {« Le scanner se connecte aux capteurs de ton vaisseau. Quand tu accosteras à des stations lointaines, il te signalera tout échantillon exploitable. » Elle marque une pause. « Paiement à la livraison : trente mille crédits et une amélioration avancée des capteurs. »} other {« Le scanner se connecte aux capteurs de votre vaisseau. Quand vous accosterez à des stations lointaines, il vous signalera tout échantillon exploitable. » Elle marque une pause. « Paiement à la livraison : trente mille crédits et une amélioration avancée des capteurs. »}}',
   'dialogue.tanaka_barnards.mission_2_accepted.findThem':
     '« Je les trouverai. »',
   'dialogue.tanaka_barnards.mission_2_complete':
-    '« Les cinq échantillons. Les signatures isotopiques sont… » Elle les examine un à un avec soin. « Parfaites. Ils formeront le cœur de la masse de réaction de l’extenseur de portée. » Elle installe l’amélioration des capteurs sur votre vaisseau. « Vous l’avez méritée. »',
+    '{register, select, tu {« Les cinq échantillons. Les signatures isotopiques sont… » Elle les examine un à un avec soin. « Parfaites. Ils formeront le cœur de la masse de réaction de l’extenseur de portée. » Elle installe l’amélioration des capteurs sur votre vaisseau. « Tu l’as méritée. »} other {« Les cinq échantillons. Les signatures isotopiques sont… » Elle les examine un à un avec soin. « Parfaites. Ils formeront le cœur de la masse de réaction de l’extenseur de portée. » Elle installe l’amélioration des capteurs sur votre vaisseau. « Vous l’avez méritée. »}}',
   'dialogue.tanaka_barnards.mission_2_complete.whatComesNext':
     '« Et maintenant ? »',
   'dialogue.tanaka_barnards.mission_3_offer':
-    '« Le prototype de l’extenseur de portée est prêt à être installé. Votre vaisseau doit être en bon état — coque à soixante-dix pour cent minimum, moteur à quatre-vingts. » Elle jauge votre vaisseau du regard. « Je l’installerai moi-même, puis je lancerai les diagnostics. »',
+    '{register, select, tu {« Le prototype de l’extenseur de portée est prêt à être installé. Ton vaisseau doit être en bon état — coque à soixante-dix pour cent minimum, moteur à quatre-vingts. » Elle jauge votre vaisseau du regard. « Je l’installerai moi-même, puis je lancerai les diagnostics. »} other {« Le prototype de l’extenseur de portée est prêt à être installé. Votre vaisseau doit être en bon état — coque à soixante-dix pour cent minimum, moteur à quatre-vingts. » Elle jauge votre vaisseau du regard. « Je l’installerai moi-même, puis je lancerai les diagnostics. »}}',
   'dialogue.tanaka_barnards.mission_3_offer.install':
     '« Installez-le. Voyons ce dont ce propulseur est capable. »',
   'dialogue.tanaka_barnards.mission_3_offer.repairFirst':
@@ -113,9 +113,9 @@ export default {
     '« Tous les relevés sont nominaux. Le prototype est stable. » Elle vous verse votre paiement et vous regarde autrement — avec quelque chose qui ressemble à de la confiance. « J’ai besoin d’autre chose. Quelque chose de personnel. »',
   'dialogue.tanaka_barnards.mission_3_complete.nameIt': '« Dites-moi tout. »',
   'dialogue.tanaka_barnards.mission_3_complete.hearYouOut':
-    '« Je vous écoute. »',
+    '{captainRegister, select, tu {« Je t’écoute. »} other {« Je vous écoute. »}}',
   'dialogue.tanaka_barnards.mission_4_offer':
-    '« Capitaine Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourriez-vous le remettre à Vasquez ? Vasquez saura quoi en faire. »',
+    '{register, select, tu {« Capitaine Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourrais-tu le remettre à Vasquez ? Vasquez saura quoi en faire. »} other {« Capitaine Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourriez-vous le remettre à Vasquez ? Vasquez saura quoi en faire. »}}',
   'dialogue.tanaka_barnards.mission_4_offer.deliverPersonally':
     '« Bien sûr. Je le remettrai en main propre. »',
   'dialogue.tanaka_barnards.mission_4_offer.takeCare': '« Je m’en occupe. »',
@@ -134,9 +134,9 @@ export default {
   'dialogue.tanaka_barnards.mission_4_accepted.makeSure':
     '« Je veillerai à ce qu’il arrive. »',
   'dialogue.tanaka_barnards.mission_4_complete':
-    '« Vous l’avez remis. » Sa voix est douce. « Ce message… il compte plus que tout. » Elle se reprend. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »',
+    '{register, select, tu {« Tu l’as remis. » Sa voix est douce. « Ce message… il compte plus que tout. » Elle se reprend. « Quand tu voudras passer aux derniers préparatifs, nous devrions en parler. »} other {« Vous l’avez remis. » Sa voix est douce. « Ce message… il compte plus que tout. » Elle se reprend. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »}}',
   'dialogue.tanaka_barnards.mission_4_complete.wantToHear':
-    '« Elle voudrait avoir de vos nouvelles. »',
+    '{captainRegister, select, tu {« Elle voudrait avoir de tes nouvelles. »} other {« Elle voudrait avoir de vos nouvelles. »}}',
   'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp':
     '« C’était la moindre des choses. »',
   'dialogue.tanaka_barnards.mission_5_offer.ready':
@@ -144,7 +144,7 @@ export default {
   'dialogue.tanaka_barnards.mission_5_offer.moreTime':
     '« Il me faut plus de temps pour me préparer. »',
   'dialogue.tanaka_barnards.mission_5_accepted':
-    '« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le vôtre. » Elle vous tend la clé d’activation. « Quand vous voudrez, nous partirons pour Delta du Paon. Ensemble. »',
+    '{register, select, tu {« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le tien. » Elle vous tend la clé d’activation. « Quand tu voudras, nous partirons pour Delta du Paon. Ensemble. »} other {« L’extenseur de portée est entièrement étalonné. J’ai installé les derniers composants. » Elle recule pour admirer son travail. « C’est l’héritage de mon père. Et le mien. Et maintenant le vôtre. » Elle vous tend la clé d’activation. « Quand vous voudrez, nous partirons pour Delta du Paon. Ensemble. »}}',
   'dialogue.tanaka_barnards.mission_5_accepted.together': '« Ensemble. »',
   'dialogue.tanaka_barnards.research_supply.gladToHelp': '« Avec plaisir. »',
   'dialogue.tanaka_barnards.pavonis_ready':
@@ -153,15 +153,15 @@ export default {
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '« Pas encore. Il me faut plus de temps. »',
   'dialogue.tanaka_barnards.greeting.line.noContext':
-    'Tanaka vous adresse un signe de tête.',
+    'Tanaka hoche la tête.',
   'dialogue.tanaka_barnards.greeting.line.ready':
-    '« Tout est en place. L’extenseur de portée est étalonné. Votre vaisseau est prêt. » Elle vous regarde droit dans les yeux. « Et vous ? »',
+    '{register, select, tu {« Tout est en place. L’extenseur de portée est étalonné. Ton vaisseau est prêt. » Elle vous regarde droit dans les yeux. « Et toi ? »} other {« Tout est en place. L’extenseur de portée est étalonné. Votre vaisseau est prêt. » Elle vous regarde droit dans les yeux. « Et vous ? »}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Claimed':
-    '« Vasquez a mon message. Cela suffit. » Elle se tourne vers les schémas du propulseur. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »',
+    '{register, select, tu {« Vasquez a mon message. Cela suffit. » Elle se tourne vers les schémas du propulseur. « Quand tu voudras passer aux derniers préparatifs, nous devrions en parler. »} other {« Vasquez a mon message. Cela suffit. » Elle se tourne vers les schémas du propulseur. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Delivered':
-    '« Vous avez remis le message. Merci. » Sa voix est ferme, mais son regard en dit plus. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »',
+    '{register, select, tu {« Tu as remis le message. Merci. » Sa voix est ferme, mais son regard en dit plus. « Quand tu voudras passer aux derniers préparatifs, nous devrions en parler. »} other {« Vous avez remis le message. Merci. » Sa voix est ferme, mais son regard en dit plus. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
-    '« Mon message pour Capitaine Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »',
+    '{register, select, tu {« Mon message pour Capitaine Vasquez — l’as-tu remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »} other {« Mon message pour Capitaine Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
     '« Le prototype tient bon. » Elle pose ses outils. « À propos de cette requête personnelle, capitaine… »',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':
@@ -169,41 +169,41 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.stage2Claimed':
     '« Les échantillons restent stables. La masse de réaction est prête. » Elle jette un œil à votre vaisseau. « Le prototype est la prochaine étape. »',
   'dialogue.tanaka_barnards.greeting.line.stage2Done':
-    '« Vous avez trouvé les {needed, number} échantillons. Excellent travail. » Elle les examine avec soin. « Les rapports isotopiques sont parfaits. Nous pouvons continuer. »',
+    '{register, select, tu {« Tu as trouvé les {needed, number} échantillons. Excellent travail. » Elle les examine avec soin. « Les rapports isotopiques sont parfaits. Nous pouvons continuer. »} other {« Vous avez trouvé les {needed, number} échantillons. Excellent travail. » Elle les examine avec soin. « Les rapports isotopiques sont parfaits. Nous pouvons continuer. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage2Progress':
     '« La recherche de matière exotique continue. Échantillons trouvés : {found, number} sur {needed, number}. » Elle vérifie ses instruments. « Continuez à fouiller les stations situées à plus de {distance, number} années-lumière de Sol. »',
   'dialogue.tanaka_barnards.greeting.line.stage1Claimed':
-    '« Les modifications du propulseur tiennent bien. » Elle tapote ses écrans. « J’ai une autre tâche pour vous. »',
+    '{register, select, tu {« Les modifications du propulseur tiennent bien. » Elle tapote ses écrans. « J’ai une autre tâche pour toi. »} other {« Les modifications du propulseur tiennent bien. » Elle tapote ses écrans. « J’ai une autre tâche pour vous. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage1Done':
-    '« Les données de l’essai sont excellentes. Les modifications du propulseur fonctionnent dans les paramètres prévus. » Elle sourit, pour de bon. « J’ai une autre tâche pour vous. »',
+    '{register, select, tu {« Les données de l’essai sont excellentes. Les modifications du propulseur fonctionnent dans les paramètres prévus. » Elle sourit, pour de bon. « J’ai une autre tâche pour toi. »} other {« Les données de l’essai sont excellentes. Les modifications du propulseur fonctionnent dans les paramètres prévus. » Elle sourit, pour de bon. « J’ai une autre tâche pour vous. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage1Progress':
     '« L’essai est en cours. Encore {remaining, plural, one {# saut} other {# sauts}} pour étalonner les harmoniques du propulseur. » Elle étudie ses relevés avec attention.',
   'dialogue.tanaka_barnards.greeting.line.friendly':
-    '« Capitaine. » Un bref signe de tête. « J’apprécie vos visites régulières. Il y a beaucoup à faire. »',
+    '{register, select, tu {« Capitaine. » Un bref signe de tête. « J’apprécie tes visites régulières. Il y a beaucoup à faire. »} other {« Capitaine. » Un bref signe de tête. « J’apprécie vos visites régulières. Il y a beaucoup à faire. »}}',
   'dialogue.tanaka_barnards.greeting.line.warm':
-    '« Votre vaisseau m’intéresse. Le propulseur Tanaka Mark III est l’une de mes meilleures conceptions. » Elle vous étudie. « Nous pourrions peut-être nous entraider. »',
+    '{register, select, tu {« Ton vaisseau m’intéresse. Le propulseur Tanaka Mark III est l’une de mes meilleures conceptions. » Elle vous étudie. « Nous pourrions peut-être nous entraider. »} other {« Votre vaisseau m’intéresse. Le propulseur Tanaka Mark III est l’une de mes meilleures conceptions. » Elle vous étudie. « Nous pourrions peut-être nous entraider. »}}',
   'dialogue.tanaka_barnards.greeting.line.neutralHigh':
-    '« Capitaine. » Elle lève les yeux de son travail. « Vous continuez d’apporter des fournitures. Sans rien demander en retour. » Un silence. « Cette fiabilité pourrait m’être utile. »',
+    '{register, select, tu {« Capitaine. » Elle lève les yeux de son travail. « Tu continues d’apporter des fournitures. Sans rien demander en retour. » Un silence. « Cette fiabilité pourrait m’être utile. »} other {« Capitaine. » Elle lève les yeux de son travail. « Vous continuez d’apporter des fournitures. Sans rien demander en retour. » Un silence. « Cette fiabilité pourrait m’être utile. »}}',
   'dialogue.tanaka_barnards.greeting.line.neutralMid':
-    '« Encore vous. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Vos livraisons ont été… satisfaisantes. »',
+    '{register, select, tu {« Encore toi. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Tes livraisons ont été… satisfaisantes. »} other {« Encore vous. » Elle ne lève pas les yeux, mais ne se détourne pas non plus. « Vos livraisons ont été… satisfaisantes. »}}',
   'dialogue.tanaka_barnards.greeting.line.stranger':
-    '« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que vous ne veniez pour affaires ? »',
+    '{register, select, tu {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que tu ne viennes pour affaires ? »} other {« Tanaka. Ingénieure. » Elle tend la main, puis la retire. « J’ai du travail. À moins que vous ne veniez pour affaires ? »}}',
   'dialogue.tanaka_barnards.hint.engine':
-    '« Votre propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Faites-le régler, et nous en reparlerons. »',
+    '{register, select, tu {« Ton propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Fais-le régler, et nous en reparlerons. »} other {« Votre propulseur tourne mal. Je ne confierais pas mon micrologiciel à un moteur dans cet état. » Elle jette un œil à votre vaisseau. « Faites-le régler, et nous en reparlerons. »}}',
   'dialogue.tanaka_barnards.hint.hull':
-    '« Votre coque a beaucoup souffert. Faites-la réparer avant que nous parlions de la suite. » Elle passe la main sur une bosse du blindage de votre vaisseau.',
+    '{register, select, tu {« Ta coque a beaucoup souffert. Fais-la réparer avant que nous parlions de la suite. » Elle passe la main sur une bosse du blindage de votre vaisseau.} other {« Votre coque a beaucoup souffert. Faites-la réparer avant que nous parlions de la suite. » Elle passe la main sur une bosse du blindage de votre vaisseau.}}',
   'dialogue.tanaka_barnards.hint.debt':
-    '« Vous êtes encore dans la poche de Cole. Réglez d’abord cela. » Elle croise les bras. « Je ne travaille pas avec des gens qui ont un fil à la patte. »',
+    '{register, select, tu {« Tu es encore dans la poche de Cole. Règle d’abord cela. » Elle croise les bras. « Je ne travaille pas avec des gens qui ont un fil à la patte. »} other {« Vous êtes encore dans la poche de Cole. Réglez d’abord cela. » Elle croise les bras. « Je ne travaille pas avec des gens qui ont un fil à la patte. »}}',
   'dialogue.tanaka_barnards.hint.credits':
-    '« Ce que j’ai en tête n’est pas donné. Il vous faudra au moins {credits, number} crédits avant d’aller plus loin. » Elle jette un œil à votre vaisseau. « Continuez à commercer. »',
+    '{register, select, tu {« Ce que j’ai en tête n’est pas donné. Il te faudra au moins {credits, number} crédits avant d’aller plus loin. » Elle jette un œil à votre vaisseau. « Continue à commercer. »} other {« Ce que j’ai en tête n’est pas donné. Il vous faudra au moins {credits, number} crédits avant d’aller plus loin. » Elle jette un œil à votre vaisseau. « Continuez à commercer. »}}',
   'dialogue.tanaka_barnards.hint.rep':
-    '« Je vous apprécie, capitaine. Mais je ne vous connais pas encore assez pour la suite. » Elle se remet au travail. « Revenez me voir. Apportez des fournitures. Nous y arriverons. »',
+    '{register, select, tu {« Je t’apprécie, capitaine. Mais je ne te connais pas encore assez pour la suite. » Elle se remet au travail. « Reviens me voir. Apporte des fournitures. Nous y arriverons. »} other {« Je vous apprécie, capitaine. Mais je ne vous connais pas encore assez pour la suite. » Elle se remet au travail. « Revenez me voir. Apportez des fournitures. Nous y arriverons. »}}',
   'dialogue.tanaka_barnards.research_supply.line.high1':
     '« Chaque livraison me rapproche du but. Je ne l’oublierai pas. »',
   'dialogue.tanaka_barnards.research_supply.line.high2':
     '« Exactement la qualité qu’il me fallait. Utile pour le boîtier de confinement. Merci. »',
   'dialogue.tanaka_barnards.research_supply.line.mid1':
-    '« Rien ne vous y obligeait. Mais je ne prétendrai pas que cela n’aide pas. »',
+    '{register, select, tu {« Rien ne t’y obligeait. Mais je ne prétendrai pas que cela n’aide pas. »} other {« Rien ne vous y obligeait. Mais je ne prétendrai pas que cela n’aide pas. »}}',
   'dialogue.tanaka_barnards.research_supply.line.mid2':
     '« Cela m’épargne des semaines de paperasse de réquisition. Appréciable. »',
   'dialogue.tanaka_barnards.research_supply.line.low1':
@@ -211,17 +211,17 @@ export default {
   'dialogue.tanaka_barnards.research_supply.line.low2':
     '« Je peux m’en servir. Le prototype du propulseur consomme des composants plus vite que prévu. »',
   'dialogue.tanaka_barnards.mission_5_offer':
-    '« Nous y voilà. La dernière étape. » Elle se tient devant votre vaisseau, outils en main. « Pour faire le saut vers Pavonis, il vous faut : zéro dette, {credits, number} crédits pour le carburant et les provisions, une coque à quatre-vingts pour cent, un moteur à quatre-vingt-dix. » Elle vous regarde droit dans les yeux. « Et ma confiance. Totale. »',
+    '{register, select, tu {« Nous y voilà. La dernière étape. » Elle se tient devant votre vaisseau, outils en main. « Pour faire le saut vers Pavonis, il te faut : zéro dette, {credits, number} crédits pour le carburant et les provisions, une coque à quatre-vingts pour cent, un moteur à quatre-vingt-dix. » Elle vous regarde droit dans les yeux. « Et ma confiance. Totale. »} other {« Nous y voilà. La dernière étape. » Elle se tient devant votre vaisseau, outils en main. « Pour faire le saut vers Pavonis, il vous faut : zéro dette, {credits, number} crédits pour le carburant et les provisions, une coque à quatre-vingts pour cent, un moteur à quatre-vingt-dix. » Elle vous regarde droit dans les yeux. « Et ma confiance. Totale. »}}',
   'dialogue.yumi_delta_pavonis.greeting.findYou':
-    '« J’ai fait tout ce chemin pour vous retrouver. »',
+    '{captainRegister, select, tu {« J’ai fait tout ce chemin pour te retrouver. »} other {« J’ai fait tout ce chemin pour vous retrouver. »}}',
   'dialogue.yumi_delta_pavonis.greeting.secretEnding':
     '« Il y a une fin secrète ? »',
   'dialogue.yumi_delta_pavonis.greeting.colony':
     '« Comment c’est, Delta du Paon ? »',
   'dialogue.yumi_delta_pavonis.greeting.sister':
-    '« Votre sœur parle beaucoup de vous. »',
+    '{captainRegister, select, tu {« Ta sœur parle beaucoup de toi. »} other {« Votre sœur parle beaucoup de vous. »}}',
   'dialogue.yumi_delta_pavonis.greeting.job':
-    '« Et vous faites quoi, au juste, ici ? »',
+    '{captainRegister, select, tu {« Et tu fais quoi, au juste, ici ? »} other {« Et vous faites quoi, au juste, ici ? »}}',
   'dialogue.yumi_delta_pavonis.greeting.advice':
     '« Un conseil pour qui pilote un cargo ? »',
   'dialogue.yumi_delta_pavonis.greeting.like': '« Je me plais bien ici. »',

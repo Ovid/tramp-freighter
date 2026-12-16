@@ -1355,8 +1355,16 @@ describe('Dialogue dead ends', () => {
     for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
       for (const [nodeId, node] of Object.entries(tree)) {
         // Static replies: a message key, or text not yet in the catalog
+        // French has a reply for each form of address; both must fit
         const replies = node.textKey
-          ? ['en', 'fr'].map((lang) => translatorFor(lang)(node.textKey))
+          ? ['en', 'fr'].flatMap((lang) =>
+              ['tu', 'vous'].map((form) =>
+                translatorFor(lang)(node.textKey, {
+                  register: form,
+                  captainRegister: form,
+                })
+              )
+            )
           : typeof node.text === 'string'
             ? [node.text]
             : [];

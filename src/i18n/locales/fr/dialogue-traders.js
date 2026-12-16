@@ -212,37 +212,37 @@ export default {
 
   // Whisper
   'dialogue.whisper_sirius.request_storage':
-    'Un entreposage… J’entretiens des installations sécurisées pour mes clients de valeur. Jusqu’à {limit, number} unités, gardées en lieu sûr jusqu’à votre retour. Considérez cela comme un service entre associés.',
+    '{register, select, tu {Un entreposage… J’entretiens des installations sécurisées pour mes clients de valeur. Jusqu’à {limit, number} unités, gardées en lieu sûr jusqu’à ton retour. Considère cela comme un service entre associés.} other {Un entreposage… J’entretiens des installations sécurisées pour mes clients de valeur. Jusqu’à {limit, number} unités, gardées en lieu sûr jusqu’à votre retour. Considérez cela comme un service entre associés.}}',
   'dialogue.whisper_sirius.request_storage.confirm': 'Ce serait très utile.',
   'dialogue.whisper_sirius.request_storage.decline':
     'Bon à savoir que cette option existe.',
   'dialogue.whisper_sirius.retrieve_cargo':
-    'Le retrait de votre cargaison… Oui, vos marchandises sont en sécurité. Je vais les faire transférer à bord. Notez que si votre soute est pleine, certaines devront peut-être rester en entrepôt.',
+    '{register, select, tu {Le retrait de ta cargaison… Oui, tes marchandises sont en sécurité. Je vais les faire transférer à bord. Note que si ta soute est pleine, certaines devront peut-être rester en entrepôt.} other {Le retrait de votre cargaison… Oui, vos marchandises sont en sécurité. Je vais les faire transférer à bord. Notez que si votre soute est pleine, certaines devront peut-être rester en entrepôt.}}',
   'dialogue.whisper_sirius.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.whisper_sirius.greeting.trusted':
-    'Je vous attendais. Nous devons parler.',
+    '{register, select, tu {Je t’attendais. Nous devons parler.} other {Je vous attendais. Nous devons parler.}}',
   'dialogue.whisper_sirius.greeting.friendly':
-    'Un plaisir de vous voir. J’ai quelque chose d’intéressant.',
+    '{register, select, tu {Un plaisir de te voir. J’ai quelque chose d’intéressant.} other {Un plaisir de vous voir. J’ai quelque chose d’intéressant.}}',
   'dialogue.whisper_sirius.greeting.warm':
-    'Ah, un visage familier. Vous cherchez des renseignements ?',
+    '{register, select, tu {Ah, un visage familier. Tu cherches des renseignements ?} other {Ah, un visage familier. Vous cherchez des renseignements ?}}',
   'dialogue.whisper_sirius.greeting.neutral':
-    'Bienvenue. Je fais commerce d’informations. Que vous faut-il ?',
+    '{register, select, tu {Bienvenue. Je fais commerce d’informations. Que te faut-il ?} other {Bienvenue. Je fais commerce d’informations. Que vous faut-il ?}}',
   'dialogue.whisper_sirius.greeting.cold': 'L’information se paie en crédits.',
   'dialogue.whisper_sirius.greeting.wanted':
-    'On me dit que les autorités s’intéressent à vous.',
+    '{register, select, tu {On me dit que les autorités s’intéressent à toi.} other {On me dit que les autorités s’intéressent à vous.}}',
   'dialogue.whisper_sirius.greeting.outlaws':
-    'On dit que vous avez noué des relations intéressantes dans le milieu.',
+    '{register, select, tu {On dit que tu as noué des relations intéressantes dans le milieu.} other {On dit que vous avez noué des relations intéressantes dans le milieu.}}',
   'dialogue.whisper_sirius.greeting.clean':
-    'Votre casier vierge ouvre certaines portes, vous savez.',
+    '{register, select, tu {Ton casier vierge ouvre certaines portes, tu sais.} other {Votre casier vierge ouvre certaines portes, vous savez.}}',
   'dialogue.whisper_sirius.greeting.loanDueToday':
-    '\n\n*Votre prêt de {credits} arrive à échéance aujourd’hui. Le remboursement est attendu.*',
+    '{register, select, tu {\n\n*Ton prêt de {credits} arrive à échéance aujourd’hui. Le remboursement est attendu.*} other {\n\n*Votre prêt de {credits} arrive à échéance aujourd’hui. Le remboursement est attendu.*}}',
   'dialogue.whisper_sirius.greeting.loanDueSoon':
-    '\n\n*Rappel : votre prêt de {credits} arrive à échéance dans {days, plural, one {# jour} other {# jours}}.*',
+    '{register, select, tu {\n\n*Rappel : ton prêt de {credits} arrive à échéance dans {days, plural, one {# jour} other {# jours}}.*} other {\n\n*Rappel : votre prêt de {credits} arrive à échéance dans {days, plural, one {# jour} other {# jours}}.*}}',
   'dialogue.whisper_sirius.greeting.loanOutstanding':
     '\n\n*Prêt en cours : {credits}, encore {days, plural, one {# jour} other {# jours}}.*',
   'dialogue.whisper_sirius.greeting.intel':
-    'Parlez-moi de vos services de renseignement.',
+    '{captainRegister, select, tu {Parle-moi de tes services de renseignement.} other {Parlez-moi de vos services de renseignement.}}',
   'dialogue.whisper_sirius.greeting.askTip': 'Un conseil commercial pour moi ?',
   'dialogue.whisper_sirius.greeting.requestLoan':
     'J’ai besoin d’un prêt d’urgence.',
@@ -252,15 +252,15 @@ export default {
   'dialogue.whisper_sirius.greeting.outlawIntel':
     'Des renseignements sur les activités des hors-la-loi ?',
   'dialogue.whisper_sirius.greeting.allKinds':
-    'Il paraît que vous traitez avec toutes sortes de gens.',
+    '{captainRegister, select, tu {Il paraît que tu traites avec toutes sortes de gens.} other {Il paraît que vous traitez avec toutes sortes de gens.}}',
   'dialogue.whisper_sirius.greeting.leave':
     'Rien pour l’instant. À la prochaine.',
   'dialogue.whisper_sirius.intel_business':
     'L’information est la marchandise la plus précieuse du secteur. État des marchés, horaires d’expédition, habitudes des douanes… Je sais ce qui circule, où et quand. Un savoir bien employé devient profit.',
   'dialogue.whisper_sirius.intel_business.whatKind':
-    'Quel genre d’informations avez-vous ?',
+    '{captainRegister, select, tu {Quel genre d’informations as-tu ?} other {Quel genre d’informations avez-vous ?}}',
   'dialogue.whisper_sirius.intel_business.cost':
-    'Combien coûtent vos services ?',
+    '{captainRegister, select, tu {Combien coûtent tes services ?} other {Combien coûtent vos services ?}}',
   'dialogue.whisper_sirius.intel_business.maybeBack':
     'Intéressant. Je reviendrai peut-être.',
   'dialogue.whisper_sirius.intel_details.trusted':
@@ -282,10 +282,10 @@ export default {
   'dialogue.whisper_sirius.intel_prices.standard':
     'Tarif standard. Des crédits contre de l’information, de l’information contre des crédits. Une transaction simple.',
   'dialogue.whisper_sirius.intel_prices.fair':
-    'Entendu. J’aurai peut-être besoin de vos services.',
+    '{captainRegister, select, tu {Entendu. J’aurai peut-être besoin de tes services.} other {Entendu. J’aurai peut-être besoin de vos services.}}',
   'dialogue.whisper_sirius.intel_prices.keepInMind': 'Je m’en souviendrai.',
   'dialogue.whisper_sirius.ask_tip':
-    'Un savoir partagé est un savoir multiplié. J’ai quelque chose qui pourrait vous intéresser…',
+    '{register, select, tu {Un savoir partagé est un savoir multiplié. J’ai quelque chose qui pourrait t’intéresser…} other {Un savoir partagé est un savoir multiplié. J’ai quelque chose qui pourrait vous intéresser…}}',
   'dialogue.whisper_sirius.ask_tip.appreciate': 'Merci pour l’information.',
   'dialogue.whisper_sirius.ask_tip.useful': 'Utile. Merci.',
   'dialogue.whisper_sirius.request_loan':
@@ -293,18 +293,18 @@ export default {
   'dialogue.whisper_sirius.request_loan.accept': 'J’accepte ces conditions.',
   'dialogue.whisper_sirius.request_loan.think': 'Laissez-moi y réfléchir.',
   'dialogue.whisper_sirius.repay_loan':
-    'Un remboursement… Oui, je vois l’inscription. {amount, number} crédits, comme convenu. Votre ponctualité envers vos obligations est notée, et appréciée.',
+    '{register, select, tu {Un remboursement… Oui, je vois l’inscription. {amount, number} crédits, comme convenu. Ta ponctualité envers tes obligations est notée, et appréciée.} other {Un remboursement… Oui, je vois l’inscription. {amount, number} crédits, comme convenu. Votre ponctualité envers vos obligations est notée, et appréciée.}}',
   'dialogue.whisper_sirius.repay_loan.pay': 'Voici les crédits.',
   'dialogue.whisper_sirius.repay_loan.moreTime':
     'Il me faut plus de temps pour réunir les crédits.',
   'dialogue.whisper_sirius.authority_intel':
-    'Les patrouilles… Information sensible. Mais pour quelqu’un dans votre situation, elle pourrait être vitale. Les autorités suivent des routes prévisibles : l’efficacité l’exige. Je peux partager ce que je sais, mais cette information se paie au prix fort.',
+    '{register, select, tu {Les patrouilles… Information sensible. Mais pour quelqu’un dans ta situation, elle pourrait être vitale. Les autorités suivent des routes prévisibles : l’efficacité l’exige. Je peux partager ce que je sais, mais cette information se paie au prix fort.} other {Les patrouilles… Information sensible. Mais pour quelqu’un dans votre situation, elle pourrait être vitale. Les autorités suivent des routes prévisibles : l’efficacité l’exige. Je peux partager ce que je sais, mais cette information se paie au prix fort.}}',
   'dialogue.whisper_sirius.authority_intel.needHelp':
     'J’ai besoin de toute l’aide possible.',
   'dialogue.whisper_sirius.authority_intel.layLow':
     'Je devrais peut-être plutôt faire profil bas.',
   'dialogue.whisper_sirius.outlaw_intel':
-    'Les activités des hors-la-loi… Votre casier vierge rend cette demande intéressante. Les autorités paieraient cher pour de telles informations. Je peux vous détailler les routes de contrebande et les repaires pirates connus, mais réfléchissez bien : ce genre de savoir change le regard des autres sur vous.',
+    '{register, select, tu {Les activités des hors-la-loi… Ton casier vierge rend cette demande intéressante. Les autorités paieraient cher pour de telles informations. Je peux te détailler les routes de contrebande et les repaires pirates connus, mais réfléchis bien : ce genre de savoir change le regard des autres sur toi.} other {Les activités des hors-la-loi… Votre casier vierge rend cette demande intéressante. Les autorités paieraient cher pour de telles informations. Je peux vous détailler les routes de contrebande et les repaires pirates connus, mais réfléchissez bien : ce genre de savoir change le regard des autres sur vous.}}',
   'dialogue.whisper_sirius.outlaw_intel.threats':
     'J’ai besoin de savoir quelles menaces rôdent là-dehors.',
   'dialogue.whisper_sirius.outlaw_intel.ignorance':
@@ -314,11 +314,11 @@ export default {
   'dialogue.whisper_sirius.threats_out_there.whatElse':
     'Qu’est-ce qui les attire encore ?',
   'dialogue.whisper_sirius.what_draws_them':
-    'Ils lisent les manifestes : une soute qui vaut {low} attire leur regard, une soute qui vaut {high} le retient. Un moteur sous {engine, number} % leur dit que vous ne pouvez pas fuir. Et une livraison discrète dans votre soute… ils semblent toujours le savoir. Un bon réseau de capteurs aide ; vous les voyez avant qu’ils ne vous voient. Frayez avec les hors-la-loi et les routes se font plus clémentes ; gagnez la confiance des autorités et leurs patrouilles restent proches.',
+    '{register, select, tu {Ils lisent les manifestes : une soute qui vaut {low} attire leur regard, une soute qui vaut {high} le retient. Un moteur sous {engine, number} % leur dit que tu ne peux pas fuir. Et une livraison discrète dans ta soute… ils semblent toujours le savoir. Un bon réseau de capteurs aide ; tu les vois avant qu’ils ne te voient. Fraye avec les hors-la-loi et les routes se font plus clémentes ; gagne la confiance des autorités et leurs patrouilles restent proches.} other {Ils lisent les manifestes : une soute qui vaut {low} attire leur regard, une soute qui vaut {high} le retient. Un moteur sous {engine, number} % leur dit que vous ne pouvez pas fuir. Et une livraison discrète dans votre soute… ils semblent toujours le savoir. Un bon réseau de capteurs aide ; vous les voyez avant qu’ils ne vous voient. Frayez avec les hors-la-loi et les routes se font plus clémentes ; gagnez la confiance des autorités et leurs patrouilles restent proches.}}',
   'dialogue.whisper_sirius.what_draws_them.watchFor':
     'Alors je sais quoi surveiller.',
   'dialogue.whisper_sirius.mixed_reputation_comment':
-    'En effet. L’information vient de tous les coins du secteur. Votre… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, vous êtes un appui ; pour d’autres, une menace. Dans mon métier, cela fait de vous une personne très intéressante.',
+    '{register, select, tu {En effet. L’information vient de tous les coins du secteur. Ta… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, tu es un appui ; pour d’autres, une menace. Dans mon métier, cela fait de toi une personne très intéressante.} other {En effet. L’information vient de tous les coins du secteur. Votre… réputation complexe ouvre des portes qui restent fermées aux autres. Pour certains, vous êtes un appui ; pour d’autres, une menace. Dans mon métier, cela fait de vous une personne très intéressante.}}',
   'dialogue.whisper_sirius.mixed_reputation_comment.options':
     'J’essaie de garder toutes les portes ouvertes.',
   'dialogue.whisper_sirius.mixed_reputation_comment.pickSide':
