@@ -66,9 +66,13 @@ describe('catalogs', () => {
   });
 
   it('every French message parses, with the English placeholders', () => {
+    // A conversation supplies these to every line: French chooses tu or vous
+    // by them, and English has one "you"
+    const address = new Set(['register', 'captainRegister']);
     for (const [key, message] of Object.entries(FR)) {
       expect(EN, key).toHaveProperty([key]);
-      expect([...argumentNames(ast(message, 'fr'))].sort(), key).toEqual(
+      const names = [...argumentNames(ast(message, 'fr'))];
+      expect(names.filter((n) => !address.has(n)).sort(), key).toEqual(
         [...argumentNames(ast(EN[key], 'en'))].sort()
       );
     }

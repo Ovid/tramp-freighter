@@ -10,7 +10,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
-import { npcName, npcTips, tierName } from '@game/utils/npc-text.js';
+import { npcName, npcTipCount, tierName } from '@game/utils/npc-text.js';
 import {
   buildEncounterSeed,
   pickRandomFrom,
@@ -392,7 +392,7 @@ export class NPCManager extends BaseManager {
     }
 
     // Check NPC has non-empty tips array
-    if (npcTips(npcId).length === 0) {
+    if (npcTipCount(npcId) === 0) {
       return {
         available: false,
         reason: t('game.npc.noTips'),
@@ -449,7 +449,7 @@ export class NPCManager extends BaseManager {
         `tip-${npcId}-${daysElapsed}`
       )
     );
-    const selectedTip = rng.nextInt(0, npcTips(npcId).length - 1);
+    const selectedTip = rng.nextInt(0, npcTipCount(npcId) - 1);
 
     // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;

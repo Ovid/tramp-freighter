@@ -27,9 +27,9 @@
  * @module DialogueEngine
  */
 
-import { t, translatorFor } from '@i18n/index.js';
+import { t, translatorFor, withParams } from '@i18n/index.js';
 
-import { FACTION_CONFIG } from './constants.js';
+import { FACTION_CONFIG, REPUTATION_BOUNDS } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
 import { getNPCData } from './data/npc-data.js';
 import { questStageName } from './data/quest-definitions.js';
@@ -192,8 +192,28 @@ export function buildDialogueContext(game, npcId) {
  * @throws {Error} If NPC ID or dialogue node is invalid
  */
 export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
-  // Validate NPC ID exists in NPC data
   const npcData = getNPCData(npcId);
+  // Family say tu to each other in French, whoever said vous before
+  const family =
+    game.getNPCState(npcId).rep >= REPUTATION_BOUNDS.FAMILY_MIN;
+  const address = {
+    register: family ? 'tu' : npcData.register,
+    captainRegister: family ? 'tu' : npcData.captainRegister,
+  };
+  return withParams(address, () =>
+    displayNode(npcId, nodeId, game, npcData, retold)
+  );
+}
+
+/**
+ * showDialogue's work, with the conversation's form of address in place
+ * @param {string} npcId
+ * @param {string} nodeId
+ * @param {DialogueApi} game
+ * @param {import('@game/state/game-state').NPCDefinition} npcData
+ * @param {{tipIndex?: number|null}} [retold]
+ */
+function displayNode(npcId, nodeId, game, npcData, retold) {
 
   // Get dialogue tree for this NPC
   const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];

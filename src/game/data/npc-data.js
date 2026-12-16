@@ -81,6 +81,8 @@ export function validateNPCDefinition(npc) {
  *
  * Game Role: Provides early-game relationship tutorial and demonstrates that
  * NPCs have depth beyond their current circumstances.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const WEI_CHEN = {
   id: 'chen_barnards',
@@ -97,6 +99,8 @@ export const WEI_CHEN = {
     quirk: 'drops articles', // "Ship needs fuel" instead of "The ship needs fuel"
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL, // Neutral starting relationship
+  register: 'tu',
+  captainRegister: 'tu',
   discountService: 'docking',
 };
 
@@ -115,6 +119,8 @@ export const WEI_CHEN = {
  *
  * Game Role: Provides financial pressure and serves as a relationship contrast
  * to more positive NPCs. His hostile starting reputation creates immediate stakes.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const MARCUS_COLE = {
   id: 'cole_sol',
@@ -131,6 +137,8 @@ export const MARCUS_COLE = {
     quirk: 'short clipped sentences', // "Payment. Due. Now."
   },
   initialRep: NPC_INITIAL_REPUTATION.COLD, // Starts cold due to player debt
+  register: 'vous',
+  captainRegister: 'vous',
   discountService: 'debt',
 };
 
@@ -150,6 +158,8 @@ export const MARCUS_COLE = {
  * Game Role: Offers emotional respite from harsh trading world and demonstrates
  * that not all relationships require careful management. His friendly starting
  * reputation provides immediate positive feedback for new players.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const FATHER_OKONKWO = {
   id: 'okonkwo_ross154',
@@ -166,6 +176,8 @@ export const FATHER_OKONKWO = {
     quirk: 'religious metaphors', // "May your journey be blessed with fair winds"
   },
   initialRep: NPC_INITIAL_REPUTATION.WARM, // Starts warm and welcoming
+  register: 'vous',
+  captainRegister: 'vous',
   discountService: 'medical',
 };
 
@@ -185,6 +197,8 @@ export const FATHER_OKONKWO = {
  * Game Role: Provides essential intelligence services while forcing players to engage
  * with morally complex characters. Her intel discount service makes the relationship
  * economically valuable despite ethical concerns.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const WHISPER = {
   id: 'whisper_sirius',
@@ -201,6 +215,8 @@ export const WHISPER = {
     quirk: 'cryptic measured tones',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'vous',
+  captainRegister: 'vous',
   discountService: 'intel',
 };
 
@@ -221,6 +237,8 @@ export const WHISPER = {
  * Game Role: Serves as relationship onboarding and provides valuable trading tips
  * without service discounts. Their mentor status and starting reputation of 5 makes
  * them immediately accessible to new players learning the relationship system.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const CAPTAIN_VASQUEZ = {
   id: 'vasquez_epsilon',
@@ -237,6 +255,8 @@ export const CAPTAIN_VASQUEZ = {
     quirk: 'trading stories',
   },
   initialRep: 5, // Starts with 5 rep as mentor figure
+  register: 'tu',
+  captainRegister: 'vous',
   discountService: null, // Mentor, not service provider
 };
 
@@ -256,6 +276,8 @@ export const CAPTAIN_VASQUEZ = {
  * Game Role: Teaches players that different NPCs value different behaviors.
  * Her docking service discounts reward players who invest in "boring but useful"
  * relationships, demonstrating that not all valuable NPCs are colorful characters.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const DR_SARAH_KIM = {
   id: 'kim_tau_ceti',
@@ -272,6 +294,8 @@ export const DR_SARAH_KIM = {
     quirk: 'regulation citations',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'vous',
+  captainRegister: 'vous',
   discountService: 'docking',
 };
 
@@ -291,6 +315,8 @@ export const DR_SARAH_KIM = {
  * Game Role: Provides essential repair services while demonstrating that respectful
  * treatment of working-class NPCs yields better results than purely transactional
  * relationships. His repair discounts make the relationship economically significant.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const RUSTY_RODRIGUEZ = {
   id: 'rodriguez_procyon',
@@ -307,6 +333,8 @@ export const RUSTY_RODRIGUEZ = {
     quirk: 'ship personification',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'tu',
+  captainRegister: 'tu',
   discountService: 'repair',
 };
 
@@ -326,6 +354,8 @@ export const RUSTY_RODRIGUEZ = {
  * Game Role: Provides trading expertise and market connections while teaching players
  * about peer relationships in the trading community. Her trade service benefits
  * make her valuable for players focused on commercial success.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const ZARA_OSMAN = {
   id: 'osman_luyten',
@@ -342,6 +372,8 @@ export const ZARA_OSMAN = {
     quirk: 'trading jargon',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'tu',
+  captainRegister: 'tu',
   discountService: 'trade',
 };
 
@@ -361,6 +393,8 @@ export const ZARA_OSMAN = {
  * Game Role: Guards access to Alpha Centauri's hub benefits and teaches players
  * that some relationships require proving competence over time. His docking
  * services become valuable for players who establish themselves as reliable traders.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const STATION_MASTER_KOWALSKI = {
   id: 'kowalski_alpha_centauri',
@@ -377,6 +411,8 @@ export const STATION_MASTER_KOWALSKI = {
     quirk: 'no-nonsense direct',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'vous',
+  captainRegister: 'vous',
   discountService: 'docking',
 };
 
@@ -397,6 +433,8 @@ export const STATION_MASTER_KOWALSKI = {
  * with morally ambiguous characters. His lack of service discounts but unique
  * benefits create a different type of valuable relationship focused on opportunities
  * rather than cost savings.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const LUCKY_LIU = {
   id: 'liu_wolf359',
@@ -413,6 +451,8 @@ export const LUCKY_LIU = {
     quirk: 'gambling metaphors',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'tu',
+  captainRegister: 'tu',
   discountService: null, // Gambler, not service provider
 };
 
@@ -428,6 +468,8 @@ export const LUCKY_LIU = {
  * - No greed (0.1): Driven by her research, not profit
  * - Very high loyalty (0.9): Once earned, her loyalty is absolute
  * - High morality (0.8): Ethical researcher pursuing knowledge
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const YUKI_TANAKA = {
   id: 'tanaka_barnards',
@@ -444,6 +486,8 @@ export const YUKI_TANAKA = {
     quirk: 'Precise, measured speech. Never wastes words.',
   },
   initialRep: NPC_INITIAL_REPUTATION.NEUTRAL,
+  register: 'vous',
+  captainRegister: 'vous',
   discountService: null,
   questId: 'tanaka',
   hidden: true,
@@ -455,6 +499,8 @@ export const YUKI_TANAKA = {
  *
  * Tanaka's sister. Hidden until post-credits scene reveals her.
  * Fourth-wall-breaking comedy dialogue about the game being over.
+ *
+ * @type {import('@game/state/game-state').NPCDefinition}
  */
 export const YUMI_TANAKA_POSTCREDITS = {
   id: 'yumi_delta_pavonis',
@@ -471,6 +517,8 @@ export const YUMI_TANAKA_POSTCREDITS = {
     quirk: 'Fourth-wall-breaking irreverence.',
   },
   initialRep: REPUTATION_BOUNDS.WARM_MIN,
+  register: 'tu',
+  captainRegister: 'vous',
   discountService: null,
   hidden: true,
   revealFlag: 'post_credits',

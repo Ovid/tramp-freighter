@@ -20,11 +20,20 @@ export const npcStation = (id) => t(keyOf('npc', `${id}.station`));
  * @returns {string[]}
  */
 export function npcTips(id) {
-  const tips = [];
-  while (hasMessage(keyOf('npc', `${id}.tip.${tips.length}`))) {
-    tips.push(t(keyOf('npc', `${id}.tip.${tips.length}`)));
-  }
-  return tips;
+  return Array.from({ length: npcTipCount(id) }, (_, i) =>
+    t(keyOf('npc', `${id}.tip.${i}`))
+  );
+}
+
+/**
+ * How many tips the NPC has. Counted without formatting them: a French tip
+ * may need the conversation's form of address, which only a conversation has.
+ * @param {string} id
+ */
+export function npcTipCount(id) {
+  let count = 0;
+  while (hasMessage(keyOf('npc', `${id}.tip.${count}`))) count++;
+  return count;
 }
 
 /**

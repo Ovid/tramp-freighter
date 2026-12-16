@@ -162,7 +162,7 @@ export default {
   'dialogue.osman_luyten.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
   'dialogue.kowalski_alpha_centauri.greeting.stationBusiness':
-    'Parlez-moi de la gestion de cette station.',
+    '{captainRegister, select, tu {Parle-moi de la gestion de cette station.} other {Parlez-moi de la gestion de cette station.}}',
   'dialogue.kowalski_alpha_centauri.greeting.askTip':
     'Un conseil sur les opérations de la station ?',
   'dialogue.kowalski_alpha_centauri.greeting.requestLoan':
@@ -215,7 +215,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.repay_loan.later':
     'Il me faut plus de temps pour réunir la somme.',
   'dialogue.kowalski_alpha_centauri.greeting.family':
-    'Tiens, regardez qui revoilà ! Vous avez fait vos preuves en vrai pro, capitaine. Cette station tourne mieux avec des gens comme vous. Qu’est-ce qu’il vous faut ?',
+    'Tiens, regarde qui revoilà ! Tu as fait tes preuves en vrai pro, capitaine. Cette station tourne mieux avec des gens comme toi. Qu’est-ce qu’il te faut ?',
   'dialogue.kowalski_alpha_centauri.greeting.trusted':
     'Content de vous revoir, capitaine. Votre approche professionnelle des opérations de la station est notée. Que puis-je faire pour vous aujourd’hui ?',
   'dialogue.kowalski_alpha_centauri.greeting.friendly':

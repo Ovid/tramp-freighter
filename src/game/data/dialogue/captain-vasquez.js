@@ -96,11 +96,7 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
 
       // Add karma-based first impression for new encounters
       if (context && rep < REPUTATION_BOUNDS.WARM_MIN && !metBefore) {
-        const karmaModifier = getKarmaFirstImpression(
-          context.karma,
-          'lawful',
-          'tu'
-        );
+        const karmaModifier = getKarmaFirstImpression(context.karma, 'lawful');
         baseText += karmaModifier;
       }
 

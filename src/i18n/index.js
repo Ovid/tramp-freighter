@@ -52,6 +52,11 @@ const listeners = new Set();
 const formatters = new Map();
 /** @type {Map<Locale, Translator>} */
 const translators = new Map();
+/** @type {Record<string, unknown>} */
+const NO_PARAMS = {};
+// Added to every message formatted inside withParams(), so a conversation's
+// form of address reaches every line its data files build with t()
+let sharedParams = NO_PARAMS;
 
 /** @returns {Locale} */
 export function getLocale() {
@@ -103,7 +108,27 @@ function format(lang, key, params) {
     formatter = new IntlMessageFormat(message, lang);
     formatters.set(cacheKey, formatter);
   }
-  return String(formatter.format(params));
+  const values =
+    sharedParams === NO_PARAMS ? params : { ...sharedParams, ...params };
+  return String(formatter.format(values));
+}
+
+/**
+ * Runs fn with params added to every message it formats; a message's own
+ * params win. A message that doesn't use one ignores it.
+ * @template T
+ * @param {Record<string, unknown>} params
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function withParams(params, fn) {
+  const outer = sharedParams;
+  sharedParams = { ...outer, ...params };
+  try {
+    return fn();
+  } finally {
+    sharedParams = outer;
+  }
 }
 
 /**
