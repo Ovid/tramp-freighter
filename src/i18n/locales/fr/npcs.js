@@ -44,7 +44,7 @@ const FR = {
   'npc.whisper_sirius.tip.0':
     'Procyon achète le minerai au prix fort cette semaine.',
   'npc.whisper_sirius.tip.1':
-    'Évitez Tau Ceti. Les inspections ont augmenté de 300 %.',
+    'Évitez Tau de la Baleine. Les inspections ont augmenté de 300 %.',
   'npc.whisper_sirius.tip.2':
     'Quelqu’un à Ross 154 cherche de l’électronique. Gros acheteur.',
 
@@ -60,7 +60,7 @@ const FR = {
 
   'npc.kim_tau_ceti.name': 'Dr Sarah Kim',
   'npc.kim_tau_ceti.role': 'Administratrice de la station',
-  'npc.kim_tau_ceti.station': 'Station de Tau Ceti',
+  'npc.kim_tau_ceti.station': 'Station Tau de la Baleine',
   'npc.kim_tau_ceti.tip.0':
     'Nos douanes sont strictes. Tenez votre manifeste de cargaison exact.',
   'npc.kim_tau_ceti.tip.1':

@@ -70,7 +70,7 @@ export default {
   'upgrade.medical_bay.tradeoff': 'Prend de la place en soute.',
   'upgrade.range_extender.name': 'Extension de portée',
   'upgrade.range_extender.description':
-    'Un saut sans retour vers Delta Pavonis, au-delà du réseau de trous de ver.',
+    'Un saut sans retour vers Delta du Paon, au-delà du réseau de trous de ver.',
   'upgrade.range_extender.tradeoff': 'Usage unique. Pas de retour possible.',
   'upgrades.panel.close': 'Fermer le panneau des améliorations',
   'upgrades.panel.title': 'Améliorations – {system}',

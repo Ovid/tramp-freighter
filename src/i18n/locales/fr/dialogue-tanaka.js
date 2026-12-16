@@ -115,7 +115,7 @@ export default {
   'dialogue.tanaka_barnards.mission_3_complete.hearYouOut':
     '« Je vous écoute. »',
   'dialogue.tanaka_barnards.mission_4_offer':
-    '« Capitaine Vasquez, à Epsilon Eridani, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourriez-vous le remettre à Vasquez ? Vasquez saura quoi en faire. »',
+    '« Capitaine Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourriez-vous le remettre à Vasquez ? Vasquez saura quoi en faire. »',
   'dialogue.tanaka_barnards.mission_4_offer.deliverPersonally':
     '« Bien sûr. Je le remettrai en main propre. »',
   'dialogue.tanaka_barnards.mission_4_offer.takeCare': '« Je m’en occupe. »',
@@ -130,7 +130,7 @@ export default {
   'dialogue.tanaka_barnards.mission_4_yumi_backstory.thinkAboutIt':
     '« J’ai besoin d’y réfléchir. »',
   'dialogue.tanaka_barnards.mission_4_accepted':
-    'Elle vous tend une puce de données scellée. Sa main tremble légèrement. « Ce n’est… qu’une lettre. Dix ans de choses que j’aurais dû dire. » Elle se redresse. « Vasquez est à Eridani Hub. Epsilon Eridani. »',
+    'Elle vous tend une puce de données scellée. Sa main tremble légèrement. « Ce n’est… qu’une lettre. Dix ans de choses que j’aurais dû dire. » Elle se redresse. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »',
   'dialogue.tanaka_barnards.mission_4_accepted.makeSure':
     '« Je veillerai à ce qu’il arrive. »',
   'dialogue.tanaka_barnards.mission_4_complete':
@@ -161,7 +161,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.stage4Delivered':
     '« Vous avez remis le message. Merci. » Sa voix est ferme, mais son regard en dit plus. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »',
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
-    '« Mon message pour Capitaine Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon Eridani. »',
+    '« Mon message pour Capitaine Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
     '« Le prototype tient bon. » Elle pose ses outils. « À propos de cette requête personnelle, capitaine… »',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':

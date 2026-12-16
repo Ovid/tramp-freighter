@@ -197,7 +197,7 @@ const FR = {
   'news.snippet.calendars':
     '« … rappelons que le calendrier standard des colonies extérieures et celui de Sol ont toujours trois jours d’écart, et que chaque comité affirme que l’autre se trompe… »',
   'news.snippet.handball':
-    '« … côté sport, les Comètes de Tau Ceti ont encore perdu au handball en apesanteur, ce qui porte leur série de défaites à quarante et un matchs. Leurs supporters les décrivent comme « réguliers »… »',
+    '« … côté sport, les Comètes de Tau de la Baleine ont encore perdu au handball en apesanteur, ce qui porte leur série de défaites à quarante et un matchs. Leurs supporters les décrivent comme « réguliers »… »',
   'news.snippet.lowGravity':
     '« … les enfants élevés dans les habitats à faible gravité sont désormais officiellement plus grands que leurs grands-parents. Les tailleurs des colonies extérieures seraient ravis… »',
   'news.snippet.lalandeFounding':
@@ -223,7 +223,7 @@ const FR = {
   'news.snippet.hullBreach':
     '« … le feuilleton « Brèche dans la coque » entame sa quatre-vingt-dixième saison. Les critiques notent que le vaisseau fictif a désormais été reconstruit plus souvent que n’importe quel vaisseau réel de l’histoire… »',
   'news.snippet.comet':
-    '« … le club d’astronomie amateur de 70 Ophiuchi a annoncé une nouvelle comète. Après examen, il s’agissait d’une tache sur le télescope. Le club maintient son annonce… »',
+    '« … le club d’astronomie amateur de 70 d’Ophiuchus a annoncé une nouvelle comète. Après examen, il s’agissait d’une tache sur le télescope. Le club maintient son annonce… »',
   'news.snippet.postal':
     '« … rappel du Service postal des systèmes intérieurs : les colis adressés simplement « aux colonies » seront retournés à l’expéditeur… »',
   'news.snippet.danceFestival':
@@ -243,7 +243,7 @@ const FR = {
   'news.snippet.spaceSmell':
     '« … une nouvelle étude confirme que l’espace sent légèrement le steak brûlé et le métal chaud. Plusieurs restaurants de station en font déjà un argument publicitaire… »',
   'news.snippet.chess':
-    '« … la finale d’échecs d’Epsilon Eridani s’est soldée par une nulle après que les deux finalistes se sont endormis devant l’échiquier. Les arbitres les ont déclarés co-champions et renvoyés chez eux… »',
+    '« … la finale d’échecs d’Epsilon de l’Éridan s’est soldée par une nulle après que les deux finalistes se sont endormis devant l’échiquier. Les arbitres les ont déclarés co-champions et renvoyés chez eux… »',
   'news.snippet.signOff':
     '« … et pour finir : où que vous soyez ce soir, quelqu’un, quelque part, lève les yeux vers votre étoile en se demandant à quoi elle ressemble… »',
 

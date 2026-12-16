@@ -9,7 +9,7 @@ export default {
   'dialogue.kim_tau_ceti.greeting.repayLoan': 'Je veux rembourser mon prêt.',
   'dialogue.kim_tau_ceti.greeting.leave': 'Rien pour l’instant. Merci.',
   'dialogue.kim_tau_ceti.station_operations':
-    'La station Tau Ceti fonctionne selon des protocoles d’efficacité stricts, conformément au règlement 47-B. Nous appliquons les normes les plus élevées en matière de manutention, de douane et d’entretien des vaisseaux. Une documentation correcte et le respect des procédures garantissent le bon déroulement des opérations pour tous.',
+    'La station Tau de la Baleine fonctionne selon des protocoles d’efficacité stricts, conformément au règlement 47-B. Nous appliquons les normes les plus élevées en matière de manutention, de douane et d’entretien des vaisseaux. Une documentation correcte et le respect des procédures garantissent le bon déroulement des opérations pour tous.',
   'dialogue.kim_tau_ceti.station_operations.proceduresSafety':
     'Les procédures sont essentielles à la sécurité.',
   'dialogue.kim_tau_ceti.station_operations.efficiencyMatters':
@@ -55,9 +55,9 @@ export default {
   'dialogue.kim_tau_ceti.greeting.friendly':
     'Bonjour ! Votre approche professionnelle des opérations de la station est rafraîchissante. Comment vont vos affaires ?',
   'dialogue.kim_tau_ceti.greeting.warm':
-    'Bon retour à la station Tau Ceti. J’ai remarqué votre souci des procédures en bonne et due forme. Qu’est-ce qui vous amène aujourd’hui ?',
+    'Bon retour à la station Tau de la Baleine. J’ai remarqué votre souci des procédures en bonne et due forme. Qu’est-ce qui vous amène aujourd’hui ?',
   'dialogue.kim_tau_ceti.greeting.neutral':
-    'Bienvenue à la station Tau Ceti. Veuillez vous assurer que tous vos documents sont en règle. Où puis-je vous orienter ?',
+    'Bienvenue à la station Tau de la Baleine. Veuillez vous assurer que tous vos documents sont en règle. Où puis-je vous orienter ?',
   'dialogue.kim_tau_ceti.greeting.loanDueToday':
     '*Conformément au règlement financier 12-A, votre prêt de {amount} arrive à échéance aujourd’hui. Le remboursement est exigé avant la fin de la journée.*',
   'dialogue.kim_tau_ceti.greeting.loanDueSoon':
