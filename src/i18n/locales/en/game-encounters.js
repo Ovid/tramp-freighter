@@ -58,8 +58,6 @@ export default {
   'game.save.suspended':
     'The save was changed in another tab, so this tab has stopped saving. Reload to continue here.',
   'game.save.failed': 'Save failed — game progress may be lost',
-  'game.save.corrupted': 'Save data is corrupted and could not be read',
-  'game.save.unreadable': 'Save data could not be loaded',
 
   'game.config.okonkwo.gave.0':
     'They call it hoarding. I call it mercy. Carry it to someone who needs it, and keep it out of the inspectors’ sight.',

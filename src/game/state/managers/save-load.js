@@ -5,6 +5,10 @@ import {
   loadGame as loadGameFromStorage,
   saveGame as saveGameToStorage,
 } from '@game/state/save-load.js';
+import {
+  SAVE_CORRUPTED,
+  SAVE_UNREADABLE,
+} from '@game/state/state-validators.js';
 import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
@@ -162,7 +166,7 @@ export class SaveLoadManager extends BaseManager {
       const loadedState = loadGameFromStorage();
 
       if (!loadedState) {
-        this._failLoad(checkSavedGame() ? t('game.save.corrupted') : null);
+        this._failLoad(checkSavedGame() ? SAVE_CORRUPTED : null);
         return null;
       }
 
@@ -177,15 +181,16 @@ export class SaveLoadManager extends BaseManager {
       return null;
     } catch (error) {
       this.error('Failed to load game:', error);
-      // The player sees this text, not the raw engine error
-      this._failLoad(t('game.save.unreadable'));
+      // The raw engine error goes to the log above, not into the reason
+      this._failLoad(SAVE_UNREADABLE);
       return null;
     }
   }
 
   /**
    * @private
-   * @param {string|null} message - null when there was no save to load
+   * @param {string|null} message - Why, in English for the log; null when
+   *   there was no save to load
    */
   _failLoad(message) {
     this._loadError = message;

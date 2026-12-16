@@ -60,9 +60,6 @@ export default {
     'La sauvegarde a été modifiée dans un autre onglet, qui ne sauvegarde donc plus. Rechargez la page pour continuer ici.',
   'game.save.failed':
     'Échec de la sauvegarde — votre progression risque d’être perdue',
-  'game.save.corrupted':
-    'Les données de sauvegarde sont corrompues et illisibles',
-  'game.save.unreadable': 'Impossible de charger les données de sauvegarde',
 
   'game.config.okonkwo.gave.0':
     'Ils appellent ça de l’accaparement. Moi, j’appelle ça de la miséricorde. Portez-le à qui en a besoin, et tenez-le à l’abri du regard des inspecteurs.',

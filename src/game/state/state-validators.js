@@ -428,6 +428,11 @@ function findStackProblem(value, at) {
   return null;
 }
 
+// Load failure reasons for the log and bug reports. The title screen shows
+// its own translated line instead.
+export const SAVE_CORRUPTED = 'Save data is corrupted and could not be read';
+export const SAVE_UNREADABLE = 'Save data could not be loaded';
+
 /**
  * Why a save can't be migrated, or null. The reason goes to the log; the
  * player sees a translated message.
@@ -439,7 +444,7 @@ export function findUnreadableSave(rawState) {
   if (!rawState) return 'No state data provided';
   // No version at all means the data isn't a save, not an old one
   if (!rawState.meta?.version) {
-    return 'Save data is corrupted and could not be read';
+    return SAVE_CORRUPTED;
   }
   if (!isVersionCompatible(rawState.meta.version)) {
     return `Incompatible save version: ${rawState.meta.version}`;
