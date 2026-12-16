@@ -530,6 +530,21 @@ export const YUMI_TANAKA_POSTCREDITS = {
  *
  * @type {import('@game/state/game-state').NPCDefinition[]}
  */
+/**
+ * How the NPC and the captain address each other in French: family say tu,
+ * whoever said vous before.
+ * @param {import('@game/state/game-state').NPCDefinition} npc
+ * @param {number} rep - The captain's standing with the NPC
+ * @returns {{ register: 'tu' | 'vous', captainRegister: 'tu' | 'vous' }}
+ */
+export function formsOfAddress(npc, rep) {
+  const family = rep >= REPUTATION_BOUNDS.FAMILY_MIN;
+  return {
+    register: family ? 'tu' : npc.register,
+    captainRegister: family ? 'tu' : npc.captainRegister,
+  };
+}
+
 export const ALL_NPCS = [
   WEI_CHEN,
   MARCUS_COLE,

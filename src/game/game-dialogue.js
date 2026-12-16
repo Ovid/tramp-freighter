@@ -29,9 +29,9 @@
 
 import { t, translatorFor, withParams } from '@i18n/index.js';
 
-import { FACTION_CONFIG, REPUTATION_BOUNDS } from './constants.js';
+import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
-import { getNPCData } from './data/npc-data.js';
+import { formsOfAddress, getNPCData } from './data/npc-data.js';
 import { questStageName } from './data/quest-definitions.js';
 import { devWarn } from './utils/dev-logger.js';
 import { npcName, npcRole, npcStation, npcTips } from './utils/npc-text.js';
@@ -193,13 +193,7 @@ export function buildDialogueContext(game, npcId) {
  */
 export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
   const npcData = getNPCData(npcId);
-  // Family say tu to each other in French, whoever said vous before
-  const family =
-    game.getNPCState(npcId).rep >= REPUTATION_BOUNDS.FAMILY_MIN;
-  const address = {
-    register: family ? 'tu' : npcData.register,
-    captainRegister: family ? 'tu' : npcData.captainRegister,
-  };
+  const address = formsOfAddress(npcData, game.getNPCState(npcId).rep);
   return withParams(address, () =>
     displayNode(npcId, nodeId, game, npcData, retold)
   );

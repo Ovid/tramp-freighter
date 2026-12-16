@@ -21,11 +21,11 @@ const FR = {
   'game.mission.notFound': 'Mission introuvable parmi les missions actives.',
   'game.mission.notAbandonable': 'Cette mission ne peut pas être abandonnée.',
   'game.mission.cole.cole_courier.offer':
-    '« Un petit colis. Il va où je dis, il arrive scellé, et vous ne vous demandez jamais ce qu’il contient. »',
+    '{register, select, tu {« Un petit colis. Il va où je dis, il arrive scellé, et tu ne te demandes jamais ce qu’il contient. »} other {« Un petit colis. Il va où je dis, il arrive scellé, et vous ne vous demandez jamais ce qu’il contient. »}}',
   'game.mission.cole.cole_passenger.offer':
     '« Un ami à moi a besoin d’un transport. Il aime le calme. Moi aussi. »',
   'game.mission.cole.cole_intimidation.offer':
-    '« Rien à transporter. Accostez où je vous dis. Ils sauront qui vous envoie. »',
+    '{register, select, tu {« Rien à transporter. Accoste où je te dis. Ils sauront qui t’envoie. »} other {« Rien à transporter. Accostez où je vous dis. Ils sauront qui vous envoie. »}}',
   'game.mission.cole.accept': 'Accepter le boulot.',
   'game.mission.cole.decline': 'Pas cette fois.',
   'game.mission.cole.declineCost':

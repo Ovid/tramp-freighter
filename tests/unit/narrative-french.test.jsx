@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
 import { setLocale } from '@i18n/index.js';
+import { REPUTATION_BOUNDS } from '@game/constants.js';
 import { NarrativeEventPanel } from '@features/narrative/NarrativeEventPanel.jsx';
 import { TradePanel } from '@features/trade/TradePanel.jsx';
 import { NARRATIVE_EVENTS } from '@game/data/narrative-events.js';
@@ -80,6 +81,24 @@ describe('Narrative and economic events in French', () => {
     expect(
       screen.getByText('+5 d’attention · réputation Cole −2')
     ).toBeInTheDocument();
+  });
+
+  it('Cole offers a favor in tu once the captain is family', () => {
+    const game = createRealGame();
+    const mission = {
+      ...game.debtManager.generateFavorMission(),
+      templateId: 'cole_intimidation',
+    };
+    game.debtManager.getFinance().pendingFavor = { mission, mandatory: false };
+    const offer = () =>
+      eventById('cole_favor_offer').generateContent(game.state).text[0];
+    setLocale('fr');
+
+    expect(offer()).toContain('Accostez où je vous dis');
+    const gap =
+      REPUTATION_BOUNDS.FAMILY_MIN - game.getNPCState('cole_sol').rep;
+    game.modifyRepRaw('cole_sol', gap, 'test');
+    expect(offer()).toContain('Accoste où je te dis');
   });
 
   it('Trade names the economic event in French', () => {

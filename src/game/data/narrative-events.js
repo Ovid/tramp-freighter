@@ -6,6 +6,7 @@ import {
 } from '@game/constants.js';
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
+import { formsOfAddress, MARCUS_COLE } from '@game/data/npc-data.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -546,7 +547,11 @@ export const NARRATIVE_EVENTS = [
       if (!pendingFavor) {
         throw new Error('cole_favor_offer fired with no pending favor');
       }
-      return buildColeFavorOffer(pendingFavor);
+      const rep = state.npcs?.[MARCUS_COLE.id]?.rep ?? MARCUS_COLE.initialRep;
+      return buildColeFavorOffer(
+        pendingFavor,
+        formsOfAddress(MARCUS_COLE, rep).register
+      );
     },
     // Shown only if generation is skipped; the data tests require content
     content: keyedContent(['narrative.cole_favor_offer.0'], {

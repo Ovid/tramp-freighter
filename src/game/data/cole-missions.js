@@ -57,8 +57,9 @@ export const COLE_FAVOR_MISSIONS = [
  * has no way to say no.
  *
  * @param {{mission: import('@game/state/game-state').Mission, mandatory: boolean}} pendingFavor
+ * @param {'tu' | 'vous'} register - How Cole addresses the captain
  */
-export function buildColeFavorOffer({ mission, mandatory }) {
+export function buildColeFavorOffer({ mission, mandatory }, register) {
   const template = COLE_FAVOR_MISSIONS.find(
     (favor) => favor.id === mission.templateId
   );
@@ -107,6 +108,6 @@ export function buildColeFavorOffer({ mission, mandatory }) {
         : []),
     ],
     { art: `scene/${mission.templateId}`, choices },
-    { systemId: destination.systemId, days }
+    { systemId: destination.systemId, days, register }
   );
 }
