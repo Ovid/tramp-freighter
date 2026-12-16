@@ -258,14 +258,10 @@ export default {
     ' You seem... too clean for these parts.',
   'dialogue.faction.karma.veryGood.neutral':
     ' You have a trustworthy air about you.',
-  'dialogue.faction.karma.good.lawful':
-    ' You seem like a decent sort.',
-  'dialogue.faction.karma.good.chaotic':
-    ' You look like you follow the rules.',
-  'dialogue.faction.karma.good.neutral':
-    ' You seem reliable.',
-  'dialogue.faction.karma.veryBad.lawful':
-    ' I can see trouble in your eyes.',
+  'dialogue.faction.karma.good.lawful': ' You seem like a decent sort.',
+  'dialogue.faction.karma.good.chaotic': ' You look like you follow the rules.',
+  'dialogue.faction.karma.good.neutral': ' You seem reliable.',
+  'dialogue.faction.karma.veryBad.lawful': ' I can see trouble in your eyes.',
   'dialogue.faction.karma.veryBad.chaotic':
     " Now here's someone who knows how the sector really works.",
   'dialogue.faction.karma.veryBad.neutral':
@@ -276,10 +272,8 @@ export default {
     ' You look like you know how to bend the rules.',
   'dialogue.faction.karma.bad.neutral':
     " You seem like you've seen some rough times.",
-  'dialogue.faction.attitude.veryHigh':
-    " You're a true friend to our cause.",
-  'dialogue.faction.attitude.high':
-    ' We appreciate your support.',
+  'dialogue.faction.attitude.veryHigh': " You're a true friend to our cause.",
+  'dialogue.faction.attitude.high': ' We appreciate your support.',
   'dialogue.faction.attitude.extremeLow':
     " Your reputation precedes you, and it's not good.",
   'dialogue.faction.attitude.veryLow':

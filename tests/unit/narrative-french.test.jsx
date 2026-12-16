@@ -95,8 +95,7 @@ describe('Narrative and economic events in French', () => {
     setLocale('fr');
 
     expect(offer()).toContain('Accostez où je vous dis');
-    const gap =
-      REPUTATION_BOUNDS.FAMILY_MIN - game.getNPCState('cole_sol').rep;
+    const gap = REPUTATION_BOUNDS.FAMILY_MIN - game.getNPCState('cole_sol').rep;
     game.modifyRepRaw('cole_sol', gap, 'test');
     expect(offer()).toContain('Accoste où je te dis');
   });

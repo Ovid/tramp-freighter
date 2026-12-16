@@ -28,14 +28,12 @@ const speech = (text) =>
     : text;
 
 // An NPC with a family greeting shows these only below family
-const BELOW_FAMILY_GREETING = /\.greeting\.(?:trusted|friendly|warm|neutral|cold|hostile)$/u;
+const BELOW_FAMILY_GREETING =
+  /\.greeting\.(?:trusted|friendly|warm|neutral|cold|hostile)$/u;
 
 /** Whether the NPC can show the line at the family tier */
 const shownAtFamily = (id, key) =>
-  !(
-    BELOW_FAMILY_GREETING.test(key) &&
-    `dialogue.${id}.greeting.family` in FR
-  );
+  !(BELOW_FAMILY_GREETING.test(key) && `dialogue.${id}.greeting.family` in FR);
 
 describe('French at the family tier', () => {
   it.each(ALL_NPCS.map((npc) => npc.id))('%s never says vous', (id) => {

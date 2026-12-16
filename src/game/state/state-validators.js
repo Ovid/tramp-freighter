@@ -1465,9 +1465,7 @@ function dropMissionText(job) {
   // has always begun with it, and the text is now rebuilt from it
   if (job.source === 'cole' && job.templateId === undefined) {
     const id = String(job.id);
-    const template = COLE_FAVOR_MISSIONS.find((t) =>
-      id.startsWith(`${t.id}_`)
-    );
+    const template = COLE_FAVOR_MISSIONS.find((t) => id.startsWith(`${t.id}_`));
     if (template) job.templateId = template.id;
   }
   delete job.title;

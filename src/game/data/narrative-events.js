@@ -6,8 +6,8 @@ import {
 } from '@game/constants.js';
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
 import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
-import { formsOfAddress, MARCUS_COLE } from '@game/data/npc-data.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
+import { formsOfAddress, MARCUS_COLE } from '@game/data/npc-data.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';

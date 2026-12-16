@@ -22,8 +22,10 @@ export default {
     '{captainRegister, select, tu {« Tu parlais d’un essai en conditions réelles ? »} other {« Vous parliez d’un essai en conditions réelles ? »}}',
   'dialogue.tanaka_barnards.greeting.bringSupplies':
     '{captainRegister, select, tu {« J’ai apporté des fournitures pour tes recherches. »} other {« J’ai apporté des fournitures pour vos recherches. »}}',
-  'dialogue.tanaka_barnards.greeting.askWork': '{captainRegister, select, tu {Parle-moi de ton travail.} other {Parlez-moi de votre travail.}}',
-  'dialogue.tanaka_barnards.greeting.askYourself': '{captainRegister, select, tu {Parle-moi de toi.} other {Parlez-moi de vous.}}',
+  'dialogue.tanaka_barnards.greeting.askWork':
+    '{captainRegister, select, tu {Parle-moi de ton travail.} other {Parlez-moi de votre travail.}}',
+  'dialogue.tanaka_barnards.greeting.askYourself':
+    '{captainRegister, select, tu {Parle-moi de toi.} other {Parlez-moi de vous.}}',
   'dialogue.tanaka_barnards.greeting.goodbye':
     '{captainRegister, select, tu {Toujours un plaisir. Prends soin de toi.} other {Toujours un plaisir. Prenez soin de vous.}}',
   'dialogue.tanaka_barnards.about_work':
@@ -56,7 +58,8 @@ export default {
   'dialogue.tanaka_barnards.one_way.goodLuck': '« Eh bien, bonne chance. »',
   'dialogue.tanaka_barnards.backstory':
     '« Mon père s’appelait Kenji Tanaka. Il a inventé le propulseur qui porte notre nom. Mort lors d’un vol d’essai quand j’avais douze ans. » Elle parle sans émotion. « J’ai poursuivi ses travaux. Amélioré le rendement de trente-deux pour cent. Mais l’extenseur de portée est entièrement de ma conception. »',
-  'dialogue.tanaka_barnards.backstory.proud': '{captainRegister, select, tu {« Il serait fier de toi. »} other {« Il serait fier de vous. »}}',
+  'dialogue.tanaka_barnards.backstory.proud':
+    '{captainRegister, select, tu {« Il serait fier de toi. »} other {« Il serait fier de vous. »}}',
   'dialogue.tanaka_barnards.backstory.askSister':
     '{captainRegister, select, tu {« Qu’est-il arrivé à ta sœur ? »} other {« Qu’est-il arrivé à votre sœur ? »}}',
   'dialogue.tanaka_barnards.backstory.thanks':
@@ -152,8 +155,7 @@ export default {
   'dialogue.tanaka_barnards.pavonis_ready.letsFly': '« En route. »',
   'dialogue.tanaka_barnards.pavonis_ready.notYet':
     '« Pas encore. Il me faut plus de temps. »',
-  'dialogue.tanaka_barnards.greeting.line.noContext':
-    'Tanaka hoche la tête.',
+  'dialogue.tanaka_barnards.greeting.line.noContext': 'Tanaka hoche la tête.',
   'dialogue.tanaka_barnards.greeting.line.ready':
     '{register, select, tu {« Tout est en place. L’extenseur de portée est étalonné. Ton vaisseau est prêt. » Elle vous regarde droit dans les yeux. « Et toi ? »} other {« Tout est en place. L’extenseur de portée est étalonné. Votre vaisseau est prêt. » Elle vous regarde droit dans les yeux. « Et vous ? »}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Claimed':

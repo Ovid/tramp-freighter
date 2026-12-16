@@ -208,7 +208,6 @@ export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
  * @param {{tipIndex?: number|null}} [retold]
  */
 function displayNode(npcId, nodeId, game, npcData, retold) {
-
   // Get dialogue tree for this NPC
   const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {
