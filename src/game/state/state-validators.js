@@ -714,7 +714,7 @@ export function findStructureProblem(state) {
   // Later subsystems are optional (addStateDefaults fills an absent one), but
   // one that is present must have the shape its readers assume
   if (!isAbsentOr(state.missions, isValidMissions)) {
-    return 'missions is malformed';
+    return findMissionTextProblem(state.missions) ?? 'missions is malformed';
   }
   if (!isAbsentOr(state.stats, isValidStats)) return 'stats is malformed';
   if (!isAbsentOr(state.quests, isValidQuests)) return 'quests is malformed';
@@ -759,6 +759,24 @@ const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
   (key) => key !== 'boardLastRefresh' && key !== 'boardBans'
 );
 
+/**
+ * The first job whose text the game cannot build, and why
+ * @param {unknown} missions
+ * @returns {string|null}
+ */
+function findMissionTextProblem(missions) {
+  if (!isPlainObject(missions)) return null;
+  for (const key of ['active', 'board', 'pendingFailureNotices']) {
+    const jobs = missions[key];
+    if (!Array.isArray(jobs)) continue;
+    for (const [i, job] of jobs.entries()) {
+      const problem = missionTextProblem(job);
+      if (problem) return `missions.${key}[${i}] has no text: ${problem}`;
+    }
+  }
+  return null;
+}
+
 /** @param {unknown} missions */
 function isValidMissions(missions) {
   return (
@@ -796,13 +814,23 @@ function isValidMissions(missions) {
 
 /** @param {unknown} job */
 function hasMissionText(job) {
+  return missionTextProblem(job) === null;
+}
+
+/**
+ * Why the game cannot build a job's text, or null if it can. A save is
+ * rejected for it, so the reason goes in the rejection.
+ * @param {unknown} job
+ * @returns {string|null}
+ */
+function missionTextProblem(job) {
   try {
     const fields = /** @type {MissionTextFields} */ (job);
     missionText(fields);
     if (fields.type === 'passenger') passengerLine(fields);
-    return true;
-  } catch {
-    return false;
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
   }
 }
 

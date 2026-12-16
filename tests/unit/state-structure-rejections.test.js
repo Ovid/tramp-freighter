@@ -317,6 +317,8 @@ describe('a saved passenger job names a line the game has', () => {
 
   it('rejects a missing line', () => {
     const state = saveWithPassenger({ type: 'scientist' });
-    expect(findStructureProblem(state)).toBe('missions is malformed');
+    expect(findStructureProblem(state)).toBe(
+      'missions.board[0] has no text: A passenger job has no passenger line'
+    );
   });
 });

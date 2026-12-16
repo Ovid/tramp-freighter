@@ -204,6 +204,8 @@ describe('a 7.x save', () => {
     save.missions.board = [
       { id: 'odd_1', type: 'unknown', requirements: { destination: 0 } },
     ];
-    expect(findStructureProblem(save)).toBe('missions is malformed');
+    expect(findStructureProblem(save)).toBe(
+      'missions.board[0] has no text: No text for mission type unknown'
+    );
   });
 });
