@@ -1456,6 +1456,15 @@ export function migrateFromV6ToV7(state) {
 
 /** @param {Record<string, unknown>} job - A 6.x mission */
 function dropMissionText(job) {
+  // Favors kept their template only from 6.x's later releases, but their id
+  // has always begun with it, and the text is now rebuilt from it
+  if (job.source === 'cole' && job.templateId === undefined) {
+    const id = String(job.id);
+    const template = COLE_FAVOR_MISSIONS.find((t) =>
+      id.startsWith(`${t.id}_`)
+    );
+    if (template) job.templateId = template.id;
+  }
   delete job.title;
   delete job.description;
   const destination = /** @type {Record<string, unknown> | undefined} */ (

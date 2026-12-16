@@ -150,6 +150,16 @@ describe('migrateFromV6ToV7', () => {
     expect(passenger).not.toHaveProperty('line');
   });
 
+  it('names the template of a Cole favor saved before favors kept it', () => {
+    const save = v6Save(null);
+    const { templateId, ...favor } = coleFavor();
+    save.missions.active.push(favor);
+    save.player.finance.pendingFavor.mission = { ...favor };
+    const s = migrateFromV6ToV7(save);
+    expect(s.missions.active[2].templateId).toBe(templateId);
+    expect(s.player.finance.pendingFavor.mission.templateId).toBe(templateId);
+  });
+
   it('drops pending failure notices, whose text cannot be rebuilt', () => {
     expect(
       migrateFromV6ToV7(v6Save(null)).missions.pendingFailureNotices
