@@ -13,6 +13,7 @@ import { goodName } from '@game/utils/display-names.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
+import { unitList } from '@i18n/index.js';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -63,10 +64,7 @@ function jobsCarriedIn(stacks, activeJobs) {
  */
 export function InspectionPanel({ inspection, onChoice }) {
   const t = useT();
-  const list = new Intl.ListFormat(useLocale(), {
-    style: 'short',
-    type: 'unit',
-  });
+  const list = unitList(useLocale());
   // Subscribe to relevant game events for inspection context
   const game = useGame();
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);

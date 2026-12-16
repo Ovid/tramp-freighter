@@ -18,6 +18,7 @@ import {
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
+import { unitList } from '@i18n/index.js';
 import { withElements } from '@i18n/with-elements.jsx';
 
 import {
@@ -64,10 +65,7 @@ const COMBAT_EFFECT_KEYS = [
  */
 export function CombatPanel({ combat, onChoice, fleeContext }) {
   const t = useT();
-  const list = new Intl.ListFormat(useLocale(), {
-    style: 'short',
-    type: 'unit',
-  });
+  const list = unitList(useLocale());
   // Subscribe to relevant game events for ship status and modifiers
   const game = useGame();
   const { hull, engine, lifeSupport } = useInGameEvent(

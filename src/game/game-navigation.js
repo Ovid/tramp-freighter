@@ -1,4 +1,4 @@
-import { getLocale, t } from '@i18n/index.js';
+import { t, unitList } from '@i18n/index.js';
 
 import { NAVIGATION_CONFIG, REPAIR_CONFIG, SHIP_CONFIG } from './constants.js';
 import {
@@ -357,11 +357,7 @@ export class NavigationSystem {
           valid: false,
           code: 'critical_damage',
           reason: t('game.nav.criticalDamage', {
-            // 'unit' lists join with commas alone in English: "Hull (10%), Engine (5%)"
-            systems: new Intl.ListFormat(getLocale(), {
-              type: 'unit',
-              style: 'short',
-            }).format(criticalSystems),
+            systems: unitList().format(criticalSystems),
           }),
           fuelCost,
           distance,

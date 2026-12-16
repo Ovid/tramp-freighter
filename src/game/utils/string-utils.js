@@ -7,7 +7,7 @@
 
 import { SHIP_CONFIG } from '@game/constants.js';
 import { missionText } from '@game/mission-text.js';
-import { getLocale, t } from '@i18n/index.js';
+import { t, unitList } from '@i18n/index.js';
 
 /**
  * Sanitize ship name input
@@ -96,14 +96,9 @@ export function formatFailedJob(job, factionChanges, cole) {
     .filter(({ change }) => change !== 0)
     .map(({ what }) => what());
   if (costs.length === 0) return title;
-  // 'unit' lists join with commas alone in English: "-5 Cole reputation, +15 heat"
-  const list = new Intl.ListFormat(getLocale(), {
-    type: 'unit',
-    style: 'short',
-  });
   return t('game.ship.failedJob.withCosts', {
     title,
-    costs: list.format(costs),
+    costs: unitList().format(costs),
   });
 }
 

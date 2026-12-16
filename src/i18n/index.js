@@ -58,6 +58,15 @@ export function getLocale() {
   return locale;
 }
 
+/**
+ * Joins short items ("Hull (10%)", "-5 heat") with commas alone in English,
+ * no "and", in the language's own way.
+ * @param {Locale} [lang] - React passes useLocale(), so it re-renders on a switch
+ */
+export function unitList(lang = locale) {
+  return new Intl.ListFormat(lang, { type: 'unit', style: 'short' });
+}
+
 /** @param {string} next */
 export function setLocale(next) {
   if (!isLocale(next)) throw new Error(`Unknown locale: ${next}`);

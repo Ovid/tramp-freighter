@@ -6,6 +6,7 @@ import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useLocale, useT } from '@hooks/useLocale.js';
+import { unitList } from '@i18n/index.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -33,10 +34,7 @@ import styles from './MechanicalFailurePanel.module.css';
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
   const t = useT();
-  const list = new Intl.ListFormat(useLocale(), {
-    style: 'short',
-    type: 'unit',
-  });
+  const list = unitList(useLocale());
   // Subscribe to relevant game events for repair context
   const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
