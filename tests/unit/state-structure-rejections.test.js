@@ -227,6 +227,34 @@ describe('restoreState says which structure check failed', () => {
       'Save data failed structure validation: cargo origin 999 is not in the star map'
     );
   });
+
+  // Retrieved cargo lands in the hold, where the Manifest names its origin
+  it('names an NPC-stored cargo origin missing from the star map', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    state.npcs.test_npc.storedCargo = [
+      { ...state.ship.cargo[0], buySystem: 999 },
+    ];
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: cargo origin 999 is not in the star map'
+    );
+  });
+
+  // The favor offer names its destination, and throws on a star it lacks
+  it('names a pending favor destination missing from the star map', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    const mission = createRealGame().debtManager.generateFavorMission();
+    mission.destination.systemId = 999;
+    state.player.finance.pendingFavor = { mission, mandatory: false };
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: favor destination 999 is not in the star map'
+    );
+  });
 });
 
 describe('a saved job names only real factions and NPCs in its rewards', () => {

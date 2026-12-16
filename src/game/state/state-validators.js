@@ -470,9 +470,11 @@ export function checkSave(state, starData) {
       reason: `${structureFailure}: current system ${systemId} is not in the star map`,
     };
   }
-  // The Cargo Manifest names each stack's origin. Holds aren't normalized
-  // yet, so an old save may still hold the origin as purchaseSystem.
-  for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
+  // The Cargo Manifest names each stack's origin, and cargo an NPC stores
+  // comes back to the hold. Holds aren't normalized yet, so an old save may
+  // still hold the origin as purchaseSystem.
+  const npcHolds = Object.values(state.npcs ?? {}).map((n) => n?.storedCargo);
+  for (const hold of [state.ship.cargo, state.ship.hiddenCargo, ...npcHolds]) {
     for (const stack of /** @type {RawCargoStack[]} */ (hold ?? [])) {
       const origin = stack.buySystem ?? stack.purchaseSystem;
       if (origin !== undefined && !starData.some((s) => s.id === origin)) {
@@ -482,6 +484,18 @@ export function checkSave(state, starData) {
         };
       }
     }
+  }
+  // The favor offer names its destination
+  const favorDestination =
+    state.player.finance?.pendingFavor?.mission?.destination?.systemId;
+  if (
+    favorDestination !== undefined &&
+    !starData.some((s) => s.id === favorDestination)
+  ) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: favor destination ${favorDestination} is not in the star map`,
+    };
   }
   return { valid: true, state };
 }
