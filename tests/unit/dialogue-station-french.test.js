@@ -10,7 +10,7 @@ describe('station NPC dialogue in French', () => {
   const CASES = [
     [
       'kim_tau_ceti',
-      'Bienvenue à la station Tau Ceti',
+      'Bienvenue à la station Tau de la Baleine',
       'Parlez-moi des opérations de la station.',
     ],
     [

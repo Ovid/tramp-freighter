@@ -55,7 +55,7 @@ describe('NPCs in French', () => {
     expect(
       screen.getByText('Administratrice de la station')
     ).toBeInTheDocument();
-    expect(screen.getByText('Station de Tau Ceti')).toBeInTheDocument();
+    expect(screen.getByText('Station Tau de la Baleine')).toBeInTheDocument();
   });
 
   it('an open conversation follows a language switch', async () => {
@@ -69,7 +69,7 @@ describe('NPCs in French', () => {
     act(() => setLocale('fr'));
 
     expect(screen.getByText('Dr Sarah Kim')).toBeInTheDocument();
-    expect(screen.getByText('Station de Tau Ceti')).toBeInTheDocument();
+    expect(screen.getByText('Station Tau de la Baleine')).toBeInTheDocument();
   });
 
   it('a switch repeats the tip in the new language, without taking another', () => {
