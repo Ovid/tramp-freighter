@@ -108,8 +108,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         const tip = testGameCoordinator.takeTip(npcId);
 
         // Verify tip was returned
-        expect(tip).toBeTruthy();
-        expect(typeof tip).toBe('string');
+        expect(tip).not.toBeNull();
+        expect(Number.isInteger(tip)).toBe(true);
 
         // Verify lastTipDay was set to current game day
         const updatedNpcState =
@@ -152,7 +152,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
           // Get first tip
           const firstTip = testGameCoordinator.takeTip(npcId);
-          expect(firstTip).toBeTruthy();
+          expect(firstTip).not.toBeNull();
 
           // Advance time but not enough to clear cooldown
           const newDay = initialDay + daysAdvanced;
@@ -212,7 +212,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
           // Get first tip
           const firstTip = testGameCoordinator.takeTip(npcId);
-          expect(firstTip).toBeTruthy();
+          expect(firstTip).not.toBeNull();
 
           // Advance time enough to clear cooldown
           const newDay = initialDay + daysAdvanced;
@@ -225,8 +225,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
           // Get second tip
           const secondTip = testGameCoordinator.takeTip(npcId);
-          expect(secondTip).toBeTruthy();
-          expect(typeof secondTip).toBe('string');
+          expect(secondTip).not.toBeNull();
+          expect(Number.isInteger(secondTip)).toBe(true);
 
           // Verify lastTipDay was updated to new day
           const updatedNpcState =
@@ -273,7 +273,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
         // Get tip from first NPC
         const tip1 = testGameCoordinator.takeTip(npcId1);
-        expect(tip1).toBeTruthy();
+        expect(tip1).not.toBeNull();
 
         // Verify first NPC's lastTipDay was updated
         expect(
@@ -290,7 +290,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         expect(availability2.available).toBe(true);
 
         const tip2 = testGameCoordinator.takeTip(npcId2);
-        expect(tip2).toBeTruthy();
+        expect(tip2).not.toBeNull();
 
         // Verify both NPCs now have lastTipDay set to current day
         expect(

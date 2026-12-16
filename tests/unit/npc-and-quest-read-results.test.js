@@ -48,7 +48,7 @@ describe('NPC and quest reads', () => {
 
     const tip = game.takeTip(NPC_ID);
 
-    expect(npcTips(NPC.id)).toContain(tip);
+    expect(npcTips(NPC.id)[tip]).toBeDefined();
     expect(game.canGetTip(NPC_ID).available).toBe(false);
     expect(game.takeTip(NPC_ID)).toBeNull();
   });

@@ -57,10 +57,9 @@ describe('Tip Pool Membership Property Tests', () => {
           const tip = testGameCoordinator.takeTip(npcId);
 
           // Verify tip was returned and is from the correct pool
-          expect(tip).toBeTruthy();
-          expect(typeof tip).toBe('string');
-          expect(tip.length).toBeGreaterThan(0);
-          expect(npcTips(npcData.id)).toContain(tip);
+          expect(tip).not.toBeNull();
+          expect(Number.isInteger(tip)).toBe(true);
+          expect(npcTips(npcData.id)[tip]).toBeDefined();
         }
       }),
       { numRuns: 100 }
@@ -150,14 +149,14 @@ describe('Tip Pool Membership Property Tests', () => {
           npcState.lastTipDay = null; // No previous tip
 
           const tip1 = testGameCoordinator.takeTip(npcId);
-          expect(tip1).toBeTruthy();
-          expect(npcTips(npcData.id)).toContain(tip1);
+          expect(tip1).not.toBeNull();
+          expect(npcTips(npcData.id)[tip1]).toBeDefined();
 
           // Reset cooldown and get another tip on the same day
           npcState.lastTipDay = null;
           const tip2 = testGameCoordinator.takeTip(npcId);
-          expect(tip2).toBeTruthy();
-          expect(npcTips(npcData.id)).toContain(tip2);
+          expect(tip2).not.toBeNull();
+          expect(npcTips(npcData.id)[tip2]).toBeDefined();
 
           // The tip is seeded by NPC and day, so the same day gives the same tip
           expect(tip2).toBe(tip1);

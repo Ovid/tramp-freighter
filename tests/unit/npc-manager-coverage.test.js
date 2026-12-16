@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
+import { npcTips } from '@game/utils/npc-text.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
@@ -182,12 +183,13 @@ describe('NPCManager coverage', () => {
       expect(gsm.npcManager.takeTip('chen_barnards')).toBeNull();
     });
 
-    it('returns tip string when available', () => {
+    // An index, not the text: two tips may read alike in one language
+    it('returns the index of the tip when available', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep =
         REPUTATION_BOUNDS.WARM_MIN;
       const tip = gsm.npcManager.takeTip('chen_barnards');
-      expect(typeof tip).toBe('string');
-      expect(tip.length).toBeGreaterThan(0);
+      expect(Number.isInteger(tip)).toBe(true);
+      expect(npcTips('chen_barnards')[tip]).toBeDefined();
     });
 
     it('sets lastTipDay after getting tip', () => {

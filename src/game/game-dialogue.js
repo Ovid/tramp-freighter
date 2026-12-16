@@ -231,8 +231,7 @@ export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
     if (retold) {
       tipIndex = retold.tipIndex ?? null;
     } else {
-      const taken = game.takeTip(npcId);
-      tipIndex = taken === null ? null : npcTips(npcId).indexOf(taken);
+      tipIndex = game.takeTip(npcId);
     }
     const tip = tipIndex === null ? undefined : npcTips(npcId)[tipIndex];
     // This shouldn't happen if dialogue conditions are correct, but handle gracefully

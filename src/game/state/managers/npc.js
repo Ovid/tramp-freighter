@@ -424,9 +424,11 @@ export class NPCManager extends BaseManager {
    *
    * Returns null if canGetTip() returns false. Otherwise, selects a random tip
    * from the NPC's tips array and updates lastTipDay to current game day.
+   * Returns the tip's index, not its text: two tips may read alike in one
+   * language, and the retold dialogue keeps the index.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {string | null} Tip text in the active language, or null if unavailable
+   * @returns {number | null} Index into npcTips(npcId), or null if unavailable
    */
   takeTip(npcId) {
     // Check if tip is available
@@ -447,7 +449,7 @@ export class NPCManager extends BaseManager {
         `tip-${npcId}-${daysElapsed}`
       )
     );
-    const selectedTip = rng.pickRandom(npcTips(npcId));
+    const selectedTip = rng.nextInt(0, npcTips(npcId).length - 1);
 
     // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;
