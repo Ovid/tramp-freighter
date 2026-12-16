@@ -11,6 +11,7 @@ export default {
   'app.boot.title': 'Failed to Load Game',
   'app.boot.message':
     'The game hit an error while starting. Retrying may help; if it keeps happening, please report the error below.',
+  'app.boot.errorLabel': 'Error:',
   'app.boot.retry': 'Retry',
   'app.scanner.collected':
     'Scanner: Exotic matter detected. Sample collected. [{count}/{total}]',

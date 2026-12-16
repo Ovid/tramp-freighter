@@ -11,6 +11,7 @@ const FR = {
   'app.boot.title': 'Échec du chargement du jeu',
   'app.boot.message':
     'Le jeu a rencontré une erreur au démarrage. Réessayer peut suffire ; si le problème persiste, merci de signaler l’erreur ci-dessous.',
+  'app.boot.errorLabel': 'Erreur :',
   'app.boot.retry': 'Réessayer',
   'app.scanner.collected':
     'Scanner : matière exotique détectée. Échantillon prélevé. [{count, number}/{total, number}]',
