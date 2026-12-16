@@ -326,14 +326,16 @@ describe('InformationBroker coverage', () => {
       expect(result[1].systemId).toBe(2);
     });
 
-    it('includes system name and cost', () => {
+    // Ids only: the panel names the star when it draws it (ADR 0019)
+    it('includes system id and cost, not a translated name', () => {
       const result = InformationBroker.listAvailableIntelligence(
         {},
         starData,
         0,
         mockNavSystem
       );
-      expect(result[0].systemName).toBe('Alpha Centauri');
+      expect(result[0].systemId).toBe(1);
+      expect(result[0]).not.toHaveProperty('systemName');
       expect(result[0].cost).toBe(INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED);
     });
 
@@ -400,7 +402,7 @@ describe('InformationBroker coverage', () => {
         true
       );
       expect(result[0].event).toEqual({
-        name: 'Mining Strike',
+        type: 'mining_strike',
         commodities: ['ore', 'tritium'],
         modifiers: { ore: 1.5, tritium: 1.3 },
       });

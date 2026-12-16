@@ -511,13 +511,13 @@ export interface Rumor {
 /** A connected system the information broker can sell prices for */
 export interface IntelligenceListing {
   systemId: number;
-  systemName: string;
   cost: number;
   lastVisit: number | null;
   source: string | null;
   /** Shown only with the Advanced Sensor Array */
   event?: {
-    name: string;
+    /** Key into ECONOMIC_EVENTS */
+    type: string;
     commodities: string[];
     modifiers: Record<string, number>;
   };

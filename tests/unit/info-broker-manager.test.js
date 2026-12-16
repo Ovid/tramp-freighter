@@ -330,13 +330,12 @@ describe('InfoBrokerManager', () => {
       expect(Array.isArray(available)).toBe(true);
     });
 
-    it('each item has systemId, systemName, cost properties', () => {
+    it('each item has systemId and cost properties', () => {
       const available = gsm.listAvailableIntelligence();
 
       expect(available.length).toBeGreaterThan(0);
       for (const item of available) {
         expect(item).toHaveProperty('systemId');
-        expect(item).toHaveProperty('systemName');
         expect(item).toHaveProperty('cost');
       }
     });
@@ -376,7 +375,7 @@ describe('InfoBrokerManager', () => {
 
       expect(alphaCentauri).toBeDefined();
       expect(alphaCentauri.event).toBeDefined();
-      expect(alphaCentauri.event.name).toBe('Mining Strike');
+      expect(alphaCentauri.event.type).toBe('mining_strike');
       expect(alphaCentauri.event.commodities).toEqual(['ore', 'tritium']);
       expect(alphaCentauri.event.modifiers).toEqual({ ore: 1.5, tritium: 1.3 });
     });

@@ -303,7 +303,6 @@ export class InformationBroker {
         /** @type {import('@game/state/game-state').IntelligenceListing} */
         const result = {
           systemId: system.id,
-          systemName: starName(system.id),
           cost: cost,
           lastVisit: lastVisit,
           source: knowledge ? knowledge.source : null,
@@ -314,20 +313,15 @@ export class InformationBroker {
           const systemEvent = activeEvents.find(
             (event) => event.systemId === system.id
           );
-          if (systemEvent) {
-            const eventTypeDef = Object.hasOwn(
-              EconomicEventsSystem.EVENT_TYPES,
-              systemEvent.type
-            )
-              ? EconomicEventsSystem.EVENT_TYPES[systemEvent.type]
-              : null;
-            if (eventTypeDef) {
-              result.event = {
-                name: eventTypeDef.name,
-                commodities: Object.keys(systemEvent.modifiers),
-                modifiers: systemEvent.modifiers,
-              };
-            }
+          if (
+            systemEvent &&
+            Object.hasOwn(EconomicEventsSystem.EVENT_TYPES, systemEvent.type)
+          ) {
+            result.event = {
+              type: systemEvent.type,
+              commodities: Object.keys(systemEvent.modifiers),
+              modifiers: systemEvent.modifiers,
+            };
           }
         }
 
