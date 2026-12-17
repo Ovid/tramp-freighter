@@ -191,7 +191,7 @@ export const SHIP_CONFIG = {
     hot_thruster: {
       effects: {
         fuelConsumption: 1.05, // +5% fuel use
-        evasiveChance: 0.1, // +10% evasive maneuvers chance
+        evasiveChance: 0.1, // +10% chance to outrun pirates or customs
       },
     },
     sensitive_sensors: {
