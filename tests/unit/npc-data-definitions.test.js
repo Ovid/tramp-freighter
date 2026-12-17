@@ -178,7 +178,7 @@ describe('NPC Data Definitions', () => {
       const invalidNPC = {
         id: 'test_npc',
         name: 'Test NPC',
-        // Missing other required fields including tips, discountService, tierBenefits
+        // Missing other required fields including personality, speechStyle, discountService
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(
@@ -202,16 +202,9 @@ describe('NPC Data Definitions', () => {
           vocabulary: 'simple',
           quirk: 'test quirk',
         },
-        description: 'Test description',
         initialRep: 0,
         tips: [],
         discountService: null,
-        tierBenefits: {
-          warm: { discount: 0, benefit: 'test' },
-          friendly: { discount: 0, benefit: 'test' },
-          trusted: { discount: 0, benefit: 'test' },
-          family: { discount: 0, benefit: 'test' },
-        },
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(
@@ -236,16 +229,9 @@ describe('NPC Data Definitions', () => {
           greeting: 'casual',
           // Missing other speech style properties
         },
-        description: 'Test description',
         initialRep: 0,
         tips: [],
         discountService: null,
-        tierBenefits: {
-          warm: { discount: 0, benefit: 'test' },
-          friendly: { discount: 0, benefit: 'test' },
-          trusted: { discount: 0, benefit: 'test' },
-          family: { discount: 0, benefit: 'test' },
-        },
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(

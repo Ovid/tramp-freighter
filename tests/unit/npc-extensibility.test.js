@@ -47,7 +47,6 @@ describe('NPC System Extensibility', () => {
       vocabulary: 'simple',
       quirk: 'uses trade jargon',
     },
-    description: 'A friendly merchant who deals in common goods.',
     initialRep: 5,
     tips: [
       'Buy low, sell high - the oldest rule in trading.',
@@ -55,12 +54,6 @@ describe('NPC System Extensibility', () => {
       'Reputation matters more than quick profits.',
     ],
     discountService: 'trade',
-    tierBenefits: {
-      warm: { benefit: 'Trading tips' },
-      friendly: { benefit: 'Market insights' },
-      trusted: { benefit: 'Bulk discounts' },
-      family: { benefit: 'Exclusive deals' },
-    },
   };
 
   // Test dialogue tree with minimal structure
@@ -131,9 +124,6 @@ describe('NPC System Extensibility', () => {
       expect(TEST_NPC.role).toBe('Merchant');
       expect(TEST_NPC.system).toBe(ALPHA_CENTAURI_SYSTEM_ID);
       expect(TEST_NPC.station).toBe('Alpha Centauri Station');
-      expect(TEST_NPC.description).toBe(
-        'A friendly merchant who deals in common goods.'
-      );
       expect(TEST_NPC.initialRep).toBe(5);
 
       // Verify personality traits

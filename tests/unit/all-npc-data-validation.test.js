@@ -91,31 +91,12 @@ describe('Cross-NPC Data Validation', () => {
         vocabulary: fc.string({ minLength: 1 }),
         quirk: fc.string({ minLength: 1 }),
       }),
-      description: fc.string({ minLength: 1 }),
       initialRep: fc.integer({
         min: REPUTATION_BOUNDS.MIN,
         max: REPUTATION_BOUNDS.MAX,
       }),
       tips: fc.array(fc.string({ minLength: 1 })),
       discountService: fc.oneof(fc.constant(null), fc.string({ minLength: 1 })),
-      tierBenefits: fc.record({
-        warm: fc.record({
-          discount: fc.float({ min: 0, max: 1 }),
-          benefit: fc.string({ minLength: 1 }),
-        }),
-        friendly: fc.record({
-          discount: fc.float({ min: 0, max: 1 }),
-          benefit: fc.string({ minLength: 1 }),
-        }),
-        trusted: fc.record({
-          discount: fc.float({ min: 0, max: 1 }),
-          benefit: fc.string({ minLength: 1 }),
-        }),
-        family: fc.record({
-          discount: fc.float({ min: 0, max: 1 }),
-          benefit: fc.string({ minLength: 1 }),
-        }),
-      }),
     });
 
     fc.assert(
