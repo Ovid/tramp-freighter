@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { NavigationSystem } from '../../src/game/game-navigation';
 import { STAR_DATA } from '../../src/game/data/star-data';
@@ -76,7 +77,7 @@ describe('Navigation UX Integration (React)', () => {
 
       return {
         id,
-        name: targetStar.name,
+        name: starName(targetStar.id),
         distance,
         fuelCost,
         jumpTime,
@@ -275,7 +276,7 @@ describe('Navigation UX Integration (React)', () => {
           currentStar,
           targetStar
         );
-        return { id, distance, name: targetStar.name };
+        return { id, distance, name: starName(targetStar.id) };
       })
       .sort((a, b) => a.distance - b.distance);
 
@@ -317,7 +318,7 @@ describe('Navigation UX Integration (React)', () => {
 
       return {
         id,
-        name: targetStar.name,
+        name: starName(targetStar.id),
         distance,
         fuelCost,
         jumpTime,

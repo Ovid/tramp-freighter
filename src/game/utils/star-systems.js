@@ -1,20 +1,21 @@
+import { t } from '@i18n/index.js';
+
 /** @typedef {import('@game/state/game-state').StarSystem} StarSystem */
 
-// Plain-English kind of star by spectral-class letter; an unknown one is just
-// a star
+// Kind of star by spectral-class letter; an unknown one is just a star
 /** @type {Readonly<Record<string, string|undefined>>} */
 export const STAR_KINDS = Object.freeze({
-  O: 'main-sequence star',
-  B: 'main-sequence star',
-  A: 'main-sequence star',
-  F: 'main-sequence star',
-  G: 'main-sequence star',
-  K: 'main-sequence star',
-  M: 'red dwarf',
-  D: 'white dwarf',
-  L: 'brown dwarf',
-  T: 'brown dwarf',
-  Y: 'brown dwarf',
+  O: 'mainSequence',
+  B: 'mainSequence',
+  A: 'mainSequence',
+  F: 'mainSequence',
+  G: 'mainSequence',
+  K: 'mainSequence',
+  M: 'redDwarf',
+  D: 'whiteDwarf',
+  L: 'brownDwarf',
+  T: 'brownDwarf',
+  Y: 'brownDwarf',
 });
 
 /** @param {StarSystem} star */
@@ -35,6 +36,6 @@ export function getCompanions(starData, id) {
  * @returns {string}
  */
 export function starKind(type) {
-  if (type === undefined) return 'star';
-  return STAR_KINDS[type.charAt(0).toUpperCase()] ?? 'star';
+  const kind = type && STAR_KINDS[type.charAt(0).toUpperCase()];
+  return t('game.nav.starKind', { kind: kind ?? 'star' });
 }

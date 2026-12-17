@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { NARRATIVE_EVENTS } from '../../src/game/data/narrative-events.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { PASSENGER_CONFIG } from '../../src/game/constants.js';
@@ -76,7 +77,7 @@ describe('Narrative Event Data', () => {
 
     it('Deal costs half the local station price for the top-up', () => {
       // Ross 154 is a mid-range system: 30 credits per unit of fuel at the station.
-      const ross154 = STAR_DATA.find((s) => s.name === 'Ross 154');
+      const ross154 = STAR_DATA.find((s) => starName(s.id) === 'Ross 154');
       const state = {
         player: { currentSystem: ross154.id },
         ship: { fuel: 19 },

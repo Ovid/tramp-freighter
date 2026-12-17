@@ -1166,3 +1166,26 @@ Two premises held without being checked first. The coordinator's pirate branches
 - When citing an existing test as "the pattern", open it and confirm it has the feature you're borrowing (e.g. stale-entry checks).
 - Before proposing a sync/shape lock on mocks, check what already fails loudly (missing export, spyOn on a missing method), and lock only the gap left.
 - Explain option labels in plain words the first time they're offered ("swap out a whole file" vs "override one method on the real game"), not by API name.
+
+## 2026-12-15: i18n library (A own `t()` on intl-messageformat, B i18next + react-i18next + i18next-icu, C hand-rolled; Lingui dismissed)
+
+**Verdict:** Wrong reason, with Lucky alongside. A still holds, but two reasons for rejecting the others were false. "i18next typed keys are poor from JSDoc" is false: the repo already has `.d.ts` files, and one `CustomTypeOptions` declaration makes `t('typo.key')` fail tsc in a `.js` file. "Lingui requires a macro plugin and extraction CLI" is false: `i18n._('id', params)` with explicit IDs works without either, though production then needs `setMessagesCompiler`. The premises that held (intl-messageformat standalone and maintained, full ICU, JSDoc-typed catalog keys, i18next native format not ICU, ICU strings portable to i18next-icu, ~10 KB gz vs ~30 KB for B) were unchecked when stated. New fact the options missed: `vitest.config.js` runs game tests in the node environment, so an i18n module touching `document` must guard it.
+
+**Guidance for future sessions:**
+
+- Before rejecting a library for its TypeScript story, remember this repo has `.d.ts` files; check whether one declaration file solves it.
+- Distinguish a library's default workflow from its requirements; test the minimal path in scratch before calling something "required".
+- Before designing a module used by both game and UI code, check `vitest.config.js` for which test environment each runs in.
+- Give bundle sizes from a measured build, not from vendor blogs.
+
+## 2026-12-15: i18n plan pushback, issue 3 (code-built quote marks: A tip wrapper as a message plus a grep for `"${`, B lock on straight quotes, C leave to UAT), with every later language in mind
+
+**Verdict:** Premise false, with Lucky alongside. "A straight-quote lock is noisy" is false once the lock is scoped: of 313 string nodes holding `"`, 281 are prose the literal lock already sends to the catalogs; restricted to literals that lock misses, it has about 32 hits, mostly real display text. "Grepping for `"${` finds the other sites" is false: `MissionBoardPanel.jsx:148` wraps in `&ldquo;…&rdquo;` and `NegotiationPanel.jsx:397` is JSX `Say: "{…}"`. The option set missed a whole class: about 50 player-facing punctuation-glue sites (`${label}: ${value}`, `.join(', ')`, `·`, `/`, `Intl.ListFormat('en')`) that differ per language (French ` :`, Chinese `：`/`、`, Arabic `،`), and the design says "Symbols and punctuation are allowed". The literal lock's WORDS regex also misses single-word and contraction prose (`"Goodbye."`, `"I understand."`, `"What's next?"`), so its ratchet can reach zero with English left. P1 (the tip line) and P2 (WORDS misses `\n\n"`) held but were not run before they were stated; "tips are shown often" was overstated (reputation Warm and a 7-day cooldown gate them).
+
+**Guidance for future sessions:**
+
+- Before relying on a lint regex, run it with node against real strings from the repo, including short lines, contractions and quoted one-word lines.
+- When one site of a pattern is found, count its siblings with an AST scan, not a single grep shape; JSX entities and JSX text don't match a template-literal grep.
+- For i18n, review a fix against every planned language, not only the first one: punctuation, quotes and list separators differ per language.
+- Call a lock "noisy" only after counting its hits with the scope it would actually have.
+- Check which task in the plan owns a file before assigning a fix to a task.

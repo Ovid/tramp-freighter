@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { FACTION_CONFIG, KARMA_CONFIG } from '@game/constants.js';
-import { previewStandingChange } from '@features/danger/dangerDisplayUtils.js';
+import {
+  getReputationTier,
+  previewStandingChange,
+} from '@features/danger/dangerDisplayUtils.js';
+import { hasMessage, setLocale } from '@i18n/index.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 
 describe('previewStandingChange', () => {
@@ -22,5 +26,42 @@ describe('counterProposalFailureText', () => {
     [undefined, 'crew escalates to Strong (−10% combat odds)'],
   ])('for a %s crew', (threatLevel, text) => {
     expect(counterProposalFailureText(threatLevel)).toBe(text);
+  });
+});
+
+describe('getReputationTier', () => {
+  it.each([
+    [100, 'Family', 'Exemplary'],
+    [90, 'Family', 'Exemplary'],
+    [89, 'Trusted', 'Trusted'],
+    [60, 'Trusted', 'Trusted'],
+    [59, 'Friendly', 'Respected'],
+    [30, 'Friendly', 'Respected'],
+    [29, 'Warm', 'Good Standing'],
+    [10, 'Warm', 'Good Standing'],
+    [9, 'Neutral', 'Neutral'],
+    [-9, 'Neutral', 'Neutral'],
+    [-10, 'Cold', 'Suspicious'],
+    [-49, 'Cold', 'Suspicious'],
+    [-50, 'Hostile', 'Wanted'],
+    [-100, 'Hostile', 'Wanted'],
+  ])('names %i as %s, or %s for the authorities', (rep, outlaw, authority) => {
+    expect(getReputationTier(rep)).toBe(outlaw);
+    expect(getReputationTier(rep, 'authority')).toBe(authority);
+  });
+
+  // Outlaw standing uses the NPC tier names, so there is one family to translate
+  it('has no tier names of its own for outlaws', () => {
+    expect(hasMessage('danger.text.tier.outlaw.neutral')).toBe(false);
+  });
+});
+
+describe('danger labels in French', () => {
+  it('reads reputation tiers in the active language', () => {
+    expect(getReputationTier(0, 'authority')).toBe('Neutral');
+    setLocale('fr');
+    expect(getReputationTier(FACTION_CONFIG.MIN, 'authority')).toBe(
+      'Avis de recherche'
+    );
   });
 });

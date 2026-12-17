@@ -228,6 +228,34 @@ describe('CustomSelect', () => {
       ]);
     });
 
+    // A keyboard types ' where French text has ’, and players skip accents
+    it.each([
+      ["l'éridan", ['Omicron² de l’Éridan']],
+      ['l’eridan', ['Omicron² de l’Éridan']],
+      ['ETOILE', ['Étoile de Barnard']],
+      ['étoile', ['Étoile de Barnard']],
+      ['²', ['Omicron² de l’Éridan']],
+    ])('finds French names typed as %s', (typed, found) => {
+      render(
+        <CustomSelect
+          options={[
+            { value: '4', label: 'Étoile de Barnard' },
+            { value: '5', label: 'Omicron² de l’Éridan' },
+            { value: '6', label: 'Wolf 359' },
+          ]}
+          onChange={onChange}
+          value=""
+          filterable
+          aria-label="Find star"
+        />
+      );
+      open();
+      fireEvent.change(screen.getByRole('textbox', { name: 'Filter' }), {
+        target: { value: typed },
+      });
+      expect(optionLabels()).toEqual(found);
+    });
+
     it('picks from the filtered list with arrow keys and Enter in the box', () => {
       renderFilterable();
       open();

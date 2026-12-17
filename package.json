@@ -1,6 +1,6 @@
 {
   "name": "tramp-freighter-blues",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "A space trading survival game built on the Sol Sector Starmap",
   "type": "module",
   "scripts": {
@@ -18,7 +18,7 @@
     "all": "npm run clean && npm run typecheck && npm test && npm run knip && npm run dup",
     "knip": "knip",
     "typecheck": "tsc -p jsconfig.json",
-    "dup": "jscpd src --min-tokens 40 --max-lines 100000 --ignore \"**/data/**,**/*.css\" --threshold 1.0 --reporters console --silent"
+    "dup": "jscpd src --min-tokens 40 --max-lines 100000 --ignore \"**/data/**,**/i18n/locales/**,**/*.css\" --threshold 1.0 --reporters console --silent"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -44,6 +44,7 @@
     "vitest": "^1.0.0"
   },
   "dependencies": {
+    "intl-messageformat": "^12.2.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "three": "^0.150.0"

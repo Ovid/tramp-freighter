@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import { render, cleanup, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipStatusPanel } from '../../src/features/ship-status/ShipStatusPanel.jsx';
@@ -166,7 +167,6 @@ describe('ShipStatusPanel Property Tests', () => {
           // Verify each quirk has all required elements
           quirkItems.forEach((item, index) => {
             const quirkId = ship.quirks[index];
-            const quirkDef = SHIP_CONFIG.QUIRKS[quirkId];
 
             expect(item.querySelector('.quirk-header')).toBeTruthy();
             expect(item.querySelector('.portrait-thumb')).toBeTruthy();
@@ -175,9 +175,9 @@ describe('ShipStatusPanel Property Tests', () => {
             expect(item.querySelector('.quirk-flavor')).toBeTruthy();
 
             // Verify quirk name is displayed
-            expect(item.textContent).toContain(quirkDef.name);
-            expect(item.textContent).toContain(quirkDef.description);
-            expect(item.textContent).toContain(quirkDef.flavor);
+            expect(item.textContent).toContain(quirkText(quirkId).name);
+            expect(item.textContent).toContain(quirkText(quirkId).description);
+            expect(item.textContent).toContain(quirkText(quirkId).flavor);
           });
         }
       }),
@@ -218,7 +218,6 @@ describe('ShipStatusPanel Property Tests', () => {
           // Verify each upgrade has required elements
           upgradeItems.forEach((item, index) => {
             const upgradeId = ship.upgrades[index];
-            const upgradeDef = SHIP_CONFIG.UPGRADES[upgradeId];
 
             expect(item.querySelector('.quirk-header')).toBeTruthy();
             expect(item.querySelector('.portrait-thumb')).toBeTruthy();
@@ -226,8 +225,10 @@ describe('ShipStatusPanel Property Tests', () => {
             expect(item.querySelector('.quirk-description')).toBeTruthy();
 
             // Verify upgrade name is displayed
-            expect(item.textContent).toContain(upgradeDef.name);
-            expect(item.textContent).toContain(upgradeDef.description);
+            expect(item.textContent).toContain(upgradeText(upgradeId).name);
+            expect(item.textContent).toContain(
+              upgradeText(upgradeId).description
+            );
           });
         }
       }),

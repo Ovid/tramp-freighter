@@ -28,11 +28,16 @@ import {
   resolveAutoRotationSpeed,
   rotationAngle,
 } from '@game/engine/starmap-math';
-import { resetStarCaches, updateLabels } from '@game/engine/stars';
+import {
+  relabelStars,
+  resetStarCaches,
+  updateLabels,
+} from '@game/engine/stars';
 import { updateConnectionColors } from '@game/engine/wormholes';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { VISUAL_CONFIG } from '@game/render-config.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useLocale, useT } from '@hooks/useLocale.js';
 import { useReducedMotion } from '@hooks/useMediaQuery';
 import { useStarData } from '@hooks/useStarData';
 
@@ -78,6 +83,8 @@ export const StarMapCanvas = forwardRef(
       propsRef.current = props;
     });
     const game = useGame();
+    const t = useT();
+    const locale = useLocale();
     const starData = useStarData();
     const [boundaryVisible, setBoundaryVisible] = useState(true);
     // Rethrows a frame's error during render so the ErrorBoundary catches it
@@ -142,6 +149,11 @@ export const StarMapCanvas = forwardRef(
         updateConnectionColors(game);
       }
     }, [fuel, currentSystem, shipCondition, quirks, upgrades, game]);
+
+    // Labels are canvas textures drawn once; a language switch redraws them
+    useEffect(() => {
+      if (sceneRef.current) relabelStars(sceneRef.current.stars);
+    }, [locale]);
 
     // Update current system indicator when system changes
     useEffect(() => {
@@ -587,7 +599,7 @@ export const StarMapCanvas = forwardRef(
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="application"
-          aria-label="3D Star Map — use arrow keys to rotate, plus and minus to zoom"
+          aria-label={t('navigation.starMap.label')}
           onKeyDown={handleKeyDown}
         />
         <CameraControls

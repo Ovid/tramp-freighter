@@ -74,6 +74,8 @@
 
 .result-header {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 12px;
@@ -153,7 +155,7 @@
 
 .consequences-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -179,6 +181,7 @@
 
 .change-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
@@ -244,6 +247,8 @@
 
 .current-standing {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 4px 0;

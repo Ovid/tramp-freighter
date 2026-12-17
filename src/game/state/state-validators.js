@@ -9,14 +9,19 @@ import {
 } from '@game/constants.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { STAR_DATA } from '@game/data/star-data.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { missionText, passengerLine } from '@game/mission-text.js';
 import {
   SAVE_FORMAT_VERSION,
   SAVE_V6_CREDIT_MULTIPLIER,
 } from '@game/save-format.js';
 import { isFaction } from '@game/utils/danger-utils.js';
 import { devLog } from '@game/utils/dev-logger.js';
+import { goodName } from '@game/utils/display-names.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
+import { keyOf, translatorFor } from '@i18n/index.js';
+import EN from '@i18n/locales/en/index.js';
 
 /**
  * State Validators Module
@@ -33,6 +38,7 @@ import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
  * @typedef {import('@game/state/game-state').VersionedSave} VersionedSave
  * @typedef {import('@game/state/game-state').ValidatedSave} ValidatedSave
  * @typedef {import('@game/state/game-state').RawCargoStack} RawCargoStack
+ * @typedef {import('@game/state/game-state').MissionTextFields} MissionTextFields
  * @typedef {import('@game/state/game-state').StarSystem} StarSystem
  * @typedef {import('@game/state/game-state').EconomicEvent} EconomicEvent
  * @typedef {import('@game/state/game-state').NPCState} NPCState
@@ -95,9 +101,7 @@ function isValidFleeFailed(value) {
   if (value === undefined) return true;
   if (typeof value !== 'object' || value === null) return false;
   const flee = /** @type {Record<string, unknown>} */ (value);
-  return (
-    typeof flee.hullDamage === 'number' && typeof flee.description === 'string'
-  );
+  return typeof flee.hullDamage === 'number';
 }
 
 /**
@@ -113,7 +117,7 @@ function validateShipConfigIds(configIds, validConfigs, configType) {
   /** @type {string[]} */
   const validatedIds = [];
   for (const configId of configIds) {
-    if (validConfigs[configId]) {
+    if (Object.hasOwn(validConfigs, configId)) {
       validatedIds.push(configId);
     } else {
       console.warn(
@@ -161,18 +165,13 @@ function renameOldCargoFields(cargoStack) {
  *
  * @param {RawCargoStack} cargoStack - Cargo stack to normalize
  * @param {number} currentSystemId - System ID to use if buySystem is missing
- * @param {StarSystem[]} systemData - Star system data for system name lookups
  */
-function normalizeCargoStack(cargoStack, currentSystemId, systemData) {
+function normalizeCargoStack(cargoStack, currentSystemId) {
   renameOldCargoFields(cargoStack);
 
   // Add defaults for missing fields
   if (cargoStack.buySystem === undefined) {
     cargoStack.buySystem = currentSystemId;
-  }
-  if (cargoStack.buySystemName === undefined) {
-    const system = systemData.find((s) => s.id === cargoStack.buySystem);
-    cargoStack.buySystemName = system ? system.name : 'Unknown';
   }
   if (cargoStack.buyDate === undefined) {
     cargoStack.buyDate = 0;
@@ -217,6 +216,7 @@ const MIGRATIONS = [
   ['4.0.0', migrateFromV4ToV4_1],
   ['4.1.0', migrateFromV4_1ToV5],
   ['5.0.0', migrateFromV5ToV6],
+  ['6.0.0', migrateFromV6ToV7],
 ];
 
 export const MIGRATABLE_VERSIONS = MIGRATIONS.map(([version]) => version);
@@ -383,6 +383,11 @@ function findStackProblem(value, at) {
   }
   const stack = /** @type {RawCargoStack} */ (value);
   if (!stack.good) return `${at}.good is missing`;
+  // Every screen that shows the hold names its goods, and throws on one
+  // without a name
+  if (!Object.hasOwn(EN, keyOf('good', stack.good))) {
+    return `${at}.good ${stack.good} is not a known good`;
+  }
   if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;
   // A negative stored qty would raise NPC storage room past its limit
   if (!Number.isInteger(stack.qty) || stack.qty < 0) {
@@ -411,11 +416,8 @@ function findStackProblem(value, at) {
   ) {
     return `${at}.purchaseSystem is not a number`;
   }
-  if (
-    stack.buySystemName !== undefined &&
-    typeof stack.buySystemName !== 'string'
-  ) {
-    return `${at}.buySystemName is not a string`;
+  if (stack.salvaged !== undefined && stack.salvaged !== true) {
+    return `${at}.salvaged is not true`;
   }
   if (stack.buyDate !== undefined && typeof stack.buyDate !== 'number') {
     return `${at}.buyDate is not a number`;
@@ -430,6 +432,83 @@ function findStackProblem(value, at) {
     return `${at}.missionId is not a string`;
   }
   return null;
+}
+
+// Load failure reasons for the log and bug reports. The title screen shows
+// its own translated line instead.
+export const SAVE_CORRUPTED = 'Save data is corrupted and could not be read';
+export const SAVE_UNREADABLE = 'Save data could not be loaded';
+
+/**
+ * Why a save can't be migrated, or null. The reason goes to the log; the
+ * player sees a translated message.
+ *
+ * @param {RawSave|null|undefined} rawState
+ * @returns {string|null}
+ */
+export function findUnreadableSave(rawState) {
+  if (!rawState) return 'No state data provided';
+  // No version at all means the data isn't a save, not an old one
+  if (!rawState.meta?.version) {
+    return SAVE_CORRUPTED;
+  }
+  if (!isVersionCompatible(rawState.meta.version)) {
+    return `Incompatible save version: ${rawState.meta.version}`;
+  }
+  return null;
+}
+
+/**
+ * Checks a migrated save is playable. A rejection's reason names the check,
+ * so a report of a rejected save can say why.
+ *
+ * @param {RawSave} state - Migrated state
+ * @param {readonly {id: number}[]} starData
+ * @returns {{valid: true, state: ValidatedSave} | {valid: false, reason: string}}
+ */
+export function checkSave(state, starData) {
+  const structureFailure = 'Save data failed structure validation';
+  if (!validateStateStructure(state)) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: ${findStructureProblem(state)}`,
+    };
+  }
+  const systemId = state.player.currentSystem;
+  if (!starData.some((s) => s.id === systemId)) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: current system ${systemId} is not in the star map`,
+    };
+  }
+  // The Cargo Manifest names each stack's origin, and cargo an NPC stores
+  // comes back to the hold. Holds aren't normalized yet, so an old save may
+  // still hold the origin as purchaseSystem.
+  const npcHolds = Object.values(state.npcs ?? {}).map((n) => n?.storedCargo);
+  for (const hold of [state.ship.cargo, state.ship.hiddenCargo, ...npcHolds]) {
+    for (const stack of /** @type {RawCargoStack[]} */ (hold ?? [])) {
+      const origin = stack.buySystem ?? stack.purchaseSystem;
+      if (origin !== undefined && !starData.some((s) => s.id === origin)) {
+        return {
+          valid: false,
+          reason: `${structureFailure}: cargo origin ${origin} is not in the star map`,
+        };
+      }
+    }
+  }
+  // The favor offer names its destination
+  const favorDestination =
+    state.player.finance?.pendingFavor?.mission?.destination?.systemId;
+  if (
+    favorDestination !== undefined &&
+    !starData.some((s) => s.id === favorDestination)
+  ) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: favor destination ${favorDestination} is not in the star map`,
+    };
+  }
+  return { valid: true, state };
 }
 
 /**
@@ -646,7 +725,7 @@ export function findStructureProblem(state) {
   // Later subsystems are optional (addStateDefaults fills an absent one), but
   // one that is present must have the shape its readers assume
   if (!isAbsentOr(state.missions, isValidMissions)) {
-    return 'missions is malformed';
+    return findMissionTextProblem(state.missions) ?? 'missions is malformed';
   }
   if (!isAbsentOr(state.stats, isValidStats)) return 'stats is malformed';
   if (!isAbsentOr(state.quests, isValidQuests)) return 'quests is malformed';
@@ -691,6 +770,24 @@ const MISSION_LISTS = Object.keys(createDefaultMissionState()).filter(
   (key) => key !== 'boardLastRefresh' && key !== 'boardBans'
 );
 
+/**
+ * The first job whose text the game cannot build, and why
+ * @param {unknown} missions
+ * @returns {string|null}
+ */
+function findMissionTextProblem(missions) {
+  if (!isPlainObject(missions)) return null;
+  for (const key of ['active', 'board', 'pendingFailureNotices']) {
+    const jobs = missions[key];
+    if (!Array.isArray(jobs)) continue;
+    for (const [i, job] of jobs.entries()) {
+      const problem = missionTextProblem(job);
+      if (problem) return `missions.${key}[${i}] has no text: ${problem}`;
+    }
+  }
+  return null;
+}
+
 /** @param {unknown} missions */
 function isValidMissions(missions) {
   return (
@@ -715,8 +812,45 @@ function isValidMissions(missions) {
       isOptional(missions[key], (jobs) =>
         /** @type {unknown[]} */ (jobs).every(hasKnownRewardNames)
       )
+    ) &&
+    // The board, HUD and notices throw on a mission they cannot name, and the
+    // board on a passenger line it cannot quote
+    ['active', 'board', 'pendingFailureNotices'].every((key) =>
+      isOptional(missions[key], (jobs) =>
+        /** @type {unknown[]} */ (jobs).every(hasMissionText)
+      )
     )
   );
+}
+
+/** @param {unknown} job */
+function hasMissionText(job) {
+  return missionTextProblem(job) === null;
+}
+
+/**
+ * Why the game cannot build a job's text, or null if it can. A save is
+ * rejected for it, so the reason goes in the rejection.
+ * @param {unknown} job
+ * @returns {string|null}
+ */
+function missionTextProblem(job) {
+  try {
+    const fields = /** @type {MissionTextFields} */ (job);
+    // missionText goes by what the job carries, but only these types can be
+    // completed
+    if (!['delivery', 'passenger'].includes(fields.type)) {
+      return `No text for mission type ${fields.type}`;
+    }
+    missionText(fields);
+    // The HUD and board name this good, but missionText reads it only when
+    // nothing else names the job
+    if (fields.requirements.cargo) goodName(fields.requirements.cargo);
+    if (fields.type === 'passenger') passengerLine(fields);
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
 }
 
 /** @param {unknown} job */
@@ -781,8 +915,8 @@ function isValidPreferences(preferences) {
 
 // The dock offer reads these fields, and a throw there is swallowed by the
 // event handler, so a bad save would silently suppress every dock narrative.
-// Its reward names are checked as an active job's are, since taking the
-// favor makes it one.
+// Its reward names, text and cargo are checked as an active job's are, since
+// taking the favor makes it one.
 /** @param {unknown} mission */
 function isValidFavorMission(mission) {
   return (
@@ -790,10 +924,27 @@ function isValidFavorMission(mission) {
     hasKnownRewardNames(mission) &&
     COLE_FAVOR_MISSIONS.some((t) => t.id === mission.templateId) &&
     isPlainObject(mission.destination) &&
-    typeof mission.destination.name === 'string' &&
+    isNumber(mission.destination.systemId) &&
     isPlainObject(mission.requirements) &&
     isNumber(mission.requirements.destination) &&
-    isNumber(mission.requirements.deadline)
+    isNumber(mission.requirements.deadline) &&
+    hasMissionText(mission) &&
+    isAbsentOr(mission.missionCargo, isStowable)
+  );
+}
+
+/**
+ * Whether a job's cargo can go in the hold: taking the job makes it a stack,
+ * and a bad stack gets the save refused at the next load
+ * @param {unknown} cargo
+ */
+function isStowable(cargo) {
+  return (
+    isPlainObject(cargo) &&
+    findStackProblem(
+      { good: cargo.good, qty: cargo.quantity, buyPrice: 0 },
+      'missionCargo'
+    ) === null
   );
 }
 
@@ -842,7 +993,7 @@ export function addStateDefaults(state, systemData) {
   // hold, so every hold is normalized
   /** @param {RawCargoStack} cargoStack */
   const normalize = (cargoStack) =>
-    normalizeCargoStack(cargoStack, state.player.currentSystem, systemData);
+    normalizeCargoStack(cargoStack, state.player.currentSystem);
   for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
     if (Array.isArray(hold)) hold.forEach(normalize);
   }
@@ -1278,4 +1429,127 @@ export function migrateFromV5ToV6(state) {
 
   state.meta.version = '6.0.0';
   return state;
+}
+
+/**
+ * Migrate save data from v6.0.0 to v7.0.0
+ *
+ * Saves hold ids, not display text, so a game saved in one language reads in
+ * another. Mission text is rebuilt from the mission's ids when shown; a
+ * passenger's line becomes an index into its type's lines, found by its
+ * English text. Old text is matched against the English catalog, never the
+ * active language, since 6.x saves were only ever written in English.
+ *
+ * @param {VersionedSave} state - v6.0.0 state
+ * @returns {VersionedSave} Migrated v7.0.0 state
+ */
+export function migrateFromV6ToV7(state) {
+  devLog('Migrating save from v6.0.0 to v7.0.0');
+  const { player, ship, npcs, world, missions } = state;
+
+  const jobs = [
+    ...listOrEmpty(missions?.active),
+    ...listOrEmpty(missions?.board),
+    player?.finance?.pendingFavor?.mission,
+  ];
+  for (const job of jobs) {
+    if (!job) continue;
+    dropMissionText(/** @type {Record<string, unknown>} */ (job));
+    if (job.missionCargo) renameFreight(job.missionCargo);
+  }
+  // A 6.x notice kept only its text, not the good, passenger or template
+  // that would rebuild it; its fee and ban were already applied.
+  if (missions?.pendingFailureNotices) missions.pendingFailureNotices = [];
+
+  const stacks = [
+    ...listOrEmpty(ship?.cargo),
+    ...listOrEmpty(ship?.hiddenCargo),
+    ...Object.values(npcs ?? {}).flatMap((npc) =>
+      listOrEmpty(npc?.storedCargo)
+    ),
+  ];
+  for (const stack of stacks) {
+    if (!stack) continue;
+    originAsId(/** @type {Record<string, unknown>} */ (stack));
+    renameFreight(/** @type {RawCargoStack} */ (stack));
+  }
+
+  // 6.x kept a distress call's and a failed flee's text with them
+  const open = world?.openEncounter;
+  const call = /** @type {Record<string, unknown> | null | undefined} */ (
+    open?.encounter?.encounter
+  );
+  if (call) delete call.description;
+  const flee = /** @type {Record<string, unknown> | undefined} */ (
+    open?.fleeFailed
+  );
+  if (flee) delete flee.description;
+
+  state.meta.version = '7.0.0';
+  return state;
+}
+
+/**
+ * Builds of 20 February 2026 named this good sealed_containers. It was renamed
+ * without a migration, and a good with no name is refused.
+ * @param {{ good?: unknown }} holder - A cargo stack or a mission's cargo
+ */
+function renameFreight(holder) {
+  if (holder.good === 'sealed_containers') holder.good = 'registered_freight';
+}
+
+/** @param {Record<string, unknown>} job - A 6.x mission */
+function dropMissionText(job) {
+  // Favors kept their template only from 6.x's later releases, but their id
+  // has always begun with it, and the text is now rebuilt from it
+  if (job.source === 'cole' && job.templateId === undefined) {
+    const id = String(job.id);
+    const template = COLE_FAVOR_MISSIONS.find((t) => id.startsWith(`${t.id}_`));
+    if (template) job.templateId = template.id;
+  }
+  delete job.title;
+  delete job.description;
+  const destination = /** @type {Record<string, unknown> | undefined} */ (
+    job.destination
+  );
+  if (destination) delete destination.name;
+  const passenger = /** @type {Record<string, unknown> | undefined} */ (
+    job.passenger
+  );
+  if (!passenger) return;
+  if (job.source === 'cole') {
+    // A Cole passenger's name and line come from the template
+    delete passenger.name;
+  } else {
+    passenger.line = englishLineIndex(passenger.type, passenger.dialogue);
+  }
+  delete passenger.dialogue;
+}
+
+/**
+ * @param {unknown} type - Passenger type
+ * @param {unknown} dialogue - The English line a 6.x save holds
+ * @returns {number} Its index among the type's lines, or the first line
+ */
+function englishLineIndex(type, dialogue) {
+  for (let line = 0; ; line++) {
+    const text = /** @type {Record<string, string>} */ (EN)[
+      `passenger.${type}.line.${line}`
+    ];
+    if (text === undefined) return 0;
+    if (text === dialogue) return line;
+  }
+}
+
+/** @param {Record<string, unknown>} stack - A 6.x cargo stack */
+function originAsId(stack) {
+  const name = stack.buySystemName;
+  delete stack.buySystemName;
+  if (name === 'Salvaged') {
+    stack.salvaged = true;
+  } else if (stack.buySystem === undefined) {
+    const english = translatorFor('en');
+    const star = STAR_DATA.find((s) => english(keyOf('star', s.id)) === name);
+    if (star) stack.buySystem = star.id;
+  }
 }

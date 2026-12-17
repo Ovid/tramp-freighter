@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
+  npcName,
+  npcRole,
+  npcStation,
+  npcTips,
+} from '../../src/game/utils/npc-text.js';
+import {
   WHISPER,
   CAPTAIN_VASQUEZ,
   DR_SARAH_KIM,
@@ -244,25 +250,19 @@ describe('NPC Data Validation (Parameterized)', () => {
     }) => {
       it('should have all required fields for NPC benefits system', () => {
         expect(npc.id).toBeDefined();
-        expect(npc.name).toBeDefined();
-        expect(npc.role).toBeDefined();
         expect(npc.system).toBeDefined();
-        expect(npc.station).toBeDefined();
         expect(npc.personality).toBeDefined();
         expect(npc.speechStyle).toBeDefined();
-        expect(npc.description).toBeDefined();
         expect(npc.initialRep).toBeDefined();
-        expect(npc.tips).toBeDefined();
         expect(npc.discountService).toBeDefined();
-        expect(npc.tierBenefits).toBeDefined();
       });
 
       it('should have correct basic information', () => {
         expect(npc.id).toBe(expectedBasic.id);
-        expect(npc.name).toBe(expectedBasic.name);
-        expect(npc.role).toBe(expectedBasic.role);
+        expect(npcName(npc.id)).toBe(expectedBasic.name);
+        expect(npcRole(npc.id)).toBe(expectedBasic.role);
         expect(npc.system).toBe(expectedBasic.system);
-        expect(npc.station).toBe(expectedBasic.station);
+        expect(npcStation(npc.id)).toBe(expectedBasic.station);
       });
 
       it('should have correct personality values matching specification', () => {
@@ -283,10 +283,10 @@ describe('NPC Data Validation (Parameterized)', () => {
       });
 
       it('should have non-empty tips array with valid strings', () => {
-        expect(Array.isArray(npc.tips)).toBe(true);
-        expect(npc.tips.length).toBeGreaterThan(0);
+        expect(Array.isArray(npcTips(npc.id))).toBe(true);
+        expect(npcTips(npc.id).length).toBeGreaterThan(0);
 
-        npc.tips.forEach((tip) => {
+        npcTips(npc.id).forEach((tip) => {
           expect(typeof tip).toBe('string');
           expect(tip.length).toBeGreaterThan(0);
         });
@@ -295,28 +295,13 @@ describe('NPC Data Validation (Parameterized)', () => {
       if (expectedTipSamples.length > 0) {
         it('should contain expected tip samples', () => {
           expectedTipSamples.forEach((tip) => {
-            expect(npc.tips).toContain(tip);
+            expect(npcTips(npc.id)).toContain(tip);
           });
         });
       }
 
       it('should have correct discount service', () => {
         expect(npc.discountService).toBe(expectedDiscountService);
-      });
-
-      it('should have correct tier benefits configuration', () => {
-        expect(npc.tierBenefits).toBeDefined();
-        expect(npc.tierBenefits.warm).toBeDefined();
-        expect(npc.tierBenefits.friendly).toBeDefined();
-        expect(npc.tierBenefits.trusted).toBeDefined();
-        expect(npc.tierBenefits.family).toBeDefined();
-
-        expect(npc.tierBenefits.warm.benefit).toBeDefined();
-        // Live discounts come from NPC_BENEFITS_CONFIG.TIER_DISCOUNTS; a
-        // per-NPC copy here would silently disagree with it
-        for (const tier of Object.values(npc.tierBenefits)) {
-          expect(tier).not.toHaveProperty('discount');
-        }
       });
 
       it('should pass NPC validation', () => {

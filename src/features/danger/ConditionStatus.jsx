@@ -1,3 +1,5 @@
+import { useT } from '@hooks/useLocale.js';
+
 import {
   conditionPercent,
   getConditionClass,
@@ -14,13 +16,14 @@ import {
  * @param {import('react').ReactNode} [props.children] - Rendered after the value, such as what the condition means for the ship
  */
 export function ConditionStatus({ styles, label, value, children }) {
+  const t = useT();
   return (
     <div className={styles.statusItem}>
       <span className={styles.statusLabel}>{label}</span>
       <span
         className={`${styles.statusValue} ${styles[getConditionClass(value)]}`}
       >
-        {conditionPercent(value)}%
+        {t('common.percent', { value: conditionPercent(value) })}
       </span>
       {children}
     </div>

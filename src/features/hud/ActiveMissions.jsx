@@ -3,14 +3,19 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { missionText } from '@game/mission-text.js';
 import { ABANDON_PREVIEW_EVENTS } from '@game/state/managers/mission.js';
 import { TANAKA_MISSION_DISPLAY_EVENTS } from '@game/state/managers/quest-manager.js';
 import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
+import { goodName, starName } from '@game/utils/display-names.js';
 import { daysUntilDeadline } from '@game/utils/mission-deadlines.js';
+import { npcName } from '@game/utils/npc-text.js';
 import { capitalizeFirst, formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
+import { getLocale } from '@i18n/index.js';
 
 import { ConfirmModal } from '@components/Modal';
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
@@ -37,6 +42,7 @@ function getCargoProgress(mission, cargo) {
 }
 
 export function ActiveMissions() {
+  const t = useT();
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   const daysElapsed = useInGameEvent(EVENT_NAMES.TIME_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
@@ -67,51 +73,87 @@ export function ActiveMissions() {
     const terms = [];
     if (preview.fee > 0) {
       terms.push(
-        `You'll pay a ${formatCredits(preview.fee)} contract-breaking fee`
+        t('hud.activeMissions.abandon.fee', { fee: formatCredits(preview.fee) })
       );
     }
-    const giver = starData.find((s) => s.id === preview.bannedFrom)?.name;
-    if (giver) {
+    const { bannedFrom } = preview;
+    if (bannedFrom !== null && starData.some((s) => s.id === bannedFrom)) {
       terms.push(
-        `${giver} won't offer you work for ${MISSION_CONFIG.BOARD_BAN_DAYS} days`
+        t('hud.activeMissions.abandon.ban', {
+          giver: starName(bannedFrom),
+          days: MISSION_CONFIG.BOARD_BAN_DAYS,
+        })
       );
     }
-    /** @param {string} what @param {number} amount */
-    const change = (what, amount) => {
-      if (amount !== 0)
-        terms.push(
-          `${what} ${amount < 0 ? 'drops' : 'rises'} by ${Math.abs(amount)}`
-        );
-    };
+    const directionOf = (/** @type {number} */ amount) =>
+      amount < 0 ? 'drops' : 'rises';
     for (const [faction, amount] of Object.entries(preview.faction)) {
-      change(`your ${faction} standing`, amount);
+      if (amount === 0) continue;
+      terms.push(
+        t('hud.activeMissions.abandon.faction', {
+          faction,
+          direction: directionOf(amount),
+          amount: Math.abs(amount),
+        })
+      );
     }
     for (const [npcId, amount] of Object.entries(preview.rep)) {
       const npc = game.getAllNPCs().find((n) => n.id === npcId);
-      if (npc) change(`${npc.name}'s opinion of you`, amount);
+      if (!npc || amount === 0) continue;
+      terms.push(
+        t('hud.activeMissions.abandon.npc', {
+          name: npcName(npc.id),
+          direction: directionOf(amount),
+          amount: Math.abs(amount),
+        })
+      );
     }
-    change('your karma', preview.karma);
-    const question = `Abandon "${missionToAbandon.title}"?`;
+    if (preview.karma !== 0) {
+      terms.push(
+        t('hud.activeMissions.abandon.karma', {
+          direction: directionOf(preview.karma),
+          amount: Math.abs(preview.karma),
+        })
+      );
+    }
+    const question = t('hud.activeMissions.abandon.question', {
+      title: missionText(missionToAbandon).title,
+    });
     if (!terms.length) return question;
-    // Non-empty, checked just above
-    const last = /** @type {string} */ (terms.pop());
-    const list = terms.length ? `${terms.join(', ')}, and ${last}` : last;
-    return `${question} ${capitalizeFirst(list)}.`;
+    // These terms are whole clauses: English keeps the comma before "and"
+    // even for two, which Intl.ListFormat drops
+    const list =
+      terms.length === 2
+        ? t('hud.activeMissions.abandon.twoTerms', {
+            first: terms[0],
+            second: terms[1],
+          })
+        : new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(
+            terms
+          );
+    return t('hud.activeMissions.abandon.message', {
+      question,
+      terms: capitalizeFirst(list),
+    });
   })();
 
   return (
     <div className={styles.activeMissionsHud}>
-      <h2>Active Jobs</h2>
+      <h2>{t('hud.activeMissions.heading')}</h2>
       {tanakaMission && (
         <div className={styles.missionHudItem}>
-          <span className={styles.missionHudQuestLabel}>Quest</span>
+          <span className={styles.missionHudQuestLabel}>
+            {t('hud.activeMissions.quest')}
+          </span>
           <div className={styles.missionHudTitle}>{tanakaMission.title}</div>
           {tanakaMission.progress && (
             <div className={styles.missionHudCargo}>
               {tanakaMission.progress}
             </div>
           )}
-          <div className={styles.missionHudDeadline}>Ongoing</div>
+          <div className={styles.missionHudDeadline}>
+            {t('hud.activeMissions.ongoing')}
+          </div>
         </div>
       )}
       {missions.active.map((mission) => {
@@ -124,37 +166,47 @@ export function ActiveMissions() {
             key={mission.id}
             className={`${styles.missionHudItem}${isUrgent ? ` ${styles.urgent}` : ''}`}
           >
-            <div className={styles.missionHudTitle}>{mission.title}</div>
-            {mission.destination?.name && (
-              <div className={styles.missionHudDestination}>
-                → {mission.destination.name}
-              </div>
-            )}
+            <div className={styles.missionHudTitle}>
+              {missionText(mission).title}
+            </div>
+            <div className={styles.missionHudDestination}>
+              {t('hud.activeMissions.destination', {
+                destination: starName(mission.requirements.destination),
+              })}
+            </div>
             {cargo.some(
               (c) => c.missionId === mission.id && isIllegalMissionCargo(c)
-            ) && <div className={styles.missionHudRumor}>Rumors spreading</div>}
+            ) && (
+              <div className={styles.missionHudRumor}>
+                {t('hud.activeMissions.rumors')}
+              </div>
+            )}
             {cargoProgress && (
               <div
                 className={`${styles.missionHudCargo}${cargoProgress.complete ? ` ${styles.complete}` : ''}`}
               >
                 <GoodIcon good={cargoProgress.good} />
-                {cargoProgress.held}/{cargoProgress.needed} {cargoProgress.good}
+                {t('hud.activeMissions.cargoProgress', {
+                  held: cargoProgress.held,
+                  needed: cargoProgress.needed,
+                  good: goodName(cargoProgress.good),
+                })}
                 {cargoProgress.complete ? ' \u2713' : ''}
               </div>
             )}
             <div className={styles.missionHudDeadline}>
               {daysRemaining > 0
-                ? `${daysRemaining}d remaining`
+                ? t('hud.activeMissions.daysRemaining', { days: daysRemaining })
                 : daysRemaining === 0
-                  ? 'Due today'
-                  : 'EXPIRED'}
+                  ? t('hud.activeMissions.dueToday')
+                  : t('hud.activeMissions.expired')}
             </div>
             {mission.abandonable !== false && (
               <button
                 className={styles.missionAbandonBtn}
                 onClick={() => setMissionToAbandon(mission)}
               >
-                Abandon
+                {t('hud.activeMissions.abandon.confirm')}
               </button>
             )}
           </div>
@@ -164,10 +216,10 @@ export function ActiveMissions() {
         isOpen={Boolean(missionToAbandon)}
         onConfirm={handleAbandonConfirm}
         onCancel={() => setMissionToAbandon(null)}
-        title="Abandon Job?"
+        title={t('hud.activeMissions.abandon.title')}
         message={abandonMessage}
-        confirmText="Abandon"
-        cancelText="Keep Job"
+        confirmText={t('hud.activeMissions.abandon.confirm')}
+        cancelText={t('hud.activeMissions.abandon.keep')}
       />
     </div>
   );

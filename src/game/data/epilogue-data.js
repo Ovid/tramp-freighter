@@ -1,10 +1,11 @@
 import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Every field set must hold for a variant to apply; null always applies.
  * @typedef {{npcRep?: [string, number], karmaAbove?: number, karmaBelow?: number, trustedNPCs?: number}} EpilogueCondition
  */
-/** @typedef {{condition: EpilogueCondition|null, text: string, art?: string}} EpilogueVariant */
+/** @typedef {{condition: EpilogueCondition|null, textKey: import('@i18n/index.js').MessageKey, art?: string}} EpilogueVariant */
 
 /** @type {{sections: Array<{id: string, variants: EpilogueVariant[]}>}} */
 export const EPILOGUE_CONFIG = {
@@ -14,7 +15,7 @@ export const EPILOGUE_CONFIG = {
       variants: [
         {
           condition: null,
-          text: 'Delta Pavonis fills your viewport — an orange sun, warmer than Sol, somehow welcoming despite the impossible distance. The Range Extender sputters and dies, its single purpose spent. Twenty light-years from everything you knew.',
+          textKey: 'epilogue.arrival',
         },
       ],
     },
@@ -26,14 +27,14 @@ export const EPILOGUE_CONFIG = {
             npcRep: ['tanaka_barnards', REPUTATION_BOUNDS.FAMILY_MIN],
           },
           art: 'npc/tanaka_barnards_arrived',
-          text: 'Tanaka\'s voice comes through the comm, steady as ever. "We made it." A pause — the longest you\'ve ever heard from her. "Thank you. For everything." You can hear the smile she\'d never show.',
+          textKey: 'epilogue.tanaka.family',
         },
         {
           condition: {
             npcRep: ['tanaka_barnards', REPUTATION_BOUNDS.TRUSTED_MIN],
           },
           art: 'npc/tanaka_barnards_arrived',
-          text: '"Successful jump confirmed," Tanaka reports from the engineering bay. Professional as always. But when you turn, she\'s staring out the viewport with tears in her eyes. "My sister is down there. Somewhere."',
+          textKey: 'epilogue.tanaka.trusted',
         },
       ],
     },
@@ -42,15 +43,15 @@ export const EPILOGUE_CONFIG = {
       variants: [
         {
           condition: { karmaAbove: 50, trustedNPCs: 3 },
-          text: "Word spreads fast, even 20 light-years from Sol. They remember you in the network — the trader who kept their word, who helped when it mattered. You're not forgotten.",
+          textKey: 'epilogue.reputation.remembered',
         },
         {
           condition: { karmaBelow: -50 },
-          text: "You made it. That's what matters. The network moves on without you. Ships dock and undock. Traders come and go. Your name fades. But you're here. You're free. That's enough.",
+          textKey: 'epilogue.reputation.free',
         },
         {
           condition: null,
-          text: "The network continues without you. Some will remember your name, others won't. But you crossed the void. You made the impossible run. And that's something no one can take from you.",
+          textKey: 'epilogue.reputation.default',
         },
       ],
     },
@@ -60,17 +61,17 @@ export const EPILOGUE_CONFIG = {
         {
           condition: { karmaAbove: 30 },
           art: 'keyart/epilogue_good',
-          text: 'You chose the harder path more often than not. Helped when you could have turned away. Gave when you could have taken. Delta Pavonis feels like something earned, not just reached.',
+          textKey: 'epilogue.reflection.good',
         },
         {
           condition: { karmaBelow: -30 },
           art: 'keyart/epilogue_bad',
-          text: "You survived. In the void between stars, survival is its own morality. Every choice you made kept you flying. And now you've flown further than anyone thought possible.",
+          textKey: 'epilogue.reflection.bad',
         },
         {
           condition: null,
           art: 'keyart/epilogue_neutral',
-          text: "Neither saint nor villain — just a freighter captain who did what needed doing. The stars don't remember you. The people between them might. And now there's a new star overhead.",
+          textKey: 'epilogue.reflection.neutral',
         },
       ],
     },
@@ -78,6 +79,7 @@ export const EPILOGUE_CONFIG = {
 };
 
 /**
+ * The epilogue in the active language: call it again after a language switch.
  * @param {import('@game/state/game-state').GameState} gameState
  * @returns {Array<{id: string, text: string, art: string|undefined}>}
  */
@@ -90,7 +92,7 @@ export function generateEpilogue(gameState) {
       if (evaluateEpilogueCondition(variant.condition, gameState)) {
         sections.push({
           id: section.id,
-          text: variant.text,
+          text: t(variant.textKey),
           art: variant.art,
         });
         break;

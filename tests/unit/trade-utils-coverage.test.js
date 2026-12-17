@@ -59,4 +59,9 @@ describe('formatProfitText', () => {
     const text = formatProfitText(25, calculateProfit({ buyPrice: 0 }, 25));
     expect(text).toBe('Sell at: ₡25/unit | Profit: +₡25/unit');
   });
+
+  it('shows a loss under half a percent as 0%, not -0%', () => {
+    const text = formatProfitText(352, calculateProfit({ buyPrice: 353 }, 352));
+    expect(text).toBe('Sell at: ₡352/unit | Loss: -₡1/unit (0%)');
+  });
 });

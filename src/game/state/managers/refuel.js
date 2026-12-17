@@ -2,6 +2,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { calculateMaxRefuel } from '@game/utils/refuel-limits.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 import { NPC_DISPLAY_EVENTS } from './npc.js';
@@ -102,7 +103,7 @@ export class RefuelManager extends BaseManager {
     if (amount <= 0) {
       return {
         valid: false,
-        reason: 'Refuel amount must be positive',
+        reason: t('game.ship.refuel.notPositive'),
         cost: totalCost,
         fullCost,
       };
@@ -111,7 +112,7 @@ export class RefuelManager extends BaseManager {
     if (currentFuel + amount > maxFuel) {
       return {
         valid: false,
-        reason: `Cannot refuel beyond ${maxFuel} fuel capacity`,
+        reason: t('game.ship.refuel.beyondCapacity', { max: maxFuel }),
         cost: totalCost,
         fullCost,
       };
@@ -120,7 +121,7 @@ export class RefuelManager extends BaseManager {
     if (totalCost > credits) {
       return {
         valid: false,
-        reason: 'Insufficient credits for refuel',
+        reason: t('game.ship.refuel.insufficientCredits'),
         cost: totalCost,
         fullCost,
       };

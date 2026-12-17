@@ -36,8 +36,9 @@ npm test -- --testNamePattern "Bridge Pattern" # by name
 - **Randomness.** Lint bans `Math.random` outside `scene.js`. Use `SeededRandom` (`src/game/utils/seeded-random.js`); encounter paths seed with `buildEncounterSeed(gameDay, systemId, encounterType, gameSeed)`, where `gameSeed` is `state.meta.seed`, so each game rolls its own encounters.
 - **Wall clock.** Game code (`src/game/`) reads it only through `now()` in `src/game/utils/clock.js` (lint), and the IDs it creates use the game day, never the time.
 - **View modes.** No router. `App.jsx` switches between `TITLE`, `SHIP_NAMING`, `ORBIT`, `STATION`, `ENCOUNTER`, `PAVONIS_RUN`, `EPILOGUE`. Panels (trade, refuel, etc.) and narrative overlays are not view modes — they render on top via separate state. Encounters return to `ORBIT`.
+- **Text (i18n).** Player-facing text comes from the catalogs in `src/i18n/locales/{en,fr}/` through `t(key, params)` (`@i18n/index.js`). Components call `useT()` from `@hooks/useLocale.js` instead, so they re-render on a language switch (lint bans importing bare `t` in JSX and calling `t()` at module scope). Saves hold ids (star, good, NPC, line index), never text. Anything compared, stored or used as a key is an id or a catalog key, never text from `t()` (ADR `paad/adrs/0019`). Text that stays on screen is held as a key plus ids and translated when drawn: narrative content uses `keyedContent`/`keyedChoice`, whose `systemId` param becomes the star's name when read.
 
-Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, `@game`, `@assets`, `@css` (root `css/`). Lint bans `../` imports in `src`.
+Path aliases: `@` → `src/`, `@components`, `@features`, `@hooks`, `@context`, `@game`, `@i18n`, `@assets`, `@css` (root `css/`). Lint bans `../` imports in `src`.
 
 ## Coding Standards
 

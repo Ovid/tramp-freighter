@@ -31,7 +31,6 @@ describe('State readers safety net', () => {
         qty: 3,
         buyPrice: 10,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ]);
@@ -57,7 +56,6 @@ describe('State readers safety net', () => {
         qty: 10,
         buyPrice: 10,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ]);

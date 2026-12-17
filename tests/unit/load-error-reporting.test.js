@@ -4,6 +4,7 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { SAVE_KEY } from '../../src/game/save-format.js';
 import { createRealGame } from '../test-utils.js';
+import { setLocale } from '@i18n/index.js';
 
 /**
  * A rejected save must leave a reason the title screen can show, so the
@@ -77,6 +78,19 @@ describe('Load error reporting', () => {
     const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
     vi.spyOn(game, 'restoreState').mockImplementation(() => {
       throw new TypeError("Cannot read properties of undefined (reading 'x').");
+    });
+    game.loadGame();
+    expect(game.getLoadError()).toBe('Save data could not be loaded');
+  });
+
+  // A reason is for the console and bug reports; the title screen shows its
+  // own translated line
+  it('keeps the reason in English whatever the language', () => {
+    setLocale('fr');
+    store[SAVE_KEY] = JSON.stringify(validState());
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    vi.spyOn(game, 'restoreState').mockImplementation(() => {
+      throw new TypeError('boom');
     });
     game.loadGame();
     expect(game.getLoadError()).toBe('Save data could not be loaded');

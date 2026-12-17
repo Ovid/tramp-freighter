@@ -77,7 +77,8 @@ describe('Emergency Patch', () => {
     const result = repairManager.applyEmergencyPatch('engine');
 
     expect(result.success).toBe(false);
-    expect(result.reason).toContain('not critically damaged');
+    // The system's name, not its id
+    expect(result.reason).toBe('Engine is not critically damaged');
   });
 
   it('should reject patch for invalid system type', () => {

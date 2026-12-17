@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { upgradeText } from '@game/utils/display-names.js';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { UpgradesPanel } from '../../src/features/upgrades/UpgradesPanel.jsx';
@@ -73,8 +74,9 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
         expect(screen.getByText('Installed Upgrades')).toBeInTheDocument();
 
         // Verify upgrade name is displayed
-        const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-        expect(screen.getByText(upgrade.name)).toBeInTheDocument();
+        expect(
+          screen.getByText(upgradeText(upgradeId).name)
+        ).toBeInTheDocument();
 
         return true;
       }),
@@ -235,7 +237,9 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
           '#upgrades-credits-value'
         );
         expect(creditsDisplay).toBeTruthy();
-        expect(creditsDisplay.textContent).toContain(credits.toLocaleString());
+        expect(creditsDisplay.textContent).toContain(
+          credits.toLocaleString('en')
+        );
 
         return true;
       }),
@@ -337,11 +341,9 @@ describe('Property: Upgrades panel delegates to GameCoordinator', () => {
         });
 
         // Find upgrades with tradeoffs
-        const upgradesWithTradeoffs = Object.entries(SHIP_CONFIG.UPGRADES)
-          .filter(
-            ([_, upgrade]) => upgrade.tradeoff && upgrade.tradeoff !== 'None'
-          )
-          .map(([id, _]) => id);
+        const upgradesWithTradeoffs = Object.keys(SHIP_CONFIG.UPGRADES).filter(
+          (id) => upgradeText(id).tradeoff !== null
+        );
 
         if (upgradesWithTradeoffs.length > 0) {
           // Verify warning symbols are displayed

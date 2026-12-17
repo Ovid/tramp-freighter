@@ -12,23 +12,29 @@ const mockGetRouteIndicator = vi.fn(() => ({ hops: 2, totalDays: 6 }));
 const passengerMission = {
   id: 'passenger_001',
   type: 'passenger',
-  title: 'Passenger: Dr. Chen',
-  description: 'Transport Dr. Chen to Epsilon Eridani.',
   requirements: { destination: 13, deadline: 10, cargoSpace: 2 },
   rewards: { credits: 800 },
   passenger: {
     name: 'Dr. Chen',
     type: 'scientist',
     satisfaction: 50,
-    dialogue: 'Fascinating ship you have.',
+    line: 0,
   },
 };
 
 const cargoMission = {
   id: 'cargo_001',
   type: 'delivery',
-  title: 'Cargo Run: grain to Sol',
-  description: 'Standard delivery.',
+  missionCargo: { good: 'grain', quantity: 15 },
+  requirements: { destination: 0, deadline: 7 },
+  destination: { systemId: 0 },
+  rewards: { credits: 200 },
+};
+
+// A delivery of goods the player buys: no generator makes one any more
+const tradeDelivery = {
+  id: 'trade_001',
+  type: 'delivery',
   requirements: { cargo: 'grain', quantity: 15, destination: 0, deadline: 7 },
   rewards: { credits: 200 },
 };
@@ -104,10 +110,17 @@ describe('MissionBoardPanel passenger rendering', () => {
   it('should render cargo details for delivery missions', () => {
     game.state.missions.board = [cargoMission];
     render(<MissionBoardPanel onClose={vi.fn()} />);
+    expect(screen.getByText(/Cargo: 15 Grain/)).toBeInTheDocument();
+    expect(screen.getByText('Cargo Run: Grain to Sol')).toBeInTheDocument();
+  });
+
+  it("should render a trade delivery's goods", () => {
+    game.state.missions.board = [tradeDelivery];
+    render(<MissionBoardPanel onClose={vi.fn()} />);
     expect(screen.getByText(/Deliver:/)).toBeInTheDocument();
     expect(screen.getByText(/15/)).toBeInTheDocument();
-    // "grain" appears in title and details; verify at least one exists
-    expect(screen.getAllByText(/grain/).length).toBeGreaterThanOrEqual(1);
+    // The good is named as the player sees it, not by its id
+    expect(screen.getByText(/Deliver: 15 Grain/)).toBeInTheDocument();
   });
 
   it('should not render Deliver text for passenger missions', () => {
@@ -123,7 +136,7 @@ describe('MissionBoardPanel passenger rendering', () => {
     expect(screen.getByText('Scientist')).toBeInTheDocument();
     expect(screen.getByText(/Fascinating ship you have/)).toBeInTheDocument();
     // Cargo elements present (appears in title and details)
-    expect(screen.getAllByText(/grain/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Grain/).length).toBeGreaterThanOrEqual(1);
   });
 
   it('names a passenger job that has no cargo space', () => {

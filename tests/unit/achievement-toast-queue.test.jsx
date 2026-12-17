@@ -55,11 +55,16 @@ describe('AchievementToast queue', () => {
     );
   }
 
+  // The toast names an achievement by its id
+  const IDS = {
+    'First Steps': 'exploration_1',
+    Survivor: 'danger_1',
+    Merchant: 'trading_2',
+  };
+
   function emitAchievement(name) {
     mockGSM.emit('achievementUnlocked', {
-      id: name.toLowerCase().replace(/\s+/g, '_'),
-      name,
-      description: `Unlocked ${name}`,
+      id: IDS[name],
       category: 'test',
       tier: 1,
     });
@@ -108,7 +113,7 @@ describe('AchievementToast queue', () => {
     act(() => {
       emitAchievement('First Steps');
       emitAchievement('Survivor');
-      emitAchievement('Trader');
+      emitAchievement('Merchant');
     });
 
     // Toast 1 visible
@@ -133,7 +138,7 @@ describe('AchievementToast queue', () => {
     });
 
     // Toast 3 should now be visible
-    expect(screen.getByText('Trader')).toBeInTheDocument();
+    expect(screen.getByText('Merchant')).toBeInTheDocument();
     expect(screen.queryByText('Survivor')).not.toBeInTheDocument();
 
     // Advance past toast 3
@@ -152,9 +157,7 @@ describe('AchievementToast queue', () => {
 
     act(() => {
       mockGSM.emit('achievementUnlocked', {
-        id: 'trader',
-        name: 'Trader',
-        description: 'Earn credits',
+        id: 'trading_3',
         category: 'trading',
         tier: 3,
       });

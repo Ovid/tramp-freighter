@@ -16,6 +16,7 @@ import {
 } from '@game/utils/danger-utils.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -433,7 +434,7 @@ export class DangerManager extends BaseManager {
    */
   chooseEncounterOption(choice) {
     const open = this.getOpenEncounter();
-    if (!open) return { refused: true, reason: 'No encounter is open' };
+    if (!open) return { refused: true, reason: t('game.danger.noEncounter') };
     try {
       return this._routeChoice(open, choice);
     } catch (error) {
@@ -482,7 +483,7 @@ export class DangerManager extends BaseManager {
   _routePirate(open, data, choice) {
     const { phase } = open;
     if (!PIRATE_PHASE_CHOICES[phase].includes(choice)) {
-      return { refused: true, reason: `"${choice}" is not a choice here` };
+      return { refused: true, reason: t('game.danger.notAChoice', { choice }) };
     }
     const pirate = data.encounter;
     const caps = this.capabilities;
@@ -491,7 +492,7 @@ export class DangerManager extends BaseManager {
       if (choice === 'fight') return this._enterPhase('combat');
       if (choice === 'negotiate') {
         if (open.escalated) {
-          return { refused: true, reason: "They're done talking." };
+          return { refused: true, reason: t('game.danger.doneTalking') };
         }
         return this._enterPhase('negotiation');
       }
@@ -511,10 +512,7 @@ export class DangerManager extends BaseManager {
       this._writeOpenEncounter({
         ...this._requireOpenEncounter(),
         phase: 'combat',
-        fleeFailed: {
-          hullDamage: outcome.costs?.hull ?? 0,
-          description: outcome.description,
-        },
+        fleeFailed: { hullDamage: outcome.costs?.hull ?? 0 },
       });
       return { kind: 'continued', outcome, applied, encounter: data };
     }

@@ -22,14 +22,19 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
-    // The app chunk is ~580 kB and loads once per session, so the 500 kB
-    // default warned on every build; this still flags real growth
+    // The app chunk loads once per session and is over the 500 kB default,
+    // which warned on every build; this still flags real growth
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
           three: ['three'],
+          intl: ['intl-messageformat'],
+          locales: [
+            './src/i18n/locales/en/index.js',
+            './src/i18n/locales/fr/index.js',
+          ],
         },
       },
     },

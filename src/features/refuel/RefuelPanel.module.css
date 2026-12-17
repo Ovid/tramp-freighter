@@ -76,6 +76,7 @@
 
 .refuel-input-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -84,11 +85,12 @@
   color: #00ff88;
   font-weight: bold;
   min-width: 100px;
+  flex-shrink: 0;
 }
 
 /* No padding: on a range input it insets the thumb so it can't reach either end. */
 .refuel-input-group input {
-  flex: 1;
+  flex: 1 1 120px;
 }
 
 .refuel-buttons {

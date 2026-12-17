@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import {
+  npcName,
+  npcRole,
+  npcStation,
+  npcTips,
+} from '../../src/game/utils/npc-text.js';
+import {
   WEI_CHEN,
   MARCUS_COLE,
   FATHER_OKONKWO,
@@ -124,13 +130,13 @@ describe('NPC Data Definitions', () => {
 
       it('should be assigned to correct system and station', () => {
         expect(npc.system).toBe(expectedLocation.system);
-        expect(npc.station).toBe(expectedLocation.station);
+        expect(npcStation(npc.id)).toBe(expectedLocation.station);
       });
 
       it('should have correct basic information', () => {
         expect(npc.id).toBe(expectedBasic.id);
-        expect(npc.name).toBe(expectedBasic.name);
-        expect(npc.role).toBe(expectedBasic.role);
+        expect(npcName(npc.id)).toBe(expectedBasic.name);
+        expect(npcRole(npc.id)).toBe(expectedBasic.role);
       });
 
       it('should have correct speech style', () => {
@@ -172,7 +178,7 @@ describe('NPC Data Definitions', () => {
       const invalidNPC = {
         id: 'test_npc',
         name: 'Test NPC',
-        // Missing other required fields including tips, discountService, tierBenefits
+        // Missing other required fields including personality, speechStyle, discountService
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(
@@ -196,16 +202,9 @@ describe('NPC Data Definitions', () => {
           vocabulary: 'simple',
           quirk: 'test quirk',
         },
-        description: 'Test description',
         initialRep: 0,
         tips: [],
         discountService: null,
-        tierBenefits: {
-          warm: { discount: 0, benefit: 'test' },
-          friendly: { discount: 0, benefit: 'test' },
-          trusted: { discount: 0, benefit: 'test' },
-          family: { discount: 0, benefit: 'test' },
-        },
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(
@@ -230,16 +229,9 @@ describe('NPC Data Definitions', () => {
           greeting: 'casual',
           // Missing other speech style properties
         },
-        description: 'Test description',
         initialRep: 0,
         tips: [],
         discountService: null,
-        tierBenefits: {
-          warm: { discount: 0, benefit: 'test' },
-          friendly: { discount: 0, benefit: 'test' },
-          trusted: { discount: 0, benefit: 'test' },
-          family: { discount: 0, benefit: 'test' },
-        },
       };
 
       expect(() => validateNPCDefinition(invalidNPC)).toThrow(
@@ -262,19 +254,19 @@ describe('NPC Data Definitions', () => {
     it('should have correct reputation tier ranges', () => {
       expect(REPUTATION_TIERS.hostile.min).toBe(REPUTATION_BOUNDS.MIN);
       expect(REPUTATION_TIERS.hostile.max).toBe(REPUTATION_BOUNDS.HOSTILE_MAX);
-      expect(REPUTATION_TIERS.hostile.name).toBe('Hostile');
+      expect(REPUTATION_TIERS.hostile.id).toBe('hostile');
 
       expect(REPUTATION_TIERS.cold.min).toBe(REPUTATION_BOUNDS.COLD_MIN);
       expect(REPUTATION_TIERS.cold.max).toBe(REPUTATION_BOUNDS.COLD_MAX);
-      expect(REPUTATION_TIERS.cold.name).toBe('Cold');
+      expect(REPUTATION_TIERS.cold.id).toBe('cold');
 
       expect(REPUTATION_TIERS.neutral.min).toBe(REPUTATION_BOUNDS.NEUTRAL_MIN);
       expect(REPUTATION_TIERS.neutral.max).toBe(REPUTATION_BOUNDS.NEUTRAL_MAX);
-      expect(REPUTATION_TIERS.neutral.name).toBe('Neutral');
+      expect(REPUTATION_TIERS.neutral.id).toBe('neutral');
 
       expect(REPUTATION_TIERS.warm.min).toBe(REPUTATION_BOUNDS.WARM_MIN);
       expect(REPUTATION_TIERS.warm.max).toBe(REPUTATION_BOUNDS.WARM_MAX);
-      expect(REPUTATION_TIERS.warm.name).toBe('Warm');
+      expect(REPUTATION_TIERS.warm.id).toBe('warm');
 
       expect(REPUTATION_TIERS.friendly.min).toBe(
         REPUTATION_BOUNDS.FRIENDLY_MIN
@@ -282,15 +274,15 @@ describe('NPC Data Definitions', () => {
       expect(REPUTATION_TIERS.friendly.max).toBe(
         REPUTATION_BOUNDS.FRIENDLY_MAX
       );
-      expect(REPUTATION_TIERS.friendly.name).toBe('Friendly');
+      expect(REPUTATION_TIERS.friendly.id).toBe('friendly');
 
       expect(REPUTATION_TIERS.trusted.min).toBe(REPUTATION_BOUNDS.TRUSTED_MIN);
       expect(REPUTATION_TIERS.trusted.max).toBe(REPUTATION_BOUNDS.TRUSTED_MAX);
-      expect(REPUTATION_TIERS.trusted.name).toBe('Trusted');
+      expect(REPUTATION_TIERS.trusted.id).toBe('trusted');
 
       expect(REPUTATION_TIERS.family.min).toBe(REPUTATION_BOUNDS.FAMILY_MIN);
       expect(REPUTATION_TIERS.family.max).toBe(REPUTATION_BOUNDS.MAX);
-      expect(REPUTATION_TIERS.family.name).toBe('Family');
+      expect(REPUTATION_TIERS.family.id).toBe('family');
     });
   });
 
@@ -334,17 +326,17 @@ describe('NPC Data Definitions', () => {
     it('should have non-empty string fields for identification', () => {
       fc.assert(
         fc.property(fc.constantFrom(...ALL_NPCS), (npc) => {
-          // ID, name, role, station, and description must be non-empty strings
+          // ID, name, role and station must be non-empty strings
           expect(typeof npc.id).toBe('string');
           expect(npc.id.length).toBeGreaterThan(0);
-          expect(typeof npc.name).toBe('string');
-          expect(npc.name.length).toBeGreaterThan(0);
-          expect(typeof npc.role).toBe('string');
-          expect(npc.role.length).toBeGreaterThan(0);
-          expect(typeof npc.station).toBe('string');
-          expect(npc.station.length).toBeGreaterThan(0);
-          expect(typeof npc.description).toBe('string');
-          expect(npc.description.length).toBeGreaterThan(0);
+          for (const text of [
+            npcName(npc.id),
+            npcRole(npc.id),
+            npcStation(npc.id),
+          ]) {
+            expect(typeof text).toBe('string');
+            expect(text.length).toBeGreaterThan(0);
+          }
         })
       );
     });
@@ -388,8 +380,8 @@ describe('NPC Data Definitions', () => {
 
   describe('NPC tips completeness', () => {
     ALL_NPCS.forEach((npc) => {
-      it(`${npc.name} should have at least one tip`, () => {
-        expect(npc.tips.length).toBeGreaterThan(0);
+      it(`${npc.id} should have at least one tip`, () => {
+        expect(npcTips(npc.id).length).toBeGreaterThan(0);
       });
     });
   });

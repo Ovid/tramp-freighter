@@ -11,7 +11,7 @@ describe('NPC_INITIAL_REPUTATION', () => {
       const tier = Object.values(REPUTATION_TIERS).find(
         (t) => rep >= t.min && rep <= t.max
       );
-      expect(tier.name.toUpperCase()).toBe(name);
+      expect(tier.id.toUpperCase()).toBe(name);
     }
   );
 });

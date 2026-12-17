@@ -265,6 +265,8 @@
 
 .rep-item {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 6px var(--grid-gap-small);
@@ -351,6 +353,8 @@
 
 .choice-header {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--grid-gap-small);
@@ -415,6 +419,8 @@
 
 .cost-item {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
@@ -423,6 +429,8 @@
 
 .reward-item {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;

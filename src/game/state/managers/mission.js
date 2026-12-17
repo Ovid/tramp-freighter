@@ -6,6 +6,7 @@ import {
 import { ALL_NPCS, getNPCData } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateMissionBoard } from '@game/mission-generator.js';
+import { missionTextFields } from '@game/mission-text.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import {
   assertFaction,
@@ -15,6 +16,7 @@ import {
 } from '@game/utils/danger-utils.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -93,15 +95,15 @@ export class MissionManager extends BaseManager {
         valid: false,
         reason:
           missions.active.length < MISSION_CONFIG.MAX_ACTIVE
-            ? "You have the maximum number of active jobs (Yuki Tanaka's research counts as one)."
-            : 'You have the maximum number of active jobs.',
+            ? t('game.mission.maxActiveWithTanaka')
+            : t('game.mission.maxActive'),
       };
     }
 
     if (missions.active.some((m) => m.id === mission.id)) {
       return {
         valid: false,
-        reason: 'You already have this job active.',
+        reason: t('game.mission.alreadyActive'),
       };
     }
 
@@ -112,7 +114,10 @@ export class MissionManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: `Not enough cargo space for this passenger: need ${mission.requirements.cargoSpace}, ${cargoRemaining} available.`,
+        reason: t('game.mission.noRoomForPassenger', {
+          need: mission.requirements.cargoSpace,
+          available: cargoRemaining,
+        }),
       };
     }
 
@@ -122,7 +127,10 @@ export class MissionManager extends BaseManager {
     ) {
       return {
         valid: false,
-        reason: `Not enough cargo space for job cargo: need ${mission.missionCargo.quantity}, ${cargoRemaining} available.`,
+        reason: t('game.mission.noRoomForCargo', {
+          need: mission.missionCargo.quantity,
+          available: cargoRemaining,
+        }),
       };
     }
 
@@ -189,19 +197,19 @@ export class MissionManager extends BaseManager {
     if (mission.type === 'passenger') {
       return mission.requirements.destination === currentSystem
         ? null
-        : 'You are not at the passenger destination.';
+        : t('game.mission.notAtPassengerDestination');
     }
     if (mission.type !== 'delivery') {
-      return 'Unknown job type.';
+      return t('game.mission.unknownType');
     }
     if (mission.requirements.destination !== currentSystem) {
-      return 'You are not at the job destination.';
+      return t('game.mission.notAtDestination');
     }
     // New-style cargo runs: check missionId-tagged cargo
     if (mission.missionCargo) {
       return this.hasMissionCargo(mission)
         ? null
-        : 'Job cargo is no longer in your hold.';
+        : t('game.mission.cargoMissing');
     }
     // Legacy: old-style cargo runs (backwards compat for existing saves).
     // Another job's tagged cargo can't fill this one.
@@ -211,7 +219,10 @@ export class MissionManager extends BaseManager {
         .filter((c) => c.good === mission.requirements.cargo && !c.missionId)
         .reduce((sum, c) => sum + c.qty, 0);
       if (totalCargo < (mission.requirements.quantity ?? 0)) {
-        return `Not enough ${mission.requirements.cargo} in cargo.`;
+        return t('game.mission.notEnoughCargo', {
+          // An id: the message names the good in the sentence's own case
+          good: mission.requirements.cargo,
+        });
       }
     }
     return null;
@@ -229,7 +240,7 @@ export class MissionManager extends BaseManager {
     if (mission === undefined) {
       return {
         success: false,
-        reason: 'Job not found in active jobs.',
+        reason: t('game.mission.notFound'),
       };
     }
 
@@ -431,12 +442,12 @@ export class MissionManager extends BaseManager {
     if (!mission) {
       return {
         success: false,
-        reason: 'Job not found in active jobs.',
+        reason: t('game.mission.notFound'),
       };
     }
 
     if (mission.abandonable === false) {
-      return { success: false, reason: 'This job cannot be abandoned.' };
+      return { success: false, reason: t('game.mission.notAbandonable') };
     }
 
     this.failMission(mission, 'mission_abandon');
@@ -588,8 +599,7 @@ export class MissionManager extends BaseManager {
       // Queue a notice for display on next station dock
       missions.pendingFailureNotices.push({
         id: mission.id,
-        title: mission.title,
-        destination: mission.destination ? mission.destination.name : null,
+        ...missionTextFields(mission),
         bannedFrom,
         fee,
       });
@@ -752,7 +762,7 @@ export class MissionManager extends BaseManager {
           : undefined;
       const bannedFrom = this.failMission(mission, 'mission_cargo_confiscated');
       failed.push({
-        title: mission.title,
+        ...missionTextFields(mission),
         factionRep: Object.fromEntries(
           before.map(({ faction, rep }) => [
             faction,
@@ -763,8 +773,7 @@ export class MissionManager extends BaseManager {
       });
       missions.pendingFailureNotices.push({
         id: mission.id,
-        title: mission.title,
-        destination: mission.destination ? mission.destination.name : null,
+        ...missionTextFields(mission),
         bannedFrom,
         cargoLost: true,
       });

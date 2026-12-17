@@ -14,6 +14,10 @@ import {
 } from '../../src/game/constants.js';
 import { showDialogue } from '../../src/game/game-dialogue.js';
 import { createTestGame } from '../test-utils.js';
+import { t as translate } from '@i18n/index.js';
+
+// A node or choice's English text, whether inline or a catalog key
+const textOf = (x) => (x.textKey ? translate(x.textKey) : x.text);
 
 describe('NPC dialogue greetings', () => {
   let gsm;
@@ -571,7 +575,9 @@ describe('NPC dialogue greetings', () => {
       });
       const result = greeting.text(REPUTATION_BOUNDS.FRIENDLY_MIN, ctx);
       expect(result).toContain('credits');
-      expect(result).toContain(ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString());
+      expect(result).toContain(
+        ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString('en')
+      );
     });
 
     it('shows rep requirement hint', () => {
@@ -642,7 +648,7 @@ describe('NPC dialogue greetings', () => {
 
     it('mission_4_offer backstory choice routes to mission_4_yumi_backstory', () => {
       const backstoryChoice = YUKI_TANAKA_DIALOGUE.mission_4_offer.choices.find(
-        (c) => c.text.includes('Tell me more about Yumi')
+        (c) => textOf(c).includes('Tell me more about Yumi')
       );
       expect(backstoryChoice).toBeDefined();
       expect(backstoryChoice.next).toBe('mission_4_yumi_backstory');
@@ -650,7 +656,7 @@ describe('NPC dialogue greetings', () => {
 
     it('mission_4_offer decline choice routes to greeting', () => {
       const declineChoice = YUKI_TANAKA_DIALOGUE.mission_4_offer.choices.find(
-        (c) => c.text.includes('not heading that way')
+        (c) => textOf(c).includes('not heading that way')
       );
       expect(declineChoice).toBeDefined();
       expect(declineChoice.next).toBe('greeting');

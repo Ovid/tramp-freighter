@@ -1,6 +1,7 @@
 import { ENDGAME_CONFIG } from '@game/constants';
+import { starName } from '@game/utils/display-names.js';
 import { useGameAction } from '@hooks/useGameAction';
-import { useStarData } from '@hooks/useStarData';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -17,21 +18,24 @@ import styles from './PostCreditsStation.module.css';
  */
 export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
   const systemId = ENDGAME_CONFIG.DELTA_PAVONIS_ID;
-  const system = useStarData().find((s) => s.id === systemId);
+  const t = useT();
+  const systemName = starName(systemId);
 
   const npcsAtSystem = useGameAction().getPostCreditsNPCs();
 
   return (
     <div id="station-interface" className={styles.stationInterface} data-panel>
-      <h2>{system?.name || 'Delta Pavonis'} Colony</h2>
+      <h2>{t('endgame.postCredits.colony', { system: systemName })}</h2>
       <Portrait
         src={getPortraitUrl('scene', 'delta_pavonis_colony')}
         className={`${endgameStyles.endgameHero} ${endgameStyles.colonyBanner}`}
       />
       <div className={styles.stationInfo}>
         <div className={styles.infoRow}>
-          <span className={styles.label}>System:</span>
-          <span>{system?.name || 'Delta Pavonis'}</span>
+          <span className={styles.label}>
+            {t('endgame.postCredits.system')}
+          </span>
+          <span>{systemName}</span>
         </div>
       </div>
 
@@ -39,7 +43,7 @@ export function PostCreditsStation({ onOpenPanel, onReturnToTitle }) {
 
       <div className={styles.stationActions}>
         <button className={buttonStyles.stationBtn} onClick={onReturnToTitle}>
-          Return to Title
+          {t('endgame.postCredits.returnToTitle')}
         </button>
       </div>
     </div>

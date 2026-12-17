@@ -16,6 +16,15 @@ vi.mock('../../src/context/NotificationContext.jsx', () => ({
 
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
 
+// A job to Sol carrying the given good: its title is "Cargo Run: <Good> to Sol"
+const cargoJob = (id, good, grossCredits = 0) => ({
+  id,
+  type: 'delivery',
+  missionCargo: { good, quantity: 5 },
+  requirements: { destination: 0 },
+  grossCredits,
+});
+
 let game;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
@@ -42,7 +51,7 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
 
   it('uses unambiguous button labels for Collect Payment vs Later', () => {
     getCompletableMissions.mockReturnValue([
-      { id: 'm1', title: 'Deliver Ore', grossCredits: 500 },
+      cargoJob('m1', 'registered_freight', 500),
     ]);
 
     render(<MissionCompleteNotifier />);
@@ -62,8 +71,11 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
     getCompletableMissions.mockReturnValue([
       {
         id: 'cole_1',
-        title: 'Sealed Package',
+        type: 'delivery',
         source: 'cole',
+        templateId: 'cole_courier',
+        missionCargo: { good: 'sealed_package', quantity: 1 },
+        requirements: { destination: 0 },
         grossCredits: 0,
         coleRepReward: 8,
       },
@@ -90,8 +102,8 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
   });
 
   describe('working through the queue', () => {
-    const m1 = { id: 'm1', title: 'Deliver Ore', grossCredits: 0 };
-    const m2 = { id: 'm2', title: 'Carry Grain', grossCredits: 0 };
+    const m1 = cargoJob('m1', 'registered_freight');
+    const m2 = cargoJob('m2', 'diplomatic_pouches');
     let completeMission;
 
     beforeEach(() => {
@@ -106,11 +118,17 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
 
     it('shows each completable mission in turn, then nothing', () => {
       render(<MissionCompleteNotifier />);
-      expect(screen.getByText('Deliver Ore')).toBeInTheDocument();
+      expect(
+        screen.getByText('Cargo Run: Registered Freight to Sol')
+      ).toBeInTheDocument();
       later();
-      expect(screen.getByText('Carry Grain')).toBeInTheDocument();
+      expect(
+        screen.getByText('Cargo Run: Diplomatic Pouches to Sol')
+      ).toBeInTheDocument();
       later();
-      expect(screen.queryByText('Carry Grain')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Cargo Run: Diplomatic Pouches to Sol')
+      ).not.toBeInTheDocument();
     });
 
     it('stays dismissed on a re-render with no missions change', () => {
@@ -118,7 +136,9 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       later();
       later();
       rerender(<MissionCompleteNotifier />);
-      expect(screen.queryByText('Deliver Ore')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Cargo Run: Registered Freight to Sol')
+      ).not.toBeInTheDocument();
     });
 
     it('after claiming, shows what is still completable once missions change', () => {
@@ -128,10 +148,12 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
 
       // A job the queue never held, so only the re-read can put it on screen
       getCompletableMissions.mockReturnValue([
-        { id: 'm3', title: 'Haul Medicine', grossCredits: 0 },
+        cargoJob('m3', 'scientific_samples'),
       ]);
       emitMissionsChanged();
-      expect(screen.getByText('Haul Medicine')).toBeInTheDocument();
+      expect(
+        screen.getByText('Cargo Run: Scientific Samples to Sol')
+      ).toBeInTheDocument();
     });
 
     // State can change between listing and clicking; the player must see why
@@ -145,7 +167,9 @@ describe('MissionCompleteNotifier MISSIONS_CHANGED reactivity', () => {
       expect(showError).toHaveBeenCalledWith(
         'Job cargo is no longer in your hold.'
       );
-      expect(screen.getByText('Deliver Ore')).toBeInTheDocument();
+      expect(
+        screen.getByText('Cargo Run: Registered Freight to Sol')
+      ).toBeInTheDocument();
     });
   });
 });

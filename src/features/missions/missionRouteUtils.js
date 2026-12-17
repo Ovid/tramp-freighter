@@ -1,4 +1,5 @@
 import { MISSION_CONFIG } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Format route indicator data into a human-readable string.
@@ -9,13 +10,14 @@ import { MISSION_CONFIG } from '@game/constants.js';
 export function formatRouteIndicator(routeData) {
   if (!routeData) return '';
 
-  const hopLabel = routeData.hops === 1 ? 'hop' : 'hops';
-
   if (routeData.hops === 1) {
-    return `1 hop \u2014 direct jump`;
+    return t('jobs.route.direct');
   }
 
-  return `${routeData.hops} ${hopLabel} \u2014 ~${routeData.totalDays} days travel`;
+  return t('jobs.route.multi', {
+    hops: routeData.hops,
+    days: routeData.totalDays,
+  });
 }
 
 /**
@@ -38,8 +40,9 @@ export function getFeasibilityWarning(
   const ratio = totalDays / deadline;
 
   if (ratio >= 1.0)
-    return { level: 'impossible', text: 'Deadline likely impossible' };
-  if (ratio > threshold) return { level: 'tight', text: 'Tight deadline' };
+    return { level: 'impossible', text: t('jobs.feasibility.impossible') };
+  if (ratio > threshold)
+    return { level: 'tight', text: t('jobs.feasibility.tight') };
 
   return null;
 }

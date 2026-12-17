@@ -1,26 +1,26 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_DIALOGUE_TREES } from '../../src/game/data/dialogue-trees.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 const NPC_ID = 'rodriguez_procyon';
-const NPC_NAME = ALL_NPCS.find((npc) => npc.id === NPC_ID).name;
+const NPC_NAME = npcName(NPC_ID);
 const STORE = 0;
 const RETRIEVE = 1;
 
 const PICKER_TREE = {
   greeting: {
-    text: 'Hello.',
-    choices: [{ text: 'Bye.', next: null }],
+    textKey: 'common.ok',
+    choices: [{ textKey: 'common.cancel', next: null }],
   },
   storage: {
-    text: 'Storage?',
+    textKey: 'common.ok',
     choices: [
-      { text: 'Store it.', next: 'greeting', repGain: 2, picker: 'store' },
-      { text: 'Give it back.', next: 'greeting', picker: 'retrieve' },
+      { textKey: 'common.ok', next: 'greeting', repGain: 2, picker: 'store' },
+      { textKey: 'common.cancel', next: 'greeting', picker: 'retrieve' },
     ],
   },
 };
@@ -90,7 +90,7 @@ describe('Dialogue engine picker choices', () => {
     });
     expect(result.success).toBe(true);
     expect(result.message).toBe(`Stored 2 units with ${NPC_NAME}`);
-    expect(result.display.text).toBe('Hello.');
+    expect(result.display.text).toBe('OK');
     expect(npcState.rep).toBe(repBefore + 2);
     expect(npcState.storedCargo).toEqual([
       { good: 'grain', qty: 2, buyPrice: 10 },
@@ -115,8 +115,8 @@ describe('Dialogue engine picker choices', () => {
   it('throws on an unknown picker value', () => {
     ALL_DIALOGUE_TREES[NPC_ID] = {
       greeting: {
-        text: 'Hello.',
-        choices: [{ text: 'Odd.', next: null, picker: 'bogus' }],
+        textKey: 'common.ok',
+        choices: [{ textKey: 'common.ok', next: null, picker: 'bogus' }],
       },
     };
     showDialogue(NPC_ID, 'greeting', game);

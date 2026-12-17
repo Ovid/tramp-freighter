@@ -144,15 +144,16 @@ export const NAVIGATION_CONFIG = {
 export const SHIP_CONFIG = {
   DEFAULT_NAME: 'Serendipity',
   MAX_NAME_LENGTH: 50, // Maximum characters allowed in ship name
+  // Names in the catalog: title.shipNaming.suggestion.<id>
   NAME_SUGGESTIONS: [
-    'Serendipity',
-    'Lucky Break',
-    'Second Chance',
-    'Wanderer',
-    'Free Spirit',
-    "Horizon's Edge",
-    'Stardust Runner',
-    'Cosmic Drifter',
+    'serendipity',
+    'lucky_break',
+    'second_chance',
+    'wanderer',
+    'free_spirit',
+    'horizons_edge',
+    'stardust_runner',
+    'cosmic_drifter',
   ],
   FUEL_CAPACITY: 100,
   DEGRADATION: {
@@ -182,161 +183,111 @@ export const SHIP_CONFIG = {
   },
   QUIRKS: {
     sticky_seal: {
-      name: 'Sticky Cargo Seal',
-      description: 'The main cargo hatch sticks. Every. Single. Time.',
       effects: {
         hiddenCargoDiscovery: 0.7, // 0.7x chance inspectors find hidden cargo
         dumpCargoFuel: 5, // Extra fuel to force the hatch for Dump Cargo
       },
-      flavor: "You've learned to kick it in just the right spot.",
     },
     hot_thruster: {
-      name: 'Hot Thruster',
-      description: 'Port thruster runs hot. Burns extra fuel but responsive.',
       effects: {
         fuelConsumption: 1.05, // +5% fuel use
         evasiveChance: 0.1, // +10% evasive maneuvers chance
       },
-      flavor: "The engineers say it's 'within tolerances.' Barely.",
     },
     sensitive_sensors: {
-      name: 'Sensitive Sensors',
-      description:
-        'Sensor array picks up everything. Wreckage, distress beacons, the lot.',
       effects: {
         distressChance: 0.05, // +5% distress call chance
         salvageChance: 1.5, // 1.5x jump salvage chance
       },
-      flavor: "You've learned to tell the difference. Mostly.",
     },
     cramped_quarters: {
-      name: 'Cramped Quarters',
-      description: 'Living space is... cozy. Very cozy.',
       effects: {
         lifeSupportDrain: 0.9, // -10% drain
       },
-      flavor: "At least you don't have to share.",
     },
     lucky_ship: {
-      name: 'Lucky Ship',
-      description: 'This ship has a history of beating the odds.',
       effects: {
         luckyNegate: 0.05, // Base chance; karma shifts it
       },
-      flavor: 'Knock on hull plating.',
     },
     fuel_sipper: {
-      name: 'Fuel Sipper',
-      description: 'Efficient drive core. Previous owner was meticulous.',
       effects: {
         fuelConsumption: 0.85, // -15% fuel use
       },
-      flavor: 'One of the few things that actually works better than spec.',
     },
     leaky_seals: {
-      name: 'Leaky Seals',
-      description: "Hull seals aren't quite right. Slow degradation.",
       effects: {
         hullDegradation: 1.5, // +50% hull damage
         combatHullDamage: 1.1, // +10% combat hull damage
       },
-      flavor: "You can hear the whistle when you're in the cargo bay.",
     },
     smooth_talker: {
-      name: "Smooth Talker's Ride",
-      description: 'Previous owner had a reputation. It rubs off.',
       effects: {
         npcRepGain: 1.05, // +5% reputation gains
       },
-      flavor: 'People remember this ship. Usually fondly.',
     },
   },
-  // A tradeoff is 'None', describes an effect in the generated effect list,
-  // or describes a real rule outside the ship effect catalogue: Smuggler's
-  // Panels' discovery penalty lives in inspection.js, and the Range
-  // Extender's single use is the Pavonis run.
+  // A tradeoff (upgrade.<id>.tradeoff in the catalog, absent when there is
+  // none) describes an effect in the generated effect list, or a real rule
+  // outside the ship effect catalogue: Smuggler's Panels' discovery penalty
+  // lives in inspection.js, and the Range Extender's single use is the
+  // Pavonis run.
   UPGRADES: {
     extended_tank: {
-      name: 'Extended Fuel Tank',
       cost: 30000,
-      description: 'Auxiliary tank for longer hauls between refuels.',
       effects: {
         fuelCapacity: 50,
         combatHullDamage: 1.1, // Bigger tank, bigger target
       },
-      tradeoff: 'Larger tank is more vulnerable to weapons fire.',
     },
     reinforced_hull: {
-      name: 'Reinforced Hull Plating',
       cost: 50000,
-      description: 'Extra plating against wear and weapons fire.',
       effects: {
         hullDegradation: 0.5, // Half degradation
         cargoCapacity: -5, // Costs 5 cargo space
         combatHullDamage: 0.75, // -25% combat hull damage
       },
-      tradeoff: 'Extra plating takes up cargo space.',
     },
     efficient_drive: {
-      name: 'Efficient Drive System',
       cost: 40000,
-      description: 'Tuned drive core that burns less fuel per jump.',
       effects: {
         fuelConsumption: 0.8, // -20% fuel use
         evasiveChance: -0.1, // Tuned for economy, not bursts of speed
       },
-      tradeoff: 'Optimized for efficiency, not speed.',
     },
     expanded_hold: {
-      name: 'Expanded Cargo Hold',
       cost: 60000,
-      description: 'More room in the hold for cargo.',
       effects: {
         cargoCapacity: 25,
         evasiveChance: -0.1, // Heavier ship evades worse
       },
-      tradeoff: 'Heavier ship is less maneuverable.',
     },
     smuggler_panels: {
-      name: "Smuggler's Panels",
       cost: 45000,
-      description: 'Hidden compartment that inspectors may miss.',
       effects: {
         hiddenCargoCapacity: 10,
       },
-      tradeoff: 'If discovered, reputation loss with authorities.',
     },
     advanced_sensors: {
-      name: 'Advanced Sensor Array',
       cost: 35000,
-      description:
-        'Long-range array. You see trouble coming, and markets moving next door.',
       effects: {
         eventVisibility: true, // Can see events in connected systems
         pirateEncounterChance: 0.8, // 0.8x pirate chance
       },
-      tradeoff: 'None',
     },
     medical_bay: {
-      name: 'Medical Bay',
       cost: 25000,
-      description: 'Slower life support degradation.',
       effects: {
         lifeSupportDrain: 0.7, // -30% drain
         cargoCapacity: -5, // Costs 5 cargo space
       },
-      tradeoff: 'Takes up cargo space.',
     },
   },
 
   // Quest rewards. Kept out of UPGRADES so the shop never offers them.
   QUEST_UPGRADES: {
     range_extender: {
-      name: 'Range Extender',
-      description:
-        'One-way jump to Delta Pavonis, beyond the wormhole network.',
       effects: {},
-      tradeoff: 'Single use. There is no coming back.',
     },
   },
 };
@@ -627,40 +578,31 @@ export const PASSENGER_CONFIG = {
     refugee: {
       urgency: 'high',
       cargoSpace: 1,
-      dialogue: [
-        'Please, I need to get away from here.',
-        'Thank you for helping me.',
-      ],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.8, comfort: 0.2 },
     },
     business: {
       urgency: 'medium',
       cargoSpace: 2,
-      dialogue: ['Time is money.', 'I expect professional service.'],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.6, comfort: 0.4 },
     },
     wealthy: {
       urgency: 'low',
       cargoSpace: 3,
-      dialogue: [
-        'I trust the accommodations are adequate?',
-        'Money is no object.',
-      ],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.3, comfort: 0.7 },
     },
     scientist: {
       urgency: 'medium',
       cargoSpace: 2,
-      dialogue: [
-        'Fascinating ship you have.',
-        "I'm studying stellar phenomena.",
-      ],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.5, comfort: 0.3, safety: 0.2 },
     },
     family: {
       urgency: 'low',
       cargoSpace: 3,
-      dialogue: ['Are we there yet?', 'The children are excited.'],
+      lineCount: 2,
       satisfactionWeights: { speed: 0.4, comfort: 0.4, safety: 0.2 },
     },
   },
@@ -778,37 +720,37 @@ export const REPUTATION_TIERS = {
   hostile: {
     min: REPUTATION_BOUNDS.MIN,
     max: REPUTATION_BOUNDS.HOSTILE_MAX,
-    name: 'Hostile',
+    id: 'hostile',
   },
   cold: {
     min: REPUTATION_BOUNDS.COLD_MIN,
     max: REPUTATION_BOUNDS.COLD_MAX,
-    name: 'Cold',
+    id: 'cold',
   },
   neutral: {
     min: REPUTATION_BOUNDS.NEUTRAL_MIN,
     max: REPUTATION_BOUNDS.NEUTRAL_MAX,
-    name: 'Neutral',
+    id: 'neutral',
   },
   warm: {
     min: REPUTATION_BOUNDS.WARM_MIN,
     max: REPUTATION_BOUNDS.WARM_MAX,
-    name: 'Warm',
+    id: 'warm',
   },
   friendly: {
     min: REPUTATION_BOUNDS.FRIENDLY_MIN,
     max: REPUTATION_BOUNDS.FRIENDLY_MAX,
-    name: 'Friendly',
+    id: 'friendly',
   },
   trusted: {
     min: REPUTATION_BOUNDS.TRUSTED_MIN,
     max: REPUTATION_BOUNDS.TRUSTED_MAX,
-    name: 'Trusted',
+    id: 'trusted',
   },
   family: {
     min: REPUTATION_BOUNDS.FAMILY_MIN,
     max: REPUTATION_BOUNDS.MAX,
-    name: 'Family',
+    id: 'family',
   },
 };
 
@@ -820,21 +762,14 @@ export const REPUTATION_TIERS = {
 export const NPC_VALIDATION = {
   REQUIRED_FIELDS: [
     'id',
-    'name',
-    'role',
     'system',
-    'station',
     'personality',
     'speechStyle',
-    'description',
     'initialRep',
-    'tips',
     'discountService',
-    'tierBenefits',
   ],
   REQUIRED_PERSONALITY_TRAITS: ['trust', 'greed', 'loyalty', 'morality'],
   REQUIRED_SPEECH_PROPERTIES: ['greeting', 'vocabulary', 'quirk'],
-  REQUIRED_TIER_BENEFITS: ['warm', 'friendly', 'trusted', 'family'],
 };
 
 /**
@@ -935,20 +870,19 @@ export const OKONKWO_GIFT_CONFIG = {
       { qty: 2, chance: 0.25 },
     ],
   },
+  // Message keys: the lines are spoken in the player's language
+  /** @type {Record<'GAVE' | 'GAVE_EXTRA' | 'NO_ROOM', import('@i18n/index.js').MessageKey[]>} */
   LINES: {
     GAVE: [
-      'They call it hoarding. I call it mercy. Carry it to someone who needs it, and keep it out of the inspectors’ sight.',
-      'Take this. The sick do not ask which zone they were born in.',
-      'A little medicine for the road. Go with God, and go carefully.',
+      'game.config.okonkwo.gave.0',
+      'game.config.okonkwo.gave.1',
+      'game.config.okonkwo.gave.2',
     ],
     GAVE_EXTRA: [
-      'More than usual today. The Lord provides, and so, it seems, do the donors.',
-      'Take what we can spare. Someone out there needs it more than our shelves do.',
+      'game.config.okonkwo.gaveExtra.0',
+      'game.config.okonkwo.gaveExtra.1',
     ],
-    NO_ROOM: [
-      'I had medicine for you, but your hold is full. Next time, make a little room for mercy.',
-      'No space? Then the supplies stay here, where they will do good all the same.',
-    ],
+    NO_ROOM: ['game.config.okonkwo.noRoom.0', 'game.config.okonkwo.noRoom.1'],
   },
 };
 
@@ -1224,9 +1158,6 @@ export const INSPECTION_CONFIG = {
  * All thresholds, chances, and costs are centralized for balance tuning.
  */
 export const FAILURE_CONFIG = {
-  LUCKY_DESCRIPTION:
-    'Lucky ship. The fault clears itself before it does any damage.',
-
   // Damage amounts for failures
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // Percentage representing complete cargo loss
@@ -1424,9 +1355,6 @@ export const RESTRICTED_GOODS_CONFIG = {
     dangerous: ['tritium'], // Fuel restricted in dangerous zones (pirate supply concerns)
   },
 
-  RESTRICTED_TOOLTIP:
-    'Regulated in this zone. Risk of fines and confiscation during customs inspections. Fences here pay more if outlaws know you, and the authorities notice.',
-
   // Core systems (Sol, Alpha Centauri) have additional restrictions
   CORE_SYSTEM_RESTRICTED: ['parts'], // Manufactured parts restricted to protect local industry
 };
@@ -1554,25 +1482,26 @@ export const ACHIEVEMENTS_CONFIG = {
     MORAL_TIER_4: 85,
   },
 
-  // Karma display labels (evaluated top-to-bottom, first match wins)
+  // Karma label ids, each an achievements.karma.* message (evaluated top-to-bottom, first match wins)
   KARMA_LABELS: [
-    { min: 75, label: 'Saint' },
-    { min: 50, label: 'Virtuous' },
-    { min: 25, label: 'Decent' },
-    { min: -24, label: 'Neutral' },
-    { min: -49, label: 'Shady' },
-    { min: -74, label: 'Ruthless' },
-    { min: -100, label: 'Villain' },
+    { min: 75, label: 'saint' },
+    { min: 50, label: 'virtuous' },
+    { min: 25, label: 'decent' },
+    { min: -24, label: 'neutral' },
+    { min: -49, label: 'shady' },
+    { min: -74, label: 'ruthless' },
+    { min: -100, label: 'villain' },
   ],
 
-  // Faction standing labels (evaluated top-to-bottom, first match wins)
+  // Faction standing label ids, each an achievements.factionStanding.*
+  // message (evaluated top-to-bottom, first match wins)
   FACTION_LABELS: [
-    { min: 75, label: 'Allied' },
-    { min: 50, label: 'Respected' },
-    { min: 25, label: 'Favorable' },
-    { min: -24, label: 'Neutral' },
-    { min: -49, label: 'Suspicious' },
-    { min: -74, label: 'Hostile' },
-    { min: -100, label: 'Enemy' },
+    { min: 75, label: 'allied' },
+    { min: 50, label: 'respected' },
+    { min: 25, label: 'favorable' },
+    { min: -24, label: 'neutral' },
+    { min: -49, label: 'suspicious' },
+    { min: -74, label: 'hostile' },
+    { min: -100, label: 'enemy' },
   ],
 };

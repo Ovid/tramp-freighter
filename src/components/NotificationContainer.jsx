@@ -1,4 +1,5 @@
 import { useNotificationContext } from '@context/NotificationContext';
+import { useT } from '@hooks/useLocale.js';
 
 import styles from './NotificationContainer.module.css';
 
@@ -12,6 +13,7 @@ const NOTIFICATION_PREFIXES = {
 
 export function NotificationContainer() {
   const ctx = useNotificationContext();
+  const t = useT();
 
   if (!ctx || ctx.notifications.length === 0) return null;
 
@@ -39,7 +41,7 @@ export function NotificationContainer() {
           <button
             className={styles.notificationDismiss}
             onClick={() => ctx.dismissNotification(notification.id)}
-            aria-label="Dismiss notification"
+            aria-label={t('components.notification.dismiss')}
           >
             ×
           </button>

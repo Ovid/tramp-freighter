@@ -1,0 +1,14 @@
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.globe {
+  /* The list beside it is full width and would squeeze it */
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+}

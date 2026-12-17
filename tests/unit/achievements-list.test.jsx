@@ -13,9 +13,7 @@ const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 function buildAchievement(overrides = {}) {
   return {
-    id: 'test_1',
-    name: 'Test Achievement',
-    description: 'A test description',
+    id: 'exploration_1',
     category: 'exploration',
     tier: 1,
     current: 3,
@@ -50,17 +48,15 @@ describe('AchievementsList', () => {
   it('renders achievement items with name, description, and progress', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
       buildAchievement({
-        id: 'e1',
-        name: 'Star Hopper',
-        description: 'Visit 5 systems',
+        id: 'exploration_1',
         current: 3,
         target: 5,
       }),
     ]);
     render(<AchievementsList />);
 
-    expect(screen.getByText('Star Hopper')).toBeDefined();
-    expect(screen.getByText('Visit 5 systems')).toBeDefined();
+    expect(screen.getByText('First Steps')).toBeDefined();
+    expect(screen.getByText('Visit 5 star systems')).toBeDefined();
     expect(screen.getByText('3/5')).toBeDefined();
   });
 
@@ -74,23 +70,23 @@ describe('AchievementsList', () => {
     ]);
     render(<AchievementsList />);
 
-    const expected = `${(50050).toLocaleString()}/${(5000000).toLocaleString()}`;
+    const expected = `${(50050).toLocaleString('en')}/${(5000000).toLocaleString('en')}`;
     expect(screen.getByText(expected)).toBeDefined();
   });
 
   it('shows checkmark for unlocked achievements', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', name: 'Done', unlocked: true }),
+      buildAchievement({ unlocked: true }),
     ]);
     render(<AchievementsList />);
 
-    const nameEl = screen.getByText(/Done/);
+    const nameEl = screen.getByText(/First Steps/);
     expect(nameEl.textContent).toContain('\u2713');
   });
 
   it('shows progress bar with correct width percentage', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', current: 7, target: 10 }),
+      buildAchievement({ id: 'exploration_1', current: 7, target: 10 }),
     ]);
     const { container } = render(<AchievementsList />);
 
@@ -100,7 +96,12 @@ describe('AchievementsList', () => {
 
   it('caps progress bar at 100%', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', current: 15, target: 10, unlocked: true }),
+      buildAchievement({
+        id: 'exploration_1',
+        current: 15,
+        target: 10,
+        unlocked: true,
+      }),
     ]);
     const { container } = render(<AchievementsList />);
 
@@ -110,7 +111,12 @@ describe('AchievementsList', () => {
 
   it('shows "complete" class for unlocked achievements', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', unlocked: true, current: 10, target: 10 }),
+      buildAchievement({
+        id: 'exploration_1',
+        unlocked: true,
+        current: 10,
+        target: 10,
+      }),
     ]);
     const { container } = render(<AchievementsList />);
 
@@ -120,7 +126,7 @@ describe('AchievementsList', () => {
 
   it('does not show "complete" class for locked achievements', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', unlocked: false }),
+      buildAchievement({ id: 'exploration_1', unlocked: false }),
     ]);
     const { container } = render(<AchievementsList />);
 
@@ -130,20 +136,18 @@ describe('AchievementsList', () => {
 
   it('shows "unlocked" class on achievement name when unlocked', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', name: 'Unlocked One', unlocked: true }),
+      buildAchievement({ unlocked: true }),
     ]);
     const { container } = render(<AchievementsList />);
 
     const nameEl = container.querySelector('.achievement-name.unlocked');
     expect(nameEl).not.toBeNull();
-    expect(nameEl.textContent).toContain('Unlocked One');
+    expect(nameEl.textContent).toContain('First Steps');
   });
 
   it('progress bar has ARIA progressbar semantics', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
       buildAchievement({
-        id: 'e1',
-        name: 'Star Hopper',
         current: 3,
         target: 10,
       }),
@@ -151,7 +155,7 @@ describe('AchievementsList', () => {
     render(<AchievementsList />);
 
     const progressbar = screen.getByRole('progressbar', {
-      name: /star hopper/i,
+      name: /first steps/i,
     });
     expect(progressbar).toHaveAttribute('aria-valuenow', '3');
     expect(progressbar).toHaveAttribute('aria-valuemin', '0');
@@ -160,24 +164,24 @@ describe('AchievementsList', () => {
 
   it('sorts achievements within a category by tier', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e3', name: 'Tier 3', tier: 3 }),
-      buildAchievement({ id: 'e1', name: 'Tier 1', tier: 1 }),
-      buildAchievement({ id: 'e2', name: 'Tier 2', tier: 2 }),
+      buildAchievement({ id: 'exploration_3', tier: 3 }),
+      buildAchievement({ id: 'exploration_1', tier: 1 }),
+      buildAchievement({ id: 'exploration_2', tier: 2 }),
     ]);
     const { container } = render(<AchievementsList />);
 
     const items = container.querySelectorAll('.achievement-item');
-    expect(items[0].textContent).toContain('Tier 1');
-    expect(items[1].textContent).toContain('Tier 2');
-    expect(items[2].textContent).toContain('Tier 3');
+    expect(items[0].textContent).toContain('First Steps');
+    expect(items[1].textContent).toContain('Pathfinder');
+    expect(items[2].textContent).toContain('Star Mapper');
   });
 
   it('shows each category badge, bordered by the highest tier unlocked', () => {
     mockGSM.getAchievementProgress.mockReturnValue([
-      buildAchievement({ id: 'e1', tier: 1, unlocked: true }),
-      buildAchievement({ id: 'e2', tier: 2, unlocked: true }),
-      buildAchievement({ id: 'e3', tier: 3 }),
-      buildAchievement({ id: 't1', category: 'trading', tier: 1 }),
+      buildAchievement({ id: 'exploration_1', tier: 1, unlocked: true }),
+      buildAchievement({ id: 'exploration_2', tier: 2, unlocked: true }),
+      buildAchievement({ id: 'exploration_3', tier: 3 }),
+      buildAchievement({ id: 'trading_1', category: 'trading', tier: 1 }),
     ]);
     const { container } = render(<AchievementsList />);
 

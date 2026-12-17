@@ -87,7 +87,6 @@ describe('Wormhole Graph Cache', () => {
       const result = getShortestPath(0, 1);
       expect(result.hops).toBe(1);
       expect(result.path).toEqual([0, 1]);
-      expect(result.systemNames).toEqual(['Sol', 'Alpha Centauri']);
     });
 
     it('should return the shortest path for multi-hop routes', () => {
@@ -95,7 +94,6 @@ describe('Wormhole Graph Cache', () => {
       const result = getShortestPath(0, 3);
       expect(result.hops).toBe(2);
       expect(result.path).toEqual([0, 1, 3]);
-      expect(result.systemNames).toEqual(['Sol', 'Alpha Centauri', 'Sirius']);
     });
 
     it('should find alternative shortest paths', () => {
@@ -103,11 +101,6 @@ describe('Wormhole Graph Cache', () => {
       const result = getShortestPath(0, 4);
       expect(result.hops).toBe(2);
       expect(result.path).toEqual([0, 2, 4]);
-    });
-
-    it('should include system names along the path', () => {
-      const result = getShortestPath(0, 4);
-      expect(result.systemNames).toEqual(['Sol', 'Barnard', 'Procyon']);
     });
 
     it('should return null for unreachable systems', () => {
@@ -119,7 +112,6 @@ describe('Wormhole Graph Cache', () => {
       const result = getShortestPath(0, 0);
       expect(result.hops).toBe(0);
       expect(result.path).toEqual([0]);
-      expect(result.systemNames).toEqual(['Sol']);
     });
 
     it('should work in both directions (symmetry)', () => {

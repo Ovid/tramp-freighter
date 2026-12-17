@@ -1,9 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { EVENT_NAMES } from '@game/event-names.js';
 
 import { useInGameEvent } from './useGameEvent.js';
+import { useLocale } from './useLocale.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 
@@ -37,6 +38,15 @@ import { useInGameEvent } from './useGameEvent.js';
 export function useDialogue() {
   const game = useGame();
   const dialogueState = useInGameEvent(EVENT_NAMES.DIALOGUE_CHANGED);
+
+  // The open node's text was built in the language it opened in
+  const locale = useLocale();
+  const toldIn = useRef(locale);
+  useEffect(() => {
+    if (toldIn.current === locale) return;
+    toldIn.current = locale;
+    game.retellDialogue();
+  }, [game, locale]);
 
   const startDialogue = useCallback(
     /**

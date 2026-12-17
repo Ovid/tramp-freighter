@@ -18,6 +18,7 @@ import {
   NEW_GAME_DEFAULTS,
   SHIP_CONFIG,
 } from '../../src/game/constants.js';
+import { COLE_FAVOR_MISSIONS } from '../../src/game/data/cole-missions.js';
 import { SAVE_FORMAT_VERSION } from '../../src/game/save-format.js';
 
 const TEST_STAR_DATA = [
@@ -140,7 +141,15 @@ describe('State Validators Module', () => {
 
     it('accepts an active job with a deadline day', () => {
       validState.missions = {
-        active: [{ id: 'job_1', type: 'delivery', deadlineDay: 12 }],
+        active: [
+          {
+            id: 'job_1',
+            type: 'delivery',
+            deadlineDay: 12,
+            missionCargo: { good: 'registered_freight', quantity: 5 },
+            requirements: { destination: 0, deadline: 7 },
+          },
+        ],
       };
       expect(validateStateStructure(validState)).toBe(true);
     });
@@ -225,7 +234,6 @@ describe('State Validators Module', () => {
 
       migrated.ship.cargo.forEach((stack) => {
         expect(stack.buySystem).toBe(0);
-        expect(stack.buySystemName).toBe('Sol');
         expect(stack.buyDate).toBe(0);
       });
     });
@@ -642,7 +650,6 @@ describe('State Validators Module', () => {
       const normalized = addStateDefaults(partialState, TEST_STAR_DATA);
 
       expect(normalized.ship.cargo[0].buySystem).toBe(0);
-      expect(normalized.ship.cargo[0].buySystemName).toBe('Sol');
       expect(normalized.ship.cargo[0].buyDate).toBe(0);
     });
 
@@ -682,7 +689,8 @@ describe('State Validators Module', () => {
     });
 
     it('should filter out unknown quirk IDs', () => {
-      partialState.ship.quirks = ['unknown_quirk'];
+      // Every object inherits 'constructor', so it must not pass as a known id
+      partialState.ship.quirks = ['unknown_quirk', 'constructor'];
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -692,7 +700,7 @@ describe('State Validators Module', () => {
     });
 
     it('should filter out unknown upgrade IDs', () => {
-      partialState.ship.upgrades = ['unknown_upgrade'];
+      partialState.ship.upgrades = ['unknown_upgrade', 'constructor'];
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -756,6 +764,21 @@ describe('State Validators Module', () => {
       ).toBe(true);
     });
 
+    // Refusing one Cole really offers would cost the player their game
+    it('accepts every favor Cole offers', () => {
+      const templates = new Set();
+      for (let i = 0; i < 20; i++) {
+        const mission = createRealGame({
+          seed: `favor-${i}`,
+        }).debtManager.generateFavorMission();
+        templates.add(mission.templateId);
+        expect(
+          validateStateStructure(stateWith({ mission, mandatory: false }))
+        ).toBe(true);
+      }
+      expect(templates.size).toBe(COLE_FAVOR_MISSIONS.length);
+    });
+
     it('rejects a favor whose mission has no destination', () => {
       const mission = { ...favorMission(), destination: undefined };
       expect(
@@ -787,6 +810,37 @@ describe('State Validators Module', () => {
         ...favorMission(),
         rewards: { credits: 100, faction: { pirates_guild: 5 } },
       };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
+    // Taking the favor puts its cargo in the hold, where a good with no name
+    // gets the whole save refused later
+    it('rejects a favor whose cargo is a good the game lacks', () => {
+      const mission = {
+        ...favorMission(),
+        missionCargo: { good: 'moon_cheese', quantity: 1 },
+      };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
+    it('rejects a favor whose cargo has no whole quantity', () => {
+      const mission = {
+        ...favorMission(),
+        missionCargo: { good: 'sealed_package', quantity: 'one' },
+      };
+      expect(
+        validateStateStructure(stateWith({ mission, mandatory: false }))
+      ).toBe(false);
+    });
+
+    // The job's text names requirements.destination, not destination.systemId
+    it('rejects a favor whose job goes to a star the map lacks', () => {
+      const mission = favorMission();
+      mission.requirements.destination = 999;
       expect(
         validateStateStructure(stateWith({ mission, mandatory: false }))
       ).toBe(false);

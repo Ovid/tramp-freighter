@@ -1,17 +1,23 @@
 import { ALPHA_CENTAURI_SYSTEM_ID, SOL_SYSTEM_ID } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/game-events.js').EconomicEventType} EconomicEventType */
 
 /**
  * Every economic event, whole: how long it lasts, which prices it moves,
- * how often it fires and where.
+ * how often it fires and where. Name and description are read in the
+ * active language each time they are read; a save holds only the type id.
  *
  * @type {Record<string, EconomicEventType>}
  */
 export const ECONOMIC_EVENTS = {
   mining_strike: {
-    name: 'Mining Strike',
-    description: 'Workers strike — ore and tritium in short supply',
+    get name() {
+      return t('event.mining_strike.name');
+    },
+    get description() {
+      return t('event.mining_strike.description');
+    },
     duration: [10, 18],
     modifiers: {
       ore: 1.5,
@@ -21,8 +27,12 @@ export const ECONOMIC_EVENTS = {
     targetSystems: 'mining', // Systems with ore production advantage
   },
   medical_emergency: {
-    name: 'Medical Emergency',
-    description: 'Outbreak requires urgent medicine',
+    get name() {
+      return t('event.medical_emergency.name');
+    },
+    get description() {
+      return t('event.medical_emergency.description');
+    },
     duration: [8, 14],
     modifiers: {
       medicine: 2.0,
@@ -31,8 +41,12 @@ export const ECONOMIC_EVENTS = {
     targetSystems: 'any',
   },
   festival: {
-    name: 'Cultural Festival',
-    description: 'Celebration drives demand for electronics and grain',
+    get name() {
+      return t('event.festival.name');
+    },
+    get description() {
+      return t('event.festival.description');
+    },
     duration: [7, 12],
     modifiers: {
       electronics: 1.75,

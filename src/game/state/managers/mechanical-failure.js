@@ -1,6 +1,7 @@
 import { FAILURE_CONFIG } from '@game/constants.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getLuckyNegateChance } from '@game/utils/ship-effects.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -120,12 +121,15 @@ export class MechanicalFailureManager extends BaseManager {
       failureType === 'engine_failure' &&
       (choice === null || !ENGINE_FAILURE_CHOICES.includes(choice))
     ) {
-      return { valid: false, reason: `"${choice}" is not a choice here` };
+      return {
+        valid: false,
+        reason: t('game.ship.failure.notAChoice', { choice: String(choice) }),
+      };
     }
     if (choice === 'lucky') {
       const rolled = this.checkMechanicalFailure();
       if (!rolled?.luckyNegated || rolled.type !== failureType) {
-        return { valid: false, reason: 'Luck did not undo this failure' };
+        return { valid: false, reason: t('game.ship.failure.luckDidNotUndo') };
       }
     }
     if (
@@ -134,7 +138,10 @@ export class MechanicalFailureManager extends BaseManager {
       this.capabilities.getCredits() <
         FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST
     ) {
-      return { valid: false, reason: 'Not enough credits to call for help' };
+      return {
+        valid: false,
+        reason: t('game.ship.failure.callForHelpCredits'),
+      };
     }
     return { valid: true, reason: null };
   }
@@ -166,7 +173,7 @@ export class MechanicalFailureManager extends BaseManager {
         success: true,
         costs: {},
         rewards: {},
-        description: FAILURE_CONFIG.LUCKY_DESCRIPTION,
+        description: t('danger.failure.luckyDescription'),
       };
     }
     const seed = buildEncounterSeed(
@@ -202,8 +209,7 @@ export class MechanicalFailureManager extends BaseManager {
         cargoLoss: true,
       },
       rewards: {},
-      description:
-        'Hull breach detected! Emergency bulkheads sealed, but the hold vented to space.',
+      description: t('game.ship.failure.hullBreach'),
     };
   }
 
@@ -244,8 +250,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
         },
         rewards: {},
-        description:
-          'Emergency restart successful! Engine is running again, but condition has deteriorated.',
+        description: t('game.ship.failure.restartSuccess'),
       };
     } else {
       return {
@@ -254,8 +259,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
         },
         rewards: {},
-        description:
-          'Emergency restart failed. Engine condition worsened and you remain stranded.',
+        description: t('game.ship.failure.restartFailed'),
       };
     }
   }
@@ -273,8 +277,7 @@ export class MechanicalFailureManager extends BaseManager {
         days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY,
       },
       rewards: {},
-      description:
-        'Rescue tug arrived and repaired your engine. Service fee charged and time lost.',
+      description: t('game.ship.failure.callForHelp'),
     };
   }
 
@@ -294,8 +297,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
         },
         rewards: {},
-        description:
-          'Jury-rig repair successful! Makeshift fix got the engine running again.',
+        description: t('game.ship.failure.juryRigSuccess'),
       };
     } else {
       return {
@@ -304,8 +306,7 @@ export class MechanicalFailureManager extends BaseManager {
           engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
         },
         rewards: {},
-        description:
-          'Jury-rig repair failed. Engine condition worsened and you remain stranded.',
+        description: t('game.ship.failure.juryRigFailed'),
       };
     }
   }
@@ -322,8 +323,7 @@ export class MechanicalFailureManager extends BaseManager {
         lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
       },
       rewards: {},
-      description:
-        'Life support emergency! Backup systems engaged, but overall condition has deteriorated.',
+      description: t('game.ship.failure.lifeSupport'),
     };
   }
 }

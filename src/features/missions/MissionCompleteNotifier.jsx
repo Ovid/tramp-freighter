@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
 import { PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { missionText, passengerName } from '@game/mission-text.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Modal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -19,18 +21,26 @@ const THRESHOLDS = PASSENGER_CONFIG.SATISFACTION_THRESHOLDS;
 // Differs from every missions value, so the first render reads the set
 const NOT_SEEN = Symbol('not seen');
 
-/** @param {number} satisfaction */
-function getSatisfactionLabel(satisfaction) {
-  if (satisfaction >= THRESHOLDS.VERY_SATISFIED) return 'Very Satisfied';
-  if (satisfaction >= THRESHOLDS.SATISFIED) return 'Satisfied';
-  if (satisfaction >= THRESHOLDS.NEUTRAL) return 'Neutral';
-  if (satisfaction >= THRESHOLDS.DISSATISFIED) return 'Dissatisfied';
-  return 'Very Dissatisfied';
+/**
+ * @param {number} satisfaction
+ * @returns {import('@i18n/index.js').MessageKey}
+ */
+function getSatisfactionLabelKey(satisfaction) {
+  if (satisfaction >= THRESHOLDS.VERY_SATISFIED)
+    return 'jobs.complete.satisfaction.verySatisfied';
+  if (satisfaction >= THRESHOLDS.SATISFIED)
+    return 'jobs.complete.satisfaction.satisfied';
+  if (satisfaction >= THRESHOLDS.NEUTRAL)
+    return 'jobs.complete.satisfaction.neutral';
+  if (satisfaction >= THRESHOLDS.DISSATISFIED)
+    return 'jobs.complete.satisfaction.dissatisfied';
+  return 'jobs.complete.satisfaction.veryDissatisfied';
 }
 
 export function MissionCompleteNotifier() {
   const { completeMission, getCompletableMissions, calculateTradeWithholding } =
     useGameAction();
+  const t = useT();
   const notificationCtx = useNotificationContext();
   // Re-render trigger only — getCompletableMissions() returns the derived view
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
@@ -90,11 +100,11 @@ export function MissionCompleteNotifier() {
     <Modal
       isOpen={true}
       onClose={handleDismiss}
-      title="Job Complete!"
+      title={t('jobs.complete.title')}
       showCloseButton={false}
     >
       <div>
-        <p>{current.title}</p>
+        <p>{missionText(current).title}</p>
         {current.type === 'passenger' && current.passenger && (
           <div
             className={`${styles.passengerDeliveryInfo} ${portraitStyles.portraitRow}`}
@@ -107,18 +117,28 @@ export function MissionCompleteNotifier() {
               className={portraitStyles.portraitThumb}
             />
             <div>
-              <p>{current.passenger.name} disembarks.</p>
+              <p>
+                {t('jobs.complete.disembarks', {
+                  name: passengerName(current),
+                })}
+              </p>
               <div className="passenger-satisfaction">
-                Satisfaction: {current.passenger.satisfaction}% (
-                {getSatisfactionLabel(current.passenger.satisfaction)})
+                {t('jobs.complete.satisfaction', {
+                  value: current.passenger.satisfaction,
+                  label: t(
+                    getSatisfactionLabelKey(current.passenger.satisfaction)
+                  ),
+                })}
               </div>
             </div>
           </div>
         )}
         {current.coleRepReward !== undefined && current.coleRepReward > 0 && (
           <div>
-            <h4>Payment:</h4>
-            <div>{`Unpaid. Cole rep +${current.coleRepReward}`}</div>
+            <h4>{t('jobs.complete.payment')}</h4>
+            <div>
+              {t('jobs.complete.unpaid', { rep: current.coleRepReward })}
+            </div>
           </div>
         )}
         {current.grossCredits > 0 &&
@@ -128,16 +148,21 @@ export function MissionCompleteNotifier() {
               calculateTradeWithholding(gross);
             return (
               <div>
-                <h4>Payment:</h4>
+                <h4>{t('jobs.complete.payment')}</h4>
                 <div>{formatCredits(gross)}</div>
-                {current.onTime && <div>Includes on-time bonus</div>}
+                {current.onTime && <div>{t('jobs.complete.onTimeBonus')}</div>}
                 {withheld > 0 && (
                   <>
                     <div>
-                      Cole&apos;s cut: -{formatCredits(withheld)} (does not
-                      reduce your debt)
+                      {t('jobs.complete.coleCut', {
+                        amount: formatCredits(withheld),
+                      })}
                     </div>
-                    <div>You receive: {formatCredits(playerReceives)}</div>
+                    <div>
+                      {t('jobs.complete.youReceive', {
+                        amount: formatCredits(playerReceives),
+                      })}
+                    </div>
                   </>
                 )}
               </div>
@@ -146,10 +171,10 @@ export function MissionCompleteNotifier() {
       </div>
       <div className={modalStyles.modalActions}>
         <button className={modalStyles.modalCancel} onClick={handleDismiss}>
-          Later
+          {t('jobs.complete.later')}
         </button>
         <button className={modalStyles.modalConfirm} onClick={handleComplete}>
-          Collect Payment
+          {t('jobs.complete.collect')}
         </button>
       </div>
     </Modal>

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render as rtlRender, screen } from '@testing-library/react';
 import { MissionCompleteNotifier } from '../../src/features/missions/MissionCompleteNotifier.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { coleFavorMission, createRealGame } from '../test-utils.js';
 
 let game;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
@@ -13,22 +13,21 @@ const completable = (mission) =>
 const passengerMission = {
   id: 'passenger_001',
   type: 'passenger',
-  title: 'Passenger: Dr. Chen',
   requirements: { destination: 4, deadline: 10, cargoSpace: 2 },
   rewards: { credits: 800 },
   passenger: {
     name: 'Dr. Chen',
     type: 'scientist',
     satisfaction: 75,
-    dialogue: 'Fascinating ship you have.',
+    line: 0,
   },
 };
 
 const cargoMission = {
   id: 'cargo_001',
   type: 'delivery',
-  title: 'Cargo Run: grain to Sol',
-  requirements: { cargo: 'grain', quantity: 15, destination: 0, deadline: 7 },
+  missionCargo: { good: 'registered_freight', quantity: 15 },
+  requirements: { destination: 0, deadline: 7 },
   rewards: { credits: 200 },
 };
 
@@ -43,6 +42,13 @@ describe('MissionCompleteNotifier passenger display', () => {
   it('should show passenger name in delivery info', () => {
     render(<MissionCompleteNotifier />);
     expect(screen.getByText(/Dr\. Chen disembarks/)).toBeDefined();
+  });
+
+  // Cole's favor passenger is named by the template, not the saved job
+  it("names Cole's favor passenger as he disembarks", () => {
+    completable(coleFavorMission(game, 'cole_passenger'));
+    render(<MissionCompleteNotifier />);
+    expect(screen.getByText(/Mr\. Lisle disembarks/)).toBeDefined();
   });
 
   // A thumbnail: the full portrait squeezed the small modal's text column

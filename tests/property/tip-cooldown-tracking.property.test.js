@@ -17,28 +17,18 @@ describe('Tip Cooldown Tracking Property Tests', () => {
   // Test-specific NPC data without modifying global state
   const testNPCs = [
     {
-      id: 'test_npc_with_tips_1',
-      name: 'Test NPC 1',
-      role: 'Test NPC',
+      id: 'chen_barnards',
       system: 0,
-      station: 'Test Station',
       personality: { trust: 0.5, greed: 0.5, loyalty: 0.5, morality: 0.5 },
       speechStyle: { greeting: 'casual', vocabulary: 'simple', quirk: 'none' },
-      description: 'Test NPC 1 for testing',
       initialRep: 0,
-      tips: ['Test tip 1A', 'Test tip 2A', 'Test tip 3A'],
     },
     {
-      id: 'test_npc_with_tips_2',
-      name: 'Test NPC 2',
-      role: 'Test NPC',
+      id: 'cole_sol',
       system: 1,
-      station: 'Test Station 2',
       personality: { trust: 0.5, greed: 0.5, loyalty: 0.5, morality: 0.5 },
       speechStyle: { greeting: 'casual', vocabulary: 'simple', quirk: 'none' },
-      description: 'Test NPC 2 for testing',
       initialRep: 0,
-      tips: ['Test tip 1B', 'Test tip 2B', 'Test tip 3B'],
     },
   ];
 
@@ -78,7 +68,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
   // Generator for test NPCs that have tips
   const arbNPCWithTips = () => {
-    return fc.constantFrom('test_npc_with_tips_1', 'test_npc_with_tips_2');
+    return fc.constantFrom('chen_barnards', 'cole_sol');
   };
 
   // Generator for day values
@@ -118,8 +108,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         const tip = testGameCoordinator.takeTip(npcId);
 
         // Verify tip was returned
-        expect(tip).toBeTruthy();
-        expect(typeof tip).toBe('string');
+        expect(tip).not.toBeNull();
+        expect(Number.isInteger(tip)).toBe(true);
 
         // Verify lastTipDay was set to current game day
         const updatedNpcState =
@@ -162,7 +152,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
           // Get first tip
           const firstTip = testGameCoordinator.takeTip(npcId);
-          expect(firstTip).toBeTruthy();
+          expect(firstTip).not.toBeNull();
 
           // Advance time but not enough to clear cooldown
           const newDay = initialDay + daysAdvanced;
@@ -222,7 +212,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
           // Get first tip
           const firstTip = testGameCoordinator.takeTip(npcId);
-          expect(firstTip).toBeTruthy();
+          expect(firstTip).not.toBeNull();
 
           // Advance time enough to clear cooldown
           const newDay = initialDay + daysAdvanced;
@@ -235,8 +225,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
           // Get second tip
           const secondTip = testGameCoordinator.takeTip(npcId);
-          expect(secondTip).toBeTruthy();
-          expect(typeof secondTip).toBe('string');
+          expect(secondTip).not.toBeNull();
+          expect(Number.isInteger(secondTip)).toBe(true);
 
           // Verify lastTipDay was updated to new day
           const updatedNpcState =
@@ -267,8 +257,8 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         };
 
         // Use our test NPCs
-        const npcId1 = 'test_npc_with_tips_1';
-        const npcId2 = 'test_npc_with_tips_2';
+        const npcId1 = 'chen_barnards';
+        const npcId2 = 'cole_sol';
 
         // Set current day
         testGameCoordinator.updateTime(currentDay);
@@ -283,7 +273,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
 
         // Get tip from first NPC
         const tip1 = testGameCoordinator.takeTip(npcId1);
-        expect(tip1).toBeTruthy();
+        expect(tip1).not.toBeNull();
 
         // Verify first NPC's lastTipDay was updated
         expect(
@@ -300,7 +290,7 @@ describe('Tip Cooldown Tracking Property Tests', () => {
         expect(availability2.available).toBe(true);
 
         const tip2 = testGameCoordinator.takeTip(npcId2);
-        expect(tip2).toBeTruthy();
+        expect(tip2).not.toBeNull();
 
         // Verify both NPCs now have lastTipDay set to current day
         expect(

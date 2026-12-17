@@ -58,7 +58,7 @@ describe('Encounter Panel Dismiss Triggers Flee', () => {
   it('DistressCallPanel close button triggers ignore', () => {
     const { container } = render(
       <DistressCallPanel
-        distressCall={{ description: 'Help!', type: 'stranded' }}
+        distressCall={{ type: 'stranded' }}
         onChoice={onChoice}
       />
     );

@@ -1,9 +1,9 @@
 import { ENDGAME_CONFIG } from '@game/constants.js';
+import { keyOf, t } from '@i18n/index.js';
 
 /** @type {import('@game/state/game-state').QuestDefinition} */
 export const TANAKA_QUEST = {
   id: 'tanaka',
-  name: 'The Tanaka Sequence',
   npcId: 'tanaka_barnards',
 
   unlockConditions: {
@@ -14,7 +14,6 @@ export const TANAKA_QUEST = {
   stages: [
     {
       stage: 1,
-      name: 'Field Test',
       requirements: {
         npcRep: ['tanaka_barnards', ENDGAME_CONFIG.STAGE_1_REP],
         engineCondition: ENDGAME_CONFIG.STAGE_1_ENGINE,
@@ -29,7 +28,6 @@ export const TANAKA_QUEST = {
     },
     {
       stage: 2,
-      name: 'Rare Materials',
       requirements: {
         npcRep: ['tanaka_barnards', ENDGAME_CONFIG.STAGE_2_REP],
       },
@@ -43,7 +41,6 @@ export const TANAKA_QUEST = {
     },
     {
       stage: 3,
-      name: 'The Prototype',
       requirements: {
         npcRep: ['tanaka_barnards', ENDGAME_CONFIG.STAGE_3_REP],
         hullCondition: ENDGAME_CONFIG.STAGE_3_HULL,
@@ -58,7 +55,6 @@ export const TANAKA_QUEST = {
     },
     {
       stage: 4,
-      name: 'Personal Request',
       requirements: {
         npcRep: ['tanaka_barnards', ENDGAME_CONFIG.STAGE_4_REP],
       },
@@ -70,7 +66,6 @@ export const TANAKA_QUEST = {
     },
     {
       stage: 5,
-      name: 'Final Preparations',
       requirements: {
         npcRep: ['tanaka_barnards', ENDGAME_CONFIG.STAGE_5_REP],
         debt: 0,
@@ -90,3 +85,14 @@ export const TANAKA_QUEST = {
 };
 
 export const ALL_QUESTS = [TANAKA_QUEST];
+
+/**
+ * A quest stage's name in the active language; the definitions hold only
+ * stage numbers.
+ * @param {string} questId
+ * @param {number} stage
+ * @returns {string}
+ */
+export function questStageName(questId, stage) {
+  return t(keyOf(`quest.${questId}.stage`, stage));
+}

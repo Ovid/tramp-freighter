@@ -1,12 +1,18 @@
 import { describe, it, expect } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { SeededRandom } from '../../src/game/utils/seeded-random.js';
 import {
-  NEWS_SNIPPETS,
+  NEWS_SNIPPET_KEYS,
   buildNewsBroadcast,
 } from '../../src/game/data/news-snippets.js';
+import { t } from '../../src/i18n/index.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { getShortestPath } from '../../src/game/utils/wormhole-graph.js';
+
+// The rules are about the words, so check them in English
+const NEWS_SNIPPETS = NEWS_SNIPPET_KEYS.map((key) => t(key));
 
 /**
  * Feature: news feed. The newsfeed is flavor only, so it must not leak the
@@ -30,7 +36,7 @@ describe('NEWS_SNIPPETS', () => {
     // Titles alone ("Captain", "Father") are ordinary news words.
     const titles = new Set(['Father', 'Captain', 'Dr', 'Station', 'Master']);
     const nameParts = ALL_NPCS.flatMap((n) =>
-      n.name.match(/[A-Za-z]+/g)
+      npcName(n.id).match(/[A-Za-z]+/g)
     ).filter((part) => !titles.has(part));
     for (const snippet of NEWS_SNIPPETS) {
       const words = new Set(snippet.match(/[A-Za-z]+/g));
@@ -43,11 +49,11 @@ describe('NEWS_SNIPPETS', () => {
   it('names only systems the player can reach from Sol', () => {
     const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const star of STAR_DATA) {
-      const named = new RegExp(`\\b${escape(star.name)}\\b`);
+      const named = new RegExp(`\\b${escape(starName(star.id))}\\b`);
       for (const snippet of NEWS_SNIPPETS.filter((s) => named.test(s))) {
         expect(
           getShortestPath(0, star.id),
-          `${star.name} in ${snippet}`
+          `${starName(star.id)} in ${snippet}`
         ).not.toBeNull();
       }
     }

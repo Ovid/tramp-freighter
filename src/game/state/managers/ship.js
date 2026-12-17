@@ -2,6 +2,7 @@ import { SHIP_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { passengerCargoUsed, tradeCargoUsed } from '@game/utils/cargo-space.js';
+import { goodName } from '@game/utils/display-names.js';
 import { pickRandomFrom, seededFallback } from '@game/utils/seeded-random.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 import {
@@ -9,12 +10,12 @@ import {
   getUpgradeDefinition,
 } from '@game/utils/ship-effects.js';
 import { sanitizeShipName } from '@game/utils/string-utils.js';
+import { getLocale, t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
 // Same rule as NPC storage selections: a negative qty would move cargo the
 // other way past the capacity check, a fractional one leaves fractional stacks
-const INVALID_QTY_REASON = 'Quantity must be a positive whole number';
 /** @param {number} qty */
 const isPositiveWholeNumber = (qty) => Number.isInteger(qty) && qty > 0;
 
@@ -125,12 +126,12 @@ export class ShipManager extends BaseManager {
   addQuirk(quirkId) {
     const quirk = QUIRKS[quirkId];
     if (!quirk) {
-      return { success: false, reason: 'Unknown quirk' };
+      return { success: false, reason: t('game.ship.quirk.unknown') };
     }
 
     const ship = this.capabilities.getOwnState();
     if (ship.quirks.includes(quirkId)) {
-      return { success: false, reason: 'Quirk already installed' };
+      return { success: false, reason: t('game.ship.quirk.alreadyInstalled') };
     }
 
     ship.quirks.push(quirkId);
@@ -152,7 +153,7 @@ export class ShipManager extends BaseManager {
     const ship = this.capabilities.getOwnState();
     const index = ship.quirks.indexOf(quirkId);
     if (index === -1) {
-      return { success: false, reason: 'Quirk not installed' };
+      return { success: false, reason: t('game.ship.quirk.notInstalled') };
     }
 
     ship.quirks.splice(index, 1);
@@ -186,12 +187,15 @@ export class ShipManager extends BaseManager {
    */
   addUpgrade(upgradeId) {
     if (!this.getUpgradeDefinition(upgradeId)) {
-      return { success: false, reason: 'Unknown upgrade' };
+      return { success: false, reason: t('game.ship.upgrade.unknown') };
     }
 
     const ship = this.capabilities.getOwnState();
     if (ship.upgrades.includes(upgradeId)) {
-      return { success: false, reason: 'Upgrade already installed' };
+      return {
+        success: false,
+        reason: t('game.ship.upgrade.alreadyInstalled'),
+      };
     }
 
     ship.upgrades.push(upgradeId);
@@ -212,7 +216,7 @@ export class ShipManager extends BaseManager {
     const ship = this.capabilities.getOwnState();
     const index = ship.upgrades.indexOf(upgradeId);
     if (index === -1) {
-      return { success: false, reason: 'Upgrade not installed' };
+      return { success: false, reason: t('game.ship.upgrade.notInstalled') };
     }
 
     ship.upgrades.splice(index, 1);
@@ -322,7 +326,7 @@ export class ShipManager extends BaseManager {
     if (condition.hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL) {
       warnings.push({
         system: 'hull',
-        message: 'Risk of cargo loss during jumps',
+        message: t('game.ship.warning.hull'),
         severity: 'warning',
       });
     }
@@ -331,7 +335,7 @@ export class ShipManager extends BaseManager {
     if (condition.engine < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE) {
       warnings.push({
         system: 'engine',
-        message: 'Jump failure risk - immediate repairs recommended',
+        message: t('game.ship.warning.engine'),
         severity: 'warning',
       });
     }
@@ -343,7 +347,7 @@ export class ShipManager extends BaseManager {
     ) {
       warnings.push({
         system: 'lifeSupport',
-        message: 'Critical condition - urgent repairs required',
+        message: t('game.ship.warning.lifeSupport'),
         severity: 'critical',
       });
     }
@@ -362,17 +366,17 @@ export class ShipManager extends BaseManager {
     const upgrade = UPGRADES[upgradeId];
 
     if (!upgrade) {
-      return { valid: false, reason: 'Unknown upgrade' };
+      return { valid: false, reason: t('game.ship.upgrade.unknown') };
     }
 
     // Check if already installed
     if (ship.upgrades.includes(upgradeId)) {
-      return { valid: false, reason: 'Already installed' };
+      return { valid: false, reason: t('game.ship.upgrade.installed') };
     }
 
     // Check credits
     if (this.capabilities.getCredits() < upgrade.cost) {
-      return { valid: false, reason: 'Insufficient credits' };
+      return { valid: false, reason: t('game.trade.insufficientCredits') };
     }
 
     return { valid: true, reason: '' };
@@ -560,20 +564,20 @@ export class ShipManager extends BaseManager {
 
     // By index, not good name: stacks can share a good (e.g. two missions)
     if (!ship.cargo[cargoIndex]) {
-      return { valid: false, reason: 'Invalid cargo stack' };
+      return { valid: false, reason: t('game.trade.invalidStack') };
     }
 
     if (!isPositiveWholeNumber(qty)) {
-      return { valid: false, reason: INVALID_QTY_REASON };
+      return { valid: false, reason: t('game.trade.invalidQuantity') };
     }
 
     const cargoStack = ship.cargo[cargoIndex];
     if (qty > cargoStack.qty) {
-      return { valid: false, reason: 'Not enough quantity in cargo' };
+      return { valid: false, reason: t('game.ship.cargo.notEnoughInCargo') };
     }
 
     if (qty > this.getHiddenCargoRemaining()) {
-      return { valid: false, reason: 'Not enough hidden cargo space' };
+      return { valid: false, reason: t('game.ship.cargo.noHiddenSpace') };
     }
 
     return { valid: true, reason: null };
@@ -621,21 +625,21 @@ export class ShipManager extends BaseManager {
     const ship = this.capabilities.getOwnState();
 
     if (!ship.hiddenCargo[hiddenIndex]) {
-      return { valid: false, reason: 'Invalid cargo stack' };
+      return { valid: false, reason: t('game.trade.invalidStack') };
     }
 
     if (!isPositiveWholeNumber(qty)) {
-      return { valid: false, reason: INVALID_QTY_REASON };
+      return { valid: false, reason: t('game.trade.invalidQuantity') };
     }
 
     const hiddenStack = ship.hiddenCargo[hiddenIndex];
     if (qty > hiddenStack.qty) {
-      return { valid: false, reason: 'Not enough quantity in hidden cargo' };
+      return { valid: false, reason: t('game.ship.cargo.notEnoughInHidden') };
     }
 
     // Passengers take hold space too
     if (qty > this.getCargoRemaining()) {
-      return { valid: false, reason: 'Not enough regular cargo space' };
+      return { valid: false, reason: t('game.ship.cargo.noRegularSpace') };
     }
 
     return { valid: true, reason: null };
@@ -684,16 +688,16 @@ export class ShipManager extends BaseManager {
     const stack = Number.isInteger(stackIndex) ? hold[stackIndex] : undefined;
 
     if (!stack) {
-      return { success: false, reason: 'Invalid cargo stack' };
+      return { success: false, reason: t('game.trade.invalidStack') };
     }
     if (stack.missionId) {
-      return { success: false, reason: 'Abandon the mission instead' };
+      return { success: false, reason: t('game.ship.cargo.abandonMission') };
     }
     if (!isPositiveWholeNumber(qty)) {
-      return { success: false, reason: INVALID_QTY_REASON };
+      return { success: false, reason: t('game.trade.invalidQuantity') };
     }
     if (qty > stack.qty) {
-      return { success: false, reason: 'Not enough quantity in stack' };
+      return { success: false, reason: t('game.trade.notEnoughInStack') };
     }
 
     const remaining = TradingSystem.removeFromCargoStack(hold, stackIndex, qty);
@@ -753,7 +757,12 @@ export class ShipManager extends BaseManager {
     const totalAvailable = relevantStacks.reduce((sum, c) => sum + c.qty, 0);
 
     if (totalAvailable < quantity) {
-      return { success: false, reason: `Not enough ${goodType}.` };
+      // Mid-sentence, so lower case: "Not enough ore."
+      const good = goodName(goodType).toLocaleLowerCase(getLocale());
+      return {
+        success: false,
+        reason: t('game.ship.cargo.notEnoughGood', { good }),
+      };
     }
 
     const cargo = ship.cargo.map((s) => ({ ...s }));

@@ -12,7 +12,9 @@ import { useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { useGameEvents } from '@hooks/useGameEvent.js';
+import { useT } from '@hooks/useLocale.js';
 
+import { LanguageSelect } from '@components/LanguageSelect.jsx';
 import { ConfirmModal } from '@components/Modal';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -29,6 +31,7 @@ import styles from './TitleScreen.module.css';
  */
 export function TitleScreen({ onStartGame }) {
   const game = useGame();
+  const t = useT();
   // Re-render when a Continue fails. Another tab can also write or delete
   // the save with no event here, so handlers re-read hasSavedGame
   useGameEvents([EVENT_NAMES.LOAD_FAILED]);
@@ -68,29 +71,32 @@ export function TitleScreen({ onStartGame }) {
         className={styles.titleScreenArt}
       />
       <div className={styles.menuContent}>
-        <h1 className={styles.menuTitle}>Tramp Freighter Blues</h1>
-        <div className={styles.menuSubtitle}>Sol Sector Trading Simulation</div>
+        <h1 className={styles.menuTitle}>{t('title.gameName')}</h1>
+        <div className={styles.menuSubtitle}>{t('title.subtitle')}</div>
 
         {loadError && (
           <div className={styles.menuLoadError} role="alert">
-            Your saved game could not be loaded: {loadError}. Starting a new
-            game will replace it.
+            {t('title.loadError')}
           </div>
         )}
 
         <div className={styles.menuButtons} data-title-menu>
           {hasSave && !loadError && (
             <button className={buttonStyles.menuBtn} onClick={handleContinue}>
-              Continue Game
+              {t('title.continueGame')}
             </button>
           )}
           <button className={buttonStyles.menuBtn} onClick={handleNewGame}>
-            New Game
+            {t('title.newGame')}
           </button>
         </div>
 
+        <LanguageSelect />
+
         <div className={styles.menuFooter}>
-          <div className={styles.menuVersion}>v{__APP_VERSION__}</div>
+          <div className={styles.menuVersion}>
+            {t('title.version', { version: __APP_VERSION__ })}
+          </div>
         </div>
       </div>
 
@@ -98,10 +104,10 @@ export function TitleScreen({ onStartGame }) {
         isOpen={showConfirmation}
         onConfirm={handleConfirmNewGame}
         onCancel={handleCancelNewGame}
-        title="Start New Game"
-        message="Starting a new game will overwrite your existing save. Continue?"
-        confirmText="OK"
-        cancelText="Cancel"
+        title={t('title.confirmNewGame.title')}
+        message={t('title.confirmNewGame.message')}
+        confirmText={t('common.ok')}
+        cancelText={t('common.cancel')}
       />
     </div>
   );

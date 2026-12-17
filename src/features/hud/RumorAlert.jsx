@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { isIllegalMissionCargo } from '@game/utils/danger-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -17,6 +18,7 @@ function hasIllegalCargo(cargo) {
 }
 
 export function RumorAlert() {
+  const t = useT();
   const location = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const cargo = useInGameEvent(EVENT_NAMES.CARGO_CHANGED);
   const [prevLocation, setPrevLocation] = useState(location);
@@ -49,7 +51,7 @@ export function RumorAlert() {
         src={getPortraitUrl('icon', 'rumor')}
         className={portraitStyles.portraitThumb}
       />
-      Word of your illicit cargo is spreading...
+      {t('hud.rumorAlert.message')}
     </div>
   );
 }

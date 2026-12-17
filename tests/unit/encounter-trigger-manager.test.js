@@ -89,8 +89,6 @@ describe('EncounterTriggerManager', () => {
       encounter: {
         id: `distress_${day}_${SOL}`,
         type: 'civilian_distress',
-        description:
-          'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
         options: ['respond', 'ignore', 'loot'],
       },
     });
@@ -122,6 +120,27 @@ describe('EncounterTriggerManager', () => {
     expect(() => game.encounterTriggerManager.showDebtFree()).toThrow(
       'cond_debt_free is not a narrative event'
     );
+  });
+
+  it('generated lines without keys replace the authored keyed lines', () => {
+    const game = newGame();
+    const emitSpy = vi.spyOn(game, 'emit');
+    game.encounterTriggerManager.emitNarrative(
+      event('keyed', 'dock', {
+        content: {
+          text: ['Authored.'],
+          textKeys: ['narrative.cole_favor_offer.0'],
+          choices: [],
+        },
+        generateContent: () => ({ text: ['Generated.'] }),
+      })
+    );
+    const [emitted] = emissionsOf(
+      emitSpy,
+      EVENT_NAMES.NARRATIVE_EVENT_TRIGGERED
+    );
+    expect(emitted.content.text).toEqual(['Generated.']);
+    expect(emitted.content.textKeys).toBeUndefined();
   });
 
   it('a jump triggers an encounter with no UI mounted', async () => {

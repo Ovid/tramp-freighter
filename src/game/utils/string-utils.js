@@ -6,6 +6,8 @@
  */
 
 import { SHIP_CONFIG } from '@game/constants.js';
+import { missionText } from '@game/mission-text.js';
+import { t, unitList } from '@i18n/index.js';
 
 /**
  * Sanitize ship name input
@@ -45,23 +47,23 @@ export function capitalizeFirst(str) {
 }
 
 /**
- * Format a quantity with "unit" or "units" based on count
+ * A quantity of cargo in the active language: "1 unit", "3 units"
  *
  * @param {number} count - The quantity
- * @returns {string} Formatted string like "1 unit" or "3 units"
+ * @returns {string}
  */
 export function pluralizeUnit(count) {
-  return `${count} ${count === 1 ? 'unit' : 'units'}`;
+  return t('cargo.units', { count });
 }
 
 /**
- * Format a number of days as "1 day" or "3 days"
+ * A number of days in the active language: "1 day", "3 days", "0 jour"
  *
  * @param {number} count
  * @returns {string}
  */
 export function pluralizeDays(count) {
-  return `${count} ${count === 1 ? 'day' : 'days'}`;
+  return t('common.days', { count });
 }
 
 /**
@@ -70,37 +72,34 @@ export function pluralizeDays(count) {
  * of Cole's favors "Package (-5 Cole reputation, +15 heat)". Changes of zero
  * are left out.
  *
- * @param {string} title
+ * @param {import('@game/state/game-state').MissionTextFields} job
  * @param {Record<string, number>} factionChanges - Faction to applied change
  * @param {import('@game/state/game-state').ColeFavorFailureCost} [cole]
  * @returns {string}
  */
-export function formatFailedJob(title, factionChanges, cole) {
+export function formatFailedJob(job, factionChanges, cole) {
+  const { title } = missionText(job);
   const costs = [
     ...Object.entries(factionChanges).map(([faction, change]) => ({
       change,
-      what: `${capitalizeFirst(faction)} reputation`,
+      what: () => t('game.ship.failedJob.factionRep', { change, faction }),
     })),
-    { change: cole?.rep ?? 0, what: 'Cole reputation' },
-    { change: cole?.heat ?? 0, what: 'heat' },
+    {
+      change: cole?.rep ?? 0,
+      what: () => t('game.ship.failedJob.coleRep', { change: cole?.rep }),
+    },
+    {
+      change: cole?.heat ?? 0,
+      what: () => t('game.ship.failedJob.heat', { change: cole?.heat }),
+    },
   ]
     .filter(({ change }) => change !== 0)
-    .map(({ change, what }) => `${change > 0 ? '+' : ''}${change} ${what}`);
-  return costs.length > 0 ? `${title} (${costs.join(', ')})` : title;
-}
-
-/**
- * Convert an underscored cargo ID to a title-cased display name
- *
- * @param {string} id - Cargo type ID (e.g., 'registered_freight')
- * @returns {string} Display name (e.g., 'Registered Freight')
- */
-export function formatCargoDisplayName(id) {
-  if (!id || typeof id !== 'string') return '';
-  return id
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    .map(({ what }) => what());
+  if (costs.length === 0) return title;
+  return t('game.ship.failedJob.withCosts', {
+    title,
+    costs: unitList().format(costs),
+  });
 }
 
 /**
@@ -114,21 +113,20 @@ export function eventTimeLeft(event, currentDay) {
   if (!event) return null;
   const daysLeft = event.endDay - currentDay;
   if (daysLeft < 0) return null;
-  if (daysLeft === 0) return 'Final day';
-  return `${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining`;
+  return t('game.ship.eventTimeLeft', { days: daysLeft });
 }
 
 /**
- * A credit amount as the player sees it: ₡, then the amount grouped by the
- * browser's locale, matching the HUD. A signed display puts its + or - before
- * the call and passes the absolute amount, so the sign never lands between ₡
- * and the digits.
+ * A credit amount as the player sees it, grouped and placed as the active
+ * language writes it: "₡1,234", "1 234 ₡". A signed display puts its + or -
+ * before the call and passes the absolute amount, so the sign never lands
+ * between ₡ and the digits.
  *
  * @param {number} amount
  * @returns {string}
  */
 export function formatCredits(amount) {
-  return `₡${amount.toLocaleString()}`;
+  return t('common.credits', { amount });
 }
 
 /**
@@ -140,5 +138,6 @@ export function formatCredits(amount) {
  * @returns {number}
  */
 export function toPercent(fraction) {
-  return Math.round(fraction * 100);
+  // + 0 turns -0 into 0: a message would print its sign, "-0%"
+  return Math.round(fraction * 100) + 0;
 }

@@ -23,7 +23,6 @@ function validSave() {
       qty: 3,
       buyPrice: 10,
       buySystem: 0,
-      buySystemName: 'Sol',
       buyDate: 0,
     },
   ];
@@ -73,8 +72,7 @@ const breakers = {
     (s.ship.cargo[0].buySystem = '0'),
   'cargo stack purchaseSystem not a number': (s) =>
     (s.ship.cargo[0].purchaseSystem = '0'),
-  'cargo stack buySystemName not a string': (s) =>
-    (s.ship.cargo[0].buySystemName = 0),
+  'cargo stack salvaged not true': (s) => (s.ship.cargo[0].salvaged = 'yes'),
   'cargo stack buyDate not a number': (s) => (s.ship.cargo[0].buyDate = '0'),
   'cargo stack purchaseDay not a number': (s) =>
     (s.ship.cargo[0].purchaseDay = '0'),
@@ -184,6 +182,17 @@ describe('a saved stack quantity must be a whole number of units', () => {
   }
 });
 
+describe('a saved stack holds a good the game can name', () => {
+  it('rejects an unknown good', () => {
+    const state = validSave();
+    state.ship.cargo[0].good = 'moon_cheese';
+
+    expect(findStructureProblem(state)).toBe(
+      'ship.cargo[0].good moon_cheese is not a known good'
+    );
+  });
+});
+
 describe('restoreState says which structure check failed', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -208,12 +217,70 @@ describe('restoreState says which structure check failed', () => {
       'Save data failed structure validation: current system 999 is not in the star map'
     );
   });
+
+  // The Cargo Manifest names the origin, and throws on a star it lacks
+  it.each([
+    ['cargo', 'buySystem'],
+    ['hiddenCargo', 'buySystem'],
+    ['cargo', 'purchaseSystem'],
+  ])('names a %s origin (%s) missing from the star map', (hold, field) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    const stack = { ...state.ship.cargo[0] };
+    delete stack.buySystem;
+    stack[field] = 999;
+    state.ship.cargo = [];
+    state.ship.hiddenCargo = [];
+    state.ship[hold] = [stack];
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: cargo origin 999 is not in the star map'
+    );
+  });
+
+  // Retrieved cargo lands in the hold, where the Manifest names its origin
+  it('names an NPC-stored cargo origin missing from the star map', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    state.npcs.test_npc.storedCargo = [
+      { ...state.ship.cargo[0], buySystem: 999 },
+    ];
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: cargo origin 999 is not in the star map'
+    );
+  });
+
+  // The favor offer names its destination, and throws on a star it lacks
+  it('names a pending favor destination missing from the star map', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const state = validSave();
+    const mission = createRealGame().debtManager.generateFavorMission();
+    mission.destination.systemId = 999;
+    state.player.finance.pendingFavor = { mission, mandatory: false };
+    const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+
+    expect(game.restoreState(state).reason).toBe(
+      'Save data failed structure validation: favor destination 999 is not in the star map'
+    );
+  });
 });
 
 describe('a saved job names only real factions and NPCs in its rewards', () => {
   function saveWithJob(rewards) {
     const state = validSave();
-    state.missions.active = [{ id: 'job_1', deadlineDay: 12, rewards }];
+    state.missions.active = [
+      {
+        id: 'job_1',
+        type: 'delivery',
+        deadlineDay: 12,
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 0, deadline: 7 },
+        rewards,
+      },
+    ];
     return state;
   }
 
@@ -235,4 +302,82 @@ describe('a saved job names only real factions and NPCs in its rewards', () => {
     const state = saveWithJob({ credits: 100, rep: { nobody: 2 } });
     expect(findStructureProblem(state)).toBe('missions is malformed');
   });
+});
+
+// The job board quotes a passenger's line, and throws on one it cannot find
+describe('a saved passenger job names a line the game has', () => {
+  function saveWithPassenger(passenger) {
+    const state = validSave();
+    state.missions.board = [
+      {
+        id: 'passenger_1',
+        type: 'passenger',
+        deadlineDay: 12,
+        requirements: { destination: 0, deadline: 7, cargoSpace: 1 },
+        rewards: { credits: 100 },
+        passenger: { name: 'Dr. Chen', satisfaction: 50, ...passenger },
+      },
+    ];
+    return state;
+  }
+
+  it('accepts a known type and line', () => {
+    const state = saveWithPassenger({ type: 'scientist', line: 0 });
+    expect(findStructureProblem(state)).toBeNull();
+  });
+
+  it('rejects a missing line', () => {
+    const state = saveWithPassenger({ type: 'scientist' });
+    expect(findStructureProblem(state)).toBe(
+      'missions.board[0] has no text: A passenger job has no passenger line'
+    );
+  });
+});
+
+// The HUD and job board name the good a job asks for, and throw on one they
+// cannot name
+describe('a saved job asks only for a good the game can name', () => {
+  const jobs = {
+    'trade delivery': { type: 'delivery' },
+    'cargo run': {
+      type: 'delivery',
+      missionCargo: { good: 'registered_freight', quantity: 5 },
+    },
+    'Cole job': {
+      type: 'delivery',
+      source: 'cole',
+      templateId: 'cole_courier',
+    },
+    'passenger job': {
+      type: 'passenger',
+      passenger: { name: 'Dr. Chen', type: 'scientist', line: 0 },
+    },
+  };
+
+  function saveWithJobFor(job, cargo) {
+    const state = validSave();
+    state.missions.active = [
+      {
+        id: 'job_1',
+        deadlineDay: 12,
+        requirements: { destination: 0, deadline: 7, cargo, quantity: 5 },
+        rewards: { credits: 100 },
+        ...job,
+      },
+    ];
+    return state;
+  }
+
+  it.each(Object.entries(jobs))('accepts ore on a %s', (_label, job) => {
+    expect(findStructureProblem(saveWithJobFor(job, 'ore'))).toBeNull();
+  });
+
+  it.each(Object.entries(jobs))(
+    'rejects an unknown good on a %s',
+    (_label, job) => {
+      expect(findStructureProblem(saveWithJobFor(job, 'moon_cheese'))).toBe(
+        'missions.active[0] has no text: No English message: good.moon_cheese'
+      );
+    }
+  );
 });

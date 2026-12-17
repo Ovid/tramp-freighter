@@ -1,7 +1,9 @@
 import { useGame } from '@context/GameContext';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import { formatShipEffects } from '@game/utils/ship-effects.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -31,6 +33,7 @@ const renderEffects = (effects) =>
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function ShipStatusPanel({ onClose }) {
+  const t = useT();
   // Access GameCoordinator
   const game = useGame();
 
@@ -58,7 +61,9 @@ export function ShipStatusPanel({ onClose }) {
             className={`${styles.conditionFill} ${fillClass}`}
             style={{ width: `${value}%` }}
           >
-            <span className={styles.conditionValue}>{value.toFixed(0)}%</span>
+            <span className={styles.conditionValue}>
+              {t('common.percent', { value: Math.round(value) })}
+            </span>
           </div>
         </div>
       </div>
@@ -77,6 +82,7 @@ export function ShipStatusPanel({ onClose }) {
     if (!quirk) {
       return null;
     }
+    const text = quirkText(quirkId);
 
     return (
       <div className={styles.quirkItem} key={quirkId}>
@@ -85,11 +91,11 @@ export function ShipStatusPanel({ onClose }) {
             src={getPortraitUrl('icon', `quirk_${quirkId}`)}
             className={styles.quirkPortrait}
           />
-          <span className={styles.quirkName}>{quirk.name}</span>
+          <span className={styles.quirkName}>{text.name}</span>
         </div>
-        <div className={styles.quirkDescription}>{quirk.description}</div>
+        <div className={styles.quirkDescription}>{text.description}</div>
         {renderEffects(quirk.effects)}
-        <div className={styles.quirkFlavor}>{quirk.flavor}</div>
+        <div className={styles.quirkFlavor}>{text.flavor}</div>
       </div>
     );
   };
@@ -106,6 +112,7 @@ export function ShipStatusPanel({ onClose }) {
     if (!upgrade) {
       return null;
     }
+    const text = upgradeText(upgradeId);
 
     return (
       <div className={styles.quirkItem} key={upgradeId}>
@@ -114,12 +121,14 @@ export function ShipStatusPanel({ onClose }) {
             src={getPortraitUrl('icon', `upgrade_${upgradeId}`)}
             className={styles.quirkPortrait}
           />
-          <span className={styles.quirkName}>{upgrade.name}</span>
+          <span className={styles.quirkName}>{text.name}</span>
         </div>
-        <div className={styles.quirkDescription}>{upgrade.description}</div>
+        <div className={styles.quirkDescription}>{text.description}</div>
         {renderEffects(upgrade.effects)}
-        {upgrade.tradeoff && (
-          <div className={styles.quirkFlavor}>Tradeoff: {upgrade.tradeoff}</div>
+        {text.tradeoff && (
+          <div className={styles.quirkFlavor}>
+            {t('shipStatus.panel.tradeoff', { tradeoff: text.tradeoff })}
+          </div>
         )}
       </div>
     );
@@ -130,7 +139,7 @@ export function ShipStatusPanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close ship status panel"
+        aria-label={t('shipStatus.panel.close')}
       >
         ×
       </button>
@@ -139,25 +148,25 @@ export function ShipStatusPanel({ onClose }) {
           src={getPortraitUrl('ship', 'tanaka_mk3')}
           className={portraitStyles.portraitThumb}
         />
-        SHIP STATUS — {shipName}
+        {t('shipStatus.panel.title', { shipName })}
       </h2>
 
       {/* Ship Condition Section */}
       <div className={styles.shipStatusSection}>
-        <h3>Condition</h3>
+        <h3>{t('shipStatus.panel.condition')}</h3>
         <div className={styles.shipStatusConditions}>
           {renderConditionBar(
-            'Hull',
+            t('shipStatus.panel.hull'),
             shipCondition.hull,
             conditionBarStyles.hullBar
           )}
           {renderConditionBar(
-            'Engine',
+            t('shipStatus.panel.engine'),
             shipCondition.engine,
             conditionBarStyles.engineBar
           )}
           {renderConditionBar(
-            'Life Support',
+            t('shipStatus.panel.lifeSupport'),
             shipCondition.lifeSupport,
             conditionBarStyles.lifeSupportBar
           )}
@@ -166,10 +175,12 @@ export function ShipStatusPanel({ onClose }) {
 
       {/* Upgrades Section */}
       <div className={styles.shipStatusSection}>
-        <h3>Upgrades</h3>
+        <h3>{t('shipStatus.panel.upgrades')}</h3>
         <div className={styles.shipQuirksList}>
           {upgrades.length === 0 ? (
-            <div className={styles.shipQuirksEmpty}>No upgrades installed</div>
+            <div className={styles.shipQuirksEmpty}>
+              {t('shipStatus.panel.noUpgrades')}
+            </div>
           ) : (
             upgrades.map((upgradeId) => renderUpgrade(upgradeId))
           )}
@@ -178,10 +189,12 @@ export function ShipStatusPanel({ onClose }) {
 
       {/* Quirks Section */}
       <div className={styles.shipStatusSection}>
-        <h3>Ship Quirks</h3>
+        <h3>{t('shipStatus.panel.quirks')}</h3>
         <div className={styles.shipQuirksList}>
           {quirks.length === 0 ? (
-            <div className={styles.shipQuirksEmpty}>No quirks</div>
+            <div className={styles.shipQuirksEmpty}>
+              {t('shipStatus.panel.noQuirks')}
+            </div>
           ) : (
             quirks.map((quirkId) => renderQuirk(quirkId))
           )}

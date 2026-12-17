@@ -86,8 +86,6 @@ export class AchievementsManager extends BaseManager {
 
         this.capabilities.emit(EVENT_NAMES.ACHIEVEMENT_UNLOCKED, {
           id: achievement.id,
-          name: achievement.name,
-          description: achievement.description,
           category: achievement.category,
           tier: achievement.tier,
         });

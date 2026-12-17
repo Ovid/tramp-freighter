@@ -31,14 +31,14 @@ describe('CombatPanel Dump Cargo job warning', () => {
       active: [
         {
           id: 'job_1',
-          title: 'Crates to Sol',
           type: 'delivery',
           missionCargo: { good: 'unmarked_crates', quantity: 7 },
+          requirements: { destination: 0 },
         },
       ],
     });
     expect(screen.getByText('Jobs failed:').nextSibling.textContent).toMatch(
-      /Crates to Sol/
+      /Cargo Run: Unmarked Crates to Sol/
     );
   });
 
@@ -50,15 +50,15 @@ describe('CombatPanel Dump Cargo job warning', () => {
       active: [
         {
           id: 'job_1',
-          title: 'Crates to Sol',
           type: 'delivery',
           missionCargo: { good: 'unmarked_crates', quantity: 7 },
+          requirements: { destination: 0 },
           penalties: { failure: { faction: { traders: -2 } } },
         },
       ],
     });
     expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
-      'Crates to Sol (-2 Traders reputation)'
+      'Cargo Run: Unmarked Crates to Sol (-2 Traders reputation)'
     );
   });
 
@@ -70,16 +70,17 @@ describe('CombatPanel Dump Cargo job warning', () => {
       active: [
         {
           id: 'cole_1',
-          title: 'Package for Cole',
           type: 'delivery',
           source: 'cole',
+          templateId: 'cole_courier',
+          requirements: { destination: 0 },
           mandatory: true,
           missionCargo: { good: 'sealed_package', quantity: 2 },
         },
       ],
     });
     expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
-      'Package for Cole (-5 Cole reputation, +15 heat)'
+      'Sealed Package (-5 Cole reputation, +15 heat)'
     );
   });
 
@@ -105,15 +106,15 @@ describe('CombatPanel Return Fire job warning', () => {
       active: [
         {
           id: 'job_1',
-          title: 'Crates to Sol',
           type: 'delivery',
           missionCargo: { good: 'unmarked_crates', quantity: 1 },
+          requirements: { destination: 0 },
           penalties: { failure: { faction: { traders: -2 } } },
         },
       ],
     });
     expect(screen.getByText(/lose the hold's cargo and/).textContent).toMatch(
-      /, jobs failed: Crates to Sol \(-2 Traders reputation\)$/
+      /, jobs failed: Cargo Run: Unmarked Crates to Sol \(-2 Traders reputation\)$/
     );
   });
 });

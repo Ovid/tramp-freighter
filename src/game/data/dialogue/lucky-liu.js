@@ -11,18 +11,18 @@
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
-  requestText: `Cargo storage? Sure thing, sport. I got secure space in the back - up to ${NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT} units, safe from sticky fingers and prying eyes. Consider it a favor between players. Sometimes you gotta stash your winnings before the next big game, right?`,
+  requestTextKey: 'dialogue.liu_wolf359.request_storage',
   requestFlag: 'liu_storage_discussed',
-  storeConfirmText: 'That would really help my game.',
-  storeDeclineText: 'Thanks for looking out for a fellow player.',
-  retrieveText:
-    "Retrieve your stash? *heads to the back room* No problem, sport. Got your goods locked up tight - better security than most banks, and twice as discreet. Let me get your cargo transferred back to your ship. If your hold's getting crowded, we can work out the details.",
+  storeConfirmKey: 'dialogue.liu_wolf359.request_storage.confirm',
+  storeDeclineKey: 'dialogue.liu_wolf359.request_storage.decline',
+  retrieveTextKey: 'dialogue.liu_wolf359.retrieve_cargo',
   retrieveFlag: 'liu_cargo_retrieved',
-  retrieveDeclineText: 'Let me make some room first.',
+  retrieveDeclineKey: 'dialogue.liu_wolf359.retrieve_cargo.decline',
 });
 
 /**
@@ -47,21 +47,16 @@ export const LUCKY_LIU_DIALOGUE = {
     text: (rep, context) => {
       let baseText;
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
-        baseText =
-          "Hey, high roller! Welcome back to my table. You've got the stones to play in the big leagues now. What's the action today, partner?";
+        baseText = t('dialogue.liu_wolf359.greeting.family');
       } else if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        baseText =
-          "Well, well! Look who's learned to play the odds. You're developing a real taste for the game, aren't you? What brings you to Lucky's corner?";
+        baseText = t('dialogue.liu_wolf359.greeting.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        baseText =
-          "Hey there, sport! Good to see someone who's not afraid to take a chance. The house always wins, but smart players know when to bet big. What's your play?";
+        baseText = t('dialogue.liu_wolf359.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        baseText =
-          'Back for more action, eh? I like that in a trader. Fortune favors the bold, as they say. What can Lucky do for you?';
+        baseText = t('dialogue.liu_wolf359.greeting.warm');
       } else {
         // Neutral, Cold, or Hostile
-        baseText =
-          "Another player at the table. Question is - you here to play, or just watch from the sidelines? What's your game, captain?";
+        baseText = t('dialogue.liu_wolf359.greeting.neutral');
       }
 
       // Add loan status if there's an outstanding loan (only if context provided)
@@ -70,13 +65,16 @@ export const LUCKY_LIU_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (loan.dueToday) {
-            baseText += `\n\n*About that stake I fronted you - ${amount.toLocaleString()} credits, due today, and the house always collects. Time to settle up, sport.*`;
-          } else if (loan.dueSoon) {
-            baseText += `\n\n*Quick reminder about your stake - ${amount.toLocaleString()} credits due in ${pluralizeDays(daysRemaining)}. Don't let it ride too long, yeah?*`;
-          } else {
-            baseText += `\n\n*Oh, and you still owe me ${amount.toLocaleString()} credits from that stake - ${pluralizeDays(daysRemaining)} left on the clock.*`;
-          }
+          const params = {
+            amount,
+            days: pluralizeDays(daysRemaining),
+          };
+          const reminder = loan.dueToday
+            ? t('dialogue.liu_wolf359.greeting.loanDueToday', params)
+            : loan.dueSoon
+              ? t('dialogue.liu_wolf359.greeting.loanDueSoon', params)
+              : t('dialogue.liu_wolf359.greeting.loanActive', params);
+          baseText = [baseText, reminder].join('\n\n');
         }
       }
 
@@ -84,11 +82,11 @@ export const LUCKY_LIU_DIALOGUE = {
     },
     choices: [
       {
-        text: 'Tell me about the gambling business.',
+        textKey: 'dialogue.liu_wolf359.greeting.gamblingTalk',
         next: 'gambling_talk',
       },
       {
-        text: 'Got any risk-taking tips for me?',
+        textKey: 'dialogue.liu_wolf359.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
           // Check both reputation requirement and tip availability
@@ -97,7 +95,7 @@ export const LUCKY_LIU_DIALOGUE = {
         },
       },
       {
-        text: 'I need an emergency loan.',
+        textKey: 'dialogue.liu_wolf359.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
           // Check both reputation requirement and favor availability
@@ -107,7 +105,7 @@ export const LUCKY_LIU_DIALOGUE = {
       },
       STORAGE.storeGreetingChoice,
       {
-        text: 'I want to repay my loan.',
+        textKey: 'dialogue.liu_wolf359.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
           // Check if NPC has an outstanding loan
@@ -117,52 +115,52 @@ export const LUCKY_LIU_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
-        text: 'Nothing right now. See you around, Lucky.',
+        textKey: 'dialogue.liu_wolf359.greeting.leave',
         next: null,
       },
     ],
   },
 
   gambling_talk: {
-    text: "Gambling? Nah, that's what amateurs call it. I prefer 'calculated risk assessment with profit potential.' See, most folks play it safe - small bets, sure things, steady returns. But the real money? That's in reading the odds everyone else is too scared to touch. High risk, high reward, baby!",
+    textKey: 'dialogue.liu_wolf359.gambling_talk',
     choices: [
       {
-        text: "What's your philosophy on taking risks?",
+        textKey: 'dialogue.liu_wolf359.gambling_talk.philosophy',
         next: 'risk_philosophy',
         repGain: 2,
       },
       {
-        text: 'How do you calculate the odds?',
+        textKey: 'dialogue.liu_wolf359.gambling_talk.calculateOdds',
         next: 'odds_discussion',
         repGain: 1,
       },
       {
-        text: 'I prefer safer investments myself.',
+        textKey: 'dialogue.liu_wolf359.gambling_talk.preferSafe',
         next: 'safe_investments',
         repGain: -1,
       },
       {
-        text: 'Interesting perspective.',
+        textKey: 'dialogue.liu_wolf359.gambling_talk.interesting',
         next: 'greeting',
       },
     ],
   },
 
   risk_philosophy: {
-    text: "My philosophy? Simple - scared money don't make money. You gotta be willing to lose it all to win big. But here's the kicker - it ain't about being reckless. It's about knowing when the deck's stacked in your favor and having the guts to go all-in when the moment's right.",
+    textKey: 'dialogue.liu_wolf359.risk_philosophy',
     choices: [
       {
-        text: 'When do you know the moment is right?',
+        textKey: 'dialogue.liu_wolf359.risk_philosophy.rightMoment',
         next: 'right_moment',
         repGain: 2,
       },
       {
-        text: 'That takes real courage.',
+        textKey: 'dialogue.liu_wolf359.risk_philosophy.courage',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Sounds like a good way to go broke.',
+        textKey: 'dialogue.liu_wolf359.risk_philosophy.goBroke',
         next: 'greeting',
         repGain: -1,
       },
@@ -170,30 +168,30 @@ export const LUCKY_LIU_DIALOGUE = {
   },
 
   right_moment: {
-    text: "Ha! Nobody rings a bell, kid. You read it. Count what you know, guess what they know, and watch who's sweating. When the odds are good and nobody else has noticed yet - that's your moment. If everybody's already talking about it, you're late to the table.",
+    textKey: 'dialogue.liu_wolf359.right_moment',
     choices: [
       {
-        text: 'Be early, or stay out.',
+        textKey: 'dialogue.liu_wolf359.right_moment.earlyOrOut',
         next: 'greeting',
       },
     ],
   },
 
   odds_discussion: {
-    text: "Calculating odds? That's where most people get it wrong - they only look at the numbers. But the real odds include things you can't quantify: desperation, greed, fear, timing. A cargo run that looks like a sure loss on paper might be pure gold if you know the right people are getting desperate.",
+    textKey: 'dialogue.liu_wolf359.odds_discussion',
     choices: [
       {
-        text: 'Information is part of the equation.',
+        textKey: 'dialogue.liu_wolf359.odds_discussion.information',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Psychology matters as much as math.',
+        textKey: 'dialogue.liu_wolf359.odds_discussion.psychology',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: "Numbers don't lie, though.",
+        textKey: 'dialogue.liu_wolf359.odds_discussion.numbers',
         next: 'greeting',
         repGain: 1,
       },
@@ -201,20 +199,20 @@ export const LUCKY_LIU_DIALOGUE = {
   },
 
   safe_investments: {
-    text: "Safe investments? *chuckles* Sure, you'll make your 3% return, sleep well at night, retire comfortably at 70. But while you're playing it safe, someone else is making the big score. Life's a gamble anyway - might as well make it an interesting one.",
+    textKey: 'dialogue.liu_wolf359.safe_investments',
     choices: [
       {
-        text: 'Maybe I should take more chances.',
+        textKey: 'dialogue.liu_wolf359.safe_investments.moreChances',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: "There's wisdom in both approaches.",
+        textKey: 'dialogue.liu_wolf359.safe_investments.bothApproaches',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: "I'll stick with steady returns.",
+        textKey: 'dialogue.liu_wolf359.safe_investments.steadyReturns',
         next: 'greeting',
         repGain: -1,
       },
@@ -222,16 +220,16 @@ export const LUCKY_LIU_DIALOGUE = {
   },
 
   ask_tip: {
-    text: "Risk-taking tip? Oh, I got plenty of those! See, most traders think small - they're afraid to bet big when the cards are hot. But here's something that might change your perspective on opportunity...",
+    textKey: 'dialogue.liu_wolf359.ask_tip',
     flags: ['liu_tip_requested'],
     choices: [
       {
-        text: 'That could be worth serious credits.',
+        textKey: 'dialogue.liu_wolf359.ask_tip.worthCredits',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Thanks for the gambling wisdom, Lucky.',
+        textKey: 'dialogue.liu_wolf359.ask_tip.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -239,11 +237,15 @@ export const LUCKY_LIU_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan? *leans back in chair* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... Now that's interesting. Most people come to me for stakes, not loans. But I like your style - sometimes you gotta double down when you're short on chips. ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days to pay it back, standard terms. You in?`,
+    text: () =>
+      t('dialogue.liu_wolf359.request_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
+      }),
     flags: ['liu_loan_discussed'],
     choices: [
       {
-        text: 'Deal. I appreciate the stake, Lucky.',
+        textKey: 'dialogue.liu_wolf359.request_loan.accept',
         next: 'greeting',
         repGain: 3,
         action: (context) => {
@@ -251,18 +253,21 @@ export const LUCKY_LIU_DIALOGUE = {
         },
       },
       {
-        text: 'Let me think about those odds first.',
+        textKey: 'dialogue.liu_wolf359.request_loan.thinkOdds',
         next: 'greeting',
       },
     ],
   },
 
   repay_loan: {
-    text: `Loan repayment? *grins and checks his ledger* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, right on schedule. I like a player who knows when to cash out and settle their debts. Shows you understand the game - it's not just about the big wins, it's about staying in action.`,
+    text: () =>
+      t('dialogue.liu_wolf359.repay_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+      }),
     flags: ['liu_loan_repaid'],
     choices: [
       {
-        text: 'Here are the credits. Thanks for the stake.',
+        textKey: 'dialogue.liu_wolf359.repay_loan.pay',
         next: 'greeting',
         repGain: 2,
         action: (context) => {
@@ -270,7 +275,7 @@ export const LUCKY_LIU_DIALOGUE = {
         },
       },
       {
-        text: 'I need more time to get the full amount.',
+        textKey: 'dialogue.liu_wolf359.repay_loan.later',
         next: 'greeting',
       },
     ],

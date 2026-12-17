@@ -5,7 +5,9 @@ import {
   PASSENGER_CONFIG,
 } from '@game/constants.js';
 import { buildColeFavorOffer } from '@game/data/cole-missions.js';
+import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
 import { buildNewsBroadcast } from '@game/data/news-snippets.js';
+import { formsOfAddress, MARCUS_COLE } from '@game/data/npc-data.js';
 import { getFuelPricePerUnit } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { getReachableSystems } from '@game/utils/wormhole-graph.js';
@@ -21,8 +23,16 @@ const {
   CHEAP_FUEL_PRICE_MULTIPLIER,
 } = NARRATIVE_EVENT_CONFIG;
 
-// The cost tag shows the price, so the text says how much fuel it buys.
-const CHEAP_FUEL_DEAL_TEXT = `"Deal. Fill me to ${CHEAP_FUEL_FILL_TO} fuel."`;
+/**
+ * The cost tag shows the price, so the text says how much fuel it buys.
+ * @param {import('@game/state/game-state').NarrativeChoice['effects']} effects
+ */
+const cheapFuelDeal = (effects) =>
+  keyedChoice(
+    'narrative.dock_cheap_fuel.choice.deal',
+    { next: null, effects },
+    { fuel: CHEAP_FUEL_FILL_TO }
+  );
 
 /**
  * The wealthy passenger with the highest satisfaction; the tip event's
@@ -53,8 +63,10 @@ function happiestWealthyPassenger(state) {
  * - type: dock | jump | time | condition | chain
  * - category: always 'narrative'
  * - trigger: { system, condition, chance }
- * - content: { text[], speaker, art, mood, choices[] }
- *   art is a 'category/key' portrait path, for events without an NPC speaker
+ * - content: { text[], speaker, art, mood, choices[] }, built by
+ *   keyedContent and keyedChoice so its words come from the catalog
+ *   speaker is an NPC id, or null; art is a 'category/key' portrait path,
+ *   for events without an NPC speaker
  * - choices[].effects: { costs: {}, rewards: {} }
  */
 /** @type {import('@game/state/game-state').EventDefinition[]} */
@@ -69,23 +81,24 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_HIGH,
-    content: {
-      text: [
-        'Sol Station. The heart of human civilization.',
-        'Massive. Gleaming. Expensive.',
-        'You feel very small, and very poor.',
+    content: keyedContent(
+      [
+        'narrative.dock_sol_first.0',
+        'narrative.dock_sol_first.1',
+        'narrative.dock_sol_first.2',
       ],
-      speaker: null,
-      art: 'narrative/scene_dock_sol_first',
-      mood: 'neutral',
-      choices: [
-        {
-          text: 'Time to get to work.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/scene_dock_sol_first',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.dock_sol_first.choice.work', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -96,33 +109,32 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_HIGH,
-    content: {
-      text: [
-        'The docking clamps engage with a shudder.',
-        "Barnard's Station is smaller than you expected — a retrofitted mining platform.",
-        "A dock worker waves you toward Bay 3. Her jumpsuit says 'CHEN' in faded stencil.",
+    content: keyedContent(
+      [
+        'narrative.dock_barnards_first.0',
+        'narrative.dock_barnards_first.1',
+        'narrative.dock_barnards_first.2',
       ],
-      speaker: null,
-      art: 'npc/chen_barnards',
-      mood: 'neutral',
-      choices: [
-        {
-          text: 'Wave back and head to the trading post.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-        {
-          text: 'Stop to introduce yourself.',
-          next: null,
-          effects: { costs: {}, rewards: { karma: 1 } },
-        },
-        {
-          text: 'Ignore her and check your cargo manifest.',
-          next: null,
-          effects: { costs: {}, rewards: { karma: -1 } },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'npc/chen_barnards',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.dock_barnards_first.choice.wave', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+          keyedChoice('narrative.dock_barnards_first.choice.introduce', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: 1 } },
+          }),
+          keyedChoice('narrative.dock_barnards_first.choice.ignore', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: -1 } },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -152,43 +164,41 @@ export const NARRATIVE_EVENTS = [
         const commodity = Object.keys(event.modifiers || {})[0];
 
         if (system && commodity) {
-          return {
-            text: [
-              'A dockworker sidles up while you wait for clearance.',
-              `"Heard ${commodity} prices are through the roof at ${system.name}. Just saying."`,
+          // The commodity id reads as the English word; French picks its own
+          return keyedContent(
+            [
+              'narrative.dockworker.approach',
+              'narrative.dock_generic_rumor.tip',
             ],
-          };
+            {},
+            { good: commodity, systemId: system.id }
+          );
         }
       }
 
-      return {
-        text: [
-          'A dockworker sidles up while you wait for clearance.',
-          '"Markets are shifting out there. Keep your eyes open."',
+      return keyedContent(
+        ['narrative.dockworker.approach', 'narrative.dock_generic_rumor.vague'],
+        {}
+      );
+    },
+    content: keyedContent(
+      ['narrative.dockworker.approach', 'narrative.dock_generic_rumor.vague'],
+      {
+        speaker: null,
+        art: 'narrative/dockworker_m',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.dock_generic_rumor.choice.thanks', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+          keyedChoice('narrative.choice.mindOwnBusiness', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: -1 } },
+          }),
         ],
-      };
-    },
-    content: {
-      text: [
-        'A dockworker sidles up while you wait for clearance.',
-        '"Markets are shifting out there. Keep your eyes open."',
-      ],
-      speaker: null,
-      art: 'narrative/dockworker_m',
-      mood: 'neutral',
-      choices: [
-        {
-          text: '"Thanks for the tip."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-        {
-          text: '"Mind your own business."',
-          next: null,
-          effects: { costs: {}, rewards: { karma: -1 } },
-        },
-      ],
-    },
+      }
+    ),
   },
 
   {
@@ -208,28 +218,28 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_LOW,
-    content: {
-      text: [
-        'A dockworker sidles up while you wait for clearance.',
-        '"You ever talk to the old hands? Some of them swear there are routes that don\'t show on any starmap. Places beyond the wormhole network."',
-        'She shrugs. "Probably just spacer talk. But who knows?"',
+    content: keyedContent(
+      [
+        'narrative.dock_beyond_the_lanes_rumor.0',
+        'narrative.dock_beyond_the_lanes_rumor.1',
+        'narrative.dock_beyond_the_lanes_rumor.2',
       ],
-      speaker: null,
-      art: 'narrative/dockworker_f',
-      mood: 'mysterious',
-      choices: [
-        {
-          text: '"Interesting. Where would I hear more?"',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-        {
-          text: '"I\'ve got enough to worry about on the known routes."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/dockworker_f',
+        mood: 'mysterious',
+        choices: [
+          keyedChoice('narrative.dock_beyond_the_lanes_rumor.choice.where', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+          keyedChoice('narrative.dock_beyond_the_lanes_rumor.choice.enough', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -253,28 +263,28 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    content: {
-      text: [
-        'A dockworker sidles up while you wait for clearance.',
-        '"Hey, you run a Tanaka drive, right? Heard the designer\'s daughter works out of Barnard\'s Star. Does something with experimental drive tech — pushing ships further than the wormhole network was meant to go."',
-        'He lowers his voice. "Picky about who she works with, though."',
+    content: keyedContent(
+      [
+        'narrative.dockworker.approach',
+        'narrative.dock_barnards_engineer_rumor.1',
+        'narrative.dock_barnards_engineer_rumor.2',
       ],
-      speaker: null,
-      art: 'narrative/dockworker_m',
-      mood: 'neutral',
-      choices: [
-        {
-          text: '"Thanks. Might be worth a visit."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-        {
-          text: '"Mind your own business."',
-          next: null,
-          effects: { costs: {}, rewards: { karma: -1 } },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/dockworker_m',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.dock_barnards_engineer_rumor.choice.visit', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+          keyedChoice('narrative.choice.mindOwnBusiness', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: -1 } },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -299,46 +309,35 @@ export const NARRATIVE_EVENTS = [
       );
       return {
         choices: [
-          {
-            text: CHEAP_FUEL_DEAL_TEXT,
-            next: null,
-            effects: {
-              costs: { credits: price },
-              rewards: { fuelMinimum: CHEAP_FUEL_FILL_TO },
-            },
-          },
-          {
-            text: '"No thanks, I like living dangerously."',
+          cheapFuelDeal({
+            costs: { credits: price },
+            rewards: { fuelMinimum: CHEAP_FUEL_FILL_TO },
+          }),
+          keyedChoice('narrative.dock_cheap_fuel.choice.no', {
             next: null,
             effects: { costs: {}, rewards: {} },
-          },
+          }),
         ],
       };
     },
-    content: {
-      text: [
-        'A mechanic notices your fuel gauge as you dock.',
-        '"Running on fumes, huh? I can hook you up off the books. Half price, no questions."',
-      ],
-      speaker: null,
-      art: 'narrative/mechanic_fuel',
-      mood: 'tense',
-      choices: [
-        {
-          text: CHEAP_FUEL_DEAL_TEXT,
-          next: null,
-          effects: {
+    content: keyedContent(
+      ['narrative.dock_cheap_fuel.0', 'narrative.dock_cheap_fuel.1'],
+      {
+        speaker: null,
+        art: 'narrative/mechanic_fuel',
+        mood: 'tense',
+        choices: [
+          cheapFuelDeal({
             costs: { credits: 500 },
             rewards: { fuelMinimum: CHEAP_FUEL_FILL_TO },
-          },
-        },
-        {
-          text: '"No thanks, I like living dangerously."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+          }),
+          keyedChoice('narrative.dock_cheap_fuel.choice.no', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   // === JUMP EVENTS ===
@@ -351,27 +350,24 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    content: {
-      text: [
-        'Your sensors ping. Debris field ahead.',
-        'Looks like a cargo container. Intact, maybe.',
-      ],
-      speaker: null,
-      art: 'narrative/scene_jump_salvage',
-      mood: 'neutral',
-      choices: [
-        {
-          text: 'Investigate the wreckage.',
-          next: 'jump_salvage_result',
-          effects: { costs: { fuel: 2 }, rewards: {} },
-        },
-        {
-          text: 'Keep moving.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+    content: keyedContent(
+      ['narrative.jump_salvage.0', 'narrative.jump_salvage.1'],
+      {
+        speaker: null,
+        art: 'narrative/scene_jump_salvage',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.jump_salvage.choice.investigate', {
+            next: 'jump_salvage_result',
+            effects: { costs: { fuel: 2 }, rewards: {} },
+          }),
+          keyedChoice('narrative.jump_salvage.choice.keepMoving', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -382,34 +378,31 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 0,
     priority: 0,
-    content: {
-      text: [
-        'You crack the seal. Inside: a crate of spare parts.',
-        'Salvage rights. Finders keepers.',
-      ],
-      speaker: null,
-      art: 'narrative/scene_jump_salvage_result',
-      mood: 'neutral',
-      choices: [
-        {
-          text: 'Load it up.',
-          next: null,
-          effects: {
-            costs: {},
-            rewards: {
-              cargo: [
-                {
-                  good: 'parts',
-                  qty: 3,
-                  buyPrice: 0,
-                  buySystemName: 'Salvaged',
-                },
-              ],
+    content: keyedContent(
+      ['narrative.jump_salvage_result.0', 'narrative.jump_salvage_result.1'],
+      {
+        speaker: null,
+        art: 'narrative/scene_jump_salvage_result',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.jump_salvage_result.choice.load', {
+            next: null,
+            effects: {
+              costs: {},
+              rewards: {
+                cargo: [
+                  {
+                    good: 'parts',
+                    qty: 3,
+                    buyPrice: 0,
+                  },
+                ],
+              },
             },
-          },
-        },
-      ],
-    },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -420,28 +413,28 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 3,
     priority: NARRATIVE_PRIORITY_LOW,
-    content: {
-      text: [
-        'The wormhole transit is smooth. Unusually smooth.',
-        'For a moment, the stars outside look almost peaceful.',
-        'You wonder how many other freighter captains are out here right now, alone with their thoughts.',
+    content: keyedContent(
+      [
+        'narrative.jump_quiet_moment.0',
+        'narrative.jump_quiet_moment.1',
+        'narrative.jump_quiet_moment.2',
       ],
-      speaker: null,
-      art: 'narrative/scene_jump_quiet_moment',
-      mood: 'calm',
-      choices: [
-        {
-          text: 'Enjoy the silence.',
-          next: null,
-          effects: { costs: {}, rewards: { karma: 1 } },
-        },
-        {
-          text: 'Back to work.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/scene_jump_quiet_moment',
+        mood: 'calm',
+        choices: [
+          keyedChoice('narrative.jump_quiet_moment.choice.enjoy', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: 1 } },
+          }),
+          keyedChoice('narrative.jump_quiet_moment.choice.work', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -452,28 +445,28 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 7,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    content: {
-      text: [
-        'Your comms array picks up a signal. Old. Looping.',
-        'It sounds like a distress beacon, but the encryption is centuries out of date.',
-        'Whatever sent it is long gone.',
+    content: keyedContent(
+      [
+        'narrative.jump_strange_signal.0',
+        'narrative.jump_strange_signal.1',
+        'narrative.jump_strange_signal.2',
       ],
-      speaker: null,
-      art: 'narrative/scene_jump_strange_signal',
-      mood: 'mysterious',
-      choices: [
-        {
-          text: 'Log the coordinates and move on.',
-          next: null,
-          effects: { costs: {}, rewards: { karma: 1 } },
-        },
-        {
-          text: 'Ignore it. Not your problem.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/scene_jump_strange_signal',
+        mood: 'mysterious',
+        choices: [
+          keyedChoice('narrative.jump_strange_signal.choice.log', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: 1 } },
+          }),
+          keyedChoice('narrative.jump_strange_signal.choice.ignore', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   // === TIME EVENTS ===
@@ -493,21 +486,19 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_HIGH,
-    content: {
-      text: [
-        'A message from Marcus Cole.',
-        '"Grace period\'s over. Interest starts accruing. And the lien on your trades just got heavier."',
-      ],
-      speaker: 'Marcus Cole',
-      mood: 'threatening',
-      choices: [
-        {
-          text: 'Delete message.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+    content: keyedContent(
+      ['narrative.cole.message', 'narrative.time_debt_warning.1'],
+      {
+        speaker: 'cole_sol',
+        mood: 'threatening',
+        choices: [
+          keyedChoice('narrative.time_debt_warning.choice.delete', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -524,21 +515,19 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_HIGH,
-    content: {
-      text: [
-        'A message from Marcus Cole.',
-        '"Good. You\'re learning." A pause. "But paying me back is just the first step \u2014 the captains who really get out of this life? They made the right friends along the way."',
-      ],
-      speaker: 'Marcus Cole',
-      mood: 'neutral',
-      choices: [
-        {
-          text: '"I\'ll keep that in mind."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+    content: keyedContent(
+      ['narrative.cole.message', 'narrative.cole_first_payment_hint.1'],
+      {
+        speaker: 'cole_sol',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.cole_first_payment_hint.choice.keepInMind', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -558,22 +547,24 @@ export const NARRATIVE_EVENTS = [
       if (!pendingFavor) {
         throw new Error('cole_favor_offer fired with no pending favor');
       }
-      return buildColeFavorOffer(pendingFavor);
+      const rep = state.npcs?.[MARCUS_COLE.id]?.rep ?? MARCUS_COLE.initialRep;
+      return buildColeFavorOffer(
+        pendingFavor,
+        formsOfAddress(MARCUS_COLE, rep).register
+      );
     },
     // Shown only if generation is skipped; the data tests require content
-    content: {
-      text: ['A message from Marcus Cole is waiting for you.'],
-      speaker: 'Marcus Cole',
+    content: keyedContent(['narrative.cole_favor_offer.0'], {
+      speaker: 'cole_sol',
       art: 'scene/cole_courier',
       mood: 'neutral',
       choices: [
-        {
-          text: 'Take the job.',
+        keyedChoice('narrative.cole_favor_offer.choice.take', {
           next: null,
           effects: { costs: {}, rewards: { coleFavor: 'accept' } },
-        },
+        }),
       ],
-    },
+    }),
   },
 
   {
@@ -603,19 +594,17 @@ export const NARRATIVE_EVENTS = [
       );
     },
     // Shown only if generation is skipped; the data tests require content.
-    content: {
-      text: ['The newsfeed crackles to life, then fades to static.'],
+    content: keyedContent(['narrative.time_news_broadcast.0'], {
       speaker: null,
       art: 'narrative/news_anchor',
       mood: 'neutral',
       choices: [
-        {
-          text: 'Switch it off.',
+        keyedChoice('news.off', {
           next: null,
           effects: { costs: {}, rewards: {} },
-        },
+        }),
       ],
-    },
+    }),
   },
 
   // === CONDITION EVENTS ===
@@ -632,23 +621,24 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    content: {
-      text: [
-        'The fuel warning light blinks insistently.',
-        'You tap it. It keeps blinking.',
-        "You're running on fumes.",
+    content: keyedContent(
+      [
+        'narrative.cond_low_fuel.0',
+        'narrative.cond_low_fuel.1',
+        'narrative.cond_low_fuel.2',
       ],
-      speaker: null,
-      art: 'narrative/scene_cond_low_fuel',
-      mood: 'tense',
-      choices: [
-        {
-          text: 'Time to top off the tanks.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/scene_cond_low_fuel',
+        mood: 'tense',
+        choices: [
+          keyedChoice('narrative.cond_low_fuel.choice.topOff', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -663,23 +653,24 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 5,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    content: {
-      text: [
-        'A deep groan reverberates through the hull.',
-        'The patch job from last time is holding, but barely.',
-        "One more hard knock and you'll be breathing vacuum.",
+    content: keyedContent(
+      [
+        'narrative.cond_hull_damage.0',
+        'narrative.cond_hull_damage.1',
+        'narrative.cond_hull_damage.2',
       ],
-      speaker: null,
-      art: 'narrative/scene_cond_hull_damage',
-      mood: 'tense',
-      choices: [
-        {
-          text: 'Note to self: find a repair dock.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/scene_cond_hull_damage',
+        mood: 'tense',
+        choices: [
+          keyedChoice('narrative.cond_hull_damage.choice.repair', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -694,24 +685,25 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_HIGH,
-    content: {
-      text: [
-        'You stare at the balance sheet. Read it again.',
-        'Zero. You owe nothing.',
-        'The weight lifts. For the first time since you bought this ship, you can breathe.',
-        "Perhaps it's time to see what opportunities the stations ahead have to offer.",
+    content: keyedContent(
+      [
+        'narrative.cond_debt_free.0',
+        'narrative.cond_debt_free.1',
+        'narrative.cond_debt_free.2',
+        'narrative.cond_debt_free.3',
       ],
-      speaker: null,
-      art: 'narrative/scene_cond_debt_free',
-      mood: 'triumphant',
-      choices: [
-        {
-          text: "I'm free.",
-          next: null,
-          effects: { costs: {}, rewards: { karma: 2 } },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/scene_cond_debt_free',
+        mood: 'triumphant',
+        choices: [
+          keyedChoice('narrative.cond_debt_free.choice.free', {
+            next: null,
+            effects: { costs: {}, rewards: { karma: 2 } },
+          }),
+        ],
+      }
+    ),
   },
 
   // === PASSENGER EVENTS ===
@@ -733,35 +725,40 @@ export const NARRATIVE_EVENTS = [
         ? { art: `narrative/passenger_${passengerType}` }
         : {};
     },
-    content: {
-      text: [
-        'Your passenger complains about the cramped quarters.',
-        "They're clearly uncomfortable.",
+    content: keyedContent(
+      [
+        'narrative.passenger_complaint_comfort.0',
+        'narrative.passenger_complaint_comfort.1',
       ],
-      speaker: null,
-      art: 'narrative/passenger_business',
-      mood: 'annoyed',
-      choices: [
-        {
-          text: 'Apologize and offer refreshments.',
-          next: null,
-          effects: {
-            costs: { credits: 200 },
-            rewards: { passengerSatisfaction: 5 },
-          },
-        },
-        {
-          text: "It's a freighter, not a cruise ship.",
-          next: null,
-          effects: { costs: { passengerSatisfaction: 10 }, rewards: {} },
-        },
-        {
-          text: 'Ignore the complaint.',
-          next: null,
-          effects: { costs: { passengerSatisfaction: 5 }, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/passenger_business',
+        mood: 'annoyed',
+        choices: [
+          keyedChoice(
+            'narrative.passenger_complaint_comfort.choice.apologize',
+            {
+              next: null,
+              effects: {
+                costs: { credits: 200 },
+                rewards: { passengerSatisfaction: 5 },
+              },
+            }
+          ),
+          keyedChoice(
+            'narrative.passenger_complaint_comfort.choice.freighter',
+            {
+              next: null,
+              effects: { costs: { passengerSatisfaction: 10 }, rewards: {} },
+            }
+          ),
+          keyedChoice('narrative.passenger_complaint_comfort.choice.ignore', {
+            next: null,
+            effects: { costs: { passengerSatisfaction: 5 }, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -798,41 +795,39 @@ export const NARRATIVE_EVENTS = [
       );
       return {
         choices: [
-          {
-            text: 'Accept graciously.',
+          keyedChoice('narrative.passenger_wealthy_tip.choice.accept', {
             next: null,
             effects: { costs: {}, rewards: { credits: tip } },
-          },
-          {
-            text: 'Decline politely.',
+          }),
+          keyedChoice('narrative.passenger_wealthy_tip.choice.decline', {
             next: null,
             effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
-          },
+          }),
         ],
       };
     },
     // Shown only if generation is skipped; the data tests require content.
-    content: {
-      text: [
-        'Your wealthy passenger is impressed with your service.',
-        'They offer a generous tip.',
+    content: keyedContent(
+      [
+        'narrative.passenger_wealthy_tip.0',
+        'narrative.passenger_wealthy_tip.1',
       ],
-      speaker: null,
-      art: 'narrative/passenger_wealthy',
-      mood: 'pleased',
-      choices: [
-        {
-          text: 'Accept graciously.',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-        {
-          text: 'Decline politely.',
-          next: null,
-          effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/passenger_wealthy',
+        mood: 'pleased',
+        choices: [
+          keyedChoice('narrative.passenger_wealthy_tip.choice.accept', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+          keyedChoice('narrative.passenger_wealthy_tip.choice.decline', {
+            next: null,
+            effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -843,35 +838,34 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 3,
     priority: NARRATIVE_PRIORITY_DEFAULT,
-    content: {
-      text: [
-        'The children are getting restless.',
-        'The parents look apologetic.',
+    content: keyedContent(
+      [
+        'narrative.passenger_family_children.0',
+        'narrative.passenger_family_children.1',
       ],
-      speaker: null,
-      art: 'narrative/passenger_family',
-      mood: 'neutral',
-      choices: [
-        {
-          text: 'Show them the cockpit.',
-          next: null,
-          effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
-        },
-        {
-          text: 'Give them some snacks.',
-          next: null,
-          effects: {
-            costs: { credits: 100 },
-            rewards: { passengerSatisfaction: 18 },
-          },
-        },
-        {
-          text: 'Ignore it.',
-          next: null,
-          effects: { costs: { passengerSatisfaction: 5 }, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/passenger_family',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.passenger_family_children.choice.cockpit', {
+            next: null,
+            effects: { costs: {}, rewards: { passengerSatisfaction: 10 } },
+          }),
+          keyedChoice('narrative.passenger_family_children.choice.snacks', {
+            next: null,
+            effects: {
+              costs: { credits: 100 },
+              rewards: { passengerSatisfaction: 18 },
+            },
+          }),
+          keyedChoice('narrative.passenger_family_children.choice.ignore', {
+            next: null,
+            effects: { costs: { passengerSatisfaction: 5 }, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   // === QUEST EVENTS ===
@@ -898,28 +892,28 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_HIGH,
-    content: {
-      text: [
-        'You ask around about an engineer who works on drive modifications.',
-        'A dock tech looks you over. "Tanaka? Yeah, she\'s here. But she doesn\'t talk to green pilots."',
-        '"She wants pilots who\'ve seen the sector — been to enough ports to prove they\'re not just running one lane back and forth."',
+    content: keyedContent(
+      [
+        'narrative.dock_barnards_pre_tanaka.0',
+        'narrative.dock_barnards_pre_tanaka.1',
+        'narrative.dock_barnards_pre_tanaka.2',
       ],
-      speaker: null,
-      art: 'narrative/dock_tech_barnards',
-      mood: 'neutral',
-      choices: [
-        {
-          text: '"How many ports are we talking?"',
-          next: 'dock_barnards_pre_tanaka_followup',
-          effects: { costs: {}, rewards: {} },
-        },
-        {
-          text: '"I\'ll be back."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/dock_tech_barnards',
+        mood: 'neutral',
+        choices: [
+          keyedChoice('narrative.dock_barnards_pre_tanaka.choice.howMany', {
+            next: 'dock_barnards_pre_tanaka_followup',
+            effects: { costs: {}, rewards: {} },
+          }),
+          keyedChoice('narrative.dock_barnards_pre_tanaka.choice.back', {
+            next: null,
+            effects: { costs: {}, rewards: {} },
+          }),
+        ],
+      }
+    ),
   },
 
   {
@@ -930,22 +924,26 @@ export const NARRATIVE_EVENTS = [
     once: false,
     cooldown: 0,
     priority: 0,
-    content: {
-      text: [
-        '"More than you\'ve got." The dock tech counts on her fingers.',
-        '"Visit more systems. Get to know the network. She\'ll notice when you\'ve earned your stripes."',
+    content: keyedContent(
+      [
+        'narrative.dock_barnards_pre_tanaka_followup.0',
+        'narrative.dock_barnards_pre_tanaka_followup.1',
       ],
-      speaker: null,
-      art: 'narrative/dock_tech_barnards',
-      mood: 'neutral',
-      choices: [
-        {
-          text: '"Got it. I\'ll explore more first."',
-          next: null,
-          effects: { costs: {}, rewards: {} },
-        },
-      ],
-    },
+      {
+        speaker: null,
+        art: 'narrative/dock_tech_barnards',
+        mood: 'neutral',
+        choices: [
+          keyedChoice(
+            'narrative.dock_barnards_pre_tanaka_followup.choice.explore',
+            {
+              next: null,
+              effects: { costs: {}, rewards: {} },
+            }
+          ),
+        ],
+      }
+    ),
   },
 
   {
@@ -966,35 +964,34 @@ export const NARRATIVE_EVENTS = [
     once: true,
     cooldown: 0,
     priority: NARRATIVE_PRIORITY_CRITICAL,
-    content: {
-      text: [
-        "A woman in engineer's coveralls watches your ship dock. She approaches as you exit the airlock.",
-        '"Tanaka drive. Mark III, if I\'m not mistaken."',
-        'She circles your ship, running a hand along the hull.',
-        '"I\'m Yuki Tanaka. I designed that drive. Well, my father did. I improved it."',
+    content: keyedContent(
+      [
+        'narrative.tanaka_intro.0',
+        'narrative.tanaka_intro.1',
+        'narrative.tanaka_intro.2',
+        'narrative.tanaka_intro.3',
       ],
-      speaker: 'Yuki Tanaka',
-      mood: 'mysterious',
-      choices: [
-        {
-          text: '"It\'s a good drive. Reliable."',
-          next: null,
-          effects: { rewards: { karma: 1 } },
-          flags: ['tanaka_met'],
-        },
-        {
-          text: '"You\'re THE Tanaka? I\'ve heard of you."',
-          next: null,
-          effects: { rewards: { karma: 1 } },
-          flags: ['tanaka_met'],
-        },
-        {
-          text: '"What do you want?"',
-          next: null,
-          effects: {},
-          flags: ['tanaka_met'],
-        },
-      ],
-    },
+      {
+        speaker: 'tanaka_barnards',
+        mood: 'mysterious',
+        choices: [
+          keyedChoice('narrative.tanaka_intro.choice.goodDrive', {
+            next: null,
+            effects: { rewards: { karma: 1 } },
+            flags: ['tanaka_met'],
+          }),
+          keyedChoice('narrative.tanaka_intro.choice.theTanaka', {
+            next: null,
+            effects: { rewards: { karma: 1 } },
+            flags: ['tanaka_met'],
+          }),
+          keyedChoice('narrative.tanaka_intro.choice.whatWant', {
+            next: null,
+            effects: {},
+            flags: ['tanaka_met'],
+          }),
+        ],
+      }
+    ),
   },
 ];

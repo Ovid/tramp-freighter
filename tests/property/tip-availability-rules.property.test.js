@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { npcTips } from '../../src/game/utils/npc-text.js';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
@@ -66,7 +67,9 @@ describe('Tip Availability Rules Property Tests', () => {
           // 1. Reputation >= 10 (Warm tier)
           // 2. NPC has non-empty tips array
           const hasWarmRep = reputation >= 10;
-          const hasTips = !!(npcData.tips && npcData.tips.length > 0);
+          const hasTips = !!(
+            npcTips(npcData.id) && npcTips(npcData.id).length > 0
+          );
           const expectedAvailable1 = hasWarmRep && hasTips;
 
           expect(result1.available).toBe(expectedAvailable1);
@@ -143,7 +146,7 @@ describe('Tip Availability Rules Property Tests', () => {
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
           // Only test NPCs that have tips (otherwise they'd fail for different reason)
-          if (npcData.tips && npcData.tips.length > 0) {
+          if (npcTips(npcData.id) && npcTips(npcData.id).length > 0) {
             const npcState =
               testGameCoordinator.npcManager.ensureNPCState(npcId);
             npcState.rep = lowReputation;
@@ -173,7 +176,7 @@ describe('Tip Availability Rules Property Tests', () => {
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
           // Only test NPCs that don't have tips
-          if (!npcData.tips || npcData.tips.length === 0) {
+          if (!npcTips(npcData.id) || npcTips(npcData.id).length === 0) {
             const npcState =
               testGameCoordinator.npcManager.ensureNPCState(npcId);
             npcState.rep = highReputation; // High enough reputation
@@ -204,7 +207,7 @@ describe('Tip Availability Rules Property Tests', () => {
           const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
 
           // Only test NPCs that have tips
-          if (npcData.tips && npcData.tips.length > 0) {
+          if (npcTips(npcData.id) && npcTips(npcData.id).length > 0) {
             testGameCoordinator.updateTime(currentDay);
 
             const npcState =

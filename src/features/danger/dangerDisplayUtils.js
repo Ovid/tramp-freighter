@@ -1,9 +1,11 @@
-import { REPUTATION_BOUNDS } from '@game/constants';
+import { REPUTATION_BOUNDS, REPUTATION_TIERS } from '@game/constants';
 import {
   failureFactionChanges,
   standingChange,
 } from '@game/utils/danger-utils.js';
+import { tierName } from '@game/utils/npc-text.js';
 import { formatFailedJob } from '@game/utils/string-utils.js';
+import { keyOf, t } from '@i18n/index.js';
 
 import { KARMA_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
 
@@ -35,7 +37,7 @@ export function failedJobsPreview(jobs, factions, previewColeFavorFailure) {
   const changes = failureFactionChanges(jobs, factions);
   return jobs.map((job, i) =>
     formatFailedJob(
-      job.title,
+      job,
       changes[i] ?? {},
       job.source === 'cole'
         ? previewColeFavorFailure(Boolean(job.mandatory))
@@ -66,50 +68,25 @@ export function getKarmaClass(karma = 0) {
   return 'very-bad';
 }
 
-const OUTLAW_TIER_LABELS = [
-  'Family',
-  'Trusted',
-  'Friendly',
-  'Warm',
-  'Neutral',
-  'Cold',
-  'Hostile',
-];
-
-const AUTHORITY_TIER_LABELS = [
-  'Exemplary',
-  'Trusted',
-  'Respected',
-  'Good Standing',
-  'Neutral',
-  'Suspicious',
-  'Wanted',
-];
+const TIERS_HIGH_TO_LOW = Object.values(REPUTATION_TIERS).sort(
+  (a, b) => b.min - a.min
+);
 
 /**
- * Get reputation tier label for a faction reputation value.
+ * Get reputation tier label for a faction reputation value. Outlaws and
+ * civilians use the NPC tier names; the authorities have their own.
  *
  * @param {number} reputation - Reputation value
  * @param {'outlaw'|'authority'} factionType - Faction type determines label set
  * @returns {string} Tier label
  */
-// Highest first; labels[i] belongs to TIER_MINIMUMS[i], and the last label
-// to anything below them all.
-const TIER_MINIMUMS = [
-  REPUTATION_BOUNDS.FAMILY_MIN,
-  REPUTATION_BOUNDS.TRUSTED_MIN,
-  REPUTATION_BOUNDS.FRIENDLY_MIN,
-  REPUTATION_BOUNDS.WARM_MIN,
-  REPUTATION_BOUNDS.NEUTRAL_MIN,
-  REPUTATION_BOUNDS.COLD_MIN,
-];
-
 export function getReputationTier(reputation = 0, factionType = 'outlaw') {
-  const labels =
-    factionType === 'authority' ? AUTHORITY_TIER_LABELS : OUTLAW_TIER_LABELS;
-
-  const tier = TIER_MINIMUMS.findIndex((min) => reputation >= min);
-  return labels[tier === -1 ? TIER_MINIMUMS.length : tier];
+  const tier =
+    TIERS_HIGH_TO_LOW.find(({ min }) => reputation >= min) ??
+    REPUTATION_TIERS.hostile;
+  return factionType === 'authority'
+    ? t(keyOf('danger.text.tier.authority', tier.id))
+    : tierName(tier);
 }
 
 /**

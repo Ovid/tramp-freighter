@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useGame } from '@context/GameContext';
 import { MS_PER_SECOND } from '@game/constants.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import portraitStyles from '@components/styles/portrait.module.css';
 import { CREDITS_CONFIG } from '@components/ui-config.js';
 
-import { buildCastList, CREDITS_SECTIONS } from './credits-data.js';
+import { buildCastList, creditsSections } from './credits-data.js';
 
 import styles from './EndCredits.module.css';
 
@@ -18,6 +19,7 @@ import styles from './EndCredits.module.css';
  */
 export function EndCredits({ onCreditsComplete }) {
   const game = useGame();
+  const t = useT();
   const [scrollFinished, setScrollFinished] = useState(false);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
@@ -25,8 +27,12 @@ export function EndCredits({ onCreditsComplete }) {
   const animationRef = useRef(/** @type {Animation|null} */ (null));
 
   // Direct access acceptable: read-only mount-time value that never changes during credits
-  const shipName = useMemo(() => game.getShip()?.name || 'Your Ship', [game]);
-  const cast = useMemo(() => buildCastList(game.getAllNPCs()), [game]);
+  const shipName = useMemo(
+    () => game.getShip()?.name || t('endgame.endCredits.yourShip'),
+    [game, t]
+  );
+  // Built during render so the names follow a language switch
+  const cast = buildCastList(game.getAllNPCs());
 
   const handleSkip = useCallback(() => {
     if (animationRef.current) {
@@ -125,6 +131,31 @@ export function EndCredits({ onCreditsComplete }) {
         );
       case 'separator':
         return <div key={idx} className={styles.creditsSeparator} />;
+      case 'cast':
+        return (
+          <div key={idx} className={styles.creditsCast}>
+            {cast.map((npc) => (
+              <div key={npc.id} className={styles.creditsCastRow}>
+                <Portrait
+                  src={getPortraitUrl('npc', npc.id)}
+                  className={portraitStyles.portraitThumb}
+                />
+                <span className={styles.creditsCastName}>{npc.name}</span>
+                <span className={styles.creditsCastDots} />
+                <span className={styles.creditsCastRole}>{npc.role}</span>
+              </div>
+            ))}
+            <div className={styles.creditsCastShip}>
+              <Portrait
+                src={getPortraitUrl('ship', 'tanaka_mk3')}
+                className={styles.shipPortrait}
+              />
+              <div>{t('endgame.endCredits.andIntroducing')}</div>
+              <div className={styles.creditsShipName}>{shipName}</div>
+              <div>{t('endgame.endCredits.asItself')}</div>
+            </div>
+          </div>
+        );
       case 'heading':
         return (
           <div key={idx} className={styles.creditsHeading}>
@@ -179,45 +210,11 @@ export function EndCredits({ onCreditsComplete }) {
     }
   };
 
-  const castHeadingIdx = CREDITS_SECTIONS.findIndex(
-    (s) => s.type === 'heading' && s.lines[0] === 'CAST'
-  );
-
-  const beforeCast = CREDITS_SECTIONS.slice(0, castHeadingIdx + 1);
-  const afterCast = CREDITS_SECTIONS.slice(castHeadingIdx + 1);
-
   return (
     <div id="end-credits" className={styles.endCredits}>
       <div className={styles.creditsCenter}>
         <div className={styles.creditsScroll} ref={scrollRef}>
-          {beforeCast.map(renderSection)}
-
-          <div className={styles.creditsCast}>
-            {cast.map((npc) => (
-              <div key={npc.id} className={styles.creditsCastRow}>
-                <Portrait
-                  src={getPortraitUrl('npc', npc.id)}
-                  className={portraitStyles.portraitThumb}
-                />
-                <span className={styles.creditsCastName}>{npc.name}</span>
-                <span className={styles.creditsCastDots} />
-                <span className={styles.creditsCastRole}>{npc.role}</span>
-              </div>
-            ))}
-            <div className={styles.creditsCastShip}>
-              <Portrait
-                src={getPortraitUrl('ship', 'tanaka_mk3')}
-                className={styles.shipPortrait}
-              />
-              <div>And introducing</div>
-              <div className={styles.creditsShipName}>{shipName}</div>
-              <div>as itself</div>
-            </div>
-          </div>
-
-          {afterCast.map((section, idx) =>
-            renderSection(section, idx + castHeadingIdx + 1)
-          )}
+          {creditsSections().map(renderSection)}
         </div>
       </div>
 
@@ -226,16 +223,22 @@ export function EndCredits({ onCreditsComplete }) {
           <button
             className={styles.creditsPauseBtn}
             onClick={handleTogglePause}
-            aria-label={paused ? 'Play credits' : 'Pause credits'}
+            aria-label={
+              paused
+                ? t('endgame.endCredits.playLabel')
+                : t('endgame.endCredits.pauseLabel')
+            }
           >
-            {paused ? 'Play' : 'Pause'}
+            {paused
+              ? t('endgame.endCredits.play')
+              : t('endgame.endCredits.pause')}
           </button>
           <button
             className={styles.creditsSkipBtn}
             onClick={handleSkip}
-            aria-label="Skip credits"
+            aria-label={t('endgame.endCredits.skipLabel')}
           >
-            Skip
+            {t('endgame.endCredits.skip')}
           </button>
         </div>
       )}

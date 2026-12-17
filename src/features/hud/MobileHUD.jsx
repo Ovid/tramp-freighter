@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { getConditionClass } from '@components/condition-class.js';
 import { CONDITION_DISPLAY_THRESHOLDS } from '@components/ui-config.js';
@@ -22,18 +23,15 @@ import styles from './MobileHUD.module.css';
  *
  * @param {number} fuel - Fuel in units
  * @param {import('@game/state/game-state').ShipCondition} condition
- * @returns {{ name: string, value: number, unit: string }[]}
+ * @returns {{ key: import('@i18n/index.js').MessageKey, value: number }[]}
  */
 function getWorstResources(fuel, condition) {
+  /** @type {{ key: import('@i18n/index.js').MessageKey, value: number }[]} */
   const resources = [
-    { name: 'Fuel', value: fuel, unit: '' },
-    { name: 'Hull', value: Math.round(condition.hull), unit: '%' },
-    { name: 'Engine', value: Math.round(condition.engine), unit: '%' },
-    {
-      name: 'Life Sup',
-      value: Math.round(condition.lifeSupport),
-      unit: '%',
-    },
+    { key: 'hud.mobile.fuel', value: fuel },
+    { key: 'hud.mobile.hull', value: Math.round(condition.hull) },
+    { key: 'hud.mobile.engine', value: Math.round(condition.engine) },
+    { key: 'hud.mobile.lifeSupport', value: Math.round(condition.lifeSupport) },
   ];
   resources.sort((a, b) => a.value - b.value);
 
@@ -62,6 +60,7 @@ function getSeverityClass(value) {
  * @param {boolean} props.panelActive
  */
 export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
   const shipName = useInGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
@@ -87,7 +86,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
           const willExpand = !expanded;
           setExpanded(willExpand);
         }}
-        aria-label={expanded ? 'Collapse HUD' : 'Expand HUD'}
+        aria-label={t(expanded ? 'hud.mobile.collapse' : 'hud.mobile.expand')}
         aria-expanded={expanded}
         aria-disabled={!expanded && panelActive ? 'true' : undefined}
       >
@@ -98,11 +97,10 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
         <span className={styles.mobileHudResources}>
           {worst.map((r) => (
             <span
-              key={r.name}
+              key={r.key}
               className={`${styles.mobileHudIndicator} ${styles[getSeverityClass(r.value)]}`}
             >
-              {r.name} {r.value}
-              {r.unit}
+              {t(r.key, { value: r.value })}
             </span>
           ))}
         </span>
@@ -121,7 +119,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
             className={styles.mobileHudExpanded}
             data-mobile-hud
             role="region"
-            aria-label="Ship status details"
+            aria-label={t('hud.mobile.details')}
           >
             <ResourceBar />
             <DateDisplay />

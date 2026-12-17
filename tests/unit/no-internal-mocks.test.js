@@ -499,7 +499,6 @@ const LEGACY = {
     'src/features/navigation/MobileCameraToolbar.jsx',
     'src/hooks/useClickOutside.js',
   ],
-  'tests/unit/cargo-manifest-panel.test.jsx': ['src/hooks/useStarData.js'],
   'tests/unit/dev-logger.test.js': ['src/game/utils/dev-mode.js'],
   'tests/unit/encounter-orchestration-display-failure.test.jsx': [
     'src/hooks/encounter-outcome-display.js',
@@ -588,7 +587,7 @@ const LEGACY = {
  * Never raise this: convert the test instead. It catches net growth only; a
  * change that drops one target and adds another keeps the count.
  */
-const LEGACY_TARGET_COUNT = 98;
+const LEGACY_TARGET_COUNT = 97;
 
 const HOW =
   'Render with createRealGame() (tests/test-utils.js) and createWrapper() ' +

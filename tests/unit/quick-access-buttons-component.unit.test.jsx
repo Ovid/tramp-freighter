@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import {
   render,
   screen,
@@ -64,7 +65,7 @@ describe('QuickAccessButtons Component', () => {
 
   it('should enable Dock button when at system with station', () => {
     // Sol has a station (st: 1)
-    const sol = STAR_DATA.find((s) => s.name === 'Sol');
+    const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
     game.updateLocation(sol.id);
 
     render(
@@ -112,7 +113,7 @@ describe('QuickAccessButtons Component', () => {
 
   it('should call onDock when Dock button is clicked at system with station', () => {
     const onDock = vi.fn();
-    const sol = STAR_DATA.find((s) => s.name === 'Sol');
+    const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
     game.updateLocation(sol.id);
 
     render(
@@ -156,7 +157,7 @@ describe('QuickAccessButtons Component', () => {
     );
 
     // Start at Sol (has station)
-    const sol = STAR_DATA.find((s) => s.name === 'Sol');
+    const sol = STAR_DATA.find((s) => starName(s.id) === 'Sol');
     act(() => {
       game.updateLocation(sol.id);
     });

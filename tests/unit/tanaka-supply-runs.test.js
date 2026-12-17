@@ -39,7 +39,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -53,7 +52,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 7,
         buyPrice: 40,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -67,7 +65,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 3,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
       {
@@ -75,7 +72,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 4,
         buyPrice: 40,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -90,7 +86,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -105,7 +100,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -121,7 +115,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -137,7 +130,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -151,7 +143,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
       {
@@ -159,7 +150,6 @@ describe('QuestManager.canContributeSupply', () => {
         qty: 5,
         buyPrice: 40,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -184,7 +174,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 8,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -211,7 +200,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -226,7 +214,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
       {
@@ -234,7 +221,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 5,
         buyPrice: 40,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -259,7 +245,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 2,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
       {
@@ -267,7 +252,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 6,
         buyPrice: 40,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -282,7 +266,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
       {
@@ -290,7 +273,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 5,
         buyPrice: 0,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
         missionId: 'cargo_run_1',
       },
@@ -309,7 +291,6 @@ describe('QuestManager.contributeSupply', () => {
         qty: 5,
         buyPrice: 0,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
         missionId: 'cargo_run_1',
       },
@@ -436,7 +417,6 @@ describe('canContributeSupply checks narrativeEvents.flags for tanaka_met', () =
         qty: 5,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];
@@ -465,7 +445,6 @@ describe('Full supply run flow (integration)', () => {
         qty: 10,
         buyPrice: 30,
         buySystem: 0,
-        buySystemName: 'Sol',
         buyDate: 0,
       },
     ];

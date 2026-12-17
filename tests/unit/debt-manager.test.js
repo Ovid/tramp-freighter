@@ -686,15 +686,12 @@ describe('Cole Debt System', () => {
         );
       });
 
-      it('includes destination name and systemId', () => {
+      it('includes the destination systemId, and no name a save would keep', () => {
         const mission = debtManager.generateFavorMission();
 
-        expect(mission.destination).toEqual(
-          expect.objectContaining({
-            systemId: mission.requirements.destination,
-            name: expect.any(String),
-          })
-        );
+        expect(mission.destination).toEqual({
+          systemId: mission.requirements.destination,
+        });
       });
 
       it('has a unique id based on template', () => {

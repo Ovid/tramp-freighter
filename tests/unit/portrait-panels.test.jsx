@@ -51,10 +51,7 @@ describe('encounter panel portraits', () => {
 
   it('DistressCallPanel shows the mayday pilot', () => {
     const { container } = render(
-      <DistressCallPanel
-        distressCall={{ description: 'Help!', type: 'stranded' }}
-        onChoice={noop}
-      />
+      <DistressCallPanel distressCall={{ type: 'stranded' }} onChoice={noop} />
     );
     expect(portraitSrc(container)).toBe('/portraits/encounter/distress.webp');
   });

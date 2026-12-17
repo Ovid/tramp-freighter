@@ -33,11 +33,13 @@ describe('Information Broker - Connected Systems Filter', () => {
     // Should only show connected systems (Alpha Centauri and Barnard)
     expect(available.length).toBe(2);
 
-    const systemNames = available.map((opt) => opt.systemName);
-    expect(systemNames).toContain('Alpha Centauri');
-    expect(systemNames).toContain('Barnard');
-    expect(systemNames).not.toContain('Wolf 359');
-    expect(systemNames).not.toContain('Sol'); // Current system should not be in list
+    // Ids, not names: the listing names systems from the star catalog,
+    // which this test's made-up star data doesn't match
+    const systemIds = available.map((opt) => opt.systemId);
+    expect(systemIds).toContain(1);
+    expect(systemIds).toContain(2);
+    expect(systemIds).not.toContain(3);
+    expect(systemIds).not.toContain(0); // Current system should not be in list
   });
 
   it('should update available systems when player moves to different system', () => {
@@ -63,9 +65,9 @@ describe('Information Broker - Connected Systems Filter', () => {
     // At Sol: should see Alpha Centauri and Barnard
     let available = game.listAvailableIntelligence();
     expect(available.length).toBe(2);
-    let systemNames = available.map((opt) => opt.systemName);
-    expect(systemNames).toContain('Alpha Centauri');
-    expect(systemNames).toContain('Barnard');
+    let systemIds = available.map((opt) => opt.systemId);
+    expect(systemIds).toContain(1);
+    expect(systemIds).toContain(2);
 
     // Move to Alpha Centauri
     game.updateLocation(1);
@@ -73,10 +75,10 @@ describe('Information Broker - Connected Systems Filter', () => {
     // At Alpha Centauri: should see Sol and Wolf 359
     available = game.listAvailableIntelligence();
     expect(available.length).toBe(2);
-    systemNames = available.map((opt) => opt.systemName);
-    expect(systemNames).toContain('Sol');
-    expect(systemNames).toContain('Wolf 359');
-    expect(systemNames).not.toContain('Barnard'); // Not connected to Alpha Centauri
+    systemIds = available.map((opt) => opt.systemId);
+    expect(systemIds).toContain(0);
+    expect(systemIds).toContain(3);
+    expect(systemIds).not.toContain(2); // Not connected to Alpha Centauri
   });
 
   it('should return empty list if current system has no connections', () => {

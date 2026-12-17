@@ -38,6 +38,7 @@ import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent } from './hooks/useGameEvent';
+import { useLocale, useT } from './hooks/useLocale.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { getPageTitle, VIEW_MODES } from './view-modes.js';
 
@@ -45,13 +46,13 @@ import styles from './App.module.css';
 import buttonStyles from './components/styles/button.module.css';
 
 // No numbers: exact values are in the Cargo Manifest and on Job Complete.
-const PASSENGER_MOOD_MESSAGES = {
-  delay: 'Your passengers are unhappy about the delay.',
-  combat: 'The fighting frightened your passengers.',
-  low_life_support: 'Your passengers are uncomfortable. Life support is low.',
-  happier: 'Your passengers are happier.',
-  less_happy: 'Your passengers are less happy.',
-};
+const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
+  delay: 'app.passengerMood.delay',
+  combat: 'app.passengerMood.combat',
+  low_life_support: 'app.passengerMood.lowLifeSupport',
+  happier: 'app.passengerMood.happier',
+  less_happy: 'app.passengerMood.lessHappy',
+});
 
 /**
  * Root application orchestrator.
@@ -72,6 +73,8 @@ export default function App({ devMode = false }) {
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const shipName = useGameEvent(EVENT_NAMES.SHIP_NAME_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
+  const locale = useLocale();
+  const t = useT();
 
   const {
     currentEncounter,
@@ -202,10 +205,15 @@ export default function App({ devMode = false }) {
     return () => cancelAnimationFrame(id);
   }, [viewMode]);
 
-  // Update page title when view mode changes (a11y: WCAG 2.4.2)
+  // Screen readers pick their voice from lang; RTL languages will set dir here too
   useEffect(() => {
-    document.title = getPageTitle(viewMode);
-  }, [viewMode]);
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  // Update page title when view mode or language changes (a11y: WCAG 2.4.2)
+  useEffect(() => {
+    document.title = getPageTitle(viewMode, t);
+  }, [viewMode, t]);
 
   // Exotic matter scanner feedback during docking
   useEffect(() => {
@@ -217,15 +225,13 @@ export default function App({ devMode = false }) {
       const { count, total } = /** @type {{count: number, total: number}} */ (
         data
       );
-      showInfo(
-        `Scanner: Exotic matter detected. Sample collected. [${count}/${total}]`
-      );
+      showInfo(t('app.scanner.collected', { count, total }));
     };
     const handleAlreadySampled = () => {
-      showInfo('Scanner: Already scanned this station.');
+      showInfo(t('app.scanner.alreadyScanned'));
     };
     const handleNotFound = () => {
-      showInfo('Scanner: No exotic matter here.');
+      showInfo(t('app.scanner.notFound'));
     };
 
     game.subscribe(EVENT_NAMES.EXOTIC_MATTER_COLLECTED, handleCollected);
@@ -242,7 +248,7 @@ export default function App({ devMode = false }) {
         handleAlreadySampled
       );
     };
-  }, [game, showInfo]);
+  }, [game, showInfo, t]);
 
   useEffect(() => {
     if (!game || !showInfo) return;
@@ -251,7 +257,7 @@ export default function App({ devMode = false }) {
       // MissionManager emits a reason from PASSENGER_MOOD_MESSAGES' keys
       const { reason } =
         /** @type {{reason: keyof typeof PASSENGER_MOOD_MESSAGES}} */ (data);
-      showInfo(PASSENGER_MOOD_MESSAGES[reason]);
+      showInfo(t(PASSENGER_MOOD_MESSAGES[reason]));
     };
     game.subscribe(
       EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
@@ -262,7 +268,7 @@ export default function App({ devMode = false }) {
         EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
         handleSatisfaction
       );
-  }, [game, showInfo]);
+  }, [game, showInfo, t]);
 
   // Shown when a system is selected, even over other panels, but not beside
   // an encounter: a star clicked on the map would offer a jump the game refuses
@@ -479,7 +485,7 @@ export default function App({ devMode = false }) {
         {viewMode !== VIEW_MODES.TITLE &&
           viewMode !== VIEW_MODES.SHIP_NAMING && (
             <a href="#main-content" className={styles.skipLink}>
-              Skip to main content
+              {t('app.skipToMain')}
             </a>
           )}
 
@@ -516,7 +522,7 @@ export default function App({ devMode = false }) {
                 </ErrorBoundary>
 
                 {/* HUD is always rendered */}
-                <nav aria-label="Game HUD">
+                <nav aria-label={t('app.hudLabel')}>
                   <HUD
                     onDock={handleDock}
                     onSystemInfo={handleOpenSystemInfo}
@@ -567,7 +573,7 @@ export default function App({ devMode = false }) {
                         className={styles.devAdminBtn}
                         onClick={handleOpenDevAdmin}
                         style={{ display: 'flex' }}
-                        aria-label="Developer admin panel"
+                        aria-label={t('app.devAdminLabel')}
                       >
                         ⚙
                       </button>
@@ -684,7 +690,7 @@ export default function App({ devMode = false }) {
         <Modal
           isOpen={Boolean(savesSuspended?.message)}
           onClose={() => {}}
-          title="Game open in another tab"
+          title={t('app.otherTab.title')}
           showCloseButton={false}
         >
           <p>{savesSuspended?.message}</p>
@@ -692,7 +698,7 @@ export default function App({ devMode = false }) {
             className={buttonStyles.menuBtn}
             onClick={() => window.location.reload()}
           >
-            Reload
+            {t('app.otherTab.reload')}
           </button>
         </Modal>
       </div>

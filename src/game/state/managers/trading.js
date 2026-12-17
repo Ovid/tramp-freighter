@@ -12,6 +12,7 @@ import {
 } from '@game/utils/black-market.js';
 import { floorCredits } from '@game/utils/credits.js';
 import { isRestrictedGood, standingChange } from '@game/utils/danger-utils.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -55,22 +56,22 @@ export class TradingManager extends BaseManager {
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return {
         valid: false,
-        reason: 'Quantity must be a positive whole number',
+        reason: t('game.trade.invalidQuantity'),
       };
     }
 
     const price = this.getCurrentSystemPrices()[goodType];
     // A missing price would write NaN into credits permanently
     if (price === undefined || !Number.isFinite(price)) {
-      return { valid: false, reason: 'This good has no market price' };
+      return { valid: false, reason: t('game.trade.noMarketPrice') };
     }
 
     if (quantity * price > this.capabilities.getCredits()) {
-      return { valid: false, reason: 'Insufficient credits' };
+      return { valid: false, reason: t('game.trade.insufficientCredits') };
     }
 
     if (quantity > this.capabilities.getCargoRemaining()) {
-      return { valid: false, reason: 'Not enough cargo space' };
+      return { valid: false, reason: t('game.trade.noCargoSpace') };
     }
 
     return { valid: true, reason: null };
@@ -126,7 +127,6 @@ export class TradingManager extends BaseManager {
     if (!currentSystemObj) {
       throw new Error(`Unknown current system: ${currentSystemId}`);
     }
-    const currentSystemName = currentSystemObj.name;
     const currentDay = this.capabilities.getDaysElapsed();
 
     const newCargo = TradingSystem.recordCargoPurchase(
@@ -135,7 +135,6 @@ export class TradingManager extends BaseManager {
       quantity,
       price,
       currentSystemId,
-      currentSystemName,
       currentDay
     );
     this.capabilities.updateCredits(credits - totalCost);
@@ -163,29 +162,29 @@ export class TradingManager extends BaseManager {
 
     const stack = cargo[stackIndex];
     if (!Number.isInteger(stackIndex) || !stack) {
-      return { valid: false, reason: 'Invalid cargo stack' };
+      return { valid: false, reason: t('game.trade.invalidStack') };
     }
 
     // Prevent players from selling cargo assigned to active missions
     if (stack.missionId) {
-      return { valid: false, reason: 'Job cargo cannot be sold' };
+      return { valid: false, reason: t('game.trade.jobCargo') };
     }
 
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return {
         valid: false,
-        reason: 'Quantity must be a positive whole number',
+        reason: t('game.trade.invalidQuantity'),
       };
     }
 
     const salePrice = this.getCurrentSystemPrices()[stack.good];
     // A missing price would write NaN into credits permanently
     if (!Number.isFinite(salePrice)) {
-      return { valid: false, reason: 'This good has no market price' };
+      return { valid: false, reason: t('game.trade.noMarketPrice') };
     }
 
     if (quantity > stack.qty) {
-      return { valid: false, reason: 'Not enough quantity in stack' };
+      return { valid: false, reason: t('game.trade.notEnoughInStack') };
     }
 
     return { valid: true, reason: null };
@@ -325,7 +324,7 @@ export class TradingManager extends BaseManager {
     }
     const quote = this.getFenceQuote(stackIndex, quantity);
     if (!quote) {
-      return { success: false, reason: 'No fence here will buy this' };
+      return { success: false, reason: t('game.trade.noFence') };
     }
     const sale = this._completeSale(stackIndex, quantity, quote.pricePerUnit);
     this.capabilities.modifyFactionRep(

@@ -17,7 +17,13 @@ describe('ActiveMissions deadline label', () => {
     const game = createRealGame({ seed: 'hud-deadline' });
     const today = game.state.player.daysElapsed;
     game.state.missions.active = [
-      { id: 'm1', type: 'delivery', title: 'Job', deadlineDay: today + offset },
+      {
+        id: 'm1',
+        type: 'delivery',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
+        deadlineDay: today + offset,
+      },
     ];
     render(
       <GameProvider game={game}>

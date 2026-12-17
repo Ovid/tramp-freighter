@@ -1,17 +1,17 @@
 import { ENDGAME_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { SeededRandom, withGameSeed } from '@game/utils/seeded-random.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Tanaka's line for each requirement the quest manager can report.
- * @type {Record<import('@game/state/game-state').TanakaRequirementKey, string>}
+ * @type {Record<import('@game/state/game-state').TanakaRequirementKey, import('@i18n/index.js').MessageKey>}
  */
 const REQUIREMENT_HINTS = {
-  engine:
-    '"Your drive\'s running rough. I wouldn\'t trust my firmware on an engine in that shape." She glances at your ship. "Get it tuned up and we\'ll talk."',
-  hull: '"Your hull\'s taken a beating. Get that patched up before we talk next steps." She runs a hand along a dent in your ship\'s plating.',
-  debt: '"You\'re still in Cole\'s pocket. Settle that first." She crosses her arms. "I don\'t work with people who have strings attached."',
-  credits: `"What I have in mind isn't cheap. You'll need at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits before we proceed." She glances at your ship. "Keep trading."`,
-  rep: '"I like you, captain. But I don\'t know you well enough yet for what comes next." She turns back to her work. "Keep visiting. Bring supplies. We\'ll get there."',
+  engine: 'dialogue.tanaka_barnards.hint.engine',
+  hull: 'dialogue.tanaka_barnards.hint.hull',
+  debt: 'dialogue.tanaka_barnards.hint.debt',
+  credits: 'dialogue.tanaka_barnards.hint.credits',
+  rep: 'dialogue.tanaka_barnards.hint.rep',
 };
 
 /**
@@ -21,7 +21,9 @@ const REQUIREMENT_HINTS = {
  */
 function getRequirementHint(context, nextStage) {
   const [first] = context.getUnmetRequirements('tanaka', nextStage);
-  return first ? REQUIREMENT_HINTS[first] : null;
+  return first
+    ? t(REQUIREMENT_HINTS[first], { credits: ENDGAME_CONFIG.VICTORY_CREDITS })
+    : null;
 }
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -29,7 +31,7 @@ export const YUKI_TANAKA_DIALOGUE = {
   greeting: {
     text: (rep, context) => {
       if (!context) {
-        return 'Tanaka nods in your direction.';
+        return t('dialogue.tanaka_barnards.greeting.line.noContext');
       }
 
       const stage = context.getQuestStage('tanaka');
@@ -44,49 +46,57 @@ export const YUKI_TANAKA_DIALOGUE = {
       }
 
       if (stage >= 5) {
-        return '"Everything is in place. The Range Extender is calibrated. Your ship is ready." She meets your eyes. "Are you?"';
+        return t('dialogue.tanaka_barnards.greeting.line.ready');
       }
       // A claimed stage has been thanked for already; its completion line
       // would read as if the player had just finished it again
       const claimed = context.hasClaimedStageRewards('tanaka');
       if (stage === 4) {
         if (claimed) {
-          return '"Vasquez has my message. That is enough." She turns to the drive schematics. "When you are ready for the final preparations, we should talk."';
+          return t('dialogue.tanaka_barnards.greeting.line.stage4Claimed');
         }
         const delivered =
           context.getQuestState('tanaka')?.data?.messageDelivered;
         if (delivered) {
-          return '"You delivered the message. Thank you." Her voice is steady, but her eyes say more. "When you are ready for the final preparations, we should talk."';
+          return t('dialogue.tanaka_barnards.greeting.line.stage4Delivered');
         }
-        return '"My message for Captain Vasquez — have you delivered it yet?" She meets your eyes briefly. "They\'re at Eridani Hub. Epsilon Eridani."';
+        return t('dialogue.tanaka_barnards.greeting.line.stage4Pending');
       }
       if (stage === 3) {
         if (claimed) {
-          return '"The prototype is holding steady." She sets down her tools. "About that personal request, captain..."';
+          return t('dialogue.tanaka_barnards.greeting.line.stage3Claimed');
         }
-        return '"The prototype integration is complete. The diagnostics came back clean." She pauses. "I have one more request. A personal one."';
+        return t('dialogue.tanaka_barnards.greeting.line.stage3Done');
       }
       if (stage === 2) {
         if (claimed) {
-          return '"The samples are holding stable. The reaction mass is ready." She glances at your ship. "The prototype is next."';
+          return t('dialogue.tanaka_barnards.greeting.line.stage2Claimed');
         }
         const exotics =
           context.getQuestState('tanaka')?.data?.exoticMaterials || 0;
         if (exotics >= ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED) {
-          return `"You found all ${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples. Excellent work." She examines them carefully. "The isotope ratios are perfect. We can proceed."`;
+          return t('dialogue.tanaka_barnards.greeting.line.stage2Done', {
+            needed: ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED,
+          });
         }
-        return `"The exotic materials search continues. You have ${exotics} of ${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples so far." She checks her instruments. "Keep searching stations beyond ${ENDGAME_CONFIG.STAGE_2_EXOTIC_DISTANCE} light-years from Sol."`;
+        return t('dialogue.tanaka_barnards.greeting.line.stage2Progress', {
+          found: exotics,
+          needed: ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED,
+          distance: ENDGAME_CONFIG.STAGE_2_EXOTIC_DISTANCE,
+        });
       }
       if (stage === 1) {
         if (claimed) {
-          return '"The drive modifications are holding up well." She taps her readouts. "I have another task for you."';
+          return t('dialogue.tanaka_barnards.greeting.line.stage1Claimed');
         }
         const jumps =
           context.getQuestState('tanaka')?.data?.jumpsCompleted || 0;
         if (jumps >= ENDGAME_CONFIG.STAGE_1_JUMPS) {
-          return '"The field test data looks excellent. The drive modifications are performing within expected parameters." She actually smiles. "I have another task for you."';
+          return t('dialogue.tanaka_barnards.greeting.line.stage1Done');
         }
-        return `"The field test is in progress. ${ENDGAME_CONFIG.STAGE_1_JUMPS - jumps} more jumps needed to calibrate the drive harmonics." She studies her readouts intently.`;
+        return t('dialogue.tanaka_barnards.greeting.line.stage1Progress', {
+          remaining: ENDGAME_CONFIG.STAGE_1_JUMPS - jumps,
+        });
       }
 
       // Stage 0 with requirements not met for stage 1
@@ -96,23 +106,23 @@ export const YUKI_TANAKA_DIALOGUE = {
       }
 
       if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        return '"Captain." A brief nod. "I appreciate your continued visits. There is much work to be done."';
+        return t('dialogue.tanaka_barnards.greeting.line.friendly');
       }
       if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        return '"Your ship interests me. The Tanaka Mark III drive is one of my better designs." She studies you. "Perhaps we can help each other."';
+        return t('dialogue.tanaka_barnards.greeting.line.warm');
       }
       if (rep >= REPUTATION_BOUNDS.NEUTRAL_HIGH) {
-        return '"Captain." She looks up from her work. "You keep bringing supplies. You ask nothing in return." A pause. "I may have a use for that reliability."';
+        return t('dialogue.tanaka_barnards.greeting.line.neutralHigh');
       }
       if (rep >= REPUTATION_BOUNDS.NEUTRAL_MID) {
-        return '"You again." She doesn\'t look up, but she doesn\'t turn away either. "Your deliveries have been... adequate."';
+        return t('dialogue.tanaka_barnards.greeting.line.neutralMid');
       }
-      return '"Tanaka. Engineer." She extends a hand, then withdraws it. "I have work to do. Unless you have business?"';
+      return t('dialogue.tanaka_barnards.greeting.line.stranger');
     },
 
     choices: [
       {
-        text: '"I\'m ready for the Pavonis Run."',
+        textKey: 'dialogue.tanaka_barnards.greeting.readyPavonis',
         next: 'pavonis_ready',
         condition: (_rep, context) =>
           context &&
@@ -120,7 +130,7 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canStartQuestStage('tanaka', 5),
       },
       {
-        text: '"Tell me about the final preparations."',
+        textKey: 'dialogue.tanaka_barnards.greeting.finalPreparations',
         next: 'mission_5_offer',
         condition: (_rep, context) =>
           context &&
@@ -128,7 +138,7 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canAdvanceQuest('tanaka'),
       },
       {
-        text: '"Vasquez understood. They\'ll take care of it."',
+        textKey: 'dialogue.tanaka_barnards.greeting.vasquezUnderstood',
         next: 'mission_4_complete',
         condition: (_rep, context) =>
           context &&
@@ -139,7 +149,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {
-        text: '"About that personal request..."',
+        textKey: 'dialogue.tanaka_barnards.greeting.personalRequest',
         next: 'mission_4_offer',
         condition: (_rep, context) =>
           context &&
@@ -147,7 +157,7 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canAdvanceQuest('tanaka'),
       },
       {
-        text: '"Your work is impressive, Tanaka. The ship feels different."',
+        textKey: 'dialogue.tanaka_barnards.greeting.impressiveWork',
         next: 'mission_3_complete',
         condition: (_rep, context) =>
           context &&
@@ -158,7 +168,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {
-        text: '"I\'m ready for the prototype installation."',
+        textKey: 'dialogue.tanaka_barnards.greeting.readyPrototype',
         next: 'mission_3_offer',
         condition: (_rep, context) =>
           context &&
@@ -166,7 +176,7 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canAdvanceQuest('tanaka'),
       },
       {
-        text: '"Took some searching, but it was worth the trip."',
+        textKey: 'dialogue.tanaka_barnards.greeting.worthTheTrip',
         next: 'mission_2_complete',
         condition: (_rep, context) =>
           context &&
@@ -177,7 +187,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {
-        text: '"What do you need?"',
+        textKey: 'dialogue.tanaka_barnards.greeting.whatDoYouNeed',
         next: 'mission_2_offer',
         condition: (_rep, context) =>
           context &&
@@ -185,7 +195,7 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canAdvanceQuest('tanaka'),
       },
       {
-        text: '"Glad the data worked out. She handled well out there."',
+        textKey: 'dialogue.tanaka_barnards.greeting.dataWorkedOut',
         next: 'mission_1_complete',
         condition: (_rep, context) =>
           context &&
@@ -196,7 +206,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         action: (context) => context.claimStageRewards('tanaka'),
       },
       {
-        text: '"You mentioned needing a field test?"',
+        textKey: 'dialogue.tanaka_barnards.greeting.fieldTest',
         next: 'mission_1_offer',
         condition: (_rep, context) =>
           context &&
@@ -204,7 +214,7 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canAdvanceQuest('tanaka'),
       },
       {
-        text: '"I brought supplies for your research."',
+        textKey: 'dialogue.tanaka_barnards.greeting.bringSupplies',
         next: 'research_supply',
         condition: (_rep, context) =>
           context &&
@@ -212,65 +222,65 @@ export const YUKI_TANAKA_DIALOGUE = {
           context.canContributeSupply(),
       },
       {
-        text: 'Tell me about your work.',
+        textKey: 'dialogue.tanaka_barnards.greeting.askWork',
         next: 'about_work',
       },
       {
-        text: 'Tell me about yourself.',
+        textKey: 'dialogue.tanaka_barnards.greeting.askYourself',
         next: 'backstory',
         condition: (rep) => rep >= REPUTATION_BOUNDS.TRUSTED_MIN,
       },
       {
-        text: 'Good to see you. Take care.',
+        textKey: 'dialogue.tanaka_barnards.greeting.goodbye',
         next: null,
       },
     ],
   },
 
   about_work: {
-    text: '"I design drive systems. My father created the original Tanaka Drive — the one in your ship. I\'ve been working on improvements. Specifically, a Range Extender that could push a ship beyond the wormhole network." She pauses. "Much further."',
+    textKey: 'dialogue.tanaka_barnards.about_work',
     choices: [
       {
-        text: '"How much further?"',
+        textKey: 'dialogue.tanaka_barnards.about_work.howFar',
         next: 'range_extender',
         repGain: 1,
       },
       {
-        text: '"Sounds ambitious."',
+        textKey: 'dialogue.tanaka_barnards.about_work.ambitious',
         next: 'greeting',
       },
     ],
   },
 
   range_extender: {
-    text: '"Delta Pavonis. Nineteen point eight-nine light-years from Sol. No wormhole connection. The colony ships took years to crawl there. No one has ever made the jump in a single leap." Her eyes light up — the only sign of emotion you\'ve seen from her. "The Range Extender makes it possible. One jump. One way."',
+    textKey: 'dialogue.tanaka_barnards.range_extender',
     choices: [
       {
-        text: '"Why Delta Pavonis?"',
+        textKey: 'dialogue.tanaka_barnards.range_extender.whyPavonis',
         next: 'why_pavonis',
         repGain: 2,
       },
       {
-        text: '"One way? That\'s a big commitment."',
+        textKey: 'dialogue.tanaka_barnards.range_extender.oneWay',
         next: 'one_way',
       },
       {
-        text: '"Interesting. I should get going."',
+        textKey: 'dialogue.tanaka_barnards.range_extender.leave',
         next: null,
       },
     ],
   },
 
   why_pavonis: {
-    text: '"Data suggests habitable conditions. But more than that — my sister went there. On the colony ship Meridian, ten years ago. One-way trip." She looks away. "I want to find her."',
+    textKey: 'dialogue.tanaka_barnards.why_pavonis',
     choices: [
       {
-        text: '"I hope you find her."',
+        textKey: 'dialogue.tanaka_barnards.why_pavonis.hopeYouFind',
         next: 'greeting',
         repGain: 3,
       },
       {
-        text: '"That\'s a long time. She might not—"',
+        textKey: 'dialogue.tanaka_barnards.why_pavonis.mightNot',
         next: 'might_not',
         repGain: -1,
       },
@@ -278,51 +288,51 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   might_not: {
-    text: '"I am aware of the probabilities." Her voice is ice. "I have calculated them extensively. Do not presume to lecture me on what I already know."',
+    textKey: 'dialogue.tanaka_barnards.might_not',
     choices: [
       {
-        text: '"I\'m sorry. I didn\'t mean to—"',
+        textKey: 'dialogue.tanaka_barnards.might_not.apologise',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: '"Fair enough."',
+        textKey: 'dialogue.tanaka_barnards.might_not.fairEnough',
         next: null,
       },
     ],
   },
 
   one_way: {
-    text: '"Yes. The Range Extender is single-use. The energy requirements for a 20-light-year jump are... considerable. There is no return unless Delta Pavonis has wormhole infrastructure." She shrugs. "It probably does not."',
+    textKey: 'dialogue.tanaka_barnards.one_way',
     choices: [
       {
-        text: '"And you\'d make that jump?"',
+        textKey: 'dialogue.tanaka_barnards.one_way.wouldYouJump',
         next: 'why_pavonis',
         repGain: 1,
       },
       {
-        text: '"Good luck with that."',
+        textKey: 'dialogue.tanaka_barnards.one_way.goodLuck',
         next: null,
       },
     ],
   },
 
   backstory: {
-    text: '"My father was Kenji Tanaka. He invented the drive that bears our name. Died in a test flight when I was twelve." She speaks without sentiment. "I continued his work. Improved the efficiency by thirty-two percent. But the Range Extender is my own design."',
+    textKey: 'dialogue.tanaka_barnards.backstory',
     flags: ['tanaka_backstory'],
     choices: [
       {
-        text: '"He\'d be proud of you."',
+        textKey: 'dialogue.tanaka_barnards.backstory.proud',
         next: 'proud',
         repGain: 3,
       },
       {
-        text: '"What happened to your sister?"',
+        textKey: 'dialogue.tanaka_barnards.backstory.askSister',
         next: 'sister',
         repGain: 2,
       },
       {
-        text: '"I see. Thank you for telling me."',
+        textKey: 'dialogue.tanaka_barnards.backstory.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -330,15 +340,15 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   proud: {
-    text: 'She is quiet for a long moment. "Perhaps. He valued results over sentiment. I do the same." But there is something in her expression that suggests otherwise.',
+    textKey: 'dialogue.tanaka_barnards.proud',
     choices: [
       {
-        text: '"Results matter. But so do people."',
+        textKey: 'dialogue.tanaka_barnards.proud.peopleMatter',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: '"I understand."',
+        textKey: 'dialogue.tanaka_barnards.proud.understand',
         next: 'greeting',
         repGain: 1,
       },
@@ -346,15 +356,15 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   sister: {
-    text: '"Yumi. Three years older. Brilliant biologist. She signed up for the Meridian colony mission without telling anyone. Left a note." Tanaka\'s jaw tightens. "I have not spoken to her in ten years. The Meridian has no communication relay back to Sol."',
+    textKey: 'dialogue.tanaka_barnards.sister',
     choices: [
       {
-        text: '"That\'s why you want to reach Delta Pavonis."',
+        textKey: 'dialogue.tanaka_barnards.sister.reachPavonis',
         next: 'greeting',
         repGain: 3,
       },
       {
-        text: '"I\'m sorry."',
+        textKey: 'dialogue.tanaka_barnards.sister.sympathy',
         next: 'greeting',
         repGain: 1,
       },
@@ -362,10 +372,10 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_1_offer: {
-    text: '"I need someone to field-test my latest drive calibration. Three jumps with the modified firmware. Your ship, your route. I just need the telemetry data." She holds up a data chip. "Compensation: ten thousand credits and a full engine restoration."',
+    textKey: 'dialogue.tanaka_barnards.mission_1_offer',
     choices: [
       {
-        text: '"I\'ll do it. Three jumps, telemetry data."',
+        textKey: 'dialogue.tanaka_barnards.mission_1_offer.accept',
         next: 'mission_1_accepted',
         repGain: 5,
         action: (context) => {
@@ -373,32 +383,32 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"Not right now. Maybe later."',
+        textKey: 'dialogue.tanaka_barnards.mission_1_offer.later',
         next: 'greeting',
       },
     ],
   },
 
   mission_1_accepted: {
-    text: '"Good. The firmware is already uploading. Just fly your normal routes — the chip will record everything automatically." She turns back to her workstation. "Three jumps. Then come back."',
+    textKey: 'dialogue.tanaka_barnards.mission_1_accepted',
     choices: [
       {
-        text: '"Consider it done."',
+        textKey: 'dialogue.tanaka_barnards.mission_1_accepted.done',
         next: null,
       },
     ],
   },
 
   mission_1_complete: {
-    text: '"Excellent data. The harmonic oscillations are within two percent of predicted values." She downloads the telemetry and transfers your payment. "Your engine has been fully restored as promised."',
+    textKey: 'dialogue.tanaka_barnards.mission_1_complete',
     choices: [
       {
-        text: '"What\'s next?"',
+        textKey: 'dialogue.tanaka_barnards.mission_1_complete.whatsNext',
         next: 'greeting',
         repGain: 3,
       },
       {
-        text: '"Pleasure doing business."',
+        textKey: 'dialogue.tanaka_barnards.mission_1_complete.pleasure',
         next: null,
         repGain: 1,
       },
@@ -406,10 +416,10 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_2_offer: {
-    text: '"The Range Extender requires exotic matter — specific isotopes found only at stations beyond fifteen light-years from Sol. I need five samples." She hands you a scanner module. "Not every distant station has them. This scanner will tell you when you dock."',
+    textKey: 'dialogue.tanaka_barnards.mission_2_offer',
     choices: [
       {
-        text: '"I\'ll keep my eyes open on my travels."',
+        textKey: 'dialogue.tanaka_barnards.mission_2_offer.keepEyesOpen',
         next: 'mission_2_accepted',
         repGain: 5,
         action: (context) => {
@@ -417,27 +427,27 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"That sounds like a lot of searching."',
+        textKey: 'dialogue.tanaka_barnards.mission_2_offer.lotOfSearching',
         next: 'greeting',
       },
     ],
   },
 
   mission_2_accepted: {
-    text: '"The scanner integrates with your ship\'s sensors. When you dock at distant stations, it will alert you to any viable samples." She pauses. "Payment upon completion: thirty thousand credits and an advanced sensor upgrade."',
+    textKey: 'dialogue.tanaka_barnards.mission_2_accepted',
     choices: [
       {
-        text: '"I\'ll find them."',
+        textKey: 'dialogue.tanaka_barnards.mission_2_accepted.findThem',
         next: null,
       },
     ],
   },
 
   mission_2_complete: {
-    text: '"All five samples. The isotope signatures are..." She checks each one carefully. "Perfect. These will form the core of the Range Extender\'s reaction mass." She installs the sensor upgrade on your ship. "You have earned this."',
+    textKey: 'dialogue.tanaka_barnards.mission_2_complete',
     choices: [
       {
-        text: '"What comes next?"',
+        textKey: 'dialogue.tanaka_barnards.mission_2_complete.whatComesNext',
         next: 'greeting',
         repGain: 3,
       },
@@ -445,10 +455,10 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_3_offer: {
-    text: '"The prototype Range Extender is ready for installation. Your ship needs to be in good condition — hull at seventy percent minimum, engine at eighty." She looks at your ship appraisingly. "I will install it myself, then run the diagnostics."',
+    textKey: 'dialogue.tanaka_barnards.mission_3_offer',
     choices: [
       {
-        text: '"Install it. Let\'s see what this drive can do."',
+        textKey: 'dialogue.tanaka_barnards.mission_3_offer.install',
         next: 'mission_3_accepted',
         repGain: 5,
         action: (context) => {
@@ -456,17 +466,17 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"I need to get my ship in better shape first."',
+        textKey: 'dialogue.tanaka_barnards.mission_3_offer.repairFirst',
         next: 'greeting',
       },
     ],
   },
 
   mission_3_accepted: {
-    text: '"Installation complete. The Range Extender sits dormant until activation — it will not interfere with normal operations." She wipes her hands. "Give me a moment to run the diagnostics, then we talk."',
+    textKey: 'dialogue.tanaka_barnards.mission_3_accepted',
     choices: [
       {
-        text: '"Thank you, Tanaka."',
+        textKey: 'dialogue.tanaka_barnards.mission_3_accepted.thankYou',
         next: null,
         repGain: 2,
       },
@@ -474,25 +484,25 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_3_complete: {
-    text: '"All readings nominal. The prototype is stable." She transfers your payment and looks at you differently now — with something approaching trust. "There is something else I need. Something personal."',
+    textKey: 'dialogue.tanaka_barnards.mission_3_complete',
     choices: [
       {
-        text: '"Name it."',
+        textKey: 'dialogue.tanaka_barnards.mission_3_complete.nameIt',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: '"I\'ll hear you out."',
+        textKey: 'dialogue.tanaka_barnards.mission_3_complete.hearYouOut',
         next: 'greeting',
       },
     ],
   },
 
   mission_4_offer: {
-    text: '"Captain Vasquez at Epsilon Eridani knew my sister. They served together, years ago." She hesitates — the first time you have seen her uncertain. "I wrote a message. For Yumi. In case... in case she is there when we arrive. Would you deliver it to Vasquez? They will know what to do with it."',
+    textKey: 'dialogue.tanaka_barnards.mission_4_offer',
     choices: [
       {
-        text: '"Of course. I\'ll deliver it personally."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_offer.deliverPersonally',
         next: 'mission_4_accepted',
         repGain: 5,
         action: (context) => {
@@ -500,7 +510,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"I\'ll take care of it."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_offer.takeCare',
         next: 'mission_4_accepted',
         repGain: 3,
         action: (context) => {
@@ -508,21 +518,21 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"Tell me more about Yumi first."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_offer.moreYumi',
         next: 'mission_4_yumi_backstory',
       },
       {
-        text: '"I\'m not heading that way yet."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_offer.notHeadingThere',
         next: 'greeting',
       },
     ],
   },
 
   mission_4_yumi_backstory: {
-    text: '"Yumi is — was — a biologist. Brilliant. She joined the Meridian colony mission ten years ago. One-way trip to Delta Pavonis." Tanaka\'s voice is carefully controlled. "She left without saying goodbye. Just a note." A pause. "This message is everything I never told her. If Vasquez can get it to the colony somehow..." She trails off. "It matters to me. More than the drive. More than any of this."',
+    textKey: 'dialogue.tanaka_barnards.mission_4_yumi_backstory',
     choices: [
       {
-        text: '"I\'ll get it there."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_yumi_backstory.getItThere',
         next: 'mission_4_accepted',
         repGain: 5,
         action: (context) => {
@@ -530,32 +540,33 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"I need some time to think about it."',
+        textKey:
+          'dialogue.tanaka_barnards.mission_4_yumi_backstory.thinkAboutIt',
         next: 'greeting',
       },
     ],
   },
 
   mission_4_accepted: {
-    text: 'She hands you a sealed data chip. Her hand trembles slightly. "It is... just a letter. Ten years of things I should have said." She straightens. "Vasquez is at Eridani Hub. Epsilon Eridani."',
+    textKey: 'dialogue.tanaka_barnards.mission_4_accepted',
     choices: [
       {
-        text: '"I\'ll make sure it gets there."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_accepted.makeSure',
         next: null,
       },
     ],
   },
 
   mission_4_complete: {
-    text: '"You delivered it." Her voice is quiet. "That message... it means everything." She composes herself. "When you are ready for the final preparations, we should talk."',
+    textKey: 'dialogue.tanaka_barnards.mission_4_complete',
     choices: [
       {
-        text: '"She would want to hear from you."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_complete.wantToHear',
         next: 'greeting',
         repGain: 3,
       },
       {
-        text: '"Glad I could help."',
+        textKey: 'dialogue.tanaka_barnards.mission_4_complete.gladICouldHelp',
         next: null,
         repGain: 1,
       },
@@ -563,10 +574,13 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   mission_5_offer: {
-    text: `"This is it. The final stage." She stands before your ship, tools in hand. "To make the Pavonis jump, you need: zero debt, ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits for fuel and supplies, hull at eighty percent, engine at ninety." She meets your eyes. "And my trust. Completely."`,
+    text: () =>
+      t('dialogue.tanaka_barnards.mission_5_offer', {
+        credits: ENDGAME_CONFIG.VICTORY_CREDITS,
+      }),
     choices: [
       {
-        text: '"I\'m ready. Let\'s do this."',
+        textKey: 'dialogue.tanaka_barnards.mission_5_offer.ready',
         next: 'mission_5_accepted',
         repGain: 5,
         condition: (_rep, context) =>
@@ -579,17 +593,17 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"I need more time to prepare."',
+        textKey: 'dialogue.tanaka_barnards.mission_5_offer.moreTime',
         next: 'greeting',
       },
     ],
   },
 
   mission_5_accepted: {
-    text: '"The Range Extender is fully calibrated. I have installed the final components." She steps back to admire her work. "This is my father\'s legacy. And mine. And now yours." She hands you the activation key. "When you are ready, we fly to Delta Pavonis. Together."',
+    textKey: 'dialogue.tanaka_barnards.mission_5_accepted',
     choices: [
       {
-        text: '"Together."',
+        textKey: 'dialogue.tanaka_barnards.mission_5_accepted.together',
         next: null,
         repGain: 5,
       },
@@ -598,21 +612,22 @@ export const YUKI_TANAKA_DIALOGUE = {
 
   research_supply: {
     text: (rep, context) => {
+      /** @type {import('@i18n/index.js').MessageKey[]} */
       let lines;
       if (rep >= REPUTATION_BOUNDS.NEUTRAL_HIGH) {
         lines = [
-          '"Every delivery gets me closer. I won\'t forget that."',
-          '"Exactly the grade I needed. Useful for the containment housing. Thank you."',
+          'dialogue.tanaka_barnards.research_supply.line.high1',
+          'dialogue.tanaka_barnards.research_supply.line.high2',
         ];
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MID) {
         lines = [
-          "\"You didn't have to do this. But I won't pretend it doesn't help.\"",
-          '"This saves me weeks of requisition paperwork. Appreciated."',
+          'dialogue.tanaka_barnards.research_supply.line.mid1',
+          'dialogue.tanaka_barnards.research_supply.line.mid2',
         ];
       } else {
         lines = [
-          '"Good quality. These will work for the coupling array."',
-          '"I can use these. The drive prototype consumes components faster than I projected."',
+          'dialogue.tanaka_barnards.research_supply.line.low1',
+          'dialogue.tanaka_barnards.research_supply.line.low2',
         ];
       }
       const rng = new SeededRandom(
@@ -621,11 +636,11 @@ export const YUKI_TANAKA_DIALOGUE = {
           `tanaka-research-supply-${context.daysElapsed}`
         )
       );
-      return rng.pickRandom(lines);
+      return t(rng.pickRandom(lines));
     },
     choices: [
       {
-        text: '"Glad to help."',
+        textKey: 'dialogue.tanaka_barnards.research_supply.gladToHelp',
         next: 'greeting',
         action: (context) => {
           return context.contributeSupply();
@@ -635,10 +650,10 @@ export const YUKI_TANAKA_DIALOGUE = {
   },
 
   pavonis_ready: {
-    text: '"The coordinates are locked. Delta Pavonis. Nineteen point eight-nine light-years." She stands at the airlock. "Once we activate the Range Extender, there is no coming back. The jump is one-way." Her voice is perfectly steady. "Are you certain?"',
+    textKey: 'dialogue.tanaka_barnards.pavonis_ready',
     choices: [
       {
-        text: '"Let\'s fly."',
+        textKey: 'dialogue.tanaka_barnards.pavonis_ready.letsFly',
         next: null,
         action: (context) => {
           context.startPavonisRun();
@@ -646,7 +661,7 @@ export const YUKI_TANAKA_DIALOGUE = {
         },
       },
       {
-        text: '"Not yet. I need more time."',
+        textKey: 'dialogue.tanaka_barnards.pavonis_ready.notYet',
         next: null,
       },
     ],

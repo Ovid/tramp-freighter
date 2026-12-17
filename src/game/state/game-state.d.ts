@@ -10,7 +10,8 @@ export interface CargoStack {
   // Mission cargo is loaded without a purchase record. A reload fills these
   // in, so only a hold from this session can lack them.
   buySystem?: number;
-  buySystemName?: string;
+  /** Taken from a wreck or a derelict, not bought */
+  salvaged?: true;
   buyDate?: number;
   /** Present only on mission cargo */
   missionId?: string;
@@ -131,22 +132,18 @@ export interface NPCState {
 export type ShipEffects = Record<string, number | boolean>;
 
 /** A shop or quest upgrade, as defined in SHIP_CONFIG */
+/** Its name, description and tradeoff come from upgradeText(id) */
 export interface UpgradeDefinition {
-  name: string;
-  description: string;
   effects: ShipEffects;
-  tradeoff: string;
   /** Quest upgrades are not sold, so have no price */
   cost?: number;
 }
 
 /** A character, as defined in npc-data.js */
 export interface NPCDefinition {
+  /** Names the NPC's words in the catalog: npc.<id>.name, .role, .station, .tip.N */
   id: string;
-  name: string;
-  role: string;
   system: number;
-  station: string;
   personality: {
     trust: number;
     greed: number;
@@ -154,11 +151,12 @@ export interface NPCDefinition {
     morality: number;
   };
   speechStyle: { greeting: string; vocabulary: string; quirk: string };
-  description: string;
   initialRep: number;
-  tips: string[];
+  /** How they address the captain in French until the captain is family */
+  register: 'tu' | 'vous';
+  /** How the captain addresses them in French until the captain is family */
+  captainRegister: 'tu' | 'vous';
   discountService: string | null;
-  tierBenefits: Record<string, { benefit: string }>;
   questId?: string;
   /** Hidden NPCs appear once their reveal flag is set */
   hidden?: boolean;
@@ -181,8 +179,6 @@ export interface DialogueState {
 export interface Mission {
   id: string;
   type: string;
-  title: string;
-  description?: string;
   /** Who posted a generated job: 'station_master' or 'passenger' */
   giver?: string;
   giverSystem?: number;
@@ -204,7 +200,7 @@ export interface Mission {
     quantity?: number;
     cargoSpace?: number;
   };
-  destination?: { systemId: number; name: string };
+  destination?: { systemId: number };
   rewards: {
     credits?: number;
     rep?: Record<string, number>;
@@ -221,14 +217,26 @@ export interface Mission {
   /** Favor missions set null rather than omitting it */
   missionCargo?: { good: string; quantity: number } | null;
   passenger?: {
-    name: string;
+    /** A generated passenger's name; a Cole favor's comes from its template */
+    name?: string;
     type: string;
     satisfaction: number;
     satisfactionWeights: Record<string, number>;
-    /** One line, shown on the mission board */
-    dialogue: string;
+    /** A generated passenger's line on the board: an index into its type's lines */
+    line?: number;
   };
 }
+
+/** The fields a mission's text is built from (missionText) */
+export type MissionTextFields = Pick<
+  Mission,
+  | 'type'
+  | 'source'
+  | 'templateId'
+  | 'missionCargo'
+  | 'passenger'
+  | 'requirements'
+>;
 
 /** Something on the trip that passengers mind */
 export type PassengerSatisfactionEvent =
@@ -249,17 +257,17 @@ export interface MissionState {
     to: number;
     day: number;
   }>;
-  pendingFailureNotices: Array<{
-    id: string;
-    title: string;
-    destination: string | null;
-    /** System whose board the failure banned; absent in older saves */
-    bannedFrom?: number | null;
-    /** Credits the missed deadline charged; absent in older saves */
-    fee?: number;
-    /** The job failed because its cargo was lost, not because time ran out */
-    cargoLost?: boolean;
-  }>;
+  pendingFailureNotices: Array<
+    MissionTextFields & {
+      id: string;
+      /** System whose board the failure banned; absent in older saves */
+      bannedFrom?: number | null;
+      /** Credits the missed deadline charged; absent in older saves */
+      fee?: number;
+      /** The job failed because its cargo was lost, not because time ran out */
+      cargoLost?: boolean;
+    }
+  >;
   /** System ID → day its job board opens again after a failed job */
   boardBans: Record<number, number>;
 }
@@ -338,9 +346,6 @@ export interface StarSystem {
   x: number;
   y: number;
   z: number;
-  name: string;
-  /** A primary's own star name, when its system is named for the group */
-  starName?: string;
   /** Spectral type */
   type: string;
   /** Wormhole count */
@@ -364,7 +369,8 @@ export interface ShipCondition {
 export interface ReputationTier {
   min: number;
   max: number;
-  name: string;
+  /** Its name is the message game.npc.tier.<id> */
+  id: string;
 }
 
 export type PassengerMission = Mission & {
@@ -411,19 +417,31 @@ export type TriggerCondition =
 
 export interface NarrativeChoice {
   text: string;
+  /** The catalog key for text; when present the panel shows it instead */
+  textKey?: import('@i18n/index.js').MessageKey;
+  /** Values textKey and costLabelKey insert, as ICU parameters */
+  params?: Record<string, string | number>;
   /** Id of the authored event this choice chains to */
   next?: string | null;
   /** A generated chain's next step, carried inline instead of by id */
   nextEvent?: NarrativeStep;
   flags?: string[] | null;
   effects?: EncounterOutcome | null;
-  /** Shown when the choice has no paid cost to show */
-  costLabel?: string;
+  /** The catalog key for a label shown when the choice has no paid cost */
+  costLabelKey?: import('@i18n/index.js').MessageKey;
 }
 
 export interface NarrativeContent {
   text: string[];
-  /** An NPC's display name, which picks their portrait */
+  /**
+   * Catalog keys parallel to text. Content is never saved, so it is
+   * translated when shown: when present the panel shows these, read in the
+   * active language, instead of text.
+   */
+  textKeys?: import('@i18n/index.js').MessageKey[];
+  /** Values every textKeys line may insert, as ICU parameters */
+  params?: Record<string, string | number>;
+  /** The speaking NPC's id, which picks their name and portrait */
   speaker?: string | null;
   /** A 'category/key' portrait path, for events without an NPC speaker */
   art?: string;
@@ -483,16 +501,27 @@ export interface EventContext {
   coleFavorOfferable?: boolean;
 }
 
+/**
+ * A market rumor as a message key and the ids it names, so it reads in
+ * whichever language is active when shown
+ */
+export interface Rumor {
+  key: import('@i18n/index.js').MessageKey;
+  systemId?: number;
+  good?: string;
+  event?: string;
+}
+
 /** A connected system the information broker can sell prices for */
 export interface IntelligenceListing {
   systemId: number;
-  systemName: string;
   cost: number;
   lastVisit: number | null;
   source: string | null;
   /** Shown only with the Advanced Sensor Array */
   event?: {
-    name: string;
+    /** Key into ECONOMIC_EVENTS */
+    type: string;
     commodities: string[];
     modifiers: Record<string, number>;
   };
@@ -564,8 +593,6 @@ export interface DockedEvent {
 /** Payload of the ACHIEVEMENT_UNLOCKED event */
 export interface AchievementUnlockedEvent {
   id: string;
-  name: string;
-  description: string;
   category: string;
   tier: number;
 }
@@ -595,7 +622,6 @@ export interface SalvageReward {
   good: string;
   qty: number;
   buyPrice: number;
-  buySystemName?: string;
 }
 
 /** What a resolved encounter or narrative choice gives the player */
@@ -619,8 +645,7 @@ export interface ColeFavorFailureCost {
  * A job an encounter failed, and the faction reputation failing it cost;
  * `cole` is set for Cole's favors
  */
-export interface FailedJob {
-  title: string;
+export interface FailedJob extends MissionTextFields {
   factionRep: Record<string, number>;
   cole?: ColeFavorFailureCost;
 }
@@ -682,7 +707,6 @@ export interface MechanicalFailureEncounter {
 export interface DistressCall {
   id: string;
   type: string;
-  description: string;
   options: string[];
 }
 
@@ -703,7 +727,7 @@ export interface OpenEncounter {
   /** A failed counter-proposal escalated it; Negotiate is refused */
   escalated: boolean;
   /** A failed flee put the player in combat; its damage joins the outcome */
-  fleeFailed?: { hullDamage: number; description: string };
+  fleeFailed?: { hullDamage: number };
 }
 
 /** What OutcomeManager.apply reports */
@@ -748,7 +772,6 @@ export type TanakaRequirementKey =
 
 export interface QuestStage {
   stage: number;
-  name: string;
   /** All must hold before the quest giver offers the stage */
   requirements?: {
     npcRep?: [npcId: string, minRep: number];
@@ -765,7 +788,6 @@ export interface QuestStage {
 
 export interface QuestDefinition {
   id: string;
-  name: string;
   npcId: string;
   unlockConditions?: { systemsVisited: number; system: number };
   stages: QuestStage[];

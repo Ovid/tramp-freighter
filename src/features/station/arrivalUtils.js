@@ -1,8 +1,5 @@
-import {
-  formatCredits,
-  pluralizeUnit,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 /**
  * The notices for an arrival at a station. The gift gets its own notice, so
@@ -19,22 +16,31 @@ export function describeArrival(arrival) {
   const parts = [];
   if (arrival.fee > 0) {
     // A discount that rounding swallowed saved nothing, so don't claim it
-    const via =
+    const fee = formatCredits(arrival.fee);
+    parts.push(
       arrival.npcName && arrival.fee < arrival.baseFee
-        ? ` (${toPercent(arrival.discount)}% off via ${arrival.npcName})`
-        : '';
-    parts.push(`Docking fee ${formatCredits(arrival.fee)}${via}.`);
+        ? t('station.arrival.feeDiscount', {
+            fee,
+            discount: toPercent(arrival.discount),
+            npc: arrival.npcName,
+          })
+        : t('station.arrival.fee', { fee })
+    );
   }
   if (arrival.addedToDebt > 0) {
-    parts.push(`${formatCredits(arrival.addedToDebt)} added to your debt.`);
+    parts.push(
+      t('station.arrival.debt', {
+        amount: formatCredits(arrival.addedToDebt),
+      })
+    );
   }
   if (parts.length > 0) notices.fee = parts.join(' ');
   if (arrival.gift) {
     const { qty, line } = arrival.gift;
     notices.gift =
       qty > 0
-        ? `Father Okonkwo gives you ${pluralizeUnit(qty)} of medicine: "${line}"`
-        : `Father Okonkwo: "${line}"`;
+        ? t('station.arrival.gift', { qty, line })
+        : t('station.arrival.giftNoRoom', { line });
   }
   return notices;
 }

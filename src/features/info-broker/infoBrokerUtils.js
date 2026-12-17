@@ -1,4 +1,5 @@
 import { INTELLIGENCE_CONFIG } from '@game/constants';
+import { t } from '@i18n/index.js';
 
 /**
  * Get intelligence priority for sorting
@@ -30,14 +31,14 @@ export function getIntelligencePriority(option) {
  */
 export function formatSource(source) {
   if (source === INTELLIGENCE_CONFIG.SOURCES.VISITED) {
-    return 'Visited';
+    return t('infoBroker.source.visited');
   } else if (source === INTELLIGENCE_CONFIG.SOURCES.INTELLIGENCE_BROKER) {
-    return 'Information Broker';
+    return t('infoBroker.source.broker');
   } else if (source === INTELLIGENCE_CONFIG.SOURCES.ORBIT) {
-    return 'Orbit only';
+    return t('infoBroker.source.orbit');
   } else {
     // Fallback for old saves without source field
-    return 'Unknown';
+    return t('infoBroker.source.unknown');
   }
 }
 
@@ -51,16 +52,13 @@ export function formatSource(source) {
  * @returns {{ text: string, cssClass: string }}
  */
 export function formatStaleness(lastVisit) {
-  if (lastVisit === 0) {
-    return { text: 'Current', cssClass: '' };
-  } else if (lastVisit === 1) {
-    return { text: '1 day old', cssClass: '' };
-  } else if (lastVisit <= INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.RECENT) {
-    return { text: `${lastVisit} days old`, cssClass: '' };
+  const text = t('infoBroker.staleness', { days: lastVisit });
+  if (lastVisit <= INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.RECENT) {
+    return { text, cssClass: '' };
   } else if (lastVisit <= INTELLIGENCE_CONFIG.STALENESS_THRESHOLDS.STALE) {
-    return { text: `${lastVisit} days old`, cssClass: 'stale' };
+    return { text, cssClass: 'stale' };
   } else {
-    return { text: `${lastVisit} days old`, cssClass: 'very-stale' };
+    return { text, cssClass: 'very-stale' };
   }
 }
 
@@ -74,17 +72,10 @@ export function formatStaleness(lastVisit) {
  */
 export function formatVisitInfo(lastVisit, source) {
   if (source === INTELLIGENCE_CONFIG.SOURCES.ORBIT) {
-    return 'Visited but never docked';
+    return t('infoBroker.visit.neverDocked');
   }
-  if (lastVisit === null) {
-    return 'No price data';
-  } else if (lastVisit === 0) {
-    return 'Current prices';
-  } else if (lastVisit === 1) {
-    return 'Last visited 1 day ago';
-  } else {
-    return `Last visited ${lastVisit} days ago`;
-  }
+  if (lastVisit === null) return t('infoBroker.visit.noData');
+  return t('infoBroker.visit.lastVisited', { days: lastVisit });
 }
 
 /**

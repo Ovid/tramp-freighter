@@ -309,7 +309,7 @@ describe('OutcomePanel', () => {
 
   it('shows ignoring a distress call as neither a success nor a failure', () => {
     const raw = createTestGame().distressManager.resolveDistressCallEncounter(
-      { id: 'd', type: 'civilian_distress', description: '' },
+      { id: 'd', type: 'civilian_distress' },
       'ignore'
     );
     renderWithContext({

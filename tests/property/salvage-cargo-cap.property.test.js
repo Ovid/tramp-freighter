@@ -21,7 +21,6 @@ describe('Salvage Cargo Cap Property Tests (#55/56)', () => {
                     good: 'grain',
                     qty: existingQty,
                     buyPrice: 10,
-                    buySystemName: 'Sol',
                   },
                 ]
               : [];
@@ -35,7 +34,6 @@ describe('Salvage Cargo Cap Property Tests (#55/56)', () => {
                   good: 'parts',
                   qty: salvageQty,
                   buyPrice: 0,
-                  buySystemName: 'Salvage',
                 },
               ],
             },

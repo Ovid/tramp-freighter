@@ -59,11 +59,6 @@
   margin-right: 8px;
 }
 
-.cargo-capacity-display .capacity-units {
-  color: #aaaaaa;
-  margin-left: 4px;
-}
-
 .cargo-manifest-list {
   display: flex;
   flex-direction: column;

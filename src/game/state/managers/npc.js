@@ -5,11 +5,17 @@ import {
   REPUTATION_BOUNDS,
   REPUTATION_TIERS,
 } from '@game/constants.js';
-import { ALL_NPCS, FATHER_OKONKWO, getNPCData } from '@game/data/npc-data.js';
+import {
+  ALL_NPCS,
+  FATHER_OKONKWO,
+  formsOfAddress,
+  getNPCData,
+} from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { getNPCsAtSystem } from '@game/game-npcs.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
+import { npcName, npcTipCount, tierName } from '@game/utils/npc-text.js';
 import {
   buildEncounterSeed,
   pickRandomFrom,
@@ -17,7 +23,8 @@ import {
   withGameSeed,
 } from '@game/utils/seeded-random.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
-import { formatCredits, pluralizeUnit } from '@game/utils/string-utils.js';
+import { formatCredits } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -376,8 +383,7 @@ export class NPCManager extends BaseManager {
    * @returns {{ available: boolean, reason: string | null }}
    */
   canGetTip(npcId) {
-    // Validate NPC ID and get NPC data
-    const npcData = this.validateAndGetNPCData(npcId);
+    this.validateAndGetNPCData(npcId);
 
     const npcState = this.getNPCState(npcId);
 
@@ -386,15 +392,15 @@ export class NPCManager extends BaseManager {
     if (npcState.rep < REPUTATION_BOUNDS.WARM_MIN) {
       return {
         available: false,
-        reason: `Requires Warm relationship (currently ${repTier.name})`,
+        reason: t('game.npc.requiresWarm', { tier: tierName(repTier) }),
       };
     }
 
     // Check NPC has non-empty tips array
-    if (!npcData.tips || npcData.tips.length === 0) {
+    if (npcTipCount(npcId) === 0) {
       return {
         available: false,
-        reason: 'NPC has no tips available',
+        reason: t('game.npc.noTips'),
       };
     }
 
@@ -407,7 +413,7 @@ export class NPCManager extends BaseManager {
           NPC_BENEFITS_CONFIG.TIP_COOLDOWN_DAYS - daysSinceLastTip;
         return {
           available: false,
-          reason: `Tip cooldown active (${daysRemaining} days remaining)`,
+          reason: t('game.npc.tipCooldown', { days: daysRemaining }),
         };
       }
     }
@@ -423,9 +429,11 @@ export class NPCManager extends BaseManager {
    *
    * Returns null if canGetTip() returns false. Otherwise, selects a random tip
    * from the NPC's tips array and updates lastTipDay to current game day.
+   * Returns the tip's index, not its text: two tips may read alike in one
+   * language, and the retold dialogue keeps the index.
    *
    * @param {string} npcId - NPC identifier
-   * @returns {string | null} Tip text or null if unavailable
+   * @returns {number | null} Index into npcTips(npcId), or null if unavailable
    */
   takeTip(npcId) {
     // Check if tip is available
@@ -434,8 +442,7 @@ export class NPCManager extends BaseManager {
       return null;
     }
 
-    // Get NPC data and state (validation already done in canGetTip)
-    const npcData = this.validateAndGetNPCData(npcId);
+    // Validation already done in canGetTip
     const npcState = this.ensureNPCState(npcId);
 
     // Seeded by game, NPC and day, so the same day's tip doesn't change on
@@ -447,7 +454,7 @@ export class NPCManager extends BaseManager {
         `tip-${npcId}-${daysElapsed}`
       )
     );
-    const selectedTip = rng.pickRandom(npcData.tips);
+    const selectedTip = rng.nextInt(0, npcTipCount(npcId) - 1);
 
     // Update lastTipDay to current game day
     npcState.lastTipDay = daysElapsed;
@@ -483,11 +490,11 @@ export class NPCManager extends BaseManager {
     const repTier = this.getRepTier(this.getNPCRep(npcId));
 
     // Get discount percentage based on tier
-    const discountPercentage = TIER_DISCOUNTS[repTier.name.toLowerCase()] || 0;
+    const discountPercentage = TIER_DISCOUNTS[repTier.id] || 0;
 
     return {
       discount: discountPercentage,
-      npcName: discountPercentage > 0 ? npcData.name : null,
+      npcName: discountPercentage > 0 ? npcName(npcId) : null,
     };
   }
 
@@ -535,7 +542,9 @@ export class NPCManager extends BaseManager {
     const here = this.getNPCsHere().some((npc) => npc.id === npcId);
     return here
       ? null
-      : `${this.validateAndGetNPCData(npcId).name} is not here`;
+      : t('game.npc.notHere', {
+          name: npcName(npcId),
+        });
   }
 
   /**
@@ -567,8 +576,9 @@ export class NPCManager extends BaseManager {
   giveOkonkwoGift(systemId) {
     if (systemId !== FATHER_OKONKWO.system) return null;
 
-    const tier = this.getRepTier(this.getNPCRep(FATHER_OKONKWO.id));
-    const extraOdds = OKONKWO_EXTRA_ODDS[tier.name.toLowerCase()];
+    const rep = this.getNPCRep(FATHER_OKONKWO.id);
+    const tier = this.getRepTier(rep);
+    const extraOdds = OKONKWO_EXTRA_ODDS[tier.id];
     if (!extraOdds) return null;
 
     const day = this.capabilities.getDaysElapsed();
@@ -600,7 +610,12 @@ export class NPCManager extends BaseManager {
     let lines = GAVE;
     if (qty === 0) lines = NO_ROOM;
     else if (qty > 1) lines = GAVE_EXTRA;
-    const line = pickRandomFrom(lines, () => rng.next());
+    // Outside a conversation, so nothing else supplies the form of address
+    const { register } = formsOfAddress(FATHER_OKONKWO, rep);
+    const line = t(
+      pickRandomFrom(lines, () => rng.next()),
+      { register }
+    );
 
     if (qty > 0) {
       const cargo = this.capabilities.getShipCargo().map((s) => ({ ...s }));
@@ -612,7 +627,6 @@ export class NPCManager extends BaseManager {
           good: 'medicine',
           buyPrice: 0,
           buySystem: systemId,
-          buySystemName: system.name,
           buyDate: day,
         },
         qty
@@ -650,7 +664,7 @@ export class NPCManager extends BaseManager {
     if (!npcs[npcId]) {
       return {
         available: false,
-        reason: 'NPC not met',
+        reason: t('game.npc.notMet'),
       };
     }
 
@@ -663,7 +677,7 @@ export class NPCManager extends BaseManager {
         const repTier = this.getRepTier(npcState.rep);
         return {
           available: false,
-          reason: `Requires Trusted relationship (currently ${repTier.name})`,
+          reason: t('game.npc.requiresTrusted', { tier: tierName(repTier) }),
         };
       }
     } else if (favorType === 'storage') {
@@ -672,18 +686,20 @@ export class NPCManager extends BaseManager {
         const repTier = this.getRepTier(npcState.rep);
         return {
           available: false,
-          reason: `Requires Friendly relationship (currently ${repTier.name})`,
+          reason: t('game.npc.requiresFriendly', {
+            tier: tierName(repTier),
+          }),
         };
       }
       // >= because older saves can already hold more than the cap
       const storedUnits = totalUnits(npcState.storedCargo ?? []);
       if (storedUnits >= NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT) {
-        return { available: false, reason: 'Storage full' };
+        return { available: false, reason: t('game.npc.storageFull') };
       }
     } else {
       return {
         available: false,
-        reason: `Unknown favor type: ${favorType}`,
+        reason: t('game.npc.unknownFavor', { favor: favorType }),
       };
     }
 
@@ -696,7 +712,7 @@ export class NPCManager extends BaseManager {
           NPC_BENEFITS_CONFIG.FAVOR_COOLDOWN_DAYS - daysSinceLastFavor;
         return {
           available: false,
-          reason: `Favor used recently (wait ${daysRemaining} days)`,
+          reason: t('game.npc.favorCooldown', { days: daysRemaining }),
           daysRemaining: daysRemaining,
         };
       }
@@ -706,7 +722,7 @@ export class NPCManager extends BaseManager {
     if (favorType === 'loan' && npcState.loanAmount !== null) {
       return {
         available: false,
-        reason: 'Outstanding loan must be repaid first',
+        reason: t('game.npc.loanOutstanding'),
       };
     }
 
@@ -756,7 +772,9 @@ export class NPCManager extends BaseManager {
 
     return {
       success: true,
-      message: `Received ${formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT)} emergency loan`,
+      message: t('game.npc.loanReceived', {
+        amount: formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT),
+      }),
     };
   }
 
@@ -784,7 +802,7 @@ export class NPCManager extends BaseManager {
     if (npcState.loanAmount === null) {
       return {
         success: false,
-        reason: 'No outstanding loan',
+        reason: t('game.npc.noLoan'),
       };
     }
 
@@ -794,7 +812,7 @@ export class NPCManager extends BaseManager {
     ) {
       return {
         success: false,
-        reason: 'Insufficient credits',
+        reason: t('game.npc.insufficientCredits'),
       };
     }
 
@@ -814,7 +832,9 @@ export class NPCManager extends BaseManager {
 
     return {
       success: true,
-      message: `Repaid ${formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT)} loan`,
+      message: t('game.npc.loanRepaid', {
+        amount: formatCredits(NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT),
+      }),
     };
   }
 
@@ -875,7 +895,7 @@ export class NPCManager extends BaseManager {
    */
   _checkSelections(selections, source, rejectMissionCargo) {
     if (!Array.isArray(selections) || selections.length === 0) {
-      return { reason: 'Nothing selected' };
+      return { reason: t('game.npc.nothingSelected') };
     }
     // Integer check first: 0 and '0' differ in a Set but name the same slot
     const seen = new Set();
@@ -883,24 +903,24 @@ export class NPCManager extends BaseManager {
     for (const selection of selections) {
       const { stackIndex, qty } = selection ?? {};
       if (!Number.isInteger(stackIndex) || stackIndex < 0) {
-        return { reason: 'Invalid cargo stack' };
+        return { reason: t('game.npc.invalidStack') };
       }
       if (seen.has(stackIndex)) {
-        return { reason: 'Cargo stack selected twice' };
+        return { reason: t('game.npc.stackTwice') };
       }
       seen.add(stackIndex);
       if (!Number.isInteger(qty) || qty <= 0) {
-        return { reason: 'Quantity must be a positive whole number' };
+        return { reason: t('game.npc.badQuantity') };
       }
       const stack = source[stackIndex];
       if (!stack) {
-        return { reason: 'Invalid cargo stack' };
+        return { reason: t('game.npc.invalidStack') };
       }
       if (rejectMissionCargo && stack.missionId) {
-        return { reason: 'Job cargo cannot be stored' };
+        return { reason: t('game.npc.jobCargo') };
       }
       if (qty > stack.qty) {
-        return { reason: 'Not enough quantity in stack' };
+        return { reason: t('game.npc.notEnoughInStack') };
       }
       total += qty;
     }
@@ -970,7 +990,7 @@ export class NPCManager extends BaseManager {
       return {
         success: false,
         stored: 0,
-        reason: `Only ${pluralizeUnit(room)} of storage left`,
+        reason: t('game.npc.storageLeft', { count: room }),
       };
     }
 
@@ -992,7 +1012,10 @@ export class NPCManager extends BaseManager {
     return {
       success: true,
       stored: check.total,
-      message: `Stored ${pluralizeUnit(check.total)} with ${this.validateAndGetNPCData(npcId).name}`,
+      message: t('game.npc.stored', {
+        count: check.total,
+        name: npcName(npcId),
+      }),
     };
   }
 
@@ -1028,7 +1051,7 @@ export class NPCManager extends BaseManager {
       return {
         success: false,
         retrieved: 0,
-        reason: 'Not enough cargo space',
+        reason: t('game.npc.noCargoSpace'),
       };
     }
 
@@ -1048,7 +1071,10 @@ export class NPCManager extends BaseManager {
     return {
       success: true,
       retrieved: check.total,
-      message: `Retrieved ${pluralizeUnit(check.total)} from ${this.validateAndGetNPCData(npcId).name}`,
+      message: t('game.npc.retrieved', {
+        count: check.total,
+        name: npcName(npcId),
+      }),
     };
   }
 }

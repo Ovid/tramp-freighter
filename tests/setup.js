@@ -4,6 +4,8 @@
 // Import testing library matchers
 import '@testing-library/jest-dom/vitest';
 
+import { setLocale } from '@i18n/index.js';
+
 // Create a proper localStorage mock that actually stores data
 class LocalStorageMock {
   constructor() {
@@ -29,8 +31,14 @@ class LocalStorageMock {
 
 global.localStorage = new LocalStorageMock();
 
-// Reset localStorage before each test
+// Every test starts in English, so existing English text queries hold. The
+// switch writes the stored language, so it goes first and the clear removes it.
+// The first switch runs before the test file loads: the game's first language
+// follows the OS, and a test file can call t() at load time.
+setLocale('en');
+global.localStorage.clear();
 beforeEach(() => {
+  setLocale('en');
   global.localStorage.clear();
 });
 

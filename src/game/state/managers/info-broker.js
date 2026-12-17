@@ -3,6 +3,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { InformationBroker } from '@game/game-information-broker.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -74,12 +75,12 @@ export class InfoBrokerManager extends BaseManager {
    */
   validateIntelligencePurchase(systemId) {
     if (!this.starData.some((system) => system.id === systemId)) {
-      return { valid: false, reason: 'System not found' };
+      return { valid: false, reason: t('game.broker.systemNotFound') };
     }
     if (this.capabilities.getPriceKnowledge()[systemId]?.lastVisit === 0) {
       return {
         valid: false,
-        reason: 'Prices for this system are already current',
+        reason: t('game.broker.pricesCurrent'),
       };
     }
     return InformationBroker.validatePurchase(
@@ -137,7 +138,7 @@ export class InfoBrokerManager extends BaseManager {
    */
   validateRumorPurchase() {
     if (this.capabilities.getCredits() < this.getRumorCost()) {
-      return { valid: false, reason: 'Insufficient credits for rumor' };
+      return { valid: false, reason: t('game.broker.cannotAffordRumor') };
     }
     return { valid: true, reason: null };
   }
@@ -145,7 +146,7 @@ export class InfoBrokerManager extends BaseManager {
   /**
    * Charges for a rumor and returns it as `rumor`.
    *
-   * @returns {{success: false, reason: string|null} | {success: true, reason: null, rumor: string}}
+   * @returns {{success: false, reason: string|null} | {success: true, reason: null, rumor: import('@game/state/game-state').Rumor}}
    */
   purchaseRumor() {
     const validation = this.validateRumorPurchase();
@@ -161,7 +162,7 @@ export class InfoBrokerManager extends BaseManager {
   /**
    * Generate a market rumor
    *
-   * @returns {string} Rumor text
+   * @returns {import('@game/state/game-state').Rumor}
    */
   generateRumor() {
     const state = this.capabilities.getState();

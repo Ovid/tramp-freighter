@@ -17,7 +17,6 @@ describe('MobileCameraToolbar', () => {
     toggles: {
       showAntimatter: false,
       showJumpWarnings: true,
-      showRotation: true,
       showBoundary: false,
     },
     onToggle: vi.fn(),

@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue-trees.js';
+import { translatorFor } from '../../src/i18n/index.js';
+/** A node's or choice's English, from its message key or its text */
+const shown = (item) =>
+  item.textKey ? translatorFor('en')(item.textKey) : item.text;
 
 /**
  * Tests for Captain Vasquez debt-cleared Tanaka hint dialogue branch.
@@ -108,29 +112,29 @@ describe('Captain Vasquez Debt-Cleared Tanaka Hint', () => {
     it('should exist with correct structure', () => {
       const node = CAPTAIN_VASQUEZ_DIALOGUE.debt_cleared_tanaka_hint;
       expect(node).toBeDefined();
-      expect(typeof node.text).toBe('string');
+      expect(typeof shown(node)).toBe('string');
       expect(Array.isArray(node.choices)).toBe(true);
       expect(node.choices.length).toBeGreaterThanOrEqual(2);
     });
 
     it('should name Tanaka explicitly', () => {
       const node = CAPTAIN_VASQUEZ_DIALOGUE.debt_cleared_tanaka_hint;
-      expect(node.text).toContain('Tanaka');
+      expect(shown(node)).toContain('Tanaka');
     });
 
     it('should mention Barnards Star', () => {
       const node = CAPTAIN_VASQUEZ_DIALOGUE.debt_cleared_tanaka_hint;
-      expect(node.text).toContain('Barnard');
+      expect(shown(node)).toContain('Barnard');
     });
 
     it('should mention jump drive', () => {
       const node = CAPTAIN_VASQUEZ_DIALOGUE.debt_cleared_tanaka_hint;
-      expect(node.text.toLowerCase()).toContain('jump drive');
+      expect(shown(node).toLowerCase()).toContain('jump drive');
     });
 
     it('should acknowledge the debt being cleared', () => {
       const node = CAPTAIN_VASQUEZ_DIALOGUE.debt_cleared_tanaka_hint;
-      expect(node.text.toLowerCase()).toContain('debt');
+      expect(shown(node).toLowerCase()).toContain('debt');
     });
 
     it('should have a choice leading to tanaka_recommendation', () => {
@@ -154,13 +158,14 @@ describe('Captain Vasquez Debt-Cleared Tanaka Hint', () => {
     it('should exist with correct structure', () => {
       const node = CAPTAIN_VASQUEZ_DIALOGUE.tanaka_recommendation;
       expect(node).toBeDefined();
-      expect(typeof node.text).toBe('string');
+      expect(typeof shown(node)).toBe('string');
       expect(Array.isArray(node.choices)).toBe(true);
     });
 
     it('should mention supplies Tanaka needs (electronics or medicine)', () => {
-      const text =
-        CAPTAIN_VASQUEZ_DIALOGUE.tanaka_recommendation.text.toLowerCase();
+      const text = shown(
+        CAPTAIN_VASQUEZ_DIALOGUE.tanaka_recommendation
+      ).toLowerCase();
       expect(text.includes('electronics') || text.includes('medicine')).toBe(
         true
       );

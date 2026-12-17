@@ -2,16 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
 import { creditText } from '../credit-text.js';
 
-vi.mock('../../src/hooks/useStarData.js', () => ({
-  useStarData: vi.fn(() => [
-    { id: 0, name: 'Sol' },
-    { id: 1, name: 'Alpha Centauri' },
-    { id: 2, name: 'Barnards Star' },
-  ]),
-}));
-
 import { createWrapper } from '../react-test-utils.jsx';
-import { createRealGame } from '../test-utils.js';
+import { coleFavorMission, createRealGame } from '../test-utils.js';
 
 let game;
 let mockJettison;
@@ -46,7 +38,7 @@ describe('CargoManifestPanel', () => {
 
     expect(
       document.getElementById('cargo-manifest-total-value').textContent
-    ).toBe(`₡${(250).toLocaleString()}`);
+    ).toBe(`₡${(250).toLocaleString('en')}`);
   });
 
   it('opening a second jettison form closes the first', () => {
@@ -288,15 +280,16 @@ describe('CargoManifestPanel', () => {
     game.state.ship.name = 'Stellar Wanderer';
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    expect(screen.getByText('Stellar Wanderer')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'CARGO MANIFEST — Stellar Wanderer' })
+    ).toBeTruthy();
   });
 
   it('shows cargo capacity (used / total)', () => {
     game.state.ship.cargoCapacity = 80;
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
-    expect(screen.getByText('80')).toBeTruthy();
-    expect(screen.getByText('0')).toBeTruthy();
+    expect(screen.getByText('0 / 80 units')).toBeTruthy();
   });
 
   it('renders empty cargo message when no cargo', () => {
@@ -312,7 +305,7 @@ describe('CargoManifestPanel', () => {
         good: 'registered_freight',
         qty: 5,
         buyPrice: 200,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 7,
       },
     ];
@@ -336,7 +329,7 @@ describe('CargoManifestPanel', () => {
         good: 'grain',
         qty: 10,
         buyPrice: 50,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 5,
       },
     ];
@@ -397,7 +390,7 @@ describe('CargoManifestPanel', () => {
         },
         requirements: {
           cargoSpace: 3,
-          destination: 2,
+          destination: 4,
         },
       },
     ];
@@ -407,24 +400,27 @@ describe('CargoManifestPanel', () => {
     expect(screen.getByText('Lady Rothschild')).toBeTruthy();
     expect(screen.getByText('Wealthy')).toBeTruthy();
     expect(screen.getByText('3 units')).toBeTruthy();
-    expect(screen.getByText('Barnards Star')).toBeTruthy();
+    expect(screen.getByText("Barnard's Star")).toBeTruthy();
     expect(screen.getByText('82%')).toBeTruthy();
   });
 
   // Cole's favor passenger has a cargoSpace but no passenger profile; the row
   // must show the same space the hold total counts.
   it('passenger row shows the cargo space the mission actually takes', () => {
-    game.state.missions.active = [
-      {
-        id: 'cole_passenger',
-        type: 'passenger',
-        requirements: { cargoSpace: 5, destination: 2 },
-      },
-    ];
+    game.state.missions.active = [coleFavorMission(game, 'cole_passenger')];
 
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
     expect(screen.getByText('5 units')).toBeTruthy();
+  });
+
+  // Cole's favor passenger is named by the template, not the saved job
+  it("names Cole's favor passenger", () => {
+    game.state.missions.active = [coleFavorMission(game, 'cole_passenger')];
+
+    render(<CargoManifestPanel onClose={defaultOnClose} />);
+
+    expect(screen.getByText('Mr. Lisle')).toBeTruthy();
   });
 
   it("shows each passenger's portrait thumbnail", () => {
@@ -448,22 +444,6 @@ describe('CargoManifestPanel', () => {
     ).toBe('/portraits/narrative/passenger_wealthy.webp');
   });
 
-  it("shows no portrait for Cole's associate, who has no profile", () => {
-    game.state.missions.active = [
-      {
-        id: 'cole_passenger',
-        type: 'passenger',
-        requirements: { cargoSpace: 5, destination: 2 },
-      },
-    ];
-
-    const { container } = render(
-      <CargoManifestPanel onClose={defaultOnClose} />
-    );
-
-    expect(container.querySelector('.cargo-manifest-name img')).toBeNull();
-  });
-
   it('close button calls onClose', () => {
     render(<CargoManifestPanel onClose={defaultOnClose} />);
 
@@ -481,7 +461,7 @@ describe('CargoManifestPanel', () => {
         good: 'grain',
         qty: 10,
         buyPrice: 50,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 5,
       },
     ];
@@ -513,14 +493,14 @@ describe('CargoManifestPanel', () => {
         good: 'grain',
         qty: 10,
         buyPrice: 50,
-        buySystemName: 'Sol',
+        buySystem: 0,
         buyDate: 5,
       },
       {
         good: 'medicine',
         qty: 3,
         buyPrice: 300,
-        buySystemName: 'Alpha Centauri',
+        buySystem: 1,
         buyDate: 9,
       },
     ];

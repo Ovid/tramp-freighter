@@ -128,7 +128,6 @@ describe('ShipManager', () => {
     it('getQuirkDefinition returns definition for valid ID', () => {
       const def = gsm.shipManager.getQuirkDefinition('fuel_sipper');
       expect(def).not.toBeNull();
-      expect(def.name).toBe('Fuel Sipper');
       expect(def.effects.fuelConsumption).toBe(0.85);
     });
 
@@ -468,7 +467,7 @@ describe('ShipManager', () => {
       // Ship Status hides any installed upgrade without a definition
       const def = gsm.shipManager.getUpgradeDefinition('range_extender');
       expect(def).not.toBeNull();
-      expect(def.name).toBe('Range Extender');
+      expect(def.effects).toEqual({});
     });
 
     it('getUpgradeDefinition returns null for unknown upgrade', () => {
@@ -542,7 +541,6 @@ describe('ShipManager', () => {
           qty: 20,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];
@@ -572,7 +570,6 @@ describe('ShipManager', () => {
           qty: 20,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];
@@ -677,7 +674,6 @@ describe('ShipManager', () => {
           qty: 5,
           buyPrice: 15,
           buySystem: 1,
-          buySystemName: 'Alpha Centauri',
           buyDate: 1,
         },
       ];
@@ -705,7 +701,6 @@ describe('ShipManager', () => {
           qty: 5,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];
@@ -715,7 +710,6 @@ describe('ShipManager', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 1,
-          buySystemName: 'Alpha Centauri',
           buyDate: 1,
         },
       ];
@@ -888,7 +882,6 @@ describe('ShipManager', () => {
           qty: 10,
           buyPrice: 8,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
         {
@@ -896,7 +889,6 @@ describe('ShipManager', () => {
           qty: 5,
           buyPrice: 12,
           buySystem: 1,
-          buySystemName: 'Alpha Centauri',
           buyDate: 3,
         },
       ];
@@ -919,7 +911,6 @@ describe('ShipManager', () => {
           qty: 3,
           buyPrice: 10,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 0,
         },
       ];

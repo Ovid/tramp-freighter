@@ -4,16 +4,14 @@ import { VIEW_MODES } from '@/view-modes.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { transformOutcomeForDisplay } from '@hooks/encounter-outcome-display';
 import { useGameEvent } from '@hooks/useGameEvent.js';
-
-const ENCOUNTER_FAILED_MESSAGE =
-  'Something went wrong with this encounter, so it has been dismissed.';
+import { t } from '@i18n/index.js';
 
 /** @typedef {import('@game/state/game-coordinator.js').GameCoordinator} GameCoordinator */
 /** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
 /**
  * Why combat started other than by choice: a failed flee, saved with the
  * open encounter.
- * @typedef {{fleeAttemptFailed: true, hullDamage: number, description: string}} CombatContext
+ * @typedef {{fleeAttemptFailed: true, hullDamage: number}} CombatContext
  */
 
 /**
@@ -84,7 +82,7 @@ export function useEncounterOrchestration(game, notificationCtx) {
       // not have, and an open encounter off screen blocks every jump.
       if (game.getOpenEncounter()) game.abandonEncounter();
       leaveEncounter();
-      notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
+      notificationCtx?.showError(t('app.encounterOrchestration.failed'));
     }
   };
 
@@ -155,7 +153,7 @@ export function useEncounterOrchestration(game, notificationCtx) {
     console.error('Encounter panel failed:', error);
     game.abandonEncounter();
     leaveEncounter();
-    notificationCtx?.showError(ENCOUNTER_FAILED_MESSAGE);
+    notificationCtx?.showError(t('app.encounterOrchestration.failed'));
   };
 
   const handleJumpStart = () => {

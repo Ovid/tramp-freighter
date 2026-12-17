@@ -53,12 +53,16 @@
 
 .failure-type {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
 
 .failure-severity {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
@@ -250,6 +254,8 @@
 
 .option-header {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
@@ -291,6 +297,8 @@
 
 .probability-display {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   padding: 6px 10px;
@@ -302,12 +310,16 @@
 
 .cost-display {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
 
 .delay-display {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
@@ -318,6 +330,8 @@
   background-color: rgba(0, 255, 136, 0.1);
   border: 1px solid rgba(0, 255, 136, 0.3);
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }

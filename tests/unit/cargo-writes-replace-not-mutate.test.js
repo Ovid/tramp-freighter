@@ -35,7 +35,6 @@ describe('Cargo writes replace the hold instead of editing it', () => {
       qty,
       buyPrice: 10,
       buySystem: 0,
-      buySystemName: 'Sol',
       buyDate: 0,
     });
     game.updateCargo([stack('grain', 10), stack('ore', 5), stack('ore', 5)]);

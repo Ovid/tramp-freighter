@@ -55,10 +55,9 @@ describe('the outcome after a failed flee', () => {
     expect(before.current.combatContext).toMatchObject({ hullDamage: 20 });
 
     const after = mountHook(game);
-    expect(after.current.combatContext).toMatchObject({
+    expect(after.current.combatContext).toEqual({
       fleeAttemptFailed: true,
       hullDamage: 20,
-      description: 'Hit.',
     });
     act(() => after.current.handleEncounterChoice('return_fire'));
 

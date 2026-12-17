@@ -14,13 +14,11 @@ import {
   counterProposalCredits,
   creditDemandRangeText,
 } from '@game/utils/danger-utils.js';
-import {
-  formatCargoDisplayName as formatModifierName,
-  formatCredits,
-  toPercent,
-} from '@game/utils/string-utils.js';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
+import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { counterProposalFailureText } from '@hooks/encounter-outcome-display.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { getConditionClass } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -60,6 +58,7 @@ export function PirateEncounterPanel({
   onChoice,
   escalated = false,
 }) {
+  const t = useT();
   // Subscribe to relevant game events for ship status display
   const game = useGame();
   const { hull, engine, lifeSupport } = useInGameEvent(
@@ -116,39 +115,43 @@ export function PirateEncounterPanel({
       <button
         className={styles.closeBtn}
         onClick={() => onChoice('flee')}
-        aria-label="Flee encounter"
+        aria-label={t('danger.pirate.fleeLabel')}
       >
         ×
       </button>
-      <h2 id="pirate-encounter-title">Pirate Encounter</h2>
+      <h2 id="pirate-encounter-title">{t('danger.pirate.title')}</h2>
 
       <div className={styles.encounterContent}>
         {/* Threat Assessment Section */}
         <div
           className={`${styles.encounterSection} ${styles.threatAssessment}`}
         >
-          <h3>Threat Assessment</h3>
+          <h3>{t('danger.pirate.threatHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPiratePortraitUrl(threatLevel)} />
             <div className={styles.threatInfo}>
               <div className={styles.threatLevel}>
-                <span className={styles.threatLabel}>Threat Level:</span>
+                <span className={styles.threatLabel}>
+                  {t('danger.combat.threatLabel')}
+                </span>
                 <span
                   className={`${styles.threatValue} ${styles[threatLevel]}`}
                   style={{ color: threatColor }}
                 >
-                  {threatLevel.charAt(0).toUpperCase() + threatLevel.slice(1)}
+                  {t('danger.threatLevel', { level: threatLevel })}
                 </span>
               </div>
               {encounter.threatCause === 'hull' && (
                 <div className={styles.pirateDescription}>
-                  They&apos;ve seen your damaged hull.
+                  {t('danger.pirate.hullCause')}
                 </div>
               )}
               <div className={styles.pirateDescription}>
                 {hasTradeCargo
-                  ? `Pirates are demanding ${demandPercent}% of your cargo as tribute.`
-                  : 'You have too little trade cargo, so the pirates are demanding credits.'}
+                  ? t('danger.pirate.cargoDescription', {
+                      percent: demandPercent,
+                    })
+                  : t('danger.negotiation.creditsDescription')}
               </div>
             </div>
           </div>
@@ -156,12 +159,22 @@ export function PirateEncounterPanel({
 
         {/* Ship Status Section */}
         <div className={`${styles.encounterSection} ${styles.shipStatus}`}>
-          <h3>Ship Status</h3>
+          <h3>{t('danger.failure.shipStatusHeading')}</h3>
           <div className={styles.statusGrid}>
-            <ConditionStatus styles={styles} label="Hull:" value={hull} />
-            <ConditionStatus styles={styles} label="Engine:" value={engine} />
+            <ConditionStatus
+              styles={styles}
+              label={t('danger.pirate.hullLabel')}
+              value={hull}
+            />
+            <ConditionStatus
+              styles={styles}
+              label={t('danger.pirate.engineLabel')}
+              value={engine}
+            />
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Fuel:</span>
+              <span className={styles.statusLabel}>
+                {t('danger.pirate.fuelLabel')}
+              </span>
               <span
                 className={`${styles.statusValue} ${styles[getConditionClass(fuel)]}`}
               >
@@ -170,7 +183,7 @@ export function PirateEncounterPanel({
             </div>
             <ConditionStatus
               styles={styles}
-              label="Life Support:"
+              label={t('danger.combat.lifeSupportLabel')}
               value={lifeSupport}
             />
           </div>
@@ -178,14 +191,14 @@ export function PirateEncounterPanel({
           {/* Active Modifiers Display */}
           {(upgrades.length > 0 || quirks.length > 0) && (
             <div className={styles.activeModifiers}>
-              <h4>Active Modifiers</h4>
+              <h4>{t('danger.pirate.modifiersHeading')}</h4>
               <div className={styles.modifiersList}>
                 {upgrades.map((upgrade) => (
                   <span
                     key={upgrade}
                     className={`${styles.modifier} ${styles.upgrade}`}
                   >
-                    {formatModifierName(upgrade)}
+                    {upgradeText(upgrade).name}
                   </span>
                 ))}
                 {quirks.map((quirk) => (
@@ -193,7 +206,7 @@ export function PirateEncounterPanel({
                     key={quirk}
                     className={`${styles.modifier} ${styles.quirk}`}
                   >
-                    {formatModifierName(quirk)}
+                    {quirkText(quirk).name}
                   </span>
                 ))}
               </div>
@@ -203,28 +216,47 @@ export function PirateEncounterPanel({
 
         {/* Tactical Options Section */}
         <div className={`${styles.encounterSection} ${styles.tacticalOptions}`}>
-          <h3>Tactical Options</h3>
+          <h3>{t('danger.pirate.optionsHeading')}</h3>
           <div className={styles.optionsList}>
             {/* Fight Option */}
             <button
               className={`${styles.tacticalOption}${selectedOption === 'fight' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('fight')}
             >
-              <OptionHeader styles={styles} name="Fight" type="Combat" />
+              <OptionHeader
+                styles={styles}
+                name={t('danger.pirate.fightName')}
+                type={t('danger.pirate.fightType')}
+              />
               <div className={styles.optionDescription}>
-                Engage the pirates in direct combat using your ship's weapons.
+                {t('danger.pirate.fightDescription')}
               </div>
               <div className={styles.optionProbabilities}>
-                <ProbabilityRow styles={styles} label="Return Fire Success:">
-                  {toPercent(probabilities.returnFire)}%
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.pirate.returnFireChanceLabel')}
+                >
+                  {t('common.percent', {
+                    value: toPercent(probabilities.returnFire),
+                  })}
                 </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
-                  {`Success: Minor hull damage (-${hullDamage.returnFire.success}%), drive off pirates, ${previewStandingChange(factions.outlaws, RETURN_FIRE.SUCCESS_OUTLAW_REP, FACTION_CONFIG)} outlaw reputation`}
+                  {t('danger.pirate.fightSuccess', {
+                    hull: hullDamage.returnFire.success,
+                    rep: previewStandingChange(
+                      factions.outlaws,
+                      RETURN_FIRE.SUCCESS_OUTLAW_REP,
+                      FACTION_CONFIG
+                    ),
+                  })}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: Heavy hull damage (-${hullDamage.returnFire.failure}%), lose the hold's cargo and ${formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS)}`}
+                  {t('danger.pirate.fightFailure', {
+                    hull: hullDamage.returnFire.failure,
+                    credits: formatCredits(RETURN_FIRE.FAILURE_CREDITS_LOSS),
+                  })}
                 </div>
               </div>
             </button>
@@ -234,21 +266,35 @@ export function PirateEncounterPanel({
               className={`${styles.tacticalOption}${selectedOption === 'flee' ? ` ${styles.selected}` : ''}`}
               onClick={() => handleOptionSelect('flee')}
             >
-              <OptionHeader styles={styles} name="Flee" type="Evasion" />
+              <OptionHeader
+                styles={styles}
+                name={t('danger.inspection.fleeName')}
+                type={t('danger.inspection.fleeType')}
+              />
               <div className={styles.optionDescription}>
-                Attempt to escape using evasive maneuvers and engine power.
+                {t('danger.pirate.fleeDescription')}
               </div>
               <div className={styles.optionProbabilities}>
-                <ProbabilityRow styles={styles} label="Evasive Success:">
-                  {toPercent(probabilities.evasive)}%
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.pirate.evasiveChanceLabel')}
+                >
+                  {t('common.percent', {
+                    value: toPercent(probabilities.evasive),
+                  })}
                 </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
-                  {`Success: Escape safely, -${EVASIVE.SUCCESS_FUEL_COST} fuel, -${EVASIVE.SUCCESS_ENGINE_COST}% engine condition`}
+                  {t('danger.pirate.fleeSuccess', {
+                    fuel: EVASIVE.SUCCESS_FUEL_COST,
+                    engine: EVASIVE.SUCCESS_ENGINE_COST,
+                  })}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: Hull damage (-${hullDamage.evasive.failure}%), and you are still engaged`}
+                  {t('danger.pirate.fleeFailure', {
+                    hull: hullDamage.evasive.failure,
+                  })}
                 </div>
               </div>
             </button>
@@ -265,34 +311,56 @@ export function PirateEncounterPanel({
               disabled={escalated}
               onClick={() => handleOptionSelect('negotiate')}
             >
-              <OptionHeader styles={styles} name="Negotiate" type="Dialogue" />
+              <OptionHeader
+                styles={styles}
+                name={t('danger.pirate.negotiateName')}
+                type={t('danger.pirate.negotiateType')}
+              />
               <div className={styles.optionDescription}>
-                Attempt to resolve the situation through conversation and
-                bargaining.
+                {t('danger.pirate.negotiateDescription')}
               </div>
               <div className={styles.optionProbabilities}>
-                <ProbabilityRow styles={styles} label="Counter-Proposal:">
-                  {toPercent(probabilities.counterProposal)}%
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.pirate.counterChanceLabel')}
+                >
+                  {t('common.percent', {
+                    value: toPercent(probabilities.counterProposal),
+                  })}
                 </ProbabilityRow>
                 {cargo.some((item) => item.good === 'medicine') && (
-                  <ProbabilityRow styles={styles} label="Medicine Sympathy:">
-                    {toPercent(probabilities.medicineClaim)}%
+                  <ProbabilityRow
+                    styles={styles}
+                    label={t('danger.pirate.medicineChanceLabel')}
+                  >
+                    {t('common.percent', {
+                      value: toPercent(probabilities.medicineClaim),
+                    })}
                   </ProbabilityRow>
                 )}
               </div>
               <div className={styles.optionConsequences}>
                 <div className={`${styles.consequence} ${styles.success}`}>
                   {counterTakesCargo
-                    ? `Success: Reduced payment (${NEGOTIATION_CONFIG.COUNTER_PROPOSAL.SUCCESS_CARGO_PERCENT}% cargo instead of ${demandPercent}%)`
-                    : `Success: Reduced credit demand (${formatCredits(counterProposalCredits())})`}
+                    ? t('danger.pirate.counterCargo', {
+                        percent:
+                          NEGOTIATION_CONFIG.COUNTER_PROPOSAL
+                            .SUCCESS_CARGO_PERCENT,
+                        demand: demandPercent,
+                      })
+                    : t('danger.pirate.counterCredits', {
+                        credits: formatCredits(counterProposalCredits()),
+                      })}
                 </div>
                 <div className={`${styles.consequence} ${styles.failure}`}>
-                  {`Failure: ${counterProposalFailureText(threatLevel)}`}
+                  {t('danger.pirate.failureLine', {
+                    text: counterProposalFailureText(threatLevel),
+                  })}
                 </div>
               </div>
               {escalated && (
                 <div className={styles.optionDisabledReason}>
-                  They're done talking.
+                  {t('danger.pirate.doneTalking')}
                 </div>
               )}
             </button>
@@ -304,34 +372,42 @@ export function PirateEncounterPanel({
             >
               <OptionHeader
                 styles={styles}
-                name="Surrender"
-                type="Compliance"
+                name={t('danger.pirate.surrenderName')}
+                type={t('danger.inspection.cooperateType')}
               />
               <div className={styles.optionDescription}>
                 {hasTradeCargo
-                  ? "Accept the pirates' demands and pay their tribute for safe passage."
-                  : 'You have too little trade cargo. Pirates will demand credits instead.'}
+                  ? t('danger.pirate.surrenderCargoDescription')
+                  : t('danger.pirate.surrenderCreditsDescription')}
               </div>
               <div className={styles.optionProbabilities}>
-                <ProbabilityRow styles={styles} label="Success Rate:">
-                  {hasTradeCargo ? '100%' : 'Varies'}
+                <ProbabilityRow
+                  styles={styles}
+                  label={t('danger.combat.successRateLabel')}
+                >
+                  {hasTradeCargo
+                    ? t('common.percent', { value: 100 })
+                    : t('danger.negotiation.varies')}
                 </ProbabilityRow>
               </div>
               <div className={styles.optionConsequences}>
                 {hasTradeCargo ? (
                   <div className={`${styles.consequence} ${styles.guaranteed}`}>
-                    Guaranteed: Pay {demandPercent}% of cargo, safe passage
+                    {t('danger.pirate.surrenderOutcome', {
+                      percent: demandPercent,
+                    })}
                   </div>
                 ) : (
                   <>
                     <div
                       className={`${styles.consequence} ${styles.guaranteed}`}
                     >
-                      Credit demand: {creditDemandRangeText()}
+                      {t('danger.pirate.creditDemand', {
+                        range: creditDemandRangeText(),
+                      })}
                     </div>
                     <div className={`${styles.consequence} ${styles.failure}`}>
-                      If you can't pay: pirates may kidnap a passenger or damage
-                      the ship
+                      {t('danger.pirate.cantPay')}
                     </div>
                   </>
                 )}
@@ -348,21 +424,19 @@ export function PirateEncounterPanel({
                 className={`${styles.encounterBtn} ${styles.primary}`}
                 onClick={handleConfirm}
               >
-                Confirm{' '}
-                {selectedOption.charAt(0).toUpperCase() +
-                  selectedOption.slice(1)}
+                {t('danger.pirate.confirm', { option: selectedOption })}
               </button>
               <button
                 className={`${styles.encounterBtn} ${styles.secondary}`}
                 onClick={handleCancel}
               >
-                Change Option
+                {t('danger.combat.changeOption')}
               </button>
             </>
           )}
           {!selectedOption && (
             <div className={styles.selectionPrompt}>
-              Select a tactical option to proceed
+              {t('danger.pirate.selectPrompt')}
             </div>
           )}
         </div>

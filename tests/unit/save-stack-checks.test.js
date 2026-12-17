@@ -16,7 +16,6 @@ const STACK = {
   qty: 3,
   buyPrice: 10,
   buySystem: 0,
-  buySystemName: 'Sol',
   buyDate: 0,
 };
 

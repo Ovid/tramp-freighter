@@ -3,16 +3,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '@context/GameContext';
 import { MISSION_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
+import { missionText, passengerLine } from '@game/mission-text.js';
 import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { calculateAbandonFee } from '@game/utils/credits.js';
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
-import {
-  capitalizeFirst,
-  formatCredits,
-  pluralizeUnit,
-} from '@game/utils/string-utils.js';
+import { goodName } from '@game/utils/display-names.js';
+import { formatCredits } from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { GoodIcon } from '@components/portraits/GoodIcon.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -61,6 +60,7 @@ export function MissionBoardPanel({ onClose }) {
   const { acceptMission, refreshMissionBoard, validateAcceptMission } =
     useGameAction();
   const game = useGame();
+  const t = useT();
   const banDays = game.getBoardBanDaysRemaining();
   const [feedback, setFeedback] = useState(/** @type {string|null} */ (null));
 
@@ -88,7 +88,9 @@ export function MissionBoardPanel({ onClose }) {
     if (!result.success) {
       setFeedback(result.reason);
     } else {
-      setFeedback(`Accepted: ${mission.title}`);
+      setFeedback(
+        t('jobs.board.accepted', { title: missionText(mission).title })
+      );
     }
   };
 
@@ -97,11 +99,11 @@ export function MissionBoardPanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close mission board"
+        aria-label={t('jobs.board.close')}
       >
         &times;
       </button>
-      <h2>Job Board</h2>
+      <h2>{t('jobs.board.title')}</h2>
       <Portrait
         src={getPortraitUrl('scene', 'service_jobs')}
         className={portraitStyles.sceneBanner}
@@ -118,12 +120,14 @@ export function MissionBoardPanel({ onClose }) {
           return (
             <div key={mission.id} className={styles.missionCard}>
               <h3>
-                {mission.title}
+                {missionText(mission).title}
                 {mission.priority && (
-                  <span className={styles.priorityBadge}>PRIORITY</span>
+                  <span className={styles.priorityBadge}>
+                    {t('jobs.board.priority')}
+                  </span>
                 )}
               </h3>
-              <p>{mission.description}</p>
+              <p>{missionText(mission).description}</p>
               {route && (
                 <div className={styles.missionRouteInfo}>
                   {formatRouteIndicator(route)}
@@ -142,40 +146,52 @@ export function MissionBoardPanel({ onClose }) {
                       />
                       <div>
                         <div>
-                          {capitalizeFirst(passengerJob.passenger.type)}
+                          {t('jobs.board.passengerType', {
+                            type: passengerJob.passenger.type,
+                          })}
                         </div>
                         <div>
-                          &ldquo;{passengerJob.passenger.dialogue}&rdquo;
+                          {t('jobs.board.passengerLine', {
+                            line: passengerLine(mission),
+                          })}
                         </div>
                       </div>
                     </div>
                     <div>
-                      Space Required: {pluralizeUnit(passengerJob.cargoSpace)}
+                      {t('jobs.board.spaceRequired', {
+                        count: passengerJob.cargoSpace,
+                      })}
                     </div>
                   </>
                 ) : mission.missionCargo ? (
                   <>
                     <div>
                       <GoodIcon good={mission.missionCargo.good} />
-                      Cargo: {mission.missionCargo.quantity}{' '}
-                      {mission.missionCargo.good
-                        .replace(/_/g, ' ')
-                        .replace(/\b\w/g, (c) => c.toUpperCase())}
+                      {t('jobs.board.cargo', {
+                        quantity: mission.missionCargo.quantity,
+                        good: goodName(mission.missionCargo.good),
+                      })}
                     </div>
                     {isIllegalMissionGood(mission.missionCargo.good) && (
                       <div className={styles.illegalWarning}>
-                        Discreet Delivery
+                        {t('jobs.board.discreet')}
                       </div>
                     )}
                   </>
                 ) : mission.requirements?.cargo ? (
                   <div>
                     <GoodIcon good={mission.requirements.cargo} />
-                    Deliver: {mission.requirements.quantity}{' '}
-                    {mission.requirements.cargo}
+                    {t('jobs.board.deliver', {
+                      quantity: mission.requirements.quantity,
+                      good: goodName(mission.requirements.cargo),
+                    })}
                   </div>
                 ) : null}
-                <div>Deadline: {mission.requirements.deadline} days</div>
+                <div>
+                  {t('jobs.board.deadline', {
+                    count: mission.requirements.deadline,
+                  })}
+                </div>
                 {(() => {
                   const warning = getFeasibilityWarning(
                     routeIndicators[mission.id]?.totalDays,
@@ -194,14 +210,17 @@ export function MissionBoardPanel({ onClose }) {
                     mission.saturated ? styles.rewardSaturated : undefined
                   }
                 >
-                  Pays:{' '}
-                  {mission.rewards.credits !== undefined &&
-                    formatCredits(mission.rewards.credits)}
+                  {t('jobs.board.pays', {
+                    credits:
+                      mission.rewards.credits !== undefined
+                        ? formatCredits(mission.rewards.credits)
+                        : '',
+                  })}
                   {mission.saturated && (
                     <span
                       className={styles.saturationHint}
-                      title="Haulers on this route are plentiful — reduced pay"
-                      aria-label="Reduced pay: haulers on this route are plentiful"
+                      title={t('jobs.board.saturatedTitle')}
+                      aria-label={t('jobs.board.saturatedLabel')}
                     >
                       {' '}
                       ▼
@@ -209,18 +228,23 @@ export function MissionBoardPanel({ onClose }) {
                   )}
                 </div>
                 {passengerJob && (
-                  <div>{`+${ON_TIME_BONUS_PERCENT}% if delivered on time`}</div>
+                  <div>
+                    {t('jobs.board.onTimeBonus', {
+                      percent: ON_TIME_BONUS_PERCENT,
+                    })}
+                  </div>
                 )}
                 <div>
                   {/* The fee before any shortfall waiver: the most it can cost */}
-                  Miss the deadline or abandon:{' '}
-                  {formatCredits(
-                    calculateAbandonFee(
-                      mission.rewards.credits ?? 0,
-                      Number.POSITIVE_INFINITY
-                    )
-                  )}{' '}
-                  fee, no work here for {MISSION_CONFIG.BOARD_BAN_DAYS} days.
+                  {t('jobs.board.failureCost', {
+                    fee: formatCredits(
+                      calculateAbandonFee(
+                        mission.rewards.credits ?? 0,
+                        Number.POSITIVE_INFINITY
+                      )
+                    ),
+                    days: MISSION_CONFIG.BOARD_BAN_DAYS,
+                  })}
                 </div>
               </div>
               <button
@@ -229,7 +253,7 @@ export function MissionBoardPanel({ onClose }) {
                 disabled={!check.valid}
                 title={check.reason || ''}
               >
-                Accept
+                {t('jobs.board.accept')}
               </button>
               {!check.valid && <div>{check.reason}</div>}
             </div>
@@ -237,17 +261,13 @@ export function MissionBoardPanel({ onClose }) {
         })}
         {missions.board.length === 0 &&
           (banDays > 0 ? (
-            <p>
-              The station master remembers the contract you didn&apos;t finish.
-              No work for you here for another {banDays}{' '}
-              {banDays === 1 ? 'day' : 'days'}.
-            </p>
+            <p>{t('jobs.board.banned', { days: banDays })}</p>
           ) : (
-            <p>No contracts available. Check back tomorrow.</p>
+            <p>{t('jobs.board.empty')}</p>
           ))}
       </div>
       <button className={buttonStyles.stationBtn} onClick={onClose}>
-        Back to Station
+        {t('jobs.board.back')}
       </button>
     </div>
   );

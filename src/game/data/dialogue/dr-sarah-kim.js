@@ -11,18 +11,18 @@
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
-  requestText: `Cargo storage services are available under Station Protocol 8-C for established traders. We can accommodate up to ${NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT} units in our secure storage facility. All items are logged and tracked per standard inventory procedures.`,
+  requestTextKey: 'dialogue.kim_tau_ceti.request_storage',
   requestFlag: 'kim_storage_discussed',
-  storeConfirmText: 'That would be very helpful.',
-  storeDeclineText: 'Good to know that service exists.',
-  retrieveText:
-    'Cargo retrieval request acknowledged. Per Station Protocol 8-C, I can transfer your stored items back to your vessel. Please note that transfer capacity is limited by your current cargo hold availability.',
+  storeConfirmKey: 'dialogue.kim_tau_ceti.request_storage.confirm',
+  storeDeclineKey: 'dialogue.kim_tau_ceti.request_storage.decline',
+  retrieveTextKey: 'dialogue.kim_tau_ceti.retrieve_cargo',
   retrieveFlag: 'kim_cargo_retrieved',
-  retrieveDeclineText: 'Let me make some space first.',
+  retrieveDeclineKey: 'dialogue.kim_tau_ceti.retrieve_cargo.decline',
 });
 
 /**
@@ -51,21 +51,16 @@ export const DR_SARAH_KIM_DIALOGUE = {
 
       let baseText;
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
-        baseText =
-          "Welcome back! It's always a pleasure to work with such a professional trader. Your operational standards are exemplary. How may I assist you today?";
+        baseText = t('dialogue.kim_tau_ceti.greeting.family');
       } else if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        baseText =
-          'Good to see you again. Your consistent adherence to station protocols is noted and appreciated. What can I help you with?';
+        baseText = t('dialogue.kim_tau_ceti.greeting.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        baseText =
-          'Hello there! Your professional approach to station operations has been refreshing. How are things going for you?';
+        baseText = t('dialogue.kim_tau_ceti.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        baseText =
-          "Welcome back to Tau Ceti Station. I've noticed your attention to proper procedures. What brings you by today?";
+        baseText = t('dialogue.kim_tau_ceti.greeting.warm');
       } else {
         // Neutral, Cold, or Hostile
-        baseText =
-          'Welcome to Tau Ceti Station. Please ensure all documentation is in order. How may I direct you?';
+        baseText = t('dialogue.kim_tau_ceti.greeting.neutral');
       }
 
       // Add loan status if there's an outstanding loan (when context is available)
@@ -74,13 +69,16 @@ export const DR_SARAH_KIM_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (loan.dueToday) {
-            baseText += `\n\n*Per Financial Regulation 12-A, your loan of ${formatCredits(amount)} is due today. Repayment is required by end of day.*`;
-          } else if (loan.dueSoon) {
-            baseText += `\n\n*Financial reminder: Your loan of ${formatCredits(amount)} is due in ${pluralizeDays(daysRemaining)} per standard terms.*`;
-          } else {
-            baseText += `\n\n*Outstanding financial obligation: ${formatCredits(amount)}, ${pluralizeDays(daysRemaining)} remaining per agreement.*`;
-          }
+          const params = {
+            amount: formatCredits(amount),
+            days: pluralizeDays(daysRemaining),
+          };
+          const reminder = loan.dueToday
+            ? t('dialogue.kim_tau_ceti.greeting.loanDueToday', params)
+            : loan.dueSoon
+              ? t('dialogue.kim_tau_ceti.greeting.loanDueSoon', params)
+              : t('dialogue.kim_tau_ceti.greeting.loanActive', params);
+          baseText = [baseText, reminder].join('\n\n');
         }
       }
 
@@ -88,11 +86,11 @@ export const DR_SARAH_KIM_DIALOGUE = {
     },
     choices: [
       {
-        text: 'Tell me about station operations.',
+        textKey: 'dialogue.kim_tau_ceti.greeting.stationOperations',
         next: 'station_operations',
       },
       {
-        text: 'Any operational tips for me?',
+        textKey: 'dialogue.kim_tau_ceti.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
           // Check both reputation requirement and tip availability
@@ -101,7 +99,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
         },
       },
       {
-        text: 'I need an emergency loan.',
+        textKey: 'dialogue.kim_tau_ceti.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
           // Check both reputation requirement and favor availability
@@ -111,7 +109,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
       },
       STORAGE.storeGreetingChoice,
       {
-        text: 'I want to repay my loan.',
+        textKey: 'dialogue.kim_tau_ceti.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
           // Check if NPC has an outstanding loan
@@ -121,47 +119,47 @@ export const DR_SARAH_KIM_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
-        text: 'Nothing right now. Thank you.',
+        textKey: 'dialogue.kim_tau_ceti.greeting.leave',
         next: null,
       },
     ],
   },
 
   station_operations: {
-    text: 'Tau Ceti Station operates under strict efficiency protocols per Regulation 47-B. We maintain the highest standards for cargo handling, customs processing, and vessel maintenance. Proper documentation and adherence to procedures ensures smooth operations for everyone.',
+    textKey: 'dialogue.kim_tau_ceti.station_operations',
     choices: [
       {
-        text: 'Procedures are important for safety.',
+        textKey: 'dialogue.kim_tau_ceti.station_operations.proceduresSafety',
         next: 'procedures_important',
         repGain: 3,
       },
       {
-        text: 'Efficiency matters in trading.',
+        textKey: 'dialogue.kim_tau_ceti.station_operations.efficiencyMatters',
         next: 'efficiency_matters',
         repGain: 2,
       },
       {
-        text: 'Sometimes regulations slow things down.',
+        textKey: 'dialogue.kim_tau_ceti.station_operations.regulationsSlow',
         next: 'regulation_defense',
         repGain: -2,
       },
       {
-        text: 'I understand. Thank you.',
+        textKey: 'dialogue.kim_tau_ceti.station_operations.understand',
         next: 'greeting',
       },
     ],
   },
 
   procedures_important: {
-    text: 'Exactly! You understand the importance of systematic operations. Regulation 23-C clearly states that proper procedures prevent 94% of operational incidents. Professional traders like yourself make my job much easier.',
+    textKey: 'dialogue.kim_tau_ceti.procedures_important',
     choices: [
       {
-        text: 'I appreciate well-run stations.',
+        textKey: 'dialogue.kim_tau_ceti.procedures_important.wellRun',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Good systems benefit everyone.',
+        textKey: 'dialogue.kim_tau_ceti.procedures_important.goodSystems',
         next: 'greeting',
         repGain: 1,
       },
@@ -169,15 +167,15 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   efficiency_matters: {
-    text: 'Precisely. Efficient operations benefit all parties - reduced processing time, lower operational costs, improved safety margins. When traders follow established protocols, we can process requests 40% faster according to our latest efficiency metrics.',
+    textKey: 'dialogue.kim_tau_ceti.efficiency_matters',
     choices: [
       {
-        text: 'Those are impressive numbers.',
+        textKey: 'dialogue.kim_tau_ceti.efficiency_matters.impressive',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: "I'll keep that in mind.",
+        textKey: 'dialogue.kim_tau_ceti.efficiency_matters.keepInMind',
         next: 'greeting',
         repGain: 1,
       },
@@ -185,20 +183,20 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   regulation_defense: {
-    text: 'I understand that perspective, but consider this: Regulation 15-D exists because uncontrolled cargo transfers resulted in three major incidents in 2387. These procedures exist to protect everyone - traders, station personnel, and cargo integrity.',
+    textKey: 'dialogue.kim_tau_ceti.regulation_defense',
     choices: [
       {
-        text: "I hadn't considered the safety aspect.",
+        textKey: 'dialogue.kim_tau_ceti.regulation_defense.safetyAspect',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Fair point about the incidents.',
+        textKey: 'dialogue.kim_tau_ceti.regulation_defense.fairPoint',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: 'Still seems excessive to me.',
+        textKey: 'dialogue.kim_tau_ceti.regulation_defense.excessive',
         next: 'greeting',
         repGain: -1,
       },
@@ -206,16 +204,16 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   ask_tip: {
-    text: "Certainly. Operational efficiency is improved through proper planning and adherence to established protocols. Here's something that should help optimize your trading operations...",
+    textKey: 'dialogue.kim_tau_ceti.ask_tip',
     flags: ['kim_tip_requested'],
     choices: [
       {
-        text: 'That information is very useful.',
+        textKey: 'dialogue.kim_tau_ceti.ask_tip.useful',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Thank you for the operational guidance.',
+        textKey: 'dialogue.kim_tau_ceti.ask_tip.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -223,11 +221,15 @@ export const DR_SARAH_KIM_DIALOGUE = {
   },
 
   request_loan: {
-    text: `An emergency loan request... Per Financial Regulation 12-A, I can authorize a ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credit emergency advance for trusted traders with established operational records. Standard ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE}-day repayment terms apply.`,
+    text: () =>
+      t('dialogue.kim_tau_ceti.request_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
+      }),
     flags: ['kim_loan_discussed'],
     choices: [
       {
-        text: 'I accept those terms.',
+        textKey: 'dialogue.kim_tau_ceti.request_loan.accept',
         next: 'greeting',
         repGain: 3,
         action: (context) => {
@@ -235,18 +237,21 @@ export const DR_SARAH_KIM_DIALOGUE = {
         },
       },
       {
-        text: 'Let me review the terms first.',
+        textKey: 'dialogue.kim_tau_ceti.request_loan.review',
         next: 'greeting',
       },
     ],
   },
 
   repay_loan: {
-    text: `Loan repayment processing... Per Financial Regulation 12-A, I can confirm receipt of your ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credit repayment. Transaction logged and your account is now current. Thank you for your prompt attention to financial obligations.`,
+    text: () =>
+      t('dialogue.kim_tau_ceti.repay_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+      }),
     flags: ['kim_loan_repaid'],
     choices: [
       {
-        text: 'Here are the credits.',
+        textKey: 'dialogue.kim_tau_ceti.repay_loan.pay',
         next: 'greeting',
         repGain: 2,
         action: (context) => {
@@ -254,7 +259,7 @@ export const DR_SARAH_KIM_DIALOGUE = {
         },
       },
       {
-        text: 'I need more time to gather the credits.',
+        textKey: 'dialogue.kim_tau_ceti.repay_loan.later',
         next: 'greeting',
       },
     ],

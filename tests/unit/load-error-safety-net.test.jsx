@@ -10,6 +10,10 @@ import { createRealGame } from '../test-utils.js';
 
 // Pins what the player is told when a save is rejected, so logging changes
 // in the load path cannot alter or swallow the reason.
+// The reason stays in getLoadError and the console; the player is told what to do
+const LOAD_ERROR_TEXT =
+  'Your saved game could not be loaded. Starting a new game will replace it.';
+
 describe('Load error safety net', () => {
   let store;
 
@@ -73,9 +77,7 @@ describe('Load error safety net', () => {
     );
 
     renderTitle(game);
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Save data is corrupted and could not be read'
-    );
+    expect(screen.getByRole('alert')).toHaveTextContent(LOAD_ERROR_TEXT);
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
@@ -90,7 +92,7 @@ describe('Load error safety net', () => {
     expect(reason).toMatch(/0\.0\.1/);
 
     renderTitle(game);
-    expect(screen.getByRole('alert')).toHaveTextContent(reason);
+    expect(screen.getByRole('alert')).toHaveTextContent(LOAD_ERROR_TEXT);
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
@@ -106,7 +108,7 @@ describe('Load error safety net', () => {
 
     renderTitle(game);
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent('Save data could not be loaded');
+    expect(alert).toHaveTextContent(LOAD_ERROR_TEXT);
     expect(alert).not.toHaveTextContent('engine detail');
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
@@ -122,7 +124,7 @@ describe('Load error safety net', () => {
     expect(reason).toMatch(/validation/i);
 
     renderTitle(game);
-    expect(screen.getByRole('alert')).toHaveTextContent(reason);
+    expect(screen.getByRole('alert')).toHaveTextContent(LOAD_ERROR_TEXT);
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 });

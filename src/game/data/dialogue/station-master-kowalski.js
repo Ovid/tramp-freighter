@@ -11,18 +11,18 @@
 import { NPC_BENEFITS_CONFIG, REPUTATION_BOUNDS } from '@game/constants.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
-  requestText: `Cargo storage? We maintain secure storage for established traders. Up to ${NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT} units in our bonded warehouse. Professional service for professional traders. Standard security protocols apply.`,
+  requestTextKey: 'dialogue.kowalski_alpha_centauri.request_storage',
   requestFlag: 'kowalski_storage_discussed',
-  storeConfirmText: 'That would be very helpful.',
-  storeDeclineText: 'I appreciate the professional service.',
-  retrieveText:
-    'Cargo retrieval request processed. *accesses station inventory* Your items are secured in bonded storage per standard protocols. Initiating transfer to your vessel. Note that transfer capacity is limited by your current cargo hold status.',
+  storeConfirmKey: 'dialogue.kowalski_alpha_centauri.request_storage.confirm',
+  storeDeclineKey: 'dialogue.kowalski_alpha_centauri.request_storage.decline',
+  retrieveTextKey: 'dialogue.kowalski_alpha_centauri.retrieve_cargo',
   retrieveFlag: 'kowalski_cargo_retrieved',
-  retrieveDeclineText: 'Let me make room in my hold first.',
+  retrieveDeclineKey: 'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline',
 });
 
 /**
@@ -47,21 +47,16 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
     text: (rep, context) => {
       let baseText;
       if (rep >= REPUTATION_BOUNDS.FAMILY_MIN) {
-        baseText =
-          "Well, look who's back! You've proven yourself a real professional, captain. This station runs better with traders like you. What do you need?";
+        baseText = t('dialogue.kowalski_alpha_centauri.greeting.family');
       } else if (rep >= REPUTATION_BOUNDS.TRUSTED_MIN) {
-        baseText =
-          'Good to see you again, captain. Your professional approach to station operations is noted. How can I help you today?';
+        baseText = t('dialogue.kowalski_alpha_centauri.greeting.trusted');
       } else if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        baseText =
-          "You're becoming a regular here. I appreciate traders who follow procedures and respect the station. What brings you by?";
+        baseText = t('dialogue.kowalski_alpha_centauri.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        baseText =
-          "Back again, I see. You're learning how things work around here. That's good. What do you need?";
+        baseText = t('dialogue.kowalski_alpha_centauri.greeting.warm');
       } else {
         // Neutral, Cold, or Hostile
-        baseText =
-          "Another trader. Docking fees paid? Good. Keep it professional and we won't have problems. What's your business?";
+        baseText = t('dialogue.kowalski_alpha_centauri.greeting.neutral');
       }
 
       // Add loan status if there's an outstanding loan (only if context provided)
@@ -70,13 +65,25 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         const loan = getLoanStatus(npcState, context.daysElapsed);
         if (loan) {
           const { amount, daysRemaining } = loan;
-          if (loan.dueToday) {
-            baseText += `\n\n*Your loan of ${amount.toLocaleString()} credits is due today, captain. Station policy requires repayment before the day is out.*`;
-          } else if (loan.dueSoon) {
-            baseText += `\n\n*Reminder: Your loan of ${amount.toLocaleString()} credits is due in ${pluralizeDays(daysRemaining)}. Station policy - no extensions.*`;
-          } else {
-            baseText += `\n\n*Outstanding loan: ${amount.toLocaleString()} credits, ${pluralizeDays(daysRemaining)} remaining per station policy.*`;
-          }
+          const params = {
+            amount,
+            days: pluralizeDays(daysRemaining),
+          };
+          const reminder = loan.dueToday
+            ? t(
+                'dialogue.kowalski_alpha_centauri.greeting.loanDueToday',
+                params
+              )
+            : loan.dueSoon
+              ? t(
+                  'dialogue.kowalski_alpha_centauri.greeting.loanDueSoon',
+                  params
+                )
+              : t(
+                  'dialogue.kowalski_alpha_centauri.greeting.loanActive',
+                  params
+                );
+          baseText = [baseText, reminder].join('\n\n');
         }
       }
 
@@ -84,11 +91,11 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
     },
     choices: [
       {
-        text: 'Tell me about running this station.',
+        textKey: 'dialogue.kowalski_alpha_centauri.greeting.stationBusiness',
         next: 'station_business',
       },
       {
-        text: 'Any station operation tips for me?',
+        textKey: 'dialogue.kowalski_alpha_centauri.greeting.askTip',
         next: 'ask_tip',
         condition: (rep, context) => {
           // Check both reputation requirement and tip availability
@@ -97,7 +104,7 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         },
       },
       {
-        text: 'I need an emergency loan.',
+        textKey: 'dialogue.kowalski_alpha_centauri.greeting.requestLoan',
         next: 'request_loan',
         condition: (rep, context) => {
           // Check both reputation requirement and favor availability
@@ -107,7 +114,7 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
       },
       STORAGE.storeGreetingChoice,
       {
-        text: 'I want to repay my loan.',
+        textKey: 'dialogue.kowalski_alpha_centauri.greeting.repayLoan',
         next: 'repay_loan',
         condition: (_rep, context) => {
           // Check if NPC has an outstanding loan
@@ -117,47 +124,51 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
       },
       STORAGE.retrieveGreetingChoice,
       {
-        text: 'Nothing right now. Thanks, Station Master.',
+        textKey: 'dialogue.kowalski_alpha_centauri.greeting.leave',
         next: null,
       },
     ],
   },
 
   station_business: {
-    text: "Running a station isn't glamorous work, but it's important work. We keep the lights on, the air flowing, and the docks clear. Traders come and go, but the station endures. Takes competence, discipline, and respect for proper procedures. No room for cowboys or hotshots here.",
+    textKey: 'dialogue.kowalski_alpha_centauri.station_business',
     choices: [
       {
-        text: 'Competence is what matters most.',
+        textKey: 'dialogue.kowalski_alpha_centauri.station_business.competence',
         next: 'competence_matters',
         repGain: 3,
       },
       {
-        text: 'Standards are important for safety.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.station_business.standardsSafety',
         next: 'standards_important',
         repGain: 2,
       },
       {
-        text: 'Sounds like a lot of bureaucracy.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.station_business.bureaucracy',
         next: 'bureaucracy_response',
         repGain: -2,
       },
       {
-        text: 'I understand. Thank you.',
+        textKey: 'dialogue.kowalski_alpha_centauri.station_business.understand',
         next: 'greeting',
       },
     ],
   },
 
   competence_matters: {
-    text: "Exactly. I don't care if you're young or old, human or otherwise. Can you dock without scraping the hull? Do you follow safety protocols? Do you pay your fees on time? That's what matters. Competence earns respect around here.",
+    textKey: 'dialogue.kowalski_alpha_centauri.competence_matters',
     choices: [
       {
-        text: 'I try to be professional in all my dealings.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.competence_matters.professional',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Good standards benefit everyone.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.competence_matters.goodStandards',
         next: 'greeting',
         repGain: 1,
       },
@@ -165,15 +176,17 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   },
 
   standards_important: {
-    text: "Right. Standards aren't about making life difficult - they're about keeping people alive. Seen too many accidents from sloppy procedures, rushed docking, ignored safety checks. Every regulation here is written in someone's blood. Remember that.",
+    textKey: 'dialogue.kowalski_alpha_centauri.standards_important',
     choices: [
       {
-        text: 'I never thought of it that way.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.standards_important.neverThought',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Safety should always come first.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.standards_important.safetyFirst',
         next: 'greeting',
         repGain: 2,
       },
@@ -181,20 +194,23 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   },
 
   bureaucracy_response: {
-    text: "Bureaucracy? *narrows eyes* That's what amateurs call proper procedures. When your ship's life support fails and you need emergency docking, you'll be grateful for our 'bureaucracy.' It's what keeps this station running when everything else goes to hell.",
+    textKey: 'dialogue.kowalski_alpha_centauri.bureaucracy_response',
     choices: [
       {
-        text: "You're right. I apologize for that comment.",
+        textKey:
+          'dialogue.kowalski_alpha_centauri.bureaucracy_response.apologize',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: "I didn't mean to sound dismissive.",
+        textKey:
+          'dialogue.kowalski_alpha_centauri.bureaucracy_response.notDismissive',
         next: 'greeting',
         repGain: 1,
       },
       {
-        text: 'Still seems like a lot of red tape.',
+        textKey:
+          'dialogue.kowalski_alpha_centauri.bureaucracy_response.redTape',
         next: 'greeting',
         repGain: -1,
       },
@@ -202,16 +218,16 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   },
 
   ask_tip: {
-    text: "Station operations tip? Sure. Been running stations for twenty years - learned a few things about efficient operations. Here's something that might help you work better with station personnel...",
+    textKey: 'dialogue.kowalski_alpha_centauri.ask_tip',
     flags: ['kowalski_tip_requested'],
     choices: [
       {
-        text: 'That information is very useful.',
+        textKey: 'dialogue.kowalski_alpha_centauri.ask_tip.useful',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'Thanks for the operational advice.',
+        textKey: 'dialogue.kowalski_alpha_centauri.ask_tip.thanks',
         next: 'greeting',
         repGain: 1,
       },
@@ -219,11 +235,15 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
   },
 
   request_loan: {
-    text: `Emergency loan? ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits... *checks records* Your operational record shows competence and reliability. I can authorize the advance, but I expect repayment within ${NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE} days. Station policy - no exceptions.`,
+    text: () =>
+      t('dialogue.kowalski_alpha_centauri.request_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
+      }),
     flags: ['kowalski_loan_discussed'],
     choices: [
       {
-        text: 'I accept those terms.',
+        textKey: 'dialogue.kowalski_alpha_centauri.request_loan.accept',
         next: 'greeting',
         repGain: 3,
         action: (context) => {
@@ -231,18 +251,21 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         },
       },
       {
-        text: 'Let me consider the terms first.',
+        textKey: 'dialogue.kowalski_alpha_centauri.request_loan.consider',
         next: 'greeting',
       },
     ],
   },
 
   repay_loan: {
-    text: `Loan repayment acknowledged. *checks station records* ${NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString()} credits, as agreed. Your prompt attention to financial obligations is noted. Professional conduct like this keeps the station running smoothly.`,
+    text: () =>
+      t('dialogue.kowalski_alpha_centauri.repay_loan', {
+        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
+      }),
     flags: ['kowalski_loan_repaid'],
     choices: [
       {
-        text: 'Here are the credits. Thank you for the loan.',
+        textKey: 'dialogue.kowalski_alpha_centauri.repay_loan.pay',
         next: 'greeting',
         repGain: 2,
         action: (context) => {
@@ -250,7 +273,7 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
         },
       },
       {
-        text: 'I need more time to gather the full amount.',
+        textKey: 'dialogue.kowalski_alpha_centauri.repay_loan.later',
         next: 'greeting',
       },
     ],

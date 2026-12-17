@@ -7,6 +7,7 @@ import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { ceilCredits } from '@game/utils/credits.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -75,7 +76,7 @@ export class NavigationManager extends BaseManager {
       return {
         ...preview,
         valid: false,
-        reason: 'Finish the encounter before jumping',
+        reason: t('game.nav.encounterBeforeJump'),
         code: 'encounter_open',
       };
     }
@@ -222,7 +223,7 @@ export class NavigationManager extends BaseManager {
     if (this.capabilities.hasOpenEncounter()) {
       return {
         success: false,
-        reason: 'Finish the encounter before docking',
+        reason: t('game.nav.encounterBeforeDock'),
         arrival: null,
       };
     }

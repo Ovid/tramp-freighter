@@ -1,5 +1,6 @@
 import { DISTRESS_CONFIG } from '@game/constants.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -45,8 +46,6 @@ export class DistressManager extends BaseManager {
     return {
       id: `distress_${this.capabilities.getDaysElapsed()}_${this.capabilities.getCurrentSystem()}`,
       type: 'civilian_distress',
-      description:
-        'A civilian vessel is broadcasting a distress signal. Their engines have failed and they need assistance.',
       options: ['respond', 'ignore', 'loot'],
     };
   }
@@ -60,19 +59,19 @@ export class DistressManager extends BaseManager {
    */
   validateDistressChoice(choice) {
     if (!DISTRESS_CHOICES.includes(choice)) {
-      return { valid: false, reason: `"${choice}" is not a choice here` };
+      return { valid: false, reason: t('game.danger.notAChoice', { choice }) };
     }
     if (choice !== 'respond') {
       return { valid: true, reason: null };
     }
     if (this.capabilities.getFuel() < DISTRESS_CONFIG.RESPOND.FUEL_COST) {
-      return { valid: false, reason: 'Not enough fuel to respond' };
+      return { valid: false, reason: t('game.distress.noFuel') };
     }
     if (
       this.capabilities.getLifeSupport() <
       DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
     ) {
-      return { valid: false, reason: 'Not enough life support to respond' };
+      return { valid: false, reason: t('game.distress.noLifeSupport') };
     }
     return { valid: true, reason: null };
   }
@@ -137,8 +136,7 @@ export class DistressManager extends BaseManager {
         },
         karma: DISTRESS_CONFIG.RESPOND.KARMA_REWARD,
       },
-      description:
-        'You helped the distressed vessel repair their engines. They were grateful and offered payment for your assistance.',
+      description: t('game.distress.respond'),
     };
   }
 
@@ -153,13 +151,12 @@ export class DistressManager extends BaseManager {
     return {
       success: false,
       // A valid choice, not a failed attempt; matches its label on the panel
-      badge: 'Pragmatic',
+      badge: t('danger.distress.ignoreType'),
       costs: {},
       rewards: {
         karma: DISTRESS_CONFIG.IGNORE.KARMA_PENALTY,
       },
-      description:
-        'You ignored the distress call and continued on your way. The decision weighs on your conscience.',
+      description: t('game.distress.ignore'),
     };
   }
 
@@ -191,12 +188,10 @@ export class DistressManager extends BaseManager {
             good: 'parts',
             qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
             buyPrice: 0,
-            buySystemName: 'Salvaged',
           },
         ],
       },
-      description:
-        'You stripped the distressed vessel for parts. The crew will remember your betrayal.',
+      description: t('game.distress.loot'),
     };
   }
 }

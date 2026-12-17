@@ -6,15 +6,17 @@ import { useStarmap } from '@context/StarmapContext';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { ACTIVE_EVENT_DISPLAY_EVENTS } from '@game/state/managers/events.js';
 import { PREVIEW_JUMP_EVENTS } from '@game/state/managers/navigation.js';
+import { ownStarName, starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { hasShipEffect } from '@game/utils/ship-effects.js';
 import { getCompanions, starKind } from '@game/utils/star-systems';
-import { eventTimeLeft } from '@game/utils/string-utils.js';
+import { eventTimeLeft, pluralizeDays } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { restoreFocus } from '@hooks/useFocusTrap';
 import { useGameAction } from '@hooks/useGameAction';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
 import { useJumpValidation } from '@hooks/useJumpValidation';
+import { useT } from '@hooks/useLocale.js';
 import { useStarData } from '@hooks/useStarData';
 
 import { Modal } from '@components/Modal';
@@ -33,16 +35,21 @@ import styles from './SystemPanel.module.css';
  * @param {import('@game/state/game-state').StarSystem[]} props.starData
  */
 function SystemStars({ star, starData }) {
+  const t = useT();
   const companions = getCompanions(starData, star.id);
   if (companions.length === 0) return null;
   return (
     <div className={`${styles.systemProperty} ${styles.systemStars}`}>
-      <span className={styles.label}>Stars:</span>
+      <span className={styles.label}>{t('navigation.systemPanel.stars')}</span>
       <ul className={styles.value} role="list">
         {[star, ...companions].map((s) => (
-          <li
-            key={s.id}
-          >{`${s.starName ?? s.name}: ${s.type}, ${starKind(s.type)}`}</li>
+          <li key={s.id}>
+            {t('navigation.systemPanel.starEntry', {
+              name: ownStarName(s.id),
+              type: s.type,
+              kind: starKind(s.type),
+            })}
+          </li>
         ))}
       </ul>
     </div>
@@ -68,6 +75,7 @@ export function SystemPanel({
   onJumpComplete,
 }) {
   const game = useGame();
+  const t = useT();
   const starData = useStarData();
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const upgrades = useInGameEvent(EVENT_NAMES.UPGRADES_CHANGED);
@@ -166,14 +174,16 @@ export function SystemPanel({
     try {
       const result = await executeJump(viewingSystemId);
       if (result && !result.success) {
-        notifications?.showError(`Jump failed: ${result.reason}`);
+        notifications?.showError(
+          t('navigation.systemPanel.jumpFailed', { reason: result.reason })
+        );
       }
       // The running jump completes itself when its animation ends
       if (result?.alreadyJumping) return;
     } catch (error) {
       console.error('Jump failed:', error);
       // Location may already have changed: state updates before the animation
-      notifications?.showError('Something went wrong during the jump.');
+      notifications?.showError(t('navigation.systemPanel.jumpError'));
     }
     onJumpComplete?.();
   };
@@ -194,7 +204,7 @@ export function SystemPanel({
       {!isCurrentSystem && showDangerWarning && (
         <DangerWarningDialog
           destinationSystemId={viewingSystemId}
-          destinationSystemName={viewingSystem.name}
+          destinationSystemName={starName(viewingSystemId)}
           onProceed={handleDangerWarningProceed}
           onCancel={handleDangerWarningCancel}
         />
@@ -203,16 +213,16 @@ export function SystemPanel({
         <Modal
           isOpen={showCriticalDamageModal}
           onClose={() => setShowCriticalDamageModal(false)}
-          title="Ship Damaged"
+          title={t('navigation.systemPanel.shipDamaged')}
           showCloseButton={false}
         >
           <p>{validation.reason}</p>
-          <p>Dock at a station for repairs before attempting a jump.</p>
+          <p>{t('navigation.systemPanel.dockForRepairs')}</p>
           <button
             className={styles.modalBtn}
             onClick={() => setShowCriticalDamageModal(false)}
           >
-            Understood
+            {t('navigation.systemPanel.understood')}
           </button>
         </Modal>
       )}
@@ -230,12 +240,14 @@ export function SystemPanel({
       >
         <div className={styles.systemPanelHeader}>
           <h2 id={headingId} ref={headingRef} tabIndex={-1}>
-            {viewingSystem.name}
+            {starName(viewingSystemId)}
           </h2>
           <button
             className={styles.closeBtn}
             onClick={() => onClose()}
-            aria-label={`Close ${viewingSystem.name} panel`}
+            aria-label={t('navigation.systemPanel.close', {
+              name: starName(viewingSystemId),
+            })}
           >
             ×
           </button>
@@ -272,6 +284,7 @@ export function SystemPanel({
  * @param {import('@game/state/game-state').DangerZone} props.dangerZone
  */
 function SystemDetails({ system, starData, dangerZone }) {
+  const t = useT();
   return (
     <div className={styles.systemDetails}>
       <Portrait
@@ -279,41 +292,62 @@ function SystemDetails({ system, starData, dangerZone }) {
         className={`${portraitStyles.sceneBanner} ${portraitStyles.starBanner}`}
       />
       <div className={styles.systemProperty}>
-        <span className={styles.label}>Spectral Class:</span>
-        <span
-          className={styles.value}
-        >{`${system.type} (${starKind(system.type)})`}</span>
+        <span className={styles.label}>
+          {t('navigation.systemPanel.spectralClass')}
+        </span>
+        <span className={styles.value}>
+          {t('navigation.systemPanel.spectralValue', {
+            type: system.type,
+            kind: starKind(system.type),
+          })}
+        </span>
       </div>
       <SystemStars star={system} starData={starData} />
       <div className={styles.systemProperty}>
-        <span className={styles.label}>Wormholes:</span>
+        <span className={styles.label}>
+          {t('navigation.systemPanel.wormholes')}
+        </span>
         <span className={styles.value}>{system.wh}</span>
       </div>
       <div className={styles.systemProperty}>
-        <span className={styles.label}>Distance from Sol:</span>
+        <span className={styles.label}>
+          {t('navigation.systemPanel.distanceFromSol')}
+        </span>
         <span className={styles.value}>
-          {calculateDistanceFromSol(system).toFixed(1)}{' '}
-          <abbr title="light-years">LY</abbr>
+          {t('nav.distance', { distance: calculateDistanceFromSol(system) })}{' '}
+          <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
         </span>
       </div>
       <div className={styles.systemProperty}>
-        <span className={styles.label}>Security Level:</span>
+        <span className={styles.label}>
+          {t('navigation.systemPanel.securityLevel')}
+        </span>
         <span className={`${styles.value} ${styles[`danger-${dangerZone}`]}`}>
-          {dangerZone.charAt(0).toUpperCase() + dangerZone.slice(1)}
+          {t('navigation.systemPanel.dangerZone', { zone: dangerZone })}
         </span>
       </div>
       <div className={styles.systemProperty}>
-        <span className={styles.label}>Station:</span>
+        <span className={styles.label}>
+          {t('navigation.systemPanel.station')}
+        </span>
         <span className={styles.value}>
-          {system.st > 0 ? 'Available' : 'None'}
+          {t(
+            system.st > 0
+              ? 'navigation.systemPanel.stationAvailable'
+              : 'navigation.systemPanel.stationNone'
+          )}
         </span>
       </div>
       <div className={styles.systemProperty}>
-        <span className={styles.label}>Network:</span>
+        <span className={styles.label}>
+          {t('navigation.systemPanel.network')}
+        </span>
         <span className={styles.value}>
-          {system.r === 1
-            ? 'On the wormhole network'
-            : 'Off the wormhole network'}
+          {t(
+            system.r === 1
+              ? 'navigation.systemPanel.onNetwork'
+              : 'navigation.systemPanel.offNetwork'
+          )}
         </span>
       </div>
     </div>
@@ -327,6 +361,7 @@ function SystemDetails({ system, starData, dangerZone }) {
  */
 function JumpSection({ validation, onJump }) {
   const errorId = useId();
+  const t = useT();
   return (
     <>
       <div className={styles.systemDivider}></div>
@@ -335,21 +370,26 @@ function JumpSection({ validation, onJump }) {
       {validation.code !== 'no_connection' && (
         <div className={styles.jumpInformation}>
           <div className={styles.jumpInfoRow}>
-            <span className={styles.label}>Jump Distance:</span>
+            <span className={styles.label}>
+              {t('navigation.systemPanel.jumpDistance')}
+            </span>
             <span className={styles.value}>
-              {validation.distance.toFixed(1)}{' '}
-              <abbr title="light-years">LY</abbr>
+              {t('nav.distance', { distance: validation.distance })}{' '}
+              <abbr title={t('nav.lightYears')}>{t('nav.lightYearsAbbr')}</abbr>
             </span>
           </div>
           <div className={styles.jumpInfoRow}>
-            <span className={styles.label}>Fuel Cost:</span>
+            <span className={styles.label}>
+              {t('navigation.systemPanel.fuelCost')}
+            </span>
             <span className={styles.value}>{validation.fuelCost}</span>
           </div>
           <div className={styles.jumpInfoRow}>
-            <span className={styles.label}>Jump Time:</span>
+            <span className={styles.label}>
+              {t('navigation.systemPanel.jumpTime')}
+            </span>
             <span className={styles.value}>
-              {validation.jumpTime} day
-              {validation.jumpTime !== 1 ? 's' : ''}
+              {pluralizeDays(validation.jumpTime)}
             </span>
           </div>
         </div>
@@ -367,7 +407,7 @@ function JumpSection({ validation, onJump }) {
         disabled={!validation.valid}
         aria-describedby={validation.valid ? undefined : errorId}
       >
-        Jump to System
+        {t('navigation.systemPanel.jump')}
       </button>
     </>
   );
@@ -392,6 +432,7 @@ function ConnectedSystems({
   selectStarById,
 }) {
   const idPrefix = useId();
+  const t = useT();
 
   const connectedSystems = game
     .getConnectedSystems(currentSystem.id)
@@ -406,10 +447,12 @@ function ConnectedSystems({
   return (
     <div className={styles.connectedSystems}>
       <h3 id={`${idPrefix}-heading`} className={styles.connectionsHeading}>
-        Wormhole Connections
+        {t('navigation.systemPanel.connections')}
       </h3>
       {connectedSystems.length === 0 ? (
-        <p className={styles.noConnections}>No wormhole connections</p>
+        <p className={styles.noConnections}>
+          {t('navigation.systemPanel.noConnections')}
+        </p>
       ) : (
         <ul
           className={styles.connectionsList}
@@ -424,7 +467,7 @@ function ConnectedSystems({
               : null;
             const timeLeft = eventTimeLeft(destinationEvent, currentDay);
 
-            const days = `${system.jumpTime} day${system.jumpTime !== 1 ? 's' : ''}`;
+            const days = pluralizeDays(system.jumpTime);
             const hasEvent =
               destinationEvent && destinationEventType && timeLeft;
             const ids = `${idPrefix}-${system.id}`;
@@ -446,14 +489,21 @@ function ConnectedSystems({
                   }}
                 >
                   <span id={`${ids}-name`} className={styles.connectionName}>
-                    {system.name}
+                    {starName(system.id)}
                   </span>
                   <span className={styles.connectionDetails} aria-hidden="true">
-                    {system.distance.toFixed(1)} LY • {system.fuelCost} fuel •{' '}
-                    {days}
+                    {t('nav.connection.summary', {
+                      distance: system.distance,
+                      fuel: system.fuelCost,
+                      days,
+                    })}
                   </span>
                   <span id={`${ids}-details`} hidden>
-                    {`${system.distance.toFixed(1)} light-years, ${system.fuelCost} fuel, ${days}`}
+                    {t('nav.connection.details', {
+                      distance: system.distance,
+                      fuel: system.fuelCost,
+                      days,
+                    })}
                   </span>
                   {hasEvent && (
                     <span
@@ -469,7 +519,10 @@ function ConnectedSystems({
                           className={portraitStyles.portraitThumb}
                         />
                         <span className={styles.eventName}>
-                          {destinationEventType.name} at {system.name}
+                          {t('navigation.systemPanel.eventAt', {
+                            event: destinationEventType.name,
+                            system: starName(system.id),
+                          })}
                         </span>
                       </span>
                       <span className={styles.eventDescription}>

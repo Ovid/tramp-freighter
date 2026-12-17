@@ -14,40 +14,43 @@ beforeEach(() => {
       {
         id: 'delivery_001',
         type: 'delivery',
-        title: 'Cargo Run: parts to Sirius A',
         giverSystem: 0,
         deadlineDay: 27,
         requirements: {
-          cargo: 'parts',
-          quantity: 24,
           destination: 4,
           deadline: 21,
         },
-        destination: { systemId: 4, name: 'Sirius A' },
+        destination: { systemId: 4 },
+        missionCargo: { good: 'registered_freight', quantity: 24 },
         rewards: { credits: 216 },
       },
       {
         id: 'delivery_002',
         type: 'passenger',
-        title: 'Passenger: Niko Garcia',
         deadlineDay: 30,
         requirements: {
           destination: 7,
           deadline: 24,
+          cargoSpace: 3,
         },
-        destination: { systemId: 7, name: 'Tau Ceti' },
+        destination: { systemId: 7 },
+        passenger: {
+          name: 'Niko Garcia',
+          type: 'family',
+          satisfaction: 50,
+          line: 0,
+        },
         rewards: { credits: 300 },
       },
       {
         id: 'delivery_003',
         type: 'delivery',
-        title: 'Cargo Run: Unmarked Crates to Tau Ceti',
         deadlineDay: 35,
         requirements: {
           destination: 7,
           deadline: 28,
         },
-        destination: { systemId: 7, name: 'Tau Ceti' },
+        destination: { systemId: 7 },
         missionCargo: {
           good: 'unmarked_crates',
           quantity: 5,
@@ -64,6 +67,12 @@ beforeEach(() => {
     { good: 'parts', qty: 10 },
     { good: 'tritium', qty: 5 },
     {
+      good: 'registered_freight',
+      qty: 24,
+      buyPrice: 0,
+      missionId: 'delivery_001',
+    },
+    {
       good: 'unmarked_crates',
       qty: 5,
       buyPrice: 0,
@@ -75,19 +84,34 @@ beforeEach(() => {
 describe('ActiveMissions HUD - Cargo Progress', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A delivery of goods the player buys: no generator makes one any more
+    game.state.missions.active.push({
+      id: 'delivery_004',
+      type: 'delivery',
+      giverSystem: 0,
+      deadlineDay: 27,
+      requirements: {
+        cargo: 'parts',
+        quantity: 24,
+        destination: 4,
+        deadline: 21,
+      },
+      destination: { systemId: 4 },
+      rewards: { credits: 216 },
+    });
   });
 
   it('should display cargo progress for delivery missions with cargo requirements', () => {
     render(<ActiveMissions />);
-    // Mission with cargo requirement should show progress: 10/24 parts
-    expect(screen.getByText(/10\/24 parts/)).toBeInTheDocument();
+    // Mission with cargo requirement should show progress: 10/24 Parts
+    expect(screen.getByText(/10\/24 Parts/)).toBeInTheDocument();
   });
 
   it('should not display cargo progress for missions without cargo requirements', () => {
     render(<ActiveMissions />);
     // Passenger mission has no cargo requirement - no progress line
     const missionItems = screen.getAllByText(/remaining/);
-    expect(missionItems).toHaveLength(3);
+    expect(missionItems).toHaveLength(4);
     // Only one cargo progress line should exist
     const cargoProgress = screen.queryAllByText(/\/\d+/);
     expect(cargoProgress).toHaveLength(1);
@@ -121,7 +145,9 @@ describe('ActiveMissions HUD - Abandon Mission', () => {
     expect(screen.getByRole('button', { name: 'Keep Job' })).toBeTruthy();
     // Modal message contains the mission title in quotes
     expect(
-      screen.getByText(/Abandon "Cargo Run: parts to Sirius A"/)
+      screen.getByText(
+        /Abandon "Cargo Run: Registered Freight to Barnard's Star"/
+      )
     ).toBeInTheDocument();
   });
 });
@@ -135,9 +161,9 @@ describe('ActiveMissions HUD - Destination Display', () => {
     const { container } = render(<ActiveMissions />);
     const destinations = container.querySelectorAll('.mission-hud-destination');
     expect(destinations).toHaveLength(3);
-    expect(destinations[0].textContent).toContain('Sirius A');
-    expect(destinations[1].textContent).toContain('Tau Ceti');
-    expect(destinations[2].textContent).toContain('Tau Ceti');
+    expect(destinations[0].textContent).toContain("Barnard's Star");
+    expect(destinations[1].textContent).toContain('Sirius');
+    expect(destinations[2].textContent).toContain('Sirius');
   });
 });
 

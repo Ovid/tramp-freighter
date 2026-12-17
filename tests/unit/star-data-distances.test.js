@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 
@@ -17,7 +18,7 @@ describe('star data: distances from Sol', () => {
   it.each(Object.entries(GAIA_DISTANCES_LY))(
     '%s sits at its Gaia distance of %s ly',
     (name, ly) => {
-      const star = STAR_DATA.find((s) => s.name === name);
+      const star = STAR_DATA.find((s) => starName(s.id) === name);
       expect(calculateDistanceFromSol(star)).toBeCloseTo(ly, 1);
     }
   );

@@ -136,6 +136,51 @@ const LOCKS = [
     fail: [['src/game/x.js', 'const a = 0;\nexport const f = (a) => a;\n']],
     pass: [['src/game/x.js', 'const a = 0;\nexport const f = (b) => a + b;\n']],
   },
+  {
+    name: 'toFixed in display code',
+    rule: SYNTAX,
+    fail: [
+      ['src/features/x/X.jsx', 'n.toFixed(1);\n'],
+      ['src/components/X.jsx', 'n.toFixed(1);\n'],
+    ],
+    pass: [['src/features/dev-admin/X.jsx', 'n.toFixed(1);\n']],
+  },
+  {
+    name: 'bare t in a component',
+    rule: 'no-restricted-imports',
+    fail: [
+      [
+        'src/features/x/X.jsx',
+        "import { t } from '@i18n/index.js';\nt('a');\n",
+      ],
+      ['src/components/X.jsx', "import { t } from '@i18n';\nt('a');\n"],
+      [
+        'src/components/X.jsx',
+        "import { t } from '@/i18n/index.js';\nt('a');\n",
+      ],
+      ['src/App.jsx', "import { t } from './i18n/index.js';\nt('a');\n"],
+    ],
+    pass: [
+      [
+        'src/features/x/X.jsx',
+        "import { LOCALES } from '@i18n/index.js';\nLOCALES;\n",
+      ],
+      ['src/game/x.js', "import { t } from '@i18n/index.js';\nt('a');\n"],
+    ],
+  },
+  {
+    name: 't() at module scope',
+    rule: SYNTAX,
+    fail: [
+      ['src/game/data/x.js', "const X = { a: t('a') };\nX;\n"],
+      ['src/game/x.js', "export const X = t('a');\n"],
+      ['src/features/x/X.jsx', "export const X = t('a');\n"],
+    ],
+    pass: [
+      ['src/game/data/x.js', "export const f = () => t('a');\n"],
+      ['src/game/x.js', "export function f() {\n  return t('a');\n}\n"],
+    ],
+  },
 ];
 
 describe('syntax and property locks', () => {

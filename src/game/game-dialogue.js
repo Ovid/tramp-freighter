@@ -27,24 +27,26 @@
  * @module DialogueEngine
  */
 
+import { t, translatorFor, withParams } from '@i18n/index.js';
+
 import { FACTION_CONFIG } from './constants.js';
 import { ALL_DIALOGUE_TREES } from './data/dialogue-trees.js';
-import { getNPCData } from './data/npc-data.js';
+import { formsOfAddress, getNPCData } from './data/npc-data.js';
+import { questStageName } from './data/quest-definitions.js';
 import { devWarn } from './utils/dev-logger.js';
+import { npcName, npcRole, npcStation, npcTips } from './utils/npc-text.js';
 
 // Dialogue state is now managed by GameCoordinator
 
 // Special dialogue node identifiers
 const TIP_NODE_ID = 'ask_tip';
-const DIALOGUE_ACTION_ERROR_MESSAGE =
-  'Something went wrong with that request. It may not have gone through.';
 
 /** @typedef {import('@game/state/managers/dialogue.js').DialogueApi} DialogueApi */
 /** @typedef {ReturnType<typeof buildDialogueContext>} DialogueContext */
 /** @typedef {ReturnType<typeof showDialogue>} DialogueDisplay */
 /**
  * @typedef {object} DialogueChoice
- * @property {string} text
+ * @property {import('@i18n/index.js').MessageKey} textKey - Its message
  * @property {string|null} next
  * @property {number} [repGain]
  * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
@@ -53,7 +55,9 @@ const DIALOGUE_ACTION_ERROR_MESSAGE =
  */
 /**
  * @typedef {object} DialogueNode
- * @property {string | ((rep: number, context: DialogueContext) => string)} text
+ * @property {(rep: number, context: DialogueContext) => string} [text]
+ *   - Builds text that inserts values, calling t() inside
+ * @property {import('@i18n/index.js').MessageKey} [textKey] - Text with no values
  * @property {DialogueChoice[]} choices
  * @property {string[]} [flags]
  */
@@ -164,21 +168,36 @@ export function buildDialogueContext(game, npcId) {
  * @param {string} npcId - NPC identifier (e.g., 'chen_barnards', 'whisper_sirius')
  * @param {string} nodeId - Dialogue node identifier within the NPC's dialogue tree (callers pass 'greeting' to start)
  * @param {DialogueApi} game - The dialogue API (see DIALOGUE_API in managers/dialogue.js) or the game itself
+ * @param {{tipIndex?: number|null}} [retold] - The node's display, when it is
+ *   shown again in another language: its tip is repeated, not taken again
  * @returns Dialogue display object with the following properties:
  *   - npcId: string - The NPC identifier
  *   - npcName: string - Display name of the NPC
  *   - npcRole: string - Role/title of the NPC
  *   - npcStation: string - Station where NPC is located
- *   - reputationTier: Object - Current reputation tier { name: string, min: number, max: number }
+ *   - reputationTier: Object - Current reputation tier { id: string, min: number, max: number }
  *   - text: string - Dialogue text to display (may include dynamic content)
  *   - choices: Array<Object> - Available dialogue choices with index, text, next, and repGain
  *   - questProgress: Object|null - Quest progress info for quest NPCs { currentRep, questStage, nextRepThreshold, stageName, allRequirementsMet }
  * @throws {Error} If NPC ID or dialogue node is invalid
  */
-export function showDialogue(npcId, nodeId = 'greeting', game) {
-  // Validate NPC ID exists in NPC data
+export function showDialogue(npcId, nodeId = 'greeting', game, retold) {
   const npcData = getNPCData(npcId);
+  const address = formsOfAddress(npcData, game.getNPCState(npcId).rep);
+  return withParams(address, () =>
+    displayNode(npcId, nodeId, game, npcData, retold)
+  );
+}
 
+/**
+ * showDialogue's work, with the conversation's form of address in place
+ * @param {string} npcId
+ * @param {string} nodeId
+ * @param {DialogueApi} game
+ * @param {import('@game/state/game-state').NPCDefinition} npcData
+ * @param {{tipIndex?: number|null}} [retold]
+ */
+function displayNode(npcId, nodeId, game, npcData, retold) {
   // Get dialogue tree for this NPC
   const dialogueTree = DIALOGUE_TREES_BY_NPC[npcId];
   if (!dialogueTree) {
@@ -202,20 +221,23 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
   const context = buildDialogueContext(game, npcId);
 
   // Generate dialogue text (evaluate function if needed)
-  let dialogueText =
-    typeof dialogueNode.text === 'function'
-      ? dialogueNode.text(currentRep, context)
-      : dialogueNode.text;
+  let dialogueText = dialogueNode.textKey
+    ? t(dialogueNode.textKey)
+    : (dialogueNode.text?.(currentRep, context) ?? '');
 
   // Special handling for tip nodes - append actual tip content
+  /** @type {number|null|undefined} */
+  let tipIndex;
   if (nodeId === TIP_NODE_ID) {
-    const tip = game.takeTip(npcId);
-    if (tip) {
-      dialogueText += `\n\n"${tip}"`;
+    if (retold) {
+      tipIndex = retold.tipIndex ?? null;
     } else {
-      // This shouldn't happen if dialogue conditions are correct, but handle gracefully
-      dialogueText += `\n\nActually, I don't have any tips for you right now.`;
+      tipIndex = game.takeTip(npcId);
     }
+    const tip = tipIndex === null ? undefined : npcTips(npcId)[tipIndex];
+    // This shouldn't happen if dialogue conditions are correct, but handle gracefully
+    const line = tip ? t('dialogue.tip', { tip }) : t('dialogue.noTip');
+    dialogueText += `\n\n${line}`;
   }
 
   // Filter choices based on condition functions
@@ -246,7 +268,7 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
     if (isVisible) {
       availableChoices.push({
         index: i,
-        text: choice.text,
+        text: t(choice.textKey),
         next: choice.next,
         repGain: choice.repGain || 0,
         ...(choice.picker && { picker: choice.picker }),
@@ -274,7 +296,9 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
         currentRep,
         questStage,
         nextRepThreshold,
-        stageName: nextStage?.name ?? null,
+        stageName: nextStage
+          ? questStageName(npcData.questId, nextStage.stage)
+          : null,
         allRequirementsMet,
       };
     }
@@ -282,13 +306,14 @@ export function showDialogue(npcId, nodeId = 'greeting', game) {
 
   return {
     npcId,
-    npcName: npcData.name,
-    npcRole: npcData.role,
-    npcStation: npcData.station,
+    npcName: npcName(npcId),
+    npcRole: npcRole(npcId),
+    npcStation: npcStation(npcId),
     reputationTier: game.getRepTier(currentRep),
     text: dialogueText,
     choices: availableChoices,
     questProgress,
+    tipIndex,
   };
 }
 
@@ -365,7 +390,9 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
       return true;
     // Keyed on text, not position, so reordering choices can't misattribute
     // claims in existing saves; rewording a choice just pays it once more.
-    return game.claimNPCRepGain(id, `${currentNodeId}:${choice.text}`);
+    // The English text, so a claim holds across languages and 6.x saves
+    const english = translatorFor('en')(choice.textKey);
+    return game.claimNPCRepGain(id, `${currentNodeId}:${english}`);
   };
 
   // The engine, not the UI, runs picker operations, so no caller can collect
@@ -434,7 +461,7 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
         error
       );
       // The conversation carries on, so the panel shows this to the player
-      warning = DIALOGUE_ACTION_ERROR_MESSAGE;
+      warning = t('dialogue.actionFailed');
     }
   }
 

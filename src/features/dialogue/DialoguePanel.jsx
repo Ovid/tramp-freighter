@@ -1,8 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { tierName } from '@game/utils/npc-text.js';
 import { useDialogue } from '@hooks/useDialogue';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Modal } from '@components/Modal.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -12,11 +14,6 @@ import validationStyles from '@components/styles/validation.module.css';
 import { CargoStoragePicker } from '@features/cargo-storage/CargoStoragePicker.jsx';
 
 import styles from './DialoguePanel.module.css';
-
-// selectChoice returns no reason when the call throws
-const PICKER_FALLBACK_ERROR = 'Something went wrong. Please try again.';
-const DIALOGUE_FAILED_MESSAGE =
-  'Something went wrong with this conversation, so it has been closed.';
 
 /**
  * DialoguePanel - React component for NPC dialogue interactions
@@ -32,6 +29,7 @@ const DIALOGUE_FAILED_MESSAGE =
  * @param {() => void} props.onClose - Callback to close the dialogue panel
  */
 export function DialoguePanel({ npcId, onClose }) {
+  const t = useT();
   // Bridge Pattern: Use dialogue hook for state and actions
   const { dialogueState, startDialogue, selectChoice, clearDialogue } =
     useDialogue();
@@ -57,9 +55,12 @@ export function DialoguePanel({ npcId, onClose }) {
   const onCloseRef = useRef(onClose);
   // Same reason: a toast re-renders App, which must not restart the dialogue
   const notificationRef = useRef(notificationCtx);
+  // And a language switch must not restart it either
+  const tRef = useRef(t);
   useLayoutEffect(() => {
     onCloseRef.current = onClose;
     notificationRef.current = notificationCtx;
+    tRef.current = t;
   });
 
   // Set only once this panel has rendered an active dialogue: the start
@@ -86,7 +87,7 @@ export function DialoguePanel({ npcId, onClose }) {
     if (startDialogue(npcId, 'greeting')) {
       return;
     }
-    notificationRef.current?.showError(DIALOGUE_FAILED_MESSAGE);
+    notificationRef.current?.showError(tRef.current('app.dialogue.failed'));
     clearDialogue();
     onCloseRef.current();
   }, [npcId, startDialogue, clearDialogue]);
@@ -119,7 +120,7 @@ export function DialoguePanel({ npcId, onClose }) {
     // dialogueChanged event re-renders the panel, or closes it if it ended.
     const result = selectChoice(npcId, choice.index);
     if (!result.success) {
-      notificationCtx?.showError(DIALOGUE_FAILED_MESSAGE);
+      notificationCtx?.showError(t('app.dialogue.failed'));
       handleClose();
       return;
     }
@@ -140,7 +141,8 @@ export function DialoguePanel({ npcId, onClose }) {
       selections,
     });
     if (!result.success) {
-      setPickerError(result.reason || PICKER_FALLBACK_ERROR);
+      // selectChoice returns no reason when the call throws
+      setPickerError(result.reason || t('app.dialogue.pickerFailed'));
       return;
     }
     // Picker operations always report a message; the result type is shared
@@ -193,7 +195,7 @@ export function DialoguePanel({ npcId, onClose }) {
       <button
         className={styles.closeBtn}
         onClick={handleClose}
-        aria-label="Close dialogue"
+        aria-label={t('app.dialogue.close')}
       >
         ×
       </button>
@@ -209,9 +211,9 @@ export function DialoguePanel({ npcId, onClose }) {
             {dialogueDisplay.npcStation}
           </span>
           <span
-            className={`${styles.reputationTier} ${styles[`tier-${dialogueDisplay.reputationTier.name.toLowerCase()}`]}`}
+            className={`${styles.reputationTier} ${styles[`tier-${dialogueDisplay.reputationTier.id}`]}`}
           >
-            {dialogueDisplay.reputationTier.name}
+            {tierName(dialogueDisplay.reputationTier)}
           </span>
         </div>
       </div>
@@ -220,15 +222,24 @@ export function DialoguePanel({ npcId, onClose }) {
       {dialogueDisplay.questProgress && (
         <div className={styles.questProgress}>
           <div className={styles.questProgressLabel}>
-            Trust: {dialogueDisplay.questProgress.currentRep} / 100
+            {t('app.dialogue.trust', {
+              rep: dialogueDisplay.questProgress.currentRep,
+              max: 100,
+            })}
             {dialogueDisplay.questProgress.nextRepThreshold !== null && (
               <span className={styles.questStageName}>
-                {dialogueDisplay.questProgress.currentRep >=
-                dialogueDisplay.questProgress.nextRepThreshold
-                  ? dialogueDisplay.questProgress.allRequirementsMet
-                    ? ' (Ready!)'
-                    : ` (${dialogueDisplay.reputationTier.name})`
-                  : ` (Next: ${dialogueDisplay.questProgress.stageName} at ${dialogueDisplay.questProgress.nextRepThreshold})`}
+                {t('app.dialogue.questStage', {
+                  state:
+                    dialogueDisplay.questProgress.currentRep <
+                    dialogueDisplay.questProgress.nextRepThreshold
+                      ? 'next'
+                      : dialogueDisplay.questProgress.allRequirementsMet
+                        ? 'ready'
+                        : 'tier',
+                  tier: tierName(dialogueDisplay.reputationTier),
+                  stage: dialogueDisplay.questProgress.stageName,
+                  threshold: dialogueDisplay.questProgress.nextRepThreshold,
+                })}
               </span>
             )}
           </div>
@@ -241,7 +252,7 @@ export function DialoguePanel({ npcId, onClose }) {
             )}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Quest progress"
+            aria-label={t('app.dialogue.questProgress')}
           >
             <div
               className={styles.questProgressFill}
@@ -265,7 +276,7 @@ export function DialoguePanel({ npcId, onClose }) {
 
         {/* Player Response Choices */}
         <div className={styles.dialogueChoices}>
-          <h3>Your Response:</h3>
+          <h3>{t('app.dialogue.yourResponse')}</h3>
           <div className={styles.choicesList}>
             {dialogueDisplay.choices.map((choice) => (
               <button
@@ -285,8 +296,10 @@ export function DialoguePanel({ npcId, onClose }) {
         onClose={handlePickerCancel}
         title={
           picker?.mode === 'store'
-            ? `Store cargo with ${dialogueDisplay.npcName}`
-            : `Retrieve cargo from ${dialogueDisplay.npcName}`
+            ? t('app.dialogue.storeCargo', { npc: dialogueDisplay.npcName })
+            : t('app.dialogue.retrieveCargo', {
+                npc: dialogueDisplay.npcName,
+              })
         }
       >
         {pickerError && (

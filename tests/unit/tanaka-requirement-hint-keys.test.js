@@ -54,7 +54,7 @@ describe('Tanaka greeting names each unmet Stage 5 requirement', () => {
     [
       'credits',
       (s) => (s.player.credits = ENDGAME_CONFIG.VICTORY_CREDITS - 1),
-      `at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString()} credits`,
+      `at least ${ENDGAME_CONFIG.VICTORY_CREDITS.toLocaleString('en')} credits`,
     ],
     [
       'rep',

@@ -3,7 +3,10 @@ import { createPortal } from 'react-dom';
 
 import { useGame } from '@context/GameContext.jsx';
 import { useNotificationContext } from '@context/NotificationContext.jsx';
+import { narrativeLine } from '@game/data/narrative-text.js';
+import { npcName } from '@game/utils/npc-text.js';
 import { useFocusTrap } from '@hooks/useFocusTrap.js';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getArtUrl } from '@components/portraits/portrait-url.js';
@@ -26,6 +29,7 @@ import styles from './NarrativeEventPanel.module.css';
  */
 export function NarrativeEventPanel({ event, onClose }) {
   const game = useGame();
+  const t = useT();
   const notificationCtx = useNotificationContext();
   const [currentEvent, setCurrentEvent] = useState(event);
   const panelRef = useRef(null);
@@ -60,12 +64,14 @@ export function NarrativeEventPanel({ event, onClose }) {
   );
 
   const { content } = currentEvent;
-  // Events name their speaker by display name, so match it to an NPC for art.
-  // Events without an NPC speaker name their art as 'category/key' instead.
-  const speakerNpc = game
-    .getAllNPCs()
-    .find((npc) => npc.name === content.speaker);
-  const art = content.art ?? (speakerNpc && `npc/${speakerNpc.id}`);
+  // Keys are read now, so the words follow a language switch; content
+  // copied at emit holds text in the language of that moment.
+  const paragraphs =
+    content.textKeys?.map((key) => narrativeLine(key, content.params)) ??
+    content.text;
+  // An NPC speaker is named by id, which also picks their portrait. Events
+  // without one name their art as 'category/key' instead.
+  const art = content.art ?? (content.speaker && `npc/${content.speaker}`);
 
   // Backdrop blocks the starmap and station: the player must choose before
   // undocking or jumping. Deliberately not click-to-dismiss. Portalled like
@@ -80,15 +86,15 @@ export function NarrativeEventPanel({ event, onClose }) {
         data-panel
         role="dialog"
         aria-modal="true"
-        aria-label="Narrative event"
+        aria-label={t('app.narrative.label')}
       >
         {content.speaker && (
-          <div className={styles.eventSpeaker}>{content.speaker}</div>
+          <div className={styles.eventSpeaker}>{npcName(content.speaker)}</div>
         )}
         <div className={portraitStyles.portraitRow}>
           {art && <Portrait src={getArtUrl(art)} />}
           <div className={styles.eventText} ref={textRef} tabIndex={-1}>
-            {content.text.map((paragraph, i) => (
+            {paragraphs.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
           </div>
@@ -96,14 +102,20 @@ export function NarrativeEventPanel({ event, onClose }) {
         <div className={styles.eventChoices}>
           {content.choices.map((choice, i) => {
             const cost =
-              formatChoiceCosts(choice.effects?.costs) || choice.costLabel;
+              formatChoiceCosts(choice.effects?.costs) ||
+              (choice.costLabelKey &&
+                narrativeLine(choice.costLabelKey, choice.params));
             return (
               <button
                 key={i}
                 className={styles.eventChoiceBtn}
                 onClick={() => handleChoice(choice)}
               >
-                <span>{choice.text}</span>
+                <span>
+                  {choice.textKey
+                    ? narrativeLine(choice.textKey, choice.params)
+                    : choice.text}
+                </span>
                 {cost && <span className={styles.eventChoiceCost}>{cost}</span>}
               </button>
             );

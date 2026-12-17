@@ -12,7 +12,7 @@ const css = readFileSync(
 );
 
 describe('every reputation tier has a People-list badge style', () => {
-  it.each(Object.values(REPUTATION_TIERS).map((t) => t.name.toLowerCase()))(
+  it.each(Object.values(REPUTATION_TIERS).map((t) => t.id))(
     'tier-%s',
     (tier) => {
       const rule = css.match(

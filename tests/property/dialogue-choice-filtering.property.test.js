@@ -92,7 +92,7 @@ describe('Dialogue Choice Filtering Properties', () => {
       choices: [
         ...originalGreeting.choices,
         {
-          text: 'Test choice with throwing condition',
+          textKey: 'common.ok',
           next: null,
           condition: () => {
             throw new Error('Test condition error');

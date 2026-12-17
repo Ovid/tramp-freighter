@@ -8,6 +8,7 @@
  */
 
 import { REPUTATION_BOUNDS } from '@game/constants.js';
+import { t } from '@i18n/index.js';
 
 /**
  * Father Okonkwo Dialogue Tree - Chaplain at Ross 154
@@ -24,49 +25,49 @@ export const FATHER_OKONKWO_DIALOGUE = {
   greeting: {
     text: (rep) => {
       if (rep >= REPUTATION_BOUNDS.FRIENDLY_MIN) {
-        return 'My dear friend! Your presence brings light to this station. How may I serve you today? Are you well in body and spirit?';
+        return t('dialogue.okonkwo_ross154.greeting.friendly');
       } else if (rep >= REPUTATION_BOUNDS.WARM_MIN) {
-        return "Welcome back, child. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here.";
+        return t('dialogue.okonkwo_ross154.greeting.warm');
       } else if (rep >= REPUTATION_BOUNDS.NEUTRAL_MIN) {
-        return 'Peace be with you, traveler. You look weary from your journey. Please, rest a moment. How can I help you?';
+        return t('dialogue.okonkwo_ross154.greeting.neutral');
       } else if (rep >= REPUTATION_BOUNDS.COLD_MIN) {
-        return 'Even the lost are welcome in this place. Whatever burdens you carry, there is always hope for redemption.';
+        return t('dialogue.okonkwo_ross154.greeting.cold');
       } else {
-        return 'I see pain in your eyes, child. This is a place of healing. Whatever darkness follows you, it cannot enter here.';
+        return t('dialogue.okonkwo_ross154.greeting.hostile');
       }
     },
     choices: [
       {
-        text: 'Tell me about your faith.',
+        textKey: 'dialogue.okonkwo_ross154.greeting.askFaith',
         next: 'faith_talk',
       },
       {
-        text: 'I could use some help.',
+        textKey: 'dialogue.okonkwo_ross154.greeting.askHelp',
         next: 'help',
         condition: (rep) => rep >= REPUTATION_BOUNDS.WARM_MIN,
       },
       {
-        text: 'Just passing through. Thank you.',
+        textKey: 'dialogue.okonkwo_ross154.greeting.leave',
         next: null,
       },
     ],
   },
 
   faith_talk: {
-    text: "Faith is like navigation, child. When you're lost in the dark between stars, you need something to guide you home. For some, it's instruments and charts. For others, it's the light within. Both can lead you safely to port.",
+    textKey: 'dialogue.okonkwo_ross154.faith_talk',
     choices: [
       {
-        text: "That's a beautiful way to put it.",
+        textKey: 'dialogue.okonkwo_ross154.faith_talk.beautiful',
         next: 'agree',
         repGain: 3,
       },
       {
-        text: 'I prefer to rely on instruments.',
+        textKey: 'dialogue.okonkwo_ross154.faith_talk.instruments',
         next: 'skeptical',
         repGain: -1,
       },
       {
-        text: "I'll think about that.",
+        textKey: 'dialogue.okonkwo_ross154.faith_talk.think',
         next: 'greeting',
         repGain: 1,
       },
@@ -74,15 +75,15 @@ export const FATHER_OKONKWO_DIALOGUE = {
   },
 
   agree: {
-    text: 'You have wisdom, my friend. The universe is vast and full of wonders. Whether we find meaning in the dance of planets or the kindness of strangers, what matters is that we find it. Connection. Purpose. Love.',
+    textKey: 'dialogue.okonkwo_ross154.agree',
     choices: [
       {
-        text: 'Thank you for that perspective.',
+        textKey: 'dialogue.okonkwo_ross154.agree.thanks',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'You have a gift for words, Father.',
+        textKey: 'dialogue.okonkwo_ross154.agree.gift',
         next: 'greeting',
         repGain: 1,
       },
@@ -90,30 +91,30 @@ export const FATHER_OKONKWO_DIALOGUE = {
   },
 
   skeptical: {
-    text: "And there's wisdom in that too, child. Good instruments save lives. But even the best navigation computer can't tell you why the journey matters. That's something each soul must discover for themselves.",
+    textKey: 'dialogue.okonkwo_ross154.skeptical',
     choices: [
       {
-        text: "Maybe you're right about that.",
+        textKey: 'dialogue.okonkwo_ross154.skeptical.maybeRight',
         next: 'greeting',
         repGain: 2,
       },
       {
-        text: 'I suppose we all find our own way.',
+        textKey: 'dialogue.okonkwo_ross154.skeptical.ownWay',
         next: 'greeting',
       },
     ],
   },
 
   help: {
-    text: 'Of course, dear one. This station serves all who travel the void. Medical supplies, spiritual counsel, a safe harbor in the storm. What weighs on your heart?',
+    textKey: 'dialogue.okonkwo_ross154.help',
     choices: [
       {
-        text: 'What kind of help do you offer?',
+        textKey: 'dialogue.okonkwo_ross154.help.whatHelp',
         next: 'help_details',
         repGain: 1,
       },
       {
-        text: "Just knowing you're here helps.",
+        textKey: 'dialogue.okonkwo_ross154.help.knowing',
         next: 'greeting',
         repGain: 2,
       },
@@ -121,16 +122,16 @@ export const FATHER_OKONKWO_DIALOGUE = {
   },
 
   help_details: {
-    text: 'Medical care for the body, guidance for the spirit, and sometimes just a listening ear. The void between stars is cold, but human kindness can warm even the darkest journey. You need never face your troubles alone.',
+    textKey: 'dialogue.okonkwo_ross154.help_details',
     flags: ['okonkwo_help_offered'],
     choices: [
       {
-        text: 'That means more than you know.',
+        textKey: 'dialogue.okonkwo_ross154.help_details.meansMore',
         next: 'greeting',
         repGain: 3,
       },
       {
-        text: "Thank you, Father. I'll remember that.",
+        textKey: 'dialogue.okonkwo_ross154.help_details.remember',
         next: 'greeting',
         repGain: 2,
       },

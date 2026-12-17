@@ -61,9 +61,9 @@ describe('Passenger Constants', () => {
     expect(PASSENGER_CONFIG.INITIAL_SATISFACTION).toBe(50);
   });
 
-  it('should have dialogue arrays with at least one entry per type', () => {
+  it('should have at least one line per type', () => {
     for (const config of Object.values(PASSENGER_CONFIG.TYPES)) {
-      expect(config.dialogue.length).toBeGreaterThanOrEqual(1);
+      expect(config.lineCount).toBeGreaterThanOrEqual(1);
     }
   });
 });

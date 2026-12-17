@@ -55,7 +55,7 @@ describe('DistressManager', () => {
       expect(result.options).toEqual(['respond', 'ignore', 'loot']);
     });
 
-    it('returns object with id and description', () => {
+    it('returns object with an id and no display text', () => {
       gsm.state.player.daysElapsed = 2;
       gsm.state.player.currentSystem = 0;
 
@@ -64,9 +64,7 @@ describe('DistressManager', () => {
       expect(result.id).toBeDefined();
       expect(result.id).toBeTypeOf('string');
       expect(result.id).toMatch(/^distress_/);
-      expect(result.description).toBeDefined();
-      expect(result.description).toBeTypeOf('string');
-      expect(result.description.length).toBeGreaterThan(0);
+      expect(result).not.toHaveProperty('description');
     });
 
     it('produces deterministic results for the same game state', () => {
@@ -85,10 +83,7 @@ describe('DistressManager', () => {
       // Both should trigger (or both not trigger)
       expect(result1).not.toBeNull();
       expect(result2).not.toBeNull();
-      // Structure should match (id differs due to Date.now())
-      expect(result1.type).toBe(result2.type);
-      expect(result1.options).toEqual(result2.options);
-      expect(result1.description).toBe(result2.description);
+      expect(result1).toEqual(result2);
     });
 
     it('produces different outcomes for different game states', () => {
@@ -110,7 +105,6 @@ describe('DistressManager', () => {
     const distressCall = {
       id: 'test_distress',
       type: 'civilian_distress',
-      description: 'Test distress call',
       options: ['respond', 'ignore', 'loot'],
     };
 
@@ -178,7 +172,6 @@ describe('DistressManager', () => {
     const distressCall = {
       id: 'test_distress',
       type: 'civilian_distress',
-      description: 'Test distress call',
     };
 
     it('returns success: true', () => {
@@ -271,7 +264,6 @@ describe('DistressManager', () => {
     const distressCall = {
       id: 'test_distress',
       type: 'civilian_distress',
-      description: 'Test distress call',
     };
 
     it('returns success: false', () => {
@@ -338,7 +330,6 @@ describe('DistressManager', () => {
     const distressCall = {
       id: 'test_distress',
       type: 'civilian_distress',
-      description: 'Test distress call',
     };
 
     it('returns success: true', () => {
@@ -438,7 +429,7 @@ describe('DistressManager', () => {
       expect(partsItem).toBeDefined();
       expect(partsItem.buyPrice).toBe(0);
       expect(partsItem.qty).toBeGreaterThan(0);
-      expect(partsItem.buySystemName).toBe('Salvaged');
+      expect(partsItem).not.toHaveProperty('buySystemName');
     });
 
     it('does not claim salvaged parts when the hold is full', () => {

@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import { useT } from '@hooks/useLocale.js';
+
 import styles from './CustomSelect.module.css';
 
 const VARIANT_CLASS = {
   toolbar: styles.toolbar,
   'dev-admin': styles.devAdmin,
 };
+
+/**
+ * Text as the filter compares it. Players leave out accents, and keyboards
+ * type ' where French labels have ’.
+ * @param {string} text
+ */
+function foldForSearch(text) {
+  // NFD, not NFKD, which would turn Omicron² into Omicron2
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/’/g, "'")
+    .toLowerCase();
+}
 
 /**
  * Custom styled select dropdown that replaces the native <select> element.
@@ -18,7 +34,7 @@ const VARIANT_CLASS = {
  */
 /**
  * @param {{
- *   options: Array<{value: string, label: string}>,
+ *   options: Array<{value: string, label: string, lang?: string}>,
  *   value: string,
  *   onChange: (value: string) => void,
  *   placeholder?: string,
@@ -31,11 +47,12 @@ export function CustomSelect({
   options,
   value,
   onChange,
-  placeholder = '-- Select --',
+  placeholder,
   variant,
   'aria-label': ariaLabel,
   filterable = false,
 }) {
+  const t = useT();
   const [isOpen, setIsOpenState] = useState(false);
   // null until the user moves focus; until then focus sits on the selection
   const [movedIndex, setMovedIndex] = useState(
@@ -49,10 +66,12 @@ export function CustomSelect({
   const instanceId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
-  const displayText = selectedOption ? selectedOption.label : placeholder;
-  const needle = query.trim().toLowerCase();
+  const displayText = selectedOption
+    ? selectedOption.label
+    : (placeholder ?? t('components.customSelect.placeholder'));
+  const needle = foldForSearch(query.trim());
   const shown = needle
-    ? options.filter((opt) => opt.label.toLowerCase().includes(needle))
+    ? options.filter((opt) => foldForSearch(opt.label).includes(needle))
     : options;
   const selectedIndex = selectedOption ? shown.indexOf(selectedOption) : -1;
   const focusedIndex = !isOpen
@@ -192,7 +211,7 @@ export function CustomSelect({
               ref={filterRef}
               className={styles.customSelectFilter}
               type="text"
-              aria-label="Filter"
+              aria-label={t('components.customSelect.filter')}
               value={query}
               aria-controls={listId}
               aria-activedescendant={activeId}
@@ -233,6 +252,7 @@ export function CustomSelect({
                   .filter(Boolean)
                   .join(' ')}
                 role="option"
+                lang={opt.lang}
                 aria-selected={opt.value === value}
                 data-selected={opt.value === value ? 'true' : undefined}
                 onClick={() => handleSelect(opt.value)}
@@ -243,7 +263,7 @@ export function CustomSelect({
           </ul>
           {shown.length === 0 && (
             <p className={styles.customSelectEmpty} role="status">
-              No matches
+              {t('components.customSelect.noMatches')}
             </p>
           )}
         </div>

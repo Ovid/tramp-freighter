@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { createTestGame } from '../test-utils.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 
@@ -211,7 +212,7 @@ describe('NavigationManager', () => {
 
       expect(system).toBeDefined();
       expect(system.id).toBe(0);
-      expect(system.name).toBe('Sol');
+      expect(starName(system.id)).toBe('Sol');
     });
 
     it('should return system object with expected properties', () => {

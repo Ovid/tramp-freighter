@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { npcName, npcRole, npcStation } from '../../src/game/utils/npc-text.js';
 import fc from 'fast-check';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
@@ -152,9 +153,9 @@ describe('Dialogue Navigation Properties', () => {
         const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
         expect(npcData).toBeDefined();
 
-        expect(initialDialogue.npcName).toBe(npcData.name);
-        expect(initialDialogue.npcRole).toBe(npcData.role);
-        expect(initialDialogue.npcStation).toBe(npcData.station);
+        expect(initialDialogue.npcName).toBe(npcName(npcData.id));
+        expect(initialDialogue.npcRole).toBe(npcRole(npcData.id));
+        expect(initialDialogue.npcStation).toBe(npcStation(npcData.id));
 
         // Reputation tier should be consistent with current reputation
         const expectedTier = game.getRepTier(reputation);

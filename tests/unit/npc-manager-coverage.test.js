@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
+import { npcTips } from '@game/utils/npc-text.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
@@ -35,27 +36,27 @@ describe('NPCManager coverage', () => {
 
   describe('getRepTier', () => {
     it('returns Hostile for very negative rep', () => {
-      expect(gsm.npcManager.getRepTier(-100).name).toBe('Hostile');
+      expect(gsm.npcManager.getRepTier(-100).id).toBe('hostile');
     });
 
     it('returns Neutral for zero rep', () => {
-      expect(gsm.npcManager.getRepTier(0).name).toBe('Neutral');
+      expect(gsm.npcManager.getRepTier(0).id).toBe('neutral');
     });
 
     it('returns Family for max rep', () => {
-      expect(gsm.npcManager.getRepTier(100).name).toBe('Family');
+      expect(gsm.npcManager.getRepTier(100).id).toBe('family');
     });
 
     it('returns correct tier at boundary values', () => {
-      expect(gsm.npcManager.getRepTier(REPUTATION_BOUNDS.WARM_MIN).name).toBe(
-        'Warm'
+      expect(gsm.npcManager.getRepTier(REPUTATION_BOUNDS.WARM_MIN).id).toBe(
+        'warm'
       );
-      expect(
-        gsm.npcManager.getRepTier(REPUTATION_BOUNDS.FRIENDLY_MIN).name
-      ).toBe('Friendly');
-      expect(
-        gsm.npcManager.getRepTier(REPUTATION_BOUNDS.TRUSTED_MIN).name
-      ).toBe('Trusted');
+      expect(gsm.npcManager.getRepTier(REPUTATION_BOUNDS.FRIENDLY_MIN).id).toBe(
+        'friendly'
+      );
+      expect(gsm.npcManager.getRepTier(REPUTATION_BOUNDS.TRUSTED_MIN).id).toBe(
+        'trusted'
+      );
     });
   });
 
@@ -182,12 +183,13 @@ describe('NPCManager coverage', () => {
       expect(gsm.npcManager.takeTip('chen_barnards')).toBeNull();
     });
 
-    it('returns tip string when available', () => {
+    // An index, not the text: two tips may read alike in one language
+    it('returns the index of the tip when available', () => {
       gsm.npcManager.ensureNPCState('chen_barnards').rep =
         REPUTATION_BOUNDS.WARM_MIN;
       const tip = gsm.npcManager.takeTip('chen_barnards');
-      expect(typeof tip).toBe('string');
-      expect(tip.length).toBeGreaterThan(0);
+      expect(Number.isInteger(tip)).toBe(true);
+      expect(npcTips('chen_barnards')[tip]).toBeDefined();
     });
 
     it('sets lastTipDay after getting tip', () => {

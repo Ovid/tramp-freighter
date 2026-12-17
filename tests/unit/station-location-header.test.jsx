@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, screen, cleanup, act } from '@testing-library/react';
 import { StationMenu } from '../../src/features/station/StationMenu.jsx';
 import { LocationDisplay } from '../../src/features/hud/LocationDisplay.jsx';
@@ -11,7 +12,7 @@ import { createRealGame } from '../test-utils.js';
 // and distance they show for a system other than Sol.
 describe('Current system name and distance', () => {
   let game;
-  const barnards = STAR_DATA.find((s) => s.name === "Barnard's Star");
+  const barnards = STAR_DATA.find((s) => starName(s.id) === "Barnard's Star");
   const expectedDistance = `${calculateDistanceFromSol(barnards).toFixed(1)} LY`;
 
   beforeEach(() => {

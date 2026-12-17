@@ -182,9 +182,9 @@ describe('MechanicalFailurePanel', () => {
     game.state.missions.active = [
       {
         id: 'job_1',
-        title: 'Crates to Sol',
         type: 'delivery',
         missionCargo: { good: 'unmarked_crates', quantity: 1 },
+        requirements: { destination: 0 },
         penalties: { failure: { faction: { traders: -2 } } },
       },
     ];
@@ -197,7 +197,7 @@ describe('MechanicalFailurePanel', () => {
     );
 
     expect(screen.getByText('Jobs failed:').nextSibling.textContent).toBe(
-      'Crates to Sol (-2 Traders reputation)'
+      'Cargo Run: Unmarked Crates to Sol (-2 Traders reputation)'
     );
   });
 
@@ -442,7 +442,7 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.queryByText(/stranded/)).not.toBeInTheDocument();
     expect(screen.queryByText(/ALERT/)).not.toBeInTheDocument();
     expect(container.querySelector('.failure-status')).toHaveTextContent(
-      FAILURE_CONFIG.LUCKY_DESCRIPTION
+      'Lucky ship. The fault clears itself before it does any damage.'
     );
   });
 });

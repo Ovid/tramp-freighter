@@ -21,7 +21,7 @@ describe('Reputation Tier Classification Properties', () => {
 
         // Tier should exist and have required properties
         expect(tier).toBeDefined();
-        expect(typeof tier.name).toBe('string');
+        expect(typeof tier.id).toBe('string');
         expect(typeof tier.min).toBe('number');
         expect(typeof tier.max).toBe('number');
 
@@ -54,7 +54,7 @@ describe('Reputation Tier Classification Properties', () => {
         const tier1 = game.getRepTier(reputation);
         const tier2 = game.getRepTier(reputation);
 
-        expect(tier1.name).toBe(tier2.name);
+        expect(tier1.id).toBe(tier2.id);
         expect(tier1.min).toBe(tier2.min);
         expect(tier1.max).toBe(tier2.max);
       }),

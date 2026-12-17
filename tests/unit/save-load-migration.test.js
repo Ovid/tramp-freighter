@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 import { SHIP_CONFIG } from '../../src/game/constants.js';
+import { SAVE_FORMAT_VERSION } from '@game/save-format.js';
 
 const SHIP_CONDITION_BOUNDS = SHIP_CONFIG.CONDITION_BOUNDS;
 
@@ -65,7 +66,7 @@ describe('Save/Load Migration System', () => {
 
     // Verify migration succeeded
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('6.0.0');
+    expect(loadedState.meta.version).toBe(SAVE_FORMAT_VERSION);
 
     // Verify ship condition fields were added with max values
     expect(loadedState.ship.hull).toBe(SHIP_CONDITION_BOUNDS.MAX);
@@ -77,8 +78,6 @@ describe('Save/Load Migration System', () => {
     loadedState.ship.cargo.forEach((stack) => {
       expect(stack.buySystem).toBeDefined();
       expect(typeof stack.buySystem).toBe('number');
-      expect(stack.buySystemName).toBeDefined();
-      expect(typeof stack.buySystemName).toBe('string');
       expect(stack.buyDate).toBeDefined();
       expect(typeof stack.buyDate).toBe('number');
     });
@@ -174,7 +173,7 @@ describe('Save/Load Migration System', () => {
 
     // Verify load succeeded
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('6.0.0');
+    expect(loadedState.meta.version).toBe(SAVE_FORMAT_VERSION);
 
     // Verify all Phase 2 fields are preserved exactly
     expect(loadedState.ship.hull).toBe(85);
@@ -511,7 +510,7 @@ describe('Save/Load Migration System', () => {
     const loadedState = manager.loadGame();
 
     expect(loadedState).not.toBeNull();
-    expect(loadedState.meta.version).toBe('6.0.0');
+    expect(loadedState.meta.version).toBe(SAVE_FORMAT_VERSION);
     expect(loadedState.ship.cargo).toEqual([]);
     expect(loadedState.ship.hull).toBe(SHIP_CONDITION_BOUNDS.MAX);
     expect(loadedState.world.priceKnowledge).toBeDefined();

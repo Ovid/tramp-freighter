@@ -5,11 +5,13 @@ import { useGame } from '@context/GameContext';
 import { DANGER_CONFIG } from '@game/constants.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { isRestrictedStack } from '@game/utils/danger-utils.js';
+import { goodName } from '@game/utils/display-names.js';
 import { getShipEffect } from '@game/utils/ship-effects.js';
-import { formatCargoDisplayName, toPercent } from '@game/utils/string-utils.js';
+import { toPercent } from '@game/utils/string-utils.js';
 import { useDangerZone } from '@hooks/useDangerZone';
 import { isTopFocusTrap, useFocusTrap } from '@hooks/useFocusTrap';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -42,6 +44,7 @@ export function DangerWarningDialog({
   onProceed,
   onCancel,
 }) {
+  const t = useT();
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef);
 
@@ -80,8 +83,7 @@ export function DangerWarningDialog({
     onProceed();
   };
 
-  // Get zone display properties
-  const zoneInfo = getZoneDisplayInfo(dangerZone);
+  const zoneColor = getZoneColor(dangerZone);
 
   // Backdrop blocks the starmap so stars can't be clicked mid-decision.
   // Deliberately not click-to-dismiss: the player picks Proceed or Cancel.
@@ -100,16 +102,16 @@ export function DangerWarningDialog({
         <button
           className={styles.closeBtn}
           onClick={onCancel}
-          aria-label="Close jump warning"
+          aria-label={t('danger.warning.closeLabel')}
         >
           ×
         </button>
-        <h2 id="danger-warning-title">Jump Warning</h2>
+        <h2 id="danger-warning-title">{t('danger.warning.title')}</h2>
 
         <div className={styles.warningContent}>
           {/* Destination Info Section */}
           <div className={`${styles.warningSection} ${styles.destinationInfo}`}>
-            <h3>Destination</h3>
+            <h3>{t('danger.warning.destinationHeading')}</h3>
             <div className={portraitStyles.portraitRow}>
               <Portrait
                 src={getPortraitUrl('scene', `warning_${dangerZone}`)}
@@ -120,17 +122,17 @@ export function DangerWarningDialog({
                 </div>
                 <div className={styles.dangerClassification}>
                   <span className={styles.classificationLabel}>
-                    Security Level:
+                    {t('danger.warning.securityLabel')}
                   </span>
                   <span
                     className={`${styles.classificationValue} ${styles[dangerZone]}`}
-                    style={{ color: zoneInfo.color }}
+                    style={{ color: zoneColor }}
                   >
-                    {zoneInfo.name}
+                    {t('danger.warning.zoneName', { zone: dangerZone })}
                   </span>
                 </div>
                 <div className={styles.zoneDescription}>
-                  {zoneInfo.description}
+                  {t('danger.warning.zoneDescription', { zone: dangerZone })}
                 </div>
               </div>
             </div>
@@ -138,33 +140,39 @@ export function DangerWarningDialog({
 
           {/* Risk Assessment Section */}
           <div className={`${styles.warningSection} ${styles.riskAssessment}`}>
-            <h3>Risk Assessment</h3>
+            <h3>{t('danger.warning.riskHeading')}</h3>
             <div className={styles.riskGrid}>
               <div className={styles.riskItem}>
                 <div className={styles.riskHeader}>
-                  <span className={styles.riskLabel}>Pirate Encounters</span>
+                  <span className={styles.riskLabel}>
+                    {t('danger.warning.pirateLabel')}
+                  </span>
                   <span
                     className={`${styles.riskValue} ${styles[getRiskLevel(pirateChance)]}`}
                   >
-                    {toPercent(pirateChance)}%
+                    {t('common.percent', { value: toPercent(pirateChance) })}
                   </span>
                 </div>
                 <div className={styles.riskDescription}>
-                  Probability of hostile pirate encounters during jump
+                  {t('danger.warning.pirateDescription')}
                 </div>
               </div>
 
               <div className={styles.riskItem}>
                 <div className={styles.riskHeader}>
-                  <span className={styles.riskLabel}>Customs Inspections</span>
+                  <span className={styles.riskLabel}>
+                    {t('danger.warning.inspectionLabel')}
+                  </span>
                   <span
                     className={`${styles.riskValue} ${styles[getRiskLevel(inspectionChance)]}`}
                   >
-                    {toPercent(inspectionChance)}%
+                    {t('common.percent', {
+                      value: toPercent(inspectionChance),
+                    })}
                   </span>
                 </div>
                 <div className={styles.riskDescription}>
-                  Probability of customs inspection upon arrival
+                  {t('danger.warning.inspectionDescription')}
                 </div>
               </div>
             </div>
@@ -176,7 +184,7 @@ export function DangerWarningDialog({
               factions.authorities !== 0 ||
               factions.outlaws !== 0) && (
               <div className={styles.riskFactors}>
-                <h4>Risk Modifiers</h4>
+                <h4>{t('danger.warning.modifiersHeading')}</h4>
                 <div className={styles.factorsList}>
                   {cargo.length > 0 && (
                     <div className={styles.factor}>
@@ -184,7 +192,7 @@ export function DangerWarningDialog({
                         📦
                       </span>
                       <span className={styles.factorText}>
-                        Cargo value affects pirate encounter chance
+                        {t('danger.warning.cargoFactor')}
                       </span>
                     </div>
                   )}
@@ -194,7 +202,7 @@ export function DangerWarningDialog({
                         ⚠️
                       </span>
                       <span className={styles.factorText}>
-                        Poor engine condition increases pirate risk
+                        {t('danger.warning.engineFactor')}
                       </span>
                     </div>
                   )}
@@ -204,7 +212,7 @@ export function DangerWarningDialog({
                         📡
                       </span>
                       <span className={styles.factorText}>
-                        Your ship reduces pirate encounter chance
+                        {t('danger.warning.shipFactor')}
                       </span>
                     </div>
                   )}
@@ -214,7 +222,7 @@ export function DangerWarningDialog({
                         🛡️
                       </span>
                       <span className={styles.factorText}>
-                        Good authority standing reduces inspection risk
+                        {t('danger.warning.authorityGoodFactor')}
                       </span>
                     </div>
                   )}
@@ -224,7 +232,7 @@ export function DangerWarningDialog({
                         🛡️
                       </span>
                       <span className={styles.factorText}>
-                        Poor authority standing increases inspection risk
+                        {t('danger.warning.authorityPoorFactor')}
                       </span>
                     </div>
                   )}
@@ -234,7 +242,7 @@ export function DangerWarningDialog({
                         🏴‍☠️
                       </span>
                       <span className={styles.factorText}>
-                        Outlaw reputation may deter some pirates
+                        {t('danger.warning.outlawGoodFactor')}
                       </span>
                     </div>
                   )}
@@ -244,7 +252,7 @@ export function DangerWarningDialog({
                         🏴‍☠️
                       </span>
                       <span className={styles.factorText}>
-                        Poor outlaw standing increases pirate aggression
+                        {t('danger.warning.outlawPoorFactor')}
                       </span>
                     </div>
                   )}
@@ -258,7 +266,9 @@ export function DangerWarningDialog({
               className={styles.warningSection}
               aria-labelledby="danger-warning-restricted"
             >
-              <h3 id="danger-warning-restricted">Restricted at destination</h3>
+              <h3 id="danger-warning-restricted">
+                {t('danger.warning.restrictedHeading')}
+              </h3>
               <div className={styles.factorsList}>
                 {restrictedCargo.map((stack, index) => (
                   <div
@@ -269,8 +279,9 @@ export function DangerWarningDialog({
                       🚫
                     </span>
                     <span className={styles.factorText}>
-                      {formatCargoDisplayName(stack.good)}: customs may seize it
-                      if you are inspected
+                      {t('danger.warning.restrictedGood', {
+                        good: goodName(stack.good),
+                      })}
                     </span>
                   </div>
                 ))}
@@ -283,7 +294,7 @@ export function DangerWarningDialog({
             <div
               className={`${styles.warningSection} ${styles.safetyRecommendations}`}
             >
-              <h3>Safety Recommendations</h3>
+              <h3>{t('danger.warning.recommendationsHeading')}</h3>
               <div className={styles.recommendationsList}>
                 {dangerZone === 'dangerous' && (
                   <>
@@ -294,7 +305,7 @@ export function DangerWarningDialog({
                         ⚠️
                       </span>
                       <span className={styles.recText}>
-                        Dangerous zone - high pirate activity expected
+                        {t('danger.warning.dangerousRec')}
                       </span>
                     </div>
                     <div className={styles.recommendation}>
@@ -302,7 +313,7 @@ export function DangerWarningDialog({
                         🔧
                       </span>
                       <span className={styles.recText}>
-                        Ensure ship systems are in good condition
+                        {t('danger.warning.conditionRec')}
                       </span>
                     </div>
                   </>
@@ -313,7 +324,7 @@ export function DangerWarningDialog({
                       ⚠️
                     </span>
                     <span className={styles.recText}>
-                      Contested zone - moderate risk of encounters
+                      {t('danger.warning.contestedRec')}
                     </span>
                   </div>
                 )}
@@ -322,7 +333,7 @@ export function DangerWarningDialog({
                     💰
                   </span>
                   <span className={styles.recText}>
-                    Consider cargo value vs. risk tolerance
+                    {t('danger.warning.cargoRec')}
                   </span>
                 </div>
                 <div className={styles.recommendation}>
@@ -330,8 +341,7 @@ export function DangerWarningDialog({
                     🛣️
                   </span>
                   <span className={styles.recText}>
-                    For a safer route, open System Info and compare your
-                    wormhole connections
+                    {t('danger.warning.routeRec')}
                   </span>
                 </div>
               </div>
@@ -345,13 +355,15 @@ export function DangerWarningDialog({
             className={`${styles.warningBtn} ${styles.primary}`}
             onClick={handleProceedClick}
           >
-            {dangerZone === 'dangerous' ? 'Accept Risk & Proceed' : 'Proceed'}
+            {dangerZone === 'dangerous'
+              ? t('danger.warning.acceptRisk')
+              : t('danger.warning.proceed')}
           </button>
           <button
             className={`${styles.warningBtn} ${styles.secondary}`}
             onClick={onCancel}
           >
-            Cancel Jump
+            {t('danger.warning.cancel')}
           </button>
         </div>
       </div>
@@ -361,42 +373,21 @@ export function DangerWarningDialog({
 }
 
 /**
- * Get display information for a danger zone classification.
- * Provides consistent naming, colors, and descriptions for each zone type.
- * Used to inform players about the risk level of their destination.
+ * The colour a danger zone's name is shown in.
  *
  * @param {string} dangerZone - The danger zone type (safe, contested, dangerous)
- * @returns Display info with name, color, and description properties
+ * @returns {string}
  */
-function getZoneDisplayInfo(dangerZone) {
+function getZoneColor(dangerZone) {
   switch (dangerZone) {
     case 'safe':
-      return {
-        name: 'Safe',
-        color: '#00ff88',
-        description:
-          'Core systems with strong law enforcement presence and minimal pirate activity.',
-      };
+      return '#00ff88';
     case 'contested':
-      return {
-        name: 'Contested',
-        color: '#ffaa00',
-        description:
-          'Systems with mixed control, moderate pirate activity, and regular patrols.',
-      };
+      return '#ffaa00';
     case 'dangerous':
-      return {
-        name: 'Dangerous',
-        color: '#ff6b6b',
-        description:
-          'Frontier systems with high pirate activity and limited law enforcement.',
-      };
+      return '#ff6b6b';
     default:
-      return {
-        name: 'Unknown',
-        color: '#ffffff',
-        description: 'System classification unknown.',
-      };
+      return '#ffffff';
   }
 }
 

@@ -22,18 +22,6 @@ event frequency before changing it, because more events will fire.
 
 Found during pushback on `docs/plans/2026-11-25-navigation-sphere-plan.md`.
 
-## Missions in old saves still name "L 726-8 A" and similar
-
-Missions store their destination name when created. A save made before
-multi-star primaries were renamed keeps text such as "Cargo Run:
-Registered Freight to L 726-8 A" until the mission ends. Cosmetic only; no
-new mission uses the old name.
-
-Possible fix: none needed, or resolve the name from the destination id at
-display time.
-
-Found during UAT of `docs/plans/2026-11-25-navigation-sphere-plan.md`.
-
 ## Narrative choices have no error handling
 
 `NarrativeEventPanel.jsx` `handleChoice` has no try/catch. A throw while applying
@@ -471,3 +459,34 @@ Possible fix: find what makes these slow under coverage (render cost, fast-check
 runs inside RTL) and speed them up, or give the slow files an explicit timeout.
 
 Found while executing `docs/plans/2026-12-13-rules-into-code.md`.
+
+## An open encounter outcome keeps its sentence in the old language
+
+Switch language while the Encounter Outcome panel is open and every heading
+and label changes, but the sentence that tells what happened ("Vous avez
+aidé le vaisseau en détresse…") stays in the language the encounter was
+resolved in until the panel closes. The combat, negotiation, inspection,
+distress and mechanical-failure managers build `description` with `t()`
+when the choice resolves (about 30 sites), and `OutcomePanel` shows that
+string. Toasts and refusal reasons behave the same way, which is fine for
+one-shot messages.
+
+Possible fix: have the managers return `descriptionKey` and `params`, and
+translate in `encounter-outcome-display.js`, as the narrative panel does
+with `textKeys`.
+
+Found during UAT of `ovid/i18n-impl` on 2026-12-15.
+
+## DEVELOPMENT.md says nothing about translation
+
+Every string the player sees now comes from the catalogs in
+`src/i18n/locales/{en,fr}/`, and the literal locks
+(`tests/unit/i18n-literal-locks.test.js`) fail on English anywhere else, but
+`DEVELOPMENT.md` never mentions i18n, `t()`, the catalogs, message keys in
+dialogue nodes, or the French typography lock. A contributor adding text
+learns the rules only from a failing test.
+
+Possible fix: add an i18n section to `DEVELOPMENT.md` covering where keys
+live, how to add one in both languages, and which tests enforce it.
+
+Found during a pushback review of `README.md` on 2026-12-16.

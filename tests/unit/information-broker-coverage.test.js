@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { InformationBroker } from '../../src/game/game-information-broker.js';
+import {
+  InformationBroker,
+  rumorText,
+} from '../../src/game/game-information-broker.js';
 import {
   INTELLIGENCE_CONFIG,
   ENDGAME_CONFIG,
@@ -117,7 +120,9 @@ describe('InformationBroker coverage', () => {
           narrativeEvents: { flags: {} },
         },
       };
-      const rumor = InformationBroker.generateRumor(gameState, starData);
+      const rumor = rumorText(
+        InformationBroker.generateRumor(gameState, starData)
+      );
       expect(typeof rumor).toBe('string');
       expect(rumor.length).toBeGreaterThan(0);
     });
@@ -137,7 +142,9 @@ describe('InformationBroker coverage', () => {
             narrativeEvents: { flags: {} },
           },
         };
-        const rumor = InformationBroker.generateRumor(gameState, starData);
+        const rumor = rumorText(
+          InformationBroker.generateRumor(gameState, starData)
+        );
         if (
           rumor.includes('Alpha Centauri') &&
           rumor.includes('labor troubles')
@@ -159,7 +166,9 @@ describe('InformationBroker coverage', () => {
           narrativeEvents: { flags: {} },
         },
       };
-      const rumor = InformationBroker.generateRumor(gameState, starData);
+      const rumor = rumorText(
+        InformationBroker.generateRumor(gameState, starData)
+      );
       expect(rumor).toMatch(
         /prices are pretty good|markets are always changing/
       );
@@ -183,10 +192,8 @@ describe('InformationBroker coverage', () => {
             narrativeEvents: { flags: {} },
           },
         };
-        const rumor = InformationBroker.generateRumor(
-          gameState,
-          starData,
-          count
+        const rumor = rumorText(
+          InformationBroker.generateRumor(gameState, starData, count)
         );
         if (rumor.includes('Tanaka')) {
           foundTanakaRumor = true;
@@ -213,10 +220,8 @@ describe('InformationBroker coverage', () => {
             narrativeEvents: { flags: { tanaka_met: true } },
           },
         };
-        const rumor = InformationBroker.generateRumor(
-          gameState,
-          starData,
-          count
+        const rumor = rumorText(
+          InformationBroker.generateRumor(gameState, starData, count)
         );
         expect(rumor).not.toContain('Tanaka');
       }
@@ -233,10 +238,8 @@ describe('InformationBroker coverage', () => {
             narrativeEvents: { flags: {} },
           },
         };
-        const rumor = InformationBroker.generateRumor(
-          gameState,
-          starData,
-          count
+        const rumor = rumorText(
+          InformationBroker.generateRumor(gameState, starData, count)
         );
         expect(rumor).not.toContain('Tanaka');
       }
@@ -264,7 +267,9 @@ describe('InformationBroker coverage', () => {
               narrativeEvents: { flags: {} },
             },
           };
-          const rumor = InformationBroker.generateRumor(gameState, starData);
+          const rumor = rumorText(
+            InformationBroker.generateRumor(gameState, starData)
+          );
           if (rumor.includes(expectedDescriptions[i])) {
             found = true;
             break;
@@ -288,7 +293,9 @@ describe('InformationBroker coverage', () => {
             narrativeEvents: { flags: {} },
           },
         };
-        const rumor = InformationBroker.generateRumor(gameState, starData);
+        const rumor = rumorText(
+          InformationBroker.generateRumor(gameState, starData)
+        );
         if (rumor.includes('unusual market conditions')) {
           found = true;
           break;
@@ -319,14 +326,16 @@ describe('InformationBroker coverage', () => {
       expect(result[1].systemId).toBe(2);
     });
 
-    it('includes system name and cost', () => {
+    // Ids only: the panel names the star when it draws it (ADR 0019)
+    it('includes system id and cost, not a translated name', () => {
       const result = InformationBroker.listAvailableIntelligence(
         {},
         starData,
         0,
         mockNavSystem
       );
-      expect(result[0].systemName).toBe('Alpha Centauri');
+      expect(result[0].systemId).toBe(1);
+      expect(result[0]).not.toHaveProperty('systemName');
       expect(result[0].cost).toBe(INTELLIGENCE_CONFIG.PRICES.NEVER_VISITED);
     });
 
@@ -393,7 +402,7 @@ describe('InformationBroker coverage', () => {
         true
       );
       expect(result[0].event).toEqual({
-        name: 'Mining Strike',
+        type: 'mining_strike',
         commodities: ['ore', 'tritium'],
         modifiers: { ore: 1.5, tritium: 1.3 },
       });

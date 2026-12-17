@@ -47,6 +47,7 @@ const EXEMPT = {
   setDialogueState: 'dialogue is reset on load, so it is not saved state',
   clearDialogueState: 'dialogue is reset on load, so it is not saved state',
   startDialogue: 'dialogue is reset on load, so it is not saved state',
+  retellDialogue: 'dialogue is reset on load, so it is not saved state',
   selectDialogueChoice:
     "dialogue is reset on load; a choice's effects go through methods tested here",
   addToCargoArray: 'writes only the array it is given',
@@ -67,7 +68,6 @@ const stack = (good, qty) => ({
   qty,
   buyPrice: 10,
   buySystem: 0,
-  buySystemName: 'Sol',
   buyDate: 0,
 });
 

@@ -30,7 +30,7 @@ describe('FinancePanel follows the game check', () => {
     for (const amount of COLE_DEBT_CONFIG.PAYMENT_TIERS) {
       expect(
         screen.getByRole('button', {
-          name: new RegExp(`^Pay ₡${amount.toLocaleString()}\\b`),
+          name: new RegExp(`^Pay ₡${amount.toLocaleString('en')}\\b`),
         })
       ).toBeDisabled();
     }

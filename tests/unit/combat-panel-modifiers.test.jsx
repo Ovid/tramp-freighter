@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import { quirkText, upgradeText } from '@game/utils/display-names.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GameProvider } from '@context/GameContext.jsx';
@@ -34,18 +35,21 @@ describe('CombatPanel combat modifiers', () => {
 
   it('lists each item with combat effects by name, with its catalogue lines', () => {
     renderPanel(['lucky_ship', 'fuel_sipper'], ['reinforced_hull']);
-    for (const def of [
-      SHIP_CONFIG.QUIRKS.lucky_ship,
-      SHIP_CONFIG.UPGRADES.reinforced_hull,
+    for (const [def, name] of [
+      [SHIP_CONFIG.QUIRKS.lucky_ship, quirkText('lucky_ship').name],
+      [
+        SHIP_CONFIG.UPGRADES.reinforced_hull,
+        upgradeText('reinforced_hull').name,
+      ],
     ]) {
-      expect(screen.getByText(def.name)).toBeInTheDocument();
+      expect(screen.getByText(name)).toBeInTheDocument();
       expect(
         screen.getByText(formatShipEffects(def.effects, COMBAT_KEYS).join(', '))
       ).toBeInTheDocument();
     }
     // No combat effect, so not a combat modifier
     expect(
-      screen.queryByText(SHIP_CONFIG.QUIRKS.fuel_sipper.name)
+      screen.queryByText(quirkText('fuel_sipper').name)
     ).not.toBeInTheDocument();
   });
 

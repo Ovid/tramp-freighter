@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import { createTestGame, placeAtNPC } from '../test-utils.js';
 import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
 } from '../../src/game/constants.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
-import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 
 const NPC_ID = 'rodriguez_procyon';
 const LIMIT = NPC_BENEFITS_CONFIG.CARGO_STORAGE_LIMIT;
-const NPC_NAME = ALL_NPCS.find((npc) => npc.id === NPC_ID).name;
+const NPC_NAME = npcName(NPC_ID);
 
 describe('NPC cargo storage with selections', () => {
   let game;

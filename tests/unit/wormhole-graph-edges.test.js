@@ -34,12 +34,6 @@ describe('Wormhole Graph Edge Cases (real data)', () => {
       expect(result.path).toEqual([0]);
     });
 
-    it('returns systemNames=["Sol"] for same-system query on Sol', () => {
-      const result = getShortestPath(0, 0);
-
-      expect(result.systemNames).toEqual(['Sol']);
-    });
-
     it('returns null when no connecting path exists (unknown system)', () => {
       const result = getShortestPath(0, 99999);
 

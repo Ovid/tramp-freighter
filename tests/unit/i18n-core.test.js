@@ -1,0 +1,99 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
+import { getLocale, keyOf, setLocale, subscribe, t } from '@i18n/index.js';
+
+describe('t', () => {
+  it('formats the English message', () => {
+    expect(t('title.subtitle')).toBe('Sol Sector Trading Simulation');
+  });
+
+  it('formats in the active language', () => {
+    setLocale('fr');
+    expect(t('title.subtitle')).toBe('Simulation commerciale du secteur Sol');
+  });
+
+  it('stores the choice and reports it', () => {
+    setLocale('fr');
+    expect(getLocale()).toBe('fr');
+    expect(localStorage.getItem('trampFreighterLocale')).toBe('fr');
+  });
+
+  it('rejects an unknown language', () => {
+    expect(() => setLocale('xx')).toThrow('Unknown locale: xx');
+  });
+
+  it('throws on a key English lacks', () => {
+    expect(() => t(keyOf('star', 'nowhere'))).toThrow('No English message');
+  });
+
+  it('notifies subscribers on a switch, not on the same language', () => {
+    const calls = [];
+    const off = subscribe(() => calls.push(getLocale()));
+    setLocale('en');
+    setLocale('fr');
+    off();
+    setLocale('en');
+    expect(calls).toEqual(['fr']);
+  });
+
+  // Pin the browser's languages: under Node they come from the OS locale
+  it("starts in the stored language, and in the browser's for an unknown one", async () => {
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['en-US']);
+    localStorage.setItem('trampFreighterLocale', 'fr');
+    vi.resetModules();
+    expect((await import('@i18n/index.js')).getLocale()).toBe('fr');
+    localStorage.setItem('trampFreighterLocale', 'klingon');
+    vi.resetModules();
+    expect((await import('@i18n/index.js')).getLocale()).toBe('en');
+    languages.mockRestore();
+  });
+
+  it('starts in English when the browser has no language the game has', async () => {
+    localStorage.removeItem('trampFreighterLocale');
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['de-DE']);
+    vi.resetModules();
+    expect((await import('@i18n/index.js')).getLocale()).toBe('en');
+    languages.mockRestore();
+  });
+
+  it('starts in the browser language when none was chosen', async () => {
+    localStorage.removeItem('trampFreighterLocale');
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['de-DE', 'fr-CA', 'en']);
+    vi.resetModules();
+    // The first one the game has wins; a region such as -CA is ignored
+    expect((await import('@i18n/index.js')).getLocale()).toBe('fr');
+    languages.mockRestore();
+  });
+
+  it('switches even when the browser refuses to store the choice', () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    setLocale('fr');
+    expect(getLocale()).toBe('fr');
+    vi.mocked(localStorage.setItem).mockRestore();
+  });
+});
+
+describe('credits and day counts', () => {
+  it('follow the language', () => {
+    expect(formatCredits(1234)).toBe('₡1,234');
+    expect(pluralizeDays(0)).toBe('0 days');
+    expect(pluralizeDays(1)).toBe('1 day');
+    setLocale('fr');
+    expect(formatCredits(1234)).toMatch(/^1\s234\s₡$/u);
+    expect(pluralizeDays(0)).toBe('0 jour');
+    expect(pluralizeDays(2)).toBe('2 jours');
+  });
+
+  it('throw on a missing parameter', () => {
+    expect(() => t('common.credits')).toThrow();
+  });
+});

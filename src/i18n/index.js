@@ -1,0 +1,178 @@
+import { IntlMessageFormat } from 'intl-messageformat';
+
+import EN from './locales/en/index.js';
+import FR from './locales/fr/index.js';
+
+/** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
+/** @typedef {keyof typeof LOCALES} Locale */
+/** @typedef {(key: MessageKey, params?: Record<string, unknown>) => string} Translator */
+
+/** Each language named in its own language, so a player can find theirs. */
+export const LOCALES = { en: 'English', fr: 'Français' };
+
+// Not part of the save: the language belongs to the browser, not the game
+const LOCALE_STORAGE_KEY = 'trampFreighterLocale';
+
+/** @type {Record<Locale, Partial<Record<MessageKey, string>>>} */
+const CATALOGS = { en: EN, fr: FR };
+
+/** @param {unknown} value @returns {value is Locale} */
+function isLocale(value) {
+  return typeof value === 'string' && Object.hasOwn(LOCALES, value);
+}
+
+/**
+ * The first of the browser's languages the game has, so most players never
+ * need the picker; a region (fr-CA) counts as its language.
+ * @returns {Locale}
+ */
+function browserLocale() {
+  const preferred = globalThis.navigator?.languages ?? [];
+  const found = preferred
+    .map((tag) => tag.split('-')[0]?.toLowerCase())
+    .find(isLocale);
+  return found ?? 'en';
+}
+
+/** @returns {Locale} */
+function readStoredLocale() {
+  try {
+    const stored = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY);
+    return isLocale(stored) ? stored : browserLocale();
+  } catch {
+    // Storage can be disabled (private browsing, site settings)
+    return browserLocale();
+  }
+}
+
+let locale = readStoredLocale();
+/** @type {Set<() => void>} */
+const listeners = new Set();
+/** @type {Map<string, IntlMessageFormat>} */
+const formatters = new Map();
+/** @type {Map<Locale, Translator>} */
+const translators = new Map();
+/** @type {Record<string, unknown>} */
+const NO_PARAMS = {};
+// Added to every message formatted inside withParams(), so a conversation's
+// form of address reaches every line its data files build with t()
+let sharedParams = NO_PARAMS;
+
+/** @returns {Locale} */
+export function getLocale() {
+  return locale;
+}
+
+/**
+ * Joins short items ("Hull (10%)", "-5 heat") with commas alone in English,
+ * no "and", in the language's own way.
+ * @param {Locale} [lang] - React passes useLocale(), so it re-renders on a switch
+ */
+export function unitList(lang = locale) {
+  return new Intl.ListFormat(lang, { type: 'unit', style: 'short' });
+}
+
+/** @param {string} next */
+export function setLocale(next) {
+  if (!isLocale(next)) throw new Error(`Unknown locale: ${next}`);
+  try {
+    globalThis.localStorage?.setItem(LOCALE_STORAGE_KEY, next);
+  } catch {
+    // Full or disabled storage only costs remembering the choice next visit;
+    // the switch itself still happens
+  }
+  if (next === locale) return;
+  locale = next;
+  for (const listener of listeners) listener();
+}
+
+/** @param {() => void} listener @returns {() => void} */
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * @param {Locale} lang
+ * @param {MessageKey} key
+ * @param {Record<string, unknown>} [params]
+ */
+function format(lang, key, params) {
+  // A test keeps French complete, so the English fallback is a safety net;
+  // English itself must have every key
+  const message = CATALOGS[lang][key] ?? EN[key];
+  if (message === undefined) throw new Error(`No English message: ${key}`);
+  const cacheKey = `${lang}\u0000${key}`;
+  let formatter = formatters.get(cacheKey);
+  if (!formatter) {
+    formatter = new IntlMessageFormat(message, lang);
+    formatters.set(cacheKey, formatter);
+  }
+  const values =
+    sharedParams === NO_PARAMS ? params : { ...sharedParams, ...params };
+  return String(formatter.format(values));
+}
+
+/**
+ * Runs fn with params added to every message it formats; a message's own
+ * params win. A message that doesn't use one ignores it.
+ * @template T
+ * @param {Record<string, unknown>} params
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function withParams(params, fn) {
+  const outer = sharedParams;
+  sharedParams = { ...outer, ...params };
+  try {
+    return fn();
+  } finally {
+    sharedParams = outer;
+  }
+}
+
+/**
+ * Whether English has a message for the key: for the optional member of a
+ * family keyed by id (an upgrade with no tradeoff)
+ * @param {MessageKey} key
+ */
+export function hasMessage(key) {
+  return EN[key] !== undefined;
+}
+
+/**
+ * Text in the active language. React components use useT() instead, so
+ * they re-render on a switch.
+ * @param {MessageKey} key
+ * @param {Record<string, unknown>} [params]
+ */
+export function t(key, params) {
+  return format(locale, key, params);
+}
+
+/**
+ * A translator bound to one language, with one identity per language, so
+ * a hook's dependents re-run on a switch and on nothing else.
+ * @param {Locale} lang
+ * @returns {Translator}
+ */
+export function translatorFor(lang) {
+  let translator = translators.get(lang);
+  if (!translator) {
+    translator = (key, params) => format(lang, key, params);
+    translators.set(lang, translator);
+  }
+  return translator;
+}
+
+/**
+ * The key for one member of a family named by id (`star.0`, `good.grain`).
+ * Not checked by tsc; t() throws if English lacks it, and the tests walk
+ * every id of each family.
+ * @param {string} prefix
+ * @param {string | number} id
+ * @returns {MessageKey}
+ */
+export function keyOf(prefix, id) {
+  return /** @type {MessageKey} */ (`${prefix}.${id}`);
+}

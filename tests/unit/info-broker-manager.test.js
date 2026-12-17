@@ -1,4 +1,5 @@
 'use strict';
+import { rumorText } from '@game/game-information-broker.js';
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
@@ -123,13 +124,13 @@ describe('InfoBrokerManager', () => {
 
   describe('generateRumor', () => {
     it('returns a non-empty string', () => {
-      const rumor = gsm.infoBrokerManager.generateRumor();
+      const rumor = rumorText(gsm.infoBrokerManager.generateRumor());
 
       expect(rumor.length).toBeGreaterThan(0);
     });
 
     it('returns a string', () => {
-      const rumor = gsm.infoBrokerManager.generateRumor();
+      const rumor = rumorText(gsm.infoBrokerManager.generateRumor());
 
       expect(typeof rumor).toBe('string');
     });
@@ -137,7 +138,7 @@ describe('InfoBrokerManager', () => {
     it('marks state dirty so counter persists across saves', () => {
       const markDirtySpy = vi.spyOn(gsm, 'markDirty');
 
-      gsm.infoBrokerManager.generateRumor();
+      rumorText(gsm.infoBrokerManager.generateRumor());
 
       expect(markDirtySpy).toHaveBeenCalled();
     });
@@ -146,7 +147,7 @@ describe('InfoBrokerManager', () => {
       const state = gsm.state;
       const before = state.stats.rumorsPurchased || 0;
 
-      gsm.infoBrokerManager.generateRumor();
+      rumorText(gsm.infoBrokerManager.generateRumor());
 
       expect(state.stats.rumorsPurchased).toBe(before + 1);
     });
@@ -162,7 +163,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.infoBrokerManager.generateRumor());
+        rumors.add(rumorText(gsm.infoBrokerManager.generateRumor()));
       }
       const hasTanakaRumor = [...rumors].some(
         (r) => r.includes('Tanaka') || r.includes('Barnard')
@@ -181,7 +182,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.infoBrokerManager.generateRumor());
+        rumors.add(rumorText(gsm.infoBrokerManager.generateRumor()));
       }
       const hasTanakaRumor = [...rumors].some(
         // A best-price rumor may name Barnard's Star; only the hint names Tanaka
@@ -200,7 +201,7 @@ describe('InfoBrokerManager', () => {
       const rumors = new Set();
       for (let day = 0; day < 50; day++) {
         state.player.daysElapsed = day;
-        rumors.add(gsm.infoBrokerManager.generateRumor());
+        rumors.add(rumorText(gsm.infoBrokerManager.generateRumor()));
       }
       const hasTanakaRumor = [...rumors].some((r) => r.includes('Tanaka'));
       expect(hasTanakaRumor).toBe(false);
@@ -271,7 +272,7 @@ describe('InfoBrokerManager', () => {
       const result = gsm.purchaseRumor();
 
       expect(result.success).toBe(true);
-      expect(typeof result.rumor).toBe('string');
+      expect(typeof rumorText(result.rumor)).toBe('string');
       expect(gsm.state.player.credits).toBe(
         1000 - Math.ceil(INTELLIGENCE_CONFIG.PRICES.RUMOR * 0.85)
       );
@@ -329,13 +330,12 @@ describe('InfoBrokerManager', () => {
       expect(Array.isArray(available)).toBe(true);
     });
 
-    it('each item has systemId, systemName, cost properties', () => {
+    it('each item has systemId and cost properties', () => {
       const available = gsm.listAvailableIntelligence();
 
       expect(available.length).toBeGreaterThan(0);
       for (const item of available) {
         expect(item).toHaveProperty('systemId');
-        expect(item).toHaveProperty('systemName');
         expect(item).toHaveProperty('cost');
       }
     });
@@ -375,7 +375,7 @@ describe('InfoBrokerManager', () => {
 
       expect(alphaCentauri).toBeDefined();
       expect(alphaCentauri.event).toBeDefined();
-      expect(alphaCentauri.event.name).toBe('Mining Strike');
+      expect(alphaCentauri.event.type).toBe('mining_strike');
       expect(alphaCentauri.event.commodities).toEqual(['ore', 'tritium']);
       expect(alphaCentauri.event.modifiers).toEqual({ ore: 1.5, tritium: 1.3 });
     });

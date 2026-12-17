@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
 import { DevAdminPanel } from '@features/dev-admin/DevAdminPanel.jsx';
 import { ALL_NPCS } from '@game/data/npc-data.js';
+import { npcName, npcRole } from '@game/utils/npc-text.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -94,7 +95,7 @@ describe('DevAdminPanel input sync', () => {
     fireEvent.click(npcSection.querySelector('.custom-select-trigger'));
     const option = npcSection.querySelector('.custom-select-option');
     const npc = ALL_NPCS.find(
-      (n) => `${n.name} — ${n.role}` === option.textContent
+      (n) => `${npcName(n.id)} — ${npcRole(n.id)}` === option.textContent
     );
     fireEvent.click(option);
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { render, renderHook, screen } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
@@ -62,7 +63,7 @@ describe('UI game reads safety net', () => {
         );
         const days = nav.calculateJumpTimeWithCondition(distance, 100);
         return {
-          name: to.name,
+          name: starName(to.id),
           distance,
           details: `${distance.toFixed(1)} light-years, ${fuel} fuel, ${days} day${days !== 1 ? 's' : ''}`,
         };

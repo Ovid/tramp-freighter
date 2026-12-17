@@ -12,6 +12,7 @@ import { ALL_QUESTS } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { now } from '@game/utils/clock.js';
 import { devLog } from '@game/utils/dev-logger.js';
+import { t } from '@i18n/index.js';
 
 import { AchievementsManager } from './managers/achievements.js';
 import { CombatManager } from './managers/combat.js';
@@ -44,9 +45,8 @@ import { readOnlyView } from './read-only-view.js';
 import {
   addStateDefaults,
   applyMigrations,
-  findStructureProblem,
-  isVersionCompatible,
-  validateStateStructure,
+  checkSave,
+  findUnreadableSave,
 } from './state-validators.js';
 
 /**
@@ -59,9 +59,6 @@ export const STATS_SNAPSHOT_EVENTS = Object.freeze([
   EVENT_NAMES.JUMP_COMPLETED,
   EVENT_NAMES.TIME_CHANGED,
 ]);
-
-const UNEXPECTED_ERROR_MESSAGE =
-  'Something went wrong. If the game misbehaves, reload the page.';
 
 /** @typedef {import('@game/state/game-state').GameState} GameState */
 
@@ -791,24 +788,8 @@ export class GameCoordinator {
    * @returns {{success: true, state: import('@game/state/game-state').GameState} | {success: false, reason: string}}
    */
   restoreState(rawState) {
-    if (!rawState) {
-      return { success: false, reason: 'No state data provided' };
-    }
-
-    // No version at all means the data isn't a save, not an old one
-    if (!rawState.meta?.version) {
-      return {
-        success: false,
-        reason: 'Save data is corrupted and could not be read',
-      };
-    }
-
-    if (!isVersionCompatible(rawState.meta.version)) {
-      return {
-        success: false,
-        reason: `Incompatible save version: ${rawState.meta.version}`,
-      };
-    }
+    const unreadable = findUnreadableSave(rawState);
+    if (unreadable !== null) return { success: false, reason: unreadable };
 
     // The checks above confirmed meta.version, which is all migration reads
     const migratedState = this._applyMigrations(
@@ -836,23 +817,10 @@ export class GameCoordinator {
       }
     }
 
-    // The reason names the check, so a report of a rejected save can say why
-    const structureFailure = 'Save data failed structure validation';
-    if (!validateStateStructure(migratedState)) {
-      return {
-        success: false,
-        reason: `${structureFailure}: ${findStructureProblem(migratedState)}`,
-      };
-    }
-    const systemId = migratedState.player.currentSystem;
-    if (!this.starData.some((s) => s.id === systemId)) {
-      return {
-        success: false,
-        reason: `${structureFailure}: current system ${systemId} is not in the star map`,
-      };
-    }
+    const checked = checkSave(migratedState, this.starData);
+    if (!checked.valid) return { success: false, reason: checked.reason };
 
-    const restoredState = addStateDefaults(migratedState, this.starData);
+    const restoredState = addStateDefaults(checked.state, this.starData);
 
     // The steps below need this.state installed, so a throw must put the
     // previous state back rather than leave a half-restored coordinator.
@@ -997,7 +965,7 @@ export class GameCoordinator {
     // and must land inside the cooldown
     this.lastUnexpectedErrorAt = at;
     this.emit(EVENT_NAMES.UNEXPECTED_ERROR, {
-      message: UNEXPECTED_ERROR_MESSAGE,
+      message: t('game.unexpectedError'),
     });
   }
 
@@ -1137,7 +1105,7 @@ export class GameCoordinator {
     if (this.isAnimating()) {
       return {
         success: false,
-        reason: 'Already jumping',
+        reason: t('game.nav.alreadyJumping'),
         alreadyJumping: true,
       };
     }
@@ -1584,6 +1552,11 @@ export class GameCoordinator {
   /** @type {DialogueManager['startDialogue']} */
   startDialogue(npcId, nodeId = 'greeting') {
     return this.dialogueManager.startDialogue(npcId, nodeId);
+  }
+
+  /** @type {DialogueManager['retellDialogue']} */
+  retellDialogue() {
+    this.dialogueManager.retellDialogue();
   }
 
   /** @type {DialogueManager['selectDialogueChoice']} */

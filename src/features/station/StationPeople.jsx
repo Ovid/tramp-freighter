@@ -1,6 +1,8 @@
 import { useGame } from '@context/GameContext';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
+import { npcName, npcRole, tierName } from '@game/utils/npc-text.js';
 import { useGameEvents } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -16,6 +18,7 @@ import styles from './StationPeople.module.css';
  * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
  */
 export function StationPeople({ npcs, onOpenPanel }) {
+  const t = useT();
   const game = useGame();
   useGameEvents(NPC_DISPLAY_EVENTS);
 
@@ -23,10 +26,10 @@ export function StationPeople({ npcs, onOpenPanel }) {
 
   return (
     <div className={styles.stationPeople}>
-      <h3>PEOPLE</h3>
+      <h3>{t('station.people.title')}</h3>
       <div className={styles.npcList}>
         {npcs.map((npc) => {
-          const tierName = game.getRepTier(game.getNPCRep(npc.id)).name;
+          const tier = game.getRepTier(game.getNPCRep(npc.id));
           return (
             <button
               key={npc.id}
@@ -37,12 +40,12 @@ export function StationPeople({ npcs, onOpenPanel }) {
                 src={getPortraitUrl('npc', npc.id)}
                 className={styles.npcPortrait}
               />
-              <span className={styles.npcName}>{npc.name}</span>
-              <span className={styles.npcRole}>{npc.role}</span>
+              <span className={styles.npcName}>{npcName(npc.id)}</span>
+              <span className={styles.npcRole}>{npcRole(npc.id)}</span>
               <span
-                className={`${styles.npcTier} ${styles[`tier-${tierName.toLowerCase()}`]}`}
+                className={`${styles.npcTier} ${styles[`tier-${tier.id}`]}`}
               >
-                {tierName}
+                {tierName(tier)}
               </span>
             </button>
           );

@@ -333,7 +333,7 @@ describe('Event trigger pipeline safety net — generated encounters and popups'
         once: false,
         cooldown: 0,
         priority: 1,
-        content: { speaker: 'Dock hand', text: ['static'] },
+        content: { speaker: 'chen_barnards', text: ['static'] },
         generateContent: (state) => ({
           text: [`Day ${Math.floor(state.player.daysElapsed)}`],
         }),
@@ -352,7 +352,7 @@ describe('Event trigger pipeline safety net — generated encounters and popups'
     );
     expect(narratives).toHaveLength(1);
     expect(narratives[0].content).toEqual({
-      speaker: 'Dock hand',
+      speaker: 'chen_barnards',
       text: [`Day ${Math.floor(game.state.player.daysElapsed)}`],
     });
   });

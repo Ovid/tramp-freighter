@@ -21,12 +21,16 @@ const LENDERS = {
 };
 
 describe('NPC emergency loan dialogue', () => {
-  const grouped = NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString();
+  const grouped =
+    NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT.toLocaleString('en');
 
   for (const [name, dialogue] of Object.entries(LENDERS)) {
     for (const node of ['request_loan', 'repay_loan']) {
       it(`${name} ${node} shows the grouped loan amount`, () => {
-        expect(dialogue[node].text).toContain(grouped);
+        // A node that inserts the amount builds its text when shown
+        const { text } = dialogue[node];
+        const shown = typeof text === 'function' ? text() : text;
+        expect(shown).toContain(grouped);
       });
     }
   }

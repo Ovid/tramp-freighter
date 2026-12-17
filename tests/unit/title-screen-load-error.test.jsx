@@ -52,7 +52,9 @@ describe('TitleScreen with an unreadable save', () => {
       wrapper: createWrapper(game),
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/could not be read/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your saved game could not be loaded. Starting a new game will replace it.'
+    );
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 
@@ -69,7 +71,9 @@ describe('TitleScreen with an unreadable save', () => {
     fireEvent.click(screen.getByText('Continue Game'));
 
     expect(onStartGame).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent(/could not be read/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your saved game could not be loaded. Starting a new game will replace it.'
+    );
     expect(screen.queryByText('Continue Game')).not.toBeInTheDocument();
   });
 

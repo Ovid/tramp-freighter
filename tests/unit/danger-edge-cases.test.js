@@ -85,7 +85,6 @@ describe('Danger Edge Cases', () => {
           qty: 10,
           buyPrice: 15,
           buySystem: 0,
-          buySystemName: 'Sol',
           buyDate: 1,
         },
       ];

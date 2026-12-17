@@ -138,7 +138,7 @@ describe('Narrative Events and System Panel Integration', () => {
       id: 'test_narrative_event',
       cooldown: 10,
       content: {
-        speaker: 'Station Commander',
+        speaker: 'kowalski_alpha_centauri',
         text: [
           'Welcome to the frontier, captain.',
           'These are dangerous times.',
@@ -174,7 +174,7 @@ describe('Narrative Events and System Panel Integration', () => {
       expect(
         screen.getByText('These are dangerous times.')
       ).toBeInTheDocument();
-      expect(screen.getByText('Station Commander')).toBeInTheDocument();
+      expect(screen.getByText('Station Master Kowalski')).toBeInTheDocument();
       expect(screen.getByText('Understood, Commander.')).toBeInTheDocument();
       expect(screen.getByText('I can handle myself.')).toBeInTheDocument();
     });
@@ -224,7 +224,7 @@ describe('Narrative Events and System Panel Integration', () => {
       const laterEvent = {
         id: 'later_narrative_event',
         content: {
-          speaker: 'Dock Hand',
+          speaker: 'chen_barnards',
           text: ['Your berth fee is due.'],
           choices: [{ text: 'Pay up.' }],
         },
@@ -275,7 +275,7 @@ describe('Narrative Events and System Panel Integration', () => {
       const second = {
         id: 'second_narrative_event',
         content: {
-          speaker: 'Dock Hand',
+          speaker: 'chen_barnards',
           text: ['Your berth fee is due.'],
           choices: [{ text: 'Pay up.' }],
         },
@@ -283,7 +283,7 @@ describe('Narrative Events and System Panel Integration', () => {
       const third = {
         id: 'third_narrative_event',
         content: {
-          speaker: 'Mechanic',
+          speaker: 'rodriguez_procyon',
           text: ['Your hull is scratched.'],
           choices: [{ text: 'Noted.' }],
         },

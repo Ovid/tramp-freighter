@@ -5,6 +5,8 @@ import { COLE_FAVOR_PREVIEW_EVENTS } from '@game/state/managers/debt.js';
 import { jobsFailedByPercentLoss } from '@game/utils/cargo-space.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
+import { useLocale, useT } from '@hooks/useLocale.js';
+import { unitList } from '@i18n/index.js';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -31,6 +33,8 @@ import styles from './MechanicalFailurePanel.module.css';
  * @param {(choice: string) => void} props.onChoice - Callback when player makes a repair choice
  */
 export function MechanicalFailurePanel({ failure, onChoice }) {
+  const t = useT();
+  const list = unitList(useLocale());
   // Subscribe to relevant game events for repair context
   const { hull, engine, lifeSupport } = useInGameEvent(
     EVENT_NAMES.SHIP_CONDITION_CHANGED
@@ -79,43 +83,47 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
       aria-modal="true"
       aria-labelledby="mechanical-failure-title"
     >
-      <h2 id="mechanical-failure-title">Mechanical Failure</h2>
+      <h2 id="mechanical-failure-title">{t('danger.failure.title')}</h2>
 
       <div className={styles.failureContent}>
         {/* Failure Status Section */}
         <div className={`${styles.failureSection} ${styles.failureStatus}`}>
-          <h3>System Failure</h3>
+          <h3>{t('danger.failure.systemHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait
               src={getPortraitUrl('scene', `failure_${failure.type}`)}
             />
             <div className={styles.failureInfo}>
               <div className={styles.failureType}>
-                <span className={styles.typeLabel}>Failure Type:</span>
+                <span className={styles.typeLabel}>
+                  {t('danger.failure.typeLabel')}
+                </span>
                 <span className={styles.typeValue}>
-                  {formatFailureType(failure.type)}
+                  {t('danger.failure.type', { type: failure.type })}
                 </span>
               </div>
               <div className={styles.failureSeverity}>
-                <span className={styles.severityLabel}>Severity:</span>
+                <span className={styles.severityLabel}>
+                  {t('danger.failure.severityLabel')}
+                </span>
                 <span
                   className={`${styles.severityValue} ${styles[severity]}`}
                   style={{ color: severityColor }}
                 >
-                  {severity.charAt(0).toUpperCase() + severity.slice(1)}
+                  {t('danger.failure.severity', { severity })}
                 </span>
               </div>
               {failure.luckyNegated ? (
                 <div className={styles.failureDescription}>
-                  {FAILURE_CONFIG.LUCKY_DESCRIPTION}
+                  {t('danger.failure.luckyDescription')}
                 </div>
               ) : (
                 <>
                   <div className={styles.failureDescription}>
-                    {getFailureDescription(failure.type)}
+                    {t('danger.failure.description', { type: failure.type })}
                   </div>
                   <div className={styles.systemAlert}>
-                    {getSystemAlert(failure.type)}
+                    {t('danger.failure.alert', { type: failure.type })}
                   </div>
                 </>
               )}
@@ -125,44 +133,46 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
 
         {/* Ship Status Section */}
         <div className={`${styles.failureSection} ${styles.shipStatus}`}>
-          <h3>Ship Status</h3>
+          <h3>{t('danger.failure.shipStatusHeading')}</h3>
           <div className={styles.statusGrid}>
             <ConditionStatus
               styles={styles}
-              label="Hull Integrity:"
+              label={t('danger.combat.hullLabel')}
               value={hull}
             >
               <span className={styles.statusImpact}>
                 {hull < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.HULL
-                  ? 'Structural weakness detected'
-                  : 'Hull stable'}
+                  ? t('danger.failure.hullWeak')
+                  : t('danger.failure.hullStable')}
               </span>
             </ConditionStatus>
             <ConditionStatus
               styles={styles}
-              label="Engine Status:"
+              label={t('danger.combat.engineLabel')}
               value={engine}
             >
               <span className={styles.statusImpact}>
                 {engine < SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.ENGINE
-                  ? 'Critical engine condition'
-                  : 'Engine operational'}
+                  ? t('danger.failure.engineCritical')
+                  : t('danger.failure.engineOperational')}
               </span>
             </ConditionStatus>
             <ConditionStatus
               styles={styles}
-              label="Life Support:"
+              label={t('danger.combat.lifeSupportLabel')}
               value={lifeSupport}
             >
               <span className={styles.statusImpact}>
                 {lifeSupport <
                 SHIP_CONFIG.CONDITION_WARNING_THRESHOLDS.LIFE_SUPPORT
-                  ? 'Life support failing'
-                  : 'Environment stable'}
+                  ? t('danger.failure.lifeSupportFailing')
+                  : t('danger.failure.lifeSupportStable')}
               </span>
             </ConditionStatus>
             <div className={styles.statusItem}>
-              <span className={styles.statusLabel}>Credits Available:</span>
+              <span className={styles.statusLabel}>
+                {t('danger.failure.creditsLabel')}
+              </span>
               <span className={styles.statusValue}>
                 {formatCredits(credits)}
               </span>
@@ -173,7 +183,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
         {/* Repair Options Section */}
         {!failure.luckyNegated && (
           <div className={`${styles.failureSection} ${styles.repairOptions}`}>
-            <h3>Repair Options</h3>
+            <h3>{t('danger.failure.optionsHeading')}</h3>
             <div className={styles.optionsList}>
               {/* Engine Failure Specific Options */}
               {failure.type === 'engine_failure' && (
@@ -185,29 +195,34 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   >
                     <OptionHeader
                       styles={styles}
-                      name="Emergency Restart"
-                      type="Quick Fix"
+                      name={t('danger.failure.restartName')}
+                      type={t('danger.failure.restartType')}
                     />
                     <div className={styles.optionDescription}>
-                      Attempt to restart the engine using emergency protocols.
-                      Risky but fast.
+                      {t('danger.failure.restartDescription')}
                     </div>
                     <div className={styles.optionAnalysis}>
-                      <ProbabilityRow styles={styles} label="Success Rate:">
-                        {toPercent(
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.CHANCE
-                        )}
-                        %
+                      <ProbabilityRow
+                        styles={styles}
+                        label={t('danger.combat.successRateLabel')}
+                      >
+                        {t('common.percent', {
+                          value: toPercent(
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .CHANCE
+                          ),
+                        })}
                       </ProbabilityRow>
                       <div className={styles.costDisplay}>
-                        <span className={styles.costLabel}>Engine Wear:</span>
+                        <span className={styles.costLabel}>
+                          {t('danger.failure.engineWearLabel')}
+                        </span>
                         <span className={styles.costValue}>
-                          -
-                          {
-                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                              .ENGINE_COST
-                          }
-                          %
+                          {t('danger.distress.percentCost', {
+                            value:
+                              FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                                .ENGINE_COST,
+                          })}
                         </span>
                       </div>
                     </div>
@@ -215,26 +230,24 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       <OutcomeLine
                         styles={styles}
                         kind={styles.success}
-                        label="Success:"
+                        label={t('danger.combat.successLabel')}
                       >
-                        Engine restarted, -
-                        {
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                            .ENGINE_COST
-                        }
-                        % engine condition
+                        {t('danger.failure.restartSuccess', {
+                          engine:
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .ENGINE_COST,
+                        })}
                       </OutcomeLine>
                       <OutcomeLine
                         styles={styles}
                         kind={styles.failure}
-                        label="Failure:"
+                        label={t('danger.combat.failureLabel')}
                       >
-                        Engine still failed, -
-                        {
-                          FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
-                            .ENGINE_COST
-                        }
-                        % engine condition
+                        {t('danger.failure.restartFailure', {
+                          engine:
+                            FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART
+                              .ENGINE_COST,
+                        })}
                       </OutcomeLine>
                     </div>
                   </button>
@@ -253,24 +266,27 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   >
                     <OptionHeader
                       styles={styles}
-                      name="Call for Help"
-                      type="Professional Repair"
+                      name={t('danger.failure.helpName')}
+                      type={t('danger.failure.helpType')}
                     />
                     <div className={styles.optionDescription}>
-                      Contact emergency services for professional repair
-                      assistance.
+                      {t('danger.failure.helpDescription')}
                     </div>
                     <div className={styles.optionAnalysis}>
                       <div className={styles.guaranteedSuccess}>
-                        <span className={styles.probLabel}>Success Rate:</span>
+                        <span className={styles.probLabel}>
+                          {t('danger.combat.successRateLabel')}
+                        </span>
                         <span
                           className={`${styles.probValue} ${styles.guaranteed}`}
                         >
-                          100%
+                          {t('common.percent', { value: 100 })}
                         </span>
                       </div>
                       <div className={styles.costDisplay}>
-                        <span className={styles.costLabel}>Service Cost:</span>
+                        <span className={styles.costLabel}>
+                          {t('danger.failure.serviceCostLabel')}
+                        </span>
                         <span className={styles.costValue}>
                           {formatCredits(
                             FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
@@ -279,19 +295,25 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         </span>
                       </div>
                       <div className={styles.delayDisplay}>
-                        <span className={styles.delayLabel}>Time Delay:</span>
+                        <span className={styles.delayLabel}>
+                          {t('danger.distress.timeDelayLabel')}
+                        </span>
                         <span className={styles.delayValue}>
-                          {
-                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                              .DAYS_DELAY
-                          }{' '}
-                          days
+                          {t('common.days', {
+                            count:
+                              FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                                .DAYS_DELAY,
+                          })}
                         </span>
                       </div>
                       {passengersAboard && (
                         <div className={styles.delayDisplay}>
-                          <span className={styles.delayLabel}>Passengers:</span>
-                          <span className={styles.delayValue}>Lower fare</span>
+                          <span className={styles.delayLabel}>
+                            {t('danger.distress.passengersLabel')}
+                          </span>
+                          <span className={styles.delayValue}>
+                            {t('danger.distress.lowerFare')}
+                          </span>
                         </div>
                       )}
                       {!callForHelpCheck.valid && (
@@ -306,15 +328,16 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       <OutcomeLine
                         styles={styles}
                         kind={styles.guaranteed}
-                        label="Guaranteed:"
+                        label={t('danger.combat.guaranteedLabel')}
                       >
-                        Engine fully repaired, +
-                        {FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY}{' '}
-                        days delay, -
-                        {formatCredits(
-                          FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
-                            .CREDITS_COST
-                        )}
+                        {t('danger.failure.helpOutcome', {
+                          days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                            .DAYS_DELAY,
+                          credits: formatCredits(
+                            FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP
+                              .CREDITS_COST
+                          ),
+                        })}
                       </OutcomeLine>
                     </div>
                   </button>
@@ -326,24 +349,33 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   >
                     <OptionHeader
                       styles={styles}
-                      name="Jury-Rig Repair"
-                      type="Field Repair"
+                      name={t('danger.failure.juryRigName')}
+                      type={t('danger.failure.juryRigType')}
                     />
                     <div className={styles.optionDescription}>
-                      Attempt a makeshift repair using available parts and
-                      tools.
+                      {t('danger.failure.juryRigDescription')}
                     </div>
                     <div className={styles.optionAnalysis}>
-                      <ProbabilityRow styles={styles} label="Success Rate:">
-                        {toPercent(
-                          FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE
-                        )}
-                        %
+                      <ProbabilityRow
+                        styles={styles}
+                        label={t('danger.combat.successRateLabel')}
+                      >
+                        {t('common.percent', {
+                          value: toPercent(
+                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE
+                          ),
+                        })}
                       </ProbabilityRow>
                       <div className={styles.costDisplay}>
-                        <span className={styles.costLabel}>Engine Wear:</span>
+                        <span className={styles.costLabel}>
+                          {t('danger.failure.engineWearLabel')}
+                        </span>
                         <span className={styles.costValue}>
-                          -{FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
+                          {t('danger.distress.percentCost', {
+                            value:
+                              FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG
+                                .ENGINE_COST,
+                          })}
                         </span>
                       </div>
                     </div>
@@ -351,20 +383,22 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                       <OutcomeLine
                         styles={styles}
                         kind={styles.success}
-                        label="Success:"
+                        label={t('danger.combat.successLabel')}
                       >
-                        Engine operational, -
-                        {FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
-                        engine condition
+                        {t('danger.failure.juryRigSuccess', {
+                          engine:
+                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+                        })}
                       </OutcomeLine>
                       <OutcomeLine
                         styles={styles}
                         kind={styles.failure}
-                        label="Failure:"
+                        label={t('danger.combat.failureLabel')}
                       >
-                        Repair failed, -
-                        {FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST}%
-                        engine condition
+                        {t('danger.failure.juryRigFailure', {
+                          engine:
+                            FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+                        })}
                       </OutcomeLine>
                     </div>
                   </button>
@@ -378,38 +412,37 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                 >
                   <OptionHeader
                     styles={styles}
-                    name="Hull Breach Damage"
-                    type="Automatic"
+                    name={t('danger.failure.breachName')}
+                    type={t('danger.failure.breachType')}
                   />
                   <div className={styles.optionDescription}>
-                    The hull breach has caused immediate damage and vented the
-                    hold to space.
+                    {t('danger.failure.breachDescription')}
                   </div>
                   <div className={styles.optionOutcomes}>
                     <OutcomeLine
                       styles={styles}
                       kind={styles.damage}
-                      label="Immediate Effects:"
+                      label={t('danger.failure.immediateEffectsLabel')}
                     >
-                      -{FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE}% hull integrity,
-                      the hold's cargo lost to space
+                      {t('danger.failure.breachEffects', {
+                        hull: FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE,
+                      })}
                     </OutcomeLine>
                     {jobsLostToBreach.length > 0 && (
                       <OutcomeLine
                         styles={styles}
                         kind={styles.damage}
-                        label="Jobs failed:"
+                        label={t('danger.combat.jobsFailedLabel')}
                       >
-                        {jobsLostToBreach.join(', ')}
+                        {list.format(jobsLostToBreach)}
                       </OutcomeLine>
                     )}
                     <OutcomeLine
                       styles={styles}
                       kind={styles.warning}
-                      label="Recommendation:"
+                      label={t('danger.failure.recommendationLabel')}
                     >
-                      Seek repairs at the nearest station to prevent further
-                      deterioration
+                      {t('danger.failure.breachRecommendation')}
                     </OutcomeLine>
                   </div>
                 </div>
@@ -422,29 +455,26 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                 >
                   <OptionHeader
                     styles={styles}
-                    name="Life Support Emergency"
-                    type="Critical"
+                    name={t('danger.failure.lifeSupportName')}
+                    type={t('danger.failure.lifeSupportType')}
                   />
                   <div className={styles.optionDescription}>
-                    Life support systems are failing. Emergency protocols
-                    activated.
+                    {t('danger.failure.lifeSupportDescription')}
                   </div>
                   <div className={styles.optionOutcomes}>
                     <OutcomeLine
                       styles={styles}
                       kind={styles.critical}
-                      label="Immediate Action Required:"
+                      label={t('danger.failure.actionRequiredLabel')}
                     >
-                      Proceed to nearest station immediately for life support
-                      repairs
+                      {t('danger.failure.lifeSupportAction')}
                     </OutcomeLine>
                     <OutcomeLine
                       styles={styles}
                       kind={styles.warning}
-                      label="Risk:"
+                      label={t('danger.failure.riskLabel')}
                     >
-                      Continued operation without repair may result in crew
-                      casualties
+                      {t('danger.failure.lifeSupportRisk')}
                     </OutcomeLine>
                   </div>
                 </div>
@@ -460,7 +490,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
               className={`${styles.failureBtn} ${styles.primary}`}
               onClick={() => onChoice('lucky')}
             >
-              Continue
+              {t('danger.failure.continue')}
             </button>
           ) : (
             <>
@@ -471,19 +501,19 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     onClick={handleConfirm}
                     disabled={!checkChoice(selectedOption).valid}
                   >
-                    {getActionButtonText(selectedOption)}
+                    {t('danger.failure.confirm', { option: selectedOption })}
                   </button>
                   <button
                     className={`${styles.failureBtn} ${styles.secondary}`}
                     onClick={handleCancel}
                   >
-                    Reconsider
+                    {t('danger.distress.reconsider')}
                   </button>
                 </>
               )}
               {failure.type === 'engine_failure' && !selectedOption && (
                 <div className={styles.selectionPrompt}>
-                  Choose a repair option to address the engine failure
+                  {t('danger.failure.prompt')}
                 </div>
               )}
               {(failure.type === 'hull_breach' ||
@@ -492,7 +522,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                   className={`${styles.failureBtn} ${styles.primary}`}
                   onClick={() => onChoice('acknowledge')}
                 >
-                  Acknowledge
+                  {t('danger.failure.acknowledge')}
                 </button>
               )}
             </>
@@ -542,81 +572,5 @@ function getFailureSeverityColor(severity) {
       return '#ff0000'; // Bright red - life threatening
     default:
       return '#ffffff'; // White - unknown
-  }
-}
-
-/**
- * Format failure type for display
- *
- * @param {string} failureType - The failure type
- * @returns {string} Formatted display name
- */
-function formatFailureType(failureType) {
-  switch (failureType) {
-    case 'hull_breach':
-      return 'Hull Breach';
-    case 'engine_failure':
-      return 'Engine Failure';
-    case 'life_support':
-      return 'Life Support Emergency';
-    default:
-      return 'System Malfunction';
-  }
-}
-
-/**
- * Get failure description based on type
- *
- * @param {string} failureType - The failure type
- * @returns {string} Description of the failure
- */
-function getFailureDescription(failureType) {
-  switch (failureType) {
-    case 'hull_breach':
-      return 'A breach in the hull has been detected. Structural integrity is compromised and the hold is open to space.';
-    case 'engine_failure':
-      return 'The main engine has suffered a critical failure and is no longer operational. The ship is stranded until repairs are completed.';
-    case 'life_support':
-      return 'Life support systems are experiencing critical failures. Atmospheric processing and environmental controls are failing.';
-    default:
-      return 'An unspecified system malfunction has occurred.';
-  }
-}
-
-/**
- * Get system alert message based on failure type
- *
- * @param {string} failureType - The failure type
- * @returns {string} Alert message
- */
-function getSystemAlert(failureType) {
-  switch (failureType) {
-    case 'hull_breach':
-      return 'ALERT: Hull breach detected. Emergency bulkheads activated.';
-    case 'engine_failure':
-      return 'ALERT: Main engine offline. Ship propulsion systems non-functional.';
-    case 'life_support':
-      return 'ALERT: Life support critical. Emergency oxygen reserves activated.';
-    default:
-      return 'ALERT: System malfunction detected.';
-  }
-}
-
-/**
- * Get action button text based on selected repair option
- *
- * @param {string} optionName - The selected repair option name
- * @returns {string} Button text
- */
-function getActionButtonText(optionName) {
-  switch (optionName) {
-    case 'emergency_restart':
-      return 'Attempt Emergency Restart';
-    case 'call_for_help':
-      return 'Call for Professional Help';
-    case 'jury_rig':
-      return 'Attempt Jury-Rig Repair';
-    default:
-      return 'Proceed';
   }
 }

@@ -1,14 +1,12 @@
 import { COLE_DEBT_CONFIG, PASSENGER_CONFIG } from '@game/constants.js';
+import { keyedChoice, keyedContent } from '@game/data/narrative-text.js';
+import { keyOf } from '@i18n/index.js';
 
 export const COLE_FAVOR_MISSIONS = [
   {
     id: 'cole_courier',
-    offer:
-      '"A small package. It goes where I say, it arrives sealed, and you never wonder what\'s in it."',
     type: 'delivery',
     source: 'cole',
-    title: 'Sealed Package',
-    description: 'Cole needs a sealed package delivered. No questions asked.',
     requirements: {
       deadline: 21,
       cargoSpace: 1,
@@ -23,11 +21,8 @@ export const COLE_FAVOR_MISSIONS = [
   },
   {
     id: 'cole_passenger',
-    offer: '"A friend of mine needs a ride. He likes quiet, and so do I."',
     type: 'passenger',
     source: 'cole',
-    title: 'Discreet Passenger',
-    description: "One of Cole's associates needs quiet transport.",
     requirements: {
       deadline: 14,
       cargoSpace: 5,
@@ -36,23 +31,17 @@ export const COLE_FAVOR_MISSIONS = [
     abandonable: false,
     coleRepReward: 10,
     passenger: {
-      name: 'Mr. Lisle',
       type: 'business',
       satisfaction: PASSENGER_CONFIG.INITIAL_SATISFACTION,
       satisfactionWeights: {
         ...PASSENGER_CONFIG.TYPES.business.satisfactionWeights,
       },
-      dialogue: "Mr. Cole said you'd be discreet.",
     },
   },
   {
     id: 'cole_intimidation',
-    offer:
-      '"Nothing to carry. Just dock where I tell you. They\'ll know who sent you."',
     type: 'delivery',
     source: 'cole',
-    title: 'Show of Presence',
-    description: 'Dock at the specified station. Your arrival is the message.',
     requirements: {
       deadline: 21,
       cargoSpace: 0,
@@ -68,9 +57,12 @@ export const COLE_FAVOR_MISSIONS = [
  * has no way to say no.
  *
  * @param {{mission: import('@game/state/game-state').Mission, mandatory: boolean}} pendingFavor
+ * @param {'tu' | 'vous'} register - How Cole addresses the captain
  */
-export function buildColeFavorOffer({ mission, mandatory }) {
-  const template = COLE_FAVOR_MISSIONS.find((t) => t.id === mission.templateId);
+export function buildColeFavorOffer({ mission, mandatory }, register) {
+  const template = COLE_FAVOR_MISSIONS.find(
+    (favor) => favor.id === mission.templateId
+  );
   if (!template) {
     throw new Error(`Unknown Cole favor template: ${mission.templateId}`);
   }
@@ -78,32 +70,44 @@ export function buildColeFavorOffer({ mission, mandatory }) {
     throw new Error(`Cole favor ${mission.id} has no destination`);
   }
   const destination = mission.destination;
+  const days = mission.requirements.deadline;
+  if (days === undefined) {
+    throw new Error(`Cole favor ${mission.id} has no deadline`);
+  }
   /** @type {import('@game/state/game-state').NarrativeChoice[]} */
   const choices = [
-    {
-      text: 'Take the job.',
+    keyedChoice('game.mission.cole.accept', {
       next: null,
       effects: { costs: {}, rewards: { coleFavor: 'accept' } },
-    },
+    }),
   ];
   if (!mandatory) {
-    choices.push({
-      text: 'Not this time.',
-      // Display only: declineFavor applies these, not the outcome's costs
-      costLabel: `+${COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR} heat · Cole rep −${Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR)}`,
-      next: null,
-      effects: { costs: {}, rewards: { coleFavor: 'decline' } },
-    });
+    choices.push(
+      keyedChoice(
+        'game.mission.cole.decline',
+        {
+          // Display only: declineFavor applies these, not the outcome's costs
+          costLabelKey: 'game.mission.cole.declineCost',
+          next: null,
+          effects: { costs: {}, rewards: { coleFavor: 'decline' } },
+        },
+        {
+          heat: COLE_DEBT_CONFIG.HEAT_DECLINE_FAVOR,
+          rep: Math.abs(COLE_DEBT_CONFIG.REP_DECLINE_FAVOR),
+        }
+      )
+    );
   }
-  return {
-    text: [
-      template.offer,
-      // A mission's description is optional; a favor's is copied from here
-      template.description,
-      `Destination: ${destination.name}. ${mission.requirements.deadline} days.`,
-      ...(mandatory ? ['"This isn\'t a request."'] : []),
+  return keyedContent(
+    [
+      keyOf('game.mission.cole', `${template.id}.offer`),
+      keyOf('mission.cole', `${template.id}.description`),
+      'game.mission.cole.destination',
+      ...(mandatory
+        ? /** @type {const} */ (['game.mission.cole.mandatory'])
+        : []),
     ],
-    art: `scene/${mission.templateId}`,
-    choices,
-  };
+    { art: `scene/${mission.templateId}`, choices },
+    { systemId: destination.systemId, days, register }
+  );
 }

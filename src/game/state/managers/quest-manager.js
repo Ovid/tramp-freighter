@@ -4,12 +4,15 @@ import {
   TANAKA_SUPPLY_CONFIG,
 } from '@game/constants.js';
 import { getNPCData } from '@game/data/npc-data.js';
+import { questStageName } from '@game/data/quest-definitions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { readOnlyView } from '@game/state/read-only-view.js';
 import { createDefaultQuestState } from '@game/state/state-validators.js';
+import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
 import { formatCredits } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -50,13 +53,19 @@ function stageRequirement(value, key) {
  * @type {Record<TanakaRequirementKey, (reqs: StageRequirements) => string>}
  */
 const TANAKA_REQUIREMENT_PROGRESS = {
-  engine: (reqs) => `Repair engine to ${reqs.engineCondition}%`,
-  hull: (reqs) => `Repair hull to ${reqs.hullCondition}%`,
-  debt: () => "Pay off Cole's debt",
+  engine: (reqs) =>
+    t('game.quest.tanaka.repairEngine', { value: reqs.engineCondition }),
+  hull: (reqs) =>
+    t('game.quest.tanaka.repairHull', { value: reqs.hullCondition }),
+  debt: () => t('game.quest.tanaka.payDebt'),
   credits: (reqs) =>
-    `Earn ${formatCredits(stageRequirement(reqs.credits, 'credits'))}`,
+    t('game.quest.tanaka.earn', {
+      amount: formatCredits(stageRequirement(reqs.credits, 'credits')),
+    }),
   rep: (reqs) =>
-    `Raise Tanaka's trust to ${stageRequirement(reqs.npcRep, 'npcRep')[1]}`,
+    t('game.quest.tanaka.raiseTrust', {
+      value: stageRequirement(reqs.npcRep, 'npcRep')[1],
+    }),
 };
 
 /** @extends {BaseManager<import('@game/state/capabilities.js').QuestCapabilities>} */
@@ -131,11 +140,11 @@ export class QuestManager extends BaseManager {
     const questDef = this.questDefinitions[questId];
     const questState = this.ensureQuestState(questId);
     if (!questDef || !questState) {
-      return { success: false, reason: 'Quest not found' };
+      return { success: false, reason: t('game.quest.notFound') };
     }
 
     if (questState.completedDay != null) {
-      return { success: false, reason: 'Quest already complete' };
+      return { success: false, reason: t('game.quest.alreadyComplete') };
     }
 
     // The victory stage has no definition, so this also refuses past the
@@ -143,7 +152,10 @@ export class QuestManager extends BaseManager {
     if (!this.canAdvanceQuest(questId)) {
       return {
         success: false,
-        reason: `${questId} can't advance from stage ${questState.stage} yet`,
+        reason: t('game.quest.cannotAdvance', {
+          quest: questId,
+          stage: questState.stage,
+        }),
       };
     }
 
@@ -167,21 +179,21 @@ export class QuestManager extends BaseManager {
     const questDef = this.questDefinitions[questId];
     const questState = this.ensureQuestState(questId);
     if (!questDef || !questState) {
-      return { success: false, reason: 'Quest not found' };
+      return { success: false, reason: t('game.quest.notFound') };
     }
 
     const currentStage = questState.stage;
     const stageDef = questDef.stages.find((s) => s.stage === currentStage);
     if (!stageDef) {
-      return { success: false, reason: 'Invalid stage' };
+      return { success: false, reason: t('game.quest.invalidStage') };
     }
 
     if ((questState.data._rewardsClaimedStage || 0) >= currentStage) {
-      return { success: false, reason: 'Rewards already claimed' };
+      return { success: false, reason: t('game.quest.rewardsClaimed') };
     }
 
     if (!this.checkObjectivesComplete(questId)) {
-      return { success: false, reason: 'Objectives not complete' };
+      return { success: false, reason: t('game.quest.objectivesIncomplete') };
     }
 
     if (stageDef.rewards) {
@@ -375,7 +387,7 @@ export class QuestManager extends BaseManager {
   contributeSupply() {
     const goodToDonate = this.findSupplyGood();
     if (!goodToDonate || !this.canContributeSupply()) {
-      return { success: false, reason: 'Not eligible' };
+      return { success: false, reason: t('game.quest.notEligible') };
     }
 
     this.capabilities.removeCargoForMission(
@@ -436,9 +448,11 @@ export class QuestManager extends BaseManager {
       !this.capabilities.isVictory()
     ) {
       return {
-        title: 'Tanaka: Pavonis Run',
+        title: t('game.quest.tanaka.title', {
+          stage: t('game.quest.tanaka.pavonisRun'),
+        }),
         progress: tanakaSystem
-          ? `Talk to Tanaka at ${tanakaSystem.name}`
+          ? t('game.quest.tanaka.talkTo', { system: starName(tanakaSystem.id) })
           : null,
         stage: questState.stage,
       };
@@ -447,7 +461,9 @@ export class QuestManager extends BaseManager {
     if (!this.isTanakaQuestActive()) return null;
 
     const stageDef = questDef.stages.find((s) => s.stage === questState.stage);
-    const stageName = stageDef ? stageDef.name : 'Unknown';
+    const stageName = stageDef
+      ? questStageName('tanaka', stageDef.stage)
+      : t('game.quest.tanaka.stageUnknown');
 
     // Once a stage's objectives are met, the next step is Tanaka: to claim
     // the reward, or to hear what she needs next. After the claim, a blocked
@@ -468,21 +484,33 @@ export class QuestManager extends BaseManager {
         );
         progress = TANAKA_REQUIREMENT_PROGRESS[blocker](reqs);
       } else if (tanakaSystem) {
-        progress = `Return to Tanaka at ${tanakaSystem.name}`;
+        progress = t('game.quest.tanaka.returnTo', {
+          system: starName(tanakaSystem.id),
+        });
       }
     } else if (questState.stage === 1) {
-      progress = `${questState.data.jumpsCompleted || 0}/${ENDGAME_CONFIG.STAGE_1_JUMPS} jumps`;
+      progress = t('game.quest.tanaka.jumps', {
+        done: questState.data.jumpsCompleted || 0,
+        needed: ENDGAME_CONFIG.STAGE_1_JUMPS,
+      });
     } else if (questState.stage === 2) {
-      progress = `${questState.data.exoticMaterials || 0}/${ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED} samples`;
+      progress = t('game.quest.tanaka.samples', {
+        done: questState.data.exoticMaterials || 0,
+        needed: ENDGAME_CONFIG.STAGE_2_EXOTIC_NEEDED,
+      });
     } else if (questState.stage === ENDGAME_CONFIG.PERSONAL_REQUEST_STAGE) {
       const deliverySystem = this.capabilities.starData.find(
         (s) => s.id === ENDGAME_CONFIG.STAGE_4_DELIVERY_SYSTEM
       );
-      progress = deliverySystem ? `Deliver to ${deliverySystem.name}` : null;
+      progress = deliverySystem
+        ? t('game.quest.tanaka.deliverTo', {
+            system: starName(deliverySystem.id),
+          })
+        : null;
     }
 
     return {
-      title: `Tanaka: ${stageName}`,
+      title: t('game.quest.tanaka.title', { stage: stageName }),
       progress,
       stage: questState.stage,
     };

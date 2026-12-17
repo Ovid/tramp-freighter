@@ -154,6 +154,25 @@ export class DialogueManager extends BaseManager {
   }
 
   /**
+   * Shows the open conversation's node again, in the active language. Its
+   * tip, if any, is repeated rather than taken again.
+   */
+  retellDialogue() {
+    const dialogue = this.capabilities.getOwnState();
+    const { currentNpcId, currentNodeId, display } = dialogue;
+    if (!dialogue.isActive || !currentNpcId || !currentNodeId || !display) {
+      return;
+    }
+    dialogue.display = showDialogue(
+      currentNpcId,
+      currentNodeId,
+      this.capabilities.dialogueApi,
+      display
+    );
+    this.capabilities.emit(EVENT_NAMES.DIALOGUE_CHANGED, { ...dialogue });
+  }
+
+  /**
    * Select a dialogue choice and advance conversation
    *
    * On failure nothing changes and nothing is emitted: a picker choice whose

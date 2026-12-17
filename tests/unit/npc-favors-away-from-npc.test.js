@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import { createTestGame } from '../test-utils.js';
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
@@ -8,7 +9,7 @@ import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 const NPC_ID = 'chen_barnards';
 const NPC = ALL_NPCS.find((npc) => npc.id === NPC_ID);
 const ELSEWHERE = NPC.system === 0 ? 1 : 0;
-const NOT_HERE = `${NPC.name} is not here`;
+const NOT_HERE = `${npcName(NPC.id)} is not here`;
 
 describe('NPC services away from the NPC', () => {
   let game;
@@ -102,7 +103,7 @@ describe('NPC services away from the NPC', () => {
       REPUTATION_BOUNDS.FAMILY_MIN;
 
     expect(game.canGetFreeRepair(tanaka.id).reason).toBe(
-      `${tanaka.name} is not here`
+      `${npcName(tanaka.id)} is not here`
     );
     game.setNarrativeFlag(tanaka.revealFlag);
     expect(game.canGetFreeRepair(tanaka.id).available).toBe(true);

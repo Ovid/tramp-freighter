@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { translatorFor } from '@i18n/index.js';
 import { WEI_CHEN_DIALOGUE } from '../../src/game/data/dialogue/wei-chen.js';
 import { CAPTAIN_VASQUEZ_DIALOGUE } from '../../src/game/data/dialogue/captain-vasquez.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants.js';
@@ -32,10 +33,13 @@ function makeContext(overrides = {}) {
 
 describe('Wei Chen Tanaka Breadcrumbs', () => {
   const greeting = WEI_CHEN_DIALOGUE.greeting;
+  // The English a node or choice shows, from its message key or its text function
+  const shownText = (item) =>
+    item.textKey ? translatorFor('en')(item.textKey) : item.text(0);
 
   function findChoice(text, rep, context) {
     return greeting.choices.find((c) => {
-      if (!c.text.includes(text)) return false;
+      if (!shownText(c).includes(text)) return false;
       if (c.condition) return c.condition(rep, context);
       return true;
     });
@@ -97,7 +101,7 @@ describe('Wei Chen Tanaka Breadcrumbs', () => {
       });
       // Should not match the tanaka_gossip choice (stage 0 only)
       const choices = greeting.choices.filter((c) => {
-        if (!c.text.includes('Tanaka') || !c.text.includes('know'))
+        if (!shownText(c).includes('Tanaka') || !shownText(c).includes('know'))
           return false;
         if (c.condition) return c.condition(0, ctx);
         return true;
@@ -108,8 +112,7 @@ describe('Wei Chen Tanaka Breadcrumbs', () => {
 
   describe('tanaka_gossip node text', () => {
     it('mentions electronics and medicine', () => {
-      const raw = WEI_CHEN_DIALOGUE.tanaka_gossip.text;
-      const text = typeof raw === 'function' ? raw(0) : raw;
+      const text = shownText(WEI_CHEN_DIALOGUE.tanaka_gossip);
       expect(text).toMatch(/electronics/i);
       expect(text).toMatch(/medicine/i);
     });
@@ -144,8 +147,7 @@ describe('Wei Chen Tanaka Breadcrumbs', () => {
 
   describe('tanaka_progress node text', () => {
     it('encourages bringing research supplies', () => {
-      const raw = WEI_CHEN_DIALOGUE.tanaka_progress.text;
-      const text = typeof raw === 'function' ? raw(0) : raw;
+      const text = shownText(WEI_CHEN_DIALOGUE.tanaka_progress);
       expect(text).toMatch(/supplies|electronics|medicine/i);
     });
   });
@@ -153,10 +155,13 @@ describe('Wei Chen Tanaka Breadcrumbs', () => {
 
 describe('Captain Vasquez Tanaka Breadcrumbs', () => {
   const greeting = CAPTAIN_VASQUEZ_DIALOGUE.greeting;
+  /** A node's or choice's English, from its message key or its text */
+  const shown = (item) =>
+    item.textKey ? translatorFor('en')(item.textKey) : item.text;
 
   function findChoice(text, rep, context) {
     return greeting.choices.find((c) => {
-      if (!c.text.includes(text)) return false;
+      if (!shown(c).includes(text)) return false;
       if (c.condition) return c.condition(rep, context);
       return true;
     });
@@ -274,7 +279,7 @@ describe('Captain Vasquez Tanaka Breadcrumbs', () => {
 
   describe('pavonis_prep node text', () => {
     it('mentions ship condition, credits, and debt', () => {
-      const text = CAPTAIN_VASQUEZ_DIALOGUE.pavonis_prep.text;
+      const text = shown(CAPTAIN_VASQUEZ_DIALOGUE.pavonis_prep);
       const resolved = typeof text === 'function' ? text(5) : text;
       expect(resolved).toMatch(/ship|hull|engine/i);
       expect(resolved).toMatch(/debt|credit|money/i);

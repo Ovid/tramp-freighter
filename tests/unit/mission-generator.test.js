@@ -12,6 +12,7 @@ import {
 } from '../../src/game/constants.js';
 import { isIllegalMissionGood } from '@game/utils/danger-utils.js';
 import { SeededRandom } from '@game/utils/seeded-random.js';
+import { missionText, passengerLine } from '@game/mission-text.js';
 import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
 describe('Mission Generator', () => {
@@ -191,7 +192,7 @@ describe('Mission Generator', () => {
 
       expect(mission.id).toMatch(/^cargo_run_/);
       expect(mission.type).toBe('delivery');
-      expect(mission.title).toContain('Cargo Run');
+      expect(missionText(mission).title).toContain('Cargo Run');
       expect(mission.requirements).toHaveProperty('destination');
       expect(mission.requirements).toHaveProperty('deadline');
       expect(mission.requirements.deadline).toBeGreaterThan(0);
@@ -604,7 +605,7 @@ describe('Mission Generator', () => {
   });
 
   describe('generateCargoRun destStar fallback', () => {
-    it('should use fallback name when destination star is not in starData', () => {
+    it('saves only the destination id when the star is not in starData', () => {
       const rng = () => 0.5;
       const mission = generateCargoRun(
         0,
@@ -615,9 +616,8 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.title).toContain('System 2');
-      expect(mission.destination.name).toBe('System 2');
-      expect(mission.destination.systemId).toBe(2);
+      expect(mission.destination).toEqual({ systemId: 2 });
+      expect(missionText(mission).title).toContain('to Alpha Centauri B');
     });
   });
 
@@ -642,8 +642,8 @@ describe('Mission Generator', () => {
         MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MAX
       );
       // The card is the player's only warning before customs finds it
-      expect(mission.description).toMatch(/illegal/i);
-      expect(mission.description).toMatch(/customs/i);
+      expect(missionText(mission).description).toMatch(/illegal/i);
+      expect(missionText(mission).description).toMatch(/customs/i);
     });
 
     it('should include outlaws in failure penalties for illegal cargo', () => {
@@ -716,8 +716,8 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.title).toMatch(/Cargo Run: [A-Z]/);
-      expect(mission.title).not.toContain('_');
+      expect(missionText(mission).title).toMatch(/Cargo Run: [A-Z]/);
+      expect(missionText(mission).title).not.toContain('_');
     });
   });
 
@@ -937,7 +937,7 @@ describe('Mission Generator', () => {
       expect(mission.rewards.credits).toBeGreaterThan(0);
     });
 
-    it('includes passenger dialogue', () => {
+    it('includes a passenger line', () => {
       const mission = generatePassengerMission(
         0,
         coverageStarData,
@@ -945,7 +945,7 @@ describe('Mission Generator', () => {
         deterministicRng
       );
       if (mission) {
-        expect(typeof mission.passenger.dialogue).toBe('string');
+        expect(typeof passengerLine(mission)).toBe('string');
       }
     });
 
@@ -980,7 +980,7 @@ describe('Mission Generator', () => {
       expect(mission).not.toBeNull();
       expect(mission.id).toMatch(/^passenger_/);
       expect(mission.type).toBe('passenger');
-      expect(mission.title).toMatch(/^Passenger: /);
+      expect(missionText(mission).title).toMatch(/^Passenger: /);
       expect(mission.giver).toBe('passenger');
       expect(mission.giverSystem).toBe(0);
       expect(mission.hopCount).toBeGreaterThanOrEqual(1);
@@ -997,10 +997,13 @@ describe('Mission Generator', () => {
         PASSENGER_CONFIG.INITIAL_SATISFACTION
       );
       expect(mission.passenger.satisfactionWeights).toBeDefined();
-      expect(typeof mission.passenger.dialogue).toBe('string');
+      expect(mission.passenger.line).toBeLessThan(
+        PASSENGER_CONFIG.TYPES[mission.passenger.type].lineCount
+      );
+      expect(typeof passengerLine(mission)).toBe('string');
     });
 
-    it('should include destination name from starData', () => {
+    it('names the destination from its id, not a saved name', () => {
       const rng = () => 0.5;
       const mission = generatePassengerMission(
         0,
@@ -1010,8 +1013,8 @@ describe('Mission Generator', () => {
       );
 
       expect(mission).not.toBeNull();
-      expect(mission.destination.name).toBe('Proxima');
-      expect(mission.description).toContain('Proxima');
+      expect(mission.destination).toEqual({ systemId: 2 });
+      expect(missionText(mission).description).toContain('Alpha Centauri B');
     });
   });
 

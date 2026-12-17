@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { npcName } from '../../src/game/utils/npc-text.js';
 import fc from 'fast-check';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { NPC_BENEFITS_CONFIG } from '../../src/game/constants.js';
@@ -88,12 +89,12 @@ describe('Tier Discount Calculation Property Tests', () => {
           if (npcData.discountService === serviceType) {
             // Get reputation tier
             const repTier = testGameCoordinator.getRepTier(reputation);
-            const tierName = repTier.name.toLowerCase();
+            const tierName = repTier.id;
 
             // Get discount from configuration
             expectedDiscount =
               NPC_BENEFITS_CONFIG.TIER_DISCOUNTS[tierName] || 0;
-            expectedNpcName = expectedDiscount > 0 ? npcData.name : null;
+            expectedNpcName = expectedDiscount > 0 ? npcName(npcData.id) : null;
           }
 
           // Verify the result
@@ -183,7 +184,7 @@ describe('Tier Discount Calculation Property Tests', () => {
             expect(result.discount).toBe(test.expectedDiscount);
 
             if (test.expectedDiscount > 0) {
-              expect(result.npcName).toBe(npcData.name);
+              expect(result.npcName).toBe(npcName(npcData.id));
             } else {
               expect(result.npcName).toBeNull();
             }

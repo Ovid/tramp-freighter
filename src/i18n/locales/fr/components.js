@@ -1,0 +1,17 @@
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
+  'components.customSelect.placeholder': '-- Choisir --',
+  'components.customSelect.filter': 'Filtrer',
+  'components.customSelect.noMatches': 'Aucun résultat',
+  'components.languageSelect.label': 'Langue',
+  'components.errorBoundary.heading': 'Une erreur est survenue',
+  'components.errorBoundary.message':
+    'Une erreur s’est produite dans l’application. Rechargez la page pour reprendre.',
+  'components.errorBoundary.errorLabel': 'Erreur :',
+  'components.errorBoundary.componentStack': 'Pile des composants',
+  'components.errorBoundary.reload': 'Recharger l’application',
+  'components.modal.close': 'Fermer la fenêtre',
+  'components.confirmModal.title': 'Confirmer',
+  'components.notification.dismiss': 'Fermer la notification',
+};
+export default FR;

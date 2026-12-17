@@ -20,10 +20,6 @@ describe('Restricted goods badge logic', () => {
     );
   });
 
-  it('has a restricted tooltip text', () => {
-    expect(RESTRICTED_GOODS_CONFIG.RESTRICTED_TOOLTIP).toBeTruthy();
-  });
-
   describe('zone-based restriction check', () => {
     const isRestrictedInZone = (goodType, zone) => {
       const zoneRestrictions =

@@ -7,6 +7,7 @@ import {
 import { EVENT_NAMES } from '@game/event-names.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
 
 import { conditionPercent } from '@components/condition-class.js';
 import { Portrait } from '@components/portraits/Portrait.jsx';
@@ -42,6 +43,7 @@ import styles from './DistressCallPanel.module.css';
  * @param {(choice: string) => void} props.onChoice - Callback when player makes a moral choice
  */
 export function DistressCallPanel({ distressCall, onChoice }) {
+  const t = useT();
   // Subscribe to relevant game events for moral choice context
   const fuel = useInGameEvent(EVENT_NAMES.FUEL_CHANGED);
   const { lifeSupport } = useInGameEvent(EVENT_NAMES.SHIP_CONDITION_CHANGED);
@@ -54,8 +56,10 @@ export function DistressCallPanel({ distressCall, onChoice }) {
     (job) => job.type === 'passenger'
   ) && (
     <div className={styles.costItem}>
-      <span className={styles.costLabel}>Passengers:</span>
-      <span className={styles.costValue}>Lower fare</span>
+      <span className={styles.costLabel}>
+        {t('danger.distress.passengersLabel')}
+      </span>
+      <span className={styles.costValue}>{t('danger.distress.lowerFare')}</span>
     </div>
   );
 
@@ -85,59 +89,72 @@ export function DistressCallPanel({ distressCall, onChoice }) {
       <button
         className={styles.closeBtn}
         onClick={() => onChoice('ignore')}
-        aria-label="Ignore distress call"
+        aria-label={t('danger.distress.ignoreLabel')}
       >
         ×
       </button>
-      <h2 id="distress-call-title">Distress Call</h2>
+      <h2 id="distress-call-title">{t('danger.distress.title')}</h2>
 
       <div className={styles.distressContent}>
         {/* Distress Call Information Section */}
         <div className={`${styles.distressSection} ${styles.callInfo}`}>
-          <h3>Emergency Signal</h3>
+          <h3>{t('danger.distress.signalHeading')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPortraitUrl('encounter', 'distress')} />
             <div className={styles.callDetails}>
               <div className={styles.signalHeader}>
                 <div className={styles.signalStrength}>
-                  <span className={styles.signalLabel}>Signal Strength:</span>
+                  <span className={styles.signalLabel}>
+                    {t('danger.distress.signalStrengthLabel')}
+                  </span>
                   <span
                     className={styles.signalValue}
                     style={{ color: severityColor }}
                   >
-                    {severity.charAt(0).toUpperCase() + severity.slice(1)}
+                    {t('danger.distress.severity', { severity })}
                   </span>
                 </div>
                 <div className={styles.callType}>
-                  <span className={styles.typeLabel}>Emergency Type:</span>
+                  <span className={styles.typeLabel}>
+                    {t('danger.distress.typeLabel')}
+                  </span>
                   <span className={styles.typeValue}>
-                    {formatCallType(callType)}
+                    {t('danger.distress.callType', { type: callType })}
                   </span>
                 </div>
               </div>
               <div className={styles.distressMessage}>
-                <div className={styles.messageHeader}>Transmission:</div>
+                <div className={styles.messageHeader}>
+                  {t('danger.distress.transmissionLabel')}
+                </div>
                 <div className={styles.messageText}>
-                  {distressCall.description ||
-                    '"Mayday, mayday! This is civilian transport vessel requesting immediate assistance. We have suffered critical system failures and are stranded. Please respond if you can hear this transmission."'}
+                  {t('danger.distress.description')}
                 </div>
               </div>
               <div className={styles.signalAnalysis}>
                 <div className={styles.analysisItem}>
-                  <span className={styles.analysisLabel}>Vessel Type:</span>
-                  <span className={styles.analysisValue}>
-                    Civilian Transport
+                  <span className={styles.analysisLabel}>
+                    {t('danger.distress.vesselTypeLabel')}
                   </span>
-                </div>
-                <div className={styles.analysisItem}>
-                  <span className={styles.analysisLabel}>Estimated Crew:</span>
-                  <span className={styles.analysisValue}>3-5 persons</span>
+                  <span className={styles.analysisValue}>
+                    {t('danger.distress.vesselType')}
+                  </span>
                 </div>
                 <div className={styles.analysisItem}>
                   <span className={styles.analysisLabel}>
-                    Time Since Signal:
+                    {t('danger.distress.crewLabel')}
                   </span>
-                  <span className={styles.analysisValue}>2.3 hours</span>
+                  <span className={styles.analysisValue}>
+                    {t('danger.distress.crew')}
+                  </span>
+                </div>
+                <div className={styles.analysisItem}>
+                  <span className={styles.analysisLabel}>
+                    {t('danger.distress.signalAgeLabel')}
+                  </span>
+                  <span className={styles.analysisValue}>
+                    {t('danger.distress.signalAge')}
+                  </span>
                 </div>
               </div>
             </div>
@@ -146,10 +163,12 @@ export function DistressCallPanel({ distressCall, onChoice }) {
 
         {/* Player Resources Section */}
         <div className={`${styles.distressSection} ${styles.playerResources}`}>
-          <h3>Your Resources</h3>
+          <h3>{t('danger.distress.resourcesHeading')}</h3>
           <div className={styles.resourcesGrid}>
             <div className={styles.resourceItem}>
-              <span className={styles.resourceLabel}>Fuel Reserves:</span>
+              <span className={styles.resourceLabel}>
+                {t('danger.combat.fuelLabel')}
+              </span>
               <span
                 className={`${styles.resourceValue} ${styles[getResourceClass(fuel)]}`}
               >
@@ -157,35 +176,44 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               </span>
               <span className={styles.resourceImpact}>
                 {fuel >= DISTRESS_CONFIG.RESPOND.FUEL_COST
-                  ? 'Sufficient for rescue'
-                  : 'Insufficient fuel reserves'}
+                  ? t('danger.distress.fuelEnough')
+                  : t('danger.distress.fuelShort')}
               </span>
             </div>
             <div className={styles.resourceItem}>
-              <span className={styles.resourceLabel}>Life Support:</span>
+              <span className={styles.resourceLabel}>
+                {t('danger.combat.lifeSupportLabel')}
+              </span>
               <span
                 className={`${styles.resourceValue} ${styles[getResourceClass(lifeSupport)]}`}
               >
-                {conditionPercent(lifeSupport)}%
+                {t('common.percent', { value: conditionPercent(lifeSupport) })}
               </span>
               <span className={styles.resourceImpact}>
                 {lifeSupport >= DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
-                  ? 'Can support additional crew'
-                  : 'Limited life support capacity'}
+                  ? t('danger.distress.lifeSupportEnough')
+                  : t('danger.distress.lifeSupportShort')}
               </span>
             </div>
             <div className={styles.resourceItem}>
-              <span className={styles.resourceLabel}>Credits:</span>
+              <span className={styles.resourceLabel}>
+                {t('danger.distress.creditsLabel')}
+              </span>
               <span className={styles.resourceValue}>
                 {formatCredits(credits)}
               </span>
               <span className={styles.resourceImpact}>
-                Potential reward:{' '}
-                {formatCredits(DISTRESS_CONFIG.RESPOND.CREDITS_REWARD)}
+                {t('danger.distress.potentialReward', {
+                  credits: formatCredits(
+                    DISTRESS_CONFIG.RESPOND.CREDITS_REWARD
+                  ),
+                })}
               </span>
             </div>
             <div className={styles.resourceItem}>
-              <span className={styles.resourceLabel}>Current Karma:</span>
+              <span className={styles.resourceLabel}>
+                {t('danger.distress.karmaLabel')}
+              </span>
               <span
                 className={`${styles.resourceValue} ${styles[getKarmaClass(karma)]}`}
               >
@@ -193,17 +221,21 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                 {karma}
               </span>
               <span className={styles.resourceImpact}>
-                {getKarmaDescription(karma)}
+                {t('danger.distress.karmaDescription', {
+                  tier: getKarmaTier(karma),
+                })}
               </span>
             </div>
           </div>
 
           {/* Moral Standing Display */}
           <div className={styles.moralStanding}>
-            <h4>Reputation Standing</h4>
+            <h4>{t('danger.distress.reputationHeading')}</h4>
             <div className={styles.reputationGrid}>
               <div className={styles.repItem}>
-                <span className={styles.repLabel}>Civilians:</span>
+                <span className={styles.repLabel}>
+                  {t('danger.distress.civiliansLabel')}
+                </span>
                 <span
                   className={`${styles.repValue} ${styles[getReputationClass(factions.civilians)]}`}
                 >
@@ -211,7 +243,9 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                 </span>
               </div>
               <div className={styles.repItem}>
-                <span className={styles.repLabel}>Outlaws:</span>
+                <span className={styles.repLabel}>
+                  {t('danger.distress.outlawsLabel')}
+                </span>
                 <span
                   className={`${styles.repValue} ${styles[getReputationClass(factions.outlaws)]}`}
                 >
@@ -224,7 +258,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
 
         {/* Moral Choice Options Section */}
         <div className={`${styles.distressSection} ${styles.choiceOptions}`}>
-          <h3>Your Response</h3>
+          <h3>{t('danger.distress.responseHeading')}</h3>
           <div className={styles.choicesList}>
             {/* Respond Option */}
             <button
@@ -240,54 +274,69 @@ export function DistressCallPanel({ distressCall, onChoice }) {
             >
               <div className={styles.choiceHeader}>
                 <span className={styles.choiceName}>
-                  Respond to Distress Call
+                  {t('danger.distress.respondName')}
                 </span>
                 <span className={`${styles.choiceType} ${styles.moralGood}`}>
-                  Heroic
+                  {t('danger.distress.respondType')}
                 </span>
               </div>
               <div className={styles.choiceDescription}>
-                "We hear your distress call and are moving to assist. Hold
-                tight, help is on the way."
+                {t('danger.distress.respondQuote')}
               </div>
               <div className={styles.choiceAnalysis}>
                 <div className={styles.costsSection}>
-                  <h5>Resource Costs:</h5>
+                  <h5>{t('danger.distress.resourceCostsHeading')}</h5>
                   <div className={styles.costItem}>
-                    <span className={styles.costLabel}>Time Delay:</span>
+                    <span className={styles.costLabel}>
+                      {t('danger.distress.timeDelayLabel')}
+                    </span>
                     <span className={styles.costValue}>
-                      +{DISTRESS_CONFIG.RESPOND.DAYS_COST} days
+                      {t('danger.distress.daysDelay', {
+                        days: DISTRESS_CONFIG.RESPOND.DAYS_COST,
+                      })}
                     </span>
                   </div>
                   {passengerDelayWarning}
                   <div className={styles.costItem}>
-                    <span className={styles.costLabel}>Fuel Consumption:</span>
+                    <span className={styles.costLabel}>
+                      {t('danger.distress.fuelCostLabel')}
+                    </span>
                     <span className={styles.costValue}>
-                      -{DISTRESS_CONFIG.RESPOND.FUEL_COST} fuel
+                      {t('danger.distress.fuelCost', {
+                        fuel: DISTRESS_CONFIG.RESPOND.FUEL_COST,
+                      })}
                     </span>
                   </div>
                   <div className={styles.costItem}>
                     <span className={styles.costLabel}>
-                      Life Support Strain:
+                      {t('danger.distress.lifeSupportCostLabel')}
                     </span>
                     <span className={styles.costValue}>
-                      -{DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST}%
+                      {t('danger.distress.percentCost', {
+                        value: DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST,
+                      })}
                     </span>
                   </div>
                 </div>
                 <div className={styles.rewardsSection}>
-                  <h5>Rewards:</h5>
+                  <h5>{t('danger.distress.rewardsHeading')}</h5>
                   <div className={styles.rewardItem}>
-                    <span className={styles.rewardLabel}>Credits:</span>
+                    <span className={styles.rewardLabel}>
+                      {t('danger.distress.creditsLabel')}
+                    </span>
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
-                      +{formatCredits(DISTRESS_CONFIG.RESPOND.CREDITS_REWARD)}
+                      {t('danger.distress.creditsGain', {
+                        credits: formatCredits(
+                          DISTRESS_CONFIG.RESPOND.CREDITS_REWARD
+                        ),
+                      })}
                     </span>
                   </div>
                   <div className={styles.rewardItem}>
                     <span className={styles.rewardLabel}>
-                      Civilian Reputation:
+                      {t('danger.distress.civilianRepLabel')}
                     </span>
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
@@ -300,7 +349,9 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                     </span>
                   </div>
                   <div className={styles.rewardItem}>
-                    <span className={styles.rewardLabel}>Karma:</span>
+                    <span className={styles.rewardLabel}>
+                      {t('danger.distress.karmaShortLabel')}
+                    </span>
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
@@ -328,20 +379,23 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               onClick={() => handleChoiceSelect('ignore')}
             >
               <div className={styles.choiceHeader}>
-                <span className={styles.choiceName}>Ignore the Call</span>
+                <span className={styles.choiceName}>
+                  {t('danger.distress.ignoreName')}
+                </span>
                 <span className={`${styles.choiceType} ${styles.moralNeutral}`}>
-                  Pragmatic
+                  {t('danger.distress.ignoreType')}
                 </span>
               </div>
               <div className={styles.choiceDescription}>
-                "We cannot afford to get involved. Continue on our planned
-                course."
+                {t('danger.distress.ignoreQuote')}
               </div>
               <div className={styles.choiceAnalysis}>
                 <div className={styles.costsSection}>
-                  <h5>Consequences:</h5>
+                  <h5>{t('danger.distress.consequencesHeading')}</h5>
                   <div className={styles.costItem}>
-                    <span className={styles.costLabel}>Karma:</span>
+                    <span className={styles.costLabel}>
+                      {t('danger.distress.karmaShortLabel')}
+                    </span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
                         karma,
@@ -352,17 +406,21 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                   </div>
                 </div>
                 <div className={styles.rewardsSection}>
-                  <h5>Benefits:</h5>
+                  <h5>{t('danger.distress.benefitsHeading')}</h5>
                   <div className={styles.rewardItem}>
-                    <span className={styles.rewardLabel}>Resources:</span>
+                    <span className={styles.rewardLabel}>
+                      {t('danger.distress.resourcesLabel')}
+                    </span>
                     <span className={`${styles.rewardValue} ${styles.neutral}`}>
-                      No cost
+                      {t('danger.distress.noCost')}
                     </span>
                   </div>
                   <div className={styles.rewardItem}>
-                    <span className={styles.rewardLabel}>Time:</span>
+                    <span className={styles.rewardLabel}>
+                      {t('danger.distress.timeLabel')}
+                    </span>
                     <span className={`${styles.rewardValue} ${styles.neutral}`}>
-                      No delay
+                      {t('danger.distress.noDelay')}
                     </span>
                   </div>
                 </div>
@@ -375,27 +433,34 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               onClick={() => handleChoiceSelect('loot')}
             >
               <div className={styles.choiceHeader}>
-                <span className={styles.choiceName}>Salvage the Wreck</span>
+                <span className={styles.choiceName}>
+                  {t('danger.distress.lootName')}
+                </span>
                 <span className={`${styles.choiceType} ${styles.moralEvil}`}>
-                  Predatory
+                  {t('danger.distress.lootType')}
                 </span>
               </div>
               <div className={styles.choiceDescription}>
-                "Looks like they won't be needing their cargo anymore. Might as
-                well make this trip profitable."
+                {t('danger.distress.lootQuote')}
               </div>
               <div className={styles.choiceAnalysis}>
                 <div className={styles.costsSection}>
-                  <h5>Moral Costs:</h5>
+                  <h5>{t('danger.distress.moralCostsHeading')}</h5>
                   <div className={styles.costItem}>
-                    <span className={styles.costLabel}>Time Delay:</span>
+                    <span className={styles.costLabel}>
+                      {t('danger.distress.timeDelayLabel')}
+                    </span>
                     <span className={styles.costValue}>
-                      +{DISTRESS_CONFIG.LOOT.DAYS_COST} day
+                      {t('danger.distress.daysDelay', {
+                        days: DISTRESS_CONFIG.LOOT.DAYS_COST,
+                      })}
                     </span>
                   </div>
                   {passengerDelayWarning}
                   <div className={styles.costItem}>
-                    <span className={styles.costLabel}>Karma:</span>
+                    <span className={styles.costLabel}>
+                      {t('danger.distress.karmaShortLabel')}
+                    </span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
                         karma,
@@ -406,7 +471,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                   </div>
                   <div className={styles.costItem}>
                     <span className={styles.costLabel}>
-                      Civilian Reputation:
+                      {t('danger.distress.civilianRepLabel')}
                     </span>
                     <span className={`${styles.costValue} ${styles.negative}`}>
                       {previewStandingChange(
@@ -418,18 +483,22 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                   </div>
                 </div>
                 <div className={styles.rewardsSection}>
-                  <h5>Material Gains:</h5>
+                  <h5>{t('danger.distress.materialGainsHeading')}</h5>
                   <div className={styles.rewardItem}>
-                    <span className={styles.rewardLabel}>Salvaged Cargo:</span>
+                    <span className={styles.rewardLabel}>
+                      {t('danger.distress.salvageLabel')}
+                    </span>
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
                     >
-                      {DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY} parts
+                      {t('danger.distress.salvageParts', {
+                        qty: DISTRESS_CONFIG.LOOT.SALVAGE_PARTS_QTY,
+                      })}
                     </span>
                   </div>
                   <div className={styles.rewardItem}>
                     <span className={styles.rewardLabel}>
-                      Outlaw Reputation:
+                      {t('danger.distress.outlawRepLabel')}
                     </span>
                     <span
                       className={`${styles.rewardValue} ${styles.positive}`}
@@ -445,7 +514,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
               </div>
               <div className={styles.choiceWarning}>
                 <span className={styles.warningText}>
-                  ⚠ This action will be remembered by the sector
+                  {t('danger.distress.lootWarning')}
                 </span>
               </div>
             </button>
@@ -460,19 +529,19 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                 className={`${styles.distressBtn} ${styles.primary}`}
                 onClick={handleConfirm}
               >
-                {getChoiceActionText(selectedChoice)}
+                {t('danger.distress.confirm', { choice: selectedChoice })}
               </button>
               <button
                 className={`${styles.distressBtn} ${styles.secondary}`}
                 onClick={handleCancel}
               >
-                Reconsider
+                {t('danger.distress.reconsider')}
               </button>
             </>
           )}
           {!selectedChoice && (
             <div className={styles.selectionPrompt}>
-              The distress signal continues to broadcast. What will you do?
+              {t('danger.distress.prompt')}
             </div>
           )}
         </div>
@@ -511,61 +580,16 @@ function getResourceClass(resource) {
 }
 
 /**
- * Get karma description for display in resource impact text.
- * Provides context about the player's moral standing.
+ * The player's moral standing, as the tier its description is chosen by.
  *
  * @param {number} karma - Current karma value
- * @returns {string} Human-readable karma description
+ * @returns {'saint' | 'good' | 'neutral' | 'selfish' | 'villain'}
  */
-function getKarmaDescription(karma) {
+function getKarmaTier(karma) {
   const thresholds = KARMA_DISPLAY_THRESHOLDS;
-  if (karma >= thresholds.SAINT) return 'Renowned for heroic deeds';
-  if (karma >= thresholds.GOOD) return 'Known for helping others';
-  if (karma >= thresholds.BAD) return 'Morally neutral reputation';
-  if (karma >= thresholds.VILLAIN) return 'Reputation for selfishness';
-  return 'Feared as ruthless and cruel';
-}
-
-/**
- * Format call type for display in emergency signal header.
- * Converts internal call type identifiers to user-facing descriptions.
- *
- * @param {string} callType - The distress call type identifier
- * @returns {string} Formatted call type for display
- */
-function formatCallType(callType) {
-  switch (callType) {
-    case 'mechanical':
-      return 'Mechanical Failure';
-    case 'medical':
-      return 'Medical Emergency';
-    case 'pirate':
-      return 'Pirate Attack';
-    case 'navigation':
-      return 'Navigation Failure';
-    case 'general':
-      return 'General Distress';
-    default:
-      return 'Unknown Emergency';
-  }
-}
-
-/**
- * Get action button text based on selected moral choice.
- * Provides clear, action-oriented button labels for each choice.
- *
- * @param {string} choice - The selected moral choice
- * @returns {string} Button text for the choice
- */
-function getChoiceActionText(choice) {
-  switch (choice) {
-    case 'respond':
-      return 'Launch Rescue Operation';
-    case 'ignore':
-      return 'Continue on Course';
-    case 'loot':
-      return 'Salvage the Wreck';
-    default:
-      return 'Confirm Choice';
-  }
+  if (karma >= thresholds.SAINT) return 'saint';
+  if (karma >= thresholds.GOOD) return 'good';
+  if (karma >= thresholds.BAD) return 'neutral';
+  if (karma >= thresholds.VILLAIN) return 'selfish';
+  return 'villain';
 }

@@ -2,9 +2,15 @@ import { useState } from 'react';
 
 import { COLE_DEBT_CONFIG } from '@game/constants';
 import { EVENT_NAMES } from '@game/event-names.js';
-import { formatCredits, toPercent } from '@game/utils/string-utils.js';
+import {
+  formatCredits,
+  pluralizeDays,
+  toPercent,
+} from '@game/utils/string-utils.js';
 import { useGameAction } from '@hooks/useGameAction';
 import { useInGameEvent } from '@hooks/useGameEvent';
+import { useT } from '@hooks/useLocale.js';
+import { withElements } from '@i18n/with-elements.jsx';
 
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getPortraitUrl } from '@components/portraits/portrait-url.js';
@@ -13,11 +19,12 @@ import validationStyles from '@components/styles/validation.module.css';
 
 import styles from './FinancePanel.module.css';
 
-const HEAT_TIER_LABELS = {
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  critical: 'Critical',
+/** @type {Record<'low'|'medium'|'high'|'critical', import('@i18n/index.js').MessageKey>} */
+const HEAT_TIER_KEYS = {
+  low: 'finance.panel.heatLow',
+  medium: 'finance.panel.heatMedium',
+  high: 'finance.panel.heatHigh',
+  critical: 'finance.panel.heatCritical',
 };
 
 /**
@@ -31,6 +38,7 @@ const HEAT_TIER_LABELS = {
  * @param {() => void} props.onClose - Callback to close the panel
  */
 export function FinancePanel({ onClose }) {
+  const t = useT();
   const debt = useInGameEvent(EVENT_NAMES.DEBT_CHANGED);
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const finance = useInGameEvent(EVENT_NAMES.FINANCE_CHANGED);
@@ -60,7 +68,7 @@ export function FinancePanel({ onClose }) {
     if (result.success) {
       setMessage({
         type: 'info',
-        text: `Borrowed ${formatCredits(amount)} from Cole`,
+        text: t('finance.panel.borrowed', { amount: formatCredits(amount) }),
       });
     } else {
       setMessage({ type: 'error', text: result.reason });
@@ -71,15 +79,16 @@ export function FinancePanel({ onClose }) {
   const handlePayment = (amount) => {
     const result = makeDebtPayment(amount);
     if (result.success) {
-      const feeText =
-        result.fee > 0 ? ` (+ ${formatCredits(result.fee)} fee)` : '';
-      setMessage({
-        type: 'info',
-        text:
-          result.amount === debt
-            ? 'Debt paid in full!'
-            : `Paid ${formatCredits(result.amount)}${feeText} toward debt`,
-      });
+      const paid = formatCredits(result.amount);
+      let text;
+      if (result.amount === debt) text = t('finance.panel.paidInFull');
+      else if (result.fee > 0)
+        text = t('finance.panel.paidWithFee', {
+          amount: paid,
+          fee: formatCredits(result.fee),
+        });
+      else text = t('finance.panel.paid', { amount: paid });
+      setMessage({ type: 'info', text });
     } else {
       setMessage({ type: 'error', text: result.reason });
     }
@@ -100,85 +109,105 @@ export function FinancePanel({ onClose }) {
       <button
         className={styles.closeBtn}
         onClick={onClose}
-        aria-label="Close finance panel"
+        aria-label={t('finance.panel.close')}
       >
         ×
       </button>
-      <h2>Cole Credit Line</h2>
+      <h2>{t('finance.panel.title')}</h2>
 
       <div className={styles.financeContent}>
         <div className={styles.financeSection}>
-          <h3>Debt Overview</h3>
+          <h3>{t('finance.panel.debtOverview')}</h3>
           <div className={portraitStyles.portraitRow}>
             <Portrait src={getPortraitUrl('npc', 'cole_sol')} />
             <div>
               <div className={styles.infoRow}>
-                <span className={styles.label}>Outstanding:</span>
+                <span className={styles.label}>
+                  {t('finance.panel.outstanding')}
+                </span>
                 <span className={styles.value}>
                   {formatCredits(debtInfo.debt)}
                 </span>
               </div>
               <div className={styles.infoRow}>
-                <span className={styles.label}>Withholding:</span>
+                <span className={styles.label}>
+                  {t('finance.panel.withholding')}
+                </span>
                 <span className={styles.value}>
-                  {lienPercent}% of trade sales
+                  {t('finance.panel.withholdingRate', { percent: lienPercent })}
                 </span>
               </div>
               {debtInfo.debt > 0 && (
                 <div className={styles.infoRow}>
-                  <span className={styles.label}>Interest:</span>
+                  <span className={styles.label}>
+                    {t('finance.panel.interest')}
+                  </span>
                   <span className={styles.value}>
-                    {interestPercent}% every{' '}
-                    {COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS} days
-                    {debtInfo.interestDiscount > 0 &&
-                      ` (−${toPercent(debtInfo.interestDiscount)}%, Cole's goodwill)`}
+                    {debtInfo.interestDiscount > 0
+                      ? t('finance.panel.interestRateWithGoodwill', {
+                          percent: interestPercent,
+                          period: COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS,
+                          discount: toPercent(debtInfo.interestDiscount),
+                        })
+                      : t('finance.panel.interestRate', {
+                          percent: interestPercent,
+                          period: COLE_DEBT_CONFIG.INTEREST_PERIOD_DAYS,
+                        })}
                   </span>
                 </div>
               )}
               <div className={styles.infoRow}>
-                <span className={styles.label}>Next interest:</span>
+                <span className={styles.label}>
+                  {t('finance.panel.nextInterest')}
+                </span>
                 <span className={styles.value}>
-                  {debtInfo.debt > 0 ? `${daysUntilInterest} days` : 'N/A'}
+                  {debtInfo.debt > 0
+                    ? pluralizeDays(daysUntilInterest)
+                    : t('finance.panel.notApplicable')}
                 </span>
               </div>
               {debtInfo.debt > 0 && (
                 <>
                   <div className={styles.infoRow}>
-                    <span className={styles.label}>Cole&apos;s attention:</span>
+                    <span className={styles.label}>
+                      {t('finance.panel.coleAttention')}
+                    </span>
                     <span className={styles.value}>
-                      {HEAT_TIER_LABELS[debtInfo.heatTier]} ({debtInfo.heat}/
-                      {COLE_DEBT_CONFIG.HEAT_MAX})
+                      {t('finance.panel.heat', {
+                        tier: t(HEAT_TIER_KEYS[debtInfo.heatTier]),
+                        heat: debtInfo.heat,
+                        max: COLE_DEBT_CONFIG.HEAT_MAX,
+                      })}
                     </span>
                   </div>
                   <div className={styles.infoRow}>
-                    <span className={styles.label}>Next check-in:</span>
+                    <span className={styles.label}>
+                      {t('finance.panel.nextCheckIn')}
+                    </span>
                     <span className={styles.value}>
-                      {daysUntilCheckpoint} days ·{' '}
-                      {debtInfo.paidSinceCheckpoint
-                        ? 'payment made'
-                        : 'no payment yet'}
+                      {t(
+                        debtInfo.paidSinceCheckpoint
+                          ? 'finance.panel.checkInPaid'
+                          : 'finance.panel.checkInUnpaid',
+                        { days: daysUntilCheckpoint }
+                      )}
                     </span>
                   </div>
                 </>
               )}
             </div>
           </div>
-          {debtInfo.debt > 0 && (
-            <p>
-              Pay something before each check-in. Missing a check-in raises
-              Cole&apos;s attention, which raises withholding and interest.
-              Larger payments calm him faster.
-            </p>
-          )}
+          {debtInfo.debt > 0 && <p>{t('finance.panel.checkInAdvice')}</p>}
         </div>
 
         {debtInfo.debt > 0 && (
           <div className={styles.financeSection}>
-            <h3>Make Payment</h3>
+            <h3>{t('finance.panel.makePayment')}</h3>
             {debtInfo.earlyRepaymentFeeRate > 0 && (
               <p className={styles.financeWarning}>
-                Early repayment: {toPercent(debtInfo.earlyRepaymentFeeRate)}%
-                processing fee applies.
+                {t('finance.panel.earlyRepaymentFee', {
+                  percent: toPercent(debtInfo.earlyRepaymentFeeRate),
+                })}
               </p>
             )}
             <div className={styles.financeButtons}>
@@ -195,30 +224,47 @@ export function FinancePanel({ onClose }) {
                     disabled={!validateDebtPayment(amount).valid}
                     onClick={() => handlePayment(amount)}
                   >
-                    Pay {formatCredits(amount)}
-                    {fee > 0 && (
-                      <>
-                        {' '}
-                        <span className={styles.financeFee}>
-                          (+{formatCredits(fee)} fee)
-                        </span>
-                      </>
-                    )}
+                    {fee > 0
+                      ? withElements(
+                          t,
+                          'finance.panel.payWithFee',
+                          {
+                            fee: (
+                              <span className={styles.financeFee}>
+                                {t('finance.panel.tierFee', {
+                                  fee: formatCredits(fee),
+                                })}
+                              </span>
+                            ),
+                          },
+                          { amount: formatCredits(amount) }
+                        )
+                      : t('finance.panel.pay', {
+                          amount: formatCredits(amount),
+                        })}
                   </button>
                 );
               })}
               {payAllAmount > 0 && (
                 <button className={styles.financeBtn} onClick={payAll}>
-                  Pay All ({formatCredits(payAllAmount)}
-                  {payAllFee > 0 && (
-                    <>
-                      {' '}
-                      <span className={styles.financeFee}>
-                        +{formatCredits(payAllFee)} fee
-                      </span>
-                    </>
-                  )}
-                  )
+                  {payAllFee > 0
+                    ? withElements(
+                        t,
+                        'finance.panel.payAllWithFee',
+                        {
+                          fee: (
+                            <span className={styles.financeFee}>
+                              {t('finance.panel.payAllFee', {
+                                fee: formatCredits(payAllFee),
+                              })}
+                            </span>
+                          ),
+                        },
+                        { amount: formatCredits(payAllAmount) }
+                      )
+                    : t('finance.panel.payAll', {
+                        amount: formatCredits(payAllAmount),
+                      })}
                 </button>
               )}
             </div>
@@ -226,14 +272,16 @@ export function FinancePanel({ onClose }) {
         )}
 
         <div className={styles.financeSection}>
-          <h3>Emergency Credit</h3>
+          <h3>{t('finance.panel.emergencyCredit')}</h3>
           <p className={styles.financeWarning}>
-            Borrowing increases withholding and draws Cole&apos;s attention.
+            {t('finance.panel.borrowWarning')}
           </p>
           <div className={styles.infoRow}>
-            <span className={styles.label}>Available:</span>
+            <span className={styles.label}>{t('finance.panel.available')}</span>
             <span className={styles.value}>
-              up to {formatCredits(debtInfo.maxDraw)}
+              {t('finance.panel.upTo', {
+                amount: formatCredits(debtInfo.maxDraw),
+              })}
             </span>
           </div>
           <div className={styles.financeButtons}>
@@ -243,7 +291,7 @@ export function FinancePanel({ onClose }) {
                 className={`${styles.financeBtn} ${styles.borrowBtn}`}
                 onClick={() => handleBorrow(amount)}
               >
-                Borrow {formatCredits(amount)}
+                {t('finance.panel.borrow', { amount: formatCredits(amount) })}
               </button>
             ))}
           </div>

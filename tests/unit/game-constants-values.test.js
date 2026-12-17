@@ -2,13 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as domainConstants from '../../src/game/constants.js';
 import * as renderConfig from '../../src/game/render-config.js';
-import { STAR_KINDS } from '../../src/game/utils/star-systems.js';
+import { STAR_KINDS, starKind } from '../../src/game/utils/star-systems.js';
 import * as saveFormat from '../../src/game/save-format.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import * as uiConfig from '../../src/components/ui-config.js';
 import { ECONOMIC_EVENTS } from '../../src/game/data/economic-events.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { getConditionClass } from '../../src/components/condition-class.js';
+import enMissions from '../../src/i18n/locales/en/missions.js';
 
 // Frozen copy of every exported constant, taken before the constants were
 // reorganised; a value that moves module must keep its name and value.
@@ -27,7 +28,10 @@ function reassembleFrozenShape() {
     JSON.stringify({
       ...domainConstants,
       ...renderConfig,
-      STAR_KINDS,
+      // Star kinds moved to the English catalog; the table keeps their ids
+      STAR_KINDS: Object.fromEntries(
+        Object.keys(STAR_KINDS).map((letter) => [letter, starKind(letter)])
+      ),
       ...saveFormat,
       EVENT_NAMES,
       ...uiConfig,
@@ -59,6 +63,14 @@ function reassembleFrozenShape() {
     ),
     MOBILE_BREAKPOINT_PX: take('MOBILE_BREAKPOINT_PX'),
   };
+  // Passenger lines moved to the English catalog; the config keeps their count
+  for (const [type, config] of Object.entries(all.PASSENGER_CONFIG.TYPES)) {
+    config.dialogue = Array.from(
+      { length: config.lineCount },
+      (_, i) => enMissions[`passenger.${type}.line.${i}`]
+    );
+    delete config.lineCount;
+  }
   return all;
 }
 

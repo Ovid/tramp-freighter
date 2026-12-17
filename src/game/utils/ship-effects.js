@@ -1,30 +1,30 @@
 import { KARMA_CONFIG, SHIP_CONFIG } from '@game/constants.js';
 import { toPercent } from '@game/utils/string-utils.js';
+import { t } from '@i18n/index.js';
 
 /** @typedef {(value: number) => string} EffectLabel */
 /** @typedef {'multiply'|'add'|'flag'} CombineRule */
 /** @typedef {import('@game/state/game-state').ShipEffects} ShipEffects */
 /** @typedef {import('@game/state/game-state').UpgradeDefinition} UpgradeDefinition */
 
-/** @param {number} n */
-const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
+/** @typedef {import('@i18n/index.js').MessageKey} MessageKey */
+
 // A multiplier of 0.85 reads as "-15%"
-/** @type {(label: string) => EffectLabel} */
-const percentChange = (label) => (value) =>
-  `${label}: ${signed(toPercent(value - 1))}%`;
+/** @type {(key: MessageKey) => EffectLabel} */
+const percentChange = (key) => (value) =>
+  t(key, { value: toPercent(value - 1) });
 // A chance added to a roll: 0.1 reads as "+10%"
-/** @type {(label: string) => EffectLabel} */
-const percentPoints = (label) => (value) =>
-  `${label}: ${signed(toPercent(value))}%`;
-/** @type {(label: string) => EffectLabel} */
-const amount = (label) => (value) => `${label}: ${signed(value)}`;
+/** @type {(key: MessageKey) => EffectLabel} */
+const percentPoints = (key) => (value) => t(key, { value: toPercent(value) });
+/** @type {(key: MessageKey) => EffectLabel} */
+const amount = (key) => (value) => t(key, { value });
 
 // Ids come from saves and the UI, so a lookup can miss
 /** @type {Record<string, UpgradeDefinition|undefined>} */
 const UPGRADES = SHIP_CONFIG.UPGRADES;
 /** @type {Record<string, UpgradeDefinition|undefined>} */
 const QUEST_UPGRADES = SHIP_CONFIG.QUEST_UPGRADES;
-/** @type {Record<string, {name: string, effects: ShipEffects}|undefined>} */
+/** @type {Record<string, {effects: ShipEffects}|undefined>} */
 const QUIRKS = SHIP_CONFIG.QUIRKS;
 
 /**
@@ -37,63 +37,69 @@ const QUIRKS = SHIP_CONFIG.QUIRKS;
 export const SHIP_EFFECTS = {
   fuelConsumption: {
     combine: 'multiply',
-    label: percentChange('Fuel consumption'),
+    label: percentChange('game.ship.effect.fuelConsumption'),
   },
   hullDegradation: {
     combine: 'multiply',
-    label: percentChange('Hull degradation'),
+    label: percentChange('game.ship.effect.hullDegradation'),
   },
   lifeSupportDrain: {
     combine: 'multiply',
-    label: percentChange('Life support drain'),
+    label: percentChange('game.ship.effect.lifeSupportDrain'),
   },
-  npcRepGain: { combine: 'multiply', label: percentChange('Reputation gains') },
-  fuelCapacity: { combine: 'add', label: amount('Fuel capacity') },
-  cargoCapacity: { combine: 'add', label: amount('Cargo capacity') },
+  npcRepGain: {
+    combine: 'multiply',
+    label: percentChange('game.ship.effect.npcRepGain'),
+  },
+  fuelCapacity: {
+    combine: 'add',
+    label: amount('game.ship.effect.fuelCapacity'),
+  },
+  cargoCapacity: {
+    combine: 'add',
+    label: amount('game.ship.effect.cargoCapacity'),
+  },
   hiddenCargoCapacity: {
     combine: 'add',
-    label: amount('Hidden cargo capacity'),
+    label: amount('game.ship.effect.hiddenCargoCapacity'),
   },
   eventVisibility: {
     combine: 'flag',
-    label: () => 'See economic events in connected systems',
+    label: () => t('game.ship.effect.eventVisibility'),
   },
   evasiveChance: {
     combine: 'add',
-    label: percentPoints('Evasive maneuvers chance'),
+    label: percentPoints('game.ship.effect.evasiveChance'),
   },
   distressChance: {
     combine: 'add',
-    label: percentPoints('Distress call chance'),
+    label: percentPoints('game.ship.effect.distressChance'),
   },
   combatHullDamage: {
     combine: 'multiply',
-    label: percentChange('Combat hull damage'),
+    label: percentChange('game.ship.effect.combatHullDamage'),
   },
   luckyNegate: {
     combine: 'add',
     // Karma moves the real chance (getLuckyNegateChance), so the label
     // must not pass the base value off as the whole story
-    label: (value) =>
-      `${percentPoints(
-        'Chance to undo a failed combat roll or mechanical failure'
-      )(value)}, shifted by karma`,
+    label: percentPoints('game.ship.effect.luckyNegate'),
   },
   pirateEncounterChance: {
     combine: 'multiply',
-    label: percentChange('Pirate encounter chance'),
+    label: percentChange('game.ship.effect.pirateEncounterChance'),
   },
   salvageChance: {
     combine: 'multiply',
-    label: percentChange('Salvage find chance'),
+    label: percentChange('game.ship.effect.salvageChance'),
   },
   hiddenCargoDiscovery: {
     combine: 'multiply',
-    label: percentChange('Hidden cargo discovery chance'),
+    label: percentChange('game.ship.effect.hiddenCargoDiscovery'),
   },
   dumpCargoFuel: {
     combine: 'add',
-    label: amount('Dump Cargo fuel cost'),
+    label: amount('game.ship.effect.dumpCargoFuel'),
   },
 };
 
@@ -125,7 +131,7 @@ export function getUpgradeDefinition(upgradeId) {
  * @param {string} key - A SHIP_EFFECTS key
  * @param {string[]} [quirks]
  * @param {string[]} [upgrades]
- * @returns {Array<{id: string, kind: 'quirk'|'upgrade', name: string, value: number|boolean}>}
+ * @returns {Array<{id: string, kind: 'quirk'|'upgrade', value: number|boolean}>}
  */
 export function getShipEffectSources(key, quirks, upgrades) {
   const items = [
@@ -142,9 +148,7 @@ export function getShipEffectSources(key, quirks, upgrades) {
   ];
   return items.flatMap(({ id, kind, def }) => {
     const value = def?.effects?.[key];
-    return def && value !== undefined
-      ? [{ id, kind, name: def.name, value }]
-      : [];
+    return def && value !== undefined ? [{ id, kind, value }] : [];
   });
 }
 

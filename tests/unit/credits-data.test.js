@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CREDITS_SECTIONS,
+  creditsSections,
   buildCastList,
 } from '../../src/features/endgame/credits-data.js';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { CREDITS_CONFIG } from '../../src/components/ui-config.js';
 
 describe('Credits data', () => {
-  it('CREDITS_SECTIONS gives each section the field its type renders', () => {
-    expect(CREDITS_SECTIONS.length).toBeGreaterThan(0);
-    for (const section of CREDITS_SECTIONS) {
-      if (section.type === 'separator') {
+  it('creditsSections gives each section the field its type renders', () => {
+    expect(creditsSections().length).toBeGreaterThan(0);
+    for (const section of creditsSections()) {
+      if (section.type === 'separator' || section.type === 'cast') {
         expect(Object.keys(section)).toEqual(['type']);
       } else if (section.type === 'credit-pair') {
         expect(Array.isArray(section.pairs)).toBe(true);
@@ -30,23 +30,23 @@ describe('Credits data', () => {
   });
 
   it('includes disclaimer section', () => {
-    const disclaimer = CREDITS_SECTIONS.find((s) => s.type === 'disclaimer');
+    const disclaimer = creditsSections().find((s) => s.type === 'disclaimer');
     expect(disclaimer).toBeDefined();
     expect(disclaimer.lines.join(' ')).toContain('fictitious');
   });
 
   it('includes closing quote', () => {
-    const closing = CREDITS_SECTIONS.find((s) => s.type === 'quote');
+    const closing = creditsSections().find((s) => s.type === 'quote');
     expect(closing).toBeDefined();
   });
 
   it('filmed-on-location count matches the 99 systems', () => {
-    const location = CREDITS_SECTIONS.find((s) => s.type === 'location');
+    const location = creditsSections().find((s) => s.type === 'location');
     expect(location.lines).toContain('and 89 other star systems');
   });
 
   it('navigation section distinguishes game stars from known stars', () => {
-    const navSection = CREDITS_SECTIONS.find(
+    const navSection = creditsSections().find(
       (s) =>
         s.type === 'credit-pair' &&
         s.pairs?.some((p) => p[0] === 'Stars Featured')
@@ -57,7 +57,8 @@ describe('Credits data', () => {
   });
 
   it('special thanks no longer apologise for stars left out', () => {
-    const thanks = CREDITS_SECTIONS.filter((s) => s.type === 'thanks')
+    const thanks = creditsSections()
+      .filter((s) => s.type === 'thanks')
       .flatMap((s) => s.lines)
       .join(' ');
     expect(thanks).not.toMatch(/left out/);

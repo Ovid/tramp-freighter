@@ -71,7 +71,7 @@ describe('open encounter in the save', () => {
         encounter: PIRATE,
         phase: 'combat',
         escalated: false,
-        fleeFailed: { description: 'Hit.' },
+        fleeFailed: {},
       },
     ],
   ])('rejects %s', (_label, value) => {
@@ -84,7 +84,7 @@ describe('open encounter in the save', () => {
       encounter: PIRATE,
       phase: 'combat',
       escalated: false,
-      fleeFailed: { hullDamage: 20, description: 'Hit.' },
+      fleeFailed: { hullDamage: 20 },
     },
   ])('a saved open encounter survives a reload', (open) => {
     const game = createTestGame();

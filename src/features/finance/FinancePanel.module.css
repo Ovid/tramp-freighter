@@ -57,6 +57,7 @@
 
 .info-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--grid-gap-small);
   margin: var(--grid-gap-small) 0;
@@ -72,6 +73,7 @@
 .value {
   color: var(--color-white);
   text-align: right;
+  margin-left: auto;
 }
 
 .finance-buttons {

@@ -1,0 +1,9 @@
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
+  'dialogue.tip': '« {tip} »',
+  'dialogue.actionFailed':
+    'Un problème est survenu avec cette demande. Elle n’a peut-être pas abouti.',
+  'dialogue.noTip': 'En fait, je n’ai pas de conseil à donner en ce moment.',
+};
+
+export default FR;

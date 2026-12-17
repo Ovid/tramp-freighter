@@ -5,6 +5,7 @@ import {
   KARMA_CONFIG,
 } from '../../src/game/constants.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { keyOf, t } from '../../src/i18n/index.js';
 import { ACHIEVEMENT_TOAST_DURATION } from '../../src/components/ui-config.js';
 import {
   ACHIEVEMENTS,
@@ -18,7 +19,7 @@ import { addStateDefaults } from '../../src/game/state/state-validators.js';
 import {
   getKarmaLabel,
   getFactionLabel,
-} from '../../src/features/achievements/StatsSection';
+} from '../../src/features/achievements/standing-labels.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Achievement Constants', () => {
@@ -98,8 +99,12 @@ describe('Achievement Definitions', () => {
   it('should have required fields on every achievement', () => {
     for (const achievement of ACHIEVEMENTS) {
       expect(achievement.id).toBeTruthy();
-      expect(achievement.name).toBeTruthy();
-      expect(achievement.description).toBeTruthy();
+      expect(t(keyOf('achievement', `${achievement.id}.name`))).toBeTruthy();
+      expect(
+        t(keyOf('achievement', `${achievement.id}.description`), {
+          target: achievement.target,
+        })
+      ).toBeTruthy();
       expect(achievement.category).toBeTruthy();
       expect(achievement.tier).toBeGreaterThanOrEqual(1);
       expect(achievement.tier).toBeLessThanOrEqual(4);

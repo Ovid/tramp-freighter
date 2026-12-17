@@ -138,7 +138,7 @@ describe('Dialogue Engine Edge Cases', () => {
       expect(dialogue.text).toBe(
         'Another trader. Docking fees paid? Good. What you need?'
       );
-      expect(dialogue.reputationTier.name).toBe('Neutral');
+      expect(dialogue.reputationTier.id).toBe('neutral');
     });
 
     it('should use Marcus Cole initialRep (-20) for uninitialized NPC', () => {
@@ -153,7 +153,7 @@ describe('Dialogue Engine Edge Cases', () => {
       expect(dialogue.text).toBe(
         'Your debt remains outstanding. I trust you have good news for me.'
       );
-      expect(dialogue.reputationTier.name).toBe('Cold');
+      expect(dialogue.reputationTier.id).toBe('cold');
     });
 
     it('should use Father Okonkwo initialRep (10) for uninitialized NPC', () => {
@@ -168,7 +168,7 @@ describe('Dialogue Engine Edge Cases', () => {
       expect(dialogue.text).toBe(
         "Welcome back, child. It does my heart good to see you safe. The void between stars can be lonely - you're always welcome here."
       );
-      expect(dialogue.reputationTier.name).toBe('Warm');
+      expect(dialogue.reputationTier.id).toBe('warm');
     });
 
     it('should transition from initialRep to actual rep after first interaction', () => {
@@ -176,7 +176,7 @@ describe('Dialogue Engine Edge Cases', () => {
 
       // Show dialogue with uninitialized NPC (should use initialRep: 0)
       const initialDialogue = showDialogue(npcId, 'greeting', game);
-      expect(initialDialogue.reputationTier.name).toBe('Neutral');
+      expect(initialDialogue.reputationTier.id).toBe('neutral');
 
       // Now the NPC state should be initialized
       const npcState = game.npcManager.ensureNPCState(npcId);
@@ -187,7 +187,7 @@ describe('Dialogue Engine Edge Cases', () => {
 
       // Show dialogue again - should now use actual rep
       const updatedDialogue = showDialogue(npcId, 'greeting', game);
-      expect(updatedDialogue.reputationTier.name).toBe('Friendly');
+      expect(updatedDialogue.reputationTier.id).toBe('friendly');
       expect(updatedDialogue.text).toBe(
         'Hey there, friend! Good to see you again. Ship treating you well?'
       );
@@ -258,7 +258,7 @@ describe('Dialogue Engine Edge Cases', () => {
       expect(dialogue.npcName).toBe('Wei Chen');
       expect(dialogue.npcRole).toBe('Dock Worker');
       expect(dialogue.npcStation).toBe('Bore Station 7');
-      expect(dialogue.reputationTier.name).toBe('Warm');
+      expect(dialogue.reputationTier.id).toBe('warm');
 
       // Select a choice that advances dialogue
       const choice = dialogue.choices.find((c) => c.next === 'small_talk');
@@ -282,7 +282,7 @@ describe('Dialogue Engine Edge Cases', () => {
 
       // Show initial dialogue
       const dialogue = showDialogue(npcId, 'greeting', game);
-      expect(dialogue.reputationTier.name).toBe('Neutral');
+      expect(dialogue.reputationTier.id).toBe('neutral');
 
       // Select a choice that gives reputation gain
       const choice = dialogue.choices.find((c) => c.next === 'small_talk');

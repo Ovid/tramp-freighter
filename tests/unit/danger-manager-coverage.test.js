@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { starName } from '@game/utils/display-names.js';
 import { createTestGame } from '../test-utils.js';
 import {
   DANGER_CONFIG,
@@ -7,7 +8,6 @@ import {
   SOL_SYSTEM_ID,
   ALPHA_CENTAURI_SYSTEM_ID,
 } from '../../src/game/constants.js';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 
 describe('DangerManager coverage', () => {
   let gsm;
@@ -34,8 +34,8 @@ describe('DangerManager coverage', () => {
     });
 
     it('lists Sirius and Epsilon Eridani as the contested systems', () => {
-      const names = DANGER_CONFIG.ZONES.contested.systems.map(
-        (id) => STAR_DATA.find((s) => s.id === id)?.name
+      const names = DANGER_CONFIG.ZONES.contested.systems.map((id) =>
+        starName(id)
       );
       expect(names).toEqual(['Sirius', 'Epsilon Eridani']);
     });
