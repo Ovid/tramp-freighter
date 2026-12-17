@@ -1,5 +1,6 @@
 /** French messages for the repair panel. Keys are permanent. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'repair.system.hull': 'Coque',
   'repair.system.engine': 'Moteur',
   'repair.system.lifeSupport': 'Support vital',
@@ -62,3 +63,5 @@ export default {
   'repair.panel.noNpcs':
     'Aucun PNJ de cette station ne propose de réparation gratuite.',
 };
+
+export default FR;

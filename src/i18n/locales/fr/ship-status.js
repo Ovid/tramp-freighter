@@ -1,5 +1,6 @@
 /** Messages français du panneau d’état du vaisseau. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'shipStatus.panel.close': 'Fermer le panneau d’état du vaisseau',
   'shipStatus.panel.title': 'ÉTAT DU VAISSEAU — {shipName}',
   'shipStatus.panel.condition': 'État',
@@ -12,3 +13,5 @@ export default {
   'shipStatus.panel.noQuirks': 'Aucune particularité',
   'shipStatus.panel.tradeoff': 'Contrepartie : {tradeoff}',
 };
+
+export default FR;

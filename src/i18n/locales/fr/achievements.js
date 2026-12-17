@@ -1,5 +1,6 @@
 /** Messages français des succès et statistiques. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'achievements.modal.title': 'Succès et statistiques',
   'achievements.toast.unlocked': 'Succès débloqué !',
   'achievements.category.exploration': 'Exploration',
@@ -48,3 +49,5 @@ export default {
   'achievements.factionStanding.hostile': 'Hostilité',
   'achievements.factionStanding.enemy': 'Inimitié',
 };
+
+export default FR;

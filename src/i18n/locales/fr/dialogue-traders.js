@@ -2,7 +2,8 @@
  * French dialogue for Rusty, Wei Chen and Whisper, and the storage lines
  * every storage NPC shares. Rusty and Wei Chen say tu; Whisper says vous.
  */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'dialogue.storage.storeAsk': 'Un peu de place pour ma cargaison ?',
   'dialogue.storage.retrieveAsk': 'Je viens récupérer ma cargaison entreposée.',
   'dialogue.storage.retrieveConfirm': 'Je vais choisir ce que je reprends.',
@@ -327,3 +328,5 @@ export default {
   'dialogue.whisper_sirius.mixed_reputation_comment.tool':
     'La réputation n’est qu’un outil de plus.',
 };
+
+export default FR;

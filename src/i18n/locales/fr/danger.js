@@ -1,4 +1,5 @@
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'danger.label': '{label} :',
   'danger.signedPercent': '{value, number, ::+?} %',
   'danger.threatLevel':
@@ -477,3 +478,5 @@ export default {
     '{option, select, fight {Combattre} flee {Fuir} negotiate {Négocier} surrender {Se rendre} other {Confirmer}}',
   'danger.pirate.selectPrompt': 'Choisissez une option tactique pour continuer',
 };
+
+export default FR;

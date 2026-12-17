@@ -1,5 +1,6 @@
 /** Messages français de la ligne de crédit de Cole. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'finance.panel.close': 'Fermer le panneau des finances',
   'finance.panel.title': 'Ligne de crédit de Cole',
   'finance.panel.debtOverview': 'Situation de la dette',
@@ -47,3 +48,5 @@ export default {
   'finance.panel.paidWithFee':
     '{amount} remboursés sur la dette (+ {fee} de frais)',
 };
+
+export default FR;

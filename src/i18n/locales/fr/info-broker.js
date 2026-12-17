@@ -1,5 +1,6 @@
 /** Messages français du courtier en informations. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'infoBroker.panel.close': 'Fermer le panneau du courtier',
   'infoBroker.panel.title': 'Courtier en informations - {systemName}',
   'infoBroker.panel.sections': 'Rubriques du courtier en informations',
@@ -41,3 +42,5 @@ export default {
   'infoBroker.visit.lastVisited':
     '{days, plural, =0 {Prix actuels} one {Dernière visite il y a # jour} other {Dernière visite il y a # jours}}',
 };
+
+export default FR;

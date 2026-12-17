@@ -1,5 +1,6 @@
 /** French messages for trading, ship, repair and navigation results. Keys are permanent. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'game.trade.invalidQuantity':
     'La quantité doit être un nombre entier positif',
   'game.trade.noMarketPrice': 'Cette marchandise n’a pas de prix sur ce marché',
@@ -143,3 +144,5 @@ export default {
     '{days, plural, =0 {Dernier jour} one {# jour restant} other {# jours restants}}',
   'game.ship.date': '{day}/{month}/{year}',
 };
+
+export default FR;

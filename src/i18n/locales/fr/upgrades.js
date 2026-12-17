@@ -1,4 +1,5 @@
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'quirk.sticky_seal.name': 'Joint de soute collant',
   'quirk.sticky_seal.description':
     'L’écoutille principale de la soute coince. À chaque. Fois.',
@@ -90,3 +91,5 @@ export default {
     '⚠ Les améliorations sont permanentes et ne peuvent pas être retirées',
   'upgrades.panel.confirm': 'Confirmer l’achat',
 };
+
+export default FR;

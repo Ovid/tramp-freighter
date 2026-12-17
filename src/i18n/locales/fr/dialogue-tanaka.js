@@ -1,5 +1,6 @@
 /** Messages français de Yuki et Yumi Tanaka, et des apartés de karma et de faction des autres PNJ. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
     '« On peut lancer la course de Pavonis. »',
   'dialogue.tanaka_barnards.greeting.finalPreparations':
@@ -292,3 +293,5 @@ export default {
   'dialogue.faction.attitude.veryLow':
     '{register, select, tu { Tes activités nous… préoccupent.} other { Vos activités nous… préoccupent.}}',
 };
+
+export default FR;

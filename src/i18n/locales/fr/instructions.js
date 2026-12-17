@@ -1,5 +1,6 @@
 /** Messages français du briefing du capitaine. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'instructions.modal.title': 'Briefing du capitaine',
   'instructions.goal.heading': 'Votre objectif',
   'instructions.goal.retire':
@@ -42,3 +43,5 @@ export default {
   'instructions.science.antimatter':
     'La vue antimatière du menu des réglages se contente d’inverser les couleurs. En réalité, un univers d’antimatière ressemblerait sans doute beaucoup au nôtre : la lumière est sa propre antiparticule, après tout. La différence, c’est que si vous y étiez vraiment, chaque atome de votre corps s’annihilerait au contact. Alors profitez de la vue de ce côté-ci.',
 };
+
+export default FR;

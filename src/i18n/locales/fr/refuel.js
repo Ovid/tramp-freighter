@@ -1,5 +1,6 @@
 /** French messages for the refuel panel. Keys are permanent. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'refuel.panel.close': 'Fermer le panneau de ravitaillement',
   'refuel.panel.title': 'Ravitaillement',
   'refuel.panel.enterAmount': 'Indiquez une quantité de carburant',
@@ -15,3 +16,5 @@ export default {
   'refuel.panel.discount': 'Remise de {npc} ({percent} %) :',
   'refuel.panel.confirm': 'Confirmer le ravitaillement',
 };
+
+export default FR;

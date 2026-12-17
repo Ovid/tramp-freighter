@@ -1,5 +1,6 @@
 /** Messages français des succès, des quêtes et de l’épilogue. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'achievement.exploration_1.name': 'Premiers pas',
   'achievement.exploration_1.description':
     'Visiter {target, number} systèmes stellaires',
@@ -94,3 +95,5 @@ export default {
   'epilogue.reflection.neutral':
     'Ni ange ni démon — juste quelqu’un aux commandes d’un cargo, qui a fait ce qu’il fallait. Les étoiles ne se souviendront pas de vous. Les gens qui vivent entre elles, peut-être. Et désormais, une nouvelle étoile brille au-dessus de vous.',
 };
+
+export default FR;

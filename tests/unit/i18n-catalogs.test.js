@@ -78,6 +78,16 @@ describe('catalogs', () => {
     }
   });
 
+  it('types every French file, so tsc names a misspelled key', () => {
+    const dir = 'src/i18n/locales/fr';
+    const type =
+      "/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */\nconst FR = {";
+    const untyped = readdirSync(dir).filter(
+      (file) => !readFileSync(join(dir, file), 'utf8').includes(type)
+    );
+    expect(untyped).toEqual([]);
+  });
+
   it('French has every English key', () => {
     expect(Object.keys(EN).filter((key) => !(key in FR))).toEqual([]);
   });

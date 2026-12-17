@@ -1,5 +1,6 @@
 /** French dialogue of the station NPCs Kim, Osman, Kowalski and Liu. Keys are permanent. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'dialogue.kim_tau_ceti.greeting.stationOperations':
     '{captainRegister, select, tu {Parle-moi des opérations de la station.} other {Parlez-moi des opérations de la station.}}',
   'dialogue.kim_tau_ceti.greeting.askTip':
@@ -332,3 +333,5 @@ export default {
   'dialogue.liu_wolf359.retrieve_cargo.decline':
     'Je vais d’abord faire de la place.',
 };
+
+export default FR;

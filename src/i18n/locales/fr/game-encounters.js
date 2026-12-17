@@ -1,4 +1,5 @@
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'game.combat.nothingToJettison': 'Rien à larguer dans la soute',
   'game.combat.modifier.poorEngine': 'Moteur en mauvais état',
   'game.combat.modifier.goodKarma': 'Bon karma',
@@ -76,3 +77,5 @@ export default {
   'game.config.okonkwo.noRoom.1':
     'Pas de place ? Alors ces provisions restent ici, où elles feront tout autant de bien.',
 };
+
+export default FR;

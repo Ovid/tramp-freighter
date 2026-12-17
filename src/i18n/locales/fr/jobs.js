@@ -1,5 +1,6 @@
 /** French messages for the job board and job completion. Keys are permanent. */
-export default {
+/** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
+const FR = {
   'jobs.board.close': 'Fermer le tableau des missions',
   'jobs.board.title': 'Tableau des missions',
   'jobs.board.accepted': 'Mission acceptée : {title}',
@@ -49,3 +50,5 @@ export default {
   'jobs.complete.later': 'Plus tard',
   'jobs.complete.collect': 'Encaisser',
 };
+
+export default FR;
