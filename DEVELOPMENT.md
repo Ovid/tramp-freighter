@@ -646,7 +646,8 @@ npm run dev
 
 ### Bundle
 
-- Vendor and Three.js are split into separate chunks (`vite.config.js`).
+- React, Three.js, `intl-messageformat` and the message catalogs are split into separate chunks (`vite.config.js`). Every player downloads every language, because `t()` is synchronous.
+- `public/THIRD-PARTY-LICENSES.txt` ships the licence of every bundled package. A test fails when a runtime dependency is added, or its licence changes, without updating it.
 - Tree shaking removes unused exports — run `npm run knip` periodically to surface dead code.
 
 ## Resources
