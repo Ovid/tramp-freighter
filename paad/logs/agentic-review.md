@@ -1,0 +1,35 @@
+# Agentic review: findings the verifier rejected
+
+## ovid/i18n at 32d9256, 2026-12-17
+
+Report: `paad/code-reviews/ovid-i18n-2026-12-17-07-08-49-32d9256.md`
+
+### Rejected in full
+
+- **Spec Compliance**, `src/game/state/state-validators.js:1527` (`originAsId`) and `:172-173` (`normalizeCargoStack`)
+  - **Claim:** migrated cargo of unknown origin is labelled as bought at the current system, where the plan says the manifest shows "unknown origin".
+  - **Why rejected:** the code does this, but nothing on main saved such a stack: every place that wrote `buySystemName` also wrote `buySystem`. Main's loader had the same default, so it isn't new, and the design promises nothing for this case.
+- **Language (fr)**, `trade.fence.buttonLabel` (`trade.js:49`)
+  - **Claim:** "Fourguer 3 auprès d’un receleur" should be "à un receleur".
+  - **Why rejected:** the current French is clear. "À" is commoner, but nothing showed that "auprès de" is wrong, and the previous review's S8 gave this rendered text as its result. A preference.
+- **Language (fr)**, `game.ship.repair.donateToItself` (`game-ship.js:31`)
+  - **Claim:** "La coque ne peut pas se donner à elle-même" means the hull gives itself away.
+  - **Why rejected:** beside its sibling messages it also reads correctly as "cannot give to itself". Players aren't expected to see it: the repair panel lists only valid donors and disables the button otherwise.
+
+### Rejected in part (the rest of the finding is in the report)
+
+- **Language (fr)**, `refuel.panel.discount` (`refuel.js:15`), part of S9
+  - **Claim:** "Remise de {npc}" also puts a bare title after a preposition.
+  - **Why rejected:** unreachable. No NPC has `discountService: 'refuel'`.
+- **Language (fr)**, `hud.activeMissions.abandon.ban` (`hud.js:21`), part of S10
+  - **Claim:** the fix is "La station {giver}", with a capital.
+  - **Why rejected:** the text is one clause in a joined list, so the report proposes a lower-case "la".
+- **Language (fr)**, `game.mission.cole.declineCost` (`game-npc.js:31`), part of S20
+  - **Claim:** "+{heat} d’attention" needs "de Cole".
+  - **Why rejected:** correct as it is: a short cost tag on Cole's own offer.
+- **Spec Compliance**, `src/features/dev-admin/DevAdminPanel.jsx:668`, part of S7
+  - **Claim:** the panel keeps old-language names after a switch, because it calls neither `useT()` nor `useLocale()`.
+  - **Why rejected:** it is a direct child of `App`, which subscribes to the language, and it isn't memoized, so it re-renders.
+- **Spec Compliance**, `app.devAdminLabel` in `src/App.jsx:576`, part of S7
+  - **Claim:** this label should stay in English too.
+  - **Why rejected:** it labels the gear button in `App`, not the panel, and the design says every `aria-label` is translated.
