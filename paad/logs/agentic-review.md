@@ -33,3 +33,40 @@ Report: `paad/code-reviews/ovid-i18n-2026-12-17-07-08-49-32d9256.md`
 - **Spec Compliance**, `app.devAdminLabel` in `src/App.jsx:576`, part of S7
   - **Claim:** this label should stay in English too.
   - **Why rejected:** it labels the gear button in `App`, not the panel, and the design says every `aria-label` is translated.
+
+## ovid/i18n at ad41972, 2026-12-17
+
+Report: `paad/code-reviews/ovid-i18n-2026-12-17-07-55-04-ad41972.md`
+
+### Rejected in full
+
+- **Spec Compliance**, `tests/i18n-literal-hits.js:136-138`
+  - **Claim:** the literal lock skips all of `state-validators.js` and `src/i18n/index.js`, which the design doesn't list as exempt.
+  - **Why rejected:** the design also allows "an allowlist for non-display strings" and sends validator detail to the console, and the code comment gives both reasons. With the exemption lifted, every hit in `state-validators.js` is a refusal reason, a key or an old-save value, and none reaches the player.
+- **Language (fr)**, `endgame.pavonisRun.areYouSure` (`endgame.js:97`)
+  - **Claim:** « C’est ton dernier mot ? » asks a different question from "Are you sure?" and sounds like a game show.
+  - **Why rejected:** it asks whether the decision is final, right after the captain's « En route. », and the buttons « OUI, ALLONS-Y » / « PAS ENCORE » answer it. The echo is a matter of taste.
+
+### Rejected in part (the rest of the finding is in the report)
+
+- **Language (fr)**, `game.save.suspended` (`game-encounters.js:61`), part of S1
+  - **Claim:** the player would lose whatever they do next in this tab.
+  - **Why rejected:** the modal can't be closed and offers only a reload, so they can't play on.
+- **Language (fr)**, the same key, part of S1
+  - **Claim:** the fix is "cet onglet ne sauvegarde donc plus".
+  - **Why rejected:** right after "un autre onglet" it can still mean the other tab. The report uses "l’onglet actuel".
+- **Spec Compliance**, `tests/i18n-literal-hits.js:23-28`, part of S6
+  - **Claim:** add `[arguments.0.name='undefined']` selectors.
+  - **Why rejected:** they also match arguments that have no name, so they flag correct `getLocale()` calls and fail two tests. They need `[arguments.0.type='Identifier']` first.
+- **Spec Compliance**, `tests/i18n-literal-hits.js:23-28`, part of S6
+  - **Claim:** `n.toLocaleDateString()` should be caught too.
+  - **Why rejected:** the design doesn't promise it, and nothing in `src` calls it.
+- **Error Handling & Edge Cases**, `src/game/state/state-validators.js:836` (`missionTextProblem`), part of S7
+  - **Claim:** put the check for a known good here, so active and board Cole jobs get it too.
+  - **Why rejected:** an active job's cargo is already checked in the hold, and `missionCargo.good` is read only when a job is accepted. It would refuse saves that work today.
+- **Security**, `src/game/state/state-validators.js:498-510`, part of S7
+  - **Claim:** `hasMissionText(mission)`, or checking both destination ids, is enough.
+  - **Why rejected:** neither sees an unknown `missionCargo.good`.
+- **Spec Compliance**, `src/game/game-dialogue.js:72`, part of S8
+  - **Claim:** a choice with neither `text` nor `textKey` renders as an empty button.
+  - **Why rejected:** `validateAllDialogueTrees()` runs when a game starts and throws on such a choice.
