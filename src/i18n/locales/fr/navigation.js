@@ -48,6 +48,7 @@ const FR = {
   'navigation.systemPanel.jumpDistance': 'Distance du saut :',
   'navigation.systemPanel.fuelCost': 'Coût en carburant :',
   'navigation.systemPanel.jumpTime': 'Durée du saut :',
+  'navigation.systemPanel.customsChance': 'Contrôle douanier :',
   'navigation.systemPanel.jump': 'Sauter vers le système',
   'navigation.systemPanel.connections': 'Liaisons par trou de ver',
   'navigation.systemPanel.noConnections': 'Aucune liaison par trou de ver',

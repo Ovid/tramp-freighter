@@ -173,6 +173,10 @@
   color: #ffffff;
 }
 
+.restricted-good {
+  color: var(--color-secondary);
+}
+
 /* Economic Event Info */
 .system-event-info {
   background: rgba(0, 255, 136, 0.1);
