@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, within } from '@testing-library/react';
 import { InspectionPanel } from '@features/danger/InspectionPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
@@ -79,7 +79,10 @@ describe('InspectionPanel wording', () => {
     // ₡20,000 for the failed bribe plus ₡10,000 for the restricted goods
     renderAtSol([{ good: 'parts', qty: 5, buyPrice: 10 }], [], 26000);
 
-    expect(screen.getByText('Failure:').nextSibling.textContent).toMatch(
+    const bribe = within(
+      screen.getByRole('button', { name: /Attempt Bribery/ })
+    );
+    expect(bribe.getByText('Failure:').nextSibling.textContent).toMatch(
       /\(₡4,000 added to debt\)/
     );
   });

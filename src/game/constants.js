@@ -1126,6 +1126,8 @@ export const INSPECTION_CONFIG = {
 
   // Flee - attempt to escape inspection
   FLEE: {
+    BASE_CHANCE: 0.6,
+    FAILURE_FINE: 15000, // On top of the fines of the inspection that follows
     AUTHORITY_REP_PENALTY: -15,
     FUEL_COST: 5, // Emergency burn fuel cost
     HULL_COST: 5, // Hull stress from hard maneuver

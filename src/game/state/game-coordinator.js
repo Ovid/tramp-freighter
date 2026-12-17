@@ -460,6 +460,7 @@ export class GameCoordinator {
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getShipCargo: () => this.requireState().ship.cargo,
       getShipHiddenCargo: () => this.requireState().ship.hiddenCargo,
+      getShipEngine: () => this.requireState().ship.engine,
       getShipQuirks: () => this.requireState().ship.quirks,
       getShipUpgrades: () => this.requireState().ship.upgrades,
       getCredits: () => this.requireState().player.credits,
@@ -2050,6 +2051,11 @@ export class GameCoordinator {
   /** @type {DebtManager['previewFavorFailure']} */
   previewColeFavorFailure(mandatory, addedDebt) {
     return this.debtManager.previewFavorFailure(mandatory, addedDebt);
+  }
+
+  /** @type {InspectionManager['getInspectionFleeChance']} */
+  getInspectionFleeChance() {
+    return this.inspectionManager.getInspectionFleeChance();
   }
 
   /** @type {InspectionManager['getHiddenCargoDiscoveryChance']} */

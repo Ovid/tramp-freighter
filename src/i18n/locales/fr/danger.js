@@ -258,6 +258,9 @@ const FR = {
     '{rep} de réputation auprès des autorités pour refus de contrôle',
   'danger.inspection.burnLabel': 'Poussée d’urgence :',
   'danger.inspection.fleeCost': '-{fuel} carburant, -{hull} % de coque',
+  'danger.inspection.fleeSuccess': 'Contrôle évité',
+  'danger.inspection.fleeFailure':
+    '{fine} versés, puis un contrôle complet, avec les amendes et confiscations de « Coopérer »{hasDebt, select, yes { ({debt} ajoutés à la dette)} other {}}',
   'danger.failure.title': 'Panne mécanique',
   'danger.failure.systemHeading': 'Défaillance système',
   'danger.failure.typeLabel': 'Type de panne :',

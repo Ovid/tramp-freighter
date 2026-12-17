@@ -245,6 +245,9 @@ export default {
     '{rep} authority reputation for resisting inspection',
   'danger.inspection.burnLabel': 'Emergency Burn:',
   'danger.inspection.fleeCost': '-{fuel} fuel, -{hull}% hull',
+  'danger.inspection.fleeSuccess': 'Avoid inspection',
+  'danger.inspection.fleeFailure':
+    "Pay {fine}, then a full inspection, with Cooperate's fines and confiscation{hasDebt, select, yes { ({debt} added to debt)} other {}}",
   'danger.failure.title': 'Mechanical Failure',
   'danger.failure.systemHeading': 'System Failure',
   'danger.failure.typeLabel': 'Failure Type:',

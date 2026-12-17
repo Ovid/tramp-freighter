@@ -99,6 +99,7 @@
  * @property {function(): number} getCurrentSystem
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipCargo
  * @property {() => import('@game/state/game-state').CargoStack[]} getShipHiddenCargo
+ * @property {function(): number} getShipEngine
  * @property {() => string[]} getShipQuirks
  * @property {() => string[]} getShipUpgrades
  * @property {function(): number} getCredits

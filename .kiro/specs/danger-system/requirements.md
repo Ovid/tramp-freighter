@@ -117,7 +117,7 @@ The Danger System adds tension and risk to space travel through pirate encounter
 6. WHEN the player attempts bribery, THE System SHALL calculate success probability (60% base chance) and cost ₡5,000
 7. WHEN bribery succeeds, THE System SHALL allow passage without confiscation
 8. WHEN bribery fails, THE System SHALL charge bribe cost (₡5,000), confiscate goods, and impose original fine plus ₡15,000 additional penalty
-9. WHEN the player flees, THE System SHALL trigger a patrol combat encounter
+9. WHEN the player flees, THE System SHALL charge the emergency burn and authority reputation (-15), calculate success probability (60% base chance, with the engine, quirk and upgrade modifiers of evading pirates), and on failure impose a ₡15,000 fine and the full inspection
 10. WHEN inspecting cargo, THE System SHALL have a 10% base chance to discover hidden cargo compartments
 11. WHEN smuggling violations occur, THE System SHALL apply faction reputation penalties (-10 authorities for restricted goods, -20 for hidden cargo)
 12. WHEN inspecting in core systems (systems 0, 1: Sol, Alpha Centauri), THE System SHALL double inspection rates

@@ -513,6 +513,8 @@
       "AUTHORITY_REP_PENALTY": -10
     },
     "FLEE": {
+      "BASE_CHANCE": 0.6,
+      "FAILURE_FINE": 15000,
       "AUTHORITY_REP_PENALTY": -15,
       "FUEL_COST": 5,
       "HULL_COST": 5

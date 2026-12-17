@@ -306,6 +306,11 @@ describe('Inspection Resolution Outcomes Properties', () => {
           expect(outcome.costs.hull).toBe(INSPECTION_CONFIG.FLEE.HULL_COST);
           expect(outcome).not.toHaveProperty('triggerPatrolCombat');
 
+          // A failed escape is fined for resisting; an escape costs no credits
+          expect(outcome.costs.credits ?? 0).toBe(
+            outcome.success ? 0 : INSPECTION_CONFIG.FLEE.FAILURE_FINE
+          );
+
           // Should apply authority reputation penalty for fleeing (Requirement 5.9)
           expect(outcome.rewards.factionRep).toHaveProperty(
             'authorities',
