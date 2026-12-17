@@ -49,7 +49,7 @@ describe('Dialogue repGain is awarded once per choice', () => {
 
     askFurther(0); // "How much further?" (+1)
     const afterFirst = game.npcManager.ensureNPCState(npcId).rep;
-    node.choices.unshift({ text: 'A newly added line', next: null });
+    node.choices.unshift({ textKey: 'common.cancel', next: null });
     try {
       askFurther(1);
     } finally {

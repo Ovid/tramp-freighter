@@ -61,10 +61,15 @@ describe('Failure results carry their message in reason', () => {
     beforeEach(() => {
       originalTree = ALL_DIALOGUE_TREES[NPC_ID];
       ALL_DIALOGUE_TREES[NPC_ID] = {
-        greeting: { text: 'Hello.', choices: [{ text: 'Bye.', next: null }] },
+        greeting: {
+          textKey: 'common.ok',
+          choices: [{ textKey: 'common.cancel', next: null }],
+        },
         storage: {
-          text: 'Storage?',
-          choices: [{ text: 'Store it.', next: 'greeting', picker: 'store' }],
+          textKey: 'common.ok',
+          choices: [
+            { textKey: 'common.ok', next: 'greeting', picker: 'store' },
+          ],
         },
       };
       const npcState = game.npcManager.ensureNPCState(NPC_ID);

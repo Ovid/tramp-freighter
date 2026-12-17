@@ -46,8 +46,7 @@ const TIP_NODE_ID = 'ask_tip';
 /** @typedef {ReturnType<typeof showDialogue>} DialogueDisplay */
 /**
  * @typedef {object} DialogueChoice
- * @property {string} [text] - Text not yet in the catalog
- * @property {import('@i18n/index.js').MessageKey} [textKey] - Its message
+ * @property {import('@i18n/index.js').MessageKey} textKey - Its message
  * @property {string|null} next
  * @property {number} [repGain]
  * @property {'store'|'retrieve'} [picker] - A PICKER_OPERATIONS key
@@ -56,21 +55,12 @@ const TIP_NODE_ID = 'ask_tip';
  */
 /**
  * @typedef {object} DialogueNode
- * @property {string | ((rep: number, context: DialogueContext) => string)} [text]
- *   - A function builds text that inserts values, calling t() inside
+ * @property {(rep: number, context: DialogueContext) => string} [text]
+ *   - Builds text that inserts values, calling t() inside
  * @property {import('@i18n/index.js').MessageKey} [textKey] - Text with no values
  * @property {DialogueChoice[]} choices
  * @property {string[]} [flags]
  */
-
-/**
- * A choice's text in the active language
- * @param {DialogueChoice} choice
- * @returns {string}
- */
-function choiceText(choice) {
-  return choice.textKey ? t(choice.textKey) : (choice.text ?? '');
-}
 
 // Looked up by NPC and node ids from callers and saves: a miss is undefined.
 /** @type {Record<string, Record<string, DialogueNode|undefined>|undefined>} */
@@ -233,9 +223,7 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
   // Generate dialogue text (evaluate function if needed)
   let dialogueText = dialogueNode.textKey
     ? t(dialogueNode.textKey)
-    : typeof dialogueNode.text === 'function'
-      ? dialogueNode.text(currentRep, context)
-      : (dialogueNode.text ?? '');
+    : (dialogueNode.text?.(currentRep, context) ?? '');
 
   // Special handling for tip nodes - append actual tip content
   /** @type {number|null|undefined} */
@@ -280,7 +268,7 @@ function displayNode(npcId, nodeId, game, npcData, retold) {
     if (isVisible) {
       availableChoices.push({
         index: i,
-        text: choiceText(choice),
+        text: t(choice.textKey),
         next: choice.next,
         repGain: choice.repGain || 0,
         ...(choice.picker && { picker: choice.picker }),
@@ -403,9 +391,7 @@ export function selectChoice(npcId, choiceIndex, game, options = {}) {
     // Keyed on text, not position, so reordering choices can't misattribute
     // claims in existing saves; rewording a choice just pays it once more.
     // The English text, so a claim holds across languages and 6.x saves
-    const english = choice.textKey
-      ? translatorFor('en')(choice.textKey)
-      : choice.text;
+    const english = translatorFor('en')(choice.textKey);
     return game.claimNPCRepGain(id, `${currentNodeId}:${english}`);
   };
 

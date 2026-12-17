@@ -19,13 +19,9 @@ import {
 import { REPUTATION_BOUNDS } from '../../src/game/constants.js';
 import { translatorFor } from '../../src/i18n/index.js';
 
-/** A node's or choice's English, from its message key or its text */
+/** A node's or choice's English, from its message key or its text function */
 const shownText = (item) =>
-  item.textKey
-    ? translatorFor('en')(item.textKey)
-    : typeof item.text === 'function'
-      ? item.text(0)
-      : item.text;
+  item.textKey ? translatorFor('en')(item.textKey) : item.text(0);
 
 /**
  * Unit tests for dialogue tree structure validation
@@ -1077,7 +1073,7 @@ describe('Dialogue Tree Structure', () => {
     it('should throw error for dialogue tree missing greeting node', () => {
       const invalidTree = {
         some_node: {
-          text: 'Test text',
+          textKey: 'common.ok',
           choices: [],
         },
       };
@@ -1093,24 +1089,24 @@ describe('Dialogue Tree Structure', () => {
       };
 
       expect(() => validateDialogueNode('test_node', invalidNode)).toThrow(
-        "Dialogue node 'test_node' must have text property"
+        "Dialogue node 'test_node' must have a textKey or a text function"
       );
     });
 
     it('should throw error for dialogue node with invalid text type', () => {
       const invalidNode = {
-        text: 123, // Should be string or function
+        text: 'Plain text', // Should be a function, or a textKey
         choices: [],
       };
 
       expect(() => validateDialogueNode('test_node', invalidNode)).toThrow(
-        "Dialogue node 'test_node' text must be string or function"
+        "Dialogue node 'test_node' must have a textKey or a text function"
       );
     });
 
     it('should throw error for dialogue node missing choices array', () => {
       const invalidNode = {
-        text: 'Test text',
+        textKey: 'common.ok',
       };
 
       expect(() => validateDialogueNode('test_node', invalidNode)).toThrow(
@@ -1125,12 +1121,12 @@ describe('Dialogue Tree Structure', () => {
 
       expect(() =>
         validateDialogueChoice('test_node', 0, invalidChoice)
-      ).toThrow("Choice 0 in node 'test_node' must have text string");
+      ).toThrow("Choice 0 in node 'test_node' must have a textKey");
     });
 
     it('should throw error for dialogue choice with invalid next type', () => {
       const invalidChoice = {
-        text: 'Test choice',
+        textKey: 'common.ok',
         next: 123, // Should be string or null
       };
 
@@ -1141,7 +1137,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should throw error for dialogue choice with invalid repGain type', () => {
       const invalidChoice = {
-        text: 'Test choice',
+        textKey: 'common.ok',
         next: null,
         repGain: 'invalid', // Should be number
       };
@@ -1153,7 +1149,7 @@ describe('Dialogue Tree Structure', () => {
 
     it('should throw error for dialogue choice with invalid condition type', () => {
       const invalidChoice = {
-        text: 'Test choice',
+        textKey: 'common.ok',
         next: null,
         condition: 'invalid', // Should be function
       };
@@ -1354,7 +1350,7 @@ describe('Dialogue dead ends', () => {
     const tooLong = [];
     for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
       for (const [nodeId, node] of Object.entries(tree)) {
-        // Static replies: a message key, or text not yet in the catalog
+        // Static replies, held as a message key
         // French has a reply for each form of address; both must fit
         const replies = node.textKey
           ? ['en', 'fr'].flatMap((lang) =>
@@ -1365,9 +1361,7 @@ describe('Dialogue dead ends', () => {
                 })
               )
             )
-          : typeof node.text === 'string'
-            ? [node.text]
-            : [];
+          : [];
         for (const reply of replies) {
           if (reply.length > MAX_REPLY_CHARS) {
             tooLong.push(`${npcId} ${nodeId}: ${reply.length}`);

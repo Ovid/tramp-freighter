@@ -114,20 +114,11 @@ export function validateDialogueNode(nodeId, node) {
   }
   const fields = /** @type {Record<string, unknown>} */ (node);
 
-  // A message key stands in for text
+  // Text written here rather than in the catalogs would stay in English
   const keyed = typeof fields.textKey === 'string' && fields.textKey !== '';
-
-  if (!keyed && !fields.text) {
-    throw new Error(`Dialogue node '${nodeId}' must have text property`);
-  }
-
-  if (
-    !keyed &&
-    typeof fields.text !== 'string' &&
-    typeof fields.text !== 'function'
-  ) {
+  if (!keyed && typeof fields.text !== 'function') {
     throw new Error(
-      `Dialogue node '${nodeId}' text must be string or function`
+      `Dialogue node '${nodeId}' must have a textKey or a text function`
     );
   }
 
@@ -156,10 +147,9 @@ export function validateDialogueChoice(nodeId, choiceIndex, choice) {
   }
   const fields = /** @type {Record<string, unknown>} */ (choice);
 
-  const keyed = typeof fields.textKey === 'string' && fields.textKey !== '';
-  if (!keyed && (!fields.text || typeof fields.text !== 'string')) {
+  if (typeof fields.textKey !== 'string' || fields.textKey === '') {
     throw new Error(
-      `Choice ${choiceIndex} in node '${nodeId}' must have text string`
+      `Choice ${choiceIndex} in node '${nodeId}' must have a textKey`
     );
   }
 

@@ -13,14 +13,14 @@ const RETRIEVE = 1;
 
 const PICKER_TREE = {
   greeting: {
-    text: 'Hello.',
-    choices: [{ text: 'Bye.', next: null }],
+    textKey: 'common.ok',
+    choices: [{ textKey: 'common.cancel', next: null }],
   },
   storage: {
-    text: 'Storage?',
+    textKey: 'common.ok',
     choices: [
-      { text: 'Store it.', next: 'greeting', repGain: 2, picker: 'store' },
-      { text: 'Give it back.', next: 'greeting', picker: 'retrieve' },
+      { textKey: 'common.ok', next: 'greeting', repGain: 2, picker: 'store' },
+      { textKey: 'common.cancel', next: 'greeting', picker: 'retrieve' },
     ],
   },
 };
@@ -90,7 +90,7 @@ describe('Dialogue engine picker choices', () => {
     });
     expect(result.success).toBe(true);
     expect(result.message).toBe(`Stored 2 units with ${NPC_NAME}`);
-    expect(result.display.text).toBe('Hello.');
+    expect(result.display.text).toBe('OK');
     expect(npcState.rep).toBe(repBefore + 2);
     expect(npcState.storedCargo).toEqual([
       { good: 'grain', qty: 2, buyPrice: 10 },
@@ -115,8 +115,8 @@ describe('Dialogue engine picker choices', () => {
   it('throws on an unknown picker value', () => {
     ALL_DIALOGUE_TREES[NPC_ID] = {
       greeting: {
-        text: 'Hello.',
-        choices: [{ text: 'Odd.', next: null, picker: 'bogus' }],
+        textKey: 'common.ok',
+        choices: [{ textKey: 'common.ok', next: null, picker: 'bogus' }],
       },
     };
     showDialogue(NPC_ID, 'greeting', game);

@@ -21,26 +21,27 @@ describe('validateDialogueChoice error paths', () => {
 
   it('throws for choice with missing text', () => {
     expect(() => validateDialogueChoice('node1', 0, { next: null })).toThrow(
-      'must have text string'
+      'must have a textKey'
     );
   });
 
-  it('throws for choice with numeric text', () => {
+  // Text outside the catalogs would stay English in every language
+  it('throws for choice with plain text', () => {
     expect(() =>
-      validateDialogueChoice('node1', 0, { text: 123, next: null })
-    ).toThrow('must have text string');
+      validateDialogueChoice('node1', 0, { text: 'Hello', next: null })
+    ).toThrow('must have a textKey');
   });
 
   it('throws for choice with non-string, non-null next', () => {
     expect(() =>
-      validateDialogueChoice('node1', 0, { text: 'Hello', next: 123 })
+      validateDialogueChoice('node1', 0, { textKey: 'common.ok', next: 123 })
     ).toThrow('next must be string or null');
   });
 
   it('throws for choice with non-number repGain', () => {
     expect(() =>
       validateDialogueChoice('node1', 0, {
-        text: 'Hello',
+        textKey: 'common.ok',
         next: null,
         repGain: 'five',
       })
@@ -50,7 +51,7 @@ describe('validateDialogueChoice error paths', () => {
   it('throws for choice with non-function condition', () => {
     expect(() =>
       validateDialogueChoice('node1', 0, {
-        text: 'Hello',
+        textKey: 'common.ok',
         next: null,
         condition: 'not_a_function',
       })
@@ -60,7 +61,7 @@ describe('validateDialogueChoice error paths', () => {
   it('throws for choice with non-function action', () => {
     expect(() =>
       validateDialogueChoice('node1', 0, {
-        text: 'Hello',
+        textKey: 'common.ok',
         next: null,
         action: 'not_a_function',
       })
@@ -70,18 +71,12 @@ describe('validateDialogueChoice error paths', () => {
   it('accepts valid choice with all optional fields', () => {
     expect(() =>
       validateDialogueChoice('node1', 0, {
-        text: 'Hello',
+        textKey: 'common.ok',
         next: 'node2',
         repGain: 5,
         condition: () => true,
         action: () => {},
       })
-    ).not.toThrow();
-  });
-
-  it('accepts a choice with a message key instead of text', () => {
-    expect(() =>
-      validateDialogueChoice('node1', 0, { textKey: 'common.ok', next: null })
     ).not.toThrow();
   });
 });
@@ -95,20 +90,20 @@ describe('validateDialogueNode error paths', () => {
 
   it('throws for node with missing text', () => {
     expect(() => validateDialogueNode('test', { choices: [] })).toThrow(
-      'must have text property'
+      'must have a textKey or a text function'
     );
   });
 
-  it('throws for node with numeric text', () => {
+  it('throws for node with plain text', () => {
     expect(() =>
-      validateDialogueNode('test', { text: 123, choices: [] })
-    ).toThrow('text must be string or function');
+      validateDialogueNode('test', { text: 'Hello', choices: [] })
+    ).toThrow('must have a textKey or a text function');
   });
 
   it('throws for node with missing choices', () => {
-    expect(() => validateDialogueNode('test', { text: 'Hello' })).toThrow(
-      'must have choices array'
-    );
+    expect(() =>
+      validateDialogueNode('test', { textKey: 'common.ok' })
+    ).toThrow('must have choices array');
   });
 
   it('accepts node with function text', () => {
@@ -131,7 +126,7 @@ describe('validateDialogueTree error paths', () => {
 
   it('throws for tree missing greeting node', () => {
     expect(() =>
-      validateDialogueTree({ other: { text: 'Hi', choices: [] } })
+      validateDialogueTree({ other: { textKey: 'common.ok', choices: [] } })
     ).toThrow('must have a greeting node');
   });
 
@@ -139,8 +134,8 @@ describe('validateDialogueTree error paths', () => {
     expect(() =>
       validateDialogueTree({
         greeting: {
-          text: 'Hello!',
-          choices: [{ text: 'Hi', next: null }],
+          textKey: 'common.ok',
+          choices: [{ textKey: 'common.ok', next: null }],
         },
       })
     ).not.toThrow();

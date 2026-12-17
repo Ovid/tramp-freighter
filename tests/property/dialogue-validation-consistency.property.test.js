@@ -69,10 +69,10 @@ describe('Dialogue Validation Consistency Properties', () => {
       fc.constant(undefined), // undefined node
       fc.constant('not an object'), // string instead of object
       fc.constant({}), // empty object (missing text and choices)
-      fc.constant({ text: 'valid text' }), // missing choices
+      fc.constant({ textKey: 'common.ok' }), // missing choices
       fc.constant({ choices: [] }), // missing text
-      fc.constant({ text: 42, choices: [] }), // invalid text type
-      fc.constant({ text: 'valid', choices: 'not array' }) // invalid choices type
+      fc.constant({ text: 'plain', choices: [] }), // text outside the catalogs
+      fc.constant({ textKey: 'common.ok', choices: 'not array' }) // invalid choices type
     );
 
     fc.assert(
@@ -106,11 +106,15 @@ describe('Dialogue Validation Consistency Properties', () => {
       fc.constant(undefined), // undefined choice
       fc.constant('not an object'), // string instead of object
       fc.constant({}), // empty object (missing text)
-      fc.constant({ text: 42 }), // invalid text type
-      fc.constant({ text: 'valid', next: 42 }), // invalid next type
-      fc.constant({ text: 'valid', repGain: 'not number' }), // invalid repGain type
-      fc.constant({ text: 'valid', condition: 'not function' }), // invalid condition type
-      fc.constant({ text: 'valid', action: 'not function' }) // invalid action type
+      fc.constant({ text: 'plain', next: null }), // text outside the catalogs
+      fc.constant({ textKey: 'common.ok', next: 42 }), // invalid next type
+      fc.constant({ textKey: 'common.ok', next: null, repGain: 'not number' }), // invalid repGain type
+      fc.constant({
+        textKey: 'common.ok',
+        next: null,
+        condition: 'not function',
+      }), // invalid condition type
+      fc.constant({ textKey: 'common.ok', next: null, action: 'not function' }) // invalid action type
     );
 
     fc.assert(
@@ -142,7 +146,7 @@ describe('Dialogue Validation Consistency Properties', () => {
   it('should accept valid dialogue choices with all optional properties', () => {
     // Generator for valid dialogue choices
     const arbValidChoice = fc.record({
-      text: fc.string({ minLength: 1, maxLength: 100 }),
+      textKey: fc.constantFrom('common.ok', 'common.cancel'),
       next: fc.oneof(
         fc.constant(null),
         fc.string({ minLength: 1, maxLength: 20 })

@@ -59,24 +59,24 @@ describe('NPC System Extensibility', () => {
   // Test dialogue tree with minimal structure
   const TEST_DIALOGUE_TREE = {
     greeting: {
-      text: 'Welcome to my shop! Looking for anything in particular?',
+      textKey: 'common.ok',
       choices: [
         {
-          text: 'Just browsing, thanks.',
+          textKey: 'common.cancel',
           next: null,
         },
         {
-          text: 'Tell me about your goods.',
+          textKey: 'common.ok',
           next: 'goods_talk',
           repGain: 1,
         },
       ],
     },
     goods_talk: {
-      text: 'I specialize in basic commodities - grain, ore, that sort of thing. Fair prices, honest dealing.',
+      textKey: 'common.ok',
       choices: [
         {
-          text: 'Sounds good. Thanks for the info.',
+          textKey: 'common.ok',
           next: null,
           repGain: 1,
         },
@@ -163,27 +163,19 @@ describe('NPC System Extensibility', () => {
 
       // Verify required structure
       expect(TEST_DIALOGUE_TREE.greeting).toBeDefined();
-      expect(TEST_DIALOGUE_TREE.greeting.text).toBe(
-        'Welcome to my shop! Looking for anything in particular?'
-      );
       expect(Array.isArray(TEST_DIALOGUE_TREE.greeting.choices)).toBe(true);
       expect(TEST_DIALOGUE_TREE.greeting.choices).toHaveLength(2);
 
       // Verify choice structure
       const firstChoice = TEST_DIALOGUE_TREE.greeting.choices[0];
-      expect(firstChoice.text).toBe('Just browsing, thanks.');
       expect(firstChoice.next).toBe(null);
 
       const secondChoice = TEST_DIALOGUE_TREE.greeting.choices[1];
-      expect(secondChoice.text).toBe('Tell me about your goods.');
       expect(secondChoice.next).toBe('goods_talk');
       expect(secondChoice.repGain).toBe(1);
 
       // Verify second node
       expect(TEST_DIALOGUE_TREE.goods_talk).toBeDefined();
-      expect(TEST_DIALOGUE_TREE.goods_talk.text).toBe(
-        'I specialize in basic commodities - grain, ore, that sort of thing. Fair prices, honest dealing.'
-      );
     });
 
     it('should integrate new dialogue tree with validation system', () => {

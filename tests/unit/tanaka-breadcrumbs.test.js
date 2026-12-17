@@ -33,13 +33,9 @@ function makeContext(overrides = {}) {
 
 describe('Wei Chen Tanaka Breadcrumbs', () => {
   const greeting = WEI_CHEN_DIALOGUE.greeting;
-  // The English a node or choice shows, from its message key or its text
+  // The English a node or choice shows, from its message key or its text function
   const shownText = (item) =>
-    item.textKey
-      ? translatorFor('en')(item.textKey)
-      : typeof item.text === 'function'
-        ? item.text(0)
-        : item.text;
+    item.textKey ? translatorFor('en')(item.textKey) : item.text(0);
 
   function findChoice(text, rep, context) {
     return greeting.choices.find((c) => {
