@@ -10,6 +10,20 @@ const VARIANT_CLASS = {
 };
 
 /**
+ * Text as the filter compares it. Players leave out accents, and keyboards
+ * type ' where French labels have ’.
+ * @param {string} text
+ */
+function foldForSearch(text) {
+  // NFD, not NFKD, which would turn Omicron² into Omicron2
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/’/g, "'")
+    .toLowerCase();
+}
+
+/**
  * Custom styled select dropdown that replaces the native <select> element.
  * Native selects on macOS render an OS-level frosted glass dropdown that
  * cannot be styled with CSS. This component renders a fully styled dropdown
@@ -55,9 +69,9 @@ export function CustomSelect({
   const displayText = selectedOption
     ? selectedOption.label
     : (placeholder ?? t('components.customSelect.placeholder'));
-  const needle = query.trim().toLowerCase();
+  const needle = foldForSearch(query.trim());
   const shown = needle
-    ? options.filter((opt) => opt.label.toLowerCase().includes(needle))
+    ? options.filter((opt) => foldForSearch(opt.label).includes(needle))
     : options;
   const selectedIndex = selectedOption ? shown.indexOf(selectedOption) : -1;
   const focusedIndex = !isOpen
