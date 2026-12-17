@@ -53,7 +53,8 @@ describe('encounter and save messages in French', () => {
     let notice;
     game.subscribe(EVENT_NAMES.SAVES_SUSPENDED, (data) => (notice = data));
     game.suspendSaves();
-    expect(notice.message).toMatch(/^La sauvegarde a été modifiée/);
+    // It is this tab that stopped saving, not the other one
+    expect(notice.message).toContain('l’onglet actuel ne sauvegarde donc plus');
   });
 
   it('karma labels from their config ids', () => {

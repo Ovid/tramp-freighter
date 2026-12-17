@@ -58,7 +58,7 @@ const FR = {
     '{fitted, plural, one {Seule # unité} other {Seules # unités}} sur {total, number} {fitted, plural, one {a pu être chargée} other {ont pu être chargées}}.',
 
   'game.save.suspended':
-    'La sauvegarde a été modifiée dans un autre onglet, qui ne sauvegarde donc plus. Rechargez la page pour continuer ici.',
+    'La sauvegarde a été modifiée dans un autre onglet : l’onglet actuel ne sauvegarde donc plus. Rechargez la page pour continuer ici.',
   'game.save.failed':
     'Échec de la sauvegarde — votre progression risque d’être perdue',
 
