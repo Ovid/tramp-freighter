@@ -17,7 +17,7 @@ const FR = {
   'cargo.manifest.passengers': 'Passagers',
   'cargo.manifest.type': 'Type :',
   'cargo.manifest.passengerType':
-    '{type, select, refugee {Réfugié·e} business {Affaires} wealthy {Personne fortunée} scientist {Scientifique} family {Famille} other {Inconnu}}',
+    '{type, select, refugee {Personne réfugiée} business {Affaires} wealthy {Personne fortunée} scientist {Scientifique} family {Famille} other {Inconnu}}',
   'cargo.manifest.cargoSpace': 'Espace occupé :',
   'cargo.manifest.destination': 'Destination :',
   'cargo.manifest.satisfaction': 'Satisfaction :',

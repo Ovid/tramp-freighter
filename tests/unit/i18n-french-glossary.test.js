@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { PASSENGER_CONFIG } from '@game/constants.js';
+import { translatorFor } from '@i18n/index.js';
 import FR from '@i18n/locales/fr/index.js';
 
 /**
@@ -66,6 +68,16 @@ describe('French wording', () => {
   it('calls a station that acts "la station"', () => {
     expect(keysMatching(BARE_STATION)).toEqual([]);
   });
+
+  it.each(Object.keys(PASSENGER_CONFIG.TYPES))(
+    'calls a %s passenger the same on the job board and in the manifest',
+    (type) => {
+      const t = translatorFor('fr');
+      expect(t('cargo.manifest.passengerType', { type })).toBe(
+        t('jobs.board.passengerType', { type })
+      );
+    }
+  );
 
   it("gives the player's ship one engine", () => {
     expect(keysMatching(/moteurs/iu)).toEqual(OTHER_SHIPS);
