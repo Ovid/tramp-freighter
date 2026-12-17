@@ -56,10 +56,10 @@ const FR = {
   'dialogue.cole_sol.debt_talk.moreTime':
     'Il me faut plus de temps pour payer.',
   'dialogue.cole_sol.debt_talk.defiant':
-    'Je paierai quand je pourrai. Ne me menacez pas.',
+    '{captainRegister, select, tu {Je paierai quand je pourrai. Ne me menace pas.} other {Je paierai quand je pourrai. Ne me menacez pas.}}',
   'dialogue.cole_sol.debt_talk.working': 'Je comprends. J’y travaille.',
   'dialogue.cole_sol.payment_plan':
-    'Le temps, c’est de l’argent. Mon argent. Cela dit, je ne suis pas déraisonnable. Continuez à commercer. Payez régulièrement. Montrez des progrès. Je sais être patient avec ceux qui font preuve de bonne foi.',
+    '{register, select, tu {Le temps, c’est de l’argent. Mon argent. Cela dit, je ne suis pas déraisonnable. Continue à commercer. Paie régulièrement. Montre des progrès. Je sais être patient avec ceux qui font preuve de bonne foi.} other {Le temps, c’est de l’argent. Mon argent. Cela dit, je ne suis pas déraisonnable. Continuez à commercer. Payez régulièrement. Montrez des progrès. Je sais être patient avec ceux qui font preuve de bonne foi.}}',
   'dialogue.cole_sol.payment_plan.thanks':
     '{captainRegister, select, tu {Merci de ta compréhension.} other {Merci de votre compréhension.}}',
   'dialogue.cole_sol.payment_plan.doBest': 'Je ferai de mon mieux.',
@@ -113,11 +113,12 @@ const FR = {
     '{register, select, tu {Nous avons un passé, toi et moi. Ce passé est la seule raison pour laquelle tu as encore le choix. Ne gâche pas cette chance. Consulte tes missions en cours. Va.} other {Nous avons un passé, vous et moi. Ce passé est la seule raison pour laquelle vous avez encore le choix. Ne gâchez pas cette chance. Consultez vos missions en cours. Allez.}}',
   'dialogue.cole_sol.comply_demand.cold':
     '{register, select, tu {Ta dette m’appartient. Ton emploi du temps m’appartient. Tant que ce solde n’affiche pas zéro, tes priorités m’appartiennent. Consulte tes missions en cours. Maintenant, quitte mon bureau et fais le travail.} other {Votre dette m’appartient. Votre emploi du temps m’appartient. Tant que ce solde n’affiche pas zéro, vos priorités m’appartiennent. Consultez vos missions en cours. Maintenant, quittez mon bureau et faites le travail.}}',
-  'dialogue.cole_sol.comply_demand.done': 'Considérez que c’est fait.',
+  'dialogue.cole_sol.comply_demand.done':
+    '{captainRegister, select, tu {Considère que c’est fait.} other {Considérez que c’est fait.}}',
   'dialogue.cole_sol.debt_cleared':
     '{register, select, tu {Maintenant que ton ardoise est effacée, je vais te confier quelque chose. Une ingénieure travaille depuis l’Étoile de Barnard. Technologie de saut expérimentale. Cela pourrait valoir ton temps, maintenant que tu es libre.} other {Maintenant que votre ardoise est effacée, je vais vous confier quelque chose. Une ingénieure travaille depuis l’Étoile de Barnard. Technologie de saut expérimentale. Cela pourrait valoir votre temps, maintenant que vous êtes libre.}}',
   'dialogue.cole_sol.debt_cleared.aboutEngineer':
-    'Dites-m’en plus sur cette ingénieure.',
+    '{captainRegister, select, tu {Dis-m’en plus sur cette ingénieure.} other {Dites-m’en plus sur cette ingénieure.}}',
   'dialogue.cole_sol.debt_cleared.futureBusiness':
     'Des affaires à venir entre nous ?',
   'dialogue.cole_sol.debt_cleared.done': 'Bien. Nous en avons terminé.',
@@ -208,7 +209,7 @@ const FR = {
   'dialogue.vasquez_epsilon.greeting.loanOwed':
     '*Au fait, tu me dois encore {amount} — il te reste {days} pour rembourser.*',
   'dialogue.vasquez_epsilon.greeting.tradingTalk':
-    'Parlez-moi du commerce dans ce secteur.',
+    '{captainRegister, select, tu {Parle-moi du commerce dans ce secteur.} other {Parlez-moi du commerce dans ce secteur.}}',
   'dialogue.vasquez_epsilon.greeting.askTip':
     'Un conseil de commerce pour moi ?',
   'dialogue.vasquez_epsilon.greeting.backstory':
@@ -245,7 +246,7 @@ const FR = {
   'dialogue.vasquez_epsilon.retrieve_cargo':
     'Récupérer ta cargaison ? Bien sûr ! *consulte le registre du dépôt* Tes affaires sont en lieu sûr. Je les fais transférer sur ton vaisseau. Si ta soute commence à déborder, dis-le-moi — on trouvera une solution.',
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
-    'Laissez-moi d’abord faire de la place.',
+    'Je vais d’abord faire de la place.',
   'dialogue.vasquez_epsilon.trading_talk':
     'Ah, le commerce ! J’en ai fait pendant trente ans avant de prendre ma retraite. Ce secteur a de bonnes bases — des routes fiables, une demande régulière. Le secret, c’est de comprendre les besoins de chaque système. Les stations minières veulent toujours des produits manufacturés, et les systèmes riches paient le prix fort pour le luxe.',
   'dialogue.vasquez_epsilon.trading_talk.routes':
@@ -271,7 +272,8 @@ const FR = {
     'Trente ans à transporter du fret à travers l’espace connu. J’ai commencé avec un vieux tas de ferraille, et j’ai fini aux commandes d’un vrai cargo. J’ai vu des systèmes s’épanouir puis décliner, les routes commerciales évoluer. Mais il reste de l’espace inexploré là-dehors… des endroits comme Pavonis, qui appellent les âmes aventureuses.',
   'dialogue.vasquez_epsilon.backstory.other':
     'Je fais du commerce sur ces routes depuis avant la construction de certaines de ces stations. J’ai commencé petit, travaillé dur, économisé chaque crédit. J’ai pris ma retraite à l’aise, mais la liberté du vide me manque parfois. Le frisson d’une bonne rotation, tu vois ?',
-  'dialogue.vasquez_epsilon.backstory.pavonis': 'Parlez-moi de Pavonis.',
+  'dialogue.vasquez_epsilon.backstory.pavonis':
+    '{captainRegister, select, tu {Parle-moi de Pavonis.} other {Parlez-moi de Pavonis.}}',
   'dialogue.vasquez_epsilon.backstory.retire':
     '{captainRegister, select, tu {Pourquoi avoir pris ta retraite ?} other {Pourquoi avoir pris votre retraite ?}}',
   'dialogue.vasquez_epsilon.backstory.career': 'Quelle carrière !',
@@ -310,7 +312,7 @@ const FR = {
   'dialogue.vasquez_epsilon.request_loan.accept':
     'J’accepte ces conditions. Merci.',
   'dialogue.vasquez_epsilon.request_loan.think':
-    'Laissez-moi d’abord y réfléchir.',
+    '{captainRegister, select, tu {Laisse-moi d’abord y réfléchir.} other {Laissez-moi d’abord y réfléchir.}}',
   'dialogue.vasquez_epsilon.repay_loan':
     'Rembourser ton prêt ? Bien sûr ! *consulte ses registres* {amount, number} crédits, pile dans les temps. J’apprécie les marchands qui tiennent leurs engagements — c’est la confiance qui fait tourner ce métier.',
   'dialogue.vasquez_epsilon.repay_loan.pay':

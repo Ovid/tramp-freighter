@@ -1,7 +1,7 @@
 /** French dialogue of the station NPCs Kim, Osman, Kowalski and Liu. Keys are permanent. */
 export default {
   'dialogue.kim_tau_ceti.greeting.stationOperations':
-    'Parlez-moi des opérations de la station.',
+    '{captainRegister, select, tu {Parle-moi des opérations de la station.} other {Parlez-moi des opérations de la station.}}',
   'dialogue.kim_tau_ceti.greeting.askTip':
     '{captainRegister, select, tu {Aurais-tu des conseils opérationnels pour moi ?} other {Auriez-vous des conseils opérationnels pour moi ?}}',
   'dialogue.kim_tau_ceti.greeting.requestLoan':
@@ -30,7 +30,7 @@ export default {
   'dialogue.kim_tau_ceti.efficiency_matters.keepInMind':
     'J’en prends bonne note.',
   'dialogue.kim_tau_ceti.regulation_defense':
-    'Je comprends ce point de vue, mais considérez ceci : le règlement 15-D existe parce que des transferts de cargaison non contrôlés ont provoqué trois incidents majeurs en 2387. Ces procédures sont là pour protéger tout le monde : négociants, personnel de la station et intégrité des cargaisons.',
+    '{register, select, tu {Je comprends ce point de vue, mais considère ceci : le règlement 15-D existe parce que des transferts de cargaison non contrôlés ont provoqué trois incidents majeurs en 2387. Ces procédures sont là pour protéger tout le monde : négociants, personnel de la station et intégrité des cargaisons.} other {Je comprends ce point de vue, mais considérez ceci : le règlement 15-D existe parce que des transferts de cargaison non contrôlés ont provoqué trois incidents majeurs en 2387. Ces procédures sont là pour protéger tout le monde : négociants, personnel de la station et intégrité des cargaisons.}}',
   'dialogue.kim_tau_ceti.regulation_defense.safetyAspect':
     'Je n’avais pas pensé à la sécurité.',
   'dialogue.kim_tau_ceti.regulation_defense.fairPoint':
@@ -194,7 +194,7 @@ export default {
   'dialogue.kowalski_alpha_centauri.standards_important.safetyFirst':
     'La sécurité doit toujours passer en premier.',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response':
-    'De la bureaucratie ? *plisse les yeux* C’est comme ça que les amateurs appellent les procédures. Le jour où votre support vital lâche et qu’il vous faut un amarrage d’urgence, vous la bénirez, notre « bureaucratie ». C’est elle qui fait tourner cette station quand tout le reste part en vrille.',
+    '{register, select, tu {De la bureaucratie ? *plisse les yeux* C’est comme ça que les amateurs appellent les procédures. Le jour où ton support vital lâche et qu’il te faut un amarrage d’urgence, tu la béniras, notre « bureaucratie ». C’est elle qui fait tourner cette station quand tout le reste part en vrille.} other {De la bureaucratie ? *plisse les yeux* C’est comme ça que les amateurs appellent les procédures. Le jour où votre support vital lâche et qu’il vous faut un amarrage d’urgence, vous la bénirez, notre « bureaucratie ». C’est elle qui fait tourner cette station quand tout le reste part en vrille.}}',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.apologize':
     '{captainRegister, select, tu {Tu as raison. Je retire ce que j’ai dit.} other {Vous avez raison. Je retire ce que j’ai dit.}}',
   'dialogue.kowalski_alpha_centauri.bureaucracy_response.notDismissive':

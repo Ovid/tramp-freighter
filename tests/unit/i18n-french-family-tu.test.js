@@ -19,11 +19,18 @@ const AT_FAMILY = new Proxy(
   }
 );
 
-const VOUS = /(?<![\p{L}])(?:vous|votre|vos)(?![\p{L}])/iu;
+// A bare imperative ("Laissez-moi") is vous without saying the word, so any
+// verb in -ez counts; the lookahead lists the words in -ez that are not verbs
+const VOUS =
+  /(?<!\p{L})(?:vous|votre|vos|dites|faites|êtes|(?!(?:chez|assez|nez|Vasquez|Rodriguez)(?!\p{L}))\p{L}+ez)(?!\p{L})/iu;
 
-/** The spoken part: inside « » when the line quotes, else all of it */
+/**
+ * The spoken part: inside « » when the line mixes narration and speech, else
+ * all of it. Narrated lines open or close with a quote; « » only in the middle
+ * is the speaker quoting a word.
+ */
 const speech = (text) =>
-  text.includes('«')
+  /^«|»$/u.test(text.trim())
     ? [...text.matchAll(/«([^»]*)»/gu)].map(([, quoted]) => quoted).join(' ')
     : text;
 

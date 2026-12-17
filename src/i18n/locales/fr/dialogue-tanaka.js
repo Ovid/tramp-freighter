@@ -3,7 +3,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.readyPavonis':
     '« On peut lancer la course de Pavonis. »',
   'dialogue.tanaka_barnards.greeting.finalPreparations':
-    '« Parlez-moi des derniers préparatifs. »',
+    '« Parle-moi des derniers préparatifs. »',
   'dialogue.tanaka_barnards.greeting.vasquezUnderstood':
     '« Vasquez a compris. Le message est entre de bonnes mains. »',
   'dialogue.tanaka_barnards.greeting.personalRequest':
@@ -47,7 +47,7 @@ export default {
   'dialogue.tanaka_barnards.why_pavonis.mightNot':
     '« Ça fait longtemps. Elle n’est peut-être plus— »',
   'dialogue.tanaka_barnards.might_not':
-    '« Je connais les probabilités. » Sa voix est glaciale. « Je les ai calculées en détail. Ne prétendez pas m’apprendre ce que je sais déjà. »',
+    '{register, select, tu {« Je connais les probabilités. » Sa voix est glaciale. « Je les ai calculées en détail. Ne prétends pas m’apprendre ce que je sais déjà. »} other {« Je connais les probabilités. » Sa voix est glaciale. « Je les ai calculées en détail. Ne prétendez pas m’apprendre ce que je sais déjà. »}}',
   'dialogue.tanaka_barnards.might_not.apologise':
     '« Pardon. Je ne voulais pas— »',
   'dialogue.tanaka_barnards.might_not.fairEnough': '« C’est juste. »',
@@ -83,7 +83,7 @@ export default {
   'dialogue.tanaka_barnards.mission_1_accepted':
     '{register, select, tu {« Bien. Le micrologiciel est déjà en cours de chargement. Suis simplement tes itinéraires habituels — la puce enregistrera tout automatiquement. » Elle se retourne vers son poste de travail. « Trois sauts. Ensuite, reviens. »} other {« Bien. Le micrologiciel est déjà en cours de chargement. Suivez simplement vos itinéraires habituels — la puce enregistrera tout automatiquement. » Elle se retourne vers son poste de travail. « Trois sauts. Ensuite, revenez. »}}',
   'dialogue.tanaka_barnards.mission_1_accepted.done':
-    '« Considérez que c’est fait. »',
+    '{captainRegister, select, tu {« Considère que c’est fait. »} other {« Considérez que c’est fait. »}}',
   'dialogue.tanaka_barnards.mission_1_complete':
     '{register, select, tu {« Excellentes données. Les oscillations harmoniques sont à moins de deux pour cent des valeurs prévues. » Elle télécharge la télémétrie et vous verse votre paiement. « Ton moteur a été entièrement remis à neuf, comme promis. »} other {« Excellentes données. Les oscillations harmoniques sont à moins de deux pour cent des valeurs prévues. » Elle télécharge la télémétrie et vous verse votre paiement. « Votre moteur a été entièrement remis à neuf, comme promis. »}}',
   'dialogue.tanaka_barnards.mission_1_complete.whatsNext': '« Et ensuite ? »',
@@ -106,15 +106,16 @@ export default {
   'dialogue.tanaka_barnards.mission_3_offer':
     '{register, select, tu {« Le prototype de l’extenseur de portée est prêt à être installé. Ton vaisseau doit être en bon état — coque à soixante-dix pour cent minimum, moteur à quatre-vingts. » Elle jauge votre vaisseau du regard. « Je l’installerai moi-même, puis je lancerai les diagnostics. »} other {« Le prototype de l’extenseur de portée est prêt à être installé. Votre vaisseau doit être en bon état — coque à soixante-dix pour cent minimum, moteur à quatre-vingts. » Elle jauge votre vaisseau du regard. « Je l’installerai moi-même, puis je lancerai les diagnostics. »}}',
   'dialogue.tanaka_barnards.mission_3_offer.install':
-    '« Installez-le. Voyons ce dont ce propulseur est capable. »',
+    '{captainRegister, select, tu {« Installe-le. Voyons ce dont ce propulseur est capable. »} other {« Installez-le. Voyons ce dont ce propulseur est capable. »}}',
   'dialogue.tanaka_barnards.mission_3_offer.repairFirst':
     '« Je dois d’abord remettre mon vaisseau en état. »',
   'dialogue.tanaka_barnards.mission_3_accepted':
-    '« Installation terminée. L’extenseur de portée reste en veille jusqu’à son activation — il ne gênera pas le fonctionnement normal. » Elle s’essuie les mains. « Laissez-moi lancer les diagnostics, puis nous parlerons. »',
+    '{register, select, tu {« Installation terminée. L’extenseur de portée reste en veille jusqu’à son activation — il ne gênera pas le fonctionnement normal. » Elle s’essuie les mains. « Laisse-moi lancer les diagnostics, puis nous parlerons. »} other {« Installation terminée. L’extenseur de portée reste en veille jusqu’à son activation — il ne gênera pas le fonctionnement normal. » Elle s’essuie les mains. « Laissez-moi lancer les diagnostics, puis nous parlerons. »}}',
   'dialogue.tanaka_barnards.mission_3_accepted.thankYou': '« Merci, Tanaka. »',
   'dialogue.tanaka_barnards.mission_3_complete':
     '« Tous les relevés sont nominaux. Le prototype est stable. » Elle vous verse votre paiement et vous regarde autrement — avec quelque chose qui ressemble à de la confiance. « J’ai besoin d’autre chose. Quelque chose de personnel. »',
-  'dialogue.tanaka_barnards.mission_3_complete.nameIt': '« Dites-moi tout. »',
+  'dialogue.tanaka_barnards.mission_3_complete.nameIt':
+    '{captainRegister, select, tu {« Dis-moi tout. »} other {« Dites-moi tout. »}}',
   'dialogue.tanaka_barnards.mission_3_complete.hearYouOut':
     '{captainRegister, select, tu {« Je t’écoute. »} other {« Je vous écoute. »}}',
   'dialogue.tanaka_barnards.mission_4_offer':
@@ -123,7 +124,7 @@ export default {
     '« Bien sûr. Je le remettrai en main propre. »',
   'dialogue.tanaka_barnards.mission_4_offer.takeCare': '« Je m’en occupe. »',
   'dialogue.tanaka_barnards.mission_4_offer.moreYumi':
-    '« Parlez-moi d’abord de Yumi. »',
+    '{captainRegister, select, tu {« Parle-moi d’abord de Yumi. »} other {« Parlez-moi d’abord de Yumi. »}}',
   'dialogue.tanaka_barnards.mission_4_offer.notHeadingThere':
     '« Je ne vais pas dans cette direction pour l’instant. »',
   'dialogue.tanaka_barnards.mission_4_yumi_backstory':
@@ -173,7 +174,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.stage2Done':
     '{register, select, tu {« Tu as trouvé les {needed, number} échantillons. Excellent travail. » Elle les examine avec soin. « Les rapports isotopiques sont parfaits. Nous pouvons continuer. »} other {« Vous avez trouvé les {needed, number} échantillons. Excellent travail. » Elle les examine avec soin. « Les rapports isotopiques sont parfaits. Nous pouvons continuer. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage2Progress':
-    '« La recherche de matière exotique continue. Échantillons trouvés : {found, number} sur {needed, number}. » Elle vérifie ses instruments. « Continuez à fouiller les stations situées à plus de {distance, number} années-lumière de Sol. »',
+    '{register, select, tu {« La recherche de matière exotique continue. Échantillons trouvés : {found, number} sur {needed, number}. » Elle vérifie ses instruments. « Continue à fouiller les stations situées à plus de {distance, number} années-lumière de Sol. »} other {« La recherche de matière exotique continue. Échantillons trouvés : {found, number} sur {needed, number}. » Elle vérifie ses instruments. « Continuez à fouiller les stations situées à plus de {distance, number} années-lumière de Sol. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage1Claimed':
     '{register, select, tu {« Les modifications du propulseur tiennent bien. » Elle tapote ses écrans. « J’ai une autre tâche pour toi. »} other {« Les modifications du propulseur tiennent bien. » Elle tapote ses écrans. « J’ai une autre tâche pour vous. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage1Done':
@@ -228,7 +229,7 @@ export default {
     '« Un conseil pour qui pilote un cargo ? »',
   'dialogue.yumi_delta_pavonis.greeting.like': '« Je me plais bien ici. »',
   'dialogue.yumi_delta_pavonis.greeting.meridian':
-    '« Parlez-moi du voyage du Meridian. »',
+    '{captainRegister, select, tu {« Parle-moi du voyage du Meridian. »} other {« Parlez-moi du voyage du Meridian. »}}',
   'dialogue.yumi_delta_pavonis.greeting.seeTanaka':
     '« Est-ce que je reverrai Tanaka un jour ? »',
   'dialogue.yumi_delta_pavonis.goodbye': '« Au revoir. »',

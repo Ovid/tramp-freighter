@@ -268,13 +268,13 @@ export default {
   'dialogue.whisper_sirius.intel_details.friendly':
     'Renseignements de marché, manifestes d’expédition, tendances des prix. J’entends aussi des rumeurs, certaines plus fiables que d’autres. Aux clients de longue date, je confie les meilleures sources.',
   'dialogue.whisper_sirius.intel_details.basic':
-    'Données de marché de base, horaires d’expédition, nouvelles générales du secteur. Le forfait standard. Tissez une relation avec moi, et l’accès à des informations… plus profondes deviendra possible.',
+    '{register, select, tu {Données de marché de base, horaires d’expédition, nouvelles générales du secteur. Le forfait standard. Tisse une relation avec moi, et l’accès à des informations… plus profondes deviendra possible.} other {Données de marché de base, horaires d’expédition, nouvelles générales du secteur. Le forfait standard. Tissez une relation avec moi, et l’accès à des informations… plus profondes deviendra possible.}}',
   'dialogue.whisper_sirius.intel_details.useful':
     'Cela pourrait être très utile.',
   'dialogue.whisper_sirius.intel_details.ownInfo':
     'Je préfère me renseigner par mes propres moyens.',
   'dialogue.whisper_sirius.intel_prices.family':
-    'Pour la famille… l’information circule librement. Considérez cela comme un investissement dans notre réussite commune.',
+    'Pour la famille… l’information circule librement. Considère cela comme un investissement dans notre réussite commune.',
   'dialogue.whisper_sirius.intel_prices.trusted':
     'Les clients de confiance bénéficient de tarifs préférentiels. Quinze pour cent sous le prix standard. La confiance est une denrée rare : je la récompense en conséquence.',
   'dialogue.whisper_sirius.intel_prices.warm':
@@ -291,7 +291,8 @@ export default {
   'dialogue.whisper_sirius.request_loan':
     'Un prêt d’urgence… {amount, number} crédits, c’est une somme considérable. Mais la confiance, une fois établie, doit être honorée. Je peux arranger cela, étant entendu que le remboursement est attendu sous {days, plural, one {# jour} other {# jours}}.',
   'dialogue.whisper_sirius.request_loan.accept': 'J’accepte ces conditions.',
-  'dialogue.whisper_sirius.request_loan.think': 'Laissez-moi y réfléchir.',
+  'dialogue.whisper_sirius.request_loan.think':
+    '{captainRegister, select, tu {Laisse-moi y réfléchir.} other {Laissez-moi y réfléchir.}}',
   'dialogue.whisper_sirius.repay_loan':
     '{register, select, tu {Un remboursement… Oui, je vois l’inscription. {amount, number} crédits, comme convenu. Ta ponctualité envers tes obligations est notée, et appréciée.} other {Un remboursement… Oui, je vois l’inscription. {amount, number} crédits, comme convenu. Votre ponctualité envers vos obligations est notée, et appréciée.}}',
   'dialogue.whisper_sirius.repay_loan.pay': 'Voici les crédits.',
@@ -310,7 +311,7 @@ export default {
   'dialogue.whisper_sirius.outlaw_intel.ignorance':
     'L’ignorance est peut-être plus sûre.',
   'dialogue.whisper_sirius.threats_out_there':
-    'Alors écoutez bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont disputées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.',
+    '{register, select, tu {Alors écoute bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont disputées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.} other {Alors écoutez bien. Les pirates choisissent leurs proies ; ils ne tombent pas dessus par hasard. {systems} : voilà les routes les plus sûres, sans que rien n’y soit certain. À moins de {distance, number} années-lumière de Sol, les routes sont disputées, et les pirates y chassent souvent. Au-delà, elles leur appartiennent.}}',
   'dialogue.whisper_sirius.threats_out_there.whatElse':
     'Qu’est-ce qui les attire encore ?',
   'dialogue.whisper_sirius.what_draws_them':

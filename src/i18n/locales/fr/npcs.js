@@ -44,7 +44,7 @@ const FR = {
   'npc.whisper_sirius.tip.0':
     'Procyon achète le minerai au prix fort cette semaine.',
   'npc.whisper_sirius.tip.1':
-    'Évitez Tau de la Baleine. Les inspections ont augmenté de 300 %.',
+    '{register, select, tu {Évite Tau de la Baleine. Les inspections ont augmenté de 300 %.} other {Évitez Tau de la Baleine. Les inspections ont augmenté de 300 %.}}',
   'npc.whisper_sirius.tip.2':
     'Quelqu’un à Ross 154 cherche de l’électronique. Gros acheteur.',
 
