@@ -525,12 +525,6 @@ export const YUMI_TANAKA_POSTCREDITS = {
 };
 
 /**
- * All NPCs in the game
- * Add new NPCs to this array to make them available to the game systems
- *
- * @type {import('@game/state/game-state').NPCDefinition[]}
- */
-/**
  * How the NPC and the captain address each other in French: family say tu,
  * whoever said vous before.
  * @param {import('@game/state/game-state').NPCDefinition} npc
@@ -545,6 +539,12 @@ export function formsOfAddress(npc, rep) {
   };
 }
 
+/**
+ * All NPCs in the game
+ * Add new NPCs to this array to make them available to the game systems
+ *
+ * @type {import('@game/state/game-state').NPCDefinition[]}
+ */
 export const ALL_NPCS = [
   WEI_CHEN,
   MARCUS_COLE,
