@@ -333,3 +333,51 @@ describe('a saved passenger job names a line the game has', () => {
     );
   });
 });
+
+// The HUD and job board name the good a job asks for, and throw on one they
+// cannot name
+describe('a saved job asks only for a good the game can name', () => {
+  const jobs = {
+    'trade delivery': { type: 'delivery' },
+    'cargo run': {
+      type: 'delivery',
+      missionCargo: { good: 'registered_freight', quantity: 5 },
+    },
+    'Cole job': {
+      type: 'delivery',
+      source: 'cole',
+      templateId: 'cole_courier',
+    },
+    'passenger job': {
+      type: 'passenger',
+      passenger: { name: 'Dr. Chen', type: 'scientist', line: 0 },
+    },
+  };
+
+  function saveWithJobFor(job, cargo) {
+    const state = validSave();
+    state.missions.active = [
+      {
+        id: 'job_1',
+        deadlineDay: 12,
+        requirements: { destination: 0, deadline: 7, cargo, quantity: 5 },
+        rewards: { credits: 100 },
+        ...job,
+      },
+    ];
+    return state;
+  }
+
+  it.each(Object.entries(jobs))('accepts ore on a %s', (_label, job) => {
+    expect(findStructureProblem(saveWithJobFor(job, 'ore'))).toBeNull();
+  });
+
+  it.each(Object.entries(jobs))(
+    'rejects an unknown good on a %s',
+    (_label, job) => {
+      expect(findStructureProblem(saveWithJobFor(job, 'moon_cheese'))).toBe(
+        'missions.active[0] has no text: No English message: good.moon_cheese'
+      );
+    }
+  );
+});

@@ -18,6 +18,7 @@ import {
 } from '@game/save-format.js';
 import { isFaction } from '@game/utils/danger-utils.js';
 import { devLog } from '@game/utils/dev-logger.js';
+import { goodName } from '@game/utils/display-names.js';
 import { computeShipCapabilities } from '@game/utils/ship-capabilities.js';
 import { keyOf, translatorFor } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
@@ -842,6 +843,9 @@ function missionTextProblem(job) {
       return `No text for mission type ${fields.type}`;
     }
     missionText(fields);
+    // The HUD and board name this good, but missionText reads it only when
+    // nothing else names the job
+    if (fields.requirements.cargo) goodName(fields.requirements.cargo);
     if (fields.type === 'passenger') passengerLine(fields);
     return null;
   } catch (error) {
