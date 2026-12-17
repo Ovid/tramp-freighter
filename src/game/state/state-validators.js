@@ -1427,7 +1427,9 @@ export function migrateFromV6ToV7(state) {
     player?.finance?.pendingFavor?.mission,
   ];
   for (const job of jobs) {
-    if (job) dropMissionText(/** @type {Record<string, unknown>} */ (job));
+    if (!job) continue;
+    dropMissionText(/** @type {Record<string, unknown>} */ (job));
+    if (job.missionCargo) renameFreight(job.missionCargo);
   }
   // A 6.x notice kept only its text, not the good, passenger or template
   // that would rebuild it; its fee and ban were already applied.
@@ -1441,7 +1443,9 @@ export function migrateFromV6ToV7(state) {
     ),
   ];
   for (const stack of stacks) {
-    if (stack) originAsId(/** @type {Record<string, unknown>} */ (stack));
+    if (!stack) continue;
+    originAsId(/** @type {Record<string, unknown>} */ (stack));
+    renameFreight(/** @type {RawCargoStack} */ (stack));
   }
 
   // 6.x kept a distress call's and a failed flee's text with them
@@ -1457,6 +1461,15 @@ export function migrateFromV6ToV7(state) {
 
   state.meta.version = '7.0.0';
   return state;
+}
+
+/**
+ * Builds of 20 February 2026 named this good sealed_containers. It was renamed
+ * without a migration, and a good with no name is refused.
+ * @param {{ good?: unknown }} holder - A cargo stack or a mission's cargo
+ */
+function renameFreight(holder) {
+  if (holder.good === 'sealed_containers') holder.good = 'registered_freight';
 }
 
 /** @param {Record<string, unknown>} job - A 6.x mission */

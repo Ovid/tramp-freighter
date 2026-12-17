@@ -184,6 +184,31 @@ describe('migrateFromV6ToV7', () => {
       expect(stack).not.toHaveProperty('buySystemName');
   });
 
+  it('renames the mission good a day of early builds called sealed_containers', () => {
+    const old = () => ({ good: 'sealed_containers', qty: 5, buyPrice: 0 });
+    const job = () => ({
+      ...cargoRun(),
+      missionCargo: { good: 'sealed_containers', quantity: 5 },
+    });
+    const save = v6Save();
+    save.ship.cargo = [old()];
+    save.ship.hiddenCargo = [old()];
+    save.npcs.wei_chen.storedCargo = [old()];
+    save.missions.active = [job()];
+    save.missions.board = [job()];
+
+    const { ship, npcs, missions } = migrateFromV6ToV7(save);
+
+    const goods = [
+      ship.cargo[0],
+      ship.hiddenCargo[0],
+      npcs.wei_chen.storedCargo[0],
+      missions.active[0].missionCargo,
+      missions.board[0].missionCargo,
+    ].map(({ good }) => good);
+    expect(goods).toEqual(Array(goods.length).fill('registered_freight'));
+  });
+
   it('drops the text saved with an open distress call', () => {
     const s = migrateFromV6ToV7(v6Save(structuredClone(DISTRESS_OPEN)));
     expect(s.world.openEncounter.encounter.encounter).not.toHaveProperty(
