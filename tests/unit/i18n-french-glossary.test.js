@@ -21,6 +21,7 @@ const REJECTED = [
   [/menu des paramètres/iu, 'réglages (settings)'],
   [/systèmes du noyau/iu, 'systèmes centraux (core systems)'],
   [/taxes? d’amarrage/iu, 'frais d’amarrage (docking fee)'],
+  [/(?<!\p{L})défiance(?!\p{L})/iu, 'insolence (défiance is distrust)'],
   // A course is a race, or a delivery
   [/courses? (?:de|vers) Pavonis/iu, 'saut vers Pavonis (the Pavonis Run)'],
 ];
