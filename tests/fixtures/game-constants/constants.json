@@ -335,7 +335,7 @@
     "LOCAL_MODIFIER_MIN": 0.25,
     "LOCAL_MODIFIER_MAX": 2,
     "MARKET_CONDITION_PRUNE_THRESHOLD": 1,
-    "EVENT_PREMIUM": 1.5,
+    "EVENT_PREMIUM": 1.1,
     "EVENT_DURATION_DAYS": {
       "mining_strike": [10, 18],
       "medical_emergency": [8, 14],

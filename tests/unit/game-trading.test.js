@@ -306,6 +306,32 @@ describe('TradingSystem.calculatePrice', () => {
     expect(eventPrice).toBe(expectedEventPrice);
   });
 
+  it('drops the event price as the player sells into the event', () => {
+    const system = { id: 1, x: 0, y: 0, z: 0 };
+    const events = [{ systemId: 1, modifiers: { electronics: 1.75 } }];
+    const afterSelling = (/** @type {number} */ qty) =>
+      TradingSystem.calculatePrice('electronics', system, 10, events, {
+        1: { electronics: qty },
+      });
+    const fresh = TradingSystem.getEventPrice('electronics');
+
+    // 50 of the market's 200 units: a quarter off
+    expect(afterSelling(50)).toBe(Math.round(fresh * 0.75));
+  });
+
+  it('does not raise the event price when the player buys at the event', () => {
+    const system = { id: 1, x: 0, y: 0, z: 0 };
+    const events = [{ systemId: 1, modifiers: { electronics: 1.75 } }];
+    const afterBuying = TradingSystem.calculatePrice(
+      'electronics',
+      system,
+      10,
+      events,
+      { 1: { electronics: -50 } }
+    );
+    expect(afterBuying).toBe(TradingSystem.getEventPrice('electronics'));
+  });
+
   it('uses normal price for commodities NOT affected by the event', () => {
     const solSystem = { id: 0, x: 0, y: 0, z: 0 };
     // Event only affects electronics
@@ -793,6 +819,15 @@ describe('TradingSystem.getEventPrice', () => {
       const eventPrice = TradingSystem.getEventPrice(goodType);
       const maxNormal = TradingSystem.getGalaxyMaxNormalPrice(goodType);
       expect(eventPrice).toBeGreaterThan(maxNormal);
+    }
+  });
+
+  it('stays within a quarter of the galaxy max, so one event run cannot dwarf ordinary trade', () => {
+    for (const goodType of COMMODITY_TYPES) {
+      const maxNormal = TradingSystem.getGalaxyMaxNormalPrice(goodType);
+      expect(TradingSystem.getEventPrice(goodType)).toBeLessThan(
+        maxNormal * 1.25
+      );
     }
   });
 

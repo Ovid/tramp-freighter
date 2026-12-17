@@ -84,8 +84,13 @@ export class TradingSystem {
       activeEvents
     );
     if (eventMod !== 1.0) {
-      // Event active for this commodity — use guaranteed-profit price
-      return TradingSystem.getEventPrice(goodType);
+      // Only a surplus counts: if buying raised the price, goods bought at the
+      // event could be sold back to it for a profit on a later visit.
+      const surplusMod = Math.min(
+        1.0,
+        TradingSystem.getLocalModifier(system.id, goodType, marketConditions)
+      );
+      return Math.round(TradingSystem.getEventPrice(goodType) * surplusMod);
     }
 
     // Calculate all modifiers (normal formula)
