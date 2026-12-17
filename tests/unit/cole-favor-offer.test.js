@@ -48,10 +48,20 @@ describe('Cole favor offer', () => {
     expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
   });
 
-  it('holds the offer while docked at the job destination', () => {
+  // A checkpoint due mid-jump picks the destination before the ship lands,
+  // so the pick can be the system the player is arriving in
+  it('offers the job with a new destination when docked at the old one', () => {
     const { game, mission } = withPendingFavor();
-    game.state.player.currentSystem = mission.requirements.destination;
-    expect(dock(game).map((e) => e.id)).not.toContain('cole_favor_offer');
+    const arrival = mission.requirements.destination;
+    game.state.player.currentSystem = arrival;
+
+    expect(dock(game).map((e) => e.id)).toContain('cole_favor_offer');
+
+    const pending = game.debtManager.getFinance().pendingFavor.mission;
+    expect(pending.requirements.destination).not.toBe(arrival);
+    expect(pending.destination.systemId).toBe(pending.requirements.destination);
+    expect(game.resolveColeFavor('accept')).toBeNull();
+    expect(game.state.missions.active).toHaveLength(1);
   });
 
   it('refuses to take the job while at its destination', () => {

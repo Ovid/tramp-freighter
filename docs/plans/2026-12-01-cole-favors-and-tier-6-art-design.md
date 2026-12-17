@@ -28,11 +28,12 @@ intended, then places all the Tier 6 art.
    State is the channel; `processDebtTick` still ignores the return value.
 2. **Offer.** A new `cole_favor_offer` dock narrative fires when a favor is
    pending **and the job fits**: a free job slot (3 active, Tanaka's quest
-   counts) and hold space (1 for the package, 5 for the passenger), **and
-   the player is not docked at the job's destination**. The destination is
-   picked at the checkpoint, which runs before the jump lands, so the
-   arrival system can be the destination; an offer there would be a job
-   done on the spot. It shows Cole's message, the job's description and destination, and
+   counts) and hold space (1 for the package, 5 for the passenger). The
+   destination is picked at the checkpoint, which runs before the jump
+   lands, so the arrival system can be the destination; a job taken there
+   would be done on the spot. The dock therefore picks a new destination
+   first when the old one is this system, or is too far for the deadline.
+   It shows Cole's message, the job's description and destination, and
    `art: scene/<template id>` (`cole_courier`, `cole_passenger`,
    `cole_intimidation`). Choices: "Take the job." always, and "Not this
    time." only when the favor is not mandatory. If the job never fits
@@ -160,7 +161,7 @@ validator accepts the new `mandatory` boolean.
   mandatory; a kidnapped Mr. Lisle's job is gone; Mr. Lisle's job
   completes.
 - Narrative: the offer needs a pending favor that fits; no decline when
-  mandatory; no offer while docked at the destination; the art matches the
+  mandatory; a dock at the destination re-picks it and offers the job; the art matches the
   template; the offer wins a dock over a `CRITICAL`-priority dock narrative.
 - Save validator: accepts `pendingFavor` null and object, rejects junk.
 - Art: the asset test loops over `COMMODITY_TYPES`, `MISSION_CARGO_TYPES`,

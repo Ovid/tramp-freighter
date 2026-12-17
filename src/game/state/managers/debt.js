@@ -528,9 +528,10 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Gives the pending favor a new destination when the current one can't be
-   * reached from here before its deadline. Cole picks at the checkpoint, and
-   * the player may jump any number of times before docking to hear the offer.
+   * Gives the pending favor a new destination when the current one is this
+   * system, or can't be reached from here before its deadline. Cole picks at
+   * the checkpoint, which can fall due mid-jump, and the player may jump any
+   * number of times before docking to hear the offer.
    */
   retargetPendingFavor() {
     const pending = this.getPendingFavor();
@@ -541,8 +542,6 @@ export class DebtManager extends BaseManager {
       throw new Error(`Cole favor ${mission.id} has no deadline`);
     }
     const currentSystem = this.capabilities.getCurrentSystem();
-    // At the destination itself the offer waits for another dock instead
-    if (destination === currentSystem) return;
     if (
       destination !== undefined &&
       this.favorDestinations(deadline).includes(destination)
