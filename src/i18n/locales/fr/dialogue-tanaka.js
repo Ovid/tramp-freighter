@@ -119,7 +119,7 @@ export default {
   'dialogue.tanaka_barnards.mission_3_complete.hearYouOut':
     '{captainRegister, select, tu {« Je t’écoute. »} other {« Je vous écoute. »}}',
   'dialogue.tanaka_barnards.mission_4_offer':
-    '{register, select, tu {« Capitaine Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourrais-tu le remettre à Vasquez ? Vasquez saura quoi en faire. »} other {« Capitaine Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourriez-vous le remettre à Vasquez ? Vasquez saura quoi en faire. »}}',
+    '{register, select, tu {« Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourrais-tu le remettre à Vasquez ? Vasquez saura quoi en faire. »} other {« Vasquez, à Epsilon de l’Éridan, a servi avec ma sœur, il y a des années. » Elle hésite — c’est la première fois que vous la voyez incertaine. « J’ai écrit un message. Pour Yumi. Au cas où… au cas où elle serait là-bas à notre arrivée. Pourriez-vous le remettre à Vasquez ? Vasquez saura quoi en faire. »}}',
   'dialogue.tanaka_barnards.mission_4_offer.deliverPersonally':
     '« Bien sûr. Je le remettrai en main propre. »',
   'dialogue.tanaka_barnards.mission_4_offer.takeCare': '« Je m’en occupe. »',
@@ -164,7 +164,7 @@ export default {
   'dialogue.tanaka_barnards.greeting.line.stage4Delivered':
     '{register, select, tu {« Tu as remis le message. Merci. » Sa voix est ferme, mais son regard en dit plus. « Quand tu voudras passer aux derniers préparatifs, nous devrions en parler. »} other {« Vous avez remis le message. Merci. » Sa voix est ferme, mais son regard en dit plus. « Quand vous voudrez passer aux derniers préparatifs, nous devrions en parler. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage4Pending':
-    '{register, select, tu {« Mon message pour Capitaine Vasquez — l’as-tu remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »} other {« Mon message pour Capitaine Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »}}',
+    '{register, select, tu {« Mon message pour Vasquez — l’as-tu remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »} other {« Mon message pour Vasquez — l’avez-vous remis ? » Elle croise brièvement votre regard. « Vasquez est à Eridani Hub. Epsilon de l’Éridan. »}}',
   'dialogue.tanaka_barnards.greeting.line.stage3Claimed':
     '« Le prototype tient bon. » Elle pose ses outils. « À propos de cette requête personnelle, capitaine… »',
   'dialogue.tanaka_barnards.greeting.line.stage3Done':

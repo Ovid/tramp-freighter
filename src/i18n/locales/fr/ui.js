@@ -45,7 +45,7 @@ const FR = {
   'common.credits': '{amount, number} ₡',
   'common.days': '{count, plural, one {# jour} other {# jours}}',
   'cargo.salvaged': 'Récupéré',
-  'cargo.unknownOrigin': 'Inconnue',
+  'cargo.unknownOrigin': 'Inconnu',
   'danger.distress.description':
     'Un vaisseau civil émet un signal de détresse. Ses moteurs sont en panne et il a besoin d’aide.',
   'danger.combat.fleeFailed':

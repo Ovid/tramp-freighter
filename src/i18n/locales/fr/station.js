@@ -16,7 +16,7 @@ const FR = {
   'station.jobFailed.title': 'Mission échouée',
   'station.jobFailed.cargoLost': '{title} — sa cargaison a été perdue.',
   'station.jobFailed.late':
-    '{title} — la livraison à {destination} n’a pas été effectuée à temps.',
+    '{title} — la livraison au système {destination} n’a pas été effectuée à temps.',
   'station.jobFailed.fee':
     'Vous avez payé une pénalité de rupture de contrat de {fee}.',
   'station.jobFailed.ban':

@@ -26,7 +26,7 @@ const FR = {
     'L’ignorer et vérifier le manifeste de cargaison.',
 
   'narrative.dock_generic_rumor.tip':
-    '« Il paraît que les prix {good, select, ore {du minerai} tritium {du tritium} medicine {des médicaments} electronics {de l’électronique} grain {des céréales} other {de la marchandise}} crèvent le plafond du côté de {system}. Je dis ça, je dis rien. »',
+    '« Il paraît que les prix {good, select, ore {du minerai} tritium {du tritium} medicine {des médicaments} electronics {de l’électronique} grain {des céréales} other {de la marchandise}} crèvent le plafond dans le système {system}. Je dis ça, je dis rien. »',
   'narrative.dock_generic_rumor.vague':
     '« Ça bouge sur les marchés, là-dehors. Garde l’œil ouvert. »',
   'narrative.dock_generic_rumor.choice.thanks': '« Merci du tuyau. »',

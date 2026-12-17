@@ -67,7 +67,7 @@ export default {
   'dialogue.rodriguez_procyon.maintenance_matters.thanks':
     'Bon conseil. Merci.',
   'dialogue.rodriguez_procyon.what_to_watch':
-    'Trois chiffres. Apprends-les par cœur. Coque sous {hull, number} % : elle peut se fissurer en plein saut, et ta cargaison part dans le vide. Moteur sous {engine, number} % : elle peut te lâcher entre deux systèmes. Support vital sous {lifeSupport, number} % : elle commence à s’étouffer. Garde-la au-dessus des trois et elle ne te laissera jamais tomber.',
+    'Trois chiffres. Apprends-les par cœur. Coque sous {hull, number} % : ta belle peut se fissurer en plein saut, et ta cargaison part dans le vide. Moteur sous {engine, number} % : elle peut te lâcher entre deux systèmes. Support vital sous {lifeSupport, number} % : elle commence à s’étouffer. Garde-la au-dessus des trois et elle ne te laissera jamais tomber.',
   'dialogue.rodriguez_procyon.what_to_watch.gauges':
     'Je garderai un œil sur ses jauges.',
   'dialogue.rodriguez_procyon.just_machine':

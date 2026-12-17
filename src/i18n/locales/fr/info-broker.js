@@ -16,7 +16,7 @@ export default {
   'infoBroker.panel.noIntelligence':
     'Aucun système disponible pour l’achat de renseignements.',
   'infoBroker.panel.intelligencePurchased':
-    'Renseignements achetés pour {systemName}',
+    'Renseignements achetés : {systemName}',
   'infoBroker.panel.unknownSystem': 'Système inconnu',
   'infoBroker.panel.wasCost': ' (au lieu de {cost})',
   'infoBroker.panel.current': 'À jour',

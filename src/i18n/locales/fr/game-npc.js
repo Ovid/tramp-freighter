@@ -72,9 +72,9 @@ const FR = {
   'game.broker.rumor.tanaka':
     'Il y a une ingénieure dans le système {system} — Tanaka. Elle travaille sur une propulsion qui pourrait emmener les vaisseaux au-delà des routes connues. Mais elle ne parle pas à n’importe qui.',
   'game.broker.rumor.event':
-    'Il paraît que {system} {event, select, mining_strike {connaît des troubles sociaux} medical_emergency {traverse une crise sanitaire} festival {est en pleine fête} other {connaît des conditions de marché inhabituelles}}. Ça vaut peut-être le détour.',
+    'Il paraît que le système {system} {event, select, mining_strike {connaît des troubles sociaux} medical_emergency {traverse une crise sanitaire} festival {est en pleine fête} other {connaît des conditions de marché inhabituelles}}. Ça vaut peut-être le détour.',
   'game.broker.rumor.price':
-    'Le bruit court que les prix {good, select, grain {des céréales} ore {du minerai} tritium {du tritium} parts {des pièces détachées} medicine {des médicaments} electronics {de l’électronique} other {de {good}}} sont plutôt intéressants à {system} en ce moment.',
+    'Le bruit court que les prix {good, select, grain {des céréales} ore {du minerai} tritium {du tritium} parts {des pièces détachées} medicine {des médicaments} electronics {de l’électronique} other {de {good}}} sont plutôt intéressants dans le système {system} en ce moment.',
   'game.broker.rumor.generic':
     'Les marchés bougent sans arrêt. Gardez l’œil ouvert, les occasions ne manquent pas.',
   'game.npc.tier.hostile': 'Hostile',
@@ -84,11 +84,11 @@ const FR = {
   'game.npc.tier.friendly': 'Amical',
   'game.npc.tier.trusted': 'De confiance',
   'game.npc.tier.family': 'Famille',
-  'game.npc.requiresWarm': 'Relation Cordial requise (actuellement : {tier})',
+  'game.npc.requiresWarm': 'Relation cordiale requise (actuellement : {tier})',
   'game.npc.requiresFriendly':
-    'Relation Amical requise (actuellement : {tier})',
+    'Relation amicale requise (actuellement : {tier})',
   'game.npc.requiresTrusted':
-    'Relation De confiance requise (actuellement : {tier})',
+    'Relation de confiance requise (actuellement : {tier})',
   'game.npc.noTips': 'Ce personnage n’a aucun tuyau à donner',
   'game.npc.tipCooldown':
     'Pas de nouveau tuyau pour l’instant (encore {days, plural, one {# jour} other {# jours}})',

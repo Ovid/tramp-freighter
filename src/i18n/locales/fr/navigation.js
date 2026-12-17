@@ -51,6 +51,6 @@ const FR = {
   'navigation.systemPanel.jump': 'Sauter vers le système',
   'navigation.systemPanel.connections': 'Liaisons par trou de ver',
   'navigation.systemPanel.noConnections': 'Aucune liaison par trou de ver',
-  'navigation.systemPanel.eventAt': '{event} à {system}',
+  'navigation.systemPanel.eventAt': '{event} — {system}',
 };
 export default FR;

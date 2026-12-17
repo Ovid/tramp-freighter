@@ -15,7 +15,7 @@ const FR = {
   'trade.panel.buy': 'Acheter {count}',
   'trade.panel.buyMax': 'Acheter le max.',
   'trade.panel.yourCargo': 'Votre cargaison',
-  'trade.panel.remaining': '({remaining} libres)',
+  'trade.panel.remaining': '(reste : {remaining})',
   'trade.panel.importBonus':
     '{npc} paie +{percent, number} % sur les importations',
   'trade.panel.jobCargo': 'Cargaison de mission',
@@ -31,7 +31,7 @@ const FR = {
   'trade.panel.hiddenCapacity': 'Capacité cachée :',
   'trade.panel.noHiddenCargo': 'Aucune cargaison cachée',
   'trade.stack.details':
-    'Qté : {qty} | Prix d’achat : {price}/unité à {system} ({age})',
+    'Qté : {qty} | Prix d’achat : {price}/unité | {system} ({age})',
   'trade.stack.unknownSystem': 'Système inconnu',
   'trade.profit.noMarket': 'Aucun marché pour cette marchandise',
   'trade.profit.gain': 'Vente : {price}/unité | Bénéfice : +{margin}/unité',
